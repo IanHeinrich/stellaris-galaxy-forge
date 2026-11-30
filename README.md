@@ -38,8 +38,8 @@ to continue the same campaign.
   nearby, Cut lanes between them or Isolate them. The Connect and Cut
   brushes let you work in broad strokes. Join reconnects separate parts
   of the galaxy.
-- **Edit a selection.** Select several systems and the Inspector's
-  Hyperlanes, Position and Set for all sections change them together.
+- **Edit a selection.** Select several systems to change them together
+  in the Inspector's Hyperlanes, Position and Set for all sections.
 - **Add systems.** Right-click empty space to add a new star system.
   Galaxy Forge generates it from the rules in your Stellaris
   installation, including its star, planets, moons, asteroid belts and
@@ -55,8 +55,9 @@ to continue the same campaign.
   Federation's End, with their anomalies, dig sites and ruined
   megastructures. Clusters such as Sol and its neighbours are placed as
   one edit.
-- **Delete systems.** Delete systems you added. In a save from Stellaris
-  4.6 or later, also delete systems the save already had, with their
+- **Delete systems.** Delete systems you added, one by one or as a
+  selection. In a save from Stellaris 4.6 or later, you can also delete
+  systems the save already had, one at a time, along with their
   colonies, starbases, fleets and megastructures. A capital or an
   empire's starting system can't be deleted.
 - **Raise and sink systems.** Set a system's height above or below the
@@ -178,7 +179,7 @@ them together instead. Scenarios also have Paint and Erase brushes.
 Paint scatters clusters of systems and connects them with hyperlanes
 using the size and density you choose. Erase removes them again.
 
-Generate lanes like the game is ticked by default on the Paint and
+"Generate lanes like the game" is ticked by default on the Paint and
 Connect brushes. New lanes then form small clusters of systems with a
 few lanes between them, as the game's galaxies do.
 
@@ -227,16 +228,16 @@ its hyperlanes with their in-game lengths beside the real distance,
 bypasses, planets, fleets, flags and initializer. In a save, the planet
 list also shows how far out each body orbits.
 
-Every planet, moon, star and asteroid in a save has its own page,
-including its deposits using the game's artwork, blockers and their
-clearing costs, its modifiers and moons, and any anomaly or dig site. A
+Every planet, moon, star and asteroid in a save has its own page. It
+shows the deposits with the game's artwork, the blockers and what they
+cost to clear, the modifiers and moons, and any anomaly or dig site. A
 colonised planet's page also summarises the colony.
 
 In a scenario, the inspector shows what a system will spawn before you
 start the game, and so does the system view. The Scripts tab shows the
 initializer and the events and effects that affect a system, along with
-the file and line where each one comes from. This list is a best-effort
-guess rather than a complete guarantee (see [Limits](#limits)). You can
+the file and line where each one comes from. This list is a best guess
+and can miss things (see [Limits](#limits)). You can
 open a script file in your own text editor, such as VS Code, at the line
 you're looking at.
 
