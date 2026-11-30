@@ -77,13 +77,14 @@ to continue the same campaign.
 - **Edit the L-Gate outcome.** See which outcome the save rolled and
   change it until a gate opens.
 
+![Dragging the rotate handle to turn a selection of systems a quarter turn](docs/media/rotate.gif)
+
 <p>
-  <img src="docs/media/rotate.gif" height="300" alt="Dragging the rotate handle to turn a selection of systems a quarter turn">
-  <img src="docs/media/special-picker.png" height="300" alt="The Special list with Federation's End selected, showing its star, planets and what it comes without">
-  <img src="guide/images/edit/star-builder.png" height="300" alt="Build a binary or trinary: the four arrangements, a star for each slot and the game's trios">
+  <img src="docs/media/special-picker.png" height="390" alt="The Special list with Federation's End selected, showing its star, planets and what it comes without">
+  <img src="guide/images/edit/star-builder.png" height="390" alt="Build a binary or trinary: the four arrangements, a star for each slot and the game's trios">
 </p>
 
-![The map tilted, with raised and sunk systems marked by the Heights layer](guide/images/edit/heights-ripple-tilted.png)
+<img src="guide/images/edit/heights-ripple-tilted.png" width="640" alt="The map tilted, with raised and sunk systems marked by the Heights layer">
 
 The user guide's [Edit a save](https://ianheinrich.github.io/stellaris-galaxy-forge/edit/select-and-move) and
 [Add a system](https://ianheinrich.github.io/stellaris-galaxy-forge/edit/add-systems) list the menus and keys
@@ -134,6 +135,8 @@ lowered cap. [System view](https://ianheinrich.github.io/stellaris-galaxy-forge/
 [Planet pages](https://ianheinrich.github.io/stellaris-galaxy-forge/system/planet-pages)
 in the user guide go through each of these.
 
+<br clear="right">
+
 ## Making a galaxy for a new game
 
 ![Adding a system to a scenario and setting it as a spawn point](docs/media/scenario-editing.gif)
@@ -147,6 +150,8 @@ open a save as a scenario, Prepare for a new game lets you choose what
 the new game keeps, from starting positions to fallen empires. The map
 shows the result before you apply it. The original save remains
 unchanged.
+
+<img src="guide/images/scenario/prepare-section.png" align="right" width="300" alt="Prepare for a new game: a row for each thing the new game can keep, from starting positions to fallen empires">
 
 Systems, hyperlanes and nebulae work the same way as they do when editing
 a save. Scenarios also let you:
@@ -169,10 +174,9 @@ a save. Scenarios also let you:
 - Set the counts offered on the new-game screen, such as the number of AI
   empires.
 
-<p>
-  <img src="guide/images/scenario/prepare-section.png" height="420" alt="Prepare for a new game: a row for each thing the new game can keep, from starting positions to fallen empires">
-  <img src="guide/images/scenario/initializer-browser.png" height="420" alt="The initializer browser: groups on the left, initializers in the middle, and the star and planets the chosen one places on the right">
-</p>
+![The initializer browser: groups on the left, initializers in the middle, and the star and planets the chosen one places on the right](guide/images/scenario/initializer-browser.png)
+
+<br clear="right">
 
 The steps are in [Make a scenario](https://ianheinrich.github.io/stellaris-galaxy-forge/scenario/make-a-scenario).
 
@@ -239,8 +243,8 @@ You do not need Paint a Galaxy to edit a save file.
 ## What you can see
 
 <p>
-  <img src="docs/media/inspectors.png" height="420" alt="The Inspector for a save system beside the Inspector for a scenario system: position, height, hyperlanes, planets, a station and a megastructure on one side, spawn point, fallen empire zone, initializer and scripts on the other">
-  <img src="docs/media/scripts-tab.png" height="200" alt="The Scripts tab listing the initializer and scripted effects that touch a system, with the file and line each comes from">
+  <img src="docs/media/inspectors.png" width="700" alt="The Inspector for a save system beside the Inspector for a scenario system: position, height, hyperlanes, planets, a station and a megastructure on one side, spawn point, fallen empire zone, initializer and scripts on the other">
+  <img src="docs/media/scripts-tab.png" width="440" alt="The Scripts tab listing the initializer and scripted effects that touch a system, with the file and line each comes from">
 </p>
 
 Select a system to open its inspector. It shows the system's position,
@@ -267,10 +271,9 @@ name, or for systems by what they contain, such as "gaia" or
 You can pin a search so its results remain highlighted on
 every save you open.
 
-<p>
-  <img src="docs/media/search.png" height="420" alt="Searching for gaia: the systems with a Gaia World listed under the search box and ringed on the map">
-  <img src="docs/media/layers-menu.png" height="420" alt="The Layers menu: map layers, overlays and editing highlights, the main ones with a number key">
-</p>
+![Searching for gaia: the systems with a Gaia World listed under the search box and ringed on the map](docs/media/search.png)
+
+<img src="docs/media/layers-menu.png" align="right" width="340" alt="The Layers menu: map layers, overlays and editing highlights, the main ones with a number key">
 
 Zoom in and the map shows each system's planets, stations and resources,
 using the art and names from your installation. The Layers menu lets
@@ -278,6 +281,8 @@ you show and hide map layers, such as where each precursor's anomalies
 can turn up. The main layers have a number key.
 [Get around the map](https://ianheinrich.github.io/stellaris-galaxy-forge/map/navigate) lists the
 keys.
+
+<br clear="right">
 
 ## What Galaxy Forge can change and what it only shows
 
