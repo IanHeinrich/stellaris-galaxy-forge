@@ -79,10 +79,9 @@ to continue the same campaign.
 
 ![Dragging the rotate handle to turn a selection of systems a quarter turn](docs/media/rotate.gif)
 
-<p>
-  <img src="docs/media/special-picker.png" height="390" alt="The Special list with Federation's End selected, showing its star, planets and what it comes without">
-  <img src="guide/images/edit/star-builder.png" height="390" alt="Build a binary or trinary: the four arrangements, a star for each slot and the game's trios">
-</p>
+<img src="docs/media/special-picker.png" width="600" alt="The Special list with Federation's End selected, showing its star, planets and what it comes without">
+
+<img src="guide/images/edit/star-builder.png" width="600" alt="Build a binary or trinary: the four arrangements, a star for each slot and the game's trios">
 
 <img src="guide/images/edit/heights-ripple-tilted.png" width="640" alt="The map tilted, with raised and sunk systems marked by the Heights layer">
 
@@ -188,8 +187,8 @@ covers working beside your text editor and git, and the limits.
 ## Shapes, brushes and symmetry
 
 <p>
-  <img src="docs/media/shape-tool.gif" height="380" alt="The Shape tool switching a pending shape between a ring, a star and a swirl, then placing a ring of 24 systems">
-  <img src="docs/media/paint-symmetry.gif" height="380" alt="Painting clusters of systems and drawing lanes with six-way symmetry">
+  <img src="docs/media/shape-tool.gif" height="340" alt="The Shape tool switching a pending shape between a ring, a star and a swirl, then placing a ring of 24 systems">
+  <img src="docs/media/paint-symmetry.gif" height="340" alt="Painting clusters of systems and drawing lanes with six-way symmetry">
 </p>
 
 The Shape tool (O) places a whole shape of systems at once, in saves and
