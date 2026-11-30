@@ -83,7 +83,7 @@ to continue the same campaign.
 
 ![Build a binary or trinary: the four arrangements, a star for each slot and the game's trios](docs/media/star-builder.png)
 
-![The map tilted, with raised and sunk systems marked by the Heights layer](docs/media/heights.png)
+![The Height brush on a tilted map, raising one group of systems above the galaxy plane and sinking another below it](docs/media/heights.gif)
 
 The user guide's [Edit a save](https://ianheinrich.github.io/stellaris-galaxy-forge/edit/select-and-move) and
 [Add a system](https://ianheinrich.github.io/stellaris-galaxy-forge/edit/add-systems) list the menus and keys
