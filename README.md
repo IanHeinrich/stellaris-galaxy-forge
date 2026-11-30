@@ -136,7 +136,7 @@ in the user guide go through each of these.
 
 ## Making a galaxy for a new game
 
-![Adding a system to a scenario and setting it as a spawn point](workshop/images/scenario-editing.gif)
+![A scenario open in Galaxy Forge: the map with its enclaves, leviathans and ruined gateways labelled, and the scenario's name, counts and game setup in the Inspector](workshop/images/scenario.png)
 
 A scenario is a galaxy map that a new game starts from instead of
 generating a random galaxy.
@@ -168,6 +168,8 @@ a save. Scenarios also let you:
   each seat is for.
 - Set the counts offered on the new-game screen, such as the number of AI
   empires.
+
+![Adding a system to a scenario and setting it as a spawn point](workshop/images/scenario-editing.gif)
 
 ![The initializer browser: groups on the left, initializers in the middle, and the star and planets the chosen one places on the right](docs/media/initializer-browser.png)
 

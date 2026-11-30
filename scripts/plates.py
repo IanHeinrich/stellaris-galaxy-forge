@@ -175,6 +175,8 @@ PLATES = {
     'planet-empire': lambda: pair(MEDIA / 'planet-empire.png',
                                   (SRC / 'planet-page.png', 'Planet page', 'save'),
                                   (SRC / 'empire-flag.png', 'Empire flag and colours', 'save')),
+    'scenario': lambda: single(SHARED / 'scenario.png', SRC / 'scenario.png',
+                               'A scenario open in Galaxy Forge', 'scenario'),
     'scenario-editing': lambda: gif(SHARED / 'scenario-editing.gif',
                                     SRC / 'scenario-editing.gif',
                                     'Add a system and set a spawn point', 'scenario'),
