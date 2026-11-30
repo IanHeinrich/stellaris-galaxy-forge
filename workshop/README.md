@@ -19,8 +19,12 @@ step with it.
 - `images/`: the images the description shows inline. Steam loads them
   from `main` on GitHub, so merge a new image before pushing a
   description that uses it. The uploader does not upload these.
-  Each is 800 px wide with a 2 px `#383a42` border, so they all fill
-  the description column and match.
+  `scripts/plates.py` builds them, and the README's other images in
+  `docs/media/`, from the unframed files in `docs/media/source/`: 800 px
+  wide, on the app's background with its border colour, a gold marker
+  and a label. To add or retake one, put the unframed file in
+  `docs/media/source/`, add or edit its line in the script's `PLATES`
+  table, and run `py scripts/plates.py <name>`.
 - `uploader/`: the tool.
 
 Images uploaded to Steam must be PNG, JPEG or GIF and at most 1 MB. The
