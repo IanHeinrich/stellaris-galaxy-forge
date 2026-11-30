@@ -48,24 +48,17 @@ to continue the same campaign.
   a whole shape of systems at once (see
   [Shapes, brushes and symmetry](#shapes-brushes-and-symmetry)).
 - **Add binary and trinary systems.** In the same menu, "Binary or
-  trinary" has Random binary, Random trinary and "Build one…". Build one
-  puts any stars in any slot, in one of the game's four arrangements,
-  with planets generated to suit each star or no planets at all. The
-  added system's page can change its arrangement, its stars and its
-  icon on the galaxy map. Companion stars have planets of their own.
+  trinary" adds a random binary or trinary. "Build one…" lets you pick
+  the stars and one of the game's four arrangements.
 - **Add special systems.** "Special…" in the same menu opens a searchable
-  list of the game's unique and special systems beside the spot, with
-  your pinned and recent picks at the top. Each comes with its
-  anomalies, dig sites and ruined megastructures, from Zevox and
-  Trappist to Federation's End. Clusters such as the Junk Ratlings, the
-  Legendary Leader's sites, and Sol with Alpha Centauri, Procyon and
-  Sirius are placed as one edit. "Join to nearby systems" connects what
-  you place to its neighbours.
-- **Delete systems.** Remove systems you added, either individually or as
-  a selection. In a save from Stellaris 4.6 or later, also delete
-  systems the save already had, one at a time, with their colonies,
-  starbases, fleets and megastructures. A capital or an empire's starting
-  system can't be deleted.
+  list of the game's unique and special systems, such as Zevox or
+  Federation's End, with their anomalies, dig sites and ruined
+  megastructures. Clusters such as Sol and its neighbours are placed as
+  one edit.
+- **Delete systems.** Delete systems you added. In a save from Stellaris
+  4.6 or later, also delete systems the save already had, with their
+  colonies, starbases, fleets and megastructures. A capital or an
+  empire's starting system can't be deleted.
 - **Raise and sink systems.** Set a system's height above or below the
   galaxy plane, or paint heights with the Height brush (H). The Tilt
   slider tilts the map so you can see them, and the Heights layer marks
@@ -78,8 +71,8 @@ to continue the same campaign.
   Turbulent checkbox on a nebula's page makes it turbulent or calm.
 - **Edit wormholes.** Select two systems and right-click to link them as
   a wormhole pair, or unlink a pair.
-- **Edit empires.** Rename an empire and change its flag. On a Stellaris
-  4.5 save, also change its border and fill colours.
+- **Edit empires.** Rename an empire and change its flag. On a save from
+  Stellaris 4.5 or later, also change its border and fill colours.
 - **Edit the L-Gate outcome.** See which outcome the save rolled and
   change it until a gate opens.
 
@@ -288,7 +281,7 @@ keys.
 | Nebulae: add, move, resize, rename, remove | editable | editable |
 | Turbulent nebulae | editable | not in the file |
 | Empire names and flags | editable | not in the file |
-| Empire border and fill colours | editable on 4.5 saves | not in the file |
+| Empire border and fill colours | editable on saves from 4.5 or later | not in the file |
 | L-Gate outcome | editable | not in the file |
 | Spawn points, weights, seat kinds | not in the file | editable |
 | Marauder clans | shown | editable |
@@ -333,11 +326,12 @@ colours. Fleets, pops, leaders and techs can't be changed.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 
-Galaxy Forge works with Stellaris 4.x saves. I test with all DLC and no
-mods. I've tested the galaxy map edits in-game on 4.4.6 and 4.5.2, and the
-system view, planet, megastructure, empire and wormhole edits on 4.5
-only. Hyperlane editing also works on saves from 3.4 through 3.9. Adding
-systems and planets needs a 4.x save. I haven't tested Ironman saves.
+Galaxy Forge works with Stellaris 4.x saves. I test in-game with all DLC
+and no mods, on 4.4, 4.5 or 4.6 depending on the edit.
+[Supported game versions](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/versions)
+lists which. Hyperlane editing also works on saves from 3.4 through 3.9.
+Adding systems and planets needs a 4.x save. I haven't tested Ironman
+saves.
 
 If Stellaris uses Steam Cloud, Steam may restore the cloud copy over an
 edited save. Close Steam or disable Steam Cloud for Stellaris before
@@ -352,8 +346,8 @@ same files. Without an installation, the map shows plain stars with generated
 names, and you cannot add systems to a save.
 
 Scenario editing is newer than save editing and has had less testing.
-I've checked it in-game on 4.4.6 and 4.5.2, on maps from a few
-large mods and on saves exported as scenarios.
+I've checked it in-game on maps from a few large mods and on saves
+exported as scenarios.
 
 Anything Galaxy Forge reads from scripts and events is a best guess. It
 follows initializers, star flags and event targets. It cannot follow

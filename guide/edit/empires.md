@@ -28,9 +28,9 @@ screen shows the new flag too.
 
 ## Change an empire's map colours
 
-In a Stellaris 4.5 save, the page also has "Independent map colour".
-Tick it to pick separate border and fill colours. Untick it to use the
-flag's primary and secondary colours.
+In a save from Stellaris 4.5 or later, the page also has "Independent
+map colour". Tick it to pick separate border and fill colours. Untick it
+to use the flag's primary and secondary colours.
 
 ## See a pre-FTL civilisation's age
 
