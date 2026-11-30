@@ -99,20 +99,26 @@ def overlay_layer(size, text, mode):
 
 
 def with_strip(src, text, mode):
+    """The caption band scripts/plates.py draws above a plate, here below the image."""
     w, h = src.size
     fs = max(16, round(w * 0.045))
-    f = ImageFont.truetype(BOLD, fs)
+    f = ImageFont.truetype(SEMI, fs)
     strip = round(fs * 2.2)
-    out = Image.new('RGBA', (w, h + strip), (19, 24, 38, 255))
+    out = Image.new('RGBA', (w, h + strip), (0x0b, 0x0f, 0x18, 255))
     out.paste(src.convert('RGBA'), (0, 0))
     d = ImageDraw.Draw(out)
-    d.line([(0, h), (w, h)], fill=(40, 47, 66), width=1)
+    d.line([(0, h), (w, h)], fill=(0x24, 0x30, 0x44), width=2)
     bb = f.getbbox(text)
-    tx = round(fs * 0.8)
+    mx = round(fs * 0.7)
+    bar = max(3, round(fs * 0.16))
+    d.rectangle([mx, h + strip * 0.28, mx + bar, h + strip * 0.72], fill=(255, 209, 102, 255))
+    tx = mx + bar + round(fs * 0.5)
     d.text((tx, h + (strip - bb[3]) // 2 - round(fs * 0.08)), text,
-           font=f, fill=(240, 242, 248, 255))
+           font=f, fill=(0xd6, 0xdd, 0xe8, 255))
     out, _ = tag(out, tx + f.getlength(text) + round(fs * 0.5),
                  h + strip / 2, mode, max(10, round(fs * 0.5)))
+    d = ImageDraw.Draw(out)
+    d.rectangle([0, 0, w - 1, h + strip - 1], outline=(0x24, 0x30, 0x44), width=2)
     return out
 
 
