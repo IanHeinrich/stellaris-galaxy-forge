@@ -1,6 +1,7 @@
 ---
 layout: home
-title: Galaxy Forge
+title: Stellaris Galaxy Forge user guide
+titleTemplate: false
 description: A desktop editor for Stellaris saves and galaxy scenarios.
 aliases: [galaxy editor, save editor, map editor, stellaris editor]
 
@@ -10,7 +11,7 @@ hero:
   tagline: Edit a campaign you're playing, or build a galaxy for a new one.
   image:
     src: /galaxy.png
-    alt: A whole galaxy in Galaxy Forge, with empire territories
+    alt: Stellaris Galaxy Forge showing a whole galaxy with empire territories
   actions:
     - theme: brand
       text: Get started
