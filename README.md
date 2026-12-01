@@ -362,10 +362,6 @@ mod's names and artwork, and newly added systems are generated from the
 same files. Without an installation, the map shows plain stars with generated
 names, and you cannot add systems to a save.
 
-Scenario editing is newer than save editing and has had less testing.
-I've checked it in-game on maps from a few large mods and on saves
-exported as scenarios.
-
 Anything Galaxy Forge reads from scripts and events is a best guess. It
 follows initializers, star flags and event targets. It cannot follow
 scripts that loop over whole classes of systems or refer to them by name,

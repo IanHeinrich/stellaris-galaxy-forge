@@ -1,28 +1,27 @@
 ---
 title: Supported game versions
-description: Which Stellaris versions Galaxy Forge works with, what I've tested in game, and what to expect after a game update.
-aliases: [game version, stellaris version, supported versions, compatibility, compatible, 4.4, 4.5, 3.10, 3.14, 3.x, older version, old save, patch, game update, dlc, tested]
+description: Which Stellaris versions Galaxy Forge works with, which edits need a newer save, and what to expect after a game update.
+aliases: [game version, stellaris version, supported versions, compatibility, compatible, 4.4, 4.5, 4.6, 3.10, 3.14, 3.x, older version, old save, patch, game update, dlc, tested]
 ---
 # Supported game versions
 
-Galaxy Forge is made for Stellaris 4.x saves and scenarios. I've tested
-it in game on 4.4.6, 4.5.1 and 4.6.0. The table says which edits were
-tested on which.
+Galaxy Forge works with saves and scenarios from Stellaris 4.0 through
+4.6, the current version. A few edits need a newer save, and hyperlane
+editing also works on some older ones.
 
-## What I've tested in game
+## Which edits work on which saves
 
-| What | Works on | Tested in game on |
-| --- | --- | --- |
-| Galaxy map edits: moving systems, hyperlanes, nebulae | 4.x saves | 4.4.6 and 4.5.1 |
-| Hyperlane edits | 3.4 to 3.9 saves | 3.4.5 |
-| System view, planet, empire and wormhole edits | 4.x saves | 4.5.1 |
-| Megastructures: add, move, delete | 4.x saves | 4.5.1 and 4.6.0 |
-| Deleting a system the save already had | saves from 4.6 or later | 4.6.0 |
-| Empire border and fill colours | saves from 4.5 or later | 4.5.1 |
-| Scenarios | 4.x | 4.4.6 and 4.5.1 |
-| Scenario ruins, ambient objects and system modifiers | 4.x | 4.6.0 |
+| What | Works on |
+| --- | --- |
+| Galaxy map edits: moving systems, hyperlanes, nebulae | 4.x saves |
+| Hyperlane edits | 3.4 to 3.9 saves |
+| System view, planet, empire and wormhole edits | 4.x saves |
+| Megastructures: add, move, delete | 4.x saves |
+| Empire border and fill colours | saves from 4.5 or later |
+| Deleting a system the save already had | saves from 4.6 or later |
+| Scenarios, with their ruins, ambient objects and system modifiers | 4.x |
 
-I test with all DLC and no mods. I haven't tested Ironman saves.
+I haven't tested Ironman saves.
 
 ## Edit a save from before 4.0
 

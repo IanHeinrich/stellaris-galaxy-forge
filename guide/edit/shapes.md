@@ -286,7 +286,7 @@ along its arms.
 The whole arrange is one undo step. <kbd>Esc</kbd> moves nothing and puts
 back the tool you had.
 
-When arranging, Lanes chooses what happens to the lanes between the
+When arranging, Lanes chooses whether to keep the lanes between the
 selected systems:
 
 - Keep, the default, keeps every lane. Each lane stretches to follow the
