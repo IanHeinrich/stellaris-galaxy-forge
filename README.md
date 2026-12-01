@@ -18,7 +18,7 @@ use the tool and frequently asked questions.
 - On the Steam Workshop: [Galaxy Forge](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137).
   Subscribing does not install the editor. It's just so people can find the tool.
 
-![Galaxy Forge with a mid-game save open: the galaxy map with empire territories, and a selected system's page in the Inspector](docs/media/galaxy.png)
+![Stellaris Galaxy Forge with a mid-game save open: the galaxy map with empire territories, and a selected system's page in the Inspector](docs/media/galaxy.png)
 
 ## Editing a save
 

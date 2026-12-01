@@ -1,10 +1,68 @@
-import { readFileSync } from 'node:fs'
-import { defineConfig, type DefaultTheme } from 'vitepress'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress'
 import { renderForSearch, searchOptions } from './search.mjs'
 
 const repo = 'https://github.com/IanHeinrich/stellaris-galaxy-forge'
 const base = '/stellaris-galaxy-forge/'
 const siteUrl = `https://ianheinrich.github.io${base}`
+
+const productName = 'Stellaris Galaxy Forge'
+const outDir = fileURLToPath(new URL('./dist/', import.meta.url))
+
+// Search engines show a page's images only when the image itself names the
+// tool, so each page shares its first screenshot and the sitemap lists them all.
+type PageImage = { url: string; caption: string }
+
+function imagesIn(html: string): PageImage[] {
+  return [...html.matchAll(/<img\b[^>]*>/g)].flatMap(([tag]) => {
+    const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]
+    if (!src || !src.startsWith(base) || src.endsWith('app-icon.png')) return []
+    const alt = /\salt="([^"]*)"/.exec(tag)?.[1] ?? ''
+    return [{ url: `https://ianheinrich.github.io${src}`, caption: alt }]
+  })
+}
+
+function builtPageImages(url: string): PageImage[] {
+  const file = path.join(outDir, url === '' || url.endsWith('/') ? `${url}index.html` : `${url}.html`)
+  return existsSync(file) ? imagesIn(readFileSync(file, 'utf8')) : []
+}
+
+function pageHead(relativePath: string, title: string, description: string, content: string): HeadConfig[] {
+  const pageUrl = siteUrl + relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+  const image = imagesIn(content)[0] ?? {
+    url: `${siteUrl}galaxy.png`,
+    caption: `${productName} showing a whole galaxy with empire territories`
+  }
+  const head: HeadConfig[] = [
+    ['link', { rel: 'canonical', href: pageUrl }],
+    ['meta', { property: 'og:url', content: pageUrl }],
+    ['meta', { property: 'og:title', content: title }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:image', content: image.url }],
+    ['meta', { property: 'og:image:alt', content: image.caption }]
+  ]
+  if (relativePath === 'index.md') {
+    head.push(['script', { type: 'application/ld+json' }, JSON.stringify(softwareApplication)])
+  }
+  return head
+}
+
+const softwareApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: productName,
+  description: 'A desktop editor for Stellaris saves and galaxy scenarios.',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows',
+  url: siteUrl,
+  downloadUrl: `${repo}/releases/latest`,
+  sameAs: [repo, 'https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137'],
+  image: `${siteUrl}galaxy.png`,
+  screenshot: `${siteUrl}galaxy.png`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+}
 
 const version = readFileSync(new URL('../../VERSION', import.meta.url), 'utf8')
   .trim()
@@ -114,13 +172,21 @@ export default defineConfig({
   ignoreDeadLinks: false,
   srcExclude: ['scripts/**', '**/README.md', 'images/SHOTS.md'],
 
+  titleTemplate: `:title · ${productName} guide`,
+
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: `${base}app-icon.png` }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'Galaxy Forge guide' }],
-    ['meta', { property: 'og:image', content: `${siteUrl}social.png` }],
-    ['meta', { name: 'twitter:card', content: 'summary' }]
+    ['meta', { property: 'og:site_name', content: `${productName} guide` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }]
   ],
+
+  transformHead: ({ pageData, title, description, content }) => pageHead(pageData.relativePath, title, description, content),
+
+  sitemap: {
+    hostname: siteUrl,
+    transformItems: (items) => items.map((item) => ({ ...item, img: builtPageImages(item.url) }))
+  },
 
   themeConfig: {
     logo: '/app-icon.png',
