@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress'
@@ -15,9 +15,25 @@ const outDir = fileURLToPath(new URL('./dist/', import.meta.url))
 // tool, so each page shares its first screenshot and the sitemap lists them all.
 type PageImage = { url: string; caption: string }
 
+// Each screenshot is also published at images/<its path under guide/images>,
+// so a link survives a retake and a URL built from the Markdown source works.
+const imagesDir = fileURLToPath(new URL('../images/', import.meta.url))
+const stablePaths = new Map(
+  readdirSync(imagesDir, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.png'))
+    .map((file) => [path.basename(file), file.replaceAll('\\', '/')])
+)
+
+function stableImageUrl(src: string): string {
+  const hashed = new RegExp(`^${base}assets/(.+)\\.[\\w-]{8}(\\.png)$`).exec(src)
+  const file = hashed && stablePaths.get(hashed[1] + hashed[2])
+  return file ? `${base}images/${file}` : src
+}
+
 function imagesIn(html: string): PageImage[] {
   return [...html.matchAll(/<img\b[^>]*>/g)].flatMap(([tag]) => {
-    const src = /\ssrc="([^"]+)"/.exec(tag)?.[1]
+    const found = /\ssrc="([^"]+)"/.exec(tag)?.[1]
+    const src = found && stableImageUrl(found)
     if (!src || !src.startsWith(base) || src.endsWith('app-icon.png')) return []
     const alt = /\salt="([^"]*)"/.exec(tag)?.[1] ?? ''
     return [{ url: `https://ianheinrich.github.io${src}`, caption: alt }]
@@ -186,6 +202,16 @@ export default defineConfig({
   sitemap: {
     hostname: siteUrl,
     transformItems: (items) => items.map((item) => ({ ...item, img: builtPageImages(item.url) }))
+  },
+
+  transformHtml: (html) => html.replace(/(<img\b[^>]*\ssrc=")([^"]+)"/g, (_, start, src) => `${start}${stableImageUrl(src)}"`),
+
+  buildEnd: () => {
+    for (const file of stablePaths.values()) {
+      const target = path.join(outDir, 'images', file)
+      mkdirSync(path.dirname(target), { recursive: true })
+      copyFileSync(path.join(imagesDir, file), target)
+    }
   },
 
   themeConfig: {
