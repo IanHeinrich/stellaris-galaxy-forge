@@ -343,10 +343,10 @@ colours. Fleets, pops, leaders and techs can't be changed.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 
-Galaxy Forge works with Stellaris 4.x saves. I test in-game with all DLC
-and no mods, on 4.4, 4.5 or 4.6 depending on the edit.
-[Supported game versions](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/versions)
-lists which. Hyperlane editing also works on saves from 3.4 through 3.9.
+Galaxy Forge works with saves from Stellaris 4.0 through 4.6, the
+current version. Two edits need a newer save: empire border and fill
+colours need 4.5 or later, and deleting a system the save already had
+needs 4.6. Hyperlane editing also works on saves from 3.4 through 3.9.
 Adding systems and planets needs a 4.x save. I haven't tested Ironman
 saves.
 
