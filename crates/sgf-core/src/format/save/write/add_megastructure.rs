@@ -191,7 +191,7 @@ pub(crate) fn plan_add(
             let edit = plan.edit(&s.doc, system)?;
             if !read::has_flag(edit.entity()?, &edit.buf, flag) {
                 // The game sets the flag when it makes the galaxy.
-                add_flags(edit, &[(flag, day_one(&s.doc)?)], &place::system::FLAGS)?;
+                add_flags(edit, &[(flag, day_one(&s.doc))], &place::system::FLAGS)?;
             }
         }
     }
@@ -205,7 +205,7 @@ pub(crate) fn plan_add(
             .map(|flag| {
                 // The game sets a ruined Orbital Ring's flag when it makes the galaxy.
                 let date = match flag == keys::RUINED_ORBITAL_RING_PLANET {
-                    true => day_one(&s.doc)?,
+                    true => day_one(&s.doc),
                     false => today(&s.doc)?,
                 };
                 Ok((flag.as_str(), date))

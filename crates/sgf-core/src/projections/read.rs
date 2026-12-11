@@ -13,6 +13,7 @@ use crate::keys;
 use crate::projections::galaxy::{FlagRef, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::scan::{Entity, Index, Section, Value};
+use crate::views::{Flag, FlagValue};
 
 /// Whether the `timed_modifier` item `item` never runs out: the game keeps any negative
 /// `days` for ever, not only the `-1` it writes.
@@ -70,6 +71,50 @@ pub(crate) fn flags<'a>(node: &'a Node, src: &'a [u8]) -> impl Iterator<Item = &
         .into_iter()
         .flat_map(|flags| flags.children())
         .filter_map(|flag| flag.key_str(src))
+}
+
+/// The flags of the entity `node`'s `flags` block with their values: see [`flag_list`].
+pub(crate) fn entity_flags(node: &Node, src: &[u8]) -> Vec<Flag> {
+    node.find(keys::FLAGS, src)
+        .map(|block| flag_list(block, src))
+        .unwrap_or_default()
+}
+
+/// The flags `block`, a `flags` block, holds, in file order: each name once, with the value
+/// of its first line.
+pub(crate) fn flag_list(block: &Node, src: &[u8]) -> Vec<Flag> {
+    let mut flags: Vec<Flag> = Vec::new();
+    for line in block.children() {
+        let Some(name) = line.key_str(src) else {
+            continue;
+        };
+        if flags.iter().any(|flag| flag.name == name) {
+            continue;
+        }
+        flags.push(Flag {
+            name: name.to_owned(),
+            value: flag_value(line, src),
+        });
+    }
+    flags
+}
+
+/// The value of one line of a `flags` block: `name=<date>`, a timer,
+/// `name={ flag_date=<date> flag_days=<days> }`, or else the value's text as written.
+pub(crate) fn flag_value(line: &Node, src: &[u8]) -> FlagValue {
+    let read = || match line.scalar_str(src) {
+        Some(date) => Some(FlagValue::Plain {
+            date: date.parse().ok()?,
+        }),
+        None if line.children().len() == 2 => Some(FlagValue::Timed {
+            date: scalar(line, keys::FLAG_DATE, src)?.parse().ok()?,
+            days: scalar(line, keys::FLAG_DAYS, src)?.parse().ok()?,
+        }),
+        None => None,
+    };
+    read().unwrap_or_else(|| FlagValue::Other {
+        text: String::from_utf8_lossy(line.value_span().slice(src)).into_owned(),
+    })
 }
 
 /// The items of the entity `node`'s `timed_modifier.items`, in file order.
@@ -199,8 +244,8 @@ pub(crate) struct RawCountry {
     pub flag_background: Option<FlagRef>,
     /// `preftl_age`, set on a primitive.
     pub preftl_age: Option<String>,
-    /// The keys of the `flags` map.
-    pub flags: Vec<String>,
+    /// The `flags` map.
+    pub flags: Vec<Flag>,
     /// The fleets of `fleets_manager.owned_fleets`.
     pub owned_fleets: Vec<u32>,
     pub graphical_culture: Option<String>,
@@ -291,7 +336,7 @@ pub(crate) fn country(id: u32, node: &Node, src: &[u8]) -> RawCountry {
                 .collect()
         })
         .unwrap_or_default();
-    let flags = flags(node, src).map(str::to_owned).collect();
+    let flags = entity_flags(node, src);
     RawCountry {
         id,
         name: node

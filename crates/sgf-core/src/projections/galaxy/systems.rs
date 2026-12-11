@@ -9,6 +9,7 @@ use crate::entity::facts::planet::is_star_class;
 use crate::format::scenario::{FeLinkFlags, FeZone, MarauderRole};
 use crate::projections::galaxy::{SpawnModifier, SpawnScript, display_template};
 use crate::projections::name::NameTemplate;
+use crate::views::Flag;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -136,8 +137,9 @@ pub struct SystemNode {
     #[serde(skip)]
     #[ts(skip)]
     pub effect_blocks: u32,
-    /// Flag names, in file order (e.g. `guardian`, `hostile_system`).
-    pub flags: Vec<String>,
+    /// A save system's flags, in file order (e.g. `guardian`, `hostile_system`); empty for a
+    /// scenario.
+    pub flags: Vec<Flag>,
     /// Owning country id: the owner of the system's `sector`, or else the owner of its first
     /// starbase (marauder systems have a null sector but a marauder starbase). `None` when
     /// neither resolves.
@@ -174,6 +176,16 @@ impl SystemNode {
     /// See [`display_template`].
     pub fn display_name(&self) -> String {
         display_template(&self.name)
+    }
+
+    /// The names of the system's flags, in file order.
+    pub fn flag_names(&self) -> Vec<String> {
+        self.flags.iter().map(|flag| flag.name.clone()).collect()
+    }
+
+    /// Whether the system has the flag `name`.
+    pub fn has_flag(&self, name: &str) -> bool {
+        self.flags.iter().any(|flag| flag.name == name)
     }
 }
 

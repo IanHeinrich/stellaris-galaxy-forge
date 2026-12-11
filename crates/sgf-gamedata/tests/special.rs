@@ -6,6 +6,7 @@ use crate::common;
 use std::sync::LazyLock;
 
 use sgf_core::projections::galaxy::GalaxyGraph;
+use sgf_core::views::{Flag, FlagValue};
 use sgf_gamedata::special::{KIND_ORDER, SpecialKind, SpecialSystems, classify, classify_session};
 
 /// The sample save's galaxy, parsed once for every test in this file.
@@ -111,8 +112,12 @@ fn hidden_content_leaves_a_scripted_system_unique() {
         .expect("a scripted system")
         .id;
     let flags = &mut graph.systems.get_mut(&scripted).unwrap().flags;
-    flags.push("hidden_cutholoid".to_owned());
-    flags.push("horizonsignal_spawn".to_owned());
+    for name in ["hidden_cutholoid", "horizonsignal_spawn"] {
+        flags.push(Flag {
+            name: name.to_owned(),
+            value: FlagValue::Plain { date: 62_808_000 },
+        });
+    }
     let result = classify(&graph, None);
     let system = result.systems.iter().find(|s| s.id == scripted).unwrap();
     assert_eq!(

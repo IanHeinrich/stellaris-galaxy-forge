@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
-import { lanesTo, systemNode } from "../../test/builders";
+import { dayOneFlags, lanesTo, systemNode } from "../../test/builders";
 import { SpatialGrid } from "../spatialGrid";
 import { laneSegments } from "../placement/lanes";
 import { isSpecialSystem } from "./special";
@@ -48,7 +48,7 @@ describe("sweptLanes", () => {
 describe("isSpecialSystem", () => {
   it("flags the systems the Paint a Galaxy and save fields single out, and nothing else", () => {
     expect(isSpecialSystem(systemNode())).toBe(false);
-    expect(isSpecialSystem(systemNode({ flags: ["hostile_system"] }))).toBe(false);
+    expect(isSpecialSystem(systemNode({ flags: dayOneFlags("hostile_system") }))).toBe(false);
     const special: Partial<SystemNode>[] = [
       { initializer: "guardians_init_dragon" },
       { spawn_weight: 10 },
@@ -57,7 +57,7 @@ describe("isSpecialSystem", () => {
       { wormhole_pair: 3 },
       { bypass_ids: [12] },
       { fe_link: { custom: false, id: null, to: [7] } },
-      { flags: ["lcluster_1"] },
+      { flags: dayOneFlags("lcluster_1") },
       {
         fe_zone: {
           direction: "n",

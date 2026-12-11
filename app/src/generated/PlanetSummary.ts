@@ -3,6 +3,7 @@ import type { BodyLayout } from "./BodyLayout";
 import type { BodyRole } from "./BodyRole";
 import type { BodySpawn } from "./BodySpawn";
 import type { DepositCount } from "./DepositCount";
+import type { Flag } from "./Flag";
 import type { NameTemplate } from "./NameTemplate";
 import type { ResourceAmount } from "./ResourceAmount";
 
@@ -68,6 +69,11 @@ permanent_modifiers?: Array<string>,
  * localisation key. `None` for a planet with none, and for a scenario's bodies.
  */
 anomaly?: string, 
+/**
+ * The planet's flags, in file order. `None` for a scenario's bodies, whose flags its
+ * initializer sets as the game rolls them.
+ */
+flags?: Array<Flag>, 
 /**
  * A save's `entity_name`: the model the planet is drawn as, in place of its class's.
  * `None` for a planet with none, and for a scenario's bodies.

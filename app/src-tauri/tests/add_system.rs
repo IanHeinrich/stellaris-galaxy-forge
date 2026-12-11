@@ -458,7 +458,7 @@ fn a_capped_special_layout_the_galaxy_has_is_placed_rolled_again_and_undone() {
     let system = added(&placed).clone();
     assert_eq!(system.initializer, layout);
     assert_eq!(
-        system.flags,
+        system.flag_names(),
         ["wenkwort_system", "natural_spectacle_system"],
         "the layout's star flags"
     );
@@ -514,7 +514,7 @@ fn a_capped_special_layout_the_galaxy_has_is_placed_rolled_again_and_undone() {
     )
     .expect("place Zevox");
     assert_eq!(
-        added_with(&unique, "unique_system_initializer_03").flags,
+        added_with(&unique, "unique_system_initializer_03").flag_names(),
         ["unique_system"],
         "the flag the game's timeline reads"
     );
@@ -538,7 +538,7 @@ fn a_special_system_comes_with_its_anomalies_and_dig_sites_only_when_asked() {
         .unwrap_or_else(|e| panic!("extras {extras}: {e:?}"));
         let system = added_with(&placed, "breachsealer_system");
         assert!(
-            system.flags.iter().any(|f| f == "natural_spectacle_system"),
+            system.has_flag("natural_spectacle_system"),
             "the star flags come whatever extras says: {:?}",
             system.flags
         );

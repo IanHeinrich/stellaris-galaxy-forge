@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag was_recently_targeted_by_voidworms to Red Giant Empire #0
+inverse: RemoveFlag { holder: Country { country: 0 }, name: "was_recently_targeted_by_voidworms" }
+--- before
++++ after
+@@ -393018,6 +393018,11 @@
+ 			preferred_defense_armor=62808000
+ 			preferred_starbase_defense_armor=62808000
+ 			preferred_platform_defense_armor=62808000
++			was_recently_targeted_by_voidworms=
++			{
++				flag_date=62808000
++				flag_days=12600
++			}
+ 		}
+ 		variables=
+ 		{

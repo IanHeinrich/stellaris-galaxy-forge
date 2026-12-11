@@ -3,6 +3,8 @@
 use sgf_core::archive::GalaxySettings;
 use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::{GameSetup, LGate, LGateOutcome};
+use sgf_core::session::Session;
+use sgf_core::views::FlagValue;
 
 use crate::common;
 use common::fixture::PAINTED;
@@ -144,15 +146,26 @@ fn a_scenario_carries_none_of_them() {
 }
 
 #[test]
-fn global_flags_list_the_keys_of_the_flags_block_sorted() {
+fn global_flags_list_the_flags_block_in_file_order_with_their_dates() {
     let session = open_4_5();
     let flags = &session.graph().global_flags;
-    assert!(flags.contains(&"game_started".to_owned()), "{flags:?}");
-    assert!(
-        flags.contains(&"gray_goo_crisis_set".to_owned()),
+    let started = flags.iter().find(|f| f.name == "game_started");
+    assert_eq!(
+        started.map(|f| f.value.clone()),
+        Some(FlagValue::Plain { date: 62_808_000 }),
         "{flags:?}"
     );
-    assert!(flags.is_sorted(), "{flags:?}");
+    let names = global_names(&session);
+    assert!(
+        names.contains(&"gray_goo_crisis_set".to_owned()),
+        "{flags:?}"
+    );
+    assert_eq!(names.last().map(String::as_str), Some("active_gray_goo"));
+}
+
+fn global_names(session: &Session) -> Vec<String> {
+    let flags = &session.graph().global_flags;
+    flags.iter().map(|flag| flag.name.clone()).collect()
 }
 
 #[test]
@@ -163,12 +176,15 @@ fn setting_the_l_gate_outcome_changes_the_global_flags() {
             outcome: LGateOutcome::LDrakes,
         })
         .expect("apply");
-    let flags = session.graph().global_flags.clone();
+    let flags = global_names(&session);
     assert!(flags.contains(&"dragon_season".to_owned()), "{flags:?}");
     assert!(
         !flags.contains(&"gray_goo_crisis_set".to_owned()),
         "{flags:?}"
     );
     assert!(flags.contains(&"game_started".to_owned()), "{flags:?}");
-    assert_eq!(reprojected(&session).global_flags, flags);
+    assert_eq!(
+        reprojected(&session).global_flags,
+        session.graph().global_flags
+    );
 }

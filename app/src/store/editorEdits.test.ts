@@ -33,6 +33,7 @@ const EMPIRE: CountryNode = {
   use_map_color: false,
   flag_icon: null,
   flag_background: null,
+  flags: [],
 };
 
 /** The fixture save opened again with one empire, `EMPIRE`. */

@@ -13,7 +13,7 @@ use crate::format::save::write::flag_colors::{
     FOLLOWS, PRIMARY, SECONDARY, Unreadable, map_colors_on,
 };
 use crate::keys;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{EmpireFlag, Op, OpError, ParseAt, Plan, Planned};
 use crate::session::Session;
 
@@ -52,7 +52,7 @@ pub(crate) fn plan_set(
         plan_meta(plan, &s.doc, flag)?;
     }
     Ok(Planned {
-        description: format!("Set empire {country}'s flag"),
+        description: format!("Set {}'s flag", named_country(&s.graph, country)),
         inverse: Op::SetEmpireFlag { country, flag: old },
     })
 }

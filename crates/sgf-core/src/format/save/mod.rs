@@ -28,10 +28,10 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site, empire_name,
-    event_target, flag, lanes, lgate, map_colors, move_megastructure, move_planet, move_system,
-    nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size, remove_planet,
-    remove_system, rename_planet, rename_system, replace_system, restore, spawned_planet,
-    star_class, swap_system, system_height, wormhole, wormhole_pair,
+    event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
+    move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
+    remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
+    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -42,7 +42,7 @@ use crate::projections::read;
 use crate::scan::{self, Value};
 use crate::session::Session;
 use crate::validate::{self, Issue};
-use crate::views::{Capabilities, DocumentKind, MegastructureAdds, SaveMeta};
+use crate::views::{Capabilities, DocumentKind, FlagLevels, MegastructureAdds, SaveMeta};
 
 pub(crate) struct Save;
 
@@ -208,6 +208,12 @@ impl Format for Save {
             }
             Op::RenameNebula { index, name } => nebula::plan_set_name(plan, s, *index, name),
             Op::SetLGateOutcome { outcome } => lgate::plan_set_outcome(plan, s, *outcome),
+            Op::AddFlag {
+                holder,
+                name,
+                value,
+            } => flags::plan_add(plan, s, *holder, name, value.clone()),
+            Op::RemoveFlag { holder, name } => flags::plan_remove(plan, s, *holder, name),
             Op::SetStarClass {
                 system,
                 class,
@@ -472,6 +478,7 @@ impl Format for Save {
             },
             edit_bodies: true,
             export: true,
+            flags: FlagLevels::ALL,
             ..Capabilities::default()
         }
     }

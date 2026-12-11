@@ -377,7 +377,7 @@ fn classify_one(
         initializer: node.initializer.clone(),
         initializer_known: extra.known,
         source_file: extra.source_file.clone(),
-        flags: node.flags.clone(),
+        flags: node.flag_names(),
         countries,
         label,
         label_is_generated_name,
@@ -443,16 +443,19 @@ fn kinds_of(node: &SystemNode, extra: &Enrichment<'_>, drawn: &HashSet<&str>) ->
 const HOLY_SYSTEM_PREFIX: &str = "holy_system_";
 
 fn matches(node: &SystemNode, extra: &Enrichment<'_>, kind: SpecialKind) -> bool {
-    let has = |flag: &str| node.flags.iter().any(|f| f == flag);
+    let has = |flag: &str| node.has_flag(flag);
     // The save's flags alone: they are ground truth, and game data only adds to them.
-    let flagged = category(None, &node.flags).flagged;
+    let flagged = category(None, &node.flag_names()).flagged;
     match kind {
         SpecialKind::Leviathan => flagged.guardian || extra.leviathan,
         SpecialKind::Enclave => flagged.enclave || extra.enclave,
         SpecialKind::Marauder => flagged.marauder,
         SpecialKind::FallenEmpire => node.initializer.starts_with("fallen_") || extra.fallen_empire,
         SpecialKind::Landmark => flagged.landmark,
-        SpecialKind::HolyWorld => node.flags.iter().any(|f| f.starts_with(HOLY_SYSTEM_PREFIX)),
+        SpecialKind::HolyWorld => node
+            .flags
+            .iter()
+            .any(|f| f.name.starts_with(HOLY_SYSTEM_PREFIX)),
         SpecialKind::Contingency => has("AI_hub"),
         SpecialKind::HorizonSignal => has("horizonsignal_spawn"),
         SpecialKind::Cutholoid => has("hidden_cutholoid"),

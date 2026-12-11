@@ -9,7 +9,7 @@ use crate::format::scenario::{FeLinkFlags, FeZone};
 use crate::ops::OpError;
 use crate::ops::payload::*;
 use crate::projections::galaxy::{LGateOutcome, SpawnScript};
-use crate::views::{DocumentKind, OrbitPlacement};
+use crate::views::{DocumentKind, FlagValue, OrbitPlacement};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, IntoStaticStr, VariantNames)]
 #[ts(export)]
@@ -1015,6 +1015,32 @@ pub enum Op {
     RemoveEventTarget {
         name: String,
     },
+    /// A flag on the galaxy, a save system, body or country: `<name>=<date>` dated the save's
+    /// date, last in the holder's `flags` block. A system, body or country without the block
+    /// gets it where the game writes it, indented as the entity is. A name the holder has
+    /// already, and one that is empty or would not read as one key, are refused; any other
+    /// name is written as given. The inverse is [`Op::RemoveFlag`]. Save documents only.
+    AddFlag {
+        holder: FlagHolder,
+        name: String,
+        /// The value written in place of a plain flag dated today; filled only by the inverse
+        /// of [`Op::RemoveFlag`], so that undoing it writes back a timed flag, or a value of
+        /// another shape, as it stood. An other value that does not read as one value is
+        /// refused.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        value: Option<FlagValue>,
+    },
+    /// Every line of the flag `name` in the holder's `flags` block, plain, timed, a timer past
+    /// its days or a value of any other shape, so a name listed twice loses both lines; a
+    /// system's, body's or country's block goes with its last flag, and the galaxy's stays. A
+    /// flag the holder does not have is refused, and so is a name that is empty or would not
+    /// read as one key. The inverse is the [`Op::AddFlag`] that writes back the value of the
+    /// first line only. Save documents only.
+    RemoveFlag {
+        holder: FlagHolder,
+        name: String,
+    },
     /// A new `megastructures` row of type `spec.kind` in save system `system`, written finished:
     /// at the slot past the highest the table has used, at generation 0, with no
     /// `save_on_death`. With an `owner`, the row names it and its `graphical_culture`, and the
@@ -1259,6 +1285,13 @@ impl Op {
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
             | Self::SetSystemHeights { .. } => OpReach::of(SAVE),
+            // A body's flags stand on its page, which the details hold.
+            Self::AddFlag { holder, .. } | Self::RemoveFlag { holder, .. } => match holder {
+                FlagHolder::Body { .. } => OpReach::of(SAVE).details(InPlace),
+                FlagHolder::Galaxy | FlagHolder::System { .. } | FlagHolder::Country { .. } => {
+                    OpReach::of(SAVE)
+                }
+            },
             Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {

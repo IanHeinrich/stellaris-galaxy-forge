@@ -32,13 +32,26 @@ fn serde_name(value: &impl serde::Serialize) -> String {
     json.trim_matches('"').to_owned()
 }
 
-/// `capabilities` as a TypeScript object literal, one field a line in declaration order.
+/// `capabilities` as a TypeScript object literal, one field a line in declaration order, a
+/// nested object's fields indented under it.
 fn capabilities(capabilities: Capabilities) -> String {
     let json = serde_json::to_string_pretty(&capabilities).expect("serialise the capabilities");
     json.lines()
-        .map(|line| match line.trim_start().strip_prefix('"') {
-            Some(field) => format!("  {},", field.replacen("\":", ":", 1).trim_end_matches(',')),
-            None => line.to_owned(),
+        .map(|line| {
+            let text = line.trim_start();
+            let indent = &line[..line.len() - text.len()];
+            match text.strip_prefix('"') {
+                Some(field) => {
+                    let field = field.replacen("\":", ":", 1);
+                    let field = field.trim_end_matches(',');
+                    match field.ends_with('{') {
+                        true => format!("{indent}{field}"),
+                        false => format!("{indent}{field},"),
+                    }
+                }
+                None if !indent.is_empty() && text.starts_with('}') => format!("{indent}}},"),
+                None => line.to_owned(),
+            }
         })
         .collect::<Vec<_>>()
         .join("\n")

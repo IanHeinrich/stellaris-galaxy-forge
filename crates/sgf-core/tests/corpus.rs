@@ -302,7 +302,8 @@ fn corpus_paint_exports_read_back_and_hold_together() {
             .systems
             .values()
             .filter(|s| {
-                classify(&s.initializer, &s.flags, capitals.contains(&s.id)) == Category::LCluster
+                classify(&s.initializer, &s.flag_names(), capitals.contains(&s.id))
+                    == Category::LCluster
             })
             .map(|s| s.id)
             .collect();

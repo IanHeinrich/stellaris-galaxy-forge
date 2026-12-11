@@ -199,6 +199,22 @@ pub(crate) mod country {
         before: &[keys::SITUATIONS],
         last: true,
     };
+    /// After its `timed_modifier`, else its planet automation settings, and before the
+    /// variables, counters and lists the game writes next.
+    pub(crate) const FLAGS: Place = Place {
+        key: keys::FLAGS,
+        after: &[
+            keys::TIMED_MODIFIER,
+            keys::DEFAULT_PLANET_AUTOMATION_SETTINGS,
+        ],
+        before: &[
+            keys::VARIABLES,
+            keys::NEXT_TRANSPORT_FLEET_NUMBER,
+            keys::TRADE_CONVERSIONS,
+            keys::SENSOR_RANGE_FLEETS,
+        ],
+        last: false,
+    };
     /// After the country's `flags`, before the counters and lists the game writes next.
     pub(crate) const VARIABLES: Place = Place {
         key: keys::VARIABLES,

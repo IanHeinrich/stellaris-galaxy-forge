@@ -1,9 +1,9 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
 use sgf_core::ops::{
-    ClassChange, EmpireFlag, EventTargetOf, MapColorPair, MegastructurePlace, NebulaFootprint,
-    NewBypass, NewMegastructure, NewName, NewPlanet, Op, Parent, PlanetClassRule, SavedEntity,
-    SavedTable, StarBody, SystemHeight,
+    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, MapColorPair, MegastructurePlace,
+    NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op, Parent, PlanetClassRule,
+    SavedEntity, SavedTable, StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
@@ -258,6 +258,15 @@ pub(super) fn examples() -> Vec<Example> {
         }),
         Example::added_event_target(Op::RemoveEventTarget {
             name: ADDED_EVENT_TARGET.to_owned(),
+        }),
+        Example::save(Op::AddFlag {
+            holder: FlagHolder::Body { body: 749 },
+            name: "sgf_example_flag".to_owned(),
+            value: None,
+        }),
+        Example::save(Op::RemoveFlag {
+            holder: FlagHolder::Galaxy,
+            name: "game_started".to_owned(),
         }),
         Example::save_4_5(Op::AddMegastructure {
             system: 1,

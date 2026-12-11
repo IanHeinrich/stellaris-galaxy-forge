@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Removed flag marauder_system from Bir Zun #2
+inverse: AddFlag { holder: System { system: 2 }, name: "marauder_system", value: Some(Plain { date: 62808000 }) }
+
+--- gamestate
++++ gamestate
+@@ -18927,7 +18927,6 @@
+ 		}
+ 		flags=
+ 		{
+-			marauder_system=62808000
+ 			marauder_capital_1=62808000
+ 			marauder_cluster=62808000
+ 			precursor_3=62808000

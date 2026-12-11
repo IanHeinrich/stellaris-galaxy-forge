@@ -1,8 +1,9 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
 expression: value
 ---
-Set empire 0's map colours to green and light_pink
+Set Test Empire #0's map colours to green and light_pink
 inverse: SetEmpireMapColors { country: 0, colors: Some(MapColorPair { border: "intense_red", fill: "light_pink" }) }
 
 --- gamestate

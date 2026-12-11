@@ -157,7 +157,7 @@ fn initializer_row(gd: &GameData, node: &SystemNode, kinds: &[SpecialKind]) -> P
         };
     };
     let placed_by = gd.initializers.ancestors(key);
-    let own = category(Some(init), &node.flags);
+    let own = category(Some(init), &node.flag_names());
     if placed_by
         .iter()
         .any(|by| category(Some(by), &[]).home_start)

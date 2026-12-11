@@ -143,7 +143,7 @@ const ORBIT_AGAIN: &str = "the orbit is worked out again from the coordinate put
 
 /// Ops whose inverse writes other bytes than the op took away, and why. Only these are
 /// checked by what the galaxy and the details read back, without the ids.
-const BYTES_DIFFER: [(&str, &str); 17] = [
+const BYTES_DIFFER: [(&str, &str); 18] = [
     ("RemoveLane", LANE_LAST),
     ("RemoveLanes", LANE_LAST),
     ("IsolateSystem", LANE_LAST),
@@ -155,6 +155,7 @@ const BYTES_DIFFER: [(&str, &str); 17] = [
     ("RemoveSystem", "a system comes back last in the scenario"),
     ("RemoveSystems", "a system comes back last in the scenario"),
     ("RemoveAnomaly", "the body comes back last in the list"),
+    ("RemoveFlag", "a flag comes back last in its block"),
     ("RemoveDeposit", "a deposit comes back under a new id"),
     ("RemoveDigSite", "a site comes back under a new id"),
     (

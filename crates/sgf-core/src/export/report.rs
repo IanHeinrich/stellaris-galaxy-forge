@@ -258,7 +258,7 @@ pub(super) fn categories(graph: &GalaxyGraph) -> BTreeMap<u32, Category> {
         .map(|system| {
             let category = classify(
                 &system.initializer,
-                &system.flags,
+                &system.flag_names(),
                 capitals.contains(&system.id),
             );
             (system.id, category)

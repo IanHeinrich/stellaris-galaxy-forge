@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_switch to the galaxy
+inverse: RemoveFlag { holder: Galaxy, name: "sgf_switch" }
+
+--- gamestate
++++ gamestate
+@@ -1140248,6 +1140248,7 @@
+ 	}
+ 	gray_goo_crisis_set=62808000
+ 	active_gray_goo=62808000
++	sgf_switch=62818656
+ }
+ saved_event_target=
+ {

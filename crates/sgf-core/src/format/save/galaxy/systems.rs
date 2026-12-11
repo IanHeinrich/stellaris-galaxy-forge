@@ -31,7 +31,7 @@ pub(super) fn extract(
         reason,
     };
     let (x, y) = read::coordinate(node, src).map_err(field)?;
-    let flags = read::flags(node, src).map(str::to_owned).collect();
+    let flags = read::entity_flags(node, src);
     let owner = read::scalar_u32(node, keys::SECTOR, src)
         .and_then(|s| sector_owner.get(&s).copied())
         .or_else(|| {
