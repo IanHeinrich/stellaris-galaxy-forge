@@ -32,6 +32,16 @@ pub struct Layer {
     pub replace_paths: Vec<String>,
 }
 
+/// A file [`Layout::winners_in`] finds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Winner {
+    /// Into [`Layout::layers`].
+    pub layer: usize,
+    /// Below the layer root, with forward slashes.
+    pub rel: String,
+    pub path: PathBuf,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Layout {
     pub install: PathBuf,
@@ -122,21 +132,36 @@ impl Layout {
     /// earlier one; a layer whose `replace_path` names a folder discards the files directly
     /// in it from the layers before, not those in its subfolders.
     pub fn files_in(&self, rel_dir: &str) -> Vec<PathBuf> {
+        self.winners_in(rel_dir)
+            .into_iter()
+            .map(|winner| winner.path)
+            .collect()
+    }
+
+    /// [`Self::files_in`], each file with the layer it won from.
+    pub(crate) fn winners_in(&self, rel_dir: &str) -> Vec<Winner> {
         let rel_dir = normalize(rel_dir);
         record(|| format!("{rel_dir}/probe.txt"));
-        let mut winners: BTreeMap<String, PathBuf> = BTreeMap::new();
-        for layer in &self.layers {
+        let mut winners: BTreeMap<String, (usize, PathBuf)> = BTreeMap::new();
+        for (index, layer) in self.layers.iter().enumerate() {
             winners.retain(|rel, _| !replaced(&layer.replace_paths, &rel_dir, rel));
             let dir = rel_dir
                 .split('/')
                 .fold(layer.root.clone(), |p, part| p.join(part));
             for path in txt_files(&dir) {
                 if let Ok(rel) = path.strip_prefix(&dir) {
-                    winners.insert(normalize(&rel.to_string_lossy()), path);
+                    winners.insert(normalize(&rel.to_string_lossy()), (index, path));
                 }
             }
         }
-        winners.into_values().collect()
+        winners
+            .into_iter()
+            .map(|(rel, (layer, path))| Winner {
+                layer,
+                rel: format!("{rel_dir}/{rel}"),
+                path,
+            })
+            .collect()
     }
 
     /// `run`, with a path for each walk through this layout on this thread meanwhile: where a
@@ -349,8 +374,9 @@ fn txt_files(dir: &Path) -> Vec<PathBuf> {
         .sort_by_file_name()
         .into_iter()
         .flatten()
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "txt"))
+        .filter(|e| e.file_type().is_file() || (e.path_is_symlink() && e.path().is_file()))
         .map(|e| e.into_path())
-        .filter(|p| p.is_file() && p.extension().is_some_and(|e| e == "txt"))
         .collect()
 }
 

@@ -79,10 +79,18 @@ fn rebuilding_the_initializers_says_what_a_full_load_says() {
 
     assert_eq!(
         replaced,
-        kinds([RegistryKind::Initializers, RegistryKind::Scripts])
+        kinds([
+            RegistryKind::Initializers,
+            RegistryKind::Scripts,
+            RegistryKind::FlagCatalogue
+        ])
     );
     assert!(!Arc::ptr_eq(&before.initializers, &rebuilt.initializers));
     assert!(!Arc::ptr_eq(&before.scripts, &rebuilt.scripts));
+    assert!(!Arc::ptr_eq(
+        &before.flag_catalogue,
+        &rebuilt.flag_catalogue
+    ));
     assert!(Arc::ptr_eq(&before.colors, &rebuilt.colors));
     assert!(Arc::ptr_eq(&before.deposits, &rebuilt.deposits));
     assert!(Arc::ptr_eq(&before.loc, &rebuilt.loc));

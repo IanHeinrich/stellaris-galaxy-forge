@@ -308,6 +308,11 @@ fn connective(key: &str) -> Option<fn(Vec<Condition>) -> Condition> {
     Some(make)
 }
 
+/// Whether the connective `key` negates its items: `NOT`, `NOR` and `NAND`.
+pub(crate) fn negates(key: &str) -> bool {
+    connective(key).is_some_and(|make| matches!(make(Vec::new()), Condition::Not(_)))
+}
+
 struct Compiler<'a> {
     src: &'a [u8],
     number: &'a dyn Fn(&str) -> Option<f64>,

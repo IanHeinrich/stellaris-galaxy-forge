@@ -6,6 +6,10 @@
 //! keys this needs, so the file is walked as bytes: braces are counted,
 //! `#` comments and quoted strings skipped, `\n` tallied.
 
+use crate::initializers::Initializer;
+use crate::registries::registry::FromDef;
+use crate::scripts::index;
+
 /// Which directory a file came from; it decides what a hit is owned by and
 /// how an event call is described.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,6 +18,40 @@ pub(crate) enum Dir {
     Effects,
     Events,
     OnActions,
+    /// `common/governments`: a civic's or origin's `flags = { … }` lists country flags.
+    Governments,
+    /// `common/inline_scripts`: the whole file is one script, called by its path.
+    InlineScripts,
+    Other,
+}
+
+/// The directories [`index::DIRS`] does not read for references, by what they hold.
+const OTHER_DIRS: [(&str, Dir); 3] = [
+    (<Initializer as FromDef>::DIR, Dir::Initializers),
+    (index::GOVERNMENTS_DIR, Dir::Governments),
+    (index::INLINE_SCRIPTS_DIR, Dir::InlineScripts),
+];
+
+impl Dir {
+    /// The directory of a file by its path below the layer root.
+    pub(crate) fn of(rel: &str) -> Self {
+        let rel = rel.to_ascii_lowercase();
+        let under = |dir: &str| {
+            rel.strip_prefix(dir)
+                .is_some_and(|rest| rest.starts_with('/'))
+        };
+        index::DIRS
+            .iter()
+            .map(|(dir, of, ..)| (*dir, *of))
+            .chain(OTHER_DIRS)
+            .find(|(dir, _)| under(dir))
+            .map_or(Self::Other, |(_, of)| of)
+    }
+
+    /// Whether the whole file is one script, its top-level blocks statements of it.
+    pub(crate) fn whole_file(self) -> bool {
+        self == Self::InlineScripts
+    }
 }
 
 /// Keys that *read* a flag, and so name the system carrying it. Setting a
@@ -86,7 +124,15 @@ pub(crate) struct Scan {
 }
 
 pub(crate) fn scan(src: &[u8], dir: Dir) -> Scan {
-    Walk::new(src, dir).run()
+    let mut refs = Refs {
+        dir,
+        out: Scan::default(),
+        hits: Vec::new(),
+        writes: Vec::new(),
+        calls: Vec::new(),
+    };
+    walk(src, dir, &mut refs);
+    refs.out
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -186,138 +232,187 @@ fn is_delimiter(byte: u8) -> bool {
     )
 }
 
-struct Walk<'a> {
-    lexer: Lexer<'a>,
+/// What one top-level block says of itself, which every scanner names its object by.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Top<'a> {
+    /// The key the block is opened with: `country_event`, `fx_category`.
+    pub key: Option<&'a str>,
+    /// An event's `id`.
+    pub id: Option<&'a str>,
+    /// The block's own `key = …`, as a special project writes its name.
+    pub own_key: Option<&'a str>,
+    /// Byte offset of the block's `{`.
+    pub at: usize,
+    /// The line its key sits on.
+    pub line: u32,
+}
+
+impl<'a> Top<'a> {
+    /// The name the block goes by: an event's id, else its own `key`, else the key it is opened
+    /// with.
+    pub(crate) fn name(&self) -> Option<&'a str> {
+        self.id.or(self.own_key).or(self.key)
+    }
+}
+
+/// What a scanner does at each step of [`walk`]. `frames` holds the key of each open block,
+/// outermost first.
+pub(crate) trait Visit<'a> {
+    /// A block opens with `opener`; `frames` does not hold it yet.
+    fn open(&mut self, _opener: Option<&'a str>, _frames: &[Option<&'a str>]) {}
+    /// The innermost of `frames` closes.
+    fn close(&mut self, _frames: &[Option<&'a str>]) {}
+    fn assign(&mut self, _key: &'a str, _value: &'a str, _line: u32, _frames: &[Option<&'a str>]) {}
+    /// A word that is no key's value: a list item, or a key `=` or `{` has yet to claim.
+    fn bare(&mut self, _word: &'a str, _line: u32, _frames: &[Option<&'a str>]) {}
+    /// A top-level block closed; for a [`Dir::whole_file`] dir, the file ended.
+    fn flush(&mut self, _top: &Top<'a>) {}
+}
+
+/// One pass over `src`: braces counted, `#` comments and quoted strings skipped, each step
+/// told to `visit`.
+pub(crate) fn walk<'a>(src: &'a [u8], dir: Dir, visit: &mut impl Visit<'a>) {
+    let whole = dir.whole_file();
+    let mut lexer = Lexer::new(src);
+    let mut frames: Vec<Option<&'a str>> = Vec::new();
+    let mut last: Option<(&'a str, u32)> = None;
+    let mut key: Option<(&'a str, u32)> = None;
+    let mut top = Top::default();
+    while let Some((tok, line, at)) = lexer.next() {
+        match tok {
+            Tok::Eq => key = last.take(),
+            Tok::Open => {
+                let opener = key.take().or_else(|| last.take());
+                last = None;
+                if frames.is_empty() && !whole {
+                    top = Top {
+                        key: opener.map(|(w, _)| w),
+                        at,
+                        line: opener.map_or(line, |(_, w_line)| w_line),
+                        ..Top::default()
+                    };
+                }
+                let opener = opener.map(|(w, _)| w);
+                visit.open(opener, &frames);
+                frames.push(opener);
+            }
+            Tok::Close => {
+                if !frames.is_empty() {
+                    visit.close(&frames);
+                }
+                frames.pop();
+                last = None;
+                key = None;
+                if frames.is_empty() && !whole {
+                    visit.flush(&top);
+                    top = Top::default();
+                }
+            }
+            Tok::Word(word) => match key.take() {
+                Some((k, k_line)) => {
+                    if frames.len() == 1 && !whole {
+                        match k {
+                            "id" if dir == Dir::Events => {
+                                top.id.get_or_insert(word);
+                            }
+                            "key" => {
+                                top.own_key.get_or_insert(word);
+                            }
+                            _ => {}
+                        }
+                    }
+                    visit.assign(k, word, k_line, &frames);
+                    last = None;
+                }
+                None => {
+                    visit.bare(word, line, &frames);
+                    last = Some((word, line));
+                }
+            },
+            Tok::Other => {
+                last = None;
+                key = None;
+            }
+        }
+    }
+    if whole {
+        visit.flush(&top);
+    }
+}
+
+/// The script index's scan of one file.
+struct Refs {
     dir: Dir,
     out: Scan,
-    /// The key of each open block, outermost first.
-    frames: Vec<Option<&'a str>>,
-    /// The last bare word; a key until `=` or `{` claims it.
-    last: Option<(&'a str, u32)>,
-    /// The key of a `key =` still waiting for its value.
-    key: Option<(&'a str, u32)>,
-    top: String,
-    event_id: Option<String>,
-    /// Where the open depth-0 block starts, and the line its key sits on.
-    top_at: usize,
-    top_line: u32,
     hits: Vec<RawHit>,
     writes: Vec<RawHit>,
     calls: Vec<String>,
 }
 
-impl<'a> Walk<'a> {
-    fn new(src: &'a [u8], dir: Dir) -> Self {
-        Self {
-            lexer: Lexer::new(src),
-            dir,
-            out: Scan::default(),
-            frames: Vec::new(),
-            last: None,
-            key: None,
-            top: String::new(),
-            event_id: None,
-            top_at: 0,
-            top_line: 1,
-            hits: Vec::new(),
-            writes: Vec::new(),
-            calls: Vec::new(),
-        }
-    }
-
-    fn run(mut self) -> Scan {
-        while let Some((tok, line, at)) = self.lexer.next() {
-            match tok {
-                Tok::Eq => self.key = self.last.take(),
-                Tok::Open => self.open(at, line),
-                Tok::Close => self.close(),
-                Tok::Word(w) => self.word(w, line),
-                Tok::Other => {
-                    self.last = None;
-                    self.key = None;
-                }
-            }
-        }
-        self.out
-    }
-
-    fn open(&mut self, at: usize, line: u32) {
-        let opener = self.key.take().or_else(|| self.last.take());
-        self.last = None;
-        if self.frames.is_empty() {
-            self.top = opener.map_or_else(String::new, |(w, _)| w.to_owned());
-            self.top_at = at;
-            self.top_line = opener.map_or(line, |(_, w_line)| w_line);
-            self.event_id = None;
-            self.hits.clear();
-            self.writes.clear();
-            self.calls.clear();
-        }
-        self.frames.push(opener.map(|(w, _)| w));
-    }
-
-    fn close(&mut self) {
-        self.frames.pop();
-        self.last = None;
-        self.key = None;
-        if self.frames.is_empty() {
-            self.flush();
-        }
-    }
-
-    fn word(&mut self, text: &'a str, line: u32) {
-        if let Some((key, key_line)) = self.key.take() {
-            self.assign(key, text, key_line);
-            self.last = None;
-        } else {
-            self.bare(text, line);
-            self.last = Some((text, line));
-        }
-    }
-
-    fn bare(&mut self, text: &str, line: u32) {
-        if let Some(token) = text.strip_prefix("event_target:") {
-            self.hit(EVENT_TARGET, token, line);
-        }
-        if self.dir == Dir::OnActions && self.frames.last().copied().flatten() == Some("events") {
-            self.calls.push(text.to_owned());
-        }
-    }
-
-    fn assign(&mut self, key: &str, value: &'a str, line: u32) {
-        self.class_use(key, value);
+impl<'a> Visit<'a> for Refs {
+    fn assign(&mut self, key: &'a str, value: &'a str, line: u32, frames: &[Option<&'a str>]) {
+        let parent = frames.last().copied().flatten();
+        self.class_use(key, value, parent);
         if let Some(verb) = TRACKED.iter().find(|v| **v == key) {
-            self.hit(verb, value, line);
+            self.hit(verb, value, line, frames);
         }
         if let Some(verb) = GLOBAL_WRITES.iter().find(|v| **v == key)
-            && let Some(write) = self.raw(verb, value, line)
+            && let Some(write) = raw(verb, value, line, frames)
         {
             self.writes.push(write);
         }
         if key == "flag"
-            && let Some(verb) = self
-                .frames
-                .last()
-                .copied()
-                .flatten()
-                .and_then(|parent| TRACKED.iter().find(|v| **v == parent))
+            && let Some(verb) = parent.and_then(|parent| TRACKED.iter().find(|v| **v == parent))
         {
-            self.hit(verb, value, line);
+            self.hit(verb, value, line, frames);
         }
-        if key == "id" {
-            if self.frames.len() == 1 && self.dir == Dir::Events {
-                self.event_id = Some(value.to_owned());
-            } else if self.frames.last().copied().flatten().is_some_and(is_event) {
-                self.calls.push(value.to_owned());
-            }
+        let event_id = frames.len() == 1 && self.dir == Dir::Events;
+        if key == "id" && !event_id && parent.is_some_and(is_event) {
+            self.calls.push(value.to_owned());
         }
-        self.bare(value, line);
+        self.bare(value, line, frames);
     }
 
+    fn bare(&mut self, word: &'a str, line: u32, frames: &[Option<&'a str>]) {
+        if let Some(token) = word.strip_prefix("event_target:") {
+            self.hit(EVENT_TARGET, token, line, frames);
+        }
+        if self.dir == Dir::OnActions && frames.last().copied().flatten() == Some("events") {
+            self.calls.push(word.to_owned());
+        }
+    }
+
+    fn flush(&mut self, top: &Top<'a>) {
+        if let Some(id) = top.id {
+            self.out.events.push(RawEvent {
+                id: id.to_owned(),
+                offset: top.at,
+                line: top.line,
+            });
+        }
+        let owner = top.name().unwrap_or_default();
+        for mut hit in self.hits.drain(..) {
+            hit.owner = owner.to_owned();
+            self.out.hits.push(hit);
+        }
+        for mut write in self.writes.drain(..) {
+            write.owner = owner.to_owned();
+            self.out.global_writes.push(write);
+        }
+        let by = caller(self.dir, owner);
+        for event in self.calls.drain(..) {
+            self.out.fired.push(RawFired {
+                event,
+                by: by.clone(),
+            });
+        }
+    }
+}
+
+impl Refs {
     /// A scripted effect's parameter, `PICTURE` or `CLASS`, is taken by its name: what the
     /// effect does with a class it is passed is not followed.
-    fn class_use(&mut self, key: &str, value: &str) {
-        let parent = self.frames.last().copied().flatten();
+    fn class_use(&mut self, key: &str, value: &str, parent: Option<&str>) {
         let parameter = key.bytes().any(|b| b.is_ascii_uppercase())
             && !key.bytes().any(|b| b.is_ascii_lowercase());
         if (key == "picture" && parent == Some(SET_PLANET_ENTITY))
@@ -332,47 +427,20 @@ impl<'a> Walk<'a> {
         }
     }
 
-    fn hit(&mut self, verb: &'static str, token: &str, line: u32) {
-        if let Some(hit) = self.raw(verb, token, line) {
+    fn hit(&mut self, verb: &'static str, token: &str, line: u32, frames: &[Option<&str>]) {
+        if let Some(hit) = raw(verb, token, line, frames) {
             self.hits.push(hit);
         }
     }
+}
 
-    fn raw(&self, verb: &'static str, token: &str, line: u32) -> Option<RawHit> {
-        (!token.is_empty() && !self.frames.is_empty()).then(|| RawHit {
-            owner: String::new(),
-            verb,
-            token: token.to_owned(),
-            line,
-        })
-    }
-
-    fn flush(&mut self) {
-        let event_id = self.event_id.take();
-        if let Some(id) = event_id.clone() {
-            self.out.events.push(RawEvent {
-                id,
-                offset: self.top_at,
-                line: self.top_line,
-            });
-        }
-        let owner = event_id.unwrap_or_else(|| self.top.clone());
-        for mut hit in self.hits.drain(..) {
-            hit.owner.clone_from(&owner);
-            self.out.hits.push(hit);
-        }
-        for mut write in self.writes.drain(..) {
-            write.owner.clone_from(&owner);
-            self.out.global_writes.push(write);
-        }
-        let by = caller(self.dir, &owner);
-        for event in self.calls.drain(..) {
-            self.out.fired.push(RawFired {
-                event,
-                by: by.clone(),
-            });
-        }
-    }
+fn raw(verb: &'static str, token: &str, line: u32, frames: &[Option<&str>]) -> Option<RawHit> {
+    (!token.is_empty() && !frames.is_empty()).then(|| RawHit {
+        owner: String::new(),
+        verb,
+        token: token.to_owned(),
+        line,
+    })
 }
 
 fn is_event(key: &str) -> bool {
@@ -385,6 +453,7 @@ fn caller(dir: Dir, owner: &str) -> String {
         Dir::Events => format!("from event {owner}"),
         Dir::Effects => format!("from effect {owner}"),
         Dir::Initializers => format!("from initializer {owner}"),
+        Dir::Governments | Dir::InlineScripts | Dir::Other => format!("from {owner}"),
     }
 }
 

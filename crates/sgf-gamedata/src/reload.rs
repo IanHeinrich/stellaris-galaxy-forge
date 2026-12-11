@@ -36,8 +36,8 @@ use crate::registries::{
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
 use crate::{
-    Bypasses, Colors, CountryTypes, DEFINES_DIR, Diagnostic, Flags, GalaxyShapes, GameData,
-    Initializers, Meter, Sprites,
+    Bypasses, Colors, CountryTypes, DEFINES_DIR, Diagnostic, FlagCatalogue, Flags, GalaxyShapes,
+    GameData, Initializers, Meter, Sprites,
 };
 
 /// A registry a watched file can belong to; the others are only rebuilt by
@@ -64,6 +64,10 @@ pub enum RegistryKind {
     /// `gfx/models`, `gfx/worldgfx` and the `.gfx` files of `interface`: the models, the star
     /// lighting and the sprites the textures are drawn from.
     Graphics,
+    /// The flag catalogue, read from every script of `common`, `events` and `map`. No file
+    /// names it: it is reread with the registries whose files it shares, and otherwise at the
+    /// next full load.
+    FlagCatalogue,
 }
 
 const ALL: &[RegistryKind] = &[
@@ -78,12 +82,13 @@ const ALL: &[RegistryKind] = &[
     RegistryKind::Definitions,
     RegistryKind::GalaxyOptions,
     RegistryKind::Graphics,
+    RegistryKind::FlagCatalogue,
 ];
 
 /// The `.txt` directories each registry's loader reads, by path below a layer root.
 const DIRS: &[(&str, RegistryKind)] = &[
     (Initializer::DIR, RegistryKind::Initializers),
-    ("common/inline_scripts", RegistryKind::Definitions),
+    (index::INLINE_SCRIPTS_DIR, RegistryKind::Definitions),
     (index::EFFECTS_DIR, RegistryKind::Scripts),
     (index::EVENTS_DIR, RegistryKind::Scripts),
     (index::ON_ACTIONS_DIR, RegistryKind::Scripts),
@@ -139,6 +144,7 @@ impl RegistryKind {
             Self::Definitions => "definitions",
             Self::GalaxyOptions => "galaxy_options",
             Self::Graphics => "graphics",
+            Self::FlagCatalogue => "flag_catalogue",
         }
     }
 
@@ -174,11 +180,22 @@ impl RegistryKind {
         None
     }
 
-    /// `kinds` plus what they feed: the script index holds the initializer definitions.
+    /// `kinds` plus what they feed: the script index holds the initializer definitions, and
+    /// the flag catalogue reads their scripts. Galaxy Forge saves scenarios into
+    /// `map/setup_scenarios`, so a change there leaves the catalogue to the next full load.
     pub fn closure(kinds: &BTreeSet<Self>) -> BTreeSet<Self> {
         let mut all = kinds.clone();
         if all.contains(&Self::Initializers) {
             all.insert(Self::Scripts);
+        }
+        let scripts = [
+            Self::Initializers,
+            Self::Scripts,
+            Self::CountryTypes,
+            Self::Bypasses,
+        ];
+        if scripts.iter().any(|kind| all.contains(kind)) {
+            all.insert(Self::FlagCatalogue);
         }
         all
     }
@@ -320,13 +337,33 @@ impl GameData {
             );
         }
 
+        if kinds.contains(&RegistryKind::FlagCatalogue) {
+            let built = FlagCatalogue::load(
+                &self.layout,
+                &self.variables,
+                &self.precursors,
+                &mut Meter::silent(),
+            );
+            out.flag_catalogue = kept(
+                RegistryKind::FlagCatalogue,
+                &self.flag_catalogue,
+                built,
+                FlagCatalogue::is_empty,
+                &mut replaced,
+                &mut fresh,
+            );
+        }
+
         if kinds.contains(&RegistryKind::GalaxyOptions) {
             out.galaxy_shapes = Arc::new(GalaxyShapes::load(&self.layout, &mut fresh));
             out.galaxy_sizes = Arc::new(GalaxySizes::load(&self.layout, &mut fresh));
             replaced.insert(RegistryKind::GalaxyOptions);
         }
 
-        if replaced.iter().any(|k| *k != RegistryKind::GalaxyOptions) {
+        if replaced
+            .iter()
+            .any(|k| !matches!(k, RegistryKind::GalaxyOptions | RegistryKind::FlagCatalogue))
+        {
             out.eligibility = Arc::default();
         }
         out.diagnostics
@@ -389,6 +426,7 @@ mod tests {
 
     use super::RegistryKind;
     use crate::LoadOptions;
+    use crate::flag_catalogue;
     use crate::install::layers::Layout;
 
     #[test]
@@ -408,10 +446,22 @@ mod tests {
             gd.eligibility();
         });
         assert!(!walked.is_empty());
+        let catalogue: Vec<String> = flag_catalogue::ROOTS
+            .iter()
+            .map(|root| format!("{root}/probe.txt"))
+            .collect();
         let unread: Vec<&String> = walked
             .iter()
+            .filter(|probe| !catalogue.contains(probe))
             .filter(|probe| RegistryKind::of_relative(&probe.to_ascii_lowercase()).is_none())
             .collect();
         assert!(unread.is_empty(), "no registry for {unread:?}");
+    }
+
+    #[test]
+    fn a_script_no_registry_reads_rebuilds_nothing() {
+        for rel in ["common/technology/x.txt", "common/x.txt", "map/x.txt"] {
+            assert_eq!(RegistryKind::of_relative(rel), None, "{rel}");
+        }
     }
 }
