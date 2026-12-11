@@ -30,11 +30,23 @@ The number keys <kbd>1</kbd> to <kbd>9</kbd> switch the main map layers.
 Turn on Precursors in the Layers menu to see where each precursor's
 anomalies can turn up in a save. Anomalies appear when a science ship
 surveys a planet, so the layer shows the systems that can have them,
-not the planets that will. Each precursor has its own ring colour.
-A system in two precursors' regions shows a split ring, and a system
-in none has a thin grey ring. The menu lists every precursor with its
-number of systems. Click a precursor's row to hide or show its rings. The
-layer needs game data from your Stellaris install.
+not the planets that will.
+
+Each precursor's region has an outline in its own colour. Regions often
+overlap, so where two regions share systems their outlines cross. The
+outlines sit above empire territories and below the hyperlanes and stars.
+
+The menu lists every precursor with its number of systems. Click the eye
+beside a precursor to hide or show its region. Click the rest of the row
+to show that region alone: it is filled and named, and the other regions
+fade to a thin line. Click the row again to show every region.
+
+Zoom in close to see which systems belong to a region. Each system in a
+region gets a ring in that precursor's colour. A system in two regions
+shows a split ring, and a system in none has a thin grey ring. Hover over
+a system to list its precursors.
+
+The layer needs game data from your Stellaris install.
 
 ## Every layer
 

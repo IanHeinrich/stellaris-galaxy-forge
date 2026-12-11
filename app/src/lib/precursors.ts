@@ -59,3 +59,34 @@ export function composePrecursors(
     .filter((region) => region.count > 0);
   return { legend, bySystem, none };
 }
+
+/** Whether two compositions list the same precursors, in the same systems, whatever they are called. */
+export function samePrecursorSystems(a: PrecursorRegions, b: PrecursorRegions): boolean {
+  if (a === b) return true;
+  if (a.legend.length !== b.legend.length || a.bySystem.size !== b.bySystem.size) return false;
+  const sameRegion = (x: PrecursorRegion, y: PrecursorRegion): boolean =>
+    x.key === y.key && x.index === y.index;
+  if (!a.legend.every((region, i) => sameRegion(region, b.legend[i]))) return false;
+  for (const [id, keys] of a.bySystem) {
+    const other = b.bySystem.get(id);
+    if (!other || other.length !== keys.length) return false;
+    if (!keys.every((key, i) => key === other[i])) return false;
+  }
+  return true;
+}
+
+/** Whether two compositions name the same precursors, counts and systems. */
+export function samePrecursors(a: PrecursorRegions, b: PrecursorRegions): boolean {
+  if (a === b) return true;
+  if (a.none !== b.none || !samePrecursorSystems(a, b)) return false;
+  return a.legend.every((region, i) => region.name === b.legend[i].name);
+}
+
+/** Each listed precursor's systems, by its definition index, in legend order. */
+export function precursorGroups(regions: PrecursorRegions): [number, number[]][] {
+  const members = new Map(regions.legend.map((region) => [region.key, [] as number[]]));
+  for (const [id, keys] of regions.bySystem) {
+    for (const key of keys) members.get(key)?.push(id);
+  }
+  return regions.legend.map((region) => [region.index, members.get(region.key) ?? []]);
+}

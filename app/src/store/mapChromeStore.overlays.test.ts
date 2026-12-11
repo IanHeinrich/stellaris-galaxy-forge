@@ -65,6 +65,38 @@ describe("hidden initializers and precursors", () => {
   });
 });
 
+describe("the soloed precursor", () => {
+  it("solos a precursor, swaps to another, and shows them all on a second click", () => {
+    chrome().toggleSoloPrecursor("precursor_1");
+    expect(chrome().soloPrecursor).toBe("precursor_1");
+    chrome().toggleSoloPrecursor("precursor_zroni_1");
+    expect(chrome().soloPrecursor).toBe("precursor_zroni_1");
+    chrome().toggleSoloPrecursor("precursor_zroni_1");
+    expect(chrome().soloPrecursor).toBeNull();
+  });
+
+  it("shows a hidden precursor it solos, and leaves the other eyes alone", () => {
+    chrome().togglePrecursor("precursor_1");
+    chrome().togglePrecursor("precursor_zroni_1");
+    chrome().toggleSoloPrecursor("precursor_1");
+    expect([...chrome().hiddenPrecursors]).toEqual(["precursor_zroni_1"]);
+  });
+
+  it("shows and keeps soloing a soloed precursor that was hidden since", () => {
+    chrome().toggleSoloPrecursor("precursor_1");
+    chrome().togglePrecursor("precursor_1");
+    chrome().toggleSoloPrecursor("precursor_1");
+    expect(chrome().soloPrecursor).toBe("precursor_1");
+    expect(chrome().hiddenPrecursors.has("precursor_1")).toBe(false);
+  });
+
+  it("is dropped by a reset", () => {
+    chrome().toggleSoloPrecursor("precursor_1");
+    chrome().resetLayers();
+    expect(chrome().soloPrecursor).toBeNull();
+  });
+});
+
 describe("hidden initializers", () => {
   it("hides or shows the whole legend", () => {
     chrome().hideAllInitializers(["", "guardian_dragon"]);

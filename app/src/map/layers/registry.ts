@@ -17,6 +17,7 @@ import type { MapLayer } from "./MapLayer";
 import { NebulaeLayer } from "./NebulaeLayer";
 import { OutcomesLayer } from "./OutcomesLayer";
 import { OwnersLayer } from "./OwnersLayer";
+import { PrecursorRingsLayer } from "./PrecursorRingsLayer";
 import { PrecursorsLayer } from "./PrecursorsLayer";
 import { SpawnsLayer } from "./SpawnsLayer";
 import { SpecialLayer } from "./SpecialLayer";
@@ -56,6 +57,12 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
     requires: "empires",
     create: () => new OwnersLayer(new WorkerTerritoryClient()),
   },
+  {
+    id: "precursors",
+    requires: "precursors",
+    requiresGameData: true,
+    create: (_renderer, drawn) => new PrecursorsLayer(drawn, new WorkerTerritoryClient()),
+  },
   { id: "lanes", create: (_renderer, drawn) => new LanesLayer(drawn) },
   { id: "waylines", requires: "waylines", create: (_renderer, drawn) => new WaylinesLayer(drawn) },
   { id: "claims", requires: "create_systems" },
@@ -76,10 +83,10 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
   },
   { id: "classes" },
   {
-    id: "precursors",
+    id: "precursorRings",
+    switched: false,
     requires: "precursors",
-    requiresGameData: true,
-    create: (_renderer, drawn) => new PrecursorsLayer(drawn),
+    create: (_renderer, drawn) => new PrecursorRingsLayer(drawn),
   },
   { id: "issues", create: (_renderer, drawn) => new IssuesLayer(drawn) },
   { id: "watchlist", create: (_renderer, drawn) => new WatchlistLayer(drawn) },

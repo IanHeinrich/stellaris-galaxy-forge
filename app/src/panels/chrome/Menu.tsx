@@ -119,6 +119,11 @@ export function MenuItem({
 /** What the eye shows of what its row names: all of it, some of it, or none. */
 const EYE: Record<Pressed, string> = { true: "◉", mixed: "◐", false: "○" };
 
+/** The eye a row shows: all of what it names on, some of it, or none. */
+export function Eye({ pressed }: { pressed: Pressed }) {
+  return <span className="eye">{EYE[pressed]}</span>;
+}
+
 /** A menu row that switches what it names, with the eye saying how much of it is on. */
 export function EyeRow({
   pressed,
@@ -146,7 +151,7 @@ export function EyeRow({
       title={title}
       onClick={onClick}
     >
-      <span className="eye">{EYE[state]}</span>
+      <Eye pressed={state} />
       {children}
     </button>
   );

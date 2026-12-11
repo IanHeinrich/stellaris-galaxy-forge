@@ -3,17 +3,27 @@ import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { Region } from "../../lib/geometry/polygon";
-import type { TerritoryParams, TerritorySystem } from "../../lib/geometry/territory";
+import { territoryParams, type TerritorySystem } from "../../lib/geometry/territory";
 import type { Banding, BandWidths, Reply, Shape } from "../../lib/geometry/territories";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
 import { ownerTerritoryKind } from "../../lib/ownership";
 import type { Camera } from "../Camera";
-import { mixColor } from "../../lib/visual/color";
 import type { OwnerColors } from "../../lib/visual/ownerColors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
+import {
+  boundsOf,
+  desaturate,
+  fillBand,
+  fillRegion,
+  pointsOf,
+  restrokeStale,
+  strokeInside,
+  strokeUnit,
+  type Stroked,
+} from "./regionPainter";
 
 /**
  * The game's camera distance per unit of map scale: its 35° field of view over a 1440 px tall
@@ -46,19 +56,7 @@ const SEAM_DARKEN = 0.25;
 const EMPHASIS_PX = 3;
 const EMPHASIS_GLOW_PX = 18;
 const EMPHASIS_GLOW_ALPHA = 0.3;
-/** Strokes hold their screen width until a pixel spans this many world units, then stop growing. */
-const STROKE_MAX_UNIT = 2;
-/**
- * The stroke width is snapped to 16 steps a doubling: between steps the bands zoom with the
- * map, and a step of about 4% is too small to see.
- */
-const STROKE_STEPS_PER_OCTAVE = 16;
-/**
- * Restroking every territory of a late-game galaxy costs about 15 ms of tessellation, so it is
- * spread over frames: about 3000 outline points, some 4 ms, a frame.
- */
-const RESTROKE_POINTS_PER_FRAME = 3000;
-interface CountryShape {
+interface CountryShape extends Stroked {
   /** The drawn outline: the country's region with its corners rounded off. */
   outline: Region;
   /** The band, its seam, and the part of the territory inside the band, from the client. */
@@ -69,19 +67,6 @@ interface CountryShape {
   fill: Graphics;
   edge: Graphics;
   emphasis: Graphics;
-  /** The stroke unit the rim and emphasis were last drawn at. */
-  unit: number;
-  /** The outline's bounds in world units: min x, min y, max x, max y. */
-  bounds: number[];
-  /** The outline's and the band's points, every ring counted: what a restroke costs. */
-  points: number;
-}
-
-/** World units per screen pixel for the strokes, capped and snapped. */
-function strokeUnit(camScale: number): number {
-  const wanted = Math.min(STROKE_MAX_UNIT, 1 / camScale);
-  const step = Math.round(Math.log2(wanted) * STROKE_STEPS_PER_OCTAVE);
-  return Math.pow(2, step / STROKE_STEPS_PER_OCTAVE);
 }
 
 /** The border shader's camera-distance factor at `unitsPerPixel`: 0 close up, 1 zoomed out. */
@@ -89,57 +74,9 @@ function cameraFar(unitsPerPixel: number): number {
   return Math.min(1, (CAMERA_DISTANCE_PER_SCALE * unitsPerPixel) / CAMERA_DISTANCE_FULL);
 }
 
-/** Strokes every ring of `region` on its inside: inside each outer ring, outside each hole. */
-function strokeInside(
-  g: Graphics,
-  region: Region,
-  style: { color: number; width: number; alpha?: number },
-): void {
-  for (const [outer] of region) g.poly(outer, true);
-  g.stroke({ ...style, alignment: 1, join: "round" });
-  const holes = region.flatMap((polygon) => polygon.slice(1));
-  if (holes.length === 0) return;
-  for (const hole of holes) g.poly(hole, true);
-  g.stroke({ ...style, alignment: 0, join: "round" });
-}
-
-/** Fills every polygon of `region`, its holes cut out. */
-function fillRegion(g: Graphics, region: Region, style: { color: number; alpha?: number }): void {
-  for (const [outer, ...holes] of region) {
-    g.poly(outer, true).fill(style);
-    if (holes.length === 0) continue;
-    for (const hole of holes) g.poly(hole, true);
-    g.cut();
-  }
-}
-
-/** `color` at `share` of its saturation, its hue and brightness kept. */
-function desaturate(color: number, share: number): number {
-  const value = Math.max((color >> 16) & 0xff, (color >> 8) & 0xff, color & 0xff);
-  return mixColor(color, (value << 16) | (value << 8) | value, 1 - share);
-}
-
-/** The world bounds of every outer ring of `region`: min x, min y, max x, max y. */
-function boundsOf(region: Region): number[] {
-  const bounds = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [outer] of region) {
-    for (const p of outer) {
-      bounds[0] = Math.min(bounds[0], p.x);
-      bounds[1] = Math.min(bounds[1], p.y);
-      bounds[2] = Math.max(bounds[2], p.x);
-      bounds[3] = Math.max(bounds[3], p.y);
-    }
-  }
-  return bounds;
-}
-
 /** Every point of the shape's outline and band: what drawing its edge costs. */
-function pointCount({ outline, band, seam, inner }: Omit<CountryShape, "points">): number {
-  let n = 0;
-  for (const region of [outline, band, seam, inner]) {
-    for (const ring of region.flat()) n += ring.length;
-  }
-  return n;
+function pointCount({ outline, band, seam, inner }: CountryShape): number {
+  return pointsOf(outline, band, seam, inner);
 }
 
 /**
@@ -285,18 +222,6 @@ export class OwnersLayer implements MapLayer {
     this.refreshHidden();
   }
 
-  private params(): TerritoryParams {
-    const border = this.ctx.border;
-    return {
-      radius: border.system_radius,
-      laneHalfWidth: border.hyperlane_thickness / 2,
-      ownerlessRadius: border.ownerless_system_radius,
-      ownerlessLaneThickness: border.ownerless_hyperlane_thickness,
-      reachFactor: border.influence_max_distance_factor,
-      ownerlessReachFactor: border.ownerless_influence_max_distance_factor,
-    };
-  }
-
   /** The composed owners with every system the map is hiding the owner of taken off. */
   private hiddenTakenOff(owners: ReadonlyMap<number, number>): ReadonlyMap<number, number> {
     const hidden = this.ctx.hiddenOwners;
@@ -322,7 +247,8 @@ export class OwnersLayer implements MapLayer {
     this.owners = this.hiddenTakenOff(this.ctx.owners);
     const systems = [...this.ctx.systems.values()].map((s) => this.territorySystem(s));
     this.widths = this.bandWidths();
-    this.client.reset(systems, this.params(), this.ctx.table.keys(), this.widths, this.epoch);
+    const params = territoryParams(this.ctx.border);
+    this.client.reset(systems, params, this.ctx.table.keys(), this.widths, this.epoch);
   }
 
   /**
@@ -330,7 +256,7 @@ export class OwnersLayer implements MapLayer {
    * request for the countries whose band it changed.
    */
   private onReply(reply: Reply): void {
-    if (this.destroyed || reply.epoch < this.epoch) return;
+    if (this.destroyed || reply.epoch < this.epoch || reply.kind === "regions") return;
     if (reply.kind === "band") {
       for (const [id, banding] of reply.bands) this.reband(id, banding);
       return;
@@ -441,9 +367,7 @@ export class OwnersLayer implements MapLayer {
     edge.clear();
     shape.unit = this.unit;
     const color = desaturate(colors.outline, BAND_SATURATION);
-    fillRegion(edge, shape.band, { color, alpha: BAND_ALPHA });
-    const seam = mixColor(color, 0x000000, SEAM_DARKEN);
-    fillRegion(edge, shape.seam, { color: seam, alpha: BAND_ALPHA });
+    fillBand(edge, shape, { color, alpha: BAND_ALPHA, seamDarken: SEAM_DARKEN });
     if (shape.inner.length === 0) return;
     strokeInside(edge, shape.inner, {
       color: colors.fill,
@@ -458,22 +382,13 @@ export class OwnersLayer implements MapLayer {
    * in outline points, because the strokes are tessellated when the frame renders.
    */
   private restrokeTick(): void {
-    let spent = 0;
-    const stale = [...this.shapes].filter(([, shape]) => shape.unit !== this.unit);
-    stale.sort(([, a], [, b]) => Number(this.inView(b)) - Number(this.inView(a)));
-    for (const [id, shape] of stale) {
-      if (spent > 0 && spent + shape.points > RESTROKE_POINTS_PER_FRAME) return;
+    const done = restrokeStale(this.shapes, this.unit, this.view, (id, shape) => {
       this.drawEdge(shape);
       this.drawEmphasis(id, shape);
-      spent += shape.points;
-    }
+    });
+    if (!done) return;
     this.restroking = false;
     Ticker.shared.remove(this.restrokeTick, this);
-  }
-
-  private inView({ bounds }: CountryShape): boolean {
-    const [minX, minY, maxX, maxY] = this.view;
-    return bounds[0] <= maxX && bounds[2] >= minX && bounds[1] <= maxY && bounds[3] >= minY;
   }
 
   /** Clans and fallen empires are marked by their borders while the special layer shows their kind. */

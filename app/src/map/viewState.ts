@@ -175,6 +175,14 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
   follows(useMapChromeStore, [(s) => s.hiddenPrecursors], (_s, view) => view.refreshContext()),
   follows(
     useMapChromeStore,
+    [(s) => s.soloPrecursor],
+    (s, view) => {
+      for (const layer of view.layers) layer.setSoloPrecursor?.(s.soloPrecursor);
+    },
+    "layers",
+  ),
+  follows(
+    useMapChromeStore,
     [(s) => s.highlightInitializer],
     (s, view) => setMatched(view, s.highlightInitializer),
     "bind",

@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from "react";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { SystemNode } from "../generated/SystemNode";
-import { composePrecursors, NO_PRECURSORS, type PrecursorRegions } from "../lib/precursors";
+import {
+  composePrecursors,
+  NO_PRECURSORS,
+  samePrecursors,
+  type PrecursorRegions,
+} from "../lib/precursors";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -25,13 +30,14 @@ function sameInput(a: PrecursorsInput, b: PrecursorsInput): boolean {
 
 /**
  * Each system's precursors, as the stores stand: composed once per change to what it reads and
- * kept by identity while an edit leaves it as it was.
+ * kept by identity while an edit leaves every system's precursors and the legend as they were.
  */
 export function currentPrecursors(): PrecursorRegions {
   const input = inputNow();
   if (composedFrom === null || !sameInput(composedFrom, input)) {
     composedFrom = input;
-    composed = composePrecursors(input.systems, input.precursors);
+    const next = composePrecursors(input.systems, input.precursors);
+    if (!samePrecursors(next, composed)) composed = next;
   }
   return composed;
 }

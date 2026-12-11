@@ -17,12 +17,15 @@ export interface BandWidths {
 
 const NO_BAND: BandWidths = { band: 0, seam: 0 };
 
-/** What the map draws of one country: its outline and band, and each piece scanned for its label. */
-export interface Shape extends Banding {
+/** A region's outline, and each of its pieces scanned for its label. */
+export interface Outline {
   /** The outline, traced from a field smooth enough to need no rounding. */
   outline: Region;
   scans: PieceScan[];
 }
+
+/** What the map draws of one country: its outline and band, and each piece scanned for its label. */
+export interface Shape extends Banding, Outline {}
 
 export type Request =
   | {
@@ -34,12 +37,21 @@ export type Request =
       widths: BandWidths;
     }
   | { kind: "apply"; epoch: number; changed: TerritorySystem[]; removed: number[] }
-  | { kind: "band"; epoch: number; widths: BandWidths };
+  | { kind: "band"; epoch: number; widths: BandWidths }
+  | {
+      kind: "regions";
+      epoch: number;
+      systems: TerritorySystem[];
+      params: TerritoryParams;
+      /** Each group's key and the systems in it. */
+      groups: [number, number[]][];
+    };
 
 export type Reply =
   | { kind: "reset"; epoch: number; shapes: [number, Shape][] }
   | { kind: "apply"; epoch: number; shapes: [number, Shape][]; removed: number[] }
-  | { kind: "band"; epoch: number; bands: [number, Banding][] };
+  | { kind: "band"; epoch: number; bands: [number, Banding][] }
+  | { kind: "regions"; epoch: number; outlines: [number, Outline][] };
 
 /**
  * The territories of one galaxy, kept between edits as an influence field so a delta
@@ -47,12 +59,13 @@ export type Reply =
  * every bordered country's shape; `apply` takes the systems an op changed or removed and
  * answers with the countries whose outline changed and the ones left with none; `band`
  * re-traces only the bands, for new widths, and answers with the countries whose band changed.
+ * `regions` stands apart from the field the others keep: see its own doc.
  */
 export class Territories {
   private field: InfluenceField | null = null;
   private widths: BandWidths = NO_BAND;
   /** Each country's outline as last answered, which a band request leaves as it is. */
-  private regions = new Map<number, Region>();
+  private answered = new Map<number, Region>();
 
   reset(
     systems: Iterable<TerritorySystem>,
@@ -61,7 +74,7 @@ export class Territories {
     widths: BandWidths = NO_BAND,
   ): Map<number, Shape> {
     this.widths = widths;
-    this.regions = new Map();
+    this.answered = new Map();
     this.field = new InfluenceField(params, new Set(bordered), widths.band, widths.seam);
     this.field.reset(systems);
     return this.shapesOf(this.field.drawnOwners()).shapes;
@@ -81,8 +94,30 @@ export class Territories {
     if (!field) return out;
     this.widths = widths;
     for (const owner of field.setBand(widths.band, widths.seam)) {
-      const region = this.regions.get(owner) ?? field.region(owner);
+      const region = this.answered.get(owner) ?? field.region(owner);
       out.set(owner, this.bandingOf(owner, region));
+    }
+    return out;
+  }
+
+  /**
+   * Each group's outline, as if its systems were one country's and every other system were
+   * unowned, so groups that share systems overlap. Each group gets a field of its own, traced and
+   * dropped before the next: a held field for the bench galaxy is about 90 MB.
+   */
+  regions(
+    systems: Iterable<TerritorySystem>,
+    params: TerritoryParams,
+    groups: Iterable<[number, Iterable<number>]>,
+  ): Map<number, Outline> {
+    const all = [...systems];
+    const out = new Map<number, Outline>();
+    for (const [key, ids] of groups) {
+      const members = new Set(ids);
+      const field = new InfluenceField(params, new Set([key]));
+      field.reset(all.map((s) => ({ ...s, owner: members.has(s.id) ? key : null })));
+      const region = field.region(key);
+      if (region.length > 0) out.set(key, { outline: region, scans: scansOf(region) });
     }
     return out;
   }
@@ -101,6 +136,10 @@ export class Territories {
       }
       case "band":
         return { kind: "band", epoch: request.epoch, bands: [...this.band(request.widths)] };
+      case "regions": {
+        const outlines = this.regions(request.systems, request.params, request.groups);
+        return { kind: "regions", epoch: request.epoch, outlines: [...outlines] };
+      }
       default:
         return request satisfies never;
     }
@@ -114,11 +153,14 @@ export class Territories {
       const region = field.region(owner);
       if (region.length === 0) {
         removed.push(owner);
-        this.regions.delete(owner);
+        this.answered.delete(owner);
       } else {
-        this.regions.set(owner, region);
-        const scans = region.map((piece) => scanPiece(piece));
-        shapes.set(owner, { outline: region, scans, ...this.bandingOf(owner, region) });
+        this.answered.set(owner, region);
+        shapes.set(owner, {
+          outline: region,
+          scans: scansOf(region),
+          ...this.bandingOf(owner, region),
+        });
       }
     }
     return { shapes, removed };
@@ -140,4 +182,8 @@ export class Territories {
     if (!this.field) throw new Error("territories asked for a shape before any reset");
     return this.field;
   }
+}
+
+function scansOf(region: Region): PieceScan[] {
+  return region.map((piece) => scanPiece(piece));
 }
