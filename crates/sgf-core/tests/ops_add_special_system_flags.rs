@@ -32,7 +32,10 @@ fn a_unique_system_carries_its_flag_dated_day_one_as_the_games_own_do() {
     let (mut session, at, id) = opened(SAMPLE_4_5);
     let result = session.apply(add(zevox(&at))).expect("add Zevox");
     common::snapshot("add_zevox_4_5", &report(&session, &result));
-    assert_eq!(session.system(id).expect("Zevox").flags, ["unique_system"]);
+    assert_eq!(
+        session.system(id).expect("Zevox").flag_names(),
+        ["unique_system"]
+    );
 
     let saved = text(&session);
     let game_started = saved

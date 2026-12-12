@@ -5,7 +5,7 @@ vi.mock("../api/events");
 
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { SystemNode } from "../generated/SystemNode";
-import { systemNode } from "../test/builders";
+import { dayOneFlags, systemNode } from "../test/builders";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { currentPrecursors, subscribePrecursors } from "./precursors";
@@ -25,7 +25,7 @@ function systemsOf(...systems: SystemNode[]): Map<number, SystemNode> {
 describe("currentPrecursors", () => {
   it("is empty without any precursor definitions", () => {
     useGalaxyStore.setState({
-      systems: systemsOf(systemNode({ id: 1, flags: ["precursor_1"] })),
+      systems: systemsOf(systemNode({ id: 1, flags: dayOneFlags("precursor_1") })),
     });
     const regions = currentPrecursors();
     expect(regions.legend).toEqual([]);
@@ -37,8 +37,8 @@ describe("currentPrecursors", () => {
     useGameDataStore.setState({ precursors: PRECURSOR_DEFS });
     useGalaxyStore.setState({
       systems: systemsOf(
-        systemNode({ id: 1, flags: ["precursor_zroni_1", "precursor_1"] }),
-        systemNode({ id: 2, flags: ["precursor_1"] }),
+        systemNode({ id: 1, flags: dayOneFlags("precursor_zroni_1", "precursor_1") }),
+        systemNode({ id: 2, flags: dayOneFlags("precursor_1") }),
         systemNode({ id: 3, flags: [] }),
       ),
     });
@@ -56,7 +56,7 @@ describe("currentPrecursors", () => {
   it("ignores a flag no definition names, such as precursor_system", () => {
     useGameDataStore.setState({ precursors: PRECURSOR_DEFS });
     useGalaxyStore.setState({
-      systems: systemsOf(systemNode({ id: 1, flags: ["precursor_system"] })),
+      systems: systemsOf(systemNode({ id: 1, flags: dayOneFlags("precursor_system") })),
     });
     const regions = currentPrecursors();
     expect(regions.bySystem.has(1)).toBe(false);

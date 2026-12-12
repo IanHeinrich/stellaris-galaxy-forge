@@ -24,6 +24,7 @@ export const TERRITORY: CountryNode = {
   use_map_color: false,
   flag_icon: null,
   flag_background: null,
+  flags: [],
 };
 
 /** The territory Sol joins: claimed on day one, by a claim this editor cannot judge. */
@@ -40,6 +41,7 @@ export const DAY_ONE_TERRITORY: CountryNode = {
   use_map_color: false,
   flag_icon: null,
   flag_background: null,
+  flags: [],
 };
 
 /**

@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_marker to Xu Nur I #585
+inverse: RemoveFlag { holder: Body { body: 585 }, name: "sgf_marker" }
+
+--- gamestate
++++ gamestate
+@@ -110114,6 +110114,10 @@
+ 			{
+ 			}
+ 			bombardment_damage=0
++			flags=
++			{
++				sgf_marker=62818656
++			}
+ 			entity=2
+ 		}
+ 		586=

@@ -164,6 +164,12 @@ export const SAVE_CAPABILITIES: Capabilities = {
   scripts: false,
   text_file: false,
   export: true,
+  flags: {
+    galaxy: true,
+    system: true,
+    body: true,
+    country: true,
+  },
 };
 
 /** What a static galaxy scenario supports. */
@@ -211,4 +217,10 @@ export const SCENARIO_CAPABILITIES: Capabilities = {
   scripts: true,
   text_file: true,
   export: false,
+  flags: {
+    galaxy: false,
+    system: false,
+    body: false,
+    country: false,
+  },
 };

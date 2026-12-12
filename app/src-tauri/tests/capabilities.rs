@@ -6,7 +6,8 @@ use crate::common::{SAMPLE_45, SCENARIO, open, webview};
 
 const CAPABILITIES_TS: &str = include_str!("../../src/generated/constants.ts");
 
-/// The `export const <name>: Capabilities = { … };` literal in the TS file, as JSON.
+/// The `export const <name>: Capabilities = { … };` literal in the TS file, as JSON: its
+/// keys quoted and the comma after each object's last field dropped.
 fn ts_set(name: &str) -> Value {
     let head = format!("export const {name}: Capabilities = {{");
     let start = CAPABILITIES_TS
@@ -15,25 +16,26 @@ fn ts_set(name: &str) -> Value {
         + head.len();
     let body = &CAPABILITIES_TS[start..];
     let body = &body[..body.find("};").expect("the literal closes")];
-    let body: String = body
-        .lines()
-        .filter(|line| !line.trim_start().starts_with("//"))
-        .collect();
-    let mut set = Map::new();
-    for field in body.split(',').map(str::trim).filter(|f| !f.is_empty()) {
-        let (key, value) = field
-            .split_once(':')
-            .unwrap_or_else(|| panic!("{name}: `{field}` is not `key: value`"));
-        let value = match value.trim() {
-            "true" => Value::Bool(true),
-            "false" => Value::Bool(false),
-            other => match other.strip_prefix('"').and_then(|v| v.strip_suffix('"')) {
-                Some(text) => Value::String(text.to_owned()),
-                None => panic!("{name}.{key}: `{other}` is not a boolean or a string"),
-            },
+    let mut json = String::from("{");
+    for line in body.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with("//") {
+            continue;
+        }
+        let line = match line.split_once(':') {
+            Some((key, value)) => format!("\"{}\":{value}", key.trim()),
+            None => line.to_owned(),
         };
-        set.insert(key.trim().to_owned(), value);
+        if line.starts_with('}') && json.ends_with(',') {
+            json.pop();
+        }
+        json.push_str(&line);
     }
+    if json.ends_with(',') {
+        json.pop();
+    }
+    json.push('}');
+    let set: Map<String, Value> =
+        serde_json::from_str(&json).unwrap_or_else(|e| panic!("{name}: {e} in {json}"));
     Value::Object(set)
 }
 

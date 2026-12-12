@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_story to Voidworms #5
+inverse: RemoveFlag { holder: Country { country: 5 }, name: "sgf_story" }
+
+--- gamestate
++++ gamestate
+@@ -406153,6 +406153,10 @@
+  
+ 			}
+ 		}
++		flags=
++		{
++			sgf_story=62808000
++		}
+ 		trade_conversions=
+ 		{
+ 			energy=0.5

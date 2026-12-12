@@ -10,6 +10,7 @@ use ts_rs::TS;
 pub use crate::entity::facts::planet::BodyRole;
 use crate::ops::BeltSpec;
 use crate::projections::name::NameTemplate;
+use crate::views::Flag;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -738,6 +739,11 @@ pub struct PlanetSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub anomaly: Option<String>,
+    /// The planet's flags, in file order. `None` for a scenario's bodies, whose flags its
+    /// initializer sets as the game rolls them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub flags: Option<Vec<Flag>>,
     /// A save's `entity_name`: the model the planet is drawn as, in place of its class's.
     /// `None` for a planet with none, and for a scenario's bodies.
     #[serde(default, skip_serializing_if = "Option::is_none")]

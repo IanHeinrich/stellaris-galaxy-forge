@@ -370,7 +370,12 @@ pub fn megastructure_fits(
         ),
         AddSpot::Space { .. } => None,
     };
-    let flags = &session.graph().global_flags;
+    let flags: Vec<String> = session
+        .graph()
+        .global_flags
+        .iter()
+        .map(|flag| flag.name.clone())
+        .collect();
     let class = body.map(|b| b.class.as_str());
     let raw = session.details().ok();
     let raw = raw.as_ref().and_then(|details| details.raw(system));
@@ -380,7 +385,7 @@ pub fn megastructure_fits(
         .iter()
         .filter(|def| goes(def, body))
         .map(|def| {
-            let variant = made_at(&gd.megastructures, &def.key, class, flags);
+            let variant = made_at(&gd.megastructures, &def.key, class, &flags);
             let made = gd.megastructures.get(&variant).unwrap_or(def);
             let place = place_at(spot);
             MegastructureFit {

@@ -67,7 +67,7 @@ const L_CLUSTER_MIN_RADIUS = 30;
 export function isLClusterSystem(system: SystemNode): boolean {
   return (
     system.initializer.startsWith(LCLUSTER_PREFIX) ||
-    system.flags.some((f) => f.startsWith(LCLUSTER_PREFIX))
+    system.flags.some((f) => f.name.startsWith(LCLUSTER_PREFIX))
   );
 }
 

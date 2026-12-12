@@ -3,6 +3,8 @@ import type { EmpireFlag } from "./EmpireFlag";
 import type { EventTargetOf } from "./EventTargetOf";
 import type { FeLinkFlags } from "./FeLinkFlags";
 import type { FeZone } from "./FeZone";
+import type { FlagHolder } from "./FlagHolder";
+import type { FlagValue } from "./FlagValue";
 import type { LGateOutcome } from "./LGateOutcome";
 import type { LaneLength } from "./LaneLength";
 import type { LanePair } from "./LanePair";
@@ -46,7 +48,14 @@ custom_name?: boolean, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | 
  * The two ends' points in place of the ones the op picks: what the inverse of
  * [`Op::RemoveWormholePair`] carries, so that the pair comes back where it stood.
  */
-at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | { "type": "SetBodyRing", body: number, ring: boolean, } | { "type": "SetBodyModel", body: number, entity: string | null, } | { "type": "SetBodyClass", body: number, from: PlanetClassRule, to: PlanetClassRule, look?: PlanetLook, } | { "type": "AddBelt", system: number, kind: string, radius: number, } | { "type": "RemoveBelt", system: number, index: number, } | { "type": "SetBeltRadius", system: number, index: number, radius: number, } | { "type": "SetBeltKind", system: number, index: number, kind: string, } | { "type": "SetInnerRadius", system: number, radius: number, } | { "type": "MoveBodyToSystem", body: number, to: number, at?: OrbitPlacement, } | { "type": "RenameBody", body: number, name: NewName, } | { "type": "RemoveColony", body: number, } | { "type": "DeleteBody", body: number, } | { "type": "DeleteMegastructure", megastructure: number, dismantle?: MegastructureDismantle, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "RemoveBody", body: number, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
+at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | { "type": "SetBodyRing", body: number, ring: boolean, } | { "type": "SetBodyModel", body: number, entity: string | null, } | { "type": "SetBodyClass", body: number, from: PlanetClassRule, to: PlanetClassRule, look?: PlanetLook, } | { "type": "AddBelt", system: number, kind: string, radius: number, } | { "type": "RemoveBelt", system: number, index: number, } | { "type": "SetBeltRadius", system: number, index: number, radius: number, } | { "type": "SetBeltKind", system: number, index: number, kind: string, } | { "type": "SetInnerRadius", system: number, radius: number, } | { "type": "MoveBodyToSystem", body: number, to: number, at?: OrbitPlacement, } | { "type": "RenameBody", body: number, name: NewName, } | { "type": "RemoveColony", body: number, } | { "type": "DeleteBody", body: number, } | { "type": "DeleteMegastructure", megastructure: number, dismantle?: MegastructureDismantle, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "RemoveBody", body: number, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddFlag", holder: FlagHolder, name: string, 
+/**
+ * The value written in place of a plain flag dated today; filled only by the inverse
+ * of [`Op::RemoveFlag`], so that undoing it writes back a timed flag, or a value of
+ * another shape, as it stood. An other value that does not read as one value is
+ * refused.
+ */
+value?: FlagValue, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
 /**
  * What the add's construction wrote; filled only by the inverse of
  * [`Op::AddMegastructure`]. Without it, the construction of the add that wrote the

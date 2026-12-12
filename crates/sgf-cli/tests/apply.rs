@@ -178,7 +178,7 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
             ],
             vec![
                 "Renamed Shuckon I #140 to Nova Terra",
-                "Renamed empire 0 to Sgf Dominion",
+                "Renamed Test Empire #0 to Sgf Dominion",
             ],
         ),
         (

@@ -100,7 +100,7 @@ fn player_seat(graph: &GalaxyGraph) -> Option<(u32, PaintSpawnKind)> {
         .countries
         .iter()
         .find(|country| country.id == player)?;
-    let kind = if country.flags.iter().any(|flag| flag == UNE_FLAG) {
+    let kind = if country.flags.iter().any(|flag| flag.name == UNE_FLAG) {
         PaintSpawnKind::Sol
     } else {
         PaintSpawnKind::Preferred

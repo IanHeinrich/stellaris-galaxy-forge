@@ -11,7 +11,7 @@ import { Empty, Section } from "../../parts";
  */
 export function FlagsSection({
   system,
-  flags = system.flags,
+  flags = system.flags.map((f) => f.name),
 }: {
   system: SystemNode;
   flags?: readonly string[];

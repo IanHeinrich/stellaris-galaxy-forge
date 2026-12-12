@@ -723,6 +723,7 @@ impl GameData {
             drawn: self.drawn(&class),
             permanent_modifiers: None,
             anomaly: None,
+            flags: None,
             entity_name: None,
             culture: None,
             spawn: None,
