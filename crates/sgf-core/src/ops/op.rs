@@ -1047,8 +1047,9 @@ pub enum Op {
     /// and for each of `start.event_chains` an `event_chain` record in the country's `events`,
     /// its scope the country alone. What `start.planet` places goes on planet `body`: the dig
     /// site as [`Op::AddDigSite`] writes one, the deposit as [`Op::AddDeposit`] does, the
-    /// anomaly as [`Op::AddAnomaly`] does, found by the country, with `surveyed_by` naming the
-    /// country when the planet names nobody, the `prevent_anomaly` bit of `binary_flags`, and
+    /// anomaly as [`Op::AddAnomaly`] does, found by the country, `surveyed_by` naming the
+    /// country with a site or an anomaly when the planet names nobody, so the game shows the
+    /// site, the `prevent_anomaly` bit of `binary_flags`, and
     /// the flags on the planet, its system and the country, a flag named by a scope ending in
     /// that one's id, all dated the save's date. `precursor` is the key
     /// `common/precursor_civilizations` gives it, the star flag of its region. Refused with

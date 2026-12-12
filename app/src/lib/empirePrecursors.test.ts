@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SYSTEMS } from "../store/fixture";
+import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
 import {
+  chosenPlanet,
+  defaultPlanet,
+  giveBlocked,
   giveLinks,
   heldName,
+  planetOptions,
   precursorOptions,
   regionNearEmpire,
   searchesPrecursors,
@@ -51,11 +56,15 @@ describe("the legend line and the search row", () => {
 
 describe("the precursors on offer", () => {
   it("lists those with a region here, disabling the ones the install can't give", () => {
-    const options = precursorOptions(REGIONS, [
-      { key: "precursor_1", refused: "unwritable" },
-      { key: "precursor_5" },
-      { key: "precursor_zroni_1" },
-    ]);
+    const offers = {
+      offers: [
+        { key: "precursor_1", refused: "unwritable" as const },
+        { key: "precursor_5" },
+        { key: "precursor_zroni_1" },
+      ],
+      taken: [],
+    };
+    const options = precursorOptions(REGIONS, offers, 0, (id) => `Empire ${id}`);
     expect(options.map((o) => [o.name, o.disabledReason])).toEqual([
       ["Vultaum", "Galaxy Forge can't give this precursor yet."],
       ["Cybrex", undefined],
@@ -66,15 +75,114 @@ describe("the precursors on offer", () => {
         { country: 0, held: { kind: "none" } },
         { country: 1, held: { kind: "given", precursor: "precursor_1" } },
       ],
-      options,
+      () => options,
       (id) => `Empire ${id}`,
     );
     expect(links).toEqual([{ country: 0, precursor: "precursor_5", text: "Give Empire 0 Cybrex" }]);
+  });
+
+  it("names who has a precursor only one empire can have, and keeps it for that one", () => {
+    const regions = [
+      { key: "precursor_zroni_1", name: "Zroni", index: 6 },
+      { key: "precursor_baol_1", name: "Baol", index: 5 },
+      { key: "precursor_adakkaria", name: "adAkkaria", index: 8 },
+    ];
+    const read = {
+      offers: regions.map((r) => ({ key: r.key, places: { kind: "marks" as const } })),
+      taken: [
+        { key: "precursor_zroni_1", by: { kind: "given" as const, country: 1 } },
+        { key: "precursor_baol_1", by: { kind: "reserved" as const, country: 2 } },
+        { key: "precursor_adakkaria", by: { kind: "unknown" as const } },
+      ],
+    };
+    const nameOf = (id: number) => ["Player", "United Nations of Earth", "Lost Makers"][id];
+    const lines = (country: number) =>
+      precursorOptions(regions, read, country, nameOf).map((o) => [o.label, o.disabledReason]);
+    expect(lines(0)).toEqual([
+      [
+        "Zroni — United Nations of Earth",
+        "Only one empire can have Zroni, and United Nations of Earth has it.",
+      ],
+      [
+        "Baol — reserved by Lost Makers",
+        "Only one empire can have Baol, and Lost Makers has reserved it.",
+      ],
+      [
+        "adAkkaria — another empire",
+        "Only one empire can have adAkkaria, and another empire has it.",
+      ],
+    ]);
+    expect(lines(2).slice(0, 2)).toEqual([
+      ["Zroni — United Nations of Earth", expect.any(String)],
+      ["Baol — reserved by Lost Makers", undefined],
+    ]);
+    expect(lines(1)[0]).toEqual(["Zroni", undefined]);
+    expect(precursorOptions(regions, read, 0, nameOf)[0].places).toEqual({ kind: "marks" });
   });
 
   it("counts a region as near within five jumps of the empire's systems", () => {
     expect(regionNearEmpire(galaxy(3, "precursor_5"), 7, 0, "precursor_5")).toBe(true);
     expect(regionNearEmpire(galaxy(5, "precursor_5"), 7, 0, "precursor_5")).toBe(false);
     expect(regionNearEmpire(galaxy(3, "precursor_5"), 9, 5, "precursor_5")).toBe(false);
+  });
+});
+
+describe("the Planet row", () => {
+  const planet = (body: number, system: number, more: Partial<PrecursorPlanetChoice> = {}) => ({
+    body,
+    system,
+    name: `Planet ${body}`,
+    class: "pc_barren",
+    class_name: "Barren World",
+    ...more,
+  });
+  const PLANETS: PrecursorPlanetChoice[] = [
+    planet(10, 1, { jumps: 1, refused: { kind: "dig_site", site_type: "site_zroni_1" } }),
+    planet(11, 1, { jumps: 1 }),
+    planet(12, 2, { jumps: 3, refused: { kind: "anomaly", category: "ZRONI_CAT" } }),
+    planet(13, 2, { jumps: 3 }),
+  ];
+
+  it("names each planet, its class and how far it is, and says why one can't take it", () => {
+    expect(planetOptions(PLANETS).map((o) => [o.body, o.label, o.disabledReason])).toEqual([
+      [10, "Planet 10 — Barren World, 1 jump", "Has a dig site already"],
+      [11, "Planet 11 — Barren World, 1 jump", undefined],
+      [12, "Planet 12 — Barren World, 3 jumps", "Has an anomaly already"],
+      [13, "Planet 13 — Barren World, 3 jumps", undefined],
+    ]);
+  });
+
+  it("starts on the first planet that can take it, in the link's system where it has one", () => {
+    expect(defaultPlanet(PLANETS, null)).toBe(11);
+    expect(defaultPlanet(PLANETS, 2)).toBe(13);
+    expect(defaultPlanet(PLANETS, 5)).toBe(11);
+    expect(defaultPlanet([PLANETS[0]], null)).toBeNull();
+  });
+
+  it("keeps the planet picked only while it is listed and free", () => {
+    const read = { kind: "read" as const, planets: PLANETS };
+    expect(chosenPlanet(read, 13, null)).toBe(13);
+    expect(chosenPlanet(read, 12, null)).toBe(11);
+    expect(chosenPlanet(read, 99, 2)).toBe(13);
+    expect(chosenPlanet(null, 13, null)).toBeNull();
+    expect(chosenPlanet({ kind: "failed", message: "x" }, 13, null)).toBeNull();
+  });
+
+  it("says why Give waits", () => {
+    const site = { kind: "dig_site" as const, site_type: "s" };
+    const anomaly = { kind: "anomaly" as const, category: "c" };
+    const read = (planets: PrecursorPlanetChoice[]) => ({ kind: "read" as const, planets });
+    expect(giveBlocked(null, null, "Zroni", site)).toBe("Reading the planets");
+    expect(giveBlocked({ kind: "failed", message: "x" }, null, "Zroni", site)).toBe(
+      "Couldn't read the planets",
+    );
+    expect(giveBlocked(read([]), null, "Zroni", site)).toBe(
+      "No planet in Zroni's systems can take it",
+    );
+    expect(giveBlocked(read([PLANETS[2]]), null, "Jinxon", anomaly)).toBe(
+      "Every planet in Jinxon's systems has an anomaly already",
+    );
+    expect(giveBlocked(read(PLANETS), null, "Zroni", site)).toBe("Choose a planet first");
+    expect(giveBlocked(read(PLANETS), 11, "Zroni", site)).toBeNull();
   });
 });

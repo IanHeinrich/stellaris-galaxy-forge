@@ -15,6 +15,10 @@ surveyed: boolean,
  */
 listed: boolean, 
 /**
+ * The planet in the empire's `surveyed_deposit_holders`.
+ */
+survey_listed: boolean, 
+/**
  * The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
  * the bit was already set.
  */

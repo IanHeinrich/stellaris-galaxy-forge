@@ -129,6 +129,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_galaxy_shapes,
             commands::get_precursors,
             commands::get_empire_precursors,
+            commands::get_precursor_planets,
             commands::add_precursor_op,
             commands::remove_precursor_op,
             commands::get_flag_groups,

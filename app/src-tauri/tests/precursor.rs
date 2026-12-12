@@ -1,12 +1,16 @@
 //! The precursor commands end to end, through the mock runtime, on the real sample saves:
-//! every human empire listed, and the ops built from the install, applied, read back and
-//! undone. How an empire is judged is sgf-gamedata's to test, the ops' refusals the core's.
+//! every human empire listed, the planets a start can go on, and the ops built from the
+//! install, applied, read back and undone. How an empire is judged is sgf-gamedata's to test,
+//! the ops' refusals the core's.
 use serde_json::{Value, json};
 use sgf_app_lib::views::EmpirePrecursors;
 use sgf_core::document::Document;
 use sgf_core::ops::Op;
+use sgf_core::ops::PrecursorPlanetRefusal;
 use sgf_core::views::{EditResult, ErrorKind};
-use sgf_gamedata::empire_precursor::{HeldPrecursor, PrecursorRefusal};
+use sgf_gamedata::empire_precursor::{
+    HeldPrecursor, PrecursorPlaces, PrecursorPlanetChoice, PrecursorRefusal, TakenBy,
+};
 
 use crate::common;
 use common::{SAMPLE_46, SCENARIO, hand_written, invoke, opened};
@@ -29,6 +33,12 @@ fn without_game_data_the_player_is_listed_unread_and_no_op_is_built() {
     )
     .expect_err("no game data");
     assert_eq!(refused.kind, ErrorKind::Op);
+    invoke::<Vec<PrecursorPlanetChoice>>(
+        &w,
+        "get_precursor_planets",
+        json!({ "country": read.empires[0].country, "precursor": "precursor_zroni_1" }),
+    )
+    .expect_err("no game data");
 }
 
 #[test]
@@ -148,5 +158,77 @@ fn an_intro_the_ops_cannot_write_is_offered_as_unwritable() {
     assert_eq!(
         refused,
         [("precursor_fx", Some(PrecursorRefusal::Unwritable))]
+    );
+}
+
+fn zroni_planets(
+    w: &tauri::WebviewWindow<tauri::test::MockRuntime>,
+    country: u32,
+) -> Vec<PrecursorPlanetChoice> {
+    invoke(
+        w,
+        "get_precursor_planets",
+        json!({ "country": country, "precursor": "precursor_zroni_1" }),
+    )
+    .expect("the planets")
+}
+
+#[test]
+fn a_precursor_placing_a_dig_site_is_given_on_a_planet_of_its_region() {
+    let Some((w, _)) = common::with_game_data(SAMPLE_46) else {
+        return;
+    };
+    let read = precursors(&w);
+    let country = read.empires[0].country;
+    let zroni = read
+        .offers
+        .iter()
+        .find(|offer| offer.key == "precursor_zroni_1")
+        .expect("the install defines Zroni");
+    assert_eq!(
+        zroni.places,
+        Some(PrecursorPlaces::DigSite {
+            site_type: "zroni_digsite_1".to_owned()
+        })
+    );
+    let taken_zroni = |read: &EmpirePrecursors| {
+        let taken = read.taken.iter();
+        taken
+            .filter(|taken| taken.key == "precursor_zroni_1")
+            .map(|taken| taken.by)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(taken_zroni(&read), []);
+
+    let planets = zroni_planets(&w, country);
+    let planet = planets
+        .iter()
+        .find(|planet| planet.refused.is_none())
+        .expect("a free planet of the Zroni region");
+    let add: Op = invoke(
+        &w,
+        "add_precursor_op",
+        json!({ "country": country, "precursor": "precursor_zroni_1", "body": planet.body }),
+    )
+    .expect("an add");
+    invoke::<EditResult>(&w, "apply_op", json!({ "op": add })).expect("applied");
+
+    let after = precursors(&w);
+    assert_eq!(
+        after.empires[0].held,
+        HeldPrecursor::Given {
+            precursor: "precursor_zroni_1".to_owned()
+        }
+    );
+    assert_eq!(taken_zroni(&after), [TakenBy::Given { country }]);
+    let refused = zroni_planets(&w, country)
+        .into_iter()
+        .find(|listed| listed.body == planet.body)
+        .and_then(|listed| listed.refused);
+    assert_eq!(
+        refused,
+        Some(PrecursorPlanetRefusal::DigSite {
+            site_type: "zroni_digsite_1".to_owned()
+        })
     );
 }

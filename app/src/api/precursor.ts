@@ -5,6 +5,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { Op } from "../generated/Op";
+import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
 
 /**
  * What the open save's human empires hold of the install's precursors, and which precursors the
@@ -15,11 +16,26 @@ export function getEmpirePrecursors(): Promise<EmpirePrecursors> {
 }
 
 /**
- * The op that gives country `country` precursor `precursor`, for `applyOp`. See
- * `add_precursor_op` for what it refuses.
+ * The planets precursor `precursor`'s start can go on for country `country`, nearest its capital
+ * first, each with why the give would refuse it. See `get_precursor_planets`.
  */
-export function addPrecursorOp(country: number, precursor: string): Promise<Op> {
-  return invoke<Op>("add_precursor_op", { country, precursor });
+export function getPrecursorPlanets(
+  country: number,
+  precursor: string,
+): Promise<PrecursorPlanetChoice[]> {
+  return invoke<PrecursorPlanetChoice[]>("get_precursor_planets", { country, precursor });
+}
+
+/**
+ * The op that gives country `country` precursor `precursor`, what its start places going on
+ * planet `body`, for `applyOp`. See `add_precursor_op` for what it refuses.
+ */
+export function addPrecursorOp(
+  country: number,
+  precursor: string,
+  body: number | null = null,
+): Promise<Op> {
+  return invoke<Op>("add_precursor_op", { country, precursor, body });
 }
 
 /**
