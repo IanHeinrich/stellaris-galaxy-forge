@@ -82,6 +82,25 @@ pub(crate) fn add_flags(
     write_flags(edit, &lines, place)
 }
 
+/// Give the entity `edit` holds the flags `flags`, each with its value, after its last flag,
+/// writing its `flags` block where `place` says when it has none.
+pub(crate) fn add_values(
+    edit: &mut Edit,
+    flags: &[(&str, FlagValue)],
+    place: &Place,
+) -> Result<(), OpError> {
+    let lines: Vec<NewFlag> = flags
+        .iter()
+        .map(|(name, value)| NewFlag::of(name, value.clone()))
+        .collect();
+    write_flags(edit, &lines, place)
+}
+
+/// Flag `name` holding `value`, as a statement written where one indented `indent` stands.
+pub(crate) fn flag_text(name: &str, value: FlagValue, indent: &[u8]) -> String {
+    NewFlag::of(name, value).text(indent)
+}
+
 /// One flag to write: a `name=<date>` line, or a timer's block.
 enum NewFlag<'a> {
     Line(String),

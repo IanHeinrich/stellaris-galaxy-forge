@@ -7,6 +7,7 @@ use sgf_core::session::Session;
 use sgf_core::views::FlagValue;
 
 use crate::common;
+use common::edit::{insert_after, open_4_5_edited};
 use common::fixture::PAINTED;
 use common::{open, open_3_4, open_4_5, reprojected};
 
@@ -32,6 +33,20 @@ fn the_4_4_sample_carries_its_setup_screen_and_player_country() {
             resource_abundance: Some(2.0),
         })
     );
+    assert_eq!(g.player_country, Some(0));
+    assert_eq!(g.player_countries, [0]);
+}
+
+/// The second player's entry the multiplayer test writes after the 4.5 sample's own.
+const SECOND_PLAYER: &str = "\t{\n\t\tname=\"Kel\"\n\t\tcountry=1\n\t}\n";
+
+#[test]
+fn a_multiplayer_save_lists_every_player_country_in_order() {
+    let session = open_4_5_edited(|text| {
+        insert_after(text, &["\nplayer=", "\t\tcountry=0\n\t}\n"], SECOND_PLAYER)
+    });
+    let g = session.graph();
+    assert_eq!(g.player_countries, [0, 1]);
     assert_eq!(g.player_country, Some(0));
 }
 
@@ -140,6 +155,7 @@ fn a_scenario_carries_none_of_them() {
     assert_eq!(session.graph().setup, None);
     assert_eq!(session.graph().settings, None);
     assert_eq!(session.graph().player_country, None);
+    assert!(session.graph().player_countries.is_empty());
     assert_eq!(session.resource_abundance(), None);
     assert!(!session.graph().kaleidoscope);
     assert!(session.graph().global_flags.is_empty());

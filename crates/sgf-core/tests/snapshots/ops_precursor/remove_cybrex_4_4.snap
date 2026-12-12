@@ -1,0 +1,76 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the precursor_5 precursor from empire #0
+inverse: AddPrecursor { country: 0, precursor: "precursor_5", name: None, body: None, start: PrecursorStart { country_flags: ["cybrex_intro"], global_flags: [], event_chains: ["cybrex_chain"], progress_flags: ["cybrex_1"] }, held: PrecursorMarks { country_flags: ["vultaum_intro", "yuht_intro", "first_league_intro", "irassian_intro", "cybrex_intro", "lost_makers_precursor_1_selected", "lost_makers_precursor_2_selected", "lost_makers_precursor_3_selected", "lost_makers_precursor_4_selected", "lost_makers_precursor_5_selected", "vultaum_2", "irassians_1"], event_chains: ["vultaum_chain", "yuht_chain", "first_league_chain", "irassian_chain", "cybrex_chain"] }, restore: Some(PrecursorRemoved { country_flags: [PlacedFlag { flag: Flag { name: "cybrex_intro", value: Plain { date: 62853840 } }, index: 12 }], global_flags: [], event_chains: [PlacedRecord { text: "event_chain=\n\t\t\t{\n\t\t\t\tevent_chain=\"cybrex_chain\"\n\t\t\t\tscope=\n\t\t\t\t{\n\t\t\t\t\ttype=country\n\t\t\t\t\tid=0\n\t\t\t\t\topener_id=4294967295\n\t\t\t\t\trandom={ 0 1881478531 }\n\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\troot=\n\t\t\t\t\t{\n\t\t\t\t\t\ttype=ship\n\t\t\t\t\t\tid=1\n\t\t\t\t\t\topener_id=4294967295\n\t\t\t\t\t\trandom={ 0 1881478531 }\n\t\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\t\tfrom=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\ttype=planet\n\t\t\t\t\t\t\tid=212\n\t\t\t\t\t\t\topener_id=4294967295\n\t\t\t\t\t\t\trandom={ 0 3221745046 }\n\t\t\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tfrom=\n\t\t\t\t\t{\n\t\t\t\t\t\ttype=planet\n\t\t\t\t\t\tid=212\n\t\t\t\t\t\topener_id=4294967295\n\t\t\t\t\t\trandom={ 0 3221745046 }\n\t\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\t}\n\t\t\t\t\tprev=\n\t\t\t\t\t{\n\t\t\t\t\t\ttype=ship\n\t\t\t\t\t\tid=1\n\t\t\t\t\t\topener_id=4294967295\n\t\t\t\t\t\trandom={ 0 1881478531 }\n\t\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\t\tfrom=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\ttype=planet\n\t\t\t\t\t\t\tid=212\n\t\t\t\t\t\t\topener_id=4294967295\n\t\t\t\t\t\t\trandom={ 0 3221745046 }\n\t\t\t\t\t\t\trandom_allowed=yes\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}", index: 0 }] }) }
+
+--- gamestate
++++ gamestate
+@@ -531950,58 +531950,6 @@
+ 		{
+ 			event_chain=
+ 			{
+-				event_chain="cybrex_chain"
+-				scope=
+-				{
+-					type=country
+-					id=0
+-					opener_id=4294967295
+-					random={ 0 1881478531 }
+-					random_allowed=yes
+-					root=
+-					{
+-						type=ship
+-						id=1
+-						opener_id=4294967295
+-						random={ 0 1881478531 }
+-						random_allowed=yes
+-						from=
+-						{
+-							type=planet
+-							id=212
+-							opener_id=4294967295
+-							random={ 0 3221745046 }
+-							random_allowed=yes
+-						}
+-					}
+-					from=
+-					{
+-						type=planet
+-						id=212
+-						opener_id=4294967295
+-						random={ 0 3221745046 }
+-						random_allowed=yes
+-					}
+-					prev=
+-					{
+-						type=ship
+-						id=1
+-						opener_id=4294967295
+-						random={ 0 1881478531 }
+-						random_allowed=yes
+-						from=
+-						{
+-							type=planet
+-							id=212
+-							opener_id=4294967295
+-							random={ 0 3221745046 }
+-							random_allowed=yes
+-						}
+-					}
+-				}
+-			}
+-			event_chain=
+-			{
+ 				event_chain="survey_habitable_worlds_chain"
+ 				scope=
+ 				{
+@@ -537152,7 +537100,6 @@
+ 			scientist_level_up=62831040
+ 			commander_level_up=62836080
+ 			mineral_storage_1000=62841120
+-			cybrex_intro=62853840
+ 			first_precursor=62854080
+ 			StoryFirst=62854560
+ 			first_alien_life=62854560

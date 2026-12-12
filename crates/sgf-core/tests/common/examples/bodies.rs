@@ -7,6 +7,8 @@ use sgf_core::ops::{
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
+use super::precursors::{add_vultaum, remove_vultaum};
+
 use super::{
     ADDED_BODY, ADDED_EVENT_TARGET, ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring,
     chors_ring_removal, meissa_v, sol_habitat, sol_shipyard,
@@ -268,6 +270,8 @@ pub(super) fn examples() -> Vec<Example> {
             holder: FlagHolder::Galaxy,
             name: "game_started".to_owned(),
         }),
+        Example::save_4_6(add_vultaum()),
+        Example::added_precursor(remove_vultaum()),
         Example::save_4_5(Op::AddMegastructure {
             system: 1,
             spec: NewMegastructure {

@@ -13,6 +13,7 @@ use sgf_core::prepare::RowSystems;
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::EditResult;
+use sgf_gamedata::empire_precursor::{EmpirePrecursor, PrecursorOffer};
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::special::SpecialSystem;
 use ts_rs::TS;
@@ -186,4 +187,15 @@ pub struct DocumentChanged {
     pub path: String,
     pub change: DocumentChange,
     pub dirty: bool,
+}
+
+/// What the save's human empires hold of the install's precursors, and which precursors the
+/// install's intros can give one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EmpirePrecursors {
+    /// Each human empire, in the order the save lists its players; empty for a scenario.
+    pub empires: Vec<EmpirePrecursor>,
+    /// Every precursor the install defines, in definition order; empty without game data.
+    pub offers: Vec<PrecursorOffer>,
 }

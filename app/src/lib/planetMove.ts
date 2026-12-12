@@ -161,13 +161,16 @@ export function jumpsText(jumps: number): string {
   return counted(jumps, "jump");
 }
 
-/** How many hyperlane jumps each system reachable from `from` is away, `from` itself at 0. */
+/**
+ * How many hyperlane jumps each system reachable from `from` is away, `from` itself at 0; from
+ * several systems, the jumps from the nearest of them.
+ */
 export function jumpsFrom(
   systems: ReadonlyMap<number, { lanes: readonly Pick<Lane, "to">[] }>,
-  from: number,
+  from: number | readonly number[],
 ): Map<number, number> {
-  const jumps = new Map([[from, 0]]);
-  let ring = [from];
+  let ring = typeof from === "number" ? [from] : [...from];
+  const jumps = new Map(ring.map((id) => [id, 0]));
   for (let step = 1; ring.length > 0; step++) {
     const next: number[] = [];
     for (const id of ring) {

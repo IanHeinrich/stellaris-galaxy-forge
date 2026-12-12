@@ -1197,6 +1197,69 @@ for planets or deposits.
 - The 4.5 sample rolled the Gray Tempest, and its two flags close the
   block. The 4.4 sample has L-Gates and none of the outcome flags.
 
+## Precursor intros
+
+- A precursor's intro is the event `on_survey_planet`'s `random_events`
+  may fire whose trigger tests the precursor's region flag:
+  `precursor.1`, `.500`, `.1000`, `.1500` and `.2000` for the Vultaum,
+  Yuht, First League, Irassian and Cybrex, and `ancrel.2000`,
+  `ancrel.1`, `cstorms.100` and `cstorms.200` for the other four.
+- Each of the five classic intros, fired from the console on a 4.6.2
+  day-one save, wrote the same shape on the empire:
+  - the country flag `<x>_intro`, dated the save's date;
+  - an `event_chain` record in the country's `events`, with
+    `event_chain="<x>_chain"` and a `scope` naming the country
+    (`type=country`, even where the script begins the chain on ROOT,
+    the ship), with `root`, `from` and `prev` naming the ship and the
+    planet surveyed;
+  - two `delayed_event`s, `story.5` in 30 days and `tutorial.1337` in 5,
+    and the artifacts the option grants.
+
+  None of the five sets a global flag.
+- A chain record whose scope is the country alone is written as the 4.4
+  sample's `survey_habitable_worlds_chain`:
+
+  ```
+  event_chain=
+  {
+  \tevent_chain="vultaum_chain"
+  \tscope=
+  \t{
+  \t\ttype=country
+  \t\tid=0
+  \t\topener_id=4294967295
+  \t\trandom={ 0 2696463898 }
+  \t\trandom_allowed=yes
+  \t}
+  }
+  ```
+
+  A chain that has gone on carries `counter={ <name>=<n> }` after its
+  scope, and a completed one leaves `completed_event_chain="<x>_chain"`
+  in `events`. The records come after the special projects and before
+  the completed chains.
+- An empire that already has a precursor holds an intro flag, a chain
+  record or completed chain, or, for a Lost Makers origin, the
+  `lost_makers_<region flag>_selected` its intro's trigger asks for.
+- A chain's progress shows first in the country flags its events set,
+  and only later in its counter: `precursor.1505` sets `irassians_1`
+  before the Irassian counter rises. The flags are read from the events
+  whose `event_chain` names the chain, and the events those fire, so
+  they need not share the intro flag's stem (`irassians_1`,
+  `league_world_found`). An empire holding one counts as having a
+  precursor.
+- `AddPrecursor` writes the intro flags, the intro's global flags and a
+  chain record scoped to the country alone. It leaves out the delayed
+  events, the artifacts and anything aimed at the ship or the planet.
+  Whether a chain begun this way runs as one the survey began is not
+  yet checked in game. Undoing `RemovePrecursor` writes back the flags
+  and the record as the save held them, `root`, `from` and `prev`
+  included, in the places they stood.
+- No sample save writes an empty `events` on one line (`events={ }`):
+  4.4 to 4.6 write `events=` with the braces on lines of their own, and
+  3.4 writes `events={` with the closing brace on its own line. A record
+  written into a one-line block opens it onto lines of its own.
+
 ## Saved event targets
 
 - `save_global_event_target_as = name` in a script becomes a top-level

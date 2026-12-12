@@ -1,0 +1,36 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the Vultaum precursor to Red Giant Empire #0
+inverse: RemovePrecursor { country: 0, precursor: "precursor_1", name: Some("Vultaum"), body: None, start: PrecursorStart { country_flags: ["vultaum_intro"], global_flags: [], event_chains: ["vultaum_chain"], progress_flags: ["vultaum_1", "vultaum_2", "vultaum_3"] }, held: PrecursorMarks { country_flags: ["vultaum_intro", "yuht_intro", "first_league_intro", "irassian_intro", "cybrex_intro", "lost_makers_precursor_1_selected", "lost_makers_precursor_2_selected", "lost_makers_precursor_3_selected", "lost_makers_precursor_4_selected", "lost_makers_precursor_5_selected", "vultaum_2", "irassians_1"], event_chains: ["vultaum_chain", "yuht_chain", "first_league_chain", "irassian_chain", "cybrex_chain"] } }
+
+--- gamestate
++++ gamestate
+@@ -392706,6 +392706,18 @@
+ 		}
+ 		events=
+ 		{
++			event_chain=
++			{
++				event_chain="vultaum_chain"
++				scope=
++				{
++					type=country
++					id=0
++					opener_id=4294967295
++					random={ 0 2696463898 }
++					random_allowed=yes
++				}
++			}
+ 		}
+ 		terra_incognita=
+ 		{
+@@ -393023,6 +393035,7 @@
+ 			preferred_defense_armor=62808000
+ 			preferred_starbase_defense_armor=62808000
+ 			preferred_platform_defense_armor=62808000
++			vultaum_intro=62808000
+ 		}
+ 		variables=
+ 		{

@@ -88,6 +88,8 @@ pub struct EventLoc {
     /// Byte offset of the block's `{`, the statement [`ParsedScript::at`] finds.
     pub offset: usize,
     pub line: u32,
+    /// The event chain its `event_chain` names it a step of.
+    pub chain: Option<String>,
 }
 
 /// One script file's bytes and CST, parsed once and shared by everyone who
@@ -322,6 +324,18 @@ impl ScriptIndex {
         self.events.get(id)
     }
 
+    /// The ids of the events that name `chain` as the chain they are a step of, in id order.
+    pub fn events_in_chain(&self, chain: &str) -> Vec<&str> {
+        let mut ids: Vec<&str> = self
+            .events
+            .iter()
+            .filter(|(_, event)| event.chain.as_deref() == Some(chain))
+            .map(|(id, _)| id.as_str())
+            .collect();
+        ids.sort_unstable();
+        ids
+    }
+
     /// `file` read and parsed, at most once per index: a claim walk reaches
     /// the same event file from many systems and shares these bytes.
     pub fn parsed(&self, file: &Path) -> Option<Arc<ParsedScript>> {
@@ -495,6 +509,7 @@ impl ScriptIndex {
                     file: file.to_path_buf(),
                     offset: event.offset,
                     line: event.line,
+                    chain: event.chain,
                 },
             );
         }

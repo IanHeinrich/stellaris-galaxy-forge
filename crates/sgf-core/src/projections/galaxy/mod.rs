@@ -105,6 +105,9 @@ pub struct Galaxy {
     /// The `country` of the first `player` entry; `None` for a scenario or a save with
     /// none.
     pub player_country: Option<u32>,
+    /// The `country` of every `player` entry, in the order the save lists them: each human
+    /// empire of a multiplayer save. Empty for a scenario or a save with none.
+    pub player_countries: Vec<u32>,
     /// What day-one's L-Cluster roll landed on; `None` when the galaxy has no L-Gate, or
     /// for a scenario.
     pub lgate: Option<LGate>,

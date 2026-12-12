@@ -70,6 +70,7 @@ save_keys! {
     COSMIC_STORM_SPAWN_COOLDOWN_SCALE = "cosmic_storm_spawn_cooldown_scale",
     COUNCIL_POSITIONS = "council_positions",
     COUNT = "count",
+    COUNTER = "counter",
     COUNTRY = "country",
     CRISES = "crises",
     CRISIS_TYPE = "crisis_type",
@@ -97,6 +98,7 @@ save_keys! {
     ENTITY_NAME = "entity_name",
     ENTITY_PLANET_CLASS = "entity_planet_class",
     EVENTS = "events",
+    EVENT_CHAIN = "event_chain",
     EXCAVATOR_FLEET = "excavator_fleet",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
     FILE = "file",
@@ -163,6 +165,7 @@ save_keys! {
     NATURAL_WORMHOLES = "natural_wormholes",
     NEBULA = "nebula",
     NEBULA_NAMES = "nebula_names",
+    NEXT_SPECIAL_PROJECT_ID = "next_special_project_id",
     NEXT_TRANSPORT_FLEET_NUMBER = "next_transport_fleet_number",
     NUM_ADVANCED_EMPIRES = "num_advanced_empires",
     NUM_EMPIRES = "num_empires",
@@ -207,7 +210,9 @@ save_keys! {
     QUEUES = "queues",
     QUEUE_MGR = "queue_mgr",
     RADIUS = "radius",
+    RANDOM = "random",
     RANDOMIZED = "randomized",
+    RANDOM_ALLOWED = "random_allowed",
     RANDOM_NAME_DATABASE = "random_name_database",
     RELATION = "relation",
     RELATIONS_MANAGER = "relations_manager",
@@ -220,6 +225,7 @@ save_keys! {
     SAVE_ON_DEATH = "save_on_death",
     SCALE = "scale",
     SCALING = "scaling",
+    SCOPE = "scope",
     SECTOR = "sector",
     SECTORS = "sectors",
     SENSOR_RANGE_FLEETS = "sensor_range_fleets",
@@ -299,7 +305,10 @@ pub(crate) const OPTIONAL: &[&str] = &[
     // Written once something has happened to write them for, which nothing has in the 4.6
     // sample, saved on day one.
     ANOMALIES,
+    COUNTER,
     DESIGNATION,
+    EVENT_CHAIN,
+    NEXT_SPECIAL_PROJECT_ID,
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
@@ -309,6 +318,9 @@ pub(crate) const OPTIONAL: &[&str] = &[
     SAVE_ON_DEATH,
 ];
 
+/// Written in a country's `events` once one of its event chains completes, which no sample
+/// save's has.
+pub(crate) const COMPLETED_EVENT_CHAIN: &str = "completed_event_chain";
 /// Written on a system while an empire claims it, which no sample save's system is.
 pub(crate) const CLAIMS: &str = "claims";
 /// Written on a system holding an astral rift, which no sample save's system holds.

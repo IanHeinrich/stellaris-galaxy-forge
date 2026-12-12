@@ -9,6 +9,7 @@ import { renumberedId, renumberedIds, renumberedLane, type Renumbering } from ".
 import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
 import type { EditorState } from "./editorStore";
+import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { linked, useGalaxyStore } from "./galaxyStore";
@@ -68,6 +69,7 @@ export function editPipeline(
     const touched = touchedSystems(result);
     useScriptsStore.getState().invalidate([...touched]);
     useEntityStore.getState().noteEdit(result);
+    useEmpirePrecursorStore.getState().noteEdit(result);
     const before = get().selection;
     const pairs = renumbering(result.delta);
     if (pairs.length > 0) followRenumbering(pairs);

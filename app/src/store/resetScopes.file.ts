@@ -4,6 +4,7 @@ import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
 import { forgetReclassify } from "./editorEdits";
 import { useFlagPickerStore } from "./flagPickerStore";
+import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
@@ -41,6 +42,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => usePlanetMoveStore.getState().reset(),
   () => useMegastructureAddStore.getState().cancel(),
   () => useEntityStore.getState().clear(),
+  () => useEmpirePrecursorStore.getState().clear(),
   () => useGeneratorStore.getState().clearPicks(),
   () => useSpecialPickerStore.getState().close(),
   () => useStarBuilderStore.getState().close(),

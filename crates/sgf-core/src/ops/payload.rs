@@ -8,7 +8,7 @@ use ts_rs::TS;
 use crate::ops::Op;
 use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::NameTemplate;
-use crate::views::OrbitPlacement;
+use crate::views::{Flag, OrbitPlacement};
 
 /// One star body's new planet class in [`Op::SetStarClass`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -832,6 +832,61 @@ impl FlagHolder {
             Self::Country { country } => Some(EventTargetOf::Country { country }),
         }
     }
+}
+
+/// What a precursor's intro event leaves on an empire and the galaxy when a survey fires it,
+/// as sgf-gamedata reads it from the install: what [`Op::AddPrecursor`] writes and
+/// [`Op::RemovePrecursor`] takes out.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorStart {
+    /// The country flags the intro sets on the empire, `vultaum_intro`.
+    pub country_flags: Vec<String>,
+    /// The global flags it sets.
+    #[serde(default)]
+    pub global_flags: Vec<String>,
+    /// The event chains it begins for the empire, `vultaum_chain`.
+    pub event_chains: Vec<String>,
+    /// The country flags the chain's later events set as it goes on, `vultaum_1`.
+    #[serde(default)]
+    pub progress_flags: Vec<String>,
+}
+
+/// What shows an empire already has a precursor, any of the install's: the flags and chains
+/// every intro writes, and the flags an origin that picks a precursor before the survey sets.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorMarks {
+    pub country_flags: Vec<String>,
+    /// Begun or completed.
+    pub event_chains: Vec<String>,
+}
+
+/// What [`Op::RemovePrecursor`] took out, as the save held it, for the [`Op::AddPrecursor`]
+/// that is its inverse to write back in the same places.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorRemoved {
+    pub country_flags: Vec<PlacedFlag>,
+    pub global_flags: Vec<Flag>,
+    pub event_chains: Vec<PlacedRecord>,
+}
+
+/// A country flag with its value, and its place among the block's flags before it went.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PlacedFlag {
+    pub flag: Flag,
+    pub index: u32,
+}
+
+/// An `event_chain` record's text as the save wrote it, from its key to its closing brace,
+/// and its place among the statements of the country's `events` before it went.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PlacedRecord {
+    pub text: String,
+    pub index: u32,
 }
 
 /// One lane's new length in [`Op::SetLaneLengths`].

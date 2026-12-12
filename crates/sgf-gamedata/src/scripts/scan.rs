@@ -102,6 +102,8 @@ pub(crate) struct RawEvent {
     /// Byte offset of the block's `{`.
     pub offset: usize,
     pub line: u32,
+    /// The event chain its `event_chain` names it a step of.
+    pub chain: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -241,6 +243,8 @@ pub(crate) struct Top<'a> {
     pub id: Option<&'a str>,
     /// The block's own `key = …`, as a special project writes its name.
     pub own_key: Option<&'a str>,
+    /// An event's `event_chain`.
+    pub chain: Option<&'a str>,
     /// Byte offset of the block's `{`.
     pub at: usize,
     /// The line its key sits on.
@@ -318,6 +322,9 @@ pub(crate) fn walk<'a>(src: &'a [u8], dir: Dir, visit: &mut impl Visit<'a>) {
                             "key" => {
                                 top.own_key.get_or_insert(word);
                             }
+                            "event_chain" if dir == Dir::Events => {
+                                top.chain.get_or_insert(word);
+                            }
                             _ => {}
                         }
                     }
@@ -366,6 +373,14 @@ impl<'a> Visit<'a> for Refs {
         {
             self.hit(verb, value, line, frames);
         }
+        // A weight of 0 is the chance that nothing fires.
+        if self.dir == Dir::OnActions
+            && parent == Some("random_events")
+            && key.parse::<f64>().is_ok()
+            && value != "0"
+        {
+            self.calls.push(value.to_owned());
+        }
         let event_id = frames.len() == 1 && self.dir == Dir::Events;
         if key == "id" && !event_id && parent.is_some_and(is_event) {
             self.calls.push(value.to_owned());
@@ -388,6 +403,7 @@ impl<'a> Visit<'a> for Refs {
                 id: id.to_owned(),
                 offset: top.at,
                 line: top.line,
+                chain: top.chain.map(str::to_owned),
             });
         }
         let owner = top.name().unwrap_or_default();
@@ -567,5 +583,29 @@ mod tests {
         let scanned = scan(on_action.as_bytes(), Dir::OnActions);
         assert_eq!(scanned.fired[0].event, "fx.1");
         assert_eq!(scanned.fired[0].by, "on_game_start");
+    }
+
+    #[test]
+    fn an_on_action_s_random_events_are_what_it_fires_and_a_weight_of_nothing_is_not() {
+        let on_action =
+            "on_survey_planet = {\n\trandom_events = {\n\t\t100 = 0\n\t\t6 = fx.1\n\t}\n}\n";
+        let scanned = scan(on_action.as_bytes(), Dir::OnActions);
+        let fired: Vec<(&str, &str)> = scanned
+            .fired
+            .iter()
+            .map(|f| (f.event.as_str(), f.by.as_str()))
+            .collect();
+        assert_eq!(fired, [("fx.1", "on_survey_planet")]);
+    }
+
+    #[test]
+    fn an_event_names_the_chain_it_is_a_step_of() {
+        let src = "namespace = fx\nship_event = {\n\tid = fx.1\n\tevent_chain = \"fx_chain\"\n\timmediate = { begin_event_chain = { event_chain = other_chain } }\n}\nship_event = {\n\tid = fx.2\n}\n";
+        let chains: Vec<Option<String>> = scan(src.as_bytes(), Dir::Events)
+            .events
+            .into_iter()
+            .map(|event| event.chain)
+            .collect();
+        assert_eq!(chains, [Some("fx_chain".to_owned()), None]);
     }
 }
