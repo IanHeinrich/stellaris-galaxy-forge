@@ -324,6 +324,16 @@ pub enum OpError {
     NoPrecursorRegion(String),
     #[error("{0}'s intro places nothing on a planet, so it takes no planet")]
     PrecursorPlacesNothing(String),
+    #[error("{0}'s intro places its start on a planet, so it needs one")]
+    PrecursorNeedsPlanet(String),
+    /// `held` names the holder, as "Red Giant Empire #0's", "reserved by Red Giant Empire #0"
+    /// or "taken".
+    #[error("{precursor} is already {held}, and only one empire of a galaxy can have it")]
+    PrecursorTaken {
+        precursor: String,
+        holder: PrecursorTaker,
+        held: String,
+    },
     #[error("{0} is only an inverse: undo writes it back")]
     InverseOnly(&'static str),
     #[error("{op} is not supported for a {kind} document")]
@@ -466,6 +476,8 @@ impl OpError {
             | Self::PrecursorProgressed { .. }
             | Self::NoPrecursorRegion { .. }
             | Self::PrecursorPlacesNothing { .. }
+            | Self::PrecursorNeedsPlanet { .. }
+            | Self::PrecursorTaken { .. }
             | Self::InverseOnly { .. }
             | Self::Unsupported { .. } => ErrorKind::Op,
         }
@@ -647,6 +659,18 @@ impl fmt::Display for PrecursorMark {
             Self::CompletedChain(chain) => write!(f, "the completed event chain {chain}"),
         }
     }
+}
+
+/// Who has a precursor whose global flag, which keeps it to one empire of a galaxy, the
+/// galaxy holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrecursorTaker {
+    /// The empire holding its intro flag.
+    Given(u32),
+    /// The empire whose origin chose it before the survey, which the intro still goes to.
+    Reserved(u32),
+    /// No empire shows it.
+    Unknown,
 }
 
 /// The edit [`OpError::MegastructureKept`] turns away from a megastructure.

@@ -77,6 +77,21 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<
     })
 }
 
+/// The last deposit of type `kind` planet `planet` lists, when it lists one.
+pub(crate) fn last_of_kind(
+    doc: &Document,
+    planet: u32,
+    kind: &str,
+) -> Result<Option<u32>, OpError> {
+    let (_, facts) = planet_facts(doc, planet)?;
+    for &id in facts.deposits.iter().rev() {
+        if held(doc, id).is_ok_and(|held| held.kind == kind) {
+            return Ok(Some(id));
+        }
+    }
+    Ok(None)
+}
+
 /// A deposit type as the game names one: `d_minerals_3`.
 pub(crate) fn check_deposit_kind(kind: &str) -> Result<(), OpError> {
     check_text("a deposit type", kind, Form::Bare)

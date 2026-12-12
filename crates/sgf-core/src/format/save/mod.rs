@@ -231,6 +231,7 @@ impl Format for Save {
                     body: *body,
                     start,
                     held,
+                    marked: None,
                 };
                 precursor::plan_add(plan, s, &given, restore.as_ref())
             }
@@ -241,6 +242,7 @@ impl Format for Save {
                 body,
                 start,
                 held,
+                marked,
             } => {
                 let given = precursor::Precursor {
                     country: *country,
@@ -249,6 +251,7 @@ impl Format for Save {
                     body: *body,
                     start,
                     held,
+                    marked: *marked,
                 };
                 precursor::plan_remove(plan, s, &given)
             }

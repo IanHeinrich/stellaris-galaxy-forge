@@ -13,6 +13,8 @@ pub struct DigSiteTypeDef {
     /// Each `stage`'s `difficulty`, in order, one slot per stage; a `{ min max }` range as its
     /// midpoint, rounded, and `None` for one that cannot be read.
     pub difficulties: Vec<Option<i32>>,
+    /// Each `stage`'s `event`, which fires when the stage is done, in order.
+    pub stage_events: Vec<String>,
     /// It has an `on_create` effect, which only the game's own creation of a site runs.
     pub on_create: bool,
     /// Its `weight` can come out above zero for some planet. The survey roll (`ancrel.9999`)
@@ -36,6 +38,12 @@ impl FromDef for DigSiteTypeDef {
                     def.range_in(stage, "difficulty")
                         .map(|range| range.midpoint().round() as i32)
                 })
+                .collect(),
+            stage_events: def
+                .node
+                .find_all("stage", src)
+                .filter_map(|stage| stage.find("event", src)?.scalar_str(src))
+                .map(str::to_owned)
                 .collect(),
             on_create: def.node.find("on_create", src).is_some(),
             rolled: Weight::read(&def.node, "weight", def, 0.0)

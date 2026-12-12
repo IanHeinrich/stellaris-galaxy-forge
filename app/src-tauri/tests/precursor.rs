@@ -1,15 +1,19 @@
 //! The precursor commands end to end, through the mock runtime, on the real sample saves:
-//! every human empire listed, and the ops built from the install, applied, read back and
-//! undone. How an empire is judged is sgf-gamedata's to test, the ops' refusals the core's.
+//! every human empire listed, the planets a start can go on, and the ops built from the
+//! install, applied, read back and undone. How an empire is judged is sgf-gamedata's to test,
+//! the ops' refusals the core's.
 use serde_json::{Value, json};
 use sgf_app_lib::views::EmpirePrecursors;
 use sgf_core::document::Document;
 use sgf_core::ops::Op;
+use sgf_core::ops::PrecursorPlanetRefusal;
 use sgf_core::views::{EditResult, ErrorKind};
-use sgf_gamedata::empire_precursor::{HeldPrecursor, PrecursorRefusal};
+use sgf_gamedata::empire_precursor::{
+    HeldPrecursor, PrecursorPlaces, PrecursorPlanetChoice, PrecursorRefusal, TakenBy,
+};
 
 use crate::common;
-use common::{SAMPLE_46, SCENARIO, invoke, opened};
+use common::{SAMPLE_46, SCENARIO, hand_written, invoke, opened};
 
 fn precursors(w: &tauri::WebviewWindow<tauri::test::MockRuntime>) -> EmpirePrecursors {
     invoke(w, "get_empire_precursors", json!({})).expect("empire precursors")
@@ -29,6 +33,12 @@ fn without_game_data_the_player_is_listed_unread_and_no_op_is_built() {
     )
     .expect_err("no game data");
     assert_eq!(refused.kind, ErrorKind::Op);
+    invoke::<Vec<PrecursorPlanetChoice>>(
+        &w,
+        "get_precursor_planets",
+        json!({ "country": read.empires[0].country, "precursor": "precursor_zroni_1" }),
+    )
+    .expect_err("no game data");
 }
 
 #[test]
@@ -69,12 +79,15 @@ fn a_precursor_is_given_read_back_and_undone() {
         .find(|offer| offer.key == "precursor_1")
         .expect("the install defines Vultaum");
     assert_eq!(vultaum.refused, None);
-    assert!(
-        read.offers
-            .iter()
-            .any(|offer| offer.refused == Some(PrecursorRefusal::Unwritable)),
-        "{read:?}"
-    );
+    for four in [
+        "precursor_baol_1",
+        "precursor_zroni_1",
+        "precursor_inetian",
+        "precursor_adakkaria",
+    ] {
+        let offer = read.offers.iter().find(|offer| offer.key == four);
+        assert_eq!(offer.map(|offer| offer.refused), Some(None), "{four}");
+    }
 
     let add: Op = invoke(
         &w,
@@ -107,4 +120,115 @@ fn a_precursor_is_given_read_back_and_undone() {
     assert_eq!(precursors(&w).empires[0].held, given);
     invoke::<Value>(&w, "undo", json!({})).expect("undo the add");
     assert_eq!(precursors(&w).empires[0].held, HeldPrecursor::None);
+}
+
+/// An install of one precursor whose intro does what the ops cannot write.
+const UNWRITABLE: [(&str, &str); 3] = [
+    (
+        "common/precursor_civilizations/fx.txt",
+        "precursor_fx = {\n}\n",
+    ),
+    (
+        "common/on_actions/fx.txt",
+        "on_survey_planet = {\n\trandom_events = {\n\t\t6 = fx.1\n\t}\n}\n",
+    ),
+    (
+        "events/fx.txt",
+        "namespace = fx\nship_event = {\n\tid = fx.1\n\tis_triggered_only = yes\n\ttrigger = { solar_system = { has_star_flag = precursor_fx } }\n\timmediate = { owner = { add_modifier = { modifier = fx } } }\n}\n",
+    ),
+];
+
+#[test]
+fn an_intro_the_ops_cannot_write_is_offered_as_unwritable() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let install = hand_written(dir.path(), &UNWRITABLE);
+    let w = opened(SAMPLE_46);
+    invoke::<Value>(
+        &w,
+        "load_game_data",
+        json!({ "installPath": install, "mods": false }),
+    )
+    .unwrap_or_else(|e| panic!("load game data: {}", e.message));
+    let read = precursors(&w);
+    let refused: Vec<_> = read
+        .offers
+        .iter()
+        .map(|offer| (offer.key.as_str(), offer.refused))
+        .collect();
+    assert_eq!(
+        refused,
+        [("precursor_fx", Some(PrecursorRefusal::Unwritable))]
+    );
+}
+
+fn zroni_planets(
+    w: &tauri::WebviewWindow<tauri::test::MockRuntime>,
+    country: u32,
+) -> Vec<PrecursorPlanetChoice> {
+    invoke(
+        w,
+        "get_precursor_planets",
+        json!({ "country": country, "precursor": "precursor_zroni_1" }),
+    )
+    .expect("the planets")
+}
+
+#[test]
+fn a_precursor_placing_a_dig_site_is_given_on_a_planet_of_its_region() {
+    let Some((w, _)) = common::with_game_data(SAMPLE_46) else {
+        return;
+    };
+    let read = precursors(&w);
+    let country = read.empires[0].country;
+    let zroni = read
+        .offers
+        .iter()
+        .find(|offer| offer.key == "precursor_zroni_1")
+        .expect("the install defines Zroni");
+    assert_eq!(
+        zroni.places,
+        Some(PrecursorPlaces::DigSite {
+            site_type: "zroni_digsite_1".to_owned()
+        })
+    );
+    let taken_zroni = |read: &EmpirePrecursors| {
+        let taken = read.taken.iter();
+        taken
+            .filter(|taken| taken.key == "precursor_zroni_1")
+            .map(|taken| taken.by)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(taken_zroni(&read), []);
+
+    let planets = zroni_planets(&w, country);
+    let planet = planets
+        .iter()
+        .find(|planet| planet.refused.is_none())
+        .expect("a free planet of the Zroni region");
+    let add: Op = invoke(
+        &w,
+        "add_precursor_op",
+        json!({ "country": country, "precursor": "precursor_zroni_1", "body": planet.body }),
+    )
+    .expect("an add");
+    invoke::<EditResult>(&w, "apply_op", json!({ "op": add })).expect("applied");
+
+    let after = precursors(&w);
+    assert_eq!(
+        after.empires[0].held,
+        HeldPrecursor::Given {
+            precursor: "precursor_zroni_1".to_owned()
+        }
+    );
+    assert_eq!(taken_zroni(&after), [TakenBy::Given { country }]);
+    let refused = zroni_planets(&w, country)
+        .into_iter()
+        .find(|listed| listed.body == planet.body)
+        .and_then(|listed| listed.refused);
+    assert_eq!(
+        refused,
+        Some(PrecursorPlanetRefusal::DigSite {
+            site_type: "zroni_digsite_1".to_owned()
+        })
+    );
 }

@@ -2,18 +2,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EmpirePrecursors } from "../../../generated/EmpirePrecursors";
 import type { HeldPrecursor } from "../../../generated/HeldPrecursor";
+import type { PrecursorPlanetChoice } from "../../../generated/PrecursorPlanetChoice";
+import type { TakenPrecursor } from "../../../generated/TakenPrecursor";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { OPEN_RESULT, SYSTEMS } from "../../../store/fixture";
-import { countryNode } from "../../../test/builders";
+import { editResult, OPEN_RESULT, SYSTEMS } from "../../../store/fixture";
+import { countryNode, name } from "../../../test/builders";
 
 vi.mock("../../../api/ipc");
 vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
-import { OTHER_REASON, PROGRESSED_REASON } from "../../../lib/empirePrecursors";
+import {
+  OTHER_REASON,
+  placeHint,
+  PLANETS_FAILED,
+  PROGRESSED_REASON,
+  READING_PLANETS,
+} from "../../../lib/empirePrecursors";
 import { bindStores } from "../../../store/bindStores";
-import { useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
+import { planetsKey, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
@@ -28,6 +36,11 @@ import { CountryView } from "./CountryView";
 bindStores();
 
 const EMPIRE = countryNode();
+const OTHER = countryNode({
+  id: 8,
+  name: name("NAME_Other_Empire"),
+  name_key: "NAME_Other_Empire",
+});
 const PAGE: Entry = { ref: { kind: "country", id: EMPIRE.id }, label: "Test Empire" };
 
 const flagged = (system: SystemNode, name: string): SystemNode => ({
@@ -57,7 +70,36 @@ function readAs(held: HeldPrecursor, country = EMPIRE.id): EmpirePrecursors {
       { key: "precursor_5" },
       { key: "precursor_zroni_1", refused: "unwritable" },
     ],
+    taken: [],
   };
+}
+
+/** Zroni given on a planet, as Galaxy Forge gives the four kept to one empire. */
+function readZroni(held: HeldPrecursor, taken: TakenPrecursor[] = []): EmpirePrecursors {
+  return {
+    empires: [{ country: EMPIRE.id, held }],
+    offers: [
+      { key: "precursor_1" },
+      { key: "precursor_5" },
+      { key: "precursor_zroni_1", places: { kind: "dig_site", site_type: "site_zroni_1" } },
+    ],
+    taken,
+  };
+}
+
+const planet = (body: number, system: number, more: Partial<PrecursorPlanetChoice> = {}) => ({
+  body,
+  system,
+  name: `Planet ${body}`,
+  class: "pc_barren",
+  class_name: "Barren World",
+  jumps: system,
+  ...more,
+});
+
+function zroniPlanets(planets: PrecursorPlanetChoice[]): void {
+  const key = planetsKey(EMPIRE.id, "precursor_zroni_1");
+  useEmpirePrecursorStore.setState({ planets: new Map([[key, { kind: "read", planets }]]) });
 }
 
 function page(read: EmpirePrecursors): string {
@@ -73,7 +115,7 @@ beforeEach(async () => {
   resetStores();
   armSession();
   useGameDataStore.setState({ status: "ready", precursors: DEFS });
-  await openWith(OPEN_RESULT, { galaxy: { systems: MAPPED, countries: [EMPIRE] } });
+  await openWith(OPEN_RESULT, { galaxy: { systems: MAPPED, countries: [EMPIRE, OTHER] } });
 });
 
 describe("the empire page's Precursor block", () => {
@@ -99,7 +141,7 @@ describe("the empire page's Precursor block", () => {
     mockedIpc.addPrecursorOp.mockResolvedValue(add as never);
     drawnField(PickerField, "Precursor").onPick("precursor_1");
     await until(() => expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(add));
-    expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_1");
+    expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_1", null);
 
     const html = page(readAs({ kind: "given", precursor: "precursor_1" }));
     expect(html).toContain('aria-label="Precursor: Vultaum"');
@@ -143,9 +185,119 @@ describe("the empire page's Precursor block", () => {
     mockedIpc.addPrecursorOp.mockResolvedValue({ type: "AddPrecursor" } as never);
     drawnButton("Give Vultaum").onClick();
     await until(() =>
-      expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_1"),
+      expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_1", null),
     );
     expect(useEmpirePrecursorStore.getState().focus).toBeNull();
+  });
+
+  it("names the empire that has a precursor only one can have, and disables it", () => {
+    const given: TakenPrecursor = { key: "precursor_zroni_1", by: { kind: "given", country: 8 } };
+    page(readZroni({ kind: "none" }, [given]));
+    const zroni = drawnField(PickerField, "Precursor").items.at(-1);
+    expect(zroni?.label).toBe("Zroni — Other Empire");
+    expect(zroni?.disabledReason).toBe("Only one empire can have Zroni, and Other Empire has it.");
+
+    const reserved = { key: "precursor_zroni_1", by: { kind: "reserved" as const, country: 7 } };
+    page(readZroni({ kind: "none" }, [reserved]));
+    const mine = drawnField(PickerField, "Precursor").items.at(-1);
+    expect(mine?.label).toBe("Zroni — reserved by Test Empire");
+    expect(mine?.disabledReason).toBeUndefined();
+  });
+
+  it("waits on a planet for a precursor that needs one, nearest first, refused ones disabled", async () => {
+    page(readZroni({ kind: "given", precursor: "precursor_1" }));
+    drawnField(PickerField, "Precursor").onPick("precursor_zroni_1");
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    expect(useEmpirePrecursorStore.getState().focus).toMatchObject({ chosen: "precursor_zroni_1" });
+
+    zroniPlanets([
+      planet(10, 1, { refused: { kind: "dig_site", site_type: "site_zroni_1" } }),
+      planet(11, 2),
+      planet(12, 3, { jumps: undefined }),
+    ]);
+    const html = page(readZroni({ kind: "given", precursor: "precursor_1" }));
+    expect(html).toContain('aria-label="Precursor: Zroni"');
+    const hint = placeHint("Zroni", { kind: "dig_site", site_type: "site_zroni_1" });
+    expect(html).toContain(hint.replace(/'/g, "&#x27;"));
+    expect(html).not.toContain("near your space");
+    const field = drawnField(PickerField, "Dig site");
+    expect(field.items.map((item) => [item.label, item.disabledReason])).toEqual([
+      ["Planet 10 — Barren World, 1 jump", "Has a dig site already"],
+      ["Planet 11 — Barren World, 2 jumps", undefined],
+      ["Planet 12 — Barren World", undefined],
+    ]);
+    expect(field.current.label).toBe("Planet 11 — Barren World, 2 jumps");
+
+    field.onPick("12");
+    page(readZroni({ kind: "given", precursor: "precursor_1" }));
+    expect(drawnField(PickerField, "Dig site").current.key).toBe("12");
+    mockedIpc.removePrecursorOp.mockResolvedValue({ type: "RemovePrecursor" } as never);
+    mockedIpc.addPrecursorOp.mockResolvedValue({ type: "AddPrecursor" } as never);
+    mockedIpc.applyOp.mockResolvedValue(
+      editResult({ touched_entities: [{ kind: "country", id: EMPIRE.id }] }),
+    );
+    drawnButton("Give Zroni").onClick();
+    await until(() =>
+      expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_zroni_1", 12),
+    );
+    await until(() =>
+      expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: "Batch" }),
+      ),
+    );
+    expect(useEmpirePrecursorStore.getState().focus).toBeNull();
+    const sent = page(readZroni({ kind: "given", precursor: "precursor_1" }));
+    expect(sent).toContain('aria-label="Precursor: Zroni"');
+  });
+
+  it("sends only a planet that is listed and free, and nothing while the list is read", async () => {
+    useEmpirePrecursorStore.getState().wait(EMPIRE.id, "precursor_zroni_1");
+    page(readZroni({ kind: "none" }));
+    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: READING_PLANETS });
+
+    zroniPlanets([
+      planet(10, 1, { refused: { kind: "dig_site", site_type: "site_zroni_1" } }),
+      planet(11, 2),
+    ]);
+    for (const picked of [10, 99]) {
+      useEmpirePrecursorStore.getState().pickPlanet(picked);
+      page(readZroni({ kind: "none" }));
+      expect(drawnField(PickerField, "Dig site").current.key).toBe("11");
+    }
+    mockedIpc.addPrecursorOp.mockResolvedValue({ type: "AddPrecursor" } as never);
+    drawnButton("Give Zroni").onClick();
+    await until(() =>
+      expect(mockedIpc.addPrecursorOp).toHaveBeenCalledWith(EMPIRE.id, "precursor_zroni_1", 11),
+    );
+  });
+
+  it("says why it can't be given when no planet can take it", () => {
+    useEmpirePrecursorStore.getState().wait(EMPIRE.id, "precursor_zroni_1");
+    zroniPlanets([planet(10, 1, { refused: { kind: "dig_site", site_type: "site_zroni_1" } })]);
+    page(readZroni({ kind: "none" }));
+    expect(drawnField(PickerField, "Dig site").current.label).toBe("Choose a planet");
+    expect(drawnButton("Give Zroni")).toMatchObject({
+      disabled: true,
+      title: "Every planet in Zroni's systems has a dig site already",
+    });
+  });
+
+  it("says a failed read of the planets failed, and reads them again", async () => {
+    useEmpirePrecursorStore.getState().wait(EMPIRE.id, "precursor_zroni_1");
+    const key = planetsKey(EMPIRE.id, "precursor_zroni_1");
+    useEmpirePrecursorStore.setState({
+      planets: new Map([[key, { kind: "failed", message: "no game data" }]]),
+    });
+    page(readZroni({ kind: "none" }));
+    expect(drawnField(PickerField, "Dig site")).toMatchObject({
+      disabledReason: `${PLANETS_FAILED}: no game data`,
+    });
+    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: PLANETS_FAILED });
+    mockedIpc.getPrecursorPlanets.mockResolvedValue([planet(11, 2)]);
+    drawnButton("Try again").onClick();
+    await until(() =>
+      expect(useEmpirePrecursorStore.getState().planets.get(key)).toMatchObject({ kind: "read" }),
+    );
   });
 });
 
@@ -168,6 +320,19 @@ describe("the system page's Precursor regions block", () => {
       kind: "country",
       id: EMPIRE.id,
     });
+  });
+
+  it("starts the Planet row in the linked system for a precursor that needs a planet", () => {
+    useEmpirePrecursorStore.setState({ read: readZroni({ kind: "none" }) });
+    regionsOf(3);
+    drawnButton("Give Test Empire Zroni ✎").onClick();
+    expect(useEmpirePrecursorStore.getState().focus).toMatchObject({
+      chosen: "precursor_zroni_1",
+      system: 3,
+    });
+    zroniPlanets([planet(10, 1), planet(11, 3)]);
+    page(readZroni({ kind: "none" }));
+    expect(drawnField(PickerField, "Dig site").current.key).toBe("11");
   });
 
   it("drops the link once the player has a precursor", () => {

@@ -180,6 +180,12 @@ pub(crate) mod planet {
         before: &[],
         last: true,
     };
+    pub(crate) const SURVEYED_BY: Place = Place {
+        key: keys::SURVEYED_BY,
+        after: &[keys::ENTITY_NAME, keys::ENTITY],
+        before: &[keys::DEPOSITS],
+        last: true,
+    };
     pub(crate) const DEPOSITS: Place = Place {
         key: keys::DEPOSITS,
         after: &[],

@@ -14,6 +14,7 @@ mod spawn;
 mod systems;
 mod waylines;
 
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::ops::{Deref, DerefMut};
@@ -307,14 +308,27 @@ impl Galaxy {
     /// `from` and every system within `jumps` hyperlanes of it. A wormhole, a gateway or an
     /// L-Gate is not a jump.
     pub fn within_jumps(&self, from: &BTreeSet<u32>, jumps: usize) -> BTreeSet<u32> {
+        self.jumps_up_to(from, Some(jumps)).into_keys().collect()
+    }
+
+    /// The hyperlane jumps from the nearest of `from` to each system a lane reaches, `from`
+    /// itself at 0. A wormhole, a gateway or an L-Gate is not a jump.
+    pub fn jumps_from(&self, from: &BTreeSet<u32>) -> HashMap<u32, usize> {
+        self.jumps_up_to(from, None)
+    }
+
+    fn jumps_up_to(&self, from: &BTreeSet<u32>, limit: Option<usize>) -> HashMap<u32, usize> {
         let adjacent = self.lane_adjacency();
-        let mut reached = from.clone();
+        let mut reached: HashMap<u32, usize> = from.iter().map(|&id| (id, 0)).collect();
         let mut frontier: Vec<u32> = from.iter().copied().collect();
-        for _ in 0..jumps {
+        let mut step = 0;
+        while !frontier.is_empty() && limit.is_none_or(|limit| step < limit) {
+            step += 1;
             let mut next = Vec::new();
             for id in frontier {
                 for &to in adjacent.get(&id).map(Vec::as_slice).unwrap_or_default() {
-                    if reached.insert(to) {
+                    if let Entry::Vacant(slot) = reached.entry(to) {
+                        slot.insert(step);
                         next.push(to);
                     }
                 }

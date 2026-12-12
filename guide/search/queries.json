@@ -404,5 +404,13 @@
   {"q": "change precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
   {"q": "choose precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
   {"q": "get Cybrex", "expect": "edit/precursors"},
-  {"q": "precursor chain", "expect": "edit/precursors"}
+  {"q": "precursor chain", "expect": "edit/precursors"},
+  {"q": "get Zroni", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "choose a planet for the precursor", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "baol dig site planet", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "precursor planet greyed out", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "another empire has zroni", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "precursor reserved by lost makers", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "jinxon anomaly planet", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "precursor dig site field", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"}
 ]

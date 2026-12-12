@@ -1244,10 +1244,11 @@ for planets or deposits.
 - A chain's progress shows first in the country flags its events set,
   and only later in its counter: `precursor.1505` sets `irassians_1`
   before the Irassian counter rises. The flags are read from the events
-  whose `event_chain` names the chain, and the events those fire, so
-  they need not share the intro flag's stem (`irassians_1`,
-  `league_world_found`). An empire holding one counts as having a
-  precursor.
+  whose `event_chain` names the chain, so they need not share the intro
+  flag's stem (`irassians_1`, `league_world_found`). An empire holding
+  one counts as having a precursor. The events those fire are not
+  read: they are shared, and `forceofwill.3400` would make
+  `lost_maker_knowledge_restored` a mark of three precursors.
 - `AddPrecursor` writes the intro flags, the intro's global flags and a
   chain record scoped to the country alone. It leaves out the delayed
   events, the artifacts and anything aimed at the ship or the planet.
@@ -1259,6 +1260,59 @@ for planets or deposits.
   4.4 to 4.6 write `events=` with the braces on lines of their own, and
   3.4 writes `events={` with the closing brace on its own line. A record
   written into a one-line block opens it onto lines of its own.
+- The other four begin no chain at their intro. Each sets the empire's
+  `<x>_intro` and the global `<x>_started`, which their trigger needs
+  unset, so only one empire of a galaxy gets each. Fired from the
+  console on a 4.6.2 day-one save, each also wrote on the planet
+  surveyed (Baol `baol`, Zroni `zroni`, Jinxon `inetian`, Adakkaria
+  `adakkaria`):
+  - Baol: a site entry `type="grunur_digsite_1"` with `difficulty=2`,
+    `index=0 clues=0 last_roll=0 days_left=90` and null excavators, and
+    the star flag `first_grunur_site<country>` on the planet's system.
+  - Zroni: a `zroni_digsite_1` site with `difficulty=1`, the star flag
+    `first_zroni_site<country>`, the country flag
+    `zroni_arc_chain_<planet>`, a new deposit `d_zro_deposit_2` last in
+    the planet's `deposits`, and `binary_flags=72`, the
+    `prevent_anomaly` bit with 64, written after `name` on a planet that
+    had none. Its `carrier_binary_flags` also went from 1 to 3; why is
+    not known, and the editor leaves it.
+  - Jinxon and Adakkaria: `anomaly="STORMS_PREC_WM_ONE"` or
+    `"STORMS_PREC_ONE"` after `planet_orbitals`, the planet in the
+    empire's `events.anomalies`, and `surveyed_by=<country>` after
+    `entity` or `entity_name`. Baol and Zroni, fired the same way, wrote
+    no `surveyed_by`, so it comes with the anomaly's target, not the
+    survey.
+- The game shows a dig site only once its planet is surveyed: a site
+  the editor placed on an unsurveyed planet stayed hidden in game. A
+  real intro always fires on a survey, so `AddPrecursor`
+  writes `surveyed_by=<country>` for a site as it does for an anomaly,
+  on a planet that names nobody. Since `surveyed_by` names only the first
+  surveyor, it also puts the planet last in the empire's
+  `surveyed_deposit_holders`, in the game's layout for an entry, unless
+  the empire lists it already. Whether the game reads that list to show
+  a site to a second surveyor has not been checked in game.
+- An anomaly an event adds does not run its category's `on_spawn`: after
+  the Jinxon intro and two game days on 4.6.2, the save held no
+  `precursor_world` anywhere. The editor writes none of it.
+- The research Zroni grants, `add_monthly_resource_mult`, shows only as
+  progress in the empire's `tech_status`, so `AddPrecursor` leaves it
+  out with the other grants.
+- `AddPrecursor` places these on the planet the player chooses. A removal
+  takes `surveyed_by`, the planet's place in `events.anomalies` and
+  `surveyed_deposit_holders`, and the `prevent_anomaly` bit only when it
+  undoes an add that set them, since
+  a planet may have had them before, and puts `binary_flags` back to the
+  value it had (`64` stays `64`).
+- A Lost Makers origin that chose one of the four holds
+  `lost_makers_<region flag>_selected`, and the game sets `<x>_started`
+  at the start. The intro's trigger still lets that empire through
+  (`OR = { NOT = { has_global_flag } owner = { has_country_flag } }`), so
+  the editor gives it that precursor, leaves the global flag as the
+  origin set it, and refuses the precursor to any other empire as
+  reserved.
+- Not yet checked in game: that the Baol and Zroni chains begin when
+  their first site's stage completes, and the Jinxon and Adakkaria
+  chains when their anomaly succeeds, for a start the editor wrote.
 
 ## Saved event targets
 

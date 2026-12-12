@@ -30,6 +30,10 @@ pub use crate::format::save::write::add_systems::BULK_ADD_CAP;
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
 pub use crate::format::save::write::initializer_counter::initializer_counts;
 pub use crate::format::save::write::name_pool::{free_nebula_names, free_star_names};
+pub use crate::format::save::write::precursor::precursor_taken;
+pub use crate::format::save::write::precursor_planet::{
+    PrecursorPlanetRefusal, RegionPlanet, region_planets,
+};
 pub use crate::projections::geometry::{
     BELT_SCATTER, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, STORED_ORBIT_SLACK,
     SystemRadii,
@@ -37,7 +41,8 @@ pub use crate::projections::geometry::{
 pub use edit::Subject;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub use error::{
-    MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorMark, RingPart, StarEdit,
+    MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorMark, PrecursorTaker,
+    RingPart, StarEdit,
 };
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;

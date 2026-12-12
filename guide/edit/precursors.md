@@ -17,12 +17,39 @@ one, and see and move where each precursor's region lies.
 3. Pick a precursor. The list has every precursor whose region the save
    has, in its map colour.
 
+Your empire gets Vultaum, Yuht, First League, Irassian or Cybrex as soon
+as you pick it. Zroni, Baol, Jinxon and adAkkaria need a planet first, as
+[below](#zroni-baol-jinxon-and-adakkaria).
+
 Pick None to take the precursor away again, or press <kbd>Ctrl</kbd>+<kbd>Z</kbd>.
 Picking another precursor swaps it in one step.
 
-Galaxy Forge can give Vultaum, Yuht, First League, Irassian and Cybrex.
-Zroni, Baol, Jinxon and Adakkaria show in the list but can't be picked
-yet. Hover over one to see why.
+A precursor that can't be picked is greyed out. Hover over it to see why.
+
+### Zroni, Baol, Jinxon and adAkkaria
+
+These four start on a planet. Baol and Zroni start at a dig site, and
+Jinxon and adAkkaria with an anomaly. Picking one adds a Dig site or
+Anomaly field under the Precursor field, with a line saying where the
+story starts.
+
+1. Pick the planet. The list starts with the planets nearest your
+   empire's capital, and gives each one's class and how many jumps away
+   it is.
+2. Click Give Zroni to confirm, or Cancel.
+
+A planet that has a dig site already can't take Baol's or Zroni's, and
+one that has an anomaly already can't take Jinxon's or adAkkaria's.
+Those planets are greyed out.
+
+With Baol or Zroni, your empire digs the site once its system is inside
+its borders, as in the game.
+
+Only one empire of a galaxy can have each of the four. When another
+empire has one, the list gives that empire's name after the precursor's,
+and you can't pick it. One reserved for an empire's origin, such as Lost
+Makers, says "reserved by" and the empire's name. Only that empire can
+pick it.
 
 The field is on human empires' pages only, because AI empires never get a
 precursor this way.
@@ -53,7 +80,9 @@ them changes anything until you pick in the field.
 - **A system's page.** Under Precursor regions, a link such as "Give
   United Nations of Earth Cybrex" opens the field with Cybrex chosen.
   Click Give Cybrex to confirm, or Cancel. The link shows only while your
-  empire has no precursor.
+  empire has no precursor. For Zroni, Baol, Jinxon or adAkkaria, the
+  Dig site or Anomaly field starts on a planet of that system if one can
+  take it.
 - **Search.** Search for "precursor" or a precursor's name, such as
   "Cybrex". Your empire's line is listed above the systems.
 

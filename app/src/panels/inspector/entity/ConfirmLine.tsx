@@ -3,12 +3,15 @@ export function ConfirmLine({
   className,
   warnings,
   confirmLabel,
+  confirmDisabledReason,
   onConfirm,
   onCancel,
 }: {
   className: string;
   warnings: readonly string[];
   confirmLabel: string;
+  /** Why the confirm button can't be clicked yet; unset, it can. */
+  confirmDisabledReason?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -18,7 +21,13 @@ export function ConfirmLine({
         <span key={warning}>{warning}</span>
       ))}
       <span className="pl-dep-confirm-actions">
-        <button type="button" className="dp-amount" onClick={onConfirm}>
+        <button
+          type="button"
+          className="dp-amount"
+          disabled={confirmDisabledReason !== undefined}
+          title={confirmDisabledReason}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </button>
         <button type="button" className="dp-amount" onClick={onCancel}>

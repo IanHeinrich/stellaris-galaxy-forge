@@ -14,14 +14,12 @@ use crate::format::save::entity;
 use crate::format::save::write::id_list::{Emptied, append_in, unlist_in};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
+use crate::format::save::write::surveys;
 use crate::keys;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
 use crate::projections::read;
 use crate::session::Session;
-
-/// A deposit holder's `type` for a planet.
-const PLANET_HOLDER: &str = "0";
 
 pub(crate) fn plan_add(
     plan: &mut Plan,
@@ -32,7 +30,7 @@ pub(crate) fn plan_add(
 ) -> Result<Planned, OpError> {
     check_text("an anomaly category", category, Form::Bare)?;
     let (node, src, system) = planet(s, id)?;
-    if let Some(held) = read::scalar(&node, keys::ANOMALY, src) {
+    if let Some(held) = anomaly_on(&node, src) {
         return Err(OpError::AnomalyPresent(id, held.to_owned()));
     }
     let finders = match found_by {
@@ -69,12 +67,30 @@ pub(crate) fn plan_add(
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
+    let finders = s.doc.anomaly_finders(id);
+    let category = take_off(plan, s, id, &finders)?;
+    Ok(Planned {
+        description: format!("Removed anomaly {category} from {}", named_planet(s, id)?),
+        inverse: Op::AddAnomaly {
+            body: id,
+            category,
+            found_by: Some(finders),
+        },
+    })
+}
+
+/// Take planet `id`'s anomaly off it, and the planet out of the `events.anomalies` of
+/// `finders`; the category it held.
+pub(crate) fn take_off(
+    plan: &mut Plan,
+    s: &Session,
+    id: u32,
+    finders: &[u32],
+) -> Result<String, OpError> {
     let (node, src, system) = planet(s, id)?;
     let category = read::scalar(&node, keys::ANOMALY, src)
         .ok_or(OpError::AnomalyAbsent(id))?
         .to_owned();
-    let finders = s.doc.anomaly_finders(id);
-
     let edit = plan.edit_planet(&s.doc, id, system)?;
     let keys: Vec<Span> = edit
         .entity()?
@@ -84,18 +100,15 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Plann
     for span in keys {
         edit.bytes().remove_lines(span);
     }
-    for &country in &finders {
+    for &country in finders {
         unlist(plan.edit_country(&s.doc, country)?, id)?;
     }
+    Ok(category)
+}
 
-    Ok(Planned {
-        description: format!("Removed anomaly {category} from {}", named_planet(s, id)?),
-        inverse: Op::AddAnomaly {
-            body: id,
-            category,
-            found_by: Some(finders),
-        },
-    })
+/// The category of the anomaly on the planet whose entity is `node`, which refuses another.
+pub(crate) fn anomaly_on<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
+    read::scalar(node, keys::ANOMALY, src)
 }
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x. A star takes an
@@ -125,15 +138,7 @@ fn surveyed(s: &Session, node: &Node, src: &[u8], id: u32, country: u32) -> Resu
     let subject = Subject::Country(country);
     let anchor = format::of(s.doc.kind()).statement(&s.doc, subject)?;
     let (entity, buf) = entity(&s.doc, subject, anchor)?;
-    let id = id.to_string();
-    Ok(entity
-        .find(keys::SURVEYED_DEPOSIT_HOLDERS, buf)
-        .into_iter()
-        .flat_map(Node::children)
-        .any(|holder| {
-            read::scalar(holder, keys::TYPE, buf) == Some(PLANET_HOLDER)
-                && read::scalar(holder, keys::ID, buf) == Some(id.as_str())
-        }))
+    Ok(surveys::holds(&entity, buf, id))
 }
 
 /// Write `anomaly="<category>"` where the game does.
