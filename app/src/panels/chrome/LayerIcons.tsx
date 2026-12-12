@@ -131,6 +131,13 @@ function glyphOf(id: LayerId): ReactNode {
           <circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none" />
         </LayerGlyph>
       );
+    case "precursorRings":
+      return (
+        <LayerGlyph>
+          <circle cx="8" cy="8" r="5.6" />
+          <circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none" />
+        </LayerGlyph>
+      );
     case "initializers":
       return (
         <LayerGlyph>

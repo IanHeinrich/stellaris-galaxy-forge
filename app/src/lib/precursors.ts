@@ -29,6 +29,11 @@ export const NO_PRECURSORS: PrecursorRegions = Object.freeze({
   none: 0,
 });
 
+/** Whether the map shows precursor regions, under which the territories and lanes step back. */
+export function regionsShown(regions: PrecursorRegions): boolean {
+  return regions.legend.length > 0;
+}
+
 /** Each precursor's place in `defs`, by its region flag. A flag no definition names is no region. */
 export function regionIndex(defs: readonly PrecursorView[]): ReadonlyMap<string, number> {
   return new Map(defs.map((def, index) => [def.key, index]));

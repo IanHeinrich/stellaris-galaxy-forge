@@ -12,7 +12,6 @@ import { countryNode } from "../../test/builders";
 import { VANILLA_BORDER } from "../RenderContext";
 import { DrawnPositions } from "../drawnPositions";
 import { OwnersLayer } from "./OwnersLayer";
-import { LabelBoard } from "./PieceLabels";
 import { PrecursorsLayer } from "./PrecursorsLayer";
 import { layerIdsFor, layersFor } from "./registry";
 import { childByLabel, drawOps, strokes, stubTextMeasurement, viewport } from "./fixture";
@@ -93,6 +92,27 @@ function fills(layer: PrecursorsLayer): number[] {
     .map((fill) => drawOps(fill).find((op) => op.action === "fill")?.color ?? -1);
 }
 
+/** How strongly each shown region is filled, by its colour. */
+function fillAlphas(layer: PrecursorsLayer): Map<number, number> {
+  const shown = (childByLabel(layer.container, "fills").children as Graphics[]).filter(
+    (fill) => fill.visible,
+  );
+  return new Map(
+    shown.map((fill) => [
+      drawOps(fill).find((op) => op.action === "fill")?.color ?? -1,
+      fill.alpha,
+    ]),
+  );
+}
+
+/** How strongly each shown region's edge is drawn, by its colour. */
+function edgeAlphas(layer: PrecursorsLayer): Map<number, number> {
+  const shown = (childByLabel(layer.container, "edges").children as Graphics[]).filter(
+    (edge) => edge.visible,
+  );
+  return new Map(shown.map((edge) => [strokes(edge)[0].color ?? -1, edge.alpha]));
+}
+
 /** Every name shown under `root`, each with its tint. */
 function names(root: Container): { text: string; tint: number }[] {
   if (!root.visible) return [];
@@ -130,22 +150,15 @@ const OVER_EMPIRE: PrecursorRegions = {
   none: 0,
 };
 
-/** The empire's and Vultaum's regions over the same systems, each labelled on its board. */
-function bothRegions(
-  ownersBoard: LabelBoard,
-  precursorsBoard = ownersBoard,
-): { owners: OwnersLayer; precursors: PrecursorsLayer } {
+/** The empire's and Vultaum's regions over the same systems. */
+function bothRegions(): { owners: OwnersLayer; precursors: PrecursorsLayer } {
   const nodes = NODES.map((node) => ({ ...node, owner: EMPIRE.id }));
   const ctx = context(OVER_EMPIRE, [], nodes, {
     countries: new Map([[EMPIRE.id, EMPIRE]]),
     countryName: () => "Vultaum",
   });
-  const owners = new OwnersLayer(new InlineTerritoryClient(), ownersBoard);
-  const precursors = new PrecursorsLayer(
-    new DrawnPositions(),
-    new InlineTerritoryClient(),
-    precursorsBoard,
-  );
+  const owners = new OwnersLayer(new InlineTerritoryClient());
+  const precursors = new PrecursorsLayer(new DrawnPositions(), new InlineTerritoryClient());
   for (const layer of [owners, precursors]) {
     layer.rebuild(ctx);
     viewport(layer, FAR);
@@ -154,27 +167,19 @@ function bothRegions(
 }
 
 describe("the precursors layer", () => {
-  it("moves or drops a soloed region's name that would sit on an empire's, and never moves the empire's", () => {
-    const apart = bothRegions(new LabelBoard(), new LabelBoard());
-    apart.precursors.setSoloPrecursor("precursor_1");
-    const alone = nameAt(apart.precursors.overlay, "Vultaum");
-    const empire = nameAt(apart.owners.overlay, "Vultaum");
-    expect(alone).not.toBeNull();
-    expect(alone).toEqual(empire);
-
-    const board = new LabelBoard();
-    const { owners, precursors } = bothRegions(board);
-    expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
+  it("places a region's name in the best room of its region, over an empire's name if need be", () => {
+    const { owners, precursors } = bothRegions();
+    const empire = nameAt(owners.overlay, "Vultaum");
     precursors.setSoloPrecursor("precursor_1");
-    expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
-    expect(nameAt(precursors.overlay, "Vultaum")).not.toEqual(alone);
+    const region = nameAt(precursors.overlay, "Vultaum");
 
-    owners.setVisible(false);
-    expect(nameAt(precursors.overlay, "Vultaum")).toEqual(alone);
+    expect(region).not.toBeNull();
+    expect(region).toMatchObject({ x: empire?.x, scale: empire?.scale });
+    expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
   });
 
-  it("outlines each region with a band in its colour and no fill, overlapping regions both drawn", () => {
-    const { layer } = drawn(REGIONS);
+  it("outlines, lightly fills and names each region in its colour, overlapping regions all drawn", () => {
+    const { layer } = drawn(REGIONS, [], FAR);
 
     const shown = edges(layer);
     expect([...shown.keys()].sort()).toEqual([precursorColor(0), precursorColor(6)].sort());
@@ -182,8 +187,14 @@ describe("the precursors layer", () => {
       expect(lines).toHaveLength(2);
       expect(lines[0].width).toBeGreaterThan(lines[1].width ?? 0);
     }
-    expect(fills(layer)).toEqual([]);
-    expect(names(layer.overlay)).toEqual([]);
+    expect(fills(layer).sort()).toEqual([precursorColor(0), precursorColor(6)].sort());
+    expect(new Set(fillAlphas(layer).values()).size).toBe(1);
+    expect(names(layer.overlay)).toEqual(
+      expect.arrayContaining([
+        { text: "Vultaum", tint: precursorColor(0) },
+        { text: "Zroni", tint: precursorColor(6) },
+      ]),
+    );
   });
 
   it("fills and names a soloed region in each piece and thins the others to a hairline", () => {
@@ -197,8 +208,12 @@ describe("the precursors layer", () => {
     expect(names(layer.overlay)).toEqual([{ text: "Zroni", tint: precursorColor(6) }]);
 
     layer.setSoloPrecursor(null);
-    expect(fills(layer)).toEqual([]);
-    expect(names(layer.overlay)).toEqual([]);
+    expect(fills(layer)).toHaveLength(2);
+    expect(
+      names(layer.overlay)
+        .map(({ text }) => text)
+        .sort(),
+    ).toEqual(["Vultaum", "Zroni"]);
     for (const lines of edges(layer).values()) expect(lines).toHaveLength(2);
   });
 
@@ -218,7 +233,7 @@ describe("the precursors layer", () => {
     const { layer } = drawn(REGIONS, ["precursor_zroni_1"]);
     layer.setSoloPrecursor("precursor_zroni_1");
 
-    expect(fills(layer)).toEqual([]);
+    expect(fills(layer)).toEqual([precursorColor(0)]);
     expect([...edges(layer).keys()]).toEqual([precursorColor(0)]);
     expect(edges(layer).get(precursorColor(0))).toHaveLength(2);
   });
@@ -316,6 +331,56 @@ describe("the precursors layer", () => {
     layer.setVisible(true);
     layer.setHovered(null);
     expect(tooltip()).toBeNull();
+  });
+
+  it("brings the regions under the pointer to the front and names them in the legend's order", () => {
+    const { layer } = drawn(REGIONS);
+    const tooltip = () => useMapChromeStore.getState().tooltip;
+    const vultaum = precursorColor(0);
+    const zroni = precursorColor(6);
+    const resting = fillAlphas(layer).get(vultaum) ?? 0;
+
+    layer.setHoverPoint({ x: 10, y: 0 });
+    expect(tooltip()).toMatchObject({ title: "Vultaum · Zroni", lines: [] });
+    expect(fillAlphas(layer).get(vultaum)).toBeGreaterThan(resting);
+    expect(fillAlphas(layer).get(zroni)).toBeGreaterThan(resting);
+
+    layer.setHoverPoint({ x: -10, y: 0 });
+    expect(tooltip()).toMatchObject({ title: "Vultaum" });
+    expect(fillAlphas(layer).get(zroni)).toBeLessThan(resting);
+    expect(edgeAlphas(layer).get(zroni)).toBeLessThan(1);
+    expect(edgeAlphas(layer).get(vultaum)).toBe(1);
+
+    layer.setHoverPoint({ x: 30, y: 0 });
+    expect(tooltip()).toBeNull();
+    expect([...fillAlphas(layer).values()]).toEqual([resting, resting]);
+    expect([...edgeAlphas(layer).values()]).toEqual([1, 1]);
+
+    layer.setHoverPoint({ x: 10, y: 0 });
+    layer.setHoverPoint(null);
+    expect(tooltip()).toBeNull();
+    expect([...fillAlphas(layer).values()]).toEqual([resting, resting]);
+  });
+
+  it("leaves a hovered system's tooltip and another part of the map's in place", () => {
+    const { layer } = drawn(REGIONS);
+    const chrome = () => useMapChromeStore.getState();
+
+    layer.setHovered(1);
+    layer.setHoverPoint({ x: 10, y: 0 });
+    expect(chrome().tooltip).toMatchObject({ title: "Both" });
+    layer.setHovered(null);
+    expect(chrome().tooltip).toMatchObject({ title: "Vultaum · Zroni" });
+
+    chrome().showTooltip({ x: 0, y: 0, title: "Waystation", lines: [] });
+    layer.setHoverPoint({ x: -10, y: 0 });
+    expect(chrome().tooltip).toMatchObject({ title: "Waystation" });
+    chrome().hideTooltip();
+    layer.setHoverPoint({ x: -12, y: 0 });
+    expect(chrome().tooltip).toMatchObject({ title: "Vultaum" });
+
+    layer.setVisible(false);
+    expect(chrome().tooltip).toBeNull();
   });
 
   it("is drawn above the empires and under the lanes", () => {
