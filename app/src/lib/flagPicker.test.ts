@@ -88,6 +88,22 @@ describe("the flag picker's rows", () => {
     expect(flagPickRows("system", [], { ...at, query: "x", chip: "spawn_markers" })).toEqual([]);
   });
 
+  it("leave out the names the scripts build when they run, in a search or a group", () => {
+    const built = [
+      row("$LEADER_ID$", { template: { kind: "parameter" } }),
+      row("prospected_by@from", {
+        template: { kind: "scoped", base: "prospected_by", scope: "from" },
+      }),
+      row("@unknown_variable", { template: { kind: "unresolved_variable" } }),
+      row("guardian"),
+    ];
+    for (const chip of ["All", "spawn_markers"] as const) {
+      expect(flagPickRows("system", built, { ...at, chip }).map((r) => r.name)).toEqual([
+        "guardian",
+      ]);
+    }
+  });
+
   it("are cut short past a few hundred, with a line saying so", () => {
     expect(flagsShownLine(150)).toBeNull();
     expect(flagsShownLine(6712)).toBe("Showing 200 of 6712 flags. Search to find the rest.");

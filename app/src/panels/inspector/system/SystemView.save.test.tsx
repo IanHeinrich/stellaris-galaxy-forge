@@ -219,7 +219,7 @@ describe("a save system's overview", () => {
 
     const html = overview();
     expect(shown(html)).toContain(`${kindTitle("contingency")} ${kindTitle("cutholoid")}`);
-    expect(html).toContain('<span class="flag-name mono">AI_system_2</span>');
+    expect(html).toContain('<span class="flag-name mono">AI_<wbr/>system_<wbr/>2</span>');
   });
 
   it("lists the flags of a system that hides nothing in its Flags block, with no lines before them", async () => {
@@ -236,7 +236,7 @@ describe("a save system's overview", () => {
     expect(block).toMatch(
       /^aria-label="Flags · 1"><div class="edit-block-title">Flags · 1<\/div><div class="edit-grid"><div class="flag-list">/,
     );
-    expect(block).toContain('<span class="flag-name mono">story_flag</span>');
+    expect(block).toContain('<span class="flag-name mono">story_<wbr/>flag</span>');
     expect(html).not.toContain("Contingency hub");
   });
 

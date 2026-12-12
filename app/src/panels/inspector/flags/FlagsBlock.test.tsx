@@ -12,7 +12,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { dayOneFlags, systemNode } from "../../../test/builders";
 import { openWith } from "../../../test/session";
-import { FlagsBlock } from "./FlagsBlock";
+import { FLAGS_FOLDED, FlagsBlock } from "./FlagsBlock";
 import { SystemFlags } from "./SystemFlags";
 
 bindStores();
@@ -64,6 +64,18 @@ describe("a Flags block", () => {
   });
 });
 
+describe("a long Flags block", () => {
+  it("lists the first dozen with a Show all, and lets a name break after its underscores", () => {
+    const many = dayOneFlags(...Array.from({ length: 20 }, (_, i) => `painted_galaxy_flag_${i}`));
+    const html = renderToStaticMarkup(
+      <FlagsBlock holder={{ kind: "galaxy" }} flags={many} system={null} />,
+    );
+    expect(html.match(/class="flag-row"/g)).toHaveLength(FLAGS_FOLDED);
+    expect(html).toContain("Show all 20");
+    expect(html).toContain("painted_<wbr/>galaxy_<wbr/>flag_<wbr/>0");
+  });
+});
+
 describe("a save system's flags", () => {
   it("show its precursor regions as checkboxes, and leave the region flags out of the list", () => {
     const html = renderToStaticMarkup(<SystemFlags system={SYSTEM} />);
@@ -73,6 +85,7 @@ describe("a save system's flags", () => {
     expect(html).toMatch(/type="checkbox" checked=""[^>]*\/>.*Vultaum/);
     expect(html).toContain('aria-label="Flags · 1"');
     expect(html).toContain("guardian");
-    expect(html).not.toContain('flag-name mono">precursor_1');
+    expect(html).not.toContain('flag-name mono">precursor_<wbr/>1');
+    expect(html).toContain('flag-name mono">guardian</span>');
   });
 });

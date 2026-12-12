@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FlagRow } from "../../../generated/FlagRow";
 import {
+  addableFlag,
   flagButton,
   flagChips,
   flagPickRows,
@@ -68,7 +69,9 @@ function useFlagRows(
 
 /** The line over a list cut short. */
 function useShownLine() {
-  const count = useFlagPickerStore((s) => (s.choices?.list ?? s.shown)?.length ?? 0);
+  const count = useFlagPickerStore(
+    (s) => (s.choices?.list ?? s.shown)?.filter(addableFlag).length ?? 0,
+  );
   const line = flagsShownLine(count);
   return line === null ? null : <div className="flag-shown-line muted">{line}</div>;
 }

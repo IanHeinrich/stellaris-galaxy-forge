@@ -878,7 +878,7 @@ button.ins-group-head .tri {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 20px;
   column-gap: 8px;
-  align-items: center;
+  align-items: baseline;
   padding: 1px 2px;
   border-radius: 3px;
 }
@@ -887,9 +887,10 @@ button.ins-group-head .tri {
   background: var(--bg-panel);
 }
 
+/* A name breaks after its underscores, and inside a word only where one has none. */
 .flag-name {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .flag-when {

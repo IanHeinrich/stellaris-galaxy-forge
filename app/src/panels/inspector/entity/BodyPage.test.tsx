@@ -79,7 +79,7 @@ describe("a save body's flags", () => {
 
     const html = render(WORLD);
     expect(html).toContain('aria-label="Flags · 1"');
-    expect(html).toContain('<span class="flag-name mono">starting_deposit</span>');
+    expect(html).toContain('<span class="flag-name mono">starting_<wbr/>deposit</span>');
     expect(html.indexOf('aria-label="Flags · 1"')).toBeLessThan(html.indexOf("About"));
     expect(html).not.toContain("1 flag<");
   });

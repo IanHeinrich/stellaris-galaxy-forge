@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Flag } from "../../../generated/Flag";
 import type { FlagHolder } from "../../../generated/FlagHolder";
 import type { FlagLevel } from "../../../generated/FlagLevel";
@@ -24,6 +24,28 @@ import { FLAG_PICKER } from "./FlagPicker";
 import { useFlagFilter } from "./flagLists";
 
 const byName = (flag: Flag) => flag.name;
+
+/** How many flags a block lists before the rest wait behind Show all. */
+export const FLAGS_FOLDED = 12;
+
+/** A flag's name, free to break after each underscore rather than inside a word. */
+function BreakableName({ name }: { name: string }) {
+  const parts = name.split("_");
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && (
+            <>
+              _<wbr />
+            </>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /** The card of a flag row: what the catalogue read of the flag, once it has. */
 function FlagCard({
@@ -77,7 +99,9 @@ function FlagLine({
       {...hover}
       {...focus}
     >
-      <span className="flag-name mono">{flag.name}</span>
+      <span className="flag-name mono">
+        <BreakableName name={flag.name} />
+      </span>
       <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
         {flagWhen(flag.value, today)}
       </span>
@@ -129,6 +153,9 @@ export function FlagsBlock({
   }, [ready, requestTemplates, level]);
   const shown = hidden === undefined ? flags : flags.filter((flag) => !hidden(flag.name));
   const { field, listed } = useFlagFilter(shown, byName);
+  const [all, setAll] = useState(false);
+  const folds = listed.length > FLAGS_FOLDED;
+  const rows = folds && !all ? listed.slice(0, FLAGS_FOLDED) : listed;
   const key = holderKey(holder);
   const heldNames = flags.map((flag) => flag.name).join("\n");
   const target = useMemo(
@@ -151,7 +178,7 @@ export function FlagsBlock({
       {shown.length === 0 && <EditNote>No flags.</EditNote>}
       {listed.length > 0 && (
         <div className="flag-list">
-          {listed.map((flag) => (
+          {rows.map((flag) => (
             <FlagLine
               key={flag.name}
               flag={flag}
@@ -161,6 +188,13 @@ export function FlagsBlock({
               onRemove={editable ? () => void removeFlag(holder, flag.name) : null}
             />
           ))}
+        </div>
+      )}
+      {folds && (
+        <div className="edit-wide">
+          <button type="button" className="link" onClick={() => setAll(!all)}>
+            {all ? "Show fewer" : `Show all ${listed.length}`}
+          </button>
         </div>
       )}
       {editable && (

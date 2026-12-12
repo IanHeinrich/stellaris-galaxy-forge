@@ -95,6 +95,14 @@ export interface FlagPickRow {
   region: number | null;
 }
 
+/**
+ * Whether the picker offers `row` to add: a name the scripts build when they run, a
+ * `$parameter$`, a `name@scope` or an unresolved `@variable`, is not a flag a holder carries.
+ */
+export function addableFlag(row: FlagRow): boolean {
+  return row.template === null;
+}
+
 /** How many rows the picker lists before it asks for a search. */
 export const FLAG_ROWS_SHOWN = 200;
 
@@ -135,7 +143,7 @@ export function flagPickRows(
   rows: readonly FlagRow[],
   at: FlagRowsFor,
 ): FlagPickRow[] {
-  const listed = rows.map((row): FlagPickRow => ({
+  const listed = rows.filter(addableFlag).map((row): FlagPickRow => ({
     key: row.name,
     level,
     name: row.name,
