@@ -28,6 +28,7 @@ export const LAYER_IDS = [
   "day_one_bypasses",
   "special",
   "precursors",
+  "precursorRings",
   "waylines",
   "watchlist",
   "highlights",
@@ -38,7 +39,7 @@ export type LayerId = (typeof LAYER_IDS)[number];
  * Every layer the map draws: the switched ones, and those no menu switches. The extra ids must be
  * exactly the registry entries marked `switched: false`.
  */
-export type MapLayerId = LayerId | "outcomes" | "precursorRings";
+export type MapLayerId = LayerId | "outcomes";
 
 /**
  * The layers the system scene draws, each switched there apart from the galaxy, with what the
@@ -177,6 +178,7 @@ export const LAYER_LABELS: Record<LayerId, string> = {
   heights: "Heights",
   special: "Points of interest",
   precursors: "Precursors",
+  precursorRings: "Rings around systems",
   initializers: "Initializer keys",
   spawns: "Spawn points",
   feZones: "Fallen empire zones",

@@ -9,6 +9,7 @@ import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/
 import { ownerTerritoryKind } from "../../lib/ownership";
 import type { Camera } from "../Camera";
 import type { OwnerColors } from "../../lib/visual/ownerColors";
+import { regionsShown } from "../../lib/precursors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
@@ -57,6 +58,12 @@ const SEAM_DARKEN = 0.25;
 const EMPHASIS_PX = 3;
 const EMPHASIS_GLOW_PX = 18;
 const EMPHASIS_GLOW_ALPHA = 0.3;
+/**
+ * Under the precursor regions a territory is faint and grey, because its coloured band and fill
+ * read as one more region.
+ */
+const UNDER_PRECURSORS_ALPHA = 0.2;
+const UNDER_PRECURSORS_GREY = 0x6b7079;
 interface CountryShape extends Stroked {
   /** The drawn outline: the country's region with its corners rounded off. */
   outline: Region;
@@ -103,6 +110,7 @@ export class OwnersLayer implements MapLayer {
   private emphasised = new Set<number>();
   private shownKinds: ReadonlySet<SpecialKind> = new Set();
   private ctx: RenderContext = EMPTY_CONTEXT;
+  private underPrecursors = false;
   /** The owner of every system as last sent to the client, hidden ones taken off. */
   private owners: ReadonlyMap<number, number> = EMPTY_CONTEXT.owners;
   private readonly shapes = new Map<number, CountryShape>();
@@ -132,6 +140,13 @@ export class OwnersLayer implements MapLayer {
     const prev = this.ctx;
     this.ctx = ctx;
     this.labels.setContext(ctx);
+    const under = regionsShown(ctx.precursors);
+    this.territories.alpha = under ? UNDER_PRECURSORS_ALPHA : 1;
+    this.labels.setDim(under ? UNDER_PRECURSORS_ALPHA : 1);
+    if (under !== this.underPrecursors) {
+      this.underPrecursors = under;
+      for (const [id, shape] of this.shapes) this.paint(id, shape);
+    }
     if (
       ctx.galaxy !== prev.galaxy ||
       ctx.kind !== prev.kind ||
@@ -356,7 +371,12 @@ export class OwnersLayer implements MapLayer {
 
   private drawFill({ fill, outline, colors }: CountryShape): void {
     fill.clear();
-    fillRegion(fill, outline, { color: colors.fill });
+    fillRegion(fill, outline, { color: this.tint(colors.fill) });
+  }
+
+  /** `color`, or one grey for every empire while the precursor regions show. */
+  private tint(color: number): number {
+    return this.underPrecursors ? UNDER_PRECURSORS_GREY : color;
   }
 
   private bandWidths(): BandWidths {
@@ -372,11 +392,11 @@ export class OwnersLayer implements MapLayer {
     const { edge, colors } = shape;
     edge.clear();
     shape.unit = this.unit;
-    const color = desaturate(colors.outline, BAND_SATURATION);
+    const color = this.tint(desaturate(colors.outline, BAND_SATURATION));
     fillBand(edge, shape, { color, alpha: BAND_ALPHA, seamDarken: SEAM_DARKEN });
     if (shape.inner.length === 0) return;
     strokeInside(edge, shape.inner, {
-      color: colors.fill,
+      color: this.tint(colors.fill),
       width: RIM_PX * this.unit,
       alpha: RIM_ALPHA,
     });

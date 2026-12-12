@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
 import { NO_PRECURSOR, NO_PRECURSORS, type PrecursorRegions } from "../../lib/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
+import { DEFAULT_LAYERS, defaultLayers } from "../../lib/visual/layerIds";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { DrawnPositions } from "../drawnPositions";
+import { layerShown } from "../layerVisibility";
 import { PrecursorRingsLayer } from "./PrecursorRingsLayer";
 import { LAYER_REGISTRY, layerIdsFor } from "./registry";
 import { strokes, viewport } from "./fixture";
@@ -68,10 +70,23 @@ describe("the precursor rings layer", () => {
     for (const x of [0, 10, 20]) expect(ringsAt(layer, x)).toEqual([]);
   });
 
-  it("draws where the rings always have, under the issues, and no menu lists it", () => {
+  it("draws where the rings always have, under the issues, once the install is read", () => {
     const order = LAYER_REGISTRY.map((entry) => entry.id);
     expect(order.indexOf("precursorRings")).toBe(order.indexOf("classes") + 1);
     expect(order.indexOf("precursorRings")).toBe(order.indexOf("issues") - 1);
-    expect([...layerIdsFor(SAVE_CAPABILITIES, true)]).not.toContain("precursorRings");
+    expect(layerIdsFor(SAVE_CAPABILITIES, true).has("precursorRings")).toBe(true);
+    expect(layerIdsFor(SAVE_CAPABILITIES, false).has("precursorRings")).toBe(false);
+  });
+
+  it("is off until switched on, and draws only while the Precursors layer is on too", () => {
+    const save = defaultLayers("save");
+    expect(save.precursorRings).toBe(false);
+    expect(DEFAULT_LAYERS.precursorRings).toBe(false);
+
+    const shown = (precursors: boolean, precursorRings: boolean) =>
+      layerShown("precursorRings", { ...save, precursors, precursorRings }, SAVE_CAPABILITIES);
+    expect(shown(true, false)).toBe(false);
+    expect(shown(true, true)).toBe(true);
+    expect(shown(false, true)).toBe(false);
   });
 });

@@ -23,6 +23,8 @@ const NAME_GLOW = {
   distance: 0,
   angle: 0,
 };
+/** A dark line round each letter, for names drawn over coloured lines of their own. */
+const NAME_OUTLINE = { color: 0x000000, width: 4, join: "round" } as const;
 /** A name's tracking in the fallback face, which is narrower than the game's. */
 const FALLBACK_SPACING = 3;
 const GAME_SPACING = 1;
@@ -48,7 +50,7 @@ const FADE_OUT_MS = 800;
 const FADE_IN_MS = 450;
 
 /** A new style for every face change: PixiJS keys a dynamic bitmap font by the style object. */
-function nameStyle(): TextStyle {
+function nameStyle(outlined: boolean): TextStyle {
   const game = hasGameMapFont();
   return new TextStyle({
     fontFamily: mapNameFamily(),
@@ -57,6 +59,7 @@ function nameStyle(): TextStyle {
     letterSpacing: game ? GAME_SPACING : FALLBACK_SPACING,
     fill: NAME_COLOR,
     dropShadow: NAME_GLOW,
+    ...(outlined ? { stroke: NAME_OUTLINE } : {}),
   });
 }
 
@@ -102,6 +105,8 @@ export interface PieceLabelSource<K, A> {
   /** `MAPNAME_BORDER_MIN_SIZE`, the game's narrowest region name, in world units. */
   minWidth(): number;
   art?: BadgeArt<A>;
+  /** Whether the letters have a dark outline, which a tint leaves dark. */
+  outlined?: boolean;
   /** Called for each region once its names change face, before they are laid out again. */
   restyled?(key: K): void;
 }
@@ -161,9 +166,11 @@ export class LabelBoard {
 export class PieceLabels<K, A = null> implements BoardMember {
   readonly container = new Container({ label: "badges" });
   private readonly regions = new Map<K, RegionBadges<A>>();
-  private labelStyle = nameStyle();
+  private labelStyle: TextStyle;
   private shown = true;
   private fade = 1;
+  /** A share the names are drawn at whatever the fade, while another layer asks them to step back. */
+  private dim = 1;
   private fadeTarget = 1;
   /** How long the names have waited to fade out since the camera passed the threshold. */
   private fadeWaited = 0;
@@ -176,6 +183,7 @@ export class PieceLabels<K, A = null> implements BoardMember {
     private readonly board: LabelBoard = new LabelBoard(),
     rank = 0,
   ) {
+    this.labelStyle = nameStyle(source.outlined === true);
     board.join(this, rank);
     this.unsubscribeFont = onMapNameFont(() => this.onFontChanged());
   }
@@ -283,6 +291,17 @@ export class PieceLabels<K, A = null> implements BoardMember {
     this.container.destroy({ children: true });
   }
 
+  /** Draws the names at `dim` of their faded strength. */
+  setDim(dim: number): void {
+    if (dim === this.dim) return;
+    this.dim = dim;
+    this.applyAlpha();
+  }
+
+  private applyAlpha(): void {
+    this.container.alpha = smoothstep(this.fade) * this.dim;
+  }
+
   private applyVisibility(): void {
     this.container.visible = this.shown && this.fade > 0;
   }
@@ -345,7 +364,7 @@ export class PieceLabels<K, A = null> implements BoardMember {
 
   /** Every name redrawn in the face that just loaded or dropped, and refitted to its piece. */
   private onFontChanged(): void {
-    this.labelStyle = nameStyle();
+    this.labelStyle = nameStyle(this.source.outlined === true);
     for (const [key, region] of this.regions) {
       for (const piece of region.pieces) piece.label.style = this.labelStyle;
       this.source.restyled?.(key);
@@ -371,7 +390,7 @@ export class PieceLabels<K, A = null> implements BoardMember {
     }
     const step = ticker.deltaMS / (out ? FADE_OUT_MS : FADE_IN_MS);
     this.fade = clamp(this.fade + (out ? -step : step), 0, 1);
-    this.container.alpha = smoothstep(this.fade);
+    this.applyAlpha();
     this.applyVisibility();
     if (this.fade === this.fadeTarget) {
       this.fading = false;

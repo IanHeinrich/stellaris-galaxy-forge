@@ -3,6 +3,7 @@ import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { Camera } from "../Camera";
 import type { DrawnChange } from "../drawnPositions";
+import type { Pt } from "../../lib/geometry/pt";
 import type { AppIssue } from "../../lib/issues";
 import type { Outcome } from "../../lib/prepareCopy";
 import type { MapLayerId } from "../../lib/visual/layerIds";
@@ -61,6 +62,11 @@ export interface MapLayer {
   setPinned?(ids: readonly number[]): void;
   /** The system under the pointer, for a layer that labels it whatever its rank. */
   setHovered?(id: number | null): void;
+  /**
+   * The world point the pointer rests on under the Select tool, on the plane; null while it pans,
+   * drags, brushes or is off the map.
+   */
+  setHoverPoint?(at: Pt | null): void;
   /** Whether the details layer is drawing its own row of icons under every system. */
   setDetailsShown?(shown: boolean): void;
   /** Whether the marauder clans layer is on, for a layer that paints the clans' territories. */

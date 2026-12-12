@@ -90,6 +90,11 @@ export class EmpireLabels {
     this.unsubscribeTextures = onTextures((keys) => this.onTexturesLanded(keys));
   }
 
+  /** Draws the names and emblems at `dim` of their strength. */
+  setDim(dim: number): void {
+    this.labels.setDim(dim);
+  }
+
   setContext(ctx: RenderContext): void {
     this.ctx = ctx;
   }

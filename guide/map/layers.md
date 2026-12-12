@@ -32,19 +32,26 @@ anomalies can turn up in a save. Anomalies appear when a science ship
 surveys a planet, so the layer shows the systems that can have them,
 not the planets that will.
 
-Each precursor's region has an outline in its own colour. Regions often
-overlap, so where two regions share systems their outlines cross. The
-outlines sit above empire territories and below the hyperlanes and stars.
+Each precursor's region has an outline and a light fill in its own
+colour, and its name on the map. Regions often overlap. Where two regions
+share systems, their outlines cross and their fills mix into a new tint.
+While the layer is on, empire territories turn a faint grey and the
+hyperlanes dim, so the regions stand out.
+
+Hover over the map to highlight the regions under the pointer. They fill
+more strongly, the other regions fade, and a tooltip names them. Hover over
+a system to list its precursors.
 
 The menu lists every precursor with its number of systems. Click the eye
 beside a precursor to hide or show its region. Click the rest of the row
-to show that region alone: it is filled and named, and the other regions
-fade to a thin line. Click the row again to show every region.
+to show that region alone: only it is filled and named, and the other
+regions fade to a thin line. Click the row again to show every region.
 
-Zoom in close to see which systems belong to a region. Each system in a
-region gets a ring in that precursor's colour. A system in two regions
-shows a split ring, and a system in none has a thin grey ring. Hover over
-a system to list its precursors.
+To see which systems belong to a region, turn on Rings around systems under
+Precursors in the Layers menu, then zoom in close. Each system in a region
+gets a ring in that precursor's colour. A system in two regions shows a
+split ring, and a system in none has a thin grey ring. The rings are off
+until you turn them on.
 
 The layer needs game data from your Stellaris install. To move a region,
 tick or untick its precursor on a system's page, as
