@@ -105,6 +105,20 @@ fn a_mod_rolling_a_class_of_many_stars_leaves_the_base_game_count_in_place() {
 }
 
 #[test]
+fn a_mod_replacing_the_base_file_by_name_leaves_the_base_game_count_in_place() {
+    let replaced: (&str, &[(&str, &str)]) =
+        ("replaced", &[("common/star_classes/00_stars.txt", STARS)]);
+    let (_dir, gd) = common::hand_written_with_mods(&BASE, &[replaced, SHELLS]);
+    let quad = gd.star_classes.get("sc_quad").expect("sc_quad");
+    assert!(
+        quad.source.to_string_lossy().contains("replaced"),
+        "the mod's file wins: {}",
+        quad.source.display()
+    );
+    assert_eq!(marked(&gd, |c| c.alternatives), ["sc_shell"]);
+}
+
+#[test]
 fn the_report_lists_placeholders_apart_from_classes_with_no_star_body() {
     let (_dir, gd) = stars();
     let (_cache, textures) = common::temp_textures();

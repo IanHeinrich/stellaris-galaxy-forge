@@ -40,7 +40,9 @@ export function starGlyph(
   const sc = starClass.toLowerCase();
   const view = classes.get(starClass);
   // A class the install does not list has no count, and `sc_binary_*` would take `sc_b`'s colour.
-  const multi = view ? starCount(view) > 1 : sc.includes("binary") || sc.includes("trinary");
+  const multi = view
+    ? starCount(view) > 1
+    : sc.includes("binary") || sc.includes("trinary") || sc.includes("quaternary");
   if (multi) return MULTI;
   for (const [prefix, glyph] of CLASSES) {
     if (sc.startsWith(prefix)) return glyph;

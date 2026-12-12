@@ -56,8 +56,10 @@ with `spawn_odds = 0` lists alternatives when it has more `planet`
 entries than any vanilla class: three in 4.5.0, four once the game
 added Stewart's Resolve (`sc_quaternary_1`, never rolled), which 4.6.0
 has.
-Gigastructures' Dyson binary and trinary have seven. Mods' classes don't
-change the count, and no vanilla class is read as alternatives. The
+Gigastructures' Dyson binary and trinary have seven. The count comes
+from the install's own `common/star_classes` files, read even when a
+mod's file of the same name replaces one, so mods' classes don't change
+it and no vanilla class is read as alternatives. The
 list of such a class is the stars a system of it may have, not one entry
 per star. A system's stars fit such a class when each is one of them, and
 a class that lists no star fits any. Vanilla has neither kind.
