@@ -8,8 +8,11 @@ import { NO_PRECURSORS, type PrecursorRegions } from "../../lib/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { precursorColor } from "../../lib/visual/precursorColors";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { countryNode } from "../../test/builders";
 import { VANILLA_BORDER } from "../RenderContext";
 import { DrawnPositions } from "../drawnPositions";
+import { OwnersLayer } from "./OwnersLayer";
+import { LabelBoard } from "./PieceLabels";
 import { PrecursorsLayer } from "./PrecursorsLayer";
 import { layerIdsFor, layersFor } from "./registry";
 import { childByLabel, drawOps, strokes, stubTextMeasurement, viewport } from "./fixture";
@@ -97,7 +100,79 @@ function names(root: Container): { text: string; tint: number }[] {
   return (root.children as Container[]).flatMap((child) => names(child));
 }
 
+/** Where the shown name `text` sits under `root`: its badge's position and the name's scale. */
+function nameAt(root: Container, text: string): { x: number; y: number; scale: number } | null {
+  if (!root.visible) return null;
+  if (root instanceof BitmapText) {
+    if (root.text !== text || !root.parent) return null;
+    return { x: root.parent.x, y: root.parent.y, scale: Math.abs(root.scale.x) };
+  }
+  for (const child of root.children as Container[]) {
+    const found = nameAt(child, text);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** An empire named as the precursor, so over the same systems the two names want the same room. */
+const EMPIRE = countryNode({
+  id: 1,
+  name: { key: "Vultaum", literal: true, variables: [] },
+  name_key: "Vultaum",
+  capital_system: null,
+  system_count: 3,
+});
+
+/** Vultaum's region over the empire's three systems. */
+const OVER_EMPIRE: PrecursorRegions = {
+  legend: [{ ...REGIONS.legend[0], count: 3 }],
+  bySystem: new Map(NODES.map((node) => [node.id, ["precursor_1"]])),
+  none: 0,
+};
+
+/** The empire's and Vultaum's regions over the same systems, each labelled on its board. */
+function bothRegions(
+  ownersBoard: LabelBoard,
+  precursorsBoard = ownersBoard,
+): { owners: OwnersLayer; precursors: PrecursorsLayer } {
+  const nodes = NODES.map((node) => ({ ...node, owner: EMPIRE.id }));
+  const ctx = context(OVER_EMPIRE, [], nodes, {
+    countries: new Map([[EMPIRE.id, EMPIRE]]),
+    countryName: () => "Vultaum",
+  });
+  const owners = new OwnersLayer(new InlineTerritoryClient(), ownersBoard);
+  const precursors = new PrecursorsLayer(
+    new DrawnPositions(),
+    new InlineTerritoryClient(),
+    precursorsBoard,
+  );
+  for (const layer of [owners, precursors]) {
+    layer.rebuild(ctx);
+    viewport(layer, FAR);
+  }
+  return { owners, precursors };
+}
+
 describe("the precursors layer", () => {
+  it("moves or drops a soloed region's name that would sit on an empire's, and never moves the empire's", () => {
+    const apart = bothRegions(new LabelBoard(), new LabelBoard());
+    apart.precursors.setSoloPrecursor("precursor_1");
+    const alone = nameAt(apart.precursors.overlay, "Vultaum");
+    const empire = nameAt(apart.owners.overlay, "Vultaum");
+    expect(alone).not.toBeNull();
+    expect(alone).toEqual(empire);
+
+    const board = new LabelBoard();
+    const { owners, precursors } = bothRegions(board);
+    expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
+    precursors.setSoloPrecursor("precursor_1");
+    expect(nameAt(owners.overlay, "Vultaum")).toEqual(empire);
+    expect(nameAt(precursors.overlay, "Vultaum")).not.toEqual(alone);
+
+    owners.setVisible(false);
+    expect(nameAt(precursors.overlay, "Vultaum")).toEqual(alone);
+  });
+
   it("outlines each region with a band in its colour and no fill, overlapping regions both drawn", () => {
     const { layer } = drawn(REGIONS);
 

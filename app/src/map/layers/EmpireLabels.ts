@@ -5,7 +5,7 @@ import { MAP_FONT } from "../../lib/visual/style";
 import { symbolKey } from "../../lib/visual/specialStyle";
 import { getTexture, onTextures, requestTextures } from "../../lib/visual/textures";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
-import { PieceLabels, type BadgeArt } from "./PieceLabels";
+import { LabelBoard, PieceLabels, type BadgeArt } from "./PieceLabels";
 
 /** The glyph that stands where a marauder clan's flag would: the game's clans fly none. */
 export const CLAN_GLYPH = "☠";
@@ -22,6 +22,8 @@ const EMBLEM_SIZE = 3.2;
  * stands clear of the letters: in the game the emblem nearly touches the top of the name.
  */
 const EMBLEM_DROP = 0.3;
+/** Where empire names place among a board's labellers: first. */
+const EMPIRE_LABEL_RANK = 0;
 /** Flat white and see-through, as the game shows a territory's flag symbol. */
 const EMBLEM_ALPHA = 0.7;
 
@@ -66,18 +68,25 @@ const EMBLEM_ART: BadgeArt<EmblemArt> = {
  */
 export class EmpireLabels {
   private ctx: RenderContext = EMPTY_CONTEXT;
-  private readonly labels = new PieceLabels<number, EmblemArt>({
-    text: (id) => this.ctx.table.get(id)?.label ?? "",
-    shown: (id) => this.badgesShown(id),
-    minWidth: () => this.ctx.border.name_min_width,
-    art: EMBLEM_ART,
-    restyled: (id) => this.placeEmblem(id),
-  });
-  readonly container = this.labels.container;
+  private readonly labels: PieceLabels<number, EmblemArt>;
+  readonly container: Container;
   private readonly emblemKeys = new Map<number, string>();
   private readonly unsubscribeTextures: () => void;
 
-  constructor() {
+  /** On `board`, the empires' names place first, so no other region's name moves them. */
+  constructor(board?: LabelBoard) {
+    this.labels = new PieceLabels<number, EmblemArt>(
+      {
+        text: (id) => this.ctx.table.get(id)?.label ?? "",
+        shown: (id) => this.badgesShown(id),
+        minWidth: () => this.ctx.border.name_min_width,
+        art: EMBLEM_ART,
+        restyled: (id) => this.placeEmblem(id),
+      },
+      board,
+      EMPIRE_LABEL_RANK,
+    );
+    this.container = this.labels.container;
     this.unsubscribeTextures = onTextures((keys) => this.onTexturesLanded(keys));
   }
 

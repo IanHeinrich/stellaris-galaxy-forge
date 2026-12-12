@@ -12,6 +12,7 @@ import type { OwnerColors } from "../../lib/visual/ownerColors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
+import type { LabelBoard } from "./PieceLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
 import {
   boundsOf,
@@ -96,9 +97,9 @@ export class OwnersLayer implements MapLayer {
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
   private readonly emphases = new Container({ label: "emphases" });
-  private readonly labels = new EmpireLabels();
+  private readonly labels: EmpireLabels;
   /** The empire names and emblems, above the lanes and stars as in the game. */
-  readonly overlay = this.labels.container;
+  readonly overlay: Container;
   private emphasised = new Set<number>();
   private shownKinds: ReadonlySet<SpecialKind> = new Set();
   private ctx: RenderContext = EMPTY_CONTEXT;
@@ -116,7 +117,12 @@ export class OwnersLayer implements MapLayer {
   private epoch = 0;
   private destroyed = false;
 
-  constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
+  constructor(
+    private readonly client: TerritoryClient = new InlineTerritoryClient(),
+    board?: LabelBoard,
+  ) {
+    this.labels = new EmpireLabels(board);
+    this.overlay = this.labels.container;
     this.territories.addChild(this.fills, this.edges);
     this.container.addChild(this.territories, this.emphases);
     client.onReply((reply) => this.onReply(reply));

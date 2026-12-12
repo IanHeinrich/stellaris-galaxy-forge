@@ -19,7 +19,7 @@ import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { DrawnPositions } from "../drawnPositions";
 import { OwnedTooltip } from "../ownedTooltip";
 import type { MapLayer } from "./MapLayer";
-import { PieceLabels } from "./PieceLabels";
+import { LabelBoard, PieceLabels } from "./PieceLabels";
 import {
   boundsOf,
   desaturate,
@@ -45,6 +45,8 @@ const SOLO_FILL_ALPHA = 0.13;
 const HAIRLINE_PX = 1;
 const HAIRLINE_ALPHA = 0.4;
 const HAIRLINE_SATURATION = 0.6;
+/** Where precursor names place among a board's labellers: after the empires', clear of them. */
+const PRECURSOR_LABEL_RANK = 1;
 /** `drawEdge` strokes the outline twice, the band and then the line. */
 const STROKES_PER_EDGE = 2;
 
@@ -80,13 +82,9 @@ export class PrecursorsLayer implements MapLayer {
   readonly container = new Container({ label: "regions" });
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
-  private readonly labels = new PieceLabels<string>({
-    text: (key) => this.shapes.get(key)?.region.name ?? "",
-    shown: (key) => key === this.soloShown(),
-    minWidth: () => this.ctx.border.name_min_width,
-  });
+  private readonly labels: PieceLabels<string>;
   /** The soloed region's names, above the lanes and stars as the empires' are. */
-  readonly overlay = this.labels.container;
+  readonly overlay: Container;
   private readonly tip = new OwnedTooltip();
   private ctx: RenderContext = EMPTY_CONTEXT;
   private readonly shapes = new Map<string, RegionShape>();
@@ -112,7 +110,18 @@ export class PrecursorsLayer implements MapLayer {
   constructor(
     private readonly drawn: DrawnPositions,
     private readonly client: TerritoryClient = new InlineTerritoryClient(),
+    board: LabelBoard = new LabelBoard(),
   ) {
+    this.labels = new PieceLabels<string>(
+      {
+        text: (key) => this.shapes.get(key)?.region.name ?? "",
+        shown: (key) => key === this.soloShown(),
+        minWidth: () => this.ctx.border.name_min_width,
+      },
+      board,
+      PRECURSOR_LABEL_RANK,
+    );
+    this.overlay = this.labels.container;
     this.container.addChild(this.fills, this.edges);
     client.onReply((reply) => this.onReply(reply));
   }

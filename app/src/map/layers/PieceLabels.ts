@@ -1,12 +1,14 @@
 import { BitmapText, Container, TextStyle, Ticker } from "pixi.js";
 import { SAVE_X_SIGN, SAVE_Y_SIGN, clamp } from "../../lib/geometry/geometry";
 import {
+  labelRects,
   placeLabels,
   type LabelFit,
   type LabelRequest,
   type LabelShape,
   type PieceScan,
 } from "../../lib/geometry/labelFit";
+import type { Rect } from "../../lib/geometry/polygon";
 import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { hasGameMapFont, mapNameFamily, onMapNameFont } from "../../lib/visual/mapFont";
 
@@ -104,12 +106,59 @@ export interface PieceLabelSource<K, A> {
   restyled?(key: K): void;
 }
 
+/** A labeller on a `LabelBoard`: it places its labels clear of `avoid`, and says where they went. */
+interface BoardMember {
+  place(avoid: readonly Rect[]): void;
+  boxes(): readonly Rect[];
+}
+
+/**
+ * The region labellers of one map, in the order they place. Each lays its labels out clear of
+ * those placed before it, so a later labeller's names never move an earlier one's.
+ */
+export class LabelBoard {
+  private readonly members: { rank: number; member: BoardMember }[] = [];
+
+  /** Adds `member`, placing after every member of a lower rank. */
+  join(member: BoardMember, rank: number): void {
+    this.members.push({ rank, member });
+    this.members.sort((a, b) => a.rank - b.rank);
+  }
+
+  leave(member: BoardMember): void {
+    const at = this.members.findIndex((entry) => entry.member === member);
+    if (at >= 0) this.members.splice(at, 1);
+  }
+
+  /** Lays out `from` and every member after it. */
+  layoutFrom(from: BoardMember): void {
+    this.layoutPast(from, true);
+  }
+
+  /** Lays out every member after `from`, whose labels changed without moving. */
+  layoutAfter(from: BoardMember): void {
+    this.layoutPast(from, false);
+  }
+
+  private layoutPast(from: BoardMember, including: boolean): void {
+    const avoid: Rect[] = [];
+    let reached = false;
+    for (const { member } of this.members) {
+      const isFrom = member === from;
+      reached ||= isFrom;
+      if (reached && (including || !isFrom)) member.place(avoid);
+      avoid.push(...member.boxes());
+    }
+  }
+}
+
 /**
  * Region names over the map, above the lanes and stars as in the game: a badge on each piece of a
  * region, fitted to the room the piece has, in the face the map names use. They fade out a moment
- * after system names appear.
+ * after system names appear. On a shared `LabelBoard` they keep clear of the names of the
+ * labellers ranked before them.
  */
-export class PieceLabels<K, A = null> {
+export class PieceLabels<K, A = null> implements BoardMember {
   readonly container = new Container({ label: "badges" });
   private readonly regions = new Map<K, RegionBadges<A>>();
   private labelStyle = nameStyle();
@@ -119,15 +168,23 @@ export class PieceLabels<K, A = null> {
   /** How long the names have waited to fade out since the camera passed the threshold. */
   private fadeWaited = 0;
   private fading = false;
+  private placed: Rect[] = [];
   private readonly unsubscribeFont: () => void;
 
-  constructor(private readonly source: PieceLabelSource<K, A>) {
+  constructor(
+    private readonly source: PieceLabelSource<K, A>,
+    private readonly board: LabelBoard = new LabelBoard(),
+    rank = 0,
+  ) {
+    board.join(this, rank);
     this.unsubscribeFont = onMapNameFont(() => this.onFontChanged());
   }
 
   setShown(v: boolean): void {
+    if (v === this.shown) return;
     this.shown = v;
     this.applyVisibility();
+    this.board.layoutAfter(this);
   }
 
   onViewport(scale: number): void {
@@ -184,9 +241,15 @@ export class PieceLabels<K, A = null> {
   /**
    * Every shown piece's art over its name, as large as fits inside the piece up to the cap, with
    * no two regions' labels overlapping. A piece too small for the game's narrowest name gets that
-   * size and overflows; a label crowded out even at half that size is left out.
+   * size and overflows; a label crowded out even at half that size is left out. The labellers
+   * after this one on its board are laid out again round where these went.
    */
   layout(): void {
+    this.board.layoutFrom(this);
+  }
+
+  /** Lays the labels out clear of `avoid`; see `layout`. */
+  place(avoid: readonly Rect[]): void {
     const requests: LabelRequest[] = [];
     const pieces: PieceBadge<A>[] = [];
     for (const region of this.regions.values()) {
@@ -201,10 +264,20 @@ export class PieceLabels<K, A = null> {
         pieces.push(piece);
       });
     }
-    placeLabels(requests).forEach((fit, k) => this.placePiece(pieces[k], requests[k].shape, fit));
+    this.placed = [];
+    placeLabels(requests, avoid).forEach((fit, k) => {
+      this.placePiece(pieces[k], requests[k].shape, fit);
+      if (fit) this.placed.push(...labelRects(requests[k].shape, fit));
+    });
+  }
+
+  /** Where the labels went, while they show. */
+  boxes(): readonly Rect[] {
+    return this.shown ? this.placed : [];
   }
 
   destroy(): void {
+    this.board.leave(this);
     this.unsubscribeFont();
     Ticker.shared.remove(this.fadeTick, this);
     this.container.destroy({ children: true });
