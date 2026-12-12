@@ -110,8 +110,8 @@ fn chosen_stars_are_filed_by_the_first_step_that_applies() {
     );
 }
 
-/// Stars of three types and pairs of them, defined out of key order: a placeholder, a list of
-/// alternatives, and a pair only a special layout could give.
+/// Stars of three types and pairs of them, defined out of key order: a placeholder and a pair
+/// only a special layout could give.
 const FILING_FILES: [(&str, &str); 2] = [
     (
         "common/planet_classes/00_stars.txt",

@@ -1,4 +1,5 @@
 ### Fixed
 
-- Stewart's Resolve, the four-star system added in Stellaris 4.6.2, shows
-  its four stars on the map and in the star picker. It showed as one star.
+- The inspector and the star picker name the four stars of Stewart's
+  Resolve, the system added in Stellaris 4.6.2. They called it
+  Quaternary Stars.

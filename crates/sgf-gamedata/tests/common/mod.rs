@@ -145,11 +145,7 @@ pub fn sample_install() -> &'static GameData {
 /// supplies no localisation gets the stub `localisation/english/fx_l_english.yml` needs; a
 /// caller writing its own leaves this one alone.
 pub fn hand_written(files: &[(&str, &str)]) -> (TempDir, GameData) {
-    let files: Vec<(&str, Vec<u8>)> = files
-        .iter()
-        .map(|&(rel, text)| (rel, text.as_bytes().to_vec()))
-        .collect();
-    hand_written_bytes(&files)
+    hand_written_bytes(&bytes(files))
 }
 
 /// [`hand_written`], for install files that are not text: a `.dds`, generated with [`dds`] or
@@ -169,15 +165,18 @@ pub fn hand_written_with_mods(
     files: &[(&str, &str)],
     mods: &[(&str, &[(&str, &str)])],
 ) -> (TempDir, GameData) {
-    let files: Vec<(&str, Vec<u8>)> = files
-        .iter()
-        .map(|&(rel, text)| (rel, text.as_bytes().to_vec()))
-        .collect();
-    let dir = write_install(&files);
+    let dir = write_install(&bytes(files));
     let user = dir.path().join("user");
     playset(&user, mods);
     let gd = load_tree(&dir.path().join("install"), Some(&user), true);
     (dir, gd)
+}
+
+fn bytes<'a>(files: &[(&'a str, &str)]) -> Vec<(&'a str, Vec<u8>)> {
+    files
+        .iter()
+        .map(|&(rel, text)| (rel, text.as_bytes().to_vec()))
+        .collect()
 }
 
 /// A temporary directory holding `files` under `install/`, with the localisation stub.
