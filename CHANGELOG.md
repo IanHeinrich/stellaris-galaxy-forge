@@ -8,6 +8,38 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-12
+
+### Added
+
+- An empire's page in the Inspector has a precursor field. You can set any
+  of the nine there until the empire makes progress on that precursor's
+  chain.
+  - Zroni, Baol, Jinxon and adAkkaria each start on a planet you pick. Each
+    of these four can belong to only one empire in a galaxy, and the field
+    names the empire that has it.
+- You can add and remove flags on the galaxy, systems, planets and empires.
+  A flag can go on every selected system or planet at once, or be painted
+  across the map with the Flag brush (G).
+  - Hover over a flag to see what it does and which event sets it. Tick a
+    precursor on a system's page to put the system in that precursor's
+    region.
+
+### Changed
+
+- The Precursors layer fills and names each precursor's region. Before, it
+  put a ring on every star. Hover over the map to highlight the regions
+  under the pointer.
+- Star lists show a repeated star once with a count, such as "Class F Star
+  ×3 + Class G Star".
+
+### Fixed
+
+- The Inspector and the star picker name the four stars of Stewart's
+  Resolve. They used to say "Quaternary Stars".
+- Systems with two or more stars that only events place now show every
+  star when a mod replaces the game's star class file.
+
 ## [0.28.0] - 2026-11-26
 
 ### Added
