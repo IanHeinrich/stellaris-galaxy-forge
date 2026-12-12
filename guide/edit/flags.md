@@ -66,8 +66,8 @@ On a system's flag row, click Select to select every system in the galaxy
 with that flag. With several systems selected, the button on each row is
 "Select systems with this flag". It replaces the selection.
 
-Next to each precursor's checkbox, click "Select region" to select every
-system in that precursor's region. You can then change all of them at once,
+Next to each precursor's checkbox, click Select to select every system in
+that precursor's region. You can then change all of them at once,
 for example to move the region with the checkboxes under "Set for all".
 
 ## What needs game data
