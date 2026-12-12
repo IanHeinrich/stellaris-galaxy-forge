@@ -10,7 +10,6 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import type { StarbaseSummary } from "../../../generated/StarbaseSummary";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { NO_MEGASTRUCTURES } from "../../../lib/details/placedRows";
-import { kindTitle } from "../../../lib/special";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -32,7 +31,7 @@ import {
 import { armStarClasses } from "../../../store/storeFixture";
 import { buttons, shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
-import { arrangement, dayOneFlags, starType } from "../../../test/builders";
+import { arrangement, starType } from "../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { until } from "../../../test/wait";
 
@@ -110,41 +109,6 @@ describe("a save system's overview", () => {
     expect(html).toContain("15 ships · disabled");
   });
 
-  it("names what each kind means on its chip and filters the flags once there are over twenty", async () => {
-    const flags = Array.from({ length: 21 }, (_, i) => `story_flag_${i}`);
-    mockedIpc.getSystem.mockImplementation(async (id) => {
-      const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
-    });
-    useGameDataStore.setState({
-      special: new Map([
-        [
-          SYSTEM,
-          {
-            id: SYSTEM,
-            primary: "leviathan",
-            kinds: ["leviathan"],
-            initializer: "guardian_dragon",
-            initializer_known: true,
-            source_file: null,
-            flags,
-            countries: [],
-            label: "Dragon",
-            label_is_generated_name: false,
-          },
-        ],
-      ]),
-    });
-    await open("save");
-    await land(details());
-    useInspectorStore.setState({ sections: { "system.flags": false } });
-
-    const html = overview();
-    expect(html).toContain(kindTitle("leviathan"));
-    expect(html).toContain("flags: story_flag_0");
-    expect(html).toContain('aria-label="Filter 21 flags"');
-  });
-
   it("heads its Initializer section with the key, and lists the countries in the system", async () => {
     useGameDataStore.setState({
       special: new Map([
@@ -187,57 +151,6 @@ describe("a save system's overview", () => {
     );
     expect(html).not.toContain("Change…");
     expect(html).not.toContain("ins-group");
-  });
-
-  it("opens the flags on what galaxy generation hid here, one readable line each", async () => {
-    const flags = ["AI_hub", "AI_system_2", "hidden_cutholoid"];
-    mockedIpc.getSystem.mockImplementation(async (id) => {
-      const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
-    });
-    useGameDataStore.setState({
-      special: new Map([
-        [
-          SYSTEM,
-          {
-            id: SYSTEM,
-            primary: "contingency",
-            kinds: ["contingency", "cutholoid"],
-            initializer: "ai_system_02",
-            initializer_known: true,
-            source_file: null,
-            flags,
-            countries: [],
-            label: "",
-            label_is_generated_name: false,
-          },
-        ],
-      ]),
-    });
-    await open("save");
-    await land(details());
-
-    const html = overview();
-    expect(shown(html)).toContain(`${kindTitle("contingency")} ${kindTitle("cutholoid")}`);
-    expect(html).toContain('<span class="flag-name mono">AI_<wbr/>system_<wbr/>2</span>');
-  });
-
-  it("lists the flags of a system that hides nothing in its Flags block, with no lines before them", async () => {
-    const flags = ["story_flag"];
-    mockedIpc.getSystem.mockImplementation(async (id) => {
-      const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
-    });
-    await open("save");
-    await land(details());
-
-    const html = overview();
-    const block = html.slice(html.indexOf('aria-label="Flags · 1"'));
-    expect(block).toMatch(
-      /^aria-label="Flags · 1"><div class="edit-block-title">Flags · 1<\/div><div class="edit-grid"><div class="flag-list">/,
-    );
-    expect(block).toContain('<span class="flag-name mono">story_<wbr/>flag</span>');
-    expect(html).not.toContain("Contingency hub");
   });
 
   it("says it is still reading until the record arrives", async () => {

@@ -105,6 +105,7 @@ describe("the Add flag picker", () => {
 
   it("reads the level's groups and the search from the catalogue, adds with AddFlag and stays open", async () => {
     mockedIpc.getFlagGroups.mockResolvedValue([{ group: { kind: "set_by_event" }, count: 1 }]);
+    mockedIpc.getFlagsIn.mockResolvedValue([]);
     mockedIpc.searchFlags.mockResolvedValue([row("first_contact_event")]);
     picker().open(target);
     await until(() => expect(picker().choices !== null && picker().groups !== null).toBe(true));
