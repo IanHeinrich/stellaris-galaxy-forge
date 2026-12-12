@@ -3,6 +3,7 @@ import { useClassRollsStore } from "./classRollsStore";
 import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
 import { forgetReclassify } from "./editorEdits";
+import { useFlagPickerStore } from "./flagPickerStore";
 import { useEntityStore } from "./entityStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
@@ -24,6 +25,7 @@ export const PICKERS: readonly (() => void)[] = [
   () => useAnomalyPickerStore.getState().reset(),
   () => useDepositPickerStore.getState().reset(),
   () => useDigSitePickerStore.getState().reset(),
+  () => useFlagPickerStore.getState().reset(),
   () => useModifierPickerStore.getState().reset(),
   () => useSystemModifierPickerStore.getState().reset(),
 ];

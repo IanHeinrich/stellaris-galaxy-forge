@@ -73,7 +73,8 @@ in a save and in a scenario. A `BodySource` for each kind of document
 (`bodySources.ts`) reads the body and the rows the page lists, and gives
 the page the adapter that edits it. The page then lists its sections in
 order, in the `SECTIONS` table: deposits, modifiers, anomaly, dig site,
-colony, About, moons, flags, initializer and delete. Each section takes the same
+a save body's flags, colony, About, moons, a scenario body's flags,
+initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
 and dig site pickers are each a `PickerKind` (its store, its words and its

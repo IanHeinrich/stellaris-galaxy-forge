@@ -11,6 +11,8 @@ use sgf_gamedata::anomaly_choices::AnomalyChoice;
 use sgf_gamedata::choices::AskedBody;
 use sgf_gamedata::deposit_choices::DepositChoice;
 use sgf_gamedata::dig_site_choices::DigSiteChoice;
+use sgf_gamedata::flag_catalogue::view::{FlagGroupCount, FlagRow, FlagView};
+use sgf_gamedata::flag_catalogue::{FlagGroup, FlagLevel};
 use sgf_gamedata::megastructure_views::MegastructureView;
 use sgf_gamedata::modifier_choices::ModifierChoice;
 use sgf_gamedata::planet_models::PlanetModelChoice;
@@ -353,6 +355,54 @@ pub fn get_precursors(game_data: State<'_, GameDataState>) -> Vec<PrecursorView>
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.precursor_views())
+}
+
+/// The flag picker's groups for `level` that hold a flag, with how many each holds; empty
+/// without game data.
+#[tauri::command(async)]
+pub fn get_flag_groups(
+    game_data: State<'_, GameDataState>,
+    level: FlagLevel,
+) -> Vec<FlagGroupCount> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.flag_groups(level))
+}
+
+/// The flags of `level` in `group`, in name order; empty without game data.
+#[tauri::command(async)]
+pub fn get_flags_in(
+    game_data: State<'_, GameDataState>,
+    level: FlagLevel,
+    group: FlagGroup,
+) -> Vec<FlagRow> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.flags_in(level, &group))
+}
+
+/// The flags of `level` whose name or label holds `text`, those that start with it first;
+/// empty without game data.
+#[tauri::command(async)]
+pub fn search_flags(
+    game_data: State<'_, GameDataState>,
+    level: FlagLevel,
+    text: String,
+) -> Vec<FlagRow> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.search_flags(level, &text))
+}
+
+/// The flag `name` of `level` with every script that sets, tests or removes it; `None`
+/// without game data, and for a name nothing in the playset uses.
+#[tauri::command(async)]
+pub fn get_flag(
+    game_data: State<'_, GameDataState>,
+    level: FlagLevel,
+    name: String,
+) -> Option<FlagView> {
+    game_data.loaded().and_then(|gd| gd.flag(level, &name))
 }
 
 #[tauri::command(async)]

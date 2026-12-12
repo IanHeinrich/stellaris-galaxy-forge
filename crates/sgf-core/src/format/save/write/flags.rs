@@ -315,11 +315,11 @@ pub(crate) fn today(doc: &Document) -> Result<String, OpError> {
 }
 
 /// Days in each of the game's months and years.
-const MONTH_DAYS: u64 = 30;
-const YEAR_DAYS: u64 = 360;
+pub const MONTH_DAYS: u64 = 30;
+pub const YEAR_DAYS: u64 = 360;
 /// The hour count of year 0's first day: `2200.01.01` is 62808000, the date of
 /// `game_started` in both 4.x samples.
-const FLAG_ORIGIN: u64 = 43_800_000;
+pub const FLAG_ORIGIN: u64 = 43_800_000;
 
 /// `yyyy.mm.dd` as a planet flag's date.
 fn flag_hours(date: &str) -> Option<u64> {

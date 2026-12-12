@@ -170,7 +170,7 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
         {occupied && page.controller !== null && (
           <CountryRow label="Controller" id={page.controller} />
         )}
-        {page !== null && page.flags > 0 && (
+        {summary.flags === undefined && page !== null && page.flags > 0 && (
           <PropertyRow label="Flags">{counted(page.flags, "flag")}</PropertyRow>
         )}
       </Properties>

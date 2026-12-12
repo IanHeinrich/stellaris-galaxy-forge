@@ -15,6 +15,7 @@ pub mod system_spec;
 pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use write::flags::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;

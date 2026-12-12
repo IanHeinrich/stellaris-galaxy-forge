@@ -98,8 +98,12 @@ export const OVERVIEW_SECTIONS: Record<OverviewKey, OverviewSection> = {
   scripts: { component: Scripts, requires: "scripts" },
 };
 
-/** A system the document holds, as the save writes it: its lanes first, its contents after. */
+/**
+ * A system the document holds: its flags first, which a save edits there, then as the save
+ * writes it, its lanes before its contents.
+ */
 const HELD_ORDER: readonly OverviewKey[] = [
+  "flags",
   "lanes",
   "bypasses",
   "wormholePair",
@@ -109,7 +113,6 @@ const HELD_ORDER: readonly OverviewKey[] = [
   "megastructures",
   "military",
   "utility",
-  "flags",
   "initializer",
 ];
 

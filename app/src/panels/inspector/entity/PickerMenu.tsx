@@ -57,9 +57,15 @@ export interface PickerItem extends CardItem {
   artClass?: string;
   /** Drawn before what it gives. */
   yields?: ReactNode;
+  /** Drawn under the name in place of the first effects, for a row that gives none. */
+  line?: ReactNode;
+  /** The name is a key, set in the code font. */
+  mono?: boolean;
   /** More than one makes the row a family, its buttons on a line of their own. */
   buttons: readonly PickerButton[];
 }
+
+const NO_CARD = (): CardItem | undefined => undefined;
 
 /** Where the keyboard stands in the list: a row, and one of its buttons. */
 interface Cursor {
@@ -106,10 +112,10 @@ function PickerRow({
         {item.art}
       </span>
       <span className="dp-text">
-        <span className="l1">{item.label}</span>
+        <span className={item.mono ? "l1 mono" : "l1"}>{item.label}</span>
         <span className="l2">
           {item.yields}
-          <EffectSummary effects={item.effects} />
+          {item.line ?? <EffectSummary effects={item.effects} />}
         </span>
       </span>
       <span className="dp-amounts">
@@ -281,6 +287,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   };
   const lit = hovered ?? at;
   const detailed = flat[lit];
+  const useCard = kind.useCard ?? NO_CARD;
+  const card = useCard(detailed);
   const detailsId = `${idPrefix}-details`;
   let index = 0;
   return (
@@ -381,7 +389,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
         ))}
       </div>
       {detailed !== undefined && (
-        <HoverCard id={detailsId} item={item(detailed)} rowId={rowId(lit)} />
+        <HoverCard id={detailsId} item={card ?? item(detailed)} rowId={rowId(lit)} />
       )}
     </div>
   );

@@ -46,7 +46,10 @@ region gets a ring in that precursor's colour. A system in two regions
 shows a split ring, and a system in none has a thin grey ring. Hover over
 a system to list its precursors.
 
-The layer needs game data from your Stellaris install.
+The layer needs game data from your Stellaris install. To move a region,
+tick or untick its precursor on a system's page, as
+[Flags and precursor regions](../edit/flags.md#move-a-precursor-region)
+shows.
 
 ## Every layer
 

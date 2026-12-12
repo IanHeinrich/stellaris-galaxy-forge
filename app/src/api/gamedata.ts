@@ -15,7 +15,12 @@ import type { DepositView } from "../generated/DepositView";
 import type { DigSiteChoice } from "../generated/DigSiteChoice";
 import type { EditorChoices } from "../generated/EditorChoices";
 import type { EditorPick } from "../generated/EditorPick";
+import type { FlagGroup } from "../generated/FlagGroup";
+import type { FlagGroupCount } from "../generated/FlagGroupCount";
+import type { FlagLevel } from "../generated/FlagLevel";
 import type { FlagParts } from "../generated/FlagParts";
+import type { FlagRow } from "../generated/FlagRow";
+import type { FlagView } from "../generated/FlagView";
 import type { GalaxyShapeView } from "../generated/GalaxyShapeView";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { InitializerDefinition } from "../generated/InitializerDefinition";
@@ -238,6 +243,26 @@ export function getGalaxyShapes(): Promise<GalaxyShapeView[]> {
 /** Every precursor definition of the loaded game data, in definition order; empty without it. */
 export function getPrecursors(): Promise<PrecursorView[]> {
   return invoke<PrecursorView[]>("get_precursors");
+}
+
+/** Calls `get_flag_groups`: the flag picker's groups for `level` that hold a flag; empty without game data. */
+export function getFlagGroups(level: FlagLevel): Promise<FlagGroupCount[]> {
+  return invoke<FlagGroupCount[]>("get_flag_groups", { level });
+}
+
+/** Calls `get_flags_in`: the flags of `level` in `group`, in name order; empty without game data. */
+export function getFlagsIn(level: FlagLevel, group: FlagGroup): Promise<FlagRow[]> {
+  return invoke<FlagRow[]>("get_flags_in", { level, group });
+}
+
+/** Calls `search_flags`: the flags of `level` whose name or label holds `text`; empty without game data. */
+export function searchFlags(level: FlagLevel, text: string): Promise<FlagRow[]> {
+  return invoke<FlagRow[]>("search_flags", { level, text });
+}
+
+/** Calls `get_flag`: flag `name` of `level` with every script that uses it; null without game data or for a name none uses. */
+export function getFlag(level: FlagLevel, name: string): Promise<FlagView | null> {
+  return invoke<FlagView | null>("get_flag", { level, name });
 }
 
 /**

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { FlagsBlock } from "../flags/FlagsBlock";
 import type { CountryNode } from "../../../generated/CountryNode";
 import type { EmpireFlag } from "../../../generated/EmpireFlag";
 import type { EntityView as EntityViewData } from "../../../generated/EntityView";
@@ -344,6 +345,11 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       <NameFields country={country} />
       <FlagFields country={country} />
       <MapColorFields country={country} />
+      <FlagsBlock
+        holder={{ kind: "country", country: country.id }}
+        flags={country.flags}
+        system={null}
+      />
       <About country={country} />
       <EditKey />
     </>

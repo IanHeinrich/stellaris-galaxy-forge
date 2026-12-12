@@ -13,6 +13,9 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useIssuesStore } from "../../../store/issuesStore";
 import { useSetupScreen } from "../../../store/prepareStore";
 import { useApplyOp } from "../../useApplyOp";
+import { FlagsBlock } from "../flags/FlagsBlock";
+import { editsFlags } from "../../../lib/gameFlags";
+import { documentCapabilities } from "../../../lib/capabilities";
 import { GameSetupSection } from "./GameSetupSection";
 import { LGateBlock } from "./LGateBlock";
 import { PrepareSection } from "./PrepareSection";
@@ -191,6 +194,8 @@ export function GalaxyView() {
   const countries = useGalaxyStore((s) => s.countries);
   const nebulae = useGalaxyStore((s) => s.nebulae);
   const lgate = useGalaxyStore((s) => s.lgate);
+  const globalFlags = useGalaxyStore((s) => s.globalFlags);
+  const globalEditable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "galaxy"));
   const bypasses = useShownBypasses().length;
   const placed = useGameDataStore((s) => s.scenarioBypasses);
   const paint = usePaintLayer();
@@ -223,6 +228,9 @@ export function GalaxyView() {
       {ownHeader && <NameField header={header} />}
       {prepares && <PrepareSection />}
       {lgateEditable && lgate !== null && <LGateBlock lgate={lgate} />}
+      {globalEditable && (
+        <FlagsBlock holder={{ kind: "galaxy" }} flags={globalFlags} system={null} />
+      )}
       <Section id="galaxy.counts" title="Galaxy">
         <Properties>
           <PropertyRow label="Systems">{systems.size}</PropertyRow>
