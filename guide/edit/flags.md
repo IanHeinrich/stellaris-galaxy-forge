@@ -60,7 +60,7 @@ the rest in, and click again to take them all out.
 Each of these changes is one step, so one Undo takes it back. A line under
 the section says what the last change did.
 
-## Select systems with a flag
+## Systems with a flag
 
 On a system's flag row, click Select to select every system in the galaxy
 with that flag. With several systems selected, the button on each row is

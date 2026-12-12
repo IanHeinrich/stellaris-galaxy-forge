@@ -392,7 +392,7 @@
   {"q": "global flag", "expect": "edit/flags"},
   {"q": "precursor region system", "expect": "edit/flags#move-a-precursor-region"},
   {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"},
-  {"q": "add flag to many systems", "expect": "edit/flags#several-systems-or-planets"},
-  {"q": "select systems with flag", "expect": "edit/flags#select-systems-with-a-flag"},
-  {"q": "select precursor region", "expect": "edit/flags#select-systems-with-a-flag"}
+  {"q": "add a flag to several systems", "expect": "edit/flags#several-systems-or-planets"},
+  {"q": "select systems with flag", "expect": "edit/flags#systems-with-a-flag"},
+  {"q": "select precursor region", "expect": "edit/flags#systems-with-a-flag"}
 ]
