@@ -22,6 +22,8 @@ export interface BrushCursor {
   x: number;
   y: number;
   r: number;
+  /** Whether Alt flips a brush that has no inverse brush to turn into. */
+  flipped: boolean;
   symmetry: Symmetry;
   /** The rings of the ripple a click would drop, about the centre; none for any other brush. */
   rings?: readonly RippleRing[];
@@ -39,6 +41,8 @@ export interface BrushPreview {
   cut: readonly Segment[];
   /** Systems a connect stroke has swept, whose new lanes are `lanes`. */
   swept: readonly Pt[];
+  /** Systems a flag stroke changes, ringed in the flag's colour; null for any other stroke. */
+  flagged: { at: readonly Pt[]; color: number } | null;
 }
 
 /**
@@ -64,7 +68,7 @@ export class BrushOverlay {
     this.drawRipple(cursor);
     if (!cursor) return;
     dashedCircle(g, cursor.x, cursor.y, cursor.r, DASHES);
-    const color = BRUSH_TOOLS[cursor.tool].adds ? ACCENT_COLOR : REFUSED_COLOR;
+    const color = BRUSH_TOOLS[cursor.tool].adds(cursor.flipped) ? ACCENT_COLOR : REFUSED_COLOR;
     g.stroke({ color, alpha: 0.9, pixelLine: true });
     const copies = images(cursor, cursor.symmetry).slice(1);
     for (const p of copies) dashedCircle(g, p.x, p.y, cursor.r, DASHES);
@@ -98,7 +102,10 @@ export class BrushOverlay {
     this.drawMarks();
   }
 
-  /** The stroke's new systems as dots, its doomed, spared and swept systems as rings, and the lanes it cuts. */
+  /**
+   * The stroke's new systems as dots, its doomed, spared, swept and flagged systems as rings, and
+   * the lanes it cuts.
+   */
   private drawMarks(): void {
     const g = this.marks;
     g.clear();
@@ -111,5 +118,6 @@ export class BrushOverlay {
     drawRings(g, p.doomed, REFUSED_COLOR, px);
     drawRings(g, p.kept, CAUTION_COLOR, px);
     drawRings(g, p.swept, ACCENT_COLOR, px);
+    if (p.flagged) drawRings(g, p.flagged.at, p.flagged.color, px);
   }
 }

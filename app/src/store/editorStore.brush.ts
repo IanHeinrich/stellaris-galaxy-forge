@@ -1,6 +1,8 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { Op } from "../generated/Op";
+import { flagChanges } from "../lib/brush/flagBrush";
+import { addFlagOp, removeFlagOp } from "../lib/gameFlags";
 import { joinIslands as lanesJoining } from "../lib/geometry/joinIslands";
 import type { Pair } from "../lib/geometry/pairs";
 import { counted } from "../lib/text";
@@ -13,7 +15,13 @@ import { placeSystems } from "./placeSystems";
 
 type BrushActions = Pick<
   EditorState,
-  "paintStroke" | "eraseStroke" | "cutLanes" | "connectStroke" | "spreadStroke" | "joinIslands"
+  | "paintStroke"
+  | "eraseStroke"
+  | "cutLanes"
+  | "connectStroke"
+  | "spreadStroke"
+  | "flagStroke"
+  | "joinIslands"
 >;
 
 export function brushActions(
@@ -57,6 +65,22 @@ export function brushActions(
           type: "Batch",
           description: `${gather ? "Gathered" : "Spread"} ${counted(moves.length, "system")}`,
           ops: [{ type: "MoveSystems", moves }],
+        };
+      });
+    },
+
+    async flagStroke(name, swept, remove) {
+      return get().applyOp(() => {
+        const changed = flagChanges(swept, systems(), name, remove);
+        if (changed.length === 0) return null;
+        const op = remove ? removeFlagOp : addFlagOp;
+        const count = counted(changed.length, "system");
+        return {
+          type: "Batch",
+          description: remove
+            ? `Removed flag ${name} from ${count}`
+            : `Added flag ${name} to ${count}`,
+          ops: changed.map((system) => op({ kind: "system", system }, name)),
         };
       });
     },

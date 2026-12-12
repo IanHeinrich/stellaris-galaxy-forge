@@ -1,18 +1,27 @@
 import type { BrushTool } from "../../lib/brush/brushTools";
+import { flagColor } from "../../lib/brush/flagBrush";
 import { flippedShape, rippleRings, type RippleRing } from "../../lib/brush/heightBrush";
 import { provisionalIndex } from "../../lib/placement/lanes";
 import type { Pair } from "../../lib/geometry/pairs";
 import { stampsAlong } from "../../lib/brush/stroke";
 import type { Pt } from "../../lib/geometry/pt";
 import { NO_HEIGHT_PREVIEW, type HeightPreview } from "../../lib/height";
+import { regionIndex } from "../../lib/precursors";
 import { newSeed } from "../../lib/random";
 import type { Segment } from "../../lib/geometry/segments";
 import { copies, type Symmetry } from "../../lib/geometry/symmetry";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { useGameDataStore } from "../../store/gameDataStore";
 import { useHeightPreviewStore } from "../../store/heightPreviewStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { effectiveSpacing, heightBrush, spreadBrush, useToolStore } from "../../store/toolStore";
+import {
+  effectiveSpacing,
+  flagBrush,
+  heightBrush,
+  spreadBrush,
+  useToolStore,
+} from "../../store/toolStore";
 import {
   BrushStroke,
   strokeLabel,
@@ -43,6 +52,7 @@ function settingsFor(tool: BrushTool, flipped: boolean): BrushSettings {
     laneIslands: useMapChromeStore.getState().laneIslands,
     height: heightBrush(flipped),
     spread: spreadBrush(flipped),
+    flag: flagBrush(flipped),
   };
 }
 
@@ -78,7 +88,15 @@ function flows(settings: BrushSettings): boolean {
 
 /** Where what a stroke would do draws, `systems` where they draw; a negative id is the stroke's own point. */
 function previewOf(result: StrokeResult, systems: Systems): BrushPreview {
-  const empty: BrushPreview = { points: [], lanes: [], doomed: [], kept: [], cut: [], swept: [] };
+  const empty: BrushPreview = {
+    points: [],
+    lanes: [],
+    doomed: [],
+    kept: [],
+    cut: [],
+    swept: [],
+    flagged: null,
+  };
   const at = (ids: readonly number[]) => ids.flatMap((id) => systems.get(id) ?? []);
   const segments = (pairs: readonly Pair[], end: (id: number) => Pt | undefined) =>
     pairs.flatMap(([a, b]): Segment[] => {
@@ -99,6 +117,13 @@ function previewOf(result: StrokeResult, systems: Systems): BrushPreview {
       return { ...empty, cut: segments(result.lanes, existing) };
     case "connect":
       return { ...empty, swept: at(result.swept), lanes: segments(result.pairs, existing) };
+    case "flag": {
+      const regions = regionIndex(useGameDataStore.getState().precursors);
+      return {
+        ...empty,
+        flagged: { at: at(result.systems), color: flagColor(result.brush, regions) },
+      };
+    }
     case "height":
     case "move":
       return empty;
@@ -120,6 +145,10 @@ function send(result: StrokeResult): Promise<boolean> {
       return editor.sculptHeights(result.over);
     case "move":
       return editor.spreadStroke(result.over, result.gather);
+    case "flag": {
+      const { name, remove } = result.brush;
+      return name === null ? Promise.resolve(false) : editor.flagStroke(name, result.swept, remove);
+    }
   }
 }
 
@@ -129,7 +158,8 @@ function send(result: StrokeResult): Promise<boolean> {
  * The height brush previews through the map's height preview, under the resting pointer as well
  * as during a stroke, and a held ripple follows the pointer until it is let go. A spread stroke
  * stamps once a frame, along the way the pointer went or where it rests, and previews the systems
- * it moves where they would stand.
+ * it moves where they would stand. A flag stroke rings the systems it changes, and the regions it
+ * edits redraw once it lands rather than at each stamp.
  */
 export class BrushStrokes {
   private stroke: BrushStroke | null = null;
@@ -183,6 +213,7 @@ export class BrushStrokes {
         x: at.x,
         y: at.y,
         r,
+        flipped: at.flipped,
         symmetry: this.symmetry(),
         rings: ringsAt(at, r),
       },

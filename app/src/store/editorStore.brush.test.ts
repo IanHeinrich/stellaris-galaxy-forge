@@ -25,6 +25,7 @@ import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import type { EditResult } from "../generated/EditResult";
 import { BRUSH_SETTINGS } from "../test/brush";
+import { dayOneFlags } from "../test/builders";
 import { DEFAULT_SYSTEM_HEIGHT, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
 
 const ERASE: BrushSettings = {
@@ -150,6 +151,74 @@ describe("a cut stroke", () => {
       type: "Batch",
       description: "Cut 1 lane",
       ops: [{ type: "RemoveLanePairs", lanes: [[0, 1]] }],
+    });
+  });
+});
+
+describe("a flag stroke", () => {
+  /** The save with system 2 holding `guardian`. */
+  async function openFlagged(): Promise<void> {
+    await openFixtureSave();
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    const systems = new Map(useGalaxyStore.getState().systems);
+    systems.set(2, { ...systems.get(2)!, flags: dayOneFlags("guardian") });
+    useGalaxyStore.setState({ systems });
+  }
+
+  it("adds the flag to every swept system that lacks it as one edit", async () => {
+    await openFlagged();
+    expect(await editor().flagStroke("guardian", [0, 2, 3], false)).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+      type: "Batch",
+      description: "Added flag guardian to 2 systems",
+      ops: [
+        { type: "AddFlag", holder: { kind: "system", system: 0 }, name: "guardian" },
+        { type: "AddFlag", holder: { kind: "system", system: 3 }, name: "guardian" },
+      ],
+    });
+  });
+
+  it("with Alt, removes it from every swept system that has it", async () => {
+    await openFlagged();
+    expect(await editor().flagStroke("guardian", [0, 2, 3], true)).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+      type: "Batch",
+      description: "Removed flag guardian from 1 system",
+      ops: [{ type: "RemoveFlag", holder: { kind: "system", system: 2 }, name: "guardian" }],
+    });
+  });
+
+  it("sends nothing when no swept system would change", async () => {
+    await openFlagged();
+    expect(await editor().flagStroke("guardian", [2], false)).toBe(false);
+    expect(await editor().flagStroke("guardian", [0, 3], true)).toBe(false);
+    expect(await editor().flagStroke("guardian", [], false)).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("picks its systems over the galaxy the edit finds, so a stroke sent before another lands adds up", async () => {
+    await openFlagged();
+    // An Alt stroke over 0, 2 and 3 takes the flag off 2; a plain stroke over the same systems,
+    // begun before that landed, still puts it back on 2.
+    mockedIpc.applyOp.mockImplementationOnce(async () => {
+      const systems = new Map(useGalaxyStore.getState().systems);
+      systems.set(2, { ...systems.get(2)!, flags: [] });
+      useGalaxyStore.setState({ systems });
+      return editResult();
+    });
+    const removed = editor().flagStroke("guardian", [0, 2, 3], true);
+    const added = editor().flagStroke("guardian", [0, 2, 3], false);
+    expect(await removed).toBe(true);
+    expect(await added).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Added flag guardian to 3 systems",
+      ops: [0, 2, 3].map((system) => ({
+        type: "AddFlag",
+        holder: { kind: "system", system },
+        name: "guardian",
+      })),
     });
   });
 });
