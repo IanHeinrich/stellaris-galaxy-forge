@@ -12,7 +12,7 @@ import {
   type Group,
   type Source,
 } from "../../lib/visual/layerGroups";
-import { NO_PRECURSOR } from "../../lib/precursors";
+import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
@@ -38,7 +38,7 @@ import {
   useSplit,
   type Pressed,
 } from "./layerState";
-import { EyeRow, Menu } from "./Menu";
+import { Eye, EyeRow, Menu } from "./Menu";
 
 /** The precursors legend's last row: the systems in no precursor's region. */
 const NO_PRECURSOR_LABEL = "No precursor";
@@ -143,24 +143,54 @@ function KindRows({ source, dead }: { source?: Source; dead?: string }) {
   );
 }
 
-function PrecursorRow({
-  id,
-  label,
-  color,
-  count,
-}: {
-  id: string;
-  label: string;
-  color: number;
-  count: number;
-}) {
-  const on = useMapChromeStore((s) => !s.hiddenPrecursors.has(id));
+/**
+ * A precursor's legend row: its eye shows or hides the region, and the rest of the row shows
+ * that region alone, or every region again once it already is.
+ */
+function PrecursorRow({ region }: { region: PrecursorRegion }) {
+  const { key, name, index, count } = region;
+  const on = useMapChromeStore((s) => !s.hiddenPrecursors.has(key));
+  const soloed = useMapChromeStore((s) => s.soloPrecursor === key) && on;
+  const togglePrecursor = useMapChromeStore((s) => s.togglePrecursor);
+  const toggleSoloPrecursor = useMapChromeStore((s) => s.toggleSoloPrecursor);
+  return (
+    <div className="menu-row menu-eye-row">
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        aria-pressed={on}
+        aria-label={`${on ? "Hide" : "Show"} ${name}`}
+        title={`${on ? "Hide" : "Show"} ${name}`}
+        onClick={() => togglePrecursor(key)}
+      >
+        <Eye pressed={on ? "true" : "false"} />
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        aria-pressed={soloed}
+        title={soloed ? "Show every region" : `Show only ${name}'s region`}
+        onClick={() => toggleSoloPrecursor(key)}
+      >
+        {soloed ? <strong>{name}</strong> : <span className="muted">{name}</span>}
+        <span className="count">{count}</span>
+        <span className="swatch" style={{ background: toCss(precursorColor(index)) }} />
+      </button>
+    </div>
+  );
+}
+
+/** The systems in no precursor's region: an eye alone, as there is no region to show. */
+function NoPrecursorRow({ count }: { count: number }) {
+  const on = useMapChromeStore((s) => !s.hiddenPrecursors.has(NO_PRECURSOR));
   const togglePrecursor = useMapChromeStore((s) => s.togglePrecursor);
   return (
-    <EyeRow className="menu-item sub" pressed={on} onClick={() => togglePrecursor(id)}>
-      <span className="muted">{label}</span>
+    <EyeRow className="menu-item sub" pressed={on} onClick={() => togglePrecursor(NO_PRECURSOR)}>
+      <span className="muted">{NO_PRECURSOR_LABEL}</span>
       <span className="count">{count}</span>
-      <span className="swatch" style={{ background: toCss(color) }} />
+      <span className="swatch" style={{ background: toCss(NO_PRECURSOR_COLOR) }} />
     </EyeRow>
   );
 }
@@ -171,22 +201,9 @@ function PrecursorRows() {
   return (
     <>
       {legend.map((region) => (
-        <PrecursorRow
-          key={region.key}
-          id={region.key}
-          label={region.name}
-          color={precursorColor(region.index)}
-          count={region.count}
-        />
+        <PrecursorRow key={region.key} region={region} />
       ))}
-      {none > 0 && (
-        <PrecursorRow
-          id={NO_PRECURSOR}
-          label={NO_PRECURSOR_LABEL}
-          color={NO_PRECURSOR_COLOR}
-          count={none}
-        />
-      )}
+      {none > 0 && <NoPrecursorRow count={none} />}
     </>
   );
 }

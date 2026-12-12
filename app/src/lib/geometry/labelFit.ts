@@ -214,7 +214,7 @@ function placed(shape: LabelShape, spot: Spot, scale: number): LabelFit {
 }
 
 /** The name bar and the emblem square of a placed label. */
-function rectsOf(shape: LabelShape, { x, y, scale }: LabelFit): Rect[] {
+export function labelRects(shape: LabelShape, { x, y, scale }: LabelFit): Rect[] {
   const w = (shape.nameWidth * scale) / 2;
   const bar = { x0: x - w, y0: y, x1: x + w, y1: y + shape.nameHeight * scale };
   if (shape.emblem <= 0) return [bar];
@@ -306,7 +306,7 @@ function fitAt(
     const top = y - half + shape.drop * scale;
     if (shape.emblem > 0 && !emblemFits(scan, x, shape.emblem * scale, top)) continue;
     const spot = { x, y, scale, hang: false };
-    const rects = rectsOf(shape, placed(shape, spot, scale));
+    const rects = labelRects(shape, placed(shape, spot, scale));
     if (!rects.every((rect) => clearOfHoles(scan, rect))) continue;
     return spot;
   }
@@ -325,8 +325,8 @@ function spotsIn(scan: PieceScan, shape: LabelShape, maxScale: number, minScale:
   const spots: Spot[] = [];
   const add = (spot: Spot | null) => {
     if (spot === null || spots.length >= SPOTS) return;
-    const [bar] = rectsOf(shape, placed(shape, spot, spot.scale));
-    const clash = spots.some((s) => overlaps(bar, rectsOf(shape, placed(shape, s, s.scale))[0]));
+    const [bar] = labelRects(shape, placed(shape, spot, spot.scale));
+    const clash = spots.some((s) => overlaps(bar, labelRects(shape, placed(shape, s, s.scale))[0]));
     if (!clash) spots.push(spot);
   };
   if (rows.length > 0) {
@@ -352,21 +352,25 @@ function spotsIn(scan: PieceScan, shape: LabelShape, maxScale: number, minScale:
  * Every label fitted to its piece with no two overlapping. The largest go first, each at its
  * best place. A label that would overlap one already placed tries its piece's other places,
  * then shrinks step by step at each of them down to half its floor, and is left out (null) if
- * it still finds no clear room. The same requests always give the same placements.
+ * it still finds no clear room. Labels placed elsewhere, `avoid`, count as already placed. The
+ * same requests always give the same placements.
  */
-export function placeLabels(requests: readonly LabelRequest[]): (LabelFit | null)[] {
+export function placeLabels(
+  requests: readonly LabelRequest[],
+  avoid: readonly Rect[] = [],
+): (LabelFit | null)[] {
   const spots = requests.map((r) => spotsIn(r.scan, r.shape, r.maxScale, r.minScale));
   const planned = requests.map((r, i) => Math.max(spots[i][0].scale, r.minScale));
   const width = (i: number) => planned[i] * requests[i].shape.nameWidth;
   const order = requests.map((_, i) => i).sort((a, b) => width(b) - width(a) || a - b);
-  const taken: Rect[] = [];
+  const taken: Rect[] = [...avoid];
   const out: (LabelFit | null)[] = requests.map(() => null);
   for (const i of order) {
     const { shape } = requests[i];
     const minScale = Math.max(requests[i].minScale, LEAST_FLOOR);
     const tryAt = (spot: Spot, scale: number): boolean => {
       const fit = placed(shape, spot, scale);
-      const rects = rectsOf(shape, fit);
+      const rects = labelRects(shape, fit);
       if (rects.some((r) => taken.some((t) => overlaps(r, t)))) return false;
       taken.push(...rects);
       out[i] = fit;

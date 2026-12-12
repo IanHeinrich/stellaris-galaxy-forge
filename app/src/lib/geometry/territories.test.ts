@@ -99,6 +99,28 @@ describe("Territories", () => {
     );
   }, 20_000);
 
+  it("outlines each group in a field of its own, so groups that share a system overlap", () => {
+    const systems = galaxy();
+    const outlines = new Territories().regions(systems, PARAMS, [
+      [7, [1, 4]],
+      [8, [4, 2]],
+      [9, []],
+    ]);
+
+    expect([...outlines.keys()]).toEqual([7, 8]);
+    for (const [key, ids] of [
+      [7, [1, 4]],
+      [8, [4, 2]],
+    ] as const) {
+      const alone = systems.map((s) => ({
+        ...s,
+        owner: ids.some((id) => id === s.id) ? key : null,
+      }));
+      const { outline, scans } = direct(alone, [key]).get(key)!;
+      expect(outlines.get(key)).toEqual({ outline, scans });
+    }
+  });
+
   it("answers an apply before any reset with nothing", () => {
     const { shapes, removed } = new Territories().apply([system(1, 0, 0, 10)], [2]);
     expect(shapes.size).toBe(0);

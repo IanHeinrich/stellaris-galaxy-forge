@@ -16,6 +16,13 @@ export interface TerritoryClient {
   apply(changed: TerritorySystem[], removed: number[], epoch: number): void;
   /** Re-traces every band for new widths; the bands shown stay until the answer comes. */
   band(widths: BandWidths, epoch: number): void;
+  /** Each group's outline in a field of its own; see `Territories.regions`. */
+  regions(
+    systems: Iterable<TerritorySystem>,
+    params: TerritoryParams,
+    groups: [number, number[]][],
+    epoch: number,
+  ): void;
   onReply(cb: (reply: Reply) => void): void;
   destroy(): void;
 }
@@ -44,6 +51,15 @@ export class InlineTerritoryClient implements TerritoryClient {
     this.send({ kind: "band", epoch, widths });
   }
 
+  regions(
+    systems: Iterable<TerritorySystem>,
+    params: TerritoryParams,
+    groups: [number, number[]][],
+    epoch: number,
+  ): void {
+    this.send({ kind: "regions", epoch, systems: [...systems], params, groups });
+  }
+
   send(request: Request): void {
     this.reply(this.territories.handle(request));
   }
@@ -58,11 +74,12 @@ export class InlineTerritoryClient implements TerritoryClient {
 /**
  * Computes in a module worker, one request in flight at a time. A reset makes everything
  * queued before it moot and drops it; applies queued after one wait behind it. A band request
- * replaces any band request still queued, so a zoom re-traces only for its latest step. Should the
- * worker fail before it has ever answered, the rest of the session computes inline. Should an
- * apply or band request fail after that, the worker starts over from the galaxy as the caller last
- * described it, since the failed request may have left its field half updated. A reset that fails
- * is not tried again: the requests queued behind it go on to the worker.
+ * replaces any band request still queued, so a zoom re-traces only for its latest step; a regions
+ * request likewise replaces any regions request still queued. Should the worker fail before it has
+ * ever answered, the rest of the session computes inline. Should an apply or band request fail
+ * after that, the worker starts over from the galaxy as the caller last
+ * described it, since the failed request may have left its field half updated. A reset or regions
+ * request that fails is not tried again: the requests queued behind it go on to the worker.
  */
 export class WorkerTerritoryClient implements TerritoryClient {
   private worker: Worker | null;
@@ -92,7 +109,7 @@ export class WorkerTerritoryClient implements TerritoryClient {
       }
       const failed = this.inFlight;
       this.inFlight = null;
-      if (failed?.kind !== "reset" && this.galaxy) {
+      if (failed?.kind !== "reset" && failed?.kind !== "regions" && this.galaxy) {
         this.queue = [{ ...this.galaxy, systems: [...this.systems.values()] }];
       }
       this.postNext();
@@ -125,6 +142,15 @@ export class WorkerTerritoryClient implements TerritoryClient {
     this.post({ kind: "band", epoch, widths });
   }
 
+  regions(
+    systems: Iterable<TerritorySystem>,
+    params: TerritoryParams,
+    groups: [number, number[]][],
+    epoch: number,
+  ): void {
+    this.post({ kind: "regions", epoch, systems: Array.from(systems, project), params, groups });
+  }
+
   onReply(cb: (reply: Reply) => void): void {
     this.reply = cb;
     this.fallback?.onReply(cb);
@@ -144,8 +170,8 @@ export class WorkerTerritoryClient implements TerritoryClient {
       return;
     }
     if (request.kind === "reset") this.queue = [request];
-    else if (request.kind === "band") {
-      this.queue = this.queue.filter((queued) => queued.kind !== "band");
+    else if (request.kind === "band" || request.kind === "regions") {
+      this.queue = this.queue.filter((queued) => queued.kind !== request.kind);
       this.queue.push(request);
     } else this.queue.push(request);
     this.postNext();

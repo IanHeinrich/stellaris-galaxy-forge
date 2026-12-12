@@ -1,3 +1,4 @@
+import type { BorderDefines } from "../../generated/BorderDefines";
 import { stitched } from "./contour";
 import { InfluenceMarch } from "./influenceMarch";
 import { InfluenceRaster } from "./influenceRaster";
@@ -48,6 +49,18 @@ export interface TerritoryParams {
   reachFactor: number;
   /** `BORDER_OWNERLESS_INFLUENCE_MAX_DISTANCE_FACTOR`, likewise for an unowned one. */
   ownerlessReachFactor: number;
+}
+
+/** The territory parameters the install's border defines set. */
+export function territoryParams(border: BorderDefines): TerritoryParams {
+  return {
+    radius: border.system_radius,
+    laneHalfWidth: border.hyperlane_thickness / 2,
+    ownerlessRadius: border.ownerless_system_radius,
+    ownerlessLaneThickness: border.ownerless_hyperlane_thickness,
+    reachFactor: border.influence_max_distance_factor,
+    ownerlessReachFactor: border.ownerless_influence_max_distance_factor,
+  };
 }
 
 /**

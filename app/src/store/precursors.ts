@@ -6,6 +6,7 @@ import {
   NO_PRECURSORS,
   precursorChoices,
   type PrecursorChoice,
+  samePrecursors,
   type PrecursorRegions,
 } from "../lib/precursors";
 import { useGalaxyStore } from "./galaxyStore";
@@ -31,13 +32,14 @@ function sameInput(a: PrecursorsInput, b: PrecursorsInput): boolean {
 
 /**
  * Each system's precursors, as the stores stand: composed once per change to what it reads and
- * kept by identity while an edit leaves it as it was.
+ * kept by identity while an edit leaves every system's precursors and the legend as they were.
  */
 export function currentPrecursors(): PrecursorRegions {
   const input = inputNow();
   if (composedFrom === null || !sameInput(composedFrom, input)) {
     composedFrom = input;
-    composed = composePrecursors(input.systems, input.precursors);
+    const next = composePrecursors(input.systems, input.precursors);
+    if (!samePrecursors(next, composed)) composed = next;
   }
   return composed;
 }
