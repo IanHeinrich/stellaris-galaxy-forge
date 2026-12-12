@@ -334,19 +334,18 @@ impl<'a> Flags<'a> {
 
     /// What a block says of its labels: its title and name, and its options' names.
     fn describe(&mut self, key: &str, value: &str, frames: &[Option<&str>]) {
-        let slot =
-            match (key, &frames[1..]) {
-                ("title", []) | ("text", [Some("title")]) => &mut self.block.title,
-                ("name", []) => &mut self.block.name,
-                ("name", [Some("option")]) | ("text", [Some("option"), Some("name")]) => match self
-                    .option
-                    .and_then(|(_, at)| self.block.options.get_mut(at))
-                {
-                    Some(slot) => slot,
-                    None => return,
-                },
-                _ => return,
-            };
+        let slot = match (key, &frames[1..]) {
+            ("title", []) | ("text", [Some("title")]) => &mut self.block.title,
+            ("name", []) => &mut self.block.name,
+            ("name", [Some("option")]) | ("text", [Some("option"), Some("name")]) => match self
+                .option
+                .and_then(|(_, at)| self.block.options.get_mut(at))
+            {
+                Some(slot) => slot,
+                None => return,
+            },
+            _ => return,
+        };
         if slot.is_none() {
             *slot = Some(value.to_owned());
         }
