@@ -589,6 +589,13 @@ button.master.init[aria-pressed="true"] {
   white-space: nowrap;
 }
 
+/* A swatch is an inline span, so its button lays it out to give it its size. */
+.flag-choices button {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 5px;
+}
+
 .tool-option input[type="range"] {
   width: 80px;
 }
