@@ -4,9 +4,11 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+use sgf_core::cst::Node;
+
 use crate::GameData;
-use crate::install::layers::VANILLA;
-use crate::install::script::{self, Def, Range};
+use crate::install::layers::{Layout, VANILLA};
+use crate::install::script::{self, Def, ParsedDir, Range};
 use crate::registries::registry::{self, FromDef, Registry};
 
 pub type StarClasses = Registry<StarClass>;
@@ -40,8 +42,9 @@ pub struct StarClass {
     /// Its definition writes only a `class` and zero `spawn_odds`: a key kept valid for the
     /// scripts that name it, with no star body, planet count or anything else a system uses.
     pub placeholder: bool,
-    /// It is never rolled and lists more star bodies than any class the base game defines,
-    /// so the list holds the stars a system of it may have rather than one entry per star.
+    /// It is never rolled and lists more star bodies than any class the base game's own files
+    /// define, so the list holds the stars a system of it may have rather than one entry per
+    /// star.
     pub alternatives: bool,
     /// Where its definition starts in its file.
     pub offset: usize,
@@ -95,15 +98,10 @@ impl StarLists {
 }
 
 impl StarClasses {
-    /// These classes, each never rolled marked [`StarClass::alternatives`] against the most
-    /// star bodies a class has among those `in_base_game` says the base game defines, or one
-    /// when none has any, so no mod moves the count. Each takes its
+    /// These classes, each never rolled marked [`StarClass::alternatives`] against `most`, the
+    /// most star bodies a base-game class has ([`base_game_bodies`]). Each takes its
     /// [`StarClass::order`] from `files`, the directory's files in load order.
-    pub(crate) fn marked(
-        &self,
-        in_base_game: impl Fn(&StarClass) -> bool,
-        files: &[PathBuf],
-    ) -> Self {
+    pub(crate) fn marked(&self, most: usize, files: &[PathBuf]) -> Self {
         let mut read: Vec<(usize, usize, &str)> = self
             .iter()
             .map(|c| {
@@ -113,13 +111,6 @@ impl StarClasses {
             .collect();
         read.sort_unstable();
         let order = |key: &str| read.iter().position(|(_, _, held)| *held == key);
-        let most = self
-            .iter()
-            .filter(|c| in_base_game(c))
-            .map(|c| c.planets.len())
-            .max()
-            .unwrap_or(0)
-            .max(1);
         self.iter()
             .map(|class| {
                 let class = StarClass {
@@ -131,6 +122,37 @@ impl StarClasses {
             })
             .collect()
     }
+}
+
+/// The most star bodies a class in the install's own files of `dir` lists, or one when none
+/// lists any. Read from those files even where a mod's file of the same name replaced them,
+/// so no mod moves the count.
+pub(crate) fn base_game_bodies(dir: &ParsedDir, layout: &Layout) -> usize {
+    let mut most = 1;
+    dir.vanilla_roots(layout, |root, src| {
+        for def in root.children() {
+            if let Some(class) = def.find("class", src).and_then(|c| c.scalar_str(src)) {
+                most = most.max(planets(def, src, class).len());
+            }
+        }
+    });
+    most
+}
+
+/// Each `planet = { key = pc_… class = … }` of the class `def`, lit as `class` unless it
+/// names its own.
+fn planets(def: &Node, src: &[u8], class: &str) -> Vec<StarPlanet> {
+    def.find_all("planet", src)
+        .filter_map(|p| {
+            let key = p.find("key", src)?.scalar_str(src)?.to_owned();
+            let lighting = p
+                .find("class", src)
+                .and_then(|c| c.scalar_str(src))
+                .unwrap_or(class)
+                .to_owned();
+            Some(StarPlanet { key, lighting })
+        })
+        .collect()
 }
 
 impl GameData {
@@ -154,19 +176,7 @@ impl FromDef for StarClass {
 
     fn read(key: String, def: &Def) -> Self {
         let class = def.scalar("class").unwrap_or_default().to_owned();
-        let planets: Vec<StarPlanet> = def
-            .node
-            .find_all("planet", &def.src)
-            .filter_map(|p| {
-                let key = p.find("key", &def.src)?.scalar_str(&def.src)?.to_owned();
-                let lighting = p
-                    .find("class", &def.src)
-                    .and_then(|c| c.scalar_str(&def.src))
-                    .unwrap_or(&class)
-                    .to_owned();
-                Some(StarPlanet { key, lighting })
-            })
-            .collect();
+        let planets = planets(&def.node, &def.src, &class);
         let planet_odds = def
             .node
             .children()

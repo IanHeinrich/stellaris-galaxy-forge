@@ -26,6 +26,7 @@ export const BRUSH_SETTINGS: BrushSettings = {
     flipped: false,
   },
   spread: { strength: 0.5, specials: false, gather: false, edge: null, gap: 0, kept: new Set() },
+  flag: { name: null, remove: false },
 };
 
 /** The stamps of a drag through `path`, one list per pointer move, as the brush lays them. */

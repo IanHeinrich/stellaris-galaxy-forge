@@ -1,4 +1,6 @@
-import type { CapabilityFlag } from "./capabilities";
+import type { Capabilities } from "../generated/Capabilities";
+import { supports, type CapabilityFlag } from "./capabilities";
+import { editsFlags, type FlagHolderKind } from "./gameFlags";
 import type { GuidePlace } from "./guideLinks";
 import type { BrushTool } from "./brush/brushTools";
 
@@ -17,6 +19,9 @@ export interface ToolHelp {
 /** A "?" at the end of the options row. */
 const atEnd = (place: GuidePlace): ToolHelp => ({ place, onHeading: false });
 
+/** What the open document must support for a tool: a capability, or flags on one kind of holder. */
+export type ToolNeeds = CapabilityFlag | { flags: FlagHolderKind };
+
 export interface ToolEntry {
   id: Tool;
   /** The key that picks the tool, as `KeyboardEvent.key` gives it without Shift. */
@@ -25,7 +30,7 @@ export interface ToolEntry {
   /** The tool's "?"; null for a tool with no options row. */
   help: ToolHelp | null;
   /** What the open document must support for the tool to be offered; null for every kind. */
-  requires: CapabilityFlag | null;
+  requires: ToolNeeds | null;
 }
 
 const ENTRIES: Record<Tool, Omit<ToolEntry, "id">> = {
@@ -57,6 +62,12 @@ const ENTRIES: Record<Tool, Omit<ToolEntry, "id">> = {
     requires: "system_heights",
   },
   spread: { key: "r", label: "Spread systems", help: atEnd("spreadBrush"), requires: null },
+  flag: {
+    key: "g",
+    label: "Flag brush",
+    help: atEnd("flagBrush"),
+    requires: { flags: "system" },
+  },
 };
 
 /** The tools in the rail's order. */
@@ -70,7 +81,10 @@ export const TOOL_ENTRY: Record<Tool, ToolEntry> = Object.fromEntries(
   TOOLS.map((t) => [t.id, t]),
 ) as Record<Tool, ToolEntry>;
 
-/** What the open document must support for `tool`; undefined when it works on every kind. */
-export function toolRequires(tool: Tool): CapabilityFlag | undefined {
-  return ENTRIES[tool].requires ?? undefined;
+/** Whether a document with `capabilities` takes `tool`. */
+export function toolTakes(capabilities: Capabilities, tool: Tool): boolean {
+  const needs = ENTRIES[tool].requires;
+  if (needs === null || typeof needs === "string")
+    return supports(capabilities, needs ?? undefined);
+  return editsFlags(capabilities, needs.flags);
 }

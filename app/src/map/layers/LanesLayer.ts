@@ -14,6 +14,7 @@ import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import { ORIGIN_LANE_ALPHA } from "../../lib/visual/style";
 import { evenDashedLine } from "./dashes";
 import { sameKeys, type DragState, type MapLayer } from "./MapLayer";
+import { regionsShown } from "../../lib/precursors";
 
 export interface LaneStyle {
   color: number;
@@ -115,6 +116,9 @@ function tileOf(x: number, y: number): number {
  * or a drag redraws only the tiles holding a lane of a system it touches. A lane between two
  * Hyper Relays stays `RELAY_LANE_PX` wide instead, under any wayline band laid over it.
  */
+/** Lanes step back under the precursor regions, which they would otherwise cross brighter. */
+const UNDER_PRECURSORS_ALPHA = 0.4;
+
 export class LanesLayer implements MapLayer {
   readonly id = "lanes" as const;
   readonly container = new Container();
@@ -143,6 +147,7 @@ export class LanesLayer implements MapLayer {
   }
 
   rebuild(ctx: RenderContext): void {
+    this.container.alpha = regionsShown(ctx.precursors) ? UNDER_PRECURSORS_ALPHA : 1;
     const loaded = ctx.galaxy !== this.galaxy;
     this.galaxy = ctx.galaxy;
     this.systems = ctx.systems;

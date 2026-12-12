@@ -2,6 +2,7 @@ import { DrawnPositions } from "../drawnPositions";
 import type { Graphics } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 import { lanesTo, feLinkedNode, systemNode, zoneAnchor } from "../../test/builders";
+import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
 import { HighlightsLayer } from "./HighlightsLayer";
 import { childByLabel, drawOps, mapContext, strokes, viewport } from "./fixture";
 
@@ -242,6 +243,7 @@ describe("the highlights layer's symmetry guides", () => {
       x: 100,
       y: 50,
       r: 10,
+      flipped: false,
       symmetry: { kind: "rotate", n: 4 },
     });
     const centres = (op: { segments: number[][] }) => [
@@ -253,7 +255,39 @@ describe("the highlights layer's symmetry guides", () => {
     expect(centres(copies)).toEqual(["-50,100", "-100,-50", "50,-100"]);
     expect(copies.alpha).toBeLessThan(pointer.alpha!);
 
-    layer.brush.setCursor({ tool: "cut", x: 100, y: 50, r: 10, symmetry: { kind: "off" } });
+    layer.brush.setCursor({
+      tool: "cut",
+      x: 100,
+      y: 50,
+      r: 10,
+      flipped: false,
+      symmetry: { kind: "off" },
+    });
     expect(strokes(graphics(layer, "brushCircle"))).toHaveLength(1);
+  });
+
+  it("draws the flag brush in the accent, and in the refusal red while Alt removes", () => {
+    const layer = drawn();
+    const cursor = { tool: "flag", x: 0, y: 0, r: 10, symmetry: { kind: "off" } } as const;
+    layer.brush.setCursor({ ...cursor, flipped: false });
+    expect(strokes(graphics(layer, "brushCircle"))[0].color).toBe(ACCENT_COLOR);
+    layer.brush.setCursor({ ...cursor, flipped: true });
+    expect(strokes(graphics(layer, "brushCircle"))[0].color).toBe(REFUSED_COLOR);
+  });
+
+  it("rings the systems a flag stroke changes in the flag's colour", () => {
+    const layer = drawn();
+    layer.brush.setPreview({
+      points: [],
+      lanes: [],
+      doomed: [],
+      kept: [],
+      cut: [],
+      swept: [],
+      flagged: { at: [{ x: 5, y: 6 }], color: 0x3b82f6 },
+    });
+    const [ring] = strokes(graphics(layer, "brushMarks"));
+    expect(ring.color).toBe(0x3b82f6);
+    expect(ring.segments[0].slice(0, 2)).toEqual([5, 6]);
   });
 });

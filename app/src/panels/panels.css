@@ -363,6 +363,20 @@
   grid-column: 1 / -1;
 }
 
+/* A precursor's checkbox at the row's start and the command that selects its region at its end. */
+.precursor-region-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.precursor-region-row > .link {
+  flex: none;
+  white-space: nowrap;
+}
+
 .edit-grid > button.edit-wide {
   width: 100%;
   text-align: left;

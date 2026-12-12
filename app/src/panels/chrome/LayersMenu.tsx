@@ -251,12 +251,23 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
   );
 }
 
-/** The human empires' precursors, every precursor the galaxy has, in the install's order, then the systems in none. */
+/** The switch for the rings round each member system, under the Precursors layer it draws with. */
+function PrecursorRingsRow() {
+  const { on, toggle } = useLayerSwitch("precursorRings");
+  return (
+    <EyeRow className="menu-item sub" pressed={on} onClick={toggle}>
+      <span className="muted">{LAYER_LABELS.precursorRings}</span>
+    </EyeRow>
+  );
+}
+
+/** The human empires' precursors, the rings' switch, then every precursor in the install's order, then the systems in none. */
 function PrecursorRows({ onOpen }: { onOpen?: () => void }) {
   const { legend, none } = usePrecursors();
   return (
     <>
       <EmpirePrecursorLines onOpen={onOpen} />
+      <PrecursorRingsRow />
       {legend.map((region) => (
         <PrecursorRow key={region.key} region={region} />
       ))}

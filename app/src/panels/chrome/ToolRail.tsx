@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { documentCapabilities, supports } from "../../lib/capabilities";
+import { documentCapabilities } from "../../lib/capabilities";
 import { shortcutLabel, toolAction } from "../../lib/keys";
-import { TOOLS, toolRequires, type Tool } from "../../lib/tools";
+import { TOOLS, toolTakes, type Tool } from "../../lib/tools";
 import { barShows } from "../../lib/visual/barMode";
 import { redo, undo } from "../../store/commands";
 import { nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
@@ -71,6 +71,12 @@ const ICONS: Record<Tool, ReactNode> = {
       <path d="m6.5 3 1.5-1.5L9.5 3M6.5 13l1.5 1.5L9.5 13M3 6.5 1.5 8 3 9.5M13 6.5l1.5 1.5-1.5 1.5" />
     </RailGlyph>
   ),
+  flag: (
+    <RailGlyph>
+      <path d="M4 14.5V2" />
+      <path d="M4 2.5h8.5l-2 3 2 3H4" />
+    </RailGlyph>
+  ),
 };
 
 /** A button's tooltip: what it does, then its key. */
@@ -95,21 +101,21 @@ export function ToolRail() {
   return (
     <div className="tool-rail" role="toolbar" aria-orientation="vertical" aria-label="Map tools">
       <div className="tool-rail-group" role="group" aria-label="Tools">
-        {TOOLS.filter(
-          (t) => (t.id === "select" || brushes) && supports(capabilities, toolRequires(t.id)),
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className="icon"
-            aria-pressed={tool === t.id}
-            aria-label={t.label}
-            title={titled(t.label, shortcutLabel(toolAction(t.id)))}
-            onClick={() => setTool(t.id)}
-          >
-            {ICONS[t.id]}
-          </button>
-        ))}
+        {TOOLS.filter((t) => (t.id === "select" || brushes) && toolTakes(capabilities, t.id)).map(
+          (t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="icon"
+              aria-pressed={tool === t.id}
+              aria-label={t.label}
+              title={titled(t.label, shortcutLabel(toolAction(t.id)))}
+              onClick={() => setTool(t.id)}
+            >
+              {ICONS[t.id]}
+            </button>
+          ),
+        )}
       </div>
       {symmetryShown && (
         <div className="tool-rail-group tool-rail-symmetry" role="group" aria-label="Symmetry">

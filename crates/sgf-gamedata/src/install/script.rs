@@ -486,11 +486,10 @@ impl ParsedDir {
     }
 
     /// The top-level keys the game's own files of the directory define, whichever file won
-    /// them: from this parse where the install's file won, else read from `layout`, since a
-    /// mod replaced it by its filename.
+    /// them, read as [`Self::vanilla_roots`] reads them.
     pub(crate) fn vanilla_keys(&self, layout: &Layout) -> BTreeSet<String> {
         let mut keys = BTreeSet::new();
-        let mut add = |root: &Node, src: &[u8]| {
+        self.vanilla_roots(layout, |root, src| {
             keys.extend(
                 root.children()
                     .iter()
@@ -498,18 +497,24 @@ impl ParsedDir {
                     .filter(|key| !key.starts_with('@'))
                     .map(str::to_owned),
             );
-        };
+        });
+        keys
+    }
+
+    /// `each` with the root block and bytes of every file the game's own install has in the
+    /// directory: from this parse where the install's file won, else read from `layout`,
+    /// since a mod replaced it by its filename.
+    pub(crate) fn vanilla_roots(&self, layout: &Layout, mut each: impl FnMut(&Node, &[u8])) {
         for file in layout.vanilla_files_in(&self.dir) {
             match self.files.iter().find(|(won, ..)| *won == file) {
-                Some((_, root, src)) => add(root, src),
+                Some((_, root, src)) => each(root, src),
                 None => {
                     if let Some((root, src)) = parse_file(&file, &mut Vec::new()) {
-                        add(&root, &src);
+                        each(&root, &src);
                     }
                 }
             }
         }
-        keys
     }
 
     /// Each file with its root block and bytes, in load order.

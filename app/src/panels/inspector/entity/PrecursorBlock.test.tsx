@@ -152,7 +152,7 @@ describe("the empire page's Precursor block", () => {
 describe("the system page's Precursor regions block", () => {
   const regionsOf = (id: number) =>
     drawnBy(() =>
-      renderToStaticMarkup(<PrecursorRegionsBlock system={MAPPED.find((s) => s.id === id)!} />),
+      renderToStaticMarkup(<PrecursorRegionsBlock systems={[MAPPED.find((s) => s.id === id)!]} />),
     );
 
   it("links to giving the player each precursor the system's regions offer", () => {

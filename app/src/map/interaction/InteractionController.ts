@@ -68,6 +68,7 @@ function models(): Record<Tool, MapModel> & { select: GestureModel } {
     cut: brush("cut"),
     height: brush("height"),
     spread: brush("spread"),
+    flag: brush("flag"),
     shape: new ShapeModel(() => toolAllowed("erase", currentBarMode())),
   };
 }
@@ -86,6 +87,7 @@ const PICKS: Record<Tool, Picks> = {
   cut: "nothing",
   height: "nothing",
   spread: "nothing",
+  flag: "nothing",
   shape: "shape",
 };
 
@@ -138,7 +140,7 @@ export class InteractionController {
     private readonly canvas: HTMLCanvasElement,
     private readonly cam: Camera,
     private readonly highlights: HighlightsLayer,
-    layers: readonly MapLayer[],
+    private readonly layers: readonly MapLayer[],
     private readonly drawn: DrawnPositions,
   ) {
     this.index = new PickIndex(drawn);
@@ -461,6 +463,8 @@ export class InteractionController {
     this.highlights.setHoverEdge(edge);
     this.highlights.laneDrag.setHoverFeZone(input?.feZone?.anchor ?? null);
     this.highlights.laneDrag.setPortHot(input?.zone === "port");
+    const at = input ? { x: input.wx, y: input.wy } : null;
+    for (const layer of this.layers) layer.setHoverPoint?.(at);
     this.gesture.hover(edge !== null);
   }
 

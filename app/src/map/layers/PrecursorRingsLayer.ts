@@ -47,8 +47,8 @@ function ringShare(scale: number): number {
 /**
  * Close up, a ring in its precursor's colour round every system in a precursor region, split into
  * one arc per shown precursor where regions overlap, and a thin grey ring round the systems in
- * none. It draws whatever the context's precursors are, which are none while the Precursors layer
- * is off, so no menu switches it.
+ * none. Its switch sits under the Precursors layer in the Layers menu, off until the player turns
+ * it on, and it draws only while that layer is on too.
  */
 export class PrecursorRingsLayer implements MapLayer {
   readonly id = "precursorRings" as const;

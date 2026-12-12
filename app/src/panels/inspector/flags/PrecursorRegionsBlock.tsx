@@ -3,28 +3,43 @@ import { giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
 import { templateName } from "../../../lib/names";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
+import {
+  selectSystemsWithFlag,
+  setPrecursorRegion,
+  type FlagSends,
+} from "../../../store/flagStore";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
-import { setPrecursorRegion } from "../../../store/flagStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
 import { EditBlock, EditNote, ToggleField } from "../../EditField";
 
 /**
- * One checkbox per precursor the galaxy had regions for, named and coloured as on the map, then
- * a link for each region the system is in that a human empire with no precursor could be given.
+ * One checkbox per precursor the galaxy had regions for, named and coloured as on the map, over
+ * one system or several. Over several, a box is ticked where all are in the region and partly
+ * ticked where some are, and a click on a partly ticked box puts the rest in. Each row selects
+ * the whole region. Over one system, a link follows for each of its regions that a human empire
+ * with no precursor could be given.
  */
-export function PrecursorRegionsBlock({ system }: { system: SystemNode }) {
+export function PrecursorRegionsBlock({
+  systems,
+  sends = null,
+}: {
+  systems: readonly SystemNode[];
+  /** What a change over several systems is sent through; `null` for one system. */
+  sends?: FlagSends | null;
+}) {
   const choices = useOpenedPrecursors();
   const read = useEmpirePrecursors();
   const countries = useGalaxyStore((s) => s.countries);
-  if (choices.length === 0) return null;
-  const held = new Set(system.flags.map((flag) => flag.name));
+  if (choices.length === 0 || systems.length === 0) return null;
+  const one = systems.length === 1;
   const empireName = (id: number) => {
     const country = countries.get(id);
     return country === undefined ? `Empire #${id}` : templateName(country);
   };
+  const held = new Set(systems[0].flags.map((flag) => flag.name));
   const links =
-    read === null
+    !one || read === null
       ? []
       : giveLinks(
           choices.filter((choice) => held.has(choice.key)).map((choice) => choice.key),
@@ -34,18 +49,39 @@ export function PrecursorRegionsBlock({ system }: { system: SystemNode }) {
         );
   return (
     <EditBlock title="Precursor regions">
-      {choices.map((choice) => (
-        <ToggleField
-          key={choice.key}
-          label={choice.name}
-          lead={
-            <span className="swatch" style={{ background: toCss(precursorColor(choice.index)) }} />
-          }
-          title={`Whether this system is in the ${choice.name} region`}
-          checked={held.has(choice.key)}
-          onChange={(on) => void setPrecursorRegion(system.id, choice.key, on)}
-        />
-      ))}
+      {choices.map((choice) => {
+        const have = systems.filter((s) => s.flags.some((f) => f.name === choice.key)).length;
+        return (
+          <div key={choice.key} className="edit-wide precursor-region-row">
+            <ToggleField
+              label={one ? choice.name : `${choice.name} · ${have} of ${systems.length}`}
+              lead={
+                <span
+                  className="swatch"
+                  style={{ background: toCss(precursorColor(choice.index)) }}
+                />
+              }
+              title={
+                one
+                  ? `Whether this system is in the ${choice.name} region`
+                  : `Whether these systems are in the ${choice.name} region`
+              }
+              checked={have === systems.length}
+              mixed={have > 0 && have < systems.length}
+              onChange={(on) => void setPrecursorRegion(systems, choice, on, sends)}
+            />
+            <button
+              type="button"
+              className="link"
+              title={`Select every system in the ${choice.name} region`}
+              aria-label={`Select the ${choice.name} region`}
+              onClick={() => void selectSystemsWithFlag(choice.key)}
+            >
+              Select
+            </button>
+          </div>
+        );
+      })}
       {links.map((link) => (
         <EditNote key={`${link.country}/${link.precursor}`}>
           <button

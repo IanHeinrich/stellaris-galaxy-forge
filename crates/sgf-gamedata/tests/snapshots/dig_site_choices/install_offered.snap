@@ -1,0 +1,126 @@
+---
+source: crates/sgf-gamedata/tests/dig_site_choices.rs
+expression: "offered.join(\"\\n\")"
+---
+ancient_battle_site rolled
+asteroid_vault_1 rolled
+baol_digsite_1
+baol_digsite_2
+baol_digsite_3
+broken_shackles_digsite
+broken_world_digsite rolled
+city_of_bones rolled
+clone_army_digsite
+endless_expanse_digsite rolled
+endless_expanse_digsite_2
+from_the_ashes_site rolled
+grunur_digsite_1
+inferno_temple_site rolled
+it_was_aliens_site rolled
+larion_digsite
+last_thought_site
+leylines_digsite
+lithoids_digsite
+lost_makers_precursor_site
+machine_legacy_creators_site
+machine_legacy_makers_site
+machine_legacy_taken_site
+machine_legacy_unplugged_site
+mutation_vats rolled
+omnirelic_site
+oracle_digsite
+paragon_legendary_leader_homeworld
+payback_digsite
+planetary_mechanocalibrator
+pre_ftl_remains_site
+relicrails_digsite
+riftworld_digsite
+rubricator_digsite
+sentinels_digsite
+site_abandoned_bio_lab rolled
+site_absolute_zero rolled
+site_adakarria_windswept_fates
+site_adakkaria_celebration
+site_adakkaria_fleets_of_the_thrice_damned
+site_adakkaria_the_patriotic_institute
+site_adakkaria_the_propaganda_station
+site_ancient_robot_world
+site_anomalous_cube rolled
+site_benign_cover_up
+site_buried_deep
+site_bury_the_hatchet
+site_chronicles_of_dendrus rolled
+site_chrysanthemum_colony
+site_command_center rolled
+site_cut_to_fit rolled
+site_dark_secret
+site_debris_belt
+site_deja_vu_dig rolled
+site_deserted_mining_facility rolled
+site_ebb_and_flow rolled
+site_echoes_inside rolled
+site_engineered_species rolled
+site_ex_gravitas
+site_fossilized_jellyfish rolled
+site_freighter_crash rolled
+site_from_gateway_sent
+site_fumongus_dig
+site_georadiation_terraforming rolled
+site_grand_herald rolled
+site_green_skies rolled
+site_hidden_lab_a rolled
+site_hive_coral rolled
+site_hold_the_line
+site_hunting_ground
+site_ice_trauma rolled
+site_in_memoriam
+site_krazura_dig rolled
+site_lesser_messenger rolled
+site_lost_moments rolled
+site_minigalaxy_1
+site_minigalaxy_2
+site_moon_bump rolled
+site_orbital_rain rolled
+site_phoenix_collective rolled
+site_polaris_seed_vault
+site_popular_rock rolled
+site_rage_sage_dig
+site_repowered_complex
+site_robot_debris rolled
+site_ruined_reactors rolled
+site_ruins_of_shallash
+site_shot_into_the_ground rolled
+site_sky_glow_hymn rolled
+site_something_waiting
+site_space_shanty_dig
+site_star_petal rolled
+site_strange_flows rolled
+site_target_from_orbit rolled
+site_the_chosen_backstory
+site_the_last_stand
+site_tiyanki_graveyard
+site_tombworld_weapon_cache
+site_toxic_matrix rolled
+site_transformation_dig rolled
+site_trench_world rolled
+site_warmer_climates rolled
+site_weathermanipulators_CoordinatesA_Residential_Planet
+site_weathermanipulators_CoordinatesB_Industrial_Planet
+site_weathermanipulators_CoordinatesC_Barren_Planet
+site_weathermanipulators_last_shelter
+site_weathermanipulators_storm_formation
+site_weathermanipulators_the_ancient_storm_shelters
+site_zarqlan
+slingshot_digsite
+smeegibb_digsite
+synth_queen_history_site_1
+synth_queen_history_site_2
+the_host rolled
+the_shrouded_world_site
+zevox_digsite
+zroni_digsite_1
+zroni_digsite_2
+zroni_digsite_3
+zroni_digsite_4
+zroni_digsite_5
+zroni_digsite_6

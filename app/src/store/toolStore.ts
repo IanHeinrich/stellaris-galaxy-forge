@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { EraseTarget } from "../lib/brush/brushTools";
+import { chosenFlag, type FlagBrush } from "../lib/brush/flagBrush";
 import {
   presetShape,
   type HeightBrush,
@@ -14,12 +15,15 @@ import { LEAST_SPACING, MOST_SPACING } from "../lib/placement/limits";
 import { clampTo } from "../lib/geometry/geometry";
 import { isSymmetry, type ActiveSymmetry, type Symmetry } from "../lib/geometry/symmetry";
 import { roundHeight } from "../lib/height";
-import { toolRequires, type Tool } from "../lib/tools";
+import { regionIndex } from "../lib/precursors";
+import { TOOL_ENTRY, toolTakes, type Tool } from "../lib/tools";
 import { barShows, type BarMode } from "../lib/visual/barMode";
 import { clampTilt } from "../lib/visual/tilt";
+import { documentCapabilities } from "../lib/capabilities";
 import { canEdit, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
+import { openedPrecursors } from "./precursors";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isFiniteNumber, isOneOf, prefField, type PrefField } from "./prefs";
 import { placementBoundsNow, shapeSlice, type ShapeState } from "./toolStore.shape";
@@ -127,6 +131,8 @@ export interface ToolState extends ShapeState {
   spreadStrength: number;
   /** Whether the spread brush moves special and home systems too. */
   spreadSpecials: boolean;
+  /** The flag the Flag brush paints, as chosen; null for the first precursor region of the opened save. */
+  flagName: string | null;
   /**
    * Switches tool, refusing one the open document cannot take; true when `tool` is now current.
    * Callers check `toolAllowed` first: this does not know which bar is shown.
@@ -153,6 +159,7 @@ export interface ToolState extends ShapeState {
   pickRipplePreset(preset: RipplePreset): void;
   setSpreadStrength(strength: number): void;
   setSpreadSpecials(on: boolean): void;
+  setFlagName(name: string): void;
 }
 
 function isActiveSymmetry(value: unknown): value is ActiveSymmetry {
@@ -209,6 +216,21 @@ export function spreadBrush(flipped: boolean): SpreadBrush {
   };
 }
 
+/** The Flag brush as the options stand, removing while Alt is held. */
+export function flagBrush(flipped: boolean): FlagBrush {
+  return {
+    name: chosenFlag(useToolStore.getState().flagName, openedPrecursors()),
+    remove: flipped,
+  };
+}
+
+/** Whether the Flag brush is the tool and paints a precursor's region, which shows that layer (D6). */
+export function flagBrushPaintsRegion(): boolean {
+  if (useToolStore.getState().tool !== "flag") return false;
+  const name = flagBrush(false).name;
+  return name !== null && regionIndex(useGameDataStore.getState().precursors).has(name);
+}
+
 /** Whether `tool` can be picked on the bar `mode`; where the bar hides the tools only Select works. */
 export function toolAllowed(tool: Tool, mode: BarMode): boolean {
   if (tool !== "select" && !barShows(mode, "tools")) return false;
@@ -217,9 +239,9 @@ export function toolAllowed(tool: Tool, mode: BarMode): boolean {
 
 /** Whether the open document can take `tool`. */
 function documentTakes(tool: Tool): boolean {
-  const requires = toolRequires(tool);
-  if (requires === undefined) return true;
-  return useFileSessionStore.getState().status === "ready" && canEdit(requires);
+  if (TOOL_ENTRY[tool].requires === null) return true;
+  const session = useFileSessionStore.getState();
+  return session.status === "ready" && toolTakes(documentCapabilities(session), tool);
 }
 
 /** Whether the open document can take symmetry. */
@@ -246,6 +268,7 @@ export const useToolStore = create<ToolState>((set, get) => ({
   ripplePreset: "ripples",
   spreadStrength: 50,
   spreadSpecials: SPREAD_SPECIALS.read(),
+  flagName: null,
   ...shapeSlice(set, get),
 
   setTool(tool) {
@@ -353,6 +376,10 @@ export const useToolStore = create<ToolState>((set, get) => ({
   setSpreadSpecials(spreadSpecials) {
     set({ spreadSpecials });
     SPREAD_SPECIALS.save(spreadSpecials);
+  },
+
+  setFlagName(flagName) {
+    set({ flagName });
   },
 
   toggleSymmetry() {

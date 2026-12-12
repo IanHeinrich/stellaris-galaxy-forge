@@ -1,7 +1,7 @@
 ---
 title: Brushes and symmetry
 description: Connect, cut, paint and erase in broad strokes with the brushes, and mirror or repeat your edits with symmetry.
-aliases: [brush, paint, erase, spread, gather, even spacing, relax, scatter systems, bulk, symmetry, mirror, rotate, rotation, radial, tool strip]
+aliases: [brush, paint, erase, spread, gather, even spacing, relax, scatter systems, bulk, symmetry, mirror, rotate, rotation, radial, tool strip, flag brush, paint flags, precursor region brush]
 ---
 # Brushes and symmetry <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -92,6 +92,28 @@ systems it places. Two systems already closer than that can still move
 apart. Under symmetry, each system's copies move with it, and a system on
 a mirror line or at the centre of a rotation stays on it. Each stroke is
 one undo step.
+
+## Paint flags onto systems <Badge type="tip" text="Save" />
+
+The Flag brush (<kbd>G</kbd>) adds a system flag to every system it
+sweeps. Holding <kbd>Alt</kbd> removes the flag instead.
+
+Its Flag option starts with the precursor regions of the open save, one
+swatch per precursor. Click a swatch to paint that precursor's region.
+Other flag… opens the flag list, where you can search for any system flag
+or type a new name.
+
+While the Flag brush paints a precursor's region, the Precursors layer
+shows. The layer goes back to how it was when you pick another tool.
+
+The brush rings each system the stroke will change. A precursor's region
+uses the precursor's colour, and any other flag uses the accent colour.
+With <kbd>Alt</kbd> held, the rings are red. A system that already has the
+flag, or lacks it while <kbd>Alt</kbd> is held, gets no ring. The region
+outlines change when you let go.
+
+To add or remove a flag on one system, use its page in the Inspector, as
+[Flags](flags.md) explains.
 
 ## Use symmetry <Badge type="info" text="Scenario" />
 
