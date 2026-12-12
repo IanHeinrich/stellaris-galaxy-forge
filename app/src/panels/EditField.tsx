@@ -181,12 +181,15 @@ export function SwatchField({
  */
 export function ToggleField({
   label,
+  lead,
   checked,
   mixed = false,
   title,
   disabledReason,
   onChange,
 }: FieldBase & {
+  /** Drawn between the checkbox and the label, such as a swatch. */
+  lead?: ReactNode;
   checked: boolean;
   mixed?: boolean;
   title?: string;
@@ -207,6 +210,7 @@ export function ToggleField({
         disabled={disabled}
         onChange={(e) => onChange(e.currentTarget.checked)}
       />
+      {lead}
       {label}
     </label>
   );

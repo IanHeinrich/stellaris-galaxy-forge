@@ -865,3 +865,65 @@ button.ins-group-head .tri {
   -webkit-line-clamp: 10;
   line-clamp: 10;
 }
+
+/* A holder's flags: the name, its date or timer, and its remove button. */
+.flag-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.flag-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  column-gap: 8px;
+  align-items: center;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+
+.flag-row:hover {
+  background: var(--bg-panel);
+}
+
+.flag-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.flag-when {
+  font-size: var(--text-small);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.flag-when.timed {
+  color: var(--warn);
+}
+
+.flag-remove {
+  padding: 0 4px;
+  font-size: var(--text-hint);
+  line-height: 16px;
+  color: var(--fg-soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.flag-remove:hover {
+  color: var(--warn);
+  border-color: var(--border);
+}
+
+.flag-glyph {
+  display: block;
+  text-align: center;
+}
+
+.flag-shown-line {
+  padding: 2px 4px;
+  font-size: var(--text-small);
+}

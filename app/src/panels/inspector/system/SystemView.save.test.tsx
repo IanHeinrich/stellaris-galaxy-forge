@@ -59,9 +59,10 @@ describe("a save system's overview", () => {
       "Bypasses · 0",
       "Planets · 1",
       "Megastructures · 0",
-      "Flags · 0",
       "Initializer",
     ]);
+    expect(html.indexOf('role="group" aria-label="Flags"')).toBeGreaterThan(-1);
+    expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Hyperlanes · 4"));
     expect(html).toContain(NO_MEGASTRUCTURES);
     expect(html).toContain('role="group" aria-label="Position"');
     expect(html).toContain("System total");
@@ -218,10 +219,10 @@ describe("a save system's overview", () => {
 
     const html = overview();
     expect(shown(html)).toContain(`${kindTitle("contingency")} ${kindTitle("cutholoid")}`);
-    expect(html).toContain("<div>AI_system_2</div>");
+    expect(html).toContain('<span class="flag-name mono">AI_system_2</span>');
   });
 
-  it("keeps the flags closed on a system that hides nothing", async () => {
+  it("lists the flags of a system that hides nothing in its Flags block, with no lines before them", async () => {
     const flags = ["story_flag"];
     mockedIpc.getSystem.mockImplementation(async (id) => {
       const detail = detailOf(id);
@@ -231,7 +232,11 @@ describe("a save system's overview", () => {
     await land(details());
 
     const html = overview();
-    expect(html).not.toContain("<div>story_flag</div>");
+    const block = html.slice(html.indexOf('aria-label="Flags · 1"'));
+    expect(block).toMatch(
+      /^aria-label="Flags · 1"><div class="edit-block-title">Flags · 1<\/div><div class="edit-grid"><div class="flag-list">/,
+    );
+    expect(block).toContain('<span class="flag-name mono">story_flag</span>');
     expect(html).not.toContain("Contingency hub");
   });
 

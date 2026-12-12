@@ -38,6 +38,7 @@ import { bodySize, rangeText } from "./bodyFields";
 import { PlanetAnomaly } from "./PlanetAnomaly";
 import { PlanetColony } from "./PlanetColony";
 import { PlanetDigSite } from "./PlanetDigSite";
+import { PlanetFlags } from "./PlanetFlags";
 import { PlanetDeposits } from "./PlanetDeposits";
 import { PlanetClassField } from "./PlanetClassField";
 import { PlanetModifiers } from "./PlanetModifiers";
@@ -239,6 +240,7 @@ const SECTIONS: readonly {
   { id: "modifiers", Component: PlanetModifiers, pooled: true },
   { id: "anomaly", Component: PlanetAnomaly },
   { id: "digSite", Component: PlanetDigSite },
+  { id: "planetFlags", Component: PlanetFlags },
   { id: "colony", Component: PlanetColony },
   { id: "about", Component: PlanetAbout },
   { id: "moons", Component: PlanetMoons },

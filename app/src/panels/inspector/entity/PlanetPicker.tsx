@@ -5,6 +5,7 @@ import type {
   PickerTarget,
   PickTarget,
 } from "../../../lib/details/picker";
+import type { CardItem } from "../HoverCard";
 import { PickerMenu, PickerOpener, type PickerHook, type PickerItem } from "./PickerMenu";
 
 /** What a picker says: the menu's words, for a screen reader and the screen, and the opener's. */
@@ -52,6 +53,8 @@ export interface PickerKind<
   useControls?(target: G): ReactNode;
   /** Drawn in place of the line saying what was added. */
   useNotice?(): ReactNode;
+  /** The card of the row described, where the kind reads more for it than its row holds. */
+  useCard?(row: R | undefined): CardItem | undefined;
 }
 
 const NO_CONTROLS = (): ReactNode => null;

@@ -1,9 +1,8 @@
-import { useState } from "react";
 import type { SystemNode } from "../../../../generated/SystemNode";
-import { hiddenContentLines } from "../../../../lib/special";
-import { useGameDataStore } from "../../../../store/gameDataStore";
-import { FilterField, FILTER_MIN } from "../../../parts";
+import { useFlagFilter, useHiddenContentLines } from "../../flags/flagLists";
 import { Empty, Section } from "../../parts";
+
+const byName = (flag: string) => flag;
 
 /**
  * The system's flags, led by what galaxy generation hid here; open whenever it hid something.
@@ -16,11 +15,8 @@ export function FlagsSection({
   system: SystemNode;
   flags?: readonly string[];
 }) {
-  const [query, setQuery] = useState("");
-  const kinds = useGameDataStore((s) => s.special.get(system.id)?.kinds);
-  const needle = query.trim().toLowerCase();
-  const shown = needle === "" ? flags : flags.filter((f) => f.toLowerCase().includes(needle));
-  const hidden = hiddenContentLines(kinds ?? []);
+  const hidden = useHiddenContentLines(system.id);
+  const { field, listed } = useFlagFilter(flags, byName);
   return (
     <Section id="system.flags" title="Flags" count={flags.length} startClosed={hidden.length === 0}>
       {hidden.map((line) => (
@@ -32,11 +28,9 @@ export function FlagsSection({
         <Empty>No flags on this system.</Empty>
       ) : (
         <>
-          {flags.length > FILTER_MIN && (
-            <FilterField label={`Filter ${flags.length} flags`} value={query} onChange={setQuery} />
-          )}
+          {field}
           <div className="ins-flags mono">
-            {shown.map((f) => (
+            {listed.map((f) => (
               <div key={f}>{f}</div>
             ))}
           </div>

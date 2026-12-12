@@ -18,6 +18,7 @@ mod document_watch;
 mod edit;
 mod editors;
 mod entity;
+mod flags;
 mod gamedata;
 mod handlers;
 mod listing;

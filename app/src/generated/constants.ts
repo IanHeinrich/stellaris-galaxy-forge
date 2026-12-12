@@ -36,6 +36,9 @@ export const RING_WORLD_ROW_PREFIXES = ["ring_world", "ringworld"] as const;
 /** How near a radius a ring world's segment or row stands for a new ring there to overlap it. */
 export const RING_WORLD_SLACK = 5;
 
+/** How a save dates a flag: the hour count of year 0's first day, and the days in each of the game's months and years. */
+export const FLAG_DATES = { origin: 43800000, month_days: 30, year_days: 360 } as const;
+
 /** The bypass types a megastructure the editor adds or moves may stand for. */
 export const MEGASTRUCTURE_BYPASS_KINDS = ["gateway", "relay_bypass", "lgate"] as const;
 

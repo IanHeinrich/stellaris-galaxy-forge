@@ -382,5 +382,11 @@
   {"q": "coordinate_transform", "expect": "scenario/for-mod-authors#limits"},
   {"q": "roadmap", "expect": "reference/roadmap"},
   {"q": "what is planned for scenarios", "expect": "reference/roadmap#next-for-scenarios"},
-  {"q": "when is version 1.0", "expect": "reference/roadmap#version-1-0"}
+  {"q": "when is version 1.0", "expect": "reference/roadmap#version-1-0"},
+  {"q": "edit event flags", "expect": "edit/flags#edit-flags"},
+  {"q": "add flag", "expect": "edit/flags#edit-flags"},
+  {"q": "remove flag", "expect": "edit/flags#edit-flags"},
+  {"q": "global flag", "expect": "edit/flags"},
+  {"q": "precursor region system", "expect": "edit/flags#move-a-precursor-region"},
+  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"}
 ]

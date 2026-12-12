@@ -1,7 +1,13 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { SystemNode } from "../generated/SystemNode";
-import { composePrecursors, NO_PRECURSORS, type PrecursorRegions } from "../lib/precursors";
+import {
+  composePrecursors,
+  NO_PRECURSORS,
+  precursorChoices,
+  type PrecursorChoice,
+  type PrecursorRegions,
+} from "../lib/precursors";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -54,4 +60,17 @@ export function subscribePrecursors(listener: () => void): () => void {
 /** The same, re-rendered when anything it is composed from changes. */
 export function usePrecursors(): PrecursorRegions {
   return useSyncExternalStore(subscribePrecursors, currentPrecursors, currentPrecursors);
+}
+
+/**
+ * The precursors a system page offers: those with a region in the galaxy as the document was
+ * opened, which an edit of the regions leaves as they were.
+ */
+export function useOpenedPrecursors(): readonly PrecursorChoice[] {
+  const galaxy = useGalaxyStore((s) => s.galaxy);
+  const defs = useGameDataStore((s) => s.precursors);
+  return useMemo(
+    () => (galaxy === null ? [] : precursorChoices(galaxy.systems, defs)),
+    [galaxy, defs],
+  );
 }

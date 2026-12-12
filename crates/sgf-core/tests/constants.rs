@@ -7,7 +7,9 @@ use sgf_core::NULL_ID;
 use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
-use sgf_core::format::save::{BYPASS_KINDS, WHOLE_ENTRIES_FROM_MAJOR};
+use sgf_core::format::save::{
+    BYPASS_KINDS, FLAG_ORIGIN, MONTH_DAYS, WHOLE_ENTRIES_FROM_MAJOR, YEAR_DAYS,
+};
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
     DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FE_ZONE_EXTENT, FE_ZONE_RADIUS,
@@ -128,6 +130,13 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "How near a radius a ring world's segment or row stands for a new ring there to overlap it.",
         "RING_WORLD_SLACK",
         RING_SLACK.to_string(),
+    );
+    constant(
+        "How a save dates a flag: the hour count of year 0's first day, and the days in each of the game's months and years.",
+        "FLAG_DATES",
+        format!(
+            "{{ origin: {FLAG_ORIGIN}, month_days: {MONTH_DAYS}, year_days: {YEAR_DAYS} }} as const"
+        ),
     );
     let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
     constant(

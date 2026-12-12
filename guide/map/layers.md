@@ -34,7 +34,10 @@ not the planets that will. Each precursor has its own ring colour.
 A system in two precursors' regions shows a split ring, and a system
 in none has a thin grey ring. The menu lists every precursor with its
 number of systems. Click a precursor's row to hide or show its rings. The
-layer needs game data from your Stellaris install.
+layer needs game data from your Stellaris install. To move a region, tick
+or untick its precursor on a system's page, as
+[Flags and precursor regions](../edit/flags.md#move-a-precursor-region)
+shows.
 
 ## Every layer
 

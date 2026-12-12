@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { FlagRow } from "../generated/FlagRow";
+import {
+  chipGroup,
+  flagButton,
+  flagChips,
+  flagPickRows,
+  flagsShownLine,
+  groupChip,
+  groupsByName,
+  CHECKING,
+  type FlagGroupKind,
+} from "./flagPicker";
+
+const row = (name: string, over: Partial<FlagRow> = {}): FlagRow => ({
+  level: "system",
+  name,
+  label: name,
+  set: true,
+  template: null,
+  sources: ["vanilla"],
+  ...over,
+});
+
+const at = {
+  held: new Set(["guardian"]),
+  query: "",
+  chip: "All" as const,
+  regions: new Map([["precursor_1", 0]]),
+  groups: groupsByName(
+    new Map<FlagGroupKind, string[]>([
+      ["precursor_regions", ["precursor_1"]],
+      ["spawn_markers", ["guardian"]],
+      ["set_by_event", ["guardian"]],
+      ["only_tested", ["giga_probe"]],
+    ]),
+  ),
+  freeRefusal: null,
+};
+
+describe("the flag picker's rows", () => {
+  it("say each flag's group, its label and where it comes from, and which it has", () => {
+    const rows = flagPickRows(
+      "system",
+      [
+        row("guardian"),
+        row("precursor_1", { label: "Vultaum" }),
+        row("giga_probe", { set: false, sources: ["Gigastructural Engineering"] }),
+      ],
+      at,
+    );
+    expect(rows.map((r) => [r.name, r.line, r.held, r.region])).toEqual([
+      ["guardian", "Spawn marker · base game", true, null],
+      ["precursor_1", "Precursor region · Vultaum · base game", false, 0],
+      ["giga_probe", "Only tested · Gigastructural Engineering", false, null],
+    ]);
+    expect(flagButton(rows[0])).toMatchObject({ text: "Has it", disabled: true });
+    expect(flagButton(rows[1])).toMatchObject({ text: "Add", disabled: false });
+  });
+
+  it("lead with a typed name the catalogue lacks, and carry the core's refusal of it", () => {
+    const free = flagPickRows("system", [row("my_flag_two")], { ...at, query: " my_flag " })[0];
+    expect(free).toMatchObject({
+      name: "my_flag",
+      free: true,
+      line: "Nothing in your game sets or tests it",
+    });
+
+    const refused = flagPickRows("system", [], {
+      ...at,
+      query: "a b",
+      freeRefusal: "A flag name has no spaces",
+    })[0];
+    expect(refused.line).toBe("A flag name has no spaces");
+    expect(flagButton(refused)).toMatchObject({
+      disabled: true,
+      title: "A flag name has no spaces",
+    });
+
+    const unanswered = flagPickRows("system", [], {
+      ...at,
+      query: "new_flag",
+      freeRefusal: undefined,
+    })[0];
+    expect(flagButton(unanswered)).toMatchObject({ disabled: true, title: CHECKING });
+
+    expect(flagPickRows("system", [row("my_flag")], { ...at, query: "my_flag" })).toHaveLength(1);
+    expect(flagPickRows("system", [], { ...at, query: "x", chip: "spawn_markers" })).toEqual([]);
+  });
+
+  it("are cut short past a few hundred, with a line saying so", () => {
+    expect(flagsShownLine(150)).toBeNull();
+    expect(flagsShownLine(6712)).toBe("Showing 200 of 6712 flags. Search to find the rest.");
+  });
+});
+
+describe("the flag picker's chips", () => {
+  it("are All, then each group, the mods' in one drop-down", () => {
+    const chips = flagChips([
+      { group: { kind: "precursor_regions" }, count: 9 },
+      { group: { kind: "mod", name: "Giga" }, count: 3 },
+    ]);
+    expect(chips.map((c) => [c.chip, c.label, c.menu?.label])).toEqual([
+      ["All", "All", undefined],
+      ["precursor_regions", "Precursor regions", undefined],
+      ["mod:Giga", "Giga", "Mod"],
+    ]);
+    expect(chipGroup(groupChip({ kind: "mod", name: "Giga" }))).toEqual({
+      kind: "mod",
+      name: "Giga",
+    });
+    expect(chipGroup("All")).toBeNull();
+  });
+});

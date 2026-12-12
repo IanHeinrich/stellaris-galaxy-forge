@@ -117,6 +117,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Nebulae', link: '/edit/nebulae' },
       { text: 'Stars', link: '/edit/stars' },
       { text: 'Empires and the L-Gate', link: '/edit/empires' },
+      { text: 'Flags and precursor regions', link: '/edit/flags' },
       { text: 'Wormholes', link: '/edit/wormholes' }
     ]
   },

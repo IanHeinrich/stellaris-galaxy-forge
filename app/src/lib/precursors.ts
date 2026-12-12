@@ -29,6 +29,37 @@ export const NO_PRECURSORS: PrecursorRegions = Object.freeze({
   none: 0,
 });
 
+/** Each precursor's place in `defs`, by its region flag. A flag no definition names is no region. */
+export function regionIndex(defs: readonly PrecursorView[]): ReadonlyMap<string, number> {
+  return new Map(defs.map((def, index) => [def.key, index]));
+}
+
+/** A precursor a system can be marked for: its region flag, its name and its place in `defs`. */
+export interface PrecursorChoice {
+  key: string;
+  name: string;
+  index: number;
+}
+
+/**
+ * The precursors of `defs` with a region among `systems`, in definition order. Read from the
+ * galaxy as it was opened, it stays the same however the regions are edited, so a precursor whose
+ * last system loses its flag can still be put back.
+ */
+export function precursorChoices(
+  systems: Iterable<SystemNode>,
+  defs: readonly PrecursorView[],
+): PrecursorChoice[] {
+  const index = regionIndex(defs);
+  const found = new Set<string>();
+  for (const system of systems) {
+    for (const flag of system.flags) if (index.has(flag.name)) found.add(flag.name);
+  }
+  return defs
+    .map((def, i) => ({ key: def.key, name: def.name, index: i }))
+    .filter((choice) => found.has(choice.key));
+}
+
 /**
  * Each system's precursor flags, matched against the install's definitions and kept in
  * definition order. A flag no definition names, such as `precursor_system`, is not a region and
@@ -39,7 +70,7 @@ export function composePrecursors(
   defs: readonly PrecursorView[],
 ): PrecursorRegions {
   if (defs.length === 0) return NO_PRECURSORS;
-  const indexOf = new Map(defs.map((def, index) => [def.key, index]));
+  const indexOf = regionIndex(defs);
   const bySystem = new Map<number, readonly string[]>();
   const counts = new Map<string, number>();
   let none = 0;

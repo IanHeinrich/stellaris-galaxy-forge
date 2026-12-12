@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
+import { editsFlags } from "../../../lib/gameFlags";
 import { ambientObjectsOf } from "../../../lib/details/ambientObjects";
 import { systemModifiersOf } from "../../../lib/details/systemModifiers";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
@@ -7,6 +8,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useScriptsStore } from "../../../store/scriptsStore";
 import { SourceChip } from "../../parts";
+import { SystemFlags } from "../flags/SystemFlags";
 import type { OverviewProps } from "./overviewSections";
 import { BeltSection } from "./sections/Belts";
 import { FlagsSection } from "./sections/Flags";
@@ -194,7 +196,10 @@ export function UtilityFleets({ detail, details }: OverviewProps) {
   );
 }
 
+/** The system's flags: to edit where the document takes system flags, else to read. */
 export function Flags({ detail }: OverviewProps) {
+  const editable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
+  if (editable) return <SystemFlags system={detail.system} />;
   return <FlagsSection system={detail.system} />;
 }
 

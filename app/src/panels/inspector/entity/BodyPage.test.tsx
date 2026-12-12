@@ -17,7 +17,7 @@ import { name, planetPage } from "../../../store/fixture";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
-import { bodyLayout } from "../../../test/builders";
+import { bodyLayout, dayOneFlags } from "../../../test/builders";
 import { useSceneStore } from "../../../store/sceneStore";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
@@ -66,6 +66,22 @@ describe("a body's name", () => {
     expect(overview()).toContain("Tropical World");
     expect(render(WORLD)).toContain('<span class="name">Tropical World</span>');
     expect(render(745)).toMatch(/Orbits<\/span>.*?Tropical World/);
+  });
+});
+
+describe("a save body's flags", () => {
+  it("come in an editable block before About, which no longer counts them", async () => {
+    await open("save");
+    await land(
+      details({ planets: [planet(WORLD, "Kel", { flags: dayOneFlags("starting_deposit") })] }),
+    );
+    await landPage(planetPage({ id: WORLD, flags: 1 }));
+
+    const html = render(WORLD);
+    expect(html).toContain('aria-label="Flags · 1"');
+    expect(html).toContain('<span class="flag-name mono">starting_deposit</span>');
+    expect(html.indexOf('aria-label="Flags · 1"')).toBeLessThan(html.indexOf("About"));
+    expect(html).not.toContain("1 flag<");
   });
 });
 

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { BypassLink } from "../generated/BypassLink";
 import type { CountryNode } from "../generated/CountryNode";
+import type { Flag } from "../generated/Flag";
 import type { GalaxyDelta } from "../generated/GalaxyDelta";
 import type { GalaxyView } from "../generated/GalaxyView";
 import type { HeaderField } from "../generated/HeaderField";
@@ -31,7 +32,7 @@ export interface GalaxyState {
   /** A save's L-Gate outcome as it now reads, on its own so an edit of it leaves `galaxy` alone. */
   lgate: LGate | null;
   /** The save's global flags as they now read; empty for a scenario. */
-  globalFlags: ReadonlySet<string>;
+  globalFlags: readonly Flag[];
   /** Current nodes by id, in file order. The truth for positions after deltas. */
   systems: Map<number, SystemNode>;
   /** In file order; `SystemNode.nebula` indexes into it. The truth for nebulae after deltas. */
@@ -77,7 +78,7 @@ function empty() {
     waylines: [],
     bypasses: [],
     lgate: null,
-    globalFlags: new Set<string>(),
+    globalFlags: [] as readonly Flag[],
     systems: new Map(),
     nebulae: [],
     countries: new Map(),
@@ -106,7 +107,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       waylines: view.waylines,
       bypasses: view.bypasses,
       lgate: view.lgate,
-      globalFlags: new Set(view.global_flags.map((f) => f.name)),
+      globalFlags: view.global_flags,
       systems,
       nebulae: view.nebulae,
       countries: countryMap(view.countries, []),
@@ -143,9 +144,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     const waylines = delta.waylines ?? get().waylines;
     const bypasses = delta.bypasses ?? get().bypasses;
     const lgate = delta.lgate ?? get().lgate;
-    const globalFlags = delta.global_flags
-      ? new Set(delta.global_flags.map((f) => f.name))
-      : get().globalFlags;
+    const globalFlags = delta.global_flags ?? get().globalFlags;
     const countries = withCountries(get().countries, delta.countries);
     set({
       systems,
