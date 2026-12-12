@@ -164,6 +164,11 @@ fn the_install_offers_every_site_type_but_the_two_with_on_create() {
         "the survey roll's types, the two left out among them"
     );
     let offered: Vec<&DigSiteChoice> = choices.iter().filter(|c| c.offered).collect();
-    assert_eq!(offered.len(), 121);
+    let lost_makers = by_key(&choices, "lost_makers_precursor_site");
+    assert!(
+        lost_makers.offered && !lost_makers.rolled,
+        "4.6's event-only site"
+    );
+    assert_eq!(offered.len(), 122);
     assert_eq!(offered.iter().filter(|c| c.rolled).count(), 47);
 }

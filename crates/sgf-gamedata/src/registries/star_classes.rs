@@ -40,7 +40,7 @@ pub struct StarClass {
     /// Its definition writes only a `class` and zero `spawn_odds`: a key kept valid for the
     /// scripts that name it, with no star body, planet count or anything else a system uses.
     pub placeholder: bool,
-    /// It is never rolled and lists more star bodies than any class the base game rolls has,
+    /// It is never rolled and lists more star bodies than any class the base game defines,
     /// so the list holds the stars a system of it may have rather than one entry per star.
     pub alternatives: bool,
     /// Where its definition starts in its file.
@@ -96,8 +96,8 @@ impl StarLists {
 
 impl StarClasses {
     /// These classes, each never rolled marked [`StarClass::alternatives`] against the most
-    /// star bodies a class with `spawn_odds` above 0 has among those `in_base_game` says the
-    /// base game defines, or one when none has any, so no mod moves the count. Each takes its
+    /// star bodies a class has among those `in_base_game` says the base game defines, or one
+    /// when none has any, so no mod moves the count. Each takes its
     /// [`StarClass::order`] from `files`, the directory's files in load order.
     pub(crate) fn marked(
         &self,
@@ -113,9 +113,9 @@ impl StarClasses {
             .collect();
         read.sort_unstable();
         let order = |key: &str| read.iter().position(|(_, _, held)| *held == key);
-        let rolled = self
+        let most = self
             .iter()
-            .filter(|c| c.spawn_odds > 0.0 && in_base_game(c))
+            .filter(|c| in_base_game(c))
             .map(|c| c.planets.len())
             .max()
             .unwrap_or(0)
@@ -123,7 +123,7 @@ impl StarClasses {
         self.iter()
             .map(|class| {
                 let class = StarClass {
-                    alternatives: class.spawn_odds == 0.0 && class.planets.len() > rolled,
+                    alternatives: class.spawn_odds == 0.0 && class.planets.len() > most,
                     order: order(&class.key).unwrap_or(usize::MAX),
                     ..class.clone()
                 };

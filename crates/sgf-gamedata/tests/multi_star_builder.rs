@@ -14,7 +14,7 @@ use sgf_gamedata::views::StarClassView;
 
 use common::layouts::stars;
 use common::prepare::current;
-use common::{INSTALL, SPOT, hand_written, open_4_5};
+use common::{INSTALL, SPOT, hand_written_with_mods, open_4_5};
 
 fn keys(stars: &[&str]) -> Vec<String> {
     stars.iter().map(|&star| star.to_owned()).collect()
@@ -110,8 +110,8 @@ fn chosen_stars_are_filed_by_the_first_step_that_applies() {
     );
 }
 
-/// Stars of three types and pairs of them, defined out of key order: a placeholder, a list of
-/// alternatives, and a pair only a special layout could give.
+/// Stars of three types and pairs of them, defined out of key order: a placeholder and a pair
+/// only a special layout could give.
 const FILING_FILES: [(&str, &str); 2] = [
     (
         "common/planet_classes/00_stars.txt",
@@ -125,18 +125,26 @@ const FILING_FILES: [(&str, &str); 2] = [
          sc_a_pair = {\n\tclass = a\n\tplanet = { key = pc_b }\n\tplanet = { key = pc_c }\n\tspawn_odds = 5\n}\n\
          sc_special_pair = {\n\tclass = a\n\tplanet = { key = pc_c }\n\tplanet = { key = pc_c }\n\tspawn_odds = 0\n}\n\
          sc_one_a = {\n\tclass = a\n\tplanet = { key = pc_a }\n\tspawn_odds = 10\n}\n\
-         sc_hollow = { class = a spawn_odds = 0 }\n\
-         sc_shell = {\n\tclass = a\n\tplanet = { key = pc_a }\n\tplanet = { key = pc_b }\n\
-         \tplanet = { key = pc_c }\n\tplanet = { key = pc_a }\n\tspawn_odds = 0\n}\n",
+         sc_hollow = { class = a spawn_odds = 0 }\n",
     ),
 ];
+
+/// A mod's list of alternatives: more stars than any base-game class has, never rolled.
+const SHELL_MOD: (&str, &[(&str, &str)]) = (
+    "shells",
+    &[(
+        "common/star_classes/50_shell.txt",
+        "sc_shell = {\n\tclass = a\n\tplanet = { key = pc_a }\n\tplanet = { key = pc_b }\n\
+         \tplanet = { key = pc_c }\n\tspawn_odds = 0\n}\n",
+    )],
+);
 
 /// A pair only a special layout gives is never taken for its stars, a tie goes to the class
 /// the game reads first whatever its key, and a class that gives a system no stars of its own
 /// cannot be chosen.
 #[test]
 fn filing_takes_no_special_only_class_and_breaks_ties_in_definition_order() {
-    let (_dir, gd) = hand_written(&FILING_FILES);
+    let (_dir, gd) = hand_written_with_mods(&FILING_FILES, &[SHELL_MOD]);
     assert_eq!(
         filed(&gd, &["pc_c", "pc_c"]),
         (
