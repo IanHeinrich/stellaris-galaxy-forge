@@ -13,7 +13,6 @@ import { regionsShown } from "../../lib/precursors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
-import type { LabelBoard } from "./PieceLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
 import {
   boundsOf,
@@ -125,11 +124,8 @@ export class OwnersLayer implements MapLayer {
   private epoch = 0;
   private destroyed = false;
 
-  constructor(
-    private readonly client: TerritoryClient = new InlineTerritoryClient(),
-    board?: LabelBoard,
-  ) {
-    this.labels = new EmpireLabels(board);
+  constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
+    this.labels = new EmpireLabels();
     this.overlay = this.labels.container;
     this.territories.addChild(this.fills, this.edges);
     this.container.addChild(this.territories, this.emphases);

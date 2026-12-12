@@ -214,7 +214,7 @@ function placed(shape: LabelShape, spot: Spot, scale: number): LabelFit {
 }
 
 /** The name bar and the emblem square of a placed label. */
-export function labelRects(shape: LabelShape, { x, y, scale }: LabelFit): Rect[] {
+function labelRects(shape: LabelShape, { x, y, scale }: LabelFit): Rect[] {
   const w = (shape.nameWidth * scale) / 2;
   const bar = { x0: x - w, y0: y, x1: x + w, y1: y + shape.nameHeight * scale };
   if (shape.emblem <= 0) return [bar];
@@ -352,18 +352,14 @@ function spotsIn(scan: PieceScan, shape: LabelShape, maxScale: number, minScale:
  * Every label fitted to its piece with no two overlapping. The largest go first, each at its
  * best place. A label that would overlap one already placed tries its piece's other places,
  * then shrinks step by step at each of them down to half its floor, and is left out (null) if
- * it still finds no clear room. Labels placed elsewhere, `avoid`, count as already placed. The
- * same requests always give the same placements.
+ * it still finds no clear room. The same requests always give the same placements.
  */
-export function placeLabels(
-  requests: readonly LabelRequest[],
-  avoid: readonly Rect[] = [],
-): (LabelFit | null)[] {
+export function placeLabels(requests: readonly LabelRequest[]): (LabelFit | null)[] {
   const spots = requests.map((r) => spotsIn(r.scan, r.shape, r.maxScale, r.minScale));
   const planned = requests.map((r, i) => Math.max(spots[i][0].scale, r.minScale));
   const width = (i: number) => planned[i] * requests[i].shape.nameWidth;
   const order = requests.map((_, i) => i).sort((a, b) => width(b) - width(a) || a - b);
-  const taken: Rect[] = [...avoid];
+  const taken: Rect[] = [];
   const out: (LabelFit | null)[] = requests.map(() => null);
   for (const i of order) {
     const { shape } = requests[i];

@@ -21,7 +21,7 @@ import { DrawnPositions } from "../drawnPositions";
 import { OwnedTooltip } from "../ownedTooltip";
 import { regionsAt } from "../picking/regions";
 import type { MapLayer } from "./MapLayer";
-import { LabelBoard, PieceLabels } from "./PieceLabels";
+import { PieceLabels } from "./PieceLabels";
 import {
   boundsOf,
   desaturate,
@@ -56,11 +56,6 @@ const FADED_EDGE_ALPHA = 0.25;
 const HAIRLINE_PX = 1;
 const HAIRLINE_ALPHA = 0.4;
 const HAIRLINE_SATURATION = 0.6;
-/**
- * Where precursor names place among a board's labellers. The map gives them a board of their own,
- * so they take the best room in each region even over an empire's name, which is dimmed under them.
- */
-const PRECURSOR_LABEL_RANK = 1;
 /** `drawEdge` strokes the outline twice, the band and then the line. */
 const STROKES_PER_EDGE = 2;
 
@@ -131,18 +126,13 @@ export class PrecursorsLayer implements MapLayer {
   constructor(
     private readonly drawn: DrawnPositions,
     private readonly client: TerritoryClient = new InlineTerritoryClient(),
-    board: LabelBoard = new LabelBoard(),
   ) {
-    this.labels = new PieceLabels<string>(
-      {
-        text: (key) => this.shapes.get(key)?.region.name ?? "",
-        shown: (key) => this.featured(key),
-        minWidth: () => this.ctx.border.name_min_width,
-        outlined: true,
-      },
-      board,
-      PRECURSOR_LABEL_RANK,
-    );
+    this.labels = new PieceLabels<string>({
+      text: (key) => this.shapes.get(key)?.region.name ?? "",
+      shown: (key) => this.featured(key),
+      minWidth: () => this.ctx.border.name_min_width,
+      outlined: true,
+    });
     this.overlay = this.labels.container;
     this.container.addChild(this.fills, this.edges);
     client.onReply((reply) => this.onReply(reply));
