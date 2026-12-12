@@ -185,10 +185,13 @@ export function flagsShownLine(count: number): string | null {
 
 export const CHECKING = "Checking the name…";
 
-/** What a row's add button says and does. */
-export function flagButton(row: FlagPickRow): { text: string; title: string; disabled: boolean } {
+/** What a row's button says and does, worded `verb`. */
+export function flagButton(
+  row: FlagPickRow,
+  verb = "Add",
+): { text: string; title: string; disabled: boolean } {
   if (row.held) return { text: "Has it", title: "It has this flag already", disabled: true };
-  if (row.refusal === undefined) return { text: "Add", title: CHECKING, disabled: true };
-  if (row.refusal !== null) return { text: "Add", title: row.refusal, disabled: true };
-  return { text: "Add", title: `Add ${row.name}`, disabled: false };
+  if (row.refusal === undefined) return { text: verb, title: CHECKING, disabled: true };
+  if (row.refusal !== null) return { text: verb, title: row.refusal, disabled: true };
+  return { text: verb, title: `${verb} ${row.name}`, disabled: false };
 }

@@ -12,7 +12,15 @@ import { openFixtureSave } from "./editorFixture";
 import { useDetailsStore } from "./detailsStore";
 import { editResult, systemDetails } from "./fixture";
 import { useFlagPickerStore } from "./flagPickerStore";
-import { addFlag, removeFlag, setPrecursorRegion } from "./flagStore";
+import { dayOneFlags, systemNode } from "../test/builders";
+import { useEditorStore } from "./editorStore";
+import {
+  addFlag,
+  removeFlag,
+  selectSystemsWithFlag,
+  setFlagOn,
+  setPrecursorRegion,
+} from "./flagStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -24,6 +32,8 @@ const HOLDERS: FlagHolder[] = [
 ];
 
 const picker = () => useFlagPickerStore.getState();
+
+const VULTAUM = { key: "precursor_1", name: "Vultaum" };
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -51,13 +61,17 @@ describe("a flag edit", () => {
 
   it("puts a system in a precursor's region and takes it out with the precursor's flag", async () => {
     const holder = { kind: "system", system: 3 };
-    await setPrecursorRegion(3, "precursor_1", true);
+    await setPrecursorRegion([systemNode({ id: 3 })], VULTAUM, true);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "AddFlag",
       holder,
       name: "precursor_1",
     });
-    await setPrecursorRegion(3, "precursor_1", false);
+    await setPrecursorRegion(
+      [systemNode({ id: 3, flags: dayOneFlags("precursor_1") })],
+      VULTAUM,
+      false,
+    );
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "RemoveFlag",
       holder,
@@ -86,13 +100,110 @@ describe("a flag edit", () => {
   });
 });
 
+describe("a flag edit over a selection", () => {
+  const SYSTEMS = [
+    systemNode({ id: 1, flags: dayOneFlags("guardian", "precursor_1") }),
+    systemNode({ id: 2, flags: dayOneFlags("precursor_1") }),
+    systemNode({ id: 3, flags: dayOneFlags("guardian") }),
+  ];
+  const held = SYSTEMS.map((s) => ({
+    holder: { kind: "system" as const, system: s.id },
+    names: s.flags.map((f) => f.name),
+  }));
+  const system = (id: number) => ({ kind: "system", system: id });
+
+  it("adds a flag to the systems that lack it as one edit", async () => {
+    expect(await setFlagOn(held, "guardian", true)).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "AddFlag",
+      holder: system(2),
+      name: "guardian",
+    });
+
+    mockedIpc.applyOp.mockClear();
+    await setFlagOn(held, "sgf_probe", true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Added flag sgf_probe to 3 systems",
+      ops: [1, 2, 3].map((id) => ({ type: "AddFlag", holder: system(id), name: "sgf_probe" })),
+    });
+  });
+
+  it("sends one edit while another is out, and says what each applied edit did", async () => {
+    const notes: string[] = [];
+    const sends = { lock: { sending: false }, where: null, report: (n: string) => notes.push(n) };
+    const first = setFlagOn(held, "sgf_probe", true, sends);
+    expect(await setFlagOn(held, "sgf_probe", true, sends)).toBe(false);
+    expect(await first).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
+    expect(notes).toEqual(["Added flag sgf_probe to 3 systems."]);
+    expect(sends.lock.sending).toBe(false);
+  });
+
+  it("removes a flag from the systems that have it, and sends nothing where none has it", async () => {
+    const sends = { lock: { sending: false }, where: "the selection", report: () => undefined };
+    await setFlagOn(held, "guardian", false, sends);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Removed flag guardian from 2 systems in the selection",
+      ops: [1, 3].map((id) => ({ type: "RemoveFlag", holder: system(id), name: "guardian" })),
+    });
+    mockedIpc.applyOp.mockClear();
+    expect(await setFlagOn(held, "sgf_probe", false)).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("puts every system of a partly ticked region in it, then takes it off all of them", async () => {
+    const notes: string[] = [];
+    const sends = { lock: { sending: false }, where: null, report: (n: string) => notes.push(n) };
+    await setPrecursorRegion(SYSTEMS, VULTAUM, true, sends);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "AddFlag",
+      holder: system(3),
+      name: "precursor_1",
+    });
+    const all = SYSTEMS.map((s) => ({ ...s, flags: dayOneFlags("precursor_1") }));
+    await setPrecursorRegion(all, VULTAUM, false, sends);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Removed flag precursor_1 from 3 systems",
+      ops: [1, 2, 3].map((id) => ({ type: "RemoveFlag", holder: system(id), name: "precursor_1" })),
+    });
+    expect(notes).toEqual(["Added Vultaum to 1 system.", "Removed Vultaum from 3 systems."]);
+  });
+
+  it("counts a flag an edit added, as the edit sends the system back", async () => {
+    useGalaxyStore.setState({ systems: new Map(SYSTEMS.map((s) => [s.id, s])) });
+    const added = { ...SYSTEMS[1], flags: dayOneFlags("precursor_1", "guardian") };
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [added] } }));
+    await setFlagOn(held, "guardian", true);
+    expect(
+      useGalaxyStore
+        .getState()
+        .systems.get(2)
+        ?.flags.map((f) => f.name),
+    ).toContain("guardian");
+    await selectSystemsWithFlag("guardian");
+    expect(useEditorStore.getState().selection).toEqual([1, 2, 3]);
+  });
+
+  it("selects every system in the galaxy with a flag, in place of the selection", async () => {
+    useGalaxyStore.setState({ systems: new Map(SYSTEMS.map((s) => [s.id, s])) });
+    await useEditorStore.getState().setSelection([2], "replace");
+    await selectSystemsWithFlag("guardian");
+    expect(useEditorStore.getState().selection).toEqual([1, 3]);
+  });
+});
+
 describe("the Add flag picker", () => {
+  const holder = { kind: "country", country: 0 } as const;
   const target = {
     key: "country:0",
-    holder: { kind: "country", country: 0 } as const,
+    holders: [{ holder, names: [] }],
     level: "country" as const,
-    held: [],
     system: null,
+    sends: null,
   };
   const row = (name: string) => ({
     level: "country" as const,
@@ -127,12 +238,47 @@ describe("the Add flag picker", () => {
     await picker().add(first);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "AddFlag",
-      holder: target.holder,
+      holder,
       name: "first_contact_event",
     });
     expect(picker().added).toBe("Added first_contact_event");
     expect(picker().target?.key).toBe("country:0");
     expect(picker().query).toBe("first");
+  });
+
+  it("adds to each of several holders that lacks the flag, as one edit, and says how many", async () => {
+    mockedIpc.getFlagGroups.mockResolvedValue([]);
+    mockedIpc.searchFlags.mockResolvedValue([]);
+    const bodies = {
+      key: "bodies:body:12,body:13,body:14",
+      holders: [12, 13, 14].map((body) => ({
+        holder: { kind: "body" as const, body },
+        names: body === 13 ? ["sgf_probe"] : [],
+      })),
+      level: "planet" as const,
+      system: 1,
+      sends: { lock: { sending: false }, where: "Sol", report: () => undefined },
+    };
+    picker().open(bodies);
+    const [free] = flagPickRows("planet", [], {
+      held: new Set(),
+      query: "sgf_probe",
+      chip: "All",
+      regions: new Map(),
+      groups: new Map(),
+      freeRefusal: null,
+    });
+    await picker().add(free);
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Added flag sgf_probe to 2 planets in Sol",
+      ops: [12, 14].map((body) => ({
+        type: "AddFlag",
+        holder: { kind: "body", body },
+        name: "sgf_probe",
+      })),
+    });
+    expect(picker().added).toBe("Added sgf_probe to 2 planets");
   });
 
   it("narrows a group's rows to the search", async () => {

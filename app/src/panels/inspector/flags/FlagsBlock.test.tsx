@@ -7,12 +7,18 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../store/bindStores";
 import { openFixtureScenario } from "../../../store/editorFixture";
-import { OPEN_RESULT } from "../../../store/fixture";
+import { editResult, OPEN_RESULT } from "../../../store/fixture";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { dayOneFlags, systemNode } from "../../../test/builders";
+import { lastDrawn } from "../../../test/drawn";
+import { mockedIpc } from "../../../test/ipc";
+import { until } from "../../../test/wait";
 import { openWith } from "../../../test/session";
-import { FLAGS_FOLDED, FlagsBlock } from "./FlagsBlock";
+import { FLAGS_FOLDED } from "./flagLists";
+import { FlagsBlock } from "./FlagsBlock";
+import { FlagSpreadBlock } from "./FlagSpreadBlock";
+import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
 import { SystemFlags } from "./SystemFlags";
 
 bindStores();
@@ -87,5 +93,94 @@ describe("a save system's flags", () => {
     expect(html).toContain("guardian");
     expect(html).not.toContain('flag-name mono">precursor_<wbr/>1');
     expect(html).toContain('flag-name mono">guardian</span>');
+    expect(html).toContain('aria-label="Select systems with guardian"');
+    expect(html).toContain('aria-label="Select the Vultaum region"');
+  });
+});
+
+describe("a selection's flags", () => {
+  const SENDS = { lock: { sending: false }, where: null, report: () => undefined };
+  const systems = [
+    systemNode({ id: 1, flags: dayOneFlags("precursor_1", "guardian") }),
+    systemNode({ id: 2, flags: dayOneFlags("guardian", "tiyanki_spawn_system") }),
+    systemNode({ id: 3, flags: dayOneFlags("guardian") }),
+  ];
+  const held = (kind: "system" | "body") =>
+    systems.map((s) => ({
+      holder: kind === "system" ? { kind, system: s.id } : { kind, body: s.id },
+      names: s.flags.map((f) => f.name),
+    }));
+
+  it("list each flag any system has, how many have it, and what adds, removes and selects", () => {
+    const html = renderToStaticMarkup(
+      <FlagSpreadBlock
+        kind="system"
+        held={held("system")}
+        system={null}
+        sends={SENDS}
+        hidden={(name) => name.startsWith("precursor_")}
+      />,
+    );
+    expect(html).toContain('aria-label="Flags · 2"');
+    expect(html).not.toContain("precursor_<wbr/>1");
+    expect(html).toMatch(/guardian<\/span><span class="flag-when">3 of 3 have it/);
+    expect(html).toContain("tiyanki_<wbr/>spawn_<wbr/>system");
+    expect(html).toContain("1 of 3 has it");
+    expect(html).toContain("Add to the other 2");
+    expect(html).toContain("Remove from 3");
+    expect(html).not.toContain("Add to the other 0");
+    expect(html).toContain('aria-label="Select systems with guardian"');
+    expect(html).toContain("Add flag…");
+  });
+
+  it("list a planet selection's flags the same way, without selecting systems", () => {
+    const html = renderToStaticMarkup(
+      <FlagSpreadBlock kind="body" held={held("body")} system={1} sends={SENDS} />,
+    );
+    expect(html).toContain('aria-label="Flags · 3"');
+    expect(html).toContain("Remove from 3");
+    expect(html).not.toContain("Select systems with");
+  });
+
+  it("tick a region all of them are in, and leave it unticked where only some are", () => {
+    const some = renderToStaticMarkup(<PrecursorRegionsBlock systems={systems} />);
+    expect(some).toContain("Vultaum · 1 of 3");
+    expect(some).not.toContain('checked=""');
+    const all = renderToStaticMarkup(
+      <PrecursorRegionsBlock
+        systems={systems.map((s) => ({ ...s, flags: dayOneFlags("precursor_1") }))}
+      />,
+    );
+    expect(all).toMatch(/type="checkbox" checked=""[^>]*\/>.*Vultaum · 3 of 3/);
+  });
+});
+
+describe("a partly ticked region", () => {
+  it("puts the rest of the selection in the region on a click", async () => {
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    const systems = [1, 2, 3].map((id) =>
+      systemNode({ id, flags: id === 1 ? dayOneFlags("precursor_1") : [] }),
+    );
+    renderToStaticMarkup(<PrecursorRegionsBlock systems={systems} />);
+    const box = lastDrawn(
+      ({ type, props }) => type === "input" && props.type === "checkbox",
+      "the Vultaum checkbox",
+    );
+    const input = { checked: box.checked as boolean, indeterminate: false };
+    (box.ref as (el: typeof input) => void)(input);
+    expect(input).toEqual({ checked: false, indeterminate: true });
+    input.checked = !input.checked;
+    input.indeterminate = false;
+    (box.onChange as (e: { currentTarget: typeof input }) => void)({ currentTarget: input });
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "Batch",
+      description: "Added flag precursor_1 to 2 systems",
+      ops: [2, 3].map((system) => ({
+        type: "AddFlag",
+        holder: { kind: "system", system },
+        name: "precursor_1",
+      })),
+    });
   });
 });

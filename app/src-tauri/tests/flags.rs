@@ -155,3 +155,31 @@ fn a_body_flag_edit_stales_its_systems_details_which_then_list_it() {
     let flags = planet.flags.as_ref().expect("a save body's flags are read");
     assert!(flags.iter().any(|f| f.name == "sgf_probe"), "{flags:?}");
 }
+
+#[test]
+fn a_system_flag_edit_sends_the_systems_back_with_their_flags() {
+    let w = opened(SAMPLE_45);
+    let op = |kind: &str| {
+        let ops: Vec<Value> = [0, 1]
+            .map(|system| {
+                json!({ "type": kind, "holder": { "kind": "system", "system": system }, "name": "sgf_probe" })
+            })
+            .into();
+        json!({ "op": { "type": "Batch", "description": "probe", "ops": ops } })
+    };
+    let has_probe = |result: &EditResult, system: u32| {
+        let systems = serde_json::to_value(&result.delta.systems).unwrap();
+        let node = systems
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["id"] == system)
+            .unwrap_or_else(|| panic!("system {system} comes back"));
+        names(&node["flags"]).contains(&"sgf_probe".to_owned())
+    };
+    let added: EditResult = invoke(&w, "apply_op", op("AddFlag")).expect("system flags are added");
+    assert!(has_probe(&added, 0) && has_probe(&added, 1));
+    let removed: EditResult =
+        invoke(&w, "apply_op", op("RemoveFlag")).expect("system flags are removed");
+    assert!(!has_probe(&removed, 0) && !has_probe(&removed, 1));
+}

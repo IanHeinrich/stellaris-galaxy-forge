@@ -16,6 +16,7 @@ export const GUIDE_PLACES = {
   paintBrushes: "edit/brushes#paint-and-erase-systems",
   heightBrush: "edit/heights#shape-heights-with-the-height-brush",
   spreadBrush: "edit/brushes#spread-and-gather-systems",
+  flagBrush: "edit/brushes#paint-flags-onto-systems",
   shapes: "edit/shapes",
   symmetry: "edit/brushes#use-symmetry",
   newScenario: "scenario/make-a-scenario",

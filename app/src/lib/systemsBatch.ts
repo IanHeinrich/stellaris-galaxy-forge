@@ -5,6 +5,16 @@ import { counted } from "./text";
 
 type Entries<T> = ReadonlyArray<readonly [number, T]>;
 
+/** `ops`, one or more, as one undo step: the op alone for one, else a Batch described `description`. */
+export function oneStep(ops: readonly Op[], description: string): Op {
+  return ops.length === 1 ? ops[0] : { type: "Batch", description, ops: [...ops] };
+}
+
+/** What an edit did, said of the place it did it: "Added a ring to 2 planets in Sol". */
+export function doneIn(done: string, where: string): string {
+  return `${done} in ${where}`;
+}
+
 /**
  * One edit per system as one undo step: the op alone for one system, else a Batch named
  * "`what` N systems".
@@ -15,8 +25,7 @@ function systemsBatch<T>(
   op: (system: number, value: T) => Op,
 ): Op {
   const ops = entries.map(([system, value]) => op(system, value));
-  if (ops.length === 1) return ops[0];
-  return { type: "Batch", description: `${what} ${counted(ops.length, "system")}`, ops };
+  return oneStep(ops, `${what} ${counted(ops.length, "system")}`);
 }
 
 export function initializersOp(entries: Entries<string | null>): Op {

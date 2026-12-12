@@ -57,6 +57,8 @@ export const HEIGHT_MODE_ROWS: Record<HeightMode, ButtonCopy & { hint: string }>
 export const SPREAD_HINT =
   "Drag to even out the spacing. Hold still to keep spreading. Alt gathers systems to the centre.";
 
+export const FLAG_HINT = "Click or drag to add the flag to systems. Alt removes it.";
+
 /** Each ripple preset's button. */
 export const RIPPLE_PRESET_ROWS: Record<RipplePreset, ButtonCopy> = {
   ripples: { label: "Ripples", title: "Make tall rings close together." },
@@ -92,7 +94,8 @@ export type ToolOption =
   | "waveSpacing"
   | "fade"
   | "spread"
-  | "spreadSpecials";
+  | "spreadSpecials"
+  | "flag";
 
 export const TOOL_OPTIONS: Record<ToolOption, OptionCopy> = {
   size: { label: "Size", hint: "Set how wide the brush is." },
@@ -133,6 +136,10 @@ export const TOOL_OPTIONS: Record<ToolOption, OptionCopy> = {
   spreadSpecials: {
     label: "Also move special and home systems",
     hint: "Let the brush move points of interest and empires' home systems too.",
+  },
+  flag: {
+    label: "Flag",
+    hint: "Choose the system flag the brush adds, a precursor's region or any other.",
   },
 };
 

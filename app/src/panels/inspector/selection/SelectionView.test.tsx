@@ -75,6 +75,7 @@ describe("several systems selected", () => {
       "Shape",
       "# Set for all 3",
       "Stars",
+      "Flags",
       "# Systems · 3",
     ]);
     expect(html).toContain("Reset lane lengths (0)");
@@ -146,9 +147,15 @@ describe("several systems selected", () => {
     expect(render()).toContain("1 lane between them · 1 owner ·");
   });
 
-  it("leaves Set for all out where the document sets neither stars nor initializers", async () => {
+  it("leaves Set for all out where the document sets neither stars, flags nor initializers", async () => {
     await open("save");
-    useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, bodies: false } });
+    useFileSessionStore.setState({
+      capabilities: {
+        ...SAVE_CAPABILITIES,
+        bodies: false,
+        flags: { ...SAVE_CAPABILITIES.flags, system: false },
+      },
+    });
     await useEditorStore.getState().setSelection(CHAIN, "replace");
     expect(outline(render())).not.toContain("# Set for all 3");
   });

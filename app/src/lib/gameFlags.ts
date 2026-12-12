@@ -1,7 +1,7 @@
 /**
  * The flags scripts set and test on the galaxy, a system, a body or a country: which catalogue
  * level each holder reads, the date or timer a row shows, the template a dynamic name was made
- * from, and the card a flag's scripts make.
+ * from, the card a flag's scripts make, and one flag's edit over several holders.
  */
 import type { CardItem } from "../panels/inspector/HoverCard";
 import type { Capabilities } from "../generated/Capabilities";
@@ -12,7 +12,9 @@ import type { FlagSiteView } from "../generated/FlagSiteView";
 import type { FlagValue } from "../generated/FlagValue";
 import type { FlagView } from "../generated/FlagView";
 import type { Op } from "../generated/Op";
+import type { SystemNode } from "../generated/SystemNode";
 import { FLAG_DATES } from "../generated/constants";
+import { doneIn, oneStep } from "./systemsBatch";
 import { counted } from "./text";
 
 /** Who holds a flag, as the ops name it. */
@@ -56,6 +58,117 @@ export function addFlagOp(holder: FlagHolder, name: string): Op {
 
 export function removeFlagOp(holder: FlagHolder, name: string): Op {
   return { type: "RemoveFlag", holder, name };
+}
+
+/** A holder and the names of the flags it has. */
+export interface HeldFlags {
+  holder: FlagHolder;
+  names: readonly string[];
+}
+
+/** A save system as a holder of its flags. */
+export function systemHeld(system: SystemNode): HeldFlags {
+  return { holder: { kind: "system", system: system.id }, names: system.flags.map((f) => f.name) };
+}
+
+/** What several holders of each kind are counted as. */
+const HOLDER_NOUNS: Readonly<Record<FlagHolderKind, readonly [string, string]>> = {
+  galaxy: ["galaxy", "galaxies"],
+  system: ["system", "systems"],
+  body: ["planet", "planets"],
+  country: ["empire", "empires"],
+};
+
+/** What one holder of `kind` is called: "system", "planet". */
+export function holderNoun(kind: FlagHolderKind): string {
+  return HOLDER_NOUNS[kind][0];
+}
+
+/** `n` holders of `kind`: "15 systems", "1 planet". */
+export function holdersCounted(kind: FlagHolderKind, n: number): string {
+  const [one, many] = HOLDER_NOUNS[kind];
+  return counted(n, one, many);
+}
+
+/** The holders of `held` that have flag `name`, and those that lack it. */
+export function flagHolders(
+  held: readonly HeldFlags[],
+  name: string,
+): { have: FlagHolder[]; lack: FlagHolder[] } {
+  const have: FlagHolder[] = [];
+  const lack: FlagHolder[] = [];
+  for (const each of held) (each.names.includes(name) ? have : lack).push(each.holder);
+  return { have, lack };
+}
+
+/** The flags every one of `held` has. */
+export function heldByAll(held: readonly HeldFlags[]): string[] {
+  if (held.length === 0) return [];
+  const [first, ...rest] = held;
+  return first.names.filter((name) => rest.every((each) => each.names.includes(name)));
+}
+
+/** A flag any of several holders has, and how many of them have it. */
+export interface FlagSpread {
+  name: string;
+  have: number;
+}
+
+/** Each flag any of `held` has, by name, leaving out those `hidden` names. */
+export function flagSpread(
+  held: readonly HeldFlags[],
+  hidden: (name: string) => boolean = () => false,
+): FlagSpread[] {
+  const counts = new Map<string, number>();
+  for (const each of held) {
+    for (const name of new Set(each.names)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts]
+    .filter(([name]) => !hidden(name))
+    .map(([name, have]) => ({ name, have }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * What adding or removing `what` on `holders` did: "Added flag guardian to 15 systems". `what` is
+ * the flag as the player knows it, `flag ${name}` unless the caller names it otherwise.
+ */
+export function flagDone(
+  change: "add" | "remove",
+  what: string,
+  holders: readonly FlagHolder[],
+): string {
+  const many = holders.length === 0 ? "nothing" : holdersCounted(holders[0].kind, holders.length);
+  return change === "add" ? `Added ${what} to ${many}` : `Removed ${what} from ${many}`;
+}
+
+/**
+ * Flag `name` added to each of `holders`, or taken off each, as one undo step: the op alone for
+ * one holder, else a Batch described as `flagDone` says, of `where` where given; `null` for no
+ * holder.
+ */
+export function flagBatch(
+  change: "add" | "remove",
+  name: string,
+  holders: readonly FlagHolder[],
+  where: string | null = null,
+): Op | null {
+  if (holders.length === 0) return null;
+  const opOf = change === "add" ? addFlagOp : removeFlagOp;
+  const done = flagDone(change, `flag ${name}`, holders);
+  return oneStep(
+    holders.map((holder) => opOf(holder, name)),
+    where === null ? done : doneIn(done, where),
+  );
+}
+
+/** The ids of the systems of `systems` that have flag `name`. */
+export function systemsWithFlag(systems: Iterable<SystemNode>, name: string): number[] {
+  const ids: number[] = [];
+  for (const system of systems) {
+    if (system.flags.some((flag) => flag.name === name)) ids.push(system.id);
+  }
+  return ids;
 }
 
 const { origin: FLAG_ORIGIN, month_days: MONTH_DAYS, year_days: YEAR_DAYS } = FLAG_DATES;

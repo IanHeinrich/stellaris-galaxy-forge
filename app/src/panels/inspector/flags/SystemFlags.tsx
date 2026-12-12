@@ -17,7 +17,7 @@ export function SystemFlags({ system }: { system: SystemNode }) {
   const hidden = useHiddenContentLines(system.id);
   return (
     <>
-      <PrecursorRegionsBlock system={system} />
+      <PrecursorRegionsBlock systems={[system]} />
       <FlagsBlock
         holder={{ kind: "system", system: system.id }}
         flags={system.flags}
