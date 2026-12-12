@@ -1,6 +1,5 @@
 import type { SystemNode } from "../../../generated/SystemNode";
-import { giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
-import { templateName } from "../../../lib/names";
+import { empireName, giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {
@@ -18,7 +17,7 @@ import { EditBlock, EditNote, ToggleField } from "../../EditField";
  * one system or several. Over several, a box is ticked where all are in the region and partly
  * ticked where some are, and a click on a partly ticked box puts the rest in. Each row selects
  * the whole region. Over one system, a link follows for each of its regions that a human empire
- * with no precursor could be given.
+ * with no precursor could be given, its planet first sought in this system.
  */
 export function PrecursorRegionsBlock({
   systems,
@@ -33,10 +32,7 @@ export function PrecursorRegionsBlock({
   const countries = useGalaxyStore((s) => s.countries);
   if (choices.length === 0 || systems.length === 0) return null;
   const one = systems.length === 1;
-  const empireName = (id: number) => {
-    const country = countries.get(id);
-    return country === undefined ? `Empire #${id}` : templateName(country);
-  };
+  const nameOf = (id: number) => empireName(countries, id);
   const held = new Set(systems[0].flags.map((flag) => flag.name));
   const links =
     !one || read === null
@@ -44,8 +40,8 @@ export function PrecursorRegionsBlock({
       : giveLinks(
           choices.filter((choice) => held.has(choice.key)).map((choice) => choice.key),
           read.empires,
-          precursorOptions(choices, read.offers),
-          empireName,
+          (country) => precursorOptions(choices, read, country, nameOf),
+          nameOf,
         );
   return (
     <EditBlock title="Precursor regions">
@@ -91,7 +87,7 @@ export function PrecursorRegionsBlock({
             onClick={() =>
               useEmpirePrecursorStore
                 .getState()
-                .openBlock(link.country, empireName(link.country), link.precursor)
+                .openBlock(link.country, nameOf(link.country), link.precursor, systems[0].id)
             }
           >
             {link.text} ✎

@@ -1282,6 +1282,15 @@ for planets or deposits.
     `entity` or `entity_name`. Baol and Zroni, fired the same way, wrote
     no `surveyed_by`, so it comes with the anomaly's target, not the
     survey.
+- The game shows a dig site only once its planet is surveyed: a site
+  the editor placed on an unsurveyed planet stayed hidden in game. A
+  real intro always fires on a survey, so `AddPrecursor`
+  writes `surveyed_by=<country>` for a site as it does for an anomaly,
+  on a planet that names nobody. Since `surveyed_by` names only the first
+  surveyor, it also puts the planet last in the empire's
+  `surveyed_deposit_holders`, in the game's layout for an entry, unless
+  the empire lists it already. Whether the game reads that list to show
+  a site to a second surveyor has not been checked in game.
 - An anomaly an event adds does not run its category's `on_spawn`: after
   the Jinxon intro and two game days on 4.6.2, the save held no
   `precursor_world` anywhere. The editor writes none of it.
@@ -1289,8 +1298,9 @@ for planets or deposits.
   progress in the empire's `tech_status`, so `AddPrecursor` leaves it
   out with the other grants.
 - `AddPrecursor` places these on the planet the player chooses. A removal
-  takes `surveyed_by`, the planet's place in `events.anomalies` and the
-  `prevent_anomaly` bit only when it undoes an add that set them, since
+  takes `surveyed_by`, the planet's place in `events.anomalies` and
+  `surveyed_deposit_holders`, and the `prevent_anomaly` bit only when it
+  undoes an add that set them, since
   a planet may have had them before, and puts `binary_flags` back to the
   value it had (`64` stays `64`).
 - A Lost Makers origin that chose one of the four holds

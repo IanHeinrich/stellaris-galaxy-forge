@@ -3,7 +3,7 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the Baol precursor to Red Giant Empire #0, on Biham II #62
-inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some("Baol"), body: Some(62), start: PrecursorStart { country_flags: ["baol_intro"], global_flags: ["baol_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_baol_1_selected"], progress_chains: ["baol_chain"], planet: PrecursorPlanet { dig_site: Some(PrecursorSite { site_type: "grunur_digsite_1", difficulty: 2 }), deposit: None, anomaly: None, prevent_anomaly: false, flags: [PrecursorFlag { holder: System, name: "first_grunur_site", suffix: Some(Country) }] } }, held: PrecursorMarks { country_flags: ["vultaum_intro", "yuht_intro", "first_league_intro", "irassian_intro", "cybrex_intro", "lost_makers_precursor_1_selected", "lost_makers_precursor_2_selected", "lost_makers_precursor_3_selected", "lost_makers_precursor_4_selected", "lost_makers_precursor_5_selected", "vultaum_2", "irassians_1", "baol_intro", "lost_makers_precursor_baol_1_selected", "zroni_intro", "lost_makers_precursor_zroni_1_selected", "inetian_intro", "lost_makers_precursor_inetian_selected", "adakkaria_intro", "lost_makers_precursor_adakkaria_selected"], event_chains: ["vultaum_chain", "yuht_chain", "first_league_chain", "irassian_chain", "cybrex_chain"] }, marked: Some(PrecursorMarked { surveyed: false, listed: false, prevent_anomaly: None }) }
+inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some("Baol"), body: Some(62), start: PrecursorStart { country_flags: ["baol_intro"], global_flags: ["baol_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_baol_1_selected"], progress_chains: ["baol_chain"], planet: PrecursorPlanet { dig_site: Some(PrecursorSite { site_type: "grunur_digsite_1", difficulty: 2 }), deposit: None, anomaly: None, prevent_anomaly: false, flags: [PrecursorFlag { holder: System, name: "first_grunur_site", suffix: Some(Country) }] } }, held: PrecursorMarks { country_flags: ["vultaum_intro", "yuht_intro", "first_league_intro", "irassian_intro", "cybrex_intro", "lost_makers_precursor_1_selected", "lost_makers_precursor_2_selected", "lost_makers_precursor_3_selected", "lost_makers_precursor_4_selected", "lost_makers_precursor_5_selected", "vultaum_2", "irassians_1", "baol_intro", "lost_makers_precursor_baol_1_selected", "zroni_intro", "lost_makers_precursor_zroni_1_selected", "inetian_intro", "lost_makers_precursor_inetian_selected", "adakkaria_intro", "lost_makers_precursor_adakkaria_selected"], event_chains: ["vultaum_chain", "yuht_chain", "first_league_chain", "irassian_chain", "cybrex_chain"] }, marked: Some(PrecursorMarked { surveyed: true, listed: false, survey_listed: true, prevent_anomaly: None }) }
 
 --- gamestate
 +++ gamestate
@@ -15,7 +15,27 @@ inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some
  		}
  		initializer="neighbor_t2"
  		init_parent=94
-@@ -393023,6 +393024,7 @@
+@@ -67364,6 +67365,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392961,6 +392963,11 @@
+ 				id=553648128
+ 			}
+  
++			{
++				type=0
++				id=62
++			}
++ 
+ 		}
+ 		homeworld_name=
+ 		{
+@@ -393023,6 +393030,7 @@
  			preferred_defense_armor=62808000
  			preferred_starbase_defense_armor=62808000
  			preferred_platform_defense_armor=62808000
@@ -23,7 +43,7 @@ inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some
  		}
  		variables=
  		{
-@@ -788755,6 +788757,7 @@
+@@ -788755,6 +788763,7 @@
  		flag_days=3600
  	}
  	dragon_season=62808000
@@ -31,7 +51,7 @@ inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some
  }
  saved_event_target=
  {
-@@ -1041740,6 +1041743,22 @@
+@@ -1041740,6 +1041749,22 @@
  			days_left=90
  			difficulty=2
  		}

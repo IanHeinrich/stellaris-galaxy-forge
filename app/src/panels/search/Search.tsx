@@ -13,6 +13,7 @@ import { useWatchlistStore } from "../../store/watchlistStore";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { EmpirePrecursor } from "../../generated/EmpirePrecursor";
 import {
+  empireName,
   precursorNames,
   searchesPrecursors,
   searchRowName,
@@ -162,8 +163,7 @@ function precursorRow(
   countries: ReadonlyMap<number, CountryNode>,
   names: ReadonlyMap<string, string>,
 ): Row {
-  const node = countries.get(empire.country);
-  const label = node === undefined ? `Empire #${empire.country}` : templateName(node);
+  const label = empireName(countries, empire.country);
   return {
     key: `precursor.${empire.country}`,
     group: GROUP_LABELS.country,

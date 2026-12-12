@@ -276,10 +276,12 @@ fn the_offers_say_which_intros_cannot_give_their_precursor() {
             PrecursorOffer {
                 key: "precursor_1".to_owned(),
                 refused: Some(PrecursorRefusal::Unwritable),
+                places: None,
             },
             PrecursorOffer {
                 key: "precursor_2".to_owned(),
                 refused: None,
+                places: None,
             },
         ]
     );

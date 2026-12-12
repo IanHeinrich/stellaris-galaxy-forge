@@ -1,5 +1,6 @@
 import { useClassRollsStore } from "./classRollsStore";
 import { setRollWithin } from "./detailsStore";
+import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useFlagStore } from "./flagStore";
 import { systemRadiiOf, useGameDataStore } from "./gameDataStore";
 import { useGeneratorStore } from "./generatorStore";
@@ -36,6 +37,7 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useInspectorStore.getState().dropClassPicks(),
   () => useClassRollsStore.getState().clear(),
   () => useFlagStore.getState().clear(),
+  () => useEmpirePrecursorStore.getState().dropReads(),
   () => setRollWithin(systemRadiiOf(useGameDataStore.getState()).min_inner),
   ...PICKERS,
 ];

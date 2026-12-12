@@ -75,12 +75,7 @@ pub(crate) fn plan_add(
     restore: Option<&PrecursorRemoved>,
 ) -> Result<Planned, OpError> {
     let named = checked(s, p, "AddPrecursor")?;
-    if !s
-        .graph
-        .systems
-        .values()
-        .any(|system| system.flags.iter().any(|flag| flag.name == p.precursor))
-    {
+    if planet::region_systems(s, p.precursor).next().is_none() {
         return Err(OpError::NoPrecursorRegion(p.precursor.to_owned()));
     }
     let edit = plan.edit_country(&s.doc, p.country)?;

@@ -13,8 +13,7 @@ import {
   type Source,
 } from "../../lib/visual/layerGroups";
 import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
-import { heldName, precursorNames } from "../../lib/empirePrecursors";
-import { templateName } from "../../lib/names";
+import { empireName, heldName, precursorNames } from "../../lib/empirePrecursors";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
@@ -212,8 +211,7 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
   return (
     <>
       {empires.map(({ country, held }) => {
-        const node = countries.get(country);
-        const empire = node === undefined ? `Empire #${country}` : templateName(node);
+        const empire = empireName(countries, country);
         const key = "precursor" in held ? held.precursor : undefined;
         const region = regions.find((choice) => choice.key === key);
         return (

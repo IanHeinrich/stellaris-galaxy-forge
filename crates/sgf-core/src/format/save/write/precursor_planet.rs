@@ -1,20 +1,29 @@
 //! What `AddPrecursor` places on the planet its intro surveyed, and `RemovePrecursor` takes
 //! off it again: the dig site, deposit and anomaly through their own ops' writers, the
-//! planet's `surveyed_by` and `prevent_anomaly` bit, and the flags of the planet and its
-//! system.
+//! planet's `surveyed_by` and `prevent_anomaly` bit, the planet in the empire's
+//! `surveyed_deposit_holders`, and the flags of the planet and its system; and the planets
+//! of a precursor's region the add can place a start on.
 
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::as_u32;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
-use crate::format::save::dig_sites;
+use crate::entity::facts::planet::BodyRole;
 use crate::format::save::write::flags::{add_values, drop_flags, holder_edit};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
 use crate::format::save::write::precursor::Precursor;
-use crate::format::save::write::{anomaly, deposits, dig_site};
+use crate::format::save::write::{anomaly, deposits, dig_site, surveys};
+use crate::format::save::{dig_sites, planet_entity};
 use crate::keys;
 use crate::ops::{
-    BinaryFlagsBefore, FlagHolder, HeldFlag, OpError, Plan, PrecursorMarked, PrecursorRemoved,
-    PrecursorScope,
+    BinaryFlagsBefore, FlagHolder, HeldFlag, OpError, Plan, PrecursorMarked, PrecursorPlanet,
+    PrecursorRemoved, PrecursorScope,
 };
+use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, flag_value};
 use crate::session::Session;
 use crate::views::{Flag, FlagValue};
@@ -116,8 +125,8 @@ fn held_name(s: &Session, holder: FlagHolder) -> Result<String, OpError> {
     }
 }
 
-/// Place the start's site, deposit, anomaly and marks on the planet, and its flags on the
-/// planet and its system: those `restore` holds with their values, the rest dated `date`.
+/// Place the start's site, deposit, anomaly and marks on the planet, `surveyed_by` and the
+/// planet in the empire's `surveyed_deposit_holders` with a site or an anomaly, and its flags on the planet and its system: those `restore` holds with their values, the rest dated `date`.
 /// What it set that the planet lacked.
 pub(crate) fn place(
     plan: &mut Plan,
@@ -143,7 +152,9 @@ pub(crate) fn place(
     let entity = edit.entity()?;
     let surveyed = read::scalar(entity, keys::SURVEYED_BY, &edit.buf).is_some();
     let flags = read::scalar_u32(entity, keys::BINARY_FLAGS, &edit.buf);
-    if start.anomaly.is_some() && !surveyed {
+    let shown = start.anomaly.is_some() || start.dig_site.is_some();
+    // The game shows a dig site only once its planet is surveyed, as a real intro's always is.
+    if shown && !surveyed {
         let text = format!("{}={}", keys::SURVEYED_BY, p.country);
         insert_key(edit, &[], &place::planet::SURVEYED_BY, |_| text)?;
         marked.surveyed = true;
@@ -154,6 +165,9 @@ pub(crate) fn place(
             Some(value) => BinaryFlagsBefore::Held { value },
             None => BinaryFlagsBefore::Absent,
         });
+    }
+    if shown {
+        marked.survey_listed = surveys::list(plan.edit_country(&s.doc, p.country)?, on.body)?;
     }
     for (holder, names) in on.placed() {
         let values: Vec<(&str, FlagValue)> = names
@@ -242,7 +256,8 @@ pub(crate) fn progress(
 
 /// Take the start's site, deposit, anomaly and flags off the planet and its system, and undo
 /// what `marked` says the add set; without it, the planet leaves every empire's
-/// `events.anomalies` and keeps `surveyed_by` and `binary_flags`. The flags taken, with
+/// `events.anomalies` and keeps `surveyed_by`, `binary_flags` and its place in the empire's
+/// `surveyed_deposit_holders`. The flags taken, with
 /// their values.
 pub(crate) fn take(
     plan: &mut Plan,
@@ -294,6 +309,9 @@ pub(crate) fn take(
         (Some(BinaryFlagsBefore::Absent), Some(span)) => edit.bytes().remove_statement(span),
         _ => {}
     }
+    if marked.survey_listed {
+        surveys::unlist(plan.edit_country(&s.doc, p.country)?, on.body)?;
+    }
     let mut taken = Vec::new();
     for (holder, names) in on.placed() {
         let edit = holder_edit(plan, s, holder)?;
@@ -313,4 +331,109 @@ pub(crate) fn take(
         drop_flags(edit, |flag| names.iter().any(|name| name == flag))?;
     }
     Ok(taken)
+}
+
+/// The systems carrying precursor `precursor`'s region flag, in file order.
+pub(crate) fn region_systems<'a>(
+    s: &'a Session,
+    precursor: &'a str,
+) -> impl Iterator<Item = u32> + 'a {
+    s.graph.order.iter().copied().filter(move |id| {
+        s.graph
+            .systems
+            .get(id)
+            .is_some_and(|system| system.flags.iter().any(|flag| flag.name == precursor))
+    })
+}
+
+/// A planet of a precursor's region, which [`crate::ops::Op::AddPrecursor`] places the
+/// start on unless `refused` says why not.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RegionPlanet {
+    pub body: u32,
+    pub system: u32,
+    pub name: NameTemplate,
+    /// Its planet class, `pc_barren`.
+    pub class: String,
+    /// Hyperlane jumps from the empire's capital system; `None` when no lane reaches it or
+    /// the empire has no capital.
+    pub jumps: Option<u32>,
+    pub refused: Option<PrecursorPlanetRefusal>,
+}
+
+/// Why `AddPrecursor` refuses to place a start on a planet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PrecursorPlanetRefusal {
+    /// The start places a dig site and the planet holds one, of type `site_type`.
+    DigSite { site_type: String },
+    /// The start places an anomaly and the planet holds one, of category `category`.
+    Anomaly { category: String },
+}
+
+/// The planets, not stars, of the systems carrying precursor `precursor`'s region flag, in
+/// file order, each with its jumps from country `country`'s capital system and why the add
+/// placing `start` on it would refuse it, as [`crate::ops::Op::AddDigSite`] and
+/// [`crate::ops::Op::AddAnomaly`] refuse their planet. Empty when `start` places nothing or
+/// the document holds no planets.
+pub fn region_planets(
+    s: &Session,
+    country: u32,
+    precursor: &str,
+    start: &PrecursorPlanet,
+) -> Result<Vec<RegionPlanet>, OpError> {
+    if start.is_empty() || !s.format().has_details(&s.doc) {
+        return Ok(Vec::new());
+    }
+    let capital = s
+        .graph
+        .countries
+        .iter()
+        .find(|node| node.id == country)
+        .and_then(|node| node.capital_system);
+    let jumps = capital
+        .map(|capital| s.graph.jumps_from(&BTreeSet::from([capital])))
+        .unwrap_or_default();
+    let sites = match start.dig_site {
+        Some(_) => dig_sites::sites(&s.doc)?,
+        None => Vec::new(),
+    };
+    let details = s.details()?;
+    let mut out = Vec::new();
+    for system in region_systems(s, precursor) {
+        let Some(raw) = details.raw(system) else {
+            continue;
+        };
+        let planets = raw
+            .planets
+            .iter()
+            .filter(|planet| matches!(planet.role, BodyRole::Planet | BodyRole::Moon));
+        for planet in planets {
+            let site =
+                dig_site::site_on(&sites, planet.id).map(|site| PrecursorPlanetRefusal::DigSite {
+                    site_type: site.kind.clone(),
+                });
+            let anomaly = match start.anomaly {
+                Some(_) => {
+                    let (node, src) = planet_entity(&s.doc, planet.id)?;
+                    anomaly::anomaly_on(&node, src).map(|category| {
+                        PrecursorPlanetRefusal::Anomaly {
+                            category: category.to_owned(),
+                        }
+                    })
+                }
+                None => None,
+            };
+            out.push(RegionPlanet {
+                body: planet.id,
+                system,
+                name: planet.name.clone(),
+                class: planet.class.clone(),
+                jumps: jumps.get(&system).map(|&n| as_u32(n)),
+                refused: site.or(anomaly),
+            });
+        }
+    }
+    Ok(out)
 }

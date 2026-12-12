@@ -937,6 +937,9 @@ pub struct PrecursorMarked {
     /// The planet in the empire's `events.anomalies`.
     #[serde(default)]
     pub listed: bool,
+    /// The planet in the empire's `surveyed_deposit_holders`.
+    #[serde(default)]
+    pub survey_listed: bool,
     /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
     /// the bit was already set.
     #[serde(default, skip_serializing_if = "Option::is_none")]

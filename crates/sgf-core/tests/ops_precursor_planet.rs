@@ -72,11 +72,18 @@ fn the_baol_start_places_its_dig_site_and_star_flag_as_the_intro_does() {
         "{}",
         result.entry.description
     );
-    assert_eq!(
-        result.inverse,
-        remove_baol(Some(PLANET), Some(PrecursorMarked::default()))
-    );
+    let marked = PrecursorMarked {
+        surveyed: true,
+        survey_listed: true,
+        ..PrecursorMarked::default()
+    };
+    assert_eq!(result.inverse, remove_baol(Some(PLANET), Some(marked)));
     assert!(system_text(&session, system).contains("first_grunur_site0="));
+    let planet = planet_text(&session, PLANET);
+    assert!(
+        planet.contains("surveyed_by=0"),
+        "the game shows a site once surveyed"
+    );
     let text = String::from_utf8(current(&session)).expect("text");
     assert!(text.contains("\t\t\ttype=\"grunur_digsite_1\"\n"));
     assert!(text.contains(&format!("\t\t\t\tid={PLANET}\n")));
@@ -89,6 +96,7 @@ fn the_jinxon_start_places_its_anomaly_found_and_surveyed_by_the_empire() {
     let marked = PrecursorMarked {
         surveyed: true,
         listed: true,
+        survey_listed: true,
         prevent_anomaly: None,
     };
     assert_eq!(result.inverse, remove_jinxon(Some(PLANET), Some(marked)));
@@ -161,11 +169,13 @@ fn a_removal_without_a_planet_finds_it_and_leaves_what_it_cannot_tell_the_add_se
 
     let mut baol_session = open_4_6();
     baol_session.apply(baol(Some(PLANET))).expect("add Baol");
-    let opened = current(&open_4_6());
     baol_session
         .apply(remove_baol(None, None))
         .expect("remove from the planet holding the site");
-    assert_eq!(current(&baol_session), opened);
+    let text = String::from_utf8(current(&baol_session)).expect("text");
+    assert!(!text.contains("grunur_digsite_1"), "the site is taken");
+    let planet = planet_text(&baol_session, PLANET);
+    assert!(planet.contains("surveyed_by=0"), "{planet}");
 }
 
 #[test]
@@ -375,6 +385,44 @@ fn an_add_puts_back_the_anomaly_list_and_binary_flags_the_planet_had() {
     flagged.apply(added.inverse).expect("the inverse");
     assert!(planet_text(&flagged, PLANET).contains("binary_flags=64"));
     assert_eq!(current(&flagged), opened);
+}
+
+#[test]
+fn a_planet_another_empire_surveyed_is_listed_as_surveyed_by_the_receiver_too() {
+    let mut session = edited(|text| {
+        insert_after(
+            text,
+            &[
+                "\nplanets=",
+                &format!("\n\t\t{PLANET}=\n\t\t{{"),
+                "\n\t\t\t}",
+            ],
+            "\n\t\t\tsurveyed_by=1",
+        );
+    });
+    let opened = current(&session);
+    let entry = format!("\t\t\t{{\n\t\t\t\ttype=0\n\t\t\t\tid={PLANET}\n\t\t\t}}\n \n");
+    assert!(!String::from_utf8_lossy(&opened).contains(&entry));
+    let added = session.apply(baol(Some(PLANET))).expect("add Baol");
+    let Op::RemovePrecursor { marked, .. } = &added.inverse else {
+        panic!("a removal")
+    };
+    let expected = PrecursorMarked {
+        survey_listed: true,
+        ..PrecursorMarked::default()
+    };
+    assert_eq!(*marked, Some(expected));
+    let text = String::from_utf8(current(&session)).expect("text");
+    let country = text.find("\ncountry=").expect("the countries");
+    let listed = text[country..].find(&entry).map(|at| at + country);
+    let next = text[country..].find("\n\t1=\n").map(|at| at + country);
+    assert!(
+        listed.is_some_and(|at| next.is_none_or(|next| at < next)),
+        "empire 0 lists it"
+    );
+    assert!(planet_text(&session, PLANET).contains("surveyed_by=1"));
+    session.apply(added.inverse).expect("the inverse");
+    assert_eq!(current(&session), opened);
 }
 
 /// The 4.6 sample as a Lost Makers origin leaves it when country `country` chose
