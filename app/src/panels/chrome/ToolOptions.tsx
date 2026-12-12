@@ -11,6 +11,7 @@ import { TOOL_ENTRY, type Tool } from "../../lib/tools";
 import {
   densityLimit,
   ERASE_TARGET_CHOICES,
+  FLAG_HINT,
   HEIGHT_MODE_ROWS,
   RIPPLE_PRESET_ROWS,
   SPREAD_HINT,
@@ -35,6 +36,7 @@ import {
 } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
+import { FlagChoice } from "./FlagBrushOptions";
 import { ShapeOptions } from "./ShapeOptions";
 import {
   CheckOption,
@@ -336,6 +338,17 @@ function SpreadOptions() {
   );
 }
 
+/** The flag brush: the flag it paints, its size, and a line on how to use it. */
+function FlagOptions() {
+  return (
+    <>
+      <FlagChoice />
+      <SizeOption />
+      <span className="tool-hint muted">{FLAG_HINT}</span>
+    </>
+  );
+}
+
 /** The controls a tool shows while active; null for none. */
 const OPTIONS: Record<Tool, ComponentType | null> = {
   select: null,
@@ -346,6 +359,7 @@ const OPTIONS: Record<Tool, ComponentType | null> = {
   cut: SizeOption,
   height: HeightOptions,
   spread: SpreadOptions,
+  flag: FlagOptions,
 };
 
 /** The active brush's options, floating over the map's top-left corner beside the tool rail. */

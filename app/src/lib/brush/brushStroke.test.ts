@@ -6,7 +6,7 @@ import { DEFAULT_LANE_DENSITY } from "../geometry/mesh";
 import type { Pt } from "../geometry/pt";
 import { SpatialGrid } from "../spatialGrid";
 import { BRUSH_SETTINGS, drag } from "../../test/brush";
-import { lanesTo, placedNode, systemNode } from "../../test/builders";
+import { dayOneFlags, lanesTo, placedNode, systemNode } from "../../test/builders";
 import { SYSTEMS as SAMPLE } from "../../store/fixture";
 import type { Symmetry } from "../geometry/symmetry";
 import { provisionalId, provisionalIndex } from "../placement/lanes";
@@ -398,6 +398,51 @@ describe("a connect stroke", () => {
       pairs: [[11, 12]],
       sparse: false,
     });
+  });
+});
+
+describe("a flag stroke", () => {
+  /** Systems 1 and 2 under the brush along the lane, 1 already a guardian; 4 far below. */
+  const FLAGGED = SYSTEMS.map((s) => (s.id === 1 ? { ...s, flags: dayOneFlags("guardian") } : s));
+  const FLAG_GALAXY = new Map(FLAGGED.map((s) => [s.id, s]));
+  const ALONG = [
+    { x: 0, y: 0 },
+    { x: 100, y: 0 },
+  ];
+
+  function flagRun(name: string | null, remove: boolean): StrokeResult {
+    const settings = { ...PAINT, tool: "flag", size: 20, flag: { name, remove } } as const;
+    const grid = new SpatialGrid();
+    grid.build(FLAGGED);
+    const s = new BrushStroke(settings, FLAG_GALAXY, grid, 7, { systems: FLAG_GALAXY, grid });
+    for (const stamps of drag(ALONG, settings.size / 2)) s.add(stamps);
+    return s.result();
+  }
+
+  it("adds to the swept systems that lack the flag, special ones too", () => {
+    const result = flagRun("guardian", false);
+    expect(result).toEqual({
+      kind: "flag",
+      brush: { name: "guardian", remove: false },
+      swept: [1, 2, 3],
+      systems: [2, 3],
+    });
+    expect(strokeLabel(result)).toBe("+⚑ 2 systems");
+  });
+
+  it("with Alt, removes from the swept systems that have it", () => {
+    const result = flagRun("guardian", true);
+    expect(result).toEqual({
+      kind: "flag",
+      brush: { name: "guardian", remove: true },
+      swept: [1, 2, 3],
+      systems: [1],
+    });
+    expect(strokeLabel(result)).toBe("−⚑ 1 system");
+  });
+
+  it("changes nothing with no flag chosen", () => {
+    expect(flagRun(null, false)).toMatchObject({ swept: [1, 2, 3], systems: [] });
   });
 });
 

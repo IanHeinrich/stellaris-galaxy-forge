@@ -68,6 +68,7 @@ function models(): Record<Tool, MapModel> & { select: GestureModel } {
     cut: brush("cut"),
     height: brush("height"),
     spread: brush("spread"),
+    flag: brush("flag"),
     shape: new ShapeModel(() => toolAllowed("erase", currentBarMode())),
   };
 }
@@ -86,6 +87,7 @@ const PICKS: Record<Tool, Picks> = {
   cut: "nothing",
   height: "nothing",
   spread: "nothing",
+  flag: "nothing",
   shape: "shape",
 };
 

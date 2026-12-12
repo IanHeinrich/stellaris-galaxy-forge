@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import type { GalaxyView } from "../generated/GalaxyView";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { SystemNode } from "../generated/SystemNode";
 import {
@@ -65,14 +66,19 @@ export function usePrecursors(): PrecursorRegions {
 }
 
 /**
- * The precursors a system page offers: those with a region in the galaxy as the document was
- * opened, which an edit of the regions leaves as they were.
+ * The precursors a system page or the Flag brush offers: those with a region in the galaxy as the
+ * document was opened, which an edit of the regions leaves as they were.
  */
+export function openedPrecursors(
+  galaxy: GalaxyView | null = useGalaxyStore.getState().galaxy,
+  defs: readonly PrecursorView[] = useGameDataStore.getState().precursors,
+): PrecursorChoice[] {
+  return galaxy === null ? [] : precursorChoices(galaxy.systems, defs);
+}
+
+/** The same, re-rendered when the opened galaxy or the definitions change. */
 export function useOpenedPrecursors(): readonly PrecursorChoice[] {
   const galaxy = useGalaxyStore((s) => s.galaxy);
   const defs = useGameDataStore((s) => s.precursors);
-  return useMemo(
-    () => (galaxy === null ? [] : precursorChoices(galaxy.systems, defs)),
-    [galaxy, defs],
-  );
+  return useMemo(() => openedPrecursors(galaxy, defs), [galaxy, defs]);
 }

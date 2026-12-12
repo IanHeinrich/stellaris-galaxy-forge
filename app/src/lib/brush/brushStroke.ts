@@ -1,4 +1,5 @@
 import { BRUSH_TOOLS, type BrushTool, type EraseTarget, type StrokeKind } from "./brushTools";
+import { flagChanges, type FlagBrush } from "./flagBrush";
 import { HeightSculpt, type HeightBrush, type HeightsOver } from "./heightBrush";
 import { SpreadSculpt, type MovesOver, type SpreadBrush } from "./spread";
 import { LANE_REACH, laneIndex, meshWithin, placedLanes, type LaneMode } from "../placement/lanes";
@@ -37,6 +38,8 @@ export interface BrushSettings {
   height: HeightBrush;
   /** What a spread stroke does. */
   spread: SpreadBrush;
+  /** What a flag stroke does. */
+  flag: FlagBrush;
 }
 
 /**
@@ -46,7 +49,9 @@ export interface BrushSettings {
  * only reason it added none. A height stroke's heights are the shown heights it would give the
  * galaxy it began on, and `over` works them out again from the heights an edit finds. A spread
  * stroke's moves place every system it has moved on the galaxy it began on, symmetric images
- * included, and `over` lays its passes again over the galaxy an edit finds.
+ * included, and `over` lays its passes again over the galaxy an edit finds. A flag stroke's
+ * systems are those of `swept` it would change on the galaxy it began on; the edit picks them
+ * from `swept` again over the galaxy it finds, so two strokes sent before the first lands add up.
  */
 export type StrokeResult =
   | ({ kind: "paint" } & Placement)
@@ -54,7 +59,8 @@ export type StrokeResult =
   | { kind: "cut"; lanes: Pair[] }
   | { kind: "connect"; swept: number[]; pairs: Pair[]; sparse: boolean }
   | { kind: "height"; heights: HeightPreview; over: HeightsOver }
-  | { kind: "move"; moves: SystemMove[]; over: MovesOver; gather: boolean };
+  | { kind: "move"; moves: SystemMove[]; over: MovesOver; gather: boolean }
+  | { kind: "flag"; brush: FlagBrush; swept: number[]; systems: number[] };
 
 /**
  * Where the map draws each system and a grid over those points: where an erase, connect or cut
@@ -104,6 +110,17 @@ class StrokeGround {
   /** The stamps and every image of them. */
   images(stamps: readonly Pt[]): Pt[] {
     return imagesOfStamps(stamps, this.settings.symmetry).flat();
+  }
+
+  /**
+   * Adds to `into` every system within reach of the stamps or their images, special ones too,
+   * for a stroke that moves and removes no system.
+   */
+  sweepInto(into: Set<number>, stamps: readonly Pt[]): void {
+    const reached = sweptSystems(this.images(stamps), this.r, this.swept.grid, {
+      includeSpecials: true,
+    });
+    for (const id of reached.doomed) into.add(id);
   }
 
   /** As `PlacementGround.lanesNear`, between where the map draws the lanes' ends. */
@@ -199,12 +216,7 @@ class ConnectStroke implements Strategy {
   ) {}
 
   add(stamps: readonly Pt[]): void {
-    const { r, swept } = this.ground;
-    // Connecting adds lanes only, so it takes special systems too.
-    const reached = sweptSystems(this.ground.images(stamps), r, swept.grid, {
-      includeSpecials: true,
-    });
-    for (const id of reached.doomed) this.swept.add(id);
+    this.ground.sweepInto(this.swept, stamps);
   }
 
   /** The mesh over the swept systems, less pairs already linked or kept apart; redone only when the sweep grows. */
@@ -317,6 +329,24 @@ class SpreadStroke implements Strategy {
   }
 }
 
+class FlagStroke implements Strategy {
+  private readonly swept = new Set<number>();
+
+  constructor(private readonly ground: StrokeGround) {}
+
+  add(stamps: readonly Pt[]): void {
+    this.ground.sweepInto(this.swept, stamps);
+  }
+
+  result(): StrokeResult {
+    const brush = this.ground.settings.flag;
+    const swept = sorted(this.swept);
+    const systems =
+      brush.name === null ? [] : flagChanges(swept, this.ground.systems, brush.name, brush.remove);
+    return { kind: "flag", brush, swept, systems };
+  }
+}
+
 const STRATEGIES: Record<StrokeKind, (ground: StrokeGround, seed: number) => Strategy> = {
   paint: (ground, seed) => new PaintStroke(ground, seed),
   erase: (ground) => new EraseStroke(ground),
@@ -324,6 +354,7 @@ const STRATEGIES: Record<StrokeKind, (ground: StrokeGround, seed: number) => Str
   cut: (ground) => new CutStroke(ground),
   height: (ground) => new HeightStroke(ground),
   spread: (ground) => new SpreadStroke(ground),
+  flag: (ground) => new FlagStroke(ground),
 };
 
 /**
@@ -378,5 +409,7 @@ export function strokeLabel(result: StrokeResult): string {
       return `↕ ${counted(result.heights.size, "system")}`;
     case "move":
       return `${result.gather ? "→←" : "↔"} ${counted(result.moves.length, "system")}`;
+    case "flag":
+      return `${result.brush.remove ? "−" : "+"}⚑ ${counted(result.systems.length, "system")}`;
   }
 }

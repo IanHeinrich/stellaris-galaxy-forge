@@ -360,6 +360,12 @@ export interface EditorState {
    */
   spreadStroke(over: MovesOver, gather: boolean): Promise<boolean>;
   /**
+   * Adds flag `name` to each of the systems `swept` that lacks it over the galaxy as it stands
+   * when the edit is queued, or with `remove` takes it off each that has it, in one edit; nothing
+   * is sent when none would change.
+   */
+  flagStroke(name: string, swept: readonly number[], remove: boolean): Promise<boolean>;
+  /**
    * Links every separate cluster of systems into one with the shortest lanes that cross none,
    * in one edit; nothing is sent when the galaxy is already one piece.
    */
