@@ -1,8 +1,9 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
 expression: value
 ---
-Set empire 0's flag
+Set Test Empire #0's flag
 inverse: SetEmpireFlag { country: 0, flag: EmpireFlag { icon_category: "pointy", icon_file: "flag_pointy_9.dds", background: "double_hemispheres.dds", primary: "grey", secondary: "dark_blue" } }
 
 --- gamestate

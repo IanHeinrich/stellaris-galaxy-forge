@@ -60,7 +60,7 @@ pub struct PlaysetReport {
     pub placeholder_stars: Vec<Row>,
     /// Star classes with no star body; no placeholder.
     pub stars_without_body: Vec<Row>,
-    /// Star classes never rolled that list more stars than any class the base game rolls has,
+    /// Star classes never rolled that list more stars than any class the base game has,
     /// with their planet classes.
     pub star_choices: Vec<Row>,
     /// The other star classes with more than one star body, with their planet classes.
@@ -215,7 +215,7 @@ impl PlaysetReport {
             ("placeholder star classes", &self.placeholder_stars),
             ("star classes with no star body", &self.stars_without_body),
             (
-                "star classes listing more stars than a rolled class has",
+                "star classes listing more stars than a base-game class has",
                 &self.star_choices,
             ),
             (

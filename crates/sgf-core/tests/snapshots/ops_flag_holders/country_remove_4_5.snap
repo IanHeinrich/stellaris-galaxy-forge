@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Removed flag energy_storage_1000 from Test Empire #0
+inverse: AddFlag { holder: Country { country: 0 }, name: "energy_storage_1000", value: Some(Plain { date: 62817360 }) }
+
+--- gamestate
++++ gamestate
+@@ -417707,7 +417707,6 @@
+ 				flag_date=62808000
+ 				flag_days=12156
+ 			}
+-			energy_storage_1000=62817360
+ 		}
+ 		variables=
+ 		{

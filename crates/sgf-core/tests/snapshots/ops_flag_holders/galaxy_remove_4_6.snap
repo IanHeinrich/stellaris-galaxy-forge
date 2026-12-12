@@ -1,0 +1,22 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Removed flag asteroid_sighted_pre_ftl_global from the galaxy
+inverse: AddFlag { holder: Galaxy, name: "asteroid_sighted_pre_ftl_global", value: Some(Timed { date: 62808000, days: 3600 }) }
+
+--- gamestate
++++ gamestate
+@@ -788744,11 +788744,6 @@
+ 	fumongus_spawned=62808000
+ 	origin_shattered_ring_used=62808000
+ 	game_started=62808000
+-	asteroid_sighted_pre_ftl_global=
+-	{
+-		flag_date=62808000
+-		flag_days=3600
+-	}
+ 	nuclear_war_pre_ftl_global=
+ 	{
+ 		flag_date=62808000

@@ -364,13 +364,13 @@ const FIRST_WINS: [&str; 2] = [VARIABLES_DIR, "common/solar_system_initializers"
 
 /// Which definition of a repeated key a directory keeps.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Keeps {
+pub(crate) enum Keeps {
     First,
     Last,
 }
 
 impl Keeps {
-    fn of(rel_dir: &str) -> Self {
+    pub(crate) fn of(rel_dir: &str) -> Self {
         match FIRST_WINS.contains(&rel_dir) {
             true => Self::First,
             false => Self::Last,

@@ -12,7 +12,7 @@ use crate::emit;
 use crate::emit::quoted;
 use crate::format::save::check_version;
 use crate::keys;
-use crate::ops::rules::{check_name, check_name_value};
+use crate::ops::rules::{check_name, check_name_value, named_country};
 use crate::ops::{Edit, Op, OpError, ParseAt, Plan, Planned};
 use crate::overlay::Anchor;
 use crate::session::Session;
@@ -51,7 +51,7 @@ pub(crate) fn plan_rename(
     let value =
         (written.old_literal.as_deref() != Some(old_name.as_str())).then_some(written.old_value);
     Ok(Planned {
-        description: format!("Renamed empire {country} to {name}"),
+        description: format!("Renamed {} to {name}", named_country(&s.graph, country)),
         inverse: Op::RenameEmpire {
             country,
             name: old_name,

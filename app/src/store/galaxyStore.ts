@@ -106,7 +106,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       waylines: view.waylines,
       bypasses: view.bypasses,
       lgate: view.lgate,
-      globalFlags: new Set(view.global_flags),
+      globalFlags: new Set(view.global_flags.map((f) => f.name)),
       systems,
       nebulae: view.nebulae,
       countries: countryMap(view.countries, []),
@@ -143,7 +143,9 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     const waylines = delta.waylines ?? get().waylines;
     const bypasses = delta.bypasses ?? get().bypasses;
     const lgate = delta.lgate ?? get().lgate;
-    const globalFlags = delta.global_flags ? new Set(delta.global_flags) : get().globalFlags;
+    const globalFlags = delta.global_flags
+      ? new Set(delta.global_flags.map((f) => f.name))
+      : get().globalFlags;
     const countries = withCountries(get().countries, delta.countries);
     set({
       systems,

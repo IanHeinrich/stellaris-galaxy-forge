@@ -97,7 +97,7 @@ fn the_une_player_takes_the_sol_seat_on_a_generic_start() {
             .expect("country 0")
             .flags
             .iter()
-            .any(|flag| flag == "human_1")
+            .any(|flag| flag.name == "human_1")
     );
     assert_eq!(
         galaxy.systems[&player].spawn_script,
@@ -219,7 +219,7 @@ fn a_player_that_is_not_the_une_gets_a_first_player_seat() {
             .expect("country 0")
             .flags
             .iter()
-            .all(|flag| flag != "human_1")
+            .all(|flag| flag.name != "human_1")
     );
     let (text, report) = exported_as(&save, NAME, ScenarioProfile::PaintAGalaxy);
     let text = String::from_utf8(text).expect("utf-8");
@@ -420,7 +420,7 @@ fn the_paint_a_galaxy_profile_writes_no_base_weight_on_a_home_that_is_no_capital
         graph.systems[&home]
             .flags
             .iter()
-            .any(|f| f == "empire_home_system")
+            .any(|f| f.name == "empire_home_system")
     );
     assert_eq!(default_capitals(&graph).len(), capitals.len() - 1);
 

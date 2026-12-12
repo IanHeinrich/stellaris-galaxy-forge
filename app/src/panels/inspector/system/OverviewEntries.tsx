@@ -200,6 +200,8 @@ export function Flags({ detail }: OverviewProps) {
 
 /** The system's flags and those its initializer sets, where there are any. */
 export function FlagsIfAny({ detail, details }: OverviewProps) {
-  const flags = [...new Set([...detail.system.flags, ...(details?.spawn?.flags ?? [])])];
+  const flags = [
+    ...new Set([...detail.system.flags.map((f) => f.name), ...(details?.spawn?.flags ?? [])]),
+  ];
   return flags.length > 0 ? <FlagsSection system={detail.system} flags={flags} /> : null;
 }

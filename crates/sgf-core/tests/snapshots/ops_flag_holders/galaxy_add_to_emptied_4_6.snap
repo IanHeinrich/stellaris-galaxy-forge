@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_switch to the galaxy
+inverse: RemoveFlag { holder: Galaxy, name: "sgf_switch" }
+--- before
++++ after
+@@ -788739,6 +788739,7 @@
+ galaxy_radius=459.3799
+ flags=
+ {
++	sgf_switch=62808000
+ }
+ saved_event_target=
+ {

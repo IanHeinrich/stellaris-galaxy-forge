@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_switch to the galaxy
+inverse: RemoveFlag { holder: Galaxy, name: "sgf_switch" }
+
+--- gamestate
++++ gamestate
+@@ -788755,6 +788755,7 @@
+ 		flag_days=3600
+ 	}
+ 	dragon_season=62808000
++	sgf_switch=62808000
+ }
+ saved_event_target=
+ {

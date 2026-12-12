@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag precursor_3 to Xu Nur #1
+inverse: RemoveFlag { holder: System { system: 1 }, name: "precursor_3" }
+
+--- gamestate
++++ gamestate
+@@ -28974,6 +28974,7 @@
+ 			AI_system_3=62808000
+ 			precursor_inetian=62808000
+ 			resource_region_exotic_gases_rich=62808000
++			precursor_3=62818656
+ 		}
+ 		initializer="ai_system_03"
+ 		inner_radius=186.71

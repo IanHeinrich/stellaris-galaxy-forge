@@ -129,6 +129,7 @@ pub(super) fn resolve(
             drawn: false,
             permanent_modifiers: Some(p.permanent_modifiers.clone()),
             anomaly: p.anomaly.clone(),
+            flags: Some(p.flags.clone()),
             entity_name: p.entity_name.clone(),
             culture: p.culture.clone(),
             spawn: None,

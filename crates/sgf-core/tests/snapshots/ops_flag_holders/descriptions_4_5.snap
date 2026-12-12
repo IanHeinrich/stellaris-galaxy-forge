@@ -1,0 +1,13 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_switch to the galaxy
+Added flag precursor_3 to Xu Nur #1
+Added flag sgf_marker to Xu Nur I #585
+Added flag sgf_story to Test Empire #0
+Removed flag gray_goo_crisis_set from the galaxy
+Removed flag precursor_3 from Dristmak #0
+Removed flag 3_year_owner_change_flag from Alari planet #2
+Removed flag energy_storage_1000 from Test Empire #0

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::projections::name::NameTemplate;
+use crate::views::Flag;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -57,10 +58,8 @@ pub struct CountryNode {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub graphical_culture: Option<String>,
-    /// The keys of the save's `flags` map: the country flags scripts test.
-    #[serde(skip)]
-    #[ts(skip)]
-    pub flags: Vec<String>,
+    /// The country's flags, in file order: the country flags scripts test.
+    pub flags: Vec<Flag>,
 }
 
 /// A flag layer as `flag.icon` or `flag.background` names it: a category folder and a

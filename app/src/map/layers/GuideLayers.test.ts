@@ -4,6 +4,7 @@ import { L_CLUSTER, SCENARIO_HALF_EXTENT } from "../../lib/guides";
 import { useLGateStore } from "../../store/lgateStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { L_CLUSTER_LABEL, LClusterLayer, MAP_BORDER_LABEL, MapBorderLayer } from "./GuideLayers";
+import { dayOneFlags } from "../../test/builders";
 import {
   childByLabel,
   mapContext,
@@ -89,7 +90,7 @@ describe("the L-Cluster guide", () => {
     const layer = new LClusterLayer();
     const cluster = [
       { ...mapNode(0, 100, "L0", "lcluster_01"), y: 100 },
-      { ...mapNode(1, 140, "L1"), y: 100, flags: ["lcluster1"] },
+      { ...mapNode(1, 140, "L1"), y: 100, flags: dayOneFlags("lcluster1") },
       mapNode(2, -300, "S2"),
     ];
     layer.rebuild(mapContext(cluster, { kind: "save" }));

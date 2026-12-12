@@ -20,6 +20,7 @@ mod details_structures;
 mod dig_site_choices;
 mod disc_scales;
 mod first_wins;
+mod flag_catalogue;
 mod flags;
 mod fonts;
 mod galaxy_shapes;

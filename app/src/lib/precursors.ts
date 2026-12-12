@@ -45,6 +45,7 @@ export function composePrecursors(
   let none = 0;
   for (const system of systems.values()) {
     const keys = system.flags
+      .map((flag) => flag.name)
       .filter((flag) => indexOf.has(flag))
       .sort((a, b) => indexOf.get(a)! - indexOf.get(b)!);
     if (keys.length === 0) {

@@ -17,7 +17,7 @@ use crate::document::{self, Document};
 use crate::entity::views::EntityAddr;
 use crate::export::ExportReport;
 use crate::format;
-use crate::ops::OpError;
+use crate::ops::{FlagHolder, OpError};
 use crate::projections::galaxy::{
     BypassLink, CountryNode, Galaxy, GalaxyGraph, HeaderField, LGate, Nebula, SystemNode, Wayline,
     Waystation,
@@ -53,8 +53,8 @@ pub struct GalaxyView {
     pub settings: Option<archive::GalaxySettings>,
     /// Day one rolled for the Kaleidoscope to come; `false` for a scenario.
     pub kaleidoscope: bool,
-    /// The keys of the save's global flags, sorted; empty for a scenario.
-    pub global_flags: Vec<String>,
+    /// The save's global flags, in file order; empty for a scenario.
+    pub global_flags: Vec<Flag>,
 }
 
 impl GalaxyView {
@@ -196,6 +196,68 @@ pub struct Capabilities {
     pub text_file: bool,
     /// The document can be exported as a scenario script.
     pub export: bool,
+    /// The levels whose flags can be added and removed.
+    pub flags: FlagLevels,
+}
+
+/// The levels of a document whose flags [`crate::ops::Op::AddFlag`] and
+/// [`crate::ops::Op::RemoveFlag`] take.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FlagLevels {
+    /// The save's global flags.
+    pub galaxy: bool,
+    pub system: bool,
+    pub body: bool,
+    pub country: bool,
+}
+
+impl FlagLevels {
+    /// Every level.
+    pub const ALL: Self = Self {
+        galaxy: true,
+        system: true,
+        body: true,
+        country: true,
+    };
+
+    /// Whether the flags of `holder` can be edited.
+    pub fn takes(self, holder: FlagHolder) -> bool {
+        match holder {
+            FlagHolder::Galaxy => self.galaxy,
+            FlagHolder::System { .. } => self.system,
+            FlagHolder::Body { .. } => self.body,
+            FlagHolder::Country { .. } => self.country,
+        }
+    }
+}
+
+/// A flag an entity's `flags` block holds, as scripts set and test it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Flag {
+    /// The key, with the scope's id appended for a script's `name@scope`.
+    pub name: String,
+    pub value: FlagValue,
+}
+
+/// What a flag's key holds: the date it was set, in the hours the game counts, and for a
+/// timed flag the days it lasts from then. A timed flag past its days stays in the save.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum FlagValue {
+    Plain {
+        date: u32,
+    },
+    Timed {
+        date: u32,
+        days: i32,
+    },
+    /// A value that is neither a date nor a whole timer, kept as the file writes it.
+    Other {
+        text: String,
+    },
 }
 
 /// What the system view's Add megastructure writes in a kind of document.
@@ -546,7 +608,7 @@ pub struct GalaxyDelta {
     pub lgate: Option<LGate>,
     /// The global flags as they now read, present only when an op rewrote them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub global_flags: Option<Vec<String>>,
+    pub global_flags: Option<Vec<Flag>>,
     /// Countries re-projected by an op; the app replaces its copy of each.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub countries: Vec<CountryNode>,

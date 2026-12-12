@@ -14,6 +14,7 @@ import type { BeltKindView } from "../generated/BeltKindView";
 import type { BodyLayout } from "../generated/BodyLayout";
 import type { BodyRole } from "../generated/BodyRole";
 import type { CountryNode } from "../generated/CountryNode";
+import type { Flag } from "../generated/Flag";
 import type { ExportReport } from "../generated/ExportReport";
 import type { FleetSummary } from "../generated/FleetSummary";
 import type { GameDataSummary } from "../generated/GameDataSummary";
@@ -767,6 +768,11 @@ export function planetClassView(
   };
 }
 
+/** Flags named `names`, each set on day one, as a save's projections list them. */
+export function dayOneFlags(...names: string[]): Flag[] {
+  return names.map((name) => ({ name, value: { kind: "plain", date: 62808000 } }));
+}
+
 /** The one `CountryNode` builder: an empire of a 4.4 save, with no map colours. */
 export function countryNode(over: Partial<CountryNode> = {}): CountryNode {
   return {
@@ -785,6 +791,7 @@ export function countryNode(over: Partial<CountryNode> = {}): CountryNode {
     has_map_colors: false,
     flag_icon: null,
     flag_background: null,
+    flags: [],
     ...over,
   };
 }

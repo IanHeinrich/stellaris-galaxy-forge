@@ -18,6 +18,7 @@ pub mod details;
 pub mod dig_site_choices;
 pub(crate) mod dismantle;
 pub(crate) mod feature_roll;
+pub mod flag_catalogue;
 pub mod fonts;
 pub mod generate;
 pub mod initializer_placements;
@@ -76,6 +77,7 @@ use registries::{
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::ops::{RingFlags, SystemRadii};
 
+pub use flag_catalogue::FlagCatalogue;
 pub use initializers::Initializers;
 pub use install::layers::Layout;
 pub use loc::localisation::Localisation;
@@ -170,6 +172,8 @@ pub struct GameData {
     pub galaxy_sizes: Arc<GalaxySizes>,
     /// `common/precursor_civilizations`: the star flags that mark each precursor's region.
     pub precursors: Arc<PrecursorCivilizations>,
+    /// Every flag the scripts set, test or remove, by level and name.
+    pub flag_catalogue: Arc<FlagCatalogue>,
     pub border: Arc<GraphicsDefines>,
     /// `NGameplay`'s deposit counts and Resource Abundance range.
     pub deposit_defines: Arc<DepositDefines>,
@@ -479,6 +483,8 @@ impl GameData {
         let galaxy_sizes = GalaxySizes::load(&layout, &mut diagnostics);
         meter.step("precursors");
         let precursors = PrecursorCivilizations::load(&layout, &mut diagnostics);
+        meter.step("flag_catalogue");
+        let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
         let sprites = gfx::load(&layout, &mut diagnostics, meter);
         meter.step("colors");
@@ -531,6 +537,7 @@ impl GameData {
             galaxy_shapes: Arc::new(galaxy_shapes),
             galaxy_sizes: Arc::new(galaxy_sizes),
             precursors: Arc::new(precursors),
+            flag_catalogue: Arc::new(flag_catalogue),
             border: Arc::new(border),
             deposit_defines: Arc::new(deposit_defines),
             system_radii,

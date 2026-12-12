@@ -1,0 +1,20 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag precursor_3 to Bir Zun #2
+inverse: RemoveFlag { holder: System { system: 2 }, name: "precursor_3" }
+--- before
++++ after
+@@ -18925,6 +18925,10 @@
+ 			}
+  
+ 		}
++		flags=
++		{
++			precursor_3=62808000
++		}
+ 		initializer="marauder_1_1"
+ 		fleet_presence=
+ 		{
