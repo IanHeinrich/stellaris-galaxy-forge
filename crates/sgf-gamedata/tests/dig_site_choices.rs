@@ -158,17 +158,32 @@ fn the_install_offers_every_site_type_but_the_two_with_on_create() {
         .map(|c| c.key.as_str())
         .collect();
     assert_eq!(undescribed, Vec::<&str>::new());
-    let rolled = gd.dig_site_types.iter().filter(|def| def.rolled).count();
+    let rolled_unoffered: Vec<&str> = gd
+        .dig_site_types
+        .iter()
+        .filter(|def| def.rolled && !choices.iter().any(|c| c.key == def.key && c.offered))
+        .map(|def| def.key.as_str())
+        .collect();
     assert_eq!(
-        rolled, 49,
-        "the survey roll's types, the two left out among them"
+        rolled_unoffered,
+        ["site_percussive_maintenance", "site_the_library"],
+        "the survey roll's types the picker leaves out"
     );
-    let offered: Vec<&DigSiteChoice> = choices.iter().filter(|c| c.offered).collect();
     let lost_makers = by_key(&choices, "lost_makers_precursor_site");
     assert!(
         lost_makers.offered && !lost_makers.rolled,
         "4.6's event-only site"
     );
-    assert_eq!(offered.len(), 122);
-    assert_eq!(offered.iter().filter(|c| c.rolled).count(), 47);
+    let mut offered: Vec<String> = choices
+        .iter()
+        .filter(|c| c.offered)
+        .map(|c| match c.rolled {
+            true => format!("{} rolled", c.key),
+            false => c.key.clone(),
+        })
+        .collect();
+    offered.sort();
+    insta::with_settings!({snapshot_path => "snapshots/dig_site_choices", prepend_module_to_snapshot => false}, {
+        insta::assert_snapshot!("install_offered", offered.join("\n"));
+    });
 }

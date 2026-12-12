@@ -127,7 +127,7 @@ describe("starClassRows", () => {
   });
 
   it("names a multiple star by its bodies even when its class has no localisation", () => {
-    expect(rows("sc_binary_5").map((r) => r.label)).toEqual(["Class B Star + Class B Star"]);
+    expect(rows("sc_binary_5").map((r) => r.label)).toEqual(["Class B Star ×2"]);
   });
 
   it("groups a rolled class with no star after the multiple stars, and names it", () => {

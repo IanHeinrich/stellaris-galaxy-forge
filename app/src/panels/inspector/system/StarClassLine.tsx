@@ -1,6 +1,6 @@
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { starMismatch } from "../../../lib/details/starBody";
+import { joinStarNames, starMismatch } from "../../../lib/details/starBody";
 import { currentStarBodies } from "../../../lib/details/starClass";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -32,7 +32,7 @@ export function StarMismatchNote({
   if (mismatch === null) return null;
   return (
     <div className="ins-sub muted">
-      {`No star class has these stars (${mismatch.map(named).join(" + ")}). The map and the game treat the system as ${label}.`}
+      {`No star class has these stars (${joinStarNames(mismatch.map(named))}). The map and the game treat the system as ${label}.`}
     </div>
   );
 }

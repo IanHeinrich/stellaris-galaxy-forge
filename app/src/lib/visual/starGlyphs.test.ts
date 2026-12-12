@@ -53,6 +53,11 @@ describe("starGlyph", () => {
     expect(starGlyph("sc_binary_3", new Map())).toBe(multi);
     expect(starGlyph("sc_b", new Map())).not.toBe(multi);
   });
+
+  it("draws a quaternary the install does not list as a multiple star", () => {
+    expect(starGlyph("sc_quaternary_1", new Map())).toBe(multi);
+    expect(starGlyph("sc_crisis_quaternary_1", new Map())).toBe(multi);
+  });
 });
 
 describe("drawnStarClass", () => {

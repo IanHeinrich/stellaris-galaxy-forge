@@ -7,6 +7,7 @@ import {
   findPlanet,
   isStar,
   isStarBody,
+  joinStarNames,
   singleStarClasses,
   starCount,
   starMismatch,
@@ -162,5 +163,23 @@ describe("starCount", () => {
     const shell = { ...starClassView("sc_shell", "pc_g_star", "pc_m_star"), alternatives: true };
     expect(starCount(shell)).toBe(1);
     expect(starCount(starClassView("sc_nothing"))).toBe(0);
+  });
+});
+
+describe("joinStarNames", () => {
+  it("writes a repeated name once with its count, in the order of first appearance", () => {
+    expect(joinStarNames(["Class F Star", "Class F Star", "Class F Star", "Class G Star"])).toBe(
+      "Class F Star ×3 + Class G Star",
+    );
+    expect(joinStarNames(["Class G Star", "Class F Star", "Class G Star"])).toBe(
+      "Class G Star ×2 + Class F Star",
+    );
+    expect(joinStarNames(["Class F Star", "Class F Star", "Class F Star"])).toBe("Class F Star ×3");
+  });
+
+  it("leaves distinct names, one name and no names as they are", () => {
+    expect(joinStarNames(["B Star", "K Star"])).toBe("B Star + K Star");
+    expect(joinStarNames(["B Star"])).toBe("B Star");
+    expect(joinStarNames([])).toBe("");
   });
 });

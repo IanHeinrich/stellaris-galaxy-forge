@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
-import { eachStarKeys } from "../lib/details/starBody";
+import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
 import { useGameDataStore } from "../store/gameDataStore";
 import { useGeneratorStore } from "../store/generatorStore";
@@ -83,7 +83,7 @@ function shortened(
   const named = stars.length > 0 ? stars : own.length === 1 ? own : [];
   const known = new Set(starTypes?.map((t) => t.key));
   if (named.length === 0 || !named.every((key) => known.has(key))) return row;
-  return { ...row, label: named.map(short).join(" + "), fullLabel: row.label };
+  return { ...row, label: joinStarNames(named.map(short)), fullLabel: row.label };
 }
 
 /**

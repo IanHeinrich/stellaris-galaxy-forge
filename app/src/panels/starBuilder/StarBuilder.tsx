@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Arrangement } from "../../generated/Arrangement";
 import type { StarType } from "../../generated/StarType";
+import { joinStarNames } from "../../lib/details/starBody";
 import { crisisVariantKeys } from "../../lib/details/starClass";
 import type { Pt } from "../../lib/geometry/pt";
 import {
@@ -62,8 +63,8 @@ function GameSets({
   const chips = sets
     .map((view) => ({
       view,
-      text: view.planet_keys.map(short).join(" + "),
-      full: view.planet_keys.map((key) => starTypeName(starTypes, key)).join(" + "),
+      text: joinStarNames(view.planet_keys.map(short)),
+      full: joinStarNames(view.planet_keys.map((key) => starTypeName(starTypes, key))),
     }))
     .sort((a, b) => a.text.localeCompare(b.text));
   if (!shown) {
@@ -291,7 +292,7 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
                   reach={reach}
                   starSize={PREVIEW_STAR_PX}
                   labels={slots.map((_, i) => `${i + 1}`)}
-                  label={names.join(" + ")}
+                  label={joinStarNames(names)}
                 />
               )}
               <div className="muted sb-note">{PLANETS_NOTE}</div>
