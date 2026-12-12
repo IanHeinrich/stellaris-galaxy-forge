@@ -1,6 +1,6 @@
 /**
  * The flag catalogue as the pages read it, one flag or one level's templates at a time, and the
- * flag edits the pages send.
+ * flag edits the pages send, to one holder or to a selection.
  */
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
@@ -8,8 +8,19 @@ import type { FlagHolder } from "../generated/FlagHolder";
 import type { FlagLevel } from "../generated/FlagLevel";
 import type { FlagRow } from "../generated/FlagRow";
 import type { FlagView } from "../generated/FlagView";
-import { addFlagOp, removeFlagOp } from "../lib/gameFlags";
+import type { SystemNode } from "../generated/SystemNode";
+import {
+  addFlagOp,
+  flagBatch,
+  flagDone,
+  flagHolders,
+  removeFlagOp,
+  systemHeld,
+  systemsWithFlag,
+  type HeldFlags,
+} from "../lib/gameFlags";
 import { useEditorStore } from "./editorStore";
+import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { keyedReads } from "./reads";
 
@@ -100,8 +111,56 @@ export function removeFlag(holder: FlagHolder, name: string): Promise<boolean> {
   return useEditorStore.getState().applyOp(removeFlagOp(holder, name));
 }
 
-/** Puts system `system` in the region of the precursor whose flag is `key`, or takes it out. */
-export function setPrecursorRegion(system: number, key: string, on: boolean): Promise<boolean> {
-  const holder: FlagHolder = { kind: "system", system };
-  return on ? addFlag(holder, key) : removeFlag(holder, key);
+/** How a block over several holders sends its flag edits: one at a time, each saying what it did. */
+export interface FlagSends {
+  /** Held while an edit is out, so a second click sends nothing. */
+  lock: { sending: boolean };
+  /** Where the holders are, for the edit's description; `null` to say nothing. */
+  where: string | null;
+  /** Hears what an applied edit did: "Added flag guardian to 15 systems." */
+  report(note: string): void;
+}
+
+/**
+ * Adds flag `name` to each of `held` that lacks it (`on`), or takes it off each that has it, as one
+ * edit; `false` where none would change, or while `sends` has another edit out. The line `sends`
+ * hears names the flag as `what`.
+ */
+export async function setFlagOn(
+  held: readonly HeldFlags[],
+  name: string,
+  on: boolean,
+  sends: FlagSends | null = null,
+  what = `flag ${name}`,
+): Promise<boolean> {
+  if (sends?.lock.sending) return false;
+  const change = on ? "add" : "remove";
+  const { have, lack } = flagHolders(held, name);
+  const holders = on ? lack : have;
+  const op = flagBatch(change, name, holders, sends?.where ?? null);
+  if (op === null) return false;
+  if (sends !== null) sends.lock.sending = true;
+  try {
+    const applied = await useEditorStore.getState().applyOp(op);
+    if (applied) sends?.report(`${flagDone(change, what, holders)}.`);
+    return applied;
+  } finally {
+    if (sends !== null) sends.lock.sending = false;
+  }
+}
+
+/** Puts `systems` in the precursor `region`, or takes them out, through `sends` where given. */
+export function setPrecursorRegion(
+  systems: readonly SystemNode[],
+  region: { key: string; name: string },
+  on: boolean,
+  sends: FlagSends | null = null,
+): Promise<boolean> {
+  return setFlagOn(systems.map(systemHeld), region.key, on, sends, region.name);
+}
+
+/** Replaces the selection with every system that has flag `name`. */
+export function selectSystemsWithFlag(name: string): Promise<void> {
+  const ids = systemsWithFlag(useGalaxyStore.getState().systems.values(), name);
+  return useEditorStore.getState().setSelection(ids, "replace");
 }

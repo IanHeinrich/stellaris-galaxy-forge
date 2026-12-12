@@ -169,6 +169,7 @@ describe("keys", () => {
       "X",
       "H",
       "R",
+      "G",
     ]);
     for (const t of TOOLS) expect(keyAction(press(t.key), false)).toBe(toolAction(t.id));
   });

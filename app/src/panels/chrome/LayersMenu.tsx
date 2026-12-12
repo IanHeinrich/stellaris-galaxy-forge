@@ -195,11 +195,22 @@ function NoPrecursorRow({ count }: { count: number }) {
   );
 }
 
-/** Every precursor the galaxy has, in the install's order, then the systems in none. */
+/** The switch for the rings round each member system, under the Precursors layer it draws with. */
+function PrecursorRingsRow() {
+  const { on, toggle } = useLayerSwitch("precursorRings");
+  return (
+    <EyeRow className="menu-item sub" pressed={on} onClick={toggle}>
+      <span className="muted">{LAYER_LABELS.precursorRings}</span>
+    </EyeRow>
+  );
+}
+
+/** The rings' switch, then every precursor in the install's order, then the systems in none. */
 function PrecursorRows() {
   const { legend, none } = usePrecursors();
   return (
     <>
+      <PrecursorRingsRow />
       {legend.map((region) => (
         <PrecursorRow key={region.key} region={region} />
       ))}

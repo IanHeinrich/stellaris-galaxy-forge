@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { documentCapabilities } from "../../../lib/capabilities";
+import { editsFlags, systemHeld } from "../../../lib/gameFlags";
+import { regionIndex } from "../../../lib/precursors";
 import { useEditorStore } from "../../../store/editorStore";
-import { useCanEdit } from "../../../store/fileSessionStore";
+import type { FlagSends } from "../../../store/flagStore";
+import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
 import { useSystemNames } from "../../../store/browserRows";
 import { linkedSystems, selectionLanes, useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -10,6 +14,8 @@ import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializ
 import { MarauderClanButton } from "../../BulkActions";
 import { useSelectionDeletion } from "../../useSelectionActions";
 import { DialogField, EditBlock, EditRow } from "../../EditField";
+import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
+import { PrecursorRegionsBlock } from "../flags/PrecursorRegionsBlock";
 import { BulkStarClass } from "./BulkStarClass";
 import { LanesSection } from "./LanesSection";
 import { PositionSection } from "./PositionSection";
@@ -66,13 +72,17 @@ export function SelectionView() {
   );
 }
 
-/** One value given to every selected system: the star class in a save, the initializer in a scenario. */
+/**
+ * What every selected system is given: the star class and flags in a save, the initializer in a
+ * scenario.
+ */
 function SetForAllSection() {
   const selection = useEditorStore((s) => s.selection);
   const gameData = useGameDataStore((s) => s.status === "ready");
   const canAssign = useCanEdit("create_systems");
   const bodies = useCanEdit("bodies");
-  if (!bodies && !canAssign) return null;
+  const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
+  if (!bodies && !canAssign && !flags) return null;
   return (
     <Section id="selection.setAll" title={`Set for all ${selection.length}`}>
       {bodies && (
@@ -80,6 +90,7 @@ function SetForAllSection() {
           <BulkStarClass ids={selection} />
         </EditBlock>
       )}
+      {flags && <SelectionFlags />}
       {canAssign && (
         <EditBlock title="Scripts">
           <EditRow label="Initializer">
@@ -95,6 +106,43 @@ function SetForAllSection() {
         </EditBlock>
       )}
     </Section>
+  );
+}
+
+/**
+ * The selected systems' precursor regions, then their other flags, each change sent one at a
+ * time, and a line saying what the last did until the selection changes.
+ */
+function SelectionFlags() {
+  const selection = useEditorStore((s) => s.selection);
+  const systems = useGalaxyStore((s) => s.systems);
+  const defs = useGameDataStore((s) => s.precursors);
+  const [lock] = useState(() => ({ sending: false }));
+  const [note, setNote] = useState<{ selection: string; text: string } | null>(null);
+  const key = selection.join("-");
+  const nodes = useMemo(
+    () => selection.flatMap((id) => systems.get(id) ?? []),
+    [selection, systems],
+  );
+  const held = useMemo(() => nodes.map(systemHeld), [nodes]);
+  const hidden = useMemo(() => {
+    const regions = regionIndex(defs);
+    return (name: string) => regions.has(name);
+  }, [defs]);
+  const sends = useMemo(
+    (): FlagSends => ({
+      lock,
+      where: null,
+      report: (text) => setNote({ selection: key, text }),
+    }),
+    [lock, key],
+  );
+  return (
+    <>
+      <PrecursorRegionsBlock systems={nodes} sends={sends} />
+      <FlagSpreadBlock kind="system" held={held} system={null} sends={sends} hidden={hidden} />
+      {note !== null && note.selection === key && <div className="muted ins-hint">{note.text}</div>}
+    </>
   );
 }
 

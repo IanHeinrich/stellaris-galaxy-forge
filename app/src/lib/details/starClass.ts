@@ -4,7 +4,7 @@ import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { counted, needsGameData } from "../text";
-import { eachStarKeys, isStarBody, starCount, starGroup } from "./starBody";
+import { eachStarKeys, isStarBody, joinStarNames, starCount, starGroup } from "./starBody";
 
 type Body = Pick<PlanetSummary, "id" | "class">;
 
@@ -94,7 +94,7 @@ export function starClassLabel(
   label: (key: string) => string,
 ): string {
   const stars = eachStarKeys(view);
-  return stars.length > 0 ? stars.map(label).join(" + ") : name;
+  return stars.length > 0 ? joinStarNames(stars.map(label)) : name;
 }
 
 /** The localisation keys of the bodies each multiple star among `keys` is named by. */

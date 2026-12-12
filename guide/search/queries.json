@@ -156,6 +156,9 @@
   {"q": "see precursor regions on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "where are precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "overlapping precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "highlight a precursor region", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "precursor names on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "hide precursor rings", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "give systems to empire", "expect": "reference/faq#can-i-give-systems-to-an-empire"},
   {"q": "website", "expect": "reference/faq#could-it-be-a-website"},
   {"q": "star into planet", "expect": "reference/faq#can-i-turn-a-star-into-a-planet"},
@@ -391,5 +394,11 @@
   {"q": "remove flag", "expect": "edit/flags#edit-flags"},
   {"q": "global flag", "expect": "edit/flags"},
   {"q": "precursor region system", "expect": "edit/flags#move-a-precursor-region"},
-  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"}
+  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"},
+  {"q": "add a flag to several systems", "expect": "edit/flags#several-systems-or-planets"},
+  {"q": "select systems with flag", "expect": "edit/flags#systems-with-a-flag"},
+  {"q": "select precursor region", "expect": "edit/flags#systems-with-a-flag"},
+  {"q": "flag brush", "expect": "edit/brushes#paint-flags-onto-systems"},
+  {"q": "paint precursor region", "expect": "edit/brushes#paint-flags-onto-systems"},
+  {"q": "paint flags on systems", "expect": "edit/brushes#paint-flags-onto-systems"}
 ]

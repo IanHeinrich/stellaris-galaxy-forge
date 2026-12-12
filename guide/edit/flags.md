@@ -1,7 +1,7 @@
 ---
 title: Flags and precursor regions
 description: Add and remove the flags events and mods check on the galaxy, systems, planets and empires, and move precursor regions.
-aliases: [flag, flags, event flag, global flag, country flag, star flag, planet flag, add flag, remove flag, precursor region, precursor, game rule, mod switch]
+aliases: [flag, flags, event flag, global flag, country flag, star flag, planet flag, add flag, remove flag, precursor region, precursor, game rule, mod switch, select by flag, bulk flags]
 ---
 # Flags and precursor regions <Badge type="tip" text="Save" />
 
@@ -39,6 +39,36 @@ precursor whose region the save has, in the colour the
 [Precursors layer](../map/layers.md#see-where-precursors-can-turn-up)
 uses. Tick a precursor to put the system in its region, or untick it to
 take the system out.
+
+## Several systems or planets
+
+With several systems selected, the Inspector shows Precursor regions and
+Flags under "Set for all". With several planets selected in the system
+view, the Inspector shows Flags below Modifiers. See
+[Edit several planets at once](../system/edit-several-planets.md).
+
+Each flag that any of them has gets one row, which says how many have it.
+
+- Click "Add to the other N" to give the flag to every one that lacks it.
+- Click "Remove from N" to take it off every one that has it.
+- Click "Add flag…" to give a new flag to every one that lacks it.
+
+A precursor's checkbox is ticked when all the selected systems are in its
+region, and partly ticked when some are. Click a partly ticked box to put
+the rest in, and click again to take them all out.
+
+Each of these changes is one step, so one Undo takes it back. A line under
+the section says what the last change did.
+
+## Systems with a flag
+
+On a system's flag row, click Select to select every system in the galaxy
+with that flag. With several systems selected, the button on each row is
+"Select systems with this flag". It replaces the selection.
+
+Next to each precursor's checkbox, click Select to select every system in
+that precursor's region. You can then change all of them at once,
+for example to move the region with the checkboxes under "Set for all".
 
 ## What needs game data
 

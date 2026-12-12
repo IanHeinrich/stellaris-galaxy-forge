@@ -23,6 +23,10 @@ import {
   SIZE_RANGE,
 } from "./toolStore";
 import { RIPPLE_PRESETS } from "../lib/brush/heightBrush";
+import { dayOneFlags } from "../test/builders";
+import { useGalaxyStore } from "./galaxyStore";
+import { useGameDataStore } from "./gameDataStore";
+import { useMapChromeStore } from "./mapChromeStore";
 
 const tools = () => useToolStore.getState();
 
@@ -315,5 +319,81 @@ describe("the height brush's ripple", () => {
   it("sets Set's height to the 0.1, as every other height is", () => {
     tools().setHeightValue(12.34);
     expect(tools().heightValue).toBe(12.3);
+  });
+});
+
+describe("the Flag brush and the Precursors layer", () => {
+  const DEFS = [
+    { key: "precursor_1", name: "Vultaum" },
+    { key: "precursor_2", name: "Yuht" },
+  ];
+  const precursorsShown = () => useMapChromeStore.getState().layers.precursors;
+
+  async function openWithRegions(): Promise<void> {
+    await session().openSave(OPEN_RESULT.path);
+    useGameDataStore.setState({ precursors: DEFS });
+    const galaxy = useGalaxyStore.getState().galaxy!;
+    const [first, ...rest] = galaxy.systems;
+    const marked = { ...first, flags: dayOneFlags("precursor_2") };
+    useGalaxyStore.setState({ galaxy: { ...galaxy, systems: [marked, ...rest] } });
+    useMapChromeStore.getState().setLayerQuietly("precursors", false);
+  }
+
+  it("shows the layer while the brush paints a precursor region, and puts it back after", async () => {
+    await openWithRegions();
+    expect(tools().setTool("flag")).toBe(true);
+    expect(precursorsShown()).toBe(true);
+    tools().setTool("select");
+    expect(precursorsShown()).toBe(false);
+  });
+
+  it("puts the layer back when another flag is chosen, and shows it again for a region", async () => {
+    await openWithRegions();
+    tools().setTool("flag");
+    tools().setFlagName("guardian");
+    expect(precursorsShown()).toBe(false);
+    tools().setFlagName("precursor_1");
+    expect(precursorsShown()).toBe(true);
+  });
+
+  it("leaves the layer to the user once they switch it by hand mid-brush", async () => {
+    await openWithRegions();
+    tools().setTool("flag");
+    useMapChromeStore.getState().toggleLayer("precursors");
+    useMapChromeStore.getState().toggleLayer("precursors");
+    tools().setTool("select");
+    expect(precursorsShown()).toBe(true);
+  });
+
+  it("leaves the layer as a reset put it, once the layers are reset mid-brush", async () => {
+    await openWithRegions();
+    tools().setTool("flag");
+    useMapChromeStore.getState().resetLayers();
+    expect(precursorsShown()).toBe(false);
+    useMapChromeStore.getState().setLayerQuietly("precursors", true);
+    tools().setTool("select");
+    expect(precursorsShown()).toBe(true);
+  });
+
+  it("shows the layer when the game data lands after the brush was picked", async () => {
+    await openWithRegions();
+    useGameDataStore.setState({ precursors: [] });
+    tools().setTool("flag");
+    expect(precursorsShown()).toBe(false);
+    useGameDataStore.setState({ precursors: DEFS });
+    expect(precursorsShown()).toBe(true);
+  });
+
+  it("leaves a layer that was already on as it was", async () => {
+    await openWithRegions();
+    useMapChromeStore.getState().setLayerQuietly("precursors", true);
+    tools().setTool("flag");
+    tools().setTool("connect");
+    expect(precursorsShown()).toBe(true);
+  });
+
+  it("is not offered on a scenario", async () => {
+    await openScenario();
+    expect(tools().setTool("flag")).toBe(false);
   });
 });

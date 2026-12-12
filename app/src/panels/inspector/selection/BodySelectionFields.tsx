@@ -16,12 +16,14 @@ import {
   type SelectedBody,
 } from "../../../lib/details/bodiesEdit";
 import { bodyClassName } from "../../../lib/details/labels";
+import type { HeldFlags } from "../../../lib/gameFlags";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { BLOCKER_ICON } from "../../../lib/details/planetPage";
 import { counted } from "../../../lib/text";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import type { FlagSends } from "../../../store/flagStore";
 import { systemLabelOf } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { bodiesEdits, type BodiesEditAdapter } from "../../../store/planetEditAdapter";
@@ -32,6 +34,7 @@ import { Icon } from "../../parts";
 import { Empty, Section } from "../parts";
 import { BODY_SOURCES, type BodyAnswer, type BodySource } from "../entity/bodySources";
 import { DEPOSIT_PICKERS } from "../entity/DepositPicker";
+import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
 import { MODIFIER_PICKER } from "../entity/ModifierPicker";
 import { PlanetClassField } from "../entity/PlanetClassField";
 import { DepositRow, RemovalConfirm } from "../entity/PlanetDeposits";
@@ -50,7 +53,7 @@ import {
 export const READING_BODIES = "Reading the selected bodies…";
 
 /** Which part of the page the last edit was made from, so its line shows there. */
-type Part = "fields" | "deposits" | "modifiers";
+type Part = "fields" | "deposits" | "modifiers" | "flags";
 
 /** The line the last edit left, for the selection and the part it was made from. */
 interface Note {
@@ -323,8 +326,8 @@ function BodyReads({
 }
 
 /**
- * The planet page's fields for every selected body at once: Size, Class and Ring, then Deposits
- * and Modifiers, each body read through the source of the document's kind. Each change is one
+ * The planet page's fields for every selected body at once: Size, Class and Ring, then Deposits,
+ * Modifiers and, in a save, Flags, each body read through the source of the document's kind. Each change is one
  * edit over the bodies that take it, and a line under its part says what it did and skipped until
  * the next one or the selection changes.
  */
@@ -415,10 +418,16 @@ function SelectedFields({
       bodiesEdits(context, (text) =>
         setNote(text === null ? null : { selection: key, part, text }),
       );
+    const flags: FlagSends = {
+      lock,
+      where: context.where,
+      report: (text) => setNote({ selection: key, part: "flags", text }),
+    };
     return {
       fields: reporting("fields"),
       deposits: reporting("deposits"),
       modifiers: reporting("modifiers"),
+      flags,
     };
   }, [kind, bodies, selection.system, lock, depositViews, names, key, setNote]);
 
@@ -438,6 +447,16 @@ function SelectedFields({
     });
     return { deposits: target(adapters.deposits), modifiers: target(adapters.modifiers) };
   }, [bodies, adapters, key]);
+
+  const flagHolders = useMemo(
+    () =>
+      (bodies ?? []).flatMap((b): HeldFlags[] =>
+        b.summary.flags === undefined
+          ? []
+          : [{ holder: { kind: "body", body: b.id }, names: b.summary.flags.map((f) => f.name) }],
+      ),
+    [bodies],
+  );
 
   if (answer === null || bodies === null || adapters === null || targets === null) {
     return <Empty>{READING_BODIES}</Empty>;
@@ -479,6 +498,13 @@ function SelectedFields({
           note={noteOn("modifiers")}
         />
       )}
+      <FlagSpreadBlock
+        kind="body"
+        held={flagHolders}
+        system={selection.system}
+        sends={adapters.flags}
+      />
+      {noteOn("flags") !== null && <div className="muted ins-hint">{noteOn("flags")}</div>}
     </fieldset>
   );
 }

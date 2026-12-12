@@ -1,14 +1,12 @@
 import { BitmapText, Container, TextStyle, Ticker } from "pixi.js";
 import { SAVE_X_SIGN, SAVE_Y_SIGN, clamp } from "../../lib/geometry/geometry";
 import {
-  labelRects,
   placeLabels,
   type LabelFit,
   type LabelRequest,
   type LabelShape,
   type PieceScan,
 } from "../../lib/geometry/labelFit";
-import type { Rect } from "../../lib/geometry/polygon";
 import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { hasGameMapFont, mapNameFamily, onMapNameFont } from "../../lib/visual/mapFont";
 
@@ -23,6 +21,8 @@ const NAME_GLOW = {
   distance: 0,
   angle: 0,
 };
+/** A dark line round each letter, for names drawn over coloured lines of their own. */
+const NAME_OUTLINE = { color: 0x000000, width: 4, join: "round" } as const;
 /** A name's tracking in the fallback face, which is narrower than the game's. */
 const FALLBACK_SPACING = 3;
 const GAME_SPACING = 1;
@@ -48,7 +48,7 @@ const FADE_OUT_MS = 800;
 const FADE_IN_MS = 450;
 
 /** A new style for every face change: PixiJS keys a dynamic bitmap font by the style object. */
-function nameStyle(): TextStyle {
+function nameStyle(outlined: boolean): TextStyle {
   const game = hasGameMapFont();
   return new TextStyle({
     fontFamily: mapNameFamily(),
@@ -57,6 +57,7 @@ function nameStyle(): TextStyle {
     letterSpacing: game ? GAME_SPACING : FALLBACK_SPACING,
     fill: NAME_COLOR,
     dropShadow: NAME_GLOW,
+    ...(outlined ? { stroke: NAME_OUTLINE } : {}),
   });
 }
 
@@ -102,81 +103,33 @@ export interface PieceLabelSource<K, A> {
   /** `MAPNAME_BORDER_MIN_SIZE`, the game's narrowest region name, in world units. */
   minWidth(): number;
   art?: BadgeArt<A>;
+  /** Whether the letters have a dark outline, which a tint leaves dark. */
+  outlined?: boolean;
   /** Called for each region once its names change face, before they are laid out again. */
   restyled?(key: K): void;
-}
-
-/** A labeller on a `LabelBoard`: it places its labels clear of `avoid`, and says where they went. */
-interface BoardMember {
-  place(avoid: readonly Rect[]): void;
-  boxes(): readonly Rect[];
-}
-
-/**
- * The region labellers of one map, in the order they place. Each lays its labels out clear of
- * those placed before it, so a later labeller's names never move an earlier one's.
- */
-export class LabelBoard {
-  private readonly members: { rank: number; member: BoardMember }[] = [];
-
-  /** Adds `member`, placing after every member of a lower rank. */
-  join(member: BoardMember, rank: number): void {
-    this.members.push({ rank, member });
-    this.members.sort((a, b) => a.rank - b.rank);
-  }
-
-  leave(member: BoardMember): void {
-    const at = this.members.findIndex((entry) => entry.member === member);
-    if (at >= 0) this.members.splice(at, 1);
-  }
-
-  /** Lays out `from` and every member after it. */
-  layoutFrom(from: BoardMember): void {
-    this.layoutPast(from, true);
-  }
-
-  /** Lays out every member after `from`, whose labels changed without moving. */
-  layoutAfter(from: BoardMember): void {
-    this.layoutPast(from, false);
-  }
-
-  private layoutPast(from: BoardMember, including: boolean): void {
-    const avoid: Rect[] = [];
-    let reached = false;
-    for (const { member } of this.members) {
-      const isFrom = member === from;
-      reached ||= isFrom;
-      if (reached && (including || !isFrom)) member.place(avoid);
-      avoid.push(...member.boxes());
-    }
-  }
 }
 
 /**
  * Region names over the map, above the lanes and stars as in the game: a badge on each piece of a
  * region, fitted to the room the piece has, in the face the map names use. They fade out a moment
- * after system names appear. On a shared `LabelBoard` they keep clear of the names of the
- * labellers ranked before them.
+ * after system names appear.
  */
-export class PieceLabels<K, A = null> implements BoardMember {
+export class PieceLabels<K, A = null> {
   readonly container = new Container({ label: "badges" });
   private readonly regions = new Map<K, RegionBadges<A>>();
-  private labelStyle = nameStyle();
+  private labelStyle: TextStyle;
   private shown = true;
   private fade = 1;
+  /** A share the names are drawn at whatever the fade, while another layer asks them to step back. */
+  private dim = 1;
   private fadeTarget = 1;
   /** How long the names have waited to fade out since the camera passed the threshold. */
   private fadeWaited = 0;
   private fading = false;
-  private placed: Rect[] = [];
   private readonly unsubscribeFont: () => void;
 
-  constructor(
-    private readonly source: PieceLabelSource<K, A>,
-    private readonly board: LabelBoard = new LabelBoard(),
-    rank = 0,
-  ) {
-    board.join(this, rank);
+  constructor(private readonly source: PieceLabelSource<K, A>) {
+    this.labelStyle = nameStyle(source.outlined === true);
     this.unsubscribeFont = onMapNameFont(() => this.onFontChanged());
   }
 
@@ -184,7 +137,6 @@ export class PieceLabels<K, A = null> implements BoardMember {
     if (v === this.shown) return;
     this.shown = v;
     this.applyVisibility();
-    this.board.layoutAfter(this);
   }
 
   onViewport(scale: number): void {
@@ -241,15 +193,9 @@ export class PieceLabels<K, A = null> implements BoardMember {
   /**
    * Every shown piece's art over its name, as large as fits inside the piece up to the cap, with
    * no two regions' labels overlapping. A piece too small for the game's narrowest name gets that
-   * size and overflows; a label crowded out even at half that size is left out. The labellers
-   * after this one on its board are laid out again round where these went.
+   * size and overflows; a label crowded out even at half that size is left out.
    */
   layout(): void {
-    this.board.layoutFrom(this);
-  }
-
-  /** Lays the labels out clear of `avoid`; see `layout`. */
-  place(avoid: readonly Rect[]): void {
     const requests: LabelRequest[] = [];
     const pieces: PieceBadge<A>[] = [];
     for (const region of this.regions.values()) {
@@ -264,23 +210,24 @@ export class PieceLabels<K, A = null> implements BoardMember {
         pieces.push(piece);
       });
     }
-    this.placed = [];
-    placeLabels(requests, avoid).forEach((fit, k) => {
-      this.placePiece(pieces[k], requests[k].shape, fit);
-      if (fit) this.placed.push(...labelRects(requests[k].shape, fit));
-    });
-  }
-
-  /** Where the labels went, while they show. */
-  boxes(): readonly Rect[] {
-    return this.shown ? this.placed : [];
+    placeLabels(requests).forEach((fit, k) => this.placePiece(pieces[k], requests[k].shape, fit));
   }
 
   destroy(): void {
-    this.board.leave(this);
     this.unsubscribeFont();
     Ticker.shared.remove(this.fadeTick, this);
     this.container.destroy({ children: true });
+  }
+
+  /** Draws the names at `dim` of their faded strength. */
+  setDim(dim: number): void {
+    if (dim === this.dim) return;
+    this.dim = dim;
+    this.applyAlpha();
+  }
+
+  private applyAlpha(): void {
+    this.container.alpha = smoothstep(this.fade) * this.dim;
   }
 
   private applyVisibility(): void {
@@ -345,7 +292,7 @@ export class PieceLabels<K, A = null> implements BoardMember {
 
   /** Every name redrawn in the face that just loaded or dropped, and refitted to its piece. */
   private onFontChanged(): void {
-    this.labelStyle = nameStyle();
+    this.labelStyle = nameStyle(this.source.outlined === true);
     for (const [key, region] of this.regions) {
       for (const piece of region.pieces) piece.label.style = this.labelStyle;
       this.source.restyled?.(key);
@@ -371,7 +318,7 @@ export class PieceLabels<K, A = null> implements BoardMember {
     }
     const step = ticker.deltaMS / (out ? FADE_OUT_MS : FADE_IN_MS);
     this.fade = clamp(this.fade + (out ? -step : step), 0, 1);
-    this.container.alpha = smoothstep(this.fade);
+    this.applyAlpha();
     this.applyVisibility();
     if (this.fade === this.fadeTarget) {
       this.fading = false;

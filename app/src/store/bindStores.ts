@@ -4,6 +4,7 @@ import { detailNameKeys } from "../lib/details/labels";
 import { placedObjectRows, placedRuinRows, renumberedPlaced } from "../lib/details/placedRows";
 import { SOURCES, groupState, sectionIdsOf, splitsBySource } from "../lib/visual/layerGroups";
 import { documentCapabilities } from "../lib/capabilities";
+import type { GalaxyLayerId } from "../lib/visual/layerIds";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { useEntityStore } from "./entityStore";
@@ -28,7 +29,13 @@ import { usePlanetMoveStore } from "./planetMoveStore";
 import { galaxyShown, outcomeInView, usePrepareStore } from "./prepareStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { currentBarMode, sceneSystem, useSceneStore, type BodySelection } from "./sceneStore";
-import { symmetryAllowed, SYMMETRY_OFF, toolAllowed, useToolStore } from "./toolStore";
+import {
+  flagBrushPaintsRegion,
+  symmetryAllowed,
+  SYMMETRY_OFF,
+  toolAllowed,
+  useToolStore,
+} from "./toolStore";
 import { useWatchlistStore } from "./watchlistStore";
 
 /** How long after the last edit the watchlist runs its searches again. */
@@ -42,7 +49,7 @@ let bound = false;
  * Subscribes the stores that follow one another: what the open file decides for the
  * selection, the issues, the map chrome, the map's tool and the entities read from it, what a
  * source with nothing drawing decides for the inspector's sections filled from it, what
- * the dock's Issues tab borrows from the map, what each side of the game data owes
+ * the dock's Issues tab and the Flag brush borrow from the map, what each side of the game data owes
  * the other, and what a fresh read of the launcher says about the Paint a Galaxy mod.
  * Called once, where the app boots.
  */
@@ -52,6 +59,7 @@ export function bindStores(): void {
   followSession();
   followGroups();
   followIssuesTab();
+  followFlagBrush();
   followGameData();
   followMissedIssues();
   followDetails();
@@ -608,34 +616,59 @@ function followSession(): void {
   });
 }
 
-// The Issues tab borrows the issue highlights while it is open, through `setLayerQuietly` so the
-// borrow itself never reaches the user's preferences; layer visibility set by hand does.
-function followIssuesTab(): void {
+/**
+ * A layer the app shows for a while and then hides again, through `setLayerQuietly` so the borrow
+ * itself never reaches the user's preferences; layer visibility set by hand does. A layer already
+ * on is not borrowed, and `borrow` again while borrowed changes nothing.
+ */
+function layerBorrow(id: GalaxyLayerId): { borrow(): void; giveBack(): void } {
   /** Unsubscribes the watch on the layer, and is null whenever the layer is not borrowed. */
   let watching: (() => void) | null = null;
 
-  // Touching the layer by hand takes it back: from then on it is the user's to leave on or off.
+  // Touching the layer by hand, or a reset, takes it back: from then on it is the user's.
   const release = () => {
     watching?.();
     watching = null;
   };
-  const borrow = () => {
-    const chrome = useMapChromeStore.getState();
-    if (chrome.layers.issues) return;
-    chrome.setLayerQuietly("issues", true);
-    watching = useMapChromeStore.subscribe((state, previous) => {
-      if (state.layers.issues !== previous.layers.issues) release();
-    });
+  return {
+    borrow() {
+      const chrome = useMapChromeStore.getState();
+      if (chrome.layers[id]) return;
+      chrome.setLayerQuietly(id, true);
+      watching = useMapChromeStore.subscribe((state, previous) => {
+        if (state.layers[id] !== previous.layers[id]) release();
+      });
+    },
+    giveBack() {
+      if (watching === null) return;
+      release();
+      useMapChromeStore.getState().setLayerQuietly(id, false);
+    },
   };
-  const giveBack = () => {
-    if (watching === null) return;
-    release();
-    useMapChromeStore.getState().setLayerQuietly("issues", false);
-  };
+}
 
+// The Issues tab borrows the issue highlights while it is open.
+function followIssuesTab(): void {
+  const layer = layerBorrow("issues");
   useLayoutStore.subscribe(({ tab }, previous) => {
     if (tab === previous.tab) return;
-    if (tab === "issues") borrow();
-    else giveBack();
+    if (tab === "issues") layer.borrow();
+    else layer.giveBack();
+  });
+}
+
+// The Flag brush borrows the Precursors layer while it paints a precursor's region (D6), which
+// game data or a galaxy landing after the brush was picked can make it start or stop doing.
+function followFlagBrush(): void {
+  const layer = layerBorrow("precursors");
+  const follow = () => (flagBrushPaintsRegion() ? layer.borrow() : layer.giveBack());
+  useToolStore.subscribe((state, previous) => {
+    if (state.tool !== previous.tool || state.flagName !== previous.flagName) follow();
+  });
+  useGameDataStore.subscribe((state, previous) => {
+    if (state.precursors !== previous.precursors) follow();
+  });
+  useGalaxyStore.subscribe((state, previous) => {
+    if (state.galaxy !== previous.galaxy) follow();
   });
 }
