@@ -17,6 +17,7 @@ pub mod deposit_roll;
 pub mod details;
 pub mod dig_site_choices;
 pub(crate) mod dismantle;
+pub mod empire_precursor;
 pub(crate) mod feature_roll;
 pub mod flag_catalogue;
 pub mod fonts;

@@ -152,12 +152,12 @@
   {"q": "select all black holes", "expect": "map/search#find-a-system-empire-or-planet"},
   {"q": "clear search rings", "expect": "map/search#find-a-system-empire-or-planet"},
   {"q": "layers", "expect": "map/layers"},
-  {"q": "precursor", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "precursor", "expect": "edit/precursors"},
   {"q": "see precursor regions on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "where are precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "overlapping precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "highlight a precursor region", "expect": "map/layers#see-where-precursors-can-turn-up"},
-  {"q": "precursor names on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "precursor region outline and fill", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "hide precursor rings", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "give systems to empire", "expect": "reference/faq#can-i-give-systems-to-an-empire"},
   {"q": "website", "expect": "reference/faq#could-it-be-a-website"},
@@ -400,5 +400,9 @@
   {"q": "select precursor region", "expect": "edit/flags#systems-with-a-flag"},
   {"q": "flag brush", "expect": "edit/brushes#paint-flags-onto-systems"},
   {"q": "paint precursor region", "expect": "edit/brushes#paint-flags-onto-systems"},
-  {"q": "paint flags on systems", "expect": "edit/brushes#paint-flags-onto-systems"}
+  {"q": "paint flags on systems", "expect": "edit/brushes#paint-flags-onto-systems"},
+  {"q": "change precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
+  {"q": "choose precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
+  {"q": "get Cybrex", "expect": "edit/precursors"},
+  {"q": "precursor chain", "expect": "edit/precursors"}
 ]

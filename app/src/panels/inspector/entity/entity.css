@@ -840,3 +840,18 @@ button.pl-pool-row {
 .pl-pool-chip > .dp-card.under {
   flex-basis: 100%;
 }
+
+/* The Precursor block's choice a link made, waiting on one click. */
+.precursor-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: var(--text-hint);
+  border-left: 2px solid var(--accent);
+}
+
+.swatch.swatch-none {
+  background: transparent;
+  border: 1px solid var(--fg-muted);
+}

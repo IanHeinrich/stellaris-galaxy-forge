@@ -1,11 +1,14 @@
 //! A precursor's intro replayed from a throwaway install written in the base game's shape:
 //! what it writes, what it leaves out on purpose, what it does not know, and the progress
-//! its chain's events mark.
+//! its chain's events mark; then what an empire of a sample save holds, judged by the ops.
 
 use crate::common;
 
-use sgf_core::ops::{Op, PrecursorMarks, PrecursorStart};
+use sgf_core::ops::{FlagHolder, Op, PrecursorMarks, PrecursorStart};
 use sgf_gamedata::GameData;
+use sgf_gamedata::empire_precursor::{
+    EmpirePrecursor, HeldPrecursor, PrecursorOffer, PrecursorRefusal,
+};
 use sgf_gamedata::precursor_intros::IntroError;
 
 const EVENTS: &str = "events/fx_precursor_events.txt";
@@ -257,5 +260,72 @@ fn a_precursor_no_survey_event_starts_has_no_start() {
         Err(IntroError::NoIntro {
             precursor: "precursor_3".to_owned()
         })
+    );
+}
+
+#[test]
+fn the_offers_say_which_intros_cannot_give_their_precursor() {
+    let (_dir, gd) = install(&events(
+        "owner = { add_modifier = { modifier = sgf_boon } }",
+        "",
+    ));
+    assert_eq!(
+        gd.precursor_offers(),
+        [
+            PrecursorOffer {
+                key: "precursor_1".to_owned(),
+                refused: Some(PrecursorRefusal::Unwritable),
+            },
+            PrecursorOffer {
+                key: "precursor_2".to_owned(),
+                refused: None,
+            },
+        ]
+    );
+}
+
+/// What the 4.5 sample's country 0 holds once `edits` have been applied to it.
+fn held_after(gd: &GameData, edits: Vec<Op>) -> HeldPrecursor {
+    let mut session = common::open_4_5();
+    for op in edits {
+        session.apply(op).expect("the edit applies");
+    }
+    gd.empire_precursor(&session, 0).held
+}
+
+fn country_flag(name: &str) -> Op {
+    Op::AddFlag {
+        holder: FlagHolder::Country { country: 0 },
+        name: name.to_owned(),
+        value: None,
+    }
+}
+
+#[test]
+fn an_empire_holds_what_the_ops_refuse_or_would_take_back() {
+    let (_dir, gd) = install(&events("", ""));
+    assert_eq!(held_after(&gd, Vec::new()), HeldPrecursor::None);
+    let give = || gd.add_precursor(0, "precursor_2").expect("an add");
+    let yuht = || "precursor_2".to_owned();
+    assert_eq!(
+        held_after(&gd, vec![give()]),
+        HeldPrecursor::Given { precursor: yuht() }
+    );
+    assert_eq!(
+        held_after(&gd, vec![give(), country_flag("yuhts_1")]),
+        HeldPrecursor::Progressed { precursor: yuht() }
+    );
+    assert_eq!(
+        held_after(&gd, vec![country_flag("lost_makers_precursor_2_selected")]),
+        HeldPrecursor::Other {
+            precursor: Some(yuht())
+        }
+    );
+    assert_eq!(
+        gd.empire_precursor(&common::open_4_5(), 0),
+        EmpirePrecursor {
+            country: 0,
+            held: HeldPrecursor::None
+        }
     );
 }

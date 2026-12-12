@@ -35,6 +35,8 @@ export interface IconPickerItem {
   note?: ReactNode;
   /** Runs instead of picking this row: a local action (revealing more rows) that leaves the list open. */
   onSelect?: () => void;
+  /** Set when the row cannot be picked: it shows disabled, and says why on hover. */
+  disabledReason?: string;
 }
 
 function Row({ item }: { item: IconPickerItem }) {
@@ -294,6 +296,7 @@ export function IconPicker({
   };
   const pick = (key: string) => {
     const item = items.find((i) => i.key === key);
+    if (item?.disabledReason !== undefined) return;
     if (item?.onSelect) {
       item.onSelect();
       return;
@@ -438,11 +441,16 @@ function Option({
       <li
         id={id}
         role="option"
-        className={
-          active ? "icon-picker-option listbox-option active" : "icon-picker-option listbox-option"
-        }
+        className={[
+          "icon-picker-option listbox-option",
+          active && "active",
+          item.disabledReason !== undefined && "disabled",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         aria-selected={selected}
-        title={item.fullLabel}
+        aria-disabled={item.disabledReason !== undefined || undefined}
+        title={item.disabledReason ?? item.fullLabel}
         onMouseMove={active ? undefined : onHover}
         onClick={onPick}
       >

@@ -40,6 +40,7 @@ import { useOwnerCss } from "../ownerCss";
 import { Icon } from "../../parts";
 import { LinkRow, LockedRow, Properties, PropertyRow } from "../parts";
 import { EntityView } from "./EntityView";
+import { PrecursorBlock } from "./PrecursorBlock";
 import "./entity.css";
 import { useEntityView } from "./useEntity";
 
@@ -343,6 +344,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         <span className="muted mono">#{country.id}</span>
       </div>
       <NameFields country={country} />
+      <PrecursorBlock country={country} />
       <FlagFields country={country} />
       <MapColorFields country={country} />
       <FlagsBlock

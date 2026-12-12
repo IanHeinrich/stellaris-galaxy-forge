@@ -10,6 +10,16 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore, type Systems } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useWatchlistStore } from "../../store/watchlistStore";
+import type { CountryNode } from "../../generated/CountryNode";
+import type { EmpirePrecursor } from "../../generated/EmpirePrecursor";
+import {
+  precursorNames,
+  searchesPrecursors,
+  searchRowName,
+  SEARCH_ROW_SUBLINE,
+} from "../../lib/empirePrecursors";
+import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
+import { useOpenedPrecursors } from "../../store/precursors";
 import { useOutsidePress } from "../useOutsidePress";
 import { RowIcon, StarTypeIcon, type RowKind } from "./icons";
 import { PinnedRows, PinToggle } from "./Pins";
@@ -146,18 +156,45 @@ function hitRow(hit: SearchHit, group: string, look: Lookups): Row {
   };
 }
 
-/** The palette's lines: the hits of the wanted kind, or the recent hits. */
-function buildRows({ kind, text }: Query, hits: Hits, recent: SearchHit[], look: Lookups): Row[] {
+/** A human empire's precursor, as an empire row that opens its Precursor block. */
+function precursorRow(
+  empire: EmpirePrecursor,
+  countries: ReadonlyMap<number, CountryNode>,
+  names: ReadonlyMap<string, string>,
+): Row {
+  const node = countries.get(empire.country);
+  const label = node === undefined ? `Empire #${empire.country}` : templateName(node);
+  return {
+    key: `precursor.${empire.country}`,
+    group: GROUP_LABELS.country,
+    icon: "country",
+    name: () => searchRowName(label, empire.held, names),
+    subline: SEARCH_ROW_SUBLINE,
+    activate: () => useEmpirePrecursorStore.getState().openBlock(empire.country, label),
+  };
+}
+
+/** The palette's lines: the hits of the wanted kind, or the recent hits, after `first`. */
+function buildRows(
+  { kind, text }: Query,
+  hits: Hits,
+  recent: SearchHit[],
+  look: Lookups,
+  first: readonly Row[],
+): Row[] {
   if (text === "") {
     return recent
       .filter((hit) => hit.system_id === null || look.systems.has(hit.system_id))
       .map((hit) => hitRow(hit, "Recent", look));
   }
   if (hits.text !== text) return [];
-  return hits.items
-    .filter((hit) => kind === null || hit.kind === kind)
-    .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
-    .map((hit) => hitRow(hit, GROUP_LABELS[hit.kind], look));
+  return [
+    ...first,
+    ...hits.items
+      .filter((hit) => kind === null || hit.kind === kind)
+      .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
+      .map((hit) => hitRow(hit, GROUP_LABELS[hit.kind], look)),
+  ];
 }
 
 /** Lets the palette open out past the field without leaving the window. */
@@ -203,6 +240,8 @@ function SearchPanel() {
   const ringed = useEditorStore((s) => s.searchRings.length);
   const systems = useGalaxyStore((s) => s.systems);
   const names = useGameDataStore((s) => s.names);
+  const countries = useGalaxyStore((s) => s.countries);
+  const regions = useOpenedPrecursors();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Hits>({ text: "", items: [] });
   const [failed, setFailed] = useState<Failure | null>(null);
@@ -249,7 +288,16 @@ function SearchPanel() {
     return () => clearTimeout(timer);
   }, [text, open]);
 
-  const rows = buildRows(parsed, hits, recent, { systems, names });
+  const searching =
+    text !== "" &&
+    (parsed.kind === null || parsed.kind === "country") &&
+    searchesPrecursors(text, regions);
+  const precursors = useEmpirePrecursors(searching);
+  const first =
+    searching && precursors !== null
+      ? precursors.empires.map((empire) => precursorRow(empire, countries, precursorNames(regions)))
+      : [];
+  const rows = buildRows(parsed, hits, recent, { systems, names }, first);
   const failure = failed !== null && failed.text === text ? failed.message : null;
 
   const pins = text === "" ? entries : NO_PINS;

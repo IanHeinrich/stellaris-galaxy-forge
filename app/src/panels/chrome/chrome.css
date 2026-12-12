@@ -1154,3 +1154,29 @@ button.badge.paint-badge:hover {
   display: inline-flex;
   gap: 8px;
 }
+
+/* A human empire's precursor above the Precursors legend: a label, then its value as a field. */
+.menu-item.empire-precursor {
+  display: flex;
+  gap: 8px;
+  height: auto;
+  min-height: 26px;
+}
+
+.menu-item.empire-precursor .empire-precursor-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+
+.menu-item.empire-precursor .empire-precursor-field {
+  flex: none;
+  margin-left: auto;
+  gap: 6px;
+}
+
+.menu-item.empire-precursor .edit-pencil {
+  color: var(--accent);
+}

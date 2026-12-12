@@ -13,13 +13,16 @@ import {
   type Source,
 } from "../../lib/visual/layerGroups";
 import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
+import { heldName, precursorNames } from "../../lib/empirePrecursors";
+import { templateName } from "../../lib/names";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { usePrecursors } from "../../store/precursors";
+import { usePrecursors, useOpenedPrecursors } from "../../store/precursors";
+import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
 import { InitializerLegend, LEGEND_LABEL } from "./InitializerLegend";
@@ -195,6 +198,59 @@ function NoPrecursorRow({ count }: { count: number }) {
   );
 }
 
+/**
+ * Each human empire's precursor as a field above the legend, labelled "Your precursor" when there
+ * is one human empire: it opens the empire's page at the Precursor block and closes the menu.
+ */
+function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
+  const read = useEmpirePrecursors();
+  const regions = useOpenedPrecursors();
+  const countries = useGalaxyStore((s) => s.countries);
+  const names = precursorNames(regions);
+  const empires = read?.empires ?? [];
+  if (empires.length === 0) return null;
+  return (
+    <>
+      {empires.map(({ country, held }) => {
+        const node = countries.get(country);
+        const empire = node === undefined ? `Empire #${country}` : templateName(node);
+        const key = "precursor" in held ? held.precursor : undefined;
+        const region = regions.find((choice) => choice.key === key);
+        return (
+          <button
+            key={country}
+            type="button"
+            role="menuitem"
+            className="menu-item sub empire-precursor"
+            title={`Open ${empire}'s Precursor block`}
+            onClick={() => {
+              useEmpirePrecursorStore.getState().openBlock(country, empire);
+              onOpen?.();
+            }}
+          >
+            <span className="empire-precursor-label">
+              {empires.length === 1 ? "Your precursor" : empire}
+            </span>
+            <span className="edit-field empire-precursor-field">
+              {region && (
+                <span
+                  className="swatch"
+                  style={{ background: toCss(precursorColor(region.index)) }}
+                />
+              )}
+              <span className="empire-precursor-held">{heldName(held, names)}</span>
+              <span className="edit-pencil" aria-hidden="true">
+                ✎
+              </span>
+            </span>
+          </button>
+        );
+      })}
+      <div className="menu-rule" />
+    </>
+  );
+}
+
 /** The switch for the rings round each member system, under the Precursors layer it draws with. */
 function PrecursorRingsRow() {
   const { on, toggle } = useLayerSwitch("precursorRings");
@@ -205,11 +261,12 @@ function PrecursorRingsRow() {
   );
 }
 
-/** The rings' switch, then every precursor in the install's order, then the systems in none. */
-function PrecursorRows() {
+/** The human empires' precursors, the rings' switch, then every precursor in the install's order, then the systems in none. */
+function PrecursorRows({ onOpen }: { onOpen?: () => void }) {
   const { legend, none } = usePrecursors();
   return (
     <>
+      <EmpirePrecursorLines onOpen={onOpen} />
       <PrecursorRingsRow />
       {legend.map((region) => (
         <PrecursorRow key={region.key} region={region} />
@@ -284,7 +341,7 @@ function menuGroups(registered: ReadonlySet<LayerId>, kind: DocumentKind | null)
 }
 
 /** Every layer the map can draw, grouped, scrolling within the window, the reset at its foot. */
-export function LayersMenuBody() {
+export function LayersMenuBody({ close }: { close?: () => void } = {}) {
   const resetLayers = useMapChromeStore((s) => s.resetLayers);
   const keysOn = useMapChromeStore((s) => s.layers.initializers);
   const precursorsOn = useMapChromeStore((s) => s.layers.precursors);
@@ -335,7 +392,7 @@ export function LayersMenuBody() {
                     <LayerRow id={id} source={source} dead={off} />
                   )}
                   {id === "special" && <KindRows source={source} dead={off} />}
-                  {id === "precursors" && precursorsOn && <PrecursorRows />}
+                  {id === "precursors" && precursorsOn && <PrecursorRows onOpen={close} />}
                 </div>
               ))}
             </div>
@@ -360,7 +417,7 @@ export function LayersMenu() {
   return (
     <div className="layers-menu">
       <Menu label="Layers" align="right">
-        {() => <LayersMenuBody />}
+        {(close) => <LayersMenuBody close={close} />}
       </Menu>
     </div>
   );

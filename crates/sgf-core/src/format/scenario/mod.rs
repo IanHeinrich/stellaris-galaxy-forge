@@ -312,6 +312,7 @@ fn galaxy(doc: &Document) -> Result<Galaxy, ProjectionError> {
         kind: DocumentKind::Scenario,
         setup: None,
         player_country: None,
+        player_countries: Vec::new(),
         lgate: None,
         kaleidoscope: false,
         global_flags: Vec::new(),
