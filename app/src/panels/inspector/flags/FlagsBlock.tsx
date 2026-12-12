@@ -1,18 +1,11 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, type ReactNode } from "react";
 import type { Flag } from "../../../generated/Flag";
 import type { FlagHolder } from "../../../generated/FlagHolder";
 import type { FlagLevel } from "../../../generated/FlagLevel";
 import { documentCapabilities } from "../../../lib/capabilities";
-import {
-  editsFlags,
-  flagCard,
-  flagLevel,
-  flagTemplate,
-  flagWhen,
-  holderKey,
-} from "../../../lib/gameFlags";
+import { editsFlags, flagCard, flagLevel, flagWhen, holderKey } from "../../../lib/gameFlags";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { flagKey, removeFlag, useFlagStore } from "../../../store/flagStore";
+import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { EditBlock, EditNote } from "../../EditField";
@@ -21,15 +14,12 @@ import { RemoveButton } from "../entity/RowParts";
 import { HoverCard } from "../HoverCard";
 import { useHoverCard } from "../useHoverCard";
 import { FLAG_PICKER } from "./FlagPicker";
-import { useFlagFilter } from "./flagLists";
+import { useFlagFilter, useFlagTemplates, useFolded } from "./flagLists";
 
 const byName = (flag: Flag) => flag.name;
 
-/** How many flags a block lists before the rest wait behind Show all. */
-export const FLAGS_FOLDED = 12;
-
 /** A flag's name, free to break after each underscore rather than inside a word. */
-function BreakableName({ name }: { name: string }) {
+export function BreakableName({ name }: { name: string }) {
   const parts = name.split("_");
   return (
     <>
@@ -48,7 +38,7 @@ function BreakableName({ name }: { name: string }) {
 }
 
 /** The card of a flag row: what the catalogue read of the flag, once it has. */
-function FlagCard({
+export function FlagCard({
   level,
   name,
   template,
@@ -71,19 +61,45 @@ function FlagCard({
   return <HoverCard id={cardId} item={flagCard(name, view, template)} rowId={rowId} />;
 }
 
-/** One flag: its name, its date or timer, and its ✕. */
+/** The button that replaces the selection with every system that has flag `name`. */
+export function SelectWithFlag({
+  name,
+  short = false,
+  onSelect,
+}: {
+  name: string;
+  /** Says only "Select", where the row it sits in names the flag. */
+  short?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={short ? "link" : "dp-amount"}
+      title="Select every system with this flag"
+      aria-label={`Select systems with ${name}`}
+      onClick={onSelect}
+    >
+      {short ? "Select" : "Select systems with this flag"}
+    </button>
+  );
+}
+
+/** One flag: its name, its date or timer with its Select where it has one, and its ✕. */
 function FlagLine({
   flag,
   level,
   template,
   today,
   onRemove,
+  onSelect,
 }: {
   flag: Flag;
   level: FlagLevel;
   template: string | null;
   today: string | null;
   onRemove: (() => void) | null;
+  onSelect: (() => void) | null;
 }) {
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
   const ready = useGameDataStore((s) => s.status === "ready");
@@ -104,6 +120,7 @@ function FlagLine({
       </span>
       <span className={flag.value.kind === "timed" ? "flag-when timed" : "flag-when"}>
         {flagWhen(flag.value, today)}
+        {onSelect !== null && <SelectWithFlag name={flag.name} short onSelect={onSelect} />}
       </span>
       {onRemove !== null && (
         <RemoveButton
@@ -145,26 +162,19 @@ export function FlagsBlock({
   const level = flagLevel(holder);
   const editable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), holder.kind));
   const today = useFileSessionStore((s) => s.meta?.date ?? null);
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const templates = useFlagStore((s) => s.templates.get(level));
-  const requestTemplates = useFlagStore((s) => s.requestTemplates);
-  useEffect(() => {
-    if (ready) requestTemplates(level);
-  }, [ready, requestTemplates, level]);
+  const templateOf = useFlagTemplates(level);
   const shown = hidden === undefined ? flags : flags.filter((flag) => !hidden(flag.name));
   const { field, listed } = useFlagFilter(shown, byName);
-  const [all, setAll] = useState(false);
-  const folds = listed.length > FLAGS_FOLDED;
-  const rows = folds && !all ? listed.slice(0, FLAGS_FOLDED) : listed;
+  const { rows, toggle } = useFolded(listed);
   const key = holderKey(holder);
   const heldNames = flags.map((flag) => flag.name).join("\n");
   const target = useMemo(
     (): FlagTarget => ({
       key,
-      holder,
+      holders: [{ holder, names: heldNames === "" ? [] : heldNames.split("\n") }],
       level,
-      held: heldNames === "" ? [] : heldNames.split("\n"),
       system,
+      sends: null,
     }),
     // The holder is named by its key, which a new object for the same holder keeps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,20 +193,17 @@ export function FlagsBlock({
               key={flag.name}
               flag={flag}
               level={level}
-              template={templates === undefined ? null : flagTemplate(flag.name, templates)}
+              template={templateOf(flag.name)}
               today={today}
               onRemove={editable ? () => void removeFlag(holder, flag.name) : null}
+              onSelect={
+                holder.kind === "system" ? () => void selectSystemsWithFlag(flag.name) : null
+              }
             />
           ))}
         </div>
       )}
-      {folds && (
-        <div className="edit-wide">
-          <button type="button" className="link" onClick={() => setAll(!all)}>
-            {all ? "Show fewer" : `Show all ${listed.length}`}
-          </button>
-        </div>
-      )}
+      {toggle}
       {editable && (
         <div className="edit-wide">
           <PlanetPicker kind={FLAG_PICKER} target={target} />

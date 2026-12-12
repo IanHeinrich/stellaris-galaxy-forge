@@ -1,6 +1,6 @@
 ---
 title: Edit several planets at once
-description: Select several planets in the system view and change their size, class, ring, deposits and modifiers together.
+description: Select several planets in the system view and change their size, class, ring, deposits, modifiers and flags together.
 aliases: [bulk edit, multiple planets, multi select, shift click, ctrl click, many planets]
 ---
 # Edit several planets at once <Badge type="tip" text="Save" />
@@ -42,6 +42,13 @@ planets without it. Remove from N removes one from each planet that
 has it. Add deposit, Add blocker and Add modifier work as on a planet's
 page, for every selected planet. A star takes deposits but no
 modifiers.
+
+## Change their flags
+
+Flags lists one row for each flag any selected planet has, and says how
+many have it. "Add to the other N", "Remove from N" and "Add flag…" work
+as for deposits. See
+[Several systems or planets](../edit/flags.md#several-systems-or-planets).
 
 ## Skipped bodies and undo
 

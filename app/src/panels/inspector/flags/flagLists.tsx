@@ -1,7 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { FlagLevel } from "../../../generated/FlagLevel";
+import { flagTemplate } from "../../../lib/gameFlags";
 import { hiddenContentLines } from "../../../lib/special";
+import { useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { FilterField, FILTER_MIN } from "../../parts";
+
+/** How many flags a block lists before the rest wait behind Show all. */
+export const FLAGS_FOLDED = 12;
 
 /** The lines a system's flags lead with: what galaxy generation hid there, one each. */
 export function useHiddenContentLines(system: number): string[] {
@@ -26,4 +32,36 @@ export function useFlagFilter<T>(
       <FilterField label={`Filter ${flags.length} flags`} value={query} onChange={setQuery} />
     ) : null;
   return { field, listed };
+}
+
+/**
+ * The first `FLAGS_FOLDED` of a longer list until Show all is pressed: the rows to list, and the
+ * button that shows them all or fewer, `null` for a shorter list.
+ */
+export function useFolded<T>(listed: readonly T[]): { rows: readonly T[]; toggle: ReactNode } {
+  const [all, setAll] = useState(false);
+  const folds = listed.length > FLAGS_FOLDED;
+  const rows = folds && !all ? listed.slice(0, FLAGS_FOLDED) : listed;
+  const toggle = folds ? (
+    <div className="edit-wide">
+      <button type="button" className="link" onClick={() => setAll(!all)}>
+        {all ? "Show fewer" : `Show all ${listed.length}`}
+      </button>
+    </div>
+  ) : null;
+  return { rows, toggle };
+}
+
+/**
+ * The catalogue template a flag of `level` was made from, once the level's templates are read:
+ * `null` for a flag made from none.
+ */
+export function useFlagTemplates(level: FlagLevel): (name: string) => string | null {
+  const ready = useGameDataStore((s) => s.status === "ready");
+  const templates = useFlagStore((s) => s.templates.get(level));
+  const requestTemplates = useFlagStore((s) => s.requestTemplates);
+  useEffect(() => {
+    if (ready) requestTemplates(level);
+  }, [ready, requestTemplates, level]);
+  return (name) => (templates === undefined ? null : flagTemplate(name, templates));
 }

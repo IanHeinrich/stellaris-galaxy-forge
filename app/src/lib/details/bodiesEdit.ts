@@ -11,6 +11,7 @@ import type { Op } from "../../generated/Op";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
+import { doneIn } from "../systemsBatch";
 import { counted, listed } from "../text";
 import { holdsModifier } from "./modifierPicker";
 import { CLASS_FIXED, classFieldReason, COLONY_CLASS_FIXED } from "./planetClass";
@@ -246,7 +247,7 @@ function plan(
   const skips = parts.length === 0 ? "" : ` Skipped ${listed(parts, "and")}.`;
   if (ops.length === 0) return { op: null, note: `Nothing changed.${skips}` };
   return {
-    op: { type: "Batch", description: `${done} in ${where}`, ops: [...ops] },
+    op: { type: "Batch", description: doneIn(done, where), ops: [...ops] },
     note: `${done}.${skips}`,
   };
 }

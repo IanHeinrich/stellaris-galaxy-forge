@@ -11,11 +11,11 @@ import {
   type FlagGroupKind,
   type FlagPickRow,
 } from "../../../lib/flagPicker";
-import { addFlagOp, flagCard } from "../../../lib/gameFlags";
+import { addFlagOp, flagCard, heldByAll } from "../../../lib/gameFlags";
 import { regionIndex } from "../../../lib/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
-import { useFlagPickerStore, type FlagTarget } from "../../../store/flagPickerStore";
+import { probeHolder, useFlagPickerStore, type FlagTarget } from "../../../store/flagPickerStore";
 import { flagKey, useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
@@ -52,11 +52,12 @@ function useFlagRows(
   const defs = useGameDataStore((s) => s.precursors);
   const name = query.trim();
   const settled = useSettled(name, CHECK_DELAY_MS);
-  const asked = settled !== "" && settled === name ? addFlagOp(target.holder, name) : null;
+  const probe = settled !== "" && settled === name ? probeHolder(target, name) : null;
+  const asked = probe === null ? null : addFlagOp(probe, name);
   const freeRefusal = useOpCheck(asked, target.system);
   const list = choices?.list ?? shown;
   const regions = useMemo(() => regionIndex(defs), [defs]);
-  const held = useMemo(() => new Set(target.held), [target.held]);
+  const held = useMemo(() => new Set(heldByAll(target.holders)), [target.holders]);
   const groups = grouped?.level === target.level ? grouped.names : NO_GROUPS;
   return useMemo(
     () =>

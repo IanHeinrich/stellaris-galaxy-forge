@@ -1,6 +1,6 @@
 /**
- * The Add flag picker on a page: the catalogue's groups for the holder's level, and the rows the
- * catalogue sends for the chip and the search. It adds with `AddFlag`.
+ * The Add flag picker on a page: the catalogue's groups for the holders' level, and the rows the
+ * catalogue sends for the chip and the search. It adds with `AddFlag`, one Batch for several.
  */
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
@@ -17,19 +17,26 @@ import {
   type FlagGroupKind,
   type FlagPickRow,
 } from "../lib/flagPicker";
-import { addFlag } from "./flagStore";
+import { flagHolders, holdersCounted, type HeldFlags } from "../lib/gameFlags";
+import { setFlagOn, type FlagSends } from "./flagStore";
 import { useGameDataStore } from "./gameDataStore";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 import { latest } from "./reads";
 
-/** What the flag picker adds to. */
+/** What the flag picker adds to: one holder, or several of one kind, each that lacks the flag. */
 export interface FlagTarget extends PickTarget {
-  holder: FlagHolder;
+  holders: readonly HeldFlags[];
   level: FlagLevel;
-  /** The flags the holder has. */
-  held: readonly string[];
   /** The system whose details a check of an add is staled by; `null` for none. */
   system: number | null;
+  /** What an add to several holders is sent through; `null` for one holder. */
+  sends: FlagSends | null;
+}
+
+/** The holder a check of adding `name` to `target` asks about: the first that lacks it. */
+export function probeHolder(target: FlagTarget, name: string): FlagHolder | null {
+  const each = target.holders.find((held) => !held.names.includes(name)) ?? target.holders[0];
+  return each?.holder ?? null;
 }
 
 export interface FlagPickerState extends PickerState<FlagChip, FlagRow, FlagTarget> {
@@ -40,7 +47,7 @@ export interface FlagPickerState extends PickerState<FlagChip, FlagRow, FlagTarg
   /** The rows last read, shown while the next chip or search is read. */
   shown: readonly FlagRow[] | null;
   open(target: FlagTarget): void;
-  /** Adds `row` to the open holder, and says so. */
+  /** Adds `row` to each open holder that lacks it, and says so. */
   add(row: FlagPickRow): Promise<void>;
 }
 
@@ -118,8 +125,12 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
     async add(row) {
       const target = get().target;
       if (target === null) return;
-      if ((await addFlag(target.holder, row.name)) && stillOn(get(), target)) {
-        set({ added: `Added ${row.name}` });
+      const { holders } = target;
+      const lacking = flagHolders(holders, row.name).lack;
+      if ((await setFlagOn(holders, row.name, true, target.sends)) && stillOn(get(), target)) {
+        const to =
+          holders.length === 1 ? "" : ` to ${holdersCounted(lacking[0].kind, lacking.length)}`;
+        set({ added: `Added ${row.name}${to}` });
       }
     },
 
