@@ -1,5 +1,5 @@
-//! Star classes defined only so their key is valid, and classes that list more stars than any
-//! class a new galaxy rolls, in a hand-written install, then the real install's vanilla
+//! Star classes defined only so their key is valid, and mods' classes that list more stars than
+//! any base-game class, in a hand-written install, then the real install's vanilla
 //! classes when this machine has one.
 
 use crate::common;
@@ -18,7 +18,11 @@ sc_hollow = { class = sc_void spawn_odds = 0 }\n\
 sc_named_hollow = { class = sun_star spawn_odds = 0 }\n\
 sc_rolled_hollow = { class = sun_star spawn_odds = 2 }\n\
 sc_starless = {\n\tclass = sun_star\n\tspawn_odds = 0\n\tnum_planets = { min = 2 max = 4 }\n}\n\
-sc_shell = {\n\tclass = shell_star\n\tplanet = { key = pc_sun_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_blue_star }\n\tplanet = { key = pc_white_star }\n\tspawn_odds = 0\n}\n";
+sc_quad = {\n\tclass = sun_star\n\tplanet = { key = pc_sun_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_blue_star }\n\tplanet = { key = pc_white_star }\n\tspawn_odds = 0\n}\n";
+
+/// A mod's never-rolled class with more stars than any base-game class, as Gigastructures'
+/// Dyson classes have.
+const SHELL: &str = "sc_shell = {\n\tclass = shell_star\n\tplanet = { key = pc_sun_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_blue_star }\n\tplanet = { key = pc_white_star }\n\tplanet = { key = pc_sun_star }\n\tspawn_odds = 0\n}\n";
 
 const PLANETS: &str = "pc_sun_star = {\n\tstar = yes\n\tplanet_size = { min = 20 max = 30 }\n}\n\
 pc_red_star = {\n\tstar = yes\n\tplanet_size = { min = 20 max = 30 }\n}\n\
@@ -31,13 +35,17 @@ fx_hollow = {\n\tclass = \"sc_named_hollow\"\n\tusage = misc_system_init\n\tusag
 
 const NAMES: &str = "l_english:\n sc_named_hollow:0 \"Hollow\"\n";
 
+const SHELLS: (&str, &[(&str, &str)]) = ("shells", &[("common/star_classes/50_shell.txt", SHELL)]);
+
+const BASE: [(&str, &str); 4] = [
+    ("common/star_classes/00_stars.txt", STARS),
+    ("common/planet_classes/00_stars.txt", PLANETS),
+    ("common/solar_system_initializers/00_fx.txt", INITIALIZERS),
+    ("localisation/english/fx_l_english.yml", NAMES),
+];
+
 fn stars() -> (TempDir, GameData) {
-    common::hand_written(&[
-        ("common/star_classes/00_stars.txt", STARS),
-        ("common/planet_classes/00_stars.txt", PLANETS),
-        ("common/solar_system_initializers/00_fx.txt", INITIALIZERS),
-        ("localisation/english/fx_l_english.yml", NAMES),
-    ])
+    common::hand_written_with_mods(&BASE, &[SHELLS])
 }
 
 fn marked(gd: &GameData, flag: impl Fn(&StarClass) -> bool) -> Vec<&str> {
@@ -69,21 +77,25 @@ fn a_class_with_only_a_look_and_no_odds_is_a_placeholder() {
     assert_eq!(view("sc_crisis_trio").alternatives, None);
 }
 
+#[test]
+fn a_base_game_class_never_rolled_has_one_entry_per_star_however_many_it_lists() {
+    let (_dir, gd) = stars();
+    let quad = StarClassView::new(gd.star_classes.get("sc_quad").expect("sc_quad"), &gd.loc);
+    assert_eq!(quad.alternatives, None);
+    assert_eq!(quad.fileable, Some(true));
+    assert_eq!(quad.planet_keys.len(), 4);
+}
+
 /// A mod's rolled class with more stars than the shell lists.
-const CLUSTER: &str = "sc_cluster = {\n\tclass = sun_star\n\tplanet = { key = pc_sun_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_blue_star }\n\tplanet = { key = pc_white_star }\n\tplanet = { key = pc_sun_star }\n\tspawn_odds = 10\n}\n";
+const CLUSTER: &str = "sc_cluster = {\n\tclass = sun_star\n\tplanet = { key = pc_sun_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_red_star }\n\tplanet = { key = pc_blue_star }\n\tplanet = { key = pc_white_star }\n\tplanet = { key = pc_sun_star }\n\tspawn_odds = 10\n}\n";
 
 #[test]
 fn a_mod_rolling_a_class_of_many_stars_leaves_the_base_game_count_in_place() {
-    let (dir, _) = stars();
-    let user = dir.path().join("user");
-    common::playset(
-        &user,
-        &[(
-            "clusters",
-            &[("common/star_classes/50_cluster.txt", CLUSTER)],
-        )],
+    let clusters: (&str, &[(&str, &str)]) = (
+        "clusters",
+        &[("common/star_classes/50_cluster.txt", CLUSTER)],
     );
-    let gd = common::load_tree(&dir.path().join("install"), Some(&user), true);
+    let (_dir, gd) = common::hand_written_with_mods(&BASE, &[SHELLS, clusters]);
     assert!(gd.star_classes.get("sc_cluster").is_some(), "the mod loads");
     assert_eq!(
         marked(&gd, |c| c.alternatives),
@@ -111,15 +123,18 @@ fn the_report_lists_placeholders_apart_from_classes_with_no_star_body() {
     assert_eq!(keys(&report.star_choices), ["sc_shell"]);
     assert_eq!(
         keys(&report.stars_with_bodies),
-        ["sc_crisis_trio", "sc_trio"]
+        ["sc_crisis_trio", "sc_quad", "sc_trio"]
     );
 }
 
 #[test]
-fn vanilla_has_no_placeholder_star_class_or_one_listing_more_stars_than_it_rolls() {
+fn vanilla_has_no_placeholder_star_class_or_list_of_alternatives() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
     };
     let marked = marked(gd, |c| c.placeholder || c.alternatives);
     assert!(marked.is_empty(), "{marked:?}");
+    if let Some(quaternary) = gd.star_classes.get("sc_quaternary_1") {
+        assert_eq!(quaternary.planets.len(), 4, "Stewart's Resolve, from 4.6.2");
+    }
 }

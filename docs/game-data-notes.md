@@ -53,13 +53,13 @@ and `spawn_odds = 0`, as the 194 in Gigastructures'
 (`sc_k_super = { class = sc_empty_space spawn_odds = 0 }`). They keep a
 key valid for scripts that name it, and have no star body. A star class
 with `spawn_odds = 0` lists alternatives when it has more `planet`
-entries than any vanilla class with `spawn_odds` above 0, three in 4.5.
-Gigastructures' Dyson binary and trinary have seven. Mods' rolled classes
-don't change the count, and a modded quaternary that is never rolled
-would be read as alternatives too. The list of such a class is the stars
-a system of it may have, not one entry per star. A system's stars fit such
-a class when each is one of them, and a class that lists no star fits
-any. Vanilla 4.5 has neither kind.
+entries than any vanilla class: three in 4.5, four from 4.6.2, whose
+Stewart's Resolve (`sc_quaternary_1`) has four stars and is never rolled.
+Gigastructures' Dyson binary and trinary have seven. Mods' classes don't
+change the count, so a vanilla class is never read as alternatives. The
+list of such a class is the stars a system of it may have, not one entry
+per star. A system's stars fit such a class when each is one of them, and
+a class that lists no star fits any. Vanilla has neither kind.
 
 An initializer's `class` can name a list of star classes instead of one.
 `common/star_classes` writes a list either as `rl_x = { stars = { sc_a sc_b } }`

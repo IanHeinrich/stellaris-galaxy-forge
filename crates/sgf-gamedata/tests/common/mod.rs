@@ -155,6 +155,33 @@ pub fn hand_written(files: &[(&str, &str)]) -> (TempDir, GameData) {
 /// [`hand_written`], for install files that are not text: a `.dds`, generated with [`dds`] or
 /// copied from a fixture.
 pub fn hand_written_bytes(files: &[(&str, Vec<u8>)]) -> (TempDir, GameData) {
+    let dir = write_install(files);
+    let gd = load_tree(
+        &dir.path().join("install"),
+        Some(&dir.path().join("user")),
+        false,
+    );
+    (dir, gd)
+}
+
+/// [`hand_written`] with a playset of `mods`, as [`playset`] takes them, loaded over it.
+pub fn hand_written_with_mods(
+    files: &[(&str, &str)],
+    mods: &[(&str, &[(&str, &str)])],
+) -> (TempDir, GameData) {
+    let files: Vec<(&str, Vec<u8>)> = files
+        .iter()
+        .map(|&(rel, text)| (rel, text.as_bytes().to_vec()))
+        .collect();
+    let dir = write_install(&files);
+    let user = dir.path().join("user");
+    playset(&user, mods);
+    let gd = load_tree(&dir.path().join("install"), Some(&user), true);
+    (dir, gd)
+}
+
+/// A temporary directory holding `files` under `install/`, with the localisation stub.
+fn write_install(files: &[(&str, Vec<u8>)]) -> TempDir {
     let dir = tempfile::tempdir().expect("temp dir");
     let install = dir.path().join("install");
     for (rel, content) in files {
@@ -167,8 +194,7 @@ pub fn hand_written_bytes(files: &[(&str, Vec<u8>)]) -> (TempDir, GameData) {
         fs::create_dir_all(stub.parent().expect("a directory")).expect("the install tree");
         fs::write(stub, "l_english:\n").expect("the localisation stub");
     }
-    let gd = load_tree(&install, Some(&dir.path().join("user")), false);
-    (dir, gd)
+    dir
 }
 
 /// An uncompressed 32-bit DDS of `faces` square images `side` texels wide, a cube map when
