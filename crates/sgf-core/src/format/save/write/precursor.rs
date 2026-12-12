@@ -15,7 +15,7 @@ use crate::keys;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
-    PrecursorMarks, PrecursorRemoved, PrecursorStart,
+    PrecursorMark, PrecursorMarks, PrecursorRemoved, PrecursorStart,
 };
 use crate::projections::read::{self, flag_value};
 use crate::rng;
@@ -274,16 +274,16 @@ impl Held {
     }
 
     /// The first of `flags` the country holds, else the first of `chains` it has begun or
-    /// completed, said as the save writes it.
-    fn first_of(&self, flags: &[String], chains: &[String]) -> Option<String> {
+    /// completed.
+    fn first_of(&self, flags: &[String], chains: &[String]) -> Option<PrecursorMark> {
         if let Some(flag) = flags.iter().find(|flag| self.flags.contains(flag)) {
-            return Some(format!("the flag {flag}"));
+            return Some(PrecursorMark::Flag(flag.clone()));
         }
         chains.iter().find_map(|chain| {
             if self.chains.iter().any(|(held, _)| held == chain) {
-                Some(format!("the event chain {chain}"))
+                Some(PrecursorMark::Chain(chain.clone()))
             } else if self.completed.contains(chain) {
-                Some(format!("the completed event chain {chain}"))
+                Some(PrecursorMark::CompletedChain(chain.clone()))
             } else {
                 None
             }

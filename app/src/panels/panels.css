@@ -880,6 +880,11 @@ button.link.snippet-more .tri {
   border-color: var(--accent);
 }
 
+.listbox-option[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
 /*
  * A star type's art on its own dark ground, isolated so its texture's black screens into that
  * ground wherever it sits, as the map adds a star's light.

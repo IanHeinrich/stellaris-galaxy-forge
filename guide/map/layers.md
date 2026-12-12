@@ -36,6 +36,9 @@ Each precursor's region has an outline in its own colour. Regions often
 overlap, so where two regions share systems their outlines cross. The
 outlines sit above empire territories and below the hyperlanes and stars.
 
+The first line under Precursors is your empire and its precursor. Click
+it to [choose your empire's precursor](../edit/precursors.md#choose-or-change-your-empire-s-precursor).
+
 The menu lists every precursor with its number of systems. Click the eye
 beside a precursor to hide or show its region. Click the rest of the row
 to show that region alone: it is filled and named, and the other regions

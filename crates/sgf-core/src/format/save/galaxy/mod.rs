@@ -98,13 +98,19 @@ impl Galaxy {
         let settings = galaxy_node
             .as_ref()
             .map(|n| archive::galaxy_settings(n, src));
-        let player_country = index
+        let player_countries: Vec<u32> = index
             .section(keys::PLAYER)
             .map(|section| read::section_node(keys::PLAYER, section, src))
             .transpose()?
             .as_ref()
-            .and_then(|n| n.children().first())
-            .and_then(|entry| read::scalar_u32(entry, keys::COUNTRY, src));
+            .map(|n| {
+                n.children()
+                    .iter()
+                    .filter_map(|entry| read::scalar_u32(entry, keys::COUNTRY, src))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let player_country = player_countries.first().copied();
 
         let mut galaxy = Self {
             systems,
@@ -120,6 +126,7 @@ impl Galaxy {
             kind: DocumentKind::Save,
             setup,
             player_country,
+            player_countries,
             lgate,
             kaleidoscope: kaleidoscope(index, src)?,
             global_flags: global_flags_of_index(index, src)?,

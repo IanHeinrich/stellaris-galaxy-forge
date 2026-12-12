@@ -152,7 +152,7 @@
   {"q": "select all black holes", "expect": "map/search#find-a-system-empire-or-planet"},
   {"q": "clear search rings", "expect": "map/search#find-a-system-empire-or-planet"},
   {"q": "layers", "expect": "map/layers"},
-  {"q": "precursor", "expect": "map/layers#see-where-precursors-can-turn-up"},
+  {"q": "precursor", "expect": "edit/precursors"},
   {"q": "see precursor regions on the map", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "where are precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
   {"q": "overlapping precursors", "expect": "map/layers#see-where-precursors-can-turn-up"},
@@ -391,5 +391,9 @@
   {"q": "remove flag", "expect": "edit/flags#edit-flags"},
   {"q": "global flag", "expect": "edit/flags"},
   {"q": "precursor region system", "expect": "edit/flags#move-a-precursor-region"},
-  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"}
+  {"q": "move precursor region", "expect": "edit/flags#move-a-precursor-region"},
+  {"q": "change precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
+  {"q": "choose precursor", "expect": "edit/precursors#choose-or-change-your-empire-s-precursor"},
+  {"q": "get Cybrex", "expect": "edit/precursors"},
+  {"q": "precursor chain", "expect": "edit/precursors"}
 ]
