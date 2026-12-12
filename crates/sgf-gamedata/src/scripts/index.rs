@@ -138,7 +138,7 @@ impl ClassUses {
 
 /// The text of `pattern` between its `$parameter$`s, first to last, the first and last
 /// empty where a parameter starts or ends it.
-fn literals(pattern: &str) -> Vec<&str> {
+pub(crate) fn literals(pattern: &str) -> Vec<&str> {
     let mut parts: Vec<&str> = pattern.split('$').collect();
     if parts.len().is_multiple_of(2) {
         parts.push("");
@@ -157,7 +157,7 @@ fn says_which(literals: &[&str]) -> bool {
 
 /// Whether `key` is what a pattern of these `literals` reads as once each `$parameter$` in it
 /// is filled in.
-fn fits(literals: &[&str], key: &str) -> bool {
+pub(crate) fn fits(literals: &[&str], key: &str) -> bool {
     let (first, last) = (literals[0], literals[literals.len() - 1]);
     let Some(mut rest) = key
         .strip_prefix(first)
@@ -198,7 +198,7 @@ pub struct ScriptIndex {
 
 /// The directories read for their own sake, and whether a CST failure in one
 /// is news: nobody else parses `events` or `common/on_actions`.
-const DIRS: [(&str, Dir, SiteKind, bool); 3] = [
+pub(crate) const DIRS: [(&str, Dir, SiteKind, bool); 3] = [
     (EFFECTS_DIR, Dir::Effects, SiteKind::ScriptedEffect, false),
     (EVENTS_DIR, Dir::Events, SiteKind::Event, true),
     (ON_ACTIONS_DIR, Dir::OnActions, SiteKind::OnAction, true),
@@ -209,6 +209,8 @@ pub(crate) const EVENTS_DIR: &str = "events";
 pub(crate) const ON_ACTIONS_DIR: &str = "common/on_actions";
 pub(crate) const PRESCRIPTED_DIR: &str = "prescripted_countries";
 pub(crate) const FALLEN_EMPIRES_DIR: &str = "common/fallen_empires";
+pub(crate) const GOVERNMENTS_DIR: &str = "common/governments";
+pub(crate) const INLINE_SCRIPTS_DIR: &str = "common/inline_scripts";
 
 /// The other directories whose scripts give a planet a class or a class's look, or name a
 /// class a species lives on, read for nothing else.
@@ -216,7 +218,7 @@ pub(crate) const CLASS_USE_DIRS: [&str; 17] = [
     "common/decisions",
     "common/megastructures",
     "common/buildings",
-    "common/inline_scripts",
+    INLINE_SCRIPTS_DIR,
     "common/special_projects",
     "common/situations",
     "common/relics",
@@ -226,7 +228,7 @@ pub(crate) const CLASS_USE_DIRS: [&str; 17] = [
     "common/ascension_perks",
     "common/traditions",
     "common/policies",
-    "common/governments",
+    GOVERNMENTS_DIR,
     "common/traits",
     PRESCRIPTED_DIR,
     SCENARIO_DIR,
