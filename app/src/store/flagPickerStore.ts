@@ -1,6 +1,7 @@
 /**
- * The Add flag picker on a page: the catalogue's groups for the holders' level, and the rows the
- * catalogue sends for the chip and the search. It adds with `AddFlag`, one Batch for several.
+ * The flag picker: the catalogue's groups for a level, and the rows the catalogue sends for the
+ * chip and the search. On a page it adds with `AddFlag`, one Batch for several holders; for the
+ * Flag brush it only chooses a name.
  */
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
@@ -8,6 +9,7 @@ import type { FlagGroupCount } from "../generated/FlagGroupCount";
 import type { FlagHolder } from "../generated/FlagHolder";
 import type { FlagLevel } from "../generated/FlagLevel";
 import type { FlagRow } from "../generated/FlagRow";
+import type { Op } from "../generated/Op";
 import type { PickTarget } from "../lib/details/picker";
 import {
   chipGroup,
@@ -17,7 +19,13 @@ import {
   type FlagGroupKind,
   type FlagPickRow,
 } from "../lib/flagPicker";
-import { flagHolders, holdersCounted, type HeldFlags } from "../lib/gameFlags";
+import {
+  addFlagOp,
+  flagHolders,
+  holdersCounted,
+  removeFlagOp,
+  type HeldFlags,
+} from "../lib/gameFlags";
 import { setFlagOn, type FlagSends } from "./flagStore";
 import { useGameDataStore } from "./gameDataStore";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
@@ -33,21 +41,72 @@ export interface FlagTarget extends PickTarget {
   sends: FlagSends | null;
 }
 
+/** A pick that adds nothing: the Flag brush choosing the flag it paints. */
+export interface FlagChoiceTarget extends PickTarget {
+  level: FlagLevel;
+  /** Takes the name of the row picked. */
+  choose(name: string): void;
+}
+
+/** What the flag picker is open on: holders to add to, or a choice of name for no holder. */
+export type FlagPickTarget = FlagTarget | FlagChoiceTarget;
+
+/** Whether `target` only chooses a name. */
+export function choosesOnly(target: FlagPickTarget): target is FlagChoiceTarget {
+  return "choose" in target;
+}
+
 /** The holder a check of adding `name` to `target` asks about: the first that lacks it. */
-export function probeHolder(target: FlagTarget, name: string): FlagHolder | null {
+function probeHolder(target: FlagTarget, name: string): FlagHolder | null {
   const each = target.holders.find((held) => !held.names.includes(name)) ?? target.holders[0];
   return each?.holder ?? null;
 }
 
-export interface FlagPickerState extends PickerState<FlagChip, FlagRow, FlagTarget> {
+/**
+ * The ops a check of the typed name `name` asks the core about. Adding asks the add to the first
+ * holder that lacks it. A choice has no holder, so it asks both adding and removing the name on
+ * the galaxy: the galaxy either holds it or not, so a name the core's rule takes passes one of
+ * the two, and a name it refuses fails both.
+ */
+export function nameProbes(
+  target: FlagPickTarget,
+  name: string,
+): { add: Op | null; remove: Op | null } {
+  if (choosesOnly(target)) {
+    const galaxy: FlagHolder = { kind: "galaxy" };
+    return { add: addFlagOp(galaxy, name), remove: removeFlagOp(galaxy, name) };
+  }
+  const holder = probeHolder(target, name);
+  return { add: holder === null ? null : addFlagOp(holder, name), remove: null };
+}
+
+/**
+ * Why the core refuses the typed name, from its answers to `nameProbes`: undefined until it has
+ * answered, null where it takes the name.
+ */
+export function nameRefusal(
+  target: FlagPickTarget,
+  add: string | null | undefined,
+  remove: string | null | undefined,
+): string | null | undefined {
+  if (!choosesOnly(target)) return add;
+  if (add === null || remove === null) return null;
+  if (add === undefined || remove === undefined) return undefined;
+  return add;
+}
+
+export interface FlagPickerState extends PickerState<FlagChip, FlagRow, FlagPickTarget> {
   /** The groups of the level last opened on, `null` until read. */
   groups: { level: FlagLevel; list: readonly FlagGroupCount[] } | null;
   /** The group each flag of the level opened on is named by, `null` until read. */
   grouped: { level: FlagLevel; names: ReadonlyMap<string, FlagGroupKind> } | null;
   /** The rows last read, shown while the next chip or search is read. */
   shown: readonly FlagRow[] | null;
-  open(target: FlagTarget): void;
-  /** Adds `row` to each open holder that lacks it, and says so. */
+  open(target: FlagPickTarget): void;
+  /**
+   * Adds `row` to each open holder that lacks it, and says so; for a choice, hands over its name
+   * and closes, sending nothing.
+   */
   add(row: FlagPickRow): Promise<void>;
 }
 
@@ -64,7 +123,7 @@ async function readRows(level: FlagLevel, chip: FlagChip, text: string): Promise
 const groupReads = latest();
 
 export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
-  const slice = pickerSlice<FlagChip, FlagRow, FlagTarget>(set, get, {
+  const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
     keyOf: (target) => `${target.level}|${get().chip}|${get().query.trim()}`,
     read: (target) => readRows(target.level, get().chip, get().query.trim()),
     name: "flag choices",
@@ -125,6 +184,11 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
     async add(row) {
       const target = get().target;
       if (target === null) return;
+      if (choosesOnly(target)) {
+        get().close();
+        target.choose(row.name);
+        return;
+      }
       const { holders } = target;
       const lacking = flagHolders(holders, row.name).lack;
       if ((await setFlagOn(holders, row.name, true, target.sends)) && stillOn(get(), target)) {

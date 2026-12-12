@@ -11,11 +11,17 @@ import {
   type FlagGroupKind,
   type FlagPickRow,
 } from "../../../lib/flagPicker";
-import { addFlagOp, flagCard, heldByAll } from "../../../lib/gameFlags";
+import { flagCard, heldByAll } from "../../../lib/gameFlags";
 import { regionIndex } from "../../../lib/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
-import { probeHolder, useFlagPickerStore, type FlagTarget } from "../../../store/flagPickerStore";
+import {
+  choosesOnly,
+  nameProbes,
+  nameRefusal,
+  useFlagPickerStore,
+  type FlagPickTarget,
+} from "../../../store/flagPickerStore";
 import { flagKey, useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
@@ -27,6 +33,7 @@ import type { PickerKind } from "../entity/PlanetPicker";
 const CHECK_DELAY_MS = 150;
 
 const NO_GROUPS: ReadonlyMap<string, FlagGroupKind> = new Map();
+const NO_PROBES = { add: null, remove: null };
 
 /** `value`, once it has stayed the same for `ms`. */
 function useSettled(value: string, ms: number): string {
@@ -41,7 +48,7 @@ function useSettled(value: string, ms: number): string {
 /** The rows for what the catalogue sent, or the last rows while the next chip or search is read. */
 function useFlagRows(
   choices: { list: FlagRow[] } | null,
-  target: FlagTarget,
+  target: FlagPickTarget,
 ): FlagPickRow[] | null {
   const query = useFlagPickerStore((s) => s.query);
   const chip = useFlagPickerStore((s) => s.chip);
@@ -52,12 +59,17 @@ function useFlagRows(
   const defs = useGameDataStore((s) => s.precursors);
   const name = query.trim();
   const settled = useSettled(name, CHECK_DELAY_MS);
-  const probe = settled !== "" && settled === name ? probeHolder(target, name) : null;
-  const asked = probe === null ? null : addFlagOp(probe, name);
-  const freeRefusal = useOpCheck(asked, target.system);
+  const probes = settled !== "" && settled === name ? nameProbes(target, name) : NO_PROBES;
+  const system = choosesOnly(target) ? null : target.system;
+  const freeRefusal = nameRefusal(
+    target,
+    useOpCheck(probes.add, system),
+    useOpCheck(probes.remove, system),
+  );
   const list = choices?.list ?? shown;
   const regions = useMemo(() => regionIndex(defs), [defs]);
-  const held = useMemo(() => new Set(heldByAll(target.holders)), [target.holders]);
+  const holders = choosesOnly(target) ? null : target.holders;
+  const held = useMemo(() => new Set(holders === null ? [] : heldByAll(holders)), [holders]);
   const groups = grouped?.level === target.level ? grouped.names : NO_GROUPS;
   return useMemo(
     () =>
@@ -96,11 +108,12 @@ function useFlagCard(row: FlagPickRow | undefined): CardItem | undefined {
   return flagCard(row.name, view);
 }
 
-function flagItem(row: FlagPickRow): PickerItem {
-  const button = flagButton(row);
+/** A row, its button worded `verb`, as Add or Paint. */
+function flagItem(row: FlagPickRow, verb = "Add"): PickerItem {
+  const button = flagButton(row, verb);
   return {
     key: row.key,
-    label: row.free ? `Add “${row.name}”` : row.name,
+    label: row.free ? `${verb} “${row.name}”` : row.name,
     mono: !row.free,
     effects: [],
     description: null,
@@ -114,7 +127,7 @@ function flagItem(row: FlagPickRow): PickerItem {
     buttons: [
       {
         text: button.text,
-        label: `Add flag ${row.name}`,
+        label: `${verb} flag ${row.name}`,
         title: button.title,
         disabled: button.disabled,
       },
@@ -122,8 +135,10 @@ function flagItem(row: FlagPickRow): PickerItem {
   };
 }
 
+type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, FlagPickTarget>;
+
 /** The Add flag picker: search, the catalogue's groups as chips, and any name typed. */
-export const FLAG_PICKER: PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, FlagTarget> = {
+export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
   words: {
     name: "Add a flag",
@@ -148,4 +163,22 @@ export const FLAG_PICKER: PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, 
   onAdd: (row) => void useFlagPickerStore.getState().add(row),
   useControls: () => useShownLine(),
   useCard: useFlagCard,
+};
+
+/**
+ * The same picker choosing the flag the Flag brush paints: its rows hold nothing, and a pick hands
+ * the name to the target and closes.
+ */
+export const FLAG_CHOICE_PICKER: FlagPickerKind = {
+  ...FLAG_PICKER,
+  words: {
+    ...FLAG_PICKER.words,
+    name: "Choose a flag to paint",
+    opener: {
+      label: "Other flag…",
+      title: "Choose any system flag to paint",
+      needsGameData: "Load the game data to choose other flags",
+    },
+  },
+  item: (row) => flagItem(row, "Paint"),
 };
