@@ -292,8 +292,20 @@ button.master.init[aria-pressed="true"] {
   border: none;
 }
 
-.menu-item.sub {
+.menu-item.sub,
+.menu-eye-row > .menu-item:first-child {
   padding-left: 24px;
+}
+
+/* A legend row whose eye is a button of its own, beside the button the rest of the row is. */
+.menu-eye-row > .menu-item:first-child {
+  flex: none;
+  width: auto;
+  padding-right: 0;
+}
+
+.menu-eye-row > .menu-item + .menu-item {
+  padding-left: 8px;
 }
 
 /* A diagnostic's message is a path or two: one line, cut with an ellipsis, whole in the tooltip. */

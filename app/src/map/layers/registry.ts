@@ -17,12 +17,26 @@ import type { MapLayer } from "./MapLayer";
 import { NebulaeLayer } from "./NebulaeLayer";
 import { OutcomesLayer } from "./OutcomesLayer";
 import { OwnersLayer } from "./OwnersLayer";
+import { PrecursorRingsLayer } from "./PrecursorRingsLayer";
+import { LabelBoard } from "./PieceLabels";
 import { PrecursorsLayer } from "./PrecursorsLayer";
 import { SpawnsLayer } from "./SpawnsLayer";
 import { SpecialLayer } from "./SpecialLayer";
 import { SystemsLayer } from "./SystemsLayer";
 import { WatchlistLayer } from "./WatchlistLayer";
 import { WaylinesLayer } from "./WaylinesLayer";
+
+/**
+ * One label board per map, so the precursor names keep clear of the empire names. The layers of
+ * one map share its `DrawnPositions`, and nothing else the registry is handed.
+ */
+const boards = new WeakMap<DrawnPositions, LabelBoard>();
+
+function labelBoardFor(drawn: DrawnPositions): LabelBoard {
+  let board = boards.get(drawn);
+  if (!board) boards.set(drawn, (board = new LabelBoard()));
+  return board;
+}
 
 /** One layer the map can draw, and the document capability it needs to be worth drawing. */
 export interface LayerEntry {
@@ -54,7 +68,15 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
   {
     id: "owners",
     requires: "empires",
-    create: () => new OwnersLayer(new WorkerTerritoryClient()),
+    create: (_renderer, drawn) =>
+      new OwnersLayer(new WorkerTerritoryClient(), labelBoardFor(drawn)),
+  },
+  {
+    id: "precursors",
+    requires: "precursors",
+    requiresGameData: true,
+    create: (_renderer, drawn) =>
+      new PrecursorsLayer(drawn, new WorkerTerritoryClient(), labelBoardFor(drawn)),
   },
   { id: "lanes", create: (_renderer, drawn) => new LanesLayer(drawn) },
   { id: "waylines", requires: "waylines", create: (_renderer, drawn) => new WaylinesLayer(drawn) },
@@ -76,10 +98,10 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
   },
   { id: "classes" },
   {
-    id: "precursors",
+    id: "precursorRings",
+    switched: false,
     requires: "precursors",
-    requiresGameData: true,
-    create: (_renderer, drawn) => new PrecursorsLayer(drawn),
+    create: (_renderer, drawn) => new PrecursorRingsLayer(drawn),
   },
   { id: "issues", create: (_renderer, drawn) => new IssuesLayer(drawn) },
   { id: "watchlist", create: (_renderer, drawn) => new WatchlistLayer(drawn) },

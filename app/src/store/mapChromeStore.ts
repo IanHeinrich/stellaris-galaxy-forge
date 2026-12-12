@@ -129,6 +129,8 @@ export interface MapChromeState {
   hiddenInitializers: Set<string>;
   /** Precursor keys the legend has filtered out; `NO_PRECURSOR` hides the grey "no precursor" mark. */
   hiddenPrecursors: Set<string>;
+  /** The precursor the legend shows alone, its region filled and named; null shows them all alike. */
+  soloPrecursor: string | null;
   contextMenu: ContextMenu | null;
   /**
    * The row of the context menu the pointer or the focus came to last, whose pick card alone
@@ -163,6 +165,11 @@ export interface MapChromeState {
   toggleInitializer(key: string): void;
   /** Shows or hides every system whose precursor (or lack of one) is `key`. */
   togglePrecursor(key: string): void;
+  /**
+   * Shows precursor `key`'s region alone, shown again if it was hidden, or every region once it is
+   * already soloed and shown.
+   */
+  toggleSoloPrecursor(key: string): void;
   /** Hides every key in `keys`, or shows them all once every one of them is hidden. */
   toggleInitializers(keys: Iterable<string>): void;
   showAllInitializers(): void;
@@ -299,6 +306,7 @@ export const useMapChromeStore = create<MapChromeState>((set, get) => ({
   sceneLayers: storedSceneLayers(),
   shownKinds: new Set<SpecialKind>(storedShownKinds()),
   hiddenPrecursors: new Set<string>(),
+  soloPrecursor: null,
   laneDensity: storedLaneDensity(),
   laneIslands: LANE_ISLANDS_PREF.read(),
 
@@ -341,6 +349,16 @@ export const useMapChromeStore = create<MapChromeState>((set, get) => ({
     if (hiddenPrecursors.has(key)) hiddenPrecursors.delete(key);
     else hiddenPrecursors.add(key);
     set({ hiddenPrecursors });
+  },
+
+  toggleSoloPrecursor(key) {
+    if (get().soloPrecursor === key && !get().hiddenPrecursors.has(key)) {
+      set({ soloPrecursor: null });
+      return;
+    }
+    const hiddenPrecursors = new Set(get().hiddenPrecursors);
+    hiddenPrecursors.delete(key);
+    set({ soloPrecursor: key, hiddenPrecursors });
   },
 
   toggleInitializers(keys) {
@@ -391,6 +409,7 @@ export const useMapChromeStore = create<MapChromeState>((set, get) => ({
       shownKinds,
       hiddenInitializers: new Set<string>(),
       hiddenPrecursors: new Set<string>(),
+      soloPrecursor: null,
     });
     rememberKinds(shownKinds);
     writePref(PREF_KEYS.layers, {});

@@ -95,4 +95,25 @@ describe("WorkerTerritoryClient", () => {
 
     expect(worker.posted.map((r) => r.kind)).toEqual(["reset", "reset", "apply"]);
   });
+
+  it("sends only the latest regions request queued, and does not send a failed one again", () => {
+    vi.stubGlobal("Worker", FakeWorker);
+    const client = new WorkerTerritoryClient();
+    const worker = FakeWorker.last;
+    for (const epoch of [1, 2, 3]) client.regions([system(1, 0, null)], PARAMS, [[0, [1]]], epoch);
+    expect(worker.posted.map((r) => r.epoch)).toEqual([1]);
+
+    worker.answer({ kind: "regions", epoch: 1, outlines: [] });
+    expect(worker.posted.map((r) => r.epoch)).toEqual([1, 3]);
+    expect(worker.posted[1]).toEqual({
+      kind: "regions",
+      epoch: 3,
+      systems: [system(1, 0, null)],
+      params: PARAMS,
+      groups: [[0, [1]]],
+    });
+
+    worker.fail();
+    expect(worker.posted).toHaveLength(2);
+  });
 });

@@ -69,6 +69,35 @@ describe("currentPrecursors", () => {
     const first = currentPrecursors();
     expect(currentPrecursors()).toBe(first);
   });
+
+  it("stays by identity through an edit that leaves every system's precursors as they were", () => {
+    useGameDataStore.setState({ precursors: PRECURSOR_DEFS });
+    useGalaxyStore.setState({
+      systems: systemsOf(
+        systemNode({ id: 1, flags: dayOneFlags("precursor_1") }),
+        systemNode({ id: 2 }),
+      ),
+    });
+    const first = currentPrecursors();
+
+    useGalaxyStore.setState({
+      systems: systemsOf(
+        systemNode({ id: 1, x: 40, flags: dayOneFlags("precursor_1", "guardian") }),
+        systemNode({ id: 2 }),
+      ),
+    });
+    expect(currentPrecursors()).toBe(first);
+
+    useGalaxyStore.setState({
+      systems: systemsOf(
+        systemNode({ id: 1 }),
+        systemNode({ id: 2, flags: dayOneFlags("precursor_1") }),
+      ),
+    });
+    const moved = currentPrecursors();
+    expect(moved).not.toBe(first);
+    expect(moved.bySystem.get(2)).toEqual(["precursor_1"]);
+  });
 });
 
 describe("subscribePrecursors", () => {
