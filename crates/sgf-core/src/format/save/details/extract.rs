@@ -24,6 +24,7 @@ use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, RawCountry};
 use crate::scan::Index;
+use crate::views::Flag;
 use crate::views::details::{
     ArchaeologySite, FleetSummary, MegastructureSummary, ShipSizeCount, WormholeSummary,
 };
@@ -82,6 +83,8 @@ pub struct RawPlanet {
     pub permanent_modifiers: Vec<String>,
     /// `anomaly`: the category of the anomaly the planet holds.
     pub anomaly: Option<String>,
+    /// The planet's `flags`.
+    pub flags: Vec<Flag>,
     /// `entity_name`: the model the planet is drawn as, in place of its class's.
     pub entity_name: Option<String>,
     /// Its owner's `graphical_culture`.
@@ -336,6 +339,7 @@ fn raw_planet(id: u32, planet: &PlanetFacts, node: &Node, src: &[u8], role: Body
         pops: 0,
         permanent_modifiers: permanent_modifiers(node, src),
         anomaly: planet.anomaly.clone(),
+        flags: read::entity_flags(node, src),
         entity_name: planet.entity_name.clone(),
         culture: None,
         station: planet.station,

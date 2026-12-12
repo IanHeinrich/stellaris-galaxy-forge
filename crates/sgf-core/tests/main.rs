@@ -72,6 +72,7 @@ mod ops_dig_site;
 mod ops_empire_name;
 mod ops_event_target;
 mod ops_flag;
+mod ops_flag_holders;
 mod ops_header;
 mod ops_history;
 mod ops_lane_lengths;

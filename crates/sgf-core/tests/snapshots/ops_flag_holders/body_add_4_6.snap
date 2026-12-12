@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_marker to ZR- 866 #7
+inverse: RemoveFlag { holder: Body { body: 7 }, name: "sgf_marker" }
+
+--- gamestate
++++ gamestate
+@@ -64552,6 +64552,10 @@
+ 			{
+ 			}
+ 			bombardment_damage=0
++			flags=
++			{
++				sgf_marker=62808000
++			}
+ 			entity=0
+ 		}
+ 		8=

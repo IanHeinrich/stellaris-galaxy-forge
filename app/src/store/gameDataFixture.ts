@@ -68,6 +68,7 @@ export const RIHINAR = {
   use_map_color: false,
   flag_icon: null,
   flag_background: null,
+  flags: [],
 };
 
 /** What the armed commands hand back, refreshed by `armGameData` before every test. */

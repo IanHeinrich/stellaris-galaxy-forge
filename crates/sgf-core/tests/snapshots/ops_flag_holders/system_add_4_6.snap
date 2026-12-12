@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag precursor_3 to Haftorang #0
+inverse: RemoveFlag { holder: System { system: 0 }, name: "precursor_3" }
+
+--- gamestate
++++ gamestate
+@@ -18773,6 +18773,7 @@
+ 			AI_system_2=62808000
+ 			precursor_adakkaria=62808000
+ 			resource_region_exotic_gases_rich=62808000
++			precursor_3=62808000
+ 		}
+ 		initializer="ai_system_02"
+ 		inner_radius=169.52

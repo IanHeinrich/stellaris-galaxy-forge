@@ -82,7 +82,7 @@ fn a_system_and_a_country_target_follow_each_other_in_the_order_added() {
     );
     assert_eq!(
         result.entry.description,
-        "Added event target sgf_country for empire 0"
+        "Added event target sgf_country for Test Empire #0"
     );
     let text = String::from_utf8(current(&session)).expect("utf-8");
     let system = text.find("name=\"sgf_system\"").expect("the system's");

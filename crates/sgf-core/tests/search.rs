@@ -352,7 +352,7 @@ fn a_flag_matches_by_its_localised_name() {
             .graph()
             .systems
             .values()
-            .filter(|system| system.flags.iter().any(|f| f == flag))
+            .filter(|system| system.has_flag(flag))
             .map(|system| system.id)
             .collect();
         ids.sort_unstable();

@@ -23,7 +23,7 @@ use crate::cst::{self, Node};
 use crate::emit::coord;
 use crate::keys;
 use crate::ops::OpError;
-use crate::projections::galaxy::{Galaxy, display_name};
+use crate::projections::galaxy::{Galaxy, GalaxyGraph, display_name};
 use crate::projections::geometry::written_angle;
 use crate::projections::name::{NameTemplate, looks_like_key};
 use crate::{number, plural};
@@ -104,20 +104,33 @@ pub(crate) fn check_name_value(value: &str, block: bool) -> Result<(), OpError> 
     } else {
         "a name value"
     };
+    check_value_as(what, value, |named, src| {
+        !block
+            || named.scalar_span().is_none()
+                && !NameTemplate::parse(named, src).key.is_empty()
+                && value.ends_with('}')
+    })
+}
+
+/// Refuse a value, named `what` in the error, given whole unless `key=<value>` reads as one
+/// statement to its end, as [`check_name_value`] checks a name's.
+pub(crate) fn check_value(what: &'static str, value: &str) -> Result<(), OpError> {
+    check_value_as(what, value, |_, _| true)
+}
+
+/// [`check_value`], with `fits` asked of the statement too.
+fn check_value_as(
+    what: &'static str,
+    value: &str,
+    fits: impl Fn(&Node, &[u8]) -> bool,
+) -> Result<(), OpError> {
     if value.trim().is_empty() {
         return Err(OpError::EmptyText { what });
     }
     let text = format!("{}={value}", keys::NAME);
     let src = text.as_bytes();
     let whole = cst::parse(src, 0).is_ok_and(|root| match root.children() {
-        [named] => {
-            named.span().end == src.len()
-                && !open_quote(named, src)
-                && (!block
-                    || named.scalar_span().is_none()
-                        && !NameTemplate::parse(named, src).key.is_empty()
-                        && value.ends_with('}'))
-        }
+        [named] => named.span().end == src.len() && !open_quote(named, src) && fits(named, src),
         _ => false,
     });
     if !whole {
@@ -156,6 +169,34 @@ pub(crate) fn named(galaxy: &Galaxy, system: u32) -> String {
     match galaxy.systems.get(&system) {
         Some(node) => labelled(galaxy, &node.name.key, node.name.literal, system),
         None => format!("system #{system}"),
+    }
+}
+
+/// What a description calls country `country`: its name as the map shows it and its id
+/// ("United Nations of Earth #0"), or "empire #0" when no word of it reads as a name.
+pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> String {
+    let shown = graph
+        .countries
+        .iter()
+        .find(|c| c.id == country)
+        .map(|c| match c.name.literal || !c.name.variables.is_empty() {
+            true => c.name.shown(),
+            false => graph
+                .names
+                .get(&c.name.key)
+                .unwrap_or_else(|| c.name.shown()),
+        })
+        // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only
+        // with the install's text.
+        .filter(|shown| {
+            !shown.is_empty()
+                && !shown.split(' ').any(looks_like_key)
+                && !shown.contains(['%', '$', '[', ']'])
+        })
+        .unwrap_or_default();
+    match shown.is_empty() {
+        true => format!("empire #{country}"),
+        false => format!("{shown} #{country}"),
     }
 }
 

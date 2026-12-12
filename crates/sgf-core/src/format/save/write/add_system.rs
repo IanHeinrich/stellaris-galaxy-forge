@@ -222,7 +222,7 @@ pub(crate) fn system_text(
 pub(crate) fn flag_date(doc: &Document, flags: &[String]) -> Result<String, OpError> {
     match flags.is_empty() {
         true => Ok(String::new()),
-        false => day_one(doc),
+        false => Ok(day_one(doc)),
     }
 }
 

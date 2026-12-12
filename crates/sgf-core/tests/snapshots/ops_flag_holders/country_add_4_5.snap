@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_story to Test Empire #0
+inverse: RemoveFlag { holder: Country { country: 0 }, name: "sgf_story" }
+
+--- gamestate
++++ gamestate
+@@ -417708,6 +417708,7 @@
+ 				flag_days=12156
+ 			}
+ 			energy_storage_1000=62817360
++			sgf_story=62818656
+ 		}
+ 		variables=
+ 		{

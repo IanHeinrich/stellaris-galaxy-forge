@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Removed flag precursor_3 from Dristmak #0
+inverse: AddFlag { holder: System { system: 0 }, name: "precursor_3", value: Some(Plain { date: 62808000 }) }
+
+--- gamestate
++++ gamestate
+@@ -28883,7 +28883,6 @@
+ 		{
+ 			AI_hub=62808000
+ 			AI_system_1=62808000
+-			precursor_3=62808000
+ 			resource_region_volatile_motes_rich=62808000
+ 		}
+ 		initializer="ai_system_01"

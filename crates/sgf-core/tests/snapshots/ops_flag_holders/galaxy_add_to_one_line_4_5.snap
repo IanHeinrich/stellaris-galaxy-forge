@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Added flag sgf_switch to the galaxy
+inverse: RemoveFlag { holder: Galaxy, name: "sgf_switch" }
+--- before
++++ after
+@@ -1140226,7 +1140226,7 @@
+ 	logistics_planet_deficit_costs=1
+ }
+ galaxy_radius=559.4299
+-flags={ }
++flags={ sgf_switch=62818656 }
+ saved_event_target=
+ {
+ 	type=country

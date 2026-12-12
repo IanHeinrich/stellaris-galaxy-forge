@@ -245,7 +245,7 @@ impl Content<'_> {
                 text(s.initializer.clone())
             });
         }
-        for flag in &s.flags {
+        for flag in s.flags.iter().map(|flag| &flag.name) {
             let resolved = (self.resolve)(flag);
             let by_name = resolved.as_deref().and_then(|name| self.rank_text(name));
             let rank = self.rank_key(flag).into_iter().chain(by_name).min();

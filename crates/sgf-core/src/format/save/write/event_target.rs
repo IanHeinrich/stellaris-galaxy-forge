@@ -7,7 +7,7 @@ use crate::format::save::country_statement;
 use crate::format::save::event_targets::{self, EventTarget};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::keys;
-use crate::ops::rules::{Form, check_text, named};
+use crate::ops::rules::{Form, check_text, named, named_country};
 use crate::ops::{Emitted, EventTargetOf, Op, OpError, Plan, Planned, Subject};
 use crate::session::Session;
 
@@ -60,7 +60,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, name: &str) -> Result<Pl
 }
 
 /// What a description calls what `target` names, refused when the save does not hold it.
-fn target_named(s: &Session, target: EventTargetOf) -> Result<String, OpError> {
+pub(crate) fn target_named(s: &Session, target: EventTargetOf) -> Result<String, OpError> {
     match target {
         EventTargetOf::Body { body } => named_planet(s, body),
         EventTargetOf::System { system } => match s.graph.systems.contains_key(&system) {
@@ -69,7 +69,7 @@ fn target_named(s: &Session, target: EventTargetOf) -> Result<String, OpError> {
         },
         EventTargetOf::Country { country } => {
             country_statement(&s.doc, country)?;
-            Ok(format!("empire {country}"))
+            Ok(named_country(&s.graph, country))
         }
     }
 }

@@ -810,6 +810,30 @@ pub enum EventTargetOf {
     Country { country: u32 },
 }
 
+/// Whose `flags` block an [`Op::AddFlag`] or [`Op::RemoveFlag`] writes: the save's global
+/// flags, or a system's, a body's or a country's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum FlagHolder {
+    Galaxy,
+    System { system: u32 },
+    Body { body: u32 },
+    Country { country: u32 },
+}
+
+impl FlagHolder {
+    /// The event target that names the same entity; `None` for the galaxy.
+    pub fn target(self) -> Option<EventTargetOf> {
+        match self {
+            Self::Galaxy => None,
+            Self::System { system } => Some(EventTargetOf::System { system }),
+            Self::Body { body } => Some(EventTargetOf::Body { body }),
+            Self::Country { country } => Some(EventTargetOf::Country { country }),
+        }
+    }
+}
+
 /// One lane's new length in [`Op::SetLaneLengths`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]

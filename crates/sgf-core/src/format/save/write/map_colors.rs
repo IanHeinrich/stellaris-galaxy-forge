@@ -12,7 +12,7 @@ use crate::document::Document;
 use crate::emit::quoted;
 use crate::format::save::write::flag_colors::{FOLLOWS, MAP_BORDER, MAP_FILL, Unreadable};
 use crate::keys;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{BufEdit, MapColorPair, Op, OpError, ParseAt, Plan, Planned};
 use crate::session::Session;
 
@@ -56,12 +56,13 @@ pub(crate) fn plan_set(
         plan_meta(plan, &s.doc, colors)?;
     }
 
+    let named = named_country(&s.graph, country);
     let description = match colors {
         Some(pair) => format!(
-            "Set empire {country}'s map colours to {} and {}",
+            "Set {named}'s map colours to {} and {}",
             pair.border, pair.fill
         ),
-        None => format!("Set empire {country} to use its flag colours on the map"),
+        None => format!("Set {named} to use its flag colours on the map"),
     };
     Ok(Planned {
         description,

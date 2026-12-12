@@ -1,0 +1,25 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
+expression: value
+---
+Removed flag 3_year_owner_change_flag from Alari planet #2
+inverse: AddFlag { holder: Body { body: 2 }, name: "3_year_owner_change_flag", value: Some(Timed { date: 62808000, days: 636 }) }
+
+--- gamestate
++++ gamestate
+@@ -80114,14 +80114,6 @@
+  
+ 				}
+ 			}
+-			flags=
+-			{
+-				3_year_owner_change_flag=
+-				{
+-					flag_date=62808000
+-					flag_days=636
+-				}
+-			}
+ 			entity=1
+ 			deposits=
+ 			{

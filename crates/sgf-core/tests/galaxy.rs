@@ -145,7 +145,7 @@ fn projection_matches_the_measured_facts() {
             empty_initializer += 1;
         }
         for flag in &system.flags {
-            *flag_counts.entry(flag.as_str()).or_default() += 1;
+            *flag_counts.entry(flag.name.as_str()).or_default() += 1;
         }
     }
     assert_eq!(
@@ -214,7 +214,7 @@ fn projection_matches_the_measured_facts() {
     assert_eq!(marauders.len(), 2, "{marauders:?}");
     for id in [12, 13, 76, 435, 520, 574] {
         let system = &g.systems[&id];
-        assert!(system.flags.iter().any(|f| f == "marauder_system"), "{id}");
+        assert!(system.has_flag("marauder_system"), "{id}");
         assert!(
             system.owner.is_some_and(|o| marauders.contains(&o)),
             "system {id} owner {:?}",

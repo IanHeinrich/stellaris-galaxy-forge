@@ -101,7 +101,7 @@ pub(crate) fn spec_of(s: &Session, id: u32, lanes: Vec<u32>) -> Result<SystemSpe
         star,
         planets,
         belts: belts(&s.doc, id)?,
-        flags: system.flags.clone(),
+        flags: system.flag_names(),
         lanes,
     })
 }
@@ -248,9 +248,7 @@ fn spec_flags(doc: &Document, node: &Node, src: &[u8]) -> Vec<String> {
     let Some(flags) = node.find(keys::FLAGS, src) else {
         return Vec::new();
     };
-    let Ok(day_one) = day_one(doc) else {
-        return Vec::new();
-    };
+    let day_one = day_one(doc);
     flags
         .children()
         .iter()

@@ -32,7 +32,7 @@ import {
 import { armStarClasses } from "../../../store/storeFixture";
 import { buttons, shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
-import { arrangement, starType } from "../../../test/builders";
+import { arrangement, dayOneFlags, starType } from "../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { until } from "../../../test/wait";
 
@@ -113,7 +113,7 @@ describe("a save system's overview", () => {
     const flags = Array.from({ length: 21 }, (_, i) => `story_flag_${i}`);
     mockedIpc.getSystem.mockImplementation(async (id) => {
       const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags } };
+      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
     });
     useGameDataStore.setState({
       special: new Map([
@@ -192,7 +192,7 @@ describe("a save system's overview", () => {
     const flags = ["AI_hub", "AI_system_2", "hidden_cutholoid"];
     mockedIpc.getSystem.mockImplementation(async (id) => {
       const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags } };
+      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
     });
     useGameDataStore.setState({
       special: new Map([
@@ -225,7 +225,7 @@ describe("a save system's overview", () => {
     const flags = ["story_flag"];
     mockedIpc.getSystem.mockImplementation(async (id) => {
       const detail = detailOf(id);
-      return { ...detail, system: { ...detail.system, flags } };
+      return { ...detail, system: { ...detail.system, flags: dayOneFlags(...flags) } };
     });
     await open("save");
     await land(details());

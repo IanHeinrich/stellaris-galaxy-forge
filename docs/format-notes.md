@@ -1133,12 +1133,52 @@ for planets or deposits.
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 
+## Flags
+
+- The galaxy, a system, a planet and a country each keep their flags in
+  a `flags` block, and every level writes the same two shapes. A plain
+  flag is `name=<date>`, the hour the flag was set
+  (`precursor_3=62808000` on system 0 of the 4.5 sample). A timed flag
+  is a block, as on planet 2 of the 4.5 sample:
+
+  ```
+  3_year_owner_change_flag=
+  {
+  \tflag_date=62808000
+  \tflag_days=636
+  }
+  ```
+
+- No flag carries a value. Numbers live in `variables`.
+- A script's `name@scope` is saved as the name with the scope's id
+  appended: the 4.5 sample's planet flag `prospected_by16777222=62815104`
+  is `prospected_by@<country 16777222>`.
+- The game keeps a timed flag past its days, and ignores it when a
+  script tests it. A late 3.14 save held 56 of its 161 timed flags past
+  expiry. Neither day-one sample has one yet.
+- `leader_flags` and a country's `policy_flags` are not flags.
+- Where each level's block stands:
+  - The galaxy's is the top-level `flags=` after `galaxy_radius` and
+    before the first `saved_event_target`. It always holds
+    `game_started`.
+  - A system's comes just before `initializer`.
+  - A planet's comes after `bombardment_damage` and any
+    `timed_modifier`, before `planet_modifier` and `entity`.
+  - A country's comes after its `timed_modifier`, or after
+    `default_planet_automation_settings` when it has none, and before
+    `variables` or `trade_conversions`. Country 5 of the 4.6 sample has
+    no flags and no block, so its `timed_modifier` runs straight into
+    `trade_conversions`.
+- A system, planet or country with no flags has no `flags` block. The
+  editor takes a block away with its last flag, but leaves the global
+  block in place even when it is empty.
+
 ## Global flags
 
 - The top-level `flags={ ... }` block holds the galaxy's global flags,
-  one per line. Most are a plain date int, such as
-  `game_started=62808000`, which is always present. A timed flag is a
-  block, `{ flag_date=62808000 flag_days=3156 }`.
+  one per line, in the shapes under "Flags". `game_started=62808000` is
+  always present, and the 4.6 sample holds the timed
+  `asteroid_sighted_pre_ftl_global` with `flag_days=3600`.
 - Event `distar.8000` in `events/distant_stars_events_3.txt` fires only
   from `on_game_start`. It rolls the L-Cluster outcome and sets at most
   one of these:
