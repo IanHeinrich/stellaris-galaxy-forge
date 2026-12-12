@@ -53,8 +53,9 @@ and `spawn_odds = 0`, as the 194 in Gigastructures'
 (`sc_k_super = { class = sc_empty_space spawn_odds = 0 }`). They keep a
 key valid for scripts that name it, and have no star body. A star class
 with `spawn_odds = 0` lists alternatives when it has more `planet`
-entries than any vanilla class: three in 4.5, four from 4.6.2, whose
-Stewart's Resolve (`sc_quaternary_1`) has four stars and is never rolled.
+entries than any vanilla class: three in 4.5.0, four once the game
+added Stewart's Resolve (`sc_quaternary_1`, never rolled), which 4.6.0
+has.
 Gigastructures' Dyson binary and trinary have seven. Mods' classes don't
 change the count, and no vanilla class is read as alternatives. The
 list of such a class is the stars a system of it may have, not one entry

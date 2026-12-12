@@ -135,6 +135,6 @@ fn vanilla_has_no_placeholder_star_class_or_list_of_alternatives() {
     let marked = marked(gd, |c| c.placeholder || c.alternatives);
     assert!(marked.is_empty(), "{marked:?}");
     if let Some(quaternary) = gd.star_classes.get("sc_quaternary_1") {
-        assert_eq!(quaternary.planets.len(), 4, "Stewart's Resolve, from 4.6.2");
+        assert_eq!(quaternary.planets.len(), 4, "Stewart's Resolve");
     }
 }
