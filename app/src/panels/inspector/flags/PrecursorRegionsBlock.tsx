@@ -7,7 +7,7 @@ import {
   type FlagSends,
 } from "../../../store/flagStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
-import { EditBlock, EditRow, ToggleField } from "../../EditField";
+import { EditBlock, ToggleField } from "../../EditField";
 
 /**
  * One checkbox per precursor the galaxy had regions for, named and coloured as on the map, over
@@ -31,36 +31,34 @@ export function PrecursorRegionsBlock({
       {choices.map((choice) => {
         const have = systems.filter((s) => s.flags.some((f) => f.name === choice.key)).length;
         return (
-          <EditRow key={choice.key} label="">
-            <span>
-              <ToggleField
-                label={one ? choice.name : `${choice.name} · ${have} of ${systems.length}`}
-                lead={
-                  <span
-                    className="swatch"
-                    style={{ background: toCss(precursorColor(choice.index)) }}
-                  />
-                }
-                title={
-                  one
-                    ? `Whether this system is in the ${choice.name} region`
-                    : `Whether these systems are in the ${choice.name} region`
-                }
-                checked={have === systems.length}
-                mixed={have > 0 && have < systems.length}
-                onChange={(on) => void setPrecursorRegion(systems, choice, on, sends)}
-              />
-              <button
-                type="button"
-                className="link"
-                title={`Select every system in the ${choice.name} region`}
-                aria-label={`Select the ${choice.name} region`}
-                onClick={() => void selectSystemsWithFlag(choice.key)}
-              >
-                Select region
-              </button>
-            </span>
-          </EditRow>
+          <div key={choice.key} className="edit-wide precursor-region-row">
+            <ToggleField
+              label={one ? choice.name : `${choice.name} · ${have} of ${systems.length}`}
+              lead={
+                <span
+                  className="swatch"
+                  style={{ background: toCss(precursorColor(choice.index)) }}
+                />
+              }
+              title={
+                one
+                  ? `Whether this system is in the ${choice.name} region`
+                  : `Whether these systems are in the ${choice.name} region`
+              }
+              checked={have === systems.length}
+              mixed={have > 0 && have < systems.length}
+              onChange={(on) => void setPrecursorRegion(systems, choice, on, sends)}
+            />
+            <button
+              type="button"
+              className="link"
+              title={`Select every system in the ${choice.name} region`}
+              aria-label={`Select the ${choice.name} region`}
+              onClick={() => void selectSystemsWithFlag(choice.key)}
+            >
+              Select
+            </button>
+          </div>
         );
       })}
     </EditBlock>
