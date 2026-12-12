@@ -199,6 +199,18 @@ pub(crate) mod country {
         before: &[keys::SITUATIONS],
         last: true,
     };
+    /// Inside the country's `events`, after its special projects and before the chains it
+    /// has completed, when it has no `event_chain` to follow.
+    pub(crate) const EVENT_CHAIN: Place = Place {
+        key: keys::EVENT_CHAIN,
+        after: &[keys::NEXT_SPECIAL_PROJECT_ID],
+        before: &[
+            keys::COMPLETED_EVENT_CHAIN,
+            keys::ANOMALIES,
+            keys::SITUATIONS,
+        ],
+        last: true,
+    };
     /// After its `timed_modifier`, else its planet automation settings, and before the
     /// variables, counters and lists the game writes next.
     pub(crate) const FLAGS: Place = Place {
@@ -283,6 +295,26 @@ pub(crate) fn insert_key(
             edit.bytes().insert_before(before, &text);
         }
         (None, None, Some(last)) if place.last => insert_after(edit, last, text),
+        // An empty block written on one line, `events={ }`, opens onto lines of its own.
+        (None, None, None) if place.last && !edit.starts_line(value.end - 1) => {
+            let indent = edit.indent(value.start);
+            let eol = edit.eol(value.start);
+            let mut inner = indent.clone();
+            inner.push(b'\t');
+            let block = [
+                eol,
+                &indent,
+                b"{",
+                eol,
+                &inner,
+                text(&inner).as_bytes(),
+                eol,
+                &indent,
+                b"}",
+            ]
+            .concat();
+            edit.replace_span(value, block);
+        }
         (None, None, None) if place.last => {
             let close = value.end - 1;
             let mut indent = edit.indent(close);

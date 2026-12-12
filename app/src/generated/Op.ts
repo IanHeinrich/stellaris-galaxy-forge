@@ -25,6 +25,9 @@ import type { Parent } from "./Parent";
 import type { PlanetClassRule } from "./PlanetClassRule";
 import type { PlanetFlag } from "./PlanetFlag";
 import type { PlanetLook } from "./PlanetLook";
+import type { PrecursorMarks } from "./PrecursorMarks";
+import type { PrecursorRemoved } from "./PrecursorRemoved";
+import type { PrecursorStart } from "./PrecursorStart";
 import type { RingFlags } from "./RingFlags";
 import type { SpawnScript } from "./SpawnScript";
 import type { StarBody } from "./StarBody";
@@ -55,7 +58,23 @@ at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | {
  * another shape, as it stood. An other value that does not read as one value is
  * refused.
  */
-value?: FlagValue, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
+value?: FlagValue, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddPrecursor", country: number, precursor: string, 
+/**
+ * The precursor's name, for the description only; without it the description names
+ * `precursor`.
+ */
+name?: string, body?: number, start: PrecursorStart, held: PrecursorMarks, 
+/**
+ * What is written in place of the start, each flag with its value and each record
+ * as its text, in the places they stood; filled only by the inverse of
+ * [`Op::RemovePrecursor`], so that undoing it writes back what it took. A record
+ * that is not one `event_chain` block of one of the start's chains is refused.
+ */
+restore?: PrecursorRemoved, } | { "type": "RemovePrecursor", country: number, precursor: string, 
+/**
+ * The precursor's name, for the description only.
+ */
+name?: string, body?: number, start: PrecursorStart, held: PrecursorMarks, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
 /**
  * What the add's construction wrote; filled only by the inverse of
  * [`Op::AddMegastructure`]. Without it, the construction of the add that wrote the

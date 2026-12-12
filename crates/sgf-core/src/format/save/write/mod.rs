@@ -54,6 +54,7 @@ pub(crate) mod planet_modifier;
 pub(crate) mod planet_ring;
 pub(crate) mod planet_size;
 pub(crate) mod pre_ftl;
+pub(crate) mod precursor;
 pub(crate) mod remove_planet;
 pub(crate) mod remove_system;
 pub(crate) mod rename_planet;

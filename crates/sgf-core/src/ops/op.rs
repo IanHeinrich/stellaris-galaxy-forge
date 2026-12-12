@@ -1041,6 +1041,60 @@ pub enum Op {
         holder: FlagHolder,
         name: String,
     },
+    /// The start of precursor `precursor`'s chain for save country `country`, as the
+    /// precursor's intro leaves it when a survey fires it: each of `start.country_flags` on
+    /// the country, dated the save's date, each of `start.global_flags` in the global flags,
+    /// and for each of `start.event_chains` an `event_chain` record in the country's `events`,
+    /// its scope the country alone. `precursor` is the key `common/precursor_civilizations`
+    /// gives it, the star flag of its region. Refused with [`OpError::Unchanged`] when the
+    /// country holds one of the start's flags or chains, begun or completed, or the galaxy one
+    /// of its global flags; when the country holds anything else of `held`
+    /// ([`OpError::HasPrecursor`]); when no system carries the region's flag; and with a
+    /// `body`, since the start places nothing on a planet. The inverse is
+    /// [`Op::RemovePrecursor`]. Save documents only.
+    AddPrecursor {
+        country: u32,
+        precursor: String,
+        /// The precursor's name, for the description only; without it the description names
+        /// `precursor`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        name: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        body: Option<u32>,
+        start: PrecursorStart,
+        #[serde(default)]
+        held: PrecursorMarks,
+        /// What is written in place of the start, each flag with its value and each record
+        /// as its text, in the places they stood; filled only by the inverse of
+        /// [`Op::RemovePrecursor`], so that undoing it writes back what it took. A record
+        /// that is not one `event_chain` block of one of the start's chains is refused.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        restore: Option<PrecursorRemoved>,
+    },
+    /// What [`Op::AddPrecursor`] writes, taken out: the start's country flags and global
+    /// flags, and the country's `event_chain` records of its chains. Refused once the chain
+    /// has gone on: a counter of one of those records above 0, one of the chains completed,
+    /// or one of `start.progress_flags` on the country ([`OpError::PrecursorProgressed`]); with
+    /// [`OpError::Unchanged`] when the country holds none of the start's flags and chains; and
+    /// with a `body`, as the add refuses it. The inverse is the [`Op::AddPrecursor`] that
+    /// writes back what it took, as it stood. Save documents only.
+    RemovePrecursor {
+        country: u32,
+        precursor: String,
+        /// The precursor's name, for the description only.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        name: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        body: Option<u32>,
+        start: PrecursorStart,
+        #[serde(default)]
+        held: PrecursorMarks,
+    },
     /// A new `megastructures` row of type `spec.kind` in save system `system`, written finished:
     /// at the slot past the highest the table has used, at generation 0, with no
     /// `save_on_death`. With an `owner`, the row names it and its `graphical_culture`, and the
@@ -1284,7 +1338,9 @@ impl Op {
             | Self::SetEmpireMapColors { .. }
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
-            | Self::SetSystemHeights { .. } => OpReach::of(SAVE),
+            | Self::SetSystemHeights { .. }
+            | Self::AddPrecursor { .. }
+            | Self::RemovePrecursor { .. } => OpReach::of(SAVE),
             // A body's flags stand on its page, which the details hold.
             Self::AddFlag { holder, .. } | Self::RemoveFlag { holder, .. } => match holder {
                 FlagHolder::Body { .. } => OpReach::of(SAVE).details(InPlace),

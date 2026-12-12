@@ -347,6 +347,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetLGateOutcome: null,
   AddFlag: null,
   RemoveFlag: null,
+  AddPrecursor: null,
+  RemovePrecursor: null,
   SetStarClass: null,
   SetBodySize: null,
   AddBodyModifier: null,

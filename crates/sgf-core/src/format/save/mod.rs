@@ -31,7 +31,7 @@ use crate::format::save::write::{
     bulk, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site, empire_name,
     event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
     move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
-    remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
+    precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
     spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
@@ -215,6 +215,43 @@ impl Format for Save {
                 value,
             } => flags::plan_add(plan, s, *holder, name, value.clone()),
             Op::RemoveFlag { holder, name } => flags::plan_remove(plan, s, *holder, name),
+            Op::AddPrecursor {
+                country,
+                precursor: key,
+                name,
+                body,
+                start,
+                held,
+                restore,
+            } => {
+                let given = precursor::Precursor {
+                    country: *country,
+                    precursor: key,
+                    name: name.as_deref(),
+                    body: *body,
+                    start,
+                    held,
+                };
+                precursor::plan_add(plan, s, &given, restore.as_ref())
+            }
+            Op::RemovePrecursor {
+                country,
+                precursor: key,
+                name,
+                body,
+                start,
+                held,
+            } => {
+                let given = precursor::Precursor {
+                    country: *country,
+                    precursor: key,
+                    name: name.as_deref(),
+                    body: *body,
+                    start,
+                    held,
+                };
+                precursor::plan_remove(plan, s, &given)
+            }
             Op::SetStarClass {
                 system,
                 class,

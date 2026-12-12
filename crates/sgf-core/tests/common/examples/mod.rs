@@ -16,6 +16,7 @@ use super::open;
 
 mod bodies;
 mod galaxy;
+pub mod precursors;
 
 /// One variant's op for each document kind; `None` where that kind refuses the variant.
 pub struct Example {
@@ -92,6 +93,15 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: save_with_added_event_target,
+        }
+    }
+
+    /// A save example that needs [`add_vultaum`] applied to the 4.6 sample in the session.
+    fn added_precursor(op: Op) -> Self {
+        Self {
+            save: Some(op),
+            scenario: None,
+            open_save: precursors::save_4_6_with_added_precursor,
         }
     }
 
@@ -172,7 +182,7 @@ pub fn save_with_added() -> Session {
 }
 
 /// What `cell` holds, which each binary builds once.
-fn held<T>(cell: &'static LazyLock<Mutex<T>>) -> MutexGuard<'static, T> {
+pub(super) fn held<T>(cell: &'static LazyLock<Mutex<T>>) -> MutexGuard<'static, T> {
     cell.lock().unwrap_or_else(|held| held.into_inner())
 }
 
