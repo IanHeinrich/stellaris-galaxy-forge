@@ -69,12 +69,30 @@ pub(crate) fn plan_add(
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
+    let finders = s.doc.anomaly_finders(id);
+    let category = take_off(plan, s, id, &finders)?;
+    Ok(Planned {
+        description: format!("Removed anomaly {category} from {}", named_planet(s, id)?),
+        inverse: Op::AddAnomaly {
+            body: id,
+            category,
+            found_by: Some(finders),
+        },
+    })
+}
+
+/// Take planet `id`'s anomaly off it, and the planet out of the `events.anomalies` of
+/// `finders`; the category it held.
+pub(crate) fn take_off(
+    plan: &mut Plan,
+    s: &Session,
+    id: u32,
+    finders: &[u32],
+) -> Result<String, OpError> {
     let (node, src, system) = planet(s, id)?;
     let category = read::scalar(&node, keys::ANOMALY, src)
         .ok_or(OpError::AnomalyAbsent(id))?
         .to_owned();
-    let finders = s.doc.anomaly_finders(id);
-
     let edit = plan.edit_planet(&s.doc, id, system)?;
     let keys: Vec<Span> = edit
         .entity()?
@@ -84,18 +102,10 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Plann
     for span in keys {
         edit.bytes().remove_lines(span);
     }
-    for &country in &finders {
+    for &country in finders {
         unlist(plan.edit_country(&s.doc, country)?, id)?;
     }
-
-    Ok(Planned {
-        description: format!("Removed anomaly {category} from {}", named_planet(s, id)?),
-        inverse: Op::AddAnomaly {
-            body: id,
-            category,
-            found_by: Some(finders),
-        },
-    })
+    Ok(category)
 }
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x. A star takes an

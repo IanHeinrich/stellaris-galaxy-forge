@@ -95,6 +95,7 @@ mod ops_planet_modifier;
 mod ops_planet_ring;
 mod ops_planet_size;
 mod ops_precursor;
+mod ops_precursor_planet;
 mod ops_prevent;
 mod ops_remove_added_system;
 mod ops_remove_added_system_inverse;

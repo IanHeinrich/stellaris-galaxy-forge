@@ -28,6 +28,9 @@ pub(crate) struct DigSite {
     pub difficulty: i32,
     /// An `excavator_fleet` other than the null id.
     pub excavating: bool,
+    /// A `last_excavator_country` other than the null id, a `last_roll` other than 0 or a
+    /// `completed`: someone has dug it.
+    pub dug: bool,
 }
 
 fn read_site(id: u32, node: &Node, src: &[u8]) -> DigSite {
@@ -46,6 +49,10 @@ fn read_site(id: u32, node: &Node, src: &[u8]) -> DigSite {
             .unwrap_or(0),
         excavating: read::scalar(node, keys::EXCAVATOR_FLEET, src)
             .is_some_and(|fleet| fleet != NULL_ID.to_string()),
+        dug: read::scalar(node, keys::LAST_EXCAVATOR_COUNTRY, src)
+            .is_some_and(|country| country != NULL_ID.to_string())
+            || read::scalar(node, keys::LAST_ROLL, src).is_some_and(|roll| roll != "0")
+            || node.find(keys::COMPLETED, src).is_some(),
     }
 }
 

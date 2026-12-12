@@ -1,8 +1,9 @@
 //! Which precursor an empire of a save holds, judged by the refusals of the ops that give one
-//! and take it back, and which precursors the install's intros can give.
+//! and take it back, which precursors the install's intros can give, and which of those the
+//! galaxy has already given to the one empire it can have.
 
 use serde::{Deserialize, Serialize};
-use sgf_core::ops::OpError;
+use sgf_core::ops::{OpError, PrecursorTaker, precursor_taken};
 use sgf_core::session::Session;
 use ts_rs::TS;
 
@@ -50,6 +51,28 @@ pub struct PrecursorOffer {
     pub refused: Option<PrecursorRefusal>,
 }
 
+/// A precursor only one empire of a galaxy can have, which the galaxy has given.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TakenPrecursor {
+    /// The precursor's region flag, `precursor_zroni_1`.
+    pub key: String,
+    pub by: TakenBy,
+}
+
+/// Who has a precursor only one empire of a galaxy can have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TakenBy {
+    /// The empire holding its intro flag.
+    Given { country: u32 },
+    /// The empire whose origin chose it, which only that empire can be given.
+    Reserved { country: u32 },
+    /// No empire shows it.
+    Unknown,
+}
+
 /// Why a precursor's intro cannot give an empire it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -86,6 +109,23 @@ impl GameData {
                     .as_ref()
                     .map(PrecursorRefusal::from),
                 key: view.key,
+            })
+            .collect()
+    }
+
+    /// Each precursor whose global flag, which keeps it to one empire of a galaxy, the galaxy
+    /// of `session` holds, as `AddPrecursor` refuses it, in definition order.
+    pub fn taken_precursors(&self, session: &Session) -> Vec<TakenPrecursor> {
+        self.precursor_views()
+            .into_iter()
+            .filter_map(|view| {
+                let start = self.precursor_start(&view.key).ok()?;
+                let by = match precursor_taken(session, &start)? {
+                    PrecursorTaker::Given(country) => TakenBy::Given { country },
+                    PrecursorTaker::Reserved(country) => TakenBy::Reserved { country },
+                    PrecursorTaker::Unknown => TakenBy::Unknown,
+                };
+                Some(TakenPrecursor { key: view.key, by })
             })
             .collect()
     }
@@ -146,6 +186,7 @@ impl GameData {
                         &intro.chosen_flags,
                         &intro.progress_flags,
                         &intro.start.event_chains,
+                        &intro.start.progress_chains,
                     ]
                     .iter()
                     .any(|names| names.iter().any(|name| name == mark))

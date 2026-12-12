@@ -1045,13 +1045,24 @@ pub enum Op {
     /// precursor's intro leaves it when a survey fires it: each of `start.country_flags` on
     /// the country, dated the save's date, each of `start.global_flags` in the global flags,
     /// and for each of `start.event_chains` an `event_chain` record in the country's `events`,
-    /// its scope the country alone. `precursor` is the key `common/precursor_civilizations`
-    /// gives it, the star flag of its region. Refused with [`OpError::Unchanged`] when the
-    /// country holds one of the start's flags or chains, begun or completed, or the galaxy one
-    /// of its global flags; when the country holds anything else of `held`
-    /// ([`OpError::HasPrecursor`]); when no system carries the region's flag; and with a
-    /// `body`, since the start places nothing on a planet. The inverse is
-    /// [`Op::RemovePrecursor`]. Save documents only.
+    /// its scope the country alone. What `start.planet` places goes on planet `body`: the dig
+    /// site as [`Op::AddDigSite`] writes one, the deposit as [`Op::AddDeposit`] does, the
+    /// anomaly as [`Op::AddAnomaly`] does, found by the country, with `surveyed_by` naming the
+    /// country when the planet names nobody, the `prevent_anomaly` bit of `binary_flags`, and
+    /// the flags on the planet, its system and the country, a flag named by a scope ending in
+    /// that one's id, all dated the save's date. `precursor` is the key
+    /// `common/precursor_civilizations` gives it, the star flag of its region. Refused with
+    /// [`OpError::Unchanged`] when the country holds one of the start's flags or chains, begun
+    /// or completed, or a holder already has one of the planet's flags; when the country holds
+    /// anything else of `held` ([`OpError::HasPrecursor`]); when the galaxy holds one of the
+    /// start's global flags, which keep the precursor to one empire
+    /// ([`OpError::PrecursorTaken`]); when no system carries the region's flag; without a
+    /// `body` when the start places something ([`OpError::PrecursorNeedsPlanet`]) and with one
+    /// when it places nothing; and as [`Op::AddDigSite`] and [`Op::AddAnomaly`] refuse their
+    /// planet. One of `start.chosen_flags` on the country, a Lost Makers origin's choice of
+    /// this precursor, is not a mark of `held` and lets it past the global flags, as the
+    /// intro's trigger does; while any empire holds one, the global flags are the origin's
+    /// and are not written. The inverse is [`Op::RemovePrecursor`]. Save documents only.
     AddPrecursor {
         country: u32,
         precursor: String,
@@ -1075,12 +1086,18 @@ pub enum Op {
         restore: Option<PrecursorRemoved>,
     },
     /// What [`Op::AddPrecursor`] writes, taken out: the start's country flags and global
-    /// flags, and the country's `event_chain` records of its chains. Refused once the chain
-    /// has gone on: a counter of one of those records above 0, one of the chains completed,
-    /// or one of `start.progress_flags` on the country ([`OpError::PrecursorProgressed`]); with
-    /// [`OpError::Unchanged`] when the country holds none of the start's flags and chains; and
-    /// with a `body`, as the add refuses it. The inverse is the [`Op::AddPrecursor`] that
-    /// writes back what it took, as it stood. Save documents only.
+    /// flags, the country's `event_chain` records of its chains, and what `start.planet`
+    /// placed on planet `body`, or on the planet holding the start's dig site or anomaly when
+    /// `body` is omitted: the site, a deposit of the type, the anomaly, and the flags. Refused
+    /// once the chain has gone on ([`OpError::PrecursorProgressed`]): a counter of one of
+    /// those records above 0, one of the chains or `start.progress_chains` begun or
+    /// completed, one of `start.progress_flags` on the country, the dig site gone, dug, or past
+    /// its first stage or clue, or the anomaly gone. Refused with [`OpError::Unchanged`] when
+    /// the country holds none of the start's flags and chains; with a `body` when the start
+    /// places nothing, as the add refuses it; and without one when the start places only
+    /// flags. The start's global flags stay while an empire holds one of
+    /// `start.chosen_flags`. The inverse is the [`Op::AddPrecursor`] that writes back what it
+    /// took, the country's flags and records as they stood. Save documents only.
     RemovePrecursor {
         country: u32,
         precursor: String,
@@ -1094,6 +1111,13 @@ pub enum Op {
         start: PrecursorStart,
         #[serde(default)]
         held: PrecursorMarks,
+        /// What the add set that the planet and the country lacked, which this puts back as
+        /// it was; filled only by the inverse of [`Op::AddPrecursor`]. Without it,
+        /// `surveyed_by` and `binary_flags` stay and the planet leaves every empire's
+        /// `events.anomalies`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        marked: Option<PrecursorMarked>,
     },
     /// A new `megastructures` row of type `spec.kind` in save system `system`, written finished:
     /// at the slot past the highest the table has used, at generation 0, with no
@@ -1340,7 +1364,7 @@ impl Op {
             | Self::RenameEmpire { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
-            | Self::RemovePrecursor { .. } => OpReach::of(SAVE),
+            | Self::RemovePrecursor { .. } => self.precursor_reach(),
             // A body's flags stand on its page, which the details hold.
             Self::AddFlag { holder, .. } | Self::RemoveFlag { holder, .. } => match holder {
                 FlagHolder::Body { .. } => OpReach::of(SAVE).details(InPlace),
@@ -1446,6 +1470,21 @@ impl Op {
                 .iter()
                 .map(Self::reach)
                 .fold(OpReach::of(Kinds::ALL), OpReach::with),
+        }
+    }
+
+    /// A precursor's start that places something on a planet writes whole entries and stands
+    /// on that planet's page; any other writes only flags and records.
+    fn precursor_reach(&self) -> OpReach {
+        match self {
+            Self::AddPrecursor { start, .. } | Self::RemovePrecursor { start, .. }
+                if !start.planet.is_empty() =>
+            {
+                OpReach::of(SAVE)
+                    .details(DetailsReach::Bodies)
+                    .whole_entries()
+            }
+            _ => OpReach::of(SAVE),
         }
     }
 

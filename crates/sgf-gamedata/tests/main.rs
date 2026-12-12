@@ -68,6 +68,7 @@ mod planet_view_choices;
 mod planet_views;
 mod playset_report;
 mod precursor_intros;
+mod precursor_places;
 mod precursors;
 mod prepare_rows;
 mod prepare_seats;

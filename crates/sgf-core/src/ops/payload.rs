@@ -850,6 +850,118 @@ pub struct PrecursorStart {
     /// The country flags the chain's later events set as it goes on, `vultaum_1`.
     #[serde(default)]
     pub progress_flags: Vec<String>,
+    /// The country flags an origin that picks the precursor before the survey sets,
+    /// `lost_makers_precursor_zroni_1_selected`, which name the empire holding a precursor
+    /// one of its global flags keeps to one empire of the galaxy.
+    #[serde(default)]
+    pub chosen_flags: Vec<String>,
+    /// The event chains the planet's first site or anomaly begins once it is completed.
+    #[serde(default)]
+    pub progress_chains: Vec<String>,
+    /// What the intro places on the planet surveyed, which the op's `body` names.
+    #[serde(default)]
+    pub planet: PrecursorPlanet,
+}
+
+/// What a precursor's intro places on the planet surveyed: a dig site, a deposit, an anomaly
+/// the empire has found, the planet's `prevent_anomaly`, and flags on the planet, its system
+/// and the empire, some named by one of them.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorPlanet {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub dig_site: Option<PrecursorSite>,
+    /// A deposit type, `d_zro_deposit_2`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub deposit: Option<String>,
+    /// An anomaly category, `STORMS_PREC_ONE`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub anomaly: Option<String>,
+    #[serde(default)]
+    pub prevent_anomaly: bool,
+    #[serde(default)]
+    pub flags: Vec<PrecursorFlag>,
+}
+
+impl PrecursorPlanet {
+    /// Whether the intro places nothing on a planet.
+    pub fn is_empty(&self) -> bool {
+        self.dig_site.is_none()
+            && self.deposit.is_none()
+            && self.anomaly.is_none()
+            && !self.prevent_anomaly
+            && self.flags.is_empty()
+    }
+}
+
+/// A dig site an intro creates: its type and its first stage's difficulty.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorSite {
+    pub site_type: String,
+    pub difficulty: i32,
+}
+
+/// A flag an intro sets on the planet surveyed, its system or the empire, its name ending in
+/// the id of `suffix` when the script names it by a scope, `first_zroni_site@root.owner`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorFlag {
+    pub holder: PrecursorScope,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub suffix: Option<PrecursorScope>,
+}
+
+/// What a precursor's intro names: the empire, the planet surveyed or that planet's system.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum PrecursorScope {
+    Country,
+    Planet,
+    System,
+}
+
+/// What [`Op::AddPrecursor`] set on its planet and in the empire's anomalies that they
+/// lacked, for the [`Op::RemovePrecursor`] that is its inverse to put back as it was.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PrecursorMarked {
+    /// `surveyed_by`, naming the empire.
+    pub surveyed: bool,
+    /// The planet in the empire's `events.anomalies`.
+    #[serde(default)]
+    pub listed: bool,
+    /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
+    /// the bit was already set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub prevent_anomaly: Option<BinaryFlagsBefore>,
+}
+
+/// A planet's `binary_flags` as it stood before an edit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum BinaryFlagsBefore {
+    /// The planet wrote none.
+    Absent,
+    Held {
+        value: u32,
+    },
+}
+
+/// A flag of a system or a body, with its value.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct HeldFlag {
+    pub holder: FlagHolder,
+    pub flag: Flag,
 }
 
 /// What shows an empire already has a precursor, any of the install's: the flags and chains
@@ -870,6 +982,9 @@ pub struct PrecursorRemoved {
     pub country_flags: Vec<PlacedFlag>,
     pub global_flags: Vec<Flag>,
     pub event_chains: Vec<PlacedRecord>,
+    /// The flags of the planet and its system, written back after their holder's last.
+    #[serde(default)]
+    pub planet_flags: Vec<HeldFlag>,
 }
 
 /// A country flag with its value, and its place among the block's flags before it went.

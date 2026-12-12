@@ -9,7 +9,7 @@ use sgf_core::views::{EditResult, ErrorKind};
 use sgf_gamedata::empire_precursor::{HeldPrecursor, PrecursorRefusal};
 
 use crate::common;
-use common::{SAMPLE_46, SCENARIO, invoke, opened};
+use common::{SAMPLE_46, SCENARIO, hand_written, invoke, opened};
 
 fn precursors(w: &tauri::WebviewWindow<tauri::test::MockRuntime>) -> EmpirePrecursors {
     invoke(w, "get_empire_precursors", json!({})).expect("empire precursors")
@@ -69,12 +69,15 @@ fn a_precursor_is_given_read_back_and_undone() {
         .find(|offer| offer.key == "precursor_1")
         .expect("the install defines Vultaum");
     assert_eq!(vultaum.refused, None);
-    assert!(
-        read.offers
-            .iter()
-            .any(|offer| offer.refused == Some(PrecursorRefusal::Unwritable)),
-        "{read:?}"
-    );
+    for four in [
+        "precursor_baol_1",
+        "precursor_zroni_1",
+        "precursor_inetian",
+        "precursor_adakkaria",
+    ] {
+        let offer = read.offers.iter().find(|offer| offer.key == four);
+        assert_eq!(offer.map(|offer| offer.refused), Some(None), "{four}");
+    }
 
     let add: Op = invoke(
         &w,
@@ -107,4 +110,43 @@ fn a_precursor_is_given_read_back_and_undone() {
     assert_eq!(precursors(&w).empires[0].held, given);
     invoke::<Value>(&w, "undo", json!({})).expect("undo the add");
     assert_eq!(precursors(&w).empires[0].held, HeldPrecursor::None);
+}
+
+/// An install of one precursor whose intro does what the ops cannot write.
+const UNWRITABLE: [(&str, &str); 3] = [
+    (
+        "common/precursor_civilizations/fx.txt",
+        "precursor_fx = {\n}\n",
+    ),
+    (
+        "common/on_actions/fx.txt",
+        "on_survey_planet = {\n\trandom_events = {\n\t\t6 = fx.1\n\t}\n}\n",
+    ),
+    (
+        "events/fx.txt",
+        "namespace = fx\nship_event = {\n\tid = fx.1\n\tis_triggered_only = yes\n\ttrigger = { solar_system = { has_star_flag = precursor_fx } }\n\timmediate = { owner = { add_modifier = { modifier = fx } } }\n}\n",
+    ),
+];
+
+#[test]
+fn an_intro_the_ops_cannot_write_is_offered_as_unwritable() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let install = hand_written(dir.path(), &UNWRITABLE);
+    let w = opened(SAMPLE_46);
+    invoke::<Value>(
+        &w,
+        "load_game_data",
+        json!({ "installPath": install, "mods": false }),
+    )
+    .unwrap_or_else(|e| panic!("load game data: {}", e.message));
+    let read = precursors(&w);
+    let refused: Vec<_> = read
+        .offers
+        .iter()
+        .map(|offer| (offer.key.as_str(), offer.refused))
+        .collect();
+    assert_eq!(
+        refused,
+        [("precursor_fx", Some(PrecursorRefusal::Unwritable))]
+    );
 }

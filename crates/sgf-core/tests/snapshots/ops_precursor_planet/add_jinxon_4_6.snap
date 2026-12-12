@@ -1,0 +1,47 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the Jinxon precursor to Red Giant Empire #0, on Biham II #62
+inverse: RemovePrecursor { country: 0, precursor: "precursor_inetian", name: Some("Jinxon"), body: Some(62), start: PrecursorStart { country_flags: ["inetian_intro"], global_flags: ["inetian_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_inetian_selected"], progress_chains: ["cs_inetian_chain"], planet: PrecursorPlanet { dig_site: None, deposit: None, anomaly: Some("STORMS_PREC_WM_ONE"), prevent_anomaly: false, flags: [] } }, held: PrecursorMarks { country_flags: ["vultaum_intro", "yuht_intro", "first_league_intro", "irassian_intro", "cybrex_intro", "lost_makers_precursor_1_selected", "lost_makers_precursor_2_selected", "lost_makers_precursor_3_selected", "lost_makers_precursor_4_selected", "lost_makers_precursor_5_selected", "vultaum_2", "irassians_1", "baol_intro", "lost_makers_precursor_baol_1_selected", "zroni_intro", "lost_makers_precursor_zroni_1_selected", "inetian_intro", "lost_makers_precursor_inetian_selected", "adakkaria_intro", "lost_makers_precursor_adakkaria_selected"], event_chains: ["vultaum_chain", "yuht_chain", "first_league_chain", "irassian_chain", "cybrex_chain"] }, marked: Some(PrecursorMarked { surveyed: true, listed: true, prevent_anomaly: None }) }
+
+--- gamestate
++++ gamestate
+@@ -67362,8 +67362,10 @@
+ 			planet_orbitals=
+ 			{
+ 			}
++			anomaly="STORMS_PREC_WM_ONE"
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392706,6 +392708,10 @@
+ 		}
+ 		events=
+ 		{
++			anomalies=
++			{
++				62 
++			}
+ 		}
+ 		terra_incognita=
+ 		{
+@@ -393023,6 +393029,7 @@
+ 			preferred_defense_armor=62808000
+ 			preferred_starbase_defense_armor=62808000
+ 			preferred_platform_defense_armor=62808000
++			inetian_intro=62808000
+ 		}
+ 		variables=
+ 		{
+@@ -788755,6 +788762,7 @@
+ 		flag_days=3600
+ 	}
+ 	dragon_season=62808000
++	inetian_started=62808000
+ }
+ saved_event_target=
+ {

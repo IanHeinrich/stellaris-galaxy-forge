@@ -292,7 +292,7 @@ fn checked(
 
 /// The edit of the statement holding `holder`'s flags: the save's `flags` section for the
 /// galaxy, else the holder's entity.
-fn holder_edit<'p>(
+pub(crate) fn holder_edit<'p>(
     plan: &'p mut Plan,
     s: &Session,
     holder: FlagHolder,

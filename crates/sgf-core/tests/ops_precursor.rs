@@ -69,6 +69,7 @@ fn cybrex(add: bool) -> Op {
             body: None,
             start,
             held,
+            marked: None,
         },
     }
 }

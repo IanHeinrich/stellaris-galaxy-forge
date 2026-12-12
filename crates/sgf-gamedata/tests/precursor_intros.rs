@@ -53,7 +53,7 @@ fn install(events: &str) -> (tempfile::TempDir, GameData) {
 /// An intro in the shape of the base game's Vultaum intro, `precursor.1`, for `name` on the
 /// region `flag`, with `option` in its option and `after` in its `after`; then an event of
 /// its chain whose progress flag does not share the intro flag's stem, and an event that one
-/// fires.
+/// fires, whose flag marks no progress.
 fn intro(id: &str, flag: &str, name: &str, option: &str, after: &str) -> String {
     format!(
         r#"ship_event = {{
@@ -153,7 +153,9 @@ fn vultaum() -> PrecursorStart {
         country_flags: vec!["vultaum_intro".to_owned()],
         global_flags: Vec::new(),
         event_chains: vec!["vultaum_chain".to_owned()],
-        progress_flags: vec!["vultaums_1".to_owned(), "vultaum_world_found".to_owned()],
+        progress_flags: vec!["vultaums_1".to_owned()],
+        chosen_flags: vec!["lost_makers_precursor_1_selected".to_owned()],
+        ..PrecursorStart::default()
     }
 }
 
@@ -189,7 +191,6 @@ fn the_intro_writes_its_flags_and_chain_and_leaves_out_what_it_grants_and_delays
             format!("{name}_intro"),
             format!("lost_makers_precursor_{n}_selected"),
             format!("{name}s_1"),
-            format!("{name}_world_found"),
         ]
     };
     assert_eq!(
@@ -226,8 +227,8 @@ fn the_ops_carry_the_start_the_marks_and_the_name_the_legend_shows() {
 #[test]
 fn an_effect_the_replay_does_not_know_refuses_the_start_and_is_named() {
     let (_dir, gd) = install(&events(
-        "owner = { add_modifier = { modifier = sgf_boon days = 360 } }\n\t\tif = { limit = { always = yes } owner = { set_country_flag = sgf_maybe } }\n\t\tfrom = { add_deposit = d_sgf }\n\t\towner = { country_event = { id = fx.600 } }",
-        "owner = { add_opinion_modifier = { who = root modifier = sgf } set_country_flag = sgf_seen_@from }",
+        "owner = { add_modifier = { modifier = sgf_boon days = 360 } }\n\t\tif = { limit = { always = yes } owner = { set_country_flag = sgf_maybe } }\n\t\towner = { add_deposit = d_sgf }\n\t\towner = { country_event = { id = fx.600 } }",
+        "owner = { add_opinion_modifier = { who = root modifier = sgf } set_country_flag = sgf_seen_@fromfrom }",
     ));
     let refused = IntroError::Unknown {
         precursor: "precursor_1".to_owned(),
@@ -235,10 +236,10 @@ fn an_effect_the_replay_does_not_know_refuses_the_start_and_is_named() {
         effects: [
             "add_modifier",
             "set_country_flag sgf_maybe behind a condition",
-            "add_deposit",
+            "add_deposit on the empire",
             "country_event fx.600",
             "add_opinion_modifier",
-            "set_country_flag sgf_seen_@from, named by its scope",
+            "set_country_flag sgf_seen_@fromfrom, named by its scope",
         ]
         .map(str::to_owned)
         .to_vec(),
@@ -247,7 +248,7 @@ fn an_effect_the_replay_does_not_know_refuses_the_start_and_is_named() {
     assert_eq!(gd.add_precursor(0, "precursor_1"), Err(refused.clone()));
     assert_eq!(
         refused.to_string(),
-        "fx.1, the intro of precursor_1, does what Galaxy Forge can't write: add_modifier, set_country_flag sgf_maybe behind a condition, add_deposit, country_event fx.600, add_opinion_modifier, set_country_flag sgf_seen_@from, named by its scope"
+        "fx.1, the intro of precursor_1, does what Galaxy Forge can't write: add_modifier, set_country_flag sgf_maybe behind a condition, add_deposit on the empire, country_event fx.600, add_opinion_modifier, set_country_flag sgf_seen_@fromfrom, named by its scope"
     );
     assert!(gd.precursor_start("precursor_2").is_ok());
 }

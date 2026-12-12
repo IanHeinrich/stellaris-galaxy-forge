@@ -4,22 +4,29 @@
 //! A precursor's intro is the event `on_survey_planet` may fire whose trigger tests the
 //! precursor's region flag. Its `immediate` block, its first option and its `after` block are
 //! replayed, through the scripted effects they call: the country flags it sets on the owner,
-//! the global flags it sets and the event chains it begins are written. The resources it
-//! grants ([`GRANTS`]), the events it fires delayed, and what it does to the surveying ship or
-//! the planet surveyed are known and left out, and so is a branch behind a `limit` the
-//! intro's own trigger pairs with a country flag, which no empire the op takes holds.
-//! Anything else, and anything it would write only behind another condition, is listed as
-//! unknown, and the start is then refused rather than written in part.
+//! the global flags it sets and the event chains it begins are written, and so is what it
+//! places on the planet surveyed: a dig site, a deposit, an anomaly found by the owner, the
+//! planet's `prevent_anomaly`, and flags on the planet, its system and the owner, a flag named
+//! by one of those scopes ending in its id. The resources it grants ([`GRANTS`]), the events
+//! it fires delayed, and anything else it does to the surveying ship or the planet surveyed
+//! are known and left out, and so is a branch behind a `limit` the intro's own trigger pairs
+//! with a country flag, which no empire the op takes holds. An anomaly's `on_spawn` is not
+//! followed: the game does not run it for an anomaly an event adds. Anything else, and
+//! anything it would write only behind another condition, is listed as unknown, and the start
+//! is then refused rather than written in part.
 //!
-//! A chain's progress is read from the events that name it as their `event_chain`, and the
-//! events those fire: each country flag they set.
+//! A chain's progress is read from the events that name it as their `event_chain`: each
+//! country flag they set. The events the planet's dig site fires as
+//! its stages finish, and those its anomaly fires on success, add the chains they begin and
+//! the country flags they set.
 
-use std::borrow::Cow;
 use std::fmt;
 use std::sync::Arc;
 
 use sgf_core::cst::Node;
-use sgf_core::ops::{Op, PrecursorMarks, PrecursorStart};
+use sgf_core::ops::{
+    Op, PrecursorFlag, PrecursorMarks, PrecursorScope, PrecursorSite, PrecursorStart,
+};
 
 use crate::GameData;
 use crate::install::script::{Names, Variables};
@@ -29,9 +36,9 @@ use crate::scripts::ScriptIndex;
 /// The on_action whose `random_events` hold the intros.
 pub const SURVEY_ON_ACTION: &str = "on_survey_planet";
 
-/// The engine's effects that grant resources, artifacts among them, which the start leaves
-/// out on purpose.
-pub const GRANTS: [&str; 1] = ["add_resource"];
+/// The engine's effects that grant resources, artifacts and research among them, which the
+/// start leaves out on purpose.
+pub const GRANTS: [&str; 2] = ["add_resource", "add_monthly_resource_mult"];
 
 /// The fields of a fired event that delay it.
 const DELAYS: [&str; 2] = ["days", "random_days"];
@@ -61,16 +68,6 @@ const OPTION_FIELDS: [&str; 11] = [
     "response_text",
     "is_dialog_only",
     "default_hide_option",
-];
-
-/// Effects that place something on the planet surveyed, which no start the op takes can
-/// carry yet.
-const PLACES: [&str; 5] = [
-    "create_archaeological_site",
-    "add_anomaly",
-    "add_deposit",
-    "set_planet_flag",
-    "set_star_flag",
 ];
 
 /// One precursor's intro, replayed.
@@ -139,13 +136,11 @@ impl GameData {
     /// The intro of precursor `precursor`, by its region flag, replayed.
     pub fn precursor_intro(&self, precursor: &str) -> Result<IntroReplay, IntroError> {
         let event = intro_event(&self.scripts, precursor)?;
-        Ok(
-            replay(&self.scripts, &self.variables, &event).unwrap_or(IntroReplay {
-                unknown: vec![format!("{event}, which cannot be read")],
-                event,
-                ..IntroReplay::default()
-            }),
-        )
+        Ok(replay(self, &event).unwrap_or(IntroReplay {
+            unknown: vec![format!("{event}, which cannot be read")],
+            event,
+            ..IntroReplay::default()
+        }))
     }
 
     /// What precursor `precursor`'s intro leaves on an empire, with the flags its chain's
@@ -161,6 +156,7 @@ impl GameData {
         }
         Ok(PrecursorStart {
             progress_flags: intro.progress_flags,
+            chosen_flags: intro.chosen_flags,
             ..intro.start
         })
     }
@@ -183,7 +179,8 @@ impl GameData {
             for flag in flags {
                 once(&mut marks.country_flags, flag);
             }
-            for chain in intro.start.event_chains {
+            let chains = intro.start.event_chains.into_iter();
+            for chain in chains.chain(intro.start.progress_chains) {
                 once(&mut marks.event_chains, chain);
             }
         }
@@ -192,11 +189,22 @@ impl GameData {
 
     /// [`Op::AddPrecursor`] giving country `country` precursor `precursor`.
     pub fn add_precursor(&self, country: u32, precursor: &str) -> Result<Op, IntroError> {
+        self.add_precursor_on(country, precursor, None)
+    }
+
+    /// [`Op::AddPrecursor`] giving country `country` precursor `precursor`, what its intro
+    /// places on a planet going on planet `body`.
+    pub fn add_precursor_on(
+        &self,
+        country: u32,
+        precursor: &str,
+        body: Option<u32>,
+    ) -> Result<Op, IntroError> {
         Ok(Op::AddPrecursor {
             country,
             precursor: precursor.to_owned(),
             name: self.precursor_name(precursor),
-            body: None,
+            body,
             start: self.precursor_start(precursor)?,
             held: self.precursor_marks(),
             restore: None,
@@ -212,6 +220,7 @@ impl GameData {
             body: None,
             start: self.precursor_start(precursor)?,
             held: self.precursor_marks(),
+            marked: None,
         })
     }
 
@@ -245,7 +254,8 @@ fn intro_event(scripts: &ScriptIndex, precursor: &str) -> Result<String, IntroEr
 }
 
 /// Event `id` replayed; `None` when its file cannot be read.
-fn replay(scripts: &ScriptIndex, globals: &Arc<Variables>, id: &str) -> Option<IntroReplay> {
+fn replay(gd: &GameData, id: &str) -> Option<IntroReplay> {
+    let (scripts, globals) = (&gd.scripts, &gd.variables);
     let found = scripts.event(id)?;
     let parsed = scripts.parsed(&found.file)?;
     let event = parsed.at(found.offset)?;
@@ -260,6 +270,7 @@ fn replay(scripts: &ScriptIndex, globals: &Arc<Variables>, id: &str) -> Option<I
     };
     let trigger = event.find("trigger", src);
     let mut reader = Reader {
+        gd,
         scripts,
         out: IntroReplay {
             event: id.to_owned(),
@@ -272,6 +283,7 @@ fn replay(scripts: &ScriptIndex, globals: &Arc<Variables>, id: &str) -> Option<I
     let at = At {
         scope: scope.clone(),
         root: scope,
+        prev: None,
         conditional: false,
     };
     for block in EFFECT_BLOCKS {
@@ -283,14 +295,46 @@ fn replay(scripts: &ScriptIndex, globals: &Arc<Variables>, id: &str) -> Option<I
         reader.out.chosen_flags = asked_flags(&script, trigger);
     }
     let mut out = reader.out;
-    for chain in &out.start.event_chains {
-        for flag in progress_flags(scripts, globals, chain, id) {
-            if !out.start.country_flags.contains(&flag) {
-                once(&mut out.progress_flags, flag);
+    let mut flags = Vec::new();
+    for event in followed(gd, &out.start) {
+        let mut chains = Vec::new();
+        set_flags(scripts, globals, &event, &mut flags, &mut chains);
+        for chain in chains {
+            if !out.start.event_chains.contains(&chain) {
+                once(&mut out.start.progress_chains, chain);
             }
         }
     }
+    let chains = out
+        .start
+        .event_chains
+        .iter()
+        .chain(&out.start.progress_chains);
+    for chain in chains {
+        flags.extend(progress_flags(scripts, globals, chain, id));
+    }
+    for flag in flags {
+        if !out.start.country_flags.contains(&flag) {
+            once(&mut out.progress_flags, flag);
+        }
+    }
     Some(out)
+}
+
+/// The events the start's dig site fires as its stages finish and those its anomaly fires
+/// on success.
+fn followed(gd: &GameData, start: &PrecursorStart) -> Vec<String> {
+    let site = start.planet.dig_site.as_ref();
+    let stages = site
+        .and_then(|site| gd.dig_site_types.get(&site.site_type))
+        .map(|def| def.stage_events.clone());
+    let success = start
+        .planet
+        .anomaly
+        .as_ref()
+        .and_then(|category| gd.anomaly_categories.get(category))
+        .map(|def| def.on_success.clone());
+    stages.into_iter().chain(success).flatten().collect()
 }
 
 /// The country flags a trigger asks for, outside its `NOT` and `NOR` blocks.
@@ -342,7 +386,8 @@ fn squeezed(node: &Node, src: &[u8]) -> String {
 }
 
 /// Each plain country flag the events naming `chain` as their `event_chain` set, the intro
-/// `intro` left out, and the events they fire, one step on.
+/// `intro` left out. The events they fire are not followed: those are shared by other
+/// chains and set flags that mark no precursor.
 fn progress_flags(
     scripts: &ScriptIndex,
     globals: &Arc<Variables>,
@@ -350,28 +395,22 @@ fn progress_flags(
     intro: &str,
 ) -> Vec<String> {
     let mut flags = Vec::new();
-    let mut fired = Vec::new();
     for id in scripts.events_in_chain(chain) {
         if id != intro {
-            set_flags(scripts, globals, id, &mut flags, &mut fired);
-        }
-    }
-    for id in fired.clone() {
-        if id != intro {
-            set_flags(scripts, globals, &id, &mut flags, &mut Vec::new());
+            set_flags(scripts, globals, id, &mut flags, &mut Vec::new());
         }
     }
     flags
 }
 
-/// Add to `flags` each plain country flag event `id`'s effects set, and to `fired` each event
-/// they fire.
+/// Add to `flags` each plain country flag event `id`'s effects set, and to `chains` each
+/// event chain they begin, leaving out the events they fire.
 fn set_flags(
     scripts: &ScriptIndex,
     globals: &Arc<Variables>,
     id: &str,
     flags: &mut Vec<String>,
-    fired: &mut Vec<String>,
+    chains: &mut Vec<String>,
 ) {
     let Some(found) = scripts.event(id) else {
         return;
@@ -398,18 +437,14 @@ fn set_flags(
                         }
                         Scan::Skip
                     }
-                    "limit" | "trigger" => Scan::Skip,
-                    key if EVENT_KEYS.contains(&key) => {
-                        let id = statement
-                            .node
-                            .find("id", script.src())
-                            .and_then(|id| script.value(id))
-                            .or_else(|| statement.value.map(Cow::Borrowed));
-                        if let Some(id) = id {
-                            once(fired, id.into_owned());
+                    "begin_event_chain" => {
+                        if let Some(chain) = script.field(statement.node, "event_chain") {
+                            once(chains, chain.trim_matches('"').to_owned());
                         }
                         Scan::Skip
                     }
+                    "limit" | "trigger" => Scan::Skip,
+                    key if EVENT_KEYS.contains(&key) => Scan::Skip,
                     _ => Scan::Enter,
                 },
             );
@@ -443,11 +478,26 @@ enum Scope {
     Other(String),
 }
 
+impl Scope {
+    /// The scope as a refusal names it.
+    fn said(&self) -> &str {
+        match self {
+            Self::Ship => "the surveying ship",
+            Self::Planet => "the planet surveyed",
+            Self::Country => "the empire",
+            Self::System => "the planet's system",
+            Self::Other(key) => key,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 struct At {
     scope: Scope,
     /// The event's own scope.
     root: Scope,
+    /// The scope the block was entered from, `None` at the event's own.
+    prev: Option<Box<Scope>>,
     /// What stands here runs only when a condition the replay cannot judge holds.
     conditional: bool,
 }
@@ -462,6 +512,10 @@ impl At {
             scope = match (link, &scope) {
                 ("this", _) if i == 0 => scope,
                 ("root", _) if i == 0 => self.root.clone(),
+                ("prev", _) if i == 0 => match &self.prev {
+                    Some(prev) => (**prev).clone(),
+                    None => Scope::Other(key.to_owned()),
+                },
                 ("from", _) if i == 0 && self.root == Scope::Ship => Scope::Planet,
                 ("owner" | "controller", Scope::Ship | Scope::Planet | Scope::Country) => {
                     Scope::Country
@@ -479,13 +533,26 @@ impl At {
 
     fn entering(&self, scope: Scope) -> Self {
         Self {
+            prev: Some(Box::new(self.scope.clone())),
             scope,
             ..self.clone()
+        }
+    }
+
+    /// What the start calls the scope `key` leads to, when it is the owner, the planet
+    /// surveyed or its system.
+    fn named(&self, key: &str) -> Option<PrecursorScope> {
+        match self.scope_of(key)? {
+            Scope::Country => Some(PrecursorScope::Country),
+            Scope::Planet => Some(PrecursorScope::Planet),
+            Scope::System => Some(PrecursorScope::System),
+            Scope::Ship | Scope::Other(_) => None,
         }
     }
 }
 
 struct Reader<'a> {
+    gd: &'a GameData,
     scripts: &'a ScriptIndex,
     out: IntroReplay,
     /// The `limit`s no owner the op takes meets, as [`paired_limits`] reads them.
@@ -511,6 +578,121 @@ impl Reader<'_> {
             true => self.unknown(at, what),
             false => write(&mut self.out.start),
         }
+    }
+
+    /// A flag set on the owner, the planet surveyed or its system by `key`, its name ending
+    /// in the id of the scope that follows its `@`.
+    fn flag(&mut self, at: &At, key: &str, value: Option<String>) {
+        let holder = match (key, &at.scope) {
+            ("set_country_flag", Scope::Country) => PrecursorScope::Country,
+            ("set_planet_flag", Scope::Planet) => PrecursorScope::Planet,
+            ("set_star_flag", Scope::System) => PrecursorScope::System,
+            _ => return self.unknown(at, &format!("{key} on {}", at.scope.said())),
+        };
+        let Some(flag) = value else {
+            return self.unknown(at, &format!("{key} with no plain flag"));
+        };
+        let (name, suffix) = match flag.split_once('@') {
+            Some((stem, scope)) if !stem.contains(['$', '[']) => match at.named(scope) {
+                Some(scope) => (stem.to_owned(), Some(scope)),
+                None => return self.unknown(at, &format!("{key} {flag}, named by its scope")),
+            },
+            None if !named_by_scope(&flag) => (flag.clone(), None),
+            _ => return self.unknown(at, &format!("{key} {flag}, named by its scope")),
+        };
+        let placed = PrecursorFlag {
+            holder,
+            name,
+            suffix,
+        };
+        self.written(at, &format!("{key} {flag}"), |start| {
+            if !start.planet.flags.contains(&placed) {
+                start.planet.flags.push(placed);
+            }
+        });
+    }
+
+    /// A dig site, a deposit, an anomaly or `prevent_anomaly` the intro places on the planet
+    /// surveyed, each once.
+    fn place(
+        &mut self,
+        script: &Script<'_>,
+        at: &At,
+        key: &str,
+        value: Option<String>,
+        node: &Node,
+    ) {
+        if at.scope != Scope::Planet {
+            return self.unknown(at, &format!("{key} on {}", at.scope.said()));
+        }
+        let unknown = match key {
+            "create_archaeological_site" => self.dig_site(at, key, value, script, node),
+            "add_deposit" => match value {
+                _ if self.out.start.planet.deposit.is_some() => Some(format!("a second {key}")),
+                Some(kind) => {
+                    let what = format!("{key} {kind}");
+                    self.written(at, &what, |start| start.planet.deposit = Some(kind));
+                    None
+                }
+                None => Some(format!("{key} with no plain deposit")),
+            },
+            "add_anomaly" => {
+                let category = script.field(node, "category");
+                let found = script
+                    .field(node, "target")
+                    .and_then(|target| at.named(&target));
+                match (category, found) {
+                    _ if self.out.start.planet.anomaly.is_some() => Some(format!("a second {key}")),
+                    (Some(category), Some(PrecursorScope::Country)) => {
+                        let what = format!("{key} {category}");
+                        self.written(at, &what, |start| start.planet.anomaly = Some(category));
+                        None
+                    }
+                    (Some(category), _) => Some(format!("{key} {category} for no empire")),
+                    (None, _) => Some(format!("{key} with no category")),
+                }
+            }
+            _ => match value.as_deref() {
+                Some("yes") => {
+                    self.written(at, key, |start| start.planet.prevent_anomaly = true);
+                    None
+                }
+                _ => Some(key.to_owned()),
+            },
+        };
+        if let Some(unknown) = unknown {
+            self.unknown(at, &unknown);
+        }
+    }
+
+    /// The dig site `create_archaeological_site` creates, by its type, starting at its first
+    /// stage's difficulty; what the replay cannot write of it.
+    fn dig_site(
+        &mut self,
+        at: &At,
+        key: &str,
+        value: Option<String>,
+        script: &Script<'_>,
+        node: &Node,
+    ) -> Option<String> {
+        if self.out.start.planet.dig_site.is_some() {
+            return Some(format!("a second {key}"));
+        }
+        let Some(site_type) = value.or_else(|| script.field(node, "type")) else {
+            return Some(format!("{key} with no site type"));
+        };
+        let Some(difficulty) = self.gd.dig_site_start(&site_type) else {
+            return Some(format!(
+                "{key} {site_type}, a site type with no stage to start at"
+            ));
+        };
+        let what = format!("{key} {site_type}");
+        let site = PrecursorSite {
+            site_type,
+            difficulty,
+        };
+        self.written(at, &what, |start| start.planet.dig_site = Some(site));
+        None
     }
 
     fn event(&mut self, script: &Script<'_>, at: &At, key: &str, node: &Node) {
@@ -588,11 +770,16 @@ impl Visitor for Reader<'_> {
             _ if key.parse::<f64>().is_ok() => {
                 walk::block(self, script, at, node);
             }
-            "set_global_flag" | "set_country_flag"
-                if value.as_deref().is_some_and(named_by_scope) =>
-            {
+            "set_global_flag" if value.as_deref().is_some_and(named_by_scope) => {
                 let flag = value.unwrap_or_default();
                 self.unknown(at, &format!("{key} {flag}, named by its scope"));
+            }
+            "set_country_flag" if value.as_deref().is_some_and(named_by_scope) => {
+                self.flag(at, key, value);
+            }
+            "set_planet_flag" | "set_star_flag" => self.flag(at, key, value),
+            "create_archaeological_site" | "add_deposit" | "add_anomaly" | "prevent_anomaly" => {
+                self.place(script, at, key, value, node);
             }
             "set_global_flag" => match value {
                 Some(flag) => self.written(at, &format!("set_global_flag {flag}"), |start| {
@@ -619,7 +806,6 @@ impl Visitor for Reader<'_> {
             }
             _ if GRANTS.contains(&key) => self.skip(key.to_owned()),
             _ if EVENT_KEYS.contains(&key) => self.event(script, at, key, node),
-            _ if PLACES.contains(&key) => self.unknown(at, key),
             _ => {
                 if let Some(scope) = at.scope_of(key) {
                     if node.scalar_span().is_none() {
