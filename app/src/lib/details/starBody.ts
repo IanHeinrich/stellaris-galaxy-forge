@@ -34,13 +34,18 @@ function isOrdinaryStarBody(planetClass: string): boolean {
 }
 
 /**
- * Star names joined by " + ", a name that repeats written once with its count, in the order of
- * first appearance: "Class F Star ×3 + Class G Star".
+ * Star names joined by " + " in their order, a run of one name written once with its count:
+ * "Class F Star ×3 + Class G Star". A name that comes back after another stays apart, since
+ * the order is the order of the stars.
  */
 export function joinStarNames(names: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
-  return [...counts].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(" + ");
+  const runs: [string, number][] = [];
+  for (const name of names) {
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last[0] === name) last[1] += 1;
+    else runs.push([name, 1]);
+  }
+  return runs.map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(" + ");
 }
 
 /** The group a star body's class sits in on a picker. */

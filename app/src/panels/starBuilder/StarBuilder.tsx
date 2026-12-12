@@ -63,10 +63,11 @@ function GameSets({
   const chips = sets
     .map((view) => ({
       view,
+      order: view.planet_keys.map(short).join(" + "),
       text: joinStarNames(view.planet_keys.map(short)),
       full: joinStarNames(view.planet_keys.map((key) => starTypeName(starTypes, key))),
     }))
-    .sort((a, b) => a.text.localeCompare(b.text));
+    .sort((a, b) => a.order.localeCompare(b.order));
   if (!shown) {
     return (
       <div className="sb-sets sb-sets-held" aria-hidden="true">

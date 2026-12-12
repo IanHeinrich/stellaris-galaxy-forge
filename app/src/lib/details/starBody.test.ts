@@ -167,12 +167,12 @@ describe("starCount", () => {
 });
 
 describe("joinStarNames", () => {
-  it("writes a repeated name once with its count, in the order of first appearance", () => {
+  it("writes a run of one name once with its count, keeping the stars' order", () => {
     expect(joinStarNames(["Class F Star", "Class F Star", "Class F Star", "Class G Star"])).toBe(
       "Class F Star ×3 + Class G Star",
     );
     expect(joinStarNames(["Class G Star", "Class F Star", "Class G Star"])).toBe(
-      "Class G Star ×2 + Class F Star",
+      "Class G Star + Class F Star + Class G Star",
     );
     expect(joinStarNames(["Class F Star", "Class F Star", "Class F Star"])).toBe("Class F Star ×3");
   });

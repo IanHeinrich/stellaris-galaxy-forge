@@ -1,7 +1,8 @@
 ### Changed
 
-- Star lists write a repeated star once with a count, such as
-  "Class F Star ×3 + Class G Star" for Stewart's Resolve.
+- The Inspector, the star picker and the star builder show the same star
+  in a row as one name with a count, such as "Class F Star ×3 + Class G
+  Star" for Stewart's Resolve.
 
 ### Fixed
 

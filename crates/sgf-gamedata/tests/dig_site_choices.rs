@@ -1,5 +1,5 @@
 //! The dig site types a planet's page knows: on a hand-written install, what each reads of its
-//! stages, weight and description and which the picker leaves out, and on the real one, how many
+//! stages, weight and description and which the picker leaves out, and on the real one, which
 //! it offers and what one says.
 
 use crate::common;
