@@ -28,7 +28,7 @@ function RegionChoices({
   const setFlag = useToolStore((s) => s.setFlagName);
   if (choices.length === 0) return null;
   return (
-    <div className="segmented" role="radiogroup" aria-label="Precursor regions">
+    <div className="segmented flag-choices" role="radiogroup" aria-label="Precursor regions">
       {choices.map((choice) => (
         <button
           key={choice.key}
