@@ -20,14 +20,14 @@ Remove a deposit with the ✕ on its row. To add one, click Add deposit
 under the deposits. It lists every deposit type except blockers, which
 have a list of their own. The ones the game places on that body come
 first, under "Usual for this planet". Type to search by name, resource
-or category, or pick a category chip. Special holds the deposits only
+or category, or pick a category button. Special holds the deposits only
 events place. Orbital deposits of one resource, such as +1 to +10
 Energy, share a row: click an amount to add that one.
 
 ![The Add deposit list open, with its search box, category chips and the deposits usual for this planet](../images/system/deposit-picker.png)
 
 Add blocker, under the Blockers heading, works the same way for
-blockers. Its chips pick the blockers a tech clears, the ones that need
+blockers. Its buttons pick the blockers a tech clears, the ones that need
 no tech or can't be cleared, and Special for blockers that do more than
 take away districts. The heading shows even when the body has none.
 
@@ -64,7 +64,7 @@ In a Stellaris 4.x save, the Modifiers section lists a planet's
 features and timed modifiers, each with what it changes and how many
 days are left. Remove one with the ✕ on its row. Add modifier, under
 the list, lists the modifiers that act on a planet, its pops or its
-jobs. Search by name or effect, or pick a chip: Features, Terraforming,
+jobs. Search by name or effect, or pick a button: Features, Terraforming,
 Positive, Negative or Other. Pick Permanent or a number of days before
 you click Add. A timed modifier ends in game after that many days.
 Adding or removing a timed modifier does what the console's
@@ -100,8 +100,8 @@ Where the class the planet rolls decides the odds, there are no bars.
 When the initializer states no deposits, the Deposits row at the top of
 the page reads "Suits its class", with a die. Click What it can roll under
 it to open the list. It starts with "Depends on the class it gets."
-Each resource is a chip with a dashed border, its icon and the amounts
-it can give, such as "+1 to +3". Hover over a chip to see each amount
+Each resource shows in a dashed box with its icon and the amounts it
+can give, such as "+1 to +3". Hover over a resource to see each amount
 and the deposits that give it. The blockers are counted on one line,
 such as "Blockers: 5 kinds", and deposits that give no resource on an
 Other line. Hover over the count to see their names. When the
@@ -153,7 +153,7 @@ In a Stellaris 4.x save, the Anomaly section shows the anomaly on a
 planet, moon or star: its name, which empires have found it, and the
 game's description of it. Remove it with the ✕ on its row. When it has
 none, Add anomaly lists the anomalies you can add. Search by name, or
-pick a level chip. The ones that can turn up on that body come first,
+pick a level button. The ones that can turn up on that body come first,
 under "Usual for this planet". Some only turn up on stars, such as the
 ones around pulsars and black holes. A body holds one anomaly, so the
 list closes after you add one.

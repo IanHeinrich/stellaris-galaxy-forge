@@ -31,7 +31,7 @@ In a Stellaris 4.x save, select planets in the
   field names the planets that make the list shorter.
 - Ring is ticked when every planet has a ring and partly ticked when some
   do. Click it to give a ring to the rest, and again to take every ring
-  away. Stars, asteroids, ring world segments and moons without a ring
+  away. Stars, asteroids, ring world sections and moons without a ring
   are left out.
 
 ## Change their deposits and modifiers

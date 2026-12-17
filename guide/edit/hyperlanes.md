@@ -20,7 +20,7 @@ another system. <kbd>Shift</kbd>+drag from the star works at any zoom.
 Hover a lane and click the "×" at its middle. Right-click a system and
 select "Isolate" to remove all its lanes.
 
-Right-clicking a lane also offers Cut.
+You can also right-click a lane and select Cut.
 
 ![The right-click menu on the lane from Usksion to Xraneax, with Cut](../images/edit/lane-menu.png)
 
