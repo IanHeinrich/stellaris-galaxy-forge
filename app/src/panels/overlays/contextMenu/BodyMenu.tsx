@@ -4,8 +4,6 @@ import { nextMoonRing, orbitParent } from "../../../lib/details/orbitReach";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { isRingSegment } from "../../../lib/details/ringWorldRemoval";
 import { documentCapabilities } from "../../../lib/capabilities";
-import { megastructureAddForm, rolledBody } from "../../../lib/megastructureAddForm";
-import { ADD_MEGASTRUCTURE_LABEL } from "../../../lib/megastructureCopy";
 import { isStar } from "../../../lib/details/starBody";
 import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
@@ -18,7 +16,7 @@ import { useSceneStore } from "../../../store/sceneStore";
 import { useSystemGeometry } from "../../../store/systemGeometry";
 import { useSystemBodyNames } from "../../useBodyName";
 import { AddBodyItems } from "./AddBodyItems";
-import { AddMegastructureItem } from "./AddMegastructureItem";
+import { BodyMegastructureItem } from "./AddMegastructureItem";
 import { DeleteItem } from "./DeleteItem";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
@@ -99,18 +97,7 @@ export function BodyMenu({
           </MenuItem>
         ))}
       {offers.addMoon && <AddBodyItems label={ADD_MOON_LABEL} moon add={addMoon} />}
-      {offers.addMegastructure && planet !== undefined && (
-        <AddMegastructureItem
-          system={target.system}
-          spot={{ kind: "body", body: target.id, star, class: planet.class }}
-          label={ADD_MEGASTRUCTURE_LABEL}
-          refusal={megastructureAddForm(capabilities).bodyRefusal({
-            id: target.id,
-            star,
-            rolled: rolledBody(planet),
-          })}
-        />
-      )}
+      <BodyMegastructureItem system={target.system} body={target.id} />
       {offers.deleteBody && name !== undefined && planet !== undefined && (
         <DeleteItem
           target={{
