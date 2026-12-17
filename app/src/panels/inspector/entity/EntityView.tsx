@@ -55,8 +55,12 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
   );
 }
 
-function Overview({ view }: { view: EntityViewData }) {
+/** The curated facts of `view`, but those at the paths `hidden` names, joined with `/`. */
+function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly string[] }) {
   const changed = changedPaths(view);
+  const shown = view.overview.filter(
+    (fact) => fact.path === null || !(hidden ?? []).includes(fact.path.join("/")),
+  );
   if (view.overview.length === 0) {
     return (
       <Empty>
@@ -67,7 +71,7 @@ function Overview({ view }: { view: EntityViewData }) {
   }
   return (
     <Properties>
-      {view.overview.map((fact, i) => (
+      {shown.map((fact, i) => (
         <FactRow
           key={`${fact.label}-${i}`}
           fact={fact}
@@ -134,11 +138,13 @@ function EntityBody({
   label,
   system,
   fields,
+  hidden,
 }: {
   addr: EntityAddr;
   label: string;
   system?: number;
   fields?: ReactNode;
+  hidden?: readonly string[];
 }) {
   const tab = useInspectorStore((s) => s.tab);
   const { value: view, error } = useEntityView(addr, ROOT);
@@ -171,7 +177,7 @@ function EntityBody({
       ) : tab === "contents" ? (
         <Contents view={view} />
       ) : (
-        <Overview view={view} />
+        <Overview view={view} hidden={hidden} />
       )}
     </>
   );
@@ -182,7 +188,16 @@ function EntityBody({
  * wrote and its own text. A list inside it opens as a level of its own, so nothing nests. A
  * page's editable `fields` go above its Overview.
  */
-export function EntityView({ entry, fields }: { entry: Entry; fields?: ReactNode }) {
+export function EntityView({
+  entry,
+  fields,
+  hidden,
+}: {
+  entry: Entry;
+  fields?: ReactNode;
+  /** The Overview facts the page's `fields` edit, by their path joined with `/`, left out. */
+  hidden?: readonly string[];
+}) {
   const ref = entry.ref;
   const addr = entityAddr(ref);
   if (addr === null) return <Empty>Nothing to show for {entry.label}.</Empty>;
@@ -200,5 +215,7 @@ export function EntityView({ entry, fields }: { entry: Entry; fields?: ReactNode
     );
   }
   const system = ref.kind === "body" ? ref.system : undefined;
-  return <EntityBody addr={addr} label={entry.label} system={system} fields={fields} />;
+  return (
+    <EntityBody addr={addr} label={entry.label} system={system} fields={fields} hidden={hidden} />
+  );
 }

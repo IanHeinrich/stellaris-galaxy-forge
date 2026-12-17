@@ -9,6 +9,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
+import { useMegastructureKind, useMegastructureTypeField } from "../../../store/megastructureType";
 import { Icon } from "../../parts";
 import { Empty, LinkRow, Properties, PropertyRow } from "../parts";
 import { ChildView } from "./ChildView";
@@ -16,6 +17,9 @@ import { EntityView } from "./EntityView";
 import { MegastructurePosition } from "./MegastructurePosition";
 import { MegastructureTypeField } from "./MegastructureTypeField";
 import { RemovalAction } from "./PlanetRemoval";
+
+/** The path of a row's `type` among its Overview facts. */
+const TYPE_FACT = "type";
 
 /** Deletes megastructure `id`, named `name`, or the ring world it belongs to, whole. */
 function DeleteAction({ id, name }: { id: number; name: string }) {
@@ -29,25 +33,30 @@ function DeleteAction({ id, name }: { id: number; name: string }) {
 }
 
 /**
- * A save's megastructure: the generic entity view, its type and its position where it has one,
- * its deletion.
+ * A save's megastructure: the generic entity view, titled by its type as it stands, its type and
+ * its position where it has one, its deletion. The Type field replaces the Overview's Type row.
  */
 function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
-  if (tab !== "overview") return <EntityView entry={entry} />;
+  const kind = useMegastructureKind(id);
+  const names = useGameDataStore((s) => s.names);
+  const field = useMegastructureTypeField(id);
+  const titled = kind === undefined ? entry : { ...entry, label: megastructureName(kind, names) };
+  if (tab !== "overview") return <EntityView entry={titled} />;
   return (
     <>
       <EntityView
-        entry={entry}
+        entry={titled}
+        hidden={field === null ? undefined : [TYPE_FACT]}
         fields={
           <>
-            <MegastructureTypeField id={id} />
+            {field !== null && <MegastructureTypeField id={id} field={field} />}
             <MegastructurePosition id={id} />
           </>
         }
       />
-      {removable && <DeleteAction id={id} name={entry.label} />}
+      {removable && <DeleteAction id={id} name={titled.label} />}
     </>
   );
 }

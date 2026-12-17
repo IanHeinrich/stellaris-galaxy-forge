@@ -4,7 +4,12 @@
  */
 import { useEffect, useState } from "react";
 import * as ipc from "../api/ipc";
+import { documentCapabilities } from "../lib/capabilities";
+import { systemOfMegastructure } from "../lib/details/megastructureRemoval";
+import { typeChoices, type TypeChoice } from "../lib/megastructureCopy";
+import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
+import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 
 /**
@@ -37,4 +42,35 @@ export function changeMegastructureType(id: number, kind: string): Promise<boole
   return useEditorStore
     .getState()
     .applyOp({ type: "SetMegastructureType", megastructure: id, kind });
+}
+
+/** What megastructure `id`'s Type field offers: its type and the types it may become. */
+export interface TypeField {
+  kind: string;
+  choices: TypeChoice[];
+}
+
+/** The type megastructure `id` has, as its system's details read it; undefined until read. */
+export function useMegastructureKind(id: number): string | undefined {
+  return useDetailsStore((s) => {
+    const system = systemOfMegastructure(s.details, id);
+    return system === null
+      ? undefined
+      : s.details.get(system)?.megastructures.find((m) => m.id === id)?.kind;
+  });
+}
+
+/**
+ * The Type field of save megastructure `id`: every stage of its build chain and of the chains
+ * linked to it, as the loaded game data lists them. Null where the document rewrites no
+ * megastructure rows, as a save before Stellaris 4.0, or where it can become nothing else.
+ */
+export function useMegastructureTypeField(id: number): TypeField | null {
+  const kind = useMegastructureKind(id);
+  const names = useGameDataStore((s) => s.names);
+  const types = useGameDataStore((s) => s.megastructureTypes);
+  const editable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
+  const kinds = useMegastructureTypeChoices(id, editable ? kind : undefined);
+  if (!editable || kind === undefined || kinds.length < 2) return null;
+  return { kind, choices: typeChoices(kinds, kind, types, names) };
 }
