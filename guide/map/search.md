@@ -25,10 +25,11 @@ In a save, search also finds star types. Type a type's name, such as
 colour, such as `yellow` or `red`. The Star types group lists each
 matching type with the number of systems that have it. Every star in a
 system counts, so a binary with a pulsar is listed under Pulsar and
-under Binary Stars. Press <kbd>Enter</kbd> on a star type to ring all
-its systems and fit the map to them. Press
-<kbd>Shift</kbd>+<kbd>Enter</kbd> to add all its systems to the
-selection instead.
+under Binary Stars.
+
+Press <kbd>Enter</kbd> on a star type to ring all its systems and fit
+the map to them. Press <kbd>Shift</kbd>+<kbd>Enter</kbd> to add all its
+systems to the selection instead.
 
 The rings stay until your next search. To clear them sooner, press
 <kbd>Esc</kbd> on the galaxy map, or click × beside them in the status
@@ -53,11 +54,10 @@ planets, fleets, nebulae, star types and back to everything.
 
 ## Pin a search
 
-Pin a search to see the systems it finds in every file you open. They
-show a coloured ring on the map. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> pins
-the search, or unpins it. The
-Pinned searches tab in the dock lists your pins, and so does the empty
-search box.
+Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to pin a search, and again to
+unpin it. A pinned search puts a coloured ring on the systems it finds,
+in every file you open. The Pinned searches tab in the dock lists your
+pins, and so does the empty search box.
 
 ![The galaxy map with the systems of a pinned "gaia" search ringed in orange](../images/map/pinned-rings.png)
 

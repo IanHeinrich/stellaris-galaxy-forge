@@ -29,10 +29,9 @@ also sets their initializer.
 
 </Annotated>
 
-Set as default makes the initializer the one a new system spawns from
-when you right-click empty space and select "New system". Pin adds it to
-the Pinned group at the top of the list, and <kbd>Ctrl</kbd>+<kbd>D</kbd>
-does the same.
+Set as default makes it the initializer that "New system" uses when you
+right-click empty space. Pin, or <kbd>Ctrl</kbd>+<kbd>D</kbd>, adds it
+to the Pinned group at the top of the list.
 
 To add a new system from an initializer, see
 [Add a system to a scenario](../edit/add-systems.md#add-a-system-to-a-scenario).
@@ -58,12 +57,12 @@ system's initializer on the map.
 
 ## Open a script in your editor
 
-Galaxy Forge shows script text but doesn't change it. To edit a script,
-open its file in your own editor at the line you're reading. The Open
-file button is in the Initializer section, beside each script on the
-Scripts tab, on the Source tab, on a body's page and in the header of
-each script snippet. Where a value comes from a variable or an inline
-script, click its name to open the file where it's set.
+To edit a script, click Open file to open it in your own editor at the
+line you're reading. Galaxy Forge shows script text but doesn't change
+it. The Open file button is in the Initializer section, beside each
+script on the Scripts tab, on the Source tab, on a body's page and in
+the header of each script snippet. Where a value comes from a variable
+or an inline script, click its name to open the file where it's set.
 
 The first time you click it, Galaxy Forge asks which editor to use. It
 lists the editors it finds on your computer: VS Code, VSCodium,
@@ -77,14 +76,14 @@ button names the editor, such as "Open in VS Code". Untick it to choose
 each time. To change the editor or forget it, open the Help menu and
 select "Change editor…" or "Forget editor".
 
-Files of the game and of Workshop mods open too, but Steam replaces them
-when the game or the mod updates, so changes you make there are lost.
-The chooser and the status bar say so each time you open one. Copy the
-file into a mod of your own before you edit it.
+Copy a file of the game or of a Workshop mod into a mod of your own
+before you edit it. Those files open too, but Steam replaces them when
+the game or the mod updates, and your changes are lost. The chooser and
+the status bar say so each time you open one.
 
-While a scenario has unsaved edits, its file on disk doesn't match what
-you see, so the scenario's own file opens at the top. Save first to open
-it at the line.
+Save the scenario first to open its own file at the line. With unsaved
+edits, the file on disk doesn't match what you see, so it opens at the
+top.
 
 If the editor doesn't start, the file opens in the system default
 instead, and the status bar says so.

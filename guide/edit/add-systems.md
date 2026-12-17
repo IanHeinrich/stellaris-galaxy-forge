@@ -53,10 +53,10 @@ Planets are generated to suit each star, so a black hole gets few
 planets and no habitable worlds. Tick "No planets" to add the stars
 alone.
 
-"Shows on the galaxy map as" is the star class the save records for the
-system. Stellaris shows that class's icon on its galaxy map and gives
-the system that class's effects, such as a pulsar's on shields. The
-picker chooses a class that fits your stars. Pick another to change it.
+"Shows on the galaxy map as" sets the star class the save records for
+the system. The picker chooses a class that fits your stars, and you can
+pick another. Stellaris shows that class's icon on its galaxy map and
+gives the system that class's effects, such as a pulsar's on shields.
 
 "Join to nearby systems" connects the new system to its neighbours, as
 in the Special list.
@@ -99,23 +99,21 @@ A member that can't go where it was rolled shows red and the pane says
 why. Place stays greyed out until a shuffle or another spot works.
 
 "Join to nearby systems" connects what you place to its neighbours, as
-a shape's New and nearby option does, so it isn't left as an island.
-The map shows these connections before you place. Untick it to place
-it unconnected to the rest of the galaxy. The picker remembers your choice.
+a shape's New and nearby option does. The map shows these connections
+before you place. Untick it to place it unconnected to the rest of the
+galaxy. The picker remembers your choice.
 
-A cluster's first system is also in the list on its own. Added alone,
-its events look for the rest of its cluster, which isn't there. The
-pane says so.
+A cluster's first system is also in the list on its own. If you add it
+alone, its events look for the rest of its cluster, which isn't there.
+The pane says so.
 
-A special system comes with its own anomalies and dig sites, as the game
-gives them. The pane lists them under "Comes with", and what the system
-lacks under "Comes without". To add the system without them, untick "Add
-its anomalies, dig sites and megastructures". The picker remembers your
-choice.
+A special system comes with its own anomalies and dig sites. The pane
+lists them under "Comes with", and what the system lacks under "Comes
+without". A system built round a ruined megastructure, such as a ruined
+Dyson Sphere or ring world, comes with its ruins too.
 
-A special system built round a ruined megastructure, such as a ruined
-Dyson Sphere or ring world, comes with its ruins too. Untick the same
-checkbox to add the system without them.
+To add the system without any of these, untick "Add its anomalies, dig
+sites and megastructures". The picker remembers your choice.
 
 Some of what the game gives a special system is missing:
 
@@ -128,8 +126,8 @@ Some of what the game gives a special system is missing:
 - Planets the game's script spawns there, such as Seddom's
   Huanghun. The pane lists these as "some of its planets".
 
-If the galaxy already has the system, the game's events about it stay with
-the one that is there. The pane says so.
+If the galaxy already has the system, the game's events about it stay
+with the one that is there. The pane says so.
 
 In a scenario, right-click empty space and select "New special
 system…". The same picker opens, with the clusters too. The game builds
@@ -146,18 +144,18 @@ the galaxy's radius. The game puts some systems past the edge itself,
 such as the L-Cluster's. The map still draws the edge at the galaxy's
 radius.
 
-Add system here and the Shape tool both stop at that limit. Further out,
-Add system here is greyed out with the reason under it, and a shape
-leaves those points out. You can still move a system further out once
-it is added.
+Add system here and the Shape tool both stop at that limit. Further
+out, Add system here is greyed out with the reason under it, and a shape
+leaves those points out. Once a system is added, you can move it further
+out.
 
 In a scenario, the Shape tool reaches half again past the map's square,
 out to 750 on every side.
 
 ## Reroll an added system <Badge type="tip" text="Save" />
 
-Reroll on an added system's page rolls new planets around the same
-star. For a special system, it builds that system again. Picking a
+Click Reroll on an added system's page to roll new planets around the
+same star. For a special system, Reroll builds that system again. Picking a
 different star class there rolls a regular system around that star.
 The name, position and lanes stay.
 
@@ -196,20 +194,19 @@ To add many at once, use the [Paint systems brush](brushes.md#paint-and-erase-sy
 ## Delete systems
 
 In a save, you can delete the systems you added since you opened the
-file. To delete one, select it and press
-<kbd>Delete</kbd>, or right-click it and select "Delete system". To
-delete several, select them and click "Delete N added systems" at the
-bottom of the Inspector, or right-click one and select "Delete N added
-systems".
+file. To delete one, select it and press <kbd>Delete</kbd>, or
+right-click it and select "Delete system". To delete several, select
+them and click "Delete N added systems" at the bottom of the Inspector,
+or right-click one and select "Delete N added systems".
 
 In a save from Stellaris 4.6 or later, you can also delete a system the
-save already had, one at a time. Select it and press
-<kbd>Delete</kbd>, right-click it and select "Delete system", or click
-"Delete system" on its page.
+save already had, one at a time. Select it and press <kbd>Delete</kbd>,
+right-click it and select "Delete system", or click "Delete system" on
+its page.
 
-The confirmation lists what goes with the system, so check it before you
-agree. An empire that owns the system loses everything in it. These are
-deleted with the system:
+Check the confirmation before you agree. It lists what goes with the
+system, and an empire that owns the system loses everything in it. These
+are deleted with the system:
 
 - its planets and moons, with their colonies and pops
 - its starbases, and its mining and research stations
@@ -234,5 +231,4 @@ You can't delete:
 The menu and the page say which one stops it.
 
 In a scenario, select systems and press <kbd>Delete</kbd>, or click
-"Delete N systems" at the bottom of the Inspector, to remove
-them.
+"Delete N systems" at the bottom of the Inspector.

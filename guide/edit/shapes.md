@@ -47,9 +47,9 @@ shape, and <kbd>Esc</kbd> again to go back to the Select tool.
 
 ## In a save <Badge type="tip" text="Save" />
 
-A shape adds many systems to a save at once. How many depends on its
-points, up to 200. It is meant for clusters, not whole galaxies. A
-scenario allows 1,000.
+A shape adds up to 200 systems to a save. How many depends on its
+points. It is meant for clusters, not whole galaxies. In a scenario the
+limit is 1,000.
 
 - Galaxy Forge keeps new systems at least 10 units from every other system,
   the spacing the game spawns systems at. Points closer than that are always left out,
@@ -62,8 +62,8 @@ scenario allows 1,000.
   here" does for one system. Names don't repeat.
 
 Afterwards you can change each new system like any added system: pick a
-different star class or Reroll it on its page, or delete it while the save
-is open. The whole shape is one undo step.
+different star class or Reroll it on its page, or delete it while the
+save is open.
 
 In a scenario, the shape adds plain systems. The game fills them when it
 makes the galaxy.
@@ -104,19 +104,18 @@ To make a cluster of black holes, pick Black hole.
 Galaxy draws one of Stellaris's galaxy shapes, at any size, like any other
 shape: Elliptical, Spiral with 2, 3, 4 or 6 arms, Ring, Barred Spiral,
 Starburst, Cartwheel or Spoked. Pick one under Galaxy shape, the first
-row of Size and form. The list uses
-the names from your game, and hovering it shows the game's description of
-the shape you picked. Until game data is loaded, the list shows the game's
-own keys, such as spiral_2.
+row of Size and form. The list uses the names from your game. Hover it
+to see the game's description of the shape you picked. Until game data
+is loaded, the list shows the game's own keys, such as spiral_2.
 
-Drag outward from where its middle should be, as for a circle.
-Drag the turn handle, or set Rotation under Exact values, to turn the arms.
+Drag outward from where its middle should be, as for a circle. To turn
+the arms, drag the turn handle or set Rotation under Exact values.
 
 ![A pending Starburst galaxy filling a new scenario, its systems joined in small clusters, beside the Shape options with Galaxy shape set to Starburst](../images/edit/shape-galaxy.png)
 
 A galaxy is always filled at random, and no system lands outside its
-circle. The systems sit closest together in the arms.
-The core, the gaps between arms and the rim are sparser, as in the game.
+circle. The systems sit closest together in the arms. The core, the gaps
+between arms and the rim are sparser, as in the game.
 Shuffle rolls a new layout.
 
 A galaxy's systems always join up into one network, unless Lanes is Off.
@@ -182,7 +181,7 @@ systems, in game units.
 ## Bands, rings, gaps and wobble
 
 An outline has four more options, under Size and form. Each one starts
-off, so the outline stays a single row of systems until you change them.
+off.
 
 - Band makes the outline 1 to 5 systems thick. The systems are scattered
   within the band. On a small shape, an inner row that would reach the
@@ -305,21 +304,22 @@ in.
 
 Arrange won't place a system on top of another. If points of the shape
 land within 10 units of a system you didn't select, or past the edge, the
-Arrange button is off and says why. Move or resize the shape until they
-fit.
+Arrange button is greyed out and says why. Move or resize the shape until
+they fit.
 
 ## Erase with a shape <Badge type="info" text="Scenario" />
 
 Hold <kbd>Alt</kbd> and drag with the Shape tool to erase every system
-inside the shape you draw, as <kbd>Alt</kbd> turns Paint into Erase. The
-systems to be erased are ringed in orange until you let go. As with the
-Erase brush, special systems stay unless you set the Erase brush to take
-them. A line or a swirl has no inside, so it erases nothing. A galaxy
-erases everything inside its circle. A shape with
-a hollow centre leaves the systems in the hole.
+inside the shape you draw. The systems to be erased are ringed in orange
+until you let go. Special systems stay unless you tick Also erase special
+systems on the Erase brush.
+
+A line or a swirl has no inside, so it erases nothing. A galaxy erases
+everything inside its circle. A shape with a hollow centre leaves the
+systems in the hole.
 
 ## Shapes remember their settings
 
-Each shape remembers its own options. The next Circle you draw starts
+Each shape remembers its own options, so the next Circle you draw starts
 with the last Circle's settings. With no shape pending, the options set
 what the next shape starts with.
