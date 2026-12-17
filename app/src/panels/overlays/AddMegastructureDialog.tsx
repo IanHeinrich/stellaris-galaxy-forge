@@ -12,8 +12,8 @@ import { megastructureAddForm } from "../../lib/megastructureAddForm";
 import {
   entryDefault,
   entryStages,
-  hostHasMegastructure,
   matchingEntries,
+  orbitalComes,
   megastructureEntries,
   selectedStage,
   type MegastructureStage,
@@ -111,7 +111,6 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const bodyName = useSystemBodyNames(system);
   const typeKeys = useMemo(() => [...types.keys()], [types]);
   useNamed(typeKeys);
-  const rows = details.get(system)?.megastructures;
   const entries = useMemo(
     () => (fits === null ? [] : megastructureEntries(types, names, fits, ringSize)),
     [types, names, fits, ringSize],
@@ -129,7 +128,8 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const culture = ownerCulture(owner, details.values(), countries);
   const ownerCountry = owner === null ? undefined : countries.get(owner);
   const where = whereText(spot, spot.kind === "body" ? bodyName(spot.body)?.text : undefined);
-  const orbitHosted = type?.habitat_orbital === true && !hostHasMegastructure(spot, rows ?? []);
+  const orbitHosted =
+    type?.habitat_orbital === true && found !== null && orbitalComes(fits, found.stage.variant);
   const ring = found?.stage.ring === true;
   const planetChange = found?.stage.refused === null ? planetChangeAt(type, spot) : null;
   const moonsChoice =

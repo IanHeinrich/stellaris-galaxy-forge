@@ -447,6 +447,7 @@ fn what_is_refused() {
                 Op::DeleteMegastructure {
                     megastructure: 10,
                     dismantle: None,
+                    marks: Default::default(),
                 },
                 "megastructure 10 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
             ),
@@ -561,6 +562,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
     let alone = Op::DeleteMegastructure {
         megastructure: 16,
         dismantle: None,
+        marks: Default::default(),
     };
     let mut framed = lachium_with_row("my_ring_frame");
     framed.set_ring_world_types(types.clone());
@@ -575,6 +577,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
                 Op::MoveMegastructure {
                     megastructure: 16,
                     at: MegastructurePlace::Free { x: 5.0, y: 5.0 },
+                    marks: Default::default(),
                 },
                 "megastructure 16 cannot be moved: it is part of a ring world, which stays where it is",
             ),

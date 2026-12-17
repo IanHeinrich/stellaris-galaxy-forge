@@ -1,5 +1,8 @@
 //! The 4.5 sample edited as text before it opens, and the entity texts the tests read back.
+use std::collections::BTreeMap;
+
 use sgf_core::entity::views::EntityKind;
+use sgf_core::ops::{BodyMarks, MegastructureMarks};
 use sgf_core::session::Session;
 
 use super::{SAMPLE_4_5, entity_text, open_edited_sample};
@@ -131,4 +134,33 @@ pub fn bypass_ids(session: &Session) -> Vec<u32> {
         .filter(|line| !line.ends_with("=none"))
         .filter_map(|line| line.split_once('=')?.0.parse().ok())
         .collect()
+}
+
+/// What the base game's types the tests tie to bodies leave there, as the install reads them.
+pub fn base_marks() -> BodyMarks {
+    let marks = |flags: &[&str], furnace_model| MegastructureMarks {
+        flags: flags.iter().map(|flag| (*flag).to_owned()).collect(),
+        furnace_model,
+    };
+    let mega = ["has_megastructure"];
+    BodyMarks(BTreeMap::from([
+        (
+            "orbital_arc_furnace_4".to_owned(),
+            marks(&["has_megastructure", "has_arc_furnace"], true),
+        ),
+        (
+            "habitat_minor_orbital".to_owned(),
+            marks(&["has_orbital"], false),
+        ),
+        (
+            "habitat_major_orbital".to_owned(),
+            marks(&["has_orbital"], false),
+        ),
+        ("think_tank_3".to_owned(), marks(&mega, false)),
+        ("orbital_ring_tier_1".to_owned(), marks(&mega, false)),
+        (
+            "galactic_halls_0_militarist".to_owned(),
+            marks(&mega, false),
+        ),
+    ]))
 }

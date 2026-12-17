@@ -26,7 +26,7 @@ use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::flags::drop_flags;
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_planets};
-use crate::format::save::write::megastructure_links::Holders;
+use crate::format::save::write::megastructure_links::rows_on;
 use crate::format::save::write::planet_entry::{
     PlanetEntry, and_its_moons, named_planet, named_planet_as,
 };
@@ -166,7 +166,7 @@ impl Deletion {
             if scope == Scope::Body {
                 check_segment(&node, src, SEGMENT_GOES_WHOLE, refuse)?;
             }
-            check_megastructures(&s.doc, id, &node, src, going, refuse)?;
+            check_megastructures(&s.doc, id, going, refuse)?;
             let controller = some_id(&node, keys::CONTROLLER, src);
             if let Some(fleet) = some_id(&node, keys::SHIPCLASS_ORBITAL_STATION, src) {
                 stations.push(Stationed {
@@ -472,7 +472,7 @@ pub(crate) fn check_planet(
     refuse: impl Fn(String) -> OpError,
 ) -> Result<(), OpError> {
     check_segment(node, src, SEGMENT_KEEPS_COLONY, &refuse)?;
-    check_megastructures(&s.doc, planet, node, src, &[], refuse)
+    check_megastructures(&s.doc, planet, &[], refuse)
 }
 
 /// Refuse a ring world segment, for `reason`.
@@ -500,15 +500,10 @@ pub(crate) fn check_segment_stays(node: &Node, src: &[u8], body: u32) -> Result<
 fn check_megastructures(
     doc: &Document,
     planet: u32,
-    node: &Node,
-    src: &[u8],
     going: &[u32],
     refuse: impl Fn(String) -> OpError,
 ) -> Result<(), OpError> {
-    if Holders::read(doc, planet, node, src)?
-        .row_besides(going)
-        .is_some()
-    {
+    if rows_on(doc, planet)?.iter().any(|id| !going.contains(id)) {
         return Err(refuse(
             "it has a megastructure, so delete the megastructure first".to_owned(),
         ));

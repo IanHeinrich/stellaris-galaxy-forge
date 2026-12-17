@@ -76,10 +76,17 @@ right-clicked.
 | Science Nexus, Arc Furnace and others built at a planet | A planet or moon, not a star |
 | Hyper Relay, Gateway, L-Gate | Empty space, one of each per system |
 
-A planet, moon or star holds one megastructure, plus any habitats. A
-Hyper Relay links to the relays in the next systems, and a Gateway to
+A Hyper Relay links to the relays in the next systems, and a Gateway to
 every other gateway. An L-Gate is added closed and links to the
 L-Cluster when the L-Gates open.
+
+A planet, moon or star can hold several megastructures, as in the game,
+such as an orbital beside a Dyson Swarm or an Arc Furnace. It holds one
+orbital. Some look stacked on the same body, as they do in the game.
+
+Deleting or moving one megastructure leaves the others as they are. An
+Arc Furnace deleted from a planet with an orbital gives the planet its
+look back, and the orbital stays.
 
 ### Megastructures that change their planet
 
@@ -131,7 +138,7 @@ opens in the Inspector.
 - It has no owner and no colony. Colonise it in the game.
 - It has the habitat skin of the empire that owns the system.
 - The restored Habitat Central Complex also adds the major orbital round
-  the planet or star.
+  the planet or star, unless it has an orbital already.
 - You can add more than one habitat, or one round an asteroid or a black
   hole. You can't add one round a moon.
 

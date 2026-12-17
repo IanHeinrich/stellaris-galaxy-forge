@@ -28,3 +28,29 @@ fn the_command_takes_back_what_the_install_says() {
     );
     assert_eq!(taken.details_stale, [14]);
 }
+
+/// A Science Nexus and a restored complex's orbital share gas giant 6 of Alari (169). The shell
+/// fills in what each type leaves, so the Nexus moves off the shared planet, which an op sent
+/// without the marks may not, and the delete command fills them in too.
+#[test]
+fn the_shell_reads_what_each_type_on_a_shared_planet_leaves() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let nexus = json!({
+        "system": 169, "kind": "think_tank_3", "place": { "place": "body", "body": 6 },
+        "keepPlanet": false, "moons": "keep"
+    });
+    invoke::<serde_json::Value>(&w, "add_megastructure", nexus).expect("the Science Nexus");
+    let habitat = json!({ "system": 169, "body": 6, "kind": "habitat_central_complex_restored" });
+    invoke::<serde_json::Value>(&w, "add_habitat", habitat).expect("the habitat and its orbital");
+    let moved = json!({
+        "op": { "type": "MoveMegastructure", "megastructure": 16, "at": { "place": "body", "body": 4 } }
+    });
+    invoke::<EditResult>(&w, "apply_op", moved.clone()).expect("off the shared planet");
+    invoke::<EditResult>(&w, "undo", json!({})).expect("undo");
+    let deleted: EditResult =
+        invoke(&w, "delete_megastructure", json!({ "megastructure": 17 })).expect("the orbital");
+    assert!(deleted.entry.description.contains("habitat_major_orbital"));
+    invoke::<EditResult>(&w, "apply_op", moved).expect("off its planet, alone now");
+}

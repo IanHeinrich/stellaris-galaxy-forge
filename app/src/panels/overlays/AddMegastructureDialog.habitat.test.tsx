@@ -21,7 +21,15 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
 import { inSystem } from "../../test/session";
-import { OWNER, SYSTEM, dialog, openAt, ownSystem, setUpDialog } from "./addMegastructureFixture";
+import {
+  type FitsOver,
+  OWNER,
+  SYSTEM,
+  dialog,
+  openAt,
+  ownSystem,
+  setUpDialog,
+} from "./addMegastructureFixture";
 
 bindStores();
 
@@ -29,7 +37,7 @@ beforeEach(setUpDialog);
 
 describe("the Add megastructure dialog on a habitat", () => {
   const planet: MegastructureSpot = { kind: "body", body: 2, star: false };
-  const footer = () => dialog().replace(/&#x27;/g, "'");
+  const footer = (over: FitsOver = {}) => dialog(over).replace(/&#x27;/g, "'");
 
   beforeEach(() => {
     const complex = megastructureTypeView("habitat_central_complex", { habitat: true });
@@ -90,9 +98,11 @@ describe("the Add megastructure dialog on a habitat", () => {
       useMegastructureAddStore.setState({ last: restored.key });
     });
 
+    const comes = { habitat_central_complex_restored: { with_orbital: true } };
+
     it("says the orbital goes to the system's owner, in the footer and the Owner line", () => {
       ownSystem(OWNER);
-      const html = footer();
+      const html = footer(comes);
       expect(html).toContain(
         "A major orbital is added at the planet or star it orbits, owned by the empire that owns the system.",
       );
@@ -103,20 +113,14 @@ describe("the Add megastructure dialog on a habitat", () => {
 
     it("says the orbital has no owner in a system no one owns", () => {
       ownSystem(null);
-      const html = footer();
+      const html = footer(comes);
       expect(html).toContain(
         "A major orbital is added at the planet or star it orbits, with no owner.",
       );
       expect(html).not.toContain(HABITAT_ORBITAL_OWNER_NOTE);
     });
 
-    it("says no orbital is added round a planet that has a megastructure", () => {
-      inSystem(
-        systemDetails({
-          id: SYSTEM,
-          megastructures: [megastructureSummary({ kind: "think_tank_3", planet: 2 })],
-        }),
-      );
+    it("says no orbital is added where the shell says the body takes none", () => {
       ownSystem(OWNER);
       const html = footer();
       expect(html).toContain(HABITAT_ORBITAL_HOST_TAKEN);

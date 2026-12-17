@@ -773,10 +773,15 @@ pub enum Op {
     /// `<id>=none`, and its id leaves its system's `megastructures` and its owner's
     /// `owned_megastructures`, each list going with its last id. Its body no longer names it, in
     /// its `megastructure` key or, from Stellaris 4.6, its `megastructures` list, nor does any
-    /// other planet whose list kept its id, and unless another row names the body, it loses the
+    /// other planet whose list kept its id. A 4.5 key naming it names the newest row left on the
+    /// body instead: the last added since the file was opened, else the one with the highest id,
+    /// a guess until a save the game wrote shows which. Alone on its body, the row takes the
     /// planet flags `has_megastructure`, `has_arc_furnace`, `ruined_orbital_ring_planet` and
-    /// `has_orbital`, with a Galactic Hall's `has_galactic_hall_megastructure` that flag and
-    /// `megastructure`, and an Arc Furnace's `entity_name="invisible_turret_entity"`. The body and
+    /// `has_orbital`, with a Galactic Hall's `has_galactic_hall_megastructure` and `megastructure`
+    /// going with `has_megastructure`, and an Arc Furnace's
+    /// `entity_name="invisible_turret_entity"`. Beside other rows it takes only a mark `marks`
+    /// say its type leaves and every row left is known not to, so without `marks` a shared body
+    /// keeps them all. The body and
     /// its colony stay. A row with `save_on_death=1` is logged in `dead_mega_structure` as the game
     /// logs it: a `map` line from its id to a new `objects` entry holding its type and system. A
     /// row with a `gateway`, `relay_bypass`, `lgate` or `quantum_catapult` bypass takes it along:
@@ -799,6 +804,10 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         dismantle: Option<MegastructureDismantle>,
+        /// What the types of the rows on its body leave there; filled from the install.
+        #[serde(default, skip_serializing_if = "BodyMarks::is_empty")]
+        #[ts(optional, as = "Option<BodyMarks>")]
+        marks: BodyMarks,
     },
     /// A save system's ring world, whole: each segment, a body whose class starts with
     /// `pc_ringworld` (the damaged ones too) or `pc_shattered_ring`, goes as
@@ -904,8 +913,8 @@ pub enum Op {
     /// one, a finished `megastructures` row of that type also stands at `body`'s coordinates,
     /// named with the system's name, with its owner and its own culture or else the owner's:
     /// the system and the owner list it, and `body` names it in `megastructure=<id>`, or from
-    /// 4.6 its `megastructures` list, and gets the flag `has_orbital`. A body that has a
-    /// megastructure already gets the habitat without the orbital. A body that orbits a planet,
+    /// 4.6 its `megastructures` list, and gets the flag `has_orbital`. A body that has
+    /// `has_orbital` already gets the habitat without the orbital. A body that orbits a planet,
     /// as a moon or a habitat does, a placement that is not finite or not past 0, a size of 0,
     /// and a class, name, variable, model, type, culture or flag that cannot be written are
     /// refused. The inverse is [`Op::RemoveBody`], batched with the old inner radius when it
@@ -1128,8 +1137,8 @@ pub enum Op {
     /// `graphical_culture` in place of the owner's, owned or not. A row on a
     /// [`NewMegastructurePlace::Body`] stands at the body's point and names it, one
     /// [`NewMegastructurePlace::Beside`] a body at its own point, and the body names it in
-    /// `megastructure=<id>`, or from 4.6 its `megastructures` list, and gets the place's
-    /// `body_flags`. The system lists the row in `megastructures`. With `bypass`, a `bypasses` row owned by the
+    /// `megastructure=<id>`, in place of another row it named, or from 4.6 last in its
+    /// `megastructures` list, and gets the place's `body_flags`. The body may hold other rows. The system lists the row in `megastructures`. With `bypass`, a `bypasses` row owned by the
     /// new row is written past the highest, connected both ways to the relays of the systems
     /// a lane joins to `system` or to every other gateway, and to nothing for an L-Gate, which
     /// the game links when it opens. The system lists it in `bypasses`, and for an L-Gate gets
@@ -1147,8 +1156,8 @@ pub enum Op {
     /// the system after its last `planet=` line and by the body in `moons`, and the inner
     /// radius grows when it lies past it.
     /// The game's other build effects do not run. An unknown country, a body outside the
-    /// system, a body that has a megastructure or the `has_megastructure` flag, a body that
-    /// is not a star for a `star_only` type, a body flag that is not one a megastructure
+    /// system, a row whose `body_flags` hold `has_orbital` on a body that has that flag, as the
+    /// game keeps one orbital to a body, a body that is not a star for a `star_only` type, a body flag that is not one a megastructure
     /// leaves or that is listed twice, a bypass other than a gateway, a relay or an L-Gate, a
     /// second bypass of that kind in the system, a type or culture that is not an identifier, a
     /// point that is not finite and a save before Stellaris 4.0 are refused, and so are a
@@ -1178,8 +1187,9 @@ pub enum Op {
     /// is unlinked as
     /// [`Op::DeleteMegastructure`] unlinks a row: its id leaves the system's
     /// `megastructures`, the owner's `owned_megastructures` and the body's `megastructure` or
-    /// `megastructures`, and unless another row names the body, the body loses the flags an add
-    /// writes.
+    /// `megastructures`, and the body loses the planet flags its add wrote, `body_flags` or the
+    /// add's record of them, or without either, those [`Op::DeleteMegastructure`] takes without
+    /// marks.
     /// The row's bypass is erased, and its id leaves the system's `bypasses` and every other
     /// bypass's lists; an L-Gate's system loses the flag `lgate` unless it had the flag when the
     /// file was opened. What the add's construction wrote goes too, as much of it as is still
@@ -1189,7 +1199,7 @@ pub enum Op {
     /// file held neither.
     /// A row the file held is refused. The inverse is the [`Op::AddMegastructure`] that adds
     /// it back as it stood: its type, name, place, owner, its culture when that is not the
-    /// owner's, and bypass, the body flags it left,
+    /// owner's, and bypass, the body flags the removal took,
     /// what was taken back as its construction, and `left_out`. Stellaris 4.x save documents.
     ///
     /// A scenario's ruin the editor writes is taken out of its `effect` block, with the block
@@ -1211,6 +1221,12 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "is_zero")]
         #[ts(optional, as = "Option<u32>")]
         left_out: u32,
+        /// The planet flags the add wrote on the row's body, which the body did not have; filled
+        /// only by the inverse of [`Op::AddMegastructure`]. Without it, those the add that wrote
+        /// the row this session wrote.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        body_flags: Option<Vec<String>>,
     },
     /// A save `megastructures` row moved within its system, the file's own or one
     /// [`Op::AddMegastructure`] added. A row standing at a point of its own, such as a gateway,
@@ -1219,19 +1235,23 @@ pub enum Op {
     /// body goes to [`MegastructurePlace::Body`], at the body's point, or to
     /// [`MegastructurePlace::Beside`], at a point of its own; the game keeps either point.
     /// Its own body again only changes its coordinate. Another body of the system becomes the
-    /// row's `planet`: the old body loses the row's `megastructure` key or its place in the
-    /// `megastructures` list, and unless another row names it, the flags and the model
-    /// [`Op::DeleteMegastructure`] takes. The new body gets the key, in place of one naming a
-    /// row the table no longer holds, or a place last in the list, each of those flags with its date unless it has
-    /// that flag already, and an Arc Furnace's model in place of any of its own, unless the
-    /// new body is a star, which keeps its model. An Arc Furnace is a row whose planet has that
+    /// row's `planet`, whatever other rows it holds: the old body loses the row's place in its
+    /// `megastructures` list, or its `megastructure` key, which names the newest row left, and
+    /// the flags and the model [`Op::DeleteMegastructure`] takes with the same `marks`. The new
+    /// body gets the key, in place of one naming another row, or a place last in the list, each
+    /// of those flags on the old body that `marks` don't rule out for the row's type, with its
+    /// date, unless the new body has it already, and an Arc Furnace's model in place of any of
+    /// its own when the row hid its old body, unless the new body is a star, which keeps its
+    /// model. An Arc Furnace is a row whose planet has that
     /// model and the flag `has_arc_furnace`, or on a star the flag alone. Which types the game
     /// draws on their body whatever their point is, and which stage of a furnace may stand on
     /// a star, are the caller's to know. A row with no system, a ring world's row, a bypass
     /// other than a gateway, a relay or an L-Gate, a row at a point sent to a body or a row on a
     /// body sent to a free point, a row on the body it made, which has the planet flag
     /// `megastructure` without `has_galactic_hall_megastructure`, a row whose planet has the
-    /// furnace's model without its flag sent to a star, a body outside the system, a body another row names, a point that is not
+    /// furnace's model without its flag sent to a star, a body outside the system, a row that
+    /// leaves `has_orbital` sent to a body that has it, a move onto or off a body another row
+    /// holds unless `marks` hold the type of every row on both bodies, a point that is not
     /// finite and the place it stands at already are refused. The inverse is the
     /// [`Op::RestoreEntities`] that writes back every entity it rewrote. Stellaris 4.x save
     /// documents.
@@ -1243,6 +1263,11 @@ pub enum Op {
     MoveMegastructure {
         megastructure: u32,
         at: MegastructurePlace,
+        /// What the types of the rows on its old and new body leave there; filled from the
+        /// install.
+        #[serde(default, skip_serializing_if = "BodyMarks::is_empty")]
+        #[ts(optional, as = "Option<BodyMarks>")]
+        marks: BodyMarks,
     },
     /// Each save system's `coordinate.visual_height`, how far above or below the galactic
     /// plane the map draws its star; `None` takes the key out. A system without one, as

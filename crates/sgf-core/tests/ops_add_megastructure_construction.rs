@@ -94,6 +94,7 @@ fn an_arc_furnace_writes_its_mining_bonus_deposits_and_counter() {
             megastructure: 16,
             construction: Some(furnace_construction()),
             left_out: 0,
+            body_flags: Some(vec!["has_megastructure".to_owned()]),
         }
     );
     let country = entity_text(&session, EntityKind::Country, 0);
@@ -146,6 +147,7 @@ fn a_dyson_swarm_writes_its_star_modifier_and_counter() {
                     by: 1,
                 }],
             }),
+            marks: Default::default(),
         })
         .expect("the delete");
     assert_eq!(deleted.inverse, swarm());
@@ -337,6 +339,7 @@ fn a_removal_stops_on_a_planet_it_cannot_read() {
                 ..MegastructureConstruction::default()
             }),
             left_out: 0,
+            body_flags: None,
         })
         .expect_err("planet 12 cannot be read");
     assert!(refused.to_string().contains("origin"), "{refused}");
@@ -355,6 +358,7 @@ fn a_furnace_added_and_deleted_in_one_batch_leaves_nothing() {
                 Op::DeleteMegastructure {
                     megastructure: 16,
                     dismantle: None,
+                    marks: Default::default(),
                 },
             ],
         })
@@ -404,6 +408,7 @@ fn an_added_furnace_redone_is_deleted_with_its_construction() {
         .apply(Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
+            marks: Default::default(),
         })
         .expect("the delete");
     assert_eq!(deleted.inverse, furnace());

@@ -1,9 +1,10 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
 expression: value
 ---
 Added megastructure #16 (think_tank_3) in Xu Nur #1
-inverse: RemoveMegastructure { megastructure: 16, construction: None, left_out: 0 }
+inverse: RemoveMegastructure { megastructure: 16, construction: None, left_out: 0, body_flags: Some([]) }
 
 --- gamestate
 +++ gamestate

@@ -198,6 +198,7 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_5(Op::DeleteMegastructure {
             megastructure: 6,
             dismantle: None,
+            marks: Default::default(),
         }),
         Example::save_4_5(Op::DeleteRingWorld {
             system: 203,
@@ -296,19 +297,23 @@ pub(super) fn examples() -> Vec<Example> {
             megastructure: ADDED_MEGASTRUCTURE,
             construction: None,
             left_out: 0,
+            body_flags: None,
         })
         .and_scenario(Op::RemoveMegastructure {
             megastructure: placing_ruin(),
             construction: None,
             left_out: 0,
+            body_flags: None,
         }),
         Example::save_4_5(Op::MoveMegastructure {
             megastructure: 4,
             at: MegastructurePlace::Body { body: 933 },
+            marks: Default::default(),
         })
         .and_scenario(Op::MoveMegastructure {
             megastructure: placing_ruin(),
             at: MegastructurePlace::Free { x: 40.0, y: 0.0 },
+            marks: Default::default(),
         }),
         Example::save(Op::SetSystemHeights {
             heights: vec![SystemHeight {

@@ -289,6 +289,10 @@ pub struct Completes {
     /// Under `fromfrom.planet`, a `set_planet_entity` to [`FURNACE_ENTITY`] and the flag
     /// [`FURNACE_FLAG`] set.
     pub hides_body_as_furnace: bool,
+    /// Under `fromfrom.planet`, a `set_planet_entity` to [`FURNACE_ENTITY`].
+    pub furnace_model: bool,
+    /// The planet and carrier flags set under `fromfrom.planet`, in file order, each once.
+    pub body_flags: Vec<String>,
     /// A `spawn_planet` outside any `if`, `else_if`, `else` or `switch`.
     pub spawns_planet: bool,
     /// How many `spawn_megastructure` stand outside any `if`, `else_if`, `else` or `switch`.
@@ -319,7 +323,11 @@ impl Completes {
         let mut hosts = Vec::new();
         script::find_deep(block, "fromfrom.planet", src, &mut hosts);
         let converts_body = hosts.iter().any(|host| converts(host, src));
-        let hides_body_as_furnace = hosts.iter().any(|host| hides_as_furnace(host, src));
+        let set: Vec<String> = hosts.iter().flat_map(|host| set_flags(host, src)).collect();
+        let body_flags = unique(set.iter());
+        let furnace_model = hosts.iter().any(|host| sets_furnace_model(host, src));
+        let hides_body_as_furnace =
+            furnace_model && body_flags.iter().any(|flag| flag == FURNACE_FLAG);
         let mut body_effects = Vec::new();
         for host in &hosts {
             walk::calls(host, src, &mut body_effects);
@@ -335,6 +343,8 @@ impl Completes {
             converts_body,
             body_effects,
             hides_body_as_furnace,
+            furnace_model,
+            body_flags,
             spawns_planet: unconditional(def, block, "spawn_planet") > 0,
             spawns_rows: unconditional(def, block, "spawn_megastructure"),
             spawned: rows
@@ -556,24 +566,29 @@ fn script_only(def: &Def) -> bool {
         .is_some_and(|always| always.scalar_str(&def.src) == Some("no"))
 }
 
-/// Whether `host`, a `fromfrom.planet` block, gives its planet the Arc Furnace's model and
-/// flag.
-fn hides_as_furnace(host: &Node, src: &[u8]) -> bool {
+/// Whether `host`, a `fromfrom.planet` block, gives its planet the Arc Furnace's model.
+fn sets_furnace_model(host: &Node, src: &[u8]) -> bool {
     let mut models = Vec::new();
     script::find_deep(host, "set_planet_entity", src, &mut models);
-    let model = models.iter().any(|set| {
+    models.iter().any(|set| {
         set.find("entity", src)
             .and_then(|entity| entity.scalar_str(src))
             == Some(FURNACE_ENTITY)
-    });
+    })
+}
+
+/// The planet and carrier flags `host`, a `fromfrom.planet` block, sets, in file order.
+fn set_flags(host: &Node, src: &[u8]) -> Vec<String> {
     let mut flags = Vec::new();
     for key in FLAG_SETTERS {
         script::find_deep(host, key, src, &mut flags);
     }
-    model
-        && flags
-            .iter()
-            .any(|flag| flag.scalar_str(src) == Some(FURNACE_FLAG))
+    flags.sort_by_key(|flag| flag.span().start);
+    flags
+        .iter()
+        .filter_map(|flag| flag.scalar_str(src))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// `on_build_complete` sets the planet flag `has_megastructure`.

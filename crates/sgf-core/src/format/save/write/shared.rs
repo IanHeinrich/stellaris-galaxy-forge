@@ -121,9 +121,15 @@ pub(crate) fn name_row(doc: &Document, edit: &mut Edit, id: u32) -> Result<(), O
     }
 }
 
-/// Have the planet `edit` holds name none of rows `ids`, its list going with its last id.
-pub(crate) fn unname_rows(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
-    let gone: Vec<Span> = edit
+/// Have the planet `edit` holds name none of rows `ids`, its list going with its last id. A
+/// `megastructure` key naming one of them names row `newest` instead, as the game's key names
+/// the row written last, and goes when there is none.
+pub(crate) fn unname_rows(
+    edit: &mut Edit,
+    ids: &[u32],
+    newest: Option<u32>,
+) -> Result<(), OpError> {
+    let gone: Vec<&Node> = edit
         .entity()?
         .find_all(keys::MEGASTRUCTURE, &edit.buf)
         .filter(|key| {
@@ -131,9 +137,19 @@ pub(crate) fn unname_rows(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
                 .and_then(|t| t.parse().ok())
                 .is_some_and(|id| ids.contains(&id))
         })
-        .map(Node::span)
         .collect();
-    for span in gone {
+    let (values, spans): (Vec<Span>, Vec<Span>) = gone
+        .into_iter()
+        .map(|key| (key.value_span(), key.span()))
+        .unzip();
+    let kept = match (newest, values.first()) {
+        (Some(newest), Some(&value)) => {
+            edit.replace_span(value, newest.to_string());
+            1
+        }
+        _ => 0,
+    };
+    for span in spans.into_iter().skip(kept) {
         edit.bytes().remove_statement(span);
     }
     unlist(edit, keys::MEGASTRUCTURES, ids, Emptied::Drop)?;

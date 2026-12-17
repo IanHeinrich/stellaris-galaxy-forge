@@ -100,6 +100,7 @@ fn a_ruin_at_a_point_moves_where_it_stands() {
     let op = Op::MoveMegastructure {
         megastructure: ruin(1, 0),
         at: MegastructurePlace::Free { x: 0.0, y: 120.0 },
+        marks: Default::default(),
     };
     snapshot("move_ruin", placing(), op.clone());
     round_trip(placing(), op);
@@ -111,6 +112,7 @@ fn a_ruin_comes_out_and_the_statements_beside_it_stay() {
         megastructure: ruin(1, 0),
         construction: None,
         left_out: 0,
+        body_flags: None,
     };
     snapshot("remove_ruin", placing(), op.clone());
     round_trip(placing(), op);
@@ -208,6 +210,7 @@ fn an_id_holds_across_an_add_and_a_move_and_one_taken_out_moves_the_next_down() 
             megastructure: ruin(1, 2),
             construction: None,
             left_out: 0,
+            body_flags: None,
         },
         "the third ruin of the block"
     );
@@ -215,6 +218,7 @@ fn an_id_holds_across_an_add_and_a_move_and_one_taken_out_moves_the_next_down() 
         .apply(Op::MoveMegastructure {
             megastructure: held,
             at: MegastructurePlace::Free { x: 10.0, y: 0.0 },
+            marks: Default::default(),
         })
         .expect("the held ruin keeps its id");
     session
@@ -222,12 +226,14 @@ fn an_id_holds_across_an_add_and_a_move_and_one_taken_out_moves_the_next_down() 
             megastructure: held,
             construction: None,
             left_out: 0,
+            body_flags: None,
         })
         .expect("remove");
     session
         .apply(Op::MoveMegastructure {
             megastructure: ruin(1, 1),
             at: MegastructurePlace::Free { x: 20.0, y: 0.0 },
+            marks: Default::default(),
         })
         .expect("the added ruin is the second now");
 }
@@ -319,11 +325,13 @@ fn a_ruin_the_editor_does_not_write_is_neither_moved_nor_removed() {
         Op::MoveMegastructure {
             megastructure: owned,
             at: MegastructurePlace::Body { body: STAR_BODY },
+            marks: Default::default(),
         },
         Op::RemoveMegastructure {
             megastructure: owned,
             construction: None,
             left_out: 0,
+            body_flags: None,
         },
     ] {
         let error = refusal(op.clone());
@@ -341,11 +349,13 @@ fn a_move_and_a_removal_refuse_what_does_not_fit() {
         Op::MoveMegastructure {
             megastructure: held,
             at: MegastructurePlace::Body { body: STAR_BODY },
+            marks: Default::default(),
         },
         Op::RemoveMegastructure {
             megastructure: held,
             construction: Some(MegastructureConstruction::default()),
             left_out: 0,
+            body_flags: None,
         },
     ];
     for op in cases {
@@ -358,11 +368,13 @@ fn a_move_and_a_removal_refuse_what_does_not_fit() {
     let same = refusal(Op::MoveMegastructure {
         megastructure: held,
         at: MegastructurePlace::Free { x: -100.0, y: 0.0 },
+        marks: Default::default(),
     });
     assert!(matches!(same, OpError::Unchanged { .. }), "{same}");
     let unknown = refusal(Op::MoveMegastructure {
         megastructure: ruin(1, 5),
         at: MegastructurePlace::Free { x: 1.0, y: 0.0 },
+        marks: Default::default(),
     });
     assert!(
         matches!(unknown, OpError::UnknownEntity { .. }),
@@ -451,6 +463,7 @@ fn a_removal_undone_and_redone_takes_out_the_same_one() {
             megastructure: ruin(1, 0),
             construction: None,
             left_out: 0,
+            body_flags: None,
         },
         Op::RemoveAmbientObject {
             ambient_object: ambient_object(1, 0),
@@ -501,6 +514,7 @@ fn a_ruin_is_editable_however_its_type_is_quoted_and_its_numbers_spelled() {
         .apply(Op::MoveMegastructure {
             megastructure: ruin(1, 0),
             at: MegastructurePlace::Free { x: 0.0, y: 50.0 },
+            marks: Default::default(),
         })
         .expect("the spelled ruin moves");
     assert!(
@@ -565,6 +579,7 @@ fn a_statement_holding_a_comment_stays_as_written() {
     let moved = session.apply(Op::MoveMegastructure {
         megastructure: ruin(1, 0),
         at: MegastructurePlace::Free { x: 0.0, y: 50.0 },
+        marks: Default::default(),
     });
     assert!(
         matches!(moved, Err(OpError::MegastructureKept { .. })),

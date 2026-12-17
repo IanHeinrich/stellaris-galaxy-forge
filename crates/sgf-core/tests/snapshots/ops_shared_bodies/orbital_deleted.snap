@@ -1,0 +1,52 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Deleted megastructure #17 (habitat_minor_orbital) in Vinh #174
+inverse: RestoreEntities "Restored megastructure #17 (habitat_minor_orbital)"
+  System 174 (1037 bytes)
+  Planet 517 (1020 bytes)
+  Megastructure 17 (207 bytes)
+
+--- gamestate
++++ gamestate
+@@ -106249,13 +106249,12 @@
+ 			planet_orbitals=
+ 			{
+ 			}
+-			megastructure=17
++			megastructure=16
+ 			bombardment_damage=0
+ 			flags=
+ 			{
+ 				has_megastructure=62808000
+ 				has_arc_furnace=62808000
+-				has_orbital=62808000
+ 				fallen_empire_world=62808000
+ 				3_year_owner_change_flag=
+ 				{
+@@ -1400887,23 +1400886,7 @@
+ 	}
+ 	14=none
+ 	16777231=none
+-	17=
+-	{
+-		type="habitat_minor_orbital"
+-		coordinate=
+-		{
+-			x=10
+-			y=20
+-			origin=174
+-		}
+-		planet=517
+-		orbitals=
+-		{
+-		}
+-		build_queue=4294967295
+-		dismantle_progress=0
+-		dismantle_finish_date="0.01.01"
+-	}
++	17=none
+ 	16=
+ 	{
+ 		type="orbital_arc_furnace_4"

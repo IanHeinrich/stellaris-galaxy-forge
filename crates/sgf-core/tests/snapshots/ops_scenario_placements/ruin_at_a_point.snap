@@ -1,10 +1,11 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
+assertion_line: 380
 expression: value
 ---
 Added megastructure gateway_ruined in Ora #2
 touched: [2]
-inverse: RemoveMegastructure { megastructure: 1476395136, construction: None, left_out: 0 }
+inverse: RemoveMegastructure { megastructure: 1476395136, construction: None, left_out: 0, body_flags: None }
 … and 5 other issues
 
 --- scenario

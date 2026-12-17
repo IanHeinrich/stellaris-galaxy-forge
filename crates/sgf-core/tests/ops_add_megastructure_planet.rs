@@ -163,6 +163,7 @@ fn the_inverse_takes_the_planet_then_the_row() {
                 megastructure: ADDED_MEGASTRUCTURE,
                 construction: None,
                 left_out: 0,
+                body_flags: Some(Vec::new()),
             },
         ]
     );

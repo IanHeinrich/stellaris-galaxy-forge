@@ -36,7 +36,7 @@ use crate::format::save::write::{
 };
 use crate::format::{self, Format};
 use crate::keys;
-use crate::ops::{DetailsReach, Op, OpError, ParseAt, Plan, Planned, Subject};
+use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Planned, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::read;
@@ -360,7 +360,14 @@ impl Format for Save {
             Op::DeleteMegastructure {
                 megastructure,
                 dismantle,
-            } => delete_megastructure::plan_delete(plan, s, *megastructure, dismantle.as_ref()),
+                marks,
+            } => delete_megastructure::plan_delete(
+                plan,
+                s,
+                *megastructure,
+                dismantle.as_ref(),
+                marks,
+            ),
             Op::DeleteRingWorld {
                 system,
                 radius,
@@ -406,16 +413,21 @@ impl Format for Save {
                 megastructure,
                 construction,
                 left_out,
+                body_flags,
             } => add_megastructure::plan_remove(
                 plan,
                 s,
                 *megastructure,
                 construction.as_ref(),
                 *left_out,
+                body_flags.as_deref(),
+                &BodyMarks::default(),
             ),
-            Op::MoveMegastructure { megastructure, at } => {
-                move_megastructure::plan_move(plan, s, *megastructure, *at)
-            }
+            Op::MoveMegastructure {
+                megastructure,
+                at,
+                marks,
+            } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
             Op::Batch { .. } => Err(OpError::NestedBatch),
             _ => Err(OpError::Unsupported {
                 op: op.name(),

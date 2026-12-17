@@ -21,6 +21,7 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::construction::PlanetChange;
+use crate::construction::body_marks::body_flags;
 use crate::construction::habitat::habitat;
 use crate::construction::ring_world::{RingStage, ring_world};
 use crate::construction::spawned::{AtHost, at_host, spawns_beside};
@@ -318,6 +319,8 @@ pub struct MegastructureFit {
     pub refusal: Option<String>,
     /// What the add can do with the moons of the body, which `variant`'s build removes.
     pub host_moons: HostMoonsFit,
+    /// The habitat `variant` finishes as comes with its orbital: the body takes one.
+    pub with_orbital: bool,
 }
 
 /// Whether an add's [`HostMoons::Remove`] would delete the moons of the body it stands on.
@@ -392,6 +395,7 @@ pub fn megastructure_fits(
                 kind: def.key.clone(),
                 refusal: fit_refusal(gd, session, system, &site, made, place, rows),
                 host_moons: moons_fit(gd, session, made, body, rows),
+                with_orbital: with_orbital(gd, session, made, body),
                 variant,
                 place,
             }
@@ -415,6 +419,25 @@ fn goes(def: &MegastructureDef, body: Option<&SiteBody>) -> bool {
             Unsupported::Bypass { .. } | Unsupported::BecomesStarbase => false,
         },
     }
+}
+
+/// Whether the habitat an add of `def` on `body` makes comes with its orbital: the type's
+/// habitat has one and the body takes it, as the core says.
+fn with_orbital(
+    gd: &GameData,
+    session: &Session,
+    def: &MegastructureDef,
+    body: Option<&SiteBody>,
+) -> bool {
+    let Some(body) = body else {
+        return false;
+    };
+    let orbital = habitat(gd, &def.key, body.star, None).is_some_and(|h| h.orbital.is_some());
+    orbital
+        && session
+            .save("adding a habitat")
+            .and_then(|save| save.takes_orbital(body.id))
+            .unwrap_or(false)
 }
 
 /// What an add of `def` on `body` can do with the body's moons, each checked for the deletion
@@ -572,6 +595,7 @@ pub(super) fn worded(
             )
         }
         MegastructureRefusal::HoldsMegastructure { .. } => BODY_HAS_MEGASTRUCTURE.to_owned(),
+        MegastructureRefusal::HoldsOrbital { .. } => BODY_HAS_ORBITAL.to_owned(),
         MegastructureRefusal::RoundSatellite { .. } => ROUND_SATELLITE.to_owned(),
         MegastructureRefusal::NoStar { .. } => RING_WORLD_NO_STAR.to_owned(),
         MegastructureRefusal::ManyStars { count, .. } => match count {
@@ -811,18 +835,6 @@ pub(crate) fn spawned_row(
     }
 }
 
-/// The planet flags a row of type `def` leaves on its body, in order.
-fn body_flags(def: &MegastructureDef) -> Vec<String> {
-    let mut flags = Vec::new();
-    if def.sets_has_megastructure {
-        flags.push("has_megastructure".to_owned());
-    }
-    if def.ruined_orbital_ring {
-        flags.push("ruined_orbital_ring_planet".to_owned());
-    }
-    flags
-}
-
 /// A row of type `def` stands only on a star.
 fn star_only(def: &MegastructureDef) -> bool {
     matches!(def.placement, Placement::Body { star_only: true })
@@ -858,6 +870,7 @@ const CHANGES_BODY: &str =
 const WHOLE_STRUCTURE: &str =
     "Galaxy Forge can't add this yet, because building it also creates other planets or sections.";
 pub(super) const BODY_HAS_MEGASTRUCTURE: &str = "It already has a megastructure.";
+const BODY_HAS_ORBITAL: &str = "It already has an orbital.";
 const ROUND_SATELLITE: &str =
     "Galaxy Forge can't add this round anything that orbits a planet, such as a moon.";
 const RING_WORLD_NO_STAR: &str = "Can't place a ring world in a system with no star.";

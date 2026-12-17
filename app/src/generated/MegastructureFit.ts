@@ -22,4 +22,8 @@ refusal: string | null,
 /**
  * What the add can do with the moons of the body, which `variant`'s build removes.
  */
-host_moons: HostMoonsFit, };
+host_moons: HostMoonsFit, 
+/**
+ * The habitat `variant` finishes as comes with its orbital: the body takes one.
+ */
+with_orbital: boolean, };

@@ -115,6 +115,7 @@ mod ops_scenario_positions;
 mod ops_scenario_scale;
 mod ops_scenario_systems;
 mod ops_scenario_systems_bulk;
+mod ops_shared_bodies;
 mod ops_slot_registry;
 mod ops_spawn_read;
 mod ops_spawn_refusals;

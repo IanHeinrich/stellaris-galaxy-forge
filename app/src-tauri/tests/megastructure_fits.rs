@@ -210,51 +210,35 @@ enum Spot {
     Space(f64, f64),
 }
 
-/// Which of the types offered at a spot the save refuses there.
-#[derive(Clone, Copy)]
-enum Refused {
-    Only(&'static [&'static str]),
-    AllBut(&'static [&'static str]),
-}
+/// The types offered at a spot that the save refuses there.
+type Refused = &'static [&'static str];
 
-const NONE: Refused = Refused::Only(&[]);
+const NONE: Refused = &[];
 
-/// Each spot asked about, with what the dialog refused there: a habitat round a moon, a row on
-/// a body that holds one, a ring world round two stars or over a ring, a second relay.
+/// Each spot asked about, with what the dialog refuses there: a habitat round a moon, a ring
+/// world round two stars or over a ring, a second relay. A body that holds a row takes others.
 const SPOTS: [(u32, Spot, Refused); 23] = [
     (169, Spot::Star(0), NONE),
     (169, Spot::Planet(6), NONE),
-    (169, Spot::Planet(7), Refused::Only(&HABITATS)),
+    (169, Spot::Planet(7), &HABITATS),
     (169, Spot::Planet(2), NONE),
-    (
-        7,
-        Spot::Star(631),
-        Refused::AllBut(&[
-            "habitat_central_complex",
-            "habitat_central_complex_restored",
-            "ring_world_2",
-            "ring_world_2_intermediate",
-            "ring_world_3_intermediate",
-            "ring_world_restored",
-            "ring_world_ruined",
-        ]),
-    ),
-    (7, Spot::Planet(634), Refused::Only(&HABITATS)),
+    (7, Spot::Star(631), NONE),
+    (7, Spot::Planet(634), &HABITATS),
     (7, Spot::Planet(633), NONE),
-    (38, Spot::Star(931), Refused::Only(&RINGS)),
-    (38, Spot::Planet(936), Refused::AllBut(&HABITATS)),
+    (38, Spot::Star(931), &RINGS),
+    (38, Spot::Planet(936), NONE),
     (38, Spot::Planet(934), NONE),
     (4, Spot::Star(616), NONE),
-    (60, Spot::Star(1139), Refused::Only(&RINGS)),
+    (60, Spot::Star(1139), &RINGS),
     (25, Spot::Star(801), NONE),
     (14, Spot::Star(712), NONE),
-    (5, Spot::Star(618), Refused::Only(&RINGS)),
+    (5, Spot::Star(618), &RINGS),
     (14, Spot::Space(100.0, 50.0), NONE),
     (25, Spot::Space(0.0, 200.0), NONE),
-    (0, Spot::Space(0.0, -300.0), Refused::Only(&RELAYS)),
+    (0, Spot::Space(0.0, -300.0), &RELAYS),
     (0, Spot::Star(571), NONE),
     (0, Spot::Planet(572), NONE),
-    (2, Spot::Star(592), Refused::Only(&RINGS)),
+    (2, Spot::Star(592), &RINGS),
     (2, Spot::Planet(593), NONE),
     (2, Spot::Space(50.0, 50.0), NONE),
 ];
@@ -319,10 +303,7 @@ fn each_spot_offers_and_refuses_what_the_dialog_did() {
             .filter(|fit| fit.refusal.is_some())
             .map(|fit| fit.kind.clone())
             .collect();
-        let want = match refused {
-            Refused::Only(only) => keys(&[only]),
-            Refused::AllBut(but) => &expected - &keys(&[but]),
-        };
+        let want = keys(&[refused]);
         let differing: Vec<_> = fits
             .iter()
             .filter(|fit| got.contains(&fit.kind) != want.contains(&fit.kind))
@@ -403,6 +384,37 @@ fn each_type_is_written_as_the_game_swaps_it() {
             .collect();
         assert_eq!(swapped, [(swaps.0.to_owned(), swaps.1.to_owned())]);
     }
+}
+
+/// A restored complex's habitat comes with its orbital round a body that has none, whatever
+/// else stands there, and without it once the body has one.
+#[test]
+fn a_habitats_orbital_comes_to_a_body_without_one() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let with_orbital = |body: u32| -> Vec<(String, bool)> {
+        fits(&w, 169, Spot::Planet(body))
+            .into_iter()
+            .filter(|fit| HABITATS.contains(&fit.kind.as_str()))
+            .map(|fit| (fit.kind, fit.with_orbital))
+            .collect()
+    };
+    let comes = |orbital: bool| {
+        vec![
+            ("habitat_central_complex".to_owned(), false),
+            ("habitat_central_complex_restored".to_owned(), orbital),
+        ]
+    };
+    let nexus = json!({
+        "system": 169, "kind": "think_tank_3", "place": { "place": "body", "body": 6 },
+        "keepPlanet": false, "moons": "keep"
+    });
+    invoke::<Value>(&w, "add_megastructure", nexus).expect("the Science Nexus");
+    assert_eq!(with_orbital(6), comes(true));
+    let habitat = json!({ "system": 169, "body": 6, "kind": "habitat_central_complex_restored" });
+    invoke::<Value>(&w, "add_habitat", habitat).expect("the habitat");
+    assert_eq!(with_orbital(6), comes(false));
 }
 
 /// A row goes on the body clicked, or at the point pressed in space, whatever the type: a relay

@@ -6,14 +6,13 @@ import type { HostMoons } from "../generated/HostMoons";
 import type { HostMoonsFit } from "../generated/HostMoonsFit";
 import type { MegastructureView } from "../generated/MegastructureView";
 import { refusalSentence } from "./megastructureCopy";
-import type { MegastructureFits } from "./megastructurePicks";
+import { fitOf, type MegastructureFits } from "./megastructurePicks";
 
 export const HOST_MOONS_LABEL = "Moons";
 
 /** What the add can do with the moons of the body a row of `kind`, the type a stage writes, stands on. */
 export function hostMoonsOf(fits: MegastructureFits | null, kind: string): HostMoonsFit {
-  const fit = fits === null ? undefined : [...fits.values()].find((f) => f.variant === kind);
-  return fit?.host_moons ?? { kind: "kept" };
+  return fitOf(fits, kind)?.host_moons ?? { kind: "kept" };
 }
 
 /** The moons choice the dialog shows for `type` at `fit`; null for a type that keeps them, or a body with none. */

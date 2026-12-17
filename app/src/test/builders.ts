@@ -543,6 +543,7 @@ export function megastructureFits(
         place: { place: "free", x: 0, y: 0 },
         refusal: null,
         host_moons: { kind: "kept" },
+        with_orbital: false,
         ...over[kind],
       },
     ]),

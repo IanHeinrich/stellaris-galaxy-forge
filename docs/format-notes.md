@@ -823,8 +823,30 @@ for planets or deposits.
   `on_dismantle_complete` takes both flags off and gives the planet its
   model back. A ruined orbital ring's planet has the flag
   `ruined_orbital_ring_planet`. A habitat orbital's body has
-  `has_orbital`. When the editor deletes a row, its body loses these
-  flags unless another row names it.
+  `has_orbital`. A body can hold several rows: the 4.5.2 Giga save has
+  42 planets with more than one, mostly an orbital beside a swarm, Arc
+  Furnace, shredder or artillery, and two pairs without an orbital
+  (penrose sphere with ring world; r-square worlds). Both rows carry the
+  planet's coordinate, and the type's `entity_offset` keeps them apart.
+  Only the spawn events `megastructures.200/210/220` check `has_orbital`,
+  so the game keeps one orbital to a body and lets it share with
+  anything.
+- Each flag belongs to the types whose build sets it: an orbital's
+  `on_build_complete` sets the carrier flag `has_orbital` and not
+  `has_megastructure`. When the editor deletes or moves a row off a
+  shared body, the body loses only a flag the row's type sets and no
+  row left sets, and the furnace model likewise. The shell reads each
+  type's flags from the install into the op. Without them a shared body
+  keeps every flag, and a row doesn't move onto or off one. A flag no
+  type is read to set, such as one a scripted effect left, stays.
+- 4.5's single `megastructure=` key names the row written last. When the
+  row it names goes and others stay, the editor points it at the newest
+  row left: the last added since the file was opened, else the one with
+  the highest id. Slots are reused one generation on and an upgrade keeps
+  its id, so this is a guess until in-game check M3 shows which row the
+  game names. A 4.6 list loses only that id, and an add goes last in it.
+- An add writes only the body flags the body lacks, and its removal
+  takes back exactly those.
 - The planet flag `megastructure` is on a body a structure made (a
   cosmogenesis world, a ring world segment, a habitat) and on one under a
   Grand Archive or a Galactic Crucible. From 4.6 a Galactic Hall sets it
@@ -983,9 +1005,8 @@ for planets or deposits.
   from the system, so there `prevprev` is the system, and the editor
   fills the variable with the system's name. No save has shown a
   restored complex's orbital yet. When the editor deletes the habitat, its
-  orbital goes too. A body that has a megastructure, or the flag
-  `has_megastructure` or `has_orbital` without one, gets the habitat
-  without the orbital.
+  orbital goes too. A body that has `has_orbital` gets the habitat
+  without the orbital. One that holds any other megastructure gets both.
 - A ring world's quadrants, as the game's build chain leaves them and as
   the editor adds them. Quadrants A to D stand at save angles 180, 270,
   0 and 90, the game's `orbit_angle` 0, 90, 180 and 270. A finished

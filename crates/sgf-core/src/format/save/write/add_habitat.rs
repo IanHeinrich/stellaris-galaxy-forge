@@ -7,14 +7,14 @@
 //! several habitats, each new one placed as far round it from the others as it can be.
 
 use crate::cst::Node;
-use crate::entity::facts::planet;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::flags::{add_flags, drop_flags, today};
 use crate::format::save::write::megastructure_links::{
-    self, HAS_ORBITAL, Holders, MEGASTRUCTURES, NewRow, Tied, unlink, write_rows,
+    self, HAS_ORBITAL, MEGASTRUCTURES, NewRow, Tied, newest_besides, rows_on, takes_orbital,
+    unlink, write_rows,
 };
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::body_is_star;
@@ -55,7 +55,7 @@ pub(crate) fn plan_add(
     let stored = frame(s, system)?;
     let host = spawned_planet::host(s, &stored, system, body, HABITAT)?;
     let orbital = match &habitat.orbital {
-        Some(orbital) if !holds_megastructure(s, &node, src, body)? => Some(orbital),
+        Some(orbital) if takes_orbital(&node, src) => Some(orbital),
         _ => None,
     };
 
@@ -160,18 +160,6 @@ fn system_named(
     Ok(format(key, vec![(variable, system_name)]))
 }
 
-/// Whether planet `body`, whose entry is `node`, has a megastructure: one its
-/// `megastructure` key names, the flag `has_megastructure` or `has_orbital` one leaves, or a
-/// live row whose `planet` it is.
-fn holds_megastructure(s: &Session, node: &Node, src: &[u8], body: u32) -> Result<bool, OpError> {
-    let held = Holders::read(&s.doc, body, node, src)?;
-    let flagged = |flag| held.flags.contains(&flag);
-    Ok(held.key.is_some()
-        || flagged(keys::HAS_MEGASTRUCTURE)
-        || flagged(HAS_ORBITAL)
-        || !held.rows.is_empty())
-}
-
 /// Write `orbital` as a finished row at `at`, the coordinates of body `body` of `system`,
 /// listed by the system and its owner, and return its id. The body's link and flag are the
 /// caller's.
@@ -263,18 +251,13 @@ pub(crate) fn hosted(s: &Session, habitat: u32, host: u32) -> Result<bool, OpErr
     Ok(read::has_flag(&node, src, &format!("{HABITAT}{habitat}")))
 }
 
-/// The orbital that goes with the last habitat added round `host`: the row the host names, when
-/// the host has `has_orbital`, names no more than one habitat added since the file was opened, the row was added since then too and it is one of the habitat
-/// orbital types. An add writes the orbital only round a host that had neither the flag nor
-/// a megastructure, so it stays while another habitat added with or after it stands.
+/// The orbital that goes with the last habitat added round `host`: a row on the host added
+/// since the file was opened that is one of the habitat orbital types, when the host has
+/// `has_orbital` and names no more than one habitat added since then. An add writes the orbital
+/// only round a host without the flag, so it stays while another habitat added with or after
+/// it stands.
 pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError> {
     let (node, src) = planet_entity(&s.doc, host)?;
-    let named = planet::megastructures(&node, src)
-        .into_iter()
-        .find(|&id| s.doc.added().get(EntityKind::Megastructure, id).is_some());
-    let Some(id) = named else {
-        return Ok(None);
-    };
     let added = habitat_ids(&node, src)
         .into_iter()
         .filter(|&habitat| s.doc.added().get(EntityKind::Planet, habitat).is_some())
@@ -282,8 +265,17 @@ pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError
     if added > 1 || !read::has_flag(&node, src, HAS_ORBITAL) {
         return Ok(None);
     }
-    Ok(megastructure_links::read(&s.doc, id)?
-        .filter(|tied| ORBITAL_TYPES.contains(&tied.kind.as_str()) && tied.planet == Some(host)))
+    for id in rows_on(&s.doc, host)? {
+        if s.doc.added().get(EntityKind::Megastructure, id).is_none() {
+            continue;
+        }
+        if let Some(tied) = megastructure_links::read(&s.doc, id)?
+            && ORBITAL_TYPES.contains(&tied.kind.as_str())
+        {
+            return Ok(Some(tied));
+        }
+    }
+    Ok(None)
 }
 
 /// Take habitat `habitat` off its host `host` and its system: the host's `habitat<id>` flag,
@@ -305,7 +297,8 @@ pub(crate) fn untie(
         f == flag || (orbital.is_some() && f == HAS_ORBITAL)
     })?;
     if let Some(orbital) = orbital {
-        unname_rows(host_edit, &[orbital.id])?;
+        let newest = newest_besides(&s.doc, host, &[orbital.id])?;
+        unname_rows(host_edit, &[orbital.id], newest)?;
         let mut table = SlotTable::megastructures(&s.doc)?;
         let anchor = orbital.anchor;
         table.free(plan, &s.doc, Subject::Record(anchor), orbital.id, anchor)?;
