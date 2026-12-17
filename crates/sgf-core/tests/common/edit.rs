@@ -141,6 +141,7 @@ pub fn base_marks() -> BodyMarks {
     let marks = |flags: &[&str], furnace_model| MegastructureMarks {
         flags: flags.iter().map(|flag| (*flag).to_owned()).collect(),
         furnace_model,
+        ..MegastructureMarks::default()
     };
     let mega = ["has_megastructure"];
     BodyMarks(BTreeMap::from([

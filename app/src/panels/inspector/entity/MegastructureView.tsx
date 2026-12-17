@@ -14,6 +14,7 @@ import { Empty, LinkRow, Properties, PropertyRow } from "../parts";
 import { ChildView } from "./ChildView";
 import { EntityView } from "./EntityView";
 import { MegastructurePosition } from "./MegastructurePosition";
+import { MegastructureTypeField } from "./MegastructureTypeField";
 import { RemovalAction } from "./PlanetRemoval";
 
 /** Deletes megastructure `id`, named `name`, or the ring world it belongs to, whole. */
@@ -27,14 +28,25 @@ function DeleteAction({ id, name }: { id: number; name: string }) {
   return <RemovalAction target={{ kind: "megastructure", system, id, name, row: row ?? "" }} />;
 }
 
-/** A save's megastructure: the generic entity view, its position where it has one, its deletion. */
+/**
+ * A save's megastructure: the generic entity view, its type and its position where it has one,
+ * its deletion.
+ */
 function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
   if (tab !== "overview") return <EntityView entry={entry} />;
   return (
     <>
-      <EntityView entry={entry} fields={<MegastructurePosition id={id} />} />
+      <EntityView
+        entry={entry}
+        fields={
+          <>
+            <MegastructureTypeField id={id} />
+            <MegastructurePosition id={id} />
+          </>
+        }
+      />
       {removable && <DeleteAction id={id} name={entry.label} />}
     </>
   );

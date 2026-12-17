@@ -52,6 +52,7 @@ mod megastructure_layouts_giga;
 mod megastructure_layouts_join;
 mod megastructure_offers;
 mod megastructure_swaps;
+mod megastructure_type_change;
 mod megastructure_views;
 mod megastructures;
 mod mod_names;

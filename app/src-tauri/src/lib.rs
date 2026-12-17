@@ -46,6 +46,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::apply_op,
             commands::delete_megastructure,
             commands::delete_ring_world,
+            commands::get_megastructure_type_choices,
             commands::add_random_system,
             commands::add_random_systems,
             commands::add_special_system,

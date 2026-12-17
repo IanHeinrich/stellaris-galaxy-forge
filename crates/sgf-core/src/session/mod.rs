@@ -34,7 +34,7 @@ use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
 pub use file::DiskChange;
 use file::DiskStamp;
-pub use save::SaveQueries;
+pub use save::{MegastructureStanding, SaveQueries};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SessionError {

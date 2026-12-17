@@ -1,0 +1,30 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Changed megastructure #16 (dyson_sphere_2) in Alari system #169 to dyson_swarm_3
+inverse: SetMegastructureType { megastructure: 16, kind: "dyson_sphere_2", kinds: ["dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3", "dyson_sphere_0", "dyson_sphere_1", "dyson_sphere_2", "dyson_sphere_3", "dyson_sphere_4", "dyson_sphere_5"], marks: BodyMarks({"dyson_sphere_2": MegastructureMarks { flags: [], furnace_model: false, system_flags: [], country_flags: [], modifiers: [] }, "dyson_swarm_3": MegastructureMarks { flags: ["has_megastructure"], furnace_model: false, system_flags: ["conduit_excluded"], country_flags: ["built_dyson_sphere_swarm"], modifiers: ["dyson_swarm_3_mod"] }}), from: MegastructureLeaves { body_flags: ["has_megastructure"], system_flags: [], country_flags: [], construction: MegastructureConstruction { modifiers: [ConstructionModifier { on: Body { body: 0 }, timed: TimedModifier { modifier: "dyson_swarm_3_mod", days: None } }], deposits: [], variables: [VariableStep { variable: "dyson_swarm_counter", by: 1 }] } }, to: MegastructureLeaves { body_flags: [], system_flags: ["dyson_sphere_built"], country_flags: ["built_dyson_sphere", "built_dyson_sphere_swarm"], construction: MegastructureConstruction { modifiers: [], deposits: [], variables: [] } } }
+
+--- gamestate
++++ gamestate
+@@ -80030,17 +80030,19 @@
+ 			{
+ 				items=
+ 				{
++					
+ 					{
+ 						modifier="dyson_swarm_3_mod"
+ 						days=-1
+ 					}
++ 
+ 				}
+ 			}
+ 			flags=
+ 			{
+-				has_megastructure=62808000
+ 				starting_mining_target=62808000
+ 				starting_deposit=62808000
++				has_megastructure=62818656
+ 			}
+ 			entity=0
+ 			surveyed_by=0

@@ -54,3 +54,44 @@ fn the_shell_reads_what_each_type_on_a_shared_planet_leaves() {
     assert!(deleted.entry.description.contains("habitat_major_orbital"));
     invoke::<EditResult>(&w, "apply_op", moved).expect("off its planet, alone now");
 }
+
+/// The ruined Dyson Sphere, row 3 of system 25, may change to the stages its chain links to,
+/// and the shell fills in what each type leaves when the change is sent bare. Without game
+/// data it lists none.
+#[test]
+fn a_megastructure_changes_to_a_type_its_chain_links_to() {
+    let w = opened(SAMPLE_45);
+    let none: Vec<String> = invoke(
+        &w,
+        "get_megastructure_type_choices",
+        json!({ "megastructure": 3 }),
+    )
+    .expect("types without game data");
+    assert!(none.is_empty(), "{none:?}");
+
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let types: Vec<String> = invoke(
+        &w,
+        "get_megastructure_type_choices",
+        json!({ "megastructure": 3 }),
+    )
+    .expect("types with game data");
+    assert_eq!(
+        types.first().map(String::as_str),
+        Some("dyson_sphere_ruined")
+    );
+    let other = types.get(1).expect("a linked type").clone();
+    let changed: EditResult = invoke(
+        &w,
+        "apply_op",
+        json!({ "op": { "type": "SetMegastructureType", "megastructure": 3, "kind": other } }),
+    )
+    .expect("the change");
+    assert!(
+        changed.entry.description.ends_with(&format!("to {other}")),
+        "{}",
+        changed.entry.description
+    );
+}

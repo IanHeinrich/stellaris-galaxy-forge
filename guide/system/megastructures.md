@@ -1,13 +1,13 @@
 ---
 title: Megastructures
-description: Add, move or delete a megastructure in a save, such as a Hyper Relay, a Science Nexus or a ruined Orbital Ring, add a habitat, add or delete a whole ring world, or add a ruin to a scenario system.
-aliases: [megastructure, add megastructure, move megastructure, drag megastructure, megastructure distance, megastructure angle, megastructure position, delete megastructure, remove megastructure, dyson sphere, dyson swarm, science nexus, hyper relay, relay, gateway, arc furnace, orbital ring, ruined orbital ring, ruined megastructure, megastructure owner, cosmogenesis world, ring world, ringworld, add ring world, delete ring world, shattered ring, add habitat, delete habitat, habitat central complex, equatorial shipyard, processing ring, megastructure moons, scenario ruin, add ruin to scenario, delete ruin]
+description: Add, move, delete or change the stage of a megastructure in a save, such as a Hyper Relay, a Science Nexus or a ruined Orbital Ring, add a habitat, add or delete a whole ring world, or add a ruin to a scenario system.
+aliases: [megastructure, add megastructure, move megastructure, drag megastructure, megastructure distance, megastructure angle, megastructure position, delete megastructure, remove megastructure, change megastructure stage, dyson sphere, dyson swarm, science nexus, hyper relay, relay, gateway, arc furnace, orbital ring, ruined orbital ring, ruined megastructure, megastructure owner, cosmogenesis world, ring world, ringworld, add ring world, delete ring world, shattered ring, add habitat, delete habitat, habitat central complex, equatorial shipyard, processing ring, megastructure moons, scenario ruin, add ruin to scenario, delete ruin]
 ---
 # Megastructures <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
 In a Stellaris 4.x save, you can add a megastructure already built, move
-it within its system or delete it. You can also add habitats and
-whole ring worlds. In a scenario, you can add, move and delete ruins:
+it within its system, change its stage or delete it. You can also add
+habitats and whole ring worlds. In a scenario, you can add, move and delete ruins:
 see [Ruins in a scenario](#ruins-in-a-scenario). Adding needs the game
 data loaded.
 
@@ -210,6 +210,19 @@ there. <kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
 The modifiers and deposits it added stay where they were. Ring world
 sections, Quantum Catapults, parts of a larger structure and a finished
 Equatorial Shipyard can't be moved.
+
+## Change the stage
+
+On a megastructure's page in the Inspector, pick another stage in its
+Type field: a stage of its build chain, or of a chain built onto it. It
+keeps its owner and its place, and one undo changes it back. It needs the
+game data loaded.
+
+- An upgrade under way stops.
+- A stage works wherever it is, even where the game wouldn't build it,
+  such as round a black hole.
+- What the new stage does elsewhere in the system doesn't happen, so no
+  worlds freeze.
 
 ## Delete a megastructure
 

@@ -123,6 +123,16 @@ pub enum Effect {
     },
     SetFlag(String),
     RemoveFlag(String),
+    /// `set_star_flag`, or `remove_star_flag` when not `set`, on the system.
+    StarFlag {
+        flag: String,
+        set: bool,
+    },
+    /// `set_country_flag`, or `remove_country_flag` when not `set`, on the owner.
+    CountryFlag {
+        flag: String,
+        set: bool,
+    },
     /// `change_pc`: the planet becomes this class.
     ChangeClass(String),
     /// `set_planet_size`.
@@ -132,7 +142,13 @@ pub enum Effect {
 impl Effect {
     /// Whether the editor writes what this effect leaves.
     fn written(&self) -> bool {
-        !matches!(self, Self::SetFlag(_) | Self::RemoveFlag(_))
+        !matches!(
+            self,
+            Self::SetFlag(_)
+                | Self::RemoveFlag(_)
+                | Self::StarFlag { .. }
+                | Self::CountryFlag { .. }
+        )
     }
 
     fn reshapes(&self) -> bool {
@@ -300,6 +316,27 @@ impl Construction {
     }
 }
 
+impl Construction {
+    /// The star flags the chain leaves on its system and, when `has_owner`, the flags it leaves
+    /// on its owner, each in the order first set: a flag a later step removes is left out.
+    pub fn flags_left(&self, has_owner: bool) -> (Vec<String>, Vec<String>) {
+        let (mut system, mut owner) = (Vec::new(), Vec::new());
+        for step in self.steps.iter().filter(|step| has_owner || !step.owned) {
+            let (flags, flag, set) = match (&step.on, &step.effect) {
+                (Target::System, Effect::StarFlag { flag, set }) => (&mut system, flag, *set),
+                (Target::Owner, Effect::CountryFlag { flag, set }) => (&mut owner, flag, *set),
+                _ => continue,
+            };
+            if !set {
+                flags.retain(|held| held != flag);
+            } else if !flags.contains(flag) {
+                flags.push(flag.clone());
+            }
+        }
+        (system, owner)
+    }
+}
+
 /// The days of an `add_modifier` as a payload takes them, any negative count being no end
 /// as in the game. 0 days is passed on, for the add to refuse.
 pub(crate) fn lasting(days: i32) -> Option<u32> {
@@ -430,7 +467,9 @@ fn keep(met: Met, out: &mut Construction) {
         ..
     } = met;
     let target = match (&scope, &effect) {
-        (Scope::Owner, Effect::ChangeVariable { .. }) => Target::Owner,
+        (Scope::Owner, Effect::ChangeVariable { .. } | Effect::CountryFlag { .. }) => Target::Owner,
+        (Scope::System, Effect::StarFlag { .. }) => Target::System,
+        (_, Effect::StarFlag { .. } | Effect::CountryFlag { .. }) => return,
         (Scope::Owner | Scope::Megastructure | Scope::Other(_), _)
         | (_, Effect::ChangeVariable { .. }) => {
             if effect.written() {
@@ -570,6 +609,24 @@ impl Visitor for Recorder<'_> {
             "remove_deposit" => self.keep_named(at, value, Effect::RemoveDeposit, key),
             "set_planet_flag" => self.keep_named(at, value, Effect::SetFlag, key),
             "remove_planet_flag" => self.keep_named(at, value, Effect::RemoveFlag, key),
+            "set_star_flag" => {
+                self.keep_named(at, value, |flag| Effect::StarFlag { flag, set: true }, key)
+            }
+            "remove_star_flag" => {
+                self.keep_named(at, value, |flag| Effect::StarFlag { flag, set: false }, key)
+            }
+            "set_country_flag" => self.keep_named(
+                at,
+                value,
+                |flag| Effect::CountryFlag { flag, set: true },
+                key,
+            ),
+            "remove_country_flag" => self.keep_named(
+                at,
+                value,
+                |flag| Effect::CountryFlag { flag, set: false },
+                key,
+            ),
             "change_pc" => self.class_change(script, at, node, value),
             "set_planet_size" => match value.and_then(|v| script.number_of(&v)).and_then(size) {
                 Some(size) => self.keep(at, Effect::SetSize(size)),

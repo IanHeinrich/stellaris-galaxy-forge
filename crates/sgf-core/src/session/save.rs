@@ -15,6 +15,15 @@ pub struct SaveQueries<'s> {
     session: &'s Session,
 }
 
+/// A save megastructure row's type, its system, the body it is tied to and its owner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MegastructureStanding {
+    pub kind: String,
+    pub system: u32,
+    pub body: Option<u32>,
+    pub owner: Option<u32>,
+}
+
 impl Session {
     /// The save-only queries, for `query`, what the caller asks them for, such as "copying
     /// planets"; refused once for a document that is not a save, naming `query` and the
@@ -35,6 +44,18 @@ impl SaveQueries<'_> {
             .map(|tied| tied.kind)
     }
 
+    /// Where save megastructure row `id` stands and who owns it; `None` when the document holds
+    /// no such row or the row names no system.
+    pub fn megastructure_standing(&self, id: u32) -> Option<MegastructureStanding> {
+        let tied = megastructure_links::read(&self.session.doc, id).ok()??;
+        Some(MegastructureStanding {
+            kind: tied.kind,
+            system: tied.system?,
+            body: tied.planet,
+            owner: tied.owner,
+        })
+    }
+
     /// The types of save megastructure row `id`, of the other rows on its body and of those on
     /// body `onto`, each once: those whose marks an op that takes the row off its body, or moves
     /// it onto `onto`, reads. Empty when the document holds no such row.
@@ -50,6 +71,27 @@ impl SaveQueries<'_> {
                 if !kinds.contains(&kind) {
                     kinds.push(kind);
                 }
+            }
+        }
+        kinds
+    }
+
+    /// The types of save megastructure row `id`, of the other rows on its body, in its system
+    /// and of its owner, each once: those whose marks [`Op::SetMegastructureType`] reads. Empty
+    /// when the document holds no such row.
+    pub fn megastructure_types_sharing(&self, id: u32) -> Vec<String> {
+        let doc = &self.session.doc;
+        let Ok(Some(tied)) = megastructure_links::read(doc, id) else {
+            return Vec::new();
+        };
+        let mut kinds = self.megastructure_types_around(id, None);
+        let sharing = megastructure_links::typed_rows_where(doc, |origin, owner| {
+            (origin.is_some() && origin == tied.system) || (owner.is_some() && owner == tied.owner)
+        })
+        .unwrap_or_default();
+        for (_, kind) in sharing {
+            if !kinds.contains(&kind) {
+                kinds.push(kind);
             }
         }
         kinds

@@ -4,7 +4,8 @@ import type { MegastructureMarks } from "./MegastructureMarks";
 /**
  * What each megastructure type an op meets leaves on its body, by type, read from the
  * install: what [`Op::DeleteMegastructure`] and [`Op::MoveMegastructure`] take off a body other
- * rows share, or carry onto one. A type it does not hold is unknown, and the op keeps every
+ * rows share, or carry onto one, and what [`Op::SetMegastructureType`] keeps for the rows that
+ * share its body, its system or its owner. A type it does not hold is unknown, and the op keeps every
  * mark on a shared body for it.
  */
 export type BodyMarks = { [key in string]: MegastructureMarks };

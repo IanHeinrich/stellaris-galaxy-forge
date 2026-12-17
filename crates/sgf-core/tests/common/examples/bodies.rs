@@ -326,6 +326,17 @@ pub(super) fn examples() -> Vec<Example> {
             at: MegastructurePlace::Free { x: 40.0, y: 0.0 },
             marks: Default::default(),
         }),
+        Example::save_4_5(Op::SetMegastructureType {
+            megastructure: 4,
+            kind: "orbital_ring_tier_1".to_owned(),
+            kinds: vec![
+                "orbital_ring_ruined".to_owned(),
+                "orbital_ring_tier_1".to_owned(),
+            ],
+            marks: Default::default(),
+            from: Default::default(),
+            to: Default::default(),
+        }),
         Example::save(Op::SetSystemHeights {
             heights: vec![SystemHeight {
                 system: 0,

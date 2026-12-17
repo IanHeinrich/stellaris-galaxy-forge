@@ -645,6 +645,7 @@ pub enum PrecursorTaker {
 pub enum MegastructureEdit {
     Delete,
     Move,
+    SetType,
 }
 
 impl fmt::Display for MegastructureEdit {
@@ -652,6 +653,7 @@ impl fmt::Display for MegastructureEdit {
         f.write_str(match self {
             Self::Delete => "deleted",
             Self::Move => "moved",
+            Self::SetType => "changed",
         })
     }
 }
