@@ -39,7 +39,7 @@ asks whether to edit it for the
 2. Untick "For the Paint a Galaxy mod". The warning under the box
    says to go on only for a mod of your own that handles homeworlds,
    marauders and fallen empires.
-3. Tick "Don't warn me again" if you don't want the question next time.
+3. To skip the question next time, tick "Don't warn me again".
 4. Click Continue.
 
 Galaxy Forge remembers the box on this computer, for new scenarios too.
@@ -76,10 +76,10 @@ has the details.
   [Open a script in your editor](initializers.md#open-a-script-in-your-editor)
   says how to pick the editor.
 
-Each save leaves a backup beside the file, named
-`<name>.txt.bak-<date>-<time>`, and up to eight are kept. In a git
-checkout they land in `map/setup_scenarios`. Add `*.bak-*` to your
-`.gitignore`. Galaxy Forge's own Open list skips them.
+Add `*.bak-*` to your `.gitignore`. Each save leaves a backup beside the
+file, named `<name>.txt.bak-<date>-<time>`, and up to eight are kept. In
+a git checkout they land in `map/setup_scenarios`. Galaxy Forge's own
+Open list skips them.
 
 ## Rework a big map
 
@@ -138,10 +138,10 @@ with 1 if one is an error. `apply`, `prepare`, `nebula`,
 
 ## Limits
 
-Galaxy Forge doesn't edit initializers yet. You still write them in your
-text editor, and Galaxy Forge can open each one at the right line.
+Galaxy Forge doesn't edit initializers yet. It opens each one in your
+text editor at its line.
 
-A few things in a scenario file aren't fully understood yet:
+Galaxy Forge doesn't fully read these yet:
 
 - If the file uses `coordinate_transform`, the map shows each system
   where the file puts it, before the transform. Moving a system writes
@@ -151,19 +151,18 @@ A few things in a scenario file aren't fully understood yet:
   the two. Moving it replaces the range with a single position.
 - `remove_hyperlane` lines are ignored.
 
-The [Issues tab](../safety/issues.md) warns you about broken lanes and
-similar mistakes. It doesn't check for two systems with the same id, or
-for initializer names that don't exist. CWTools or the game's error log
-catches those.
+The [Issues tab](../safety/issues.md) doesn't check for two systems with
+the same id, or for initializer names that don't exist. CWTools or the
+game's error log catches those.
 
-A few other things to know:
+Other limits:
 
 - You can't jump from a system on the map to its line in the file.
 - New scenarios, and files made by Galaxy Forge or Paint a Galaxy,
-  start with a `# created by` comment. There's no way to turn it off.
-- Galaxy Forge lets you save into a Steam Workshop folder, but Steam
-  overwrites those files whenever the mod updates. Work on your own copy
-  instead.
+  start with a `# created by` comment. You can't turn it off.
+- Work on your own copy, not in a Steam Workshop folder. Galaxy Forge
+  lets you save there, but Steam overwrites those files whenever the
+  mod updates.
 
 ## What's planned
 

@@ -14,9 +14,9 @@ Drag with the middle mouse button to pan, or hold <kbd>W</kbd>
 faster. Scroll the mouse wheel to zoom. Press <kbd>Home</kbd> to fit the whole galaxy in the
 window.
 
-While you drag a system with the left button, you can still pan with the middle mouse button,
-so you can move the system past the edge of the window. Hold the middle button and move the mouse
-to pan, then let go of it and keep dragging. The system lands where you let go of the left button.
+To drag a system past the edge of the window, pan while you drag. Keep the left button down,
+hold the middle button and move the mouse to pan, then let go of the middle button and keep
+dragging. The system lands where you let go of the left button.
 
 ![The galaxy map zoomed in, with system names, resource counts under each system and height rings](../images/map/map-zoomed-in.png)
 

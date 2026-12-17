@@ -35,10 +35,10 @@ refused on them too.
 
 ## After a game update
 
-Moving systems and editing nebulae touch parts of the save that rarely
-change between versions. Adding systems and editing stars, planets,
-colonies, empires and wormholes go deeper into the save. Those are the
-edits most likely to need a fix after an update.
+Adding systems and editing stars, planets, colonies, empires and
+wormholes are the edits most likely to need a fix after an update. They
+go deeper into the save. Moving systems and editing nebulae touch parts
+of the save that rarely change between versions.
 
 If the art or names from your install stop working, the map falls back
 to plain stars and generated names. Anything Galaxy Forge doesn't

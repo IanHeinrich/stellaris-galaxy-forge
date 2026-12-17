@@ -18,17 +18,17 @@ some empires a poor homeworld. The mod fixes both.
 - Most empires on the game's random empire starts get a homeworld at 30
   to 50% habitability. The mod gives them a homeworld of their own class.
   A plain scenario from Galaxy Forge gives its seats ordinary systems
-  instead, and the game builds each empire a homeworld of its own class
+  instead. The game then builds each empire a homeworld of its own class
   there.
 - Marauder clans you place in Galaxy Forge spawn with or without the
   mod. A clan made in Galaxy Forge has its home and both outposts.
 
 ## Tick the Paint a Galaxy checkbox
 
-Each way of [making a scenario](make-a-scenario.md#start-a-scenario) has
-a "For the Paint a Galaxy mod" checkbox, ticked by default. Keep the box
-ticked for any map you plan to play. Untick it only for a mod of your
-own.
+Keep "For the Paint a Galaxy mod" ticked for any map you plan to play.
+Untick it only for a mod of your own. Each way of
+[making a scenario](make-a-scenario.md#start-a-scenario) has this
+checkbox, ticked by default.
 
 ![Opening a save as a scenario, with the For the Paint a Galaxy mod checkbox ticked](../images/start/open-mode.png)
 
@@ -72,8 +72,11 @@ Where each empire starts is on
 
 ## The mod's limits
 
-The mod's Workshop page lists its limits, which can change when the mod
-updates. The Advanced Neighbors setting has no effect. Every precursor
-is enabled. Sol gets no Sol-specific neighbours, and the Local Cluster
-mod is the usual fix. Nomads with random homes don't start in a nomad
-system.
+- The Advanced Neighbors setting has no effect.
+- Every precursor is enabled.
+- Sol gets no Sol-specific neighbours. The Local Cluster mod is the
+  usual fix.
+- Nomads with random homes don't start in a nomad system.
+
+These can change when the mod updates. The mod's Workshop page lists
+its current limits.

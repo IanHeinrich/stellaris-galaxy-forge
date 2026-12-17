@@ -12,25 +12,24 @@ the top of one of its systems.
 
 ## Rename an empire
 
-An empire's page has a Name field at the top. Type a new name to
-rename the empire. Renaming your own empire also renames the save on
-the load game screen.
+Type a new name in the Name field at the top of an empire's page.
+Renaming your own empire also renames the save on the load game screen.
 
 ![An empire's page, with its Name, Flag and Map colours sections](../images/edit/empire-page.png)
 
 ## Change an empire's flag
 
 In the Flag section of an empire's page, pick its emblem, its
-background, and its primary and secondary colours. For the player's empire, the load game
-screen shows the new flag too.
+background, and its primary and secondary colours. For your own empire,
+the load game screen shows the new flag too.
 
 ![The Emblem list open on an empire's page, showing the emblems of one category](../images/edit/emblem-picker.png)
 
 ## Change an empire's map colours
 
-In a save from Stellaris 4.5 or later, the page also has "Independent
-map colour". Tick it to pick separate border and fill colours. Untick it
-to use the flag's primary and secondary colours.
+In a save from Stellaris 4.5 or later, tick "Independent map colour" on
+the empire's page to pick separate border and fill colours. Untick it to
+use the flag's primary and secondary colours.
 
 ## See a pre-FTL civilisation's age
 
@@ -38,6 +37,6 @@ A pre-FTL civilisation's page shows its age, such as Stone Age.
 
 ## Change the L-Gate outcome
 
-Clear the selection, and the Inspector shows an L-Gate section. Click
+Clear the selection to see the L-Gate section in the Inspector. Click
 Reveal to see which outcome the save rolled. You can change the outcome
 until an L-Gate opens.

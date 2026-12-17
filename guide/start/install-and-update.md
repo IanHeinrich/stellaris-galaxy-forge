@@ -5,14 +5,13 @@ aliases: [download, installer, setup, exe, msi, windows defender, defender, smar
 ---
 # Install and update
 
-Galaxy Forge is a desktop app that runs outside the game, on Windows,
-macOS and Linux.
+Galaxy Forge is a desktop app for Windows, macOS and Linux. It runs
+outside the game. I use it on Windows, and the Mac and Linux builds have
+had less use.
 
 <p class="download">
   <VPButton tag="a" size="big" theme="brand" text="Download the latest release" href="https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest" />
 </p>
-
-Each section below says which file on the Releases page to download.
 
 ## Install on Windows
 
@@ -21,22 +20,20 @@ it.
 
 To run it without installing, download
 `Stellaris-Galaxy-Forge-<version>-Windows-No-Install.zip` instead. Unzip
-it and run the app inside. There is also an MSI for managed installs.
+it and run the app inside. For managed installs there is also an MSI.
 
 ## Get past the Windows warning
 
-The installer is signed by "Open Source Developer, Ian Heinrich".
-Windows SmartScreen may still show a warning because the signing
-certificate is new. Click More info, then Run anyway.
+If Windows SmartScreen shows a warning, click More info, then Run anyway.
+It warns because the signing certificate is new. The installer is signed
+by "Open Source Developer, Ian Heinrich".
 
-Your browser may also say the file isn't commonly downloaded. Choose
-Keep. `SHA256SUMS` on the Releases page lists a checksum for every file,
-so you can check a download before you run it.
+If your browser says the file isn't commonly downloaded, choose Keep.
 
-An antivirus that reports the file as malware is a different warning
-from SmartScreen. Check the file against `SHA256SUMS` first. If it
-matches, [report it](../reference/troubleshooting.md#report-a-bug) with
-the name of the detection.
+If your antivirus reports the file as malware, check the file against
+`SHA256SUMS` on the Releases page. It lists a checksum for every file. If
+the checksum matches, [report it](../reference/troubleshooting.md#report-a-bug)
+with the name of the detection.
 
 ## Install on a Mac
 
@@ -53,8 +50,8 @@ Apple silicon Macs.
 ## Install on Linux
 
 Download `Stellaris-Galaxy-Forge-<version>-Linux.AppImage`. In a
-terminal, go to the folder you saved it in, make the file executable
-and start it:
+terminal, make it executable and start it. Change `~/Downloads` if you
+saved it somewhere else:
 
 ```sh
 cd ~/Downloads
@@ -62,31 +59,31 @@ chmod +x Stellaris-Galaxy-Forge-*-Linux.AppImage
 ./Stellaris-Galaxy-Forge-*-Linux.AppImage
 ```
 
-Use the folder you downloaded it to. If it holds more than one version,
-use the full file name in place of the `*`. There are also
-`Linux-Debian-Ubuntu.deb` and `Linux-Fedora.rpm` packages. All of them
-are built on Ubuntu 22.04 for x86_64.
+If the folder holds more than one version, use the full file name in
+place of the `*`.
 
-I use Galaxy Forge on Windows. The Mac and Linux builds have had less
-use.
+There are also `Linux-Debian-Ubuntu.deb` and `Linux-Fedora.rpm` packages.
+All three are built on Ubuntu 22.04 for x86_64.
 
 ## Open it again
 
-Galaxy Forge is an app of its own. Open it from the Start menu on
-Windows, or from Applications on a Mac. Stellaris and its launcher don't
-start it.
+Open Galaxy Forge from the Start menu on Windows, or from Applications on
+a Mac. Stellaris and its launcher don't start it.
 
-It isn't a mod. Its
+It isn't a mod. Subscribing to its
 [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137)
-has no mod files, so subscribing to it installs nothing. Most scenarios
-are played through the [Paint a Galaxy](../scenario/paint-a-galaxy.md)
-mod.
+installs nothing. Most scenarios are played through the
+[Paint a Galaxy](../scenario/paint-a-galaxy.md) mod.
 
 ## Update the app
 
-The app checks for a new release when it starts and shows a badge when
-it finds one. Click it to read the release notes of every version since
-yours, then choose "Install and restart".
-The no-install zip and the `.deb` and `.rpm` packages send you to the
-releases page instead. The Help menu has "Check for updates…" and turns
-the check at start on or off.
+When the app starts, it checks for a new release and shows a badge if
+there is one. Click the badge to read the release notes of every version
+since yours, then choose "Install and restart".
+
+The no-install zip and the `.deb` and `.rpm` packages can't install the
+update. Choose "Open releases page" and download the new version.
+
+To check by hand, choose "Check for updates…" in the Help menu. "Check
+for updates at start" in the same menu turns the check at start on or
+off.

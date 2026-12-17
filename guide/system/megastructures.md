@@ -7,8 +7,8 @@ aliases: [megastructure, add megastructure, move megastructure, drag megastructu
 
 In a Stellaris 4.x save, you can add a megastructure already built, move
 it within its system or delete it. You can also add habitats and
-whole ring worlds. In a scenario, you can add, move and delete ruins, as
-[Ruins in a scenario](#ruins-in-a-scenario) says. Adding needs the game
+whole ring worlds. In a scenario, you can add, move and delete ruins:
+see [Ruins in a scenario](#ruins-in-a-scenario). Adding needs the game
 data loaded.
 
 In the [system view](system-view.md), each megastructure looks as it does
@@ -108,7 +108,7 @@ Select a greyed-out megastructure to read why.
 ## Add an Equatorial Shipyard
 
 With Gigastructural Engineering, add an Equatorial Shipyard to a planet
-as any other megastructure. Building one in the game removes the
+like any other megastructure. Building one in the game removes the
 planet's moons, so on a planet with moons the dialog has a Moons choice:
 
 - Remove its moons, as the game does. The dialog opens with this picked.
@@ -210,8 +210,9 @@ To remove a megastructure, right-click it in the system view and select
 Delete megastructure, or click the button at the bottom of its page.
 Galaxy Forge asks first, and one undo puts it all back.
 
-- The modifiers and deposits it added go with it, as when it is
-  dismantled in the game. Load the game data first, or they stay.
+- Load the game data first, or the modifiers and deposits it added
+  stay. With the data loaded, they go with it, as when it is dismantled
+  in the game.
 - Its links go with it, such as a Hyper Relay's, a gateway's, an L-Gate's
   or a quantum catapult's.
 - Its planet always stays, with any colony, and can take a new
