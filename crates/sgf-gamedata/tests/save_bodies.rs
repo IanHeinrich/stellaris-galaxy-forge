@@ -30,7 +30,7 @@ fn planets_of_a_companion_star_stay_planets_with_the_install() {
 
 /// The 4.5 sample's habitats in system 596 name the planet they orbit as `moon_of`
 /// without the moon bit: the install keeps them planets, as the core reads them. A habitat's
-/// class draws no line along its orbit, and the planet's does.
+/// class draws no line along its orbit, and the planet's does. A star draws none either.
 #[test]
 fn a_habitat_about_a_planet_without_the_moon_bit_stays_a_planet() {
     let Some(gd) = common::INSTALL.as_ref() else {
@@ -59,6 +59,12 @@ fn a_habitat_about_a_planet_without_the_moon_bit_stays_a_planet() {
         .find(|p| p.id == 6267)
         .expect("the host");
     assert!(host.own_line);
+    let star = details
+        .planets
+        .iter()
+        .find(|p| gd.planet_classes.get(&p.class).is_some_and(|c| c.star))
+        .expect("the star");
+    assert!(!star.own_line, "{}", star.class);
 }
 
 /// The black hole nomad start's gas giant has `has_independent_orbital_line = yes`: its
