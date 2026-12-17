@@ -1,12 +1,17 @@
 /**
  * What the Add megastructure menu items and dialog say: their labels, the notes on what Add
- * writes and who owns it, the Where line, a stage's line and the Add button.
+ * writes and who owns it, the Where line, a stage's line and the Add button, and the types a
+ * megastructure's Type field lists.
  */
-import type {
-  MegastructureChain,
-  MegastructureEntry,
-  MegastructureSpot,
-  MegastructureStage,
+import type { MegastructureView } from "../generated/MegastructureView";
+import { megastructureName } from "./details/labels";
+import {
+  entryStages,
+  megastructureEntries,
+  type MegastructureChain,
+  type MegastructureEntry,
+  type MegastructureSpot,
+  type MegastructureStage,
 } from "./megastructurePicks";
 import { orbitText, placementAt } from "./planetMove";
 import { RING_WRITTEN } from "./ringWorldAdd";
@@ -200,4 +205,47 @@ export function whereText(spot: MegastructureSpot, bodyName: string | undefined)
   if (spot.kind === "body") return `Around ${bodyName ?? `#${spot.body}`}`;
   const at = placementAt(spot.x, spot.y);
   return `At ${orbitText(at)}`;
+}
+
+/** One type a megastructure may change to, as its Type field lists it. */
+export interface TypeChoice {
+  key: string;
+  label: string;
+}
+
+/**
+ * The types a megastructure of type `current` may change to, `kinds`, in the order the Add
+ * megastructure dialog lists them: `current`'s megastructure first, then the others, each row by
+ * row and stage by stage, named as the dialog names a stage (`Dyson Sphere — Stage 3 of 6:
+ * Initial`). A type the dialog lists under no megastructure follows, by its name.
+ */
+export function typeChoices(
+  kinds: readonly string[],
+  current: string,
+  types: ReadonlyMap<string, MegastructureView>,
+  names: ReadonlyMap<string, string>,
+): TypeChoice[] {
+  const offered = new Map(kinds.map((kind) => [kind, { variant: kind, refusal: null }]));
+  const entries = megastructureEntries(types, names, offered);
+  const own = entries.filter((entry) => entryStages(entry).some((stage) => stage.key === current));
+  const ordered = [...own, ...entries.filter((entry) => !own.includes(entry))];
+  const choices: TypeChoice[] = ordered.flatMap((entry) =>
+    entry.chains.flatMap((chain) =>
+      chain.stages
+        .filter((stage) => !stage.ring && kinds.includes(stage.key))
+        .map((stage) => {
+          const line = stageLine(stage, chain);
+          return {
+            key: stage.key,
+            label: line === null ? stage.label : `${entry.label} — ${line}`,
+          };
+        }),
+    ),
+  );
+  const listed = new Set(choices.map((choice) => choice.key));
+  const rest = kinds
+    .filter((kind) => !listed.has(kind))
+    .map((kind) => ({ key: kind, label: megastructureName(kind, names) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return [...choices, ...rest];
 }

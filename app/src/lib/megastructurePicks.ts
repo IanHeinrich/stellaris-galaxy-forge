@@ -592,8 +592,11 @@ export function orbitalComes(fits: MegastructureFits | null, kind: string): bool
   return fitOf(fits, kind)?.with_orbital === true;
 }
 
+/** What the list needs of each type it offers: the type its stage writes, and why it is refused. */
+type Offered = ReadonlyMap<string, Pick<MegastructureFit, "variant" | "refusal">>;
+
 /** Why the save would refuse `kind` at the spot, as a sentence; null when it goes. */
-function refusalOf(fits: MegastructureFits, kind: string): string | null {
+function refusalOf(fits: Offered, kind: string): string | null {
   const refusal = fits.get(kind)?.refusal ?? null;
   return refusal === null ? null : refusalSentence(refusal);
 }
@@ -621,7 +624,7 @@ function refusalOf(fits: MegastructureFits, kind: string): string | null {
 export function megastructureEntries(
   types: ReadonlyMap<string, MegastructureView>,
   names: ReadonlyMap<string, string>,
-  fits: MegastructureFits,
+  fits: Offered,
   ringSize: string | null = null,
 ): MegastructureEntry[] {
   const named = (key: string) => cleanName(names.get(key) ?? "") !== "";
