@@ -59,6 +59,6 @@ describe("typeChoices", () => {
     const sphere = typeChoices(KINDS, "dyson_swarm_3", TYPES, NAMES).find(
       (c) => c.key === "dyson_sphere_2",
     );
-    expect(sphere?.label).toMatch(/^Dyson Sphere.* — Stage 3 of 3: /);
+    expect(sphere?.label).toMatch(/^Dyson Sphere.* \(Stage 3 of 3: /);
   });
 });

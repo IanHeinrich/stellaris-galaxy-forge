@@ -216,8 +216,8 @@ export interface TypeChoice {
 /**
  * The types a megastructure of type `current` may change to, `kinds`, in the order the Add
  * megastructure dialog lists them: `current`'s megastructure first, then the others, each row by
- * row and stage by stage, named as the dialog names a stage (`Dyson Sphere — Stage 3 of 6:
- * Initial`). A type the dialog lists under no megastructure follows, by its name.
+ * row and stage by stage, named as the dialog names a stage (`Dyson Sphere (Stage 3 of 6:
+ * Initial)`). A type the dialog lists under no megastructure follows, by its name.
  */
 export function typeChoices(
   kinds: readonly string[],
@@ -237,7 +237,7 @@ export function typeChoices(
           const line = stageLine(stage, chain);
           return {
             key: stage.key,
-            label: line === null ? stage.label : `${entry.label} — ${line}`,
+            label: line === null ? stage.label : `${entry.label} (${line})`,
           };
         }),
     ),
