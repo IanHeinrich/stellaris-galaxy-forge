@@ -210,6 +210,7 @@ export function systemDetails(over: Partial<SystemDetails> = {}): SystemDetails 
     belts: [],
     inner_radius: null,
     wormholes: [],
+    orbit_lines: [],
     ...over,
   };
 }
@@ -236,6 +237,8 @@ export function planetSummary(over: Partial<PlanetSummary> = {}): PlanetSummary 
     parent: null,
     layout: null,
     ring: null,
+    own_line: true,
+    kept_line: null,
     drawn: false,
     ...over,
   };

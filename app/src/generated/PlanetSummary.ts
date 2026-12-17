@@ -48,6 +48,17 @@ parent: number | null, layout: BodyLayout | null,
  */
 ring: boolean | null, 
 /**
+ * It has a line along its orbit: its class draws one, as every class does but those
+ * setting `orbit_lines = no`, or a scenario body's initializer gives it one with
+ * `has_independent_orbital_line`. `true` without game data.
+ */
+own_line: boolean, 
+/**
+ * The system's orbit line at its orbit about what it orbits, which stays when its class
+ * draws none or it goes. `None` when there is none, and in a scenario.
+ */
+kept_line: number | null, 
+/**
  * The star class a star body is drawn as: the one whose only star is its class, else
  * its system's. `None` for any other body, and without game data.
  */

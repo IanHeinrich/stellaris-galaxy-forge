@@ -17,6 +17,7 @@ import { holdsModifier } from "./modifierPicker";
 import { CLASS_FIXED, classFieldReason, COLONY_CLASS_FIXED } from "./planetClass";
 import { depositGroups, type DepositGroup, type ModifierRow } from "./planetPage";
 import { hasRingCheckbox } from "./ring";
+import { distinctOps } from "./orbitLines";
 import { isStar } from "./starBody";
 
 /** A field of the selection page that some bodies take no edit of. Every body takes deposits. */
@@ -322,6 +323,23 @@ export function planRing(
     all: bodies,
     field: "ring",
   });
+}
+
+/**
+ * A line kept at the orbit of every body that has one and doesn't keep one, or each kept line
+ * dropped. Bodies sharing an orbit share its line, which the batch adds or takes off once.
+ */
+export function planKeptLine(
+  bodies: readonly SelectedBody[],
+  keep: boolean,
+  where: string,
+  opOf: BodyOp,
+): BodiesPlan {
+  const changed = bodies.filter((b) => (b.summary.kept_line !== null) !== keep);
+  const { sent, ops } = opsFor(changed, opOf);
+  const noun = bodiesNoun(sent);
+  const done = keep ? `Kept a line at the orbit of ${noun}` : `Removed the orbit line of ${noun}`;
+  return plan(distinctOps(ops), done, where, { all: bodies });
 }
 
 /** A deposit type found on any selected body, and the bodies that have one or more. */

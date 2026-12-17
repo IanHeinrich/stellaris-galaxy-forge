@@ -1,7 +1,7 @@
 ---
 title: Planet pages
 description: Open a planet, moon, star or asteroid page and change its name, size, look, class and ring.
-aliases: [planet page, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
+aliases: [planet page, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, ring, orbit line, orbit ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
 ---
 # Planet pages <Badge type="tip" text="Save" />
 
@@ -66,6 +66,30 @@ planet takes the new class's look. The Model field can set another.
 In a Stellaris 4.x save, tick a planet's Ring checkbox to give it a
 ring, or clear it to take the ring away. A moon has the checkbox only
 while it has a ring, so you can take the ring off.
+
+## Show an orbit line
+
+Most bodies show a line along their orbit, as in the game. Habitats,
+ring world segments and a few other classes have no line of their own,
+so their orbits look empty.
+
+A save can also hold a line at an orbit on its own. That line stays
+when the body changes class, such as a gas giant ignited into a star,
+and when the body is deleted. It works in Stellaris 3.10 saves and
+later.
+
+- On a body's page, the Orbit line block says whether its class has
+  a line. Tick Keep a line at this orbit to add one there, and untick
+  it to take the line away.
+- To do the same for several bodies, select them and use the Orbit line
+  checkbox under All selected. Bodies that share an orbit share one
+  line.
+- The Orbit lines section on the system's page lists the lines that no
+  body sits on, such as the old orbits of Sol in the geocentric start.
+  Click × beside one to remove it.
+
+When you [move a body](arrange-planets.md#move-planets-and-moons), its
+orbit's line moves with it, unless another body shares that orbit.
 
 ## A scenario body's page <Badge type="info" text="Scenario" />
 

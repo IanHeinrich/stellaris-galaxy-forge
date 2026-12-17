@@ -27,6 +27,8 @@ export interface PlanetOffers {
   anomaly: boolean;
   deposits: boolean;
   ring: boolean;
+  /** The line kept at its orbit, which a body of any class can keep. */
+  orbitLine: boolean;
   /** The System field that moves a planet into another system. */
   move: boolean;
   addPlanet: boolean;
@@ -53,6 +55,7 @@ export function planetPageOffers(
     anomaly: capabilities.anomalies,
     deposits: capabilities.deposits,
     ring: capabilities.geometry && facts.ringable,
+    orbitLine: capabilities.orbit_lines,
     move: capabilities.planet_moves,
     addPlanet: capabilities.add_bodies,
     addMoon: capabilities.add_bodies && facts.moonHost,

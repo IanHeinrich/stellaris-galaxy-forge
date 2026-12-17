@@ -17,7 +17,7 @@ use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::galaxy::fleets;
 use crate::format::save::galaxy::starbases::fleet_owners;
 use crate::format::save::system_spec::BeltSpec;
-use crate::format::save::{dig_sites, read_spec};
+use crate::format::save::{dig_sites, orbital_lines, read_spec};
 use crate::format::save::{entity_at, planet_statement, planet_statements, system_statement};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
@@ -26,7 +26,7 @@ use crate::projections::read::{self, RawCountry};
 use crate::scan::Index;
 use crate::views::Flag;
 use crate::views::details::{
-    ArchaeologySite, FleetSummary, MegastructureSummary, ShipSizeCount, WormholeSummary,
+    ArchaeologySite, FleetSummary, MegastructureSummary, OrbitLine, ShipSizeCount, WormholeSummary,
 };
 use crate::{as_u32, keys};
 
@@ -46,6 +46,8 @@ pub struct RawSystemDetails {
     pub inner_radius: Option<f64>,
     /// The system's `natural_wormholes` entries, in file order.
     pub wormholes: Vec<WormholeSummary>,
+    /// The orbit lines the system lists that the table holds, in the list's order.
+    pub orbit_lines: Vec<OrbitLine>,
     /// The first body the system lists, which it is centred on.
     pub primary: Option<u32>,
 }
@@ -574,7 +576,7 @@ pub(super) fn present(
             continue;
         };
         let system = facts::system::read(&node, entity_src);
-        read_geometry(details, &node, entity_src);
+        read_geometry(doc, details, &node, entity_src)?;
         let system_owner = graph.systems.get(&id).and_then(|s| s.owner);
         for starbase in system.starbases {
             let Some(station) = stations.get(&starbase) else {
@@ -654,7 +656,7 @@ pub(super) fn refresh_geometry(
         return Ok(());
     };
     if let Some((node, src)) = current_entity(doc, keys::GALACTIC_OBJECT, u64::from(id), anchor)? {
-        read_geometry(details, &node, src);
+        read_geometry(doc, details, &node, src)?;
     }
     for wormhole in &mut details.wormholes {
         let Some(row) = row(doc, NATURAL, wormhole.id)? else {
@@ -745,10 +747,20 @@ pub(super) fn wormholes(
     Ok(())
 }
 
-/// The belts and `inner_radius` the system's entry `node` lists. A belt list with a radius
-/// that cannot be read leaves the system without belts.
-fn read_geometry(details: &mut RawSystemDetails, node: &Node, src: &[u8]) {
+/// The belts, `inner_radius` and orbit lines the system's entry `node` lists. A belt list
+/// with a radius that cannot be read leaves the system without belts.
+fn read_geometry(
+    doc: &Document,
+    details: &mut RawSystemDetails,
+    node: &Node,
+    src: &[u8],
+) -> Result<(), ProjectionError> {
     details.inner_radius = read::scalar_f64(node, keys::INNER_RADIUS, src);
     details.belts = read_spec::belts_in(node, src).unwrap_or_default();
     details.primary = planet_ids(node, src).first().copied();
+    details.orbit_lines = orbital_lines::of_system(doc, node, src)?
+        .into_iter()
+        .map(|stood| stood.line)
+        .collect();
+    Ok(())
 }

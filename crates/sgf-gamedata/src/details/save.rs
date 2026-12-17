@@ -8,12 +8,19 @@ use crate::GameData;
 
 impl GameData {
     /// Save system details with the star class each star is drawn as, in a system of star
-    /// class `system`. Which bodies are stars is the session's to say, from
-    /// [`Self::session_star_classes`].
+    /// class `system`, and whether each body's class draws its own orbit line. Which bodies
+    /// are stars is the session's to say, from [`Self::session_star_classes`].
     pub fn resolve_save_bodies(&self, details: &mut SystemDetails, system: &str) {
         for planet in &mut details.planets {
             planet.star_class = self.drawn_star_class(&planet.class, system);
+            planet.own_line = self.own_orbit_line(&planet.class);
         }
+    }
+
+    /// Whether a body of `class` has a line along its orbit: every class but one the install
+    /// defines with `orbit_lines = no`.
+    pub fn own_orbit_line(&self, class: &str) -> bool {
+        self.planet_classes.get(class).is_none_or(|c| c.orbit_lines)
     }
 
     /// What the install says of stars, for a session: the planet classes flagged `star`, and

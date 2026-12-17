@@ -1,6 +1,7 @@
 //! `ReplaceSystemFromSpec`, for the systems [`super::add_system`] wrote since the file was
 //! opened, in two steps. The first takes the old bodies out as a removal does, which
-//! frees their slots and asteroid names and uncounts its layout. The second writes the new
+//! frees their slots and asteroid names and uncounts its layout, and takes out the orbit
+//! lines about them, whose bodies' ids the new bodies may take. The second writes the new
 //! bodies as an add does, taking the lowest free slots, counts the new layout, and
 //! rewrites in place only what the spec owns in the system's entry: its name, `planet=`
 //! lines, star class, belts, flags, initializer and radii. Everything else stays as it
@@ -15,12 +16,13 @@ use crate::emit::coord;
 use crate::emit::quoted;
 use crate::emit::system::{belts_block, flags_block, planet_lines};
 use crate::format::save::check_version;
-use crate::format::save::read_spec::spec_of;
+use crate::format::save::read_spec::{bodies as listed, spec_of};
 use crate::format::save::system_spec::{SystemSpec, polar};
 use crate::format::save::write::add_system::{
     self, Written, bodies, check_capped, check_contents, count_layout, flag_date, write_bodies,
 };
 use crate::format::save::write::footprint::Footprints;
+use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
     check_added, erase_bodies, return_asteroid_names, uncount,
 };
@@ -51,6 +53,8 @@ pub(crate) fn plan_strip(
         spec: spec_of(s, id, lanes)?,
     };
     let ids = BTreeSet::from([id]);
+    let old_bodies = listed(&s.doc, id)?;
+    remove_lines(plan, &s.doc, id, Some(&old_bodies))?;
     erase_bodies(plan, &s.doc, &ids)?;
     return_asteroid_names(plan, s, &ids)?;
     uncount(plan, s, &ids)?;

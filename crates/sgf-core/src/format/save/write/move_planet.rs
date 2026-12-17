@@ -4,7 +4,8 @@
 //! and becomes a planet. The colony of each colonised body moves between
 //! the two systems' `colonies`, and the station fleet of each body with one moves between
 //! their `fleet_presence`, its ships with it. The game re-anchors no fleet on load. No
-//! other fleet is touched.
+//! other fleet is touched. The orbit lines drawn about a moved body move with it, and so
+//! does a planet's line at its old orbit, as [`super::bodies`] carries one.
 
 use crate::cst::Node;
 use crate::emit::coord;
@@ -16,6 +17,7 @@ use crate::format::save::write::fleets::{move_fleet, stationed};
 use crate::format::save::write::id_list::{Emptied, append, list_planets, unlist, unlist_planets};
 use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::move_system::splice_coordinate;
+use crate::format::save::write::orbital_lines::{carry_lines, move_lines};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{
     and_its_moons, body_is_star, named_planet_as, set_flag, set_moon_of, star_refused, unlist_moon,
@@ -147,6 +149,12 @@ pub(crate) fn plan_move(
             ..*moon
         });
     }
+    move_lines(plan, &s.doc, [from, to], &moved, step)?;
+    // A moon's line is about the planet it leaves behind.
+    let carried = match body.parent {
+        None => carry_lines(plan, &s.doc, [from, to], &source, &body, orbit)?,
+        Some(_) => Vec::new(),
+    };
     let reach = moved
         .iter()
         .filter_map(|&id| after.iter().find(|b| b.id == id))
@@ -160,13 +168,17 @@ pub(crate) fn plan_move(
         (1, false) => ", with a station,".to_owned(),
         (n, _) => format!(", with {n} stations,"),
     };
+    let line = match carried.is_empty() {
+        true => "",
+        false => " with its orbit line",
+    };
     let (label, becomes) = if moon {
         ("moon", " as a planet")
     } else {
         ("planet", "")
     };
     let description = format!(
-        "Moved {}{carrying}{stationed} from {} to {}{becomes}, at orbit {}",
+        "Moved {}{carrying}{stationed}{line} from {} to {}{becomes}, at orbit {}",
         named_planet_as(&s.doc, label, planet)?,
         named(&s.graph, from),
         named(&s.graph, to),

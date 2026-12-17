@@ -3,9 +3,11 @@ import type { Op } from "../../generated/Op";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import { planetClassView, planetPage, planetSummary } from "../../test/builders";
 import { name } from "../../store/fixture";
+import { keptLineOp } from "./orbitLines";
 import {
   planAddModifier,
   planClass,
+  planKeptLine,
   planRing,
   planSize,
   ringSpread,
@@ -118,6 +120,22 @@ describe("the rings of several bodies", () => {
         { type: "SetBodyRing", body: 1, ring: false },
         { type: "SetBodyRing", body: 2, ring: false },
       ],
+    });
+  });
+
+  it("keeps one line for two stars that share an orbit, and passes over a body that keeps one", () => {
+    const stars = [
+      body(795, "Resolve A", { orbit: 30, kept_line: null }),
+      body(796, "Resolve B", { orbit: 30, kept_line: null }),
+      body(798, "Resolve D", { orbit: 100, kept_line: 2 }),
+    ];
+    const plan = planKeptLine(stars, true, "Stewarts Resolve #45", (b) =>
+      keptLineOp(45, b.summary, true),
+    );
+    expect(plan.op).toEqual({
+      type: "Batch",
+      description: "Kept a line at the orbit of 2 planets in Stewarts Resolve #45",
+      ops: [{ type: "AddOrbitalLine", system: 45, orbit: 30, around: null }],
     });
   });
 });

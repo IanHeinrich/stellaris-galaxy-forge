@@ -179,8 +179,9 @@ pub enum Op {
     /// or black hole names the add took it from, and `last_created_system` goes down, or back
     /// to what the file held once no added system is left. The
     /// systems added after it take the id below their own, so that ids stay dense. A system
-    /// with a wormhole pair, whether removed or renumbered, is refused. The
-    /// inverse adds the system again, read back as a spec, at the end of the list, which
+    /// with a wormhole pair, whether removed or renumbered, is refused. Its orbit lines go
+    /// with it, and a renumbered system's lines about its bodies take its new id as their
+    /// `origin`. The inverse adds the system again, read back as a spec, at the end of the list, which
     /// joins it to the nebula it stands in; then its bridges, the lane lengths that are not
     /// `floor(distance)`, its nebula footprint and its height are put back. The bytes come back exactly
     /// only for the last system added, with nothing written to its neighbours since. A
@@ -503,12 +504,50 @@ pub enum Op {
     RemoveDeposit {
         deposit: u32,
     },
+    /// A line the game draws at `orbit` about a save system's centre, or about its body
+    /// `around`, that stands apart from every body: an entry of the `orbital_line` table with
+    /// the id past the highest it has held, and that id in the system's `orbital_line`, which
+    /// the system gains after its `planet` lines when it has none. A line about the centre
+    /// names the null id as its `moon_of` and stands at 0, 0; one about a body names the
+    /// body, its point and the system. The coordinate ends `randomized=no` as the table's
+    /// other entries do, or in a table with none as 3.x and 4.6 saves write it. An orbit
+    /// that is not above zero, a body the system does not list and a line the system lists
+    /// already at that orbit about the same centre are refused, and so is a save with no
+    /// table. The inverse is [`Op::RemoveOrbitalLine`]. Save documents only.
+    AddOrbitalLine {
+        system: u32,
+        orbit: f64,
+        around: Option<u32>,
+        /// The id to write the line back as, which only the inverse of
+        /// [`Op::RemoveOrbitalLine`] fills: the slot its tombstone stands in, or the one past
+        /// the end. An id the table holds a line as is refused.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        line: Option<u32>,
+        /// The coordinate to write back, which only the same inverse fills, so a line about a
+        /// body the save no longer holds, or one that has moved, goes back as it stood. With
+        /// `line` given, `around` is not checked against the system's bodies.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        coordinate: Option<LineCoordinate>,
+    },
+    /// One of a save system's orbit lines taken out: its entry becomes the tombstone
+    /// `<id>=none` and its id leaves the system's `orbital_line`, which goes with its last
+    /// id. A line an [`Op::AddOrbitalLine`] wrote gives its slot back, as
+    /// [`Op::RemoveDeposit`] gives back an added deposit's. A line the system does not list
+    /// is refused. The inverse writes the line back with its id.
+    RemoveOrbitalLine {
+        system: u32,
+        line: u32,
+    },
     /// A save system [`Op::AddSystemFromSpec`] added since the file was opened, rolled again
     /// in place: its star class, initializer, belts, radii and bodies with their deposits
     /// become the spec's, and its id, position and lanes stay: the spec's `x`, `y` and
     /// `lanes` are ignored. The old bodies' slots and asteroid names are freed before the
     /// new bodies take theirs, and a new name swaps places in the pools of unused star
-    /// and black hole names as [`Op::RenameSystem`] does. The inverse rolls the old system back in,
+    /// and black hole names as [`Op::RenameSystem`] does. The orbit lines about the old
+    /// bodies go, since the new bodies may take their ids; the lines about the centre stay.
+    /// The inverse rolls the old system back in,
     /// read back as a spec that carries the system's position and lanes as they stand.
     /// Save documents only.
     ReplaceSystemFromSpec {
@@ -542,8 +581,11 @@ pub enum Op {
     /// one in the system's `fleet_presence` whose `movement_manager` is `move_idle` and
     /// names the body, moves by the body's step with its ships: stations, an Orbital Ring's
     /// station fleet and fleets parked there alike. So does each `megastructures` row tied
-    /// to a body that moves. A fleet on its way stays where it is. `system` must be the
-    /// body's own. A body at the system's centre and a ring world segment are refused. When
+    /// to a body that moves, and each orbit line drawn about one. An orbit line at the body's
+    /// old orbit about what it orbits takes its new orbit, unless another body shares the old
+    /// one or a line stands at the new one; the inverse is then a [`Op::Batch`] that also
+    /// writes those lines back by id where they stood. A fleet on its way stays where it is. `system` must be the body's own. A body at
+    /// the system's centre and a ring world segment are refused. When
     /// the body now reaches further than the system did, or outside its `inner_radius`,
     /// that radius grows to the body's reach plus its margin, and the inverse is a
     /// [`Op::Batch`] that also puts it back. Stellaris 4.x save documents only.
@@ -704,7 +746,11 @@ pub enum Op {
     /// `moons` and loses `moon_of` and the moon bit. The colony of each colonised body
     /// moves between the two systems' `colonies`, and the station fleet of each body with
     /// one between their `fleet_presence`, it and its ships taking the new `origin`, their
-    /// points shifted with the body. No other fleet is touched. A star, a system with no
+    /// points shifted with the body. No other fleet is touched. Each orbit line drawn about a
+    /// moved body leaves the old system's `orbital_line` for the new one's, taking `to` as its
+    /// `origin` and its point shifted with the body. A planet's line at its old orbit about
+    /// the centre moves to the new system at its new orbit, by [`Op::MoveBody`]'s rule, the
+    /// new system's lines standing for the old one's. A star, a system with no
     /// bodies to join, a ring world segment and a planet or moon with a megastructure are
     /// refused, and so is an owned planet or moon another country controls. The
     /// inverse moves it back to its old point, batched with the old inner radius when it
@@ -1405,6 +1451,10 @@ impl Op {
             | Self::SetBeltRadius { .. }
             | Self::SetBeltKind { .. }
             | Self::SetInnerRadius { .. } => OpReach::of(SAVE).details(InPlace).whole_entries(),
+            // A 3.x save writes its lines as a 4.x save does.
+            Self::AddOrbitalLine { .. } | Self::RemoveOrbitalLine { .. } => {
+                OpReach::of(SAVE).details(InPlace)
+            }
             Self::AddDeposit { .. }
             | Self::RemoveDeposit { .. }
             | Self::RemoveColony { .. }

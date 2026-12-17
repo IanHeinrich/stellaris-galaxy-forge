@@ -7,8 +7,8 @@ use crate::as_u32;
 use crate::format::save::details::{RawPlanet, RawSystemDetails};
 use crate::projections::geometry;
 use crate::views::details::{
-    BodyLayout, Bounds, DepositCount, FleetPresence, FleetSummary, PlanetSummary, ResourceAmount,
-    StarbaseSummary, SystemDetails,
+    BodyLayout, Bounds, DepositCount, FleetPresence, FleetSummary, OrbitLine, PlanetSummary,
+    ResourceAmount, StarbaseSummary, SystemDetails,
 };
 
 /// Turns save keys into what the UI shows. The heuristic implementation reads the key
@@ -125,6 +125,8 @@ pub(super) fn resolve(
             parent: p.parent,
             layout: Some(layout(p, &points)),
             ring: Some(p.ring),
+            own_line: true,
+            kept_line: kept_line(p, &raw.orbit_lines),
             star_class: None,
             drawn: false,
             permanent_modifiers: Some(p.permanent_modifiers.clone()),
@@ -179,8 +181,18 @@ pub(super) fn resolve(
         belts: raw.belts.clone(),
         inner_radius: raw.inner_radius,
         wormholes: raw.wormholes.clone(),
+        orbit_lines: raw.orbit_lines.clone(),
         spawn: None,
     }
+}
+
+/// The first of `lines` at the planet's stored orbit about what it orbits.
+fn kept_line(planet: &RawPlanet, lines: &[OrbitLine]) -> Option<u32> {
+    let orbit = planet.orbit?;
+    lines
+        .iter()
+        .find(|line| line.at(orbit, planet.parent))
+        .map(|line| line.id)
 }
 
 /// Where each of a system's bodies stands, by id.

@@ -7,6 +7,7 @@ pub mod details;
 pub(crate) mod dig_sites;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
+pub(crate) mod orbital_lines;
 pub(crate) mod planet_extras;
 pub(crate) mod read_spec;
 pub mod ring_world;
@@ -295,6 +296,24 @@ impl Format for Save {
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
+            Op::AddOrbitalLine {
+                system,
+                orbit,
+                around,
+                line,
+                coordinate,
+            } => write::orbital_lines::plan_add(
+                plan,
+                s,
+                *system,
+                *orbit,
+                *around,
+                *line,
+                *coordinate,
+            ),
+            Op::RemoveOrbitalLine { system, line } => {
+                write::orbital_lines::plan_remove(plan, s, *system, *line)
+            }
             Op::AddDigSite {
                 body,
                 site_type,
@@ -512,6 +531,7 @@ impl Format for Save {
             modifiers: whole_entries,
             anomalies: whole_entries,
             dig_sites: whole_entries,
+            orbit_lines: doc.index().section(keys::ORBITAL_LINE).is_some(),
             add_megastructures: if whole_entries {
                 MegastructureAdds::Rows
             } else {
@@ -604,6 +624,18 @@ pub(crate) fn check_delete_systems(doc: &Document) -> Result<(), OpError> {
 /// Whether the save's version has a planet list its rows in `megastructures`, as 4.6 does.
 pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
     version_numbers(&version(doc)).ge([4, 6])
+}
+
+/// Whether the save's version ends an orbit line's coordinate with `randomized=no`, as 3.x
+/// and 4.6 saves do and 4.4 and 4.5 saves don't.
+pub(crate) fn writes_line_randomized(doc: &Document) -> bool {
+    let version = version(doc);
+    let mut numbers = version_numbers(&version);
+    match numbers.next() {
+        Some(3) => true,
+        Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
+        None => false,
+    }
 }
 
 fn version(doc: &Document) -> String {

@@ -29,7 +29,8 @@ fn planets_of_a_companion_star_stay_planets_with_the_install() {
 }
 
 /// The 4.5 sample's habitats in system 596 name the planet they orbit as `moon_of`
-/// without the moon bit: the install keeps them planets, as the core reads them.
+/// without the moon bit: the install keeps them planets, as the core reads them. A habitat's
+/// class draws no line along its orbit, and the planet's does.
 #[test]
 fn a_habitat_about_a_planet_without_the_moon_bit_stays_a_planet() {
     let Some(gd) = common::INSTALL.as_ref() else {
@@ -51,4 +52,35 @@ fn a_habitat_about_a_planet_without_the_moon_bit_stays_a_planet() {
     assert_eq!(habitat.class, "pc_habitat");
     assert_eq!(habitat.parent, Some(6267));
     assert_eq!((habitat.moon, habitat.role), (false, BodyRole::Planet));
+    assert!(!habitat.own_line);
+    let host = details
+        .planets
+        .iter()
+        .find(|p| p.id == 6267)
+        .expect("the host");
+    assert!(host.own_line);
+}
+
+/// The black hole nomad start's gas giant has `has_independent_orbital_line = yes`: its
+/// scenario body has a line along its orbit.
+#[test]
+fn a_scenario_body_with_an_independent_line_has_one() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let init = gd
+        .initializers
+        .get("black_hole_nomad_init")
+        .expect("the initializer");
+    assert!(init.planets.iter().any(|p| p.orbital_line));
+    let details = gd
+        .initializer_details(1, "black_hole_nomad_init", None)
+        .expect("black_hole_nomad_init");
+    let giants: Vec<bool> = details
+        .planets
+        .iter()
+        .filter(|p| p.class == "pc_gas_giant")
+        .map(|p| p.own_line)
+        .collect();
+    assert!(giants.contains(&true), "{giants:?}");
 }
