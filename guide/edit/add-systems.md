@@ -5,7 +5,7 @@ aliases: [new system, add star, create system, special system, sol, zevox, trapp
 ---
 # Add and delete systems <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
-Right-click empty space on the map to add a system. The menu offers
+Right-click empty space on the map to add a system. The menu has
 different choices in a save and in a scenario.
 
 ## Add a system to a save <Badge type="tip" text="Save" />

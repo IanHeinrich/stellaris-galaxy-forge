@@ -218,9 +218,8 @@ submod if your map reserves specific empire slots.
 Stellaris has some limitations when loading hand-made galaxies. For
 example, empires can start on the wrong homeworlds, while marauders and
 fallen empires may fail to appear. Oatmeal Problem's Paint a Galaxy fixes
-these issues, and Galaxy Forge scenarios are built around that system.
-Galaxy Forge writes scenarios in the mod's format unless you disable that
-option.
+these issues. Galaxy Forge writes scenarios in the mod's format unless you
+untick "For the Paint a Galaxy mod".
 
 When your map is ready:
 
@@ -240,17 +239,17 @@ You do not need Paint a Galaxy to edit a save file.
 
 ![The Inspector for a system in a save beside the Inspector for a system in a scenario: position, height, hyperlanes, planets, a station and a megastructure on one side, spawn point, fallen empire zone, initializer and scripts on the other](workshop/images/inspectors.png)
 
-Select a system to open its inspector. It shows the system's position,
-its hyperlanes with their in-game lengths beside the real distance,
-bypasses, planets, fleets, flags and initializer. In a save, the planet
-list also shows how far out each body orbits.
+Select a system to open its page in the Inspector. It shows the
+system's position, its hyperlanes with their in-game lengths beside the
+real distance, bypasses, planets, fleets, flags and initializer. In a
+save, the planet list also shows how far out each body orbits.
 
 Every planet, moon, star and asteroid in a save has its own page. It
 shows the deposits with the game's artwork, the blockers and what they
 cost to clear, the modifiers and moons, and any anomaly or dig site. A
 colonised planet's page also summarises the colony.
 
-In a scenario, the inspector shows what a system will spawn before you
+In a scenario, the Inspector shows what a system will spawn before you
 start the game, and so does the system view. The Scripts tab shows the
 initializer and the events and effects that affect a system, along with
 the file and line where each one comes from. This list is a best guess
@@ -291,7 +290,7 @@ keys.
 | The initializer itself (its star, planets, resources) | shown | shown, never written: initializers belong to the game and mod files |
 | System layout: orbits, belts, rings | editable in the system view | from the initializer |
 | Planets and moons: add, delete, copy, move, rename, resize, class, look | editable | shown, from the initializer |
-| Megastructures, ring worlds included: add, move, delete | editable, at any construction stage or ruined | shown in the system view, from the initializer; ruins can be added, moved and deleted |
+| Megastructures, ring worlds included: add, move, delete | editable, at any construction stage or ruined | shown in the system view, from the initializer. Ruins can be added, moved and deleted |
 | Deposits, blockers, modifiers | editable on any planet, colonies included, and rolled for the systems and planets you add | shown, from the initializer |
 | Anomalies, dig sites | editable | not in the file |
 | Colonies | shown, with their pops, and a colony can be removed | shown, from the initializer |
@@ -392,7 +391,7 @@ before it ships.
 
 Reading a file is safe, so I add things the editor can show more
 readily. Seeing planets, fleets, ownership and what a script will do on
-day one helps you make better edits. Expect the inspector and the map
+day one helps you make better edits. Expect the Inspector and the map
 layers to stay ahead of what you can change.
 
 How much further editing goes depends on two things: how well the

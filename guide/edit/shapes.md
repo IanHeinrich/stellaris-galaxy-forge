@@ -9,7 +9,7 @@ The Shape tool (<kbd>O</kbd>, "Draw shapes" on the tool strip) places
 new systems in an exact shape: a ring, a straight row, a star, a swirl, a
 circle filled at random or in a grid, or a galaxy in one of the game's
 galaxy shapes. It works in Stellaris 4.x saves and in
-scenarios. A 3.x save doesn't offer the tool.
+scenarios. A 3.x save doesn't have the tool.
 
 ## Draw a shape
 
@@ -185,8 +185,8 @@ An outline has four more options, under Size and form. Each one starts
 off, so the outline stays a single row of systems until you change them.
 
 - Band makes the outline 1 to 5 systems thick. The systems are scattered
-  within the band, so a ring looks grown rather than drawn. On a small
-  shape, an inner row that would reach the centre is left out.
+  within the band. On a small shape, an inner row that would reach the
+  centre is left out.
 - Rings adds smaller copies of the outline inside it, each at least a
   spacing from the next, for an onion galaxy. With Band, the rings move
   apart to make room for it. The copies keep the same spacing between

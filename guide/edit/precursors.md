@@ -89,16 +89,16 @@ block says "No Cybrex systems near your space". To fix that,
 Each of these opens your empire's page at the Precursors block. None of
 them changes anything until you pick or confirm in the block.
 
-- **The Layers menu.** With Precursors on, the first line under it is
-  your empire and its precursors. Click it to open the block.
-- **A system's page.** Under Precursor regions, a link such as "Give
+- In the Layers menu, with Precursors on, the first line under
+  Precursors is your empire and its precursors. Click it to open the block.
+- On a system's page, under Precursor regions, a link such as "Give
   United Nations of Earth Cybrex" opens the block with Cybrex chosen.
   Click Give Cybrex to confirm, or Cancel. The link shows only for a
   precursor your empire doesn't have. For Zroni, Baol, Jinxon or
   adAkkaria, the Dig site or Anomaly field starts on a planet of that
   system if one can take it.
-- **Search.** Search for "precursor" or a precursor's name, such as
-  "Cybrex". Your empire's line is listed above the systems.
+- Search for "precursor" or a precursor's name, such as "Cybrex". Your
+  empire's line is listed above the systems.
 
 ## See and move the regions
 
