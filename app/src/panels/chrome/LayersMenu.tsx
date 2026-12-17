@@ -213,7 +213,7 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
       {empires.map(({ country, held }) => {
         const empire = empireName(countries, country);
         const keys = heldKeys(held);
-        const shown = regions.filter((choice) => keys.includes(choice.key));
+        const indexOf = new Map(regions.map((region) => [region.key, region.index]));
         return (
           <button
             key={country}
@@ -230,14 +230,24 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
               {empires.length > 1 ? empire : keys.length > 1 ? "Your precursors" : "Your precursor"}
             </span>
             <span className="edit-field empire-precursor-field">
-              {shown.map((region) => (
-                <span
-                  key={region.key}
-                  className="swatch"
-                  style={{ background: toCss(precursorColor(region.index)) }}
-                />
-              ))}
-              <span className="empire-precursor-held">{heldName(held, names)}</span>
+              {keys.length === 0 ? (
+                <span className="empire-precursor-held">{heldName(held, names)}</span>
+              ) : (
+                keys.map((key) => {
+                  const index = indexOf.get(key);
+                  return (
+                    <span key={key} className="empire-precursor-held">
+                      {index !== undefined && (
+                        <span
+                          className="swatch"
+                          style={{ background: toCss(precursorColor(index)) }}
+                        />
+                      )}
+                      {names.get(key) ?? key}
+                    </span>
+                  );
+                })
+              )}
               <span className="edit-pencil" aria-hidden="true">
                 ✎
               </span>

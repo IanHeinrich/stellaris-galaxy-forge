@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { CountryNode } from "../../../generated/CountryNode";
 import type { EmpirePrecursor } from "../../../generated/EmpirePrecursor";
 import type { HeldPrecursor } from "../../../generated/HeldPrecursor";
@@ -86,8 +86,9 @@ function HeldRow({
 }) {
   return (
     <div className="edit-wide precursor-held-row">
-      <span>
-        {index !== undefined && swatch(index)} {name}
+      <span className="precursor-held-name">
+        {index !== undefined && swatch(index)}
+        {name}
       </span>
       {held.kind === "given" ? (
         <button
@@ -183,10 +184,7 @@ function PrecursorFields({
   };
   const items = offered.map(optionItem);
   const current = items.find((item) => item.key === pending) ?? CHOOSE_ITEM;
-  const far = [
-    ...(held ?? []).filter((one) => one.kind === "given").map((one) => one.precursor),
-    ...(pending !== null && places === undefined ? [pending] : []),
-  ].filter((key) => !regionNearEmpire(systems, country.id, country.capital_system, key));
+  const far = (key: string) => !regionNearEmpire(systems, country.id, country.capital_system, key);
   const body = chosenPlanet(planets, mine?.body ?? null, mine?.system ?? null);
   const pendingName = pending === null ? "" : nameOf(pending);
   const blocked = places === undefined ? null : giveBlocked(planets, body, pendingName, places);
@@ -196,13 +194,17 @@ function PrecursorFields({
     <div ref={box} className="precursor-block">
       <EditBlock title={PRECURSOR_TITLE}>
         {held?.map((one) => (
-          <HeldRow
-            key={one.precursor}
-            held={one}
-            name={nameOf(one.precursor)}
-            index={indexOf.get(one.precursor)}
-            onRemove={() => void removePrecursor(country.id, one.precursor)}
-          />
+          <Fragment key={one.precursor}>
+            <HeldRow
+              held={one}
+              name={nameOf(one.precursor)}
+              index={indexOf.get(one.precursor)}
+              onRemove={() => void removePrecursor(country.id, one.precursor)}
+            />
+            {one.kind === "given" && far(one.precursor) && (
+              <EditNote>{notNearLine(nameOf(one.precursor))}</EditNote>
+            )}
+          </Fragment>
         ))}
         {held?.length === 0 && (
           <div className="edit-wide precursor-held-row muted">{NO_PRECURSOR_LABEL}</div>
@@ -219,9 +221,6 @@ function PrecursorFields({
           />
         </EditRow>
         {places !== undefined && <EditNote>{placeHint(pendingName, places)}</EditNote>}
-        {far.map((key) => (
-          <EditNote key={key}>{notNearLine(nameOf(key))}</EditNote>
-        ))}
         {planetFor !== null && places !== undefined && (
           <EditRow label={placeLabel(places)}>
             <PlanetField
@@ -233,6 +232,7 @@ function PrecursorFields({
             />
           </EditRow>
         )}
+        {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
         {held?.some((one) => one.kind === "other") && <EditNote>{OTHER_REASON}</EditNote>}
         {hint !== null && <EditNote>{hint}</EditNote>}
       </EditBlock>

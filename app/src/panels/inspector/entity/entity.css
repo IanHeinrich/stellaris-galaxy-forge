@@ -854,6 +854,13 @@ button.pl-pool-row {
   flex: none;
 }
 
+.precursor-held-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 /* The Precursors block's choice a link or the picker made, waiting on one click. */
 .precursor-confirm {
   display: flex;

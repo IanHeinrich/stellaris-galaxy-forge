@@ -180,10 +180,17 @@ describe("the empire page's Precursors block", () => {
     ]);
   });
 
-  it("says when a precursor has no region near the empire's space", () => {
+  it("says under a precursor's own row when it has no region near the empire's space", () => {
+    const html = page(readAs([given("precursor_5"), given("precursor_1")]));
+    const note = html.indexOf("No Cybrex systems near your space");
+    expect(note).toBeGreaterThan(html.indexOf('aria-label="Remove Cybrex"'));
+    expect(note).toBeLessThan(html.indexOf('aria-label="Remove Vultaum"'));
+    expect(html).not.toContain("No Vultaum systems");
+  });
+
+  it("shows each held precursor's colour before its name", () => {
     const html = page(readAs([given("precursor_5")]));
-    expect(html).toContain("No Cybrex systems near your space");
-    expect(html).not.toContain("catch-up");
+    expect(html).toMatch(/class="precursor-held-name"><span class="swatch"[^>]*><\/span>Cybrex/);
   });
 
   it("locks a precursor whose chain has gone on, and leaves the others removable", () => {
