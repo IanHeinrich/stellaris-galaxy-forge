@@ -29,8 +29,9 @@ To remove all of a system's lanes, right-click the system and select
 
 ## Link or cut several systems at once
 
-Select two or more systems. The Inspector's Hyperlanes section has an
-Add lanes block and a Remove lanes block.
+Select two or more systems to add lanes between them or cut the ones
+they share. The Inspector's Hyperlanes section has an Add lanes block
+and a Remove lanes block.
 
 In Add lanes, Link sets which lanes the button adds:
 

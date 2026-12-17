@@ -1,11 +1,11 @@
 ---
 title: Precursors
 description: Give your empire one or more precursors, see where each precursor's region lies, and move a region.
-aliases: [choose precursor, change precursor, several precursors, precursor chain, vultaum, yuht, first league, irassian, cybrex, zroni, baol, jinxon, adakkaria]
+aliases: [choose precursor, change precursor, more than one precursor, precursor chain, vultaum, yuht, first league, irassian, cybrex, zroni, baol, jinxon, adakkaria]
 ---
 # Precursors <Badge type="tip" text="Save" />
 
-Give your empire a precursor to follow, or several. You can also see
+Give your empire a precursor to follow, or more than one. You can also see
 and move each precursor's region.
 
 ## Choose your empire's precursor
