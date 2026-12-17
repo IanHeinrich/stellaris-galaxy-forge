@@ -445,7 +445,7 @@ fn chosen_by(country: u32, chosen: &str, started: &str) -> Session {
 }
 
 #[test]
-fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_no_other() {
+fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
     let baol_chosen = "lost_makers_precursor_baol_1_selected";
     let mut session = chosen_by(0, baol_chosen, "baol_started");
     let opened = current(&session);
@@ -469,17 +469,17 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_no_other() {
     let mut others = chosen_by(0, baol_chosen, "baol_started");
     assert_refusals(
         &mut others,
-        [
-            (
-                add_on(1, "precursor_baol_1", "Baol", baol_start(), Some(PLANET)),
-                "the Baol precursor is already reserved by Red Giant Empire #0, and only one empire of a galaxy can have it",
-            ),
-            (
-                zroni(Some(PLANET)),
-                "Red Giant Empire #0 already has a precursor (the flag lost_makers_precursor_baol_1_selected): only an empire with none can be given one",
-            ),
-        ],
+        [(
+            add_on(1, "precursor_baol_1", "Baol", baol_start(), Some(PLANET)),
+            "the Baol precursor is already reserved by Red Giant Empire #0, and only one empire of a galaxy can have it",
+        )],
     );
+    let opened = current(&others);
+    others
+        .apply(zroni(Some(PLANET)))
+        .expect("one more beside the origin's choice");
+    others.undo().expect("undo").expect("an op");
+    assert_eq!(current(&others), opened);
 
     let mut both = chosen_by(1, baol_chosen, "baol_started");
     both.apply(Op::AddFlag {

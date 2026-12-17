@@ -17,7 +17,7 @@ import { EditBlock, EditNote, ToggleField } from "../../EditField";
  * one system or several. Over several, a box is ticked where all are in the region and partly
  * ticked where some are, and a click on a partly ticked box puts the rest in. Each row selects
  * the whole region. Over one system, a link follows for each of its regions that a human empire
- * with no precursor could be given, its planet first sought in this system.
+ * doesn't hold and could be given, its planet first sought in this system.
  */
 export function PrecursorRegionsBlock({
   systems,
@@ -83,7 +83,7 @@ export function PrecursorRegionsBlock({
           <button
             type="button"
             className="link"
-            title="Opens the empire's Precursor block with this precursor chosen"
+            title="Opens the empire's Precursors block with this precursor chosen"
             onClick={() =>
               useEmpirePrecursorStore
                 .getState()

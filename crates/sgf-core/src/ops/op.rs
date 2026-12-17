@@ -1052,18 +1052,18 @@ pub enum Op {
     /// site, the `prevent_anomaly` bit of `binary_flags`, and
     /// the flags on the planet, its system and the country, a flag named by a scope ending in
     /// that one's id, all dated the save's date. `precursor` is the key
-    /// `common/precursor_civilizations` gives it, the star flag of its region. Refused with
+    /// `common/precursor_civilizations` gives it, the star flag of its region. A country that
+    /// holds other precursors keeps them, and is given this one beside them. Refused with
     /// [`OpError::Unchanged`] when the country holds one of the start's flags or chains, begun
-    /// or completed, or a holder already has one of the planet's flags; when the country holds
-    /// anything else of `held` ([`OpError::HasPrecursor`]); when the galaxy holds one of the
-    /// start's global flags, which keep the precursor to one empire
+    /// or completed, or a holder already has one of the planet's flags; when the galaxy holds
+    /// one of the start's global flags, which keep the precursor to one empire
     /// ([`OpError::PrecursorTaken`]); when no system carries the region's flag; without a
     /// `body` when the start places something ([`OpError::PrecursorNeedsPlanet`]) and with one
     /// when it places nothing; and as [`Op::AddDigSite`] and [`Op::AddAnomaly`] refuse their
     /// planet. One of `start.chosen_flags` on the country, a Lost Makers origin's choice of
-    /// this precursor, is not a mark of `held` and lets it past the global flags, as the
-    /// intro's trigger does; while any empire holds one, the global flags are the origin's
-    /// and are not written. The inverse is [`Op::RemovePrecursor`]. Save documents only.
+    /// this precursor, lets it past the global flags, as the intro's trigger does; while any
+    /// empire holds one, the global flags are the origin's and are not written. The inverse is
+    /// [`Op::RemovePrecursor`]. Save documents only.
     AddPrecursor {
         country: u32,
         precursor: String,
@@ -1076,8 +1076,6 @@ pub enum Op {
         #[ts(optional)]
         body: Option<u32>,
         start: PrecursorStart,
-        #[serde(default)]
-        held: PrecursorMarks,
         /// What is written in place of the start, each flag with its value and each record
         /// as its text, in the places they stood; filled only by the inverse of
         /// [`Op::RemovePrecursor`], so that undoing it writes back what it took. A record
@@ -1110,8 +1108,6 @@ pub enum Op {
         #[ts(optional)]
         body: Option<u32>,
         start: PrecursorStart,
-        #[serde(default)]
-        held: PrecursorMarks,
         /// What the add set that the planet and the country lacked, which this puts back as
         /// it was; filled only by the inverse of [`Op::AddPrecursor`]. Without it,
         /// `surveyed_by` and `binary_flags` stay and the planet leaves every empire's

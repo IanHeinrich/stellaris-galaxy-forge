@@ -3,8 +3,8 @@
 use std::sync::{LazyLock, Mutex};
 
 use sgf_core::ops::{
-    Op, PrecursorFlag, PrecursorMarked, PrecursorMarks, PrecursorPlanet, PrecursorScope,
-    PrecursorSite, PrecursorStart,
+    Op, PrecursorFlag, PrecursorMarked, PrecursorPlanet, PrecursorScope, PrecursorSite,
+    PrecursorStart,
 };
 use sgf_core::session::Session;
 
@@ -22,21 +22,6 @@ fn vultaum_start() -> PrecursorStart {
     }
 }
 
-/// What shows an empire has a precursor, for the five classic ones: their intro flags, the
-/// Lost Makers choices, and a progress flag of the Vultaum and of the Irassian chains.
-pub fn classic_marks() -> PrecursorMarks {
-    let names = ["vultaum", "yuht", "first_league", "irassian", "cybrex"];
-    PrecursorMarks {
-        country_flags: names
-            .iter()
-            .map(|name| format!("{name}_intro"))
-            .chain((1..=5).map(|n| format!("lost_makers_precursor_{n}_selected")))
-            .chain(["vultaum_2".to_owned(), "irassians_1".to_owned()])
-            .collect(),
-        event_chains: names.iter().map(|name| format!("{name}_chain")).collect(),
-    }
-}
-
 /// [`vultaum_start`] for country 0 of the 4.6 sample, which has no precursor yet.
 pub fn add_vultaum() -> Op {
     Op::AddPrecursor {
@@ -45,7 +30,6 @@ pub fn add_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        held: classic_marks(),
         restore: None,
     }
 }
@@ -58,7 +42,6 @@ pub fn remove_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        held: classic_marks(),
         marked: None,
     }
 }
@@ -177,25 +160,6 @@ pub fn adakkaria_start() -> PrecursorStart {
     }
 }
 
-/// [`classic_marks`] with the intro flags and origin choices of the four that place their
-/// start on a planet.
-pub fn marks() -> PrecursorMarks {
-    let mut marks = classic_marks();
-    let four = [
-        ("baol", "baol_1"),
-        ("zroni", "zroni_1"),
-        ("inetian", "inetian"),
-        ("adakkaria", "adakkaria"),
-    ];
-    for (name, chosen) in four {
-        marks.country_flags.push(format!("{name}_intro"));
-        marks
-            .country_flags
-            .push(format!("lost_makers_precursor_{chosen}_selected"));
-    }
-    marks
-}
-
 /// The add of `start` for precursor `precursor`, named `name`, to `country`, on `body`.
 pub fn add_on(
     country: u32,
@@ -210,7 +174,6 @@ pub fn add_on(
         name: Some(name.to_owned()),
         body,
         start,
-        held: marks(),
         restore: None,
     }
 }
@@ -231,7 +194,6 @@ pub fn remove_on(
         name: Some(name.to_owned()),
         body,
         start,
-        held: marks(),
         marked,
     }
 }

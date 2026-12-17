@@ -841,7 +841,20 @@ button.pl-pool-row {
   flex-basis: 100%;
 }
 
-/* The Precursor block's choice a link made, waiting on one click. */
+/* A precursor the empire holds: its swatch and name, then Remove or the lock at the row's end. */
+.precursor-held-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.precursor-held-row > .link {
+  flex: none;
+}
+
+/* The Precursors block's choice a link or the picker made, waiting on one click. */
 .precursor-confirm {
   display: flex;
   flex-direction: column;
@@ -849,9 +862,4 @@ button.pl-pool-row {
   padding: 6px 8px;
   font-size: var(--text-hint);
   border-left: 2px solid var(--accent);
-}
-
-.swatch.swatch-none {
-  background: transparent;
-  border: 1px solid var(--fg-muted);
 }

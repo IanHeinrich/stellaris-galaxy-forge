@@ -9,14 +9,19 @@ import type { Op } from "../generated/Op";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { editor, openFixtureSave } from "./editorFixture";
-import { choosePrecursor, planetsKey, useEmpirePrecursorStore } from "./empirePrecursorStore";
+import {
+  givePrecursor,
+  planetsKey,
+  removePrecursor,
+  useEmpirePrecursorStore,
+} from "./empirePrecursorStore";
 import { useGameDataStore } from "./gameDataStore";
 import { editResult } from "./fixture";
 
 const COUNTRY = 0;
 const TOUCHED = editResult({ touched_entities: [{ kind: "country", id: COUNTRY }] });
 
-const read = (held: HeldPrecursor): EmpirePrecursors => ({
+const read = (...held: HeldPrecursor[]): EmpirePrecursors => ({
   empires: [{ country: COUNTRY, held }],
   offers: [{ key: "precursor_1" }, { key: "precursor_5" }],
   taken: [],
@@ -26,7 +31,7 @@ const op = (type: "AddPrecursor" | "RemovePrecursor", precursor: string) =>
   ({ type, country: COUNTRY, precursor }) as unknown as Op;
 
 const store = () => useEmpirePrecursorStore.getState();
-const changed = (from: string, to: string) => `Changed from ${from} to ${to}`;
+const given = (precursor: string): HeldPrecursor => ({ kind: "given", precursor });
 
 beforeEach(async () => {
   await openFixtureSave();
@@ -36,23 +41,23 @@ beforeEach(async () => {
   mockedIpc.undo.mockResolvedValue(TOUCHED);
 });
 
-describe("an empire's precursor", () => {
-  it("is read once, and again after an edit, undo included, touches an empire", async () => {
-    mockedIpc.getEmpirePrecursors.mockResolvedValue(read({ kind: "none" }));
+describe("an empire's precursors", () => {
+  it("are read once, and again after an edit, undo included, touches an empire", async () => {
+    mockedIpc.getEmpirePrecursors.mockResolvedValue(read());
     store().request();
     store().request();
-    await until(() => expect(store().read).toEqual(read({ kind: "none" })));
+    await until(() => expect(store().read).toEqual(read()));
     expect(mockedIpc.getEmpirePrecursors).toHaveBeenCalledTimes(1);
 
-    await choosePrecursor(COUNTRY, { kind: "none" }, "precursor_1", changed);
+    await givePrecursor(COUNTRY, "precursor_1");
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(op("AddPrecursor", "precursor_1"));
     expect(store().stale).toBe(true);
-    const given = read({ kind: "given", precursor: "precursor_1" });
-    mockedIpc.getEmpirePrecursors.mockResolvedValue(given);
+    const vultaum = read(given("precursor_1"));
+    mockedIpc.getEmpirePrecursors.mockResolvedValue(vultaum);
     store().request();
-    await until(() => expect(store().read).toEqual(given));
+    await until(() => expect(store().read).toEqual(vultaum));
 
-    await choosePrecursor(COUNTRY, given.empires[0].held, null, changed);
+    await removePrecursor(COUNTRY, "precursor_1");
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(op("RemovePrecursor", "precursor_1"));
 
     await editor().undo();
@@ -63,28 +68,10 @@ describe("an empire's precursor", () => {
     expect(mockedIpc.getEmpirePrecursors).toHaveBeenCalledTimes(3);
   });
 
-  it("changes one given precursor for another in one edit", async () => {
-    const held: HeldPrecursor = { kind: "given", precursor: "precursor_1" };
-    await choosePrecursor(COUNTRY, held, "precursor_5", changed);
-    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
-      type: "Batch",
-      description: "Changed from precursor_1 to precursor_5",
-      ops: [op("RemovePrecursor", "precursor_1"), op("AddPrecursor", "precursor_5")],
-    });
-  });
-
-  it("gives a precursor that needs a planet on the planet chosen, in a change too", async () => {
-    await choosePrecursor(COUNTRY, { kind: "none" }, "precursor_zroni_1", changed, 42);
+  it("gives a precursor that needs a planet on the planet chosen, alone", async () => {
+    await givePrecursor(COUNTRY, "precursor_zroni_1", 42);
     expect(mockedIpc.addPrecursorOp).toHaveBeenLastCalledWith(COUNTRY, "precursor_zroni_1", 42);
-    const held: HeldPrecursor = { kind: "given", precursor: "precursor_1" };
-    await choosePrecursor(COUNTRY, held, "precursor_baol_1", changed, 43);
-    expect(mockedIpc.addPrecursorOp).toHaveBeenLastCalledWith(COUNTRY, "precursor_baol_1", 43);
-    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        type: "Batch",
-        ops: [op("RemovePrecursor", "precursor_1"), op("AddPrecursor", "precursor_baol_1")],
-      }),
-    );
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(op("AddPrecursor", "precursor_zroni_1"));
   });
 
   it("reads a precursor's planets once, and again after any edit", async () => {
@@ -108,7 +95,7 @@ describe("an empire's precursor", () => {
   });
 
   it("reads the empires and planets again once game data reloads", async () => {
-    mockedIpc.getEmpirePrecursors.mockResolvedValue(read({ kind: "none" }));
+    mockedIpc.getEmpirePrecursors.mockResolvedValue(read());
     mockedIpc.getPrecursorPlanets.mockResolvedValue([]);
     store().request();
     store().requestPlanets(COUNTRY, "precursor_zroni_1");
@@ -119,7 +106,7 @@ describe("an empire's precursor", () => {
     useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
     expect(store().stale).toBe(true);
     expect(store().planets.has(key)).toBe(false);
-    const reloaded = { ...read({ kind: "none" }), offers: [{ key: "precursor_zroni_1" }] };
+    const reloaded = { ...read(), offers: [{ key: "precursor_zroni_1" }] };
     mockedIpc.getEmpirePrecursors.mockResolvedValue(reloaded);
     store().request();
     store().requestPlanets(COUNTRY, "precursor_zroni_1");
@@ -140,32 +127,30 @@ describe("an empire's precursor", () => {
   });
 
   it("shows a change as sent until the empires are read again, or until it fails", async () => {
-    mockedIpc.getEmpirePrecursors.mockResolvedValue(read({ kind: "none" }));
+    mockedIpc.getEmpirePrecursors.mockResolvedValue(read(given("precursor_1")));
     store().request();
     await until(() => expect(store().read).not.toBeNull());
-    await choosePrecursor(COUNTRY, { kind: "none" }, "precursor_1", changed);
-    expect(store().giving).toEqual({ country: COUNTRY, precursor: "precursor_1" });
+    await givePrecursor(COUNTRY, "precursor_5");
+    expect(store().giving).toEqual({ country: COUNTRY, precursor: "precursor_5", change: "add" });
     mockedIpc.getEmpirePrecursors.mockResolvedValue(
-      read({ kind: "given", precursor: "precursor_1" }),
+      read(given("precursor_1"), given("precursor_5")),
     );
     store().request();
     await until(() => expect(store().giving).toBeNull());
 
+    await removePrecursor(COUNTRY, "precursor_1");
+    expect(store().giving).toEqual({
+      country: COUNTRY,
+      precursor: "precursor_1",
+      change: "remove",
+    });
     mockedIpc.applyOp.mockRejectedValue(new Error("refused"));
-    await choosePrecursor(COUNTRY, { kind: "none" }, "precursor_5", changed);
+    await givePrecursor(COUNTRY, "precursor_5");
     expect(store().giving).toBeNull();
   });
 
-  it("sends nothing for the precursor it holds, or for one that came another way", async () => {
-    const given: HeldPrecursor = { kind: "given", precursor: "precursor_1" };
-    expect(await choosePrecursor(COUNTRY, given, "precursor_1", changed)).toBe(false);
-    const other: HeldPrecursor = { kind: "other", precursor: "precursor_1" };
-    expect(await choosePrecursor(COUNTRY, other, "precursor_5", changed)).toBe(false);
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-  });
-
   it("leaves the read alone after an edit that touches no empire", async () => {
-    mockedIpc.getEmpirePrecursors.mockResolvedValue(read({ kind: "none" }));
+    mockedIpc.getEmpirePrecursors.mockResolvedValue(read());
     store().request();
     await until(() => expect(store().read).not.toBeNull());
     mockedIpc.applyOp.mockResolvedValue(editResult());

@@ -2,6 +2,7 @@ import type { CountryNode } from "../generated/CountryNode";
 import type { EmpirePrecursor } from "../generated/EmpirePrecursor";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { HeldPrecursor } from "../generated/HeldPrecursor";
+import type { PrecursorOffer } from "../generated/PrecursorOffer";
 import type { PrecursorPlaces } from "../generated/PrecursorPlaces";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
 import type { PrecursorPlanetRefusal } from "../generated/PrecursorPlanetRefusal";
@@ -15,10 +16,10 @@ import type { PrecursorChoice } from "./precursors";
 /** How many hyperlane jumps from an empire's systems a region system counts as near its space. */
 export const NEAR_JUMPS = 5;
 
-/** What the Precursor block's select shows when the empire has none. */
+/** What an empire's precursor lines show when it has none. */
 export const NO_PRECURSOR_LABEL = "None";
 
-/** The select's line for each precursor the replay refuses, as a player reads it. */
+/** The picker's line for each precursor the replay refuses, as a player reads it. */
 const REFUSALS: Record<PrecursorRefusal, string> = {
   no_intro: "No event in your game starts this precursor, so Galaxy Forge can't give it.",
   many_intros:
@@ -26,13 +27,13 @@ const REFUSALS: Record<PrecursorRefusal, string> = {
   unwritable: "Galaxy Forge can't give this precursor yet.",
 };
 
-/** Why the block is a locked row once the empire's chain has gone on. */
+/** Why a precursor's row is locked once its chain has gone on. */
 export const PROGRESSED_REASON =
-  "The precursor's chain has gone on since its first event, so it can't be changed.";
+  "The precursor's chain has gone on since its first event, so it can't be removed.";
 
 /** Why a precursor that came another way is shown read-only. */
 export const OTHER_REASON =
-  "This precursor came from the empire's origin or an event Galaxy Forge can't undo, so it can't be changed here.";
+  "This precursor came from the empire's origin or an event Galaxy Forge can't undo, so it can't be removed here.";
 
 /** An empire's name as the precursor lines show it, by its number where the galaxy lacks it. */
 export function empireName(countries: ReadonlyMap<number, CountryNode>, id: number): string {
@@ -40,11 +41,11 @@ export function empireName(countries: ReadonlyMap<number, CountryNode>, id: numb
   return node === undefined ? `Empire #${id}` : templateName(node);
 }
 
-/** One line of the Precursor block's select: a precursor with a region here, or why it can't be chosen. */
+/** One line of the Add precursor picker: a precursor with a region here, or why it can't be chosen. */
 export interface PrecursorOption {
   key: string;
   name: string;
-  /** The select's line: the name, and who has it where only one empire can. */
+  /** The picker's line: the name, and who has it where only one empire can. */
   label: string;
   /** Its place in the install's definitions, for its map colour. */
   index: number;
@@ -54,7 +55,7 @@ export interface PrecursorOption {
 }
 
 /**
- * Who has a precursor only one empire of a galaxy can have, as the select's line ends, and why
+ * Who has a precursor only one empire of a galaxy can have, as the picker's line ends, and why
  * country `country` can't be given it; null where `country` holds it itself.
  */
 function takenLine(
@@ -89,7 +90,7 @@ function takenLine(
 }
 
 /**
- * The precursors the select lists for country `country`: those with a region in the galaxy as
+ * The precursors that can be offered to country `country`: those with a region in the galaxy as
  * it was opened, in definition order, each disabled with its reason where the install's intro
  * can't give it or another empire has the one an empire can have.
  */
@@ -231,28 +232,47 @@ export function defaultPlanet(
   return (here ?? open[0])?.body ?? null;
 }
 
-/** The precursor key an empire holds, whichever way it came; null for none or not read. */
-export function heldKey(held: HeldPrecursor): string | null {
-  switch (held.kind) {
-    case "given":
-    case "progressed":
-      return held.precursor;
-    case "other":
-      return held.precursor ?? null;
-    case "none":
-    case "unread":
-      return null;
-    default:
-      return held satisfies never;
-  }
+/** What an empire holds of the precursors: each one, or null where game data hasn't been read. */
+export type HeldPrecursors = readonly HeldPrecursor[] | null;
+
+/** The precursor keys an empire holds, whichever way each came; empty for none or not read. */
+export function heldKeys(held: HeldPrecursors): string[] {
+  return held === null ? [] : held.map((one) => one.precursor);
 }
 
-/** The empire's precursor as a line names it: its name, "None", or what stands in for one unknown. */
-export function heldName(held: HeldPrecursor, names: ReadonlyMap<string, string>): string {
-  if (held.kind === "unread") return "Load game data to see it";
-  const key = heldKey(held);
-  if (key !== null) return names.get(key) ?? key;
-  return held.kind === "other" ? "One Galaxy Forge doesn't know" : NO_PRECURSOR_LABEL;
+/** The empire's precursors as a line names them: their names, "None", or that game data is needed. */
+export function heldName(held: HeldPrecursors, names: ReadonlyMap<string, string>): string {
+  if (held === null) return "Load game data to see it";
+  if (held.length === 0) return NO_PRECURSOR_LABEL;
+  return held.map((one) => names.get(one.precursor) ?? one.precursor).join(", ");
+}
+
+/** The options the Add precursor picker lists for an empire: those it doesn't hold. */
+export function addOptions(
+  options: readonly PrecursorOption[],
+  held: HeldPrecursors,
+): PrecursorOption[] {
+  const keys = heldKeys(held);
+  return options.filter((option) => !keys.includes(option.key));
+}
+
+/**
+ * The line under an empire's precursors naming the two or more it holds that the game's catch-up
+ * events serve, as their offers say: those events help only one of them. Null for fewer.
+ */
+export function catchUpHint(
+  held: HeldPrecursors,
+  offers: readonly PrecursorOffer[],
+  names: ReadonlyMap<string, string>,
+): string | null {
+  const caught = new Set(offers.filter((offer) => offer.catch_up === true).map((o) => o.key));
+  const shared = heldKeys(held)
+    .filter((key) => caught.has(key))
+    .map((key) => names.get(key) ?? key);
+  if (shared.length < 2) return null;
+  const listed = `${shared.slice(0, -1).join(", ")} and ${shared[shared.length - 1]}`;
+  const rest = shared.length === 2 ? "the other" : "the others";
+  return `The game's catch-up help reaches only one of ${listed}, so ${rest} can take longer to finish.`;
 }
 
 /** Each precursor's name by its key, as the legend names it. */
@@ -263,14 +283,15 @@ export function precursorNames(regions: readonly PrecursorChoice[]): Map<string,
 /** The search row's name for an empire: "United Nations of Earth — Precursor: None". */
 export function searchRowName(
   empire: string,
-  held: HeldPrecursor,
+  held: HeldPrecursors,
   names: ReadonlyMap<string, string>,
 ): string {
-  return `${empire} — Precursor: ${heldName(held, names)}`;
+  const label = held !== null && held.length > 1 ? "Precursors" : "Precursor";
+  return `${empire} — ${label}: ${heldName(held, names)}`;
 }
 
 /** What the search row says under its name. */
-export const SEARCH_ROW_SUBLINE = "Opens the Precursor block";
+export const SEARCH_ROW_SUBLINE = "Opens the Precursors block";
 
 const PRECURSOR_WORD = "precursor";
 /** The shortest text that searches for precursors, so two letters don't list the empires. */
@@ -292,8 +313,9 @@ export interface GiveLink {
 }
 
 /**
- * The links under a system's Precursor regions: one per human empire with no precursor and per
- * region of `regions` the system is in that the empire could be given, as `optionsOf` lists them.
+ * The links under a system's Precursor regions: one per human empire whose precursors were read
+ * and per region the system is in that the empire doesn't hold and could be given, as `optionsOf`
+ * lists them.
  */
 export function giveLinks(
   inRegions: readonly string[],
@@ -302,9 +324,9 @@ export function giveLinks(
   nameOf: (country: number) => string,
 ): GiveLink[] {
   return empires
-    .filter((empire) => empire.held.kind === "none")
+    .filter((empire) => empire.held !== null)
     .flatMap((empire) =>
-      optionsOf(empire.country)
+      addOptions(optionsOf(empire.country), empire.held)
         .filter((option) => option.disabledReason === undefined && inRegions.includes(option.key))
         .map((option) => ({
           country: empire.country,
@@ -335,7 +357,7 @@ export function regionNearEmpire(
   return false;
 }
 
-/** The line under the select when the chosen precursor has no region near the empire's space. */
+/** The line under the precursors when one of them has no region near the empire's space. */
 export function notNearLine(name: string): string {
   return `No ${name} systems near your space`;
 }

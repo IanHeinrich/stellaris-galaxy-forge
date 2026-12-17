@@ -967,16 +967,6 @@ pub struct HeldFlag {
     pub flag: Flag,
 }
 
-/// What shows an empire already has a precursor, any of the install's: the flags and chains
-/// every intro writes, and the flags an origin that picks a precursor before the survey sets.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PrecursorMarks {
-    pub country_flags: Vec<String>,
-    /// Begun or completed.
-    pub event_chains: Vec<String>,
-}
-
 /// What [`Op::RemovePrecursor`] took out, as the save held it, for the [`Op::AddPrecursor`]
 /// that is its inverse to write back in the same places.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -329,11 +329,18 @@ export function LockedRow({
   return (
     <PropertyRow label={label}>
       {children}
-      <span className="ins-locked" title={reason}>
-        <LockGlyph />
-        can&apos;t edit yet
-      </span>
+      <LockedMark reason={reason} text="can't edit yet" />
     </PropertyRow>
+  );
+}
+
+/** The muted lock after a value that can't be edited, with `text` beside it and why on hover. */
+export function LockedMark({ reason, text }: { reason: string; text: string }) {
+  return (
+    <span className="ins-locked" title={reason}>
+      <LockGlyph />
+      {text}
+    </span>
   );
 }
 

@@ -308,12 +308,6 @@ pub enum OpError {
     UnknownEntity { table: SavedTable, id: u32 },
     #[error("the text for {table:?} {id} is not one entity with that id")]
     EntityMismatch { table: SavedTable, id: u32 },
-    #[error("{name} already has a precursor ({mark}): only an empire with none can be given one")]
-    HasPrecursor {
-        country: u32,
-        name: String,
-        mark: PrecursorMark,
-    },
     #[error("{name}'s precursor chain has gone on ({progress}), so its precursor stays")]
     PrecursorProgressed {
         country: u32,
@@ -472,7 +466,6 @@ impl OpError {
             | Self::ColonyKept { .. }
             | Self::MegastructureKept { .. }
             | Self::EntityMismatch { .. }
-            | Self::HasPrecursor { .. }
             | Self::PrecursorProgressed { .. }
             | Self::NoPrecursorRegion { .. }
             | Self::PrecursorPlacesNothing { .. }
@@ -627,36 +620,6 @@ impl fmt::Display for ParseAt {
             Self::Country(id) => write!(f, "country {id}"),
             Self::Meta => f.write_str("save meta"),
             Self::Record => f.write_str("save statement"),
-        }
-    }
-}
-
-/// What shows a country already has a precursor, as [`OpError::HasPrecursor`] names it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum PrecursorMark {
-    /// A country flag the country holds.
-    Flag(String),
-    /// An event chain the country has begun.
-    Chain(String),
-    /// An event chain the country has completed.
-    CompletedChain(String),
-}
-
-impl PrecursorMark {
-    /// The flag's or the chain's name, as the save writes it.
-    pub fn name(&self) -> &str {
-        match self {
-            Self::Flag(name) | Self::Chain(name) | Self::CompletedChain(name) => name,
-        }
-    }
-}
-
-impl fmt::Display for PrecursorMark {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Flag(flag) => write!(f, "the flag {flag}"),
-            Self::Chain(chain) => write!(f, "the event chain {chain}"),
-            Self::CompletedChain(chain) => write!(f, "the completed event chain {chain}"),
         }
     }
 }

@@ -13,7 +13,7 @@ import {
   type Source,
 } from "../../lib/visual/layerGroups";
 import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
-import { empireName, heldName, precursorNames } from "../../lib/empirePrecursors";
+import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empirePrecursors";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
@@ -198,8 +198,8 @@ function NoPrecursorRow({ count }: { count: number }) {
 }
 
 /**
- * Each human empire's precursor as a field above the legend, labelled "Your precursor" when there
- * is one human empire: it opens the empire's page at the Precursor block and closes the menu.
+ * Each human empire's precursors as a field above the legend, labelled "Your precursor" when there
+ * is one human empire: it opens the empire's page at the Precursors block and closes the menu.
  */
 function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
   const read = useEmpirePrecursors();
@@ -212,30 +212,31 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
     <>
       {empires.map(({ country, held }) => {
         const empire = empireName(countries, country);
-        const key = "precursor" in held ? held.precursor : undefined;
-        const region = regions.find((choice) => choice.key === key);
+        const keys = heldKeys(held);
+        const shown = regions.filter((choice) => keys.includes(choice.key));
         return (
           <button
             key={country}
             type="button"
             role="menuitem"
             className="menu-item sub empire-precursor"
-            title={`Open ${empire}'s Precursor block`}
+            title={`Open ${empire}'s Precursors block`}
             onClick={() => {
               useEmpirePrecursorStore.getState().openBlock(country, empire);
               onOpen?.();
             }}
           >
             <span className="empire-precursor-label">
-              {empires.length === 1 ? "Your precursor" : empire}
+              {empires.length > 1 ? empire : keys.length > 1 ? "Your precursors" : "Your precursor"}
             </span>
             <span className="edit-field empire-precursor-field">
-              {region && (
+              {shown.map((region) => (
                 <span
+                  key={region.key}
                   className="swatch"
                   style={{ background: toCss(precursorColor(region.index)) }}
                 />
-              )}
+              ))}
               <span className="empire-precursor-held">{heldName(held, names)}</span>
               <span className="edit-pencil" aria-hidden="true">
                 ✎

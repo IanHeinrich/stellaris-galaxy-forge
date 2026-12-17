@@ -128,11 +128,6 @@ fn a_dig_site_deposit_and_flags_named_by_scope_are_placed_and_research_is_left_o
     assert_eq!(start.chosen_flags, ["lost_makers_precursor_1_selected"]);
     assert_eq!(start.progress_chains, ["fx_chain"]);
     assert_eq!(start.progress_flags, ["fx_site_dug"]);
-    assert!(
-        gd.precursor_marks()
-            .event_chains
-            .contains(&"fx_chain".to_owned())
-    );
 }
 
 #[test]

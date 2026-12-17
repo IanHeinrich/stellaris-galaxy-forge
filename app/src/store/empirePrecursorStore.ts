@@ -1,7 +1,7 @@
 /**
- * The precursor each human empire of the open save holds, read once per edit to an empire, the
+ * The precursors each human empire of the open save holds, read once per edit to an empire, the
  * planets a precursor's start can go on, read once per edit, and the edits that give one and
- * take it back. Every place that leads to the empire page's Precursor block opens it through
+ * take one back. Every place that leads to the empire page's Precursors block opens it through
  * `openBlock`.
  */
 import { useEffect } from "react";
@@ -9,8 +9,7 @@ import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
-import type { HeldPrecursor } from "../generated/HeldPrecursor";
-import { heldKey, type PlanetsRead } from "../lib/empirePrecursors";
+import type { PlanetsRead } from "../lib/empirePrecursors";
 import { useEditorStore } from "./editorStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
@@ -19,12 +18,12 @@ import { keyedReads } from "./reads";
 /** The one read this store holds. */
 const EMPIRES = "empires";
 
-/** A request to show an empire's Precursor block, with a precursor waiting on one confirm click. */
+/** A request to show an empire's Precursors block, with a precursor waiting on one confirm click. */
 export interface PrecursorFocus {
   country: number;
   /**
-   * The precursor a link chose, or one the select chose that needs a planet, which the block
-   * applies only once the player confirms it.
+   * The precursor a link chose, or one the Add precursor picker chose that needs a planet, which
+   * the block gives only once the player confirms it.
    */
   chosen: string | null;
   /** The system the link was in, whose planets the Planet row starts on; null for none. */
@@ -38,8 +37,9 @@ export interface PrecursorFocus {
 /** A change sent and not yet read back, which the block shows in place of the stale read. */
 export interface PrecursorGiving {
   country: number;
-  /** The precursor given; null when it was taken away. */
-  precursor: string | null;
+  precursor: string;
+  /** Whether `precursor` was given or taken back. */
+  change: "add" | "remove";
 }
 
 /** One planets read: a country and a precursor. */
@@ -76,7 +76,7 @@ export interface EmpirePrecursorState {
   /** Drops what the game data answered, as a reload of it does, so the reads run again. */
   dropReads(): void;
   /**
-   * Opens country `country`'s page at its Precursor block, from outside the inspector; with
+   * Opens country `country`'s page at its Precursors block, from outside the inspector; with
    * `chosen`, that precursor waits in the block for one confirm click, its planet first sought
    * in system `system`.
    */
@@ -215,53 +215,35 @@ export function usePrecursorPlanets(country: number, precursor: string | null): 
 }
 
 /**
- * Gives country `country` precursor `precursor`, what its start places going on planet `body`,
- * or with null takes away the one it was given; one that holds another given precursor changes
- * to it in one edit. Until the read comes back, the block shows the change as `giving`.
- * Resolves whether it applied.
+ * Gives country `country` precursor `precursor` beside any it holds, what its start places going
+ * on planet `body`. Until the read comes back, the block shows it as given. Resolves whether it
+ * applied.
  */
-export function choosePrecursor(
+export function givePrecursor(
   country: number,
-  held: HeldPrecursor,
-  precursor: string | null,
-  describe: (from: string, to: string) => string,
+  precursor: string,
   body: number | null = null,
 ): Promise<boolean> {
-  const given = held.kind === "given" ? heldKey(held) : null;
-  const editor = useEditorStore.getState();
-  if (precursor === given) return Promise.resolve(false);
-  if (given === null) {
-    if (precursor === null || held.kind !== "none") return Promise.resolve(false);
-    return showGiving(country, precursor, () =>
-      editor.applyOp(() => ipc.addPrecursorOp(country, precursor, body)),
-    );
-  }
-  if (precursor === null) {
-    return showGiving(country, precursor, () =>
-      editor.applyOp(() => ipc.removePrecursorOp(country, given)),
-    );
-  }
-  return showGiving(country, precursor, () =>
-    editor.applyOp(async () => ({
-      type: "Batch",
-      description: describe(given, precursor),
-      ops: [
-        await ipc.removePrecursorOp(country, given),
-        await ipc.addPrecursorOp(country, precursor, body),
-      ],
-    })),
+  return showGiving({ country, precursor, change: "add" }, () =>
+    useEditorStore.getState().applyOp(() => ipc.addPrecursorOp(country, precursor, body)),
   );
 }
 
-/** Shows `precursor` as country `country`'s until the read after `send`, or until it fails. */
-async function showGiving(
-  country: number,
-  precursor: string | null,
-  send: () => Promise<boolean>,
-): Promise<boolean> {
+/**
+ * Takes precursor `precursor` back from country `country`, leaving any other it holds. Until the
+ * read comes back, the block shows it gone. Resolves whether it applied.
+ */
+export function removePrecursor(country: number, precursor: string): Promise<boolean> {
+  return showGiving({ country, precursor, change: "remove" }, () =>
+    useEditorStore.getState().applyOp(() => ipc.removePrecursorOp(country, precursor)),
+  );
+}
+
+/** Shows `giving` until the read after `send`, or until it fails. */
+async function showGiving(giving: PrecursorGiving, send: () => Promise<boolean>): Promise<boolean> {
   // A read already out would land on the bytes before the change and end the wait early.
   reads.drop([EMPIRES]);
-  useEmpirePrecursorStore.setState({ giving: { country, precursor } });
+  useEmpirePrecursorStore.setState({ giving });
   const applied = await send();
   if (!applied) useEmpirePrecursorStore.setState({ giving: null });
   return applied;

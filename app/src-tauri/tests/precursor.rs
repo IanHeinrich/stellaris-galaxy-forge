@@ -24,7 +24,7 @@ fn without_game_data_the_player_is_listed_unread_and_no_op_is_built() {
     let w = opened(SAMPLE_46);
     let read = precursors(&w);
     assert_eq!(read.empires.len(), 1, "{read:?}");
-    assert_eq!(read.empires[0].held, HeldPrecursor::Unread);
+    assert_eq!(read.empires[0].held, None);
     assert!(read.offers.is_empty());
     let refused = invoke::<Op>(
         &w,
@@ -72,7 +72,7 @@ fn a_precursor_is_given_read_back_and_undone() {
     };
     let read = precursors(&w);
     let country = read.empires[0].country;
-    assert_eq!(read.empires[0].held, HeldPrecursor::None);
+    assert_eq!(read.empires[0].held, Some(Vec::new()));
     let vultaum = read
         .offers
         .iter()
@@ -106,7 +106,7 @@ fn a_precursor_is_given_read_back_and_undone() {
     let given = HeldPrecursor::Given {
         precursor: "precursor_1".to_owned(),
     };
-    assert_eq!(precursors(&w).empires[0].held, given);
+    assert_eq!(precursors(&w).empires[0].held, Some(vec![given.clone()]));
 
     let remove: Op = invoke(
         &w,
@@ -115,11 +115,11 @@ fn a_precursor_is_given_read_back_and_undone() {
     )
     .expect("a removal");
     invoke::<EditResult>(&w, "apply_op", json!({ "op": remove })).expect("removed");
-    assert_eq!(precursors(&w).empires[0].held, HeldPrecursor::None);
+    assert_eq!(precursors(&w).empires[0].held, Some(Vec::new()));
     invoke::<Value>(&w, "undo", json!({})).expect("undo the removal");
-    assert_eq!(precursors(&w).empires[0].held, given);
+    assert_eq!(precursors(&w).empires[0].held, Some(vec![given.clone()]));
     invoke::<Value>(&w, "undo", json!({})).expect("undo the add");
-    assert_eq!(precursors(&w).empires[0].held, HeldPrecursor::None);
+    assert_eq!(precursors(&w).empires[0].held, Some(Vec::new()));
 }
 
 /// An install of one precursor whose intro does what the ops cannot write.
@@ -216,9 +216,9 @@ fn a_precursor_placing_a_dig_site_is_given_on_a_planet_of_its_region() {
     let after = precursors(&w);
     assert_eq!(
         after.empires[0].held,
-        HeldPrecursor::Given {
+        Some(vec![HeldPrecursor::Given {
             precursor: "precursor_zroni_1".to_owned()
-        }
+        }])
     );
     assert_eq!(taken_zroni(&after), [TakenBy::Given { country }]);
     let refused = zroni_planets(&w, country)

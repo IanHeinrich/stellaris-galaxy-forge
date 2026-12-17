@@ -2,6 +2,11 @@
 import type { HeldPrecursor } from "./HeldPrecursor";
 
 /**
- * One empire and the precursor it holds.
+ * One empire and the precursors it holds.
  */
-export type EmpirePrecursor = { country: number, held: HeldPrecursor, };
+export type EmpirePrecursor = { country: number, 
+/**
+ * Each precursor it holds, in definition order, empty for none; `None` when not read,
+ * as a caller without game data answers.
+ */
+held: Array<HeldPrecursor> | null, };

@@ -102,4 +102,21 @@ fn the_real_install_lists_nine_precursors_by_name() {
             "adAkkaria",
         ]
     );
+    let caught: Vec<String> = gd
+        .precursor_offers()
+        .into_iter()
+        .filter(|offer| offer.catch_up)
+        .map(|offer| offer.key)
+        .collect();
+    assert_eq!(
+        caught,
+        [
+            "precursor_1",
+            "precursor_2",
+            "precursor_3",
+            "precursor_4",
+            "precursor_5"
+        ],
+        "the game's catch-up events serve the five classic precursors"
+    );
 }

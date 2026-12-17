@@ -42,8 +42,8 @@ Hover over the map to highlight the regions under the pointer. They fill
 more strongly, the other regions fade, and a tooltip names them. Hover over
 a system to list its precursors.
 
-The first line under Precursors is your empire and its precursor. Click
-it to [choose your empire's precursor](../edit/precursors.md#choose-or-change-your-empire-s-precursor).
+The first line under Precursors is your empire and its precursors. Click
+it to [choose your empire's precursor](../edit/precursors.md#choose-your-empire-s-precursor).
 
 The menu lists every precursor with its number of systems. Click the eye
 beside a precursor to hide or show its region. Click the rest of the row

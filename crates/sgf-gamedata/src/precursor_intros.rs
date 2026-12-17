@@ -24,9 +24,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use sgf_core::cst::Node;
-use sgf_core::ops::{
-    Op, PrecursorFlag, PrecursorMarks, PrecursorScope, PrecursorSite, PrecursorStart,
-};
+use sgf_core::ops::{Op, PrecursorFlag, PrecursorScope, PrecursorSite, PrecursorStart};
 
 use crate::GameData;
 use crate::install::script::{Names, Variables};
@@ -42,6 +40,13 @@ pub const GRANTS: [&str; 2] = ["add_resource", "add_monthly_resource_mult"];
 
 /// The fields of a fired event that delay it.
 const DELAYS: [&str; 2] = ["days", "random_days"];
+
+/// The base game's events that help a precursor's chain along when it falls behind, each
+/// once per empire.
+pub const CATCH_UP_EVENTS: [&str; 2] = ["precursor.301", "precursor.320"];
+
+/// The condition the catch-up events test a chain with.
+const HAS_EVENT_CHAIN: &str = "has_event_chain";
 
 /// The blocks of an event that run its effects.
 const EFFECT_BLOCKS: [&str; 3] = ["immediate", "option", "after"];
@@ -85,6 +90,17 @@ pub struct IntroReplay {
     pub skipped: Vec<String>,
     /// What the replay met and does not know, said as the script says it.
     pub unknown: Vec<String>,
+}
+
+impl IntroReplay {
+    /// The start with the flags the intro's trigger asks for and its chains' progress flags.
+    pub fn into_start(self) -> PrecursorStart {
+        PrecursorStart {
+            progress_flags: self.progress_flags,
+            chosen_flags: self.chosen_flags,
+            ..self.start
+        }
+    }
 }
 
 /// Why a precursor's start cannot be read.
@@ -154,37 +170,25 @@ impl GameData {
                 effects: intro.unknown,
             });
         }
-        Ok(PrecursorStart {
-            progress_flags: intro.progress_flags,
-            chosen_flags: intro.chosen_flags,
-            ..intro.start
-        })
+        Ok(intro.into_start())
     }
 
-    /// What shows an empire has any precursor: what each precursor's intro that can be read
-    /// sets and begins, the flags its trigger asks the owner for, and its chains' progress
-    /// flags.
-    pub fn precursor_marks(&self) -> PrecursorMarks {
-        let mut marks = PrecursorMarks::default();
-        for def in self.precursors.iter() {
-            let Ok(intro) = self.precursor_intro(&def.key) else {
+    /// The event chains [`CATCH_UP_EVENTS`] name with `has_event_chain`, as a condition or as
+    /// the cases of a `switch` on it; empty when the playset has neither event.
+    pub fn catch_up_chains(&self) -> Vec<String> {
+        let mut chains = Vec::new();
+        for id in CATCH_UP_EVENTS {
+            let Some(found) = self.scripts.event(id) else {
                 continue;
             };
-            let flags = intro
-                .start
-                .country_flags
-                .into_iter()
-                .chain(intro.chosen_flags)
-                .chain(intro.progress_flags);
-            for flag in flags {
-                once(&mut marks.country_flags, flag);
-            }
-            let chains = intro.start.event_chains.into_iter();
-            for chain in chains.chain(intro.start.progress_chains) {
-                once(&mut marks.event_chains, chain);
+            let Some(parsed) = self.scripts.parsed(&found.file) else {
+                continue;
+            };
+            if let Some(event) = parsed.at(found.offset) {
+                named_chains(event, &parsed.src, &mut chains);
             }
         }
-        marks
+        chains
     }
 
     /// [`Op::AddPrecursor`] giving country `country` precursor `precursor`.
@@ -206,7 +210,6 @@ impl GameData {
             name: self.precursor_name(precursor),
             body,
             start: self.precursor_start(precursor)?,
-            held: self.precursor_marks(),
             restore: None,
         })
     }
@@ -219,7 +222,6 @@ impl GameData {
             name: self.precursor_name(precursor),
             body: None,
             start: self.precursor_start(precursor)?,
-            held: self.precursor_marks(),
             marked: None,
         })
     }
@@ -230,6 +232,29 @@ impl GameData {
             .into_iter()
             .find(|view| view.key == precursor)
             .map(|view| view.name)
+    }
+}
+
+/// Add to `chains` each chain `node` and the statements inside it name with `has_event_chain`,
+/// as a condition or as a case of a `switch` whose trigger it is.
+fn named_chains(node: &Node, src: &[u8], chains: &mut Vec<String>) {
+    let switch = node
+        .find("trigger", src)
+        .and_then(|trigger| trigger.scalar_str(src))
+        == Some(HAS_EVENT_CHAIN);
+    for child in node.children() {
+        match child.key_str(src) {
+            Some(HAS_EVENT_CHAIN) => {
+                if let Some(chain) = child.scalar_str(src) {
+                    once(chains, chain.trim_matches('"').to_owned());
+                }
+            }
+            Some(case) if switch && case != "trigger" && case != "default" => {
+                once(chains, case.to_owned());
+            }
+            _ => {}
+        }
+        named_chains(child, src, chains);
     }
 }
 

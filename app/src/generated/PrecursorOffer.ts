@@ -14,4 +14,10 @@ key: string, refused?: PrecursorRefusal,
  * What its start places on the planet surveyed, so that giving it needs a planet;
  * absent when it places nothing or its intro cannot give it.
  */
-places?: PrecursorPlaces, };
+places?: PrecursorPlaces, 
+/**
+ * Whether the game's catch-up events, which help one chain of an empire along when it
+ * falls behind, name its intro's chain. Each runs once per empire, so of several such
+ * precursors an empire holds only one gets that help.
+ */
+catch_up?: boolean, };
