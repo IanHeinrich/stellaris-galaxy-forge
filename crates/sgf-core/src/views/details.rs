@@ -47,6 +47,8 @@ pub struct SystemDetails {
     pub inner_radius: Option<f64>,
     /// A save's natural wormholes and shroud tunnels, in file order; empty in a scenario.
     pub wormholes: Vec<WormholeSummary>,
+    /// A save system's orbit lines, in the order it lists them; empty in a scenario.
+    pub orbit_lines: Vec<OrbitLine>,
     /// What only a scenario system's initializer says of the system. `None` in a save.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -719,6 +721,13 @@ pub struct PlanetSummary {
     /// A save's ring bit in `binary_flags`; a scenario's `has_ring`, `None` when the
     /// initializer leaves it to the class's `chance_of_ring`.
     pub ring: Option<bool>,
+    /// It has a line along its orbit: its class draws one, as every class does but those
+    /// setting `orbit_lines = no`, or a scenario body's initializer gives it one with
+    /// `has_independent_orbital_line`. `true` without game data.
+    pub own_line: bool,
+    /// The system's orbit line at its orbit about what it orbits, which stays when its class
+    /// draws none or it goes. `None` when there is none, and in a scenario.
+    pub kept_line: Option<u32>,
     /// The star class a star body is drawn as: the one whose only star is its class, else
     /// its system's. `None` for any other body, and without game data.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -758,6 +767,29 @@ pub struct PlanetSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub spawn: Option<BodySpawn>,
+}
+
+/// One of a save system's orbit lines: a circle the game draws at `orbit` about the system's
+/// centre or about a body, standing apart from every body, so it stays when a body's class
+/// changes or the body goes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct OrbitLine {
+    pub id: u32,
+    pub orbit: f64,
+    /// The body it is drawn about, its `moon_of`; `None` about the system's centre.
+    pub around: Option<u32>,
+    /// Its `coordinate`: the point it is drawn about, the body's when it was written, or 0, 0.
+    pub at: (f64, f64),
+}
+
+impl OrbitLine {
+    /// Whether it is drawn at `orbit` about `around`, a body or the centre, as near as a
+    /// stored orbit is to the point it was written from.
+    pub fn at(&self, orbit: f64, around: Option<u32>) -> bool {
+        self.around == around
+            && (self.orbit - orbit).abs() <= crate::projections::geometry::STORED_ORBIT_SLACK
+    }
 }
 
 /// A number an initializer may leave to a draw: `min == max` when it is fixed,

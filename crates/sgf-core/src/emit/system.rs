@@ -403,6 +403,41 @@ pub fn deposit_entry(indent: &[u8], d: &DepositEntry<'_>) -> Vec<u8> {
     w.into_bytes()
 }
 
+/// An `orbital_line` entry: a line at `orbit` about the system's centre, or about planet
+/// `moon_of`, which stands at `at` in system `origin`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrbitalLineEntry {
+    pub id: u32,
+    pub orbit: f64,
+    /// The planet it is drawn about; `None` about the centre, written as the null id.
+    pub moon_of: Option<u32>,
+    /// The coordinate's `x` and `y`: the planet's point, or 0, 0 about the centre.
+    pub at: (f64, f64),
+    /// The coordinate's `origin`: the planet's system, or `None` for the null id.
+    pub origin: Option<u32>,
+    /// Whether the coordinate ends `randomized=no`, as 3.x and 4.6 saves write it.
+    pub randomized: bool,
+}
+
+pub fn orbital_line_entry(indent: &[u8], line: &OrbitalLineEntry) -> Vec<u8> {
+    let id = |id: Option<u32>| id.unwrap_or(crate::NULL_ID).to_string();
+    let (moon_of, (x, y), origin) = (id(line.moon_of), line.at, id(line.origin));
+    let mut w = Lines::new(indent);
+    w.open(0, &line.id.to_string());
+    w.pair(1, keys::ORBIT, &coord(line.orbit));
+    w.pair(1, keys::MOON_OF, &moon_of);
+    w.open(1, keys::COORDINATE);
+    w.pair(2, keys::X, &coord(x));
+    w.pair(2, keys::Y, &coord(y));
+    w.pair(2, keys::ORIGIN, &origin);
+    if line.randomized {
+        w.pair(2, keys::RANDOMIZED, "no");
+    }
+    w.close(1);
+    w.close(0);
+    w.into_bytes()
+}
+
 /// A country's `events.anomalies` list, for an `events` block that has none.
 pub fn anomalies_list(indent: &[u8], ids: &[u32]) -> Vec<u8> {
     let mut w = Lines::new(indent);

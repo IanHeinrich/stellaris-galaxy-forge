@@ -364,6 +364,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   AddSystemFromSpec: null,
   AddDeposit: null,
   RemoveDeposit: null,
+  AddOrbitalLine: null,
+  RemoveOrbitalLine: null,
   ReplaceSystemFromSpec: null,
   RenameSystem: null,
   SetNebulaTurbulent: null,

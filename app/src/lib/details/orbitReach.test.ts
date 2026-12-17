@@ -118,6 +118,7 @@ function layoutOf(placed: readonly Placed[], belts: readonly number[]): SystemLa
       moon: parent !== null,
       parent,
       ring: radius > 0 ? { cx: centre.x, cy: centre.y, radius } : null,
+      ownLine: true,
       angle,
       light: null,
       band: null,
@@ -131,7 +132,7 @@ function layoutOf(placed: readonly Placed[], belts: readonly number[]): SystemLa
     inner: radius,
     outer: radius,
   }));
-  return { bodies, belts: bands, innerRadius: 0, fitRadius: 0, largestDisc: 0 };
+  return { bodies, belts: bands, lines: [], innerRadius: 0, fitRadius: 0, largestDisc: 0 };
 }
 
 describe("the orbit rules the core holds too, on testdata/orbit_rules.json", () => {

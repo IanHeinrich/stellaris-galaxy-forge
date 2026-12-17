@@ -5,8 +5,8 @@ aliases: [choose precursor, change precursor, several precursors, precursor chai
 ---
 # Precursors <Badge type="tip" text="Save" />
 
-You can give your empire a precursor to follow, or several, and see and
-move where each precursor's region lies.
+Give your empire a precursor to follow, or several. You can also see
+and move each precursor's region.
 
 ## Choose your empire's precursor
 
@@ -69,9 +69,8 @@ precursor this way.
 
 ### When a precursor can't be removed
 
-Once a precursor's chain has gone on, its line is locked and has no
-Remove. Galaxy Forge only takes away a precursor whose chain hasn't moved
-past its first event.
+Galaxy Forge takes away a precursor only while its chain hasn't moved past
+its first event. After that, its line is locked and has no Remove.
 
 A precursor that came from the empire's origin, such as Lost Makers, or
 from an event Galaxy Forge can't undo, is locked too, with the reason

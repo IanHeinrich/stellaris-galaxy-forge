@@ -27,8 +27,8 @@ In a Stellaris 4.x save, select planets in the
   and press <kbd>Enter</kbd> to give it to every selected body. The star
   takes it too.
 - Class lists only the classes every selected planet can take. Colonies
-  and moons have fewer classes to pick from, and a warning under the
-  field names the planets that make the list shorter.
+  and moons have fewer classes to pick from. A warning under the field
+  names the planets that make the list shorter.
 - Ring is ticked when every planet has a ring and partly ticked when some
   do. Click it to give a ring to the rest, and again to take every ring
   away. Stars, asteroids, ring world sections and moons without a ring
@@ -40,7 +40,7 @@ Deposits and Modifiers list one row for each type any selected planet
 has, and say which planets have it. Add to the other N gives it to the
 planets without it. Remove from N removes one from each planet that
 has it. Add deposit, Add blocker and Add modifier work as on a planet's
-page, for every selected planet. A star takes deposits but no
+page, for every selected planet. A star takes deposits but not
 modifiers.
 
 ## Change their flags
@@ -53,7 +53,7 @@ as for deposits. See
 ## Skipped bodies and undo
 
 A line under each field names the bodies it leaves out. Hover over it
-to see why each one is left out.
+to see why.
 
 Each change is one edit, so one undo puts every planet back. A line
 under the section says what the last change did and which planets it

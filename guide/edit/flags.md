@@ -26,8 +26,8 @@ flag allows or blocks, and which event sets it.
 - You can type any name. If nothing in your game uses it, the row says
   so.
 
-Undo takes back an add or a removal. Adding a flag that runs out isn't
-possible yet.
+Undo takes back an add or a removal. You can't yet add a flag that runs
+out.
 
 Some flags end in a number the game adds, such as `prospected_by16777222`.
 Hover over one to see the flag it was made from.

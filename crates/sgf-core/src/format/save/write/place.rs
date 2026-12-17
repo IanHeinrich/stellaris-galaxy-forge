@@ -44,6 +44,19 @@ pub(crate) mod system {
         before: &[keys::CLAIMS, keys::STAR_CLASS],
         last: false,
     };
+    /// After the last `planet` line, which [`super::insert_key`] cannot find, so this is the
+    /// place for a system that lists no body.
+    pub(crate) const ORBITAL_LINE: Place = Place {
+        key: keys::ORBITAL_LINE,
+        after: &[],
+        before: &[
+            keys::AMBIENT_OBJECT,
+            keys::MEGASTRUCTURES,
+            keys::CLAIMS,
+            keys::STAR_CLASS,
+        ],
+        last: false,
+    };
     pub(crate) const BYPASSES: Place = Place {
         key: keys::BYPASSES,
         after: &[

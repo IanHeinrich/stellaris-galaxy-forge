@@ -20,14 +20,13 @@ name from the game's own name list.
 
 ## Rename or delete a nebula
 
-You can rename a nebula on its page. To delete one, right-click it and
-select "Delete nebula", or click "Delete nebula" on its page.
+Rename a nebula on its page. To delete one, right-click it and select
+"Delete nebula", or click "Delete nebula" on its page.
 
 ## Make a nebula turbulent or calm <Badge type="tip" text="Save" />
 
 On a nebula's page, tick Turbulent to make every system in the nebula
-turbulent. Untick it to make every system calm. The systems get the
-clouds and modifiers the game gives turbulent and calm nebulae.
+turbulent. Untick it to make every system calm.
 
 When only some of a nebula's systems are turbulent, the checkbox is
 partly ticked. Click it to make them all turbulent.

@@ -337,6 +337,40 @@ for planets or deposits.
   The editor leaves a removed colony's `capital`, a species'
   `home_planet` and the items in queues it leaves without an owner for
   the game. That has not been tried in game.
+- A body's own orbit line comes from its planet class: `orbit_lines = no`
+  turns it off, as on a habitat, a ring world segment, a Cybrex world and
+  the shielded classes. A line that stands apart from every body is an
+  entry of the top-level `orbital_line` table, which keeps no
+  `last_created_*` counter. Ids run from 0 in the order the lines were
+  made:
+
+  ```
+  orbital_line=
+  {
+  	0={ orbit=30 moon_of=4294967295 coordinate={ x=0 y=0 origin=4294967295 randomized=no } }
+  	3={ orbit=15 moon_of=2793 coordinate={ x=159.19875 y=-211.88605 origin=248 randomized=no } }
+  }
+  ```
+
+  A line about the system's centre names the null id as `moon_of` and
+  stands at 0, 0 with a null origin. A line about a body names it as
+  `moon_of`, with the body's coordinate and its system as origin. The
+  system lists its line ids after its `planet=` lines, before
+  `ambient_object`, `megastructures` and `star_class`:
+  `orbital_line={ 3 4 5 }`, left out when it has none. 3.10 to 3.13 and
+  4.6 end the coordinate with `randomized=no`, and 4.4 and 4.5 don't.
+  3.4 has no table, and the 4.4 sample's is empty. Every line in the
+  samples comes from an initializer (`has_independent_orbital_line`, or a
+  standalone `orbital_line = { orbit_distance_from_parent = N }`), and no
+  effect makes or removes one. No planet entry names a line, so a line
+  stays when its planet goes: line 0 of the 4.5 sample is about planet
+  57, which the game removed. The editor adds a line at the id past the
+  highest the table has held and lists it in ascending order. It removes
+  one as a tombstone, `<id>=none`, and drops the system's list with its
+  last id, which the in-game check of the orbit line PR is to confirm.
+  Moving a body moves a line at its old orbit about what it orbits,
+  unless another body shares that orbit, and a line about a moved body
+  takes the body's new coordinate.
 - A system the game spawns by script is a `galactic_object` entry with
   its keys in this order, and the editor writes an added system the same
   way: `coordinate={ x y origin=4294967295 visual_height }`, `name`,

@@ -5,13 +5,13 @@ aliases: [overlay, show, hide, toggle, number keys, territory, borders, precurso
 ---
 # Layers <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
-Layers decide what the map shows. The Layers menu in the top bar lists
-every layer. Select "Reset to defaults" at the bottom of the menu to put
-every layer back to how it started.
+Turn layers on and off in the Layers menu in the top bar to change what
+the map shows. To put every layer back to how it started, select "Reset
+to defaults" at the bottom of the menu.
 
 ## Switch the main layers
 
-The number keys <kbd>1</kbd> to <kbd>9</kbd> switch the main map layers.
+Press <kbd>1</kbd> to <kbd>9</kbd> to turn the main layers on or off.
 
 | Key | Layer |
 | --- | --- |
@@ -28,15 +28,14 @@ The number keys <kbd>1</kbd> to <kbd>9</kbd> switch the main map layers.
 ## See where precursors can turn up <Badge type="tip" text="Save" />
 
 Turn on Precursors in the Layers menu to see where each precursor's
-anomalies can turn up in a save. Anomalies appear when a science ship
-surveys a planet, so the layer shows the systems that can have them,
-not the planets that will.
+anomalies can turn up in a save. The layer shows the systems that can
+have them, not the planets that will, because anomalies appear when a
+science ship surveys a planet.
 
 Each precursor's region has an outline and a light fill in its own
-colour, and its name on the map. Regions often overlap. Where two regions
-share systems, their outlines cross and their fills mix into a new tint.
-While the layer is on, empire territories turn a faint grey and the
-hyperlanes dim, so the regions stand out.
+colour, and its name on the map. Where two regions share systems, their
+outlines cross and their fills mix into a new tint. While the layer is
+on, empire territories turn a faint grey and the hyperlanes dim.
 
 Hover over the map to highlight the regions under the pointer. They fill
 more strongly, the other regions fade, and a tooltip names them. Hover over
@@ -53,13 +52,13 @@ regions fade to a thin line. Click the row again to show every region.
 To see which systems belong to a region, turn on Rings around systems under
 Precursors in the Layers menu, then zoom in close. Each system in a region
 gets a ring in that precursor's colour. A system in two regions shows a
-split ring, and a system in none has a thin grey ring. The rings are off
-until you turn them on.
+split ring, and a system in none has a thin grey ring.
 
-The layer needs game data from your Stellaris install. To move a region,
-tick or untick its precursor on a system's page, as
+To move a region, tick or untick its precursor on a system's page, as
 [Flags and precursor regions](../edit/flags.md#move-a-precursor-region)
 shows.
+
+The layer needs game data from your Stellaris install.
 
 ## Every layer
 
@@ -112,6 +111,6 @@ menu when the open file can have it.
 
 In a scenario the menu groups the layers by where they come from:
 Scenario, Initializers and Scripts. Initializers and Scripts each have
-an "all" switch. Press <kbd>0</kbd> to toggle the Initializers group,
-and <kbd>&#96;</kbd> or <kbd>~</kbd> to toggle the Scripts group. Both groups need
-game data from your Stellaris install.
+an "all" switch. Press <kbd>0</kbd> to turn the Initializers group on
+or off, and <kbd>&#96;</kbd> or <kbd>~</kbd> for the Scripts group. Both
+groups need game data from your Stellaris install.

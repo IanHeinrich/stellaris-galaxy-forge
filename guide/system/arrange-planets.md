@@ -11,23 +11,26 @@ and add planets and moons. To take one out, see
 
 ## Move planets and moons
 
-In a save, you can move planets, moons and asteroids. In a binary or
-trinary system you can move the stars too, and their planets move with
-them. A star at the system's centre stays where it is. Ring world
-sections stay where they are too, and can't have moons.
+In a save, drag a planet, moon or asteroid to move it. Its moons move
+with it. In a binary or trinary system you can drag the stars too, and
+their planets move with them. A star at the system's centre stays where
+it is. Ring world sections stay where they are too, and can't have
+moons.
 
-Drag a body to move it. Its distance and its angle both follow the
-pointer, in whole units and whole degrees. Near another orbit, it snaps
-to that orbit. Hold <kbd>Shift</kbd> to snap the angle to 15° steps.
-Hold <kbd>Ctrl</kbd> to change only one of them: drag along the orbit to
-change the angle, or across orbits to change the distance. While
-<kbd>Ctrl</kbd> is held, the body stays with what it orbits. Its moons
-move with it. Press <kbd>Esc</kbd> during a drag to put it back.
+The body's distance and angle follow the pointer, in whole units and
+whole degrees. Near another orbit, it snaps to that orbit. Hold
+<kbd>Shift</kbd> to snap the angle to 15° steps. Hold <kbd>Ctrl</kbd> to
+change only one of them: drag along the orbit to change the angle, or
+across orbits to change the distance. While <kbd>Ctrl</kbd> is held, the
+body stays with what it orbits. Press <kbd>Esc</kbd> during a drag to
+put it back.
 
 Mining and research stations, an Orbital Ring and fleets parked at the
 body move with it, and so do the stations of its moons. A megastructure
 built at it, such as an Arc Furnace, moves with it too. Fleets on their
-way to or from the body are not moved.
+way to or from the body are not moved. An
+[orbit line](planet-pages.md#show-an-orbit-line) at its orbit moves with it,
+unless another body shares that orbit.
 
 ![A selected planet in the system view, with a line out to it from the star and its orbit radius of 90](../images/system/system-view-planet-selected.png)
 
@@ -40,7 +43,8 @@ it moves to another planet, so Sol IIIa can end up orbiting Sol IV.
 
 In a binary or trinary system, drop a planet on another star to make it
 orbit that star. Its moons come with it. It lands where you drop it,
-clear of the star, and on one of the star's orbits when it's near one.
+clear of the star. Near one of the star's orbits, it lands on that
+orbit.
 To bring it back, drop it on the star at the centre or drag it well away
 from its star.
 
@@ -50,7 +54,7 @@ To move a body without it becoming a moon or leaving what it orbits,
 right-click it and select Lock to, followed by what it orbits. A locked
 body shows a small lock. You can still drag it along its orbit and out
 or in, but it stays with its planet or star. Select Unlock on the same
-menu to let it go. The lock only lasts while the save is open and isn't
+menu to let it go. The lock lasts only while the save is open. It isn't
 saved in the file.
 
 ![The right-click menu on the planet Baloryz, with Lock to the star, Add moon and Delete planet](../images/system/planet-menu.png)
@@ -72,10 +76,11 @@ You can make the same edits in the Orbit block on the body's page.
 - Angle is where it stands on that orbit, in degrees. A moon's radius
   and angle are measured from its planet.
 
-The system's [inner radius](../reference/glossary.md#inner-radius) is
-the circle the hyperlane exits sit on. If you move a planet or a belt
-near or past it, the inner radius moves out with it. How far out follows
-the defines in your install and mods.
+If you move a planet or a belt near or past the system's
+[inner radius](../reference/glossary.md#inner-radius), the inner radius
+moves out with it. The inner radius is the circle the hyperlane exits
+sit on. How far it moves out follows the defines in your install and
+mods.
 
 ## Add planets and moons
 
@@ -88,10 +93,10 @@ To add a moon, right-click a planet and select Add moon. The moon goes
 on the next free moon orbit of its planet.
 
 Galaxy Forge rolls the rest by the game's rules, read from your install.
-Random picks a class that suits the orbit, the size comes from the
+Random picks a class that suits the orbit. The size comes from the
 class's range, and the body gets the deposits a new body would. The new
-body is selected and its page opens, so you can change its name, size
-and deposits there. Adding it is one edit, so one undo takes it away.
+body is selected and its page opens, where you can change its name, size
+and deposits. Adding it is one edit, so one undo takes it away.
 
 - A new planet takes the numeral after the system's highest, so a planet
   added to Meissa after Meissa IV is Meissa V. A moon takes the letter

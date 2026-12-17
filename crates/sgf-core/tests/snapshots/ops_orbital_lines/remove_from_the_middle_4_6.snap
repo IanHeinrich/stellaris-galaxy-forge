@@ -1,0 +1,40 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the orbit line at orbit 20 around planet #2794
+touched: [248]
+inverse: AddOrbitalLine { system: 248, orbit: 20.0, around: Some(2794), line: Some(5), coordinate: Some(LineCoordinate { at: (-207.36915, 275.7654), origin: Some(248) }) }
+… and 2 other issues
+
+--- gamestate
++++ gamestate
+@@ -35816,7 +35816,7 @@
+ 		planet=2795
+ 		orbital_line=
+ 		{
+-			3 4 5 6 7 8 9 10 
++			3 4 6 7 8 9 10 
+ 		}
+ 		star_class="sc_binary_8"
+ 		hyperlane=
+@@ -769971,18 +769971,7 @@
+ 			randomized=no
+ 		}
+ 	}
+-	5=
+-	{
+-		orbit=20
+-		moon_of=2794
+-		coordinate=
+-		{
+-			x=-207.36915
+-			y=275.7654
+-			origin=248
+-			randomized=no
+-		}
+-	}
++	5=none
+ 	6=
+ 	{
+ 		orbit=25

@@ -8,6 +8,7 @@ import type { FlagValue } from "./FlagValue";
 import type { LGateOutcome } from "./LGateOutcome";
 import type { LaneLength } from "./LaneLength";
 import type { LanePair } from "./LanePair";
+import type { LineCoordinate } from "./LineCoordinate";
 import type { MapColorPair } from "./MapColorPair";
 import type { MegastructureConstruction } from "./MegastructureConstruction";
 import type { MegastructureDismantle } from "./MegastructureDismantle";
@@ -46,7 +47,19 @@ value?: string,
  * `false` takes the country's `custom_name=yes` away: what the inverse carries
  * when the rename added it. `true`, the default, adds the mark when missing.
  */
-custom_name?: boolean, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "ReplaceSystemFromSpec", system: number, spec: SystemSpec, } | { "type": "SetNebulaTurbulent", nebula: number, turbulent: boolean, } | { "type": "SetNebulaFootprints", footprints: Array<NebulaFootprint>, } | { "type": "MoveBody", system: number, body: number, radius: number, angle: number, } | { "type": "SetBodyParent", system: number, body: number, parent: Parent, radius: number, angle: number, } | { "type": "MoveWormhole", wormhole: number, radius: number, angle: number, } | { "type": "AddWormholePair", a: number, b: number, 
+custom_name?: boolean, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
+/**
+ * The id to write the line back as, which only the inverse of
+ * [`Op::RemoveOrbitalLine`] fills: the slot its tombstone stands in, or the one past
+ * the end. An id the table holds a line as is refused.
+ */
+line?: number, 
+/**
+ * The coordinate to write back, which only the same inverse fills, so a line about a
+ * body the save no longer holds, or one that has moved, goes back as it stood. With
+ * `line` given, `around` is not checked against the system's bodies.
+ */
+coordinate?: LineCoordinate, } | { "type": "RemoveOrbitalLine", system: number, line: number, } | { "type": "ReplaceSystemFromSpec", system: number, spec: SystemSpec, } | { "type": "SetNebulaTurbulent", nebula: number, turbulent: boolean, } | { "type": "SetNebulaFootprints", footprints: Array<NebulaFootprint>, } | { "type": "MoveBody", system: number, body: number, radius: number, angle: number, } | { "type": "SetBodyParent", system: number, body: number, parent: Parent, radius: number, angle: number, } | { "type": "MoveWormhole", wormhole: number, radius: number, angle: number, } | { "type": "AddWormholePair", a: number, b: number, 
 /**
  * The two ends' points in place of the ones the op picks: what the inverse of
  * [`Op::RemoveWormholePair`] carries, so that the pair comes back where it stood.

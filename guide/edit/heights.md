@@ -11,26 +11,29 @@ hyperlanes follow it. Stars start flat, at 0.
 
 ## Set a system's height
 
-A system's Overview tab has a Height slider under Position. The map
-shows the new height as you drag. The edit is made when you let go of
-the slider. Click Flat to put the height back to 0.
+Drag the Height slider under Position on a system's Overview tab. The
+map shows the new height as you drag, and the edit is made when you let
+go. Click Flat to put the height back to 0.
 
 ## Change several systems at once
 
-With several systems selected, the Inspector shows a strip of their
-heights. The Height block in its Position section changes them all: pick
-Set to, Raise by or Lower by, type a value and click Apply. Flatten puts
-them back at 0.
+Select the systems. In the Height block of the Inspector's Position
+section, pick Set to, Raise by or Lower by, type a value and click Apply.
+Flatten puts them all back at 0. The strip at the top of the block shows
+their heights.
 
 ## Shape heights with the Height brush
 
-The Height brush (<kbd>H</kbd>) on the tool strip has four modes. Set
-gives everything under the brush one height. Raise lifts the middle most
-and the edge least, and <kbd>Alt</kbd> lowers instead. Smooth evens out
-the systems under it. Ripple raises and lowers systems in rings around
-the spot where you let go of the mouse button, and <kbd>Alt</kbd> swaps
-the raised and lowered rings. The Ripples, Waves, Dome and Crater presets are a starting
-point, and the graph shows the shape before you click.
+The Height brush (<kbd>H</kbd>) on the tool strip has four modes:
+
+- Set gives everything under the brush one height.
+- Raise lifts the middle most and the edge least. Hold <kbd>Alt</kbd> to
+  lower instead.
+- Smooth evens out the systems under it.
+- Ripple raises and lowers systems in rings around the spot where you let
+  go of the mouse button. Hold <kbd>Alt</kbd> to swap the raised and
+  lowered rings. Start from the Ripples, Waves, Dome or Crater preset. The
+  graph shows the shape before you click.
 
 ![The Height brush options in Raise mode, with Size and Strength](../images/edit/height-brush-options.png)
 
@@ -51,5 +54,5 @@ tilted, including moving systems and editing lanes.
 
 ## Heights in a scenario
 
-Scenarios have no heights. The game ignores a height in a scenario, so
-these tools are hidden there.
+These tools are hidden in a scenario, because the game ignores heights
+there.

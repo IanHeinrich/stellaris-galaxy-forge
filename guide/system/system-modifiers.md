@@ -5,9 +5,9 @@ aliases: [system modifier, system modifiers, modifier on a system, add_modifier,
 ---
 # System modifiers <Badge type="info" text="Scenario" />
 
-A system modifier changes the system it is on and what is in it. In a
-scenario, you can add one to a system and remove it. The system has it
-from the day a new game starts. Adding needs the game data loaded.
+In a scenario, you can add a modifier to a system or remove one. A
+system modifier changes the system and what is in it, from the day a new
+game starts. Adding needs the game data loaded.
 
 ## Add a system modifier
 
@@ -20,8 +20,8 @@ from the day a new game starts. Adding needs the game data loaded.
 The modifier lasts for good. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to take
 it out again.
 
-The list has the modifiers the game's scripts put on a system, your
-enabled mods' included, and any the scenario already has. A modifier
+The list has the modifiers the game's scripts put on a system, including
+your enabled mods' ones, and any the scenario already has. A modifier
 the system already has shows Has it. The turbulent nebula modifier isn't
 in the list, because it comes with the nebula.
 
@@ -30,5 +30,6 @@ in the list, because it comes with the nebula.
 Click the ✕ on the modifier's row. <kbd>Ctrl</kbd>+<kbd>Z</kbd> puts it
 back.
 
-A row marked From the file can't be removed here. Galaxy Forge doesn't
-edit how the scenario wrote it, such as a modifier that lasts some days.
+A row marked From the file can't be removed here. The scenario wrote it
+in a way Galaxy Forge doesn't edit, such as a modifier that lasts some
+days.

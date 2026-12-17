@@ -5,10 +5,10 @@ aliases: [ambient object, ambient objects, derelict ship, abandoned ship, wreck,
 ---
 # Ambient objects <Badge type="info" text="Scenario" />
 
-Ambient objects are a system's scenery: derelict ships, wrecked
-stations, debris fields, clouds and storms. In a scenario, you can add
-them to a system, move them and delete them. The game places them in the
-system when a new game starts. Adding needs the game data loaded.
+In a scenario, you can add, move and delete a system's ambient objects.
+They are its scenery: derelict ships, wrecked stations, debris fields,
+clouds and storms. The game places them in the system when a new game
+starts. Adding needs the game data loaded.
 
 ## Add an ambient object
 
@@ -22,17 +22,16 @@ system when a new game starts. Adding needs the game data loaded.
 The object's page opens in the Inspector. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>
 to take it out again.
 
-The list puts the objects the game's initializers place first, under
-Placed in systems. Every other object, your enabled mods' included, is
-under Other objects. The preview beside the list says whether the game
-shows the object's name, whether you can select it in the game, and
-which initializers place it.
+Objects the game's initializers place come first, under Placed in
+systems. Every other object, including your enabled mods' ones, is under
+Other objects. The preview beside the list says whether the game shows
+the object's name, whether you can select it in the game, and which
+initializers place it.
 
-Two objects with the same name show their keys under the name, so you
-can tell them apart.
+When two objects have the same name, each shows its key under the name.
 
-Some objects, such as clouds and storms, have no model to show. They
-have a plain square in the list and a plain ring in the system view.
+Objects with no model, such as clouds and storms, show as a plain square
+in the list and a plain ring in the system view.
 
 ## Move or delete an ambient object
 
@@ -44,14 +43,14 @@ have a plain square in the list and a plain ring in the system view.
 - Rows marked From the initializer or From the file can't be moved or
   deleted. The system view leaves out the objects the initializer
   places, because the game picks their spot.
-- Ambient objects show with the megastructures. Press <kbd>7</kbd> in a
-  system view to hide them, or turn off Megastructures and starbases in
-  the Layers menu. Adding an ambient object or a megastructure turns the
-  layer back on.
+- To hide ambient objects, press <kbd>7</kbd> in a system view, or turn
+  off Megastructures and starbases in the Layers menu. They share that
+  layer with the megastructures. Adding an ambient object or a
+  megastructure turns the layer back on.
 
 ## Objects in a binary or trinary system
 
-The game places an ambient object about the system's main star, so the
-Distance and Angle on its page are measured from that star. Where the
-initializer puts the main star at random, the object moves with the
-star when a new game starts.
+The Distance and Angle on an ambient object's page are measured from the
+system's main star, because the game places the object about that star.
+Where the initializer puts the main star at random, the object moves
+with the star when a new game starts.

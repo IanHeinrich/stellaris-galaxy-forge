@@ -10,6 +10,7 @@ import { classRule } from "../lib/details/planetClass";
 import { PERMANENT } from "../lib/details/planetEdits";
 import { DEFAULT_MODEL } from "../lib/details/planetModel";
 import { heldModifiers, type ModifierRow } from "../lib/details/planetPage";
+import { keptLineOp } from "../lib/details/orbitLines";
 import { classForBodies } from "../lib/details/starBody";
 import type { BodyOps } from "./planetEditAdapter";
 import { deletePlanet, removeColony } from "./planetRemoval";
@@ -50,6 +51,7 @@ export const SAVE_BODY_OPS: BodyOps<SaveRowRefs> = {
     return { type: "SetBodyModel", body, entity };
   },
   setRing: (body, ring) => ({ type: "SetBodyRing", body, ring }),
+  setKeptLine: keptLineOp,
   setStarType(body, planetClass, system, starClasses) {
     const next = system.bodies.map((b) => (b.id === body ? planetClass : b.class));
     return {

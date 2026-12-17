@@ -10,9 +10,9 @@
 //! what the file held once no added system is left. Every system
 //! added after the first one removed takes the id below its own for each removed before
 //! it, so the ids stay dense: its entry's key, its bodies' `coordinate.origin`, the origin
-//! of the fleets it lists in `fleet_presence` and of their ships, the lanes
-//! and the nebula member lines naming it, and the nebula cloud it lists. Planet and deposit
-//! ids do not change. A removed system's nebula cloud gives its slot back. A system with a
+//! of the fleets it lists in `fleet_presence` and of their ships, of the orbit lines it lists
+//! about its bodies, the lanes and the nebula member lines naming it, and the nebula cloud it
+//! lists. Planet and deposit ids do not change. A removed system's orbit lines go too. A removed system's nebula cloud gives its slot back. A system with a
 //! wormhole pair is refused, whether it would be removed or renumbered.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -30,6 +30,7 @@ use crate::format::save::write::footprint::{Footprints, is_bare};
 use crate::format::save::write::initializer_counter::{self, counted};
 use crate::format::save::write::lanes::{remove_entries, retarget_entries};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
+use crate::format::save::write::orbital_lines::{remove_lines, renumber_lines};
 use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
 use crate::ops::rules::each_once;
@@ -54,12 +55,16 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<P
     let inverse = restoring(s, &removed, &renumber)?;
     let description = describe(s, &removed, &renumber);
 
+    for &id in &removed {
+        remove_lines(plan, &s.doc, id, None)?;
+    }
     erase_systems(plan, &s.doc, &removed)?;
     for &id in &removed {
         plan.renumber(id, None);
     }
     for (&old, &new) in &renumber {
         plan.renumber(old, Some(new));
+        renumber_lines(plan, &s.doc, old, new)?;
         for planet in bodies(&s.doc, old)? {
             plan.edit_planet(&s.doc, planet, new)?
                 .set_scalar(&[keys::COORDINATE, keys::ORIGIN], new.to_string())?;

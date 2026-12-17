@@ -1,0 +1,36 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved planet #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line
+touched: [45]
+inverse: Batch { description: "Undo of \"Moved planet #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line\"", ops: [MoveBody { system: 45, body: 798, radius: 100.010692313, angle: 234.05720399 }, RemoveOrbitalLine { system: 45, line: 2 }, AddOrbitalLine { system: 45, orbit: 100.0, around: None, line: Some(2), coordinate: Some(LineCoordinate { at: (0.0, 0.0), origin: None }) }] }
+… and 2 other issues
+
+--- gamestate
++++ gamestate
+@@ -105892,12 +105892,12 @@
+ 			binary_flags=65
+ 			coordinate=
+ 			{
+-				x=-58.704
+-				y=-80.969
++				x=103.92305
++				y=60
+ 				origin=45
+ 				randomized=no
+ 			}
+-			orbit=100
++			orbit=120
+ 			last_bombardment=			"0.01.01"
+ 			planet_orbitals=
+ 			{
+@@ -769937,7 +769937,7 @@
+ 	}
+ 	2=
+ 	{
+-		orbit=100
++		orbit=120
+ 		moon_of=4294967295
+ 		coordinate=
+ 		{

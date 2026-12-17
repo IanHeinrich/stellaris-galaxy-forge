@@ -423,6 +423,7 @@ function galaxyStars(src: Pick<SystemSources, "node" | "scales"> & ArtSources): 
       moon: false,
       parent: null,
       ring: null,
+      ownLine: false,
       angle: 0,
       light: null,
       band: null,

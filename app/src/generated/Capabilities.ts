@@ -134,6 +134,10 @@ anomalies: boolean,
  */
 dig_sites: boolean, 
 /**
+ * A system's orbit lines can be added and removed.
+ */
+orbit_lines: boolean, 
+/**
  * What adding a megastructure to a system writes, if anything.
  */
 add_megastructures: MegastructureAdds, 

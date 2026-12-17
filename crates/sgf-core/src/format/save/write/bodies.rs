@@ -10,6 +10,7 @@ use crate::format::save::read_spec::{bodies as listed, written_angle};
 use crate::format::save::write::belts;
 use crate::format::save::write::fleets::{carry_build_orders, move_fleet, parked};
 use crate::format::save::write::move_system::splice_coordinate;
+use crate::format::save::write::orbital_lines::{carry_lines, system_lines};
 use crate::format::save::write::planet_entry::{
     body_is_star, list_moon, named_planet, named_planet_as, set_flag, set_moon_of, unlist_moon,
 };
@@ -64,20 +65,51 @@ pub(crate) fn plan_move(
         ));
     }
     write_points(plan, s, system, &stored, &after, body)?;
+    let carried = carry_lines(plan, &s.doc, [system, system], &before, &old, moved.orbit)?;
     let (from, inverse) = where_it_was(&before, &old);
     let label = label_of(&stored, body);
+    let moons = carrying(s, &before, body, label)?;
+    let line = match (carried.is_empty(), moons.is_empty()) {
+        (true, _) => "",
+        (false, true) => ", with its orbit line",
+        (false, false) => " and its orbit line",
+    };
     let description = format!(
-        "Moved {} from {from} to orbit {} at {}°{}",
+        "Moved {} from {from} to orbit {} at {}°{moons}{line}",
         named_planet_as(&s.doc, label, body)?,
         number(radius),
         number(normalised(angle)),
-        carrying(s, &before, body, label)?,
     );
-    let inverse = Op::MoveBody {
+    let back = Op::MoveBody {
         system,
         body,
         radius: inverse.0,
         angle: inverse.1,
+    };
+    // A move back onto a shared orbit carries no line, so the lines it carried are put back
+    // by id where they stood.
+    let inverse = match carried.is_empty() {
+        true => back,
+        false => {
+            let mut ops = vec![back];
+            for stood in &carried {
+                ops.push(Op::RemoveOrbitalLine {
+                    system,
+                    line: stood.line.id,
+                });
+                ops.push(Op::AddOrbitalLine {
+                    system,
+                    orbit: stood.line.orbit,
+                    around: stood.line.around,
+                    line: Some(stood.line.id),
+                    coordinate: Some(stood.coordinate()),
+                });
+            }
+            Op::Batch {
+                description: format!("Undo of \"{description}\""),
+                ops,
+            }
+        }
     };
     let reach = moved_reach(&after, body);
     grow(plan, s, system, &before, reach, description, inverse)
@@ -275,6 +307,17 @@ fn write_points(
     }
     for (row, body) in tied_megastructures(s, system, &ids)? {
         let edit = plan.edit_record(&s.doc, row)?;
+        let Ok((x, y)) = read::coordinate(edit.entity()?, &edit.buf) else {
+            continue;
+        };
+        let step = step_of(body);
+        splice_coordinate(edit, x + step.0, y + step.1)?;
+    }
+    for stood in system_lines(&s.doc, system)? {
+        let Some(body) = stood.line.around.filter(|body| ids.contains(body)) else {
+            continue;
+        };
+        let edit = plan.edit_record(&s.doc, stood.anchor)?;
         let Ok((x, y)) = read::coordinate(edit.entity()?, &edit.buf) else {
             continue;
         };
