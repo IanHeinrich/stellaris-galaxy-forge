@@ -13,6 +13,10 @@ A star's page opens with its type and size to edit, as
 [Stars](../edit/stars.md) describes. Moons are listed below a planet and
 open their own pages the same way.
 
+Deposits, modifiers, anomalies and archaeological sites are on
+[Deposits and modifiers](deposits-and-modifiers.md). A planet's colony
+is on [Colonies and deleting planets](colonies.md).
+
 <Annotated :marks="[
   { n: 1, box: [8, 86, 330, 85], label: 'Name, size and class' },
   { n: 2, box: [8, 203, 330, 47], label: 'Model and ring' },
@@ -118,7 +122,3 @@ some of those cases, and then the game leaves the body out.
 
 Use the breadcrumb above the page to go back. Click "‹" to go back one
 step, a name in it to go to that page, or "Galaxy" for the Galaxy page.
-
-Deposits, modifiers, anomalies and archaeological sites are on
-[Deposits and modifiers](deposits-and-modifiers.md). A planet's colony
-is on [Colonies and deleting planets](colonies.md).

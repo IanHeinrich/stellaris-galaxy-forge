@@ -27,8 +27,7 @@ jump to it.
 </Annotated>
 
 The sections below explain each issue by the name the tab gives it,
-what it does in game and how to fix it. They are grouped by what the
-issue is about.
+what it does in game and how to fix it.
 
 ## Hyperlanes
 
@@ -92,7 +91,7 @@ names one.
 
 ### System far outside the galaxy edge
 
-The system stands more than half again the galaxy's radius out, further
+The system is more than half again the galaxy's radius out, further
 than the editor adds a new system. Leave it if you meant it, or drag it
 in towards the galaxy edge.
 

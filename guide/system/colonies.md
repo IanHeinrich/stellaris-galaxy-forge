@@ -15,7 +15,7 @@ an empire's capital or a species' home planet, read
 In a Stellaris 4.x save, click Remove colony in the planet's Colony
 section to remove the colony and keep the planet. The planet stays, with
 no owner. Its pops, jobs, districts, buildings, defence armies and
-orbital ring are removed. The system's starbase stays, even if it orbits
+Orbital Ring are removed. The system's starbase stays, even if it orbits
 the planet.
 
 ## Delete a planet or moon
@@ -30,8 +30,8 @@ anything, and one undo puts it all back.
 - A planet you added since you opened the save can't be deleted while
   it has moons. Delete its moons first.
 - A colonised planet loses its colony first. The confirmation lists what
-  goes: the colony, its pops, buildings, defence armies and any orbital
-  ring. Colonies on its moons go too, and the confirmation says so.
+  goes: the colony, its pops, buildings, defence armies and any Orbital
+  Ring. Colonies on its moons go too, and the confirmation says so.
 - A mining or research station goes with the planet it works.
 - An archaeological site on the planet is removed too. A science ship excavating it
   stops on the game's first day.

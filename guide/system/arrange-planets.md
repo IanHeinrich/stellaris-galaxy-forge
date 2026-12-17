@@ -14,7 +14,7 @@ and add planets and moons. To take one out, see
 In a save, you can move planets, moons and asteroids. In a binary or
 trinary system you can move the stars too, and their planets move with
 them. A star at the system's centre stays where it is. Ring world
-segments stay where they are too, and can't have moons.
+sections stay where they are too, and can't have moons.
 
 Drag a body to move it. Its distance and its angle both follow the
 pointer, in whole units and whole degrees. Near another orbit, it snaps

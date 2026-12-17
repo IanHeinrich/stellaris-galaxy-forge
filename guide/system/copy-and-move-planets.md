@@ -36,8 +36,8 @@ move is one edit, so one undo puts it all back.
 - A planet takes its own mining or research station with it. Other
   fleets stay where they are, even if they're parked at the planet.
 - Planets keep their names, so Meissa II can end up in Gilprim.
-- Stars, planets with a megastructure, such as a habitat or an arc
-  furnace, and occupied planets can't be moved.
+- Stars, planets with a megastructure, such as a habitat or an Arc
+  Furnace, and occupied planets can't be moved.
 - Ring world sections can't be cut or copied. Their menu has no Cut or
   Copy. A ring world can only be deleted whole: see
   [Delete a ring world](megastructures.md#delete-a-ring-world).
