@@ -56,6 +56,7 @@ pub(super) fn ruin_fits(
             place,
             refusal,
             host_moons: HostMoonsFit::Kept,
+            with_orbital: false,
         });
     }
     Ok(fits)

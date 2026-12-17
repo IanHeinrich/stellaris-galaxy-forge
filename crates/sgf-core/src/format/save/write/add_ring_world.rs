@@ -29,8 +29,8 @@ use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::{check_flags, listed_once};
 use crate::ops::rules::{Form, check_text, named};
 use crate::ops::{
-    MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned, RingPart, RingQuadrant,
-    RingRow, RingWorldWritten, Subject,
+    BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned, RingPart,
+    RingQuadrant, RingRow, RingWorldWritten, Subject,
 };
 use crate::projections::geometry::{Body, descendants, normalised, point, reach};
 use crate::projections::name::NameTemplate;
@@ -359,6 +359,7 @@ pub(crate) fn add_op(
         .map(|row| Op::DeleteMegastructure {
             megastructure: row.id,
             dismantle: None,
+            marks: BodyMarks::default(),
         })
         .collect();
     ops.extend(cleared.bodies.iter().map(|&body| Op::DeleteBody { body }));

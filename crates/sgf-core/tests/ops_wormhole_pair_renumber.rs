@@ -275,6 +275,7 @@ fn a_gateway_beside_a_live_slot_is_an_error() {
         .apply(Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
+            marks: Default::default(),
         })
         .expect("delete the gateway");
     assert!(common::coded(&applied.issues, IssueCode::BypassSlotShared).is_empty());

@@ -183,6 +183,7 @@ pub(super) fn add_megastructure(
             megastructure: id,
             construction: None,
             left_out: 0,
+            body_flags: None,
         },
     })
 }

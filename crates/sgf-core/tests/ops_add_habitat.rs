@@ -444,26 +444,26 @@ fn deleting_a_restored_habitat_takes_its_orbital() {
     }
 }
 
-/// A planet names one megastructure, so a restored habitat round the Science Nexus's gas
-/// giant is added without its orbital. Undo puts the bytes back.
+/// An orbital shares its body with any other megastructure, so a restored habitat round the
+/// Science Nexus's gas giant is added with its orbital, which the 4.5 planet's key names as the
+/// newest row. Undo hands the key back to the Nexus and puts the bytes back.
 #[test]
-fn a_restored_habitat_round_a_megastructure_has_no_orbital() {
+fn a_restored_habitat_round_a_megastructure_has_its_orbital() {
     let mut session = open_4_5();
     session
         .apply(sol_nexus())
         .expect("the Science Nexus on planet 6");
     let before = current(&session);
     let added = session.apply(restored(6)).expect("the habitat");
-    assert!(
-        !added.entry.description.contains("orbital"),
-        "{}",
-        added.entry.description
-    );
+    let [orbital] = added.created.megastructures[..] else {
+        panic!("one orbital: {:?}", added.created);
+    };
     let host = planet_text(&session, 6);
-    assert!(!host.contains("has_orbital"), "{host}");
+    assert!(host.contains("has_orbital="), "{host}");
+    assert!(host.contains("has_megastructure="), "{host}");
     assert!(
-        !text(&session).contains("habitat_major_orbital"),
-        "no orbital row"
+        host.contains(&format!("\tmegastructure={orbital}\n")),
+        "{host}"
     );
     session.undo().expect("undo").expect("the add to undo");
     assert_eq!(current(&session), before);
@@ -481,6 +481,7 @@ fn a_restored_habitats_orbital_removed_on_its_own() {
         megastructure: ADDED_MEGASTRUCTURE,
         construction: None,
         left_out: 0,
+        body_flags: None,
     };
     let removed = session.apply(orbital.clone()).expect("the orbital");
     let host = planet_text(&session, 4);

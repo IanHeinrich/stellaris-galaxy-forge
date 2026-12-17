@@ -60,10 +60,10 @@ export const HABITAT_ORBITAL_OWNER_NOTE =
   "Its major orbital goes to the empire that owns the system.";
 /** Why a habitat comes with no major orbital. */
 export const HABITAT_ORBITAL_HOST_TAKEN =
-  "The planet or star it orbits already has a megastructure, so no major orbital is added.";
+  "The planet or star it orbits already has an orbital, so no major orbital is added.";
 /**
  * What the dialog says of the major orbital that comes with a habitat, in a system an empire
- * owns when `owned`, and `hostTaken` when the habitat's host holds a megastructure already.
+ * owns when `owned`, and `hostTaken` when the habitat's host has an orbital already.
  */
 export function habitatOrbitalNote(owned: boolean, hostTaken: boolean): string {
   if (hostTaken) return HABITAT_ORBITAL_HOST_TAKEN;

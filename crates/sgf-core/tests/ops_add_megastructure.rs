@@ -72,6 +72,17 @@ pub(crate) fn remove(megastructure: u32) -> Op {
         megastructure,
         construction: None,
         left_out: 0,
+        body_flags: None,
+    }
+}
+
+/// The inverse of an add of row `megastructure` on a body, which wrote the planet flags `flags`.
+fn removing(megastructure: u32, flags: &[&str]) -> Op {
+    Op::RemoveMegastructure {
+        megastructure,
+        construction: None,
+        left_out: 0,
+        body_flags: Some(flags.iter().map(|flag| (*flag).to_owned()).collect()),
     }
 }
 
@@ -89,7 +100,7 @@ fn megastructures(session: &Session, system: u32) -> Vec<MegastructureSummary> {
 fn a_science_nexus_added_on_a_gas_giant() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "megastructure_nexus_added", sol_nexus());
-    assert_eq!(result.inverse, remove(16));
+    assert_eq!(result.inverse, removing(16, &["has_megastructure"]));
     assert_eq!(result.details_stale, [ALARI]);
     let added = megastructures(&session, ALARI);
     let nexus = added.iter().find(|m| m.id == 16).expect("row 16");
@@ -200,6 +211,7 @@ fn an_lgate_flags_its_system_and_connects_to_nothing() {
         Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
+            marks: Default::default(),
         },
     ] {
         let mut session = open_4_5();
@@ -278,7 +290,7 @@ fn an_unowned_row_is_written_in_the_culture_its_add_names() {
     let mut session = open_4_5();
     let op = nexus_in(1, 585, None, "mammalian_01");
     let result = snapshot_step(&mut session, "megastructure_unowned_culture", op.clone());
-    assert_eq!(result.inverse, remove(16));
+    assert_eq!(result.inverse, removing(16, &[]));
     let nexus = megastructures(&session, 1);
     assert_eq!(nexus[0].owner, None);
     assert_eq!(nexus[0].culture.as_deref(), Some("mammalian_01"));
@@ -287,6 +299,7 @@ fn an_unowned_row_is_written_in_the_culture_its_add_names() {
         Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
+            marks: Default::default(),
         },
     ] {
         let mut session = open_4_5();
@@ -340,7 +353,11 @@ fn an_added_row_gives_its_slot_back() {
     let again = session
         .apply(on_body(1, "dyson_sphere_5", 584))
         .expect("17 again");
-    assert_eq!(again.inverse, remove(17), "the freed slot is taken again");
+    assert_eq!(
+        again.inverse,
+        removing(17, &[]),
+        "the freed slot is taken again"
+    );
 
     let removed = session
         .apply(remove(16))
@@ -407,10 +424,6 @@ fn what_an_add_and_a_removal_refuse() {
         &mut session,
         [
             (
-                on_body(38, "think_tank_3", 936),
-                "a think_tank_3 cannot be added there: Sargas II #936 already has megastructure 4",
-            ),
-            (
                 free(0, "hyper_relay", "relay_bypass", true),
                 "a hyper_relay cannot be added there: Dristmak #0 already has a relay_bypass",
             ),
@@ -462,6 +475,7 @@ fn deleting_an_added_row_removes_it() {
             .apply(Op::DeleteMegastructure {
                 megastructure: 16,
                 dismantle: None,
+                marks: Default::default(),
             })
             .expect("the delete");
         assert_eq!(current(&session), session.doc().original(), "{op:?}");
@@ -558,10 +572,9 @@ bypasses=
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// Gas giant 6267 of system 596 has the `has_megastructure` flag with no row tied to it,
-/// and planet 585 of Xu Nur (1) is not its star, 584.
+/// Planet 585 of Xu Nur (1) is not its star, 584.
 #[test]
-fn a_flagged_body_and_a_star_only_type_off_a_star_are_refused() {
+fn a_star_only_type_off_a_star_is_refused() {
     let mut session = open_4_5();
     let sphere = |body| {
         add(
@@ -578,16 +591,10 @@ fn a_flagged_body_and_a_star_only_type_off_a_star_are_refused() {
     };
     assert_refusals(
         &mut session,
-        [
-            (
-                on_body(596, "think_tank_3", 6267),
-                "a think_tank_3 cannot be added there: Ithomes Gate I #6267 has had a megastructure built on it, and the game still counts it",
-            ),
-            (
-                sphere(585),
-                "a dyson_sphere_5 cannot be added there: it is built only around a star, and Xu Nur I #585 is not one",
-            ),
-        ],
+        [(
+            sphere(585),
+            "a dyson_sphere_5 cannot be added there: it is built only around a star, and Xu Nur I #585 is not one",
+        )],
     );
     session.apply(sphere(584)).expect("the sphere on the star");
 }
@@ -616,6 +623,7 @@ fn a_deleted_row_comes_back_saying_what_its_add_left_out() {
         .apply(Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
+            marks: Default::default(),
         })
         .expect("the delete");
     assert_eq!(deleted.inverse, op);

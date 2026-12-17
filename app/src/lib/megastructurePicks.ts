@@ -5,7 +5,6 @@
  */
 import type { MegastructureFit } from "../generated/MegastructureFit";
 import type { MegastructurePlace } from "../generated/MegastructurePlace";
-import type { MegastructureSummary } from "../generated/MegastructureSummary";
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { RingStage } from "../generated/RingStage";
 import { cleanName, megastructureLabel, megastructureName } from "./details/labels";
@@ -18,14 +17,6 @@ import {
 } from "./megastructureCopy";
 import { swappedTypes, swapsByStarClass } from "./megastructureVariants";
 import { offeredStages } from "./ringWorldAdd";
-
-/** Whether `spot` is a body that a row of `rows` stands at. */
-export function hostHasMegastructure(
-  spot: MegastructureSpot,
-  rows: readonly MegastructureSummary[],
-): boolean {
-  return spot.kind === "body" && rows.some((row) => row.planet === spot.body);
-}
 
 /**
  * Where in the system view the Add megastructure menu was opened: on a body, with its class when
@@ -586,9 +577,19 @@ export function fitsByKind(answer: readonly MegastructureFit[]): MegastructureFi
   return new Map(answer.map((fit) => [fit.kind, fit]));
 }
 
+/** The fit of `kind`, the type a stage writes, at the spot `fits` were read for. */
+export function fitOf(fits: MegastructureFits | null, kind: string): MegastructureFit | undefined {
+  return fits === null ? undefined : [...fits.values()].find((fit) => fit.variant === kind);
+}
+
 /** Where a row of `kind`, the type a stage writes, stands at the spot `fits` were read for. */
 export function placeOf(fits: MegastructureFits, kind: string): MegastructurePlace | null {
-  return [...fits.values()].find((fit) => fit.variant === kind)?.place ?? null;
+  return fitOf(fits, kind)?.place ?? null;
+}
+
+/** Whether the habitat `kind`, the type a stage writes, makes at the spot comes with its orbital. */
+export function orbitalComes(fits: MegastructureFits | null, kind: string): boolean {
+  return fitOf(fits, kind)?.with_orbital === true;
 }
 
 /** Why the save would refuse `kind` at the spot, as a sentence; null when it goes. */

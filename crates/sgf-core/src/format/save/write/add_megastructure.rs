@@ -22,11 +22,12 @@ use crate::format::save::write::construction;
 use crate::format::save::write::flags::{add_flags, day_one, drop_flags, today};
 use crate::format::save::write::id_list::append;
 use crate::format::save::write::megastructure_links::{
-    self, BODY_FLAGS, BYPASS_KINDS, GATEWAY, Holders, MEGASTRUCTURES, NewRow, RELAY, drop_bypass,
-    system_flag, unlink, write_rows,
+    self, BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, MEGASTRUCTURES, NewRow, RELAY, Takes,
+    drop_bypass, system_flag, taken, takes_orbital, unlink_beside, write_rows,
 };
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{body_is_star, named_entity};
+use crate::format::save::write::restore::Gone;
 use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
 use crate::format::save::{entity_in, planet_entity, planet_system, system_statement};
@@ -34,9 +35,9 @@ use crate::keys;
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text, named, named_as};
 use crate::ops::{
-    Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal, NewBypass,
-    NewMegastructure, NewMegastructurePlace, Op, OpError, ParseAt, Plan, Planned, SavedTable,
-    Subject,
+    BodyMarks, Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal,
+    NewBypass, NewMegastructure, NewMegastructurePlace, Op, OpError, ParseAt, Plan, Planned,
+    SavedTable, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::geometry::normalised;
@@ -72,7 +73,7 @@ pub(crate) fn plan_add(
             if !(x.is_finite() && y.is_finite()) {
                 return Err(OpError::NotFinite);
             }
-            ((x, y), None, &[][..])
+            ((x, y), None, Vec::new())
         }
         NewMegastructurePlace::Body {
             body,
@@ -99,15 +100,12 @@ pub(crate) fn plan_add(
             if planet_system(&node, src, body)? != system {
                 return Err(OpError::NotABody { body, system });
             }
-            let holders = Holders::read(&s.doc, body, &node, src)?;
-            let held = holders.key.or(holders.rows.first().copied());
-            if held.is_some() || holders.flags.contains(&keys::HAS_MEGASTRUCTURE) {
+            if body_flags.iter().any(|flag| flag == HAS_ORBITAL) && !takes_orbital(&node, src) {
                 return Err(megastructure_links::refused(
                     &new.kind,
-                    MegastructureRefusal::HoldsMegastructure {
+                    MegastructureRefusal::HoldsOrbital {
                         body,
                         planet: named_entity(&node, src, body),
-                        row: held,
                     },
                 ));
             }
@@ -125,7 +123,13 @@ pub(crate) fn plan_add(
                 _ => read::coordinate(&node, src)
                     .map_err(|reason| OpError::parse(ParseAt::Body(body), 0, reason))?,
             };
-            (at, Some(body), body_flags.as_slice())
+            // A flag the body has already stays as it is.
+            let fresh = body_flags
+                .iter()
+                .filter(|flag| !read::has_flag(&node, src, flag))
+                .cloned()
+                .collect::<Vec<String>>();
+            (at, Some(body), fresh)
         }
     };
     let stored: Vec<Stored> = match &new.planet {
@@ -247,6 +251,7 @@ pub(crate) fn plan_add(
         megastructure: id,
         construction: new.construction.clone(),
         left_out: new.left_out,
+        body_flags: body.map(|_| body_flags.clone()),
     };
     let Some((planet, _, reached)) = spawned else {
         return Ok(Planned {
@@ -267,6 +272,8 @@ pub(crate) fn plan_remove(
     id: u32,
     built: Option<&MegastructureConstruction>,
     left_out: u32,
+    body_flags: Option<&[String]>,
+    marks: &BodyMarks,
 ) -> Result<Planned, OpError> {
     let tied = megastructure_links::read(&s.doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -298,16 +305,19 @@ pub(crate) fn plan_remove(
         .map(|_| read::name(&found.node, found.src));
     let (x, y) = read::coordinate(&found.node, found.src)
         .map_err(|reason| OpError::parse(ParseAt::Record, 0, reason))?;
+    let written = body_flags
+        .map(<[String]>::to_vec)
+        .or_else(|| s.doc.added().written(id)?.body_flags.clone());
+    let takes = match &written {
+        Some(flags) => Takes::Written { flags, marks },
+        None => Takes::Marks(marks),
+    };
     let at = match tied.planet {
         Some(body) => {
             let (node, src) = planet_entity(&s.doc, body)?;
             let home = read::coordinate(&node, src)
                 .map_err(|reason| OpError::parse(ParseAt::Body(body), 0, reason))?;
-            let body_flags = BODY_FLAGS
-                .into_iter()
-                .filter(|flag| read::has_flag(&node, src, flag))
-                .map(str::to_owned)
-                .collect();
+            let body_flags = taken(&s.doc, body, &node, src, &[id], &[id], takes)?.flags;
             match same_point(home, (x, y)) {
                 true => NewMegastructurePlace::Body {
                     body,
@@ -344,7 +354,14 @@ pub(crate) fn plan_remove(
     let mut table = SlotTable::megastructures(&s.doc)?;
     table.free(plan, &s.doc, Subject::Record(tied.anchor), id, tied.anchor)?;
     table.settle(plan, &s.doc)?;
-    unlink(plan, s, &tied, None)?;
+    unlink_beside(
+        plan,
+        s,
+        std::slice::from_ref(&tied),
+        None,
+        Gone::default(),
+        takes,
+    )?;
     if let Some(bypass) = tied.bypass {
         drop_bypass(plan, s, system, bypass, None)?;
     }

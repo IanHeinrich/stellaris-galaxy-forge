@@ -1,5 +1,14 @@
-import { MEGASTRUCTURES_NEED_GAME_DATA } from "../../../lib/megastructureCopy";
+import { documentCapabilities } from "../../../lib/capabilities";
+import { planetPageOffers } from "../../../lib/details/planetOffers";
+import { isStar } from "../../../lib/details/starBody";
+import { megastructureAddForm, rolledBody } from "../../../lib/megastructureAddForm";
+import {
+  ADD_MEGASTRUCTURE_LABEL,
+  MEGASTRUCTURES_NEED_GAME_DATA,
+} from "../../../lib/megastructureCopy";
 import type { MegastructureSpot } from "../../../lib/megastructurePicks";
+import { useDetailsStore } from "../../../store/detailsStore";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../../store/megastructureAdd";
 import { RefusableMenuItem } from "./MenuItem";
@@ -28,5 +37,30 @@ export function AddMegastructureItem({
     >
       {label}
     </RefusableMenuItem>
+  );
+}
+
+/**
+ * Opens the Add megastructure dialog on body `body` of `system`, where the document adds one
+ * there; nothing until the system's details list the body.
+ */
+export function BodyMegastructureItem({ system, body }: { system: number; body: number }) {
+  const planet = useDetailsStore((s) => s.details.get(system)?.planets.find((p) => p.id === body));
+  const planetClasses = useGameDataStore((s) => s.planetClasses);
+  const starClasses = useGameDataStore((s) => s.starClasses);
+  const capabilities = useFileSessionStore((s) => documentCapabilities(s));
+  if (planet === undefined || !planetPageOffers(capabilities).addMegastructure) return null;
+  const star = isStar(planet, { planetClasses, starClasses });
+  return (
+    <AddMegastructureItem
+      system={system}
+      spot={{ kind: "body", body, star, class: planet.class }}
+      label={ADD_MEGASTRUCTURE_LABEL}
+      refusal={megastructureAddForm(capabilities).bodyRefusal({
+        id: body,
+        star,
+        rolled: rolledBody(planet),
+      })}
+    />
   );
 }

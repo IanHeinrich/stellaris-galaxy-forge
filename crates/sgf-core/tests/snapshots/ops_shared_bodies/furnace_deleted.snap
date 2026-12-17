@@ -1,0 +1,54 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Deleted megastructure #16 (orbital_arc_furnace_4) in Vinh #174
+inverse: RestoreEntities "Restored megastructure #16 (orbital_arc_furnace_4)"
+  System 174 (1037 bytes)
+  Planet 517 (1020 bytes)
+  Megastructure 16 (207 bytes)
+
+--- gamestate
++++ gamestate
+@@ -106253,8 +106253,6 @@
+ 			bombardment_damage=0
+ 			flags=
+ 			{
+-				has_megastructure=62808000
+-				has_arc_furnace=62808000
+ 				has_orbital=62808000
+ 				fallen_empire_world=62808000
+ 				3_year_owner_change_flag=
+@@ -106264,7 +106262,6 @@
+ 				}
+ 			}
+ 			entity=2
+-			entity_name="invisible_turret_entity"
+ 			deposits=
+ 			{
+ 				789 790 792 793 794 796 797 798 799 800 801 
+@@ -1400904,23 +1400901,7 @@
+ 		dismantle_progress=0
+ 		dismantle_finish_date="0.01.01"
+ 	}
+-	16=
+-	{
+-		type="orbital_arc_furnace_4"
+-		coordinate=
+-		{
+-			x=10
+-			y=20
+-			origin=174
+-		}
+-		planet=517
+-		orbitals=
+-		{
+-		}
+-		build_queue=4294967295
+-		dismantle_progress=0
+-		dismantle_finish_date="0.01.01"
+-	}
++	16=none
+ }
+ bypasses=
+ {

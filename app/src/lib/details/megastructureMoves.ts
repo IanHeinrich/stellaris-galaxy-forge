@@ -55,7 +55,6 @@ export const MEGASTRUCTURE_REFUSALS = {
   elsewhere: "That planet or star isn't in this system",
   starOnly: (name: string) => `${name} can only be attached to a star`,
   planetOnly: (name: string) => `${name} can't be attached to a star`,
-  taken: (body: string) => `${body} already has a megastructure`,
 } as const;
 
 /** What a row's move reads of the body it is tied to. */
@@ -138,21 +137,17 @@ export interface TargetBody {
 }
 
 /**
- * Why `body` will not take row `id`, which moves as `move` and is called `name`, or null when it
- * will. `rows` are the system's megastructures. A body the row stands on is not a target.
+ * Why `body` will not take a row that moves as `move` and is called `name`, or null when it will.
+ * A body that holds other megastructures takes it, and a second orbital is the move's own refusal.
+ * A body the row stands on is not a target.
  */
 export function targetRefusal(
   move: Extract<MegastructureMove, { place: "body" }>,
-  id: number,
   name: string,
   body: TargetBody,
-  rows: readonly MegastructureSummary[],
 ): string | null {
   if (move.starOnly && !body.star) return MEGASTRUCTURE_REFUSALS.starOnly(name);
   if (move.planetOnly && body.star) return MEGASTRUCTURE_REFUSALS.planetOnly(name);
-  if (rows.some((row) => row.id !== id && row.planet === body.id)) {
-    return MEGASTRUCTURE_REFUSALS.taken(body.name);
-  }
   return null;
 }
 

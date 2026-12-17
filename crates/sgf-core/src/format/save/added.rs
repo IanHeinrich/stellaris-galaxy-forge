@@ -101,6 +101,8 @@ impl From<EntityKind> for Table {
 pub(crate) struct Written {
     pub construction: Option<MegastructureConstruction>,
     pub left_out: u32,
+    /// The planet flags it wrote on its body.
+    pub body_flags: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -150,11 +152,13 @@ impl Added {
                 megastructure,
                 construction,
                 left_out,
+                body_flags,
             } => {
                 if let Some(slot) = self.get(EntityKind::Megastructure, *megastructure) {
                     let written = Written {
                         construction: construction.clone(),
                         left_out: *left_out,
+                        body_flags: body_flags.clone(),
                     };
                     self.written.insert(slot, written);
                 }

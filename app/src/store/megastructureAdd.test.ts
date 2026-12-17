@@ -38,6 +38,7 @@ function fitsFor(spot: AddSpot): MegastructureFit[] {
           : { place: "free", x: spot.x, y: spot.y },
     refusal: null,
     host_moons: { kind: "kept" },
+    with_orbital: false,
   }));
 }
 
@@ -199,6 +200,7 @@ describe("adding a megastructure from the system view", () => {
       place: { place: "body", body: 12 },
       refusal: null,
       host_moons: { kind: "kept" },
+      with_orbital: false,
     } as const;
     mockedIpc.getMegastructureFits.mockResolvedValue([
       { kind: "think_tank_3", variant: "think_tank_3_variant", ...variant },
@@ -441,6 +443,7 @@ describe("adding a ruin to a scenario system", () => {
               place: { place: "free", x: spot.x, y: spot.y },
               refusal: null,
               host_moons: { kind: "kept" },
+              with_orbital: false,
             },
             {
               kind: "dyson_sphere_ruined",
@@ -448,6 +451,7 @@ describe("adding a ruin to a scenario system", () => {
               place: STAR,
               refusal: "Ruined Dyson Sphere goes on the star. Right-click the star to add it.",
               host_moons: { kind: "kept" },
+              with_orbital: false,
             },
           ]
         : [
@@ -457,6 +461,7 @@ describe("adding a ruin to a scenario system", () => {
               place: STAR,
               refusal: null,
               host_moons: { kind: "kept" },
+              with_orbital: false,
             },
           ],
     );

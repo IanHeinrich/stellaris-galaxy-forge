@@ -117,13 +117,14 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         Op::AddMegastructure { system, spec } => {
             placements::add_megastructure(plan, s, *system, spec)
         }
-        Op::MoveMegastructure { megastructure, at } => {
-            placements::move_megastructure(plan, s, *megastructure, *at)
-        }
+        Op::MoveMegastructure {
+            megastructure, at, ..
+        } => placements::move_megastructure(plan, s, *megastructure, *at),
         Op::RemoveMegastructure {
             megastructure,
             construction,
             left_out,
+            ..
         } => placements::remove_megastructure(
             plan,
             s,

@@ -2,9 +2,9 @@
 //! within its system, to a point of its own or onto another body.
 //!
 //! The game keeps whatever x and y a row is given, and a row tied to a body stands at the
-//! body's point. What marks a tied structure on its body, the row the body names, the flags a
-//! structure leaves and an Arc Furnace's hiding model, goes to the new body with it; a star
-//! keeps its own model.
+//! body's point. What marks a tied structure on its body, the row the body names, the flags its
+//! type leaves and an Arc Furnace's hiding model, goes to the new body with it; a star keeps its
+//! own model. The old body keeps what another row on it leaves.
 
 use crate::cst::Node;
 use crate::entity::facts::planet;
@@ -13,7 +13,8 @@ use crate::format::save::write::add_megastructure::same_point;
 use crate::format::save::write::bodies::frame;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::megastructure_links::{
-    self, BYPASS_KINDS, Holders, Tied, left_flags, unlink_body,
+    self, BYPASS_KINDS, HAS_ORBITAL, Takes, Tied, hides, leaves, left_flags, takes_orbital,
+    typed_rows_on, unlink_body,
 };
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::place;
@@ -25,7 +26,8 @@ use crate::format::save::{planet_entity, planet_statement, planet_system};
 use crate::keys;
 use crate::ops::rules::{FURNACE_ENTITY, FURNACE_FLAG, named, polar};
 use crate::ops::{
-    MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Planned, SavedTable, Subject,
+    BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Planned, SavedTable,
+    Subject,
 };
 use crate::projections::read;
 use crate::session::Session;
@@ -35,6 +37,7 @@ pub(crate) fn plan_move(
     s: &Session,
     id: u32,
     at: MegastructurePlace,
+    marks: &BodyMarks,
 ) -> Result<Planned, OpError> {
     let doc = &s.doc;
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
@@ -66,9 +69,15 @@ pub(crate) fn plan_move(
     plan.stale(Subject::System(system));
     let description = match (tied.planet, at) {
         (None, MegastructurePlace::Free { x, y }) => to_point(plan, s, &tied, system, (x, y))?,
-        (Some(from), MegastructurePlace::Body { body }) => {
-            to_body(plan, s, &mut saved, &tied, system, from, (body, None))?
-        }
+        (Some(from), MegastructurePlace::Body { body }) => to_body(
+            plan,
+            s,
+            &mut saved,
+            &tied,
+            (system, from),
+            (body, None),
+            marks,
+        )?,
         (Some(from), MegastructurePlace::Beside { body, x, y }) => {
             if !(x.is_finite() && y.is_finite()) {
                 return Err(OpError::NotFinite);
@@ -78,9 +87,9 @@ pub(crate) fn plan_move(
                 s,
                 &mut saved,
                 &tied,
-                system,
-                from,
+                (system, from),
                 (body, Some((x, y))),
+                marks,
             )?
         }
         (None, MegastructurePlace::Body { .. } | MegastructurePlace::Beside { .. }) => {
@@ -152,9 +161,9 @@ fn to_body(
     s: &Session,
     saved: &mut Saved,
     tied: &Tied,
-    system: u32,
-    from: u32,
+    (system, from): (u32, u32),
     (body, point): (u32, Option<(f64, f64)>),
+    marks: &BodyMarks,
 ) -> Result<String, OpError> {
     let doc = &s.doc;
     let id = tied.id;
@@ -177,11 +186,40 @@ fn to_body(
     if body == from {
         return beside(plan, s, tied, system, body, point.unwrap_or(to_at), to_at);
     }
-    if let Some(held) = Holders::read(doc, body, &target, src)?.row_besides(&[id]) {
+    let besides = |on: u32| -> Result<Vec<(u32, String)>, OpError> {
+        Ok(typed_rows_on(doc, on)?
+            .into_iter()
+            .filter(|(row, _)| *row != id)
+            .collect())
+    };
+    let (held, sharing) = (besides(body)?, besides(from)?);
+    let unknown = |rows: &[(u32, String)]| rows.iter().any(|(_, kind)| marks.of(kind).is_none());
+    if let Some((other, _)) = held.first()
+        && (marks.of(&tied.kind).is_none() || unknown(&held) || unknown(&sharing))
+    {
         return Err(refused(
             id,
             format!(
-                "{} already has megastructure {held}",
+                "{} already has megastructure {other}, and without the game data Galaxy Forge can't tell which flags are whose",
+                named_entity(&target, src, body)
+            ),
+        ));
+    }
+    if !sharing.is_empty() && (marks.of(&tied.kind).is_none() || unknown(&sharing)) {
+        return Err(refused(
+            id,
+            format!(
+                "{} also has megastructure {}, and without the game data Galaxy Forge can't tell which flags are whose",
+                named_entity(&old, old_src, from),
+                sharing[0].0
+            ),
+        ));
+    }
+    if leaves(marks, &tied.kind, HAS_ORBITAL) == Some(true) && !takes_orbital(&target, src) {
+        return Err(refused(
+            id,
+            format!(
+                "{} already has an orbital",
                 named_entity(&target, src, body)
             ),
         ));
@@ -194,12 +232,18 @@ fn to_body(
     let carried: Vec<(&str, String)> = old_flags
         .iter()
         .map(|(flag, date)| (flag.as_str(), date.clone()))
-        .filter(|(flag, _)| left(flag) && !target_flags.iter().any(|(held, _)| held == flag))
+        .filter(|(flag, _)| {
+            left(flag)
+                && leaves(marks, &tied.kind, flag) != Some(false)
+                && !target_flags.iter().any(|(held, _)| held == flag)
+        })
         .collect();
     let stored = frame(s, system)?;
     let onto_star = body_is_star(s, &stored, body)?;
-    let hidden = read::scalar(&old, keys::ENTITY_NAME, old_src) == Some(FURNACE_ENTITY);
-    let flagged = read::has_flag(&old, old_src, FURNACE_FLAG);
+    let hidden = hides(marks, &tied.kind) != Some(false)
+        && read::scalar(&old, keys::ENTITY_NAME, old_src) == Some(FURNACE_ENTITY);
+    let flagged = leaves(marks, &tied.kind, FURNACE_FLAG) != Some(false)
+        && read::has_flag(&old, old_src, FURNACE_FLAG);
     if hidden && !flagged && onto_star {
         return Err(refused(
             id,
@@ -218,7 +262,15 @@ fn to_body(
     edit.set_scalar(&[keys::PLANET], body.to_string())?;
     let at = point.unwrap_or(to_at);
     splice_coordinate(edit, at.0, at.1)?;
-    unlink_body(plan, s, &[id], &[id], from, &mut Some(&mut *saved))?;
+    unlink_body(
+        plan,
+        s,
+        &[id],
+        &[id],
+        from,
+        &mut Some(&mut *saved),
+        Takes::Marks(marks),
+    )?;
     let anchor = planet_statement(doc, body)?.ok_or(OpError::UnknownPlanet(body))?;
     saved.keep(doc, SavedTable::Planet, body, anchor)?;
     let edit = plan.edit_planet(doc, body, system)?;

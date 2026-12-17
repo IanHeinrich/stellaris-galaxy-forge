@@ -15,6 +15,7 @@ use sgf_core::views::{
     ProgressPhase, SaveResult, SgfError,
 };
 use sgf_gamedata::GameData;
+use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
@@ -306,6 +307,7 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
     let gd = app.state::<GameDataState>().loaded();
     with_open_mut(app, move |session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = with_body_marks(gd.as_deref(), session, op);
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -319,6 +321,7 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<St
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = with_body_marks(gd.as_deref(), session, op);
         Ok(session.check_op(&op))
     })
     .await
@@ -332,6 +335,7 @@ pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<String
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = with_body_marks(gd.as_deref(), session, op);
         session
             .describe_op(&op)
             .map_err(|refusal| SgfError::new(ErrorKind::Op, refusal))

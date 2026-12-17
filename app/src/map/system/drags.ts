@@ -215,7 +215,7 @@ export class MegastructureDrag implements Drag {
         const { id: bodyId, star } = body.placement;
         if (bodyId === how.on) continue;
         const target = { id: bodyId, star, name: body.name };
-        const why = targetRefusal(how, id, shown.name, target, rows);
+        const why = targetRefusal(how, shown.name, target);
         if (why === null) targets.push(bodyId);
         else refusals.set(bodyId, why);
       }

@@ -457,6 +457,7 @@ fn placements_on_lines_of_their_own_keep_windows_line_endings() {
                 megastructure: ruin_id(1, 0).expect("an id"),
                 construction: None,
                 left_out: 0,
+                body_flags: None,
             },
         ],
     );

@@ -35,6 +35,33 @@ impl SaveQueries<'_> {
             .map(|tied| tied.kind)
     }
 
+    /// The types of save megastructure row `id`, of the other rows on its body and of those on
+    /// body `onto`, each once: those whose marks an op that takes the row off its body, or moves
+    /// it onto `onto`, reads. Empty when the document holds no such row.
+    pub fn megastructure_types_around(&self, id: u32, onto: Option<u32>) -> Vec<String> {
+        let doc = &self.session.doc;
+        let Ok(Some(tied)) = megastructure_links::read(doc, id) else {
+            return Vec::new();
+        };
+        let mut kinds = vec![tied.kind];
+        for body in tied.planet.into_iter().chain(onto) {
+            let on = megastructure_links::typed_rows_on(doc, body).unwrap_or_default();
+            for (_, kind) in on {
+                if !kinds.contains(&kind) {
+                    kinds.push(kind);
+                }
+            }
+        }
+        kinds
+    }
+
+    /// Whether save body `body` takes an orbital: it has none yet, as the game keeps one orbital
+    /// to a body. [`Op::AddHabitat`] writes a restored complex's orbital only then, and
+    /// [`Op::AddMegastructure`] refuses a second.
+    pub fn takes_orbital(&self, body: u32) -> Result<bool, OpError> {
+        megastructure_links::body_takes_orbital(&self.session.doc, body)
+    }
+
     /// Save system `system` as a megastructure's construction scripts look at it.
     pub fn construction_site(&self, system: u32) -> Result<ConstructionSite, OpError> {
         site::read(self.session, system)

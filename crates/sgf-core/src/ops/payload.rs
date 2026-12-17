@@ -685,6 +685,36 @@ impl MegastructureDismantle {
     }
 }
 
+/// What a megastructure type's build leaves on the body it stands at, read from the install.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MegastructureMarks {
+    /// The planet flags its build chain sets on the body, in order, `has_orbital`.
+    pub flags: Vec<String>,
+    /// Its build chain gives the body the model
+    /// [`FURNACE_ENTITY`](crate::ops::rules::FURNACE_ENTITY).
+    pub furnace_model: bool,
+}
+
+/// What each megastructure type an op meets leaves on its body, by type, read from the
+/// install: what [`Op::DeleteMegastructure`] and [`Op::MoveMegastructure`] take off a body other
+/// rows share, or carry onto one. A type it does not hold is unknown, and the op keeps every
+/// mark on a shared body for it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct BodyMarks(pub std::collections::BTreeMap<String, MegastructureMarks>);
+
+impl BodyMarks {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// What a row of type `kind` leaves; `None` for a type this holds nothing of.
+    pub fn of(&self, kind: &str) -> Option<&MegastructureMarks> {
+        self.0.get(kind)
+    }
+}
+
 /// The system flags a ring world of one size leaves, and the radius its build chain lays its
 /// sections out at, read from the install: what [`Op::DeleteRingWorld`] clears for a ring
 /// standing there.

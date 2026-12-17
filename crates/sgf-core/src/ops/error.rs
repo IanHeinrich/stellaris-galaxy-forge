@@ -514,6 +514,9 @@ pub enum MegastructureRefusal {
         planet: String,
         row: Option<u32>,
     },
+    /// Planet `body`, named `planet`, has the flag `has_orbital` the game sets on a body an
+    /// orbital stands at, and the game keeps one orbital to a body.
+    HoldsOrbital { body: u32, planet: String },
     /// Planet `body`, named `planet`, orbits planet `parent`, named `orbits`, and no habitat
     /// or other spawned planet goes round a body that does.
     RoundSatellite {
@@ -566,6 +569,7 @@ impl fmt::Display for MegastructureRefusal {
                 f,
                 "{planet} has had a megastructure built on it, and the game still counts it"
             ),
+            Self::HoldsOrbital { planet, .. } => write!(f, "{planet} already has an orbital"),
             Self::RoundSatellite { planet, orbits, .. } => write!(
                 f,
                 "{planet} orbits {orbits}, and Galaxy Forge can't put a planet round anything that orbits a planet"

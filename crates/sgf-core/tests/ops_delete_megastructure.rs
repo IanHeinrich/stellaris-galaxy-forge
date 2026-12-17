@@ -25,6 +25,7 @@ fn delete(megastructure: u32) -> Op {
     Op::DeleteMegastructure {
         megastructure,
         dismantle: None,
+        marks: Default::default(),
     }
 }
 
@@ -560,6 +561,7 @@ fn delete_furnace() -> Op {
     Op::DeleteMegastructure {
         megastructure: 16,
         dismantle: Some(furnace_dismantle()),
+        marks: Default::default(),
     }
 }
 
@@ -608,6 +610,7 @@ fn a_dyson_swarm_takes_back_its_stars_modifier() {
                 by: 1,
             }],
         }),
+        marks: Default::default(),
     };
     let mut session = swarm();
     snapshot_step(&mut session, "dyson_swarm_dismantled", op.clone());
@@ -625,6 +628,7 @@ fn a_dismantle_names_identifiers() {
                     modifiers: vec!["two words".to_owned()],
                     ..MegastructureDismantle::default()
                 }),
+                marks: Default::default(),
             },
             "\"two words\" cannot be written as a modifier",
         )],

@@ -20,10 +20,12 @@ use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::restore::{Gone, Saved, live};
 use crate::format::save::write::shared::{unname_rows, write_slot};
-use crate::format::save::{entity_at, planet_statement, planet_system, system_statement};
+use crate::format::save::{
+    entity_at, planet_entity, planet_statement, planet_system, system_statement,
+};
 use crate::keys;
 use crate::ops::rules::FURNACE_ENTITY;
-use crate::ops::{Emitted, MegastructureRefusal, OpError, Plan, SavedTable, Subject};
+use crate::ops::{BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -51,6 +53,18 @@ pub(crate) fn system_flag(kind: &str) -> Option<&'static str> {
 /// The planet flag the game's habitat orbitals set on their body when they are spawned.
 pub(crate) const HAS_ORBITAL: &str = "has_orbital";
 
+/// Whether body `node` takes an orbital: it lacks [`HAS_ORBITAL`], as the game keeps one orbital
+/// to a body and lets it share with any other megastructure.
+pub(crate) fn takes_orbital(node: &Node, src: &[u8]) -> bool {
+    !read::has_flag(node, src, HAS_ORBITAL)
+}
+
+/// Whether save body `body` takes an orbital, as [`takes_orbital`] says.
+pub(crate) fn body_takes_orbital(doc: &Document, body: u32) -> Result<bool, OpError> {
+    let (node, src) = planet_entity(doc, body)?;
+    Ok(takes_orbital(&node, src))
+}
+
 /// The planet flags a built or ruined megastructure leaves on its body.
 pub(crate) const BODY_FLAGS: [&str; 4] = [
     keys::HAS_MEGASTRUCTURE,
@@ -76,42 +90,6 @@ pub(crate) fn refused(kind: &str, reason: MegastructureRefusal) -> OpError {
     }
 }
 
-/// What holds a body, for each op to choose what it refuses.
-#[derive(Debug)]
-pub(crate) struct Holders {
-    /// The row the body's `megastructure` key names, unless it names the null id. A
-    /// `megastructures` list holds a body only through `rows`.
-    pub(crate) key: Option<u32>,
-    /// The live rows whose `planet` is the body, in table order.
-    pub(crate) rows: Vec<u32>,
-    /// The flags of [`BODY_FLAGS`] the body has.
-    pub(crate) flags: Vec<&'static str>,
-}
-
-impl Holders {
-    /// What holds body `body`, whose entry is `node`.
-    pub(crate) fn read(
-        doc: &Document,
-        body: u32,
-        node: &Node,
-        src: &[u8],
-    ) -> Result<Self, OpError> {
-        Ok(Self {
-            key: read::scalar_u32(node, keys::MEGASTRUCTURE, src).filter(|&id| id != NULL_ID),
-            rows: rows_on(doc, body)?,
-            flags: BODY_FLAGS
-                .into_iter()
-                .filter(|flag| read::has_flag(node, src, flag))
-                .collect(),
-        })
-    }
-
-    /// The first live row naming the body other than those in `going`.
-    pub(crate) fn row_besides(&self, going: &[u32]) -> Option<u32> {
-        self.rows.iter().copied().find(|id| !going.contains(id))
-    }
-}
-
 /// Whether body `body`, whose entry is `node`, names a row that holds it: a `megastructure` key,
 /// whatever it names, or a list with the id of a live row on the body. 0.27.8 left ids of rows
 /// it deleted or moved away in the list.
@@ -127,19 +105,46 @@ pub(crate) fn names_holder(
 }
 
 /// The live rows whose `planet` is body `body`, in table order.
-fn rows_on(doc: &Document, body: u32) -> Result<Vec<u32>, OpError> {
+pub(crate) fn rows_on(doc: &Document, body: u32) -> Result<Vec<u32>, OpError> {
+    Ok(typed_rows_on(doc, body)?
+        .into_iter()
+        .map(|(id, _)| id)
+        .collect())
+}
+
+/// The live rows whose `planet` is body `body`, each with its `type`, in table order.
+pub(crate) fn typed_rows_on(doc: &Document, body: u32) -> Result<Vec<(u32, String)>, OpError> {
     // A row's planet is written in decimal, so a row without the body's digits is not on it.
     let digits = body.to_string();
     Ok(rows_containing(doc, MEGASTRUCTURES, digits.as_bytes())?
         .iter()
         .filter(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(body))
-        .map(|row| row.id)
+        .map(|row| (row.id, read::text(&row.node, keys::TYPE, row.src)))
         .collect())
 }
 
-/// The flags of body `node` that go with rows `ids`, the last on it: [`BODY_FLAGS`], and
-/// [`HALL_FLAGS`] from under a Hall unless the rows were added since the file was opened. An
-/// add writes neither of those, so taking its row out again leaves a Hall's on the body.
+/// The live row on body `body` besides those in `going` that a 4.5 body's `megastructure` key
+/// names when its row goes, taken as the newest: the last added since the file was opened,
+/// else the one with the highest id. Slots are reused and an upgrade keeps its id, so the id is
+/// a guess until a save the game wrote shows which row it names.
+pub(crate) fn newest_besides(
+    doc: &Document,
+    body: u32,
+    going: &[u32],
+) -> Result<Option<u32>, OpError> {
+    let left: Vec<u32> = rows_on(doc, body)?
+        .into_iter()
+        .filter(|id| !going.contains(id))
+        .collect();
+    // An added row takes the slot past the highest, so the last added has the highest id.
+    let added = |id: &u32| doc.added().get(EntityKind::Megastructure, *id).is_some();
+    let newest_added = left.iter().copied().filter(added).max();
+    Ok(newest_added.or_else(|| left.iter().copied().max()))
+}
+
+/// The flags of body `node` that may go with rows `ids`: [`BODY_FLAGS`], and [`HALL_FLAGS`]
+/// from under a Hall unless the rows were added since the file was opened. An add writes
+/// neither of those, so taking its row out again leaves a Hall's on the body.
 pub(crate) fn left_flags(
     doc: &Document,
     node: &Node,
@@ -151,6 +156,31 @@ pub(crate) fn left_flags(
             .iter()
             .any(|&id| doc.added().get(EntityKind::Megastructure, id).is_none());
     move |flag| BODY_FLAGS.contains(&flag) || (hall && HALL_FLAGS.contains(&flag))
+}
+
+/// Whether a row of type `kind` leaves the planet flag `flag` on its body, as `marks` say; `None`
+/// for a type they hold nothing of. A Hall's own flags go with `has_megastructure`.
+pub(crate) fn leaves(marks: &BodyMarks, kind: &str, flag: &str) -> Option<bool> {
+    let flag = match HALL_FLAGS.contains(&flag) {
+        true => keys::HAS_MEGASTRUCTURE,
+        false => flag,
+    };
+    marks
+        .of(kind)
+        .map(|own| own.flags.iter().any(|set| set == flag))
+}
+
+/// Whether a row of type `kind` hides its body under an Arc Furnace's model, as `marks` say;
+/// `None` for a type they hold nothing of.
+pub(crate) fn hides(marks: &BodyMarks, kind: &str) -> Option<bool> {
+    marks.of(kind).map(|own| own.furnace_model)
+}
+
+/// Whether a mark goes from a body that rows of the types `staying` keep: a row of `going`
+/// leaves it, and every staying row is known not to. `mark` says whether a type leaves it.
+fn goes_from_shared(going: &[&str], staying: &[&str], mark: impl Fn(&str) -> Option<bool>) -> bool {
+    going.iter().any(|kind| mark(kind) == Some(true))
+        && staying.iter().all(|kind| mark(kind) == Some(false))
 }
 
 /// One live `megastructures` row and what it names.
@@ -274,9 +304,10 @@ pub(crate) fn write_rows(
 }
 
 /// Take row `tied`'s id out of its system's `megastructures` and its owner's
-/// `owned_megastructures`, each list going with its last id, and what its body names. Unless
-/// another live row names the body, the body also loses the flags the structure left and an Arc Furnace's hiding model. The row itself is the caller's. With
-/// `saved`, each entity rewritten is kept for the inverse.
+/// `owned_megastructures`, each list going with its last id, and what its body names. The
+/// body also loses each flag the structure left and an Arc Furnace's hiding model, as
+/// [`unlink_body`] takes them. The row itself is the caller's. With `saved`, each entity
+/// rewritten is kept for the inverse.
 pub(crate) fn unlink(
     plan: &mut Plan,
     s: &Session,
@@ -294,7 +325,7 @@ pub(crate) fn unlink_all(
     rows: &[Tied],
     saved: Option<&mut Saved>,
 ) -> Result<(), OpError> {
-    unlink_beside(plan, s, rows, saved, Gone::default())
+    unlink_beside(plan, s, rows, saved, Gone::default(), Takes::KNOWN_NONE)
 }
 
 /// [`unlink_all`] but for the lists of what `gone` takes whole.
@@ -304,6 +335,7 @@ pub(crate) fn unlink_beside(
     rows: &[Tied],
     mut saved: Option<&mut Saved>,
     gone: Gone,
+    takes: Takes,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     let naming = |pick: fn(&Tied) -> Option<u32>, id: u32| -> Vec<u32> {
@@ -351,7 +383,7 @@ pub(crate) fn unlink_beside(
             continue;
         }
         let named = naming(|tied| tied.planet, planet);
-        unlink_body(plan, s, &named, &going, planet, &mut saved)?;
+        unlink_body(plan, s, &named, &going, planet, &mut saved, takes)?;
     }
     Ok(())
 }
@@ -391,8 +423,33 @@ fn distinct(rows: &[Tied], pick: fn(&Tied) -> Option<u32>) -> Vec<u32> {
     ids
 }
 
-/// Have `planet` name none of rows `named`; their flags and model go too unless a live row
-/// other than those `going` names it.
+/// Which marks rows being unlinked take off their body.
+#[derive(Clone, Copy)]
+pub(crate) enum Takes<'m> {
+    /// Those [`unlink_body`] picks as these say what each type leaves.
+    Marks(&'m BodyMarks),
+    /// The planet flags `flags` the add that wrote the row wrote, but for one a row left on the
+    /// body leaves as `marks` say. A row the marks hold nothing of stood there when the add
+    /// found the flag missing, unless it came later, so it is taken not to leave it.
+    Written {
+        flags: &'m [String],
+        marks: &'m BodyMarks,
+    },
+}
+
+impl Takes<'static> {
+    /// [`Takes::Marks`] knowing no type: a shared body keeps every mark.
+    pub(crate) const KNOWN_NONE: Self = Self::Marks(&NO_MARKS);
+}
+
+static NO_MARKS: BodyMarks = BodyMarks(std::collections::BTreeMap::new());
+
+/// Have `planet` name none of rows `named`. With [`Takes::Written`] it loses those flags no row
+/// left is known to leave. With
+/// [`Takes::Marks`] and no live row other than those `going` left on it, it loses every flag a
+/// megastructure leaves and an Arc Furnace's hiding model; with rows left, only a mark a row of
+/// `named` leaves and every row left is known not to, so a type the marks hold nothing of keeps
+/// them all. A `megastructure` key naming one of them names the newest row left.
 pub(crate) fn unlink_body(
     plan: &mut Plan,
     s: &Session,
@@ -400,6 +457,7 @@ pub(crate) fn unlink_body(
     going: &[u32],
     planet: u32,
     saved: &mut Option<&mut Saved>,
+    takes: Takes,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     let Some(anchor) = planet_statement(doc, planet)? else {
@@ -411,11 +469,7 @@ pub(crate) fn unlink_body(
         return Ok(());
     };
     let system = planet_system(&node, src, planet)?;
-    let alone = rows_on(doc, planet)?.iter().all(|id| going.contains(id));
-    let spans = match alone {
-        true => marks(doc, &node, src, named),
-        false => Vec::new(),
-    };
+    let spans = taken(doc, planet, &node, src, named, going, takes)?.spans;
     let names = planet::megastructures(&node, src)
         .iter()
         .any(|id| named.contains(id));
@@ -424,24 +478,76 @@ pub(crate) fn unlink_body(
     }
     keep(saved, doc, SavedTable::Planet, planet, anchor)?;
     let edit = plan.edit_planet(doc, planet, system)?;
-    unname_rows(edit, named)?;
+    let newest = newest_besides(doc, planet, going)?;
+    unname_rows(edit, named, newest)?;
     for span in spans {
         edit.bytes().remove_statement(span);
     }
     Ok(())
 }
 
-/// The statements of planet `node` that mark it as rows `ids`': the flags they leave (the whole
-/// `flags` block when nothing else is in it) and an Arc Furnace's hiding model.
-fn marks(doc: &Document, node: &Node, src: &[u8], ids: &[u32]) -> Vec<Span> {
-    let left = left_flags(doc, node, src, ids);
-    let mut spans = flags::flag_spans(node, src, left);
-    spans.extend(
-        node.find_all(keys::ENTITY_NAME, src)
-            .filter(|name| name.scalar_str(src) == Some(FURNACE_ENTITY))
-            .map(Node::span),
-    );
-    spans
+/// What [`unlink_body`] takes off a body.
+pub(crate) struct Taken {
+    /// The statements it removes.
+    pub(crate) spans: Vec<Span>,
+    /// The planet flags among them.
+    pub(crate) flags: Vec<String>,
+}
+
+/// What unlinking rows `named` of planet `planet`, whose entry is `node`, takes off it, those
+/// in `going` going too: the flags (the whole `flags` block when nothing else is in it) and an
+/// Arc Furnace's hiding model, as [`unlink_body`] picks them.
+pub(crate) fn taken(
+    doc: &Document,
+    planet: u32,
+    node: &Node,
+    src: &[u8],
+    named: &[u32],
+    going: &[u32],
+    takes: Takes,
+) -> Result<Taken, OpError> {
+    let on: Vec<(u32, String)> = typed_rows_on(doc, planet)?;
+    let kinds = |pick: &dyn Fn(u32) -> bool| -> Vec<&str> {
+        on.iter()
+            .filter(|(id, _)| pick(*id))
+            .map(|(_, kind)| kind.as_str())
+            .collect()
+    };
+    let leaving = kinds(&|id| named.contains(&id));
+    let staying = kinds(&|id| !going.contains(&id));
+    let alone = staying.is_empty();
+    let left = left_flags(doc, node, src, named);
+    let model = match takes {
+        Takes::Written { .. } => false,
+        Takes::Marks(marks) => {
+            alone || goes_from_shared(&leaving, &staying, |kind| hides(marks, kind))
+        }
+    };
+    let goes = |flag: &str| match takes {
+        Takes::Written { flags, marks } => {
+            flags.iter().any(|f| f == flag)
+                && !staying
+                    .iter()
+                    .any(|kind| leaves(marks, kind, flag) == Some(true))
+        }
+        Takes::Marks(marks) => {
+            left(flag)
+                && (alone || goes_from_shared(&leaving, &staying, |kind| leaves(marks, kind, flag)))
+        }
+    };
+    let flags = read::flags(node, src)
+        .filter(|flag| goes(flag))
+        .map(str::to_owned)
+        .collect();
+    let mut spans = flags::flag_spans(node, src, goes);
+    if model {
+        spans.extend(
+            node.find_all(keys::ENTITY_NAME, src)
+                .filter(|name| name.scalar_str(src) == Some(FURNACE_ENTITY))
+                .map(Node::span),
+        );
+    }
+    Ok(Taken { spans, flags })
 }
 
 /// Take bypass `bypass` of system `system` out: the row is emptied when the file held it

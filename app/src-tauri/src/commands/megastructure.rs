@@ -2,8 +2,9 @@
 //! takes back, and deleting a ring world whole, with the flags the install says each ring
 //! leaves.
 
-use sgf_core::ops::Op;
+use sgf_core::ops::{BodyMarks, Op};
 use sgf_core::views::{EditResult, SgfError};
+use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::with_session;
@@ -21,7 +22,7 @@ pub async fn delete_megastructure<R: Runtime>(
     let gd = app.state::<GameDataState>().loaded();
     with_session(app, move |mut guard| {
         let session = guard.as_mut().ok_or_else(SgfError::no_session)?;
-        let dismantle = gd.and_then(|gd| {
+        let dismantle = gd.as_ref().and_then(|gd| {
             let kind = session
                 .save("reading a megastructure's type")
                 .ok()?
@@ -29,10 +30,12 @@ pub async fn delete_megastructure<R: Runtime>(
             let dismantle = gd.megastructures.get(&kind)?.dismantle.clone();
             (!dismantle.is_empty()).then_some(dismantle)
         });
-        let result = session.apply(Op::DeleteMegastructure {
+        let op = Op::DeleteMegastructure {
             megastructure,
             dismantle,
-        })?;
+            marks: BodyMarks::default(),
+        };
+        let result = session.apply(with_body_marks(gd.as_deref(), session, op))?;
         Ok(session.edit_result(result))
     })
     .await

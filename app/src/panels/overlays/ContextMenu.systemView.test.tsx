@@ -498,6 +498,30 @@ describe("adding a megastructure in the system view", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add megastructure here…/);
     expect(html).toContain(MEGASTRUCTURES_NEED_GAME_DATA);
   });
+
+  it("opens from a megastructure's own menu on the body it covers, or at a free one's point", () => {
+    const read = useDetailsStore.getState().details.get(0)!;
+    const ring = megastructureSummary({ id: 7, kind: "orbital_ring_ruined", planet: 1 });
+    const gate = megastructureSummary({ id: 8, kind: "gateway_final", planet: null, at: [30, 40] });
+    useDetailsStore.setState({
+      details: new Map([[0, { ...read, megastructures: [ring, gate] }]]),
+    });
+    const on = (id: number) => ({ kind: "megastructure", system: 0, id }) as const;
+    expect(buttons(menuOn(on(7)))).toContain(ADD_MEGASTRUCTURE_LABEL);
+    menuItem(
+      <MegastructureMenu target={on(7)} frame={{}} />,
+      ADD_MEGASTRUCTURE_LABEL,
+    ).props.onClick();
+    expect(prompt()).toEqual({
+      system: 0,
+      spot: { kind: "body", body: 1, star: true, class: "pc_g_star" },
+    });
+    menuItem(
+      <MegastructureMenu target={on(8)} frame={{}} />,
+      ADD_MEGASTRUCTURE_HERE_LABEL,
+    ).props.onClick();
+    expect(prompt()).toEqual({ system: 0, spot: { kind: "space", x: 30, y: 40 } });
+  });
 });
 
 describe("a body row's menu", () => {

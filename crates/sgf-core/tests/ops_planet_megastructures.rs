@@ -83,6 +83,7 @@ fn delete(megastructure: u32) -> Op {
     Op::DeleteMegastructure {
         megastructure,
         dismantle: None,
+        marks: Default::default(),
     }
 }
 
@@ -90,6 +91,7 @@ fn to_body(megastructure: u32, body: u32) -> Op {
     Op::MoveMegastructure {
         megastructure,
         at: MegastructurePlace::Body { body },
+        marks: Default::default(),
     }
 }
 
@@ -105,15 +107,17 @@ fn an_added_row_is_listed() {
     assert!(!planet.contains("megastructure"), "{planet}");
 }
 
+/// A row added to a planet that lists one goes last in its list, and deleting the first takes
+/// only that id out.
 #[test]
-fn a_planet_that_lists_a_row_takes_no_other() {
-    assert_refusals(
-        &mut open_4_6(),
-        [(
-            add(511),
-            "a think_tank_3 cannot be added there: Trabano #511 already has megastructure 1",
-        )],
-    );
+fn a_planet_that_lists_a_row_lists_another_after_it() {
+    let mut session = open_4_6();
+    round_trip_step(&mut session, "shared", add(511));
+    assert!(planet_text(&session, 511).contains(&list("1 15")));
+    round_trip(open_4_6(), add(511));
+    let mut session = reopened(&mut session);
+    round_trip_step(&mut session, "first deleted", delete(1));
+    assert!(planet_text(&session, 511).contains(&list("15")));
 }
 
 #[test]

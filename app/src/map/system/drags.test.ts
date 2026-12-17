@@ -190,8 +190,7 @@ describe("a megastructure dragged in the system scene", () => {
     model.handle(on("move", pointOf(frame, BESIDE)), intent);
     const step = lastStep(intent);
     const others = frame.bodies.map((b) => b.placement.id).filter((id) => id !== LONE);
-    const taken = [PLANET, STAR, FURNACE_MOON];
-    expect(step?.marks.targets).toEqual(others.filter((id) => !taken.includes(id)));
+    expect(step?.marks.targets).toEqual(others);
     expect(step?.marks.host).toBe(BESIDE);
     expect(step?.changed).toBe(true);
     model.handle(on("up", pointOf(frame, BESIDE)), intent);
@@ -208,16 +207,23 @@ describe("a megastructure dragged in the system scene", () => {
     ]);
   });
 
-  it("says why a body that has a megastructure refuses it, and sends nothing", () => {
+  it("takes it onto a body that has a megastructure already", () => {
     const frame = structureFrame();
     const { model, intent } = press(NEXUS, pointOf(frame, LONE));
     model.handle(on("move", pointOf(frame, PLANET)), intent);
-    const why = MEGASTRUCTURE_REFUSALS.taken(frame.bodyById.get(PLANET)!.name);
-    expect(lastStep(intent)?.readout).toEqual({ text: why, tone: "warn" });
-    expect(lastStep(intent)?.marks).toMatchObject({ tone: "refused", other: PLANET });
     model.handle(on("up", pointOf(frame, PLANET)), intent);
-    expect(named(intent.calls, "commit")).toEqual([]);
-    expect(named(intent.calls, "refuse")).toEqual([["refuse", why]]);
+    expect(named(intent.calls, "refuse")).toEqual([]);
+    expect(named(intent.calls, "commit")).toEqual([
+      [
+        "commit",
+        {
+          kind: "moveMegastructure",
+          system: ORBITS,
+          megastructure: NEXUS,
+          at: { place: "body", body: PLANET },
+        },
+      ],
+    ]);
   });
 
   it("refuses a planet for a type built only around a star, which has no other star here", () => {

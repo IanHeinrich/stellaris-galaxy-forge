@@ -11,13 +11,14 @@ use crate::format::save::added::{Table, row};
 use crate::format::save::write::add_megastructure;
 use crate::format::save::write::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructure_links::{
-    self, DELETED_BYPASS_KINDS, Tied, drop_bypass_beside, unlink_beside, unlist_elsewhere,
+    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypass_beside, unlink_beside, unlist_elsewhere,
 };
 use crate::format::save::write::restore::{Gone, Saved, tombstoned};
 use crate::keys;
 use crate::ops::rules::named;
 use crate::ops::{
-    Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Planned, SavedTable, Subject,
+    BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Planned, SavedTable,
+    Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -32,13 +33,14 @@ pub(crate) fn plan_delete(
     s: &Session,
     id: u32,
     dismantle: Option<&MegastructureDismantle>,
+    marks: &BodyMarks,
 ) -> Result<Planned, OpError> {
     let doc = &s.doc;
     if let Some(dismantle) = dismantle {
         dismantle::check(dismantle)?;
     }
     if doc.added().get(EntityKind::Megastructure, id).is_some() {
-        return add_megastructure::plan_remove(plan, s, id, None, 0);
+        return add_megastructure::plan_remove(plan, s, id, None, 0, None, marks);
     }
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -72,6 +74,7 @@ pub(crate) fn plan_delete(
         std::slice::from_ref(&tied),
         system,
         Gone::default(),
+        Takes::Marks(marks),
     )?;
     let taken = match dismantle {
         Some(dismantle) => {
@@ -104,8 +107,8 @@ pub(crate) fn live_bypass(doc: &Document, tied: &Tied) -> Result<Option<(u32, St
 }
 
 /// Delete `rows` of system `system`, each as the game destroys one: its tombstone, its id out
-/// of the lists that name it, its bypass taken out and its death logged, leaving alone what
-/// `gone` takes whole.
+/// of the lists that name it, the marks `takes` picks off its body, its bypass taken out and its
+/// death logged, leaving alone what `gone` takes whole.
 pub(crate) fn write_rows(
     plan: &mut Plan,
     s: &Session,
@@ -113,6 +116,7 @@ pub(crate) fn write_rows(
     rows: &[Tied],
     system: u32,
     gone: Gone,
+    takes: Takes,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     for tied in rows {
@@ -120,7 +124,7 @@ pub(crate) fn write_rows(
         let bytes = tombstoned(doc, tied.anchor, tied.id)?;
         plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
     }
-    unlink_beside(plan, s, rows, Some(&mut *saved), gone)?;
+    unlink_beside(plan, s, rows, Some(&mut *saved), gone, takes)?;
     for tied in rows {
         unlist_elsewhere(plan, s, tied.id, tied.planet, saved, gone)?;
         if let Some((bypass, _)) = live_bypass(doc, tied)? {

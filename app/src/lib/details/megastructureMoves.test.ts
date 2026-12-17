@@ -164,38 +164,29 @@ describe("how a megastructure moves", () => {
 });
 
 describe("which bodies take a dragged megastructure", () => {
-  const rows = [
-    megastructureSummary({ id: 41, kind: "think_tank_3", planet: 5 }),
-    megastructureSummary({ id: 43, kind: "orbital_ring_ruined", planet: 2 }),
-  ];
   const tied = { place: "body", on: 5, starOnly: false, planetOnly: false, floats: true } as const;
   const starOnly = { ...tied, starOnly: true } as const;
   const body = (id: number, star = false) => ({ id, star, name: `P${id}` });
 
-  it("takes a free planet or star", () => {
-    expect(targetRefusal(tied, 41, "Science Nexus", body(7), rows)).toBeNull();
-    expect(targetRefusal(tied, 41, "Science Nexus", body(1, true), rows)).toBeNull();
-  });
-
-  it("refuses a body that has a megastructure", () => {
-    expect(targetRefusal(tied, 41, "Science Nexus", body(2), rows)).toBe(
-      MEGASTRUCTURE_REFUSALS.taken("P2"),
-    );
+  it("takes a planet or star, free or holding a megastructure", () => {
+    expect(targetRefusal(tied, "Science Nexus", body(7))).toBeNull();
+    expect(targetRefusal(tied, "Science Nexus", body(1, true))).toBeNull();
+    expect(targetRefusal(tied, "Science Nexus", body(2))).toBeNull();
   });
 
   it("refuses a planet for a type built only around a star", () => {
-    expect(targetRefusal(starOnly, 41, "Dyson Sphere", body(7), rows)).toBe(
+    expect(targetRefusal(starOnly, "Dyson Sphere", body(7))).toBe(
       MEGASTRUCTURE_REFUSALS.starOnly("Dyson Sphere"),
     );
-    expect(targetRefusal(starOnly, 41, "Dyson Sphere", body(1, true), rows)).toBeNull();
+    expect(targetRefusal(starOnly, "Dyson Sphere", body(1, true))).toBeNull();
   });
 
   it("refuses a star for a type the game never builds on one, as an Arc Furnace is", () => {
     const furnace = { ...tied, planetOnly: true } as const;
-    expect(targetRefusal(furnace, 41, "Arc Furnace", body(1, true), rows)).toBe(
+    expect(targetRefusal(furnace, "Arc Furnace", body(1, true))).toBe(
       MEGASTRUCTURE_REFUSALS.planetOnly("Arc Furnace"),
     );
-    expect(targetRefusal(furnace, 41, "Arc Furnace", body(7), rows)).toBeNull();
+    expect(targetRefusal(furnace, "Arc Furnace", body(7))).toBeNull();
   });
 });
 

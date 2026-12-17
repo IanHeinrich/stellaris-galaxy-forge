@@ -1,0 +1,55 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved megastructure #17 (habitat_minor_orbital) in Vinh #174 from Vinh III #517 to Vinh II #516
+inverse: RestoreEntities "Undid: Moved megastructure #17 (habitat_minor_orbital) in Vinh #174 from Vinh III #517 to Vinh II #516"
+  Planet 516 (551 bytes)
+  Planet 517 (1020 bytes)
+  Megastructure 17 (207 bytes)
+
+--- gamestate
++++ gamestate
+@@ -106198,7 +106198,12 @@
+ 			planet_orbitals=
+ 			{
+ 			}
++			megastructure=17
+ 			bombardment_damage=0
++			flags=
++			{
++				has_orbital=62808000
++			}
+ 			entity=2
+ 		}
+ 		517=
+@@ -106249,13 +106254,12 @@
+ 			planet_orbitals=
+ 			{
+ 			}
+-			megastructure=17
++			megastructure=16
+ 			bombardment_damage=0
+ 			flags=
+ 			{
+ 				has_megastructure=62808000
+ 				has_arc_furnace=62808000
+-				has_orbital=62808000
+ 				fallen_empire_world=62808000
+ 				3_year_owner_change_flag=
+ 				{
+@@ -1400892,11 +1400896,11 @@
+ 		type="habitat_minor_orbital"
+ 		coordinate=
+ 		{
+-			x=10
+-			y=20
++			x=17.1414
++			y=-88.5186
+ 			origin=174
+ 		}
+-		planet=517
++		planet=516
+ 		orbitals=
+ 		{
+ 		}

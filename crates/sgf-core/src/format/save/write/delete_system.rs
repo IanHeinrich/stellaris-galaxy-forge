@@ -34,7 +34,7 @@ use crate::format::save::write::id_list::{
     Emptied, drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
 };
 use crate::format::save::write::leaders::{drop_leaders, leaders, ship_leaders};
-use crate::format::save::write::megastructure_links::{self, Tied};
+use crate::format::save::write::megastructure_links::{self, Takes, Tied};
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::{Deletion, Scope};
 use crate::format::save::write::remove_system;
@@ -336,7 +336,7 @@ impl Contents {
             }
         }
         drop_leaders(plan, s, saved, &self.leaders)?;
-        write_rows(plan, s, saved, &self.rows, system, gone)?;
+        write_rows(plan, s, saved, &self.rows, system, gone, Takes::KNOWN_NONE)?;
         for end in &self.ends {
             empty_end(plan, s, saved, end, gone)?;
         }

@@ -11,7 +11,7 @@ use sgf_core::session::Session;
 use crate::common;
 use common::diff::{round_trip, round_trip_step, snapshot_step};
 use common::edit::{
-    HALL_FLAGS, galactic_hall, insert_after, megastructure_row, open_4_5_edited,
+    HALL_FLAGS, base_marks, galactic_hall, insert_after, megastructure_row, open_4_5_edited,
     structure_at_colony,
 };
 use common::examples::{ADDED_MEGASTRUCTURE, save_4_5_with_added_megastructure};
@@ -21,6 +21,7 @@ fn to_point(megastructure: u32, x: f64, y: f64) -> Op {
     Op::MoveMegastructure {
         megastructure,
         at: MegastructurePlace::Free { x, y },
+        marks: Default::default(),
     }
 }
 
@@ -28,6 +29,7 @@ fn to_body(megastructure: u32, body: u32) -> Op {
     Op::MoveMegastructure {
         megastructure,
         at: MegastructurePlace::Body { body },
+        marks: base_marks(),
     }
 }
 
@@ -35,6 +37,7 @@ fn beside(megastructure: u32, body: u32, x: f64, y: f64) -> Op {
     Op::MoveMegastructure {
         megastructure,
         at: MegastructurePlace::Beside { body, x, y },
+        marks: Default::default(),
     }
 }
 /// `planet`'s `megastructure` key, written after its `planet_orbitals`.
@@ -195,13 +198,15 @@ fn shared(text: &mut String) {
     );
 }
 
+/// The Orbital Ring left on the planet keeps the flag it leaves too.
 #[test]
-fn a_planet_another_row_names_keeps_its_flags() {
+fn a_planet_another_row_names_keeps_the_flags_that_row_leaves() {
     let mut session = furnace(shared);
     session.apply(to_body(16, 516)).expect("the move");
     let old = entity_text(&session, EntityKind::Planet, 517);
     assert!(!old.contains("megastructure=16"), "{old}");
-    assert!(old.contains("has_arc_furnace=62808000"), "{old}");
+    assert!(old.contains("has_megastructure=62808000"), "{old}");
+    assert!(!old.contains("has_arc_furnace"), "{old}");
     let new = entity_text(&session, EntityKind::Planet, 516);
     assert!(new.contains("has_arc_furnace=62808000"), "{new}");
     round_trip(furnace(shared), to_body(16, 516));
@@ -382,6 +387,7 @@ fn a_row_added_beside_its_planet_comes_back_there() {
             megastructure: ADDED_MEGASTRUCTURE,
             construction: None,
             left_out: 0,
+            body_flags: None,
         })
         .expect("the removal");
     let Op::AddMegastructure { spec, .. } = removed.inverse else {
@@ -441,19 +447,21 @@ fn what_is_refused() {
     );
 }
 
+/// Planet 516 with think tank 17, which its key names.
+fn think_tank(text: &mut String) {
+    body_key(text, 516, 17);
+    megastructure_row(text, 17, "think_tank_3", 174, "\t\tplanet=516\n");
+}
+
+/// A row shares a planet that has a megastructure already, and the 4.5 key names it.
 #[test]
-fn a_planet_that_has_a_megastructure_is_refused() {
-    let mut session = furnace(|text| {
-        body_key(text, 516, 17);
-        megastructure_row(text, 17, "think_tank_3", 174, "\t\tplanet=516\n");
-    });
-    assert_refusals(
-        &mut session,
-        [(
-            to_body(16, 516),
-            "megastructure 16 cannot be moved: Vinh II #516 already has megastructure 17",
-        )],
-    );
+fn a_planet_that_has_a_megastructure_takes_another() {
+    let mut session = furnace(think_tank);
+    round_trip_step(&mut session, "shared", to_body(16, 516));
+    let planet = entity_text(&session, EntityKind::Planet, 516);
+    assert!(planet.contains("\tmegastructure=16\n"), "{planet}");
+    assert!(planet.contains("has_arc_furnace=62808000"), "{planet}");
+    round_trip(furnace(think_tank), to_body(16, 516));
 }
 
 /// Gas giant 6267 of Ithome's Gate (596) has the flag `has_megastructure` with no row tied

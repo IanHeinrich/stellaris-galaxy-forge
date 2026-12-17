@@ -1,6 +1,8 @@
 import type { MegastructureSummary } from "../../../generated/MegastructureSummary";
 import { documentCapabilities, supports } from "../../../lib/capabilities";
 import { megastructureName } from "../../../lib/details/labels";
+import { planetPageOffers } from "../../../lib/details/planetOffers";
+import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructureCopy";
 import { snapBody, snapLabel } from "../../../lib/details/megastructureMoves";
 import { megastructurePageNeeds, originOf } from "../../../lib/details/placedRows";
 import { backToGalaxy } from "../../../store/commands";
@@ -12,14 +14,15 @@ import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { applyGeometry, useSystemGeometry } from "../../../store/systemGeometry";
 import { useSystemBodyNames } from "../../useBodyName";
+import { AddMegastructureItem, BodyMegastructureItem } from "./AddMegastructureItem";
 import { DeleteItem } from "./DeleteItem";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
 
 /**
  * The menu on a megastructure in the system view: its page where the document has one, a
- * floating one's way back to its planet's point, its deletion or its ring world's, and the way
- * out.
+ * floating one's way back to its planet's point, another megastructure where it stands, its
+ * deletion or its ring world's, and the way out.
  */
 export function MegastructureMenu({
   target,
@@ -53,6 +56,7 @@ export function MegastructureMenu({
         </MenuItem>
       )}
       {row !== undefined && <SnapItem system={target.system} row={row} />}
+      {row !== undefined && <AddBesideItem system={target.system} row={row} />}
       {removable && name !== undefined && row !== undefined && (
         <DeleteItem
           target={{
@@ -83,4 +87,24 @@ function SnapItem({ system, row }: { system: number; row: MegastructureSummary }
     void applyGeometry({ kind: "moveMegastructure", system, megastructure: row.id, at });
   };
   return <MenuItem run={run}>{snapLabel(named(body)?.text ?? `#${body}`)}</MenuItem>;
+}
+
+/**
+ * Opens the Add megastructure dialog where `row` stands, so a body a megastructure covers can
+ * take another: on its body, or at its point for one in empty space.
+ */
+function AddBesideItem({ system, row }: { system: number; row: MegastructureSummary }) {
+  const offered = useFileSessionStore(
+    (s) => planetPageOffers(documentCapabilities(s)).addMegastructure,
+  );
+  if (row.planet !== null) return <BodyMegastructureItem system={system} body={row.planet} />;
+  if (!offered || row.at === null) return null;
+  const [x, y] = row.at;
+  return (
+    <AddMegastructureItem
+      system={system}
+      spot={{ kind: "space", x, y }}
+      label={ADD_MEGASTRUCTURE_HERE_LABEL}
+    />
+  );
 }

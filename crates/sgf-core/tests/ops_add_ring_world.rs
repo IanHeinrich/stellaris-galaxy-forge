@@ -357,7 +357,8 @@ fn clearing_a_planet_a_megastructure_stands_on() {
         ops[0],
         Op::DeleteMegastructure {
             megastructure: 16,
-            dismantle: None
+            dismantle: None,
+            marks: Default::default(),
         }
     );
     session.apply(op).expect("the cleared ring");
