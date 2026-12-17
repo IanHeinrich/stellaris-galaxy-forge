@@ -15,12 +15,12 @@ Builds for Windows, macOS and Linux. If SmartScreen warns about the new signing 
 Open a .sav file, make your changes, save it, and load it in Stellaris to continue the same campaign.
 [list]
 [*][b]Move systems:[/b] Drag a system and its hyperlanes follow. Rotate a selection around a point, or swap two systems.
-[*][b]Edit hyperlanes:[/b] Draw, cut or isolate lanes, link a whole selection, or use the Connect and Cut brushes. Join reconnects separate parts of the galaxy.
+[*][b]Edit hyperlanes:[/b] Draw or cut hyperlanes, isolate a system, link a whole selection, or use the Connect and Cut brushes. Join reconnects separate parts of the galaxy.
 [*][b]Add systems:[/b] Right-click empty space to add a system, or a binary or trinary. "Build one…" lets you pick its stars.
-[*][b]Delete systems:[/b] Delete systems you added. On a 4.6 save, also delete ones it already had, with everything in them, apart from capitals.
+[*][b]Delete systems:[/b] Delete systems you added. On a 4.6 save, also delete the save's own systems and everything in them, except capitals.
 [*][b]Add special systems:[/b] The Special list adds systems such as Zevox or Federation's End with their anomalies, dig sites and ruins, and clusters such as Sol and its neighbours.
 [*][b]Change stars:[/b] Change a star's type or size, or apply a star class to a selection of systems.
-[*][b]Edit nebulae:[/b] Add, move, resize, rename and remove nebulae, and make them turbulent or calm.
+[*][b]Edit nebulae:[/b] Add, move, resize, rename and remove them, and make them turbulent or calm.
 [*][b]Edit wormholes:[/b] Link two systems as a wormhole pair, or unlink a pair.
 [*][b]Edit empires:[/b] Rename an empire and change its flag. On a save from 4.5 or later, also change its border and fill colours.
 [*][b]Edit the L-Gate outcome:[/b] See which outcome the save rolled and change it until a gate opens.
@@ -45,7 +45,7 @@ Every planet and moon has its own page. Rename it, change its size, class or ski
 [h2]Making a galaxy for a new game[/h2]
 A scenario is a galaxy map that a new game starts from instead of generating a random galaxy.
 
-Start one from a blank map, a day-one save or any save. For a save, choose what the new game keeps, from starting positions to fallen empires, and preview it on the map. The save is left unchanged.
+Start one from a blank map, a day-one save or any save. For a save, choose what the new game keeps, such as starting positions and fallen empires, and preview it on the map. The save is left unchanged.
 
 Systems, hyperlanes and nebulae work as in a save. Scenarios also let you:
 [list]
@@ -65,19 +65,16 @@ The Shape tool (O) places systems in a ring, a swirl or one of the game's galaxy
 [img]https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/workshop/images/paint-symmetry.gif[/img]
 
 [h2]Playing your scenario[/h2]
-To play your map you need the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3532904115]Paint a Galaxy[/url] mod, plus the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3762808682]Reserved Spawns[/url] submod if your map reserves seats.
+To play your map you need the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3532904115]Paint a Galaxy[/url] mod, plus the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3762808682]Reserved Spawns[/url] submod if your map reserves seats. You do not need Paint a Galaxy to edit a save file.
 
 Oatmeal Problem's Paint a Galaxy fixes the game's problems with hand-made galaxies, such as empires starting on the wrong homeworlds.
 
-When your map is ready:
+Steam may replace the mod's folder when the mod updates, so keep a copy of your map elsewhere. When your map is ready:
 [olist]
 [*]Use File → Save into the Paint a Galaxy mod.
 [*]Enable the mod in your Stellaris playset.
 [*]Start a new game. Your map appears as a galaxy size.
 [/olist]
-Steam may replace the mod's folder when the mod updates, so keep a copy of your map elsewhere.
-
-You do not need Paint a Galaxy to edit a save file.
 
 [h2]What you can see[/h2]
 Select a system to see its position, hyperlanes and their in-game lengths, bypasses, planets, fleets, flags, and initializer.
@@ -93,7 +90,7 @@ Galaxy Forge rewrites only the parts of a save you change. Everything else, incl
 [list]
 [*]Each save backs up the previous file, keeping up to eight. The first is the file you opened.
 [*]If Stellaris or another program changes the open file, a save asks what to do. A scenario reloads, or asks first if you have unsaved changes.
-[*]Every edit can be undone, and the Changes tab keeps track of them.
+[*]Every edit can be undone, and the Changes tab lists them.
 [*]The Issues tab checks for problems before you save, such as a hyperlane that exists at only one end.
 [/list]
 
@@ -105,7 +102,7 @@ Galaxy Forge is still in beta. Fleets, pops, leaders and techs can't be changed.
 
 Galaxy Forge works with saves from Stellaris 4.0 through 4.6, the current version. Hyperlane editing also works on saves from 3.4 through 3.9. I haven't tested Ironman saves.
 
-Steam Cloud can restore the original save over your edited copy. Close Steam or disable Steam Cloud for Stellaris before playing an edited save.
+Close Steam or disable Steam Cloud for Stellaris before playing an edited save. Otherwise Steam Cloud can restore the original save over your edited copy.
 
 [h2]Bugs & requests[/h2]
 Open an issue on [url=https://github.com/IanHeinrich/stellaris-galaxy-forge/issues]GitHub[/url], or leave a comment here. If you can, attach the save or scenario file.

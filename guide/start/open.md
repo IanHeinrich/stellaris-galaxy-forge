@@ -8,26 +8,25 @@ aliases: [open file, load save, open again, recent files, browse, sav file, clou
 The Open screen is the first thing the app shows. It lists the files
 Galaxy Forge can edit.
 
-On the All tab, the latest save card at the top shows your newest save:
-its empire, in-game date, version and file name, and how long ago it was
-saved. The latest save card is selected when the screen opens, so
-<kbd>Enter</kbd> or its Open button opens that save. The latest save
-card hides while you type in the filter, and Recent leaves that save out
-on the All tab.
+To open your newest save, press <kbd>Enter</kbd> as soon as the screen
+opens, or click Open on the latest save card. The card sits at the top
+of the All tab. It shows the save's empire, in-game date, version and
+file name, and how long ago it was saved. It hides while you type in
+the filter. On the All tab, Recent leaves that save out.
 
 ## Pick a save or scenario
 
-The Open screen lists your saves by campaign, newest first, and the
-scenarios in your install and your mods. It finds saves in the game's
-save folder and in Steam's cloud folder. Cloud saves are marked "☁" (see
+Double-click a row, or select it and press <kbd>Enter</kbd>. For a save,
+then choose "Edit as save" or "Edit as scenario". "Edit as scenario"
+starts a new scenario from the save's galaxy and leaves the save
+unchanged.
+
+The list holds your saves by campaign, newest first, and the scenarios
+in your install and your mods. Saves come from the game's save folder
+and from Steam's cloud folder. Cloud saves are marked "☁" (see
 [Steam Cloud](../safety/steam-cloud.md)) and Ironman saves "⚿". On
 the Saves tab, a save shows the name you gave it in the game, with its
 date underneath.
-
-<kbd>Enter</kbd> or a double-click opens the selected row. For a save,
-Galaxy Forge first asks whether to "Edit as save" or "Edit as
-scenario". "Edit as scenario" starts a new scenario from the save's
-galaxy and leaves the save unchanged.
 
 <Annotated :marks="[
   { n: 1, box: [19, 55, 1010, 36], label: 'Filter the list by empire, campaign, file, scenario or mod' },
@@ -54,4 +53,4 @@ from it.
 ## Open any other file
 
 Click "Browse…" to pick a `.sav` file or a scenario `.txt` file. Once a
-document is open, <kbd>Ctrl</kbd>+<kbd>O</kbd> brings the list back.
+file is open, <kbd>Ctrl</kbd>+<kbd>O</kbd> brings the list back.

@@ -19,7 +19,7 @@ There are three ways to make one:
   2. Save on day one.
   3. In Galaxy Forge, open that save as a scenario.
 - Pick any save and click "Open as scenario", or use File → "Export as
-  scenario…". The original save remains unchanged. After "Open as
+  scenario…". The save itself doesn't change. After "Open as
   scenario", the Galaxy page opens with
   [Prepare for a new game](prepare.md).
 
@@ -45,8 +45,8 @@ you click Export.
 
 ## Edit a scenario
 
-You select and move systems, edit hyperlanes and edit nebulae as in a
-save. A scenario adds these:
+Select and move systems, edit hyperlanes and edit nebulae as in a save.
+A scenario adds these:
 
 - [Add systems](../edit/add-systems.md#add-a-system-to-a-scenario),
   [rename any system](../edit/add-systems.md#rename-a-system) and
@@ -72,10 +72,9 @@ the counts no longer match the seats and zones.
 
 ## See which tools wrote the file
 
-The file starts with a `# created by` line naming the Galaxy Forge
-version. Each time Galaxy Forge or Paint a Galaxy saves the file, it adds
-itself to that line, so the line lists every tool and version that wrote
-the file.
+The `# created by` line at the top of the file lists every tool and
+version that wrote it. Galaxy Forge and Paint a Galaxy each add
+themselves to the line when they save the file.
 
 ## Day-one estimates
 

@@ -9,29 +9,29 @@ Questions players have asked on the Workshop page, with short answers.
 
 ## How do I open it again?
 
-Galaxy Forge is a desktop app. Open it from the Start menu, or from
-Applications on a Mac. Stellaris and its launcher don't start it. See
+Open it from the Start menu, or from Applications on a Mac. Stellaris
+and its launcher don't start it. See
 [Install and update](../start/install-and-update.md#open-it-again).
 
 ## Windows warns about the installer
 
-The installer is signed, but the certificate is new, so Windows
-SmartScreen may still show a warning. Click More info, then Run anyway. See
+Click More info, then Run anyway. SmartScreen warns because the signing
+certificate is new. See
 [Install and update](../start/install-and-update.md#get-past-the-windows-warning).
 
 ## Does it work on Linux or Mac?
 
 Yes. There are Mac, AppImage, `.deb` and `.rpm` builds on the Releases
-page. I use Galaxy Forge on Windows. The Mac and Linux builds have had
-less use. See
+page. I use Galaxy Forge on Windows, and the Mac and Linux builds have
+had less use. See
 [Install and update](../start/install-and-update.md#install-on-linux).
 
 ## Is it a mod? Do I need to subscribe?
 
-No. Galaxy Forge is a desktop app. Its Workshop page links to the
-downloads and this guide. It has no mod files, so subscribing installs
-nothing. Editing a save needs no mod. Most scenarios are played
-through the Paint a Galaxy mod.
+No. Galaxy Forge is a desktop app. Subscribing to its Workshop page
+installs nothing. The page links to the downloads and this guide.
+Editing a save needs no mod. Most scenarios are played through the
+Paint a Galaxy mod.
 
 ## Does it break Ironman or achievements?
 
@@ -60,10 +60,9 @@ origins that do this work the same way. See
 
 An initializer is a definition, from the game or a mod, of what a
 system spawns: its star, its planets and anything else the game places
-there. You can give a system any
-initializer from the game or your mods. The initializer browser shows the
-file each one comes from, under Source. You can't edit or save
-initializers yet. See [Initializers](../scenario/initializers.md).
+there. You can give a system any initializer from the game or your
+mods. The initializer browser shows the file each one comes from, under
+Source. You can't edit or save initializers yet. See [Initializers](../scenario/initializers.md).
 
 ## Can I save a system I edited as an initializer?
 
@@ -80,8 +79,8 @@ new-game screen. See [Wormholes](../edit/wormholes.md).
 
 ## My Post-Apocalyptic seat isn't a tomb world
 
-That's expected. The planets you see on a seat are what spawns when no
-empire starts there. An empire that starts on the seat brings its own
+That's expected. The planets on a seat are what spawns when no empire
+starts there. An empire that starts on the seat brings its own
 home system, so a Post-Apocalyptic empire gets its tomb world when the
 game starts. See [Spawn points](../scenario/spawn-points.md#who-starts-where-on-day-one).
 

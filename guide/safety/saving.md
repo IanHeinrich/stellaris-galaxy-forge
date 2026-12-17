@@ -11,14 +11,19 @@ Galaxy Forge first saved over it.
 
 ## Save your edits
 
-<kbd>Ctrl</kbd>+<kbd>S</kbd> saves to the file you opened. "Save as…"
-(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) saves somewhere else.
-Only the parts you changed are rewritten. Everything else is copied
-unchanged.
+Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save to the file you opened. To
+save somewhere else, choose "Save as…"
+(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). Only the parts you changed are rewritten. Everything
+else is copied unchanged.
 
 If the file has changed on disk since you opened or last saved it,
 Galaxy Forge asks before overwriting it. See
 [Save says the file changed on disk](../reference/troubleshooting.md#save-says-the-file-changed-on-disk).
+
+When the map has [issues](issues.md), Save asks "Save this map?" first.
+"Save anyway" saves the map as it is. "View issues" opens the Issues tab
+and pauses the save. The tab then shows its own "Save anyway" button.
+Cancel writes nothing.
 
 ## When the file changes on disk
 
@@ -40,11 +45,6 @@ such as your text editor or Stellaris. Its own saves don't count.
   it again.
 
 Galaxy Forge also checks the file when you switch back to its window.
-
-When the map has [issues](issues.md), Save asks "Save this map?" first.
-"Save anyway" saves the map as it is. "View issues" opens the Issues tab
-and pauses the save. The tab then shows its own "Save anyway" button.
-Cancel writes nothing.
 
 ## Find the backups
 

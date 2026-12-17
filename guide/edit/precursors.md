@@ -5,8 +5,8 @@ aliases: [choose precursor, change precursor, precursor chain, vultaum, yuht, fi
 ---
 # Precursors <Badge type="tip" text="Save" />
 
-You can choose which precursor your empire follows before it has found
-one, and see and move where each precursor's region lies.
+Choose which precursor your empire follows before it has found one. You
+can also see and move each precursor's region.
 
 ## Choose or change your empire's precursor
 
@@ -56,8 +56,8 @@ precursor this way.
 
 ### When the precursor can't be changed
 
-Once the chain has gone on, the field becomes a locked row. Galaxy Forge
-only changes a precursor whose chain hasn't moved past its first event.
+Galaxy Forge changes a precursor only while its chain hasn't moved past
+its first event. After that, the field becomes a locked row.
 
 A precursor that came from the empire's origin, such as Lost Makers, or
 from an event Galaxy Forge can't undo, shows as plain text with the reason
@@ -75,16 +75,16 @@ empire, the field says "No Cybrex systems near your space". To fix that,
 Each of these opens your empire's page at the Precursor field. None of
 them changes anything until you pick in the field.
 
-- **The Layers menu.** With Precursors on, the first line under it is
-  your empire and its precursor. Click it to open the field.
-- **A system's page.** Under Precursor regions, a link such as "Give
+- In the Layers menu, with Precursors on, the first line under
+  Precursors is your empire and its precursor. Click it to open the field.
+- On a system's page, under Precursor regions, a link such as "Give
   United Nations of Earth Cybrex" opens the field with Cybrex chosen.
   Click Give Cybrex to confirm, or Cancel. The link shows only while your
   empire has no precursor. For Zroni, Baol, Jinxon or adAkkaria, the
   Dig site or Anomaly field starts on a planet of that system if one can
   take it.
-- **Search.** Search for "precursor" or a precursor's name, such as
-  "Cybrex". Your empire's line is listed above the systems.
+- Search for "precursor" or a precursor's name, such as "Cybrex". Your
+  empire's line is listed above the systems.
 
 ## See and move the regions
 

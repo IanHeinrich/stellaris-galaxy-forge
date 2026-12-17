@@ -48,14 +48,14 @@ above it, the tool strip is on the left and the dock is on the right.
    [system heights](../edit/heights.md). The Stellaris mark is the
    game's own camera angle. Double-click the slider to lay the map flat.
 10. The status bar. On the left it counts systems, lanes and components.
-    A component is a group of systems joined by lanes, cut off from the
-    rest. In the middle it names what you selected and says what the
-    mouse does there.
+    A component is a group of systems joined by lanes and cut off from
+    the rest. In the middle it names what you selected and what the mouse
+    does there.
 11. The Game data button shows the game version and how many mods
     Galaxy Forge loaded. See [Game data and mods](game-data.md).
 
-<kbd>Tab</kbd> hides the dock and shows it again, so the map gets the
-whole width.
+Press <kbd>Tab</kbd> to hide the dock and give the map the whole width.
+Press it again to bring the dock back.
 
 On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
@@ -102,8 +102,7 @@ Galaxy Forge ask again next time. See
 
 ## See the top bar change with the file
 
-The top bar shows the layers and tools that fit what is open. In a
-scenario the layer buttons sit in three groups: Scenario, Initializers
+The top bar shows the layers and tools that fit what is open. In a scenario the layer buttons sit in three groups: Scenario, Initializers
 and Scripts. "All" switches a whole group. A scenario for Paint a Galaxy
 also shows a "PaG" badge.
 

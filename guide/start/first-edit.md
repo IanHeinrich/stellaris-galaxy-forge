@@ -5,8 +5,8 @@ aliases: [quick start, getting started, tutorial, how to use, supported versions
 ---
 # Your first edit
 
-Galaxy Forge edits a campaign you're playing, or builds a galaxy for a
-new one. This page edits a save. To build a new galaxy, see
+This page edits a save from a campaign you're playing. To build a
+galaxy for a new game instead, see
 [Make a scenario](../scenario/make-a-scenario.md).
 
 It works with Stellaris 4.x saves.
@@ -14,9 +14,10 @@ It works with Stellaris 4.x saves.
 tested in game.
 
 ::: warning Steam Cloud
-A save marked "☁" on the Open screen is in Steam's cloud folder. Steam
-can put the original back over your edited copy. Read
-[Steam Cloud](../safety/steam-cloud.md) before you save.
+If a save is marked "☁" on the Open screen, read
+[Steam Cloud](../safety/steam-cloud.md) before you save. The save is in
+Steam's cloud folder, and Steam can put the original back over your
+edited copy.
 :::
 
 ## Quick start
@@ -30,9 +31,9 @@ can put the original back over your edited copy. Read
 4. Zoom in until a ring appears around a star. Drag from the ring to
    another system to draw a hyperlane. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd>
    to undo an edit.
-5. For a first try, select File → "Save as…" and give the copy a new
-   name. Keep the copy in the save's own folder, where the dialog opens,
-   so Stellaris lists it. It shows there under its new name.
+5. This first time, choose File → "Save as…" and give the copy a new
+   name. Keep it in the folder the dialog opens in, the save's own
+   folder, so Stellaris lists it under its new name.
    Later, <kbd>Ctrl</kbd>+<kbd>S</kbd> saves over the open file and keeps
    the previous one beside it as a [backup](../safety/saving.md).
 6. Load the copy in Stellaris with the same DLC and mods, and check your
