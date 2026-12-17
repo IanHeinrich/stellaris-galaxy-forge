@@ -8,9 +8,7 @@ use sgf_core::session::Session;
 use crate::common;
 use common::diff::{round_trip, round_trip_step, snapshot_step};
 use common::edit::{insert_after, open_4_5_edited};
-use common::examples::precursors::{
-    add_vultaum, classic_marks, remove_vultaum, save_4_6_with_added_precursor,
-};
+use common::examples::precursors::{add_vultaum, remove_vultaum, save_4_6_with_added_precursor};
 use common::{assert_refusals, country, current, open, open_4_6, reopened};
 
 /// The names of country `id`'s flags as the projections read them.
@@ -30,7 +28,7 @@ fn yuht() -> PrecursorStart {
     }
 }
 
-/// An add of `start` for precursor `precursor` to country 0, with the classic marks.
+/// An add of `start` for precursor `precursor` to country 0.
 fn other(start: PrecursorStart, precursor: &str) -> Op {
     Op::AddPrecursor {
         country: 0,
@@ -38,7 +36,6 @@ fn other(start: PrecursorStart, precursor: &str) -> Op {
         name: None,
         body: None,
         start,
-        held: classic_marks(),
         restore: None,
     }
 }
@@ -51,7 +48,7 @@ fn cybrex(add: bool) -> Op {
         progress_flags: vec!["cybrex_1".to_owned()],
         ..PrecursorStart::default()
     };
-    let (precursor, held) = ("precursor_5".to_owned(), classic_marks());
+    let precursor = "precursor_5".to_owned();
     match add {
         true => Op::AddPrecursor {
             country: 0,
@@ -59,7 +56,6 @@ fn cybrex(add: bool) -> Op {
             name: None,
             body: None,
             start,
-            held,
             restore: None,
         },
         false => Op::RemovePrecursor {
@@ -68,7 +64,6 @@ fn cybrex(add: bool) -> Op {
             name: None,
             body: None,
             start,
-            held,
             marked: None,
         },
     }
@@ -126,7 +121,7 @@ fn a_start_the_save_holds_is_taken_out_and_written_back() {
 }
 
 #[test]
-fn an_empire_with_a_precursor_a_body_and_a_galaxy_without_the_region_are_refused() {
+fn the_precursor_it_holds_a_body_and_a_galaxy_without_the_region_are_refused() {
     let mut session = save_4_6_with_added_precursor();
     let with_body = match add_vultaum() {
         Op::AddPrecursor {
@@ -134,7 +129,6 @@ fn an_empire_with_a_precursor_a_body_and_a_galaxy_without_the_region_are_refused
             precursor,
             name,
             start,
-            held,
             restore,
             ..
         } => Op::AddPrecursor {
@@ -143,7 +137,6 @@ fn an_empire_with_a_precursor_a_body_and_a_galaxy_without_the_region_are_refused
             name,
             body: Some(7),
             start,
-            held,
             restore,
         },
         _ => unreachable!("an add"),
@@ -154,10 +147,6 @@ fn an_empire_with_a_precursor_a_body_and_a_galaxy_without_the_region_are_refused
             (
                 add_vultaum(),
                 "precursor precursor_1 is already Red Giant Empire #0's: it holds the flag vultaum_intro",
-            ),
-            (
-                other(yuht(), "precursor_2"),
-                "Red Giant Empire #0 already has a precursor (the flag vultaum_intro): only an empire with none can be given one",
             ),
             (
                 with_body,
@@ -179,33 +168,58 @@ fn an_empire_with_a_precursor_a_body_and_a_galaxy_without_the_region_are_refused
             ),
         ],
     );
-    let mut cybrex_empire = open();
-    assert_refusals(
-        &mut cybrex_empire,
-        [(
-            add_vultaum(),
-            "empire #0 already has a precursor (the flag cybrex_intro): only an empire with none can be given one",
-        )],
-    );
 }
 
 #[test]
-fn an_origin_s_choice_of_precursor_counts_as_one() {
-    let mut session = open_4_6();
-    session
-        .apply(Op::AddFlag {
-            holder: FlagHolder::Country { country: 0 },
-            name: "lost_makers_precursor_2_selected".to_owned(),
-            value: None,
-        })
-        .expect("the origin's flag");
-    assert_refusals(
-        &mut session,
-        [(
-            add_vultaum(),
-            "Red Giant Empire #0 already has a precursor (the flag lost_makers_precursor_2_selected): only an empire with none can be given one",
-        )],
+fn a_second_precursor_is_given_beside_the_first_and_each_is_taken_out_alone() {
+    let mut session = save_4_6_with_added_precursor();
+    let opened = current(&session);
+    let added = session
+        .apply(other(yuht(), "precursor_2"))
+        .expect("a second precursor");
+    assert_eq!(
+        added.entry.description,
+        "Added the precursor_2 precursor to Red Giant Empire #0"
     );
+    let both = flag_names(&session, 0);
+    assert!(both.contains(&"vultaum_intro".to_owned()) && both.contains(&"yuht_intro".to_owned()));
+    let with_both = current(&session);
+    session.undo().expect("undo").expect("an op");
+    assert_eq!(current(&session), opened);
+    session.redo().expect("redo").expect("an op");
+    assert_eq!(current(&session), with_both);
+
+    session.apply(remove_vultaum()).expect("take the first out");
+    let left = flag_names(&session, 0);
+    assert!(!left.contains(&"vultaum_intro".to_owned()));
+    assert!(left.contains(&"yuht_intro".to_owned()), "the second stays");
+    assert!(
+        String::from_utf8(current(&session))
+            .expect("text")
+            .contains("event_chain=\"yuht_chain\""),
+        "the second's chain stays"
+    );
+    session.undo().expect("undo").expect("an op");
+    assert_eq!(current(&session), with_both);
+}
+
+#[test]
+fn an_empire_with_another_precursor_an_origin_s_choice_or_a_progress_flag_is_given_one_more() {
+    let mut cybrex_empire = open();
+    cybrex_empire
+        .apply(other(yuht(), "precursor_2"))
+        .expect("beside the Cybrex");
+    for flag in ["lost_makers_precursor_2_selected", "irassians_1"] {
+        let mut session = open_4_6();
+        session
+            .apply(Op::AddFlag {
+                holder: FlagHolder::Country { country: 0 },
+                name: flag.to_owned(),
+                value: None,
+            })
+            .expect("the flag");
+        session.apply(add_vultaum()).expect(flag);
+    }
 }
 
 #[test]
@@ -258,25 +272,6 @@ fn a_chain_that_has_gone_on_is_not_taken_out() {
 /// `how` says.
 fn progressed(how: &str) -> String {
     format!("Test Empire #0's precursor chain has gone on ({how}), so its precursor stays")
-}
-
-#[test]
-fn a_progress_flag_without_the_intro_flag_counts_as_a_precursor() {
-    let mut session = open_4_6();
-    session
-        .apply(Op::AddFlag {
-            holder: FlagHolder::Country { country: 0 },
-            name: "irassians_1".to_owned(),
-            value: None,
-        })
-        .expect("a progress flag");
-    assert_refusals(
-        &mut session,
-        [(
-            add_vultaum(),
-            "Red Giant Empire #0 already has a precursor (the flag irassians_1): only an empire with none can be given one",
-        )],
-    );
 }
 
 #[test]

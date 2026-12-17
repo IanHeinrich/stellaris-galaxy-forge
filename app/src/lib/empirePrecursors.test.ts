@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SYSTEMS } from "../store/fixture";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
 import {
+  catchUpHint,
   chosenPlanet,
   defaultPlanet,
   giveBlocked,
@@ -36,13 +37,17 @@ function galaxy(id: number, key: string) {
 }
 
 describe("the legend line and the search row", () => {
-  it("name the empire and what it holds", () => {
-    expect(heldName({ kind: "none" }, NAMES)).toBe("None");
+  it("name the empire and every precursor it holds", () => {
+    expect(heldName([], NAMES)).toBe("None");
+    expect(heldName(null, NAMES)).toBe("Load game data to see it");
     const given = { kind: "given" as const, precursor: "precursor_5" };
-    expect(searchRowName("United Nations of Earth", given, NAMES)).toBe(
+    expect(searchRowName("United Nations of Earth", [given], NAMES)).toBe(
       "United Nations of Earth — Precursor: Cybrex",
     );
-    expect(heldName({ kind: "other" }, NAMES)).toBe("One Galaxy Forge doesn't know");
+    const other = { kind: "other" as const, precursor: "precursor_1" };
+    expect(searchRowName("United Nations of Earth", [other, given], NAMES)).toBe(
+      "United Nations of Earth — Precursors: Vultaum, Cybrex",
+    );
   });
 
   it("answer the word precursor or a precursor's name, not two letters", () => {
@@ -72,13 +77,47 @@ describe("the precursors on offer", () => {
     const links = giveLinks(
       ["precursor_1", "precursor_5"],
       [
-        { country: 0, held: { kind: "none" } },
-        { country: 1, held: { kind: "given", precursor: "precursor_1" } },
+        { country: 0, held: [] },
+        { country: 1, held: [{ kind: "given", precursor: "precursor_5" }] },
+        { country: 2, held: null },
       ],
       () => options,
       (id) => `Empire ${id}`,
     );
     expect(links).toEqual([{ country: 0, precursor: "precursor_5", text: "Give Empire 0 Cybrex" }]);
+    const both = giveLinks(
+      ["precursor_5"],
+      [{ country: 1, held: [{ kind: "progressed", precursor: "precursor_1" }] }],
+      () => options,
+      (id) => `Empire ${id}`,
+    );
+    expect(both).toEqual([{ country: 1, precursor: "precursor_5", text: "Give Empire 1 Cybrex" }]);
+  });
+
+  it("name the precursors the game's catch-up help serves only one of", () => {
+    const offers = [
+      { key: "precursor_1", catch_up: true },
+      { key: "precursor_5", catch_up: true },
+      { key: "precursor_3", catch_up: true },
+      { key: "precursor_zroni_1" },
+    ];
+    const names = new Map([...NAMES, ["precursor_3", "First League"]]);
+    const held = (...keys: string[]) =>
+      keys.map((precursor) => ({ kind: "given" as const, precursor }));
+    expect(catchUpHint(held("precursor_1", "precursor_zroni_1"), offers, names)).toBeNull();
+    expect(catchUpHint(null, offers, names)).toBeNull();
+    expect(catchUpHint(held("precursor_1", "precursor_5"), offers, names)).toBe(
+      "The game's catch-up help reaches only one of Vultaum and Cybrex, so the other can take longer to finish.",
+    );
+    expect(
+      catchUpHint(
+        held("precursor_1", "precursor_3", "precursor_5", "precursor_zroni_1"),
+        offers,
+        names,
+      ),
+    ).toBe(
+      "The game's catch-up help reaches only one of Vultaum, First League and Cybrex, so the others can take longer to finish.",
+    );
   });
 
   it("names who has a precursor only one empire can have, and keeps it for that one", () => {

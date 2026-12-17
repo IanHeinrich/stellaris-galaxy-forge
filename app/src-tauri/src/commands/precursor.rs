@@ -4,7 +4,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::views::{ErrorKind, SgfError};
-use sgf_gamedata::empire_precursor::{EmpirePrecursor, HeldPrecursor, PrecursorPlanetChoice};
+use sgf_gamedata::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::precursor_intros::IntroError;
 use tauri::{AppHandle, Manager, Runtime};
 
@@ -15,8 +15,8 @@ use crate::views::EmpirePrecursors;
 /// What each human empire of the open save holds of the install's precursors, as
 /// `GameData::empire_precursor` judges it, every precursor the install defines with why its
 /// intro cannot give one, if it cannot, and what it places on a planet, and the precursors
-/// the galaxy has given to the one empire they can have. Without game data each empire is
-/// `Unread` and nothing is offered or taken; a scenario has no human empire.
+/// the galaxy has given to the one empire they can have. Without game data no empire's
+/// precursors are read and nothing is offered or taken; a scenario has no human empire.
 #[tauri::command]
 pub async fn get_empire_precursors<R: Runtime>(
     app: AppHandle<R>,
@@ -36,7 +36,7 @@ pub async fn get_empire_precursors<R: Runtime>(
                 empires: humans
                     .map(|country| EmpirePrecursor {
                         country,
-                        held: HeldPrecursor::Unread,
+                        held: None,
                     })
                     .collect(),
                 offers: Vec::new(),

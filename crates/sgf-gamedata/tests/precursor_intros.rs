@@ -4,7 +4,7 @@
 
 use crate::common;
 
-use sgf_core::ops::{FlagHolder, Op, PrecursorMarks, PrecursorStart};
+use sgf_core::ops::{FlagHolder, Op, PrecursorStart};
 use sgf_gamedata::GameData;
 use sgf_gamedata::empire_precursor::{
     EmpirePrecursor, HeldPrecursor, PrecursorOffer, PrecursorRefusal,
@@ -186,37 +186,16 @@ fn the_intro_writes_its_flags_and_chain_and_leaves_out_what_it_grants_and_delays
             ..vultaum()
         })
     );
-    let flags = |name: &str, n: usize| {
-        [
-            format!("{name}_intro"),
-            format!("lost_makers_precursor_{n}_selected"),
-            format!("{name}s_1"),
-        ]
-    };
-    assert_eq!(
-        gd.precursor_marks(),
-        PrecursorMarks {
-            country_flags: flags("vultaum", 1)
-                .into_iter()
-                .chain(flags("yuht", 2))
-                .collect(),
-            event_chains: vec!["vultaum_chain".to_owned(), "yuht_chain".to_owned()],
-        }
-    );
 }
 
 #[test]
-fn the_ops_carry_the_start_the_marks_and_the_name_the_legend_shows() {
+fn the_ops_carry_the_start_and_the_name_the_legend_shows() {
     let (_dir, gd) = install(&events("", ""));
-    let Ok(Op::AddPrecursor {
-        name, start, held, ..
-    }) = gd.add_precursor(0, "precursor_1")
-    else {
+    let Ok(Op::AddPrecursor { name, start, .. }) = gd.add_precursor(0, "precursor_1") else {
         panic!("an add")
     };
     assert_eq!(name.as_deref(), Some("Vultaum"));
     assert_eq!(start, vultaum());
-    assert_eq!(held, gd.precursor_marks());
     let Ok(Op::RemovePrecursor { name, start, .. }) = gd.remove_precursor(0, "precursor_2") else {
         panic!("a removal")
     };
@@ -277,23 +256,68 @@ fn the_offers_say_which_intros_cannot_give_their_precursor() {
                 key: "precursor_1".to_owned(),
                 refused: Some(PrecursorRefusal::Unwritable),
                 places: None,
+                catch_up: false,
             },
             PrecursorOffer {
                 key: "precursor_2".to_owned(),
                 refused: None,
                 places: None,
+                catch_up: false,
             },
         ]
     );
 }
 
+/// The base game's catch-up events in their shape: `precursor.301` testing the Vultaum chain
+/// as a condition, `precursor.320` switching on the Yuht chain.
+const CATCH_UP: &str = r#"
+namespace = precursor
+
+country_event = {
+	id = precursor.301
+	is_triggered_only = yes
+	trigger = {
+		OR = {
+			AND = { has_event_chain = "vultaum_chain" }
+		}
+	}
+}
+
+country_event = {
+	id = precursor.320
+	is_triggered_only = yes
+	immediate = {
+		switch = {
+			trigger = has_event_chain
+			yuht_chain = { set_country_flag = sgf_caught_up }
+			default = { }
+		}
+	}
+}
+"#;
+
+#[test]
+fn an_offer_says_whether_the_catch_up_events_name_its_chain() {
+    let (_dir, gd) = install(&format!(
+        "{}\n{CATCH_UP}",
+        events("owner = { add_modifier = { modifier = sgf_boon } }", "")
+    ));
+    assert_eq!(gd.catch_up_chains(), ["vultaum_chain", "yuht_chain"]);
+    let caught: Vec<bool> = gd.precursor_offers().iter().map(|o| o.catch_up).collect();
+    assert_eq!(caught, [true, true], "a refused intro is still named");
+
+    let (_dir, without) = install(&events("", ""));
+    assert!(without.catch_up_chains().is_empty());
+    assert!(without.precursor_offers().iter().all(|o| !o.catch_up));
+}
+
 /// What the 4.5 sample's country 0 holds once `edits` have been applied to it.
-fn held_after(gd: &GameData, edits: Vec<Op>) -> HeldPrecursor {
+fn held_after(gd: &GameData, edits: Vec<Op>) -> Vec<HeldPrecursor> {
     let mut session = common::open_4_5();
     for op in edits {
         session.apply(op).expect("the edit applies");
     }
-    gd.empire_precursor(&session, 0).held
+    gd.empire_precursor(&session, 0).held.expect("read")
 }
 
 fn country_flag(name: &str) -> Op {
@@ -305,30 +329,51 @@ fn country_flag(name: &str) -> Op {
 }
 
 #[test]
-fn an_empire_holds_what_the_ops_refuse_or_would_take_back() {
+fn an_empire_holds_each_precursor_the_removal_would_take_back_or_whose_marks_it_has() {
     let (_dir, gd) = install(&events("", ""));
-    assert_eq!(held_after(&gd, Vec::new()), HeldPrecursor::None);
-    let give = || gd.add_precursor(0, "precursor_2").expect("an add");
-    let yuht = || "precursor_2".to_owned();
+    assert_eq!(held_after(&gd, Vec::new()), []);
+    let give = |precursor: &str| gd.add_precursor(0, precursor).expect("an add");
+    let given = |precursor: &str| HeldPrecursor::Given {
+        precursor: precursor.to_owned(),
+    };
+    let other = |precursor: &str| HeldPrecursor::Other {
+        precursor: precursor.to_owned(),
+    };
     assert_eq!(
-        held_after(&gd, vec![give()]),
-        HeldPrecursor::Given { precursor: yuht() }
+        held_after(&gd, vec![give("precursor_2")]),
+        [given("precursor_2")]
     );
     assert_eq!(
-        held_after(&gd, vec![give(), country_flag("yuhts_1")]),
-        HeldPrecursor::Progressed { precursor: yuht() }
+        held_after(&gd, vec![give("precursor_2"), give("precursor_1")]),
+        [given("precursor_1"), given("precursor_2")],
+        "in definition order"
     );
     assert_eq!(
-        held_after(&gd, vec![country_flag("lost_makers_precursor_2_selected")]),
-        HeldPrecursor::Other {
-            precursor: Some(yuht())
-        }
+        held_after(&gd, vec![give("precursor_2"), country_flag("yuhts_1")]),
+        [HeldPrecursor::Progressed {
+            precursor: "precursor_2".to_owned()
+        }]
+    );
+    for chosen in ["precursor_1", "precursor_2"] {
+        let n = &chosen["precursor_".len()..];
+        let flag = format!("lost_makers_precursor_{n}_selected");
+        assert_eq!(held_after(&gd, vec![country_flag(&flag)]), [other(chosen)]);
+    }
+    assert_eq!(
+        held_after(
+            &gd,
+            vec![
+                country_flag("lost_makers_precursor_2_selected"),
+                give("precursor_1")
+            ]
+        ),
+        [given("precursor_1"), other("precursor_2")]
     );
     assert_eq!(
         gd.empire_precursor(&common::open_4_5(), 0),
         EmpirePrecursor {
             country: 0,
-            held: HeldPrecursor::None
+            held: Some(Vec::new())
         }
     );
 }

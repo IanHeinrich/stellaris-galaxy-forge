@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { CountryNode } from "../../../generated/CountryNode";
 import type { EmpirePrecursor } from "../../../generated/EmpirePrecursor";
+import type { HeldPrecursor } from "../../../generated/HeldPrecursor";
+import type { PrecursorOffer } from "../../../generated/PrecursorOffer";
 import type { PrecursorPlaces } from "../../../generated/PrecursorPlaces";
 import {
+  addOptions,
+  catchUpHint,
   CHOOSE_PLANET,
   chosenPlanet,
   empireName,
   giveBlocked,
-  heldKey,
-  heldName,
   NO_PRECURSOR_LABEL,
   notNearLine,
   OTHER_REASON,
@@ -24,36 +26,33 @@ import {
   type PlanetsRead,
   type PrecursorOption,
 } from "../../../lib/empirePrecursors";
-import { templateName } from "../../../lib/names";
 import type { PrecursorChoice } from "../../../lib/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {
-  choosePrecursor,
+  givePrecursor,
+  removePrecursor,
   useEmpirePrecursors,
   useEmpirePrecursorStore,
   usePrecursorPlanets,
+  type PrecursorGiving,
 } from "../../../store/empirePrecursorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
-import { LockedRow, Properties } from "../parts";
+import { LockedMark } from "../parts";
 import { ConfirmLine } from "./ConfirmLine";
 
-export const PRECURSOR_TITLE = "Precursor";
+export const PRECURSOR_TITLE = "Precursors";
+const ADD_LABEL = "Add precursor";
 const NEEDS_GAME_DATA = "Load game data to give this empire a precursor";
 const NO_PLANET_ITEM: IconPickerItem = { key: "", label: CHOOSE_PLANET };
+const CHOOSE_ITEM: IconPickerItem = { key: "", label: "Choose a precursor" };
 
 function swatch(index: number) {
   return <span className="swatch" style={{ background: toCss(precursorColor(index)) }} />;
 }
-
-const NONE_ITEM: IconPickerItem = {
-  key: "",
-  label: NO_PRECURSOR_LABEL,
-  icon: <span className="swatch swatch-none" />,
-};
 
 function optionItem(option: PrecursorOption): IconPickerItem {
   return {
@@ -64,19 +63,57 @@ function optionItem(option: PrecursorOption): IconPickerItem {
   };
 }
 
-/** A held precursor's swatch and name, as a locked or read-only row shows it. */
-function HeldText({ name, index }: { name: string; index: number | undefined }) {
+/** The empire's precursors with a change sent and not yet read back. */
+function withGiving(held: readonly HeldPrecursor[], sent: PrecursorGiving | null): HeldPrecursor[] {
+  if (sent === null) return [...held];
+  const others = held.filter((one) => one.precursor !== sent.precursor);
+  if (sent.change === "remove") return others;
+  const kept = held.find((one) => one.precursor === sent.precursor);
+  return [...others, kept ?? { kind: "given", precursor: sent.precursor }];
+}
+
+/** One precursor the empire holds: its swatch and name, then Remove, or a lock saying why it stays. */
+function HeldRow({
+  held,
+  name,
+  index,
+  onRemove,
+}: {
+  held: HeldPrecursor;
+  name: string;
+  index: number | undefined;
+  onRemove: () => void;
+}) {
   return (
-    <>
-      {index !== undefined && swatch(index)} {name}
-    </>
+    <div className="edit-wide precursor-held-row">
+      <span className="precursor-held-name">
+        {index !== undefined && swatch(index)}
+        {name}
+      </span>
+      {held.kind === "given" ? (
+        <button
+          type="button"
+          className="link"
+          title={`Take ${name} back from this empire`}
+          aria-label={`Remove ${name}`}
+          onClick={onRemove}
+        >
+          Remove
+        </button>
+      ) : (
+        <LockedMark
+          reason={held.kind === "progressed" ? PROGRESSED_REASON : OTHER_REASON}
+          text="locked"
+        />
+      )}
+    </div>
   );
 }
 
 /**
- * A human empire's precursor: a select of every precursor with a region in this save while it
- * has none or one Galaxy Forge gave it, else a locked row saying why it stays. An AI empire has
- * none to show.
+ * A human empire's precursors: each it holds, with Remove where Galaxy Forge gave it and a lock
+ * where it can't be taken back, then a picker that gives one more of those with a region in this
+ * save. An AI empire has none to show.
  */
 export function PrecursorBlock({ country }: { country: CountryNode }) {
   const read = useEmpirePrecursors();
@@ -84,12 +121,14 @@ export function PrecursorBlock({ country }: { country: CountryNode }) {
   const countries = useGalaxyStore((s) => s.countries);
   const empire = read?.empires.find((e) => e.country === country.id);
   if (read === null || empire === undefined) return null;
+  const options = precursorOptions(regions, read, country.id, (id) => empireName(countries, id));
   return (
     <PrecursorFields
       country={country}
       empire={empire}
       regions={regions}
-      options={precursorOptions(regions, read, country.id, (id) => empireName(countries, id))}
+      offers={read.offers}
+      options={options}
     />
   );
 }
@@ -98,11 +137,13 @@ function PrecursorFields({
   country,
   empire,
   regions,
+  offers,
   options,
 }: {
   country: CountryNode;
   empire: EmpirePrecursor;
   regions: readonly PrecursorChoice[];
+  offers: readonly PrecursorOffer[];
   options: readonly PrecursorOption[];
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -119,73 +160,67 @@ function PrecursorFields({
     if (nonce !== undefined) box.current?.scrollIntoView?.({ block: "nearest" });
   }, [nonce]);
 
-  const { held } = empire;
   const names = precursorNames(regions);
+  const nameOf = (key: string) => names.get(key) ?? key;
   const indexOf = new Map(regions.map((region) => [region.key, region.index]));
-  const key = heldKey(held);
-  const changeable = held.kind === "none" || held.kind === "given";
-  const pending = changeable && mine?.chosen && mine.chosen !== key ? mine.chosen : null;
+  const sent = giving !== null && giving.country === country.id ? giving : null;
+  const held = empire.held === null ? null : withGiving(empire.held, sent);
+  const offered = held === null ? [] : addOptions(options, held);
+  const chosen = mine?.chosen ?? null;
+  const pending = offered.some((option) => option.key === chosen) ? chosen : null;
   const placesOf = (precursor: string | null) =>
     options.find((option) => option.key === precursor)?.places;
   const places = placesOf(pending);
   const planetFor = places === undefined ? null : pending;
   const planets = usePrecursorPlanets(country.id, planetFor);
 
-  if (held.kind === "progressed" || held.kind === "other") {
-    const reason = held.kind === "progressed" ? PROGRESSED_REASON : OTHER_REASON;
-    return (
-      <div ref={box} className="precursor-block">
-        <div className="edit-block-title">{PRECURSOR_TITLE}</div>
-        <Properties>
-          <LockedRow label={PRECURSOR_TITLE} reason={reason}>
-            <HeldText
-              name={heldName(held, names)}
-              index={key === null ? undefined : indexOf.get(key)}
-            />
-          </LockedRow>
-        </Properties>
-        {held.kind === "other" && <EditNote>{reason}</EditNote>}
-      </div>
-    );
-  }
-
-  const sent = giving !== null && giving.country === country.id ? giving : null;
-  const shown = pending ?? (sent === null ? key : sent.precursor);
-  const items = [NONE_ITEM, ...options.map(optionItem)];
-  const current = items.find((item) => item.key === (shown ?? "")) ?? NONE_ITEM;
-  const describe = (from: string, to: string) =>
-    `Changed ${templateName(country)}'s precursor from ${names.get(from) ?? from} to ${names.get(to) ?? to}`;
-  const give = (picked: string | null, body: number | null = null) => {
+  const give = (picked: string, body: number | null = null) => {
     settle();
-    void choosePrecursor(country.id, held, picked, describe, body);
+    void givePrecursor(country.id, picked, body);
   };
   const pick = (picked: string) => {
-    if (placesOf(picked) !== undefined && picked !== key) wait(country.id, picked);
-    else give(picked === "" ? null : picked);
+    if (placesOf(picked) !== undefined) wait(country.id, picked);
+    else give(picked);
   };
-  const near =
-    shown === null || regionNearEmpire(systems, country.id, country.capital_system, shown);
+  const items = offered.map(optionItem);
+  const current = items.find((item) => item.key === pending) ?? CHOOSE_ITEM;
+  const far = (key: string) => !regionNearEmpire(systems, country.id, country.capital_system, key);
   const body = chosenPlanet(planets, mine?.body ?? null, mine?.system ?? null);
-  const pendingName = pending === null ? "" : (names.get(pending) ?? pending);
+  const pendingName = pending === null ? "" : nameOf(pending);
   const blocked = places === undefined ? null : giveBlocked(planets, body, pendingName, places);
+  const hint = catchUpHint(held, offers, names);
 
   return (
     <div ref={box} className="precursor-block">
       <EditBlock title={PRECURSOR_TITLE}>
-        <EditRow label={PRECURSOR_TITLE}>
+        {held?.map((one) => (
+          <Fragment key={one.precursor}>
+            <HeldRow
+              held={one}
+              name={nameOf(one.precursor)}
+              index={indexOf.get(one.precursor)}
+              onRemove={() => void removePrecursor(country.id, one.precursor)}
+            />
+            {one.kind === "given" && far(one.precursor) && (
+              <EditNote>{notNearLine(nameOf(one.precursor))}</EditNote>
+            )}
+          </Fragment>
+        ))}
+        {held?.length === 0 && (
+          <div className="edit-wide precursor-held-row muted">{NO_PRECURSOR_LABEL}</div>
+        )}
+        <EditRow label="Add">
           <PickerField
-            label={PRECURSOR_TITLE}
-            title="The precursor whose chain this empire follows"
-            disabledReason={held.kind === "unread" ? NEEDS_GAME_DATA : undefined}
+            label={ADD_LABEL}
+            title="Give this empire another precursor's chain to follow"
+            disabledReason={held === null ? NEEDS_GAME_DATA : undefined}
             current={current}
             items={items}
+            empty="Every precursor with a region here is this empire's already"
             onPick={pick}
           />
         </EditRow>
         {places !== undefined && <EditNote>{placeHint(pendingName, places)}</EditNote>}
-        {places === undefined && !near && shown !== null && (
-          <EditNote>{notNearLine(names.get(shown) ?? shown)}</EditNote>
-        )}
         {planetFor !== null && places !== undefined && (
           <EditRow label={placeLabel(places)}>
             <PlanetField
@@ -197,6 +232,9 @@ function PrecursorFields({
             />
           </EditRow>
         )}
+        {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
+        {held?.some((one) => one.kind === "other") && <EditNote>{OTHER_REASON}</EditNote>}
+        {hint !== null && <EditNote>{hint}</EditNote>}
       </EditBlock>
       {pending !== null && (
         <ConfirmLine

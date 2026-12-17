@@ -157,7 +157,7 @@ function hitRow(hit: SearchHit, group: string, look: Lookups): Row {
   };
 }
 
-/** A human empire's precursor, as an empire row that opens its Precursor block. */
+/** A human empire's precursors, as an empire row that opens its Precursors block. */
 function precursorRow(
   empire: EmpirePrecursor,
   countries: ReadonlyMap<number, CountryNode>,

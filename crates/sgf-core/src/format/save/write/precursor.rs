@@ -3,6 +3,8 @@
 //! read from the install by sgf-gamedata and reaches the op as its payload. What it places on
 //! the planet surveyed is written by [`super::precursor_planet`].
 
+use std::fmt;
+
 use crate::NULL_ID;
 use crate::Span;
 use crate::cst::{self, Node};
@@ -18,8 +20,7 @@ use crate::keys;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
-    PrecursorMark, PrecursorMarked, PrecursorMarks, PrecursorRemoved, PrecursorStart,
-    PrecursorTaker,
+    PrecursorMarked, PrecursorRemoved, PrecursorStart, PrecursorTaker,
 };
 use crate::projections::read::{self, flag_value};
 use crate::rng;
@@ -33,7 +34,6 @@ pub(crate) struct Precursor<'a> {
     pub name: Option<&'a str>,
     pub body: Option<u32>,
     pub start: &'a PrecursorStart,
-    pub held: &'a PrecursorMarks,
     pub marked: Option<PrecursorMarked>,
 }
 
@@ -45,7 +45,6 @@ impl Precursor<'_> {
             name: self.name.map(str::to_owned),
             body,
             start: self.start.clone(),
-            held: self.held.clone(),
             restore,
         }
     }
@@ -57,7 +56,6 @@ impl Precursor<'_> {
             name: self.name.map(str::to_owned),
             body: self.body,
             start: self.start.clone(),
-            held: self.held.clone(),
             marked,
         }
     }
@@ -85,21 +83,6 @@ pub(crate) fn plan_add(
             format!("precursor {}", p.precursor),
             format!("is already {named}'s: it holds {mark}"),
         ));
-    }
-    // An origin's choice of this precursor is what the intro's trigger lets through.
-    let others: Vec<String> = p
-        .held
-        .country_flags
-        .iter()
-        .filter(|flag| !p.start.chosen_flags.contains(flag))
-        .cloned()
-        .collect();
-    if let Some(mark) = held.first_of(&others, &p.held.event_chains) {
-        return Err(OpError::HasPrecursor {
-            country: p.country,
-            name: named,
-            mark,
-        });
     }
     let reserved = held
         .flags
@@ -307,6 +290,39 @@ pub fn precursor_taken(session: &Session, start: &PrecursorStart) -> Option<Prec
     Some(reserved.map_or(PrecursorTaker::Unknown, PrecursorTaker::Reserved))
 }
 
+/// Whether save country `country` of `session` holds any mark of `start`: one of its country,
+/// chosen or progress flags, or one of its chains or progress chains begun or completed.
+pub fn holds_precursor(
+    session: &Session,
+    country: u32,
+    start: &PrecursorStart,
+) -> Result<bool, OpError> {
+    let caps = Capabilities::of(&session.doc);
+    if !caps.precursors || !caps.flags.country {
+        return Err(OpError::Unsupported {
+            op: "a precursor's marks",
+            kind: session.doc.kind(),
+        });
+    }
+    let mut plan = Plan::new();
+    let held = Held::of(plan.edit_country(&session.doc, country)?)?;
+    let flags: Vec<String> = [
+        &start.country_flags,
+        &start.chosen_flags,
+        &start.progress_flags,
+    ]
+    .into_iter()
+    .flatten()
+    .cloned()
+    .collect();
+    let chains: Vec<String> = [&start.event_chains, &start.progress_chains]
+        .into_iter()
+        .flatten()
+        .cloned()
+        .collect();
+    Ok(held.first_of(&flags, &chains).is_some())
+}
+
 /// The first empire holding one of `flags`.
 fn holding(session: &Session, flags: &[String]) -> Option<u32> {
     let countries = session.graph.countries.iter();
@@ -356,17 +372,12 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<String, OpErr
         &start.global_flags,
         &start.progress_flags,
         &start.chosen_flags,
-        &p.held.country_flags,
     ];
     let placed = start.planet.flags.iter().map(|flag| &flag.name);
     for name in names.into_iter().flatten().chain(placed) {
         check_text("a flag", name, Form::Bare)?;
     }
-    let chains = [
-        &start.event_chains,
-        &start.progress_chains,
-        &p.held.event_chains,
-    ];
+    let chains = [&start.event_chains, &start.progress_chains];
     for chain in chains.into_iter().flatten() {
         check_text("an event chain", chain, Form::Bare)?;
     }
@@ -422,15 +433,15 @@ impl Held {
 
     /// The first of `flags` the country holds, else the first of `chains` it has begun or
     /// completed.
-    fn first_of(&self, flags: &[String], chains: &[String]) -> Option<PrecursorMark> {
+    fn first_of(&self, flags: &[String], chains: &[String]) -> Option<Mark> {
         if let Some(flag) = flags.iter().find(|flag| self.flags.contains(flag)) {
-            return Some(PrecursorMark::Flag(flag.clone()));
+            return Some(Mark::Flag(flag.clone()));
         }
         chains.iter().find_map(|chain| {
             if self.chains.iter().any(|(held, _)| held == chain) {
-                Some(PrecursorMark::Chain(chain.clone()))
+                Some(Mark::Chain(chain.clone()))
             } else if self.completed.contains(chain) {
-                Some(PrecursorMark::CompletedChain(chain.clone()))
+                Some(Mark::CompletedChain(chain.clone()))
             } else {
                 None
             }
@@ -472,6 +483,24 @@ impl Held {
             .iter()
             .find(|flag| self.flags.contains(flag))
             .map(|flag| format!("it holds the flag {flag}"))
+    }
+}
+
+/// What shows a country holds a precursor's start, as a refusal names it.
+enum Mark {
+    Flag(String),
+    /// Begun.
+    Chain(String),
+    CompletedChain(String),
+}
+
+impl fmt::Display for Mark {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Flag(flag) => write!(f, "the flag {flag}"),
+            Self::Chain(chain) => write!(f, "the event chain {chain}"),
+            Self::CompletedChain(chain) => write!(f, "the completed event chain {chain}"),
+        }
     }
 }
 

@@ -1,12 +1,13 @@
-//! Which precursor an empire of a save holds, judged by the refusals of the ops that give one
-//! and take it back, which precursors the install's intros can give and what each places on
-//! a planet, which of those the galaxy has already given to the one empire it can have, and
-//! the planets of a region a start can go on.
+//! Which precursors an empire of a save holds, judged by the refusal of the op that takes one
+//! back and the marks each precursor's intro leaves, which precursors the install's intros can
+//! give, what each places on a planet and whether the game's catch-up events serve it, which of
+//! those the galaxy has already given to the one empire it can have, and the planets of a
+//! region a start can go on.
 
 use serde::{Deserialize, Serialize};
 use sgf_core::ops::{
-    OpError, PrecursorPlanet, PrecursorPlanetRefusal, PrecursorTaker, precursor_taken,
-    region_planets,
+    OpError, PrecursorPlanet, PrecursorPlanetRefusal, PrecursorTaker, holds_precursor,
+    precursor_taken, region_planets,
 };
 use sgf_core::session::Session;
 use ts_rs::TS;
@@ -14,34 +15,27 @@ use ts_rs::TS;
 use crate::GameData;
 use crate::precursor_intros::IntroError;
 
-/// One empire and the precursor it holds.
+/// One empire and the precursors it holds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EmpirePrecursor {
     pub country: u32,
-    pub held: HeldPrecursor,
+    /// Each precursor it holds, in definition order, empty for none; `None` when not read,
+    /// as a caller without game data answers.
+    pub held: Option<Vec<HeldPrecursor>>,
 }
 
-/// The precursor an empire holds, as the ops that give and take one judge it.
+/// A precursor an empire holds, as the op that takes one back judges it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum HeldPrecursor {
-    /// None: `AddPrecursor` would give it any precursor it can write.
-    None,
     /// `precursor`, given as its intro gives it, which `RemovePrecursor` would take back.
     Given { precursor: String },
     /// `precursor`, whose chain has gone on, so `RemovePrecursor` refuses it.
     Progressed { precursor: String },
-    /// A precursor its origin chose or an intro the ops cannot write gave it: `precursor`
-    /// where the install names which.
-    Other {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        precursor: Option<String>,
-    },
-    /// Not read: what a caller without game data answers.
-    Unread,
+    /// `precursor`, which its origin chose or an intro the ops cannot write gave it.
+    Other { precursor: String },
 }
 
 /// One precursor of the install, and why its intro cannot give an empire it, if it cannot.
@@ -58,6 +52,12 @@ pub struct PrecursorOffer {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub places: Option<PrecursorPlaces>,
+    /// Whether the game's catch-up events, which help one chain of an empire along when it
+    /// falls behind, name its intro's chain. Each runs once per empire, so of several such
+    /// precursors an empire holds only one gets that help.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub catch_up: bool,
 }
 
 /// What a precursor's start places on the planet its intro surveyed, as the replayed intro
@@ -164,15 +164,21 @@ impl GameData {
     /// Every precursor the install defines, in definition order, with why its intro cannot
     /// give an empire it, if it cannot.
     pub fn precursor_offers(&self) -> Vec<PrecursorOffer> {
+        let caught = self.catch_up_chains();
         self.precursor_views()
             .into_iter()
             .map(|view| {
                 let start = self.precursor_start(&view.key);
+                let catch_up = self.precursor_intro(&view.key).is_ok_and(|intro| {
+                    let chains = intro.start.event_chains.iter();
+                    chains.into_iter().any(|chain| caught.contains(chain))
+                });
                 PrecursorOffer {
                     refused: start.as_ref().err().map(PrecursorRefusal::from),
                     places: start
                         .ok()
                         .and_then(|start| PrecursorPlaces::of(&start.planet)),
+                    catch_up,
                     key: view.key,
                 }
             })
@@ -238,68 +244,38 @@ impl GameData {
             .collect()
     }
 
-    /// What save country `country` of `session` holds: a precursor `RemovePrecursor` would
-    /// take back or refuses as progressed, else the precursor whose mark `AddPrecursor`
-    /// refuses it for, else none.
+    /// What save country `country` of `session` holds of the install's precursors, in
+    /// definition order: each `RemovePrecursor` would take back or refuses as progressed, and
+    /// each other whose intro's marks it holds.
     pub fn empire_precursor(&self, session: &Session, country: u32) -> EmpirePrecursor {
+        let held = self.precursor_views().into_iter();
         EmpirePrecursor {
             country,
-            held: self.held_precursor(session, country),
+            held: Some(
+                held.filter_map(|view| self.held_precursor(session, country, view.key))
+                    .collect(),
+            ),
         }
     }
 
-    fn held_precursor(&self, session: &Session, country: u32) -> HeldPrecursor {
-        let offers = self.precursor_offers();
-        let writable = offers.iter().filter(|offer| offer.refused.is_none());
-        for offer in writable.clone() {
-            let Ok(remove) = self.remove_precursor(country, &offer.key) else {
-                continue;
-            };
-            let precursor = offer.key.clone();
+    fn held_precursor(
+        &self,
+        session: &Session,
+        country: u32,
+        precursor: String,
+    ) -> Option<HeldPrecursor> {
+        if let Ok(remove) = self.remove_precursor(country, &precursor) {
             match session.refusal(&remove) {
-                None => return HeldPrecursor::Given { precursor },
+                None => return Some(HeldPrecursor::Given { precursor }),
                 Some(OpError::PrecursorProgressed { .. }) => {
-                    return HeldPrecursor::Progressed { precursor };
+                    return Some(HeldPrecursor::Progressed { precursor });
                 }
                 Some(_) => {}
             }
         }
-        for offer in writable {
-            let Ok(add) = self.add_precursor(country, &offer.key) else {
-                continue;
-            };
-            match session.refusal(&add) {
-                Some(OpError::HasPrecursor { mark, .. }) => {
-                    return HeldPrecursor::Other {
-                        precursor: self.precursor_marked_by(mark.name()),
-                    };
-                }
-                // A precursor with no region here says nothing of the empire; the next may.
-                Some(OpError::NoPrecursorRegion(_)) => {}
-                _ => return HeldPrecursor::None,
-            }
-        }
-        HeldPrecursor::None
-    }
-
-    /// The precursor whose intro, origin choice or chain sets or begins `mark`.
-    fn precursor_marked_by(&self, mark: &str) -> Option<String> {
-        self.precursor_views()
-            .into_iter()
-            .map(|view| view.key)
-            .find(|key| {
-                self.precursor_intro(key).is_ok_and(|intro| {
-                    [
-                        &intro.start.country_flags,
-                        &intro.chosen_flags,
-                        &intro.progress_flags,
-                        &intro.start.event_chains,
-                        &intro.start.progress_chains,
-                    ]
-                    .iter()
-                    .any(|names| names.iter().any(|name| name == mark))
-                })
-            })
+        let marks = self.precursor_intro(&precursor).ok()?.into_start();
+        let held = holds_precursor(session, country, &marks).ok()?;
+        held.then_some(HeldPrecursor::Other { precursor })
     }
 }
 

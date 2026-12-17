@@ -28,7 +28,6 @@ import type { PlanetClassRule } from "./PlanetClassRule";
 import type { PlanetFlag } from "./PlanetFlag";
 import type { PlanetLook } from "./PlanetLook";
 import type { PrecursorMarked } from "./PrecursorMarked";
-import type { PrecursorMarks } from "./PrecursorMarks";
 import type { PrecursorRemoved } from "./PrecursorRemoved";
 import type { PrecursorStart } from "./PrecursorStart";
 import type { RingFlags } from "./RingFlags";
@@ -82,7 +81,7 @@ value?: FlagValue, } | { "type": "RemoveFlag", holder: FlagHolder, name: string,
  * The precursor's name, for the description only; without it the description names
  * `precursor`.
  */
-name?: string, body?: number, start: PrecursorStart, held: PrecursorMarks, 
+name?: string, body?: number, start: PrecursorStart, 
 /**
  * What is written in place of the start, each flag with its value and each record
  * as its text, in the places they stood; filled only by the inverse of
@@ -93,7 +92,7 @@ restore?: PrecursorRemoved, } | { "type": "RemovePrecursor", country: number, pr
 /**
  * The precursor's name, for the description only.
  */
-name?: string, body?: number, start: PrecursorStart, held: PrecursorMarks, 
+name?: string, body?: number, start: PrecursorStart, 
 /**
  * What the add set that the planet and the country lacked, which this puts back as
  * it was; filled only by the inverse of [`Op::AddPrecursor`]. Without it,
