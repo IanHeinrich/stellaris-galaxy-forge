@@ -339,7 +339,9 @@ for planets or deposits.
   the game. That has not been tried in game.
 - A body's own orbit line comes from its planet class: `orbit_lines = no`
   turns it off, as on a habitat, a ring world segment, a Cybrex world and
-  the shielded classes. A line that stands apart from every body is an
+  the shielded classes. A star class draws none either, though none says
+  so: an off-centre star such as Alpha Centauri B shows no line in game
+  (4.6.2), and Stewart's Resolve gives its stars independent lines. A line that stands apart from every body is an
   entry of the top-level `orbital_line` table, which keeps no
   `last_created_*` counter. Ids run from 0 in the order the lines were
   made:

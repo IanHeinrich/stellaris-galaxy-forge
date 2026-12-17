@@ -1,7 +1,7 @@
 ### Added
 
-- An empire can have more than one precursor. The empire's page lists each
-  one, and Add precursor gives it another.
-  - With two or more of Vultaum, Yuht, First League, Irassian and Cybrex,
-    the game's catch-up help reaches only one of them, and the page says
-    so.
+- An empire can have more than one precursor. Its page in the Inspector
+  lists each one, and the Add field gives it another.
+  - The game helps only one of Vultaum, Yuht, First League, Irassian and
+    Cybrex along when its chain stalls. The page names the ones this
+    affects.

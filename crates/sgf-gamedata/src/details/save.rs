@@ -17,8 +17,8 @@ impl GameData {
         }
     }
 
-    /// Whether a body of `class` has a line along its orbit: every class but one the install
-    /// defines with `orbit_lines = no`.
+    /// Whether a body of `class` has a line along its orbit: every class but a star and one
+    /// the install defines with `orbit_lines = no`.
     pub fn own_orbit_line(&self, class: &str) -> bool {
         self.planet_classes.get(class).is_none_or(|c| c.orbit_lines)
     }

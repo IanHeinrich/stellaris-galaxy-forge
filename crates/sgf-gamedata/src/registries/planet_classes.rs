@@ -56,7 +56,8 @@ pub struct PlanetClassDef {
     /// Whether a random draw may make it a moon; `can_be_moon = no` says it may not.
     pub can_be_moon: bool,
     /// Whether the game draws a line along a body's orbit; `orbit_lines = no` says it does
-    /// not, as for a habitat or a ring world segment.
+    /// not, as for a habitat or a ring world segment. A star draws none whatever it says,
+    /// which is why Stewart's Resolve gives its stars independent lines.
     pub orbit_lines: bool,
     pub climate: Option<String>,
     /// The weight a random planet draws this class with; `0` when the definition omits it.
@@ -201,7 +202,7 @@ impl FromDef for PlanetClassDef {
             district_set: def.scalar("district_set").map(str::to_owned),
             star_gfx: def.scalar("star_gfx") != Some("no"),
             can_be_moon: def.scalar("can_be_moon") != Some("no"),
-            orbit_lines: def.scalar("orbit_lines") != Some("no"),
+            orbit_lines: !def.flag("star") && def.scalar("orbit_lines") != Some("no"),
             climate: def.scalar("climate").map(str::to_owned),
             spawn_odds: def.number("spawn_odds").unwrap_or(0.0),
             distance_from_sun: distance("min_distance_from_sun")

@@ -69,9 +69,9 @@ while it has a ring, so you can take the ring off.
 
 ## Show an orbit line
 
-Most bodies show a line along their orbit, as in the game. Habitats,
-ring world segments and a few other classes have no line of their own,
-so their orbits look empty.
+Most planets and moons show a line along their orbit, as in the game.
+Stars, habitats, ring world segments and a few other classes have no
+line of their own, so their orbits look empty.
 
 A save can also hold a line at an orbit on its own. That line stays
 when the body changes class, such as a gas giant ignited into a star,
