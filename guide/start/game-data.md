@@ -14,17 +14,17 @@ data each time it starts, unless you turn off Load at start.
 
 The first time you start Galaxy Forge, a "Before you start" card asks
 about game data. Leave "Load Stellaris game data" ticked and click
-Continue. Galaxy Forge finds a Steam install automatically. Loading
-takes a few seconds at each start.
+Continue. Galaxy Forge finds a Steam install by itself. Loading takes a
+few seconds at each start.
 
 If you installed Stellaris somewhere else, click "Change install…" and
 pick the Stellaris folder.
 
 ## Point it at Stellaris
 
-When Galaxy Forge can't find the game, the card says "Stellaris was not
-found". Click "Locate Stellaris…" and pick the folder the game is in,
-such as `steamapps\common\Stellaris` in your Steam library.
+If the card says "Stellaris was not found", click "Locate Stellaris…"
+and pick the folder the game is in, such as
+`steamapps\common\Stellaris` in your Steam library.
 
 Once a file is open, "Locate Stellaris…" is in the Game data panel too.
 
@@ -37,18 +37,18 @@ to another drive, and set the new place in the game's launcher settings,
 Galaxy Forge finds it there. The card and the Game data panel then say
 "from the game's launcher settings" after the folder.
 
-When the Mods and saves row says "no mods found", click "Locate mods
-and saves folder…" and pick the folder that holds your `mod` folder,
-`dlc_load.json` or `save games` folder. Picking the `mod` folder itself
-works too. Galaxy Forge remembers it, and
-the Open screen lists the saves in it. "Use the default folder" goes
-back to the folder Galaxy Forge finds by itself.
+If the Mods and saves row says "no mods found", click "Locate mods and
+saves folder…". Pick the folder that holds your `mod` folder,
+`dlc_load.json` or `save games` folder, or the `mod` folder itself.
+Galaxy Forge remembers it, and the Open screen lists the saves in it.
+To go back to the folder Galaxy Forge finds by itself, click "Use the
+default folder".
 
 ## Check what it loaded
 
-The Game data button is at the right end of the status bar. It shows the
-game version and how many mods it loaded, such as "Game data v4.5.1 · 0
-mods". Click it to open the panel.
+Click the Game data button, at the right end of the status bar, to open
+the panel. The button shows the game version and how many mods Galaxy
+Forge loaded, such as "Game data v4.5.1 · 0 mods".
 
 ![The Game data panel with the install folder, a chosen mods and saves folder, mods, Load at start, Reload, Unload, Locate Stellaris, Locate mods and saves folder and Use the default folder](../images/start/game-data-panel.png)
 
@@ -78,9 +78,9 @@ Click Resume to start watching again.
 ## Work without game data
 
 You can edit without game data. The button then says "Game data off", or
-"Game data unavailable" when it couldn't read the install. The map shows
-plain stars and generated names. "Load now", in the panel or under the
-Open screen's list, reads game data straight away.
+"Game data unavailable" when Galaxy Forge couldn't read the install. The
+map shows plain stars and generated names. To read game data straight
+away, click "Load now" in the panel or under the Open screen's list.
 
 You need game data for:
 

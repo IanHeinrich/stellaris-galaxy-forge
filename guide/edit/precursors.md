@@ -5,8 +5,8 @@ aliases: [choose precursor, change precursor, precursor chain, vultaum, yuht, fi
 ---
 # Precursors <Badge type="tip" text="Save" />
 
-You can choose which precursor your empire follows before it has found
-one, and see and move where each precursor's region lies.
+Choose which precursor your empire follows before it has found one. You
+can also see and move each precursor's region.
 
 ## Choose or change your empire's precursor
 
@@ -56,8 +56,8 @@ precursor this way.
 
 ### When the precursor can't be changed
 
-Once the chain has gone on, the field becomes a locked row. Galaxy Forge
-only changes a precursor whose chain hasn't moved past its first event.
+Galaxy Forge changes a precursor only while its chain hasn't moved past
+its first event. After that, the field becomes a locked row.
 
 A precursor that came from the empire's origin, such as Lost Makers, or
 from an event Galaxy Forge can't undo, shows as plain text with the reason

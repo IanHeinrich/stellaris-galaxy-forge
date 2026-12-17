@@ -5,10 +5,10 @@ aliases: [prepare, presets, keep everything, keep the galaxy, keep the layout, r
 ---
 # Prepare for a new game <Badge type="info" text="Scenario" />
 
-A save opened as a scenario keeps most of what the old game placed, such
-as old capitals, origin systems, the systems events made and leviathans.
-Prepare for a new game sets what the new game takes from the map, row by
-row or from a preset.
+Prepare for a new game sets what a new game takes from a scenario. Choose
+row by row or start from a preset. A save opened as
+a scenario keeps most of what the old game placed, such as old capitals,
+origin systems, the systems events made and leviathans.
 
 ## What a save keeps as a scenario
 
@@ -32,13 +32,15 @@ before you click Export.
 
 ## Open Prepare for a new game
 
+On any scenario, use File → "Prepare for a new game…", or select nothing
+and open the section on the Galaxy page. It needs game data from your
+Stellaris install to sort the systems into rows.
+
 After "Open as scenario", the Galaxy page opens this section on its own.
-The Apply button stays in view at the bottom. Click "Not now" to see the
-whole Galaxy page instead. When your choices change nothing, the button
-reads "Close" and does the same. On any scenario, use File → "Prepare for a
-new game…", or select nothing and open the section on the Galaxy page.
-It needs game data from your Stellaris install to sort the systems into
-rows.
+The Apply button stays in view at the bottom. To see the whole Galaxy
+page instead, click "Not now". When your choices change nothing, a
+"Close" button takes the place of "Not now" and Apply, and does the
+same as "Not now".
 
 While the section is open, the map shows the galaxy as your choices would
 leave it.
@@ -91,25 +93,25 @@ in the new game:
 The same tags show in each row's list. Under a row you've changed, one
 line says what that choice does.
 
-A custom map gets no fallen empires without Paint a Galaxy, so on a
-plain scenario the Fallen empires row can't be changed.
+On a plain scenario the Fallen empires row can't be changed, because a
+custom map gets no fallen empires without Paint a Galaxy.
 
-New random positions and New random zones are drawn by Galaxy Forge. The
-map rings each new starting position and each new fallen empire zone,
+Galaxy Forge draws New random positions and New random zones. The map
+rings each new starting position and each new fallen empire zone,
 and a legend at its bottom left counts them. Click Reroll to draw them
 again.
 
 ## Keep leviathans, marauders and L-Gates away from starting positions
 
-In a random galaxy the game keeps these threats away from empires. On a
-custom map it doesn't, so a leviathan, a marauder clan or the L-Gate can
-spawn right next to a starting position.
+This box is ticked by default. It turns every system the game would roll
+within 2 hyperlane jumps of a starting position into a normal system.
+Systems with an initializer that you keep are left as they are. The
+line under the box counts the systems it changes. Hover over the box to
+highlight them on the map.
 
-This box is ticked by default. Every system the game would roll within
-2 hyperlane jumps of a starting position becomes a normal system
-instead. Systems with an initializer that you keep are left as they
-are. The line under the box counts the systems it changes. Hover over
-the box to highlight them on the map.
+Without it, a leviathan, a marauder clan or the L-Gate can spawn right
+next to a starting position. In a random galaxy the game keeps these
+threats away from empires, but on a custom map it doesn't.
 
 ## Apply your choices
 

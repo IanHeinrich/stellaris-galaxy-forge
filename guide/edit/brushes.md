@@ -13,7 +13,7 @@ resize it too.
 ## Connect and cut lanes with a brush
 
 The Connect lanes (<kbd>C</kbd>) and Cut lanes (<kbd>X</kbd>) brushes
-add and cut hyperlanes under the brush. Holding <kbd>Alt</kbd> swaps the
+add and cut hyperlanes under the brush. Hold <kbd>Alt</kbd> to swap the
 two. The Connect brush has a Lane density option. The left end lays the
 fewest lanes, and the new lanes form no loops of their own. At the right
 end, each system links to every neighbour. Generate lanes like the game is
@@ -25,8 +25,8 @@ single lanes, as the game does. Untick it for an even spread of lanes.
 ## Paint and erase systems <Badge type="info" text="Scenario" />
 
 Paint systems (<kbd>B</kbd>) scatters new systems under the brush and
-joins them with lanes. Erase systems (<kbd>E</kbd>) removes them.
-Holding <kbd>Alt</kbd> swaps the two.
+joins them with lanes. Erase systems (<kbd>E</kbd>) removes them. Hold
+<kbd>Alt</kbd> to swap the two.
 
 Paint has these options:
 
@@ -70,8 +70,8 @@ The Height brush (<kbd>H</kbd>) is on the
 
 Spread systems (<kbd>R</kbd>) moves the systems under the brush towards
 even spacing. Drag it over a clump to spread the systems out, or over a
-hole to close it up. It adds and removes nothing. Hold the brush still to
-keep spreading. Holding <kbd>Alt</kbd> turns it into Gather, which pulls
+hole to close it up. Hold the brush still to keep spreading. It adds and
+removes nothing. Hold <kbd>Alt</kbd> to turn it into Gather, which pulls
 the systems under the brush towards its centre.
 
 Spread has these options:
@@ -83,20 +83,23 @@ Spread has these options:
   keep them in place. With no game data loaded, the brush can't tell
   which systems are points of interest, so only the others stay.
 
-Lanes stay, and their lengths follow the systems. A move that would make
-two lanes cross stops short, and the brush moves no system further out
-than a new system can be added: half again the galaxy's radius in a save,
-or half again past the map's square in a scenario. In a save, the brush stops a system short rather than
-bring it closer than 10 units to another, the gap the game keeps between
-systems it places. Two systems already closer than that can still move
-apart. Under symmetry, each system's copies move with it, and a system on
-a mirror line or at the centre of a rotation stays on it. Each stroke is
-one undo step.
+Lanes stay, and their lengths follow the systems. The brush stops a
+system short:
+
+- where the move would make two lanes cross
+- where a new system couldn't be added: past half again the galaxy's
+  radius in a save, or half again past the map's square in a scenario
+- in a save, 10 units from another system, the gap the game keeps between
+  systems it places. Two systems already closer than that can still move
+  apart.
+
+Under symmetry, each system's copies move with it, and a system on a
+mirror line or at the centre of a rotation stays on it.
 
 ## Paint flags onto systems <Badge type="tip" text="Save" />
 
 The Flag brush (<kbd>G</kbd>) adds a system flag to every system it
-sweeps. Holding <kbd>Alt</kbd> removes the flag instead.
+sweeps. Hold <kbd>Alt</kbd> to remove the flag instead.
 
 Its Flag option starts with the precursor regions of the open save, one
 swatch per precursor. Click a swatch to paint that precursor's region.

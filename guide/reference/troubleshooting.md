@@ -14,10 +14,7 @@ Stellaris. See [Steam Cloud](../safety/steam-cloud.md).
 
 ## Save says the file changed on disk
 
-The file has changed on disk since you opened or last saved it, often
-because Stellaris saved over it. You see this after choosing "Keep my
-changes" when the file changed, or when Galaxy Forge couldn't tell, as
-can happen on a network drive. The dialog offers three choices:
+Pick one of the dialog's three choices:
 
 - "Save As…" saves your edits to another file and leaves the game's
   version alone.
@@ -25,38 +22,44 @@ can happen on a network drive. The dialog offers three choices:
   as a backup.
 - "Cancel" writes nothing.
 
+The file has changed on disk since you opened or last saved it, often
+because Stellaris saved over it. You see this after choosing "Keep my
+changes" when the file changed. You also see it when Galaxy Forge
+couldn't tell whether the file changed, as can happen on a network
+drive.
+
 ## Open warns that Paint a Galaxy isn't enabled
 
 ![The Open dialog warning that the Paint a Galaxy mod is installed but not enabled](../images/scenario/paint-mod-not-enabled.png)
 
-The scenario is for the Paint a Galaxy mod, and the mod isn't in your
-playset. Continue opens the file anyway. Before you play the map, turn
-the mod on in your playset in the launcher. If the mod isn't installed,
-subscribe to it on the Workshop first. See
+Before you play the map, turn the mod on in your playset in the
+launcher. If the mod isn't installed, subscribe to it on the Workshop
+first. Continue opens the file anyway. The warning means the scenario is
+for the Paint a Galaxy mod, and the mod isn't in your playset. See
 [Export and play](../scenario/play.md#play-a-paint-a-galaxy-map).
 
 ## Open warns that a scenario isn't for Paint a Galaxy
 
 ![The Open dialog for a plain scenario, with the For the Paint a Galaxy mod checkbox ticked](../images/scenario/plain-scenario-warning.png)
 
-Open shows this warning when the scenario was written without Paint a
-Galaxy. Keep "For the Paint a Galaxy mod" ticked to edit it for the
-mod, which most maps need. Untick
-it only for a map that belongs to a mod of your own. "Don't warn me
-again" stops the question. "Warn on plain scenarios" in the Help menu
-turns it back on. See [Paint a Galaxy](../scenario/paint-a-galaxy.md).
+Keep "For the Paint a Galaxy mod" ticked to edit the scenario for the
+mod, which most maps need. Untick it only for a map that belongs to a
+mod of your own. Open shows this warning when the scenario was written
+without Paint a Galaxy. "Don't warn me again" stops the question. "Warn
+on plain scenarios" in the Help menu turns it back on. See [Paint a Galaxy](../scenario/paint-a-galaxy.md).
 
 ## Stars look plain and names look wrong
 
-Galaxy Forge hasn't read your Stellaris install. The Game data button in
-the status bar says "Game data off" or "Game data unavailable". Click
-it, then "Load now", or "Locate Stellaris…" to pick the game's folder.
+Click the Game data button in the status bar, then "Load now", or
+"Locate Stellaris…" to pick the game's folder. Galaxy Forge hasn't read
+your Stellaris install. The button says "Game data off" or "Game data
+unavailable".
 See [Game data and mods](../start/game-data.md).
 
 ## Put the original save back
 
-Galaxy Forge keeps the file it replaces as a backup each time it saves.
-See
+Each time Galaxy Forge saves, it keeps the file it replaces as a
+backup. See
 [Restore the original](../safety/saving.md#restore-the-original).
 
 ## The Issues tab warns about something

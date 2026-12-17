@@ -10,15 +10,15 @@ them to add new planets, in the same save or another one.
 
 ## Move planets to another system
 
-In a save, you can move planets and moons to another system. Click a
-planet in the system view, then <kbd>Ctrl</kbd>- or <kbd>Shift</kbd>-click
-more to add them. Right-click one of them and select Cut, or press
-<kbd>Ctrl</kbd>+<kbd>X</kbd>. The planets stay where they are for now.
-They are dimmed with a dashed outline, and a bar at the top of the map
-says what you're moving. Press <kbd>Esc</kbd> to cancel.
+In a save, click a planet in the system view, then
+<kbd>Ctrl</kbd>- or <kbd>Shift</kbd>-click more to add them. Right-click
+one of them and select Cut, or press <kbd>Ctrl</kbd>+<kbd>X</kbd>. The
+planets stay where they are for now, dimmed with a dashed outline. A bar
+at the top of the map says what you're moving. Press <kbd>Esc</kbd> to
+cancel.
 
-You can move a colony or a station into another empire's system. The
-game then gives it to that empire. A station changes owner when the save
+If you move a colony or a station into another empire's system, the
+game gives it to that empire. A station changes owner when the save
 loads. A colony changes owner about a month later, through an event. The
 Paste item warns you when this will happen. A colony moved into space no
 one owns stays yours.
@@ -36,10 +36,10 @@ move is one edit, so one undo puts it all back.
 - A planet takes its own mining or research station with it. Other
   fleets stay where they are, even if they're parked at the planet.
 - Planets keep their names, so Meissa II can end up in Gilprim.
-- Stars, planets with a megastructure, such as a habitat or an Arc
-  Furnace, and occupied planets can't be moved.
-- Ring world sections can't be cut or copied. Their menu has no Cut or
-  Copy. A ring world can only be deleted whole: see
+- You can't move stars, occupied planets or planets with a
+  megastructure, such as a habitat or an Arc Furnace.
+- Ring world sections have no Cut or Copy in their menu. A ring world
+  can only be deleted whole: see
   [Delete a ring world](megastructures.md#delete-a-ring-world).
 
 To move a single planet, you can also use the System field on its page.
@@ -48,9 +48,8 @@ first.
 
 ## Copy planets
 
-In a save, you can copy planets and paste them as new ones. Select
-planets in the system view, right-click one of them and select Copy, or
-press <kbd>Ctrl</kbd>+<kbd>C</kbd>. A bar at the top of the map says
+In a save, select planets in the system view, right-click one of them
+and select Copy, or press <kbd>Ctrl</kbd>+<kbd>C</kbd>. A bar at the top of the map says
 what you copied. Press <kbd>Esc</kbd> to clear it.
 
 Paste a copy the same way as a move: select Paste from the right-click
@@ -69,4 +68,4 @@ edit.
 - A pasted planet with a numbered name, such as Meissa II, takes the
   next number in its new system.
 - Stars, ring world sections and planets with a megastructure can't be
-  copied, and saves from before Stellaris 4.0 can't take a copy.
+  copied. Saves from before Stellaris 4.0 can't take a copy.

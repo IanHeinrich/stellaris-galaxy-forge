@@ -14,5 +14,5 @@ Star type and Size there.
 
 ## Change the star class of several systems
 
-With several systems selected, the Stars block under "Set for all" in the
-Inspector applies one star class to all of them.
+Select the systems, then pick a star class in the Stars block under "Set
+for all" in the Inspector. All of them get that class.
