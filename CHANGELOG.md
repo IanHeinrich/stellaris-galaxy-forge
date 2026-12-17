@@ -8,6 +8,33 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-17
+
+### Added
+
+- An empire can have more than one precursor. Its page in the Inspector
+  lists each one, and the Add field gives it another.
+  - The game helps only one of Vultaum, Yuht, First League, Irassian and
+    Cybrex along when its chain stalls. The page names the ones this
+    affects.
+- A megastructure's page has a Type field that changes it to another stage
+  or a related type, such as a Dyson Swarm into a Dyson Sphere.
+  - It keeps its owner and place, and needs the game data loaded.
+- A body in a save can keep an orbit line, so the line stays when the body
+  changes class or is deleted.
+  - Orbit lines in the system view now look as they do in the game, with
+    none on stars, habitats and ring world segments.
+
+### Changed
+
+- You can add a megastructure to a planet, moon or star that already has
+  one, or move one onto it. A body still takes only one orbital.
+
+### Fixed
+
+- Deleting an Arc Furnace from a planet that also has an orbital shows the
+  planet again.
+
 ## [0.29.0] - 2026-12-12
 
 ### Added
