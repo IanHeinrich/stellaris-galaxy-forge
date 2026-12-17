@@ -322,6 +322,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
 /// Written in a country's `events` once one of its event chains completes, which no sample
 /// save's has.
 pub(crate) const COMPLETED_EVENT_CHAIN: &str = "completed_event_chain";
+/// Written on a megastructure row while it is being upgraded, which no sample save's row is.
+pub(crate) const UPGRADE: &str = "upgrade";
 /// Written on a system while an empire claims it, which no sample save's system is.
 pub(crate) const CLAIMS: &str = "claims";
 /// Written on a system holding an astral rift, which no sample save's system holds.

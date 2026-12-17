@@ -81,6 +81,26 @@ impl<T: Stage> Registry<T> {
             .collect()
     }
 
+    /// `key` and every stage linked to it through `upgrade_from`, either way, each once, `key`
+    /// first: the stages of its build chain and of every chain built over or onto it. Empty
+    /// for a key the registry does not hold.
+    pub fn linked(&self, key: &str) -> Vec<&T> {
+        let Some(own) = self.get(key) else {
+            return Vec::new();
+        };
+        let links = joined(self.iter().flat_map(|stage| {
+            stage
+                .upgrade_from()
+                .iter()
+                .filter_map(|earlier| self.get(earlier))
+                .map(move |earlier| (stage.key(), earlier.key()))
+        }));
+        closure([own.key()], |at| linked(&links, at))
+            .into_iter()
+            .filter_map(|key| self.get(key))
+            .collect()
+    }
+
     /// The stages `key` is built over that the registry holds.
     fn earlier<'t>(&'t self, key: &str) -> impl Iterator<Item = &'t str> {
         self.get(key)

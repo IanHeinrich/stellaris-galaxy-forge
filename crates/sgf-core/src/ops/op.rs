@@ -1311,6 +1311,50 @@ pub enum Op {
         #[ts(optional, as = "Option<BodyMarks>")]
         marks: BodyMarks,
     },
+    /// A save `megastructures` row given type `kind` in place, as the game upgrades one: its
+    /// `type` is rewritten and its id, owner, point, body and `save_on_death` stay. Its `upgrade`
+    /// block goes, so an upgrade under way stops. What `from` says the old type's build left
+    /// goes, but for what `to` holds or another row leaves, as `marks` say, a type they hold
+    /// nothing of keeping every mark: each of its body flags, unless another row on the body
+    /// leaves it; each of its star flags, unless another row in the system does; each of its
+    /// owner's flags, unless another row of the owner does; each `timed_modifier` item of the
+    /// system and its bodies naming one of its modifiers, unless another row on that body, or
+    /// in the system for the system's, leaves it; and each owner variable it raises, lowered as
+    /// far as it stays at 0 or above. What `to` says the new type's build leaves is
+    /// then written: each flag the body, the system or the owner lacks, dated the save's date,
+    /// each modifier its entity lacks, as [`Op::AddMegastructure`] writes its construction, and
+    /// each owner variable raised. Deposits, the body's class and model, and what the new
+    /// type's build does to other bodies stay as they are. A row with no system, a ring world's
+    /// row, the type it has already, no `kinds`, `kinds` without the row's own type, a type
+    /// `kinds` does not hold, a type, flag, modifier or
+    /// variable that is not an identifier and a modifier on a body outside the system are
+    /// refused. The inverse is the same op with the old type, `from` holding what this one
+    /// wrote and `to` what it took off. Stellaris 4.x save documents only.
+    SetMegastructureType {
+        megastructure: u32,
+        kind: String,
+        /// The types the row may take: every stage of its type's build chain and of each chain
+        /// linked to it by `upgrade_from`, either way, its own included; filled from the install.
+        /// A list without the row's own type says the install does not define it.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<String>>")]
+        kinds: Vec<String>,
+        /// What the types of the rows on its body, in its system and of its owner leave; filled
+        /// from the install.
+        #[serde(default, skip_serializing_if = "BodyMarks::is_empty")]
+        #[ts(optional, as = "Option<BodyMarks>")]
+        marks: BodyMarks,
+        /// What the row's type leaves; filled from the install, and by the inverse with what the
+        /// change wrote.
+        #[serde(default, skip_serializing_if = "MegastructureLeaves::is_empty")]
+        #[ts(optional, as = "Option<MegastructureLeaves>")]
+        from: MegastructureLeaves,
+        /// What `kind` leaves; filled from the install, and by the inverse with what the change
+        /// took off.
+        #[serde(default, skip_serializing_if = "MegastructureLeaves::is_empty")]
+        #[ts(optional, as = "Option<MegastructureLeaves>")]
+        to: MegastructureLeaves,
+    },
     /// Each save system's `coordinate.visual_height`, how far above or below the galactic
     /// plane the map draws its star; `None` takes the key out. A system without one, as
     /// 3.x saves write them, gets it last in its `coordinate` block. A height that would be
@@ -1499,6 +1543,7 @@ impl Op {
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
             | Self::DeleteMegastructure { .. }
+            | Self::SetMegastructureType { .. }
             | Self::DeleteRingWorld { .. }
             | Self::AddRingWorld { .. } => OpReach::of(SAVE).details(Rebuild).whole_entries(),
             Self::RemoveRingWorld { .. } => OpReach::of(SAVE)

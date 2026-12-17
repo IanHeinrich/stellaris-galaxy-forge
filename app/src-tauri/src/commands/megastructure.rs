@@ -1,13 +1,13 @@
 //! Deleting a megastructure from the open save, with what the install says its dismantle
-//! takes back, and deleting a ring world whole, with the flags the install says each ring
-//! leaves.
+//! takes back, deleting a ring world whole, with the flags the install says each ring
+//! leaves, and the types a megastructure may change to.
 
 use sgf_core::ops::{BodyMarks, Op};
 use sgf_core::views::{EditResult, SgfError};
-use sgf_gamedata::construction::body_marks::with_body_marks;
+use sgf_gamedata::construction::body_marks::{type_choices, with_body_marks};
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::with_session;
+use super::{with_open, with_session};
 use crate::state::GameDataState;
 
 /// Delete megastructure row `megastructure` of the open save as one `DeleteMegastructure`,
@@ -61,6 +61,23 @@ pub async fn delete_ring_world<R: Runtime>(
             rings,
         })?;
         Ok(session.edit_result(result))
+    })
+    .await
+}
+
+/// The types megastructure row `megastructure` of the open save may change to, its own
+/// included: every stage of its type's build chain and of the chains linked to it. Empty
+/// without game data, in a document that is not a save, or for a row the save does not hold.
+#[tauri::command]
+pub async fn get_megastructure_type_choices<R: Runtime>(
+    app: AppHandle<R>,
+    megastructure: u32,
+) -> Result<Vec<String>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(gd
+            .map(|gd| type_choices(&gd, session, megastructure))
+            .unwrap_or_default())
     })
     .await
 }

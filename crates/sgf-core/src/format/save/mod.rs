@@ -33,7 +33,8 @@ use crate::format::save::write::{
     event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
     move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
     precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
-    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
+    set_megastructure_type, spawned_planet, star_class, swap_system, system_height, wormhole,
+    wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -443,6 +444,22 @@ impl Format for Save {
                 at,
                 marks,
             } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
+            Op::SetMegastructureType {
+                megastructure,
+                kind,
+                kinds,
+                marks,
+                from,
+                to,
+            } => set_megastructure_type::plan_set_type(
+                plan,
+                s,
+                *megastructure,
+                kind,
+                kinds,
+                marks,
+                (from, to),
+            ),
             Op::Batch { .. } => Err(OpError::NestedBatch),
             _ => Err(OpError::Unsupported {
                 op: op.name(),

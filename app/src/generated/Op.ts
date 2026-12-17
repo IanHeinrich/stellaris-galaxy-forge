@@ -13,6 +13,7 @@ import type { LineCoordinate } from "./LineCoordinate";
 import type { MapColorPair } from "./MapColorPair";
 import type { MegastructureConstruction } from "./MegastructureConstruction";
 import type { MegastructureDismantle } from "./MegastructureDismantle";
+import type { MegastructureLeaves } from "./MegastructureLeaves";
 import type { MegastructurePlace } from "./MegastructurePlace";
 import type { NebulaFootprint } from "./NebulaFootprint";
 import type { NewBody } from "./NewBody";
@@ -121,4 +122,25 @@ body_flags?: Array<string>, } | { "type": "MoveMegastructure", megastructure: nu
  * What the types of the rows on its old and new body leave there; filled from the
  * install.
  */
-marks?: BodyMarks, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: string, ops: Array<Op>, };
+marks?: BodyMarks, } | { "type": "SetMegastructureType", megastructure: number, kind: string, 
+/**
+ * The types the row may take: every stage of its type's build chain and of each chain
+ * linked to it by `upgrade_from`, either way, its own included; filled from the install.
+ * A list without the row's own type says the install does not define it.
+ */
+kinds?: Array<string>, 
+/**
+ * What the types of the rows on its body, in its system and of its owner leave; filled
+ * from the install.
+ */
+marks?: BodyMarks, 
+/**
+ * What the row's type leaves; filled from the install, and by the inverse with what the
+ * change wrote.
+ */
+from?: MegastructureLeaves, 
+/**
+ * What `kind` leaves; filled from the install, and by the inverse with what the change
+ * took off.
+ */
+to?: MegastructureLeaves, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: string, ops: Array<Op>, };

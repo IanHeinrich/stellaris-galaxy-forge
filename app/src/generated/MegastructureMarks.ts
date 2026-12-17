@@ -12,4 +12,16 @@ flags: Array<string>,
  * Its build chain gives the body the model
  * [`FURNACE_ENTITY`](crate::ops::rules::FURNACE_ENTITY).
  */
-furnace_model: boolean, };
+furnace_model: boolean, 
+/**
+ * The star flags its build chain leaves on its system, `conduit_excluded`.
+ */
+system_flags?: Array<string>, 
+/**
+ * The flags its build chain leaves on its owner, `built_dyson_sphere_swarm`.
+ */
+country_flags?: Array<string>, 
+/**
+ * The timed modifiers its build chain leaves on its body or system, `dyson_swarm_3_mod`.
+ */
+modifiers?: Array<string>, };

@@ -123,6 +123,21 @@ pub(crate) fn typed_rows_on(doc: &Document, body: u32) -> Result<Vec<(u32, Strin
         .collect())
 }
 
+/// The live rows whose system and owner, as `coordinate.origin` and `owner` name them, `keep`
+/// picks, each with its `type`, in table order.
+pub(crate) fn typed_rows_where(
+    doc: &Document,
+    keep: impl Fn(Option<u32>, Option<u32>) -> bool,
+) -> Result<Vec<(u32, String)>, OpError> {
+    Ok(rows(doc, MEGASTRUCTURES)?
+        .iter()
+        .filter_map(|row| {
+            let facts = megastructure::read(&row.node, row.src);
+            keep(facts.origin, facts.owner).then_some((row.id, facts.kind))
+        })
+        .collect())
+}
+
 /// The live row on body `body` besides those in `going` that a 4.5 body's `megastructure` key
 /// names when its row goes, taken as the newest: the last added since the file was opened,
 /// else the one with the highest id. Slots are reused and an upgrade keeps its id, so the id is

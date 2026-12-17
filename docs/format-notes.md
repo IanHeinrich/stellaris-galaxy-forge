@@ -779,6 +779,20 @@ for planets or deposits.
 - An upgrade in progress sits on the row:
   `upgrade={ upgrade_to="dyson_swarm_2" progress=461 halted=0
   indefinitely_halted=no }`.
+- The game upgrades a row in place: between two autosaves a row kept its
+  id, `owner`, `coordinate`, `planet` and `save_on_death`, its `type` went
+  from `dyson_swarm_1` to `dyson_swarm_2`, and its `upgrade` block moved on.
+  Chains link across types: `dyson_sphere_2` has `upgrade_from = {
+  dyson_sphere_1 dyson_swarm_3 }`. What a type's build leaves sits outside
+  the row: planet flags on its body (`has_megastructure`), star flags on
+  its system (`conduit_excluded`, `dyson_sphere_built`), flags on its owner
+  (`built_dyson_sphere`, `built_dyson_sphere_swarm`), a permanent
+  `timed_modifier` item on its body (`dyson_swarm_3_mod`) and owner
+  variables (`dyson_swarm_counter`, raised when the swarm's build starts).
+  The editor's type change takes the old type's off and writes the new
+  type's, and drops the `upgrade` block. Whether the game keeps a stale
+  `upgrade` block is not yet known. Effects on other bodies, such as
+  `dyson_sphere_5` freezing the system's planets, are not replayed.
 - A new structure under construction has no row. The build is the
   construction ship's order in `fleet`:
   `current_order={ build_megastructure_fleet_order={ type="hyper_relay"

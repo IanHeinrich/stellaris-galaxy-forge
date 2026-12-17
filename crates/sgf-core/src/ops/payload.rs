@@ -694,11 +694,24 @@ pub struct MegastructureMarks {
     /// Its build chain gives the body the model
     /// [`FURNACE_ENTITY`](crate::ops::rules::FURNACE_ENTITY).
     pub furnace_model: bool,
+    /// The star flags its build chain leaves on its system, `conduit_excluded`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub system_flags: Vec<String>,
+    /// The flags its build chain leaves on its owner, `built_dyson_sphere_swarm`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub country_flags: Vec<String>,
+    /// The timed modifiers its build chain leaves on its body or system, `dyson_swarm_3_mod`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub modifiers: Vec<String>,
 }
 
 /// What each megastructure type an op meets leaves on its body, by type, read from the
 /// install: what [`Op::DeleteMegastructure`] and [`Op::MoveMegastructure`] take off a body other
-/// rows share, or carry onto one. A type it does not hold is unknown, and the op keeps every
+/// rows share, or carry onto one, and what [`Op::SetMegastructureType`] keeps for the rows that
+/// share its body, its system or its owner. A type it does not hold is unknown, and the op keeps every
 /// mark on a shared body for it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -712,6 +725,39 @@ impl BodyMarks {
     /// What a row of type `kind` leaves; `None` for a type this holds nothing of.
     pub fn of(&self, kind: &str) -> Option<&MegastructureMarks> {
         self.0.get(kind)
+    }
+}
+
+/// What a megastructure type's build leaves beyond its row, read from the install: what
+/// [`Op::SetMegastructureType`] takes off for the row's old type and writes for its new one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MegastructureLeaves {
+    /// The planet flags of the body it stands at, `has_megastructure`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub body_flags: Vec<String>,
+    /// The star flags of its system, `conduit_excluded`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub system_flags: Vec<String>,
+    /// The flags of its owner, `built_dyson_sphere`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub country_flags: Vec<String>,
+    /// The timed modifiers on its system and the system's bodies, `dyson_swarm_3_mod`, and the
+    /// owner variables it raises, `dyson_swarm_counter`.
+    #[serde(default, skip_serializing_if = "MegastructureConstruction::is_empty")]
+    #[ts(optional, as = "Option<MegastructureConstruction>")]
+    pub construction: MegastructureConstruction,
+}
+
+impl MegastructureLeaves {
+    pub fn is_empty(&self) -> bool {
+        self.body_flags.is_empty()
+            && self.system_flags.is_empty()
+            && self.country_flags.is_empty()
+            && self.construction.is_empty()
     }
 }
 

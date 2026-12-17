@@ -63,6 +63,7 @@ pub(crate) mod rename_planet;
 pub(crate) mod rename_system;
 pub(crate) mod replace_system;
 pub(crate) mod restore;
+pub(crate) mod set_megastructure_type;
 pub(crate) mod shared;
 pub(crate) mod spawned_planet;
 pub(crate) mod star_class;

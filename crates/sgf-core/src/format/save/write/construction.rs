@@ -184,6 +184,41 @@ pub(crate) fn write_modifiers(
     Ok(())
 }
 
+/// `construction` without the modifiers whose entity has them already, or whose body has left
+/// `system`.
+pub(crate) fn unheld(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    construction: &MegastructureConstruction,
+) -> Result<MegastructureConstruction, OpError> {
+    let mut wanted = Vec::new();
+    for (host, items) in by_host(construction) {
+        if let ModifierHost::Body { body } = host
+            && !still_in(s, system, body)?
+        {
+            continue;
+        }
+        let held = held_modifiers(host_edit(plan, s, system, host)?)?;
+        wanted.extend(
+            items
+                .into_iter()
+                .filter(|item| !held.contains(&item.timed.modifier))
+                .cloned(),
+        );
+    }
+    wanted.sort_by_key(|item| {
+        construction
+            .modifiers
+            .iter()
+            .position(|listed| listed == item)
+    });
+    Ok(MegastructureConstruction {
+        modifiers: wanted,
+        ..construction.clone()
+    })
+}
+
 /// Write `construction`'s deposits and raise its variables on `owner`.
 pub(crate) fn write_rest(
     plan: &mut Plan,
