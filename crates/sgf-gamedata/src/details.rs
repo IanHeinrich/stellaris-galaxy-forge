@@ -171,6 +171,7 @@ impl GameData {
             belts: init.asteroid_belts.iter().filter_map(belt).collect(),
             inner_radius: None,
             wormholes: Vec::new(),
+            orbit_lines: Vec::new(),
             spawn: Some(spawn),
         })
     }
@@ -719,6 +720,9 @@ impl GameData {
             parent: expanded.parent.map(planet_id),
             layout: Some(layout),
             ring: self.ring(body, expanded.moon),
+            // A scenario lists no lines of its own: the initializer's line is drawn as the body's.
+            own_line: body.orbital_line || self.own_orbit_line(&class),
+            kept_line: None,
             star_class: self.drawn_star_class(&class, system),
             drawn: self.drawn(&class),
             permanent_modifiers: None,

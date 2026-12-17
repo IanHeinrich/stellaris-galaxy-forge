@@ -1,0 +1,40 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added an orbit line at orbit 50 to Sol #217
+touched: [217]
+inverse: RemoveOrbitalLine { system: 217, line: 0 }
+… and 3 other issues
+
+--- gamestate
++++ gamestate
+@@ -44201,6 +44201,10 @@
+ 		planet=21
+ 		planet=22
+ 		planet=23
++		orbital_line=
++		{
++			0 
++		}
+ 		star_class="sc_g"
+ 		hyperlane=
+ 		{
+@@ -1544724,6 +1544728,17 @@
+ }
+ orbital_line=
+ {
++	0=
++	{
++		orbit=50
++		moon_of=4294967295
++		coordinate=
++		{
++			x=0
++			y=0
++			origin=4294967295
++		}
++	}
+ }
+ last_created_ambient_object=33555493
+ last_diplo_action_id=13

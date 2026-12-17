@@ -18,8 +18,8 @@
 //! or one for the id the slot held before the add took it. The game leaves no slot missing
 //! below the highest, so only the end of a table shrinks: from the last appended entry
 //! back, each freed entry, and each tombstone an earlier removal left, is deleted until a
-//! live one stands, and every other freed entry becomes a tombstone. The ambient table
-//! has no generations, so there a tombstone keeps the id its entry had.
+//! live one stands, and every other freed entry becomes a tombstone. The ambient and orbit
+//! line tables have no generations, so there a tombstone keeps the id its entry had.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -297,6 +297,17 @@ impl SlotTable {
         Self::read(doc, Table::AmbientObject, section.value, entities).ok_or_else(missing)
     }
 
+    /// The top-level `orbital_line` table, which a 3.4 save lacks.
+    pub fn orbital_lines(doc: &Document) -> Result<Self, OpError> {
+        let missing = || OpError::MissingKey(keys::ORBITAL_LINE);
+        let section = doc
+            .index()
+            .section(keys::ORBITAL_LINE)
+            .ok_or_else(missing)?;
+        let entities = doc.index().entities(keys::ORBITAL_LINE);
+        Self::read(doc, Table::OrbitalLine, section.value, entities).ok_or_else(missing)
+    }
+
     fn read(
         doc: &Document,
         table: impl Into<Table>,
@@ -462,7 +473,7 @@ impl SlotTable {
 
     fn tombstone_id(&self, id: u32) -> u32 {
         match self.table {
-            Table::AmbientObject | Table::DigSite | Table::Bypass => id,
+            Table::AmbientObject | Table::DigSite | Table::Bypass | Table::OrbitalLine => id,
             Table::Entity(_) => tombstone_id(id),
         }
     }

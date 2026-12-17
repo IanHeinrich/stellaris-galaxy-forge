@@ -1,0 +1,40 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added an orbit line at orbit 40 to Alari system #169
+touched: [169]
+inverse: RemoveOrbitalLine { system: 169, line: 2 }
+… and 3 other issues
+
+--- gamestate
++++ gamestate
+@@ -41025,6 +41025,10 @@
+ 		planet=12
+ 		planet=13
+ 		planet=14
++		orbital_line=
++		{
++			2 
++		}
+ 		star_class="sc_g"
+ 		hyperlane=
+ 		{
+@@ -1121543,6 +1121547,17 @@
+ 			origin=4294967295
+ 		}
+ 	}
++	2=
++	{
++		orbit=40
++		moon_of=4294967295
++		coordinate=
++		{
++			x=0
++			y=0
++			origin=4294967295
++		}
++	}
+ }
+ last_created_ambient_object=360
+ last_created_cosmic_storm_influence_field=6

@@ -27,7 +27,9 @@ move with it. Press <kbd>Esc</kbd> during a drag to put it back.
 Mining and research stations, an Orbital Ring and fleets parked at the
 body move with it, and so do the stations of its moons. A megastructure
 built at it, such as an Arc Furnace, moves with it too. Fleets on their
-way to or from the body are not moved.
+way to or from the body are not moved. An
+[orbit line](planet-pages.md#show-an-orbit-line) at its orbit moves with it,
+unless another body shares that orbit.
 
 ![A selected planet in the system view, with a line out to it from the star and its orbit radius of 90](../images/system/system-view-planet-selected.png)
 

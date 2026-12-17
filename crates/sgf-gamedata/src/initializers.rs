@@ -60,6 +60,9 @@ pub struct InitPlanet {
     pub has_ring: Option<bool>,
     /// `entity = "…"`: the model drawn in place of the class's own.
     pub entity: Option<String>,
+    /// `has_independent_orbital_line = yes`: a line along its orbit that stands apart from
+    /// it, whatever its class draws.
+    pub orbital_line: bool,
     /// How many instances the block spawns; `1` when it says nothing.
     pub count: Range,
     pub home_planet: bool,
@@ -667,6 +670,7 @@ fn body(node: &Node, change_orbit: Range, def: &Def, origin: &Origin) -> InitPla
             _ => None,
         },
         entity: scalar(node, "entity", src).map(str::to_owned),
+        orbital_line: scalar(node, "has_independent_orbital_line", src) == Some("yes"),
         count: def
             .initializer_range_in(node, "count")
             .unwrap_or(Range::fixed(1.0)),

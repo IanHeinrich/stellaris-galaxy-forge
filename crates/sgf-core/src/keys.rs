@@ -184,6 +184,7 @@ save_keys! {
     ORBITABLE = "orbitable",
     ORBITALS = "orbitals",
     ORBITAL_DEFENCE = "orbital_defence",
+    ORBITAL_LINE = "orbital_line",
     ORIGIN = "origin",
     OUTER_RADIUS = "outer_radius",
     OWNED_ARMIES = "owned_armies",

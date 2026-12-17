@@ -18,6 +18,7 @@ import {
   Marauder,
   Megastructures,
   MilitaryFleets,
+  OrbitLines,
   Planets,
   PlanetsOrResources,
   Scripts,
@@ -58,6 +59,7 @@ export type OverviewKey =
   | "planets"
   | "planetsOrResources"
   | "belts"
+  | "orbitLines"
   | "station"
   | "megastructures"
   | "sites"
@@ -85,6 +87,7 @@ export const OVERVIEW_SECTIONS: Record<OverviewKey, OverviewSection> = {
   planets: { component: Planets },
   planetsOrResources: { component: PlanetsOrResources },
   belts: { component: Belts },
+  orbitLines: { component: OrbitLines, requires: "orbit_lines" },
   station: { component: Station },
   megastructures: { component: Megastructures },
   sites: { component: Sites },
@@ -109,6 +112,7 @@ const HELD_ORDER: readonly OverviewKey[] = [
   "wormholePair",
   "planets",
   "belts",
+  "orbitLines",
   "station",
   "megastructures",
   "military",

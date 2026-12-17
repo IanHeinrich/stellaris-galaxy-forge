@@ -16,6 +16,7 @@ import {
   type SelectedBody,
 } from "../../../lib/details/bodiesEdit";
 import { bodyClassName } from "../../../lib/details/labels";
+import { keptSpread } from "../../../lib/details/orbitLines";
 import type { HeldFlags } from "../../../lib/gameFlags";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
@@ -88,7 +89,15 @@ function ringLabel(has: number, of: number): string {
   return `Ring · ${has} of ${of} ${has === 1 ? "has" : "have"} one`;
 }
 
-/** Size, Class and Ring for every selected body that takes each; each leaves itself out where none does. */
+/** "Orbit line · 1 of 4 keeps one". */
+function keptLabel(has: number, of: number): string {
+  return `Orbit line · ${has} of ${of} ${has === 1 ? "keeps" : "keep"} one`;
+}
+
+/**
+ * Size, Class, Ring and the kept orbit line for every selected body that takes each; each leaves
+ * itself out where none does.
+ */
 function FieldsBlock({
   bodies,
   edits,
@@ -96,13 +105,14 @@ function FieldsBlock({
 }: {
   bodies: readonly SelectedBody[];
   edits: BodiesEditAdapter;
-  offers: { size: boolean; class: boolean; ring: boolean };
+  offers: { size: boolean; class: boolean; ring: boolean; orbitLine: boolean };
 }) {
   const sized = offers.size ? takers(bodies, "size") : [];
   const classed = offers.class ? takers(bodies, "class") : [];
   const ring = offers.ring ? ringSpread(bodies) : { has: 0, of: 0 };
+  const kept = offers.orbitLine ? keptSpread(bodies.map((b) => b.summary)) : { has: 0, of: 0 };
   const size = sizeRange(sized);
-  if (size === null && classed.length === 0 && ring.of === 0) return null;
+  if (size === null && classed.length === 0 && ring.of === 0 && kept.of === 0) return null;
   return (
     <EditBlock title="All selected">
       {size !== null && (
@@ -144,6 +154,15 @@ function FieldsBlock({
           />
           <SkipNote bodies={bodies} field="ring" />
         </>
+      )}
+      {kept.of > 0 && (
+        <ToggleField
+          label={keptLabel(kept.has, kept.of)}
+          title="A line at each selected body's orbit that stays when the body changes class or goes"
+          checked={kept.has === kept.of}
+          mixed={kept.has > 0 && kept.has < kept.of}
+          onChange={(keep) => void edits.setKeptLine(keep)}
+        />
       )}
     </EditBlock>
   );
@@ -479,7 +498,12 @@ function SelectedFields({
       <FieldsBlock
         bodies={bodies}
         edits={adapters.fields}
-        offers={{ size: capabilities.bodies, class: offers.planetClass, ring: offers.ring }}
+        offers={{
+          size: capabilities.bodies,
+          class: offers.planetClass,
+          ring: offers.ring,
+          orbitLine: offers.orbitLine,
+        }}
       />
       {fieldsNote !== null && <div className="muted ins-hint">{fieldsNote}</div>}
       {offers.deposits && (

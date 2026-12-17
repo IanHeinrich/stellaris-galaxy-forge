@@ -1,7 +1,7 @@
 import type { Sprite, Texture } from "pixi.js";
 import type { Bounds } from "../../generated/Bounds";
 import { WORMHOLE_RADIUS } from "../../lib/details/discs";
-import type { BodyPlacement, Ring } from "../../lib/details/orbits";
+import type { BodyPlacement, Ring, SystemLayout } from "../../lib/details/orbits";
 import { modelSize } from "../../lib/details/structures";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import type { Pt } from "../../lib/geometry/pt";
@@ -72,6 +72,19 @@ export function ringGroups(placements: readonly BodyPlacement[], px: number): Ri
     else groups[at] = { ...groups[at], span: joined(groups[at].span, radius) };
   }
   return groups;
+}
+
+/**
+ * Every orbit line the system view draws, each once: the rings of the bodies whose class draws
+ * one, then the system's own lines that no such ring already draws.
+ */
+export function drawnRings(layout: SystemLayout, px: number): Ring[] {
+  const own = layout.bodies.filter((b) => b.ownLine);
+  const rings = ringGroups(own, px).map((group) => group.ring);
+  for (const line of layout.lines) {
+    if (!rings.some((ring) => sameRing(ring, line, px))) rings.push(line);
+  }
+  return rings;
 }
 
 function joined(a: Bounds, b: Bounds): Bounds {

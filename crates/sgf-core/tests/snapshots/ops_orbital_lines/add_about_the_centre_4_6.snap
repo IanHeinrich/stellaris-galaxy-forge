@@ -1,0 +1,39 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added an orbit line at orbit 115 to Helito #248
+touched: [248]
+inverse: RemoveOrbitalLine { system: 248, line: 11 }
+… and 2 other issues
+
+--- gamestate
++++ gamestate
+@@ -35816,7 +35816,7 @@
+ 		planet=2795
+ 		orbital_line=
+ 		{
+-			3 4 5 6 7 8 9 10 
++			3 4 5 6 7 8 9 10 11 
+ 		}
+ 		star_class="sc_binary_8"
+ 		hyperlane=
+@@ -770043,6 +770043,18 @@
+ 			randomized=no
+ 		}
+ 	}
++	11=
++	{
++		orbit=115
++		moon_of=4294967295
++		coordinate=
++		{
++			x=0
++			y=0
++			origin=4294967295
++			randomized=no
++		}
++	}
+ }
+ last_created_ambient_object=268
+ last_created_cosmic_storm_influence_field=0
