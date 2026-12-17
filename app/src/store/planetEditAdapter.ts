@@ -21,6 +21,7 @@ import {
   planFillDeposit,
   planRemoveDeposit,
   planRemoveModifier,
+  planKeptLine,
   planRing,
   planSize,
   pickOf,
@@ -28,6 +29,7 @@ import {
   type ModifierPick,
   type SelectedBody,
 } from "../lib/details/bodiesEdit";
+import type { LineBody } from "../lib/details/orbitLines";
 import type {
   HeldAnomaly,
   PickerTarget,
@@ -65,6 +67,7 @@ export interface BodyOps<R extends RowRefs = RowRefs> {
   ): Op | null;
   setModel(body: number, key: string, current: string | null): Op | null;
   setRing(body: number, ring: boolean): Op | null;
+  setKeptLine(system: number, body: LineBody, keep: boolean): Op | null;
   setStarType(
     body: number,
     planetClass: string,
@@ -113,6 +116,7 @@ const NO_BODY_OPS: BodyOps = {
   setClass: NO_OP,
   setModel: NO_OP,
   setRing: NO_OP,
+  setKeptLine: NO_OP,
   setStarType: NO_OP,
   addDeposit: NO_OP,
   removeDeposit: NO_OP,
@@ -149,7 +153,10 @@ function removalOf<R extends RowRefs>(ops: BodyOps<R>, body: number, ref: R["mod
 }
 
 /** Body `id` edited by the ops of `ops`. */
-function editsOf<R extends RowRefs>(ops: BodyOps<R>, { id }: PlanetBody): PlanetEditAdapter<R> {
+function editsOf<R extends RowRefs>(
+  ops: BodyOps<R>,
+  { system, id, line }: PlanetBody,
+): PlanetEditAdapter<R> {
   return {
     ranges: ops.ranges,
     timedModifiers: ops.timedModifiers,
@@ -158,6 +165,8 @@ function editsOf<R extends RowRefs>(ops: BodyOps<R>, { id }: PlanetBody): Planet
     setClass: (key, current, planetClasses) => apply(ops.setClass(id, key, current, planetClasses)),
     setModel: (key, current) => apply(ops.setModel(id, key, current)),
     setRing: (ring) => apply(ops.setRing(id, ring)),
+    setKeptLine: (keep) =>
+      apply(system === null || line === undefined ? null : ops.setKeptLine(system, line, keep)),
     setStarType: (planetClass, system, starClasses) =>
       apply(ops.setStarType(id, planetClass, system, starClasses)),
     remove: (name, moon) => ops.remove(id, name, moon),
@@ -228,7 +237,7 @@ export function savePickerTarget(
     modifiers: heldModifiers(page),
     anomaly,
   };
-  const edits = editsOf(SAVE_BODY_OPS, { system, id: summary.id });
+  const edits = editsOf(SAVE_BODY_OPS, { system, id: summary.id, line: summary });
   return bodyPickerTarget("save", system, summary, held, edits);
 }
 
@@ -324,6 +333,10 @@ export function bodiesEdits(
         ),
       ),
     setRing: (ring) => send(() => planRing(bodies, ring, where, (b) => ops.setRing(b.id, ring))),
+    setKeptLine: (keep) =>
+      send(() =>
+        planKeptLine(bodies, keep, where, (b) => ops.setKeptLine(context.system, b.summary, keep)),
+      ),
     addDeposit: (kind) =>
       send(() =>
         planAddDeposit(bodies, context.depositName(kind), where, (b) => ops.addDeposit(b.id, kind)),

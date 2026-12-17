@@ -1,0 +1,42 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the orbit line at orbit 30 from Immutharan system #349
+touched: [349]
+inverse: AddOrbitalLine { system: 349, orbit: 30.0, around: None, line: Some(0), coordinate: Some(LineCoordinate { at: (0.0, 0.0), origin: None }) }
+… and 2 other issues
+
+--- gamestate
++++ gamestate
+@@ -42716,10 +42716,6 @@
+ 		planet=23
+ 		planet=24
+ 		planet=25
+-		orbital_line=
+-		{
+-			0 
+-		}
+ 		star_class="sc_binary_5"
+ 		hyperlane=
+ 		{
+@@ -769911,18 +769907,7 @@
+ }
+ orbital_line=
+ {
+-	0=
+-	{
+-		orbit=30
+-		moon_of=4294967295
+-		coordinate=
+-		{
+-			x=0
+-			y=0
+-			origin=4294967295
+-			randomized=no
+-		}
+-	}
++	0=none
+ 	1=
+ 	{
+ 		orbit=30

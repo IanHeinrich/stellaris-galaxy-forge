@@ -2,6 +2,7 @@
  * What a planet's pickers and fields share: the body they edit and the adapter that writes to it,
  * the chips every picker starts with, the search, and the usual rows first under All.
  */
+import type { LineBody } from "./orbitLines";
 import type { Bounds } from "../../generated/Bounds";
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
@@ -180,6 +181,8 @@ export interface RowRefs {
 export interface PlanetBody {
   system: number | null;
   id: number;
+  /** What its orbit line field reads of it; without it, that field writes nothing. */
+  line?: LineBody;
 }
 
 /** A system and its star bodies, as a star type edit reads them. */
@@ -211,6 +214,8 @@ export interface PlanetEditAdapter<R extends RowRefs = RowRefs> {
   /** Gives the body the model `key`, or takes `current` off back to its class's; nothing when unchanged. */
   setModel(key: string, current: string | null): Promise<boolean>;
   setRing(ring: boolean): Promise<boolean>;
+  /** Keeps a line at the body's orbit, or drops the one it keeps; nothing when it already is so. */
+  setKeptLine(keep: boolean): Promise<boolean>;
   /**
    * Turns the star body into `planetClass`. The system's star class, which draws its map icon and
    * applies its modifier, follows when some class has the stars it leaves.

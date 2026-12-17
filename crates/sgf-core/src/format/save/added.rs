@@ -23,18 +23,19 @@ use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
 
 /// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
-/// the dig sites of `archaeological_sites.sites` and the bypasses, which the inspector does
-/// not address.
+/// the dig sites of `archaeological_sites.sites`, the bypasses and the orbit lines, which the
+/// inspector does not address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Table {
     Entity(EntityKind),
     AmbientObject,
     DigSite,
     Bypass,
+    OrbitalLine,
 }
 
 impl Table {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 9] = [
         Self::Entity(EntityKind::System),
         Self::Entity(EntityKind::Planet),
         Self::Entity(EntityKind::Deposit),
@@ -43,6 +44,7 @@ impl Table {
         Self::AmbientObject,
         Self::DigSite,
         Self::Bypass,
+        Self::OrbitalLine,
     ];
 
     /// The top-level section the table's entities stand in.
@@ -52,6 +54,7 @@ impl Table {
             Self::AmbientObject => keys::AMBIENT_OBJECT,
             Self::DigSite => keys::ARCHAEOLOGICAL_SITES,
             Self::Bypass => keys::BYPASSES,
+            Self::OrbitalLine => keys::ORBITAL_LINE,
         }
     }
 
@@ -64,7 +67,7 @@ impl Table {
                 (address.section, address.inner)
             }
             Self::DigSite => (keys::ARCHAEOLOGICAL_SITES, Some(keys::SITES)),
-            Self::AmbientObject | Self::Bypass => (self.section(), None),
+            Self::AmbientObject | Self::Bypass | Self::OrbitalLine => (self.section(), None),
         }
     }
 

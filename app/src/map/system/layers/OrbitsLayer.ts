@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import type { Camera } from "../../Camera";
 import { dashedCircle } from "../../layers/dashes";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
-import { ringDashes, ringGroups } from "../geometry";
+import { drawnRings, ringDashes } from "../geometry";
 import type { SystemLayer } from "./SystemLayer";
 
 const ORBIT_COLOR = 0x7f8fa6;
@@ -13,7 +13,8 @@ const INNER_INK = 0.4;
 
 /**
  * Each body's orbit as a faint circle about its parent, a scenario body's at its rolled radius,
- * and the system's border at the inner radius dashed. No ring is stroked twice.
+ * where its class draws one, the system's own orbit lines, and the system's border at the inner
+ * radius dashed. No ring is stroked twice.
  */
 export class OrbitsLayer implements SystemLayer {
   readonly container = new Container();
@@ -37,8 +38,8 @@ export class OrbitsLayer implements SystemLayer {
     this.drawnScale = cam.scale;
     const { layout } = this.ctx;
     this.rings.clear();
-    const rings = ringGroups(layout.bodies, 1 / cam.scale);
-    for (const { ring } of rings) this.rings.circle(ring.cx, ring.cy, ring.radius);
+    const rings = drawnRings(layout, 1 / cam.scale);
+    for (const ring of rings) this.rings.circle(ring.cx, ring.cy, ring.radius);
     if (rings.length > 0) {
       this.rings.stroke({ color: ORBIT_COLOR, alpha: ORBIT_ALPHA, pixelLine: true });
     }

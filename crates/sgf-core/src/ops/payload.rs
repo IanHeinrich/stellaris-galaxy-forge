@@ -793,6 +793,15 @@ pub enum SavedTable {
     WaystationNetwork,
 }
 
+/// Where an orbit line's entry stands, as [`Op::RemoveOrbitalLine`]'s inverse writes it back:
+/// its `coordinate`'s `x` and `y` and its `origin`, `None` for the null id.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LineCoordinate {
+    pub at: (f64, f64),
+    pub origin: Option<u32>,
+}
+
 /// One system's destination in [`Op::MoveSystems`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]

@@ -11,6 +11,7 @@ import { SourceChip } from "../../parts";
 import { SystemFlags } from "../flags/SystemFlags";
 import type { OverviewProps } from "./overviewSections";
 import { BeltSection } from "./sections/Belts";
+import { OrbitLineSection } from "./sections/OrbitLines";
 import { FlagsSection } from "./sections/Flags";
 import { FleetSection } from "./sections/Fleets";
 import { BypassSection, HyperlaneSection } from "./sections/Hyperlanes";
@@ -133,6 +134,10 @@ export function PlanetsOrResources({ details }: OverviewProps) {
 
 export function Belts({ details }: OverviewProps) {
   return details ? <BeltSection details={details} /> : null;
+}
+
+export function OrbitLines({ details }: OverviewProps) {
+  return details ? <OrbitLineSection details={details} /> : null;
 }
 
 export function Station({ detail, details }: OverviewProps) {

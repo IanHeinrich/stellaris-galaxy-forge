@@ -84,6 +84,8 @@ export interface BodyPlacement {
   parent: number | null;
   /** Its orbit circle, about the parent's point; null on a missing parent or at radius 0. */
   ring: Ring | null;
+  /** Its class draws `ring`; a body whose class draws none shows only a line the system keeps. */
+  ownLine: boolean;
   /** Degrees about the parent's point (or the centre), in the save frame of `polar`. */
   angle: number;
   /** Screen radians from the body towards the star it orbits, or the centre; null for a star. */
@@ -108,6 +110,8 @@ export interface BeltBand {
 export interface SystemLayout {
   bodies: BodyPlacement[];
   belts: BeltBand[];
+  /** The system's own orbit lines, each about the centre or the point of the body it names. */
+  lines: Ring[];
   /** Where the inner-radius circle and the exits sit. */
   innerRadius: number;
   /** The radius the camera fits, margin included. */
@@ -313,6 +317,7 @@ function layOut(
       moon: moved ? moved.parent !== null && !aboutStar : planet.moon && !aboutStar,
       parent: parent ? parent.placement.id : null,
       ring,
+      ownLine: planet.own_line,
       angle,
       light: null,
       band,
@@ -343,6 +348,12 @@ function layOut(
     body.placement.light = screenRotation(lit.x - body.point.x, lit.y - body.point.y);
   }
   const bodies = all.map((b) => b.placement);
+  // A line about a body the save no longer holds is drawn about the point it was written at.
+  const lines = (details?.orbit_lines ?? []).map(({ orbit, around, at }) => {
+    const centre =
+      around === null ? { x: 0, y: 0 } : (placed.get(around)?.point ?? { x: at[0], y: at[1] });
+    return { cx: centre.x, cy: centre.y, radius: orbit };
+  });
 
   const shownBelts =
     override?.belts ??
@@ -363,6 +374,9 @@ function layOut(
     }
   }
   for (const belt of belts) outermost = Math.max(outermost, belt.outer);
+  for (const line of lines) {
+    outermost = Math.max(outermost, Math.hypot(line.cx, line.cy) + line.radius);
+  }
 
   const innerRadius =
     override?.innerRadius ??
@@ -372,6 +386,7 @@ function layOut(
   return {
     bodies,
     belts,
+    lines,
     innerRadius,
     fitRadius: Math.max(outermost, innerRadius) + FIT_MARGIN,
     largestDisc: largestDisc || discRadius(null, { scales }),

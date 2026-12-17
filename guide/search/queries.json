@@ -415,5 +415,9 @@
   {"q": "another empire has zroni", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
   {"q": "precursor reserved by lost makers", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
   {"q": "jinxon anomaly planet", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
-  {"q": "precursor dig site field", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"}
+  {"q": "precursor dig site field", "expect": "edit/precursors#zroni-baol-jinxon-and-adakkaria"},
+  {"q": "orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
+  {"q": "orbit ring disappeared after stellar ignition", "expect": "system/planet-pages#show-an-orbit-line"},
+  {"q": "habitat has no orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
+  {"q": "remove orbit line", "expect": "system/planet-pages#show-an-orbit-line"}
 ]

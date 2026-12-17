@@ -99,6 +99,17 @@ pub(super) fn examples() -> Vec<Example> {
             kind: "d_minerals_3".to_owned(),
         }),
         Example::save(Op::RemoveDeposit { deposit: 26 }),
+        Example::save(Op::AddOrbitalLine {
+            system: 217,
+            orbit: 50.0,
+            around: None,
+            line: None,
+            coordinate: None,
+        }),
+        Example::save_4_6(Op::RemoveOrbitalLine {
+            system: 349,
+            line: 0,
+        }),
         Example::added(Op::ReplaceSystemFromSpec {
             system: 791,
             spec: crate::common::spec::rerolled(crate::common::spec::dorellion()),

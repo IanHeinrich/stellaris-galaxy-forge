@@ -4,6 +4,7 @@ import type { BeltSpec } from "./BeltSpec";
 import type { FleetPresence } from "./FleetPresence";
 import type { FleetSummary } from "./FleetSummary";
 import type { MegastructureSummary } from "./MegastructureSummary";
+import type { OrbitLine } from "./OrbitLine";
 import type { PlanetSummary } from "./PlanetSummary";
 import type { ResourceAmount } from "./ResourceAmount";
 import type { StarbaseSummary } from "./StarbaseSummary";
@@ -32,6 +33,10 @@ inner_radius: number | null,
  * A save's natural wormholes and shroud tunnels, in file order; empty in a scenario.
  */
 wormholes: Array<WormholeSummary>, 
+/**
+ * A save system's orbit lines, in the order it lists them; empty in a scenario.
+ */
+orbit_lines: Array<OrbitLine>, 
 /**
  * What only a scenario system's initializer says of the system. `None` in a save.
  */

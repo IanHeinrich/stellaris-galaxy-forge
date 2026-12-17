@@ -12,6 +12,7 @@ import { neverSpawns } from "../../../lib/details/spawnFacts";
 import { COLONY_SIZE } from "../../../lib/details/planetEdits";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { bodyOrbit } from "../../../lib/details/orbitIntent";
+import { hasLineOrbit } from "../../../lib/details/orbitLines";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -33,6 +34,7 @@ import { BODY_SOURCES, type BodyRead, type Listed } from "./bodySources";
 import { EntityView } from "./EntityView";
 import { InitializerSource } from "./InitializerSource";
 import { OrbitBlock } from "./OrbitBlock";
+import { OrbitLineBlock } from "./OrbitLineBlock";
 import { PlanetAbout } from "./PlanetAbout";
 import { bodySize, rangeText } from "./bodyFields";
 import { PlanetAnomaly } from "./PlanetAnomaly";
@@ -298,7 +300,8 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
     ring: offers.ring ? summary.ring === true : null,
     system: offers.move ? details.id : null,
   };
-  const editsAny = offers.deposits || offers.modifiers || offers.digSite || offers.anomaly;
+  const editsAny =
+    offers.deposits || offers.modifiers || offers.digSite || offers.anomaly || offers.orbitLine;
   const { layout, editing } = useSystemGeometry(details.id);
   const own = editing.bodies.get(summary.id);
   const orbitEdited =
@@ -318,6 +321,9 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       {parts.starWait && <Empty>{READING_STARS}</Empty>}
       <SpawnHeadNotes read={read} />
       <OrbitBlock system={details.id} body={summary.id} />
+      {offers.orbitLine && read.listed && hasLineOrbit(summary) && (
+        <OrbitLineBlock body={summary} edits={target.edits} />
+      )}
       {summary.spawn !== undefined && (
         <SpawnProperties read={read} spawn={summary.spawn} star={star} preview={preview} />
       )}
