@@ -1,6 +1,6 @@
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import type { PlanetEditAdapter } from "../../../lib/details/picker";
-import { EditBlock, EditRow, ToggleField } from "../../EditField";
+import { EditBlock, EditNote, EditRow, ToggleField } from "../../EditField";
 
 /** A body's orbit line: whether its class has one, and the line the system keeps at its orbit. */
 export function OrbitLineBlock({ body, edits }: { body: PlanetSummary; edits: PlanetEditAdapter }) {
@@ -15,6 +15,7 @@ export function OrbitLineBlock({ body, edits }: { body: PlanetSummary; edits: Pl
         checked={body.kept_line !== null}
         onChange={(keep) => void edits.setKeptLine(keep)}
       />
+      {body.own_line && <EditNote>Shows only if the body loses its own line.</EditNote>}
     </EditBlock>
   );
 }
