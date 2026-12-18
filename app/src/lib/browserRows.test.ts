@@ -6,7 +6,7 @@ import type { Issue } from "../generated/Issue";
 import type { NameTemplate } from "../generated/NameTemplate";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../generated/constants";
-import { appIssue, countryNode, systemNode } from "../test/builders";
+import { appIssue, countryNode, detail, systemNode } from "../test/builders";
 import { composeOwnership } from "./ownership";
 import {
   empireGroups,
@@ -251,7 +251,7 @@ describe("the Points of interest tab", () => {
 
 describe("the Issues tab", () => {
   const issue = (code: Issue["code"], severity: Issue["severity"], systems: number[]): Issue =>
-    appIssue({ severity, code, message: `${code} on ${systems.join(",")}`, systems });
+    appIssue({ severity, code, message: detail(`${code} on ${systems.join(",")}`), systems });
 
   it("groups by code, errors first then the biggest group, and names the systems", () => {
     const groups = issueGroups(

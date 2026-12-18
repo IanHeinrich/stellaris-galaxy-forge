@@ -13,7 +13,7 @@ import { classPickKey, useInspectorStore } from "./inspectorStore";
 import { useIssuesStore } from "./issuesStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { OPEN_RESULT, SYSTEMS, editResult, planetSummary, systemDetails } from "./fixture";
-import { appIssue, name } from "../test/builders";
+import { appIssue, detail, name, said } from "../test/builders";
 import { classRolls } from "../test/rolls";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
@@ -75,7 +75,7 @@ describe("editing", () => {
     const before = useGalaxyStore.getState().systems.get(0);
     mockedIpc.applyOp.mockRejectedValueOnce({
       kind: "op",
-      message: "systems 0 and 1 are already linked",
+      message: detail("systems 0 and 1 are already linked"),
     });
 
     expect(await editor().applyOp({ type: "AddLane", a: 0, b: 1, bridge: false })).toBe(false);
@@ -115,7 +115,7 @@ describe("editing", () => {
 
   it("a rejected redo reports the message and leaves the history alone", async () => {
     const before = editor().history;
-    mockedIpc.redo.mockRejectedValueOnce({ kind: "op", message: "nothing to redo" });
+    mockedIpc.redo.mockRejectedValueOnce({ kind: "op", message: detail("nothing to redo") });
 
     await editor().redo();
 
@@ -194,8 +194,8 @@ describe("editing", () => {
   });
 
   it("shows the overlap findings an edit that staled the details returns", async () => {
-    const overlap = appIssue({ code: "bodies_overlap", message: "overlap", systems: [1] });
-    const lane = appIssue({ code: "system_isolated", message: "isolated", systems: [2] });
+    const overlap = appIssue({ code: "bodies_overlap", message: detail("overlap"), systems: [1] });
+    const lane = appIssue({ code: "system_isolated", message: detail("isolated"), systems: [2] });
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [1], issues: [overlap] }));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ issues: [lane, overlap] }));
 
@@ -261,7 +261,7 @@ describe("editing", () => {
 describe("history navigation", () => {
   const entries = [1, 2, 3].map((seq) => ({
     seq,
-    description: `Change ${seq}`,
+    description: said(`change ${seq}`),
   }));
   const at = (applied: number) =>
     editResult({ history: { undo: entries.slice(0, applied), redo: entries.slice(applied) } });
@@ -294,7 +294,7 @@ describe("history navigation", () => {
     await editor().undoTo(3);
     expect(mockedIpc.undo).not.toHaveBeenCalled();
 
-    mockedIpc.undo.mockRejectedValue({ kind: "op", message: "broken" });
+    mockedIpc.undo.mockRejectedValue({ kind: "op", message: detail("broken") });
     await editor().undoTo(1);
     expect(mockedIpc.undo).toHaveBeenCalledTimes(1);
     expect(sessionError()).toBe("broken");

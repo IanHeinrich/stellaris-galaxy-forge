@@ -392,7 +392,7 @@ fn sols_cluster_is_offered_and_rolls() {
         panic!("a batch")
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added Sol and its neighbours: 5 systems and 4 lanes"
     );
     session.apply(op).expect("the add");

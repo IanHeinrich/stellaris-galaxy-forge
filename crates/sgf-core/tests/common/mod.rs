@@ -260,7 +260,7 @@ pub fn findings(session: &Session) -> BTreeSet<(IssueCode, Vec<u32>, String)> {
     session
         .validate()
         .into_iter()
-        .map(|issue| (issue.code, issue.systems, issue.message))
+        .map(|issue| (issue.code, issue.systems, issue.message.to_string()))
         .collect()
 }
 
@@ -276,7 +276,7 @@ pub fn coded(issues: &[Issue], code: IssueCode) -> Vec<&Issue> {
 #[track_caller]
 pub fn only_message(issues: &[Issue], code: IssueCode) -> String {
     match coded(issues, code)[..] {
-        [issue] => issue.message.clone(),
+        [issue] => issue.message.to_string(),
         ref found => panic!("one {code} issue, found {found:?}"),
     }
 }

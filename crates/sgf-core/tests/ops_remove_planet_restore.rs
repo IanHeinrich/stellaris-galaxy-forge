@@ -20,7 +20,7 @@ fn a_dig_site_comes_back_on_its_planet_last_in_the_table() {
         .dig_site;
     let result = session.apply(delete(703)).expect("delete");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted planet Spjuuht #703, and a dig site"
     );
     let lost = |text: &str| text.matches("type=\"site_lost_moments\"").count();
@@ -49,14 +49,14 @@ fn the_descriptions_name_what_goes() {
     let mut session = open_4_5();
     let moons = session.apply(delete(99)).expect("delete");
     assert_eq!(
-        moons.entry.description,
+        moons.entry.description.to_string(),
         "Deleted planet #99 and its 2 moons"
     );
     let moon = session.apply(delete(23)).expect("delete");
-    assert_eq!(moon.entry.description, "Deleted moon #23");
+    assert_eq!(moon.entry.description.to_string(), "Deleted moon #23");
     let colonised = session.apply(delete(528)).expect("delete");
     assert_eq!(
-        colonised.entry.description,
+        colonised.entry.description.to_string(),
         "Deleted planet Boibos I #528 and its moon, with a colony"
     );
     let text = text(&session);
@@ -141,7 +141,7 @@ fn a_restore_takes_one_statement_per_text() {
     let mut session = open_4_5();
     let before = current(&session);
     let two = Op::RestoreEntities {
-        description: "Two".to_owned(),
+        description: sgf_core::message::Message::new("ops.deleted").arg("what", "two planets"),
         entities: vec![SavedEntity {
             table: SavedTable::Planet,
             id: 23,
@@ -172,7 +172,7 @@ fn an_added_body_is_deleted_as_its_removal_takes_it() {
         let added = current(&session);
         let result = round_trip_step(&mut session, "delete", delete(ADDED_BODY));
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Deleted planet Meissa V #{ADDED_BODY}")
         );
         assert_eq!(current(&session), before);
@@ -213,7 +213,7 @@ fn a_planet_whose_class_changed_is_deleted() {
         let changed = current(&session);
         let result = round_trip_step(&mut session, "delete", delete(planet));
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Deleted planet {name} #{planet}{moons}")
         );
         assert!(get_planet_page(session.doc(), planet).is_err(), "{planet}");

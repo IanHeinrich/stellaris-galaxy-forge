@@ -2,7 +2,7 @@
 source: crates/sgf-gamedata/tests/special_extras.rs
 expression: report
 ---
-Added Seddom #601 with its anomaly
+Added Seddom #601 with 1 anomaly
 @@ line 71406
 +	601=
 +	{

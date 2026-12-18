@@ -53,7 +53,8 @@ fn edits(session: &mut Session) {
         session,
         "paint",
         Op::Batch {
-            description: "Painted".to_owned(),
+            description: sgf_core::message::Message::new("ops.added")
+                .arg("what", "painted systems"),
             ops: vec![
                 Op::AddSystems {
                     systems: vec![
@@ -83,7 +84,8 @@ fn edits(session: &mut Session) {
     let before = current(session);
     let (x, y) = unlinked_pair(session);
     let failed = session.apply(Op::Batch {
-        description: "Fails at the last member".to_owned(),
+        description: sgf_core::message::Message::new("ops.added")
+            .arg("what", "a batch that fails at its last member"),
         ops: vec![
             Op::MoveSystem {
                 system: a,
@@ -243,7 +245,8 @@ fn edits(session: &mut Session) {
         session,
         "remove",
         Op::Batch {
-            description: "Erased".to_owned(),
+            description: sgf_core::message::Message::new("ops.removed")
+                .arg("what", "the erased systems"),
             ops: vec![Op::RemoveSystems {
                 systems: vec![c, next, next + 2],
             }],
@@ -266,7 +269,8 @@ fn edits(session: &mut Session) {
         session,
         "remove and re-add one id in a batch",
         Op::Batch {
-            description: "Replaced".to_owned(),
+            description: sgf_core::message::Message::new("ops.set")
+                .arg("what", "the replaced systems"),
             ops: vec![
                 Op::RemoveSystems { systems: vec![b] },
                 Op::AddSystems {
@@ -419,7 +423,8 @@ fn removing_a_rewritten_statement_takes_its_line() {
     round_trip(
         GRAMMAR.open(),
         Op::Batch {
-            description: "Rename and remove".to_owned(),
+            description: sgf_core::message::Message::new("ops.removed")
+                .arg("what", "a renamed system"),
             ops: vec![rename, Op::RemoveSystem { system: 9 }],
         },
     );

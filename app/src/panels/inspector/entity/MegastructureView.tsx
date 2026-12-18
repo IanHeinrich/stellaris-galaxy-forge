@@ -100,11 +100,9 @@ function ScenarioMegastructure({ id, label }: { id: number; label: string }) {
       <MegastructurePosition id={id} />
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
-        <PropertyRow label={t("entity.megastructure.type")}>
-          {megastructureName(row.kind, names)}
-        </PropertyRow>
+        <PropertyRow label={t("core.field.type")}>{megastructureName(row.kind, names)}</PropertyRow>
         <LinkRow
-          label={t("entity.common.system")}
+          label={t("core.field.system")}
           title={t("entity.common.open_system_page")}
           onOpen={() => openSystem(system)}
         >

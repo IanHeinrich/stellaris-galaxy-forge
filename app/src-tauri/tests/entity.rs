@@ -195,7 +195,10 @@ fn a_wormhole_pair_the_game_numbered_is_not_renumbered() {
     let refused = invoke::<Op>(&w, "renumber_wormhole_op", json!({ "a": 0, "b": 1 }))
         .expect_err("a scenario");
     assert!(
-        refused.message.contains("renumbering a wormhole"),
+        refused
+            .message
+            .to_string()
+            .contains("renumbering a wormhole"),
         "{}",
         refused.message
     );

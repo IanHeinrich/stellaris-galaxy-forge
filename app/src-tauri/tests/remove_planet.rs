@@ -1,6 +1,7 @@
 //! Deleting a save planet and removing a colony, end to end on the 4.5 sample: the dry run
 //! the menus ask for, and the op the app applies.
 use serde_json::json;
+use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::views::{EditResult, ErrorKind};
 
@@ -13,7 +14,9 @@ use crate::common::{SAMPLE_45, SAMPLE_46, invoke, kind, opened};
 fn deletes_are_checked_and_applied() {
     let w = opened(SAMPLE_45);
     let check = |op: Op| -> Option<String> {
-        invoke(&w, "check_op", json!({ "op": op })).expect("dry run")
+        let refused: Option<Message> =
+            invoke(&w, "check_op", json!({ "op": op })).expect("dry run");
+        refused.map(|message| message.to_string())
     };
     assert_eq!(check(Op::DeleteBody { body: 99 }), None);
     assert_eq!(check(Op::RemoveColony { body: 517 }), None);
@@ -42,25 +45,25 @@ fn deletes_are_checked_and_applied() {
 fn a_restore_and_a_batch_are_refused() {
     let w = opened(SAMPLE_45);
     let restore = Op::RestoreEntities {
-        description: "Restored planet #23".to_owned(),
+        description: Message::new("ops.restored").arg("what", "planet #23"),
         entities: Vec::new(),
     };
     let applied: Result<EditResult, _> = invoke(&w, "apply_op", json!({ "op": restore }));
     assert_eq!(kind(applied), ErrorKind::Op);
     let batch = Op::Batch {
-        description: "Restored".to_owned(),
+        description: Message::new("ops.restored").arg("what", "planet #23"),
         ops: vec![restore.clone()],
     };
     let applied: Result<EditResult, _> = invoke(&w, "apply_op", json!({ "op": batch }));
     assert_eq!(kind(applied), ErrorKind::Op);
-    let checked: Result<Option<String>, _> = invoke(&w, "check_op", json!({ "op": restore }));
+    let checked: Result<Option<Message>, _> = invoke(&w, "check_op", json!({ "op": restore }));
     assert_eq!(kind(checked), ErrorKind::Op);
 
     let batch = Op::Batch {
-        description: "Deleted two".to_owned(),
+        description: Message::new("ops.deleted").arg("what", "two planets"),
         ops: vec![Op::DeleteBody { body: 23 }, Op::DeleteBody { body: 99 }],
     };
-    let checked: Option<String> = invoke(&w, "check_op", json!({ "op": batch })).expect("check");
+    let checked: Option<Message> = invoke(&w, "check_op", json!({ "op": batch })).expect("check");
     assert!(
         checked.is_some(),
         "a batch is answered with a reason, not checked op by op"
@@ -73,24 +76,25 @@ fn a_restore_and_a_batch_are_refused() {
 #[test]
 fn a_system_delete_is_described_or_refused() {
     let w = opened(SAMPLE_46);
-    let described: String = invoke(
+    let described: Message = invoke(
         &w,
         "describe_op",
         json!({ "op": Op::DeleteSystem { system: 12 } }),
     )
     .expect("system 12 can be deleted");
+    let described = described.to_string();
     assert!(described.starts_with("Deleted "), "{described}");
 
-    let refused: Result<String, _> = invoke(
+    let refused: Result<Message, _> = invoke(
         &w,
         "describe_op",
         json!({ "op": Op::DeleteSystem { system: 459 } }),
     );
     let error = refused.expect_err("system 459 is a capital");
     assert_eq!(error.kind, ErrorKind::Op);
-    assert!(!error.message.is_empty());
+    assert!(!error.message.to_string().is_empty());
 
-    let still: Option<String> = invoke(
+    let still: Option<Message> = invoke(
         &w,
         "check_op",
         json!({ "op": Op::DeleteSystem { system: 12 } }),

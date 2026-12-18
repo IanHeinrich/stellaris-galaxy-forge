@@ -152,7 +152,9 @@ fn a_user_folder_without_a_playset_says_so() {
             .find(|d| d.kind == "no_playset")
             .expect("the summary lists it");
         assert!(
-            view.message.starts_with("No playset or mods found in "),
+            view.message
+                .to_string()
+                .starts_with("No playset or mods found in "),
             "{}",
             view.message
         );

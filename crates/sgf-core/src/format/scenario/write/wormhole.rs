@@ -3,10 +3,9 @@
 
 use super::flags::rewrite_flags;
 use crate::format::scenario::paint::{EMPIRE_CLUSTER, WORMHOLE_FLAG_PREFIX, is_wormhole_flag};
-use crate::ops::rules::each_once;
-use crate::ops::rules::named;
+use crate::message::Message;
+use crate::ops::rules::{each_once, named, systems};
 use crate::ops::{Op, OpError, Plan, Planned};
-use crate::plural;
 use crate::session::Session;
 
 pub(super) fn set_pair(
@@ -31,17 +30,11 @@ pub(super) fn set_pair(
     }
     let previous = vec![(a, first.wormhole_pair), (b, second.wormhole_pair)];
     let description = match pair {
-        Some(n) => format!(
-            "Joined {} and {} as wormhole pair {n}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
-        None => format!(
-            "Removed the wormhole pair from {} and {}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
-    };
+        Some(n) => Message::new("ops.joined_wormhole_pair").arg("pair", n.to_string()),
+        None => Message::new("ops.removed_wormhole_pair_from"),
+    }
+    .arg("a", named(&s.graph, a))
+    .arg("b", named(&s.graph, b));
     for id in [a, b] {
         write_end(plan, s, id, pair)?;
     }
@@ -64,10 +57,7 @@ pub(super) fn set_ends(
         write_end(plan, s, *id, *pair)?;
     }
     Ok(Planned {
-        description: format!(
-            "Set the wormhole pair of {}",
-            plural(entries.len(), "system")
-        ),
+        description: Message::new("ops.set_wormhole_pairs").arg("systems", systems(entries.len())),
         inverse: inverse(previous),
     })
 }

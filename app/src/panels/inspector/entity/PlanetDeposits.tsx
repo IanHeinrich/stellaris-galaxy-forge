@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DepositTypeView } from "../../../generated/DepositTypeView";
 import type { ResourceAmountView } from "../../../generated/ResourceAmountView";
+import { messageText } from "../../../lib/i18n";
 import { formatAmount } from "../../../lib/details/resources";
 import {
   BLOCKER_ICON,
@@ -98,7 +99,7 @@ function StationLink({ id }: { id: number }) {
   const name =
     view?.name == null
       ? t("entity.deposits.station_fallback", { id: String(id) })
-      : templateName({ name: view.name, name_key: view.label });
+      : templateName({ name: view.name, name_key: messageText(view.label) });
   return (
     <span className="l2">
       {t("entity.deposits.worked_by")}

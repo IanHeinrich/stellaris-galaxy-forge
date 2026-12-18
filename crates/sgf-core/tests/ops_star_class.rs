@@ -76,7 +76,7 @@ fn the_4_5_samples_g_star_becomes_a_pulsar_and_back() {
         "g_to_pulsar_4_5",
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!(
             "Set the star class of {} #1 from sc_g to sc_pulsar",
             session.graph().systems[&1].display_name()
@@ -118,7 +118,7 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
         ),
         (
             set(1, "", &[(748, "pc_pulsar")]),
-            "a star class may not be empty",
+            "empty text for: a star class",
         ),
         (
             set(1, "sc_\"pulsar", &[(748, "pc_pulsar")]),
@@ -135,7 +135,7 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
         ),
         (
             set(1, "sc_pulsar", &[(748, "")]),
-            "planet 748: a planet class may not be empty",
+            "planet 748: empty text for: a planet class",
         ),
         (
             set(1, "sc_g", &[(748, "pc_g_star")]),
@@ -196,7 +196,7 @@ fn a_star_class_change_rereads_its_bodies_and_keeps_the_other_systems_details() 
 fn a_batch_of_star_classes_is_one_step_that_undoes_to_the_original_bytes() {
     let mut session = open();
     let batch = Op::Batch {
-        description: "Set two star classes".to_owned(),
+        description: sgf_core::message::Message::new("ops.set").arg("what", "two star classes"),
         ops: vec![
             set(1, "sc_pulsar", &[(748, "pc_pulsar")]),
             set(
@@ -226,7 +226,7 @@ fn a_batch_of_star_classes_is_one_step_that_undoes_to_the_original_bytes() {
 fn a_refused_member_leaves_the_whole_batch_unapplied() {
     let mut session = open();
     let batch = Op::Batch {
-        description: "Set two star classes".to_owned(),
+        description: sgf_core::message::Message::new("ops.set").arg("what", "two star classes"),
         ops: vec![
             set(1, "sc_pulsar", &[(748, "pc_pulsar")]),
             set(35, "sc_binary_7", &[(748, "pc_k_star")]),

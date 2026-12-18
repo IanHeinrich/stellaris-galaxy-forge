@@ -11,6 +11,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::message::{Message, MessageList};
 use crate::ops::rules::GALAXY_REACH;
 use crate::projections::galaxy::{BypassLink, GalaxyGraph, Nebula};
 
@@ -206,12 +207,12 @@ impl fmt::Display for IssueCode {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Issue {
     pub severity: Severity,
     pub code: IssueCode,
-    pub message: String,
+    pub message: Message,
     /// The systems involved, in the order the message names them.
     pub systems: Vec<u32>,
     /// [`IssueCode::is_note`] of the code.
@@ -220,14 +221,14 @@ pub struct Issue {
 }
 
 impl Issue {
-    pub(crate) fn new(code: IssueCode, message: String, systems: Vec<u32>) -> Self {
+    pub(crate) fn new(code: IssueCode, message: Message, systems: Vec<u32>) -> Self {
         Self::at(code.severity(), code, message, systems)
     }
 
     pub(crate) fn at(
         severity: Severity,
         code: IssueCode,
-        message: String,
+        message: Message,
         systems: Vec<u32>,
     ) -> Self {
         Self {
@@ -262,7 +263,7 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
             if b == a {
                 issues.push(Issue::new(
                     IssueCode::LaneSelf,
-                    format!("system {a} has a lane to itself"),
+                    Message::new("validation.lane_self").arg("system", a.to_string()),
                     vec![a],
                 ));
                 continue;
@@ -270,7 +271,9 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
             if !g.systems.contains_key(&b) {
                 issues.push(Issue::new(
                     IssueCode::LaneEndpointMissing,
-                    format!("system {a} has a lane to {b}, which does not exist"),
+                    Message::new("validation.lane_endpoint_missing")
+                        .arg("system", a.to_string())
+                        .arg("to", b.to_string()),
                     vec![a, b],
                 ));
                 continue;
@@ -278,7 +281,9 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
             if g.lane(b, a).is_none() {
                 issues.push(Issue::new(
                     IssueCode::LaneAsymmetric,
-                    format!("system {a} lists a lane to {b} but {b} does not list {a}"),
+                    Message::new("validation.lane_asymmetric")
+                        .arg("system", a.to_string())
+                        .arg("to", b.to_string()),
                     vec![a, b],
                 ));
             }
@@ -291,7 +296,7 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
         if system.position_range {
             issues.push(Issue::new(
                 IssueCode::PositionRange,
-                format!("system {a} position was a range and will be fixed on move"),
+                Message::new("validation.position_range").arg("system", a.to_string()),
                 vec![a],
             ));
         }
@@ -300,10 +305,11 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
         if distance > limit {
             issues.push(Issue::new(
                 IssueCode::OutOfBounds,
-                format!(
-                    "system {a} is {distance:.2} from the centre, beyond the {limit:.2} a system may stand (the galaxy radius is {:.2})",
-                    g.galaxy_radius
-                ),
+                Message::new("validation.out_of_bounds")
+                    .arg("system", a.to_string())
+                    .arg("distance", format!("{distance:.2}"))
+                    .arg("limit", format!("{limit:.2}"))
+                    .arg("radius", format!("{:.2}", g.galaxy_radius)),
                 vec![a],
             ));
         }
@@ -313,7 +319,9 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
         let (a, b) = if low_lists_it { (lo, hi) } else { (hi, lo) };
         issues.push(Issue::new(
             IssueCode::LaneDuplicate,
-            format!("system {a} lists a lane to {b} more than once"),
+            Message::new("validation.lane_duplicate")
+                .arg("system", a.to_string())
+                .arg("to", b.to_string()),
             vec![a, b],
         ));
     }
@@ -326,13 +334,12 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                 if d > nebula.radius {
                     issues.push(Issue::new(
                         IssueCode::NebulaMembership,
-                        format!(
-                            "system {} ({}) is listed in nebula {} but lies {d:.2} from its centre, beyond its radius {}",
-                            system.id,
-                            g.shown_name(&system.name),
-                            nebula.display_name(),
-                            nebula.radius
-                        ),
+                        Message::new("validation.nebula_outside")
+                            .arg("system", system.id.to_string())
+                            .arg("name", g.shown_name(&system.name))
+                            .arg("nebula", nebula.display_name())
+                            .arg("distance", format!("{d:.2}"))
+                            .arg("radius", nebula.radius.to_string()),
                         vec![system.id],
                     ));
                 }
@@ -341,14 +348,12 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                 if let Some(nebula) = g.nebulae.iter().find(|n| distance(n) <= n.radius) {
                     issues.push(Issue::new(
                         IssueCode::NebulaMembership,
-                        format!(
-                            "system {} ({}) lies {:.2} from the centre of nebula {} (radius {}) but no nebula lists it",
-                            system.id,
-                            g.shown_name(&system.name),
-                            distance(nebula),
-                            nebula.display_name(),
-                            nebula.radius
-                        ),
+                        Message::new("validation.nebula_unlisted")
+                            .arg("system", system.id.to_string())
+                            .arg("name", g.shown_name(&system.name))
+                            .arg("distance", format!("{:.2}", distance(nebula)))
+                            .arg("nebula", nebula.display_name())
+                            .arg("radius", nebula.radius.to_string()),
                         vec![system.id],
                     ));
                 }
@@ -363,12 +368,10 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
         let systems = g.separated_systems(&components);
         issues.push(Issue::new(
             IssueCode::Disconnected,
-            format!(
-                "galaxy has {} components, {} at load; newly separated: {}",
-                components.len(),
-                g.baseline_components,
-                ids(&systems)
-            ),
+            Message::new("validation.disconnected")
+                .count(components.len())
+                .arg("baseline", g.baseline_components.to_string())
+                .arg("systems", ids(&systems)),
             systems,
         ));
     }
@@ -429,26 +432,15 @@ impl Reach {
             return Some(Issue::at(
                 Severity::Info,
                 IssueCode::SystemIsolated,
-                format!(
-                    "system {a} has no hyperlanes and is reached only through its L-Gate, once the L-Gates are open"
-                ),
+                Message::new("validation.isolated_l_gate").arg("system", a.to_string()),
                 vec![a],
             ));
         }
         Some(Issue::new(
             IssueCode::SystemIsolated,
-            format!("system {a} has no hyperlanes"),
+            Message::new("validation.isolated").arg("system", a.to_string()),
             vec![a],
         ))
-    }
-}
-
-/// `a`, `a and b`, `a, b and c`.
-fn listed(names: &[String]) -> String {
-    match names {
-        [] => String::new(),
-        [one] => one.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
     }
 }
 
@@ -472,10 +464,6 @@ pub fn sort(issues: &mut [Issue]) {
     issues.sort_by(|x, y| x.code.cmp(&y.code).then_with(|| x.systems.cmp(&y.systems)));
 }
 
-fn ids(systems: &[u32]) -> String {
-    systems
-        .iter()
-        .map(u32::to_string)
-        .collect::<Vec<_>>()
-        .join(", ")
+fn ids(systems: &[u32]) -> MessageList {
+    MessageList::comma(systems.iter().map(u32::to_string))
 }

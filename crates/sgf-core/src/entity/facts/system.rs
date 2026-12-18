@@ -52,55 +52,81 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> SystemFacts {
 
 pub(crate) fn sheet(facts: &SystemFacts) -> Sheet {
     let mut sheet = Sheet::default();
-    sheet.fact("Star class", &facts.star_class, &[keys::STAR_CLASS]);
-    sheet.fact("Initializer", &facts.initializer, &[keys::INITIALIZER]);
+    sheet.fact(
+        "core.field.star_class",
+        &facts.star_class,
+        &[keys::STAR_CLASS],
+    );
+    sheet.fact(
+        "core.field.initializer",
+        &facts.initializer,
+        &[keys::INITIALIZER],
+    );
     if let Some(parent) = facts.init_parent {
         sheet.reference(
-            "Initialised from",
+            "core.field.initialised_from",
             EntityKind::System,
             parent,
             &[keys::INIT_PARENT],
         );
     }
     if let Some(sector) = facts.sector {
-        sheet.reference("Sector", EntityKind::Sector, sector, &[keys::SECTOR]);
+        sheet.reference(
+            "core.field.sector",
+            EntityKind::Sector,
+            sector,
+            &[keys::SECTOR],
+        );
     }
     if let Some(radius) = facts.inner_radius {
-        sheet.fact("Inner radius", &radius.to_string(), &[keys::INNER_RADIUS]);
+        sheet.fact(
+            "core.field.inner_radius",
+            &radius.to_string(),
+            &[keys::INNER_RADIUS],
+        );
     }
     if let Some(radius) = facts.outer_radius {
-        sheet.fact("Outer radius", &radius.to_string(), &[keys::OUTER_RADIUS]);
+        sheet.fact(
+            "core.field.outer_radius",
+            &radius.to_string(),
+            &[keys::OUTER_RADIUS],
+        );
     }
     sheet.entities(
-        "Planets",
+        "core.field.planets",
         crate::as_u32(facts.planets.len()),
         EntityKind::Planet,
     );
-    sheet.rows("Hyperlanes", facts.hyperlanes, &[keys::HYPERLANE], None);
     sheet.rows(
-        "Starbases",
+        "core.field.hyperlanes",
+        facts.hyperlanes,
+        &[keys::HYPERLANE],
+        None,
+    );
+    sheet.rows(
+        "core.field.starbases",
         crate::as_u32(facts.starbases.len()),
         &[keys::STARBASES],
         Some(EntityKind::Starbase),
     );
     sheet.rows(
-        "Megastructures",
+        "core.field.megastructures",
         crate::as_u32(facts.megastructures.len()),
         &[keys::MEGASTRUCTURES],
         Some(EntityKind::Megastructure),
     );
     sheet.rows(
-        "Fleets present",
+        "core.field.fleets_present",
         crate::as_u32(facts.fleet_presence.len()),
         &[keys::FLEET_PRESENCE],
         Some(EntityKind::Fleet),
     );
     sheet.rows(
-        "Ambient objects",
+        "core.field.ambient_objects",
         facts.ambient_objects,
         &[keys::AMBIENT_OBJECT],
         None,
     );
-    sheet.rows("Flags", facts.flags, &[keys::FLAGS], None);
+    sheet.rows("core.field.flags", facts.flags, &[keys::FLAGS], None);
     sheet
 }

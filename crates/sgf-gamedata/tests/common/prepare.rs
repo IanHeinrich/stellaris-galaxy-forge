@@ -69,7 +69,7 @@ pub fn header_count_issues(session: &Session) -> Vec<String> {
         .validate()
         .into_iter()
         .filter(|issue| issue.code == IssueCode::HeaderEmpireCount)
-        .map(|issue| issue.message)
+        .map(|issue| issue.message.to_string())
         .collect()
 }
 

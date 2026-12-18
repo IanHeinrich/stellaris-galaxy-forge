@@ -11,7 +11,7 @@ import { copies, counterpartAt, imageOf, type Symmetry } from "../lib/geometry/s
 import { enabledScriptFor, nextSystemId } from "../lib/paint";
 import { symmetricCopies } from "../lib/placement/symmetricCopies";
 import { initializersOp, spawnScriptsOp, spawnWeightsOp } from "../lib/systemsBatch";
-import { counted } from "../lib/text";
+import { msg, type MessageKey, type MessageRef } from "../lib/i18n";
 import { isPrevented, linked, systemLabelOf, useGalaxyStore } from "./galaxyStore";
 import { useToolStore } from "./toolStore";
 
@@ -139,7 +139,7 @@ const weights = (all: Array<[number, number | null]>): Op => spawnWeightsOp(all)
 const scripts = (all: Array<[number, SpawnScript | null]>): Op => spawnScriptsOp(all);
 
 /** `op` widened alone, or as one Batch named `description` when symmetry adds to it. */
-function widened(op: Op, grew: boolean, wide: Op, description: string): Op {
+function widened(op: Op, grew: boolean, wide: Op, description: MessageRef): Op {
   if (!grew) return op;
   return { type: "Batch", description, ops: wide.type === "Batch" ? wide.ops : [wide] };
 }
@@ -161,7 +161,7 @@ function addSystems(op: Extract<Op, { type: "AddSystem" }>): Op {
   }));
   return {
     type: "Batch",
-    description: `Added ${counted(systems.length, "system")}`,
+    description: msg("ops.added", { what: systems_(systems.length) }),
     ops: [{ type: "AddSystems", systems }],
   };
 }
@@ -183,7 +183,7 @@ export function plannedMoveOp(plan: MovePlan, op: MoveOp): Op {
   const all = plannedMoves(plan, moves);
   const wide: Op = { type: "MoveSystems", moves: all };
   if (all.length > moves.length) {
-    return widened(op, true, wide, `Moved ${counted(all.length, "system")}`);
+    return widened(op, true, wide, msg("ops.moved", { what: systems_(all.length) }));
   }
   return op.type === "MoveSystem" ? op : wide;
 }
@@ -191,14 +191,24 @@ export function plannedMoveOp(plan: MovePlan, op: MoveOp): Op {
 function addLanes(op: Op, lanes: readonly LanePair[]): Op {
   const all = counterpartLanes(lanes, (a, b) => !joined(a, b) && !barred(a, b));
   const wide: Op = { type: "AddLanePairs", lanes: all };
-  return widened(op, all.length > lanes.length, wide, `Added ${counted(all.length, "lane")}`);
+  return widened(
+    op,
+    all.length > lanes.length,
+    wide,
+    msg("ops.added", { what: lanes_(all.length) }),
+  );
 }
 
 function cutLanes(op: Op, pairs: readonly Pair[]): Op {
   const lanes = pairs.map(([a, b]) => ({ a, b, bridge: false }));
   const all = counterpartLanes(lanes, joined).map(({ a, b }) => pairOf(a, b));
   const wide: Op = { type: "RemoveLanePairs", lanes: all };
-  return widened(op, all.length > pairs.length, wide, `Cut ${counted(all.length, "lane")}`);
+  return widened(
+    op,
+    all.length > pairs.length,
+    wide,
+    msg("ops.cut", { lanes: lanes_(all.length) }),
+  );
 }
 
 /** `pairs` and each one's images between the ends' counterparts that `wanted` takes, each once. */
@@ -211,7 +221,7 @@ function counterpartPairs(
 }
 
 /** `ops` as one edit named `description`: the op itself when there is one, null when none. */
-function oneEdit(ops: Op[], description: string): Op | null {
+function oneEdit(ops: Op[], description: MessageRef): Op | null {
   if (ops.length <= 1) return ops[0] ?? null;
   return { type: "Batch", description, ops };
 }
@@ -236,14 +246,27 @@ export function preventOp(pairs: readonly Pair[], cutting: boolean): Op | null {
   return oneEdit(ops, preventDescription(prevent, cut.length));
 }
 
-function preventDescription(prevent: readonly Pair[], cut: number): string {
-  if (cut === 0) return `Prevented ${counted(prevent.length, "lane")}`;
-  if (prevent.length === 0) return `Cut ${counted(cut, "lane")}`;
+function preventDescription(prevent: readonly Pair[], cut: number): MessageRef {
+  if (cut === 0) return msg("ops.prevented_lanes", { lanes: lanes_(prevent.length) });
+  if (prevent.length === 0) return msg("ops.cut", { lanes: lanes_(cut) });
   if (prevent.length === 1 && cut === 1) {
     const [a, b] = prevent[0];
-    return `Cut and prevented lane ${systemLabelOf(a)} <-> ${systemLabelOf(b)}`;
+    return msg("ops.cut_and_prevented_lane", { a: systemLabelOf(a), b: systemLabelOf(b) });
   }
-  return `Cut ${counted(cut, "lane")} and prevented ${counted(prevent.length, "lane")}`;
+  return msg("ops.cut_and_prevented_lanes", {
+    cut: lanes_(cut),
+    prevented: lanes_(prevent.length),
+  });
+}
+
+/** `n` systems, as a description counts them. */
+function systems_(n: number): MessageRef {
+  return msg("counts.system", { n });
+}
+
+/** `n` lanes, as a description counts them. */
+function lanes_(n: number): MessageRef {
+  return msg("counts.lane", { n });
 }
 
 /**
@@ -253,7 +276,7 @@ function preventDescription(prevent: readonly Pair[], cut: number): string {
 export function allowOp(pairs: readonly Pair[]): Op | null {
   const all = counterpartPairs(pairs, barred).filter(([a, b]) => barred(a, b));
   const ops = all.map(([a, b]): Op => ({ type: "AllowLane", a, b }));
-  return oneEdit(ops, `Allowed ${counted(all.length, "lane")}`);
+  return oneEdit(ops, msg("ops.allowed_lanes", { lanes: lanes_(all.length) }));
 }
 
 function isolate(op: Op, ids: readonly number[]): Op {
@@ -262,29 +285,34 @@ function isolate(op: Op, ids: readonly number[]): Op {
     (id) => asked.has(id) || (useGalaxyStore.getState().systems.get(id)?.lanes.length ?? 0) > 0,
   );
   const wide: Op = { type: "IsolateSystems", systems: all };
-  return widened(op, all.length > ids.length, wide, `Isolated ${counted(all.length, "system")}`);
+  return widened(
+    op,
+    all.length > ids.length,
+    wide,
+    msg("ops.isolated", { what: systems_(all.length) }),
+  );
 }
 
 function remove(op: Op, ids: readonly number[]): Op {
   const all = symmetricIds(ids);
   const wide: Op = { type: "RemoveSystems", systems: all };
-  return widened(op, all.length > ids.length, wide, `Deleted ${counted(all.length, "system")}`);
+  return widened(
+    op,
+    all.length > ids.length,
+    wide,
+    msg("ops.deleted", { what: systems_(all.length) }),
+  );
 }
 
 function entriesOp<T>(
   op: Op,
   entries: ReadonlyArray<readonly [number, T]>,
   build: (all: Array<[number, T]>) => Op,
-  what: string,
+  key: MessageKey,
   counterpartValue?: (value: T, counterpart: SystemNode) => T | undefined,
 ): Op {
   const all = symmetricEntries(entries, counterpartValue);
-  return widened(
-    op,
-    all.length > entries.length,
-    build(all),
-    `Set the ${what} of ${counted(all.length, "system")}`,
-  );
+  return widened(op, all.length > entries.length, build(all), msg(key, { n: all.length }));
 }
 
 type Widen<T extends Op["type"]> = (op: Extract<Op, { type: T }>) => Op;
@@ -319,9 +347,11 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveSystem: (op) => remove(op, [op.system]),
   RemoveSystems: (op) => remove(op, op.systems),
   DeleteSystem: null,
-  SetInitializer: (op) => entriesOp(op, [[op.system, op.initializer]], initializers, "initializer"),
-  SetSpawnWeight: (op) => entriesOp(op, [[op.system, op.base]], weights, "spawn weight"),
-  SetSpawnScript: (op) => entriesOp(op, [[op.system, op.script]], scripts, "seat", sameSeat),
+  SetInitializer: (op) =>
+    entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
+  SetSpawnWeight: (op) => entriesOp(op, [[op.system, op.base]], weights, "ops.set_spawn_weights"),
+  SetSpawnScript: (op) =>
+    entriesOp(op, [[op.system, op.script]], scripts, "ops.set_seat_of", sameSeat),
   SetLaneLength: null,
   SetLaneLengths: null,
   NormaliseLaneLength: null,
@@ -417,17 +447,17 @@ function widenBatch(op: Extract<Op, { type: "Batch" }>): Op {
   const initializerOps = members("SetInitializer");
   if (initializerOps) {
     const entries = initializerOps.map((m) => [m.system, m.initializer] as const);
-    return entriesOp(op, entries, initializers, "initializer");
+    return entriesOp(op, entries, initializers, "ops.set_initializer_of");
   }
   const weightOps = members("SetSpawnWeight");
   if (weightOps) {
     const entries = weightOps.map((m) => [m.system, m.base] as const);
-    return entriesOp(op, entries, weights, "spawn weight");
+    return entriesOp(op, entries, weights, "ops.set_spawn_weights");
   }
   const scriptOps = members("SetSpawnScript");
   if (scriptOps) {
     const entries = scriptOps.map((m) => [m.system, m.script] as const);
-    return entriesOp(op, entries, scripts, "seat", sameSeat);
+    return entriesOp(op, entries, scripts, "ops.set_seat_of", sameSeat);
   }
   return op;
 }
@@ -451,7 +481,7 @@ export function symmetricSeat(
   if (script === undefined) return null;
   const op: Op = { type: "SetSpawnScript", system: system.id, script };
   if (copies(symmetry()) === 1 || reservedSeat(script)) return op;
-  return entriesOp(op, [[system.id, script]], scripts, "seat", (_, counterpart) =>
+  return entriesOp(op, [[system.id, script]], scripts, "ops.set_seat_of", (_, counterpart) =>
     seat(counterpart),
   );
 }

@@ -32,7 +32,7 @@ pub fn report(session: &Session, result: &OpResult) -> String {
 fn report_head(session: &Session, result: &OpResult) -> String {
     let at_open: BTreeSet<(IssueCode, Vec<u32>, String)> = issues_at_open(session)
         .into_iter()
-        .map(|issue| (issue.code, issue.systems, issue.message))
+        .map(|issue| (issue.code, issue.systems, issue.message.to_string()))
         .collect();
     let mut out = String::new();
     writeln!(out, "{}", result.entry.description).unwrap();
@@ -43,7 +43,8 @@ fn report_head(session: &Session, result: &OpResult) -> String {
         let about_the_galaxy = issue.systems.is_empty();
         if !about_the_galaxy && !issue.systems.iter().any(|id| result.touched.contains(id)) {
             others += 1;
-        } else if !at_open.contains(&(issue.code, issue.systems.clone(), issue.message.clone())) {
+        } else if !at_open.contains(&(issue.code, issue.systems.clone(), issue.message.to_string()))
+        {
             writeln!(out, "{} {}: {}", issue.severity, issue.code, issue.message).unwrap();
         }
     }
@@ -364,7 +365,7 @@ fn probe(session: &Session) -> Op {
         ops.push(Op::RemoveSystem { system: *last });
     }
     Op::Batch {
-        description: "Probe".to_owned(),
+        description: sgf_core::message::Message::new("ops.removed").arg("what", "the probe"),
         ops,
     }
 }

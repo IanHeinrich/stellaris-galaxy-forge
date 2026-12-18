@@ -132,12 +132,14 @@ function ClusterRefusals({ roll }: { roll: ClusterRollState | null }) {
   const t = useT();
   if (roll === null || roll.kind === "rolling") return null;
   if (roll.kind === "failed") return <div className="sp-note warn">{roll.reason}</div>;
-  const refused = roll.roll.members.filter((m) => m.refused !== null);
+  const refused = roll.roll.members.flatMap(({ name, refused: reason }) =>
+    reason === null ? [] : [{ name, reason }],
+  );
   return (
     <>
-      {refused.map((m, i) => (
+      {refused.map((member, i) => (
         <div key={i} className="sp-note warn">
-          {t("fields.special_picker.refused", { name: m.name, reason: m.refused ?? "" })}
+          {t("fields.special_picker.refused", member)}
         </div>
       ))}
       {refused.length > 0 && (
@@ -179,7 +181,7 @@ function Detail({
   const label = specialLabel(entry);
   const card = pickCard(
     summary,
-    cluster ? { phrase: cluster.phrase } : label,
+    cluster ? { storyKept: cluster.story_kept } : label,
     how === "built" ? { kind: "built", extras } : { kind: "script" },
   );
   return (

@@ -10,6 +10,7 @@ use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::planet_entity::write_entity_name;
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{ClassChange, Op, OpError, Plan, PlanetClassRule, PlanetLook, Planned, StarEdit};
 use crate::projections::read;
@@ -23,7 +24,7 @@ pub(crate) fn plan_set(
     to: &PlanetClassRule,
     look: Option<&PlanetLook>,
 ) -> Result<Planned, OpError> {
-    check_text("a planet class", &to.class, Form::Bare)?;
+    check_text("errors.what.planet_class", &to.class, Form::Bare)?;
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Class)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
     if from.class != class {
@@ -35,8 +36,9 @@ pub(crate) fn plan_set(
     }
     if to.class == class {
         return Err(OpError::unchanged(
-            named_entity(&node, src, id),
-            format!("is already {class}"),
+            Message::new("errors.unchanged.planet_class")
+                .arg("body", named_entity(&node, src, id))
+                .arg("class", class),
         ));
     }
     for rule in [from, to] {
@@ -66,7 +68,7 @@ pub(crate) fn plan_set(
     let wanted = match look {
         Some(look) => {
             if let Some(name) = &look.entity_name {
-                check_text("a planet model", name, Form::Bare)?;
+                check_text("errors.what.planet_model", name, Form::Bare)?;
             }
             look.clone()
         }
@@ -93,11 +95,10 @@ pub(crate) fn plan_set(
         write_entity_name(edit, wanted.entity_name.as_deref())?;
     }
     Ok(Planned {
-        description: format!(
-            "Set the class of {} from {class} to {}",
-            named_planet(s, id)?,
-            to.class
-        ),
+        description: Message::new("ops.set_body_class")
+            .arg("body", named_planet(s, id)?)
+            .arg("old", &class)
+            .arg("new", &to.class),
         inverse: Op::SetBodyClass {
             body: id,
             from: to.clone(),

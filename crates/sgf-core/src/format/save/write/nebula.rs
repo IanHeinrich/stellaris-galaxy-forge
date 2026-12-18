@@ -25,13 +25,13 @@ use crate::format::save::write::game_tables::is_cloud_kind;
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::name_pool;
 use crate::keys;
+use crate::message::{Message, MessageList};
 use crate::ops::rules::nebula::{
     Membership, Prospect, all_systems, decide_add, decide_membership, decide_move, decide_name,
     decide_radius, decide_remove, prospective,
 };
-use crate::ops::rules::{each_once, named};
+use crate::ops::rules::{each_once, named, systems, with_clauses};
 use crate::ops::{Edit, Emitted, NebulaFootprint, Op, OpError, Plan, Planned, Subject, SystemMove};
-use crate::plural;
 use crate::projections::name::looks_like_key;
 use crate::session::Session;
 
@@ -135,12 +135,12 @@ fn write_membership(
 
 /// `inverse`, followed by the [`Op::SetNebulaFootprints`] that puts back what `had` holds
 /// when it holds anything, as one step described after the op it undoes.
-pub(crate) fn restoring(inverse: Op, had: Vec<NebulaFootprint>, description: &str) -> Op {
+pub(crate) fn restoring(inverse: Op, had: Vec<NebulaFootprint>, description: &Message) -> Op {
     if had.is_empty() {
         return inverse;
     }
     Op::Batch {
-        description: format!("Undo of \"{description}\""),
+        description: Message::new("ops.undo_of").arg("edit", description.clone()),
         ops: vec![inverse, Op::SetNebulaFootprints { footprints: had }],
     }
 }
@@ -241,7 +241,10 @@ pub(crate) fn plan_set_turbulent(
         .get(index)
         .ok_or(OpError::UnknownNebula(index))?;
     let name = nebula.display_name();
-    let state = if turbulent { "turbulent" } else { "calm" };
+    let state = match turbulent {
+        true => Message::new("errors.unchanged.nebula_turbulent"),
+        false => Message::new("errors.unchanged.nebula_calm"),
+    };
     let mut footprints = Footprints::new(&s.doc, &s.graph);
     let mut had = Vec::new();
     let mut homes = Vec::new();
@@ -258,26 +261,21 @@ pub(crate) fn plan_set_turbulent(
         had.push(standing.footprint);
     }
     if had.is_empty() {
-        return Err(OpError::unchanged(
-            format!("every system of {name}"),
-            format!("is already {state}"),
-        ));
+        return Err(OpError::unchanged(state.arg("nebula", name)));
     }
     footprints.finish(plan)?;
-    let mut description = format!(
-        "Made {name} {state}: {} changed",
-        plural(had.len(), "system")
-    );
-    if !homes.is_empty() {
-        let verb = match homes.len() {
-            1 => "is an empire's home system",
-            _ => "are empires' home systems",
-        };
-        description.push_str(&format!(
-            "; {} {verb}, which the game never makes turbulent",
-            homes.join(", ")
-        ));
+    let made = match turbulent {
+        true => Message::new("ops.made_nebula_turbulent"),
+        false => Message::new("ops.made_nebula_calm"),
     }
+    .arg("nebula", name)
+    .count(had.len());
+    let homes = (!homes.is_empty()).then(|| {
+        Message::new("ops.clause.home_systems_never_turbulent")
+            .count(homes.len())
+            .arg("systems", MessageList::comma(homes))
+    });
+    let description = with_clauses(made, homes);
     Ok(Planned {
         description,
         inverse: Op::SetNebulaFootprints { footprints: had },
@@ -303,10 +301,8 @@ pub(crate) fn plan_set_footprints(
     }
     footprints.finish(plan)?;
     Ok(Planned {
-        description: format!(
-            "Set the nebula clouds and modifiers of {}",
-            plural(targets.len(), "system")
-        ),
+        description: Message::new("ops.set_nebula_footprints")
+            .arg("systems", systems(targets.len())),
         inverse: Op::SetNebulaFootprints { footprints: had },
     })
 }

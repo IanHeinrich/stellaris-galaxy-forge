@@ -298,12 +298,15 @@ fn layouts_summary(
     }
     summary.comes_without.sort_unstable();
     summary.comes_without.dedup();
-    summary.story_kept_by_existing = session.save("reading event targets").is_ok_and(|save| {
-        layouts
-            .iter()
-            .flat_map(|init| saved_targets(init))
-            .any(|name| save.holds_event_target(&name))
-    });
+    summary.story_kept_by_existing =
+        session
+            .save("errors.doing.read_event_targets")
+            .is_ok_and(|save| {
+                layouts
+                    .iter()
+                    .flat_map(|init| saved_targets(init))
+                    .any(|name| save.holds_event_target(&name))
+            });
     summary
 }
 

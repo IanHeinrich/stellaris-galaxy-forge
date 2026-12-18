@@ -105,14 +105,11 @@ const PLACES: Readonly<Record<ConstructionLineView["on"], MessageKey>> = {
 
 const KINDS: readonly SummaryKind[] = ["modifier", "deposit"];
 
-/** A line's words by the kinds it names and by the article its name takes. */
-const LINES: Record<string, Record<"a" | "an", MessageKey>> = {
-  modifier: { a: "megastructures.line_modifier_a", an: "megastructures.line_modifier_an" },
-  deposit: { a: "megastructures.line_deposit_a", an: "megastructures.line_deposit_an" },
-  modifier_and_deposit: {
-    a: "megastructures.line_both_a",
-    an: "megastructures.line_both_an",
-  },
+/** A line's words by the kinds it names. */
+const LINES: Record<string, MessageKey> = {
+  modifier: "megastructures.line_modifier",
+  deposit: "megastructures.line_deposit",
+  modifier_and_deposit: "megastructures.line_both",
 };
 
 /** Where a line lands, in the player's words, with when it lands when that is not always. */
@@ -124,7 +121,7 @@ function placeOf(line: ConstructionLineView): string {
 }
 
 /**
- * What adding a type also writes, one sentence each: "An Arc Furnace modifier and deposit on
+ * What adding a type also writes, one line each: "Arc Furnace modifier and deposit on
  * some planets in the system". A modifier and a deposit of one name in one place share a line,
  * and a modifier that runs out says so.
  */
@@ -142,8 +139,7 @@ export function constructionLines(summary: readonly ConstructionLineView[]): str
   }
   return [...lines.values()].map(({ name, place, kinds }) => {
     const what = KINDS.filter((kind) => kinds.has(kind)).join("_and_");
-    const an = /^[aeiou]/i.test(name) ? "an" : "a";
-    return t(LINES[what]?.[an] ?? LINES.modifier[an], { name, place });
+    return t(LINES[what] ?? LINES.modifier, { name, place });
   });
 }
 

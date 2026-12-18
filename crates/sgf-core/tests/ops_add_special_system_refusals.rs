@@ -77,12 +77,7 @@ fn what_the_op_refuses_of_the_new_fields() {
     let cases: Vec<Case> = vec![
         (
             |s| s.star.name = Some("NAME_Star".to_owned()),
-            |e| {
-                matches!(
-                    e,
-                    OpError::FixedNameNotAllowed("the star's body, which takes the star's name,")
-                )
-            },
+            |e| matches!(e, OpError::FixedStarName),
         ),
         (
             |s| s.planets[1].name = Some("NAME_Rock".to_owned()),
@@ -90,11 +85,25 @@ fn what_the_op_refuses_of_the_new_fields() {
         ),
         (
             |s| s.planets[0].name = Some(String::new()),
-            |e| matches!(e, OpError::EmptyText { what: "a name" }),
+            |e| {
+                matches!(
+                    e,
+                    OpError::EmptyText {
+                        what: "errors.what.name"
+                    }
+                )
+            },
         ),
         (
             |s| s.planets[0].modifiers = vec![String::new()],
-            |e| matches!(e, OpError::EmptyText { what: "a modifier" }),
+            |e| {
+                matches!(
+                    e,
+                    OpError::EmptyText {
+                        what: "errors.what.modifier"
+                    }
+                )
+            },
         ),
         (
             |s| s.planets[0].modifiers = vec!["a\"b".to_owned()],
@@ -106,14 +115,14 @@ fn what_the_op_refuses_of_the_new_fields() {
                 matches!(
                     e,
                     OpError::EmptyText {
-                        what: "an entity name"
+                        what: "errors.what.entity_name"
                     }
                 )
             },
         ),
         (
             |s| s.planets[3].moons[1].ring = true,
-            |e| matches!(e, OpError::RingNotAllowed("a moon")),
+            |e| matches!(e, OpError::RingNotAllowed("errors.what.moon")),
         ),
     ];
     for (edit, expected) in cases {

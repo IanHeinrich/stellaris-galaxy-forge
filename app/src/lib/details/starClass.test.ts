@@ -19,6 +19,7 @@ import {
   withoutMultiStars,
   type StarClassTarget,
 } from "./starClass";
+import { described } from "../../test/builders";
 
 const NO_CRISIS: ReadonlySet<string> = new Set();
 
@@ -396,7 +397,7 @@ describe("a bulk star class edit", () => {
     const plan = planStarClass(TARGETS, target("sc_black_hole"), "Black Hole", CLASSES);
     expect(plan.op).toEqual({
       type: "Batch",
-      description: "Set the star class of 2 systems to Black Hole",
+      description: described("Set the star class of 2 systems to Black Hole"),
       ops: [
         {
           type: "SetStarClass",

@@ -16,8 +16,8 @@ use super::scenario::{placed_bypasses, scenario_owners};
 use super::{game_data, require, with_session};
 use crate::views::{NewZone, PreparePreview, PreparedEdit, PreparedMap};
 
-const PREPARE: &str = "prepare a scenario for a new game";
-const NOT_PREPARED: &str = "this document is not prepared for a new game";
+const PREPARE: &str = "errors.action.prepare";
+const NOT_PREPARED: &str = "errors.app.not_prepared";
 
 /// What `choices` under `options` would do to the open scenario: each row's systems, sorted by
 /// the loaded game data, how many systems the one edit would change, the systems keeping the
@@ -99,7 +99,7 @@ fn previewed(
     options: &PrepareOptions,
 ) -> Result<Preview, SgfError> {
     preview(session, gd, choices, options)
-        .map_err(|refused| SgfError::new(ErrorKind::Op, refused.to_string()))
+        .map_err(|refused| SgfError::new(ErrorKind::Op, refused.message()))
 }
 
 /// The map as `op` would leave the open scenario, read from a copy it is applied to.

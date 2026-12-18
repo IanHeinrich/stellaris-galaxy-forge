@@ -49,12 +49,12 @@ use crate::format::save::write::teardown::{
 use crate::format::save::write::wormhole_pair::empty_end;
 use crate::format::save::{check_delete_systems, entity, planet_entity, system_statement};
 use crate::keys;
-use crate::ops::rules::named;
+use crate::message::{Message, MessageArg};
+use crate::ops::rules::{listed, named, with_parts};
 use crate::ops::{OpError, Plan, Planned, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
-use crate::{and_list, plural, plural_of};
 
 /// The `type` of the bypass a shroud tunnel's one end brings.
 const SHROUD_TUNNEL: &str = "shroud_tunnel";
@@ -100,12 +100,16 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<P
     plan.renumber(system, None);
 
     let named = match remove_system::lane_count(s, &removed) {
-        0 => named(&s.graph, system),
-        lanes => format!("{} and {}", named(&s.graph, system), plural(lanes, "lane")),
+        0 => named(&s.graph, system).into(),
+        lanes => listed::<MessageArg>(vec![
+            named(&s.graph, system).into(),
+            Message::new("counts.lane").count(lanes).into(),
+        ])
+        .expect("two parts"),
     };
     Ok(Planned {
-        description: format!("Deleted {named}{}", contents.what()),
-        inverse: saved.inverse(format!("Restored {named}")),
+        description: contents.what(Message::new("ops.deleted").arg("what", named.clone())),
+        inverse: saved.inverse(Message::new("ops.restored").arg("what", named)),
     })
 }
 
@@ -383,7 +387,7 @@ impl Contents {
     }
 
     /// ", with 2 colonies, 3 starbases and 5 fleets", for the description.
-    fn what(&self) -> String {
+    fn what(&self, edit: Message) -> Message {
         let starbases = self.starbases.len() + self.deletion.ring_starbases().len();
         let fleets = self.fleets.len() + self.deletion.station_count();
         let tunnels = self
@@ -392,24 +396,20 @@ impl Contents {
             .filter(|end| end.kind == SHROUD_TUNNEL)
             .count();
         let pairs = (self.ends.len() - tunnels).div_ceil(2);
-        let mut parts = Vec::new();
-        for (n, noun, nouns) in [
-            (self.deletion.teardowns.len(), "colony", "colonies"),
-            (starbases, "starbase", "starbases"),
-            (fleets, "fleet", "fleets"),
-            (self.rows.len(), "megastructure", "megastructures"),
-            (pairs, "wormhole pair", "wormhole pairs"),
-            (tunnels, "shroud tunnel", "shroud tunnels"),
-            (self.countries.len(), "pre-FTL country", "pre-FTL countries"),
-        ] {
-            if n > 0 {
-                parts.push(plural_of(n, noun, nouns));
-            }
-        }
-        match parts.is_empty() {
-            true => String::new(),
-            false => format!(", with {}", and_list(&parts)),
-        }
+        let parts: Vec<Message> = [
+            (self.deletion.teardowns.len(), "counts.colony"),
+            (starbases, "counts.starbase"),
+            (fleets, "counts.fleet"),
+            (self.rows.len(), "counts.megastructure"),
+            (pairs, "counts.wormhole_pair"),
+            (tunnels, "counts.shroud_tunnel"),
+            (self.countries.len(), "counts.pre_ftl_country"),
+        ]
+        .into_iter()
+        .filter(|&(n, _)| n > 0)
+        .map(|(n, key)| Message::new(key).count(n))
+        .collect();
+        with_parts(edit, parts)
     }
 }
 

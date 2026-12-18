@@ -72,7 +72,7 @@ fn edit_undo_redo() {
     assert!(moved.history.redo.is_empty(), "nothing to redo yet");
     assert_eq!(moved.entry.seq, 1, "first applied op is seq 1");
     assert!(
-        !moved.entry.description.is_empty(),
+        !moved.entry.description.to_string().is_empty(),
         "move has a description"
     );
     assert_eq!(
@@ -247,6 +247,7 @@ fn a_body_moved_onto_another_raises_an_overlap_and_undo_names_the_move() {
         moved
             .entry
             .description
+            .to_string()
             .starts_with("Moved planet Xu Nur III #588"),
         "{}",
         moved.entry.description
@@ -325,7 +326,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     );
     let batch = json!({
         "type": "Batch",
-        "description": "Change classes",
+        "description": { "key": "ops.set", "args": { "what": "two classes" } },
         "ops": [class_op("pc_barren", "uncolonised", "pc_ringworld_habitable", "any")],
     });
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": batch }));
@@ -344,7 +345,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let changed: EditResult =
         invoke(&w, "apply_op", json!({ "op": honest })).expect("the install's rules allow it");
     assert_eq!(
-        changed.entry.description,
+        changed.entry.description.to_string(),
         "Set the class of Xu Nur I #585 from pc_barren to pc_ocean"
     );
 }

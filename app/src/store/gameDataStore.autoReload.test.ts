@@ -26,6 +26,7 @@ import { clearTextures } from "../lib/visual/textures";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -207,7 +208,7 @@ describe("auto-reload", () => {
     changed(CHANGED);
     await until(() => expect(useGameDataStore.getState().specialPending).toBe(true));
 
-    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: "nope" });
+    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: detail("nope") });
     await useGameDataStore.getState().load();
     answer(SPECIAL);
     await flush();
@@ -255,14 +256,18 @@ describe("auto-reload", () => {
     mockedIpc.loadGameData.mockResolvedValueOnce({
       ...SUMMARY,
       generation: 1,
-      watch: { watching: 1, paused: false, reason: "could not watch C:/mods/gone: not found" },
+      watch: {
+        watching: 1,
+        paused: false,
+        reason: detail("could not watch C:/mods/gone: not found"),
+      },
     });
     await useGameDataStore.getState().load();
 
     const state = useGameDataStore.getState();
     expect(state.watching).toBe(1);
-    expect(state.watchReason).toBe("could not watch C:/mods/gone: not found");
-    expect(state.summary?.watch.reason).toBe("could not watch C:/mods/gone: not found");
+    expect(state.watchReason).toEqual(detail("could not watch C:/mods/gone: not found"));
+    expect(state.summary?.watch.reason).toEqual(detail("could not watch C:/mods/gone: not found"));
   });
 
   it("an event no newer than what the store has seen is a duplicate", async () => {
@@ -283,7 +288,7 @@ describe("auto-reload", () => {
   it("a subscription the bridge refused is not held, and the unload still runs", async () => {
     mockedIpc.onGameDataChanged.mockRejectedValueOnce({
       kind: "ipc",
-      message: "the bridge is gone",
+      message: detail("the bridge is gone"),
     });
     await useGameDataStore.getState().load();
     await until(() => expect(useGameDataStore.getState().error).toBe("the bridge is gone"));

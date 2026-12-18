@@ -15,6 +15,7 @@ use crate::format::save::write::system_height::write_height;
 use crate::keys;
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_swap;
+use crate::ops::rules::with_clauses;
 use crate::ops::{Edit, OpError, Plan, Planned};
 use crate::session::Session;
 
@@ -48,10 +49,9 @@ pub(crate) fn plan_swap(
         }
     }
     let (membership, had) = plan_membership(plan, s, &swap.moves)?;
-    let description = format!(
-        "{}{}",
+    let description = with_clauses(
         swap.describe(),
-        describe_membership(&s.graph, &membership, true)
+        describe_membership(&s.graph, &membership, true),
     );
     Ok(Planned {
         inverse: restoring(swap.inverse(), had, &description),

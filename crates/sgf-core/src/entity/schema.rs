@@ -9,20 +9,21 @@ use ts_rs::TS;
 
 use crate::entity::views::EntityKind;
 use crate::keys;
+use crate::message::Message;
 
 /// A kind's known keys, in the order the Data tab prefers when it sorts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EntitySchema {
     pub kind: EntityKind,
     pub fields: Vec<FieldSchema>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct FieldSchema {
     pub key: String,
-    pub label: String,
+    pub label: Message,
     pub ty: FieldType,
     /// No field is editable in v1; Tier 1 flips this per key.
     pub editable: bool,
@@ -70,6 +71,7 @@ pub(crate) fn of(kind: EntityKind) -> EntitySchema {
 /// One row of a kind's table, written as a const so a typo is a compile error.
 struct Field {
     key: &'static str,
+    /// The key of its label's message.
     label: &'static str,
     ty: FieldType,
     derived: bool,
@@ -115,7 +117,7 @@ impl Field {
     fn schema(&self) -> FieldSchema {
         FieldSchema {
             key: self.key.to_owned(),
-            label: self.label.to_owned(),
+            label: Message::new(self.label),
             ty: self.ty,
             editable: false,
             derived: self.derived,
@@ -155,96 +157,108 @@ const fn block(key: &'static str, label: &'static str) -> Field {
 }
 
 const SYSTEM: &[Field] = &[
-    block(keys::NAME, "Name"),
-    block(keys::COORDINATE, "Position"),
-    enumeration(keys::STAR_CLASS, "Star class", "star_class"),
-    enumeration(keys::INITIALIZER, "Initializer", "initializer"),
-    reference(keys::PLANET, "Primary body", EntityKind::Planet),
-    reference(keys::INIT_PARENT, "Initialised from", EntityKind::System),
-    reference(keys::SECTOR, "Sector", EntityKind::Sector),
-    list(keys::HYPERLANE, "Hyperlanes"),
-    list(keys::STARBASES, "Starbases").refers(EntityKind::Starbase),
-    list(keys::MEGASTRUCTURES, "Megastructures").refers(EntityKind::Megastructure),
-    list(keys::FLEET_PRESENCE, "Fleets present").refers(EntityKind::Fleet),
-    list(keys::AMBIENT_OBJECT, "Ambient objects"),
-    block(keys::FLAGS, "Flags"),
-    number(keys::INNER_RADIUS, "Inner radius"),
-    number(keys::OUTER_RADIUS, "Outer radius"),
-    number(keys::INDEX, "Index").computed(),
-    number(keys::STORM, "Storm").computed(),
+    block(keys::NAME, "core.field.name"),
+    block(keys::COORDINATE, "core.field.position"),
+    enumeration(keys::STAR_CLASS, "core.field.star_class", "star_class"),
+    enumeration(keys::INITIALIZER, "core.field.initializer", "initializer"),
+    reference(keys::PLANET, "core.field.primary_body", EntityKind::Planet),
+    reference(
+        keys::INIT_PARENT,
+        "core.field.initialised_from",
+        EntityKind::System,
+    ),
+    reference(keys::SECTOR, "core.field.sector", EntityKind::Sector),
+    list(keys::HYPERLANE, "core.field.hyperlanes"),
+    list(keys::STARBASES, "core.field.starbases").refers(EntityKind::Starbase),
+    list(keys::MEGASTRUCTURES, "core.field.megastructures").refers(EntityKind::Megastructure),
+    list(keys::FLEET_PRESENCE, "core.field.fleets_present").refers(EntityKind::Fleet),
+    list(keys::AMBIENT_OBJECT, "core.field.ambient_objects"),
+    block(keys::FLAGS, "core.field.flags"),
+    number(keys::INNER_RADIUS, "core.field.inner_radius"),
+    number(keys::OUTER_RADIUS, "core.field.outer_radius"),
+    number(keys::INDEX, "core.field.index").computed(),
+    number(keys::STORM, "core.field.storm").computed(),
 ];
 
 const PLANET: &[Field] = &[
-    block(keys::NAME, "Name"),
-    enumeration(keys::PLANET_CLASS, "Class", "planet_class"),
-    number(keys::PLANET_SIZE, "Size"),
-    block(keys::COORDINATE, "Position"),
-    number(keys::ORBIT, "Orbit"),
-    reference(keys::OWNER, "Owner", EntityKind::Country),
-    reference(keys::CONTROLLER, "Controller", EntityKind::Country),
-    reference(keys::COLONY, "Colony", EntityKind::Colony),
-    reference(keys::MOON_OF, "Moon of", EntityKind::Planet),
-    reference(keys::SURVEYED_BY, "Surveyed by", EntityKind::Country),
+    block(keys::NAME, "core.field.name"),
+    enumeration(keys::PLANET_CLASS, "core.field.class", "planet_class"),
+    number(keys::PLANET_SIZE, "core.field.size"),
+    block(keys::COORDINATE, "core.field.position"),
+    number(keys::ORBIT, "core.field.orbit"),
+    reference(keys::OWNER, "core.field.owner", EntityKind::Country),
+    reference(
+        keys::CONTROLLER,
+        "core.field.controller",
+        EntityKind::Country,
+    ),
+    reference(keys::COLONY, "core.field.colony", EntityKind::Colony),
+    reference(keys::MOON_OF, "core.field.moon_of", EntityKind::Planet),
+    reference(
+        keys::SURVEYED_BY,
+        "core.field.surveyed_by",
+        EntityKind::Country,
+    ),
     reference(
         keys::SHIPCLASS_ORBITAL_STATION,
-        "Orbital station",
+        "core.field.orbital_station",
         EntityKind::Fleet,
     ),
-    date(keys::COLONIZE_DATE, "Colonised"),
-    date(keys::LAST_BOMBARDMENT, "Last bombardment").computed(),
-    list(keys::DEPOSITS, "Deposits").refers(EntityKind::Deposit),
-    list(keys::PLANET_ORBITALS, "Orbitals"),
-    block(keys::TIMED_MODIFIER, "Timed modifier"),
-    block(keys::FLAGS, "Flags"),
-    number(keys::BUILD_QUEUE, "Build queue").computed(),
-    number(keys::ENTITY, "Entity").computed(),
+    date(keys::COLONIZE_DATE, "core.field.colonised"),
+    date(keys::LAST_BOMBARDMENT, "core.field.last_bombardment").computed(),
+    list(keys::DEPOSITS, "core.field.deposits").refers(EntityKind::Deposit),
+    list(keys::PLANET_ORBITALS, "core.field.orbitals"),
+    block(keys::TIMED_MODIFIER, "core.field.timed_modifier"),
+    block(keys::FLAGS, "core.field.flags"),
+    number(keys::BUILD_QUEUE, "core.field.build_queue").computed(),
+    number(keys::ENTITY, "core.field.entity").computed(),
 ];
 
 const FLEET: &[Field] = &[
-    block(keys::NAME, "Name"),
-    list(keys::SHIPS, "Ships").refers(EntityKind::Ship),
-    enumeration(keys::SHIP_CLASS, "Ship class", "ship_size"),
-    number(keys::MILITARY_POWER, "Military power").computed(),
-    number(keys::HIT_POINTS, "Hit points").computed(),
-    text(keys::FLEET_STANCE, "Stance"),
-    text(keys::GROUND_SUPPORT_STANCE, "Ground support"),
-    block(keys::CURRENT_ORDER, "Order"),
-    block(keys::MIA_FROM, "Missing in action from"),
-    block(keys::COMBAT, "Combat"),
-    block(keys::MOVEMENT_MANAGER, "Movement"),
-    number(keys::CACHED_DISABLED_SHIPS, "Disabled ships").computed(),
-    block(keys::FLAGS, "Flags"),
+    block(keys::NAME, "core.field.name"),
+    list(keys::SHIPS, "core.field.ships").refers(EntityKind::Ship),
+    enumeration(keys::SHIP_CLASS, "core.field.ship_class", "ship_size"),
+    number(keys::MILITARY_POWER, "core.field.military_power").computed(),
+    number(keys::HIT_POINTS, "core.field.hit_points").computed(),
+    text(keys::FLEET_STANCE, "core.field.stance"),
+    text(keys::GROUND_SUPPORT_STANCE, "core.field.ground_support"),
+    block(keys::CURRENT_ORDER, "core.field.order"),
+    block(keys::MIA_FROM, "core.field.missing_in_action_from"),
+    block(keys::COMBAT, "core.field.combat"),
+    block(keys::MOVEMENT_MANAGER, "core.field.movement"),
+    number(keys::CACHED_DISABLED_SHIPS, "core.field.disabled_ships").computed(),
+    block(keys::FLAGS, "core.field.flags"),
 ];
 
 const STARBASE: &[Field] = &[
-    enumeration(keys::LEVEL, "Level", "starbase_level"),
-    enumeration(keys::TYPE, "Type", "starbase_type"),
-    reference(keys::STATION, "Station", EntityKind::Ship),
-    reference(keys::OWNER, "Owner", EntityKind::Country),
-    block(keys::MODULES, "Modules"),
-    block(keys::BUILDINGS, "Buildings"),
-    block(keys::ORBITALS, "Orbitals"),
-    block(keys::SHIP_DESIGN_IMPLEMENTATION, "Design"),
-    text(keys::CONSTRUCTION_TYPE, "Construction"),
-    number(keys::BUILD_QUEUE, "Build queue").computed(),
-    number(keys::SHIPYARD_BUILD_QUEUE, "Shipyard queue").computed(),
+    enumeration(keys::LEVEL, "core.field.level", "starbase_level"),
+    enumeration(keys::TYPE, "core.field.type", "starbase_type"),
+    reference(keys::STATION, "core.field.station", EntityKind::Ship),
+    reference(keys::OWNER, "core.field.owner", EntityKind::Country),
+    block(keys::MODULES, "core.field.modules"),
+    block(keys::BUILDINGS, "core.field.buildings"),
+    block(keys::ORBITALS, "core.field.orbitals"),
+    block(keys::SHIP_DESIGN_IMPLEMENTATION, "core.field.design"),
+    text(keys::CONSTRUCTION_TYPE, "core.field.construction"),
+    number(keys::BUILD_QUEUE, "core.field.build_queue").computed(),
+    number(keys::SHIPYARD_BUILD_QUEUE, "core.field.shipyard_queue").computed(),
 ];
 
 const MEGASTRUCTURE: &[Field] = &[
-    enumeration(keys::TYPE, "Type", "megastructure"),
-    block(keys::COORDINATE, "Position"),
-    reference(keys::OWNER, "Owner", EntityKind::Country),
-    reference(keys::PLANET, "Orbits", EntityKind::Planet),
-    number(keys::BYPASS, "Bypass"),
-    block(keys::ORBITALS, "Orbitals"),
-    number(keys::DISMANTLE_PROGRESS, "Dismantle progress")
+    enumeration(keys::TYPE, "core.field.type", "megastructure"),
+    block(keys::COORDINATE, "core.field.position"),
+    reference(keys::OWNER, "core.field.owner", EntityKind::Country),
+    reference(keys::PLANET, "core.field.orbits", EntityKind::Planet),
+    number(keys::BYPASS, "core.field.bypass"),
+    block(keys::ORBITALS, "core.field.orbitals"),
+    number(keys::DISMANTLE_PROGRESS, "core.field.dismantle_progress")
         .computed()
         .units("%"),
-    date(keys::DISMANTLE_FINISH_DATE, "Dismantled on").computed(),
-    number(keys::BUILD_QUEUE, "Build queue").computed(),
+    date(keys::DISMANTLE_FINISH_DATE, "core.field.dismantled_on").computed(),
+    number(keys::BUILD_QUEUE, "core.field.build_queue").computed(),
 ];
 
 const WORMHOLE: &[Field] = &[
-    block(keys::COORDINATE, "Position"),
-    number(keys::BYPASS, "Bypass"),
+    block(keys::COORDINATE, "core.field.position"),
+    number(keys::BYPASS, "core.field.bypass"),
 ];

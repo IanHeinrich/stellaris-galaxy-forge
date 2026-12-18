@@ -8,8 +8,7 @@ import { addedAmong } from "../lib/addSystem";
 import { documentCapabilities } from "../lib/capabilities";
 import { deleteQuestion, deleteSystemOp } from "../lib/details/systemRemoval";
 import { PairSet } from "../lib/geometry/pairs";
-import { msg, t } from "../lib/i18n";
-import { counted } from "../lib/text";
+import { msg, t, type MessageRef } from "../lib/i18n";
 import { refuseOr, systems, withTrackedSystems, type RunEdit } from "./editorEdits";
 import type { Deletable, EditorState } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -36,7 +35,9 @@ export function removeActions(
         return refuseOr(described?.refusal ?? null, async () => {
           const said = described?.question ?? null;
           if (!(await confirm(...question(chosen, save, one, said)))) return false;
-          const description = `Deleted ${counted(chosen.length, "system")}`;
+          const description = msg("ops.deleted", {
+            what: msg("counts.system", { n: chosen.length }),
+          });
           const result = await runEdit(async () => {
             const now = tracked.flatMap((t) => t.id ?? []);
             if (now.length === 0) return null;
@@ -132,7 +133,7 @@ function question(
     const text =
       lanes === 0
         ? t("status.remove.one", { name })
-        : t("status.remove.one_with_lanes", { name, lanes: msg("counts.lane", { n: lanes }) });
+        : t("status.remove.one_with_lanes", { name, n: lanes });
     return [text, { title: name, kind: "warning" }];
   }
   const what = msg(save ? "counts.added_system" : "counts.system", { n: ids.length });
@@ -141,7 +142,7 @@ function question(
       ? t("status.remove.many", { systems: what })
       : t("status.remove.many_with_lanes", {
           systems: what,
-          lanes: msg("counts.lane", { n: lanes }),
+          n: lanes,
         });
   return [
     text,
@@ -152,7 +153,7 @@ function question(
   ];
 }
 
-export function removeAll(ids: readonly number[], description: string): Op {
+export function removeAll(ids: readonly number[], description: MessageRef): Op {
   return {
     type: "Batch",
     description,

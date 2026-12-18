@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { msg, type MessageKey } from "../../lib/i18n";
+import type { MessageKey } from "../../lib/i18n";
 import { toCss } from "../../lib/visual/color";
 import { shownLabel, unpinLabel, type WatchEntry } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
@@ -121,11 +121,7 @@ export function Watchlist() {
       <PinField />
       {entries.length > 0 && (
         <div className="watch-bar muted">
-          <span>
-            {t("browser.watchlist.pinned", {
-              searches: msg("counts.search", { n: entries.length }),
-            })}
-          </span>
+          <span>{t("browser.watchlist.pinned", { n: entries.length })}</span>
           <button type="button" className="link" onClick={() => clear()}>
             {t("browser.watchlist.clear_all")}
           </button>

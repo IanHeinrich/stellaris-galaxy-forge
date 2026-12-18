@@ -18,7 +18,11 @@ fn adding_a_habitat_needs_game_data() {
     open(&w, SAMPLE_45);
     let refused = invoke::<Added>(&w, "add_habitat", complex(4)).expect_err("refused");
     assert_eq!(refused.kind, ErrorKind::Op);
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 }
 
 /// Round barren planet 4 of Alari, owned by country 0, the habitat takes dead planet slot 57
@@ -33,7 +37,7 @@ fn a_habitat_is_added_round_a_planet_and_a_star_and_undone() {
     let id = 57 | 1 << 24;
     assert_eq!(added.planets, [id]);
     assert_eq!(
-        added.edit.entry.description,
+        added.edit.entry.description.to_string(),
         format!("Added habitat Alari system #{id} round planet #4 in Alar #169")
     );
     assert!(
@@ -57,6 +61,7 @@ fn a_habitat_is_added_round_a_planet_and_a_star_and_undone() {
             .edit
             .entry
             .description
+            .to_string()
             .ends_with(", with orbital #16"),
         "{}",
         round_star.edit.entry.description
@@ -80,13 +85,14 @@ fn a_type_that_is_no_habitat_and_a_moon_are_refused() {
     .expect_err("the ruin");
     assert!(
         ruin.message
+            .to_string()
             .contains("doesn't become a habitat when it's finished"),
         "{}",
         ruin.message
     );
     let moon = invoke::<Added>(&w, "add_habitat", complex(3)).expect_err("moon 3");
     assert!(
-        moon.message.contains("orbits Alari planet #2"),
+        moon.message.to_string().contains("orbits Alari planet #2"),
         "{}",
         moon.message
     );

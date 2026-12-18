@@ -16,7 +16,7 @@ export const LINK_CHOICES: ReadonlyArray<{ choice: LinkChoice; label: MessageKey
 
 /** Why Every pair is off for a selection of more than `max` systems. */
 export function everyPairLimit(max: number): string {
-  return t("edits.selection.every_pair_limit", { max });
+  return t("edits.selection.every_pair_limit", { n: max });
 }
 
 /** The page's one Add button; `n` is null while the nearby lanes are not counted. */

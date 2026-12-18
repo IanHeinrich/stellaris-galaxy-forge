@@ -17,8 +17,7 @@ export type AppIssueCode = IssueCode | NoteCode;
 export interface AppIssue {
   severity: Severity;
   code: AppIssueCode;
-  /** The validator's text, or one of the app's notes as a message, worded when it is shown. */
-  message: string | MessageRef;
+  message: MessageRef;
   /** The systems involved, in the order the message names them. */
   systems: number[];
   /**
@@ -30,7 +29,7 @@ export interface AppIssue {
 
 /** What `issue` says, in the language shown. */
 export function issueMessage(issue: AppIssue): string {
-  return typeof issue.message === "string" ? issue.message : messageText(issue.message);
+  return messageText(issue.message);
 }
 
 /** Whether `a` and `b` say the same thing. */
@@ -83,9 +82,9 @@ export function galaxySizeNote(systems: number, largest: GalaxySizeView): AppIss
     severity: "warning",
     code: "galaxy_size_exceeded",
     message: msg("edits.issues.galaxy_size", {
-      systems,
+      n: systems,
       size: largest.label,
-      stars: largest.num_stars,
+      stars: msg("counts.star", { n: largest.num_stars }),
     }),
     systems: [],
     note: true,
@@ -117,9 +116,9 @@ export function initializerLimitNotes(
         message: msg(
           max === 1 ? "edits.issues.initializer_once" : "edits.issues.initializer_times",
           {
-            systems: msg("counts.system", { n: ids.length }),
+            n: ids.length,
             initializer,
-            max,
+            times: msg("counts.time", { n: max }),
           },
         ),
         systems: ids,

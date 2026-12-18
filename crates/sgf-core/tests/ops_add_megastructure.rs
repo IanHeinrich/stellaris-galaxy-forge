@@ -452,7 +452,7 @@ fn what_an_add_and_a_removal_refuse() {
             (nan, "value is not a finite number"),
             (
                 on_body(ALARI, "", 6),
-                "a megastructure type may not be empty",
+                "empty text for: a megastructure type",
             ),
             (
                 remove(4),
@@ -484,7 +484,7 @@ fn deleting_an_added_row_removes_it() {
     let mut session = open_4_5();
     assert_refusals(
         &mut session,
-        [(remove(99), "Megastructure 99 does not exist")],
+        [(remove(99), "megastructure 99 does not exist")],
     );
 }
 
@@ -615,6 +615,7 @@ fn a_deleted_row_comes_back_saying_what_its_add_left_out() {
         added
             .entry
             .description
+            .to_string()
             .ends_with(", leaving out 1 effect of its construction"),
         "{}",
         added.entry.description

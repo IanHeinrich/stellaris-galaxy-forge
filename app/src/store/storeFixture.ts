@@ -31,6 +31,7 @@ import { useUpdateStore } from "./updateStore";
 import { useWatchlistStore } from "./watchlistStore";
 import { starClassesOf } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
+import { detail } from "../test/builders";
 
 const STORES: StoreApi<object>[] = [
   useEditorStore,
@@ -77,7 +78,7 @@ export function armSession(): void {
   mockedIpc.openDocument.mockResolvedValue(OPEN_RESULT);
   mockedIpc.getSystem.mockImplementation(async (id) => {
     const system = useGalaxyStore.getState().systems.get(id);
-    if (!system) throw { kind: "not_found", message: `no system ${id}` };
+    if (!system) throw { kind: "not_found", message: detail(`no system ${id}`) };
     if (!SYSTEMS.some((s) => s.id === id)) return { system, neighbours: [], nebula: null };
     return { ...detailOf(id), system };
   });

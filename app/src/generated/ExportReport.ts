@@ -3,6 +3,7 @@ import type { CategoryCount } from "./CategoryCount";
 import type { DroppedBypasses } from "./DroppedBypasses";
 import type { FallenEmpireReport } from "./FallenEmpireReport";
 import type { HomeInitializer } from "./HomeInitializer";
+import type { MessageRef } from "./MessageRef";
 import type { OmittedCount } from "./OmittedCount";
 import type { PaintSpawnKind } from "./PaintSpawnKind";
 import type { SourceCount } from "./SourceCount";
@@ -24,7 +25,7 @@ home_initializers: Array<HomeInitializer>, dropped: DroppedBypasses,
  * [`DroppedBypasses::summary`] of `dropped`: `3 wormhole pairs, 1 L-Gate`, or `None`
  * when nothing was dropped.
  */
-dropped_summary?: string, 
+dropped_summary?: MessageRef, 
 /**
  * Ascending by category; a category with no systems is left out.
  */

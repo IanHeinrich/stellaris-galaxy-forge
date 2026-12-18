@@ -44,6 +44,7 @@ pub use update::*;
 use std::ops::Deref;
 use std::sync::{Arc, MutexGuard};
 
+use sgf_core::message::Message;
 use sgf_core::ops::SystemRadii;
 use sgf_core::session::Session;
 use sgf_core::views::{Capabilities, ErrorKind, Progress, ProgressPhase, SgfError};
@@ -94,11 +95,11 @@ pub(crate) fn refit_open_session<R: Runtime>(app: &AppHandle<R>) {
 /// The loaded game data, or a refusal saying it is needed to `action`.
 pub(crate) fn game_data<R: Runtime>(
     app: &AppHandle<R>,
-    action: &str,
+    action: &'static str,
 ) -> Result<Arc<GameData>, SgfError> {
     app.state::<GameDataState>()
         .loaded()
-        .ok_or_else(|| SgfError::no_game_data(action))
+        .ok_or_else(|| SgfError::no_game_data(Message::new(action)))
 }
 
 /// Run `f` over the open scenario and the loaded game data, off the caller's thread.
@@ -162,11 +163,11 @@ fn opened(guard: &Option<Session>) -> Result<&Session, SgfError> {
 fn require<S: Deref<Target = Session>>(
     session: Option<S>,
     can: impl Fn(Capabilities) -> bool,
-    refusal: &str,
+    refusal: &'static str,
 ) -> Result<S, SgfError> {
     let session = session.ok_or_else(SgfError::no_session)?;
     if !can(Capabilities::of(session.doc())) {
-        return Err(SgfError::new(ErrorKind::Op, refusal));
+        return Err(SgfError::new(ErrorKind::Op, Message::new(refusal)));
     }
     Ok(session)
 }
@@ -177,12 +178,12 @@ fn lock<'a>(state: &'a State<'_, AppState>) -> MutexGuard<'a, Option<Session>> {
 
 fn load_error(e: LoadError) -> SgfError {
     match e {
-        LoadError::NoInstall { .. } => SgfError::new(ErrorKind::NoInstall, e.to_string()),
+        LoadError::NoInstall { .. } => SgfError::new(ErrorKind::NoInstall, e.message()),
     }
 }
 
 fn io_error(e: impl ToString) -> SgfError {
-    SgfError::new(ErrorKind::Io, e.to_string())
+    SgfError::detail(ErrorKind::Io, e.to_string())
 }
 
 fn progress<R: Runtime>(app: &AppHandle<R>, phase: ProgressPhase, fraction: f64) {

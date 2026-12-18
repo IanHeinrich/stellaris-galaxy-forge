@@ -45,9 +45,7 @@ export function SelectionView() {
   return (
     <>
       <div className="ins-head">
-        <span className="name">
-          {t("selection.view.title", { systems: msg("counts.system", { n: selection.length }) })}
-        </span>
+        <span className="name">{t("selection.view.title", { n: selection.length })}</span>
         <button
           className="link ins-close"
           onClick={() => void select(null)}
@@ -61,7 +59,7 @@ export function SelectionView() {
           {t("selection.view.summary", {
             lanes: msg("counts.lane", { n: lanes }),
             owners: msg("counts.owner", { n: owners.size }),
-            isolated: String(isolated),
+            n: isolated,
           })}
         </span>
       </div>

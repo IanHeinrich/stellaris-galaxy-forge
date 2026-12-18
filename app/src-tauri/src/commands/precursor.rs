@@ -56,7 +56,7 @@ pub async fn get_precursor_planets<R: Runtime>(
     country: u32,
     precursor: String,
 ) -> Result<Vec<PrecursorPlanetChoice>, SgfError> {
-    let gd = game_data(&app, "list the planets a precursor can go on")?;
+    let gd = game_data(&app, "errors.action.list_precursor_planets")?;
     with_open(app, move |session| {
         Ok(gd.precursor_planets(session, country, &precursor)?)
     })
@@ -74,7 +74,7 @@ pub fn add_precursor_op<R: Runtime>(
     precursor: String,
     body: Option<u32>,
 ) -> Result<Op, SgfError> {
-    let gd = game_data(&app, "give an empire a precursor")?;
+    let gd = game_data(&app, "errors.action.give_precursor")?;
     gd.add_precursor_on(country, &precursor, body)
         .map_err(refused)
 }
@@ -87,10 +87,10 @@ pub fn remove_precursor_op<R: Runtime>(
     country: u32,
     precursor: String,
 ) -> Result<Op, SgfError> {
-    let gd = game_data(&app, "take a precursor from an empire")?;
+    let gd = game_data(&app, "errors.action.take_precursor")?;
     gd.remove_precursor(country, &precursor).map_err(refused)
 }
 
 fn refused(error: IntroError) -> SgfError {
-    SgfError::new(ErrorKind::Op, error.to_string())
+    SgfError::new(ErrorKind::Op, error.message())
 }

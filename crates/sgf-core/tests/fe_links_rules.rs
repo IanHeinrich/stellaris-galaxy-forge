@@ -131,7 +131,7 @@ fn the_validator_names_every_way_a_connection_can_go_wrong() {
     let messages = |code: IssueCode| -> Vec<(String, Vec<u32>)> {
         coded(&issues, code)
             .iter()
-            .map(|issue| (issue.message.clone(), issue.systems.clone()))
+            .map(|issue| (issue.message.to_string(), issue.systems.clone()))
             .collect()
     };
     assert_eq!(
@@ -226,7 +226,7 @@ fn a_fit_keeps_an_automatic_zone_that_systems_are_linked_to() {
     let blocked = coded(&issues, IssueCode::FeZoneBlocked);
     assert_eq!(blocked.len(), 1);
     assert!(
-        !blocked[0].message.contains("Recompute"),
+        !blocked[0].message.to_string().contains("Recompute"),
         "a recompute would keep the linked zone: {}",
         blocked[0].message
     );

@@ -35,6 +35,7 @@ import { MODIFIER_PICKER } from "../entity/ModifierPicker";
 import { PlanetPicker } from "../entity/PlanetPicker";
 import { details, land, open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { BodySelectionView } from "./BodySelectionView";
+import { described } from "../../../test/builders";
 
 bindStores();
 
@@ -170,7 +171,7 @@ describe("several selected bodies' size", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Set the size of 4 bodies to 15 in ${where()}`,
+      description: described(`Set the size of 4 bodies to 15 in ${where()}`),
       ops: [STAR, DESERT, GIANT, MOON].map((body) => ({ type: "SetBodySize", body, size: 15 })),
     });
   });
@@ -195,7 +196,7 @@ describe("several selected bodies' class", () => {
     field.onPick("pc_continental");
     await vi.advanceTimersByTimeAsync(0);
     const batch = sent();
-    expect(batch.description).toBe(`Changed 4 planets to Continental in ${where()}`);
+    expect(batch.description).toEqual(described(`Changed 4 planets to Continental in ${where()}`));
     expect(batch.ops.map((op) => op.type === "SetBodyClass" && [op.body, op.to.class])).toEqual([
       [DESERT, "pc_continental"],
       [GIANT, "pc_continental"],
@@ -218,7 +219,7 @@ describe("several selected bodies' ring", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Added a ring to 2 planets in ${where()}`,
+      description: described(`Added a ring to 2 planets in ${where()}`),
       ops: [DESERT, FROZEN].map((body) => ({ type: "SetBodyRing", body, ring: true })),
     });
   });
@@ -235,7 +236,7 @@ describe("several selected bodies' deposits", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Added Dense Jungle to 4 bodies in ${where()}`,
+      description: described(`Added Dense Jungle to 4 bodies in ${where()}`),
       ops: [STAR, GIANT, MOON, FROZEN].map((body) => ({
         type: "AddDeposit",
         body,
@@ -250,7 +251,7 @@ describe("several selected bodies' deposits", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Removed Minerals from 2 planets in ${where()}`,
+      description: described(`Removed Minerals from 2 planets in ${where()}`),
       ops: [
         { type: "RemoveDeposit", deposit: 101 },
         { type: "RemoveDeposit", deposit: 104 },
@@ -269,7 +270,7 @@ describe("several selected bodies' modifiers", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Added Hazardous Weather to 3 planets in ${where()}`,
+      description: described(`Added Hazardous Weather to 3 planets in ${where()}`),
       ops: [GIANT, MOON, FROZEN].map((body) => ({
         type: "AddBodyModifier",
         body,
@@ -303,7 +304,7 @@ describe("several selected bodies' modifiers", () => {
     await useModifierPickerStore.getState().add(row);
     expect(sent()).toEqual({
       type: "Batch",
-      description: `Added Terraforming Candidate to 3 planets in ${where()}`,
+      description: described(`Added Terraforming Candidate to 3 planets in ${where()}`),
       ops: [DESERT, GIANT, MOON].map((body) => ({
         type: "AddBodyModifier",
         body,

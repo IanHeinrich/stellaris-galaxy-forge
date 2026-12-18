@@ -413,7 +413,9 @@ fn rings_failing(gd: &GameData) -> Vec<Row> {
                 None => "no stage of its chain spawns more than one row".to_owned(),
                 Some(count) => {
                     let stages = vec![RingStage::Finished; count];
-                    ring_world(gd, &def.key, &stages, None, &[]).err()?
+                    ring_world(gd, &def.key, &stages, None, &[])
+                        .err()?
+                        .to_string()
                 }
             };
             Some(mega_row(def, Some(reason)))

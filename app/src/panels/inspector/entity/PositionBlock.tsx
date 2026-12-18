@@ -58,7 +58,7 @@ export function PositionBlock({
       <RadiusAngleFields
         radius={radius}
         angle={angle}
-        radiusLabel={t("entity.position.distance")}
+        radiusLabel={t("core.field.distance")}
         radiusTitle={t(TITLES[about].distance)}
         angleTitle={t(TITLES[about].angle)}
         disabledReason={disabledReason}

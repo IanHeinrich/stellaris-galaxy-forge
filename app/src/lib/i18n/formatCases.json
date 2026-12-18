@@ -11,6 +11,7 @@
     "case.outer": "Before {inner} after",
     "case.inner": "inside",
     "case.greeting": "Hello {name}",
+    "case.added": "Added {what} to Sol",
     "case.not_placeholders": "a {b c} {} {-x} stays",
     "case.ru_planets": {
       "one": "{n} планета",
@@ -89,6 +90,64 @@
       "key": "case.outer",
       "args": { "inner": { "key": "case.inner" } },
       "expected": "Before inside after"
+    },
+    { "locale": "en", "key": "case.moons", "args": { "n": 1.0001 }, "expected": "1 moon" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 0.9996 }, "expected": "1 moon" },
+    { "locale": "en", "key": "case.moons", "args": { "n": -0.0001 }, "expected": "0 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 0.0625 }, "expected": "0.063 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 1.0005 }, "expected": "1.001 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 999.9999 }, "expected": "1,000 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": -1.5 }, "expected": "-1.5 moons" },
+    {
+      "locale": "en",
+      "key": "case.added",
+      "args": { "what": { "join": "and", "items": [] } },
+      "expected": "Added  to Sol"
+    },
+    {
+      "locale": "en",
+      "key": "case.added",
+      "args": { "what": { "join": "and", "items": ["a"] } },
+      "expected": "Added a to Sol"
+    },
+    {
+      "locale": "en",
+      "key": "case.added",
+      "args": { "what": { "join": "and", "items": ["a", "b"] } },
+      "expected": "Added a and b to Sol"
+    },
+    {
+      "locale": "en",
+      "key": "case.added",
+      "args": {
+        "what": {
+          "join": "and",
+          "items": [
+            "a",
+            { "key": "case.moons", "args": { "n": 2 } },
+            { "join": "comma", "items": [1, 2] }
+          ]
+        }
+      },
+      "expected": "Added a, 2 moons and 1, 2 to Sol"
+    },
+    {
+      "locale": "en",
+      "key": "case.added",
+      "args": { "what": { "join": "comma", "items": ["a", "b", "c"] } },
+      "expected": "Added a, b, c to Sol"
+    },
+    {
+      "locale": "ru",
+      "key": "case.added",
+      "args": { "what": { "join": "and", "items": ["a", "b", "c"] } },
+      "expected": "Added a, b и c to Sol"
+    },
+    {
+      "locale": "zh-Hans",
+      "key": "case.added",
+      "args": { "what": { "join": "comma", "items": ["a", "b", "c"] } },
+      "expected": "Added a、b、c to Sol"
     },
     { "locale": "en", "key": "case.greeting", "expected": "Hello {name}" },
     {

@@ -27,6 +27,9 @@ import type { EditResult } from "../generated/EditResult";
 import { BRUSH_SETTINGS } from "../test/brush";
 import { dayOneFlags } from "../test/builders";
 import { DEFAULT_SYSTEM_HEIGHT, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
+import { messageText } from "../lib/i18n";
+import { described } from "../test/builders";
+import { detail } from "../test/builders";
 
 const ERASE: BrushSettings = {
   ...BRUSH_SETTINGS,
@@ -63,7 +66,7 @@ describe("a paint stroke", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Painted 2 systems and 2 lanes",
+      description: described("Painted 2 systems and 2 lanes"),
       ops: [
         { type: "AddSystems", systems: [added(6, points[0]), added(7, points[1])] },
         {
@@ -81,7 +84,7 @@ describe("a paint stroke", () => {
     await editor().paintStroke([{ x: 200, y: 200 }], []);
     expect(mockedIpc.applyOp.mock.calls[0][0]).toMatchObject({
       type: "Batch",
-      description: "Painted 1 system",
+      description: described("Painted 1 system"),
     });
   });
 });
@@ -91,20 +94,20 @@ describe("an erase stroke", () => {
     await editor().eraseStroke([0]);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Erased 1 system",
+      description: described("Erased 1 system"),
       ops: [{ type: "RemoveSystems", systems: [0] }],
     });
 
     await editor().eraseStroke([0, 1]);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Erased 2 systems",
+      description: described("Erased 2 systems"),
       ops: [{ type: "RemoveSystems", systems: [0, 1] }],
     });
   });
 
   it("a refused stroke reports why and leaves the galaxy as it was", async () => {
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: "no such system" });
+    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no such system") });
     expect(await editor().eraseStroke([0])).toBe(false);
     expect(sessionError()).toBe("no such system");
     expect(useGalaxyStore.getState().systems.has(0)).toBe(true);
@@ -119,7 +122,7 @@ describe("a connect stroke", () => {
     ]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Connected 2 lanes",
+      description: described("Connected 2 lanes"),
       ops: [
         {
           type: "AddLanePairs",
@@ -136,7 +139,7 @@ describe("a connect stroke", () => {
     expect(await editor().connectStroke([[2, 3]])).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Connected 1 lane",
+      description: described("Connected 1 lane"),
       ops: [{ type: "AddLanePairs", lanes: [{ a: 2, b: 3, bridge: false }] }],
     });
   });
@@ -149,7 +152,7 @@ describe("a cut stroke", () => {
     await editor().cutLanes([[0, 1]]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Cut 1 lane",
+      description: described("Cut 1 lane"),
       ops: [{ type: "RemoveLanePairs", lanes: [[0, 1]] }],
     });
   });
@@ -171,7 +174,7 @@ describe("a flag stroke", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Added flag guardian to 2 systems",
+      description: described("Added flag guardian to 2 systems"),
       ops: [
         { type: "AddFlag", holder: { kind: "system", system: 0 }, name: "guardian" },
         { type: "AddFlag", holder: { kind: "system", system: 3 }, name: "guardian" },
@@ -184,7 +187,7 @@ describe("a flag stroke", () => {
     expect(await editor().flagStroke("guardian", [0, 2, 3], true)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Removed flag guardian from 1 system",
+      description: described("Removed flag guardian from 1 system"),
       ops: [{ type: "RemoveFlag", holder: { kind: "system", system: 2 }, name: "guardian" }],
     });
   });
@@ -213,7 +216,7 @@ describe("a flag stroke", () => {
     expect(await added).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Added flag guardian to 3 systems",
+      description: described("Added flag guardian to 3 systems"),
       ops: [0, 2, 3].map((system) => ({
         type: "AddFlag",
         holder: { kind: "system", system },
@@ -248,7 +251,7 @@ function sentPaint(): { description: string; systems: NewSystem[]; lanes: Pair[]
           return a < b ? [a, b] : [b, a];
         })
       : [];
-  return { description: op.description, systems: add.systems, lanes };
+  return { description: messageText(op.description), systems: add.systems, lanes };
 }
 
 /**
@@ -313,8 +316,8 @@ describe("a symmetric paint stroke", () => {
     await editor().paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expect(sent.lanes.length).toBeGreaterThan(0);
-    expect(sent.description).toBe(
-      `Painted ${sent.systems.length} systems and ${sent.lanes.length} lanes`,
+    expect(sent.description).toEqual(
+      described(`Painted ${sent.systems.length} systems and ${sent.lanes.length} lanes`),
     );
     expectSymmetric(sent, 2, mirrorX);
   });
@@ -419,7 +422,7 @@ describe("joining islands", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Joined 2 islands",
+      description: described("Joined 2 islands"),
       ops: [{ type: "AddLanePairs", lanes: [{ a: 0, b: 5, bridge: false }] }],
     });
     expect(sessionError()).toBeNull();
@@ -429,7 +432,9 @@ describe("joining islands", () => {
     await openFixtureSave();
     mockedIpc.applyOp.mockResolvedValue(editResult());
     expect(await editor().joinIslands()).toBe(true);
-    expect(mockedIpc.applyOp.mock.calls[0][0]).toMatchObject({ description: "Joined 2 islands" });
+    expect(mockedIpc.applyOp.mock.calls[0][0]).toMatchObject({
+      description: described("Joined 2 islands"),
+    });
   });
 
   it("says as a notice, not an error, how many islands a join leaves walled off", async () => {
@@ -538,7 +543,7 @@ describe("a spread stroke", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: `Spread ${result.moves.length} systems`,
+      description: described(`Spread ${result.moves.length} systems`),
       ops: [{ type: "MoveSystems", moves: result.moves }],
     });
 

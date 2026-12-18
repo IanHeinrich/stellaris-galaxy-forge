@@ -11,6 +11,7 @@ import { edit, resetSession, session, withPaintMod } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { usePaintModStore } from "./paintModStore";
+import { detail } from "../test/builders";
 
 beforeEach(resetSession);
 
@@ -189,7 +190,7 @@ describe("exporting a save as a scenario", () => {
 
   it("a preview that fails reports the message and asks nothing", async () => {
     await session().openSave(OPEN_RESULT.path);
-    mockedIpc.previewExport.mockRejectedValueOnce({ kind: "op", message: "no galaxy" });
+    mockedIpc.previewExport.mockRejectedValueOnce({ kind: "op", message: detail("no galaxy") });
     await session().exportScenario();
     expect(session().pendingExport).toBeNull();
     expect(session().error).toBe("no galaxy");

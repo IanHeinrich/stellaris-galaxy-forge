@@ -78,14 +78,17 @@ fn validator_reports_every_rule_on_a_mutated_graph() {
         .find(|i| i.code == IssueCode::Disconnected)
         .unwrap();
     assert!(
-        disconnected.message.ends_with("newly separated: 5"),
+        disconnected
+            .message
+            .to_string()
+            .ends_with("newly separated: 5"),
         "{}",
         disconnected.message
     );
-    let membership: Vec<&str> = issues
+    let membership: Vec<String> = issues
         .iter()
         .filter(|i| i.code == IssueCode::NebulaMembership)
-        .map(|i| i.message.as_str())
+        .map(|i| i.message.to_string())
         .collect();
     assert_eq!(
         membership,
@@ -111,7 +114,11 @@ fn a_lane_less_l_gate_system_is_reported_as_a_note() {
         .find(|i| i.code == IssueCode::SystemIsolated && i.systems == [208])
         .expect("208 is still reported");
     assert_eq!(issue.severity, Severity::Info);
-    assert!(issue.message.contains("L-Gate"), "{}", issue.message);
+    assert!(
+        issue.message.to_string().contains("L-Gate"),
+        "{}",
+        issue.message
+    );
 }
 
 #[test]

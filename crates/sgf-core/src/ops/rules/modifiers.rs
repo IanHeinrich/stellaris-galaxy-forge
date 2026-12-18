@@ -6,7 +6,7 @@ use crate::ops::{OpError, TimedModifier};
 
 /// Refuse a modifier's name that is not an identifier.
 pub(crate) fn check_modifier(modifier: &str) -> Result<(), OpError> {
-    check_text("a modifier", modifier, Form::Bare)
+    check_text("errors.what.modifier", modifier, Form::Bare)
 }
 
 /// Refuse an item of a timed modifier that lasts 0 days or more than a save can hold. A
@@ -50,5 +50,5 @@ pub(crate) fn check_flags(what: &'static str, flags: &[String]) -> Result<(), Op
     for flag in flags {
         check_text(what, flag, Form::Bare)?;
     }
-    listed_once("a flag", flags, String::clone)
+    listed_once("errors.what.flag", flags, String::clone)
 }

@@ -4,10 +4,11 @@
 
 use std::collections::BTreeSet;
 
-use super::{Issue, IssueCode, Severity, listed};
+use super::{Issue, IssueCode, Severity};
 use crate::format::scenario::header_counts::is_seat;
 use crate::format::scenario::marauder::{self, MarauderRole};
 use crate::guides::Guide;
+use crate::message::{Message, MessageList};
 use crate::ops::rules::fe_zone::label;
 use crate::prepare::CLEAR_JUMPS;
 use crate::projections::galaxy::{GalaxyGraph, SystemNode};
@@ -24,16 +25,15 @@ pub(super) fn marauders(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             .filter_map(|id| g.systems.get(id))
             .map(|system| label(g, system))
             .collect();
-        let count = match homes.len() {
-            2 => "two".to_owned(),
-            n => n.to_string(),
+        let duplicate = match homes.len() {
+            2 => Message::new("validation.marauder_home_twice"),
+            n => Message::new("validation.marauder_homes").count(n),
         };
         issues.push(Issue::new(
             IssueCode::MarauderHomeDuplicate,
-            format!(
-                "Marauder clan {clan} has {count} homes: {}. Only one spawns.",
-                listed(&names)
-            ),
+            duplicate
+                .arg("clan", clan.to_string())
+                .arg("homes", MessageList::and(names)),
             homes,
         ));
     }
@@ -52,10 +52,9 @@ pub(super) fn marauders(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         if !beside_home {
             issues.push(Issue::new(
                 IssueCode::MarauderBaseOrphan,
-                format!(
-                    "{} is an outpost of clan {clan} with no clan home beside it. Nothing spawns there.",
-                    label(g, base)
-                ),
+                Message::new("validation.marauder_base_orphan")
+                    .arg("base", label(g, base))
+                    .arg("clan", clan.to_string()),
                 vec![base.id],
             ));
         }
@@ -77,17 +76,16 @@ fn marauders_bases_missing(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             }
             // A save from an older game can hold a clan with one base, and it runs; only a
             // home with none is worth more than a note.
-            let (count, severity) = match bases.len() {
-                0 => ("no outposts", Severity::Warning),
-                1 => ("one outpost", Severity::Info),
+            let (missing, severity) = match bases.len() {
+                0 => ("validation.marauder_no_bases", Severity::Warning),
+                1 => ("validation.marauder_one_base", Severity::Info),
                 _ => unreachable!("fewer than two"),
             };
             let mut issue = Issue::new(
                 IssueCode::MarauderBasesMissing,
-                format!(
-                    "{} is the marauder clan {clan} home with {count} beside it. A clan is its home and two outposts hyperlaned to it.",
-                    label(g, home)
-                ),
+                Message::new(missing)
+                    .arg("home", label(g, home))
+                    .arg("clan", clan.to_string()),
                 vec![home.id],
             );
             issue.severity = severity;
@@ -103,10 +101,7 @@ pub(super) fn l_cluster(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         if guide.contains(system.x, system.y) {
             issues.push(Issue::new(
                 IssueCode::LClusterSystem,
-                format!(
-                    "{} sits where the game places the L-Cluster.",
-                    label(g, system)
-                ),
+                Message::new("validation.l_cluster_system").arg("system", label(g, system)),
                 vec![system.id],
             ));
         }
@@ -136,10 +131,9 @@ pub(super) fn rolled_near_seats(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
     let names: Vec<String> = rolled.iter().map(|system| label(g, system)).collect();
     issues.push(Issue::new(
         IssueCode::RolledNearSeat,
-        format!(
-            "Within {CLEAR_JUMPS} hyperlane jumps of a seat, the game fills {} at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital.",
-            listed(&names)
-        ),
+        Message::new("validation.rolled_near_seat")
+            .count(CLEAR_JUMPS)
+            .arg("systems", MessageList::and(names)),
         rolled.iter().map(|system| system.id).collect(),
     ));
 }
@@ -149,11 +143,9 @@ pub(super) fn duplicate_effects(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
     for system in g.systems.values().filter(|s| s.effect_blocks > 1) {
         issues.push(Issue::new(
             IssueCode::DuplicateSystemEffect,
-            format!(
-                "{} has {} effect blocks. The game runs only the last, so move what you need into it.",
-                label(g, system),
-                system.effect_blocks
-            ),
+            Message::new("validation.duplicate_system_effect")
+                .arg("system", label(g, system))
+                .count(system.effect_blocks as usize),
             vec![system.id],
         ));
     }

@@ -24,7 +24,11 @@ fn adding_a_megastructure_needs_game_data() {
     let refused =
         invoke::<AddedMegastructure>(&w, "add_megastructure", nexus()).expect_err("refused");
     assert_eq!(refused.kind, ErrorKind::Op);
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 }
 
 /// A Science Nexus on gas giant 6 of the capital system takes row 16, the slot past the
@@ -102,7 +106,7 @@ fn a_star_only_type_is_refused_off_a_star() {
     let refused =
         invoke::<AddedMegastructure>(&w, "add_megastructure", sphere(585)).expect_err("a planet");
     assert!(
-        refused.message.contains("only around a star"),
+        refused.message.to_string().contains("only around a star"),
         "{}",
         refused.message
     );
@@ -128,20 +132,25 @@ fn a_type_the_editor_does_not_add_is_refused_with_its_reason() {
     assert!(
         catapult
             .message
+            .to_string()
             .contains("adding it hasn't been tested in game"),
         "{}",
         catapult.message
     );
     assert!(
-        !catapult.message.contains("quantum_catapult_3"),
+        !catapult.message.to_string().contains("quantum_catapult_3"),
         "{}",
         catapult.message
     );
     let ring = refuse("ring_world_2", json!({ "place": "body", "body": 584 }));
-    assert!(ring.message.contains("ring world"), "{}", ring.message);
+    assert!(
+        ring.message.to_string().contains("ring world"),
+        "{}",
+        ring.message
+    );
     let unknown = refuse("no_such_structure", free);
     assert!(
-        unknown.message.contains("no_such_structure"),
+        unknown.message.to_string().contains("no_such_structure"),
         "{}",
         unknown.message
     );
@@ -179,7 +188,7 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
     )
     .expect("the Arc Furnace");
     assert_eq!(
-        furnace.added.edit.entry.description,
+        furnace.added.edit.entry.description.to_string(),
         "Added megastructure #16 (orbital_arc_furnace_4) in Alar #169, with 11 modifiers, 11 deposits and 1 counter, leaving out 1 effect of its construction"
     );
     assert_eq!(
@@ -197,7 +206,7 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
     )
     .expect("the Dyson Swarm");
     assert_eq!(
-        swarm.added.edit.entry.description,
+        swarm.added.edit.entry.description.to_string(),
         "Added megastructure #17 (dyson_swarm_3) in Xu Nur #1, with 1 modifier"
     );
     assert!(furnace.unwritten.is_empty(), "{:?}", furnace.unwritten);
@@ -212,10 +221,12 @@ fn a_megastructure_is_added_with_what_its_construction_adds() {
         deleted
             .entry
             .description
+            .to_string()
             .starts_with("Removed megastructure #16 (orbital_arc_furnace_4)")
             && deleted
                 .entry
                 .description
+                .to_string()
                 .ends_with(", with 11 modifiers, 11 deposits and 1 counter"),
         "{}",
         deleted.entry.description
@@ -249,14 +260,14 @@ fn the_planets_moons_go_only_when_asked() {
     let kept = add("keep");
     assert_eq!(kept.added.planets.len(), 1, "the ring");
     let description = &kept.added.edit.entry.description;
-    assert!(!description.contains("moons"), "{description}");
+    assert!(!description.to_string().contains("moons"), "{description}");
     undo();
 
     let removed = add("remove");
     assert_eq!(removed.added.planets.len(), 1, "the ring");
     let description = &removed.added.edit.entry.description;
     assert!(
-        description.ends_with(", removing its 3 moons"),
+        description.to_string().ends_with(", removing its 3 moons"),
         "{description}"
     );
     undo();

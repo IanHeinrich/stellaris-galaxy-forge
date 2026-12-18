@@ -13,7 +13,7 @@ fn the_command_takes_back_what_the_install_says() {
     let alone: EditResult = invoke(&w, "delete_megastructure", json!({ "megastructure": 2 }))
         .expect("delete without game data");
     assert_eq!(
-        alone.entry.description,
+        alone.entry.description.to_string(),
         "Deleted megastructure #2 (shroud_seal) in Mareenius #14"
     );
 
@@ -23,7 +23,7 @@ fn the_command_takes_back_what_the_install_says() {
     let taken: EditResult = invoke(&w, "delete_megastructure", json!({ "megastructure": 2 }))
         .expect("delete with game data");
     assert_eq!(
-        taken.entry.description,
+        taken.entry.description.to_string(),
         "Deleted megastructure #2 (shroud_seal) in Mareenius #14, and took back 1 modifier"
     );
     assert_eq!(taken.details_stale, [14]);
@@ -51,7 +51,13 @@ fn the_shell_reads_what_each_type_on_a_shared_planet_leaves() {
     invoke::<EditResult>(&w, "undo", json!({})).expect("undo");
     let deleted: EditResult =
         invoke(&w, "delete_megastructure", json!({ "megastructure": 17 })).expect("the orbital");
-    assert!(deleted.entry.description.contains("habitat_major_orbital"));
+    assert!(
+        deleted
+            .entry
+            .description
+            .to_string()
+            .contains("habitat_major_orbital")
+    );
     invoke::<EditResult>(&w, "apply_op", moved).expect("off its planet, alone now");
 }
 
@@ -90,7 +96,11 @@ fn a_megastructure_changes_to_a_type_its_chain_links_to() {
     )
     .expect("the change");
     assert!(
-        changed.entry.description.ends_with(&format!("to {other}")),
+        changed
+            .entry
+            .description
+            .to_string()
+            .ends_with(&format!("to {other}")),
         "{}",
         changed.entry.description
     );

@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use sgf_core::message::Message;
 use sgf_core::views::{Capabilities, ErrorKind, SgfError};
 use sgf_gamedata::views::WorkshopLinks;
 use tauri::{AppHandle, Manager, Runtime};
@@ -67,16 +68,19 @@ const PROGRAM_EXTENSIONS: &[&str] = &["app"];
 const PROGRAM_EXTENSIONS: &[&str] = &[];
 
 /// Ask for the program Other… opens files with in the system's file dialog, and hold it until
-/// the chooser answers ([`answer_editor_chooser`]). Answers with its name; `None` when the
-/// dialog was cancelled.
+/// the chooser answers ([`answer_editor_chooser`]). The app words the dialog's `title` and what it
+/// calls the `programs` it lists. Answers with the program's name; `None` when the dialog was
+/// cancelled.
 #[tauri::command]
 pub async fn choose_editor_program<R: Runtime>(
     app: AppHandle<R>,
+    title: String,
+    programs: String,
 ) -> Result<Option<String>, SgfError> {
     tauri::async_runtime::spawn_blocking(move || {
-        let mut dialog = app.dialog().file().set_title("Choose the editor");
+        let mut dialog = app.dialog().file().set_title(title);
         if !PROGRAM_EXTENSIONS.is_empty() {
-            dialog = dialog.add_filter("Programs", PROGRAM_EXTENSIONS);
+            dialog = dialog.add_filter(programs, PROGRAM_EXTENSIONS);
         }
         let Some(picked) = dialog.blocking_pick_file() else {
             return Ok(None);
@@ -104,8 +108,9 @@ pub async fn answer_editor_chooser<R: Runtime>(
     if !matches!(editor, Some(EditorPick::Other { .. })) {
         return Ok(());
     }
-    let store = picked_program_file(&app)
-        .ok_or_else(|| SgfError::new(ErrorKind::Io, "The app has no settings folder"))?;
+    let store = picked_program_file(&app).ok_or_else(|| {
+        SgfError::new(ErrorKind::Io, Message::new("errors.app.no_settings_folder"))
+    })?;
     tauri::async_runtime::spawn_blocking(move || editors::keep_program(&store, &program))
         .await
         .map_err(io_error)?
@@ -133,7 +138,10 @@ pub async fn open_in_editor<R: Runtime>(
                     .as_deref()
                     .and_then(editors::picked_program)
                     .ok_or_else(|| {
-                        SgfError::new(ErrorKind::NotFound, "Choose a program for Other… first")
+                        SgfError::new(
+                            ErrorKind::NotFound,
+                            Message::new("errors.app.no_program_picked"),
+                        )
                     })?,
             ),
             _ => None,
@@ -185,16 +193,18 @@ async fn openable<R: Runtime>(app: &AppHandle<R>, path: String) -> Result<PathBu
         if !editors::is_script_text(&file) {
             return Err(SgfError::new(
                 ErrorKind::NotFound,
-                format!("{path} is not a script file"),
+                Message::new("errors.app.not_a_script").arg("path", &path),
             ));
         }
         let Some(gd) = gd else {
-            return Err(SgfError::no_game_data("open a script"));
+            return Err(SgfError::no_game_data(Message::new(
+                "errors.action.open_script",
+            )));
         };
         if !gd.layout.contains(&file) {
             return Err(SgfError::new(
                 ErrorKind::NotFound,
-                format!("{path} is not a file of the loaded game data or the open scenario"),
+                Message::new("errors.app.not_a_game_file").arg("path", &path),
             ));
         }
         Ok(file)
@@ -214,7 +224,7 @@ pub fn open_url(url: String) -> Result<(), SgfError> {
     {
         return Err(SgfError::new(
             ErrorKind::NotFound,
-            format!("{url} is not a link this app opens"),
+            Message::new("errors.app.not_our_link").arg("url", &url),
         ));
     }
     tauri_plugin_opener::open_url(url, None::<&str>).map_err(io_error)

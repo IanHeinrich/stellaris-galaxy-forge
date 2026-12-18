@@ -7,6 +7,7 @@ use std::sync::Arc;
 use sgf_core::entity::{
     self, EntityAddr, EntityKind, EntitySchema, EntitySource, EntityView, PlanetPage,
 };
+use sgf_core::message::Message;
 use sgf_core::ops::{NewBody, Op};
 use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::session::SessionError;
@@ -24,8 +25,9 @@ use crate::state::{GameDataState, SpecialLabels};
 #[tauri::command]
 pub async fn get_system<R: Runtime>(app: AppHandle<R>, id: u32) -> Result<SystemDetail, SgfError> {
     with_open(app, move |session| {
-        SystemDetail::of(session.graph(), id)
-            .ok_or_else(|| SgfError::not_found(format!("system {id}")))
+        SystemDetail::of(session.graph(), id).ok_or_else(|| {
+            SgfError::not_found(Message::new("core.entity_hash.system").arg("id", id.to_string()))
+        })
     })
     .await
 }
@@ -108,7 +110,7 @@ pub async fn planet_move_targets<R: Runtime>(
 ) -> Result<PlanetMoveTargets, SgfError> {
     with_open(app, move |session| {
         Ok(session
-            .save("moving planets")?
+            .save("errors.doing.move_planets")?
             .planet_move_targets(&planets))
     })
     .await
@@ -125,7 +127,7 @@ pub async fn planet_move_check<R: Runtime>(
 ) -> Result<PlanetMoveCheck, SgfError> {
     with_open(app, move |session| {
         Ok(session
-            .save("moving planets")?
+            .save("errors.doing.move_planets")?
             .planet_move_check(&planets, to, at))
     })
     .await
@@ -141,7 +143,7 @@ pub async fn planet_move_op<R: Runtime>(
 ) -> Result<Op, SgfError> {
     with_open(app, move |session| {
         Ok(session
-            .save("moving planets")?
+            .save("errors.doing.move_planets")?
             .planet_move_op(&planets, to, at)?)
     })
     .await
@@ -154,7 +156,9 @@ pub async fn copy_bodies<R: Runtime>(
     bodies: Vec<u32>,
 ) -> Result<Vec<NewBody>, SgfError> {
     with_open(app, move |session| {
-        Ok(session.save("copying planets")?.copy_bodies(&bodies)?)
+        Ok(session
+            .save("errors.doing.copy_planets")?
+            .copy_bodies(&bodies)?)
     })
     .await
 }
@@ -170,7 +174,7 @@ pub async fn paste_bodies_op<R: Runtime>(
 ) -> Result<Op, SgfError> {
     with_open(app, move |session| {
         Ok(session
-            .save("pasting planets")?
+            .save("errors.doing.paste_planets")?
             .paste_bodies_op(system, &copies, at)?)
     })
     .await
@@ -186,7 +190,7 @@ pub async fn renumber_wormhole_op<R: Runtime>(
 ) -> Result<Op, SgfError> {
     with_open(app, move |session| {
         Ok(session
-            .save("renumbering a wormhole")?
+            .save("errors.doing.renumber_wormhole")?
             .renumber_wormhole_op(a, b)?)
     })
     .await

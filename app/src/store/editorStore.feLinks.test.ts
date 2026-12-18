@@ -9,6 +9,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { FE_LINK_ANCHOR, FE_LINKED, SYSTEMS, editResult } from "./fixture";
 import { mockedIpc } from "../test/ipc";
+import { detail } from "../test/builders";
 
 const setFeLinks = mockedIpc.setFeLinks;
 
@@ -96,7 +97,7 @@ describe("a fallen empire zone's custom connections", () => {
   });
 
   it("reports a refused command as the session error", async () => {
-    setFeLinks.mockRejectedValueOnce({ kind: "op", message: "Sirius anchors no zone" });
+    setFeLinks.mockRejectedValueOnce({ kind: "op", message: detail("Sirius anchors no zone") });
     expect(await editor().linkToFeZone(3, 0)).toBe(false);
     expect(sessionError()).toBe("Sirius anchors no zone");
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);

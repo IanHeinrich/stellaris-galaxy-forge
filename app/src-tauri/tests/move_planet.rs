@@ -25,7 +25,7 @@ fn planet_moves_are_queried_and_applied() {
     assert!(star.systems.is_empty());
     assert_eq!(star.refused.len(), 1);
     assert_eq!(star.refused[0].planet, 86);
-    assert!(!star.refused[0].reason.is_empty());
+    assert!(!star.refused[0].reason.to_string().is_empty());
 
     let dry_run = |planets: &[u32]| -> PlanetMoveCheck {
         invoke(
@@ -36,7 +36,11 @@ fn planet_moves_are_queried_and_applied() {
         .expect("dry run")
     };
     assert_eq!(dry_run(&[402]), PlanetMoveCheck::default());
-    assert!(dry_run(&[86]).refusal.is_some_and(|r| !r.is_empty()));
+    assert!(
+        dry_run(&[86])
+            .refusal
+            .is_some_and(|r| !r.to_string().is_empty())
+    );
     let placed: PlanetMoveCheck = invoke(
         &w,
         "planet_move_check",

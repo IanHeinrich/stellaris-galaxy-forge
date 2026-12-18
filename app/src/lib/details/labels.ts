@@ -276,24 +276,14 @@ export function starbaseLabel(level: string): string {
   return keyWords(name);
 }
 
-/**
- * The keys the game may name a level under, best first. It names a level by its ship size:
- * `starbase_starport` for `starbase_level_starport`, `orbital_ring_tier_1` for
- * `starbase_level_orbital_ring_tier_1`.
- */
-export function starbaseNameKeys(level: string): string[] {
-  if (!level.startsWith(STARBASE_LEVEL_PREFIX)) return [level];
-  const name = level.slice(STARBASE_LEVEL_PREFIX.length);
-  return [`starbase_${name}`, name];
-}
-
-/** What a starbase level is called: the game's name, else its key's words. */
-export function starbaseName(level: string, names: Names): string {
-  for (const key of starbaseNameKeys(level)) {
-    const text = names.get(key);
-    if (text) return text;
-  }
-  return starbaseLabel(level);
+/** What a starbase level is called: the game's name for its ship size, else its key's words. */
+export function starbaseName(
+  level: string,
+  levels: ReadonlyMap<string, StarbaseLevelView>,
+  names: Names,
+): string {
+  const size = levels.get(level)?.ship_size ?? null;
+  return (size !== null && names.get(size)) || starbaseLabel(level);
 }
 
 /**
@@ -383,7 +373,7 @@ export function megastructureIcon(
 ): Icon | null {
   return collapsedIcon(
     shownMegastructures(megastructures).map((m) => megastructureName(m.kind, names)),
-    "details.icon.megastructures",
+    "counts.megastructure",
     [MEGASTRUCTURE_ICON_KEY],
     "◈",
   );
@@ -547,8 +537,8 @@ export function anomalyIcon(name: string): Icon {
 
 /**
  * Every localisation key the map, the system view and the inspector show for `d`: planet, fleet
- * and station names, planet classes, anomaly categories, ship sizes, starbase levels,
- * megastructure types, dig sites and resource ids.
+ * and station names, planet classes, anomaly categories, ship sizes, megastructure types, dig sites
+ * and resource ids. The names of starbase levels come with the game data.
  */
 export function detailNameKeys(d: SystemDetails): string[] {
   const keys: string[] = [];
@@ -563,12 +553,10 @@ export function detailNameKeys(d: SystemDetails): string[] {
     for (const s of f.ship_sizes) keys.push(s.key);
   }
   if (d.starbase) {
-    keys.push(...templateKeys(d.starbase.name), ...starbaseNameKeys(d.starbase.level));
+    keys.push(...templateKeys(d.starbase.name));
     if (waystationType(d.starbase.kind) !== null) keys.push(d.starbase.kind);
   }
-  for (const s of d.other_starbases) {
-    keys.push(...templateKeys(s.name), ...starbaseNameKeys(s.level));
-  }
+  for (const s of d.other_starbases) keys.push(...templateKeys(s.name));
   for (const m of d.megastructures) keys.push(m.kind);
   for (const s of d.sites) keys.push(s.kind);
   if (d.spawn) keys.push(...d.spawn.sites);

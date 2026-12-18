@@ -43,7 +43,7 @@ fn a_finished_ring_in_a_cleared_system() {
     let owner = owner(&session, HABRAQ);
     assert!(owner.is_some(), "Habraq is owned");
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(HABRAQ, owner, finished_ring(), true)
         .expect("the batch");
@@ -51,7 +51,7 @@ fn a_finished_ring_in_a_cleared_system() {
         panic!("{op:?}");
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added a ring world round Habraq #159, removing 4 planets, 1 moon and 1 belt"
     );
     assert_eq!(ops[0], Op::DeleteBody { body: 783 }, "the moon first");
@@ -78,14 +78,14 @@ fn a_mixed_ring_with_the_planets_left_in_place() {
     let owner = owner(&session, CHORS_COMPASS);
     let before = common::planet_ids(&session, CHORS_COMPASS);
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(CHORS_COMPASS, owner, mixed_ring(), false)
         .expect("the op");
     assert_eq!(op, chors_ring(owner), "no batch without clearing");
     let result = snapshot_step(&mut session, "mixed_ring_in_place", op);
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added a ring world round Chors Compass #23 with 1 finished section, 1 frame section, 1 ruined section and 1 damaged section"
     );
     let after = common::planet_ids(&session, CHORS_COMPASS);
@@ -138,7 +138,7 @@ fn removing_an_added_ring_world_leaves_the_save_as_it_was() {
     assert!(matches!(removal, Op::RemoveRingWorld { .. }), "{removal:?}");
     let removed = session.apply_inverse(removal).expect("the removal");
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed the ring world from Chors Compass #23"
     );
     assert_eq!(current(&session), session.doc().original());
@@ -151,7 +151,7 @@ fn removing_an_added_ring_world_leaves_the_save_as_it_was() {
 fn the_clearing_names_the_colonies_it_takes() {
     let mut session = open_4_5();
     let clearing = session
-        .save("clearing a system for a ring world")
+        .save("errors.doing.clear_for_ring_world")
         .expect("a save")
         .ring_world_clearing(VINH)
         .expect("the clearing");
@@ -159,7 +159,7 @@ fn the_clearing_names_the_colonies_it_takes() {
     assert_eq!(clearing.bodies.len(), 12);
     assert_eq!(clearing.moons, 2);
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(VINH, None, finished_ring(), true)
         .expect("the batch");
@@ -168,6 +168,7 @@ fn the_clearing_names_the_colonies_it_takes() {
         result
             .entry
             .description
+            .to_string()
             .ends_with(", with the colony on planet #517"),
         "{}",
         result.entry.description
@@ -266,13 +267,13 @@ fn what_an_add_refuses() {
 fn clearing_a_planet_a_starbase_orbits_is_refused() {
     let mut session = open_4_5();
     let clearing = session
-        .save("clearing a system for a ring world")
+        .save("errors.doing.clear_for_ring_world")
         .expect("a save")
         .ring_world_clearing(PLESSIS)
         .expect("the clearing");
     assert_eq!(clearing.starbase_bodies, [484]);
     let refused = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(PLESSIS, None, finished_ring(), true)
         .expect_err("a starbase's planet");
@@ -281,7 +282,7 @@ fn clearing_a_planet_a_starbase_orbits_is_refused() {
         "a ring world cannot be added there: a starbase orbits planet 484, which clearing Plessis #298 would delete; add the ring with the planets left in place"
     );
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(PLESSIS, None, finished_ring(), false)
         .expect("left in place");
@@ -311,7 +312,7 @@ fn a_ring_round_a_star_a_dyson_sphere_wraps() {
     let row = entity_text(&session, EntityKind::Megastructure, 16);
     assert!(planet_text(&session, STAR).contains("megastructure=16"));
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(STAR_SYSTEM, None, finished_ring(), false)
         .expect("the op");
@@ -333,7 +334,7 @@ fn clearing_a_planet_a_megastructure_stands_on() {
     session.apply(sol_nexus()).expect("the nexus");
     let with_nexus = current(&session);
     let clearing = session
-        .save("clearing a system for a ring world")
+        .save("errors.doing.clear_for_ring_world")
         .expect("a save")
         .ring_world_clearing(ALARI)
         .expect("the clearing");
@@ -342,7 +343,7 @@ fn clearing_a_planet_a_megastructure_stands_on() {
         [ClearedMegastructure { id: 16, body: 6 }]
     );
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(ALARI, Some(0), finished_ring(), true)
         .expect("the batch");
@@ -350,7 +351,7 @@ fn clearing_a_planet_a_megastructure_stands_on() {
         panic!("{op:?}");
     };
     assert!(
-        description.ends_with(" and megastructure #16"),
+        description.to_string().ends_with(" and megastructure #16"),
         "{description}"
     );
     assert_eq!(
@@ -470,13 +471,13 @@ galactic_object=
 fn a_titanic_ring_beside_a_ring_the_file_holds() {
     let mut session = open_4_5();
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(LACHIUM, None, titanic_ring(), false)
         .expect("the op");
     let result = snapshot_step(&mut session, "titanic_ring_beside_lachiums", op);
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added a ring world round Lachium #203"
     );
     let system = system_text(&session, LACHIUM);
@@ -518,7 +519,7 @@ fn clearing_for_a_second_ring_keeps_the_first() {
         .collect();
     assert_eq!(segments.len(), 6, "{segments:?}");
     let clearing = session
-        .save("clearing a system for a ring world")
+        .save("errors.doing.clear_for_ring_world")
         .expect("a save")
         .ring_world_clearing(CHORS_COMPASS)
         .expect("the clearing");
@@ -528,13 +529,13 @@ fn clearing_for_a_second_ring_keeps_the_first() {
         "{clearing:?}"
     );
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(CHORS_COMPASS, None, titanic_ring(), true)
         .expect("the batch");
     let result = session.apply(op).expect("the cleared titanic ring");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added a ring world round Chors Compass #23, removing 4 planets and 2 belts"
     );
     let ids = common::planet_ids(&session, CHORS_COMPASS);

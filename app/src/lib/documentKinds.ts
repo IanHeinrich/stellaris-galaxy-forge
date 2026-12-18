@@ -131,7 +131,7 @@ export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = 
       return t("edits.documents.save_label");
     },
     get inLine() {
-      return t("edits.documents.save_in_line");
+      return t("core.document.save");
     },
     fileFilter: {
       get name() {
@@ -164,7 +164,7 @@ export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = 
       return t("edits.documents.scenario_label");
     },
     get inLine() {
-      return t("edits.documents.scenario_in_line");
+      return t("core.document.scenario");
     },
     fileFilter: {
       get name() {

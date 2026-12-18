@@ -20,6 +20,7 @@ import { FlagsBlock } from "./FlagsBlock";
 import { FlagSpreadBlock } from "./FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
 import { SystemFlags } from "./SystemFlags";
+import { described } from "../../../test/builders";
 
 bindStores();
 
@@ -175,7 +176,7 @@ describe("a partly ticked region", () => {
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Added flag precursor_1 to 2 systems",
+      description: described("Added flag precursor_1 to 2 systems"),
       ops: [2, 3].map((system) => ({
         type: "AddFlag",
         holder: { kind: "system", system },

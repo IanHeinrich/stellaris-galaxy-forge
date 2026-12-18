@@ -617,7 +617,7 @@ function stageTitles(rows: readonly Row[], nameOf: (key: string) => string): Map
  */
 function summaryOf(rows: readonly Row[], swapsByClass: boolean): string {
   const stages = rows[0].keys.length;
-  const parts = [t("megastructures.summary_stages", { n: stages })];
+  const parts = [t("counts.stage", { n: stages })];
   const variants = rows.filter((row) => row.kind === "variant");
   const starClass = variants.filter((row) => row.starClass === true).length;
   const classRows = starClass > 0 && starClass * 2 >= variants.length ? starClass : 0;

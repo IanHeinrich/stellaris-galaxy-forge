@@ -94,7 +94,14 @@ fn what_the_op_refuses() {
         ),
         (
             |s| s.name = String::new(),
-            |e| matches!(e, OpError::EmptyText { what: "a name" }),
+            |e| {
+                matches!(
+                    e,
+                    OpError::EmptyText {
+                        what: "errors.what.name"
+                    }
+                )
+            },
         ),
         (
             |s| s.lanes = vec![9999],
@@ -110,7 +117,7 @@ fn what_the_op_refuses() {
                 matches!(
                     e,
                     OpError::EmptyText {
-                        what: "a star class"
+                        what: "errors.what.star_class"
                     }
                 )
             },
@@ -121,7 +128,7 @@ fn what_the_op_refuses() {
                 matches!(
                     e,
                     OpError::EmptyText {
-                        what: "a planet class"
+                        what: "errors.what.planet_class"
                     }
                 )
             },
@@ -136,22 +143,22 @@ fn what_the_op_refuses() {
         ),
         (
             |s| s.planets[3].moons[0].moons = vec![body("pc_barren", 5, 10.0, 0.0, 1)],
-            |e| matches!(e, OpError::MoonsNotAllowed("a moon")),
+            |e| matches!(e, OpError::MoonsNotAllowed("errors.what.moon")),
         ),
         (
             |s| {
                 s.planets[1].kind = BodyKind::Asteroid;
                 s.planets[1].moons = vec![body("pc_barren", 5, 10.0, 0.0, 1)];
             },
-            |e| matches!(e, OpError::MoonsNotAllowed("an asteroid")),
+            |e| matches!(e, OpError::MoonsNotAllowed("errors.what.asteroid")),
         ),
         (
             |s| s.star.kind = BodyKind::Asteroid,
-            |e| matches!(e, OpError::AsteroidNotAllowed("the star")),
+            |e| matches!(e, OpError::AsteroidNotAllowed("errors.what.the_star")),
         ),
         (
             |s| s.planets[3].moons[0].kind = BodyKind::Asteroid,
-            |e| matches!(e, OpError::AsteroidNotAllowed("a moon")),
+            |e| matches!(e, OpError::AsteroidNotAllowed("errors.what.moon")),
         ),
         (
             |s| {
@@ -164,7 +171,7 @@ fn what_the_op_refuses() {
                 matches!(
                     e,
                     OpError::EmptyText {
-                        what: "a belt type"
+                        what: "errors.what.belt_type"
                     }
                 )
             },
@@ -175,7 +182,7 @@ fn what_the_op_refuses() {
                 matches!(
                     e,
                     OpError::InvalidText {
-                        what: "a star flag",
+                        what: "errors.what.star_flag",
                         ..
                     }
                 )
@@ -187,7 +194,7 @@ fn what_the_op_refuses() {
                 matches!(
                     e,
                     OpError::EmptyText {
-                        what: "a star flag"
+                        what: "errors.what.star_flag"
                     }
                 )
             },
@@ -345,7 +352,9 @@ fn an_add_is_not_checked_without_its_second_step() {
     let session = open_4_5();
     let refusal = session.check_op(&add(mura())).expect("refused");
     assert!(
-        refusal.contains("its second step needs its first applied"),
+        refusal
+            .to_string()
+            .contains("its second step needs its first applied"),
         "{refusal}"
     );
 }

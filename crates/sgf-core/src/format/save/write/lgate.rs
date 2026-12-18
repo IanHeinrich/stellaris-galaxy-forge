@@ -8,6 +8,7 @@ use crate::Span;
 use crate::cst::Node;
 use crate::format::save::galaxy::lgate::{ALL_OUTCOME_FLAGS, flags_of};
 use crate::keys::GAME_STARTED;
+use crate::message::Message;
 use crate::ops::{Op, OpError, Plan, Planned};
 use crate::projections::galaxy::LGateOutcome;
 use crate::session::Session;
@@ -23,8 +24,7 @@ pub(crate) fn plan_set_outcome(
     }
     if lgate.outcome == outcome {
         return Err(OpError::unchanged(
-            "the L-Gate outcome",
-            format!("is already {}", outcome.label()),
+            Message::new("errors.unchanged.l_gate_outcome").arg("outcome", outcome.message()),
         ));
     }
     let edit = plan.edit_flags(&s.doc)?;
@@ -70,7 +70,7 @@ pub(crate) fn plan_set_outcome(
         }
     }
     Ok(Planned {
-        description: format!("Set the L-Gate outcome to {}", outcome.label()),
+        description: Message::new("ops.set_lgate_outcome").arg("outcome", outcome.message()),
         inverse: Op::SetLGateOutcome {
             outcome: lgate.outcome,
         },

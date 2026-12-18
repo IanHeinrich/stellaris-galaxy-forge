@@ -1,7 +1,7 @@
 import type { ScenarioListing } from "../generated/ScenarioListing";
 import type { ScenarioListings } from "../generated/ScenarioListings";
 import { openSections, type Section } from "../lib/openRows";
-import { TERRAN, VOID, campaignSave, modScenario } from "../test/builders";
+import { campaignSave, detail, modScenario, TERRAN, VOID } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { useOpenScreenStore } from "./openScreenStore";
 import { useRecentsStore, type RecentDoc } from "./recentsStore";
@@ -11,7 +11,7 @@ export const screen = () => useOpenScreenStore.getState();
 
 /** What `list_scenarios` resolves to: the files, and what the mod descriptors could not say. */
 export function listed(scenarios: ScenarioListing[], diagnostics: string[] = []): ScenarioListings {
-  return { scenarios, diagnostics };
+  return { scenarios, diagnostics: diagnostics.map(detail) };
 }
 
 export const RECENT: RecentDoc = {

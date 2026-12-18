@@ -5,10 +5,10 @@ use std::collections::BTreeSet;
 
 use super::flags::rewrite_flags;
 use crate::format::scenario::fe_link::{self, FeLinkFlags, MOST_IDS, flags, is_link_flag};
+use crate::message::Message;
 use crate::ops::rules::each_once;
-use crate::ops::rules::named;
+use crate::ops::rules::{named, systems};
 use crate::ops::{Op, OpError, Plan, Planned};
-use crate::plural;
 use crate::projections::galaxy::SystemNode;
 use crate::session::Session;
 
@@ -42,18 +42,11 @@ pub(super) fn set_links(
         (None, true) => None,
         (None, false) => Some(fe_link::next_free_id(&s.graph).ok_or(OpError::FeLinkIdsExhausted)?),
     };
-    let description = if wanted.is_empty() {
-        format!(
-            "Let the mod link the fallen empire zone at {} to its nearest systems",
-            named(&s.graph, system.id)
-        )
-    } else {
-        format!(
-            "Linked {} to the fallen empire zone at {}",
-            plural(wanted.len(), "system"),
-            named(&s.graph, system.id)
-        )
-    };
+    let description = match wanted.len() {
+        0 => Message::new("ops.fe_zone_links_nearest"),
+        n => Message::new("ops.linked_fe_zone").arg("systems", systems(n)),
+    }
+    .arg("system", named(&s.graph, system.id));
     let mut by_id: Vec<&SystemNode> = s.graph.systems.values().collect();
     by_id.sort_unstable_by_key(|other| other.id);
     let mut previous = Vec::new();
@@ -104,10 +97,7 @@ pub(super) fn set_flags(
         write_flags(plan, s, *id, link)?;
     }
     Ok(Planned {
-        description: format!(
-            "Set the fallen empire connections of {}",
-            plural(entries.len(), "system")
-        ),
+        description: Message::new("ops.set_fe_links").arg("systems", systems(entries.len())),
         inverse: Op::SetFeLinkFlags { entries: previous },
     })
 }

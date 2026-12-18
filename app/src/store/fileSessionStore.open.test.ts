@@ -4,7 +4,6 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import type { Capabilities } from "../generated/Capabilities";
-import { systemDetails } from "../test/builders";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
@@ -19,6 +18,7 @@ import { useRecentsStore } from "./recentsStore";
 import { edit, listen, resetSession, session } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { detail, systemDetails } from "../test/builders";
 
 beforeEach(resetSession);
 
@@ -64,7 +64,10 @@ describe("openSave", () => {
   });
 
   it("a details projection that fails to warm says so on the session, which still opened", async () => {
-    mockedIpc.warmDetails.mockRejectedValueOnce({ kind: "internal", message: "no projection" });
+    mockedIpc.warmDetails.mockRejectedValueOnce({
+      kind: "internal",
+      message: detail("no projection"),
+    });
 
     expect(await session().openSave(OPEN_RESULT.path)).toBe(true);
 
@@ -73,8 +76,11 @@ describe("openSave", () => {
   });
 
   it("reports a rejection as an error and closes the session left on the Rust side", async () => {
-    mockedIpc.openDocument.mockRejectedValueOnce({ kind: "format", message: "not a zip" });
-    mockedIpc.closeDocument.mockRejectedValueOnce({ kind: "no_session", message: "nothing open" });
+    mockedIpc.openDocument.mockRejectedValueOnce({ kind: "format", message: detail("not a zip") });
+    mockedIpc.closeDocument.mockRejectedValueOnce({
+      kind: "no_session",
+      message: detail("nothing open"),
+    });
     await session().openSave("bad.sav");
     const state = session();
     expect(state.status).toBe("error");
@@ -90,7 +96,7 @@ describe("openSave", () => {
     useDetailsStore.setState({ details: new Map([[0, systemDetails()]]) });
     useGameDataStore.setState({ counts: [{ kind: "leviathan", count: 1, primary_count: 1 }] });
 
-    mockedIpc.openDocument.mockRejectedValueOnce({ kind: "format", message: "not a zip" });
+    mockedIpc.openDocument.mockRejectedValueOnce({ kind: "format", message: detail("not a zip") });
     await session().openSave("bad.sav");
 
     expect(useDetailsStore.getState().details.size).toBe(0);
@@ -137,10 +143,13 @@ describe("openSave", () => {
 
   it("a file the probe cannot read opens by its name, so a missing save shows its read error", async () => {
     usePaintModStore.setState({ warnNotForPaint: true });
-    mockedIpc.documentKind.mockRejectedValue({ kind: "not_found", message: "gone.sav not found" });
+    mockedIpc.documentKind.mockRejectedValue({
+      kind: "not_found",
+      message: detail("gone.sav not found"),
+    });
     mockedIpc.openDocument.mockRejectedValueOnce({
       kind: "not_found",
-      message: "gone.sav not found",
+      message: detail("gone.sav not found"),
     });
     let asked = false;
     const unsubscribe = useFileSessionStore.subscribe((state, previous) => {
@@ -370,7 +379,7 @@ describe("settling", () => {
   it("a failing owners pass still clears settling", async () => {
     await loadGameData();
     mockedIpc.openDocument.mockResolvedValueOnce(SCENARIO_RESULT);
-    mockedIpc.getScenarioOwners.mockRejectedValueOnce({ kind: "ipc", message: "boom" });
+    mockedIpc.getScenarioOwners.mockRejectedValueOnce({ kind: "ipc", message: detail("boom") });
 
     await session().openSave(SCENARIO_RESULT.path);
     expect(session().settling).toBe(false);
@@ -400,7 +409,7 @@ describe("game data changing under an open save", () => {
   it("replaces the findings with the session's, which name systems as the install does", async () => {
     await session().openSave(OPEN_RESULT.path);
     const [issue] = OPEN_RESULT.issues;
-    const renamed = { ...issue, message: "Deneb Prime has no lanes" };
+    const renamed = { ...issue, message: detail("Deneb Prime has no lanes") };
     mockedIpc.getIssues.mockResolvedValueOnce([renamed]);
 
     useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
@@ -415,7 +424,7 @@ describe("game data changing under an open save", () => {
     const opening = session().openSave(OPEN_RESULT.path);
     await until(() => expect(session().status).toBe("loading"));
     const [issue] = OPEN_RESULT.issues;
-    const renamed = { ...issue, message: "Deneb Prime has no lanes" };
+    const renamed = { ...issue, message: detail("Deneb Prime has no lanes") };
     mockedIpc.getIssues.mockResolvedValueOnce([renamed]);
 
     useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });

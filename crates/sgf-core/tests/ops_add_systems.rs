@@ -2,6 +2,7 @@
 //! them and to a held system, one undo step, and what the builder refuses before any op
 //! is applied.
 
+use sgf_core::message::Message;
 use sgf_core::ops::{BULK_ADD_CAP, LaneEnd, Op, OpError, SystemAdd, SystemSpec};
 use sgf_core::session::Session;
 
@@ -11,6 +12,10 @@ use common::open_4_5;
 use common::spec::{SAMPLE_4_5, mura, small};
 
 const DESCRIPTION: &str = "Added 3 systems in a ring";
+
+fn description() -> Message {
+    Message::new("ops.added").arg("what", "3 systems in a ring")
+}
 
 fn adds(specs: Vec<SystemSpec>) -> Vec<SystemAdd> {
     specs.into_iter().map(SystemAdd::from).collect()
@@ -37,18 +42,18 @@ fn new(index: u32) -> LaneEnd {
 
 fn shape_op(session: &Session, specs: Vec<SystemSpec>, lanes: &[(LaneEnd, LaneEnd)]) -> Op {
     session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
-        .add_systems_op(adds(specs), lanes, true, Some(DESCRIPTION.to_owned()))
+        .add_systems_op(adds(specs), lanes, true, Some(description()))
         .expect("the op")
 }
 
 fn refused(specs: Vec<SystemSpec>, lanes: &[(LaneEnd, LaneEnd)]) -> OpError {
     let session = open_4_5();
     let error = session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
-        .add_systems_op(adds(specs), lanes, true, Some(DESCRIPTION.to_owned()))
+        .add_systems_op(adds(specs), lanes, true, Some(description()))
         .expect_err("refused");
     assert!(!session.doc().is_dirty(), "{error}");
     assert!(session.history().undo.is_empty(), "{error}");
@@ -72,7 +77,7 @@ fn three_systems_in_a_ring_with_a_lane_to_a_held_system() {
     let op = shape_op(&session, three(), &lanes);
     let result = round_trip_step(&mut session, "shape", op);
 
-    assert_eq!(result.entry.description, DESCRIPTION);
+    assert_eq!(result.entry.description.to_string(), DESCRIPTION);
     for id in first..first + 3 {
         assert!(session.system(id).expect("a new system").added, "{id}");
     }

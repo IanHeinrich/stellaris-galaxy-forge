@@ -36,6 +36,8 @@ use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, s
 use crate::format::save::write::{add_body, anomaly};
 use crate::format::save::{entity_at, planet_entity, planet_statement, system_statement};
 use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::BodyWord;
 use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, StarEdit, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, descendants};
@@ -52,7 +54,7 @@ pub(crate) fn plan_remove_colony(
         return Err(OpError::NoColony(planet));
     }
     let teardown = Teardown::read(s, planet, system, &node, src)?;
-    let refuse = |reason: String| OpError::ColonyKept {
+    let refuse = |reason: Message| OpError::ColonyKept {
         body: planet,
         reason,
     };
@@ -60,13 +62,17 @@ pub(crate) fn plan_remove_colony(
     let mut saved = Saved::default();
     teardown.write(plan, s, &mut saved, true)?;
     let named = named_planet(s, planet)?;
-    let description = format!(
-        "Removed colony #{} from {named}{}",
-        teardown.colony,
-        teardown.what()
+    let description = teardown.what(
+        Message::new("ops.removed_colony")
+            .arg("colony", teardown.colony.to_string())
+            .arg("planet", &named),
     );
     Ok(Planned {
-        inverse: saved.inverse(format!("Restored colony #{} on {named}", teardown.colony)),
+        inverse: saved.inverse(
+            Message::new("ops.restored_colony")
+                .arg("colony", teardown.colony.to_string())
+                .arg("planet", named),
+        ),
         description,
     })
 }
@@ -86,19 +92,24 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
     let mut saved = Saved::default();
     deletion.write(plan, s, &mut saved, &[])?;
 
-    let label = if moon { "moon" } else { "planet" };
-    let named = named_planet_as(&s.doc, label, planet)?;
-    let carrying = and_its_moons(moons.len());
-    let colonies = match deletion.teardowns.len() {
-        0 => String::new(),
-        1 if deletion.bodies.len() == 1 => ", with its colony".to_owned(),
-        1 => ", with a colony".to_owned(),
-        n => format!(", with {n} colonies"),
+    let label = if moon {
+        BodyWord::Moon
+    } else {
+        BodyWord::Planet
     };
-    let dug = dug(deletion.sites.len());
-    let restored = format!("Restored {named}{carrying}");
+    let named = and_its_moons(named_planet_as(&s.doc, label, planet)?.into(), moons.len());
+    let deleted = Message::new("ops.deleted").arg("what", named.clone());
+    let deleted = match deletion.teardowns.len() {
+        0 => deleted,
+        1 if deletion.bodies.len() == 1 => Message::new("ops.with_its_colony").arg("edit", deleted),
+        1 => Message::new("ops.with_a_colony").arg("edit", deleted),
+        n => Message::new("ops.with")
+            .arg("edit", deleted)
+            .arg("what", Message::new("counts.colony").count(n)),
+    };
+    let restored = Message::new("ops.restored").arg("what", named);
     Ok(Planned {
-        description: format!("Deleted {named}{carrying}{colonies}{dug}"),
+        description: dug(deleted, deletion.sites.len()),
         inverse: deletion.inverse(saved, restored),
     })
 }
@@ -150,7 +161,7 @@ impl Deletion {
         let sites = sites_on(s, &bodies)?;
         for &id in &bodies {
             let (node, src) = planet_entity(&s.doc, id)?;
-            let refuse = |reason: String| OpError::PlanetKept { body: id, reason };
+            let refuse = |reason: Message| OpError::PlanetKept { body: id, reason };
             let primary = frame.first().is_some_and(|primary| primary.id == id);
             if scope != Scope::System && is_star(role(&node, src, primary, s.star_classes())) {
                 return Err(star_refused(&node, src, id, StarEdit::Delete));
@@ -161,7 +172,7 @@ impl Deletion {
                     Scope::Body | Scope::Ring => Teardown::read(s, id, system, &node, src)?,
                 });
             } else if scope == Scope::Body && some_id(&node, keys::ORBITAL_DEFENCE, src).is_some() {
-                return Err(refuse("a starbase orbits it".to_owned()));
+                return Err(refuse(Message::new("errors.reason.starbase_orbits")));
             }
             if scope == Scope::Body {
                 check_segment(&node, src, SEGMENT_GOES_WHOLE, refuse)?;
@@ -364,7 +375,7 @@ impl Deletion {
 
     /// The op that writes back `saved`, what [`Self::write`] rewrote, described as
     /// `description`, then adds each dig site back.
-    pub(crate) fn inverse(self, saved: Saved, description: String) -> Op {
+    pub(crate) fn inverse(self, saved: Saved, description: Message) -> Op {
         // An erased site has no statement to write back over, so it is added again, as
         // `RemoveDigSite`'s inverse adds one; undo puts back the bytes as they stood.
         then(
@@ -392,18 +403,22 @@ fn plan_delete_added(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planne
     }
     let removed = add_body::plan_remove(plan, s, planet)?;
 
-    let label = if moon { "moon" } else { "planet" };
+    let label = if moon {
+        BodyWord::Moon
+    } else {
+        BodyWord::Planet
+    };
     let named = named_planet_as(&s.doc, label, planet)?;
-    let dug = dug(sites.len());
+    let deleted = dug(Message::new("ops.deleted").arg("what", &named), sites.len());
     let found = category.map(|category| Op::AddAnomaly {
         body: planet,
         category,
         found_by: Some(finders),
     });
-    let restored = format!("Restored {named}");
+    let restored = Message::new("ops.restored").arg("what", named);
     let inverse = then(removed.inverse, restored, site_adds(sites).chain(found));
     Ok(Planned {
-        description: format!("Deleted {named}{dug}"),
+        description: deleted,
         inverse,
     })
 }
@@ -431,17 +446,16 @@ fn site_adds(sites: Vec<(Anchor, DigSite)>) -> impl Iterator<Item = Op> {
     })
 }
 
-/// ", and a dig site", for the description.
-pub(crate) fn dug(sites: usize) -> String {
+/// `edit`, "and a dig site" when it took `sites` dig sites.
+pub(crate) fn dug(edit: Message, sites: usize) -> Message {
     match sites {
-        0 => String::new(),
-        1 => ", and a dig site".to_owned(),
-        n => format!(", and {n} dig sites"),
+        0 => edit,
+        n => Message::new("ops.and_dig_sites").arg("edit", edit).count(n),
     }
 }
 
 /// `first`, batched with `rest` when there is any.
-fn then(first: Op, description: String, rest: impl Iterator<Item = Op>) -> Op {
+fn then(first: Op, description: Message, rest: impl Iterator<Item = Op>) -> Op {
     let mut rest = rest.peekable();
     if rest.peek().is_none() {
         return first;
@@ -453,12 +467,10 @@ fn then(first: Op, description: String, rest: impl Iterator<Item = Op>) -> Op {
 }
 
 /// Why a ring world segment is not deleted alone.
-pub(crate) const SEGMENT_GOES_WHOLE: &str =
-    "it is a ring world section, so delete the whole ring world instead";
+pub(crate) const SEGMENT_GOES_WHOLE: &str = "errors.reason.segment_goes_whole";
 
 /// Why a ring world segment keeps its colony.
-const SEGMENT_KEEPS_COLONY: &str =
-    "removing a colony from a ring world section hasn't been tested in game";
+const SEGMENT_KEEPS_COLONY: &str = "errors.reason.segment_keeps_colony";
 
 /// What refuses a colony's removal and a copy: a ring world segment, and a megastructure on
 /// or around the body, which is a live row naming it. The body itself can name a row the
@@ -469,21 +481,21 @@ pub(crate) fn check_planet(
     planet: u32,
     node: &Node,
     src: &[u8],
-    refuse: impl Fn(String) -> OpError,
+    refuse: impl Fn(Message) -> OpError,
 ) -> Result<(), OpError> {
     check_segment(node, src, SEGMENT_KEEPS_COLONY, &refuse)?;
     check_megastructures(&s.doc, planet, &[], refuse)
 }
 
-/// Refuse a ring world segment, for `reason`.
+/// Refuse a ring world segment, for the reason the message keyed `reason` gives.
 pub(crate) fn check_segment(
     node: &Node,
     src: &[u8],
-    reason: &str,
-    refuse: impl Fn(String) -> OpError,
+    reason: &'static str,
+    refuse: impl Fn(Message) -> OpError,
 ) -> Result<(), OpError> {
     if ring_world::is_segment(&read::text(node, keys::PLANET_CLASS, src)) {
-        return Err(refuse(reason.to_owned()));
+        return Err(refuse(Message::new(reason)));
     }
     Ok(())
 }
@@ -501,12 +513,10 @@ fn check_megastructures(
     doc: &Document,
     planet: u32,
     going: &[u32],
-    refuse: impl Fn(String) -> OpError,
+    refuse: impl Fn(Message) -> OpError,
 ) -> Result<(), OpError> {
     if rows_on(doc, planet)?.iter().any(|id| !going.contains(id)) {
-        return Err(refuse(
-            "it has a megastructure, so delete the megastructure first".to_owned(),
-        ));
+        return Err(refuse(Message::new("errors.reason.holds_megastructure")));
     }
     Ok(())
 }

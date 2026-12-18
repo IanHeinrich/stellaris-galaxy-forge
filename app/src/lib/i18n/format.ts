@@ -1,7 +1,8 @@
 /**
  * The app's message format: `{name}` inserts an argument, and a plural message is an object of
- * CLDR plural categories chosen on the argument `n`, as a count or as a place in a row. Rust sends `{ key, args }` in the same shape,
- * so its English formatter and this one run the cases in `formatCases.json`.
+ * CLDR plural categories chosen on the argument `n`, as a count or as a place in a row. Rust sends
+ * `{ key, args }` in the same shape, so its English formatter and this one run the cases in
+ * `formatCases.json`.
  */
 
 /**
@@ -25,8 +26,20 @@ export interface MessageRef {
   args?: MessageArgs;
 }
 
-/** A string goes in as written, a number in the locale's digits, a message formatted in turn. */
-export type MessageArg = string | number | MessageRef;
+/** How a list is joined: `a, b and c`, `a, b or c`, or `a, b, c`. */
+export type ListJoin = "and" | "or" | "comma";
+
+/** Arguments shown one after another, joined as the language joins a list. */
+export interface MessageList {
+  join: Exclude<ListJoin, "or">;
+  items: MessageArg[];
+}
+
+/**
+ * A string goes in as written, a number in the locale's digits, a message formatted in turn, and
+ * a list of any of them joined.
+ */
+export type MessageArg = string | number | MessageRef | MessageList;
 
 export type MessageArgs = Readonly<Record<string, MessageArg>>;
 
@@ -45,6 +58,13 @@ export function placeholders(message: Message): string[] {
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
 const ordinalRules = new Map<string, Intl.PluralRules>();
+const listFormats = new Map<string, Intl.ListFormat>();
+
+const LIST_OPTIONS: Record<ListJoin, Intl.ListFormatOptions> = {
+  and: { type: "conjunction", style: "long" },
+  or: { type: "disjunction", style: "long" },
+  comma: { type: "conjunction", style: "narrow" },
+};
 
 function cached<T>(cache: Map<string, T>, locale: string, make: () => T): T {
   let made = cache.get(locale);
@@ -55,9 +75,17 @@ function cached<T>(cache: Map<string, T>, locale: string, make: () => T): T {
   return made;
 }
 
-/** `1600` → `1,600` in `locale`'s digits and grouping. */
+/** `1600` → `1,600` in `locale`'s digits and grouping, with no sign once it rounds to zero. */
 export function formatNumber(n: number, locale: string): string {
-  return cached(numberFormats, locale, () => new Intl.NumberFormat(locale)).format(n);
+  const format = cached(numberFormats, locale, () => new Intl.NumberFormat(locale));
+  return format.format(Math.abs(n) < 0.0005 ? 0 : n);
+}
+
+/** `["a", "b", "c"]` → `a, b and c` in `locale`, English without a comma before its "and". */
+export function formatList(items: readonly string[], join: ListJoin, locale: string): string {
+  const tag = locale === "en" ? "en-GB" : locale;
+  const make = () => new Intl.ListFormat(tag, LIST_OPTIONS[join]);
+  return cached(listFormats, `${tag} ${join}`, make).format(items);
 }
 
 /** The CLDR category `n` falls in for `locale`. */
@@ -83,7 +111,21 @@ function chosen(message: Message, args: MessageArgs | undefined, locale: string)
 function formatArg(arg: MessageArg, lookup: Lookup, locale: string): string {
   if (typeof arg === "string") return arg;
   if (typeof arg === "number") return formatNumber(arg, locale);
+  if ("items" in arg) {
+    const items = arg.items.map((item) => formatArg(item, lookup, locale));
+    return formatList(items, arg.join, locale);
+  }
   return formatMessage(lookup, arg.key, arg.args, locale);
+}
+
+/** The placeholders of `key`'s message, and of the messages in `args`, with no argument. */
+export function unfilled(lookup: Lookup, key: string, args: MessageArgs = {}): string[] {
+  const inArg = (arg: MessageArg): string[] => {
+    if (typeof arg !== "object") return [];
+    return "items" in arg ? arg.items.flatMap(inArg) : unfilled(lookup, arg.key, arg.args);
+  };
+  const missing = placeholders(lookup(key) ?? "").filter((name) => args[name] === undefined);
+  return [...missing.map((name) => `{${name}} in ${key}`), ...Object.values(args).flatMap(inArg)];
 }
 
 /**

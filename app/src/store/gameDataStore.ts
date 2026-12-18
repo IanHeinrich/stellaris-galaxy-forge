@@ -44,6 +44,7 @@ import { PREF_KEYS } from "./prefKeys";
 import { useLanguageStore } from "./languageStore";
 import { keyedReads, latest } from "./reads";
 import { pathPref, prefField } from "./prefs";
+import type { MessageRef } from "../lib/i18n";
 
 export type GameDataStatus = "idle" | "loading" | "ready" | "error";
 
@@ -130,7 +131,7 @@ export interface GameDataState {
   /** True while the breaker holds auto-reload off. */
   autoReloadPaused: boolean;
   /** Why auto-reload is doing less than its whole job; `null` when it is doing all of it. */
-  watchReason: string | null;
+  watchReason: MessageRef | null;
   /** The file that tripped the breaker. */
   hotFile: string | null;
   /** How often that file changed inside the breaker's window; `0` when nothing tripped it. */
@@ -230,7 +231,7 @@ const UNLOADED = {
   version: 0,
   watching: 0,
   autoReloadPaused: false,
-  watchReason: null as string | null,
+  watchReason: null as MessageRef | null,
   hotFile: null as string | null,
   hotCount: 0,
 };
@@ -646,7 +647,7 @@ async function refetch(alive: () => boolean): Promise<void> {
   if (!alive()) return;
   await state().refreshScenarioOwners(alive);
   if (!alive()) return;
-  await state().fetchNames(nameKeys());
+  await state().fetchNames(nameKeys(state()));
   if (!alive()) return;
   await state().resolveNames(countryNames(), alive);
 }

@@ -3,6 +3,7 @@
 use std::sync::{Arc, MutexGuard};
 
 use sgf_core::format::scenario::placed::Placed;
+use sgf_core::message::Message;
 use sgf_core::session::{Session, SessionError};
 use sgf_core::views::details::{ClassRolls, SystemDetails};
 use sgf_core::views::{Capabilities, ErrorKind, SgfError};
@@ -171,18 +172,22 @@ pub async fn get_class_rolls<R: Runtime>(
     body: u32,
     class: String,
 ) -> Result<ClassRolls, SgfError> {
-    let gd = game_data(&app, "show what a body rolls")?;
+    let gd = game_data(&app, "errors.action.show_rolls")?;
     with_session(app, move |guard| {
         let session = opened(&guard)?;
         if !Capabilities::of(session.doc()).rolled_layout {
             return Err(SgfError::new(
                 ErrorKind::Op,
-                "this document's bodies are not rolled",
+                Message::new("errors.app.not_rolled"),
             ));
         }
         let initializer = session
             .system(system)
-            .ok_or_else(|| SgfError::not_found(format!("system {system}")))?
+            .ok_or_else(|| {
+                SgfError::not_found(
+                    Message::new("core.entity_hash.system").arg("id", system.to_string()),
+                )
+            })?
             .initializer
             .clone();
         drop(guard);

@@ -7,9 +7,8 @@ import type { Bounds } from "../../generated/Bounds";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import type { Op } from "../../generated/Op";
 import { BELT_SCATTER, VANILLA_SYSTEM_RADII } from "../../generated/constants";
-import { t } from "../i18n";
+import { msg, t } from "../i18n";
 import { systemLabel } from "../systemLabel";
-import { counted } from "../text";
 import {
   GEOMETRY_REASONS,
   innerTooSmall,
@@ -336,9 +335,14 @@ function beltRadiusOp(
     radius: to.radius,
     angle: to.angle,
   }));
-  const description =
-    `Moved the belt at radius ${rounded(belt.radius)} in ${frame.systemLabel ?? systemLabel("", system, false)} to ` +
-    `${rounded(radius)}, with ${counted(moves.length, "asteroid")}`;
+  const description = msg("ops.with", {
+    edit: msg("ops.moved_belt", {
+      radius: String(rounded(belt.radius)),
+      system: frame.systemLabel ?? systemLabel("", system, false),
+      to: String(rounded(radius)),
+    }),
+    what: msg("counts.asteroid", { n: moves.length }),
+  });
   return { op: { type: "Batch", description, ops: [op, ...moves] } };
 }
 

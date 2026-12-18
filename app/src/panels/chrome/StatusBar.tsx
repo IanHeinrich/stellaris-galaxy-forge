@@ -5,7 +5,7 @@ import { shownBodyName } from "../../lib/details/labels";
 import type { GivenName } from "../../lib/details/spawnNames";
 import { DRAG_HINTS, inspectedBody } from "../../lib/details/orbitIntent";
 import type { SystemLayout } from "../../lib/details/orbits";
-import { msg, t, type MessageKey } from "../../lib/i18n";
+import { messageText, msg, t, type MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import { nodeName, type Names } from "../../lib/names";
 import { copyCountLabel, cutCountLabel, PASTE_HINT, selectedHint } from "../../lib/planetMove";
@@ -34,7 +34,7 @@ import { useClipboard, type Clipboard } from "../useCut";
 import { GameDataPanel } from "./GameDataPanel";
 
 const DOCUMENT_KIND: Record<DocumentKind, MessageKey> = {
-  save: "chrome.status.kind_save",
+  save: "core.document.save",
   scenario: "chrome.status.kind_scenario",
 };
 
@@ -98,8 +98,8 @@ function IssueBadge() {
       type="button"
       className={errors > 0 ? "badge warn" : "badge"}
       title={t("chrome.status.issues_title", {
-        errors: String(errors),
-        warnings: String(fresh.length - errors),
+        errors: msg("counts.error", { n: errors }),
+        warnings: msg("counts.warning", { n: fresh.length - errors }),
       })}
       onClick={() => setTab("issues")}
     >
@@ -136,7 +136,7 @@ function AutoReloadBadge() {
   }
   if (reason === null) return null;
   return (
-    <span className="badge warn auto-reload" title={reason}>
+    <span className="badge warn auto-reload" title={messageText(reason)}>
       {t(watching === 0 ? "chrome.status.reload_off" : "chrome.status.reload_incomplete")}
     </span>
   );
@@ -204,10 +204,9 @@ function Selected() {
   if (selection.length === 0) return null;
   return (
     <span className="accent">
-      {t("chrome.status.selected", {
-        what:
-          selection.length === 1 ? named[0] : t("chrome.status.n_systems", { n: selection.length }),
-      })}
+      {selection.length === 1
+        ? t("chrome.status.selected", { what: named[0] })
+        : t("selection.view.title", { n: selection.length })}
     </span>
   );
 }

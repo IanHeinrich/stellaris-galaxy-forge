@@ -15,6 +15,7 @@ import type { MegastructureConstruction } from "./MegastructureConstruction";
 import type { MegastructureDismantle } from "./MegastructureDismantle";
 import type { MegastructureLeaves } from "./MegastructureLeaves";
 import type { MegastructurePlace } from "./MegastructurePlace";
+import type { MessageRef } from "./MessageRef";
 import type { NebulaFootprint } from "./NebulaFootprint";
 import type { NewBody } from "./NewBody";
 import type { NewHabitat } from "./NewHabitat";
@@ -143,4 +144,4 @@ from?: MegastructureLeaves,
  * What `kind` leaves; filled from the install, and by the inverse with what the change
  * took off.
  */
-to?: MegastructureLeaves, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: string, ops: Array<Op>, };
+to?: MegastructureLeaves, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: MessageRef, ops: Array<Op>, };

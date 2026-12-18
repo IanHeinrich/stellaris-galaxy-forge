@@ -1,0 +1,73 @@
+{
+  "validation.bodies_overlap": "Planets #{lo} and #{hi} of system #{system} stand in the same place, orbit {radius} at {angle}°",
+  "validation.bypass_fix.none": "The editor cannot repair it yet.",
+  "validation.bypass_fix.readd": "Delete it and add it again.",
+  "validation.bypass_id_shared": "Bypass #{id} uses an id the game already uses, so the game crashes on load. {fix}",
+  "validation.bypass_pair_shared": "The wormhole between {a} and {b} uses an id the game already uses, so the game crashes on load.",
+  "validation.bypass_shared.bypass": "The bypass in {system} uses an id the game already uses, so the game crashes on load. {fix}",
+  "validation.bypass_shared.gateway": "The gateway in {system} uses an id the game already uses, so the game crashes on load. {fix}",
+  "validation.bypass_shared.relay": "The hyper relay in {system} uses an id the game already uses, so the game crashes on load. {fix}",
+  "validation.bypass_shared.wormhole": "The wormhole in {system} uses an id the game already uses, so the game crashes on load. {fix}",
+  "validation.coordinate_transform": "the scenario has a coordinate_transform; positions are shown untransformed",
+  "validation.disconnected": {
+    "one": "galaxy has {n} component, {baseline} at load; newly separated: {systems}",
+    "other": "galaxy has {n} components, {baseline} at load; newly separated: {systems}"
+  },
+  "validation.duplicate_system_effect": {
+    "one": "{system} has {n} effect block. The game runs only the last, so move what you need into it.",
+    "other": "{system} has {n} effect blocks. The game runs only the last, so move what you need into it."
+  },
+  "validation.export_dropped": {
+    "one": "{what} was not carried into the scenario",
+    "other": "{what} were not carried into the scenario"
+  },
+  "validation.fe_link_dangling": "{system} links to fallen empire connection {id}, which no zone takes.",
+  "validation.fe_link_far": "{system} is {distance} from the fallen empire zone it links to. The mod lays the hyperlane anyway.",
+  "validation.fe_link_no_zone": "{anchor} takes custom connections but anchors no fallen empire zone.",
+  "validation.fe_link_shared": "{anchor} shares fallen empire connection {id} with {others}. The systems linked to it join both fallen empires.",
+  "validation.fe_link_unlinked": "{anchor} takes custom connections for its fallen empire zone but no system links to it. The mod will lay no hyperlanes to the fallen empire.",
+  "validation.fe_zone_blocked": "Fallen empire zone from {anchor} is blocked by {blocker}: the mod needs the ring empty.",
+  "validation.fe_zone_blocked_automatic": "Fallen empire zone from {anchor} is blocked by {blocker}: the mod needs the ring empty. Recompute automatic zones to clear it.",
+  "validation.fe_zone_no_automatic": "No fallen empire zones. Fit some so the game has rings to choose from.",
+  "validation.fe_zone_off_map": "Fallen empire zone from {anchor} is off the map.",
+  "validation.fe_zone_overlap": "Fallen empire zones from {anchor} and {other} overlap: the mod cannot fill both.",
+  "validation.fe_zone_overlap_automatic": "Fallen empire zones from {anchor} and {other} overlap: the mod cannot fill both. Recompute automatic zones to clear it.",
+  "validation.header_empires": "Header allows {empires} but the file has {seats}. Update the empire counts.",
+  "validation.header_fallen_empires": "Header allows {empires} but the map has {zones}. Update the empire counts.",
+  "validation.header_marauders": "Header allows {marauders} but the map has {homes}. Update the empire counts.",
+  "validation.home_initializer": "system {system} is an empire seat on {initializer}, not a generic home initializer",
+  "validation.home_replaced_generic": "system {system} is an empire seat on {initializer}, and the export gave it a generic start",
+  "validation.home_replaced_plain": "system {system} is an empire seat on {initializer}, and the export gave it an ordinary system",
+  "validation.isolated": "system {system} has no hyperlanes",
+  "validation.isolated_l_gate": "system {system} has no hyperlanes and is reached only through its L-Gate, once the L-Gates are open",
+  "validation.l_cluster_system": "{system} sits where the game places the L-Cluster.",
+  "validation.lane_asymmetric": "system {system} lists a lane to {to} but {to} does not list {system}",
+  "validation.lane_duplicate": "system {system} lists a lane to {to} more than once",
+  "validation.lane_endpoint_missing": "system {system} has a lane to {to}, which does not exist",
+  "validation.lane_self": "system {system} has a lane to itself",
+  "validation.marauder_base_orphan": "{base} is an outpost of clan {clan} with no clan home beside it. Nothing spawns there.",
+  "validation.marauder_home_twice": "Marauder clan {clan} has two homes: {homes}. Only one spawns.",
+  "validation.marauder_homes": {
+    "one": "Marauder clan {clan} has {n} home: {homes}. Only one spawns.",
+    "other": "Marauder clan {clan} has {n} homes: {homes}. Only one spawns."
+  },
+  "validation.marauder_near_seat": "Marauder clan {clan}'s home {home} is within {clearance} of the seat {seat}. Raids hit that empire first.",
+  "validation.marauder_no_bases": "{home} is the marauder clan {clan} home with no outposts beside it. A clan is its home and two outposts hyperlaned to it.",
+  "validation.marauder_one_base": "{home} is the marauder clan {clan} home with one outpost beside it. A clan is its home and two outposts hyperlaned to it.",
+  "validation.nebula_outside": "system {system} ({name}) is listed in nebula {nebula} but lies {distance} from its centre, beyond its radius {radius}",
+  "validation.nebula_unlisted": "system {system} ({name}) lies {distance} from the centre of nebula {nebula} (radius {radius}) but no nebula lists it",
+  "validation.out_of_bounds": "system {system} is {distance} from the centre, beyond the {limit} a system may stand (the galaxy radius is {radius})",
+  "validation.player_seat_duplicate": {
+    "one": "The player's seat is on {n} system: the player starts on only one.",
+    "other": "The player's seat is on {n} systems: the player starts on only one."
+  },
+  "validation.position_range": "system {system} position was a range and will be fixed on move",
+  "validation.rolled_near_seat": {
+    "one": "Within {n} hyperlane jump of a seat, the game fills {systems} at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital.",
+    "other": "Within {n} hyperlane jumps of a seat, the game fills {systems} at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital."
+  },
+  "validation.seat_letter_duplicate": {
+    "one": "Reserved {letter} is on {n} system: only one empire holds the trait.",
+    "other": "Reserved {letter} is on {n} systems: only one empire holds the trait."
+  }
+}

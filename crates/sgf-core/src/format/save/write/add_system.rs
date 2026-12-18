@@ -28,11 +28,11 @@ use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::nebula::{plan_membership, written_literal};
 use crate::format::save::write::shared::write_slot;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
 use crate::ops::rules::systems::check_reach;
-use crate::ops::rules::{Form, check_name, check_text, labelled};
+use crate::ops::rules::{Form, check_name, check_text, labelled, with_clauses};
 use crate::ops::{Emitted, Op, OpError, Plan, Planned, Subject, SystemMove};
-use crate::plural;
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
 use crate::projections::name::{NameTemplate, format, letter, literal, star_name_keys};
 use crate::session::Session;
@@ -77,7 +77,7 @@ pub(crate) fn plan_add(
 
 /// What an add of `spec` as system `id` with `lanes` lanes says in the undo list, the nebula
 /// it joins named: "Added Mura #601 at (-292.2, -137.6) with 7 bodies and 1 lane".
-pub(crate) fn add_description(s: &Session, id: u32, spec: &SystemSpec, lanes: usize) -> String {
+pub(crate) fn add_description(s: &Session, id: u32, spec: &SystemSpec, lanes: usize) -> Message {
     let (x, y) = (rounded(spec.x), rounded(spec.y));
     let joins = nearest_prospective(&prospective(&s.graph), x, y).map(|nebula| Membership {
         system: id,
@@ -85,14 +85,16 @@ pub(crate) fn add_description(s: &Session, id: u32, spec: &SystemSpec, lanes: us
         joined: true,
     });
     let joins = describe_membership(&s.graph, joins.as_slice(), false);
-    format!(
-        "Added {} at ({}, {}) with {} and {}{joins}",
-        labelled(&s.graph, &spec.name, written_literal(&spec.name), id),
-        coord(x),
-        coord(y),
-        bodies(spec, order(spec).len()),
-        plural(lanes, "lane")
-    )
+    let added = Message::new("ops.added_system")
+        .arg(
+            "system",
+            labelled(&s.graph, &spec.name, written_literal(&spec.name), id),
+        )
+        .arg("x", coord(x))
+        .arg("y", coord(y))
+        .arg("bodies", bodies(spec, order(spec).len()))
+        .arg("lanes", Message::new("counts.lane").count(lanes));
+    with_clauses(added, joins)
 }
 
 /// The second step of an add, once the graph holds the new system: it joins the nebula
@@ -105,10 +107,13 @@ pub(crate) fn plan_join(
     let id = alloc::system_counter(&s.doc)?.last;
     let (x, y) = (rounded(spec.x), rounded(spec.y));
     let (joined, _) = plan_membership(plan, s, &[SystemMove { system: id, x, y }])?;
-    Ok((!joined.is_empty()).then(|| Planned {
-        description: String::new(),
-        inverse: Op::RemoveSystem { system: id },
-    }))
+    Ok(describe_membership(&s.graph, &joined, true)
+        .into_iter()
+        .next()
+        .map(|description| Planned {
+            description,
+            inverse: Op::RemoveSystem { system: id },
+        }))
 }
 
 /// What [`write_bodies`] wrote: the planets the system lists, star first, and how far
@@ -283,15 +288,14 @@ pub(crate) fn count_layout(
 }
 
 /// `7 bodies`, and the belts after them: `7 bodies, 2 belts`.
-pub(crate) fn bodies(spec: &SystemSpec, count: usize) -> String {
-    let mut bodies = match count {
-        1 => "1 body".to_owned(),
-        n => format!("{n} bodies"),
-    };
-    if !spec.belts.is_empty() {
-        bodies = format!("{bodies}, {}", plural(spec.belts.len(), "belt"));
+pub(crate) fn bodies(spec: &SystemSpec, count: usize) -> Message {
+    let bodies = Message::new("counts.body").count(count);
+    match spec.belts.len() {
+        0 => bodies,
+        belts => Message::new("ops.bodies_and_belts")
+            .arg("bodies", bodies)
+            .arg("belts", Message::new("counts.belt").count(belts)),
     }
-    bodies
 }
 
 /// One body as its entry reads, once every body of the system has its id.
@@ -566,18 +570,16 @@ fn check_spec(spec: &SystemSpec) -> Result<(), OpError> {
 /// Everything of the spec but where it stands and its lanes.
 pub(crate) fn check_contents(spec: &SystemSpec) -> Result<(), OpError> {
     check_name(&spec.name)?;
-    check_text("a star class", &spec.star_class, Form::Bare)?;
-    check_text("an initializer", &spec.initializer, Form::Bare)?;
+    check_text("errors.what.star_class", &spec.star_class, Form::Bare)?;
+    check_text("errors.what.initializer", &spec.initializer, Form::Bare)?;
     for flag in &spec.flags {
-        check_text("a star flag", flag, Form::Bare)?;
+        check_text("errors.what.star_flag", flag, Form::Bare)?;
     }
     if spec.star.kind == BodyKind::Asteroid {
-        return Err(OpError::AsteroidNotAllowed("the star"));
+        return Err(OpError::AsteroidNotAllowed("errors.what.the_star"));
     }
     if spec.star.name.is_some() {
-        return Err(OpError::FixedNameNotAllowed(
-            "the star's body, which takes the star's name,",
-        ));
+        return Err(OpError::FixedStarName);
     }
     if let PrimaryName::Fixed(name) = &spec.star_name {
         check_name(name)?;
@@ -585,7 +587,7 @@ pub(crate) fn check_contents(spec: &SystemSpec) -> Result<(), OpError> {
     check_body(&spec.star)?;
     check_satellites(&spec.star)?;
     for belt in &spec.belts {
-        check_text("a belt type", &belt.kind, Form::Bare)?;
+        check_text("errors.what.belt_type", &belt.kind, Form::Bare)?;
         if !belt.inner_radius.is_finite() {
             return Err(OpError::NotFinite);
         }
@@ -621,25 +623,23 @@ fn check_satellites(star: &BodySpec) -> Result<(), OpError> {
 fn check_orbiter(body: &BodySpec) -> Result<(), OpError> {
     check_body(body)?;
     if body.kind == BodyKind::Asteroid && !body.moons.is_empty() {
-        return Err(OpError::MoonsNotAllowed("an asteroid"));
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     }
     if body.kind == BodyKind::Asteroid && body.name.is_some() {
-        return Err(OpError::FixedNameNotAllowed(
-            "an asteroid named from the pool",
-        ));
+        return Err(OpError::FixedNameNotAllowed("errors.what.pool_asteroid"));
     }
     Ok(())
 }
 
 fn check_moon(moon: &BodySpec) -> Result<(), OpError> {
     if !moon.moons.is_empty() {
-        return Err(OpError::MoonsNotAllowed("a moon"));
+        return Err(OpError::MoonsNotAllowed("errors.what.moon"));
     }
     if moon.kind == BodyKind::Asteroid {
-        return Err(OpError::AsteroidNotAllowed("a moon"));
+        return Err(OpError::AsteroidNotAllowed("errors.what.moon"));
     }
     if moon.ring {
-        return Err(OpError::RingNotAllowed("a moon"));
+        return Err(OpError::RingNotAllowed("errors.what.moon"));
     }
     check_body(moon)
 }
@@ -648,14 +648,14 @@ fn check_moon(moon: &BodySpec) -> Result<(), OpError> {
 fn check_star_parent(body: &BodySpec) -> Result<(), OpError> {
     match body.kind {
         BodyKind::Star => Err(OpError::InvalidParent {
-            reason: "a star cannot orbit a star or a star's planet".to_owned(),
+            reason: Message::new("errors.reason.star_round_star"),
         }),
         BodyKind::Planet | BodyKind::Asteroid => Ok(()),
     }
 }
 
 pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
-    check_text("a planet class", &body.class, Form::Bare)?;
+    check_text("errors.what.planet_class", &body.class, Form::Bare)?;
     if body.size == 0 {
         return Err(OpError::ZeroPlanetSize);
     }
@@ -669,13 +669,13 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
         check_name(name)?;
     }
     if let Some(entity) = &body.entity_name {
-        check_text("an entity name", entity, Form::Bare)?;
+        check_text("errors.what.entity_name", entity, Form::Bare)?;
     }
     for modifier in &body.modifiers {
-        check_text("a modifier", modifier, Form::Bare)?;
+        check_text("errors.what.modifier", modifier, Form::Bare)?;
     }
     for flag in &body.flags {
-        check_text("a planet flag", flag, Form::Bare)?;
+        check_text("errors.what.planet_flag", flag, Form::Bare)?;
     }
     Ok(())
 }

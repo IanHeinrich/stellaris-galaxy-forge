@@ -39,7 +39,7 @@ pub fn with_body_marks(gd: Option<&GameData>, session: &Session, op: Op) -> Op {
     };
     let around = |id: u32, onto: Option<u32>| {
         let kinds = session
-            .save("reading the megastructures on a body")
+            .save("errors.doing.read_body_megastructures")
             .map(|save| save.megastructure_types_around(id, onto))
             .unwrap_or_default();
         body_marks(gd, kinds.iter().map(String::as_str))
@@ -146,7 +146,7 @@ pub(crate) fn body_flags(def: &MegastructureDef) -> Vec<String> {
 /// the install does not define.
 pub fn type_choices(gd: &GameData, session: &Session, megastructure: u32) -> Vec<String> {
     session
-        .save("listing the types a megastructure can become")
+        .save("errors.doing.list_megastructure_types")
         .ok()
         .and_then(|save| save.megastructure_kind(megastructure))
         .map(|kind| linked_types(gd, &kind))
@@ -169,7 +169,9 @@ fn linked_types(gd: &GameData, kind: &str) -> Vec<String> {
 /// install does not define gets only `kind` as the types, and a `kind` the install does not
 /// define only the row's linked types, for the op to refuse.
 pub fn type_change(gd: &GameData, session: &Session, megastructure: u32, kind: &str) -> Option<Op> {
-    let save = session.save("changing a megastructure's type").ok()?;
+    let save = session
+        .save("errors.doing.change_megastructure_type")
+        .ok()?;
     let standing = save.megastructure_standing(megastructure)?;
     let Some(old) = gd.megastructures.get(&standing.kind) else {
         return Some(Op::SetMegastructureType {

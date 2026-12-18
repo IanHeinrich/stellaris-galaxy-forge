@@ -11,6 +11,8 @@ import { useGalaxyStore } from "./galaxyStore";
 import { mockedIpc } from "../test/ipc";
 import { openWith } from "../test/session";
 import { until } from "../test/wait";
+import { msg } from "../lib/i18n";
+import { detail } from "../test/builders";
 
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
 const REFUSAL = "system 1 cannot be deleted: it has an owner, and that hasn't been tested in game";
@@ -34,7 +36,9 @@ describe("deleting a system the save already had", () => {
   });
 
   it("asks the core once and then the user, and sends one DeleteSystem", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce("Deleted Alpha Centauri and 4 lanes");
+    mockedIpc.describeOp.mockResolvedValueOnce(
+      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+    );
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
@@ -57,7 +61,10 @@ describe("deleting a system the save already had", () => {
 
   it("puts what goes with the system in the question the core describes", async () => {
     mockedIpc.describeOp.mockResolvedValueOnce(
-      "Deleted Alpha Centauri and 4 lanes, with 2 colonies, 3 starbases and 5 fleets",
+      msg("ops.with", {
+        edit: msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+        what: "2 colonies, 3 starbases and 5 fleets",
+      }),
     );
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
@@ -74,7 +81,7 @@ describe("deleting a system the save already had", () => {
   });
 
   it("asks with the lane count when the description is not a deletion's", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce("Removed Alpha Centauri");
+    mockedIpc.describeOp.mockResolvedValueOnce(msg("ops.removed", { what: "Alpha Centauri" }));
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
@@ -87,7 +94,9 @@ describe("deleting a system the save already had", () => {
   });
 
   it("comes back with its lanes on undo", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce("Deleted Alpha Centauri and 4 lanes");
+    mockedIpc.describeOp.mockResolvedValueOnce(
+      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+    );
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
@@ -105,7 +114,7 @@ describe("deleting a system the save already had", () => {
   });
 
   it("shows the core's refusal and asks nothing", async () => {
-    mockedIpc.describeOp.mockRejectedValueOnce({ kind: "op", message: REFUSAL });
+    mockedIpc.describeOp.mockRejectedValueOnce({ kind: "op", message: detail(REFUSAL) });
 
     expect(await editor().removeSystems([1])).toBe(false);
 
@@ -115,7 +124,10 @@ describe("deleting a system the save already had", () => {
   });
 
   it("shows why the core could not be asked, and asks nothing", async () => {
-    mockedIpc.describeOp.mockRejectedValueOnce({ kind: "no_session", message: "no file is open" });
+    mockedIpc.describeOp.mockRejectedValueOnce({
+      kind: "no_session",
+      message: detail("no file is open"),
+    });
 
     expect(await editor().removeSystems([1])).toBe(false);
 
@@ -124,7 +136,9 @@ describe("deleting a system the save already had", () => {
   });
 
   it("sends nothing when declined", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce("Deleted Alpha Centauri and 4 lanes");
+    mockedIpc.describeOp.mockResolvedValueOnce(
+      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+    );
     mockedIpc.confirm.mockResolvedValueOnce(false);
 
     expect(await editor().removeSystems([1])).toBe(false);

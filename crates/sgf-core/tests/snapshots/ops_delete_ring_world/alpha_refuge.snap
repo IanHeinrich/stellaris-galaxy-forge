@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Deleted the ring world in Alpha Refuge #246, its 9 planets and 1 section, with 3 colonies, and left 3 fleets orbiting its star
+Deleted the ring world in Alpha Refuge #246, with 9 planets, 1 section and 3 colonies, and left 3 fleets orbiting its star
 details stale: [246]
 inverse: Restored the ring world in Alpha Refuge #246
 

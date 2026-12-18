@@ -35,7 +35,7 @@ fn the_4_5_samples_star_body_grows_and_back() {
     assert_eq!(planet_size(&session, 1, 584), Some(29));
     let result = change(&mut session, 1, 584, 40, "star_body_4_5");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set the size of star Xu Nur #584 from 29 to 40"
     );
     assert_eq!(result.inverse, set(584, 29));
@@ -71,7 +71,8 @@ fn a_planet_size_is_refused_for_an_unknown_planet_zero_or_no_change() {
 fn a_batch_of_a_star_class_and_its_bodys_size_is_one_step() {
     let mut session = open();
     let batch = Op::Batch {
-        description: "Made system 1 a large pulsar".to_owned(),
+        description: sgf_core::message::Message::new("ops.set")
+            .arg("what", "system 1 to a large pulsar"),
         ops: vec![
             Op::SetStarClass {
                 system: 1,

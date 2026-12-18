@@ -15,6 +15,7 @@ import {
   SYSTEM,
 } from "./fixture";
 import { bodyOrbit, GEOMETRY_REASONS, innerTooSmall, type GeometryIntent } from "./orbitIntent";
+import { described } from "../../test/builders";
 
 describe("the op each intent makes", () => {
   it("moves a body, its angle turned into [0, 360)", () => {
@@ -85,7 +86,9 @@ describe("the op each intent makes", () => {
     expect(op({ kind: "setBeltRadius", system: SYSTEM, index: 0, radius: 130 })).toEqual({
       op: {
         type: "Batch",
-        description: "Moved the belt at radius 120 in system #140 to 130, with 1 asteroid",
+        description: described(
+          "Moved the belt at radius 120 in system #140 to 130, with 1 asteroid",
+        ),
         ops: [
           { type: "SetBeltRadius", system: SYSTEM, index: 0, radius: 130 },
           {

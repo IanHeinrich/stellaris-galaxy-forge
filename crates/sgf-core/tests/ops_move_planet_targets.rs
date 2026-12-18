@@ -15,11 +15,11 @@ fn ids(targets: &PlanetMoveTargets) -> Vec<u32> {
     targets.systems.iter().map(|t| t.system).collect()
 }
 
-fn refusals(targets: &PlanetMoveTargets) -> Vec<(u32, &str)> {
+fn refusals(targets: &PlanetMoveTargets) -> Vec<(u32, String)> {
     targets
         .refused
         .iter()
-        .map(|r| (r.planet, r.reason.as_str()))
+        .map(|r| (r.planet, r.reason.to_string()))
         .collect()
 }
 
@@ -31,7 +31,7 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
     let session = open_4_5();
 
     let stations = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_targets(&[11, 10, 13, 10, 14]);
     assert_eq!(stations.planets, [10, 14]);
@@ -42,7 +42,7 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
 
     assert_eq!(
         session
-            .save("moving planets")
+            .save("errors.doing.move_planets")
             .expect("a save")
             .planet_move_targets(&[100])
             .planets,
@@ -50,7 +50,7 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
     );
 
     let colonies = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_targets(&[402, 2]);
     assert!(colonies.refused.is_empty());
@@ -66,7 +66,7 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
     }
 
     let refused = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_targets(&[86, 936, 99, 99_999]);
     assert_eq!(refused.planets, [86, 936, 99, 99_999]);
@@ -83,6 +83,7 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
             ),
             (99_999, "planet 99999 does not exist"),
         ]
+        .map(|(planet, reason)| (planet, reason.to_owned()))
     );
     assert!(refused.systems.is_empty());
 }
@@ -112,7 +113,7 @@ fn the_dry_run_agrees_with_the_targets() {
         systems.sort_unstable();
         for &set in sets {
             let targets = session
-                .save("moving planets")
+                .save("errors.doing.move_planets")
                 .expect("a save")
                 .planet_move_targets(set);
             let checked = systems
@@ -121,7 +122,7 @@ fn the_dry_run_agrees_with_the_targets() {
                 .filter(|&(i, id)| i % 7 == 0 || session.graph().systems[id].owner.is_some());
             for (_, &to) in checked {
                 let check = session
-                    .save("moving planets")
+                    .save("errors.doing.move_planets")
                     .expect("a save")
                     .planet_move_check(set, to, None);
                 let target = targets.systems.iter().find(|t| t.system == to);
@@ -150,14 +151,14 @@ fn a_batch_moves_station_planets_together() {
     let before = findings(&session);
 
     let op = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&[8, 10, 14], 2, None)
         .expect("an op");
     let Op::Batch { description, ops } = &op else {
         panic!("a batch, not {op:?}");
     };
-    assert_eq!(description, "Moved 3 planets to Millistamu #2");
+    assert_eq!(description.to_string(), "Moved 3 planets to Millistamu #2");
     assert_eq!(ops.len(), 3);
     snapshot_step(&mut session, "batch_of_station_planets", op);
 
@@ -190,16 +191,16 @@ fn a_batch_with_a_refused_planet_changes_nothing() {
     let refusal = "Trenacca #86 is a star: only a planet can move to another system";
     assert_eq!(
         session
-            .save("moving planets")
+            .save("errors.doing.move_planets")
             .expect("a save")
             .planet_move_check(&set, 2, None)
             .refusal
-            .as_deref(),
-        Some(refusal)
+            .expect("a refusal"),
+        refusal
     );
 
     let op = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&set, 2, None)
         .expect("an op");
@@ -223,7 +224,7 @@ fn a_move_into_another_countrys_system_warns() {
         new_owner,
     };
     let colony = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_check(&[402], 169, None);
     assert_eq!(colony.refusal, None);
@@ -233,7 +234,7 @@ fn a_move_into_another_countrys_system_warns() {
     );
     assert!(
         session
-            .save("moving planets")
+            .save("errors.doing.move_planets")
             .expect("a save")
             .planet_move_check(&[402], 216, None)
             .warnings
@@ -241,14 +242,14 @@ fn a_move_into_another_countrys_system_warns() {
     );
     assert_eq!(
         session
-            .save("moving planets")
+            .save("errors.doing.move_planets")
             .expect("a save")
             .planet_move_check(&[14], 378, None)
             .warnings,
         [warning(14, PlanetMoveWarningKind::Station, 0, 16_777_226)]
     );
     let targets = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_targets(&[402]);
     let into = |to| {
@@ -266,12 +267,12 @@ fn a_move_into_another_countrys_system_warns() {
 fn an_empty_set_is_refused() {
     let session = open_4_5();
     let check = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_check(&[], 216, None);
-    assert_eq!(check.refusal.as_deref(), Some("no planets to move"));
+    assert_eq!(check.refusal.expect("a refusal"), "no planets to move");
     let error = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&[], 216, None)
         .expect_err("no planets");
@@ -285,7 +286,7 @@ fn a_batch_detaches_two_moons_of_one_planet() {
     let mut session = open_4_5();
     let original = current(&session);
     let op = session
-        .save("moving planets")
+        .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&[11, 12], 216, None)
         .expect("an op");

@@ -3,6 +3,7 @@
 //! spec [`sgf_core::ops::Op::AddSystemFromSpec`] writes. The same seed, star class or layout,
 //! abundance and install give the same spec.
 
+use sgf_core::message::Message;
 use sgf_core::ops::{
     BeltSpec, BodyKind, BodySpec, ClassChange, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite,
     SpecEventTarget, SpecStar, SpecTarget, SystemAdd, SystemExtras, SystemSpec,
@@ -57,51 +58,86 @@ const BLACK_HOLE: &str = "black_hole";
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum GenerateError {
-    #[error("the install has no plain {USAGE} initializer to roll a system from")]
     NoInitializer,
-    #[error("no {USAGE} initializer of the install can make a system of star class {0}")]
     NoLayoutFor(String),
-    #[error("{0} is no solar system initializer of the install")]
     UnknownLayout(String),
-    #[error("{0} cannot be generated: {1}")]
     Unsupported(String, Unsupported),
-    #[error("{0} is not a plain layout the builder arranges stars in")]
     NotPlain(String),
-    #[error("{0} is neither a star list nor a star class")]
     UnknownStar(String),
-    #[error("no star class in {0} can spawn")]
     NoStar(String),
-    #[error("{0} names no planet class for its star")]
     NoStarBody(String),
-    #[error("{0} is not a planet class")]
     UnknownPlanetClass(String),
-    #[error("no planet class spawns at orbit {0}")]
     NoPlanetClass(f64),
-    #[error("{0} has no size to draw from")]
     NoSize(String),
-    #[error("no star was chosen")]
     NoStars,
-    #[error("{0} is not a star")]
     NotAStar(String),
-    #[error("the install has no star class of {} to file them under", star_count(*.0))]
     NoClassFor(usize),
-    #[error("{0} is no star class a system can be filed under")]
     NotFileable(String),
-    #[error("{layout} places {}, not {stars}", star_count(*blocks))]
     StarCount {
         layout: String,
         blocks: usize,
         stars: usize,
     },
-    #[error("no plain {USAGE} initializer of the install places {}", star_count(*.0))]
     NoArrangement(usize),
 }
 
-/// `1 star`, `3 stars`.
-fn star_count(n: usize) -> String {
-    match n {
-        1 => "1 star".to_owned(),
-        n => format!("{n} stars"),
+impl GenerateError {
+    /// Why no system could be rolled, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoInitializer => {
+                Message::new("errors.generate.no_initializer").arg("usage", USAGE)
+            }
+            Self::NoLayoutFor(class) => Message::new("errors.generate.no_layout_for")
+                .arg("usage", USAGE)
+                .arg("class", class),
+            Self::UnknownLayout(layout) => {
+                Message::new("errors.generate.unknown_layout").arg("layout", layout)
+            }
+            Self::Unsupported(layout, why) => Message::new("errors.generate.unsupported")
+                .arg("layout", layout)
+                .arg("why", why.message()),
+            Self::NotPlain(layout) => {
+                Message::new("errors.generate.not_plain").arg("layout", layout)
+            }
+            Self::UnknownStar(star) => {
+                Message::new("errors.generate.unknown_star").arg("star", star)
+            }
+            Self::NoStar(list) => Message::new("errors.generate.no_star").arg("list", list),
+            Self::NoStarBody(class) => {
+                Message::new("errors.generate.no_star_body").arg("class", class)
+            }
+            Self::UnknownPlanetClass(class) => {
+                Message::new("errors.generate.unknown_planet_class").arg("class", class)
+            }
+            Self::NoPlanetClass(orbit) => {
+                Message::new("errors.generate.no_planet_class").arg("orbit", orbit.to_string())
+            }
+            Self::NoSize(class) => Message::new("errors.generate.no_size").arg("class", class),
+            Self::NoStars => Message::new("errors.generate.no_stars"),
+            Self::NotAStar(class) => Message::new("errors.generate.not_a_star").arg("class", class),
+            Self::NoClassFor(n) => Message::new("errors.generate.no_class_for").count(*n),
+            Self::NotFileable(class) => {
+                Message::new("errors.generate.not_fileable").arg("class", class)
+            }
+            Self::StarCount {
+                layout,
+                blocks,
+                stars,
+            } => Message::new("errors.generate.star_count")
+                .arg("layout", layout)
+                .count(*blocks)
+                .arg("stars", *stars),
+            Self::NoArrangement(n) => Message::new("errors.generate.no_arrangement")
+                .arg("usage", USAGE)
+                .count(*n),
+        }
+    }
+}
+
+impl std::fmt::Display for GenerateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
     }
 }
 

@@ -46,10 +46,7 @@ export function Row({
         )}
         {entry?.usage != null && <span className="ib-badge kind">{entry.usage}</span>}
         {entry !== null && entry.planet_count > 0 && (
-          <span
-            className="ib-badge"
-            title={t("fields.initializers.bodies_title", { n: entry.planet_count })}
-          >
+          <span className="ib-badge" title={t("counts.body", { n: entry.planet_count })}>
             {t("fields.initializers.bodies_badge", { n: String(entry.planet_count) })}
           </span>
         )}

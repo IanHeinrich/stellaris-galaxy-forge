@@ -23,6 +23,7 @@ import {
   NEKKAR_COLONY,
   armColonyData,
 } from "./bodyPageFixture";
+import { detail } from "../../../test/builders";
 
 bindStores();
 
@@ -135,7 +136,7 @@ describe("a colony's removal and a planet's deletion", () => {
     const refusal =
       "the colony on planet 100 cannot be removed: a megastructure stands on or around it, which has not been tried in game";
     mockedIpc.checkOp.mockImplementation(async (op) =>
-      op.type === "RemoveColony" ? refusal : null,
+      op.type === "RemoveColony" ? detail(refusal) : null,
     );
     render(WORLD);
     await vi.advanceTimersByTimeAsync(0);

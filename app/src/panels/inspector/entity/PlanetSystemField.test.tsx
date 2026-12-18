@@ -22,6 +22,7 @@ import { mockedIpc } from "../../../test/ipc";
 import { ComboField } from "../../ComboField";
 import { useEditorStore } from "../../../store/editorStore";
 import { WORLD, EMPIRE, landPage, render } from "./bodyPageFixture";
+import { detail, said } from "../../../test/builders";
 
 bindStores();
 
@@ -70,7 +71,11 @@ describe("the System field", () => {
     await open("save");
     const warning = { planet: WORLD, kind: "station", owner: 1, new_owner: EMPIRE } as const;
     const read = { targets: targets({ systems: [{ system: 3, warnings: [warning] }] }) };
-    mockedIpc.planetMoveOp.mockResolvedValue({ type: "Batch", description: "Moved", ops: [] });
+    mockedIpc.planetMoveOp.mockResolvedValue({
+      type: "Batch",
+      description: said("Moved"),
+      ops: [],
+    });
     mockedIpc.applyOp.mockResolvedValue(editResult());
     drawnBy(() => field(read));
     drawnField(ComboField, "System").onPick("3");
@@ -92,7 +97,9 @@ describe("the System field", () => {
   it("is disabled with the core's refusal for a planet that cannot move", async () => {
     await open("save");
     const reason = "Nekkar I has an arc furnace: planets with a megastructure can't move";
-    const html = field({ targets: targets({ refused: [{ planet: WORLD, reason }], systems: [] }) });
+    const html = field({
+      targets: targets({ refused: [{ planet: WORLD, reason: detail(reason) }], systems: [] }),
+    });
     expect(html).toContain("disabled");
     expect(html).toContain(escapedText(reason));
   });

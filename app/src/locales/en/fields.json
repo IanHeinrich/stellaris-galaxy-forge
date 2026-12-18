@@ -39,7 +39,6 @@
     "one": "{n} system in this document uses it",
     "other": "{n} systems in this document use it"
   },
-  "fields.initializers.bodies_title": { "one": "{n} body", "other": "{n} bodies" },
   "fields.initializers.bodies_badge": "{n}p",
   "fields.initializers.needs_game_data": "Load game data to choose from the initializers the install and its mods define.",
   "fields.initializers.default": "default",
@@ -62,7 +61,10 @@
   "fields.initializers.source": "Source",
   "fields.initializers.in_use": "In use",
   "fields.initializers.unused": "No system in this document uses it",
-  "fields.initializers.used": "{systems} in this document use it",
+  "fields.initializers.used": {
+    "one": "{n} system in this document uses it",
+    "other": "{n} systems in this document use it"
+  },
   "fields.initializers.new_system_at": "New system at {at}",
   "fields.initializers.assign_to": "Assign to {name}",
   "fields.initializers.assign_to_many": {

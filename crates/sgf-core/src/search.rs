@@ -13,6 +13,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use crate::as_u32;
 use crate::format::save::details::{DetailsProjection, RawSystemDetails};
+use crate::message::Message;
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, Nebula, StarClasses, SystemNode, display_name,
 };
@@ -22,8 +23,8 @@ use crate::views::{SearchHit, SearchKind, SearchResult};
 /// The localised text of a name key, `None` when unknown.
 pub type NameResolver<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// The labels of the special kinds a system is (`Enclave`, `Leviathan` …), empty when it
-/// is none or no game data is loaded to say.
+/// The message keys of the labels of the special kinds a system is (`Enclave`, `Leviathan` …),
+/// empty when it is none or no game data is loaded to say. A query matches the English.
 pub type SpecialLabels<'a> = &'a dyn Fn(u32) -> Vec<&'static str>;
 
 /// Words a content key carries that say nothing about what the system holds.
@@ -167,11 +168,12 @@ struct SystemMatch {
     matched: Option<Matched>,
 }
 
-/// What a system matched on besides its name: the text shown, and the bypass key when
-/// it was a bypass.
+/// What a system matched on besides its name: the text shown, the bypass key when it was a
+/// bypass, and the label when it was a special kind.
 struct Matched {
     text: String,
     bypass: Option<String>,
+    special: Option<Message>,
 }
 
 /// Every matching system, best first: the one the query names by id, then by rank and id.
@@ -239,7 +241,11 @@ impl Content<'_> {
                 best = Some((rank, matched()));
             }
         };
-        let text = |text: String| Matched { text, bypass: None };
+        let text = |text: String| Matched {
+            text,
+            bypass: None,
+            special: None,
+        };
         if !s.initializer.is_empty() {
             offer(self.rank_key(&s.initializer), &|| {
                 text(s.initializer.clone())
@@ -253,8 +259,13 @@ impl Content<'_> {
                 text(resolved.clone().unwrap_or_else(|| flag.clone()))
             });
         }
-        for label in (self.special)(s.id) {
-            offer(self.rank_text(label), &|| text(label.to_owned()));
+        for key in (self.special)(s.id) {
+            let label = Message::new(key);
+            let english = label.to_string();
+            offer(self.rank_text(&english), &|| Matched {
+                special: Some(label.clone()),
+                ..text(english.clone())
+            });
         }
         for &(key, label) in self.bypasses.get(&s.id).into_iter().flatten() {
             let rank = self
@@ -263,8 +274,8 @@ impl Content<'_> {
                 .chain(self.rank_text(label))
                 .min();
             offer(rank, &|| Matched {
-                text: label.to_owned(),
                 bypass: Some(key.to_owned()),
+                ..text(label.to_owned())
             });
         }
         for planet in self
@@ -418,15 +429,20 @@ fn nebulae(
 }
 
 fn system_hit(g: &GalaxyGraph, s: &SystemNode, matched: Option<Matched>) -> SearchHit {
-    let (matched_on, matched_bypass) = match matched {
-        Some(Matched { text, bypass }) => (Some(text), bypass),
-        None => (None, None),
+    let (matched_on, matched_bypass, matched_special) = match matched {
+        Some(Matched {
+            text,
+            bypass,
+            special,
+        }) => (Some(text), bypass, special),
+        None => (None, None, None),
     };
     SearchHit {
         system_id: Some(s.id),
         owner: owner_name(g, s.owner),
         matched_on,
         matched_bypass,
+        matched_special,
         ..SearchHit::new(SearchKind::System, s.id, s.name.clone(), Some([s.x, s.y]))
     }
 }

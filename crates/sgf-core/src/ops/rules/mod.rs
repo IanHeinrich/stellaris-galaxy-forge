@@ -22,11 +22,12 @@ use std::collections::BTreeSet;
 use crate::cst::{self, Node};
 use crate::emit::coord;
 use crate::keys;
+use crate::message::{Message, MessageArg, MessageList};
+use crate::number;
 use crate::ops::OpError;
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, display_name};
 use crate::projections::geometry::written_angle;
 use crate::projections::name::{NameTemplate, looks_like_key};
-use crate::{number, plural};
 
 /// How far out, as a share of its system's `inner_radius`, the editor puts a megastructure it
 /// adds outside the gravity well: where the game puts a relay it builds.
@@ -40,24 +41,64 @@ pub const FURNACE_ENTITY: &str = "invisible_turret_entity";
 /// the star's own model under one.
 pub const FURNACE_FLAG: &str = crate::keys::HAS_ARC_FURNACE;
 
-/// What an add of systems placed together says in the undo list, `group` what a sentence
-/// calls them: "Added the Junk Ratlings: 3 systems and 2 lanes".
-pub fn added_group(group: &str, systems: usize, lanes: usize) -> String {
-    format!(
-        "Added {group}: {} and {}",
-        plural(systems, "system"),
-        plural(lanes, "lane")
-    )
+/// What an add of systems placed together says in the undo list, `added` the message that
+/// names them: "Added the Junk Ratlings: 3 systems and 2 lanes".
+pub fn added_group(added: &'static str, systems: usize, lanes: usize) -> Message {
+    Message::new(added)
+        .arg("systems", self::systems(systems))
+        .arg("lanes", Message::new("counts.lane").count(lanes))
 }
 
 /// What adding a system statement with no name says in the undo list, as the add of one
 /// does: "Added system #602 at (12.5, -3)", and the lanes laid with it, "with 2 lanes", as a
 /// save's add counts them.
-pub fn added_statement(id: u32, (x, y): (f64, f64), lanes: usize) -> String {
-    let added = format!("Added system #{id} at ({}, {})", coord(x), coord(y));
+pub fn added_statement(id: u32, (x, y): (f64, f64), lanes: usize) -> Message {
+    let added = Message::new("ops.added_system_at")
+        .arg(
+            "system",
+            Message::new("core.entity_hash.system").arg("id", id.to_string()),
+        )
+        .arg("x", coord(x))
+        .arg("y", coord(y));
+    with_lanes(added, lanes)
+}
+
+/// `edit` followed by each of `clauses`: "Moved Sol #0; left Eye Nebula; updated 3 lane
+/// lengths".
+pub(crate) fn with_clauses(edit: Message, clauses: impl IntoIterator<Item = Message>) -> Message {
+    clauses.into_iter().fold(edit, |edit, clause| {
+        Message::new("ops.clause")
+            .arg("edit", edit)
+            .arg("clause", clause)
+    })
+}
+
+/// `a, b and c` as a description lists `parts`, `None` for none.
+pub(crate) fn listed<T: Into<MessageArg>>(parts: Vec<T>) -> Option<MessageArg> {
+    (!parts.is_empty()).then(|| MessageList::and(parts).into())
+}
+
+/// `edit`, with what `parts` list: "Added Sol I #12 …, with 2 moons and 3 deposits", or
+/// `edit` alone for none.
+pub(crate) fn with_parts<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> Message {
+    match listed(parts) {
+        Some(what) => Message::new("ops.with").arg("edit", edit).arg("what", what),
+        None => edit,
+    }
+}
+
+/// `n` systems, as a description counts them.
+pub(crate) fn systems(n: usize) -> Message {
+    Message::new("counts.system").count(n)
+}
+
+/// `added` and the `lanes` laid with it: "Added Sol #12 at (1, 2) with 2 lanes".
+pub(crate) fn with_lanes(added: Message, lanes: usize) -> Message {
     match lanes {
         0 => added,
-        n => format!("{added} with {}", plural(n, "lane")),
+        n => Message::new("ops.with_lanes")
+            .arg("edit", added)
+            .arg("lanes", Message::new("counts.lane").count(n)),
     }
 }
 
@@ -92,7 +133,7 @@ pub(crate) fn check_text(what: &'static str, text: &str, form: Form) -> Result<(
 /// A save's `key="…"` and a scenario's `name = "…"` are written the same way and share
 /// the rule.
 pub(crate) fn check_name(name: &str) -> Result<(), OpError> {
-    check_text("a name", name, Form::Quoted)
+    check_text("errors.what.name", name, Form::Quoted)
 }
 
 /// Refuse a name's value given whole unless `name=<value>` reads as one statement to its
@@ -100,9 +141,9 @@ pub(crate) fn check_name(name: &str) -> Result<(), OpError> {
 /// checked for its closing quote too. A `block` must also be a `{ … }` naming a key.
 pub(crate) fn check_name_value(value: &str, block: bool) -> Result<(), OpError> {
     let what = if block {
-        "a name block"
+        "errors.what.name_block"
     } else {
-        "a name value"
+        "errors.what.name_value"
     };
     check_value_as(what, value, |named, src| {
         !block
@@ -155,26 +196,28 @@ fn quotable(text: &str) -> bool {
     !text.contains(['"', '\\', '\n', '\r'])
 }
 
+/// A point about a system's centre as a description names it: `100 at 180°`.
+pub(crate) fn polar(at: (f64, f64)) -> Message {
+    let radius = at.0.hypot(at.1);
+    let angle = written_angle((0.0, 0.0), at, radius);
+    Message::new("ops.polar")
+        .arg("radius", number(radius))
+        .arg("angle", number(angle))
+}
+
 /// What a description calls system `system`: its name as the map shows it and its id
 /// ("Ferragon #489"), or "system #489" when it has no name, the galaxy lacks it, or a name
 /// the install does not localise still reads as a key once [`display_name`] has shortened it.
-/// A point about a system's centre as a description names it: `100 at 180°`.
-pub(crate) fn polar(at: (f64, f64)) -> String {
-    let radius = at.0.hypot(at.1);
-    let angle = written_angle((0.0, 0.0), at, radius);
-    format!("{} at {}°", number(radius), number(angle))
-}
-
-pub(crate) fn named(galaxy: &Galaxy, system: u32) -> String {
+pub(crate) fn named(galaxy: &Galaxy, system: u32) -> Message {
     match galaxy.systems.get(&system) {
         Some(node) => labelled(galaxy, &node.name.key, node.name.literal, system),
-        None => format!("system #{system}"),
+        None => Message::new("core.entity_hash.system").arg("id", system.to_string()),
     }
 }
 
 /// What a description calls country `country`: its name as the map shows it and its id
 /// ("United Nations of Earth #0"), or "empire #0" when no word of it reads as a name.
-pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> String {
+pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> Message {
     let shown = graph
         .countries
         .iter()
@@ -195,14 +238,14 @@ pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> String {
         })
         .unwrap_or_default();
     match shown.is_empty() {
-        true => format!("empire #{country}"),
-        false => format!("{shown} #{country}"),
+        true => Message::new("core.empire_id").arg("id", country.to_string()),
+        false => name_and_id(shown, country),
     }
 }
 
 /// [`named`] for system `system` named `key`, which is written `literal=yes` when
 /// `literal`: one `galaxy` does not hold yet.
-pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -> String {
+pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -> Message {
     let shown = match literal {
         true => key.to_owned(),
         false => galaxy.names.get(key).unwrap_or_else(|| {
@@ -212,37 +255,59 @@ pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -
         }),
     };
     if shown.is_empty() {
-        format!("system #{system}")
+        Message::new("core.entity_hash.system").arg("id", system.to_string())
     } else {
-        format!("{shown} #{system}")
+        name_and_id(shown, system)
     }
+}
+
+/// A name as shown and the id after it: "Sol #0".
+pub(crate) fn name_and_id(name: String, id: u32) -> Message {
+    Message::new("core.name_and_id")
+        .arg("name", name)
+        .arg("id", id.to_string())
 }
 
 /// What a description calls body `body` named `name`: its name as shown and its id
 /// ("Lachium I #2447"), or "planet #2447" when no word of it reads as a name. A format key
 /// such as `PLANET_NAME_FORMAT` shows its variables in order.
-pub(crate) fn named_body(name: &NameTemplate, body: u32) -> String {
+pub(crate) fn named_body(name: &NameTemplate, body: u32) -> Message {
     let shown = name.shown();
     if shown.is_empty() {
-        format!("planet #{body}")
+        Message::new("core.entity_hash.planet").arg("id", body.to_string())
     } else {
-        format!("{shown} #{body}")
+        name_and_id(shown, body)
     }
+}
+
+/// The word a description puts before a body's name to say what it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BodyWord {
+    Planet,
+    Moon,
+    Star,
+    Habitat,
 }
 
 /// [`named_body`] for a body of kind `kind` ("star Alari #0"), or the kind and id alone
 /// ("star #0") when no word of its name reads as a name.
-pub(crate) fn named_as(kind: &str, name: &NameTemplate, body: u32) -> String {
+pub(crate) fn named_as(kind: BodyWord, name: &NameTemplate, body: u32) -> Message {
+    let (with_name, bare) = match kind {
+        BodyWord::Planet => ("core.body.planet_named", "core.entity_hash.planet"),
+        BodyWord::Moon => ("core.body.moon_named", "core.body.moon"),
+        BodyWord::Star => ("core.body.star_named", "core.body.star"),
+        BodyWord::Habitat => ("core.body.habitat_named", "core.body.habitat"),
+    };
+    let id = body.to_string();
     match name.shown() {
-        shown if shown.is_empty() => format!("{kind} #{body}"),
-        shown => format!("{kind} {shown} #{body}"),
+        shown if shown.is_empty() => Message::new(bare).arg("id", id),
+        shown => Message::new(with_name).arg("name", shown).arg("id", id),
     }
 }
 
 /// [`named`] for each of `ids`, joined by commas.
-pub(crate) fn named_all(galaxy: &Galaxy, ids: &[u32]) -> String {
-    let names: Vec<String> = ids.iter().map(|&id| named(galaxy, id)).collect();
-    names.join(", ")
+pub(crate) fn named_all(galaxy: &Galaxy, ids: &[u32]) -> MessageList {
+    MessageList::comma(ids.iter().map(|&id| named(galaxy, id)))
 }
 
 /// A plural op's entries: at least one, and no system named twice.
@@ -260,11 +325,11 @@ pub(crate) fn each_once<T>(entries: &[T], id: impl Fn(&T) -> u32) -> Result<(), 
     Ok(())
 }
 
-/// What a plural op over `n` systems is called: its one entry's own description, else
-/// `many` followed by the count.
-pub(crate) fn bulk_description(n: usize, one: String, many: &str) -> String {
+/// What a plural op over `n` systems is called: its one entry's own description, else the
+/// plural message `many` counting them.
+pub(crate) fn bulk_description(n: usize, one: Message, many: &'static str) -> Message {
     match n {
         1 => one,
-        n => format!("{many} {}", plural(n, "system")),
+        n => Message::new(many).count(n),
     }
 }

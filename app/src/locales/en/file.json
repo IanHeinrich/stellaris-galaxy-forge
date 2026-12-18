@@ -46,8 +46,14 @@
     "one": "{n} fallen empire zone at the old capital: {kinds}.",
     "other": "{n} fallen empire zones at the old capitals: {kinds}."
   },
-  "file.export.fe_left_out": "{systems} left out for the mod to rebuild.",
-  "file.export.fe_added": "{anchors} added.",
+  "file.export.fe_left_out": {
+    "one": "{n} system left out for the mod to rebuild.",
+    "other": "{n} systems left out for the mod to rebuild."
+  },
+  "file.export.fe_added": {
+    "one": "{n} anchor system added.",
+    "other": "{n} anchor systems added."
+  },
   "file.export.fe_nearby": {
     "one": "{n} placed nearby: the old spot was not clear.",
     "other": "{n} placed nearby: the old spot was not clear."
@@ -57,7 +63,6 @@
   "file.export.counts_from_save": "Counts from the save's setup.",
   "file.export.home_review": "{initializer} ({system})",
   "file.export.home_replaced": "{system} had {initializer}, replaced with {start}.",
-  "file.export.system_fallback": "system {id}",
   "file.export.seats_label": "Seats",
   "file.export.systems_label": "Systems",
   "file.export.category_count": "{category} {systems}",
@@ -71,6 +76,8 @@
   "file.export.title": "Export as scenario",
   "file.export.cancel": "Cancel",
   "file.export.export": "Export",
+  "file.export.seat_start.plain": "an ordinary system",
+  "file.export.seat_start.paint_a_galaxy": "a generic start",
   "file.launch.loading": "Loading game data · {phase}",
   "file.launch.unavailable": "Game data unavailable",
   "file.launch.off": "Game data is off",

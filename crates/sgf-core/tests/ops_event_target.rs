@@ -29,7 +29,7 @@ fn remove(name: &str) -> Op {
 
 fn holds(session: &Session, name: &str) -> bool {
     session
-        .save("reading event targets")
+        .save("errors.doing.read_event_targets")
         .expect("a 4.x save")
         .holds_event_target(name)
 }
@@ -50,7 +50,7 @@ fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out()
         add("sgf_story", EventTargetOf::Body { body: BARREN }),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added event target sgf_story for Xu Nur I #585"
     );
     assert_eq!(result.inverse, remove("sgf_story"));
@@ -58,7 +58,10 @@ fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out()
     assert!(holds(&session, "sgf_story"));
 
     let removed = session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(removed.entry.description, "Removed event target sgf_story");
+    assert_eq!(
+        removed.entry.description.to_string(),
+        "Removed event target sgf_story"
+    );
     assert_eq!(
         removed.inverse,
         add("sgf_story", EventTargetOf::Body { body: BARREN })
@@ -81,7 +84,7 @@ fn a_system_and_a_country_target_follow_each_other_in_the_order_added() {
         add("sgf_country", EventTargetOf::Country { country: 0 }),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added event target sgf_country for Test Empire #0"
     );
     let text = String::from_utf8(current(&session)).expect("utf-8");

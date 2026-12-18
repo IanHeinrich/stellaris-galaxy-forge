@@ -173,17 +173,16 @@
   "system.orbit_lines.remove_label": "Remove the orbit line at orbit {orbit}",
   "system.orbit_lines.remove_title": "Remove this orbit line",
   "system.orbit_lines.title": "Orbit lines",
-  "system.planets.colonies": {
-    "one": "{n} colony",
-    "other": "{n} colonies"
-  },
   "system.planets.copies": "Copies",
   "system.planets.edit": "Edit",
   "system.planets.habitable_unclaimed": "habitable, unclaimed",
   "system.planets.moon": "moon",
   "system.planets.none": "No planets in this system.",
   "system.planets.orbit": "orbit {orbit}",
-  "system.planets.pre_ftl": "{n} pre-FTL",
+  "system.planets.pre_ftl": {
+    "one": "{n} pre-FTL",
+    "other": "{n} pre-FTL"
+  },
   "system.planets.shared_script": "Shared script",
   "system.planets.show_in_system_view": "Show in system view",
   "system.planets.title": "Planets",
@@ -255,10 +254,6 @@
   "system.star_list.title": "Star class",
   "system.star_list.reading": "Reading the system's stars…",
   "system.star_mismatch": "No star class has these stars ({stars}). The map and the game treat the system as {label}.",
-  "system.station.buildings": {
-    "one": "{n} building",
-    "other": "{n} buildings"
-  },
   "system.station.contents": "{modules} · {buildings}",
   "system.station.hull": "{hull} / {max} hull",
   "system.station.hull_title": "Hull of the station ship",

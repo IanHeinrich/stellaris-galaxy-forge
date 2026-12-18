@@ -1,4 +1,5 @@
 import type { HistoryEntry } from "../../generated/HistoryEntry";
+import { messageText } from "../../lib/i18n";
 import { nextUndo, useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
@@ -16,6 +17,7 @@ export function HistoryPanel() {
 
   if (status !== "ready") return null;
   const row = (entry: HistoryEntry, applied: boolean) => {
+    const description = messageText(entry.description);
     const go = () => void (applied ? undoTo(entry.seq) : redoTo(entry.seq));
     return (
       <li
@@ -35,7 +37,7 @@ export function HistoryPanel() {
         }}
       >
         <span className="muted">#{entry.seq}</span>
-        <span className="history-label">{entry.description}</span>
+        <span className="history-label">{description}</span>
       </li>
     );
   };

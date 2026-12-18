@@ -28,7 +28,11 @@ fn adding_a_ring_world_needs_game_data() {
     )
     .expect_err("refused");
     assert_eq!(refused.kind, ErrorKind::Op);
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 }
 
 /// The clearing names Vinh's colony without game data, for the confirmation to name it.
@@ -58,7 +62,7 @@ fn a_ring_world_is_added_whole_and_undone() {
     assert_eq!(added.planets.len(), 12);
     assert!(added.megastructures.is_empty());
     assert_eq!(
-        added.edit.entry.description,
+        added.edit.entry.description.to_string(),
         "Added a ring world round Habraq #159, removing 4 planets, 1 moon and 1 belt"
     );
     assert_eq!(added.edit.details_stale, [HABRAQ]);
@@ -94,6 +98,7 @@ fn a_type_that_lays_out_no_ring_is_refused() {
     assert!(
         refused
             .message
+            .to_string()
             .contains("no stage of its chain lays out a ring world of 4 quadrants"),
         "{}",
         refused.message

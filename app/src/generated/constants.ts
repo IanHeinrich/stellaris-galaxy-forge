@@ -119,8 +119,8 @@ export const PREPARE_PRESETS: Record<ScenarioProfile, Record<PreparePreset, Reco
   },
 };
 
-/** What each profile's export gives a seat whose home it replaces, in the player's words. */
-export const SEAT_START: Record<ScenarioProfile, string> = { plain: "an ordinary system", paint_a_galaxy: "a generic start" };
+/** The message key of what each profile's export gives a seat whose home it replaces. */
+export const SEAT_START: Record<ScenarioProfile, string> = { plain: "file.export.seat_start.plain", paint_a_galaxy: "file.export.seat_start.paint_a_galaxy" };
 
 /** What a Stellaris 4.x save supports. */
 export const SAVE_CAPABILITIES: Capabilities = {

@@ -7,6 +7,7 @@ use sgf_core::document;
 use sgf_core::export::{self, ExportReport, ScenarioProfile};
 use sgf_core::format::save::details::ModelUse;
 use sgf_core::library;
+use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::session::{Session, SessionError};
 use sgf_core::validate::{Issue, IssueCode};
@@ -26,7 +27,7 @@ use crate::state::GameDataState;
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
 
-const NO_EXPORT: &str = "this document cannot be exported as a scenario";
+const NO_EXPORT: &str = "errors.app.no_export";
 
 /// Open `path`, a save or a scenario script, as the session, replacing any open one.
 /// Emits `sgf://progress`.
@@ -56,7 +57,7 @@ pub async fn reload_document<R: Runtime>(
         session
             .path()
             .map(Path::to_path_buf)
-            .ok_or_else(|| SgfError::new(ErrorKind::Op, "the document has no file to read again"))
+            .ok_or_else(|| SgfError::new(ErrorKind::Op, Message::new("errors.app.no_file")))
     })
     .await?;
     let replaces = if discard {
@@ -89,7 +90,7 @@ fn keep_unsaved_edits(session: Option<&Session>) -> Result<(), SgfError> {
     match session {
         Some(session) if session.is_dirty() => Err(SgfError::new(
             ErrorKind::Op,
-            "the document has unsaved changes",
+            Message::new("errors.app.unsaved_changes"),
         )),
         _ => Ok(()),
     }
@@ -316,7 +317,7 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
 
 /// Why `op` would be refused, or `None` when it would apply. The session is left as it was.
 #[tauri::command]
-pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<String>, SgfError> {
+pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Message>, SgfError> {
     op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
@@ -330,7 +331,7 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<St
 /// What the history would say of `op` once applied, or the refusal as an `op` error; the session
 /// is left as it was.
 #[tauri::command]
-pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<String, SgfError> {
+pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Message, SgfError> {
     op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {

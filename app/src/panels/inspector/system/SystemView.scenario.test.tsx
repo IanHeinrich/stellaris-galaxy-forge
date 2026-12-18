@@ -50,6 +50,7 @@ import { SystemView } from "./SystemView";
 import { mockedIpc } from "../../../test/ipc";
 import { SAVE_TO_OPEN_AT_LINE } from "../../../lib/editorCopy";
 import { useScriptEditorStore } from "../../../store/scriptEditorStore";
+import { detail } from "../../../test/builders";
 
 const VS_CODE = { kind: "found", id: "vscode" } as const;
 
@@ -254,7 +255,10 @@ describe("a system's contents", () => {
   it("says why the read failed rather than reading for ever", async () => {
     await open("scenario");
     useInspectorStore.setState({ tab: "contents" });
-    mockedIpc.getSystemDetails.mockRejectedValue({ kind: "no_session", message: "nothing open" });
+    mockedIpc.getSystemDetails.mockRejectedValue({
+      kind: "no_session",
+      message: detail("nothing open"),
+    });
 
     useDetailsStore.getState().request([SYSTEM]);
     await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);

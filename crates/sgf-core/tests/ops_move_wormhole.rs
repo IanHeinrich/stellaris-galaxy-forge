@@ -27,7 +27,7 @@ fn a_wormhole_moved_about_its_star() {
     );
     let result = snapshot_step(&mut session, "moved", move_wormhole(1, 300.0, 45.0));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved the wormhole in Ferragon #489 from 459.55 at 89.48° to 300 at 45°, \
          linked to Aulderaan #152"
     );

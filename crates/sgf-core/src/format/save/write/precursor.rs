@@ -3,8 +3,6 @@
 //! read from the install by sgf-gamedata and reaches the op as its payload. What it places on
 //! the planet surveyed is written by [`super::precursor_planet`].
 
-use std::fmt;
-
 use crate::NULL_ID;
 use crate::Span;
 use crate::cst::{self, Node};
@@ -17,6 +15,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::precursor_planet::{self as planet, OnPlanet};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
@@ -61,8 +60,8 @@ impl Precursor<'_> {
     }
 
     /// "the Vultaum precursor", or the key in place of a name the payload does not give.
-    fn shown(&self) -> String {
-        format!("the {} precursor", self.name.unwrap_or(self.precursor))
+    fn shown(&self) -> Message {
+        Message::new("core.the_precursor").arg("name", self.name.unwrap_or(self.precursor))
     }
 }
 
@@ -80,8 +79,9 @@ pub(crate) fn plan_add(
     let held = Held::of(edit)?;
     if let Some(mark) = held.first_of(&p.start.country_flags, &p.start.event_chains) {
         return Err(OpError::unchanged(
-            format!("precursor {}", p.precursor),
-            format!("is already {named}'s: it holds {mark}"),
+            mark.held()
+                .arg("precursor", p.precursor)
+                .arg("empire", named.clone()),
         ));
     }
     let reserved = held
@@ -89,17 +89,16 @@ pub(crate) fn plan_add(
         .iter()
         .any(|flag| p.start.chosen_flags.contains(flag));
     if let Some(holder) = precursor_taken(s, p.start).filter(|_| !reserved) {
-        let held = match holder {
-            PrecursorTaker::Given(country) => format!("{}'s", named_country(&s.graph, country)),
-            PrecursorTaker::Reserved(country) => {
-                format!("reserved by {}", named_country(&s.graph, country))
-            }
-            PrecursorTaker::Unknown => "taken".to_owned(),
+        let refusal = match holder {
+            PrecursorTaker::Given(country) => Message::new("errors.op.precursor_taken.given")
+                .arg("empire", named_country(&s.graph, country)),
+            PrecursorTaker::Reserved(country) => Message::new("errors.op.precursor_taken.reserved")
+                .arg("empire", named_country(&s.graph, country)),
+            PrecursorTaker::Unknown => Message::new("errors.op.precursor_taken.unknown"),
         };
         return Err(OpError::PrecursorTaken {
-            precursor: p.shown(),
             holder,
-            held,
+            refusal: refusal.arg("precursor", p.shown()),
         });
     }
     let on = match p.body {
@@ -148,7 +147,9 @@ pub(crate) fn plan_add(
     }
     let Some(on) = on else {
         return Ok(Planned {
-            description: format!("Added {} to {named}", p.shown()),
+            description: Message::new("ops.added_precursor")
+                .arg("precursor", p.shown())
+                .arg("empire", named),
             inverse: p.remove(None),
         });
     };
@@ -157,11 +158,10 @@ pub(crate) fn plan_add(
         .map_err(|_| OpError::parse(ParseAt::Meta, 0, "the date is past the flags' range"))?;
     let marked = planet::place(plan, s, p, &on, date, restore)?;
     Ok(Planned {
-        description: format!(
-            "Added {} to {named}, on {}",
-            p.shown(),
-            named_planet(s, on.body)?
-        ),
+        description: Message::new("ops.added_precursor_on")
+            .arg("precursor", p.shown())
+            .arg("empire", named)
+            .arg("planet", named_planet(s, on.body)?),
         inverse: p.remove(Some(marked)),
     })
 }
@@ -175,8 +175,9 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
         .is_none()
     {
         return Err(OpError::unchanged(
-            format!("precursor {}", p.precursor),
-            format!("is not {named}'s"),
+            Message::new("errors.unchanged.precursor_not_held")
+                .arg("precursor", p.precursor)
+                .arg("empire", named.clone()),
         ));
     }
     let progressed = |progress| OpError::PrecursorProgressed {
@@ -256,17 +257,18 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
     }
     let Some(on) = on else {
         return Ok(Planned {
-            description: format!("Removed {} from {named}", p.shown()),
+            description: Message::new("ops.removed_precursor")
+                .arg("precursor", p.shown())
+                .arg("empire", named),
             inverse: p.add(p.body, Some(removed)),
         });
     };
     removed.planet_flags = planet::take(plan, s, p, &on)?;
     Ok(Planned {
-        description: format!(
-            "Removed {} from {named}, on {}",
-            p.shown(),
-            named_planet(s, on.body)?
-        ),
+        description: Message::new("ops.removed_precursor_on")
+            .arg("precursor", p.shown())
+            .arg("empire", named)
+            .arg("planet", named_planet(s, on.body)?),
         inverse: p.add(Some(on.body), Some(removed)),
     })
 }
@@ -300,7 +302,7 @@ pub fn holds_precursor(
     let caps = Capabilities::of(&session.doc);
     if !caps.precursors || !caps.flags.country {
         return Err(OpError::Unsupported {
-            op: "a precursor's marks",
+            op: Message::new("errors.doing.precursor_marks"),
             kind: session.doc.kind(),
         });
     }
@@ -354,18 +356,18 @@ fn found_anomalies(edit: &Edit) -> Result<Vec<u32>, OpError> {
 /// What a description calls the country, once the document is known to take the op, the
 /// country to exist and every name to read as one key; a `body` is refused for a start that
 /// places nothing on a planet.
-fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<String, OpError> {
+fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpError> {
     let caps = Capabilities::of(&s.doc);
     if !caps.precursors || !caps.flags.country {
         return Err(OpError::Unsupported {
-            op,
+            op: Message::text(op),
             kind: s.doc.kind(),
         });
     }
     if p.body.is_some() && p.start.planet.is_empty() {
         return Err(OpError::PrecursorPlacesNothing(p.precursor.to_owned()));
     }
-    check_text("a precursor", p.precursor, Form::Bare)?;
+    check_text("errors.what.precursor", p.precursor, Form::Bare)?;
     let start = p.start;
     let names = [
         &start.country_flags,
@@ -375,11 +377,11 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<String, OpErr
     ];
     let placed = start.planet.flags.iter().map(|flag| &flag.name);
     for name in names.into_iter().flatten().chain(placed) {
-        check_text("a flag", name, Form::Bare)?;
+        check_text("errors.what.flag", name, Form::Bare)?;
     }
     let chains = [&start.event_chains, &start.progress_chains];
     for chain in chains.into_iter().flatten() {
-        check_text("an event chain", chain, Form::Bare)?;
+        check_text("errors.what.event_chain", chain, Form::Bare)?;
     }
     target_named(s, EventTargetOf::Country { country: p.country })
 }
@@ -450,7 +452,7 @@ impl Held {
 
     /// How the start's chain has gone on, when it has: a counter of one of its records
     /// above 0, one of its chains completed, or one of its progress flags held.
-    fn progress(&self, start: &PrecursorStart) -> Option<String> {
+    fn progress(&self, start: &PrecursorStart) -> Option<Message> {
         for (chain, record) in &self.chains {
             if !start.event_chains.contains(chain) {
                 continue;
@@ -462,7 +464,11 @@ impl Held {
                     .and_then(|v| v.parse::<f64>().ok());
                 if value.is_some_and(|value| value > 0.0) {
                     let name = counter.key_str(&self.src).unwrap_or_default();
-                    return Some(format!("{chain}'s counter {name} is above 0"));
+                    return Some(
+                        Message::new("errors.reason.chain_counter")
+                            .arg("chain", chain)
+                            .arg("counter", name),
+                    );
                 }
             }
         }
@@ -471,22 +477,22 @@ impl Held {
             .iter()
             .find(|chain| self.completed.contains(chain))
         {
-            return Some(format!("{chain} is completed"));
+            return Some(Message::new("errors.reason.chain_completed").arg("chain", chain));
         }
         if let Some(chain) = start.progress_chains.iter().find(|chain| {
             self.completed.contains(chain) || self.chains.iter().any(|(held, _)| held == *chain)
         }) {
-            return Some(format!("{chain} has begun"));
+            return Some(Message::new("errors.reason.chain_begun").arg("chain", chain.as_str()));
         }
         start
             .progress_flags
             .iter()
             .find(|flag| self.flags.contains(flag))
-            .map(|flag| format!("it holds the flag {flag}"))
+            .map(|flag| Message::new("errors.reason.holds_progress_flag").arg("flag", flag))
     }
 }
 
-/// What shows a country holds a precursor's start, as a refusal names it.
+/// What shows a country holds a precursor's start.
 enum Mark {
     Flag(String),
     /// Begun.
@@ -494,12 +500,19 @@ enum Mark {
     CompletedChain(String),
 }
 
-impl fmt::Display for Mark {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Mark {
+    /// The refusal of a precursor the country holds, for its arguments `precursor` and `empire`.
+    fn held(&self) -> Message {
         match self {
-            Self::Flag(flag) => write!(f, "the flag {flag}"),
-            Self::Chain(chain) => write!(f, "the event chain {chain}"),
-            Self::CompletedChain(chain) => write!(f, "the completed event chain {chain}"),
+            Self::Flag(flag) => {
+                Message::new("errors.unchanged.precursor_held.flag").arg("flag", flag)
+            }
+            Self::Chain(chain) => {
+                Message::new("errors.unchanged.precursor_held.chain").arg("chain", chain)
+            }
+            Self::CompletedChain(chain) => {
+                Message::new("errors.unchanged.precursor_held.completed_chain").arg("chain", chain)
+            }
         }
     }
 }

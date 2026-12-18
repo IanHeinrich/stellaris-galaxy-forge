@@ -3,6 +3,7 @@
 //! the planet class rules a class change in a save takes from the install.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::message::Message;
 use sgf_core::ops::rules::added_statement;
 use sgf_core::ops::{
     BULK_ADD_CAP, BodyName, BodyNaming, GivenName, LaneEnd, NewBody, Op, OpError, PlanetClassRule,
@@ -183,26 +184,46 @@ pub struct BuiltSystem {
 /// Why no system could be built for a save.
 #[derive(Debug, thiserror::Error)]
 pub enum ForSaveError {
-    #[error("the save and the install have no unused star names left")]
     NoNames,
-    #[error("system {0} does not exist")]
     NoSystem(u32),
-    #[error("the Special menu offers no cluster {0}")]
     UnknownCluster(String),
-    #[error("a new system cannot be rolled as it is; only an added one rolled again can")]
     SameForNew,
-    #[error(transparent)]
     Generate(#[from] GenerateError),
-    #[error(transparent)]
     Refused(#[from] OpError),
+}
+
+impl ForSaveError {
+    /// Why no system could be built, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoNames => Message::new("errors.for_save.no_names"),
+            Self::NoSystem(id) => {
+                Message::new("errors.op.unknown_system").arg("system", id.to_string())
+            }
+            Self::UnknownCluster(cluster) => {
+                Message::new("errors.for_save.unknown_cluster").arg("cluster", cluster)
+            }
+            Self::SameForNew => Message::new("errors.for_save.same_for_new"),
+            Self::Generate(e) => e.message(),
+            Self::Refused(e) => e.message(),
+        }
+    }
+}
+
+impl std::fmt::Display for ForSaveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<ForSaveError> for SgfError {
     fn from(e: ForSaveError) -> Self {
         match e {
-            ForSaveError::NoSystem(id) => Self::not_found(format!("system {id}")),
+            ForSaveError::NoSystem(id) => {
+                Self::not_found(Message::new("core.entity_hash.system").arg("id", id.to_string()))
+            }
             ForSaveError::Refused(e) => e.into(),
-            e => Self::new(ErrorKind::Op, e.to_string()),
+            e => Self::new(ErrorKind::Op, e.message()),
         }
     }
 }
@@ -422,7 +443,7 @@ pub fn pick_op(
     name: Option<&str>,
     lanes: &[(LaneEnd, LaneEnd)],
 ) -> Result<Op, ForSaveError> {
-    let save = session.save("adding a system")?;
+    let save = session.save("errors.doing.add_system")?;
     let add = match name {
         Some(name) => pick.system(gd, session, seed, name, at)?,
         None => roll(gd, session, &mut NameDraw::new(session), seed, at, pick)?,
@@ -476,9 +497,9 @@ pub fn systems_op(
     seed: u64,
     asks: &[SystemAsk],
     lanes: &[(LaneEnd, LaneEnd)],
-    description: String,
+    description: Message,
 ) -> Result<Op, ForSaveError> {
-    let save = session.save("adding systems")?;
+    let save = session.save("errors.doing.add_systems")?;
     if asks.len() > BULK_ADD_CAP {
         return Err(OpError::TooManySystems {
             count: asks.len(),
@@ -585,17 +606,34 @@ pub fn body_for_save(
 /// Why a planet class change could not take the install's rules.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ClassRulesError {
-    #[error("load game data to change a planet class")]
     NoGameData,
-    #[error("the install has no planet class {0}")]
     NoClass(String),
+}
+
+impl ClassRulesError {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoGameData => Message::new("errors.no_game_data")
+                .arg("action", Message::new("errors.action.change_planet_class")),
+            Self::NoClass(class) => Message::new("errors.no_planet_class").arg("class", class),
+        }
+    }
+}
+
+impl std::fmt::Display for ClassRulesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<ClassRulesError> for SgfError {
     fn from(e: ClassRulesError) -> Self {
         match e {
-            ClassRulesError::NoGameData => Self::no_game_data("change a planet class"),
-            e => Self::new(ErrorKind::Op, e.to_string()),
+            ClassRulesError::NoGameData => {
+                Self::no_game_data(Message::new("errors.action.change_planet_class"))
+            }
+            e => Self::new(ErrorKind::Op, e.message()),
         }
     }
 }

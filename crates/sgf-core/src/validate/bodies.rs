@@ -4,6 +4,7 @@
 //! [`crate::projections::geometry`] gives the ops rather than re-deriving angles.
 
 use crate::format::save::details::RawSystemDetails;
+use crate::message::Message;
 use crate::projections::geometry::{self, Body, Overlap};
 
 use super::{Issue, IssueCode};
@@ -26,14 +27,24 @@ pub(crate) fn overlaps(system: u32, details: &RawSystemDetails) -> Vec<Issue> {
     let belts: Vec<f64> = details.belts.iter().map(|belt| belt.inner_radius).collect();
     geometry::overlaps(&frame, &belts)
         .into_iter()
-        .map(|Overlap { lo, hi, radius, angle }| {
-            Issue::new(
-                IssueCode::BodiesOverlap,
-                format!(
-                    "Planets #{lo} and #{hi} of system #{system} stand in the same place, orbit {radius:.2} at {angle:.1}\u{b0}"
-                ),
-                vec![system],
-            )
-        })
+        .map(
+            |Overlap {
+                 lo,
+                 hi,
+                 radius,
+                 angle,
+             }| {
+                Issue::new(
+                    IssueCode::BodiesOverlap,
+                    Message::new("validation.bodies_overlap")
+                        .arg("lo", lo.to_string())
+                        .arg("hi", hi.to_string())
+                        .arg("system", system.to_string())
+                        .arg("radius", format!("{radius:.2}"))
+                        .arg("angle", format!("{angle:.1}")),
+                    vec![system],
+                )
+            },
+        )
         .collect()
 }

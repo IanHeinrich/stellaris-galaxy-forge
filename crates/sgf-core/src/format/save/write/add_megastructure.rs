@@ -32,19 +32,20 @@ use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
 use crate::format::save::{entity_in, planet_entity, planet_system, system_statement};
 use crate::keys;
+use crate::message::{Message, MessageArg};
+use crate::ops::rules::BodyWord;
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{Form, check_text, named, named_as};
+use crate::ops::rules::{Form, check_text, listed, named, named_as, with_parts};
 use crate::ops::{
-    BodyMarks, Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal,
-    NewBypass, NewMegastructure, NewMegastructurePlace, Op, OpError, ParseAt, Plan, Planned,
-    SavedTable, Subject,
+    AddedKind, BodyMarks, Emitted, MegastructureConstruction, MegastructurePlace,
+    MegastructureRefusal, NewBypass, NewMegastructure, NewMegastructurePlace, Op, OpError, ParseAt,
+    Plan, Planned, RefusedStructure, SavedTable, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::geometry::normalised;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
-use crate::{and_list, plural, plural_of};
 
 pub(crate) fn plan_add(
     plan: &mut Plan,
@@ -52,7 +53,7 @@ pub(crate) fn plan_add(
     system: u32,
     new: &NewMegastructure,
 ) -> Result<Planned, OpError> {
-    check_text("a megastructure type", &new.kind, Form::Bare)?;
+    check_text("errors.what.megastructure_type", &new.kind, Form::Bare)?;
     if let Some(name) = &new.name {
         check_name(name)?;
     }
@@ -63,7 +64,8 @@ pub(crate) fn plan_add(
     if !s.graph.systems.contains_key(&system) {
         return Err(OpError::UnknownSystem(system));
     }
-    let refuse = megastructure_links::refuse(&new.kind);
+    let kind = RefusedStructure::Type(new.kind.clone());
+    let refuse = megastructure_links::refuse(kind.clone());
     let bypass = match &new.bypass {
         Some(bypass) => Some((bypass, Live::read(&s.doc)?)),
         None => None,
@@ -91,18 +93,18 @@ pub(crate) fn plan_add(
                 .iter()
                 .find(|flag| !BODY_FLAGS.contains(&flag.as_str()))
             {
-                return Err(refuse(format!(
-                    "{flag} is not a planet flag a megastructure leaves"
-                )));
+                return Err(refuse(
+                    Message::new("errors.reason.not_a_megastructure_flag").arg("flag", flag),
+                ));
             }
-            listed_once("a flag", body_flags, String::clone)?;
+            listed_once("errors.what.flag", body_flags, String::clone)?;
             let (node, src) = planet_entity(&s.doc, body)?;
             if planet_system(&node, src, body)? != system {
                 return Err(OpError::NotABody { body, system });
             }
             if body_flags.iter().any(|flag| flag == HAS_ORBITAL) && !takes_orbital(&node, src) {
                 return Err(megastructure_links::refused(
-                    &new.kind,
+                    &kind,
                     MegastructureRefusal::HoldsOrbital {
                         body,
                         planet: named_entity(&node, src, body),
@@ -110,10 +112,10 @@ pub(crate) fn plan_add(
                 ));
             }
             if star_only && !body_is_star(s, &frame(s, system)?, body)? {
-                return Err(refuse(format!(
-                    "it is built only around a star, and {} is not one",
-                    named_entity(&node, src, body)
-                )));
+                return Err(refuse(
+                    Message::new("errors.reason.star_only")
+                        .arg("body", named_entity(&node, src, body)),
+                ));
             }
             let at = match new.at.place() {
                 MegastructurePlace::Beside { x, y, .. } if !(x.is_finite() && y.is_finite()) => {
@@ -139,19 +141,17 @@ pub(crate) fn plan_add(
     let host = match (&new.planet, body) {
         (None, _) => None,
         (Some(_), None) => {
-            return Err(refuse(
-                "it spawns a planet round the body it stands at, and it stands at none".to_owned(),
-            ));
+            return Err(refuse(Message::new("errors.reason.spawns_round_nothing")));
         }
-        (Some(_), Some(body)) => Some(spawned_planet::host(s, &stored, system, body, &new.kind)?),
+        (Some(_), Some(body)) => Some(spawned_planet::host(s, &stored, system, body, &kind)?),
     };
     if let Some((bypass, live)) = &bypass {
         if !BYPASS_KINDS.contains(&bypass.kind.as_str()) {
-            return Err(refuse("adding it hasn't been tested in game".to_owned()));
+            return Err(refuse(Message::new("errors.reason.add_untested")));
         }
         if live.bypass_in(system, &bypass.kind).is_some() {
             return Err(megastructure_links::refused(
-                &new.kind,
+                &kind,
                 MegastructureRefusal::BypassPresent {
                     place: named(&s.graph, system),
                     kind: bypass.kind.clone(),
@@ -217,36 +217,33 @@ pub(crate) fn plan_add(
             .collect::<Result<Vec<_>, OpError>>()?;
         tie(&s.doc, plan.edit_planet(&s.doc, body, system)?, id, &flags)?;
     }
-    let mut with: Vec<String> = bypass_id
-        .map(|bypass| format!("bypass #{bypass}"))
+    let mut with: Vec<MessageArg> = bypass_id
+        .map(|bypass| {
+            Message::new("ops.bypass")
+                .arg("bypass", format!("#{bypass}"))
+                .into()
+        })
         .into_iter()
         .collect();
-    with.extend(
-        new.construction
-            .as_ref()
-            .map(counts)
-            .filter(|c| !c.is_empty()),
-    );
+    with.extend(new.construction.as_ref().and_then(|c| listed(counts(c))));
     with.extend(
         spawned
             .as_ref()
-            .map(|(planet, name, _)| named_as("planet", name, *planet)),
+            .map(|(planet, name, _)| named_as(BodyWord::Planet, name, *planet).into()),
     );
-    let mut with = match with.as_slice() {
-        [] => String::new(),
-        parts => format!(", with {}", and_list(parts)),
-    };
+    let added = Message::new("ops.added_megastructure")
+        .arg("id", id.to_string())
+        .arg("kind", &new.kind)
+        .arg("system", named(&s.graph, system));
+    let mut description = with_parts(added, with);
     if new.left_out > 0 {
-        with.push_str(&format!(
-            ", leaving out {} of its construction",
-            plural(new.left_out as usize, "effect")
-        ));
+        description = Message::new("ops.leaving_out_construction")
+            .arg("edit", description)
+            .arg(
+                "effects",
+                Message::new("counts.effect").count(new.left_out as usize),
+            );
     }
-    let description = format!(
-        "Added megastructure #{id} ({}) in {}{with}",
-        new.kind,
-        named(&s.graph, system)
-    );
     let remove = Op::RemoveMegastructure {
         megastructure: id,
         construction: new.construction.clone(),
@@ -260,7 +257,7 @@ pub(crate) fn plan_add(
         });
     };
     let inverse = Op::Batch {
-        description: format!("Undo of \"{description}\""),
+        description: Message::new("ops.undo_of").arg("edit", description.clone()),
         ops: vec![Op::RemoveBody { body: planet }, remove],
     };
     grow_past(plan, s, system, reached, description, inverse)
@@ -281,7 +278,7 @@ pub(crate) fn plan_remove(
     })?;
     if s.doc.added().get(EntityKind::Megastructure, id).is_none() {
         return Err(OpError::NotAdded {
-            kind: EntityKind::Megastructure,
+            kind: AddedKind::Megastructure,
             id,
         });
     }
@@ -296,7 +293,7 @@ pub(crate) fn plan_remove(
         None => None,
     };
     let found = row(&s.doc, MEGASTRUCTURES, id)?.ok_or(OpError::NotAdded {
-        kind: EntityKind::Megastructure,
+        kind: AddedKind::Megastructure,
         id,
     })?;
     let name = found
@@ -384,25 +381,21 @@ pub(crate) fn plan_remove(
             left_out,
         },
     };
-    let with = match counts(&taken) {
-        counted if counted.is_empty() => String::new(),
-        counted => format!(", with {counted}"),
-    };
+    let removed = Message::new("ops.removed_megastructure")
+        .arg("id", id.to_string())
+        .arg("kind", &tied.kind)
+        .arg("system", named(&s.graph, system));
     Ok(Planned {
-        description: format!(
-            "Removed megastructure #{id} ({}) from {}{with}",
-            tied.kind,
-            named(&s.graph, system)
-        ),
+        description: with_parts(removed, listed(counts(&taken)).into_iter().collect()),
         inverse,
     })
 }
 
 /// Refuse a row name with a key or variable that cannot be written.
 fn check_name(name: &NameTemplate) -> Result<(), OpError> {
-    check_text("a name key", &name.key, Form::Quoted)?;
+    check_text("errors.what.name_key", &name.key, Form::Quoted)?;
     for variable in &name.variables {
-        check_text("a name variable", &variable.name, Form::Quoted)?;
+        check_text("errors.what.name_variable", &variable.name, Form::Quoted)?;
         check_name(&variable.value)?;
     }
     Ok(())
@@ -426,18 +419,18 @@ pub(crate) fn same_point(a: (f64, f64), b: (f64, f64)) -> bool {
 }
 
 /// "12 modifiers, 12 deposits and a counter", or nothing for an empty construction.
-fn counts(built: &MegastructureConstruction) -> String {
+fn counts(built: &MegastructureConstruction) -> Vec<Message> {
     let mut parts = Vec::new();
     if !built.modifiers.is_empty() {
-        parts.push(plural(built.modifiers.len(), "modifier"));
+        parts.push(Message::new("counts.modifier").count(built.modifiers.len()));
     }
     if !built.deposits.is_empty() {
-        parts.push(plural(built.deposits.len(), "deposit"));
+        parts.push(Message::new("counts.deposit").count(built.deposits.len()));
     }
     if !built.variables.is_empty() {
-        parts.push(plural_of(built.variables.len(), "counter", "counters"));
+        parts.push(Message::new("counts.counter").count(built.variables.len()));
     }
-    and_list(&parts)
+    parts
 }
 
 /// Write the new bypass `bypass_id`, owned by row `id` in `system`, and its id into the
@@ -568,29 +561,28 @@ pub(crate) fn planet_change_description(
     class: Option<&str>,
     size: Option<u32>,
     moons: usize,
-) -> Result<String, OpError> {
+) -> Result<Message, OpError> {
     let (node, src) = planet_entity(&s.doc, body)?;
-    let planet = named_entity(&node, src, body);
+    let added = Message::new("ops.added_at_planet")
+        .arg("megastructure", shown)
+        .arg("planet", named_entity(&node, src, body));
     let made = match (class, size) {
-        (Some(class), Some(size)) => {
-            format!(" and made it {} and size {size}", with_article(class))
-        }
-        (Some(class), None) => format!(" and made it {}", with_article(class)),
-        (None, Some(size)) => format!(" and made it size {size}"),
-        (None, None) => String::new(),
+        (Some(class), Some(size)) => Message::new("ops.made_class_and_size")
+            .arg("class", class)
+            .arg("size", size),
+        (Some(class), None) => Message::new("ops.made_class").arg("class", class),
+        (None, Some(size)) => Message::new("ops.made_size").arg("size", size),
+        (None, None) => return Ok(removing(added, moons)),
     };
-    let removing = match moons {
-        0 => String::new(),
-        1 => ", removing its moon".to_owned(),
-        moons => format!(", removing its {moons} moons"),
-    };
-    Ok(format!("Added the {shown} at {planet}{made}{removing}"))
+    Ok(removing(made.arg("edit", added), moons))
 }
 
-/// `noun` after "a", or "an" before a vowel.
-fn with_article(noun: &str) -> String {
-    match noun.chars().next() {
-        Some(first) if "AEIOUaeiou".contains(first) => format!("an {noun}"),
-        _ => format!("a {noun}"),
+/// `edit`, then that it removes the planet's `moons` moons when there are any.
+fn removing(edit: Message, moons: usize) -> Message {
+    match moons {
+        0 => edit,
+        moons => Message::new("ops.removing_moons")
+            .arg("edit", edit)
+            .count(moons),
     }
 }

@@ -53,7 +53,7 @@ fn the_add_system_menu_labels_groups_counts_and_marks_each_pick() {
     let session = common::open_4_5();
     let picks = add_system_picks(&gd, &session);
     /// Key, label, unique, capped, in the galaxy and DLC.
-    type Row<'a> = (&'a str, &'a str, bool, bool, u32, Option<&'a DlcNeed>);
+    type Row<'a> = (&'a str, String, bool, bool, u32, Option<&'a DlcNeed>);
     let rows: Vec<Row> = picks
         .special
         .iter()
@@ -61,7 +61,7 @@ fn the_add_system_menu_labels_groups_counts_and_marks_each_pick() {
             let e = &pick.layout;
             (
                 e.key.as_str(),
-                e.label.as_str(),
+                e.label.to_string(),
                 e.unique,
                 e.capped,
                 e.in_galaxy,
@@ -82,7 +82,10 @@ fn the_add_system_menu_labels_groups_counts_and_marks_each_pick() {
             ("fx_named_hole", "Fx Named Hole", false, false, 0, None),
             ("fx_offcentre", "Fx Offcentre", false, false, 0, None),
             ("fx_pole", "Husk World", false, true, 0, Some(&pack)),
-        ],
+        ]
+        .map(|(key, label, unique, capped, held, dlc)| {
+            (key, label.to_owned(), unique, capped, held, dlc)
+        }),
         "by label: the fixed name, else the notable bodies and modifiers without the star, \
          else the key made readable, as is a name with no localisation; a DLC gate as a \
          factor or an add; unique by the unique_system flag, not the fixed name; fx_hole \
@@ -169,7 +172,7 @@ fn the_real_install_lists_its_special_stars_and_labels_its_menu() {
     }
     assert_eq!(entry("trappist_initializer").in_galaxy, 0);
     assert_eq!(entry("wenkwort_initializer").in_galaxy, 1);
-    let labels: BTreeSet<&str> = entries.iter().map(|e| e.label.as_str()).collect();
+    let labels: BTreeSet<String> = entries.iter().map(|e| e.label.to_string()).collect();
     assert_eq!(labels.len(), entries.len(), "no two alike: {labels:?}");
     assert!(
         labels

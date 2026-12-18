@@ -13,6 +13,7 @@ use std::convert::Infallible;
 use sgf_core::emit;
 use sgf_core::format::save::details::DetailsResolver;
 use sgf_core::format::scenario::placed::{self, PLANET_BASE, SITE_BASE};
+use sgf_core::message::Message;
 use sgf_core::ops::{BodyKind, BodySpec};
 use sgf_core::placements::{Amount, Statement, point_at};
 use sgf_core::projections::geometry::point;
@@ -54,22 +55,48 @@ struct Bodies {
 /// Why what a body rolls as one class could not be worked out.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ClassRollsError {
-    #[error("initializer {0} does not exist")]
     NoInitializer(String),
-    #[error("body {0} does not exist")]
     NoBody(u32),
-    #[error("what body {0} can be cannot be told before the game starts")]
     Unknown(u32),
-    #[error("body {body} cannot be {class}")]
     NotRolled { body: u32, class: String },
+}
+
+impl ClassRollsError {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoInitializer(key) => {
+                Message::new("errors.class_rolls.no_initializer").arg("initializer", key)
+            }
+            Self::NoBody(body) => {
+                Message::new("errors.class_rolls.no_body").arg("body", body.to_string())
+            }
+            Self::Unknown(body) => {
+                Message::new("errors.class_rolls.unknown").arg("body", body.to_string())
+            }
+            Self::NotRolled { body, class } => Message::new("errors.class_rolls.not_rolled")
+                .arg("body", body.to_string())
+                .arg("class", class),
+        }
+    }
+}
+
+impl std::fmt::Display for ClassRollsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<ClassRollsError> for SgfError {
     fn from(e: ClassRollsError) -> Self {
         match e {
-            ClassRollsError::NoInitializer(key) => Self::not_found(format!("initializer {key}")),
-            ClassRollsError::NoBody(body) => Self::not_found(format!("body {body}")),
-            e => Self::new(ErrorKind::Op, e.to_string()),
+            ClassRollsError::NoInitializer(ref key) => Self::not_found(
+                Message::new("errors.what_found.initializer").arg("initializer", key),
+            ),
+            ClassRollsError::NoBody(body) => Self::not_found(
+                Message::new("errors.what_found.body").arg("body", body.to_string()),
+            ),
+            e => Self::new(ErrorKind::Op, e.message()),
         }
     }
 }

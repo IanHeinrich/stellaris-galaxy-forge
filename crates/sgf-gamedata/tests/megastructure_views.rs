@@ -273,7 +273,11 @@ fy_built = {
     ]);
     let views = gd.megastructure_views();
     assert_eq!(
-        view(&views, "fy_section").ring_world_refused.as_deref(),
+        view(&views, "fy_section")
+            .ring_world_refused
+            .as_ref()
+            .map(ToString::to_string)
+            .as_deref(),
         Some("no stage of its chain lays out a ring world of 2 quadrants")
     );
 }

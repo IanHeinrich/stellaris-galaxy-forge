@@ -3,6 +3,7 @@
 //! each built as the Special menu builds its layout, with the lanes the game lays.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::message::Message;
 use sgf_core::ops::rules::added_group;
 use sgf_core::ops::{LaneEnd, LanePair, NewSystem, Op, OpError, SystemAdd};
 use sgf_core::session::Session;
@@ -49,7 +50,7 @@ pub struct ClusterMember {
     pub y: f64,
     pub star_class: String,
     /// Why the add refuses its place, as the add says it; `None` when the place is taken.
-    pub refused: Option<String>,
+    pub refused: Option<Message>,
 }
 
 /// A cluster rolled for a document, before anything is written.
@@ -81,7 +82,7 @@ impl RolledCluster {
                 x: add.spec.x,
                 y: add.spec.y,
                 star_class: add.spec.star_class.clone(),
-                refused: refused.as_ref().map(ToString::to_string),
+                refused: refused.as_ref().map(OpError::message),
             })
             .collect();
         let lanes = self
@@ -176,7 +177,7 @@ pub fn cluster_op(
 ) -> Result<Op, ForSaveError> {
     let rolled = roll_cluster(gd, session, seed, at, key)?;
     let description = added_group(
-        rolled.cluster.phrase,
+        rolled.cluster.added,
         rolled.systems.len(),
         rolled.links.len() + joins.len(),
     );
@@ -191,7 +192,7 @@ pub fn cluster_op(
                     .map(|&(index, system)| (new_end(index), LaneEnd::Held { system })),
             )
             .collect();
-        let save = session.save("adding systems")?;
+        let save = session.save("errors.doing.add_systems")?;
         return Ok(save.add_systems_op(rolled.systems, &lanes, extras, Some(description))?);
     }
     let systems: Vec<(String, (f64, f64))> = rolled
@@ -213,7 +214,7 @@ pub(super) fn statements_op(
     systems: &[(String, (f64, f64))],
     links: &[(usize, usize)],
     joins: &[(usize, u32)],
-    description: String,
+    description: Message,
 ) -> Result<Op, ForSaveError> {
     let ids = session.next_system_ids(systems.len())?;
     let new = |index: usize| match ids.get(index) {
@@ -295,6 +296,8 @@ fn refusals(
 ) -> Result<Vec<Option<OpError>>, ForSaveError> {
     match runs_scripts(session) {
         true => Ok(points.iter().map(|_| None).collect()),
-        false => Ok(session.save("placing systems")?.place_refusals(points)?),
+        false => Ok(session
+            .save("errors.doing.place_systems")?
+            .place_refusals(points)?),
     }
 }

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
 /** The helpers that are not commands keep their real behaviour: tests assert on their messages. */
-const REAL = new Set(["errorMessage", "isSgfError"]);
+const REAL = new Set(["errorMessage", "errorRef", "isSgfError"]);
 
 /**
  * Every Tauri command as a spy, so a store test says only what the calls it exercises

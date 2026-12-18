@@ -3,6 +3,7 @@ import type { ContentsRow } from "./ContentsRow";
 import type { EntityAddr } from "./EntityAddr";
 import type { EntityNode } from "./EntityNode";
 import type { Fact } from "./Fact";
+import type { MessageRef } from "./MessageRef";
 import type { NameTemplate } from "./NameTemplate";
 
 /**
@@ -20,7 +21,7 @@ name: NameTemplate | null,
 /**
  * The no-game-data stand-in: the name's stand-in, or `planet #42`.
  */
-label: string, 
+label: MessageRef, 
 /**
  * The entity statement in the ORIGINAL bytes; both ends equal for inserted text.
  */

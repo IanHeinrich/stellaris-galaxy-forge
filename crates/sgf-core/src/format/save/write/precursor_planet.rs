@@ -19,6 +19,7 @@ use crate::format::save::write::precursor::Precursor;
 use crate::format::save::write::{anomaly, deposits, dig_site, surveys};
 use crate::format::save::{dig_sites, planet_entity};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::{
     BinaryFlagsBefore, FlagHolder, HeldFlag, OpError, Plan, PrecursorMarked, PrecursorPlanet,
     PrecursorRemoved, PrecursorScope,
@@ -108,20 +109,21 @@ pub(crate) fn check_free(plan: &mut Plan, s: &Session, on: &OnPlanet) -> Result<
         let flags = edit.entity()?.find(keys::FLAGS, &edit.buf);
         if flags.is_some_and(|flags| flags.find(name, &edit.buf).is_some()) {
             return Err(OpError::unchanged(
-                format!("flag {name}"),
-                format!("is already on {}", held_name(s, *holder)?),
+                Message::new("errors.unchanged.flag_on")
+                    .arg("flag", name)
+                    .arg("holder", held_name(s, *holder)?),
             ));
         }
     }
     Ok(())
 }
 
-fn held_name(s: &Session, holder: FlagHolder) -> Result<String, OpError> {
+fn held_name(s: &Session, holder: FlagHolder) -> Result<Message, OpError> {
     match holder {
         FlagHolder::Body { body } => named_planet(s, body),
         FlagHolder::System { system } => Ok(crate::ops::rules::named(&s.graph, system)),
         FlagHolder::Country { country } => Ok(crate::ops::rules::named_country(&s.graph, country)),
-        FlagHolder::Galaxy => Ok("the galaxy".to_owned()),
+        FlagHolder::Galaxy => Ok(Message::new("core.the_galaxy")),
     }
 }
 
@@ -193,18 +195,25 @@ pub(crate) fn place(
 /// The planet a start was placed on, read from the save when the removal names none: the one
 /// holding a site of the start's type, else the one of `found`, the planets the country
 /// lists in `events.anomalies`, holding the start's anomaly.
-pub(crate) fn find(s: &Session, p: &Precursor, named: &str, found: &[u32]) -> Result<u32, OpError> {
+pub(crate) fn find(
+    s: &Session,
+    p: &Precursor,
+    named: &Message,
+    found: &[u32],
+) -> Result<u32, OpError> {
     let start = &p.start.planet;
-    let gone = |what: String| OpError::PrecursorProgressed {
+    let gone = |what: Message| OpError::PrecursorProgressed {
         country: p.country,
-        name: named.to_owned(),
+        name: named.clone(),
         progress: what,
     };
     if let Some(site) = &start.dig_site {
         return dig_sites::sites(&s.doc)?
             .into_iter()
             .find_map(|(_, held)| (held.kind == site.site_type).then_some(held.planet)?)
-            .ok_or_else(|| gone(format!("the dig site {} is gone", site.site_type)));
+            .ok_or_else(|| {
+                gone(Message::new("errors.reason.dig_site_gone").arg("site", &site.site_type))
+            });
     }
     let Some(category) = &start.anomaly else {
         return Err(OpError::PrecursorNeedsPlanet(p.precursor.to_owned()));
@@ -214,7 +223,7 @@ pub(crate) fn find(s: &Session, p: &Precursor, named: &str, found: &[u32]) -> Re
             read::scalar(&entry.node, keys::ANOMALY, entry.src) == Some(category.as_str())
         })
     });
-    found.ok_or_else(|| gone(format!("the anomaly {category} is gone")))
+    found.ok_or_else(|| gone(Message::new("errors.reason.anomaly_gone").arg("anomaly", category)))
 }
 
 /// How the planet's site or anomaly has gone on, when it has: the site dug, gone or past its
@@ -223,7 +232,7 @@ pub(crate) fn progress(
     s: &Session,
     p: &Precursor,
     on: &OnPlanet,
-) -> Result<Option<String>, OpError> {
+) -> Result<Option<Message>, OpError> {
     let start = &p.start.planet;
     let planet = named_planet(s, on.body)?;
     if let Some(site) = &start.dig_site {
@@ -231,16 +240,18 @@ pub(crate) fn progress(
             dig_sites::on_planet(&s.doc, on.body)?.filter(|held| held.kind == site.site_type);
         match held {
             None => {
-                return Ok(Some(format!(
-                    "the dig site {} on {planet} is gone",
-                    site.site_type
-                )));
+                return Ok(Some(
+                    Message::new("errors.reason.dig_site_gone_from")
+                        .arg("site", &site.site_type)
+                        .arg("planet", planet),
+                ));
             }
             Some(held) if held.index > 0 || held.clues > 0 || held.excavating || held.dug => {
-                return Ok(Some(format!(
-                    "the dig site {} on {planet} has been dug",
-                    site.site_type
-                )));
+                return Ok(Some(
+                    Message::new("errors.reason.dig_site_dug")
+                        .arg("site", &site.site_type)
+                        .arg("planet", planet),
+                ));
             }
             Some(_) => {}
         }
@@ -248,7 +259,11 @@ pub(crate) fn progress(
     if let Some(category) = &start.anomaly {
         let entry = PlanetEntry::open(s, on.body)?;
         if read::scalar(&entry.node, keys::ANOMALY, entry.src) != Some(category.as_str()) {
-            return Ok(Some(format!("the anomaly {category} on {planet} is gone")));
+            return Ok(Some(
+                Message::new("errors.reason.anomaly_gone_from")
+                    .arg("anomaly", category)
+                    .arg("planet", planet),
+            ));
         }
     }
     Ok(None)

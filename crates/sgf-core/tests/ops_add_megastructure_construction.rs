@@ -289,6 +289,7 @@ fn a_furnace_removed_after_a_body_takes_back_the_deleted_bodys_deposit() {
         removed
             .entry
             .description
+            .to_string()
             .ends_with(", with 12 modifiers, 13 deposits and 1 counter"),
         "{}",
         removed.entry.description
@@ -352,7 +353,8 @@ fn a_furnace_added_and_deleted_in_one_batch_leaves_nothing() {
     let mut session = open_4_5();
     session
         .apply(Op::Batch {
-            description: "Added and deleted a furnace".to_owned(),
+            description: sgf_core::message::Message::new("ops.added")
+                .arg("what", "and deleted a furnace"),
             ops: vec![
                 furnace(),
                 Op::DeleteMegastructure {

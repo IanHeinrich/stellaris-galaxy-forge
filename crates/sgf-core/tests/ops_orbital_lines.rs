@@ -124,7 +124,7 @@ fn the_ids_the_edits_take_and_their_inverses() {
     let added = session.apply(add(248, 115.0, None)).expect("add");
     assert_eq!(added.inverse, remove(248, 11));
     assert_eq!(
-        added.entry.description,
+        added.entry.description.to_string(),
         "Added an orbit line at orbit 115 to Helito #248"
     );
     assert_eq!(lines(&session, 248).last(), Some(&line(11, 115.0, None)));
@@ -150,6 +150,7 @@ fn the_ids_the_edits_take_and_their_inverses() {
         removed
             .entry
             .description
+            .to_string()
             .starts_with("Removed the orbit line at orbit 20 around ")
     );
     assert!(table(&session).contains("\n\t5=none\n"));
@@ -234,7 +235,7 @@ fn undo_puts_back_the_bytes_and_redo_writes_them_again() {
     round_trip(
         open_4_6(),
         Op::Batch {
-            description: "Moved an orbit line".to_owned(),
+            description: sgf_core::message::Message::new("ops.moved").arg("what", "an orbit line"),
             ops: vec![remove(248, 9), add(248, 115.0, None)],
         },
     );
@@ -254,7 +255,11 @@ fn a_moved_body_carries_the_line_at_its_orbit_unless_another_body_shares_it() {
         })
         .expect("move the G star");
     assert!(
-        moved.entry.description.ends_with(", with its orbit line"),
+        moved
+            .entry
+            .description
+            .to_string()
+            .ends_with(", with its orbit line"),
         "{}",
         moved.entry.description
     );
@@ -284,7 +289,7 @@ fn a_moved_body_carries_the_line_at_its_orbit_unless_another_body_shares_it() {
             angle: 270.0,
         })
         .expect("move an F star");
-    assert!(!moved.entry.description.contains("orbit line"));
+    assert!(!moved.entry.description.to_string().contains("orbit line"));
     assert_eq!(lines(&shared, 45)[0], line(1, 30.0, None));
 }
 
@@ -375,7 +380,7 @@ fn a_move_onto_an_orbit_with_a_line_leaves_its_own_line() {
             angle: 90.0,
         })
         .expect("move the G star");
-    assert!(!moved.entry.description.contains("orbit line"));
+    assert!(!moved.entry.description.to_string().contains("orbit line"));
     assert_eq!(
         lines(&session, 45),
         [line(1, 30.0, None), line(2, 100.0, None)]
@@ -517,7 +522,11 @@ fn a_planet_moved_to_another_system_takes_the_line_at_its_orbit() {
     session.apply(add(248, 115.0, None)).expect("a line at 115");
     let moved = session.apply(to(200.0)).expect("move the planet");
     assert!(
-        moved.entry.description.contains("with its orbit line"),
+        moved
+            .entry
+            .description
+            .to_string()
+            .contains("with its orbit line"),
         "{}",
         moved.entry.description
     );
@@ -530,6 +539,6 @@ fn a_planet_moved_to_another_system_takes_the_line_at_its_orbit() {
     let mut taken = open_4_6();
     taken.apply(add(248, 115.0, None)).expect("a line at 115");
     let moved = taken.apply(to(30.0)).expect("move onto Immutharan's line");
-    assert!(!moved.entry.description.contains("orbit line"));
+    assert!(!moved.entry.description.to_string().contains("orbit line"));
     assert!(lines(&taken, 248).contains(&line(11, 115.0, None)));
 }

@@ -293,14 +293,19 @@ fn renaming_a_nebula_refuses_an_empty_name_an_unquotable_one_and_an_unknown_inde
             index: 0,
             name: String::new(),
         }),
-        Err(OpError::EmptyText { what: "a name" })
+        Err(OpError::EmptyText {
+            what: "errors.what.name"
+        })
     ));
     assert!(matches!(
         session.apply(Op::RenameNebula {
             index: 0,
             name: "a \"quoted\" name".to_owned(),
         }),
-        Err(OpError::InvalidText { what: "a name", .. })
+        Err(OpError::InvalidText {
+            what: "errors.what.name",
+            ..
+        })
     ));
     assert!(matches!(
         session.apply(Op::RenameNebula {
@@ -386,7 +391,10 @@ fn the_nebula_ops_refuse_an_impossible_radius_or_index() {
             radius: 30.0,
             name: Some("a \"quoted\" name".to_owned()),
         }),
-        Err(OpError::InvalidText { what: "a name", .. })
+        Err(OpError::InvalidText {
+            what: "errors.what.name",
+            ..
+        })
     ));
     assert_eq!(current(&session), session.doc().original());
 }

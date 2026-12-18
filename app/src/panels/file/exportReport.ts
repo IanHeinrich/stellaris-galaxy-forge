@@ -55,10 +55,10 @@ export function fallenEmpiresSummary(report: ExportReport): string | null {
   const nearby = empires.filter((fe) => fe.anchor !== null && !fe.exact).length;
   const parts = [
     t("file.export.fe_zones", { n: empires.length, kinds }),
-    t("file.export.fe_left_out", { systems: msg("counts.system", { n: leftOut }) }),
+    t("file.export.fe_left_out", { n: leftOut }),
   ];
   if (added > 0) {
-    parts.push(t("file.export.fe_added", { anchors: msg("counts.anchor_system", { n: added }) }));
+    parts.push(t("file.export.fe_added", { n: added }));
   }
   if (nearby > 0) parts.push(t("file.export.fe_nearby", { n: nearby }));
   for (const fe of empires) {
@@ -103,7 +103,7 @@ export function homeInitializerLines(
       t("file.export.home_replaced", {
         system: nameOf(h.system),
         initializer: h.initializer,
-        start: SEAT_START[profile],
+        start: { key: SEAT_START[profile] },
       }),
     );
   return { review, replaced };

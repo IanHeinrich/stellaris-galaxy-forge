@@ -100,7 +100,7 @@ fn step(mut session: Session, snapshot: &str, op: Op, after: Option<FlagValue>) 
         before,
         "{snapshot}: inverse"
     );
-    result.entry.description
+    result.entry.description.to_string()
 }
 
 #[test]
@@ -273,7 +273,7 @@ fn a_flag_already_held_or_not_held_and_a_name_that_is_not_one_key_are_refused() 
                 remove(body(BARREN), "sgf_absent"),
                 "flag sgf_absent is not on Xu Nur I #585",
             ),
-            (add(system(0), ""), "a flag may not be empty"),
+            (add(system(0), ""), "empty text for: a flag"),
             (
                 add(system(0), "two words"),
                 "\"two words\" cannot be written as a flag",
@@ -444,7 +444,7 @@ fn a_scenario_takes_no_flag_level_and_refuses_both_ops() {
         let name = op.name();
         let error = session.apply(op).expect_err(name);
         assert!(
-            matches!(error, OpError::Unsupported { op, .. } if op == name),
+            matches!(&error, OpError::Unsupported { op, .. } if *op == name),
             "{error}"
         );
     }

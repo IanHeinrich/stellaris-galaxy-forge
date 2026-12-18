@@ -4,6 +4,7 @@ import { placeLabel, placeLead, shapeReadout, shapeStatus } from "./shapeCopy";
 import { NO_EXTRAS } from "./extras";
 import { SHAPE_SPECS } from "./specs";
 import type { PendingShape, Shape, ShapePreview } from "./types";
+import { messageText } from "../i18n";
 
 const FRAME = { centre: { x: 0, y: 0 }, radius: 500 };
 
@@ -75,7 +76,7 @@ describe("the shape's words", () => {
       "2 left out, too close to existing systems",
       "3 past the edge",
       "5 left out, too close to each other",
-      "1 system overlap others on the map",
+      "1 system overlaps others on the map",
       "Stopped at 1,000 systems, the most one shape adds",
       "Symmetry's 4 copies fall between the points: use a count that divides by 4",
     ]);
@@ -85,21 +86,24 @@ describe("the shape's words", () => {
   });
 
   it("names what was placed and what the button places", () => {
-    expect(placeLead(pending(SHAPE_SPECS.circle.initial))).toBe("Placed a ring of");
-    expect(
-      placeLead(
-        pending(SHAPE_SPECS.circle.initial, { kind: "scattered", spacing: 20, edge: true }),
-      ),
-    ).toBe("Placed a disc of");
-    expect(placeLead(pending(SHAPE_SPECS.polygon.initial))).toBe("Placed a hexagon of");
-    const arc = (sweep: number, squash = 100) => ({ ...SHAPE_SPECS.circle.initial, sweep, squash });
+    const placed = (shape: Shape, fill?: PendingShape["fill"]) => {
+      const noun = placeLead(pending(shape, fill)).args?.shape;
+      return typeof noun === "object" && "key" in noun ? messageText(noun) : noun;
+    };
     const scattered = { kind: "scattered", spacing: 20, edge: true } as const;
-    expect(placeLead(pending(arc(90)))).toBe("Placed an arc of");
-    expect(placeLead(pending(arc(90, 50)))).toBe("Placed an oval arc of");
-    expect(placeLead(pending(arc(180), scattered))).toBe("Placed a half disc of");
-    expect(placeLead(pending(arc(90), scattered))).toBe("Placed a quarter disc of");
-    expect(placeLead(pending(arc(180, 50), scattered))).toBe("Placed a half oval of");
-    expect(placeLead(pending(arc(120), scattered))).toBe("Placed a wedge of");
+    expect(placed(SHAPE_SPECS.circle.initial)).toBe("a ring");
+    expect(placed(SHAPE_SPECS.circle.initial, scattered)).toBe("a disc");
+    expect(placed(SHAPE_SPECS.polygon.initial)).toBe("a hexagon");
+    expect(placed({ ...SHAPE_SPECS.polygon.initial, hollow: 40 }, scattered)).toBe(
+      "a hollow hexagon",
+    );
+    const arc = (sweep: number, squash = 100) => ({ ...SHAPE_SPECS.circle.initial, sweep, squash });
+    expect(placed(arc(90))).toBe("an arc");
+    expect(placed(arc(90, 50))).toBe("an oval arc");
+    expect(placed(arc(180), scattered)).toBe("a half disc");
+    expect(placed(arc(90), scattered)).toBe("a quarter disc");
+    expect(placed(arc(180, 50), scattered)).toBe("a half oval");
+    expect(placed(arc(120), scattered)).toBe("a wedge");
     expect(placeLabel(preview())).toBe("Place 22 systems");
     expect(placeLabel(preview({ points: [{ x: 0, y: 0 }] }))).toBe("Place 1 system");
   });

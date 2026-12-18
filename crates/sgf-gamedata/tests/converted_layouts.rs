@@ -106,12 +106,12 @@ fn converted_layouts_come_without_their_empires_civilisations_and_start_flags() 
 
     let mut session = common::open_4_5();
     let entries = special_layouts(gd, &session);
-    let menu: Vec<(&str, &str, bool)> = entries
+    let menu: Vec<(&str, String, bool)> = entries
         .iter()
         .filter(|e| keys.contains(e.key.as_str()))
-        .map(|e| (e.key.as_str(), e.label.as_str(), e.unique))
+        .map(|e| (e.key.as_str(), e.label.to_string(), e.unique))
         .collect();
-    let mut expected: Vec<(&str, &str, bool)> = CONVERTED_LAYOUTS
+    let mut expected: Vec<(&str, String, bool)> = CONVERTED_LAYOUTS
         .iter()
         .map(|layout| {
             let flagged = gd
@@ -121,10 +121,14 @@ fn converted_layouts_come_without_their_empires_civilisations_and_start_flags() 
                 .flags
                 .iter()
                 .any(|f| f == UNIQUE_SYSTEM);
-            (layout.key, label_of(layout.key), layout.unique || flagged)
+            (
+                layout.key,
+                label_of(layout.key).to_owned(),
+                layout.unique || flagged,
+            )
         })
         .collect();
-    expected.sort_by_key(|&(key, label, _)| (label, key));
+    expected.sort_by_cached_key(|(key, label, _)| (label.clone(), *key));
     assert_eq!(
         menu, expected,
         "by label, Sol and the layouts flagged unique_system with the unique systems"
@@ -134,7 +138,13 @@ fn converted_layouts_come_without_their_empires_civilisations_and_start_flags() 
         session
             .validate()
             .into_iter()
-            .map(|issue| (issue.code.to_string(), issue.systems, issue.message))
+            .map(|issue| {
+                (
+                    issue.code.to_string(),
+                    issue.systems,
+                    issue.message.to_string(),
+                )
+            })
             .collect()
     };
     let before = findings(&session);

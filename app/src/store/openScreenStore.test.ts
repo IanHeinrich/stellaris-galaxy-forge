@@ -44,6 +44,7 @@ import {
   sections,
 } from "./openScreenStore.fixture";
 import { useRecentsStore, type RecentDoc } from "./recentsStore";
+import { detail } from "../test/builders";
 
 beforeEach(armScreen);
 
@@ -118,7 +119,7 @@ describe("load", () => {
   });
 
   it("reports a failing list without hiding the other one", async () => {
-    mockedIpc.listCampaigns.mockRejectedValue({ kind: "io", message: "no save folder" });
+    mockedIpc.listCampaigns.mockRejectedValue({ kind: "io", message: detail("no save folder") });
     await screen().load();
 
     expect(section("saves").note).toBe("Could not list saves: no save folder");
@@ -144,7 +145,7 @@ describe("recent documents", () => {
   });
 
   it("leaves the list as it was when the check fails", async () => {
-    mockedIpc.missingPaths.mockRejectedValue({ kind: "io", message: "no answer" });
+    mockedIpc.missingPaths.mockRejectedValue({ kind: "io", message: detail("no answer") });
     await screen().load();
 
     expect(recentPaths()).toEqual([RECENT.path, GONE.path]);
@@ -182,7 +183,10 @@ describe("expand", () => {
 
   it("shows a campaign whose saves could not be read", async () => {
     await screen().load();
-    mockedIpc.listCampaignSaves.mockRejectedValue({ kind: "io", message: "folder is gone" });
+    mockedIpc.listCampaignSaves.mockRejectedValue({
+      kind: "io",
+      message: detail("folder is gone"),
+    });
 
     await screen().toggle(VOID.dir);
     const row = section("saves").rows.find((r) => r.key === `campaign:${VOID.dir}`)!;
@@ -203,7 +207,7 @@ describe("scenarios", () => {
     name: "default",
     source: "install",
     mod_name: null,
-    error: "commented out",
+    error: detail("commented out"),
   });
 
   it("groups by source in order, enabled workshop mods first", async () => {
@@ -243,14 +247,17 @@ describe("scenarios", () => {
     await screen().load();
 
     const scenarios = section("scenarios");
-    expect(scenarios.notices).toEqual(["C:/user/mod/broken.mod: unexpected } at byte 12"]);
+    expect(scenarios.notices).toEqual([detail("C:/user/mod/broken.mod: unexpected } at byte 12")]);
     expect(scenarios.note).toBeNull();
     expect(scenarios.rows.map((r) => r.key)).toEqual([`scenario:${mine.path}`]);
     expect(section("saves").notices).toEqual([]);
   });
 
   it("keeps no notice from a listing that failed outright", async () => {
-    mockedIpc.listScenarios.mockRejectedValue({ kind: "io", message: "the mod folder is gone" });
+    mockedIpc.listScenarios.mockRejectedValue({
+      kind: "io",
+      message: detail("the mod folder is gone"),
+    });
     await screen().load();
 
     const scenarios = section("scenarios");
@@ -312,7 +319,10 @@ describe("filter by what a save is known by", () => {
     const listing = { ...VOID, file_names: ["basic_with_giga.sav"] };
     mockedIpc.listCampaigns.mockResolvedValue([listing, TERRAN]);
     await screen().load();
-    mockedIpc.listCampaignSaves.mockRejectedValue({ kind: "io", message: "folder is gone" });
+    mockedIpc.listCampaignSaves.mockRejectedValue({
+      kind: "io",
+      message: detail("folder is gone"),
+    });
 
     for (const typed of ["basic", "basic_", "basic_with"]) {
       screen().setFilter(typed);
@@ -439,7 +449,7 @@ describe("loadDetails", () => {
   });
 
   it("keeps the failure for the save it came from", async () => {
-    mockedIpc.saveDetails.mockRejectedValue({ kind: "format", message: "no galaxy block" });
+    mockedIpc.saveDetails.mockRejectedValue({ kind: "format", message: detail("no galaxy block") });
 
     await screen().loadDetails(PATH, 200);
 

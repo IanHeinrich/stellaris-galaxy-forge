@@ -118,7 +118,7 @@ fn no_two_findings_of_the_scenario_read_the_same() {
     let mut seen = BTreeSet::new();
     for issue in &issues {
         assert!(
-            seen.insert(issue.message.clone()),
+            seen.insert(issue.message.to_string()),
             "two findings share a sentence: {}",
             issue.message
         );
@@ -217,12 +217,12 @@ fn moving_a_body_onto_another_raises_the_overlap() {
     assert_eq!(overlap.len(), 1, "{:?}", applied.issues);
     assert_eq!(overlap[0].systems, vec![1]);
     assert!(
-        overlap[0].message.contains("#587"),
+        overlap[0].message.to_string().contains("#587"),
         "{}",
         overlap[0].message
     );
     assert!(
-        overlap[0].message.contains("#588"),
+        overlap[0].message.to_string().contains("#588"),
         "{}",
         overlap[0].message
     );
@@ -283,7 +283,10 @@ fn moons_stacked_near_a_belts_radius_overlap() {
     let issues = session.validate();
     let overlap = common::coded(&issues, IssueCode::BodiesOverlap);
     assert_eq!(overlap.len(), 1, "{overlap:?}");
-    assert!(overlap[0].message.contains("#588 and #590"), "{overlap:?}");
+    assert!(
+        overlap[0].message.to_string().contains("#588 and #590"),
+        "{overlap:?}"
+    );
 }
 
 /// Without the details built, `validate` never raises `bodies_overlap`, since it has

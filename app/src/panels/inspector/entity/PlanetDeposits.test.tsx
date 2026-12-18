@@ -1,4 +1,5 @@
 import { t } from "../../../lib/i18n";
+import { detail } from "../../../test/builders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/ipc");
@@ -316,7 +317,7 @@ describe("a gas giant's deposits", () => {
       views: new Map([
         [
           viewKey(station),
-          entityView("fleet", { addr: station, name: stationName, label: stationName.key }),
+          entityView("fleet", { addr: station, name: stationName, label: detail(stationName.key) }),
         ],
       ]),
     });

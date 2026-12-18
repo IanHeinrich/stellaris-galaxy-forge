@@ -61,23 +61,6 @@ const TEXT_NAMES = new Set([
   ...["line", "heading", "placeholder", "tooltip", "description", "group"],
 ]);
 
-/**
- * What holds an op's description, which goes to the core as an English sentence. The rule that
- * every word goes through `t()` (.claude/rules/text.md) reaches these once an op carries a
- * message in place of a sentence; delete this set, and its exemption below, then.
- */
-const OP_DESCRIPTIONS = new Set([
-  // A batch's own field and the variables it is built in.
-  ...["description", "RECOMPUTE_FE_ZONES"],
-  // The functions that word one.
-  ...["doneIn", "flagDone", "setFlagOn", "outerNote", "placeLead", "arrangeDescription"],
-  ...["placeDescription", "preventDescription"],
-  // The functions that take one.
-  ...["systemsBatch", "widened", "oneEdit", "entriesOp", "removeAll", "addLanes"],
-  // What a history line calls a shape.
-  ...["noun", "hollowed", "SECTOR_NOUNS", "POLYGON_NOUNS"],
-]);
-
 /** What holds words no player reads: the font stacks, and what a read is called in the console. */
 const UNREAD = new Set(["FAMILY", "MAP_FONT", "MAP_NAME_FALLBACK", "loggedAs"]);
 
@@ -134,7 +117,7 @@ function isUnshown(node) {
     if (at.type === "NewExpression" && at.callee.name === "Error") return true;
     if (at.type === "CallExpression" && at.callee.object?.name === "console") return true;
     const name = nameOf(at);
-    if (OP_DESCRIPTIONS.has(name) || UNREAD.has(name)) return true;
+    if (UNREAD.has(name)) return true;
   }
   return false;
 }

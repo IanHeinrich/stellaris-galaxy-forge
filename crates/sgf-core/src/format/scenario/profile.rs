@@ -44,11 +44,11 @@ pub fn of(session: &Session) -> ScenarioProfile {
 impl ScenarioProfile {
     pub const ALL: [Self; 2] = [Self::Plain, Self::PaintAGalaxy];
 
-    /// What the profile gives a seat whose home it replaces, in the player's words.
+    /// The message key of what the profile gives a seat whose home it replaces.
     pub const fn seat_start(self) -> &'static str {
         match self {
-            Self::Plain => "an ordinary system",
-            Self::PaintAGalaxy => "a generic start",
+            Self::Plain => "file.export.seat_start.plain",
+            Self::PaintAGalaxy => "file.export.seat_start.paint_a_galaxy",
         }
     }
 

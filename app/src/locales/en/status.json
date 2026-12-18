@@ -1,6 +1,12 @@
 {
-  "status.brush.islands_remain": "{islands} remain: no more hyperlanes can join them without crossing another.",
-  "status.brush.no_join": "No hyperlane can join the {islands} islands without crossing another.",
+  "status.brush.islands_remain": {
+    "one": "{n} island remains: no more hyperlanes can join them without crossing another.",
+    "other": "{n} islands remain: no more hyperlanes can join them without crossing another."
+  },
+  "status.brush.no_join": {
+    "one": "No hyperlane can join the {n} island without crossing another.",
+    "other": "No hyperlane can join the {n} islands without crossing another."
+  },
   "status.cloud_save.title": "Steam Cloud save",
   "status.deletion.failed": "{stem}: {why}",
   "status.deletion.unreadable": "Couldn't read {name}, so nothing was deleted",
@@ -16,15 +22,24 @@
   "status.fe_zones.nothing_to_fit": "The automatic fallen empire zones already stand as asked.",
   "status.flag_picker.added": "Added {name}",
   "status.flag_picker.added_to": "Added {name} to {holders}",
-  "status.nebula.delete_question": "Delete {name}? {systems} will leave it.",
+  "status.nebula.delete_question": {
+    "one": "Delete {name}? {n} system will leave it.",
+    "other": "Delete {name}? {n} systems will leave it."
+  },
   "status.open.all_supported": "All supported",
   "status.open.another_opening": "Another document is still opening.",
   "status.paint_mod.saved_into": "Saved into the Paint a Galaxy mod. In Stellaris, start a new game and pick the size {size}.",
   "status.planet_move.unnamed_planet": "a planet",
   "status.remove.many": "Delete {systems}?",
-  "status.remove.many_with_lanes": "Delete {systems} and their {lanes}?",
+  "status.remove.many_with_lanes": {
+    "one": "Delete {systems} and their {n} lane?",
+    "other": "Delete {systems} and their {n} lanes?"
+  },
   "status.remove.one": "Delete {name}?",
-  "status.remove.one_with_lanes": "Delete {name} and its {lanes}?",
+  "status.remove.one_with_lanes": {
+    "one": "Delete {name} and its {n} lane?",
+    "other": "Delete {name} and its {n} lanes?"
+  },
   "status.remove.title_added": "Delete added systems",
   "status.remove.title_systems": "Delete systems"
 }

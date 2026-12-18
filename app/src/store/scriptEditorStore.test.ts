@@ -16,6 +16,7 @@ import {
   useOpenTitle,
   useScriptEditorStore,
 } from "./scriptEditorStore";
+import { detail } from "../test/builders";
 
 const mocked = {
   editorChoices: vi.mocked(ipc.editorChoices),
@@ -142,7 +143,7 @@ describe("a remembered editor", () => {
     useScriptEditorStore.setState({
       choice: { pick: VS_CODE, name: "VS Code", remember: true },
     });
-    mocked.openInEditor.mockRejectedValueOnce({ kind: "not_found", message: "not a file" });
+    mocked.openInEditor.mockRejectedValueOnce({ kind: "not_found", message: detail("not a file") });
 
     await openInEditor({ file: FILE, line: 3 });
     expect(useFileSessionStore.getState().error).toBe("not a file");
@@ -206,7 +207,7 @@ describe("the editor setting", () => {
 
   it("keeps nothing when the shell can't keep the program", async () => {
     await state().change();
-    mocked.answerEditorChooser.mockRejectedValueOnce({ kind: "io", message: "disk full" });
+    mocked.answerEditorChooser.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
 
     await state().choose({ kind: "other", args: "{file}" }, "ed.exe", true);
     expect(state().choice).toBeNull();

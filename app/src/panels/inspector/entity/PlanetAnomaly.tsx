@@ -23,7 +23,7 @@ function useFinders(anomaly: HeldAnomaly): string | null {
   const finders = anomaly.foundBy.map((id) => {
     const country = countries.get(id);
     return country === undefined
-      ? t("entity.common.country_fallback", { id: String(id) })
+      ? t("core.entity_hash.country", { id: String(id) })
       : templateName(country);
   });
   return finders.length === 0

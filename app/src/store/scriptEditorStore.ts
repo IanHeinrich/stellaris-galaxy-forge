@@ -147,7 +147,10 @@ export const useScriptEditorStore = create<ScriptEditorState>((set, get) => {
     async pickProgram() {
       let name: string | null;
       try {
-        name = await ipc.chooseEditorProgram();
+        name = await ipc.chooseEditorProgram(
+          t("edits.editor.program_title"),
+          t("edits.editor.programs"),
+        );
       } catch (e) {
         useFileSessionStore.getState().setError(ipc.errorMessage(e));
         return;

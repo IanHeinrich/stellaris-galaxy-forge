@@ -127,7 +127,7 @@ fn a_paint_stroke_adds_500_systems_and_their_lanes_as_one_step() {
             systems: systems.clone(),
         })
         .expect("add the stroke's systems alone");
-    assert_eq!(added.entry.description, "Added 500 systems");
+    assert_eq!(added.entry.description.to_string(), "Added 500 systems");
 
     round_trip(EXPORTED.open(), paint(systems, lanes));
 }
@@ -180,6 +180,7 @@ fn an_erase_stroke_removes_200_systems_and_every_lane_naming_one_as_one_step() {
         removed
             .entry
             .description
+            .to_string()
             .starts_with("Removed 200 systems ("),
         "{}",
         removed.entry.description
@@ -237,7 +238,8 @@ fn erasing_a_linked_cluster_in_either_order_restores_every_lane_on_undo() {
         round_trip(
             EXPORTED.open(),
             Op::Batch {
-                description: "Removed a linked cluster one system at a time".to_owned(),
+                description: sgf_core::message::Message::new("ops.removed")
+                    .arg("what", "a linked cluster one system at a time"),
                 ops: order
                     .iter()
                     .map(|&id| Op::RemoveSystem { system: id })

@@ -25,6 +25,7 @@ use ts_rs::TS;
 
 use crate::archive::GalaxySettings;
 use crate::cst::CstError;
+use crate::message::Message;
 use crate::projections::name::NameTemplate;
 use crate::views::{DocumentKind, Flag};
 
@@ -41,30 +42,63 @@ pub use waylines::{Wayline, Waystation};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ProjectionError {
-    #[error("{section}: {source}")]
     Section {
         section: &'static str,
         #[source]
         source: CstError,
     },
-    #[error("{section} {id}: {source}")]
     Entity {
         section: &'static str,
         id: u64,
         #[source]
         source: CstError,
     },
-    #[error("{section} {id}: {reason}")]
     EntityField {
         section: &'static str,
         id: u64,
         reason: String,
     },
-    #[error("{section}: {reason}")]
     SectionField {
         section: &'static str,
         reason: String,
     },
+}
+
+impl ProjectionError {
+    /// A section the projection could not read, as the player reads it; `Display` is its
+    /// English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Section { section, source } => Message::new("errors.projection.section")
+                .arg("section", *section)
+                .arg("error", source.message()),
+            Self::Entity {
+                section,
+                id,
+                source,
+            } => Message::new("errors.projection.entity")
+                .arg("section", *section)
+                .arg("id", id.to_string())
+                .arg("error", source.message()),
+            Self::EntityField {
+                section,
+                id,
+                reason,
+            } => Message::new("errors.projection.entity")
+                .arg("section", *section)
+                .arg("id", id.to_string())
+                .arg("error", reason),
+            Self::SectionField { section, reason } => Message::new("errors.projection.section")
+                .arg("section", *section)
+                .arg("error", reason),
+        }
+    }
+}
+
+impl fmt::Display for ProjectionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// One header key as it currently reads, for the app's header list.

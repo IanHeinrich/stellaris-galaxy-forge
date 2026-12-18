@@ -104,9 +104,12 @@ export function editorChoices(path: string): Promise<EditorChoices> {
   return invoke<EditorChoices>("editor_choices", { path });
 }
 
-/** Calls `choose_editor_program`: ask for the program Other… opens files with; its name, or null when cancelled. */
-export function chooseEditorProgram(): Promise<string | null> {
-  return invoke<string | null>("choose_editor_program");
+/**
+ * Calls `choose_editor_program`: ask for the program Other… opens files with, in a dialog titled
+ * `title` whose list of programs is called `programs`; its name, or null when cancelled.
+ */
+export function chooseEditorProgram(title: string, programs: string): Promise<string | null> {
+  return invoke<string | null>("choose_editor_program", { title, programs });
 }
 
 /** Calls `answer_editor_chooser`: the chooser's answer, `editor` or null when cancelled. */

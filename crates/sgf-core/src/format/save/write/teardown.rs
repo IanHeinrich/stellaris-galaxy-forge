@@ -1,6 +1,7 @@
 //! A colony taken down as the game's `destroy_colony` takes it, and a station at a deleted
 //! body taken with it.
 
+use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
@@ -10,11 +11,12 @@ use crate::format::save::write::restore::{
 };
 use crate::format::save::{entity_at, planet_statement, system_statement};
 use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::with_parts;
 use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
-use crate::{NULL_ID, and_list, plural, plural_of};
 
 /// The level every orbital ring's starbase has, whatever its tier.
 const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
@@ -163,19 +165,20 @@ impl Teardown {
         whole: bool,
     ) -> Result<Self, OpError> {
         let doc = &s.doc;
-        let refuse = |reason: String| OpError::ColonyKept {
+        let refuse = |reason: Message| OpError::ColonyKept {
             body: planet,
             reason,
         };
         let colony = read::scalar_u32(node, keys::COLONY, src).ok_or(OpError::NoColony(planet))?;
         let owner = some_id(node, keys::OWNER, src);
         if owner.is_none() && !whole {
-            return Err(refuse("the planet has no owner".to_owned()));
+            return Err(refuse(Message::new("errors.reason.no_owner")));
         }
         let mut countries: Vec<u32> = owner.into_iter().collect();
         countries.extend(some_id(node, keys::CONTROLLER, src));
-        let entity = live(doc, SavedTable::Colony, colony)?
-            .ok_or_else(|| refuse(format!("colony #{colony} is not in the save")))?;
+        let entity = live(doc, SavedTable::Colony, colony)?.ok_or_else(|| {
+            refuse(Message::new("errors.reason.colony_missing").arg("colony", colony.to_string()))
+        })?;
         let (col, csrc) = (&entity.node, entity.src);
         let mut dead = vec![(SavedTable::Colony, colony, entity.anchor)];
         let mut found = |table: SavedTable, ids: &[u32]| -> Result<Vec<Found<'_>>, OpError> {
@@ -204,7 +207,7 @@ impl Teardown {
         for (id, army) in armies.iter().zip(found(SavedTable::Army, &armies)?) {
             if let Some(ship) = some_id(&army.node, keys::SHIP, army.src) {
                 if !whole {
-                    return Err(refuse("one of its armies is aboard a ship".to_owned()));
+                    return Err(refuse(Message::new("errors.reason.army_aboard")));
                 }
                 aboard.push((*id, ship));
             }
@@ -260,21 +263,18 @@ impl Teardown {
     }
 
     /// The pops, armies and ring that go, for the description.
-    pub(crate) fn what(&self) -> String {
+    pub(crate) fn what(&self, edit: Message) -> Message {
         let mut parts = Vec::new();
         if self.pops > 0 {
-            parts.push(plural(self.pops, "pop group"));
+            parts.push(Message::new("counts.pop_group").count(self.pops));
         }
         if !self.armies.is_empty() {
-            parts.push(plural_of(self.armies.len(), "army", "armies"));
+            parts.push(Message::new("counts.army").count(self.armies.len()));
         }
         if self.ring.is_some() {
-            parts.push("its orbital ring".to_owned());
+            parts.push(Message::new("counts.orbital_ring").count(1));
         }
-        match parts.is_empty() {
-            true => String::new(),
-            false => format!(", with {}", and_list(&parts)),
-        }
+        with_parts(edit, parts)
     }
 
     /// Write the removal; with `keep_planet`, the planet's own keys too, which a deletion

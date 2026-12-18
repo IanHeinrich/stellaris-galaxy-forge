@@ -3,7 +3,7 @@ import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { capabilityFor } from "../../../lib/entities";
-import { t } from "../../../lib/i18n";
+import { messageText, t } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import { copyLabel, cutHint, cutLabel, movingBodies, selectionLine } from "../../../lib/planetMove";
 import { useDetailsStore } from "../../../store/detailsStore";
@@ -195,7 +195,7 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
             <button
               type="button"
               disabled={availability.kind !== "ready"}
-              title={availability.kind === "refused" ? availability.reason : undefined}
+              title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
               onClick={() => cutSelection()}
             >
               {cutLabel(taken.map((id) => ({ name: nameOf(id), moon: bodyOf(id)?.moon === true })))}

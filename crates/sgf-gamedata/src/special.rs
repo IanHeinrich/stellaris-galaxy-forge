@@ -101,19 +101,20 @@ impl SpecialKind {
         }
     }
 
-    /// The name the app's chips and rows give the kind (`app/src/lib/special.ts`).
+    /// The message key of the name the app's chips and rows give the kind
+    /// (`app/src/lib/special.ts`).
     pub fn label(self) -> &'static str {
         match self {
-            Self::Leviathan => "Leviathan",
-            Self::Enclave => "Enclave",
-            Self::Marauder => "Marauder",
-            Self::HolyWorld => "Holy world",
-            Self::FallenEmpire => "Fallen empire",
-            Self::Landmark => "Landmark",
-            Self::Contingency => "Contingency hub",
-            Self::HorizonSignal => "Horizon Signal",
-            Self::Cutholoid => "Cutholoid",
-            Self::Unique => "Unique",
+            Self::Leviathan => "edits.special.leviathan.label",
+            Self::Enclave => "edits.special.enclave.label",
+            Self::Marauder => "edits.special.marauder.label",
+            Self::HolyWorld => "edits.special.holy_world.label",
+            Self::FallenEmpire => "edits.special.fallen_empire.label",
+            Self::Landmark => "edits.special.landmark.label",
+            Self::Contingency => "edits.special.contingency.label",
+            Self::HorizonSignal => "edits.special.horizon_signal.label",
+            Self::Cutholoid => "edits.special.cutholoid.label",
+            Self::Unique => "edits.special.unique.label",
         }
     }
 }

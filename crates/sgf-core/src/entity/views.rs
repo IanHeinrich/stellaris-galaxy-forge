@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::message::Message;
 use crate::projections::name::NameTemplate;
 
 /// An entity kind the address table knows how to reach.
@@ -82,11 +83,49 @@ impl EntityAddr {
     pub const fn new(kind: EntityKind, id: u32) -> Self {
         Self { kind, id }
     }
+
+    /// The kind and id, as an error names the entity: `planet 42`.
+    pub fn message(self) -> Message {
+        let key = match self.kind {
+            EntityKind::System => "core.entity.system",
+            EntityKind::Planet => "core.entity.planet",
+            EntityKind::Colony => "core.entity.colony",
+            EntityKind::Fleet => "core.entity.fleet",
+            EntityKind::Ship => "core.entity.ship",
+            EntityKind::Starbase => "core.entity.starbase",
+            EntityKind::Megastructure => "core.entity.megastructure",
+            EntityKind::Country => "core.entity.country",
+            EntityKind::PopGroup => "core.entity.pop_group",
+            EntityKind::Sector => "core.entity.sector",
+            EntityKind::Deposit => "core.entity.deposit",
+            EntityKind::Wormhole => "core.entity.wormhole",
+        };
+        Message::new(key).arg("id", self.id.to_string())
+    }
+
+    /// The kind and id, as an entity with no name is headed: `planet #42`.
+    pub(crate) fn heading(self) -> Message {
+        let key = match self.kind {
+            EntityKind::System => "core.entity_hash.system",
+            EntityKind::Planet => "core.entity_hash.planet",
+            EntityKind::Colony => "core.entity_hash.colony",
+            EntityKind::Fleet => "core.entity_hash.fleet",
+            EntityKind::Ship => "core.entity_hash.ship",
+            EntityKind::Starbase => "core.entity_hash.starbase",
+            EntityKind::Megastructure => "core.entity_hash.megastructure",
+            EntityKind::Country => "core.entity_hash.country",
+            EntityKind::PopGroup => "core.entity_hash.pop_group",
+            EntityKind::Sector => "core.entity_hash.sector",
+            EntityKind::Deposit => "core.entity_hash.deposit",
+            EntityKind::Wormhole => "core.entity_hash.wormhole",
+        };
+        Message::new(key).arg("id", self.id.to_string())
+    }
 }
 
 impl std::fmt::Display for EntityAddr {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} {}", self.kind, self.id)
+        self.message().fmt(f)
     }
 }
 
@@ -100,7 +139,7 @@ pub struct EntityView {
     /// The entity's `name=`, when it has one.
     pub name: Option<NameTemplate>,
     /// The no-game-data stand-in: the name's stand-in, or `planet #42`.
-    pub label: String,
+    pub label: Message,
     /// The entity statement in the ORIGINAL bytes; both ends equal for inserted text.
     pub span: [usize; 2],
     /// The statement has an overlay slot: an op rewrote it.
@@ -169,8 +208,9 @@ pub enum ScalarForm {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Fact {
-    pub label: String,
-    pub value: String,
+    pub label: Message,
+    /// What the save wrote, as [`Message::text`], or a word of the app's own.
+    pub value: Message,
     /// A `GFX_` key for the texture cache.
     pub icon: Option<String>,
     /// The entity this fact drills to.
@@ -183,7 +223,7 @@ pub struct Fact {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ContentsRow {
-    pub label: String,
+    pub label: Message,
     pub count: u32,
     /// A single child entity.
     pub link: Option<EntityAddr>,
@@ -220,7 +260,7 @@ pub struct PlanetPage {
     pub name: NameTemplate,
     pub name_key: String,
     /// The no-game-data stand-in, as [`EntityView::label`].
-    pub label: String,
+    pub label: Message,
     pub class: String,
     pub size: Option<u32>,
     /// `entity_name`: the model drawn in place of its class's own.

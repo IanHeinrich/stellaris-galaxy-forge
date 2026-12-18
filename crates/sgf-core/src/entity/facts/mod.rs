@@ -18,9 +18,10 @@ use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::entity::address;
 use crate::entity::views::{ContentsRow, EntityAddr, EntityKind, Fact};
+use crate::message::Message;
 use crate::overlay::Anchor;
 
-/// The curated rows of one entity's root level.
+/// The curated rows of one entity's root level, each labelled by a message key.
 #[derive(Debug, Default)]
 pub(crate) struct Sheet {
     pub overview: Vec<Fact>,
@@ -29,13 +30,24 @@ pub(crate) struct Sheet {
 
 impl Sheet {
     /// A row the save wrote as text; nothing is added for an empty value.
-    fn fact(&mut self, label: &str, value: &str, path: &[&str]) {
+    fn fact(&mut self, label: &'static str, value: &str, path: &[&str]) {
         if value.is_empty() {
             return;
         }
         self.overview.push(Fact {
-            label: label.to_owned(),
-            value: value.to_owned(),
+            label: Message::new(label),
+            value: Message::text(value),
+            icon: None,
+            link: None,
+            path: Some(owned(path)),
+        });
+    }
+
+    /// A row that says only that the entity has what `label` names.
+    fn has(&mut self, label: &'static str, path: &[&str]) {
+        self.overview.push(Fact {
+            label: Message::new(label),
+            value: Message::new("core.value.yes"),
             icon: None,
             link: None,
             path: Some(owned(path)),
@@ -43,13 +55,13 @@ impl Sheet {
     }
 
     /// A row naming another entity; the null id names nothing.
-    fn reference(&mut self, label: &str, kind: EntityKind, id: u32, path: &[&str]) {
+    fn reference(&mut self, label: &'static str, kind: EntityKind, id: u32, path: &[&str]) {
         if id == NULL_ID {
             return;
         }
         self.overview.push(Fact {
-            label: label.to_owned(),
-            value: id.to_string(),
+            label: Message::new(label),
+            value: Message::text(id.to_string()),
             icon: None,
             link: Some(EntityAddr::new(kind, id)),
             path: Some(owned(path)),
@@ -58,13 +70,19 @@ impl Sheet {
 
     /// A row whose value is a key of its own and whose link, when the save names one, is
     /// what that key is aimed at: a fleet's order and the planet it is surveying.
-    fn aimed(&mut self, label: &str, value: &str, target: Option<EntityAddr>, path: &[&str]) {
+    fn aimed(
+        &mut self,
+        label: &'static str,
+        value: &str,
+        target: Option<EntityAddr>,
+        path: &[&str],
+    ) {
         if value.is_empty() {
             return;
         }
         self.overview.push(Fact {
-            label: label.to_owned(),
-            value: value.to_owned(),
+            label: Message::new(label),
+            value: Message::text(value),
             icon: None,
             link: target,
             path: Some(owned(path)),
@@ -72,10 +90,10 @@ impl Sheet {
     }
 
     /// A row read from another entity's bytes, so it carries no path of its own.
-    fn borrowed(&mut self, label: &str, value: String) {
+    fn borrowed(&mut self, label: &'static str, value: String) {
         self.overview.push(Fact {
-            label: label.to_owned(),
-            value,
+            label: Message::new(label),
+            value: Message::text(value),
             icon: None,
             link: None,
             path: None,
@@ -84,10 +102,10 @@ impl Sheet {
 
     /// A row naming another entity, found through another entity's bytes, so it carries
     /// no path of its own.
-    fn borrowed_reference(&mut self, label: &str, kind: EntityKind, id: u32) {
+    fn borrowed_reference(&mut self, label: &'static str, kind: EntityKind, id: u32) {
         self.overview.push(Fact {
-            label: label.to_owned(),
-            value: id.to_string(),
+            label: Message::new(label),
+            value: Message::text(id.to_string()),
             icon: None,
             link: Some(EntityAddr::new(kind, id)),
             path: None,
@@ -96,12 +114,12 @@ impl Sheet {
 
     /// A Contents row for child entities a repeated key names (`planet=` appears once per
     /// body), which is no single node of this entity and so carries no path to badge.
-    fn entities(&mut self, label: &str, count: u32, of: EntityKind) {
+    fn entities(&mut self, label: &'static str, count: u32, of: EntityKind) {
         if count == 0 {
             return;
         }
         self.contents.push(ContentsRow {
-            label: label.to_owned(),
+            label: Message::new(label),
             count,
             link: None,
             path: None,
@@ -110,12 +128,12 @@ impl Sheet {
     }
 
     /// A Contents row drilling into a node list of this entity; an empty list is no row.
-    fn rows(&mut self, label: &str, count: u32, path: &[&str], of: Option<EntityKind>) {
+    fn rows(&mut self, label: &'static str, count: u32, path: &[&str], of: Option<EntityKind>) {
         if count == 0 {
             return;
         }
         self.contents.push(ContentsRow {
-            label: label.to_owned(),
+            label: Message::new(label),
             count,
             link: None,
             path: Some(owned(path)),

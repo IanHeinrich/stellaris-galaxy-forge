@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { showText } from "./i18n";
 import { ENGLISH_TAG } from "./i18n/catalogue";
-import { counted, formatWhen, listed, savedAgo, thousands } from "./text";
+import { formatWhen, listed, savedAgo, thousands } from "./text";
 
 const NOW = 1_800_000_000;
 
@@ -44,8 +44,6 @@ describe("in another language", () => {
 
   it("counts, groups, lists and dates in the language shown", () => {
     expect(thousands(1600)).toBe("1,600");
-    expect(counted(1, "planet")).toBe("1 planet");
-    expect(counted(0, "planet")).toBe("0 planets");
     expect(savedAgo(NOW - 60, NOW)).toBe("1 minute ago");
     expect(formatWhen(noonToday() - 86400)).toBe("yesterday");
 

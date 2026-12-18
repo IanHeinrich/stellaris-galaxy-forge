@@ -49,6 +49,7 @@ export class WaylinesLayer implements MapLayer {
   private details: ReadonlyMap<number, SystemDetails> = EMPTY_CONTEXT.details;
   private nodeName = EMPTY_CONTEXT.nodeName;
   private names = EMPTY_CONTEXT.names;
+  private levels = EMPTY_CONTEXT.starbaseLevels;
   private dragged: ReadonlyMap<number, MoveGhost> = NO_DRAG;
   private readonly badgeScale = { x: 1, y: 1 };
   private ringScale = 1;
@@ -68,7 +69,8 @@ export class WaylinesLayer implements MapLayer {
       ctx.waylines === this.waylines &&
       ctx.waystations === this.stations &&
       ctx.details === this.details &&
-      ctx.names === this.names;
+      ctx.names === this.names &&
+      ctx.starbaseLevels === this.levels;
     const restation = ctx.galaxy !== this.galaxy || ctx.waystations !== this.stations;
     this.galaxy = ctx.galaxy;
     this.systems = ctx.systems;
@@ -77,6 +79,7 @@ export class WaylinesLayer implements MapLayer {
     this.details = ctx.details;
     this.nodeName = ctx.nodeName;
     this.names = ctx.names;
+    this.levels = ctx.starbaseLevels;
     if (same) return;
     if (restation) this.build();
     this.place();
@@ -152,7 +155,7 @@ export class WaylinesLayer implements MapLayer {
   private levelOf(station: Waystation): string {
     const starbase = this.details.get(station.system)?.starbase;
     const level = starbase?.id === station.starbase ? starbase.level : "";
-    return starbaseName(isWaystationLevel(level) ? level : UNREAD_LEVEL, this.names);
+    return starbaseName(isWaystationLevel(level) ? level : UNREAD_LEVEL, this.levels, this.names);
   }
 
   private place(): void {

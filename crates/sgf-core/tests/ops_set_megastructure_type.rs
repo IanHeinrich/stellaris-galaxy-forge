@@ -297,7 +297,7 @@ fn refusals() {
                     from: MegastructureLeaves::default(),
                     to: MegastructureLeaves::default(),
                 },
-                "Megastructure 999 does not exist",
+                "megastructure 999 does not exist",
             ),
         ],
     );

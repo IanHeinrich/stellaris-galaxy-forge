@@ -11,10 +11,10 @@ use crate::cst;
 use crate::document::Document;
 use crate::format::scenario::header_counts::KEYS;
 use crate::format::scenario::index::{ENTITY_KEYS, HeaderStmt};
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Emitted, Op, OpError, ParseAt, Plan, Planned, Subject, blank_slot};
 use crate::overlay::Anchor;
-use crate::plural;
 use crate::session::Session;
 
 pub(super) fn set_field(
@@ -93,10 +93,12 @@ pub(super) fn set_fields(
     }
     let counts = seen.len() == KEYS.len() && KEYS.iter().all(|key| seen.contains(key));
     Ok(Planned {
-        description: if counts {
-            "Update empire counts".to_owned()
-        } else {
-            format!("Set {}", plural(entries.len(), "header key"))
+        description: match counts {
+            true => Message::new("ops.updated_empire_counts"),
+            false => Message::new("ops.set").arg(
+                "what",
+                Message::new("counts.header_key").count(entries.len()),
+            ),
         },
         inverse: Op::SetHeaderKeys { entries: previous },
     })
@@ -142,7 +144,9 @@ pub(super) fn set_list(
         insert(plan, key, raw, at, indent.clone(), eol);
     }
     Ok(Planned {
-        description: format!("Set {key} to {} values", values.len()),
+        description: Message::new("ops.set_header_list")
+            .arg("key", key)
+            .count(values.len()),
         inverse: Op::SetHeaderList {
             key: key.to_owned(),
             values: existing.into_iter().map(|held| held.field.value).collect(),
@@ -186,7 +190,9 @@ fn rewrite(
     let span = edit.entity()?.value_span();
     edit.splices.push((span.range(), raw.as_bytes().to_vec()));
     Ok(Planned {
-        description: format!("Set header {key} to {raw}"),
+        description: Message::new("ops.set_header")
+            .arg("key", key)
+            .arg("value", raw),
         inverse: was(key, Some(stmt.field.value.clone())),
     })
 }
@@ -208,7 +214,9 @@ fn insert(
     text.extend_from_slice(eol);
     plan.emit(Emitted::Header, at, text);
     Planned {
-        description: format!("Added header {key} = {raw}"),
+        description: Message::new("ops.added_header")
+            .arg("key", key)
+            .arg("value", raw),
         inverse: was(key, None),
     }
 }
@@ -216,7 +224,7 @@ fn insert(
 fn remove(plan: &mut Plan, s: &Session, key: &str, stmt: &HeaderStmt) -> Result<Planned, OpError> {
     plan.erase(&s.doc, Subject::Header(stmt.anchor), stmt.anchor)?;
     Ok(Planned {
-        description: format!("Removed header {key}"),
+        description: Message::new("ops.removed_header").arg("key", key),
         inverse: was(key, Some(stmt.field.value.clone())),
     })
 }
@@ -232,7 +240,7 @@ fn was(key: &str, value: Option<String>) -> Op {
 /// statements a scenario reads as an entity: `header set nebula 5` would otherwise leave
 /// a cloud of radius 0 at the galaxy's centre.
 fn check_key(key: &str, at: usize) -> Result<(), OpError> {
-    check_text("a header key", key, Form::Bare)?;
+    check_text("errors.what.header_key", key, Form::Bare)?;
     if ENTITY_KEYS.contains(&key) {
         return Err(refuse(
             at,

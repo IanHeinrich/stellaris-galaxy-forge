@@ -128,10 +128,12 @@ export function ChooserBody({
       <h1>{t(CHOOSER_TITLE)}</h1>
       {target !== null && (
         <p className="muted">
-          {fileName(target.file)}
           {target.line == null
-            ? ""
-            : t("overlays.editor_chooser.line", { line: String(target.line) })}
+            ? fileName(target.file)
+            : t("overlays.editor_chooser.file_at_line", {
+                file: fileName(target.file),
+                line: String(target.line),
+              })}
         </p>
       )}
       {choices.steam_replaces && <p className="warn">{t(STEAM_REPLACES)}</p>}

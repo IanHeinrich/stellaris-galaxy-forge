@@ -76,7 +76,7 @@ fn with_game_data_a_save_names_the_nebula_from_its_pool() {
     let name = placed(&result);
     assert!(pool.contains(&name), "{name} is not in the pool");
     assert!(
-        result.entry.description.contains(&name),
+        result.entry.description.to_string().contains(&name),
         "{}",
         result.entry.description
     );

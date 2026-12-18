@@ -165,7 +165,7 @@ fn a_system_flag_edit_sends_the_systems_back_with_their_flags() {
                 json!({ "type": kind, "holder": { "kind": "system", "system": system }, "name": "sgf_probe" })
             })
             .into();
-        json!({ "op": { "type": "Batch", "description": "probe", "ops": ops } })
+        json!({ "op": { "type": "Batch", "description": { "key": "ops.added", "args": { "what": "a probe" } }, "ops": ops } })
     };
     let has_probe = |result: &EditResult, system: u32| {
         let systems = serde_json::to_value(&result.delta.systems).unwrap();

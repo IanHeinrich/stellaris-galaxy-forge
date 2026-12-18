@@ -1,6 +1,7 @@
 //! What day-one's `distar.8000` rolled for the L-Cluster, read back from the save's global
 //! flags: `sgf_core::format::save::galaxy::lgate` names the flags and picks the outcome.
 
+use crate::message::Message;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -16,13 +17,13 @@ pub enum LGateOutcome {
 
 impl LGateOutcome {
     /// What the game calls the outcome.
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::GrayTempest => "Gray Tempest",
-            Self::LDrakes => "L-Drakes",
-            Self::DessanuConsonance => "Dessanu Consonance",
-            Self::Empty => "Empty cluster",
-        }
+    pub fn message(self) -> Message {
+        Message::new(match self {
+            Self::GrayTempest => "core.l_gate.gray_tempest",
+            Self::LDrakes => "core.l_gate.l_drakes",
+            Self::DessanuConsonance => "core.l_gate.dessanu_consonance",
+            Self::Empty => "core.l_gate.empty",
+        })
     }
 }
 

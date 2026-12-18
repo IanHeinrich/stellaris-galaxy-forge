@@ -85,7 +85,8 @@ fn the_join_changes_the_planet_first_unless_it_is_kept() {
         panic!("a batch");
     };
     assert_eq!(
-        description, "Added the Fx Orchid at planet #6 and made it a Pc Food Giant",
+        description.to_string(),
+        "Added the Fx Orchid at planet #6 and changed its class to Pc Food Giant",
         "the fixture names neither type nor class"
     );
     let [
@@ -224,6 +225,7 @@ fn the_fits_word_their_refusals_for_the_player() {
             .find(|fit: &MegastructureFit| fit.kind == kind)
             .unwrap_or_else(|| panic!("{kind}"))
             .refusal
+            .map(|refusal| refusal.to_string())
     };
     assert_eq!(
         refusal(&session, AddSpot::Body { body: 6 }, "fx_computer").as_deref(),
@@ -264,8 +266,8 @@ fn the_join_builds_the_orchids_batch_from_the_playset() {
         panic!("a batch");
     };
     assert_eq!(
-        description,
-        "Added the Yggdrasil Orchid Complex at planet #6 and made it a Yggdrasil Orchid",
+        description.to_string(),
+        "Added the Yggdrasil Orchid Complex at planet #6 and changed its class to Yggdrasil Orchid",
         "the type and the class as the playset names them"
     );
     assert_eq!(ops.len(), 2, "{ops:?}");

@@ -207,7 +207,7 @@ fn a_restored_habitats_orbital_goes_with_the_last_habitat() {
     let added = session.apply(spread(restored(4))).expect("a second");
     let second = added_id(&added);
     assert!(
-        !added.entry.description.contains("orbital"),
+        !added.entry.description.to_string().contains("orbital"),
         "{}",
         added.entry.description
     );
@@ -355,7 +355,11 @@ fn a_restored_habitat_has_its_orbital() {
     let result = snapshot_step(&mut session, "habitat_restored_with_orbital", restored(4));
     let id = added_id(&result);
     assert!(
-        result.entry.description.contains(", with orbital #"),
+        result
+            .entry
+            .description
+            .to_string()
+            .contains(", with orbital #"),
         "{}",
         result.entry.description
     );
@@ -559,7 +563,7 @@ planets=
     assert!(planet_text(&session, 4).contains("has_orbital=62808000"));
     let added = session.apply(restored(4)).expect("the habitat");
     assert!(
-        !added.entry.description.contains("orbital"),
+        !added.entry.description.to_string().contains("orbital"),
         "{}",
         added.entry.description
     );

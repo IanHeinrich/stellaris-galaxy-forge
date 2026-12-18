@@ -20,6 +20,7 @@ import { useInspectorStore } from "./inspectorStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { useMegastructureAddStore } from "./megastructureAdd";
 import { useSceneStore } from "./sceneStore";
+import { detail } from "../test/builders";
 
 const SYSTEM = 0;
 const adds = () => useMegastructureAddStore.getState();
@@ -128,7 +129,10 @@ describe("adding a megastructure from the system view", () => {
     expect(mockedIpc.addMegastructure).not.toHaveBeenCalled();
     expect(sessionError()).toBe(t(NOT_PLACED));
 
-    mockedIpc.getMegastructureFits.mockRejectedValueOnce({ kind: "op", message: "no such system" });
+    mockedIpc.getMegastructureFits.mockRejectedValueOnce({
+      kind: "op",
+      message: detail("no such system"),
+    });
     await opened({ kind: "body", body: 12, star: false });
     expect(adds().fitsError).toBe("no such system");
     await adds().loadFits(0);
@@ -171,7 +175,7 @@ describe("adding a megastructure from the system view", () => {
     await adds().add("think_tank_3");
     adds().open(SYSTEM, planet);
     expect(adds().keepMoonsOf).toBeNull();
-    moonsOf({ kind: "refused", reason: "a moon holds a colony" });
+    moonsOf({ kind: "refused", reason: detail("a moon holds a colony") });
     await adds().loadFits(0);
     await adds().add("think_tank_3");
 
@@ -238,7 +242,7 @@ describe("adding a megastructure from the system view", () => {
   });
 
   it("opens no page when the core refuses the add", async () => {
-    mockedIpc.addMegastructure.mockRejectedValue({ kind: "op", message: "a refusal" });
+    mockedIpc.addMegastructure.mockRejectedValue({ kind: "op", message: detail("a refusal") });
     await opened({ kind: "body", body: 12, star: false });
 
     expect(await adds().add("think_tank_3")).toBe(false);
@@ -281,7 +285,7 @@ describe("adding a habitat from the system view", () => {
   });
 
   it("selects nothing when the core refuses the habitat", async () => {
-    mockedIpc.addHabitat.mockRejectedValue({ kind: "op", message: "a refusal" });
+    mockedIpc.addHabitat.mockRejectedValue({ kind: "op", message: detail("a refusal") });
     adds().open(SYSTEM, { kind: "body", body: 3, star: false });
 
     expect(await adds().add("habitat_central_complex")).toBe(false);
@@ -393,7 +397,10 @@ describe("adding a whole ring world from the system view", () => {
     expect(mockedIpc.getRingWorldClearing.mock.calls).toEqual([[SYSTEM]]);
     expect(adds().clearing).toEqual(clearing);
 
-    mockedIpc.getRingWorldClearing.mockRejectedValue({ kind: "op", message: "no such system" });
+    mockedIpc.getRingWorldClearing.mockRejectedValue({
+      kind: "op",
+      message: detail("no such system"),
+    });
     adds().open(SYSTEM, star);
     expect(adds().clearing).toBeNull();
     await adds().loadClearing();
@@ -401,7 +408,7 @@ describe("adding a whole ring world from the system view", () => {
   });
 
   it("remembers nothing when the core refuses the ring", async () => {
-    mockedIpc.addRingWorld.mockRejectedValue({ kind: "op", message: "a refusal" });
+    mockedIpc.addRingWorld.mockRejectedValue({ kind: "op", message: detail("a refusal") });
     adds().open(SYSTEM, star);
 
     expect(await adds().addRing("ring_world_2_intermediate")).toBe(false);
@@ -450,7 +457,9 @@ describe("adding a ruin to a scenario system", () => {
               kind: "dyson_sphere_ruined",
               variant: "dyson_sphere_ruined",
               place: STAR,
-              refusal: "Ruined Dyson Sphere goes on the star. Right-click the star to add it.",
+              refusal: detail(
+                "Ruined Dyson Sphere goes on the star. Right-click the star to add it.",
+              ),
               host_moons: { kind: "kept" },
               with_orbital: false,
             },

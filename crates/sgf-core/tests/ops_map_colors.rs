@@ -150,9 +150,9 @@ fn map_colours_are_refused_without_a_4_5_colours_list_or_where_nothing_would_cha
             matches!(
                 error,
                 OpError::EmptyText {
-                    what: "a colour name"
+                    what: "errors.what.colour_name"
                 } | OpError::InvalidText {
-                    what: "a colour name",
+                    what: "errors.what.colour_name",
                     ..
                 }
             ),

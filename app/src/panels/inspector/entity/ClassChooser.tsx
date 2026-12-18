@@ -213,7 +213,7 @@ export function ClassRow({
   const value = classValue(spawn, names, read.summary.moon, listed?.members.length ?? null);
   return (
     <>
-      <HintedRow label={t("entity.common.class")} hint={classHint(spawn, listed, read)}>
+      <HintedRow label={t("core.field.class")} hint={classHint(spawn, listed, read)}>
         <StateValue value={value} />
       </HintedRow>
       {list?.kind === "stars" && <StarClassList list={list} pick={pick} />}

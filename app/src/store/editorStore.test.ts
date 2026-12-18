@@ -14,6 +14,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { OPEN_RESULT, SYSTEMS, editResult, withLaneLength } from "./fixture";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
+import { detail } from "../test/builders";
 
 beforeEach(openFixtureSave);
 
@@ -177,7 +178,7 @@ describe("lane selection", () => {
 
   it("deleteSelection keeps the lane selected when the op is refused", async () => {
     editor().selectLane({ a: 0, b: 1 });
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: "refused" });
+    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("refused") });
 
     await editor().deleteSelection();
 

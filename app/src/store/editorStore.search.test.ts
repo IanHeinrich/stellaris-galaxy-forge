@@ -7,6 +7,7 @@ import * as ipc from "../api/ipc";
 import type { SearchResult } from "../generated/SearchResult";
 import { editor, openFixtureSave } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
+import { detail } from "../test/builders";
 
 const search = vi.mocked(ipc.search);
 
@@ -60,7 +61,7 @@ describe("search rings", () => {
   it("a failed search drops the rings and rejects", async () => {
     search.mockResolvedValueOnce(result([0]));
     await editor().runSearch("gaia", 20);
-    search.mockRejectedValueOnce({ kind: "no_session", message: "no save open" });
+    search.mockRejectedValueOnce({ kind: "no_session", message: detail("no save open") });
 
     await expect(editor().runSearch("gaia world", 20)).rejects.toMatchObject({
       kind: "no_session",

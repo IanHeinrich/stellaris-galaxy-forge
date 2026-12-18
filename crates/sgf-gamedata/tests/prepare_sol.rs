@@ -167,7 +167,10 @@ fn une_seat_makes_the_one_sol_the_sol_seat_and_keeps_its_initializer() {
     };
     assert_eq!(ops.len(), 1);
     let result = session.apply(op).expect("apply UNE seat");
-    assert_eq!(result.entry.description, "Prepared 1 system for a new game");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Prepared 1 system for a new game"
+    );
     assert_eq!(initializer_of(&session, SOL), "sol_system_initializer");
     assert_eq!(seat_of(&session, SOL), Some(sol_seat(false)));
     assert_eq!(

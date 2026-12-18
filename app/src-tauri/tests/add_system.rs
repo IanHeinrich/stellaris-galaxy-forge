@@ -64,7 +64,11 @@ fn adding_a_system_needs_game_data_and_a_save() {
     );
     open(&w, SAMPLE);
     let refused = invoke::<EditResult>(&w, "add_random_system", args).expect_err("no game data");
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 }
 
 #[test]
@@ -106,7 +110,7 @@ fn add_reroll_rename_delete_and_undo() {
     );
     assert!(system.lanes.is_empty(), "a new system has no lanes");
     assert!(
-        result.entry.description.starts_with("Added "),
+        result.entry.description.to_string().starts_with("Added "),
         "{}",
         result.entry.description
     );
@@ -212,7 +216,11 @@ fn deleting_added_systems_in_bulk_skips_the_files_own_and_undoes_in_one_step() {
     assert_eq!(deleted.delta.removed, [third, fourth]);
     assert_eq!(deleted.history.undo.len(), 5, "four adds and one delete");
     assert!(
-        deleted.entry.description.starts_with("Removed 2 systems"),
+        deleted
+            .entry
+            .description
+            .to_string()
+            .starts_with("Removed 2 systems"),
         "{}",
         deleted.entry.description
     );
@@ -337,7 +345,7 @@ fn a_scenario_takes_special_systems_and_clusters_as_statements() {
     });
     let cluster: EditResult = invoke(&w, "add_special_cluster", args).expect("the cluster");
     assert_eq!(
-        cluster.entry.description,
+        cluster.entry.description.to_string(),
         "Added the Junk Ratlings: 3 systems and 3 lanes"
     );
     let mut added: Vec<&str> = cluster
@@ -608,7 +616,7 @@ fn adding_systems_together_names_them_apart_and_undoes_in_one_step() {
             [new(0), new(1)],
             [{ "kind": "held", "system": near }, new(0)],
         ],
-        "description": "Added 3 systems",
+        "description": { "key": "ops.added_systems", "args": { "n": 3 } },
     });
 
     let result: EditResult =
@@ -622,7 +630,7 @@ fn adding_systems_together_names_them_apart_and_undoes_in_one_step() {
     names.sort_unstable();
     names.dedup();
     assert_eq!(names.len(), 3, "no two share a name");
-    assert_eq!(result.entry.description, "Added 3 systems");
+    assert_eq!(result.entry.description.to_string(), "Added 3 systems");
     assert_eq!(result.history.undo.len(), 1, "one step");
 
     let first = systems.iter().min_by_key(|s| s.id).expect("a system").id;
@@ -649,7 +657,7 @@ fn adding_systems_together_needs_a_save_and_game_data() {
         "seed": 1,
         "systems": [{ "x": 0.0, "y": 0.0, "star_class": "sc_g" }],
         "lanes": [],
-        "description": "Added a system",
+        "description": { "key": "ops.added_systems", "args": { "n": 1 } },
     });
     let refused =
         invoke::<EditResult>(&w, "add_random_systems", args.clone()).expect_err("no game data");
@@ -657,7 +665,11 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     open(&w, SAMPLE);
     let refused =
         invoke::<EditResult>(&w, "add_random_systems", args.clone()).expect_err("no game data");
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 
     let Some((w, _)) = with_game_data(SAMPLE) else {
         return;
@@ -668,6 +680,6 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
     assert_eq!(
         refused.message,
-        "adding systems is not supported for a scenario document"
+        "not supported for a scenario document: adding systems"
     );
 }

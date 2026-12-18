@@ -254,11 +254,16 @@ fn apply_takes_several_files_in_order_and_a_batch_as_one_edit() {
 
     let batch = json!({
         "type": "Batch",
-        "description": "Added two systems",
+        "description": { "key": "ops.added", "args": { "what": "two systems" } },
         "ops": [add_system_op(MURA), add_system_op(&tau_ceti)],
     });
-    let (text, _) = applied(SAMPLE_4_5, &[batch]);
+    let (text, _) = applied(SAMPLE_4_5, std::slice::from_ref(&batch));
     assert!(text.starts_with("Added two systems\n"), "{text}");
+
+    let mut worded = batch;
+    worded["description"] = json!("My two systems");
+    let (text, _) = applied(SAMPLE_4_5, &[worded]);
+    assert!(text.starts_with("My two systems\n"), "{text}");
 }
 
 #[test]
@@ -302,7 +307,7 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         (
             SAMPLE,
             json!({ "type": "RenameNebula", "index": 0, "name": "" }),
-            "a name may not be empty",
+            "empty text for: a name",
         ),
         (
             SAMPLE_4_5,
@@ -312,7 +317,7 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         (
             SAMPLE_4_5,
             json!({ "type": "RenameBody", "body": 140, "name": { "Literal": "" } }),
-            "a name may not be empty",
+            "empty text for: a name",
         ),
         (
             concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/3.4.sav"),
@@ -322,7 +327,7 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         (
             SCENARIO,
             json!({ "type": "RemoveColony", "body": 1 }),
-            "is not supported for a scenario document",
+            "not supported for a scenario document: RemoveColony",
         ),
     ];
     for (doc, op, message) in cases {
@@ -396,7 +401,7 @@ fn apply_writes_and_reports_nothing_when_a_later_file_or_a_batch_member_is_refus
     let never = dir.path().join("never.sav");
     let batch = edit(&json!({
         "type": "Batch",
-        "description": "Moved a system and cut a lane",
+        "description": { "key": "ops.moved", "args": { "what": "a system and cut a lane" } },
         "ops": [good(0), bad],
     }));
     let out = sgf(&[

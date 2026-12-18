@@ -6,6 +6,7 @@ use ts_rs::TS;
 
 use crate::format::save::system_spec::SystemSpec;
 use crate::format::scenario::{FeLinkFlags, FeZone};
+use crate::message::Message;
 use crate::ops::OpError;
 use crate::ops::payload::*;
 use crate::projections::galaxy::{LGateOutcome, SpawnScript};
@@ -900,7 +901,7 @@ pub enum Op {
     /// statement taken out comes back where it stood and every id read from its place with it.
     #[ts(skip)]
     RestoreEntities {
-        description: String,
+        description: Message,
         entities: Vec<SavedEntity>,
     },
     /// A new planet, or a moon of the planet `spec.moon_of` names, in save system `system`,
@@ -1422,7 +1423,7 @@ pub enum Op {
     /// Several ops as one edit and one undo step, applied in order; a refused member
     /// leaves the document as it was before the first. Not nested.
     Batch {
-        description: String,
+        description: Message,
         ops: Vec<Op>,
     },
 }
@@ -1620,7 +1621,7 @@ impl Op {
             Ok(())
         } else {
             Err(OpError::Unsupported {
-                op: self.name(),
+                op: Message::text(self.name()),
                 kind,
             })
         }

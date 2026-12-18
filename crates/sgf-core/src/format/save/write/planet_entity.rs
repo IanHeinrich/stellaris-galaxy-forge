@@ -9,6 +9,7 @@ use crate::emit::system::ENTITY_NAME_FLAG;
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet, set_flag};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, Op, OpError, Plan, Planned, StarEdit};
 use crate::projections::read;
@@ -21,29 +22,32 @@ pub(crate) fn plan_set(
     entity: Option<&str>,
 ) -> Result<Planned, OpError> {
     if let Some(entity) = entity {
-        check_text("a planet model", entity, Form::Bare)?;
+        check_text("errors.what.planet_model", entity, Form::Bare)?;
     }
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Model)?;
     let held = read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned);
     if held.as_deref() == entity {
-        let state = match entity {
-            Some(entity) => format!("already has the model {entity}"),
-            None => "has no model of its own".to_owned(),
+        let unchanged = match entity {
+            Some(entity) => Message::new("errors.unchanged.planet_model").arg("model", entity),
+            None => Message::new("errors.unchanged.no_planet_model"),
         };
-        return Err(OpError::unchanged(named_entity(&node, src, id), state));
+        return Err(OpError::unchanged(
+            unchanged.arg("body", named_entity(&node, src, id)),
+        ));
     }
 
     let named = named_planet(s, id)?;
     let edit = plan.edit_planet(&s.doc, id, system)?;
     write_entity_name(edit, entity)?;
     let description = match entity {
-        Some(entity) => format!("Gave {named} the model {entity}"),
+        Some(entity) => Message::new("ops.gave_model").arg("model", entity),
         None => {
             set_flag(edit, ENTITY_NAME_FLAG, false)?;
             let old = held.as_deref().unwrap_or_default();
-            format!("Took the model {old} off {named}")
+            Message::new("ops.took_model_off").arg("model", old)
         }
-    };
+    }
+    .arg("body", named);
     Ok(Planned {
         description,
         inverse: Op::SetBodyModel {

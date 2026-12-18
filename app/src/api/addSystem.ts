@@ -3,6 +3,7 @@
  * Command and argument names match `app/src-tauri/src/commands/add_system.rs`.
  */
 import { invoke } from "@tauri-apps/api/core";
+import type { MessageRef } from "../generated/MessageRef";
 import type { AddSystemPicks } from "../generated/AddSystemPicks";
 import type { Arrangement } from "../generated/Arrangement";
 import type { EditResult } from "../generated/EditResult";
@@ -30,7 +31,7 @@ export interface RandomSystems {
   seed: number;
   systems: SystemAsk[];
   lanes: Array<[LaneEnd, LaneEnd]>;
-  description: string;
+  description: MessageRef;
 }
 
 /**

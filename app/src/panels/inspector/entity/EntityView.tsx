@@ -5,6 +5,7 @@ import type { EntityView as EntityViewData } from "../../../generated/EntityView
 import type { Fact } from "../../../generated/Fact";
 import { capabilityFor, iconKeys, kindWords } from "../../../lib/entities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
+import { messageText } from "../../../lib/i18n";
 import { entityAddr, useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
 import { DataTab } from "./DataTab";
@@ -40,18 +41,19 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
   const opener = useOpenEntity();
   const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
+  const value = messageText(fact.value);
   return (
-    <PropertyRow label={fact.label}>
+    <PropertyRow label={messageText(fact.label)}>
       {fact.icon !== null && <Icon className="gi" keys={iconKeys(fact.icon)} glyph="" />}
       {link === null ? (
-        fact.value
+        value
       ) : (
         <DrillLink
           requires={capabilityFor(link.kind)}
           title={t(ENTITY_MESSAGES.open[link.kind], { id: String(link.id) })}
-          onOpen={() => opener.open(link, fact.value)}
+          onOpen={() => opener.open(link, value)}
         >
-          {fact.value}
+          {value}
         </DrillLink>
       )}
       {changed && <ChangedBadge />}
@@ -73,7 +75,7 @@ function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly st
     <Properties>
       {shown.map((fact, i) => (
         <FactRow
-          key={`${fact.label}-${i}`}
+          key={`${fact.label.key}-${i}`}
           fact={fact}
           changed={fact.path !== null && changed.has(fact.path.join("/"))}
         />
@@ -83,11 +85,13 @@ function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly st
 }
 
 function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) {
+  useT();
+  const label = messageText(row.label);
   const open = useInspectorStore((s) => s.open);
   const opener = useOpenEntity();
   const body = (
     <>
-      <span className="l1">{row.label}</span>
+      <span className="l1">{label}</span>
       <span className="muted">{row.count}</span>
     </>
   );
@@ -98,7 +102,7 @@ function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) 
       <DrillRow
         className="ins-drow"
         requires={capabilityFor(link.kind)}
-        onOpen={() => opener.open(link, row.label)}
+        onOpen={() => opener.open(link, label)}
       >
         {body}
       </DrillRow>
@@ -109,9 +113,7 @@ function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) 
       <DrillRow
         className="ins-drow"
         requires={row.of === null ? undefined : capabilityFor(row.of)}
-        onOpen={() =>
-          open({ ref: { kind: "nodelist", parent: addr, path, of: row.of }, label: row.label })
-        }
+        onOpen={() => open({ ref: { kind: "nodelist", parent: addr, path, of: row.of }, label })}
       >
         {body}
       </DrillRow>
@@ -128,7 +130,7 @@ function Contents({ view }: { view: EntityViewData }) {
   return (
     <>
       {view.contents.map((row, i) => (
-        <ContentsRowView key={`${row.label}-${i}`} row={row} addr={view.addr} />
+        <ContentsRowView key={`${row.label.key}-${i}`} row={row} addr={view.addr} />
       ))}
     </>
   );

@@ -282,7 +282,7 @@ fn alpha_centauris_shape_is_written_as_the_game_wrote_alpha_centauri() {
         },
     };
     let op = session
-        .save("adding a system")
+        .save("errors.doing.add_system")
         .expect("a save")
         .add_systems_op(vec![system], &[], true, None)
         .expect("the op");
@@ -484,26 +484,30 @@ fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
         (|s| s.planets[0].moons[0].moons[0] = a_star(), parent),
         (
             |s| s.planets[0].moons[0].moons[0].moons = vec![a_moon()],
-            |e| matches!(e, OpError::MoonsNotAllowed("a moon")),
+            |e| matches!(e, OpError::MoonsNotAllowed("errors.what.moon")),
         ),
         (
             |s| s.planets[0].moons[1].kind = BodyKind::Asteroid,
-            |e| matches!(e, OpError::MoonsNotAllowed("an asteroid")),
+            |e| matches!(e, OpError::MoonsNotAllowed("errors.what.asteroid")),
         ),
         (
             |s| s.planets[0].moons[0].moons[0].ring = true,
-            |e| matches!(e, OpError::RingNotAllowed("a moon")),
+            |e| matches!(e, OpError::RingNotAllowed("errors.what.moon")),
         ),
         (
             |s| s.star.name = Some("NAME_Star".to_owned()),
-            |e| {
-                e.to_string()
-                    == "the star's body, which takes the star's name, cannot have a fixed name"
-            },
+            |e| matches!(e, OpError::FixedStarName),
         ),
         (
             |s| s.star_name = PrimaryName::Fixed(String::new()),
-            |e| matches!(e, OpError::EmptyText { what: "a name" }),
+            |e| {
+                matches!(
+                    e,
+                    OpError::EmptyText {
+                        what: "errors.what.name"
+                    }
+                )
+            },
         ),
     ];
     for (edit, expected) in cases {

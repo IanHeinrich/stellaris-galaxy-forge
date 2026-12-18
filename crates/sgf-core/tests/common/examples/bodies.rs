@@ -217,7 +217,8 @@ pub(super) fn examples() -> Vec<Example> {
             rings: None,
         }),
         Example::save_4_5(Op::RestoreEntities {
-            description: "Left queue 0 with no owner".to_owned(),
+            description: sgf_core::message::Message::new("ops.restored")
+                .arg("what", "construction queue 0"),
             entities: vec![SavedEntity {
                 table: SavedTable::ConstructionQueue,
                 id: 0,
@@ -236,7 +237,9 @@ pub(super) fn examples() -> Vec<Example> {
             }],
         })
         .and_scenario(Op::RestoreEntities {
-            description: "Took the modifier off system 11".to_owned(),
+            description: sgf_core::message::Message::new("ops.removed_modifier")
+                .arg("modifier", "pulsar_radiation")
+                .arg("body", "system #11"),
             entities: vec![SavedEntity {
                 table: SavedTable::System,
                 id: PLACING_SYSTEM,
@@ -367,7 +370,8 @@ pub(super) fn examples() -> Vec<Example> {
         }),
         Example::each(
             Op::Batch {
-                description: "Moved system 0 and cut its lane to 752".to_owned(),
+                description: sgf_core::message::Message::new("ops.moved")
+                    .arg("what", "system 0 and cut its lane to 752"),
                 ops: vec![
                     Op::MoveSystem {
                         system: 0,
@@ -378,7 +382,8 @@ pub(super) fn examples() -> Vec<Example> {
                 ],
             },
             Op::Batch {
-                description: "Moved system 0 and cut its lane to 5".to_owned(),
+                description: sgf_core::message::Message::new("ops.moved")
+                    .arg("what", "system 0 and cut its lane to 5"),
                 ops: vec![
                     Op::MoveSystem {
                         system: 0,

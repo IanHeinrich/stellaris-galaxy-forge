@@ -2,9 +2,9 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { shortcutLabel } from "../../lib/keys";
 import { deleteSelected, redo, selectAll, undo } from "../../store/commands";
 import { canDelete, nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
+import { useT } from "../../store/languageStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useT } from "../../store/languageStore";
 import "./chrome.css";
 import { Menu, MenuItem } from "./Menu";
 

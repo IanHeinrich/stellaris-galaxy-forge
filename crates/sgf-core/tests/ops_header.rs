@@ -98,7 +98,7 @@ fn the_rebuilt_header_reads_back_what_the_op_wrote() {
         .apply(set("name", Some("\"Renamed Scenario\"")))
         .expect("rename the scenario");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set header name to \"Renamed Scenario\""
     );
     assert_eq!(session.title(), "Renamed Scenario");

@@ -22,9 +22,11 @@ use crate::format::save::write::shared::{check_culture, row_culture, tie, unname
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
-use crate::ops::rules::{Form, check_text, named, named_as};
+use crate::message::Message;
+use crate::ops::rules::{BodyWord, Form, check_text, named, named_as, with_parts};
 use crate::ops::{
-    HabitatOrbital, HabitatPlacement, NewHabitat, Op, OpError, ParseAt, Plan, Planned, Subject,
+    AddedKind, HabitatOrbital, HabitatPlacement, NewHabitat, Op, OpError, ParseAt, Plan, Planned,
+    RefusedStructure, Subject,
 };
 use crate::projections::geometry::{Body, angle_about, normalised};
 use crate::projections::name::{NameTemplate, format};
@@ -53,7 +55,7 @@ pub(crate) fn plan_add(
     let (node, src) = planet_entity(&s.doc, body)?;
     let system = planet_system(&node, src, body)?;
     let stored = frame(s, system)?;
-    let host = spawned_planet::host(s, &stored, system, body, HABITAT)?;
+    let host = spawned_planet::host(s, &stored, system, body, &RefusedStructure::Habitat)?;
     let orbital = match &habitat.orbital {
         Some(orbital) if takes_orbital(&node, src) => Some(orbital),
         _ => None,
@@ -99,19 +101,17 @@ pub(crate) fn plan_add(
     }
 
     let kind = if body_is_star(s, &stored, body)? {
-        "star"
+        BodyWord::Star
     } else {
-        "planet"
+        BodyWord::Planet
     };
-    let with = orbital
-        .map(|orbital| format!(", with orbital #{orbital}"))
-        .unwrap_or_default();
-    let description = format!(
-        "Added {} round {} in {}{with}",
-        named_as("habitat", &name, id),
-        named_as(kind, &read::name(&node, src), body),
-        named(&s.graph, system)
-    );
+    let added = Message::new("ops.added_planet_round")
+        .arg("planet", named_as(BodyWord::Habitat, &name, id))
+        .arg("body", named_as(kind, &read::name(&node, src), body))
+        .arg("system", named(&s.graph, system));
+    let with =
+        orbital.map(|orbital| Message::new("ops.orbital").arg("orbital", format!("#{orbital}")));
+    let description = with_parts(added, with.into_iter().collect());
     grow_past(
         plan,
         s,
@@ -126,16 +126,16 @@ pub(crate) fn plan_add(
 fn check(habitat: &NewHabitat) -> Result<(), OpError> {
     spawned_planet::check(&habitat.planet, Form::Bare)?;
     if let Some(variable) = &habitat.system_name {
-        check_text("a name variable", variable, Form::Bare)?;
+        check_text("errors.what.name_variable", variable, Form::Bare)?;
     }
     if let Some(orbital) = &habitat.orbital {
-        check_text("a megastructure type", &orbital.kind, Form::Bare)?;
+        check_text("errors.what.megastructure_type", &orbital.kind, Form::Bare)?;
         check_culture(orbital.culture.as_deref())?;
         if let Some(name) = &orbital.name {
-            check_text("a name key", name, Form::Bare)?;
+            check_text("errors.what.name_key", name, Form::Bare)?;
         }
         if let Some(variable) = &orbital.system_name {
-            check_text("a name variable", variable, Form::Bare)?;
+            check_text("errors.what.name_variable", variable, Form::Bare)?;
         }
     }
     Ok(())
@@ -323,7 +323,7 @@ pub(crate) fn untie(
 /// The orbital row `orbital`, as [`Op::AddHabitat`] would write it back.
 pub(crate) fn orbital_back(s: &Session, orbital: &Tied) -> Result<HabitatOrbital, OpError> {
     let found = row(&s.doc, MEGASTRUCTURES, orbital.id)?.ok_or(OpError::NotAdded {
-        kind: EntityKind::Megastructure,
+        kind: AddedKind::Megastructure,
         id: orbital.id,
     })?;
     let name = found

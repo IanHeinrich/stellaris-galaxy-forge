@@ -25,8 +25,11 @@ use crate::format::save::write::planet_entry::{
 use crate::format::save::write::remove_planet::check_segment_stays;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
+use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::named;
+use crate::ops::rules::{BodyWord, with_parts};
 use crate::ops::{Op, OpError, Plan, Planned, StarEdit};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
@@ -161,28 +164,32 @@ pub(crate) fn plan_move(
         .map(|b| crate::projections::geometry::reach(&after, b))
         .fold(0.0, f64::max);
 
-    let carrying = and_its_moons(moons.len());
-    let stationed = match (stations.len(), moons.is_empty()) {
-        (0, _) => String::new(),
-        (1, true) => " and its station".to_owned(),
-        (1, false) => ", with a station,".to_owned(),
-        (n, _) => format!(", with {n} stations,"),
+    let (label, moved) = match moon {
+        true => (BodyWord::Moon, Message::new("ops.moved_moon_to_system")),
+        false => (BodyWord::Planet, Message::new("ops.moved_planet_to_system")),
     };
-    let line = match carried.is_empty() {
-        true => "",
-        false => " with its orbit line",
+    let subject = and_its_moons(named_planet_as(&s.doc, label, planet)?.into(), moons.len());
+    let (subject, counted_stations): (MessageArg, _) = match (stations.len(), moons.is_empty()) {
+        (0, _) => (subject, None),
+        (1, true) => {
+            let both = Message::new("ops.and_its_station").arg("subject", subject);
+            (both.into(), None)
+        }
+        (n, _) => (subject, Some(Message::new("counts.station").count(n))),
     };
-    let (label, becomes) = if moon {
-        ("moon", " as a planet")
-    } else {
-        ("planet", "")
+    let subject: MessageArg = match carried.is_empty() {
+        true => subject,
+        false => Message::new("ops.subject_with_orbit_line")
+            .arg("subject", subject)
+            .into(),
     };
-    let description = format!(
-        "Moved {}{carrying}{stationed}{line} from {} to {}{becomes}, at orbit {}",
-        named_planet_as(&s.doc, label, planet)?,
-        named(&s.graph, from),
-        named(&s.graph, to),
-        coord(orbit)
+    let description = with_parts(
+        moved
+            .arg("planet", subject)
+            .arg("from", named(&s.graph, from))
+            .arg("to", named(&s.graph, to))
+            .arg("orbit", coord(orbit)),
+        counted_stations.into_iter().collect(),
     );
     let radius = drawn_radius(body.at, (0.0, 0.0), Some(body.orbit));
     let was = OrbitPlacement {
@@ -214,7 +221,7 @@ pub(crate) fn targets(s: &Session, planets: &[u32]) -> PlanetMoveTargets {
             }
             Err(error) => refused.push(PlanetRefusal {
                 planet,
-                reason: error.to_string(),
+                reason: error.message(),
             }),
         }
     }
@@ -293,7 +300,9 @@ pub(crate) fn move_op(
         return Ok(ops.remove(0));
     }
     Ok(Op::Batch {
-        description: format!("Moved {} planets to {}", ops.len(), named(&s.graph, to)),
+        description: Message::new("ops.moved_planets")
+            .count(ops.len())
+            .arg("system", named(&s.graph, to)),
         ops,
     })
 }
@@ -317,7 +326,7 @@ pub(crate) fn check(
             warnings: warnings(s, planets, to),
         },
         Err(e) => PlanetMoveCheck {
-            refusal: Some(e.to_string()),
+            refusal: Some(e.message()),
             warnings: Vec::new(),
         },
     }

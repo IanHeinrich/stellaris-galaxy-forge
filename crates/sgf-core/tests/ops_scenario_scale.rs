@@ -161,7 +161,7 @@ fn paint_and_undo(session: &mut Session, label: &str, origin: (f64, f64)) {
     let painted = session.apply(op).expect("paint");
     let apply_time = start.elapsed();
     assert_eq!(
-        painted.entry.description,
+        painted.entry.description.to_string(),
         "Painted 300 systems and 565 lanes"
     );
     assert_eq!(session.graph().systems.len(), systems_before + 300);
@@ -181,7 +181,10 @@ fn delete_all_and_undo(session: &mut Session) {
     ids.sort_unstable();
     let count = ids.len();
     let op = Op::Batch {
-        description: format!("Deleted {count} systems"),
+        description: sgf_core::message::Message::new("ops.deleted").arg(
+            "what",
+            sgf_core::message::Message::new("counts.system").count(count),
+        ),
         ops: vec![Op::RemoveSystems { systems: ids }],
     };
     println!("delete all: op JSON {} B", to_json(&op).len());

@@ -15,6 +15,7 @@ use ts_rs::TS;
 use crate::format::scenario::index::{self, ScenarioIndex};
 use crate::format::scenario::is_painted;
 use crate::format::scenario::summary::ScenarioSummary;
+use crate::message::Message;
 
 /// The layer name the install's own files are listed under, as `Layout` names it.
 const VANILLA: &str = "vanilla";
@@ -69,7 +70,7 @@ pub struct ScenarioListing {
     #[ts(type = "number")]
     pub size: u64,
     /// Why the file could not be read as a scenario; it is still listed.
-    pub error: Option<String>,
+    pub error: Option<Message>,
     /// The header's setup values; all empty when the file could not be read.
     pub summary: ScenarioSummary,
     /// Written for Paint a Galaxy.
@@ -82,7 +83,7 @@ pub struct ScenarioListing {
 #[ts(export)]
 pub struct ScenarioListings {
     pub scenarios: Vec<ScenarioListing>,
-    pub diagnostics: Vec<String>,
+    pub diagnostics: Vec<Message>,
 }
 
 /// Every static galaxy scenario `*.txt` under each of `roots`, roots in the order given
@@ -181,13 +182,13 @@ struct Read {
     systems: u32,
     summary: ScenarioSummary,
     painted: bool,
-    error: Option<String>,
+    error: Option<Message>,
 }
 
 /// The scenario's name, system count, summary and dialect, or the file stem and the
 /// reason it has none of them; `None` for a file that is not a static galaxy scenario.
 fn read(path: &Path, stem: &str) -> Option<Read> {
-    let unread = |e: String| {
+    let unread = |e: Message| {
         Some(Read {
             name: stem.to_owned(),
             systems: 0,
@@ -198,7 +199,7 @@ fn read(path: &Path, stem: &str) -> Option<Read> {
     };
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
-        Err(e) => return unread(e.to_string()),
+        Err(e) => return unread(Message::text(e.to_string())),
     };
     match ScenarioIndex::build(&bytes) {
         Ok(index) => {
@@ -215,7 +216,7 @@ fn read(path: &Path, stem: &str) -> Option<Read> {
             })
         }
         Err(index::Error::Dynamic | index::Error::NotAScenario) => None,
-        Err(e) => unread(e.to_string()),
+        Err(e) => unread(e.message()),
     }
 }
 

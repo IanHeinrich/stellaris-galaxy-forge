@@ -314,7 +314,7 @@ fn gigas_larger_rings_are_added_whole() {
         };
         assert_eq!(row.kind, format!("ring_world_{size}_ruined"));
         assert_eq!(
-            added::ring_world(gd, &site, &[Damaged; 4], culture, &[]),
+            added::ring_world(gd, &site, &[Damaged; 4], culture, &[]).map_err(|e| e.to_string()),
             Err(format!(
                 "the game's set_ruined_megastructure leaves its {frame} row as it is"
             ))
@@ -461,7 +461,7 @@ fn gigas_equatorial_shipyard_is_added_with_its_ring() {
         panic!("{:?}", planned.op);
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added the Equatorial Shipyard at planet #6, removing its 3 moons"
     );
     let [

@@ -12,6 +12,7 @@ use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::write::planet_entry::PlanetEntry;
 use crate::keys::{self, GAME_STARTED};
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, check_value};
 use crate::ops::{Edit, FlagHolder, Op, OpError, ParseAt, Plan, Planned};
 use crate::overlay::Anchor;
@@ -186,7 +187,7 @@ pub(crate) fn plan_add(
     let named = checked(s, holder, name, "AddFlag")?;
     let value = match value {
         Some(FlagValue::Other { text }) => {
-            check_value("a flag's value", &text)?;
+            check_value("errors.what.flag_value", &text)?;
             FlagValue::Other { text }
         }
         Some(value) => value,
@@ -199,8 +200,9 @@ pub(crate) fn plan_add(
     let edit = holder_edit(plan, s, holder)?;
     if !lines(edit, holder, name)?.is_empty() {
         return Err(OpError::unchanged(
-            format!("flag {name}"),
-            format!("is already on {named}"),
+            Message::new("errors.unchanged.flag_on")
+                .arg("flag", name)
+                .arg("holder", named),
         ));
     }
     let flag = [NewFlag::of(name, value)];
@@ -228,7 +230,9 @@ pub(crate) fn plan_add(
         FlagHolder::Country { .. } => write_flags(edit, &flag, &place::country::FLAGS)?,
     }
     Ok(Planned {
-        description: format!("Added flag {name} to {named}"),
+        description: Message::new("ops.added_flag")
+            .arg("flag", name)
+            .arg("holder", named),
         inverse: Op::RemoveFlag {
             holder,
             name: name.to_owned(),
@@ -247,8 +251,9 @@ pub(crate) fn plan_remove(
     let held = lines(edit, holder, name)?;
     let Some(first) = held.first() else {
         return Err(OpError::unchanged(
-            format!("flag {name}"),
-            format!("is not on {named}"),
+            Message::new("errors.unchanged.flag_not_on")
+                .arg("flag", name)
+                .arg("holder", named),
         ));
     };
     let value = flag_value(first, &edit.buf);
@@ -260,7 +265,9 @@ pub(crate) fn plan_remove(
         edit.bytes().remove_statement(span);
     }
     Ok(Planned {
-        description: format!("Removed flag {name} from {named}"),
+        description: Message::new("ops.removed_flag")
+            .arg("flag", name)
+            .arg("holder", named),
         inverse: Op::AddFlag {
             holder,
             name: name.to_owned(),
@@ -276,17 +283,17 @@ fn checked(
     holder: FlagHolder,
     name: &str,
     op: &'static str,
-) -> Result<String, OpError> {
+) -> Result<Message, OpError> {
     if !Capabilities::of(&s.doc).flags.takes(holder) {
         return Err(OpError::Unsupported {
-            op,
+            op: Message::text(op),
             kind: s.doc.kind(),
         });
     }
-    check_text("a flag", name, Form::Bare)?;
+    check_text("errors.what.flag", name, Form::Bare)?;
     match holder.target() {
         Some(target) => target_named(s, target),
-        None => Ok("the galaxy".to_owned()),
+        None => Ok(Message::new("core.the_galaxy")),
     }
 }
 

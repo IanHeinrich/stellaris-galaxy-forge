@@ -33,6 +33,9 @@ import {
 import { cutAvailability, noteScenePointer, pasteCheckOf, pastesInto } from "./planetMoveStore";
 import { useSceneStore } from "./sceneStore";
 import { flush } from "../test/flush";
+import { said } from "../test/builders";
+import { detail } from "../test/builders";
+import { msg } from "../lib/i18n";
 
 beforeEach(armMoves);
 
@@ -67,8 +70,8 @@ describe("cut and paste", () => {
     mockedIpc.planetMoveTargets.mockResolvedValue(
       targets([EARTH, MARS], {
         refused: [
-          { planet: EARTH, reason: "Sol is a star: only planets and moons can move" },
-          { planet: MARS, reason: "Mars is occupied" },
+          { planet: EARTH, reason: detail("Sol is a star: only planets and moons can move") },
+          { planet: MARS, reason: detail("Mars is occupied") },
         ],
         systems: [],
       }),
@@ -78,7 +81,10 @@ describe("cut and paste", () => {
       cutAvailability(useSceneStore.getState().bodySelection, moves().selectionTargets),
     ).toEqual({
       kind: "refused",
-      reason: "Sol is a star: only planets and moons can move (and 1 more)",
+      reason: msg("edits.planet_move.and_more", {
+        first: detail("Sol is a star: only planets and moons can move"),
+        rest: 1,
+      }),
     });
     expect(moves().cutSelection()).toBe(false);
     expect(moves().cut).toBeNull();
@@ -169,7 +175,7 @@ describe("paste checks", () => {
     expect(pasteCheckOf(cut, checks, BARNARD)).toEqual({ refusal: null, warnings: [COLONY] });
     expect(pasteCheckOf(cut, checks, SOL)).toBeNull();
 
-    const same = { refusal: "These planets are already in Sol", warnings: [] };
+    const same = { refusal: detail("These planets are already in Sol"), warnings: [] };
     mockedIpc.planetMoveCheck.mockResolvedValue(same);
     expect(await moves().checkPaste(SOL)).toEqual(same);
     expect(await moves().checkPaste(SOL)).toEqual(same);
@@ -199,7 +205,7 @@ describe("targets", () => {
     expect(
       cutAvailability(useSceneStore.getState().bodySelection, moves().selectionTargets).kind,
     ).toBe("ready");
-    const refused = { planet: EARTH, reason: "Earth is occupied" };
+    const refused = { planet: EARTH, reason: detail("Earth is occupied") };
     mockedIpc.planetMoveTargets.mockResolvedValue(
       targets([EARTH, MARS], { refused: [refused], systems: [] }),
     );
@@ -211,7 +217,7 @@ describe("targets", () => {
     await flush();
     expect(
       cutAvailability(useSceneStore.getState().bodySelection, moves().selectionTargets),
-    ).toEqual({ kind: "refused", reason: "Earth is occupied" });
+    ).toEqual({ kind: "refused", reason: detail("Earth is occupied") });
   });
 
   it("drop a late answer for a selection that has changed since", async () => {
@@ -224,7 +230,7 @@ describe("targets", () => {
     useSceneStore.getState().toggleBody(SOL, MARS);
     await flush();
     expect(moves().selectionTargets?.planets).toEqual([EARTH, MARS]);
-    answerFirst(targets([EARTH], { refused: [{ planet: EARTH, reason: "stale" }] }));
+    answerFirst(targets([EARTH], { refused: [{ planet: EARTH, reason: detail("stale") }] }));
     await flush();
     expect(moves().selectionTargets?.planets).toEqual([EARTH, MARS]);
     expect(
@@ -237,7 +243,7 @@ describe("after an edit", () => {
   it("reads the cut's targets again and forgets cached checks", async () => {
     await selectTwo();
     moves().cutSelection();
-    mockedIpc.planetMoveCheck.mockResolvedValue({ refusal: "x", warnings: [] });
+    mockedIpc.planetMoveCheck.mockResolvedValue({ refusal: detail("x"), warnings: [] });
     await moves().checkPaste(SOL);
     mockedIpc.planetMoveTargets.mockClear();
     await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
@@ -277,7 +283,11 @@ function spec(planetClass: string): NewBody {
 
 const CONTINENTAL = spec("pc_continental");
 const ARID = spec("pc_arid");
-const PASTE: Op = { type: "Batch", description: "Pasted 2 planets into Alpha Centauri", ops: [] };
+const PASTE: Op = {
+  type: "Batch",
+  description: said("Pasted 2 planets into Alpha Centauri"),
+  ops: [],
+};
 const effects: CommandEffects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
 
 describe("copy and paste", () => {
@@ -437,7 +447,7 @@ describe("copy and paste", () => {
     await selectTwo();
     moves().cutSelection();
     const refusal = "Sol is a star: only planets and moons can be copied";
-    mockedIpc.copyBodies.mockRejectedValue({ kind: "refused", message: refusal });
+    mockedIpc.copyBodies.mockRejectedValue({ kind: "refused", message: detail(refusal) });
     expect(await moves().copySelection()).toBe(false);
     expect(sessionError()).toBe(refusal);
     expect(moves().cut?.planets).toEqual([EARTH, MARS]);
@@ -447,7 +457,10 @@ describe("copy and paste", () => {
   it("shows a refused paste, and keeps the copy", async () => {
     await selectTwo();
     await moves().copySelection();
-    mockedIpc.pasteBodiesOp.mockRejectedValue({ kind: "refused", message: "Saves before 4.0" });
+    mockedIpc.pasteBodiesOp.mockRejectedValue({
+      kind: "refused",
+      message: detail("Saves before 4.0"),
+    });
     expect(await moves().paste(CENTAURI)).toBe(false);
     expect(sessionError()).toBe("Saves before 4.0");
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();

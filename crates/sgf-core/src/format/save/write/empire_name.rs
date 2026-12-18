@@ -12,6 +12,7 @@ use crate::emit;
 use crate::emit::quoted;
 use crate::format::save::check_version;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{check_name, check_name_value, named_country};
 use crate::ops::{Edit, Op, OpError, ParseAt, Plan, Planned};
 use crate::overlay::Anchor;
@@ -44,14 +45,15 @@ pub(crate) fn plan_rename(
     }
     if !changed {
         return Err(OpError::unchanged(
-            format!("country {country}"),
-            "already has that name",
+            Message::new("errors.unchanged.empire_name").arg("country", country.to_string()),
         ));
     }
     let value =
         (written.old_literal.as_deref() != Some(old_name.as_str())).then_some(written.old_value);
     Ok(Planned {
-        description: format!("Renamed {} to {name}", named_country(&s.graph, country)),
+        description: Message::new("ops.renamed")
+            .arg("old", named_country(&s.graph, country))
+            .arg("new", name),
         inverse: Op::RenameEmpire {
             country,
             name: old_name,

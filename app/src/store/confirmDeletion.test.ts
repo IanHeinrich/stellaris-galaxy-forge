@@ -19,8 +19,9 @@ import { useInspectorStore, type Entry } from "./inspectorStore";
 import { deleteMegastructure } from "./megastructureRemoval";
 import { deletePlanet, removeColony } from "./planetRemoval";
 import { deleteRingWorld } from "./ringWorldRemoval";
+import { detail } from "../test/builders";
 
-const FAILED = { kind: "entity", message: "nothing there" };
+const FAILED = { kind: "entity", message: detail("nothing there") };
 
 /** One deletion the store offers, with the reads that arm it and the pages it closes. */
 interface Deletion {
@@ -198,7 +199,7 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
   it("keeps the pages open when the core refuses", async () => {
     deletion.arm();
-    deletion.applied().mockRejectedValueOnce({ kind: "op", message: "a refusal" });
+    deletion.applied().mockRejectedValueOnce({ kind: "op", message: detail("a refusal") });
     open();
 
     expect(await deletion.run()).toBe(false);

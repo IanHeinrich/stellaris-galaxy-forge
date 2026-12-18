@@ -54,6 +54,19 @@ the name stands on its own rather than taking a case ending. In Russian,
 "Переименовано: {old} → {new}" works where "Переименовал {old}" would
 need `{old}` in the accusative.
 
+A count goes in as it is written too, so write around its case: "Выбрано:
+{systems}" reads as "Выбрано: 3 системы" whatever the number. The same
+goes for a thing the app names, such as "a planet class" in "empty text
+for: {what}".
+
+`ops.delete_question` asks about a deletion in the words that
+`ops.deleted`, `ops.with` and `ops.and_lanes` describe it with, so "Deleted
+Sol, with 3 colonies" becomes "Delete Sol, with 3 colonies?". Keep what
+`ops.with` and `ops.and_lanes` add free of verbs, so it fits both.
+
+Some placeholders are lists, such as `{what}` in "{edit}, with {what}".
+The app joins them the way the language does, "a, b и c" in Russian.
+
 ## Counts
 
 A text with a count has one form per plural category, chosen by the
@@ -69,6 +82,10 @@ A translation gives every category its language uses, from `zero`, `one`,
 [CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html)
 list them for each language, and `bash scripts/l10n.sh status` names any
 that are missing.
+
+An English `one` form can leave `{n}` out: "and a dig site". In Russian
+`one` also covers 21, 31 and so on, so write `{n}` there. Japanese, Korean
+and Chinese have only `other`, so it needs `{n}` as well.
 
 A text that says a place in a row, such as "2nd", has `"type": "ordinal"`,
 and its forms are the language's ordinal ones:

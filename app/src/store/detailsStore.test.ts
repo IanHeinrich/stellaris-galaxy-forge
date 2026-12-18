@@ -17,6 +17,7 @@ import type { SystemRoll } from "../generated/SystemRoll";
 import { systemRoll } from "../test/rolls";
 import { setRollWithin, shownRoll, useDetailsStore } from "./detailsStore";
 import { planetSummary, systemDetails } from "./fixture";
+import { detail } from "../test/builders";
 
 bindStores();
 
@@ -64,7 +65,7 @@ describe("request", () => {
   });
 
   it("a rejected call reports the failure per id, and asks again once an edit invalidates it", async () => {
-    getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: "nothing open" });
+    getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: detail("nothing open") });
     const before = useDetailsStore.getState().version;
     useDetailsStore.getState().request([7, 8]);
     await vi.advanceTimersByTimeAsync(100);
@@ -105,7 +106,7 @@ describe("request", () => {
     useDetailsStore.getState().request([7, 8]);
     await vi.advanceTimersByTimeAsync(100);
 
-    fail({ kind: "no_session", message: "nothing open" });
+    fail({ kind: "no_session", message: detail("nothing open") });
     await vi.advanceTimersByTimeAsync(0);
     expect(useDetailsStore.getState().failed.size).toBe(0);
     expect(useDetailsStore.getState().pending).toEqual(new Set([7, 8]));
@@ -222,7 +223,7 @@ describe("invalidate", () => {
 
 describe("clear", () => {
   it("drops a recorded failure, so the next document asks for that system again", async () => {
-    getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: "nothing open" });
+    getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: detail("nothing open") });
     useDetailsStore.getState().request([7]);
     await vi.advanceTimersByTimeAsync(100);
     expect(useDetailsStore.getState().failed.get(7)).toBe("nothing open");
@@ -275,7 +276,7 @@ describe("loadResourceIcons", () => {
 
   it("records a failure instead of caching an empty map, and asking again retries", async () => {
     const before = useDetailsStore.getState().resourceIcons;
-    getResourceIcons.mockRejectedValueOnce({ kind: "no_game_data", message: "not loaded" });
+    getResourceIcons.mockRejectedValueOnce({ kind: "no_game_data", message: detail("not loaded") });
     await useDetailsStore.getState().loadResourceIcons();
     expect(useDetailsStore.getState().resourceIcons).toBe(before);
     expect(useDetailsStore.getState().resourceIconsError).toBe("not loaded");

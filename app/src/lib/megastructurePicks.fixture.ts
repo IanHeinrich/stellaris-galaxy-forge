@@ -9,6 +9,7 @@ import {
   type MegastructureEntry,
   type MegastructureSpot,
 } from "./megastructurePicks";
+import { msg } from "./i18n";
 import { megastructureFits, megastructureSwap, megastructureTypeView } from "../test/builders";
 
 export const onStar = { place: "body", star_only: true } as const;
@@ -240,8 +241,7 @@ export const IN_SPACE = new Set([
   "giga_battleship_restored",
 ]);
 
-const WHOLE =
-  "Galaxy Forge can't add this yet, because building it also creates other planets or sections.";
+const WHOLE = msg("errors.megastructure.whole_structure");
 
 /** What the shell offers at `spot`, each type as itself, refused as it is unless `over` says. */
 export function fitsAt(

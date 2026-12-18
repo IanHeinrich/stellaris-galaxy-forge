@@ -13,6 +13,7 @@ use crate::format::save::write::add_system::PARENT_VAR;
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{check_name, check_name_value};
 use crate::ops::{NewName, Op, OpError, Plan, Planned, StarEdit};
 use crate::projections::name::{NameTemplate, variable_values};
@@ -46,8 +47,9 @@ pub(crate) fn plan_rename(
     let written = new.at(&edit.indent(value.start));
     if written == old_text {
         return Err(OpError::unchanged(
-            named_entity(&node, src, id),
-            format!("is already named {}", name.shown()),
+            Message::new("errors.unchanged.planet_name")
+                .arg("body", named_entity(&node, src, id))
+                .arg("name", name.shown()),
         ));
     }
     edit.replace_span(value, written);
@@ -55,8 +57,10 @@ pub(crate) fn plan_rename(
     rename_copies(plan, &s.doc, id, moons, &old, &new)?;
     let named = named_planet(s, id)?;
     let description = match name {
-        NewName::Literal(name) => format!("Renamed {named} to {name}"),
-        NewName::Block { .. } => format!("Put back the name of {named}"),
+        NewName::Literal(name) => Message::new("ops.renamed")
+            .arg("old", named)
+            .arg("new", name),
+        NewName::Block { .. } => Message::new("ops.put_back_name").arg("body", named),
     };
     Ok(Planned {
         description,

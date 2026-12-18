@@ -18,6 +18,8 @@ import {
   sent,
   sym,
 } from "./symmetryFixture";
+import { msg } from "../lib/i18n";
+import { described } from "../test/builders";
 
 beforeEach(openPlaced);
 
@@ -27,7 +29,7 @@ describe("adding lanes under symmetry", () => {
     await editor().applySymmetric({ type: "AddLane", a: 10, b: 12, bridge: false });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 2 lanes",
+      description: described("Added 2 lanes"),
       ops: [
         {
           type: "AddLanePairs",
@@ -44,7 +46,7 @@ describe("adding lanes under symmetry", () => {
     await editor().connectSelected();
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 4 lanes",
+      description: described("Added 4 lanes"),
       ops: [
         {
           type: "AddLanePairs",
@@ -82,7 +84,7 @@ describe("cutting lanes under symmetry", () => {
     await editor().applySymmetric({ type: "RemoveLane", a: 10, b: 12 });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Cut 2 lanes",
+      description: described("Cut 2 lanes"),
       ops: [
         {
           type: "RemoveLanePairs",
@@ -110,7 +112,7 @@ describe("preventing and allowing lanes under symmetry", () => {
     await editor().preventLanes([[10, 12]]);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Cut 2 lanes and prevented 2 lanes",
+      description: described("Cut 2 lanes and prevented 2 lanes"),
       ops: [
         {
           type: "RemoveLanePairs",
@@ -128,7 +130,7 @@ describe("preventing and allowing lanes under symmetry", () => {
     await editor().applySymmetric({ type: "AllowLane", a: 12, b: 11 });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Allowed 2 lanes",
+      description: described("Allowed 2 lanes"),
       ops: [
         { type: "AllowLane", a: 12, b: 11 },
         { type: "AllowLane", a: 12, b: 10 },
@@ -150,7 +152,7 @@ describe("preventing and allowing lanes under symmetry", () => {
     await editor().applySymmetric({ type: "PreventLane", a: 21, b: 0 });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Prevented 3 lanes",
+      description: described("Prevented 3 lanes"),
       ops: [
         { type: "PreventLane", a: 21, b: 0 },
         { type: "PreventLane", a: 22, b: 0 },
@@ -168,7 +170,7 @@ describe("isolating systems under symmetry", () => {
     await editor().isolateSelected();
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Isolated 2 systems",
+      description: described("Isolated 2 systems"),
       ops: [{ type: "IsolateSystems", systems: [10, 11] }],
     });
   });
@@ -187,7 +189,7 @@ describe("initializers and spawns under symmetry", () => {
     await editor().applySymmetric({ type: "SetInitializer", system: 10, initializer: "init_twin" });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Set the initializer of 2 systems",
+      description: described("Set the initializer of 2 systems"),
       ops: [
         { type: "SetInitializer", system: 10, initializer: "init_twin" },
         { type: "SetInitializer", system: 11, initializer: "init_twin" },
@@ -198,7 +200,7 @@ describe("initializers and spawns under symmetry", () => {
     await editor().applySymmetric({ type: "SetSpawnWeight", system: 21, base: null });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Set the spawn weight of 4 systems",
+      description: msg("ops.set_spawn_weights", { n: 4 }),
       ops: [
         { type: "SetSpawnWeight", system: 21, base: null },
         { type: "SetSpawnWeight", system: 22, base: null },
@@ -209,7 +211,7 @@ describe("initializers and spawns under symmetry", () => {
 
     await editor().applySymmetric({
       type: "Batch",
-      description: "Set the scripted spawn of 2 systems",
+      description: msg("ops.set_spawn_scripts", { n: 2 }),
       ops: [
         { type: "SetSpawnScript", system: 20, script: seat("enabled", 4) },
         { type: "SetSpawnScript", system: 21, script: seat("enabled", 1) },
@@ -217,7 +219,7 @@ describe("initializers and spawns under symmetry", () => {
     });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Set the seat of 4 systems",
+      description: described("Set the seat of 4 systems"),
       ops: [
         { type: "SetSpawnScript", system: 20, script: seat("enabled", 4) },
         { type: "SetSpawnScript", system: 21, script: seat("enabled", 1) },
@@ -235,7 +237,7 @@ describe("initializers and spawns under symmetry", () => {
     );
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Set the seat of 3 systems",
+      description: described("Set the seat of 3 systems"),
       ops: [
         { type: "SetSpawnScript", system: 20, script: seat("preferred", 3, true) },
         { type: "SetSpawnScript", system: 21, script: seat("sol", 7, true) },
@@ -246,7 +248,7 @@ describe("initializers and spawns under symmetry", () => {
     await editor().setSeat(21, (s) => scriptForKind("preferred", s));
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Set the seat of 4 systems",
+      description: described("Set the seat of 4 systems"),
       ops: [
         { type: "SetSpawnScript", system: 21, script: seat("preferred", 7) },
         { type: "SetSpawnScript", system: 22, script: seat("preferred", 2) },

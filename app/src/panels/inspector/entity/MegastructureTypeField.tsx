@@ -11,9 +11,9 @@ export function MegastructureTypeField({ id, field }: { id: number; field: TypeF
   };
   return (
     <EditBlock title={t("entity.megastructure.title")}>
-      <EditRow label={t("entity.megastructure.type")}>
+      <EditRow label={t("core.field.type")}>
         <PickerField
-          label={t("entity.megastructure.type")}
+          label={t("core.field.type")}
           title={t("entity.megastructure.type_hint")}
           current={current}
           items={field.choices}

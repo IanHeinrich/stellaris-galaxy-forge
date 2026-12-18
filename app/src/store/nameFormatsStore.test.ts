@@ -9,6 +9,7 @@ import { until } from "../test/wait";
 import { useGameDataStore } from "./gameDataStore";
 import { useNameFormatsStore } from "./nameFormatsStore";
 import { resetStores } from "./storeFixture";
+import { detail } from "../test/builders";
 
 const KEY = "STAR_NAME_1_OF_2";
 
@@ -23,7 +24,7 @@ beforeEach(() => {
 
 describe("name formats", () => {
   it("asks again for a format whose read failed", async () => {
-    mockedIpc.getRawNames.mockRejectedValueOnce({ kind: "io", message: "busy" });
+    mockedIpc.getRawNames.mockRejectedValueOnce({ kind: "io", message: detail("busy") });
     mockedIpc.getRawNames.mockResolvedValue({ [KEY]: "$NAME$ A" });
 
     useNameFormatsStore.getState().request([KEY]);

@@ -125,7 +125,7 @@ function seatSummaryLine({ seats, preferred, reserved, sol, safeAi }: SeatSummar
   if (preferred > 0) parts.push(text("galaxy.seats.first_player", { n: preferred }));
   if (reserved.length > 0)
     parts.push(text("galaxy.seats.reserved", { names: reserved.join(", ") }));
-  if (sol) parts.push(text("galaxy.seats.sol"));
+  if (sol) parts.push(text("ops.seat.sol"));
   if (safeAi > 0) parts.push(text("galaxy.seats.safe_ai", { n: safeAi }));
   return parts.join(" · ");
 }

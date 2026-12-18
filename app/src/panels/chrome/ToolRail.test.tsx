@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { historyEntry as entry } from "../../test/builders";
+import { historyEntry as entry, said } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 
 vi.mock("../../api/ipc");
@@ -179,12 +179,15 @@ describe("the tool rail", () => {
 
   it("names the edit undo and redo would step", () => {
     useEditorStore.setState({
-      history: { undo: [entry(1, "Move Sol"), entry(2, "Add lane")], redo: [entry(3, "Cut lane")] },
+      history: {
+        undo: [entry(1, said("Move Sol")), entry(2, said("Add lane"))],
+        redo: [entry(3, said("Cut lane"))],
+      },
     });
     expect(button("Undo")).not.toContain("disabled");
-    expect(button("Undo")).toContain('title="Undo Add lane (Ctrl+Z)"');
+    expect(button("Undo")).toContain('title="Undo Set Add lane (Ctrl+Z)"');
     expect(button("Redo")).not.toContain("disabled");
-    expect(button("Redo")).toContain('title="Redo Cut lane (Ctrl+Y)"');
+    expect(button("Redo")).toContain('title="Redo Set Cut lane (Ctrl+Y)"');
   });
 });
 

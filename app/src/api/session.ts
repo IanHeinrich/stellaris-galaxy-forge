@@ -11,6 +11,7 @@ import type { ExportResult } from "../generated/ExportResult";
 import type { GalaxyView } from "../generated/GalaxyView";
 import type { Issue } from "../generated/Issue";
 import type { ModelUse } from "../generated/ModelUse";
+import type { MessageRef } from "../generated/MessageRef";
 import type { Op } from "../generated/Op";
 import type { OpenResult } from "../generated/OpenResult";
 import type { SaveResult } from "../generated/SaveResult";
@@ -72,13 +73,13 @@ export function getModelUses(): Promise<ModelUse[]> {
 }
 
 /** Why `op` would be refused, or null when it would apply; the session is left as it was. */
-export function checkOp(op: Op): Promise<string | null> {
-  return invoke<string | null>("check_op", { op });
+export function checkOp(op: Op): Promise<MessageRef | null> {
+  return invoke<MessageRef | null>("check_op", { op });
 }
 
 /** What the history would say of `op`: the `describe_op` command. Rejects with the refusal, as `check_op` words it. */
-export function describeOp(op: Op): Promise<string> {
-  return invoke<string>("describe_op", { op });
+export function describeOp(op: Op): Promise<MessageRef> {
+  return invoke<MessageRef>("describe_op", { op });
 }
 
 /** Apply one edit to the session. Rejects with `SgfError` (kind `op`) when a precondition fails. */

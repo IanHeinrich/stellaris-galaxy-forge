@@ -43,8 +43,8 @@ describe("the Edit menu", () => {
 
     useEditorStore.setState({ history: { undo: [entry(1), entry(2)], redo: [entry(3)] } });
     expect(html("Undo")).not.toContain("disabled=");
-    expect(html("Undo")).toContain('title="Undo Change 2"');
-    expect(html("Redo")).toContain('title="Redo Change 3"');
+    expect(html("Undo")).toContain('title="Undo Set change 2"');
+    expect(html("Redo")).toContain('title="Redo Set change 3"');
   });
 
   it("undoes and closes the menu", () => {

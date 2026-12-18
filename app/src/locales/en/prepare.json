@@ -50,9 +50,15 @@
     "other": "Taking these pairs out cuts {systems} off from the rest of the map, including {n} starting positions."
   },
   "prepare.changes": "Changes {systems}.",
-  "prepare.custom_line": "Custom: {preset} with {rows} changed.",
+  "prepare.custom_line": {
+    "one": "Custom: {preset} with {n} row changed.",
+    "other": "Custom: {preset} with {n} rows changed."
+  },
   "prepare.summary_pending": "{preset} · changes {systems}",
-  "prepare.summary_applied": "{preset} · {systems} changed",
+  "prepare.summary_applied": {
+    "one": "{preset} · {n} system changed",
+    "other": "{preset} · {n} systems changed"
+  },
   "prepare.summary_unchanged": "{preset} · nothing changed",
   "prepare.outcome.seat": "New starting position",
   "prepare.outcome.zone": "New fallen empire zone",

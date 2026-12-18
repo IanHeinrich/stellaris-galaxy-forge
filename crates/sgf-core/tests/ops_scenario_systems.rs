@@ -82,7 +82,7 @@ fn clearing_the_name_of_a_named_system_takes_the_statement_away_and_undo_puts_it
         })
         .expect("clear the name of a system the file named");
     assert_eq!(
-        cleared.entry.description,
+        cleared.entry.description.to_string(),
         "Left Lonely #9 for the game to name"
     );
     assert_eq!(
@@ -115,7 +115,13 @@ fn a_name_that_cannot_be_quoted_is_refused() {
             })
             .expect_err("refused");
         assert!(
-            matches!(err, OpError::InvalidText { what: "a name", .. }),
+            matches!(
+                err,
+                OpError::InvalidText {
+                    what: "errors.what.name",
+                    ..
+                }
+            ),
             "{name}: {err}"
         );
         let err = session
@@ -130,7 +136,13 @@ fn a_name_that_cannot_be_quoted_is_refused() {
             })
             .expect_err("refused");
         assert!(
-            matches!(err, OpError::InvalidText { what: "a name", .. }),
+            matches!(
+                err,
+                OpError::InvalidText {
+                    what: "errors.what.name",
+                    ..
+                }
+            ),
             "{name}: {err}"
         );
     }
@@ -146,7 +158,12 @@ fn a_name_that_cannot_be_quoted_is_refused() {
         })
         .expect_err("an empty name is no name");
     assert!(
-        matches!(err, OpError::EmptyText { what: "a name" }),
+        matches!(
+            err,
+            OpError::EmptyText {
+                what: "errors.what.name"
+            }
+        ),
         "{err}"
     );
     assert!(!session.is_dirty());
@@ -263,5 +280,8 @@ fn a_system_with_one_lane_is_removed_with_one_lane() {
     let removed = session
         .apply(Op::RemoveSystem { system: 888 })
         .expect("remove");
-    assert_eq!(removed.entry.description, "Removed Reserved #888 (1 lane)");
+    assert_eq!(
+        removed.entry.description.to_string(),
+        "Removed Reserved #888 (1 lane)"
+    );
 }

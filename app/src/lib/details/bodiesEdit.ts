@@ -12,7 +12,8 @@ import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { doneIn } from "../systemsBatch";
-import { counted, listed } from "../text";
+import { msg, t, type MessageKey, type MessageRef } from "../i18n";
+import { listed } from "../text";
 import { holdsModifier } from "./modifierPicker";
 import { CLASS_FIXED, classFieldReason, COLONY_CLASS_FIXED } from "./planetClass";
 import { depositGroups, type DepositGroup, type ModifierRow } from "./planetPage";
@@ -33,21 +34,19 @@ type SkipKind =
   | "megastructure"
   | "noSize";
 
-/** Why a body takes no edit of a field: its kind, and what follows its name in a hover. */
-export interface Skip {
-  kind: SkipKind;
-  why: string;
-}
-
-const SKIP_NOUNS: Record<SkipKind, readonly [string, string]> = {
-  star: ["star", "stars"],
-  moon: ["moon", "moons"],
-  asteroid: ["asteroid", "asteroids"],
-  ringWorld: ["ring world segment", "ring world segments"],
-  fixedClass: ["planet that keeps its class", "planets that keep their class"],
-  colonyClass: ["colony that keeps its class", "colonies that keep their class"],
-  megastructure: ["planet with a megastructure", "planets with a megastructure"],
-  noSize: ["body with no size", "bodies with no size"],
+/** How a body left out is counted, and why it takes no edit of the field. */
+const SKIPS: Readonly<Record<SkipKind, { count: MessageKey; why: MessageKey }>> = {
+  star: { count: "edits.bodies.count.star", why: "edits.bodies.why.star" },
+  moon: { count: "counts.moon", why: "edits.bodies.why.moon" },
+  asteroid: { count: "counts.asteroid", why: "edits.bodies.why.asteroid" },
+  ringWorld: { count: "edits.bodies.count.ring_world", why: "edits.bodies.why.ring_world" },
+  fixedClass: { count: "edits.bodies.count.fixed_class", why: "edits.bodies.why.fixed_class" },
+  colonyClass: { count: "edits.bodies.count.colony_class", why: "edits.bodies.why.colony_class" },
+  megastructure: {
+    count: "edits.bodies.count.megastructure",
+    why: "edits.bodies.why.megastructure",
+  },
+  noSize: { count: "edits.bodies.count.no_size", why: "edits.bodies.why.no_size" },
 };
 
 /** One deposit row of a body: its type, and what a removal takes off; `null` where none can go. */
@@ -88,7 +87,7 @@ export interface SelectedBody extends BodyReadOf {
   id: number;
   name: string;
   star: boolean;
-  skips: Partial<Record<BodyField, Skip>>;
+  skips: Partial<Record<BodyField, SkipKind>>;
 }
 
 /** What `selectedBody` reads besides the body. */
@@ -99,23 +98,23 @@ export interface BodyFacts {
   megastructures: ReadonlySet<number>;
 }
 
-function classSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): Skip | undefined {
-  if (star) return { kind: "star", why: "is a star" };
+function classSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): SkipKind | undefined {
+  if (star) return "star";
   const reason = classFieldReason(summary.class, summary.colonised, facts.planetClasses);
-  if (reason === CLASS_FIXED) return { kind: "fixedClass", why: "keeps its class" };
+  if (reason === CLASS_FIXED) return "fixedClass";
   if (reason === COLONY_CLASS_FIXED) {
-    return { kind: "colonyClass", why: "is a colony on a class it keeps" };
+    return "colonyClass";
   }
   if (facts.megastructures.has(summary.id)) {
-    return { kind: "megastructure", why: "has a megastructure" };
+    return "megastructure";
   }
   return undefined;
 }
 
-function ringSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): Skip | undefined {
-  if (star) return { kind: "star", why: "is a star" };
+function ringSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): SkipKind | undefined {
+  if (star) return "star";
   const ring = summary.ring === true;
-  if (summary.moon && !ring) return { kind: "moon", why: "is a moon without a ring" };
+  if (summary.moon && !ring) return "moon";
   if (
     hasRingCheckbox(
       { class: summary.class, moon: summary.moon, ring },
@@ -125,20 +124,18 @@ function ringSkip(summary: PlanetSummary, star: boolean, facts: BodyFacts): Skip
   ) {
     return undefined;
   }
-  return facts.planetClasses.get(summary.class)?.asteroid === true
-    ? { kind: "asteroid", why: "is an asteroid" }
-    : { kind: "ringWorld", why: "is a ring world segment" };
+  return facts.planetClasses.get(summary.class)?.asteroid === true ? "asteroid" : "ringWorld";
 }
 
 /** Body `read`, named `name`, as the selection page edits it. */
 export function selectedBody(read: BodyReadOf, name: string, facts: BodyFacts): SelectedBody {
   const { summary } = read;
   const star = isStar(summary, facts);
-  const skips: Partial<Record<BodyField, Skip>> = {
-    size: summary.size === null ? { kind: "noSize", why: "has no size" } : undefined,
+  const skips: Partial<Record<BodyField, SkipKind>> = {
+    size: summary.size === null ? "noSize" : undefined,
     class: classSkip(summary, star, facts),
     ring: ringSkip(summary, star, facts),
-    modifiers: star ? { kind: "star", why: "is a star" } : undefined,
+    modifiers: star ? "star" : undefined,
   };
   return { ...read, id: summary.id, name, star, skips };
 }
@@ -153,11 +150,9 @@ function skippedKinds(bodies: readonly SelectedBody[], field: BodyField): string
   const counts = new Map<SkipKind, number>();
   for (const body of bodies) {
     const skip = body.skips[field];
-    if (skip !== undefined) counts.set(skip.kind, (counts.get(skip.kind) ?? 0) + 1);
+    if (skip !== undefined) counts.set(skip, (counts.get(skip) ?? 0) + 1);
   }
-  return [...counts].map(([kind, n]) =>
-    kind === "star" && n === 1 ? "the star" : counted(n, ...SKIP_NOUNS[kind]),
-  );
+  return [...counts].map(([kind, n]) => t(SKIPS[kind].count, { n }));
 }
 
 /** The line under a field: "Skips the star and 1 asteroid.", and its hover naming each body and why. */
@@ -173,23 +168,25 @@ export function skipLine(bodies: readonly SelectedBody[], field: BodyField): Ski
   const title = bodies
     .flatMap((b) => {
       const skip = b.skips[field];
-      return skip === undefined ? [] : [`${b.name} ${skip.why}`];
+      return skip === undefined ? [] : [t(SKIPS[skip].why, { name: b.name })];
     })
     .join("\n");
-  return { text: `Skips ${listed(kinds, "and")}.`, title };
+  return { text: t("edits.bodies.skips", { skipped: listed(kinds, "and") }), title };
 }
 
 /** "3 planets", or "3 bodies" when a star is among them. */
-function bodiesNoun(bodies: readonly SelectedBody[]): string {
-  return bodies.some((b) => b.star)
-    ? counted(bodies.length, "body", "bodies")
-    : counted(bodies.length, "planet");
+function bodiesNoun(bodies: readonly SelectedBody[]): MessageRef {
+  return msg(bodies.some((b) => b.star) ? "counts.body" : "counts.planet", {
+    n: bodies.length,
+  });
 }
 
-/** The bodies an action passed over, and the clause that says why: "which has it". */
+/** The bodies an action passed over, and the message that names them and says why: "Kel, which has it". */
 interface Passed {
   bodies: readonly SelectedBody[];
-  why: readonly [string, string];
+  why: MessageKey;
+  /** What a `why` about a size or a class says they are already. */
+  value?: string;
 }
 
 /** What a selection page action sends, one undo step, and the line it leaves under its section. */
@@ -229,27 +226,36 @@ function opsFor(
  */
 function plan(
   ops: readonly Op[],
-  done: string,
+  done: MessageRef,
   where: string,
   skipped: { all: readonly SelectedBody[]; field?: BodyField; passed?: readonly Passed[] },
 ): BodiesPlan {
   const { all, field, passed = [] } = skipped;
   const parts = field === undefined ? [] : skippedKinds(all, field);
-  for (const { bodies, why } of passed) {
+  for (const { bodies, why, value = "" } of passed) {
     if (bodies.length === 0) continue;
-    const [one, many] = why;
-    parts.push(
-      `${listed(
-        bodies.map((b) => b.name),
-        "and",
-      )}, ${bodies.length === 1 ? one : many}`,
+    const names = listed(
+      bodies.map((b) => b.name),
+      "and",
     );
+    parts.push(t(why, { n: bodies.length, names, value }));
   }
-  const skips = parts.length === 0 ? "" : ` Skipped ${listed(parts, "and")}.`;
-  if (ops.length === 0) return { op: null, note: `Nothing changed.${skips}` };
+  const left = listed(parts, "and");
+  if (ops.length === 0) {
+    return {
+      op: null,
+      note:
+        parts.length === 0
+          ? t("edits.bodies.nothing")
+          : t("edits.bodies.nothing_skipped", { skipped: left }),
+    };
+  }
   return {
     op: { type: "Batch", description: doneIn(done, where), ops: [...ops] },
-    note: `${done}.${skips}`,
+    note:
+      parts.length === 0
+        ? t("core.sentence", { text: done })
+        : t("edits.bodies.done_skipped", { done, skipped: left }),
   };
 }
 
@@ -270,10 +276,10 @@ export function planSize(
   if (!Number.isInteger(size) || size < 1) return NOTHING;
   const [changed, same] = split(takers(bodies, "size"), (b) => b.summary.size !== size);
   const { sent, ops } = opsFor(changed, opOf);
-  return plan(ops, `Set the size of ${bodiesNoun(sent)} to ${size}`, where, {
+  return plan(ops, msg("ops.set_size_of", { bodies: bodiesNoun(sent), size }), where, {
     all: bodies,
     field: "size",
-    passed: [{ bodies: same, why: [`which is already ${size}`, `which are already ${size}`] }],
+    passed: [{ bodies: same, why: "edits.bodies.already", value: String(size) }],
   });
 }
 
@@ -290,15 +296,12 @@ export function planClass(
   const [differ, same] = split(takers(bodies, "class"), (b) => b.summary.class !== key);
   const [changed, unknown] = split(differ, (b) => planetClasses.has(b.summary.class));
   const { sent, ops } = opsFor(changed, opOf);
-  return plan(ops, `Changed ${bodiesNoun(sent)} to ${label}`, where, {
+  return plan(ops, msg("ops.changed_to", { bodies: bodiesNoun(sent), to: label }), where, {
     all: bodies,
     field: "class",
     passed: [
-      { bodies: same, why: [`which is already ${label}`, `which are already ${label}`] },
-      {
-        bodies: unknown,
-        why: ["whose class the game data doesn't list", "whose classes the game data doesn't list"],
-      },
+      { bodies: same, why: "edits.bodies.already", value: label },
+      { bodies: unknown, why: "edits.bodies.class_unknown" },
     ],
   });
 }
@@ -319,7 +322,8 @@ export function planRing(
   const changed = takers(bodies, "ring").filter((b) => (b.summary.ring === true) !== ring);
   const { sent, ops } = opsFor(changed, opOf);
   const noun = bodiesNoun(sent);
-  return plan(ops, ring ? `Added a ring to ${noun}` : `Removed the ring from ${noun}`, where, {
+  const done = msg(ring ? "ops.added_ring_to" : "ops.removed_ring_from", { bodies: noun });
+  return plan(ops, done, where, {
     all: bodies,
     field: "ring",
   });
@@ -338,7 +342,7 @@ export function planKeptLine(
   const changed = bodies.filter((b) => (b.summary.kept_line !== null) !== keep);
   const { sent, ops } = opsFor(changed, opOf);
   const noun = bodiesNoun(sent);
-  const done = keep ? `Kept a line at the orbit of ${noun}` : `Removed the orbit line of ${noun}`;
+  const done = msg(keep ? "ops.kept_orbit_lines" : "ops.removed_orbit_lines", { bodies: noun });
   return plan(distinctOps(ops), done, where, { all: bodies });
 }
 
@@ -371,8 +375,10 @@ export function depositSpread(
 
 /** "on 2 of 5 · Meissa I, Meissa III", or "on 5 of 5" when every one has it. */
 export function spreadLine(holders: readonly SelectedBody[], of: number): string {
-  const on = `on ${holders.length} of ${of}`;
-  return holders.length === of ? on : `${on} · ${holders.map((b) => b.name).join(", ")}`;
+  const spread = { count: holders.length, total: of };
+  return holders.length === of
+    ? t("edits.bodies.on_of", spread)
+    : t("edits.bodies.on_of_named", { ...spread, names: holders.map((b) => b.name).join(", ") });
 }
 
 /** A deposit, named `name`, on every body: a body that has one gets another. */
@@ -383,7 +389,9 @@ export function planAddDeposit(
   opOf: BodyOp,
 ): BodiesPlan {
   const { sent, ops } = opsFor(bodies, opOf);
-  return plan(ops, `Added ${name} to ${bodiesNoun(sent)}`, where, { all: bodies });
+  return plan(ops, msg("ops.added_what_to", { what: name, holders: bodiesNoun(sent) }), where, {
+    all: bodies,
+  });
 }
 
 /** A deposit of type `kind`, named `name`, on every body that has none. */
@@ -421,7 +429,13 @@ export function planRemoveDeposit(
     const removal = depositToRemove(b, kind);
     return removal === null ? null : opOf(b, removal.ref);
   });
-  return plan(ops, `Removed ${name} from ${bodiesNoun(sent)}`, where, { all: bodies });
+  return plan(ops, msg("ops.removed_what_from", { what: name, holders: bodiesNoun(sent) }), where, {
+    all: bodies,
+  });
+}
+
+function namedWarning(body: SelectedBody, warning: string): string {
+  return t("edits.bodies.named_warning", { name: body.name, warning });
 }
 
 /**
@@ -432,7 +446,7 @@ export function removeDepositWarnings(bodies: readonly SelectedBody[], kind: str
   const holders = bodies.filter((b) => holdsDeposit(b, kind));
   return holders.flatMap((b) => {
     const warnings = depositToRemove(b, kind)?.warnings ?? [];
-    return holders.length === 1 ? warnings : warnings.map((w) => `${b.name}: ${w}`);
+    return holders.length === 1 ? warnings : warnings.map((warning) => namedWarning(b, warning));
   });
 }
 
@@ -440,7 +454,7 @@ export function removeDepositWarnings(bodies: readonly SelectedBody[], kind: str
 export function addDepositWarnings(bodies: readonly SelectedBody[], kind: string): string[] {
   return bodies.flatMap((b) => {
     const warnings = b.rows.deposits.addWarnings(kind);
-    return bodies.length === 1 ? warnings : warnings.map((w) => `${b.name}: ${w}`);
+    return bodies.length === 1 ? warnings : warnings.map((warning) => namedWarning(b, warning));
   });
 }
 
@@ -519,10 +533,10 @@ export function planAddModifier(
     holdsModifier(b.held.modifiers, pick.modifier, pick.feature),
   );
   const { sent, ops } = opsFor(lacking, opOf);
-  return plan(ops, `Added ${name} to ${bodiesNoun(sent)}`, where, {
+  return plan(ops, msg("ops.added_what_to", { what: name, holders: bodiesNoun(sent) }), where, {
     all: bodies,
     field: "modifiers",
-    passed: [{ bodies: has, why: ["which has it", "which have it"] }],
+    passed: [{ bodies: has, why: "edits.bodies.has_it" }],
   });
 }
 
@@ -538,5 +552,7 @@ export function planRemoveModifier(
     const held = b.rows.modifiers.find(({ row }) => row.key === key);
     return held === undefined ? null : opOf(b, held.ref);
   });
-  return plan(ops, `Removed ${name} from ${bodiesNoun(sent)}`, where, { all: bodies });
+  return plan(ops, msg("ops.removed_what_from", { what: name, holders: bodiesNoun(sent) }), where, {
+    all: bodies,
+  });
 }

@@ -10,10 +10,9 @@ use crate::document::Document;
 use crate::format::save::galaxy::bypasses::{SharedSlot, shared_slots};
 use crate::format::save::write::megastructure_links::{DELETED_BYPASS_KINDS, GATEWAY, RELAY};
 use crate::format::save::write::wormhole::WORMHOLE;
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::projections::galaxy::GalaxyGraph;
-
-const CRASHES: &str = "uses an id the game already uses, so the game crashes on load.";
 
 /// One issue per wormhole pair with an end in a shared slot, its ends in id order, and one
 /// per other bypass in a shared slot.
@@ -28,33 +27,35 @@ pub(crate) fn shared_bypass_slots(doc: &Document, g: &GalaxyGraph) -> Vec<Issue>
             if pairs.insert((a.min(b), a.max(b))) {
                 issues.push(Issue::new(
                     IssueCode::BypassSlotShared,
-                    format!(
-                        "The wormhole between {} and {} {CRASHES}",
-                        named(g, a),
-                        named(g, b)
-                    ),
+                    Message::new("validation.bypass_pair_shared")
+                        .arg("a", named(g, a))
+                        .arg("b", named(g, b)),
                     vec![a, b],
                 ));
             }
             continue;
         }
-        let what = match bypass.kind.as_str() {
-            WORMHOLE => "wormhole",
-            GATEWAY => "gateway",
-            RELAY => "hyper relay",
-            _ => "bypass",
+        let shared = match bypass.kind.as_str() {
+            WORMHOLE => "validation.bypass_shared.wormhole",
+            GATEWAY => "validation.bypass_shared.gateway",
+            RELAY => "validation.bypass_shared.relay",
+            _ => "validation.bypass_shared.bypass",
         };
         let fix = match DELETED_BYPASS_KINDS.contains(&bypass.kind.as_str()) {
-            true => "Delete it and add it again.",
-            false => "The editor cannot repair it yet.",
+            true => "validation.bypass_fix.readd",
+            false => "validation.bypass_fix.none",
         };
         let (message, systems) = match bypass.system {
             Some(system) => (
-                format!("The {what} in {} {CRASHES} {fix}", named(g, system)),
+                Message::new(shared).arg("system", named(g, system)),
                 vec![system],
             ),
-            None => (format!("Bypass #{} {CRASHES} {fix}", bypass.id), Vec::new()),
+            None => (
+                Message::new("validation.bypass_id_shared").arg("id", bypass.id.to_string()),
+                Vec::new(),
+            ),
         };
+        let message = message.arg("fix", Message::new(fix));
         issues.push(Issue::new(IssueCode::BypassSlotShared, message, systems));
     }
     issues

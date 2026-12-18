@@ -9,7 +9,7 @@ import type { PlanetMoveWarning } from "../generated/PlanetMoveWarning";
 import { documentCapabilities } from "../lib/capabilities";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { bodyName } from "../lib/details/labels";
-import { t } from "../lib/i18n";
+import { t, type MessageRef } from "../lib/i18n";
 import { movingBodies, placementAt, refusalLine, type MovedPlanet } from "../lib/planetMove";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
@@ -50,7 +50,7 @@ export type TargetsRead = { targets: PlanetMoveTargets } | { failed: true };
 export type CutAvailability =
   | { kind: "none" }
   | { kind: "pending" }
-  | { kind: "refused"; reason: string }
+  | { kind: "refused"; reason: MessageRef }
   | { kind: "ready"; planets: readonly number[] };
 
 export interface PlanetMoveState {

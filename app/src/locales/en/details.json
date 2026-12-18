@@ -26,10 +26,6 @@
   "details.megastructure.state.intermediate": "intermediate",
   "details.megastructure.with_state": "{name} ({state})",
   "details.megastructure.placed_at_random": "{name} · placed at random",
-  "details.icon.megastructures": {
-    "one": "{n} megastructure",
-    "other": "{n} megastructures"
-  },
   "details.icon.archaeological_sites": {
     "one": "{n} archaeological site",
     "other": "{n} archaeological sites"
@@ -137,7 +133,10 @@
   "details.removal.remove_colony": "Remove colony",
   "details.removal.colony_parts": "{pops}, its defence armies and any orbital ring",
   "details.removal.colony_parts_built": "{pops}, {buildings}, its defence armies and any orbital ring",
-  "details.removal.with_moons": "{name} and its {moons}",
+  "details.removal.with_moons": {
+    "one": "{name} and its {n} moon",
+    "other": "{name} and its {n} moons"
+  },
   "details.removal.delete_planet_plain": "Delete {what}? The planet is removed from the save.",
   "details.removal.delete_moon_plain": "Delete {what}? The moon is removed from the save.",
   "details.removal.delete_moon_colonies": {
@@ -168,7 +167,6 @@
   "details.removal.megastructure_scenario": "Delete {name}? It is removed from the scenario.",
   "details.removal.megastructure_scenario_in": "Delete {name} in {system}? It is removed from the scenario.",
   "details.removal.delete_system": "Delete system",
-  "details.removal.delete_system_question": "Delete {rest}?",
   "details.geometry_reason.star": "The star at the system's centre stays where it is",
   "details.geometry_reason.orbits_centre": "It already orbits the star at the system's centre",
   "details.geometry_reason.star_moon": "A star can't become a moon",
@@ -661,13 +659,19 @@
   "details.star.skip_same": "already {label}",
   "details.star.skip_unread": "no details read",
   "details.star.skip_reason": "{reason} ({n})",
-  "details.star.skipped": "{systems} skipped: {why}",
+  "details.star.skipped": {
+    "one": "{n} system skipped: {why}",
+    "other": "{n} systems skipped: {why}"
+  },
   "details.fleets.disabled": "disabled",
   "details.fleets.power": "power {power}",
   "details.fleets.neutral": "Neutral fleets",
   "details.icons.pre_ftl": "Pre-FTL civilisation",
   "details.modifier.permanent": "permanent",
-  "details.modifier.days_left": "{days} left",
+  "details.modifier.days_left": {
+    "one": "{n} day left",
+    "other": "{n} days left"
+  },
   "details.modifier.lasts": "lasts {days}",
   "details.deposit_bars.card_note": "How likely a deposit rolled here is to give this resource, at each amount.",
   "details.deposit_bars.amounts_range": "{first} to {last}",

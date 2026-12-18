@@ -39,6 +39,7 @@ use crate::{
     Bypasses, Colors, CountryTypes, DEFINES_DIR, Diagnostic, FlagCatalogue, Flags, GalaxyShapes,
     GameData, Initializers, Meter, Sprites,
 };
+use sgf_core::message::Message;
 
 /// A registry a watched file can belong to; the others are only rebuilt by
 /// a full load.
@@ -398,7 +399,7 @@ fn kept<T>(
     if is_empty(&built) && !is_empty(old) {
         diagnostics.push(Diagnostic::RebuildFailed {
             kind: kind.as_str().to_owned(),
-            reason: "reread found nothing; the definitions already loaded stay in use".to_owned(),
+            reason: Message::new("core.diagnostic.reread_empty"),
         });
         return Arc::clone(old);
     }

@@ -170,10 +170,10 @@ function PlanetBlock({
   return (
     <EditBlock title={t("entity.body_page.planet")}>
       {name !== null && (
-        <EditRow label={t("entity.common.name")}>
+        <EditRow label={t("core.field.name")}>
           <TextField
             kind="text"
-            label={t("entity.common.name")}
+            label={t("core.field.name")}
             title={t("entity.body_page.rename_hint")}
             value={name}
             onCommit={(text) => void edits.rename(text, name)}
@@ -181,7 +181,7 @@ function PlanetBlock({
         </EditRow>
       )}
       {size !== null && (
-        <EditRow label={t("entity.common.size")}>
+        <EditRow label={t("core.field.size")}>
           <SizeField edits={edits} size={size.value} title={size.title} />
         </EditRow>
       )}
@@ -335,12 +335,12 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       {summary.spawn === undefined && (parts.classRow || parts.sizeRow || parts.ringRow) && (
         <Properties>
           {parts.classRow && (
-            <PropertyRow label={t("entity.common.class")}>
+            <PropertyRow label={t("core.field.class")}>
               {summary.drawn ? t("entity.body_fields.random") : bodyClassName(summary.class, names)}
             </PropertyRow>
           )}
           {parts.sizeRow && size !== null && (
-            <PropertyRow label={t("entity.common.size")}>
+            <PropertyRow label={t("core.field.size")}>
               <PlanetSize size={rangeText(size)} />
             </PropertyRow>
           )}

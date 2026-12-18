@@ -8,7 +8,7 @@ use tauri::{AppHandle, Runtime};
 use super::{game_data, require, with_session};
 use crate::views::Added;
 
-const NO_HABITATS: &str = "this document takes no added habitat";
+const NO_HABITATS: &str = "errors.app.no_habitats";
 
 /// Add the habitat finishing a megastructure of type `kind` at body `body` of system `system`
 /// leaves, as `sgf_gamedata::generate::habitat_op` builds it, and answer what it created.
@@ -19,7 +19,7 @@ pub async fn add_habitat<R: Runtime>(
     body: u32,
     kind: String,
 ) -> Result<Added, SgfError> {
-    let gd = game_data(&app, "add a habitat");
+    let gd = game_data(&app, "errors.action.add_habitat");
     with_session(app, move |mut guard| {
         let session = require(
             guard.as_mut(),

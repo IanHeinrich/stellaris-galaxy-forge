@@ -18,6 +18,7 @@ import {
 } from "./exportReport";
 import "./open.css";
 import { PaintChoice } from "./PaintChoice";
+import { messageText } from "../../lib/i18n";
 
 /** What the export under `profile` carries over and what it leaves out, one row per fact that applies. */
 export function ExportReportRows({
@@ -33,7 +34,7 @@ export function ExportReportRows({
   const nameOf = (id: number) =>
     systems.has(id)
       ? systemNameOf(systems, names, id)
-      : t("file.export.system_fallback", { id: String(id) });
+      : t("core.entity.system", { id: String(id) });
   const dropped = report.dropped_summary ?? null;
   const fallen = fallenEmpiresSummary(report);
   const omitted = omittedLines(report);
@@ -76,7 +77,7 @@ export function ExportReportRows({
       {dropped !== null && (
         <>
           <dt>{t("file.export.dropped_label")}</dt>
-          <dd>{dropped}</dd>
+          <dd>{messageText(dropped)}</dd>
         </>
       )}
       {needs !== "" && (

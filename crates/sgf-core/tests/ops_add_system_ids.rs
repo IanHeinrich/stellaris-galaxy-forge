@@ -200,7 +200,8 @@ fn two_adds_in_one_batch_undo_as_one_step() {
         round_trip(
             (sample.open)(),
             Op::Batch {
-                description: "Added two systems".to_owned(),
+                description: sgf_core::message::Message::new("ops.added")
+                    .arg("what", "two systems"),
                 ops: vec![add(spec), add(second)],
             },
         );
@@ -222,12 +223,18 @@ fn a_refused_batch_forgets_the_system_it_wrote() {
         refused_member.name = String::new();
         let error = session
             .apply(Op::Batch {
-                description: "Added two systems".to_owned(),
+                description: sgf_core::message::Message::new("ops.added")
+                    .arg("what", "two systems"),
                 ops: vec![add(spec.clone()), add(refused_member)],
             })
             .expect_err("the second member is refused");
         assert!(
-            matches!(error, OpError::EmptyText { what: "a name" }),
+            matches!(
+                error,
+                OpError::EmptyText {
+                    what: "errors.what.name"
+                }
+            ),
             "{error}"
         );
         assert!(!session.doc().is_dirty());

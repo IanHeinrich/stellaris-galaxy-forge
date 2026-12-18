@@ -142,14 +142,14 @@ fn the_ids_the_edits_take_and_their_inverses() {
     let added = session.apply(add(3, "d_minerals_3")).expect("add");
     assert_eq!(added.inverse, remove(GENERATION));
     assert_eq!(
-        added.entry.description,
+        added.entry.description.to_string(),
         "Added d_minerals_3 (#16777216) to planet #3"
     );
     assert_eq!(page(&session, 3), [(GENERATION, "d_minerals_3".to_owned())]);
     let removed = session.apply(remove(257)).expect("remove");
     assert_eq!(removed.inverse, add(135, "d_prosperous_mesa"));
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed d_prosperous_mesa (#257) from Meissa I #135"
     );
     let text = text(&session);
@@ -208,7 +208,7 @@ fn undo_puts_back_the_bytes_and_redo_writes_them_again() {
     round_trip(
         open_4_5(),
         Op::Batch {
-            description: "Moved a deposit".to_owned(),
+            description: sgf_core::message::Message::new("ops.moved").arg("what", "a deposit"),
             ops: vec![remove(21), add(12, "d_minerals_5")],
         },
     );
@@ -221,7 +221,7 @@ fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
         &mut session,
         "the batch",
         Op::Batch {
-            description: "Moved a deposit".to_owned(),
+            description: sgf_core::message::Message::new("ops.moved").arg("what", "a deposit"),
             ops: vec![remove(26), add(2, "d_minerals_3")],
         },
     );
@@ -231,7 +231,7 @@ fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
     assert_eq!(
         result.inverse,
         Op::Batch {
-            description: "Moved a deposit".to_owned(),
+            description: sgf_core::message::Message::new("ops.moved").arg("what", "a deposit"),
             ops: vec![remove(reused), add(5, "d_minerals_3")],
         }
     );
@@ -266,9 +266,9 @@ fn a_deposit_type_is_checked_the_same_way_by_both_ops() {
             matches!(
                 on_planet,
                 OpError::EmptyText {
-                    what: "a deposit type"
+                    what: "errors.what.deposit_type"
                 } | OpError::InvalidText {
-                    what: "a deposit type",
+                    what: "errors.what.deposit_type",
                     ..
                 }
             ),
@@ -291,7 +291,7 @@ fn what_the_ops_refuse() {
         (remove(999_999), "deposit 999999 does not exist"),
         (remove(0), "deposit 0 does not exist"),
         (remove(96), "deposit 96 is not held by a planet"),
-        (add(3, ""), "a deposit type may not be empty"),
+        (add(3, ""), "empty text for: a deposit type"),
         (
             add(3, "d minerals"),
             "\"d minerals\" cannot be written as a deposit type",

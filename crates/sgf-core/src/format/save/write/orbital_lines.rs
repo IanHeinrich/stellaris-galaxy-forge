@@ -22,6 +22,7 @@ use crate::format::save::{
     entity, planet_entity, planet_system, system_statement, writes_line_randomized,
 };
 use crate::keys;
+use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_radius;
 use crate::ops::rules::named;
@@ -40,13 +41,16 @@ pub(crate) fn plan_add(
     line: Option<u32>,
     coordinate: Option<LineCoordinate>,
 ) -> Result<Planned, OpError> {
-    check_radius(orbit, "an orbit line's orbit")?;
+    check_radius(orbit, "errors.what.orbit_line_orbit")?;
     let mut table = SlotTable::orbital_lines(&s.doc)?;
     let held = system_lines(&s.doc, system)?;
     let centre = centre_name(s, system, around)?;
     if held.iter().any(|stood| stood.line.at(orbit, around)) {
-        let state = format!("already has an orbit line at orbit {}", number(orbit));
-        return Err(OpError::unchanged(centre, state));
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.orbit_line_at")
+                .arg("centre", centre)
+                .arg("orbit", number(orbit)),
+        ));
     }
     let coordinate = match (coordinate, around) {
         (Some(coordinate), _) => coordinate,
@@ -76,11 +80,13 @@ pub(crate) fn plan_add(
     write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
     list(plan.edit(&s.doc, system)?, id)?;
     Ok(Planned {
-        description: format!(
-            "Added an orbit line at orbit {} {}",
-            number(orbit),
-            placed(s, system, around, "to")?
-        ),
+        description: match around {
+            Some(body) => {
+                Message::new("ops.added_orbit_line_around").arg("body", body_name(s, body)?)
+            }
+            None => Message::new("ops.added_orbit_line").arg("system", named(&s.graph, system)),
+        }
+        .arg("orbit", number(orbit)),
         inverse: Op::RemoveOrbitalLine { system, line: id },
     })
 }
@@ -94,8 +100,11 @@ pub(crate) fn plan_remove(
     SlotTable::orbital_lines(&s.doc)?;
     let (node, src) = system_entity(&s.doc, system)?;
     if !listed(&node, src).contains(&line) {
-        let state = format!("lists no orbit line {line}");
-        return Err(OpError::unchanged(named(&s.graph, system), state));
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.no_orbit_line")
+                .arg("system", named(&s.graph, system))
+                .arg("line", line.to_string()),
+        ));
     }
     let stood = orbital_lines::entry(&s.doc, line)?.ok_or_else(|| {
         Subject::System(system).parse_error(0, format!("orbit line {line} has no entry"))
@@ -104,11 +113,13 @@ pub(crate) fn plan_remove(
     unlist(plan.edit(&s.doc, system)?, line)?;
     let around = stood.line.around;
     Ok(Planned {
-        description: format!(
-            "Removed the orbit line at orbit {} {}",
-            number(stood.line.orbit),
-            placed(s, system, around, "from")?
-        ),
+        description: match around {
+            Some(body) => {
+                Message::new("ops.removed_orbit_line_around").arg("body", body_name(s, body)?)
+            }
+            None => Message::new("ops.removed_orbit_line").arg("system", named(&s.graph, system)),
+        }
+        .arg("orbit", number(stood.line.orbit)),
         inverse: Op::AddOrbitalLine {
             system,
             orbit: stood.line.orbit,
@@ -131,7 +142,7 @@ fn system_entity(doc: &Document, id: u32) -> Result<(Node, &[u8]), OpError> {
 }
 
 /// What a line about `around` is drawn about, as a refusal names it: the body, or the system.
-fn centre_name(s: &Session, system: u32, around: Option<u32>) -> Result<String, OpError> {
+fn centre_name(s: &Session, system: u32, around: Option<u32>) -> Result<Message, OpError> {
     match around {
         Some(body) => body_name(s, body),
         None => Ok(named(&s.graph, system)),
@@ -139,18 +150,13 @@ fn centre_name(s: &Session, system: u32, around: Option<u32>) -> Result<String, 
 }
 
 /// "to Sol #12", or "around Earth #3" for a line about a body.
-fn placed(s: &Session, system: u32, around: Option<u32>, to: &str) -> Result<String, OpError> {
-    Ok(match around {
-        Some(body) => format!("around {}", body_name(s, body)?),
-        None => format!("{to} {}", named(&s.graph, system)),
-    })
-}
-
 /// A body as a description names it, by its id alone once the save no longer holds it: a
 /// line outlives its planet.
-fn body_name(s: &Session, body: u32) -> Result<String, OpError> {
+fn body_name(s: &Session, body: u32) -> Result<Message, OpError> {
     match named_planet(s, body) {
-        Err(OpError::UnknownPlanet(_)) => Ok(format!("planet #{body}")),
+        Err(OpError::UnknownPlanet(_)) => {
+            Ok(Message::new("core.entity_hash.planet").arg("id", body.to_string()))
+        }
         named => named,
     }
 }
@@ -180,8 +186,7 @@ fn planet_point(s: &Session, system: u32, body: u32, listed: bool) -> Result<(f6
 fn slot_back(doc: &Document, table: &mut SlotTable, id: u32) -> Result<Slot, OpError> {
     if orbital_lines::entry(doc, id)?.is_some() {
         return Err(OpError::unchanged(
-            format!("orbit line {id}"),
-            "already stands in the table",
+            Message::new("errors.unchanged.orbit_line_in_table").arg("id", id.to_string()),
         ));
     }
     if let Some(tombstone) = table.dead_slot(id) {
@@ -191,8 +196,7 @@ fn slot_back(doc: &Document, table: &mut SlotTable, id: u32) -> Result<Slot, OpE
         return Ok(table.append());
     }
     Err(OpError::unchanged(
-        format!("orbit line {id}"),
-        "has no slot in the table to be written back in",
+        Message::new("errors.unchanged.orbit_line_no_slot").arg("id", id.to_string()),
     ))
 }
 

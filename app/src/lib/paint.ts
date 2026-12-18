@@ -138,28 +138,28 @@ interface SeatKindInfo {
  */
 export const SEAT_KINDS: Record<SeatKind, SeatKindInfo> = {
   enabled: {
-    label: () => t("tools.seat.enabled_label"),
+    label: () => t("ops.seat.enabled"),
     tag: () => null,
     description: () => t("tools.seat.enabled_description"),
     weightable: false,
     weighted: () => "",
   },
   preferred: {
-    label: () => t("tools.seat.preferred_label"),
+    label: () => t("ops.seat.first_player"),
     tag: () => "P",
     description: () => t("tools.seat.preferred_description"),
     weightable: true,
     weighted: () => t("tools.seat.preferred_weighted"),
   },
   sol: {
-    label: () => t("tools.seat.sol_label"),
+    label: () => t("ops.seat.sol"),
     tag: () => "Sol",
     description: () => t("tools.seat.sol_description"),
     weightable: true,
     weighted: () => t("tools.seat.sol_weighted"),
   },
   reserved: {
-    label: (name) => t("tools.seat.reserved_label", { name: name.shown }),
+    label: (name) => t("ops.seat.reserved", { name: name.shown }),
     tag: (name) => name.tag,
     description: (name) => t("tools.seat.reserved_description", { trait: name.display }),
     weightable: true,
@@ -203,13 +203,13 @@ export const PAINT_SPAWN_KINDS: readonly PaintSpawnKindOption[] = [
   {
     key: "preferred",
     get label() {
-      return t("tools.seat.preferred_label");
+      return t("ops.seat.first_player");
     },
   },
   {
     key: "sol",
     get label() {
-      return t("tools.seat.sol_label");
+      return t("ops.seat.sol");
     },
   },
   ...RESERVED_SEAT_NAMES.map((name) => ({

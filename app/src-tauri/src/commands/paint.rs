@@ -9,8 +9,8 @@ use tauri::{AppHandle, Runtime};
 
 use super::{apply_op, require, with_session};
 
-const NO_ZONES: &str = "only a scenario has fallen empire zones";
-const NO_COUNTS: &str = "only a scenario has empire counts";
+const NO_ZONES: &str = "errors.app.no_zones";
+const NO_COUNTS: &str = "errors.app.no_counts";
 
 /// Link `linked` to the fallen empire zone `anchor` anchors, as one `SetFeLinks` op:
 /// the mod then lays the fallen empire's hyperlanes from those systems and no other.

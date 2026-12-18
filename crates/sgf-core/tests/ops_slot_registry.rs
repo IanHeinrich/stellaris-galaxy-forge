@@ -88,7 +88,7 @@ fn an_add_after_a_batch_rolls_back_takes_a_fresh_sessions_ids() {
     let mut session = open_4_5();
     let (x, y) = sample.spots[0];
     let batch = Op::Batch {
-        description: "Added three systems".to_owned(),
+        description: sgf_core::message::Message::new("ops.added").arg("what", "three systems"),
         ops: vec![
             add(mura()),
             add(small("Sgf_B", (x, y), vec![sample.id])),
@@ -136,7 +136,7 @@ fn bulk_add_timing() {
             })
             .collect();
         let batch = Op::Batch {
-            description: format!("Added {n} systems"),
+            description: sgf_core::message::Message::new("ops.added_systems").count(n),
             ops,
         };
         let started = Instant::now();

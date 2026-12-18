@@ -51,6 +51,8 @@ impl From<&Flags> for FlagParts {
 #[ts(export)]
 pub struct StarbaseLevelView {
     pub key: String,
+    /// The ship size it is built as, whose localisation is what the game calls the level.
+    pub ship_size: Option<String>,
     pub icon_frame: Option<u32>,
     pub empire_shield: bool,
     /// The station's model, without the graphical culture prefix the game puts before it.
@@ -63,6 +65,7 @@ impl From<&StarbaseLevelDef> for StarbaseLevelView {
     fn from(s: &StarbaseLevelDef) -> Self {
         Self {
             key: s.key.clone(),
+            ship_size: s.ship_size.clone(),
             icon_frame: s.icon_frame,
             empire_shield: s.empire_shield,
             station_entity: s.station_entity.clone(),

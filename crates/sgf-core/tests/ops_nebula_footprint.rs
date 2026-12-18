@@ -183,7 +183,7 @@ fn a_nebula_is_made_turbulent_and_calm_again_member_by_member() {
         })
         .expect("a home system is made turbulent too");
     assert!(
-        result.entry.description.contains("home system"),
+        result.entry.description.to_string().contains("home system"),
         "{}",
         result.entry.description
     );

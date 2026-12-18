@@ -21,7 +21,11 @@ fn adding_a_body_needs_game_data() {
     });
     let refused = invoke::<Added>(&w, "add_body", args).expect_err("refused");
     assert_eq!(refused.kind, ErrorKind::Op);
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
 }
 
 /// Meissa (408): a random planet, then a desert moon of Meissa IV (138), each one edit that

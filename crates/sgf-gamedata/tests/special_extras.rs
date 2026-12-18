@@ -122,7 +122,7 @@ fn tiyun_ort_comes_with_its_anomaly_its_dig_site_and_its_target() {
     session.apply(op).expect("the add");
     assert!(
         session
-            .save("reading event targets")
+            .save("errors.doing.read_event_targets")
             .expect("a 4.x save")
             .holds_event_target(GRAVEYARD)
     );
@@ -260,7 +260,15 @@ fn random_and_shape_adds_plant_nothing() {
         x: SPOT.0,
         y: SPOT.1,
     }];
-    let op = systems_op(&gd, &session, 7, &asks, &[], "Shape".to_owned()).expect("the op");
+    let op = systems_op(
+        &gd,
+        &session,
+        7,
+        &asks,
+        &[],
+        sgf_core::message::Message::new("ops.added").arg("what", "a shape"),
+    )
+    .expect("the op");
     assert!(
         names(&op).iter().all(|name| *name == "AddSystemFromSpec"),
         "{:?}",

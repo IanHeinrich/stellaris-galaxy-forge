@@ -27,7 +27,12 @@ expression: value
     ]
   },
   "name_key": "PLANET_NAME_FORMAT",
-  "label": "PLANET_NAME_FORMAT",
+  "label": {
+    "key": "core.text",
+    "args": {
+      "text": "PLANET_NAME_FORMAT"
+    }
+  },
   "class": "pc_gas_giant",
   "size": 20,
   "entity_name": null,

@@ -14,6 +14,7 @@ use crate::cst::{self, CstError, Node};
 use crate::document::Document;
 use crate::keys::scenario as keys;
 use crate::lexer::Mode;
+use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::HeaderField;
 use crate::scan::{self, Index, Value};
@@ -44,30 +45,49 @@ pub(crate) const ENTITY_KEYS: [&str; 4] = [
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error(
-        "`setup_scenario` is a dynamic shape scenario, which this editor cannot open; only `static_galaxy_scenario` files are supported"
-    )]
     Dynamic,
-    #[error("the file holds no `static_galaxy_scenario` block")]
     NotAScenario,
-    #[error(
-        "the file holds {count} top-level statements; a scenario file holds one `static_galaxy_scenario` block"
-    )]
     NotOneStatement { count: usize },
-    #[error("`static_galaxy_scenario` is not a block")]
     NotABlock,
-    #[error("system id `{text}` at byte {offset} is not a number")]
     SystemId { offset: usize, text: String },
-    #[error("the system at byte {offset} has no id")]
     MissingId { offset: usize },
-    #[error("scenario name {0:?} may not be empty or hold a quote, a backslash or a line break")]
     InvalidName(String),
-    #[error(transparent)]
     Scan(#[from] scan::ScanError),
-    #[error(transparent)]
     Cst(#[from] CstError),
-    #[error(transparent)]
     Overlay(#[from] OverlayError),
+}
+
+impl Error {
+    /// Why the file is not a scenario the editor opens, as the player reads it; `Display` is
+    /// its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Dynamic => Message::new("errors.scenario.dynamic"),
+            Self::NotAScenario => Message::new("errors.scenario.not_a_scenario"),
+            Self::NotOneStatement { count } => {
+                Message::new("errors.scenario.not_one_statement").count(*count)
+            }
+            Self::NotABlock => Message::new("errors.scenario.not_a_block"),
+            Self::SystemId { offset, text } => Message::new("errors.scenario.system_id")
+                .arg("text", text)
+                .arg("offset", offset.to_string()),
+            Self::MissingId { offset } => {
+                Message::new("errors.scenario.missing_id").arg("offset", offset.to_string())
+            }
+            Self::InvalidName(name) => {
+                Message::new("errors.scenario.invalid_name").arg("name", format!("{name:?}"))
+            }
+            Self::Scan(e) => e.message(),
+            Self::Cst(e) => e.message(),
+            Self::Overlay(e) => e.message(),
+        }
+    }
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// One header statement: the field the app sees and the slot an op rewrites.

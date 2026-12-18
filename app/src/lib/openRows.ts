@@ -9,7 +9,7 @@ import type { DocumentKind } from "../generated/DocumentKind";
 import type { Setting } from "../generated/Setting";
 import type { OpenMode } from "../store/fileSessionStore";
 import type { RecentDoc } from "../store/recentsStore";
-import { msg, t, type MessageKey } from "./i18n";
+import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./paint";
 import { fileName, joinPath, normalise } from "./paths";
@@ -103,7 +103,7 @@ export interface Section {
   /** What the section says instead of rows: an error, or that it is still reading. */
   note: string | null;
   /** A line each for what went wrong beside the rows, which are listed all the same. */
-  notices: string[];
+  notices: MessageRef[];
   /** How many rows the tab leaves out of `rows`; the Recent section on the All tab. */
   more?: number;
 }
@@ -123,7 +123,7 @@ export interface OpenLists {
   scenarios: ScenarioListing[] | null;
   scenariosError: string | null;
   /** What the mod descriptors behind the scenario list could not tell us. */
-  scenarioNotices: string[];
+  scenarioNotices: MessageRef[];
   /** The saves of each campaign folder that has been expanded, by folder. */
   files: Record<string, SaveFile[]>;
   fileErrors: Record<string, string>;

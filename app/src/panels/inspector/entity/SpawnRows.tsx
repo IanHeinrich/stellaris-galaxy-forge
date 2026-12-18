@@ -67,7 +67,7 @@ function NameRow({ read, spawn, noun }: { read: BodyRead; spawn: BodySpawn; noun
   const parentNoun = parent === undefined ? "planet" : bodyNoun(parent, planetClasses);
   const { value, hint } = nameValue(given, naming, stated, noun, parentNoun);
   return (
-    <HintedRow label={t("entity.common.name")} hint={hint}>
+    <HintedRow label={t("core.field.name")} hint={hint}>
       <StateValue value={value} />
     </HintedRow>
   );
@@ -107,7 +107,7 @@ function SizeRow({ read, spawn, noun }: { read: BodyRead; spawn: BodySpawn; noun
     );
   const value = sizeValue(spawn.changed_size, size);
   return (
-    <HintedRow label={t("entity.common.size")} hint={hint}>
+    <HintedRow label={t("core.field.size")} hint={hint}>
       <StateValue value={value}>{suited ? undefined : <PlanetSize size={value.text} />}</StateValue>
     </HintedRow>
   );

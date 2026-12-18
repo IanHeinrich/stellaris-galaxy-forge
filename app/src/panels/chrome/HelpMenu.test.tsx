@@ -11,6 +11,7 @@ import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { buttons, menuItem } from "../../test/elements";
 import { until } from "../../test/wait";
 import { HelpMenuItems } from "./HelpMenu";
+import { detail } from "../../test/builders";
 
 let dismiss: ReturnType<typeof vi.fn<() => void>>;
 
@@ -40,7 +41,10 @@ describe("the Help menu", () => {
   });
 
   it("reports a guide link the shell refuses on the session", async () => {
-    vi.mocked(ipc.openUrl).mockRejectedValueOnce({ kind: "internal", message: "no browser" });
+    vi.mocked(ipc.openUrl).mockRejectedValueOnce({
+      kind: "internal",
+      message: detail("no browser"),
+    });
 
     item("User guide").props.onClick();
 

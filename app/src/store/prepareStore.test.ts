@@ -36,6 +36,8 @@ import {
   systemOutcomes,
   usePrepareStore,
 } from "./prepareStore";
+import { said } from "../test/builders";
+import { msg } from "../lib/i18n";
 
 const prepare = () => usePrepareStore.getState();
 const stored = stubPrefs();
@@ -60,7 +62,10 @@ function previewOf(
 
 /** What `prepare_apply` answers: the edit as history line `seq`, and the count it changed. */
 function prepared(seq: number, changes: number): { edit: EditResult; changes: number } {
-  const entry = historyEntry(seq, `Prepared ${changes} systems for a new game`);
+  const entry = historyEntry(
+    seq,
+    msg("ops.prepared_for_new_game", { systems: msg("counts.system", { n: changes }) }),
+  );
   return { edit: editResult({ entry, history: { undo: [entry], redo: [] } }), changes };
 }
 
@@ -338,20 +343,23 @@ describe("Apply", () => {
     await prepare().apply();
     expect(prepare().applied?.seq).toBe(1);
 
-    const moved = historyEntry(2, "Moved Sol");
+    const moved = historyEntry(2, said("Moved Sol"));
     mockedIpc.applyOp.mockResolvedValueOnce(
-      editResult({ entry: moved, history: { undo: [historyEntry(1, "x"), moved], redo: [] } }),
+      editResult({
+        entry: moved,
+        history: { undo: [historyEntry(1, said("x")), moved], redo: [] },
+      }),
     );
     await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().applied?.seq).toBe(1);
 
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [historyEntry(1, "x")], redo: [moved] } }),
+      editResult({ history: { undo: [historyEntry(1, said("x"))], redo: [moved] } }),
     );
     await editor().undo();
     expect(prepare().applied?.seq).toBe(1);
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [], redo: [historyEntry(1, "x"), moved] } }),
+      editResult({ history: { undo: [], redo: [historyEntry(1, said("x")), moved] } }),
     );
     await editor().undo();
     expect(prepare().applied).toBeNull();
@@ -396,7 +404,7 @@ describe("the setup screen", () => {
     expect(setupScreen()).toBe(false);
 
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [], redo: [historyEntry(1, "x")] } }),
+      editResult({ history: { undo: [], redo: [historyEntry(1, said("x"))] } }),
     );
     await editor().undo();
     expect(setupScreen()).toBe(true);
@@ -410,14 +418,14 @@ describe("the setup screen", () => {
     const applied = prepare().applied;
 
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [], redo: [historyEntry(1, "x")] } }),
+      editResult({ history: { undo: [], redo: [historyEntry(1, said("x"))] } }),
     );
     await editor().undo();
     expect(setupScreen()).toBe(true);
     await until(() => expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(false));
 
     mockedIpc.redo.mockResolvedValueOnce(
-      editResult({ history: { undo: [historyEntry(1, "x")], redo: [] } }),
+      editResult({ history: { undo: [historyEntry(1, said("x"))], redo: [] } }),
     );
     await editor().redo();
     expect(prepare().applied).toEqual(applied);
@@ -434,7 +442,7 @@ describe("the setup screen", () => {
     useInspectorStore.getState().setRoot({ ref: { kind: "system", id: 0 }, label: "Sol" });
 
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [], redo: [historyEntry(1, "x")] } }),
+      editResult({ history: { undo: [], redo: [historyEntry(1, said("x"))] } }),
     );
     await editor().undo();
     expect(setupScreen()).toBe(true);
@@ -451,7 +459,7 @@ describe("the setup screen", () => {
     expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(true);
 
     mockedIpc.undo.mockResolvedValueOnce(
-      editResult({ history: { undo: [], redo: [historyEntry(1, "x")] } }),
+      editResult({ history: { undo: [], redo: [historyEntry(1, said("x"))] } }),
     );
     await editor().undo();
     await until(() => expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(false));

@@ -59,7 +59,7 @@ fn the_4_5_samples_gray_tempest_switches_to_each_other_outcome_and_back() {
         let result = switch(&mut session, outcome, snapshot);
         if outcome == LGateOutcome::LDrakes {
             assert_eq!(
-                result.entry.description,
+                result.entry.description.to_string(),
                 "Set the L-Gate outcome to L-Drakes"
             );
         }

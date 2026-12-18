@@ -10,7 +10,7 @@ use super::{game_data, require, with_session};
 use crate::state::GameDataState;
 use crate::views::Added;
 
-const NO_ADDED_BODIES: &str = "this document takes no added planet";
+const NO_ADDED_BODIES: &str = "errors.app.no_added_bodies";
 
 /// Roll a body from `seed` and add it to system `system` of the open save as one
 /// `AddBody`, `radius` from what it orbits at `angle` degrees: a moon of `parent` when
@@ -32,9 +32,9 @@ pub async fn add_body<R: Runtime>(
     let gd = game_data(
         &app,
         if parent.is_some() {
-            "add a moon"
+            "errors.action.add_moon"
         } else {
-            "add a planet"
+            "errors.action.add_planet"
         },
     );
     let ask = BodyAsk {

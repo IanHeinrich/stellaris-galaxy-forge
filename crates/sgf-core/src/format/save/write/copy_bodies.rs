@@ -13,6 +13,7 @@ use crate::format::save::write::remove_planet::{check_planet, check_segment_stay
 use crate::format::save::write::shared::placement;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{NewBody, NewMoon, Op, OpError, StarEdit};
 use crate::projections::geometry::system_reach;
@@ -42,7 +43,7 @@ fn copy_one(s: &Session, body: u32) -> Result<NewBody, OpError> {
     for moon in stored.iter().filter(|b| b.body.parent == Some(body)) {
         let id = moon.body.id;
         if stored.iter().any(|b| b.body.parent == Some(id)) {
-            return Err(OpError::MoonsNotAllowed("a moon"));
+            return Err(OpError::MoonsNotAllowed("errors.what.moon"));
         }
         let (node, src) = planet_entity(&s.doc, id)?;
         copyable(s, id, &node, src)?;
@@ -95,11 +96,9 @@ pub(crate) fn paste_op(
         return Ok(ops.remove(0));
     }
     Ok(Op::Batch {
-        description: format!(
-            "Pasted {} planets into {}",
-            ops.len(),
-            named(&s.graph, system)
-        ),
+        description: Message::new("ops.pasted_planets")
+            .count(ops.len())
+            .arg("system", named(&s.graph, system)),
         ops,
     })
 }

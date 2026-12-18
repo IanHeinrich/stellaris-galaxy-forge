@@ -6,6 +6,8 @@ import { mockedIpc } from "../test/ipc";
 import type { Op } from "../generated/Op";
 import { opCheckKey, useOpCheckStore } from "./opCheckStore";
 import { until } from "../test/wait";
+import type { MessageRef } from "../lib/i18n";
+import { detail } from "../test/builders";
 
 const OP: Op = { type: "DeleteBody", body: 99 };
 const KEY = opCheckKey(OP, 140);
@@ -64,10 +66,10 @@ describe("the core's answers about an op", () => {
   });
 
   it("keeps the newer answer when an older one lands after it", async () => {
-    let answerOld: (refusal: string | null) => void = () => undefined;
+    let answerOld: (refusal: MessageRef | null) => void = () => undefined;
     mockedIpc.checkOp
       .mockImplementationOnce(() => new Promise((resolve) => (answerOld = resolve)))
-      .mockResolvedValueOnce("planet 99 does not exist");
+      .mockResolvedValueOnce(detail("planet 99 does not exist"));
     store().ask(OP, 140, 0);
     store().ask(OP, 140, 1);
     await until(() => expect(store().answers.get(KEY)?.generation).toBe(1));
@@ -76,16 +78,16 @@ describe("the core's answers about an op", () => {
     await Promise.resolve();
     expect(store().answers.get(KEY)).toEqual({
       generation: 1,
-      refusal: "planet 99 does not exist",
+      refusal: detail("planet 99 does not exist"),
     });
   });
 
   it("drops an answer that lands after the document changed", async () => {
-    let answer: (refusal: string | null) => void = () => undefined;
+    let answer: (refusal: MessageRef | null) => void = () => undefined;
     mockedIpc.checkOp.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
     store().ask(OP, 140, 0);
     store().reset();
-    answer("planet 99 does not exist");
+    answer(detail("planet 99 does not exist"));
     await Promise.resolve();
     expect(store().answers.size).toBe(0);
   });

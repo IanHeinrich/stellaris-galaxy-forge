@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use sgf_core::message::Message;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::views::{ErrorKind, ProgressPhase, SgfError};
 use sgf_gamedata::ambient_object_views::AmbientObjectView;
@@ -354,11 +355,11 @@ pub fn get_initializer_definition(
 ) -> Result<InitializerDefinition, SgfError> {
     let gd = game_data
         .loaded()
-        .ok_or_else(|| SgfError::no_game_data("show an initializer's definition"))?;
+        .ok_or_else(|| SgfError::no_game_data(Message::new("errors.action.show_initializer")))?;
     InitializerDefinition::read(&gd, &name).ok_or_else(|| {
         SgfError::new(
             ErrorKind::NotFound,
-            format!("The game data has no initializer called {name}"),
+            Message::new("errors.app.no_initializer").arg("name", &name),
         )
     })
 }
@@ -545,7 +546,9 @@ pub async fn get_textures<R: Runtime>(
         match &gd {
             Some(gd) => gd.textures(&textures.0, &keys),
             None => {
-                let message = SgfError::no_game_data("show the game's art").message;
+                let message = SgfError::no_game_data(Message::new("errors.action.show_art"))
+                    .message
+                    .to_string();
                 keys.iter()
                     .map(|key| TextureView::failed(key, message.clone()))
                     .collect()

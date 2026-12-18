@@ -196,7 +196,10 @@ fn a_crossroads_leaves_every_neighbour() {
         .collect();
     assert_eq!(neighbours.len(), 5);
     let result = round_trip_step(&mut session, "five lanes", delete(CROSSROADS));
-    assert_eq!(result.entry.description, "Deleted Witzen #533 and 5 lanes");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Deleted Witzen #533 and 5 lanes"
+    );
     for neighbour in neighbours {
         assert!(result.touched.contains(&neighbour));
         assert!(session.graph().lane(neighbour, CROSSROADS).is_none());
@@ -314,7 +317,7 @@ fn two_deletions_undo_one_at_a_time() {
     round_trip(
         session,
         Op::Batch {
-            description: "Deleted two systems".to_owned(),
+            description: sgf_core::message::Message::new("ops.deleted").arg("what", "two systems"),
             ops: vec![delete(OCCIDAN), delete(BESIDE)],
         },
     );

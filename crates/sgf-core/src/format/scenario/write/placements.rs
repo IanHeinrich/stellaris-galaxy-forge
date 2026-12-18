@@ -8,11 +8,12 @@ use crate::format::scenario::effect;
 use crate::format::scenario::placed::{
     self, PER_SYSTEM, Placed, STAR_BODY, SYSTEMS, ambient_object_id, ruin_id,
 };
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, polar};
 use crate::ops::{
     Edit, MegastructureConstruction, MegastructureEdit, MegastructurePlace, MegastructureRefusal,
-    NewMegastructure, NewMegastructurePlace, Op, OpError, Plan, Planned, SavedTable,
-    restored_inverse,
+    NewMegastructure, NewMegastructurePlace, Op, OpError, Plan, Planned, RefusedStructure,
+    SavedTable, restored_inverse,
 };
 use crate::placements::{
     self, AmbientObject, Orbit, SpawnMegastructure, SpawnPlace, Statement, game_at, point_at,
@@ -35,7 +36,7 @@ fn read(edit: &Edit, system: u32) -> Result<(Option<EffectBlock>, Vec<Placed>), 
 
 /// The inverse of an edit described as `description` that rewrote system `system`'s
 /// statement: the statement written back as it stood.
-fn restored(s: &Session, system: u32, description: &str) -> Result<Op, OpError> {
+fn restored(s: &Session, system: u32, description: &Message) -> Result<Op, OpError> {
     Ok(restored_inverse(description, vec![kept(s, system)?]))
 }
 
@@ -77,8 +78,7 @@ fn ruin(
         return Err(OpError::MegastructureKept {
             megastructure: id,
             edit,
-            reason: "it is written in a shape the editor does not write, so it stays as written"
-                .to_owned(),
+            reason: Message::new("errors.reason.shape_kept"),
         });
     }
     Ok(spawn)
@@ -102,38 +102,36 @@ pub(super) fn add_megastructure(
     system: u32,
     spec: &NewMegastructure,
 ) -> Result<Planned, OpError> {
-    check_text("a megastructure type", &spec.kind, Form::Bare)?;
-    let refuse = |reason: &str| OpError::MegastructureRefused {
-        kind: spec.kind.clone(),
-        reason: MegastructureRefusal::Other(reason.to_owned()),
+    check_text("errors.what.megastructure_type", &spec.kind, Form::Bare)?;
+    let refuse = |reason: Message| OpError::MegastructureRefused {
+        kind: RefusedStructure::Type(spec.kind.clone()),
+        reason: Box::new(MegastructureRefusal::Other(reason)),
     };
     let save_only = [
-        (spec.owner.is_some(), "a scenario's ruin has no owner"),
-        (spec.culture.is_some(), "a scenario's ruin names no culture"),
-        (spec.bypass.is_some(), "a scenario's ruin spawns no bypass"),
+        (spec.owner.is_some(), "errors.reason.ruin_owner"),
+        (spec.culture.is_some(), "errors.reason.ruin_culture"),
+        (spec.bypass.is_some(), "errors.reason.ruin_bypass"),
         (
             spec.construction.is_some() || spec.left_out > 0,
-            "a scenario's ruin runs no construction",
+            "errors.reason.ruin_construction",
         ),
-        (spec.planet.is_some(), "a scenario's ruin spawns no planet"),
-        (spec.name.is_some(), "a scenario's ruin takes no name"),
+        (spec.planet.is_some(), "errors.reason.ruin_planet"),
+        (spec.name.is_some(), "errors.reason.ruin_name"),
     ];
-    if let Some((_, reason)) = save_only.iter().find(|(refused, _)| *refused) {
-        return Err(refuse(reason));
+    if let Some(&(_, reason)) = save_only.iter().find(|(refused, _)| *refused) {
+        return Err(refuse(Message::new(reason)));
     }
     let (text, on_star) = match &spec.at {
         NewMegastructurePlace::Body {
             body, body_flags, ..
         } if *body == STAR_BODY => {
             if !body_flags.is_empty() {
-                return Err(refuse("a scenario's ruin sets no planet flag"));
+                return Err(refuse(Message::new("errors.reason.ruin_flag")));
             }
             (placements::ruin_on_star_text(&spec.kind), true)
         }
         NewMegastructurePlace::Body { .. } | NewMegastructurePlace::Beside { .. } => {
-            return Err(refuse(
-                "a scenario places a ruin on its system's main star or at a point of its own",
-            ));
+            return Err(refuse(Message::new("errors.reason.ruin_place")));
         }
         &NewMegastructurePlace::Free { x, y } => {
             if !(x.is_finite() && y.is_finite()) {
@@ -146,9 +144,9 @@ pub(super) fn add_megastructure(
     known(s, system)?;
     let name = named(&s.graph, system);
     if system >= SYSTEMS {
-        return Err(refuse(&format!(
-            "the editor addresses the ruins of systems with ids below {SYSTEMS}"
-        )));
+        return Err(refuse(
+            Message::new("errors.reason.ruins_unaddressed").arg("below", SYSTEMS.to_string()),
+        ));
     }
     let edit = plan.edit(&s.doc, system)?;
     let (block, placed) = read(edit, system)?;
@@ -163,22 +161,26 @@ pub(super) fn add_megastructure(
         })
     {
         return Err(OpError::MegastructureRefused {
-            kind: spec.kind.clone(),
-            reason: MegastructureRefusal::HoldsMegastructure {
+            kind: RefusedStructure::Type(spec.kind.clone()),
+            reason: Box::new(MegastructureRefusal::HoldsMegastructure {
                 body: STAR_BODY,
-                planet: format!("the star of {name}"),
+                planet: Message::new("errors.reason.star_of").arg("system", name),
                 row: held.id,
-            },
+            }),
         });
     }
     let id = ruin_id(system, ruins.len()).ok_or_else(|| {
-        refuse(&format!(
-            "{name} holds {PER_SYSTEM} ruins, the most the editor addresses"
-        ))
+        refuse(
+            Message::new("errors.reason.ruins_full")
+                .arg("system", name.clone())
+                .arg("n", PER_SYSTEM),
+        )
     })?;
     effect_block::splice(edit, block.as_ref(), &[], &[text])?;
     Ok(Planned {
-        description: format!("Added megastructure {} in {name}", spec.kind),
+        description: Message::new("ops.added_ruin")
+            .arg("kind", &spec.kind)
+            .arg("system", &name),
         inverse: Op::RemoveMegastructure {
             megastructure: id,
             construction: None,
@@ -199,21 +201,22 @@ pub(super) fn move_megastructure(
     let edit = plan.edit(&s.doc, system)?;
     let (_, placed) = read(edit, system)?;
     let spawn = ruin(&placed, id, MegastructureEdit::Move)?;
-    let kept = |reason: &str| OpError::MegastructureKept {
+    let kept = |reason: &'static str| OpError::MegastructureKept {
         megastructure: id,
         edit: MegastructureEdit::Move,
-        reason: reason.to_owned(),
+        reason: Message::new(reason),
     };
     let (orbit, x, y) = match (&spawn.place, at) {
         (SpawnPlace::Free(orbit), MegastructurePlace::Free { x, y }) => (orbit, x, y),
         (SpawnPlace::OnBody { .. }, MegastructurePlace::Body { body }) if body == STAR_BODY => {
             return Err(OpError::unchanged(
-                format!("megastructure {} in {name}", spawn.kind),
-                "stands on the star already",
+                Message::new("errors.unchanged.ruin_on_star")
+                    .arg("kind", &spawn.kind)
+                    .arg("system", name),
             ));
         }
-        (SpawnPlace::OnBody { .. }, _) => return Err(kept("a ruin on the star stays on it")),
-        _ => return Err(kept("a ruin at a point of its own goes to another point")),
+        (SpawnPlace::OnBody { .. }, _) => return Err(kept("errors.reason.ruin_stays_on_star")),
+        _ => return Err(kept("errors.reason.ruin_stays_free")),
     };
     if !(x.is_finite() && y.is_finite()) {
         return Err(OpError::NotFinite);
@@ -224,17 +227,18 @@ pub(super) fn move_megastructure(
     let old = point(was_distance, was_angle);
     if text == placements::ruin_at_text(&spawn.kind, was_distance, was_angle) {
         return Err(OpError::unchanged(
-            format!("megastructure {} in {name}", spawn.kind),
-            "stands there already",
+            Message::new("errors.unchanged.ruin_there")
+                .arg("kind", &spawn.kind)
+                .arg("system", name),
         ));
     }
     let (span, kind) = (spawn.span, spawn.kind.clone());
     edit.bytes().replace_span(span, text);
-    let description = format!(
-        "Moved megastructure {kind} in {name} from {} to {}",
-        polar(old),
-        polar((x, y))
-    );
+    let description = Message::new("ops.moved_ruin")
+        .arg("kind", kind)
+        .arg("system", name)
+        .arg("from", polar(old))
+        .arg("to", polar((x, y)));
     Ok(Planned {
         inverse: restored(s, system, &description)?,
         description,
@@ -253,7 +257,7 @@ pub(super) fn remove_megastructure(
         return Err(OpError::MegastructureKept {
             megastructure: id,
             edit: MegastructureEdit::Delete,
-            reason: "a scenario's ruin runs no construction to take back".to_owned(),
+            reason: Message::new("errors.reason.ruin_no_construction"),
         });
     }
     let name = named(&s.graph, system);
@@ -262,7 +266,9 @@ pub(super) fn remove_megastructure(
     let spawn = ruin(&placed, id, MegastructureEdit::Delete)?;
     let (span, kind) = (spawn.span, spawn.kind.clone());
     effect_block::splice(edit, block.as_ref(), &[span], &[])?;
-    let description = format!("Removed megastructure {kind} from {name}");
+    let description = Message::new("ops.removed_ruin")
+        .arg("kind", kind)
+        .arg("system", name);
     Ok(Planned {
         inverse: restored(s, system, &description)?,
         description,
@@ -278,8 +284,7 @@ fn ambient_object(placed: &[Placed], id: u32) -> Result<(&AmbientObject, (f64, f
         .ok_or(OpError::UnknownAmbientObject(id))?;
     let (Statement::AmbientObject(object), true) = (&found.statement, found.adopted) else {
         return Err(OpError::unchanged(
-            format!("ambient object #{id}"),
-            "is written in a shape the editor does not write, so it stays as written",
+            Message::new("errors.unchanged.ambient_object_shape").arg("id", id.to_string()),
         ));
     };
     let at = object
@@ -303,7 +308,7 @@ pub(super) fn add_ambient_object(
     kind: &str,
     (x, y): (f64, f64),
 ) -> Result<Planned, OpError> {
-    check_text("an ambient object type", kind, Form::Bare)?;
+    check_text("errors.what.ambient_object_type", kind, Form::Bare)?;
     if !(x.is_finite() && y.is_finite()) {
         return Err(OpError::NotFinite);
     }
@@ -311,10 +316,9 @@ pub(super) fn add_ambient_object(
     let name = named(&s.graph, system);
     if system >= SYSTEMS {
         return Err(OpError::unchanged(
-            format!("{name}'s ambient objects"),
-            format!(
-                "are not addressed: the editor addresses those of systems with ids below {SYSTEMS}"
-            ),
+            Message::new("errors.unchanged.ambient_objects_unaddressed")
+                .arg("system", name)
+                .arg("below", SYSTEMS.to_string()),
         ));
     }
     let edit = plan.edit(&s.doc, system)?;
@@ -325,15 +329,18 @@ pub(super) fn add_ambient_object(
         .count();
     let id = ambient_object_id(system, held).ok_or_else(|| {
         OpError::unchanged(
-            format!("{name}'s ambient objects"),
-            format!("number {PER_SYSTEM}, the most the editor addresses"),
+            Message::new("errors.unchanged.ambient_objects_full")
+                .arg("system", name.clone())
+                .arg("most", PER_SYSTEM),
         )
     })?;
     let (distance, angle) = game_at((0.0, 0.0), (x, y));
     let texts = placements::ambient_object_texts(kind, distance, angle);
     effect_block::splice(edit, block.as_ref(), &[], &texts)?;
     Ok(Planned {
-        description: format!("Added ambient object {kind} in {name}"),
+        description: Message::new("ops.added_ambient_object")
+            .arg("kind", kind)
+            .arg("system", &name),
         inverse: Op::RemoveAmbientObject { ambient_object: id },
     })
 }
@@ -361,17 +368,18 @@ pub(super) fn move_ambient_object(
     let [_, now] = placements::ambient_object_texts(&object.kind, at.distance, at.angle);
     if text == now {
         return Err(OpError::unchanged(
-            format!("ambient object {} in {name}", object.kind),
-            "stands there already",
+            Message::new("errors.unchanged.ambient_object_there")
+                .arg("kind", &object.kind)
+                .arg("system", name),
         ));
     }
     let (span, kind) = (at.span, object.kind.clone());
     edit.bytes().replace_span(span, text);
-    let description = format!(
-        "Moved ambient object {kind} in {name} from {} to {}",
-        polar(old),
-        polar((x, y))
-    );
+    let description = Message::new("ops.moved_ambient_object")
+        .arg("kind", kind)
+        .arg("system", name)
+        .arg("from", polar(old))
+        .arg("to", polar((x, y)));
     Ok(Planned {
         inverse: restored(s, system, &description)?,
         description,
@@ -391,7 +399,9 @@ pub(super) fn remove_ambient_object(
     let span = Statement::AmbientObject(object.clone()).span();
     let kind = object.kind.clone();
     effect_block::splice(edit, block.as_ref(), &[span], &[])?;
-    let description = format!("Removed ambient object {kind} from {name}");
+    let description = Message::new("ops.removed_ambient_object")
+        .arg("kind", kind)
+        .arg("system", name);
     Ok(Planned {
         inverse: restored(s, system, &description)?,
         description,
@@ -404,15 +414,16 @@ pub(super) fn add_modifier(
     system: u32,
     modifier: &str,
 ) -> Result<Planned, OpError> {
-    check_text("a modifier", modifier, Form::Bare)?;
+    check_text("errors.what.modifier", modifier, Form::Bare)?;
     known(s, system)?;
     let name = named(&s.graph, system);
     let edit = plan.edit(&s.doc, system)?;
     let (block, placed) = read(edit, system)?;
     if placed.iter().any(|p| adds(p, modifier)) {
         return Err(OpError::unchanged(
-            format!("{name}'s modifier {modifier}"),
-            "is added already",
+            Message::new("errors.unchanged.system_modifier_added")
+                .arg("system", name)
+                .arg("modifier", modifier),
         ));
     }
     effect_block::splice(
@@ -422,7 +433,9 @@ pub(super) fn add_modifier(
         &[placements::modifier_text(modifier)],
     )?;
     Ok(Planned {
-        description: format!("Added modifier {modifier} to {name}"),
+        description: Message::new("ops.added_modifier")
+            .arg("modifier", modifier)
+            .arg("body", &name),
         inverse: Op::RemoveSystemModifier {
             system,
             modifier: modifier.to_owned(),
@@ -445,19 +458,23 @@ pub(super) fn remove_modifier(
         Some(p) => p.statement.span(),
         None if found.is_empty() => {
             return Err(OpError::unchanged(
-                format!("{name}'s modifier {modifier}"),
-                "is not added",
+                Message::new("errors.unchanged.system_modifier_absent")
+                    .arg("system", name)
+                    .arg("modifier", modifier),
             ));
         }
         None => {
             return Err(OpError::unchanged(
-                format!("{name}'s modifier {modifier}"),
-                "is written in a shape the editor does not write, so it stays as written",
+                Message::new("errors.unchanged.system_modifier_shape")
+                    .arg("system", name)
+                    .arg("modifier", modifier),
             ));
         }
     };
     effect_block::splice(edit, block.as_ref(), &[span], &[])?;
-    let description = format!("Removed modifier {modifier} from {name}");
+    let description = Message::new("ops.removed_modifier")
+        .arg("modifier", modifier)
+        .arg("body", name);
     Ok(Planned {
         inverse: restored(s, system, &description)?,
         description,

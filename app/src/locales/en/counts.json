@@ -3,9 +3,13 @@
     "one": "{n} added system",
     "other": "{n} added systems"
   },
-  "counts.anchor_system": {
-    "one": "{n} anchor system",
-    "other": "{n} anchor systems"
+  "counts.anomaly": {
+    "one": "{n} anomaly",
+    "other": "{n} anomalies"
+  },
+  "counts.army": {
+    "one": "{n} army",
+    "other": "{n} armies"
   },
   "counts.asteroid": {
     "one": "{n} asteroid",
@@ -27,6 +31,10 @@
     "one": "{n} building",
     "other": "{n} buildings"
   },
+  "counts.clan_home": {
+    "one": "{n} clan home",
+    "other": "{n} clan homes"
+  },
   "counts.class": {
     "one": "{n} class",
     "other": "{n} classes"
@@ -34,6 +42,10 @@
   "counts.clue": {
     "one": "{n} clue",
     "other": "{n} clues"
+  },
+  "counts.colony": {
+    "one": "{n} colony",
+    "other": "{n} colonies"
   },
   "counts.component": {
     "one": "{n} component",
@@ -43,21 +55,57 @@
     "one": "{n} copy",
     "other": "{n} copies"
   },
+  "counts.counter": {
+    "one": "{n} counter",
+    "other": "{n} counters"
+  },
+  "counts.damaged_section": {
+    "one": "{n} damaged section",
+    "other": "{n} damaged sections"
+  },
   "counts.day": {
     "one": "{n} day",
     "other": "{n} days"
+  },
+  "counts.deposit": {
+    "one": "{n} deposit",
+    "other": "{n} deposits"
+  },
+  "counts.dig_site": {
+    "one": "{n} dig site",
+    "other": "{n} dig sites"
   },
   "counts.district": {
     "one": "{n} district",
     "other": "{n} districts"
   },
+  "counts.effect": {
+    "one": "{n} effect",
+    "other": "{n} effects"
+  },
   "counts.empire": {
     "one": "{n} empire",
     "other": "{n} empires"
   },
+  "counts.entry": {
+    "one": "{n} entry",
+    "other": "{n} entries"
+  },
+  "counts.error": {
+    "one": "{n} error",
+    "other": "{n} errors"
+  },
+  "counts.fallen_empire": {
+    "one": "{n} fallen empire",
+    "other": "{n} fallen empires"
+  },
   "counts.fallen_empire_zone": {
     "one": "{n} fallen empire zone",
     "other": "{n} fallen empire zones"
+  },
+  "counts.finished_section": {
+    "one": "{n} finished section",
+    "other": "{n} finished sections"
   },
   "counts.flag": {
     "one": "{n} flag",
@@ -71,6 +119,10 @@
     "one": "{n} folder",
     "other": "{n} folders"
   },
+  "counts.frame_section": {
+    "one": "{n} frame section",
+    "other": "{n} frame sections"
+  },
   "counts.galaxy": {
     "one": "{n} galaxy",
     "other": "{n} galaxies"
@@ -78,6 +130,10 @@
   "counts.gateway": {
     "one": "{n} gateway",
     "other": "{n} gateways"
+  },
+  "counts.header_key": {
+    "one": "{n} header key",
+    "other": "{n} header keys"
   },
   "counts.internal_class": {
     "one": "{n} internal class",
@@ -95,33 +151,53 @@
     "one": "{n} jump",
     "other": "{n} jumps"
   },
-  "counts.kept_lane": {
-    "one": "{n} kept lane",
-    "other": "{n} kept lanes"
-  },
   "counts.kind": {
     "one": "{n} kind",
     "other": "{n} kinds"
+  },
+  "counts.l_gate": {
+    "one": "{n} L-Gate",
+    "other": "{n} L-Gates"
   },
   "counts.lane": {
     "one": "{n} lane",
     "other": "{n} lanes"
   },
+  "counts.lane_length": {
+    "one": "{n} lane length",
+    "other": "{n} lane lengths"
+  },
   "counts.line": {
     "one": "{n} line",
     "other": "{n} lines"
+  },
+  "counts.marauder_clan": {
+    "one": "{n} marauder clan",
+    "other": "{n} marauder clans"
+  },
+  "counts.megastructure": {
+    "one": "{n} megastructure",
+    "other": "{n} megastructures"
   },
   "counts.mod": {
     "one": "{n} mod",
     "other": "{n} mods"
   },
+  "counts.modifier": {
+    "one": "{n} modifier",
+    "other": "{n} modifiers"
+  },
   "counts.moon": {
     "one": "{n} moon",
     "other": "{n} moons"
   },
-  "counts.new_starting_position": {
-    "one": "{n} new starting position",
-    "other": "{n} new starting positions"
+  "counts.nebula": {
+    "one": "{n} nebula",
+    "other": "{n} nebulae"
+  },
+  "counts.orbital_ring": {
+    "one": "{n} orbital ring",
+    "other": "{n} orbital rings"
   },
   "counts.owner": {
     "one": "{n} owner",
@@ -139,33 +215,61 @@
     "one": "{n} pop",
     "other": "{n} pops"
   },
+  "counts.pop_group": {
+    "one": "{n} pop group",
+    "other": "{n} pop groups"
+  },
+  "counts.pre_ftl_country": {
+    "one": "{n} pre-FTL country",
+    "other": "{n} pre-FTL countries"
+  },
   "counts.resource": {
     "one": "{n} resource",
     "other": "{n} resources"
   },
-  "counts.row": {
-    "one": "{n} row",
-    "other": "{n} rows"
+  "counts.ring_world": {
+    "one": "{n} ring world",
+    "other": "{n} ring worlds"
+  },
+  "counts.ruined_section": {
+    "one": "{n} ruined section",
+    "other": "{n} ruined sections"
   },
   "counts.save": {
     "one": "{n} save",
     "other": "{n} saves"
   },
-  "counts.search": {
-    "one": "{n} search",
-    "other": "{n} searches"
-  },
   "counts.seat": {
     "one": "{n} seat",
     "other": "{n} seats"
+  },
+  "counts.section": {
+    "one": "{n} section",
+    "other": "{n} sections"
+  },
+  "counts.shroud_tunnel": {
+    "one": "{n} shroud tunnel",
+    "other": "{n} shroud tunnels"
   },
   "counts.stage": {
     "one": "{n} stage",
     "other": "{n} stages"
   },
+  "counts.star": {
+    "one": "{n} star",
+    "other": "{n} stars"
+  },
   "counts.star_class": {
     "one": "{n} star class",
     "other": "{n} star classes"
+  },
+  "counts.starbase": {
+    "one": "{n} starbase",
+    "other": "{n} starbases"
+  },
+  "counts.statement": {
+    "one": "{n} statement",
+    "other": "{n} statements"
   },
   "counts.station": {
     "one": "{n} station",
@@ -175,13 +279,17 @@
     "one": "{n} system",
     "other": "{n} systems"
   },
+  "counts.time": {
+    "one": "{n} time",
+    "other": "{n} times"
+  },
   "counts.type": {
     "one": "{n} type",
     "other": "{n} types"
   },
-  "counts.wormhole_mouth": {
-    "one": "{n} wormhole mouth",
-    "other": "{n} wormhole mouths"
+  "counts.warning": {
+    "one": "{n} warning",
+    "other": "{n} warnings"
   },
   "counts.wormhole_pair": {
     "one": "{n} wormhole pair",

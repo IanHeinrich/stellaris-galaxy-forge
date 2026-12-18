@@ -66,7 +66,7 @@ pub(crate) fn write_slot(
 /// Refuse a `graphical_culture` that cannot be written bare.
 pub(crate) fn check_culture(culture: Option<&str>) -> Result<(), OpError> {
     match culture {
-        Some(culture) => check_text("a graphical culture", culture, Form::Bare),
+        Some(culture) => check_text("errors.what.graphical_culture", culture, Form::Bare),
         None => Ok(()),
     }
 }

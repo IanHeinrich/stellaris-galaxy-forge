@@ -67,7 +67,7 @@ fn rotating_a_selection_with_its_nebula_decides_membership_on_the_moved_systems(
         .unwrap();
 
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Rotated 5 systems and 1 nebula by -90°"
     );
     let graph = session.graph();
@@ -119,7 +119,10 @@ fn rotating_without_nebulae_leaves_every_cloud_where_it_stands() {
         .apply(rotate(&SELECTION, pivot, -90.0, false))
         .unwrap();
 
-    assert_eq!(result.entry.description, "Rotated 5 systems by -90°");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Rotated 5 systems by -90°"
+    );
     let after = &session.graph().nebulae;
     for (was, now) in before.iter().zip(after) {
         assert_eq!((now.x, now.y, now.radius), (was.x, was.y, was.radius));
@@ -146,7 +149,7 @@ fn rotating_a_scenario_selection_with_its_nebula_rebuilds_membership_on_the_move
         .unwrap();
 
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Rotated 3 systems and 1 nebula by -90°"
     );
     let graph = session.graph();
@@ -192,7 +195,7 @@ fn a_positive_turn_is_clockwise_as_the_map_shows_it() {
         .apply(rotate(&[1, 2], (0.0, -56.0), 90.0, true))
         .unwrap();
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Rotated 2 systems and 1 nebula by 90°"
     );
     let graph = session.graph();
@@ -217,7 +220,7 @@ fn the_description_reads_the_angle_as_the_map_drag_does() {
             .apply(rotate(&[2, 16], (0.0, -56.0), degrees, false))
             .unwrap();
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Rotated 2 systems by {shown}°"),
             "{degrees}"
         );
@@ -259,7 +262,7 @@ fn a_rotation_refuses_a_bad_selection_a_non_finite_turn_and_a_whole_number_of_tu
     }
     let whole = rotate(&[1, 2], pivot, 360.0, true);
     assert_eq!(
-        session.check_op(&whole).as_deref(),
+        session.check_op(&whole).map(|m| m.to_string()).as_deref(),
         Some("a turn of 360° about (0, -56) leaves 2 systems where they stand")
     );
     assert_eq!(session.check_op(&rotate(&[1, 2], pivot, 90.0, true)), None);
@@ -271,7 +274,8 @@ fn a_rotation_in_a_batch_is_one_undo_step_with_the_rest() {
     let mut session = GRAMMAR.open();
     let result = session
         .apply(Op::Batch {
-            description: "Turned and moved".to_owned(),
+            description: sgf_core::message::Message::new("ops.moved")
+                .arg("what", "and turned systems"),
             ops: vec![
                 rotate(&[1, 2], (0.0, -56.0), 90.0, true),
                 Op::MoveSystem {
@@ -282,7 +286,10 @@ fn a_rotation_in_a_batch_is_one_undo_step_with_the_rest() {
             ],
         })
         .unwrap();
-    assert_eq!(result.entry.description, "Turned and moved");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Moved and turned systems"
+    );
     let graph = session.graph();
     assert_eq!((graph.systems[&1].x, graph.systems[&1].y), (56.0, -56.0));
     assert_eq!((graph.systems[&16].x, graph.systems[&16].y), (10.0, 10.0));

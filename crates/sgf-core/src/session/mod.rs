@@ -24,6 +24,7 @@ use crate::document::{self, Document};
 use crate::format::save::details::DetailsProjection;
 use crate::format::save::ring_world::RingWorldTypes;
 use crate::format::{self, Format};
+use crate::message::Message;
 pub use crate::ops::Created;
 use crate::ops::history::History;
 use crate::ops::{Op, OpError, Subject, SystemRadii};
@@ -38,17 +39,31 @@ pub use save::{MegastructureStanding, SaveQueries};
 
 #[derive(Debug, thiserror::Error)]
 pub enum SessionError {
-    #[error(transparent)]
     Document(#[from] document::Error),
-    #[error(transparent)]
     Projection(#[from] ProjectionError),
+}
+
+impl SessionError {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Document(e) => e.message(),
+            Self::Projection(e) => e.message(),
+        }
+    }
+}
+
+impl std::fmt::Display for SessionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<SessionError> for SgfError {
     fn from(e: SessionError) -> Self {
         match e {
             SessionError::Document(e) => e.into(),
-            SessionError::Projection(_) => Self::new(ErrorKind::Format, e.to_string()),
+            SessionError::Projection(_) => Self::new(ErrorKind::Format, e.message()),
         }
     }
 }

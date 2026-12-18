@@ -16,7 +16,8 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
 use crate::format::save::write::surveys;
 use crate::keys;
-use crate::ops::rules::{Form, check_text};
+use crate::message::Message;
+use crate::ops::rules::{Form, check_text, listed};
 use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
 use crate::projections::read;
 use crate::session::Session;
@@ -28,7 +29,7 @@ pub(crate) fn plan_add(
     category: &str,
     found_by: Option<&[u32]>,
 ) -> Result<Planned, OpError> {
-    check_text("an anomaly category", category, Form::Bare)?;
+    check_text("errors.what.anomaly_category", category, Form::Bare)?;
     let (node, src, system) = planet(s, id)?;
     if let Some(held) = anomaly_on(&node, src) {
         return Err(OpError::AnomalyPresent(id, held.to_owned()));
@@ -53,15 +54,17 @@ pub(crate) fn plan_add(
         list(plan.edit_country(&s.doc, country)?, id)?;
     }
 
-    let found = match finders.as_slice() {
-        [] => String::new(),
-        countries => format!(", found by {}", country_names(countries)),
+    let added = Message::new("ops.added_anomaly")
+        .arg("anomaly", category)
+        .arg("planet", named_planet(s, id)?);
+    let description = match finders.as_slice() {
+        [] => added,
+        countries => Message::new("ops.found_by")
+            .arg("edit", added)
+            .arg("empires", country_names(countries)),
     };
     Ok(Planned {
-        description: format!(
-            "Added anomaly {category} to {}{found}",
-            named_planet(s, id)?
-        ),
+        description,
         inverse: Op::RemoveAnomaly { body: id },
     })
 }
@@ -70,7 +73,9 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Plann
     let finders = s.doc.anomaly_finders(id);
     let category = take_off(plan, s, id, &finders)?;
     Ok(Planned {
-        description: format!("Removed anomaly {category} from {}", named_planet(s, id)?),
+        description: Message::new("ops.removed_anomaly")
+            .arg("anomaly", &category)
+            .arg("planet", named_planet(s, id)?),
         inverse: Op::AddAnomaly {
             body: id,
             category,
@@ -119,13 +124,11 @@ fn planet(s: &Session, id: u32) -> Result<(Node, &[u8], u32), OpError> {
 }
 
 /// "empire 0", or "empires 0 and 16777218".
-fn country_names(countries: &[u32]) -> String {
+fn country_names(countries: &[u32]) -> Message {
     let ids: Vec<String> = countries.iter().map(u32::to_string).collect();
-    match ids.as_slice() {
-        [one] => format!("empire {one}"),
-        [rest @ .., last] => format!("empires {} and {last}", rest.join(", ")),
-        [] => String::new(),
-    }
+    Message::new("ops.empires")
+        .count(ids.len())
+        .arg("ids", listed(ids).unwrap_or_else(|| String::new().into()))
 }
 
 /// Whether country `country` has surveyed planet `id`, whose entity is `node`: the planet

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MegastructureFit } from "../generated/MegastructureFit";
 import type { MegastructureView } from "../generated/MegastructureView";
-import { t } from "./i18n";
+import { msg, t } from "./i18n";
 import { megastructureTypeView } from "../test/builders";
 import {
   onStar,
@@ -128,7 +128,7 @@ describe("the Add megastructure dialog with Gigastructural Engineering's larger 
 
   it("greys out the size whose ring world type the shell refuses, on its size and its Ring tile", () => {
     const refused = "This ring would overlap the ring world at orbit 90.";
-    const overlap = { refusal: refused };
+    const overlap = { refusal: msg("errors.megastructure.ring_overlap", { orbit: "90" }) };
     const over = { ringworld_titanic_1: overlap };
     expect(ringEntries(over)[0].sizes.map((s) => s.refused)).toEqual([null, refused, null]);
     const [titanic] = ringEntries(over, "ringworld_titanic_1");

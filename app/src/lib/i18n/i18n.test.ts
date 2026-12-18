@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readTree } from "../../test/files";
 import { ENGLISH_TAG, fits } from "./catalogue";
 import { ENGLISH } from "./english";
-import { formatLocale, msg, onTextChange, showText, t } from "./index";
+import type { Message } from "./format";
+import { formatLocale, messageText, msg, onTextChange, showText, t } from "./index";
 import { PSEUDO } from "./pseudo";
 
 afterEach(() => showText(ENGLISH_TAG, null));
@@ -26,6 +27,15 @@ describe("t", () => {
     expect(fits("chrome.edit.undo_named", "Zurücknehmen")).toBe(false);
     expect(fits("chrome.file.open", { other: "Öffnen…" })).toBe(false);
     expect(fits("chrome.file.gone", "Weg")).toBe(false);
+  });
+
+  it("throws in a test for a placeholder with no argument, in an argument too", () => {
+    expect(() => t("chrome.edit.undo_named")).toThrow("{edit} in chrome.edit.undo_named");
+    const list = msg("core.text", {
+      text: { join: "and", items: ["Sol", msg("core.sentence")] },
+    });
+    expect(() => messageText(list)).toThrow("{text} in core.sentence");
+    expect(t("edits.editor.args_hint")).toContain("{file}");
   });
 
   it("formats a message given as an argument in the same language", () => {
@@ -66,5 +76,30 @@ describe("the English files", () => {
       }
     }
     expect(keys.sort()).toEqual(Object.keys(ENGLISH).sort());
+  });
+
+  it("hold no message that starts or ends where another has to join it", () => {
+    const joining = Object.entries<Message>(ENGLISH).filter(([, message]) =>
+      (typeof message === "string" ? [message] : Object.values(message)).some((text) =>
+        /^[\s,]|[\s,]$/.test(text),
+      ),
+    );
+    expect(joining).toEqual([]);
+  });
+
+  it("hold no key that the app and the crates never name", () => {
+    const root = join(import.meta.dirname, "../../../..");
+    const inTests = /(^|\/)(tests?|generated)\/|\.test\.|[fF]ixture|Harness/;
+    const sources = ["app/src", "app/src-tauri/src", "crates"].flatMap((folder) =>
+      Object.values(
+        readTree(join(root, folder), (path) => /\.(tsx?|rs)$/.test(path) && !inTests.test(path)),
+      ),
+    );
+    const named = new Set(
+      sources.flatMap((source) =>
+        [...source.matchAll(/"([a-z]+\.[a-z0-9_.]+)"/gi)].map((m) => m[1]),
+      ),
+    );
+    expect(Object.keys(ENGLISH).filter((key) => !named.has(key))).toEqual([]);
   });
 });

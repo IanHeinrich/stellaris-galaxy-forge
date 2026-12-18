@@ -30,7 +30,7 @@ import {
   NONE_LINKED,
 } from "./FeZoneSection";
 import { FE_ZONE_LINE } from "./sectionCopy";
-import { appIssue } from "../../../../../test/builders";
+import { appIssue, detail } from "../../../../../test/builders";
 import { escaped } from "../../../../../test/elements";
 import { drawnBy } from "../../../../../test/drawn";
 import { hintOf } from "../../../../../test/hints";
@@ -193,26 +193,27 @@ describe("a scenario system's fallen empire zone", () => {
         appIssue({
           severity: "warning",
           code: "fe_zone_overlap",
-          message:
+          message: detail(
             "Fallen empire zones from Sol and Alpha Centauri overlap: the mod cannot fill both.",
+          ),
           systems: [0, 1],
         }),
         appIssue({
           severity: "warning",
           code: "fe_zone_blocked",
-          message: "Fallen empire zone from Sol is blocked by Barnard's Star.",
+          message: detail("Fallen empire zone from Sol is blocked by Barnard's Star."),
           systems: [0, 2],
         }),
         appIssue({
           severity: "warning",
           code: "fe_link_isolated",
-          message: "Alpha Centauri takes custom connections but no system links to it.",
+          message: detail("Alpha Centauri takes custom connections but no system links to it."),
           systems: [1],
         }),
         appIssue({
           severity: "info",
           code: "fe_link_far",
-          message: "Deneb is 140 from the fallen empire zone it links to.",
+          message: detail("Deneb is 140 from the fallen empire zone it links to."),
           systems: [5, 1],
         }),
       ],

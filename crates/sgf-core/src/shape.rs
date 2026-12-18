@@ -23,14 +23,21 @@ const SEPARATOR: char = '/';
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("gamestate: {0}")]
     Scan(#[from] ScanError),
-    #[error("{section}: {source}")]
     Section {
         section: String,
         #[source]
         source: CstError,
     },
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Scan(e) => write!(f, "gamestate: {e}"),
+            Self::Section { section, source } => write!(f, "{section}: {source}"),
+        }
+    }
 }
 
 /// The paths of one shape that the other lacks, in path order.

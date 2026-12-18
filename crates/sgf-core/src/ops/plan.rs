@@ -10,12 +10,13 @@ use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::format;
+use crate::message::Message;
 use crate::overlay::{Anchor, OverlayError};
 use crate::session::Session;
 
 /// What a planner returns once it has planned its edits: an inverse cannot be forgotten.
 pub(crate) struct Planned {
-    pub description: String,
+    pub description: Message,
     pub inverse: Op,
 }
 

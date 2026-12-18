@@ -191,7 +191,7 @@ fn each_preset_on_each_sample_and_profile_is_one_edit_that_undo_takes_back() {
                 1,
                 "{name} {label}: one undo step"
             );
-            let out = report(&session, &result.entry.description, &op, shown);
+            let out = report(&session, &result.entry.description.to_string(), &op, shown);
             insta::with_settings!({snapshot_path => "snapshots/prepare", prepend_module_to_snapshot => false}, {
                 insta::assert_snapshot!(format!("{name}_{label}"), out);
             });
@@ -295,7 +295,12 @@ fn seats_zones_and_names_left_out_on_a_paint_a_galaxy_map_go_and_undo_brings_the
     .map(|(row, choice)| RowChoice { row, choice });
     let op = build(gd, &session, &rows, &choices).expect("a change");
     let result = session.apply(op.clone()).expect("apply the batch");
-    let out = report(&session, &result.entry.description, &op, Some(0));
+    let out = report(
+        &session,
+        &result.entry.description.to_string(),
+        &op,
+        Some(0),
+    );
     insta::with_settings!({snapshot_path => "snapshots/prepare", prepend_module_to_snapshot => false}, {
         insta::assert_snapshot!("4_4_paint_seats_zones_names", out);
     });
@@ -350,7 +355,7 @@ fn fallen_empires_and_marauder_clans_left_out_take_their_header_counts_down_in_t
         "the header comes last: {header:?}"
     );
     assert_eq!(
-        description,
+        &description.to_string(),
         &format!(
             "Prepared {} systems for a new game",
             prepare::changed(&session, &op)

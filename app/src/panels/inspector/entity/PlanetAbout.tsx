@@ -38,7 +38,7 @@ function Orbits({
   const listed = useSystemBodyNames(system)(parent) ?? { text: `#${parent}`, rolled: false };
   const name = listed.text;
   return (
-    <PropertyRow label={t("entity.orbit.orbits")}>
+    <PropertyRow label={t("core.field.orbits")}>
       <DrillLink
         title={t("entity.about.open_orbited")}
         onOpen={() => openBody(system, parent, name)}
@@ -155,7 +155,7 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
         <LinkRow
-          label={t("entity.common.system")}
+          label={t("core.field.system")}
           title={t("entity.common.open_system_page")}
           onOpen={() => openSystem(details.id)}
         >
@@ -173,14 +173,14 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
         )}
         {!orbitEdited && step !== null && <Steps details={details} body={summary} step={step} />}
         {page?.surveyed_by != null && (
-          <CountryRow label={t("entity.about.surveyed_by")} id={page.surveyed_by} />
+          <CountryRow label={t("core.field.surveyed_by")} id={page.surveyed_by} />
         )}
         {anomaly !== null && !offers.anomaly && <AnomalyRow anomaly={anomaly} />}
         {occupied && page.controller !== null && (
-          <CountryRow label={t("entity.about.controller")} id={page.controller} />
+          <CountryRow label={t("core.field.controller")} id={page.controller} />
         )}
         {summary.flags === undefined && page !== null && page.flags > 0 && (
-          <PropertyRow label={t("entity.about.flags")}>
+          <PropertyRow label={t("core.field.flags")}>
             {t("counts.flag", { n: page.flags })}
           </PropertyRow>
         )}

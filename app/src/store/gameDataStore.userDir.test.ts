@@ -20,6 +20,7 @@ import { armGameData, listeners, loadGameData, releaseGameData, SUMMARY } from "
 import { useOpenScreenStore } from "./openScreenStore";
 import { listed } from "./openScreenStore.fixture";
 import { usePaintModStore } from "./paintModStore";
+import { detail } from "../test/builders";
 
 const MOVED = "E:/Paradox/Stellaris";
 const INSTALL = "D:/Games/Stellaris";
@@ -52,7 +53,7 @@ describe("user folder", () => {
   });
 
   it("a load that fails does not remember the folder, and the next one that succeeds does", async () => {
-    mockedIpc.loadGameData.mockRejectedValue({ kind: "no_install", message: "nope" });
+    mockedIpc.loadGameData.mockRejectedValue({ kind: "no_install", message: detail("nope") });
     await data().load();
     await data().chooseUserDir(MOVED);
     expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED, "english");
@@ -229,7 +230,7 @@ describe("the Open screen and the user folder", () => {
     await loadGameData();
     await useOpenScreenStore.getState().load();
     mockedIpc.listCampaigns.mockClear();
-    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: "nope" });
+    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: detail("nope") });
     await data().load();
     await data().unload();
     expect(mockedIpc.listCampaigns).not.toHaveBeenCalled();

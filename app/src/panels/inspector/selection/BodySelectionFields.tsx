@@ -116,7 +116,7 @@ function FieldsBlock({
     <EditBlock title={t("selection.fields.title")}>
       {size !== null && (
         <>
-          <EditRow label={t("entity.common.size")}>
+          <EditRow label={t("core.field.size")}>
             <SizeField
               edits={edits}
               size={size}

@@ -104,7 +104,7 @@ fn bypass_row(text: &str, id: u32) -> String {
 
 fn renumber(session: &Session, a: u32, b: u32) -> Result<Op, String> {
     session
-        .save("renumbering a wormhole")
+        .save("errors.doing.renumber_wormhole")
         .and_then(|queries| queries.renumber_wormhole_op(a, b))
         .map_err(|e| e.to_string())
 }
@@ -130,7 +130,7 @@ fn a_pair_beside_live_slots_is_an_error_until_it_is_renumbered() {
         panic!("a batch: {op:?}");
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Renumbered the wormhole between Xu Nur #1 and Tharbarite system #140"
     );
     assert_eq!(

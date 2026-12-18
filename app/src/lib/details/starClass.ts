@@ -3,8 +3,8 @@ import type { Op } from "../../generated/Op";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
-import { counted } from "../text";
 import { msg, t, type MessageKey } from "../i18n";
+import { listed } from "../text";
 import {
   eachStarKeys,
   isStarBody,
@@ -250,7 +250,10 @@ export function planStarClass(
     else if (bodies.length !== starCount(target)) skipped.stars++;
     else ops.push(setStarClassOp(system, target, bodies, starClasses));
   }
-  const description = `Set the star class of ${counted(ops.length, "system")} to ${label}`;
+  const description = msg("ops.set_star_classes", {
+    systems: msg("counts.system", { n: ops.length }),
+    class: label,
+  });
   return {
     op: ops.length > 0 ? { type: "Batch", description, ops } : null,
     changed: ops.length,
@@ -271,6 +274,9 @@ export function skippedNote(skipped: StarClassSkips, label: string): string | nu
   const why =
     given.length === 1
       ? given[0][1]
-      : given.map(([n, reason]) => t("details.star.skip_reason", { reason, n })).join(", ");
-  return t("details.star.skipped", { systems: msg("counts.system", { n: total }), why });
+      : listed(
+          given.map(([n, reason]) => t("details.star.skip_reason", { reason, n })),
+          "comma",
+        );
+  return t("details.star.skipped", { n: total, why });
 }

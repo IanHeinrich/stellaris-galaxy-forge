@@ -21,6 +21,7 @@ use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::{entity_at, planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, Subject};
 use crate::overlay::Anchor;
@@ -47,7 +48,10 @@ pub(crate) fn plan_add(
     write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
     list(plan.edit_planet(&s.doc, planet, system)?, id)?;
     Ok(Planned {
-        description: format!("Added {kind} (#{id}) to {}", named_planet(s, planet)?),
+        description: Message::new("ops.added_deposit")
+            .arg("deposit", kind)
+            .arg("id", id.to_string())
+            .arg("planet", named_planet(s, planet)?),
         inverse: Op::RemoveDeposit { deposit: id },
     })
 }
@@ -65,11 +69,10 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<
     free_entry(plan, &s.doc, deposit, held.anchor)?;
     unlist(plan.edit_planet(&s.doc, planet, system)?, deposit)?;
     Ok(Planned {
-        description: format!(
-            "Removed {} (#{deposit}) from {}",
-            held.kind,
-            named_planet(s, planet)?
-        ),
+        description: Message::new("ops.removed_deposit")
+            .arg("deposit", &held.kind)
+            .arg("id", deposit.to_string())
+            .arg("planet", named_planet(s, planet)?),
         inverse: Op::AddDeposit {
             body: planet,
             kind: held.kind,
@@ -94,7 +97,7 @@ pub(crate) fn last_of_kind(
 
 /// A deposit type as the game names one: `d_minerals_3`.
 pub(crate) fn check_deposit_kind(kind: &str) -> Result<(), OpError> {
-    check_text("a deposit type", kind, Form::Bare)
+    check_text("errors.what.deposit_type", kind, Form::Bare)
 }
 
 /// Planet `id`'s system and what its entry says.

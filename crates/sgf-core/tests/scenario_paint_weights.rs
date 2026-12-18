@@ -70,7 +70,7 @@ fn clearing_a_scripted_seat_among_plain_weights_inverts_each_its_own_way() {
     assert_eq!(
         result.inverse,
         Op::Batch {
-            description: "Set the spawn weight of 2 systems".to_owned(),
+            description: sgf_core::message::Message::new("ops.set_spawn_weights").count(2),
             ops: vec![
                 Op::SetSpawnWeight {
                     system: 10,

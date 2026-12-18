@@ -125,7 +125,7 @@ fn the_yard_deletes_the_moons_and_adds_its_ring_with_the_row() {
         panic!("{:?}", planned.op);
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added the Fx Yard 2 at planet #6, removing its 3 moons"
     );
     let [

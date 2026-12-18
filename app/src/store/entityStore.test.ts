@@ -9,6 +9,7 @@ import { editResult, entityAddrOf, entitySchema, entitySource, entityView } from
 import { useFileSessionStore } from "./fileSessionStore";
 import { planetSummary, systemDetails } from "../test/builders";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 const getEntity = vi.mocked(ipc.getEntity);
 const getEntitySource = vi.mocked(ipc.getEntitySource);
@@ -50,7 +51,7 @@ describe("request", () => {
   });
 
   it("keeps a refused read's message and does not ask again", async () => {
-    getEntity.mockRejectedValue({ kind: "not_found", message: "no planet #1207" });
+    getEntity.mockRejectedValue({ kind: "not_found", message: detail("no planet #1207") });
     entities().request(PLANET);
     await until(() => expect(entities().errors.get(viewKey(PLANET))).toBeDefined());
 

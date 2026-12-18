@@ -38,6 +38,7 @@ use crate::format::save::write::{
 };
 use crate::format::{self, Format};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Planned, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
@@ -462,7 +463,7 @@ impl Format for Save {
             ),
             Op::Batch { .. } => Err(OpError::NestedBatch),
             _ => Err(OpError::Unsupported {
-                op: op.name(),
+                op: Message::text(op.name()),
                 kind: DocumentKind::Save,
             }),
         }

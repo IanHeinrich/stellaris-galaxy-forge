@@ -117,7 +117,8 @@ pub enum Command {
     /// Apply the edits that files hold to a save or scenario, in the order given, then save.
     ///
     /// Each file holds one op as JSON, such as {"type":"MoveSystem","system":0,"x":-150,"y":60},
-    /// or a {"type":"Batch","description":"...","ops":[...]} of several that apply as one. A
+    /// or a {"type":"Batch","description":{"key":"ops.added","args":{"what":"..."}},"ops":[...]}
+    /// of several that apply as one, its description a key of app/src/locales/en/ops.json. A
     /// refused op names its file and writes nothing.
     #[command(verbatim_doc_comment)]
     Apply {

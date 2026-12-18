@@ -19,6 +19,7 @@ import {
   visibleEntriesOf,
 } from "./initializerBrowserStore";
 import { useMapChromeStore } from "./mapChromeStore";
+import { described } from "../test/builders";
 
 const mocked = {
   applyOp: vi.mocked(ipc.applyOp),
@@ -232,7 +233,7 @@ describe("assign", () => {
     expect(appliedOps()).toEqual([
       {
         type: "Batch",
-        description: "Set initializer of 3 systems",
+        description: described("Set the initializer of 3 systems"),
         ops: [
           { type: "SetInitializer", system: 0, initializer: "sol_system" },
           { type: "SetInitializer", system: 2, initializer: "sol_system" },

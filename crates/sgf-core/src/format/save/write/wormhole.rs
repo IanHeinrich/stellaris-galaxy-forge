@@ -5,6 +5,7 @@ use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read_spec::written_angle;
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::keys;
+use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_radius;
 use crate::ops::rules::named;
@@ -23,7 +24,7 @@ pub(crate) fn plan_move(
     radius: f64,
     angle: f64,
 ) -> Result<Planned, OpError> {
-    check_radius(radius, "a wormhole's distance from the star")?;
+    check_radius(radius, "errors.what.wormhole_distance")?;
     if !angle.is_finite() {
         return Err(OpError::NotFinite);
     }
@@ -41,8 +42,8 @@ pub(crate) fn plan_move(
     let edit = plan.edit_record(&s.doc, found.anchor)?;
     if written(edit)? == (coord(x), coord(y)) {
         return Err(OpError::unchanged(
-            format!("wormhole {wormhole}"),
-            "already stands there",
+            Message::new("errors.unchanged.wormhole_stands_there")
+                .arg("wormhole", wormhole.to_string()),
         ));
     }
     splice_coordinate(edit, x, y)?;
@@ -50,18 +51,18 @@ pub(crate) fn plan_move(
 
     let old_radius = found.at.0.hypot(found.at.1);
     let old_angle = written_angle((0.0, 0.0), found.at, old_radius);
-    let linked = found
-        .partner
-        .map(|partner| format!(", linked to {}", named(&s.graph, partner)))
-        .unwrap_or_default();
-    let description = format!(
-        "Moved the wormhole in {} from {} at {}° to {} at {}°{linked}",
-        named(&s.graph, found.system),
-        number(old_radius),
-        number(old_angle),
-        number(radius),
-        number(normalised(angle)),
-    );
+    let moved = Message::new("ops.moved_wormhole")
+        .arg("system", named(&s.graph, found.system))
+        .arg("from_radius", number(old_radius))
+        .arg("from_angle", number(old_angle))
+        .arg("radius", number(radius))
+        .arg("angle", number(normalised(angle)));
+    let description = match found.partner {
+        Some(partner) => Message::new("ops.linked_to")
+            .arg("edit", moved)
+            .arg("system", named(&s.graph, partner)),
+        None => moved,
+    };
     Ok(Planned {
         description,
         inverse: Op::MoveWormhole {

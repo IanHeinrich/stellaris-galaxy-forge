@@ -3,6 +3,7 @@
 
 use super::flags::rewrite_flags;
 use crate::format::scenario::fe_zone::{FeZone, flags, is_zone_flag};
+use crate::message::Message;
 use crate::ops::rules::fe_zone::decide_set;
 use crate::ops::rules::named;
 use crate::ops::{Op, OpError, Plan, Planned};
@@ -32,7 +33,7 @@ fn write_zone(
     s: &Session,
     id: u32,
     zone: Option<&FeZone>,
-) -> Result<(String, (u32, Option<FeZone>)), OpError> {
+) -> Result<(Message, (u32, Option<FeZone>)), OpError> {
     decide_set(&s.graph, id, zone)?;
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     let previous = system.fe_zone.clone();
@@ -43,11 +44,11 @@ fn write_zone(
     Ok((description, (id, previous)))
 }
 
-fn describe(galaxy: &Galaxy, system: &SystemNode, zone: Option<&FeZone>) -> String {
-    let label = named(galaxy, system.id);
+fn describe(galaxy: &Galaxy, system: &SystemNode, zone: Option<&FeZone>) -> Message {
     match (system.fe_zone.is_some(), zone.is_some()) {
-        (false, true) => format!("Added fallen empire zone to {label}"),
-        (true, false) => format!("Removed fallen empire zone from {label}"),
-        (_, _) => format!("Changed fallen empire zone of {label}"),
+        (false, true) => Message::new("ops.added_fe_zone"),
+        (true, false) => Message::new("ops.removed_fe_zone"),
+        (_, _) => Message::new("ops.changed_fe_zone"),
     }
+    .arg("system", named(galaxy, system.id))
 }

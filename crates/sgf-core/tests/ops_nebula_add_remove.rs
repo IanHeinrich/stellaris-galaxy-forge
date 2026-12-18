@@ -62,7 +62,11 @@ fn adding_a_nebula_and_removing_it_again_is_byte_identical() {
         "134 goes back to the cloud the new one took it from"
     );
     assert!(
-        removed.entry.description.contains("1 joined Demons Eye"),
+        removed
+            .entry
+            .description
+            .to_string()
+            .contains("1 joined Demons Eye"),
         "{}",
         removed.entry.description
     );

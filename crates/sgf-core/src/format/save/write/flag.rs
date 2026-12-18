@@ -13,6 +13,7 @@ use crate::format::save::write::flag_colors::{
     FOLLOWS, PRIMARY, SECONDARY, Unreadable, map_colors_on,
 };
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{EmpireFlag, Op, OpError, ParseAt, Plan, Planned};
 use crate::session::Session;
@@ -24,11 +25,11 @@ pub(crate) fn plan_set(
     flag: &EmpireFlag,
 ) -> Result<Planned, OpError> {
     for (what, text) in [
-        ("a flag category", &flag.icon_category),
-        ("a flag file", &flag.icon_file),
-        ("a flag file", &flag.background),
-        ("a colour name", &flag.primary),
-        ("a colour name", &flag.secondary),
+        ("errors.what.flag_category", &flag.icon_category),
+        ("errors.what.flag_file", &flag.icon_file),
+        ("errors.what.flag_file", &flag.background),
+        ("errors.what.colour_name", &flag.primary),
+        ("errors.what.colour_name", &flag.secondary),
     ] {
         check_text(what, text, Form::Bare)?;
     }
@@ -41,8 +42,7 @@ pub(crate) fn plan_set(
         .map_err(|(offset, reason)| edit.parse_error(offset, reason))?;
     if values.is_empty() {
         return Err(OpError::unchanged(
-            format!("country {country}\'s flag"),
-            "is already set that way",
+            Message::new("errors.unchanged.empire_flag").arg("country", country.to_string()),
         ));
     }
     for (span, text) in values {
@@ -52,7 +52,8 @@ pub(crate) fn plan_set(
         plan_meta(plan, &s.doc, flag)?;
     }
     Ok(Planned {
-        description: format!("Set {}'s flag", named_country(&s.graph, country)),
+        description: Message::new("ops.set_empire_flag")
+            .arg("empire", named_country(&s.graph, country)),
         inverse: Op::SetEmpireFlag { country, flag: old },
     })
 }

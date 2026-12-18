@@ -130,5 +130,5 @@ export const TOOL_OPTIONS: Record<ToolOption, OptionCopy> = {
 
 /** Why the paint brush's spacing cannot go below `least` at the current brush size. */
 export function densityLimit(maxSystems: number, least: number): string {
-  return t("tools.paint.density_limit", { max: String(maxSystems), least: String(least) });
+  return t("tools.paint.density_limit", { n: maxSystems, least: String(least) });
 }

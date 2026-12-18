@@ -2,10 +2,10 @@
 //! as the file will hold it, and which nebulae turn with them.
 
 use crate::emit::{coord, rounded};
-use crate::ops::rules::each_once;
+use crate::message::Message;
+use crate::ops::rules::{each_once, systems};
 use crate::ops::{Op, OpError, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
-use crate::{plural, plural_of};
 
 /// The sign that turns a positive angle clockwise as the galaxy map shows it: the map
 /// mirrors the file's x axis, so the turn in the file's coordinates goes the other way.
@@ -23,13 +23,15 @@ pub(crate) struct Rotation {
 
 impl Rotation {
     /// "Rotated 6 systems and 1 nebula by 45°", the angle read as the map's drag shows it.
-    pub fn describe(&self) -> String {
-        let systems = plural(self.moves.len(), "system");
-        let what = match self.nebulae.len() {
-            0 => systems,
-            n => format!("{systems} and {}", plural_of(n, "nebula", "nebulae")),
+    pub fn describe(&self) -> Message {
+        let rotated = match self.nebulae.len() {
+            0 => Message::new("ops.rotated"),
+            n => Message::new("ops.rotated_with_nebulae")
+                .arg("nebulae", Message::new("counts.nebula").count(n)),
         };
-        format!("Rotated {what} by {}°", angle(shown(self.degrees)))
+        rotated
+            .arg("systems", systems(self.moves.len()))
+            .arg("angle", angle(shown(self.degrees)))
     }
 
     /// The ops that write the turn, in order: one [`Op::MoveSystems`], then an
@@ -92,13 +94,11 @@ pub(crate) fn decide(
         });
     if still {
         return Err(OpError::unchanged(
-            format!("a turn of {}°", angle(degrees)),
-            format!(
-                "about ({}, {}) leaves {} where they stand",
-                coord(pivot.0),
-                coord(pivot.1),
-                plural(systems.len(), "system")
-            ),
+            Message::new("errors.unchanged.rotation")
+                .arg("degrees", angle(degrees))
+                .arg("x", coord(pivot.0))
+                .arg("y", coord(pivot.1))
+                .count(systems.len()),
         ));
     }
     Ok(Rotation {

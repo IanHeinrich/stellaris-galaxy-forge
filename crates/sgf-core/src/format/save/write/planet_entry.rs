@@ -12,7 +12,9 @@ use crate::format::save::write::id_list::{Emptied, items, statement, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
-use crate::ops::rules::{named_as, named_body};
+use crate::message::Message;
+use crate::message::MessageArg;
+use crate::ops::rules::{BodyWord, named_as, named_body};
 use crate::ops::{Edit, OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
 use crate::projections::read;
@@ -46,19 +48,19 @@ impl<'s> PlanetEntry<'s> {
 }
 
 /// What a description calls body `id`: [`named_body`] over the name the save holds, or
-/// [`named_as`] "star" for a star, whose name is often its system's.
-pub(crate) fn named_planet(s: &Session, id: u32) -> Result<String, OpError> {
+/// [`named_as`] a star for a star, whose name is often its system's.
+pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let primary = bodies(&s.doc, system)?.first() == Some(&id);
     let name = read::name(&node, src);
     Ok(match is_star(role(&node, src, primary, s.star_classes())) {
-        true => named_as("star", &name, id),
+        true => named_as(BodyWord::Star, &name, id),
         false => named_body(&name, id),
     })
 }
 
 /// What a description calls the body whose entity is `node`: [`named_body`] over its name.
-pub(crate) fn named_entity(node: &Node, src: &[u8], id: u32) -> String {
+pub(crate) fn named_entity(node: &Node, src: &[u8], id: u32) -> Message {
     named_body(&read::name(node, src), id)
 }
 
@@ -72,7 +74,7 @@ pub(crate) fn star_refused(node: &Node, src: &[u8], id: u32, edit: StarEdit) -> 
 }
 
 /// [`named_planet`] for a body of kind `kind` ("moon Lachium I a #2448").
-pub(crate) fn named_planet_as(doc: &Document, kind: &str, id: u32) -> Result<String, OpError> {
+pub(crate) fn named_planet_as(doc: &Document, kind: BodyWord, id: u32) -> Result<Message, OpError> {
     let (node, src) = planet_entity(doc, id)?;
     Ok(named_as(kind, &read::name(&node, src), id))
 }
@@ -177,10 +179,12 @@ fn child(edit: &Edit, keys: &[&str]) -> Result<Option<Span>, OpError> {
 }
 
 /// " and its moon", " and its 3 moons", or nothing, after the planet an op takes.
-pub(crate) fn and_its_moons(moons: usize) -> String {
+pub(crate) fn and_its_moons(subject: MessageArg, moons: usize) -> MessageArg {
     match moons {
-        0 => String::new(),
-        1 => " and its moon".to_owned(),
-        n => format!(" and its {n} moons"),
+        0 => subject,
+        n => Message::new("ops.and_its_moons")
+            .arg("subject", subject)
+            .count(n)
+            .into(),
     }
 }

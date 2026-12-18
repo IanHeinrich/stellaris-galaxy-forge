@@ -2,7 +2,7 @@ import type { BypassLink } from "../generated/BypassLink";
 import type { ScenarioBypass } from "../generated/ScenarioBypass";
 import type { ScenarioBypasses } from "../generated/ScenarioBypasses";
 import { PairSet } from "./geometry/pairs";
-import { msg, t } from "./i18n";
+import { t } from "./i18n";
 import { listed } from "./text";
 import type { Source } from "./visual/layerGroups";
 
@@ -80,11 +80,14 @@ export function randomBypassLine(bypasses: ScenarioBypasses | null): string | nu
   const random =
     parts.length === 0
       ? null
-      : t("edits.bypasses.random_on_day_one", { things: listed(parts, "and") });
+      : t("edits.bypasses.random_on_day_one", {
+          n: bypasses.random_wormhole_pairs + bypasses.random_gateways,
+          things: listed(parts, "and"),
+        });
   const open =
     bypasses.open_endpoints > 0
       ? t("edits.bypasses.open_endpoints", {
-          mouths: msg("counts.wormhole_mouth", { n: bypasses.open_endpoints }),
+          n: bypasses.open_endpoints,
         })
       : null;
   return [random, open].filter((s) => s !== null).join("; ") || null;

@@ -50,7 +50,7 @@ fn a_planet_no_one_has_surveyed_takes_the_key_alone() {
         assert_eq!(anomaly(&session, planet), None);
         let result = snapshot_step(&mut session, name, add(planet, ASTEROID));
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Added anomaly {ASTEROID} to {named}")
         );
         assert_eq!(result.inverse, remove(planet));
@@ -70,7 +70,7 @@ fn a_planet_the_player_has_surveyed_is_listed_for_the_player() {
     ] {
         let result = snapshot_step(&mut session, name, add(planet, ASTEROID));
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Added anomaly {ASTEROID} to {named}, found by empire 0")
         );
         assert_eq!(anomaly(&session, planet), waiting(ASTEROID, &[PLAYER]));
@@ -95,7 +95,7 @@ fn a_removal_takes_the_key_and_the_planet_from_every_finder() {
     assert_eq!(found.found_by, [16_777_221]);
     let result = snapshot_step(&mut session, "remove_4_5", remove(185));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni V a #185"
     );
     assert_eq!(
@@ -175,7 +175,7 @@ fn a_country_named_twice_lists_the_planet_once() {
         })
         .expect("add");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!("Added anomaly {ASTEROID} to Grugmora I #749, found by empires 0 and 17")
     );
     assert_eq!(anomaly(&session, 749), waiting(ASTEROID, &[PLAYER, 17]));
@@ -205,7 +205,7 @@ fn an_anomaly_is_refused_for_a_held_one_none_or_a_bad_category() {
             "planet 185 already has anomaly AIANOM_RESEARCHDEPO_CAT",
         ),
         (remove(585), "planet 585 has no anomaly"),
-        (add(585, ""), "an anomaly category may not be empty"),
+        (add(585, ""), "empty text for: an anomaly category"),
         (
             add(585, "two words"),
             "\"two words\" cannot be written as an anomaly category",

@@ -82,7 +82,7 @@ fn second() -> SystemAdd {
 
 fn built(session: &Session, systems: Vec<SystemAdd>, extras: bool) -> Op {
     session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
         .add_systems_op(systems, &[], extras, None)
         .expect("the op")
@@ -116,8 +116,8 @@ fn the_extras_name_the_ids_the_new_bodies_take() {
     let ops = members(&op).to_vec();
     let result = round_trip_step(&mut session, "extras", op);
     assert_eq!(
-        result.entry.description,
-        "Added 2 systems with their 2 anomalies and dig site"
+        result.entry.description.to_string(),
+        "Added 2 systems with 2 anomalies and 1 dig site"
     );
 
     let bodies = planet_ids(&session, first);
@@ -180,7 +180,7 @@ fn without_extras_only_the_flags_and_targets_are_written() {
         unreachable!()
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added Extras #601 at (-270, -130) with 6 bodies and 0 lanes"
     );
     let Op::AddSystemFromSpec { spec } = &members(&op)[0] else {
@@ -201,8 +201,8 @@ fn a_target_the_save_holds_stays_with_the_one_there() {
     );
     let result = session.apply(op).expect("the add");
     assert_eq!(
-        result.entry.description,
-        "Added Extras #601 with its anomaly and dig site"
+        result.entry.description.to_string(),
+        "Added Extras #601 with 1 anomaly and 1 dig site"
     );
     let written = text(&session);
     assert_eq!(written.matches(&format!("name=\"{HELD}\"")).count(), 1);
@@ -251,7 +251,7 @@ fn an_extra_on_a_missing_body_is_refused() {
     let mut add = with_extras();
     add.extras.anomalies[0].body = SpecBody::Moon { of: 0, index: 5 };
     let error = session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
         .add_systems_op(vec![add], &[], true, None)
         .expect_err("refused");
@@ -270,7 +270,7 @@ fn a_refused_member_leaves_the_document_as_it_was() {
     let mut bad_name = with_extras();
     bad_name.extras.event_targets[0].name = "two words".to_owned();
     let error = session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
         .add_systems_op(vec![bad_name], &[], true, None)
         .expect_err("refused");
@@ -295,6 +295,7 @@ fn a_system_with_only_targets_is_described_as_its_add() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Added Extras #601 at (-270, -130) with 6 bodies and 0 lanes"),
         "{}",
         result.entry.description

@@ -41,7 +41,9 @@ fn save_on_death(text: &mut String, id: u32) {
 #[test]
 fn a_ruined_orbital_ring_leaves_its_planet_free() {
     let mut session = open_4_5();
-    let refused = session.check_op(&Op::DeleteBody { body: 936 });
+    let refused = session
+        .check_op(&Op::DeleteBody { body: 936 })
+        .map(|m| m.to_string());
     assert_eq!(
         refused.as_deref(),
         Some(
@@ -132,7 +134,7 @@ fn a_colony_stays_whatever_its_planet_is() {
         let mut session = at_colony(kind, class, flags);
         let result = round_trip_step(&mut session, kind, delete(16));
         assert_eq!(
-            result.entry.description,
+            result.entry.description.to_string(),
             format!("Deleted megastructure #16 ({kind}) in Vinh #174")
         );
         let planet = entity_text(&session, EntityKind::Planet, 517);
@@ -288,8 +290,8 @@ fn what_is_refused() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (delete(14), "Megastructure 14 does not exist"),
-            (delete(999), "Megastructure 999 does not exist"),
+            (delete(14), "megastructure 14 does not exist"),
+            (delete(999), "megastructure 999 does not exist"),
         ],
     );
 }
@@ -570,7 +572,7 @@ fn an_arc_furnace_takes_back_its_modifiers_deposits_and_counter() {
     let mut session = furnace_system();
     let result = snapshot_step(&mut session, "arc_furnace_dismantled", delete_furnace());
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted megastructure #16 (orbital_arc_furnace_4) in Vinh #174, and took back 3 modifiers, 2 deposits and 1 counter"
     );
     let edited = current(&session);

@@ -104,8 +104,15 @@ fn a_shape_is_added_to_a_save_in_one_step_and_reopens_with_its_findings() {
             )
             .collect();
 
-    let op = systems_op(gd, &session, 11, &asks, &lanes, "Added a shape".into())
-        .expect("the shape's op");
+    let op = systems_op(
+        gd,
+        &session,
+        11,
+        &asks,
+        &lanes,
+        sgf_core::message::Message::new("ops.added").arg("what", "a shape"),
+    )
+    .expect("the shape's op");
     session.apply(op).expect("the save takes the shape");
 
     assert_eq!(session.history().undo.len(), 1, "one step");
@@ -145,7 +152,14 @@ fn a_shape_too_close_together_is_refused_and_the_save_is_untouched() {
     let class = &star_classes(gd)[0];
     let asks = [ask(x, y, class), ask(x + SPAWN_BUFFER - 0.1, y, class)];
 
-    let refused = systems_op(gd, &session, 1, &asks, &[], "Added a shape".into());
+    let refused = systems_op(
+        gd,
+        &session,
+        1,
+        &asks,
+        &[],
+        sgf_core::message::Message::new("ops.added").arg("what", "a shape"),
+    );
 
     assert!(
         matches!(
@@ -167,7 +181,14 @@ fn more_asks_than_the_cap_are_refused_before_any_is_rolled() {
     let class = &star_classes(gd)[0];
     let asks = vec![ask(0.0, 0.0, class); BULK_ADD_CAP + 1];
 
-    let refused = systems_op(gd, &session, 1, &asks, &[], "Added a shape".into());
+    let refused = systems_op(
+        gd,
+        &session,
+        1,
+        &asks,
+        &[],
+        sgf_core::message::Message::new("ops.added").arg("what", "a shape"),
+    );
 
     assert!(
         matches!(
@@ -218,8 +239,15 @@ fn a_hex_lattice_at_the_spawn_buffer_off_a_whole_number_centre_is_added() {
         .collect();
     assert_eq!(asks.len(), 19);
 
-    let op =
-        systems_op(gd, &session, 5, &asks, &[], "Added a shape".into()).expect("the lattice's op");
+    let op = systems_op(
+        gd,
+        &session,
+        5,
+        &asks,
+        &[],
+        sgf_core::message::Message::new("ops.added").arg("what", "a shape"),
+    )
+    .expect("the lattice's op");
     session.apply(op).expect("the save takes the lattice");
 
     let added = session.graph().systems.values().filter(|s| s.added).count();
@@ -285,6 +313,12 @@ fn findings(session: &Session) -> BTreeSet<(String, Vec<u32>, String)> {
     session
         .validate()
         .into_iter()
-        .map(|issue| (issue.code.to_string(), issue.systems, issue.message))
+        .map(|issue| {
+            (
+                issue.code.to_string(),
+                issue.systems,
+                issue.message.to_string(),
+            )
+        })
         .collect()
 }

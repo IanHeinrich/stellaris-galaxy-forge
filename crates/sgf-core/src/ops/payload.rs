@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::message::Message;
 #[cfg(doc)]
 use crate::ops::Op;
 use crate::projections::galaxy::SpawnScript;
@@ -837,6 +838,33 @@ pub enum SavedTable {
     AstralRift,
     /// `waystation_networks`.
     WaystationNetwork,
+}
+
+impl SavedTable {
+    /// What a refusal calls entity `id` of this table: `planet 42`, or for one the player never
+    /// meets, its id and the table as the payload writes it.
+    pub(crate) fn message(self, id: u32) -> Message {
+        let key = match self {
+            Self::System => "core.entity.system",
+            Self::Planet => "core.entity.planet",
+            Self::Country => "core.entity.country",
+            Self::Colony => "core.entity.colony",
+            Self::PopGroup => "core.entity.pop_group",
+            Self::Starbase => "core.entity.starbase",
+            Self::Fleet => "core.entity.fleet",
+            Self::Ship => "core.entity.ship",
+            Self::Megastructure => "core.entity.megastructure",
+            Self::Deposit => "core.entity.deposit",
+            Self::Sector => "core.entity.sector",
+            Self::NaturalWormhole => "core.entity.wormhole",
+            _ => {
+                return Message::new("errors.what_found.table_entry")
+                    .arg("table", format!("{self:?}"))
+                    .arg("id", id.to_string());
+            }
+        };
+        Message::new(key).arg("id", id.to_string())
+    }
 }
 
 /// Where an orbit line's entry stands, as [`Op::RemoveOrbitalLine`]'s inverse writes it back:
