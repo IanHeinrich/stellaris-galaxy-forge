@@ -1,5 +1,6 @@
 //! The ops the map's brushes send, shaped as `app/src/store/editorStore.brush.ts` builds
 //! them: each a `Batch`, so one stroke is one undo step.
+use sgf_core::message::Message;
 use sgf_core::ops::{LanePair, NewSystem, Op};
 
 pub fn new_system(id: u32, x: f64, y: f64) -> NewSystem {
@@ -55,11 +56,12 @@ pub fn lane(a: u32, b: u32) -> LanePair {
 /// The paint brush's stroke: its systems, then its lanes.
 pub fn paint(systems: Vec<NewSystem>, lanes: Vec<LanePair>) -> Op {
     Op::Batch {
-        description: format!(
-            "Painted {} systems and {} lanes",
-            systems.len(),
-            lanes.len()
-        ),
+        description: Message::new("ops.and_lanes")
+            .arg(
+                "edit",
+                Message::new("ops.painted").arg("systems", count("counts.system", systems.len())),
+            )
+            .arg("lanes", count("counts.lane", lanes.len())),
         ops: vec![Op::AddSystems { systems }, Op::AddLanePairs { lanes }],
     }
 }
@@ -67,7 +69,7 @@ pub fn paint(systems: Vec<NewSystem>, lanes: Vec<LanePair>) -> Op {
 /// The erase brush's stroke.
 pub fn erase(ids: Vec<u32>) -> Op {
     Op::Batch {
-        description: format!("Erased {} systems", ids.len()),
+        description: Message::new("ops.erased").arg("systems", count("counts.system", ids.len())),
         ops: vec![Op::RemoveSystems { systems: ids }],
     }
 }
@@ -75,7 +77,7 @@ pub fn erase(ids: Vec<u32>) -> Op {
 /// The connect brush's stroke.
 pub fn connect(lanes: Vec<LanePair>) -> Op {
     Op::Batch {
-        description: format!("Connected {} lanes", lanes.len()),
+        description: Message::new("ops.connected").arg("lanes", count("counts.lane", lanes.len())),
         ops: vec![Op::AddLanePairs { lanes }],
     }
 }
@@ -83,7 +85,12 @@ pub fn connect(lanes: Vec<LanePair>) -> Op {
 /// The cut brush's stroke.
 pub fn cut(lanes: Vec<(u32, u32)>) -> Op {
     Op::Batch {
-        description: format!("Cut {} lanes", lanes.len()),
+        description: Message::new("ops.cut").arg("lanes", count("counts.lane", lanes.len())),
         ops: vec![Op::RemoveLanePairs { lanes }],
     }
+}
+
+/// `n` of what `key` counts, as the app's brushes count them.
+fn count(key: &'static str, n: usize) -> Message {
+    Message::new(key).count(n)
 }

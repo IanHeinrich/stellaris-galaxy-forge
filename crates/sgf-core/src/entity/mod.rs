@@ -17,6 +17,7 @@ use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
 use crate::keys;
+use crate::message::Message;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::name::NameTemplate;
@@ -34,21 +35,42 @@ pub use views::{
 
 #[derive(Debug, thiserror::Error)]
 pub enum EntityError {
-    #[error("{0} not found")]
     NotFound(EntityAddr),
     /// No node at the path a drill named.
-    #[error("{addr}: no node at {}", path.join("."))]
-    NoPath { addr: EntityAddr, path: Vec<String> },
-    #[error("{addr}: {source}")]
+    NoPath {
+        addr: EntityAddr,
+        path: Vec<String>,
+    },
     Parse {
         addr: EntityAddr,
         #[source]
         source: CstError,
     },
-    #[error(transparent)]
     Overlay(#[from] OverlayError),
-    #[error(transparent)]
     Projection(#[from] ProjectionError),
+}
+
+impl EntityError {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NotFound(addr) => Message::new("errors.not_found").arg("what", addr.message()),
+            Self::NoPath { addr, path } => Message::new("errors.entity.no_path")
+                .arg("addr", addr.message())
+                .arg("path", path.join(".")),
+            Self::Parse { addr, source } => Message::new("errors.entity.parse")
+                .arg("addr", addr.message())
+                .arg("error", source.message()),
+            Self::Overlay(e) => e.message(),
+            Self::Projection(e) => e.message(),
+        }
+    }
+}
+
+impl std::fmt::Display for EntityError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<EntityError> for SgfError {
@@ -57,7 +79,7 @@ impl From<EntityError> for SgfError {
             EntityError::NotFound(_) | EntityError::NoPath { .. } => ErrorKind::NotFound,
             _ => ErrorKind::Format,
         };
-        Self::new(kind, e.to_string())
+        Self::new(kind, e.message())
     }
 }
 
@@ -192,10 +214,10 @@ fn root_value(statement: &Node, src: &[u8]) -> EntityNode {
     }
 }
 
-fn label(addr: EntityAddr, name: Option<&NameTemplate>) -> String {
+fn label(addr: EntityAddr, name: Option<&NameTemplate>) -> Message {
     name.map(NameTemplate::stand_in)
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| format!("{} #{}", addr.kind, addr.id))
+        .map_or_else(|| addr.heading(), Message::text)
 }
 
 fn no_path(addr: EntityAddr, path: &[String]) -> EntityError {

@@ -12,6 +12,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, star_refused};
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::modifiers::{check_days, check_flags, check_modifier};
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, NewModifier, Op, OpError, ParseAt, Plan, PlanetFlag, Planned, StarEdit};
@@ -36,10 +37,10 @@ fn planet<'a>(
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     check_modifier(modifier)?;
     if let Some(feature) = feature {
-        check_text("a planet feature", feature, Form::Bare)?;
+        check_text("errors.what.planet_feature", feature, Form::Bare)?;
     }
     let names: Vec<String> = flags.iter().map(|f| f.flag.clone()).collect();
-    check_flags("a planet flag", &names)?;
+    check_flags("errors.what.planet_flag", &names)?;
     if bodies(&s.doc, system)?.first() == Some(&id) {
         return Err(star_refused(&node, src, id, StarEdit::Modifier));
     }
@@ -102,7 +103,7 @@ pub(crate) fn plan_add(
     }
     add_flags(edit, &dated, &place::planet::FLAGS)?;
     Ok(Planned {
-        description: add_description(&named_planet(s, id)?, modifier, days, written),
+        description: add_description(named_planet(s, id)?, modifier, days, written),
         inverse: Op::RemoveBodyModifier {
             body: id,
             modifier: modifier.to_owned(),
@@ -161,9 +162,11 @@ pub(crate) fn plan_remove(
     drop_flags(edit, |flag| taken_flags.iter().any(|f| f.flag == flag))?;
     let named = named_planet(s, id)?;
     let description = match taken {
-        Some(feature) => format!("Removed planet feature {feature} ({modifier}) from {named}"),
-        None => format!("Removed modifier {modifier} from {named}"),
-    };
+        Some(feature) => Message::new("ops.removed_planet_feature").arg("feature", feature),
+        None => Message::new("ops.removed_modifier"),
+    }
+    .arg("modifier", modifier)
+    .arg("body", named);
     Ok(Planned {
         description,
         inverse: Op::AddBodyModifier {
@@ -223,7 +226,7 @@ pub(crate) fn check_new(
 ) -> Result<(), OpError> {
     check_modifier(modifier)?;
     if let Some(feature) = feature {
-        check_text("a planet feature", feature, Form::Bare)?;
+        check_text("errors.what.planet_feature", feature, Form::Bare)?;
     }
     check_items(days, feature)
 }
@@ -267,16 +270,19 @@ pub(crate) fn read_all(node: &Node, src: &[u8]) -> Vec<NewModifier> {
     modifiers
 }
 
-fn add_description(named: &str, modifier: &str, days: &[i32], feature: Option<&str>) -> String {
-    let what = match feature {
-        Some(feature) => format!("planet feature {feature} ({modifier})"),
-        None => format!("modifier {modifier}"),
-    };
-    let lasting = match days {
-        [days] if *days > 0 => format!(" for {days} days"),
-        _ => String::new(),
-    };
-    format!("Added {what} to {named}{lasting}")
+fn add_description(named: Message, modifier: &str, days: &[i32], feature: Option<&str>) -> Message {
+    let added = match feature {
+        Some(feature) => Message::new("ops.added_planet_feature").arg("feature", feature),
+        None => Message::new("ops.added_modifier"),
+    }
+    .arg("modifier", modifier)
+    .arg("body", named);
+    match days {
+        [days] if *days > 0 => Message::new("ops.for_days")
+            .arg("edit", added)
+            .count(*days as usize),
+        _ => added,
+    }
 }
 
 /// Write `planet_modifier="<feature>"` where the game does.

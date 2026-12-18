@@ -90,7 +90,7 @@ export function emblemGroups(parts: FlagParts): TileGroup[] {
       note: modded
         ? mods.length === 1
           ? mods[0]
-          : t("edits.flags.mod_count", { n: mods.length })
+          : t("counts.mod", { n: mods.length })
         : undefined,
       items: category.files.map((f) => emblemItem(category.name, f.file)),
     };

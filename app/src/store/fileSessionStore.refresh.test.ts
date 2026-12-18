@@ -13,6 +13,7 @@ import { edit, resetSession, session } from "./sessionFixture";
 import { useToolStore } from "./toolStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 let heard: ((changed: DocumentChanged) => void) | null = null;
 
@@ -95,7 +96,7 @@ describe("a scenario with no unsaved changes", () => {
   it("asks instead when an edit made meanwhile stops the reload", async () => {
     mockedIpc.reloadDocument.mockRejectedValueOnce({
       kind: "op",
-      message: "the document has unsaved changes",
+      message: detail("the document has unsaved changes"),
     });
 
     await session().noteDiskChange(changed());

@@ -78,10 +78,10 @@ export function PlanetClassField({
   const warning = several ? fewerClassesWarning(bodies, planetClasses) : null;
   return (
     <>
-      <EditRow label={t("entity.common.class")}>
+      <EditRow label={t("core.field.class")}>
         <span className="pl-class-field">
           <PickerField
-            label={t("entity.common.class")}
+            label={t("core.field.class")}
             title={t(several ? CLASSES_TITLE : CLASS_TITLE)}
             disabledReason={reason}
             current={current}

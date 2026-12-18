@@ -6,8 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use sgf_core::entity::EntityKind;
-use sgf_core::ops::{Op, OpError, SystemSpec};
+use sgf_core::ops::{AddedKind, Op, OpError, SystemSpec};
 use sgf_core::views::{GalaxyView, SystemDetail};
 
 use crate::common;
@@ -244,7 +243,7 @@ fn a_reroll_under_another_name_swaps_it_in_the_pool() {
     again.name = other.clone();
     let result = round_trip_step(session, "reroll renamed", reroll(first, again));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!("Rolled Mura #601 again as {other}, sc_m, with 4 bodies")
     );
     assert_eq!(session.system(first).unwrap().name.key, other);
@@ -266,7 +265,7 @@ fn what_a_reroll_refuses() {
             .apply(reroll(sample.joiner, rerolled(spike.clone())))
             .expect_err("a system the file held");
         assert!(
-            matches!(error, OpError::NotAdded { kind: EntityKind::System, id } if id == sample.joiner),
+            matches!(error, OpError::NotAdded { kind: AddedKind::System, id } if id == sample.joiner),
             "{error}"
         );
         let error = session
@@ -285,7 +284,7 @@ fn what_a_reroll_refuses() {
             matches!(
                 error,
                 OpError::EmptyText {
-                    what: "a star class"
+                    what: "errors.what.star_class"
                 }
             ),
             "{error}"
@@ -297,7 +296,7 @@ fn what_a_reroll_refuses() {
             .apply(reroll(first, rerolled(spike.clone())))
             .expect_err("added before the file was reopened");
         assert!(
-            matches!(error, OpError::NotAdded { kind: EntityKind::System, id } if id == first),
+            matches!(error, OpError::NotAdded { kind: AddedKind::System, id } if id == first),
             "{error}"
         );
         assert!(!reopened.is_dirty());

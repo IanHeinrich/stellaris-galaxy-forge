@@ -12,6 +12,7 @@ use crate::document::Document;
 use crate::emit::quoted;
 use crate::format::save::write::flag_colors::{FOLLOWS, MAP_BORDER, MAP_FILL, Unreadable};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{BufEdit, MapColorPair, Op, OpError, ParseAt, Plan, Planned};
 use crate::session::Session;
@@ -23,8 +24,8 @@ pub(crate) fn plan_set(
     colors: Option<&MapColorPair>,
 ) -> Result<Planned, OpError> {
     if let Some(pair) = colors {
-        check_text("a colour name", &pair.border, Form::Bare)?;
-        check_text("a colour name", &pair.fill, Form::Bare)?;
+        check_text("errors.what.colour_name", &pair.border, Form::Bare)?;
+        check_text("errors.what.colour_name", &pair.fill, Form::Bare)?;
     }
     let edit = plan.edit_country(&s.doc, country)?;
     let entity = edit.entity()?;
@@ -47,8 +48,7 @@ pub(crate) fn plan_set(
         .map_err(parse_error)?
         .ok_or_else(|| {
             OpError::unchanged(
-                format!("country {country}\'s map colours"),
-                "are already set that way",
+                Message::new("errors.unchanged.map_colours").arg("country", country.to_string()),
             )
         })?;
     edit.splices.extend(splices);
@@ -58,12 +58,12 @@ pub(crate) fn plan_set(
 
     let named = named_country(&s.graph, country);
     let description = match colors {
-        Some(pair) => format!(
-            "Set {named}'s map colours to {} and {}",
-            pair.border, pair.fill
-        ),
-        None => format!("Set {named} to use its flag colours on the map"),
-    };
+        Some(pair) => Message::new("ops.set_map_colours")
+            .arg("border", &pair.border)
+            .arg("fill", &pair.fill),
+        None => Message::new("ops.set_flag_colours_on_map"),
+    }
+    .arg("empire", named);
     Ok(Planned {
         description,
         inverse: Op::SetEmpireMapColors {

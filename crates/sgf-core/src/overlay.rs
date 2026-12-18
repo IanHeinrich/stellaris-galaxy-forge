@@ -11,23 +11,51 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::collections::btree_map;
 
+use crate::message::Message;
 use crate::span::Span;
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum OverlayError {
     /// `span` intersects an existing original slot without equalling it.
-    #[error("span {}..{} partially overlaps slot {}..{}", span.start, span.end, slot.start, slot.end)]
     Overlaps { span: Span, slot: Span },
     /// `span` reaches past the end of the original bytes.
-    #[error("span {}..{} lies outside the original ({len} bytes)", span.start, span.end)]
     OutOfBounds { span: Span, len: usize },
     /// An insert at `at` and a replacement of `slot` cannot coexist: `at` lies strictly
     /// inside `slot`, or at the start of a non-empty `slot`.
-    #[error("insert at {at} lies inside slot {}..{}", slot.start, slot.end)]
     InsertInsideSlot { at: usize, slot: Span },
     /// No inserted slot `seq` exists at `at`.
-    #[error("no insert {seq} at offset {at}")]
     MissingInsert { at: usize, seq: u32 },
+}
+
+impl OverlayError {
+    /// An edit that collides with another, which is the editor's bug: its detail as the
+    /// player reads it, and `Display` its English.
+    pub fn message(&self) -> Message {
+        let detail = match self {
+            Self::Overlaps { span, slot } => format!(
+                "span {}..{} partially overlaps slot {}..{}",
+                span.start, span.end, slot.start, slot.end
+            ),
+            Self::OutOfBounds { span, len } => format!(
+                "span {}..{} lies outside the original ({len} bytes)",
+                span.start, span.end
+            ),
+            Self::InsertInsideSlot { at, slot } => {
+                format!(
+                    "insert at {at} lies inside slot {}..{}",
+                    slot.start, slot.end
+                )
+            }
+            Self::MissingInsert { at, seq } => format!("no insert {seq} at offset {at}"),
+        };
+        Message::text(detail)
+    }
+}
+
+impl std::fmt::Display for OverlayError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// Where a slot sits relative to the original bytes.

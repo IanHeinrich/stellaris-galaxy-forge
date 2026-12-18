@@ -20,6 +20,7 @@ import { mockedIpc } from "../../../test/ipc";
 import { open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { BodySelectionView } from "./BodySelectionView";
 import { flush } from "../../../test/flush";
+import { detail } from "../../../test/builders";
 
 bindStores();
 
@@ -115,7 +116,7 @@ describe("the selected bodies' summary", () => {
       "Kortol's Station is occupied by Hissman Consciousness: occupied planets can't move";
     mockedIpc.planetMoveTargets.mockResolvedValue(
       targets([KORTOL, GIANT, URAY_A], {
-        refused: [{ planet: KORTOL, reason }],
+        refused: [{ planet: KORTOL, reason: detail(reason) }],
         systems: [],
       }),
     );

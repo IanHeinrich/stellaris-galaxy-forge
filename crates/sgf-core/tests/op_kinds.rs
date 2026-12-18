@@ -122,8 +122,13 @@ fn raw_details_changed(
 }
 
 fn assert_refused(mut session: Session, op: &Op, kind: DocumentKind) {
-    let message = format!("{} is not supported for a {kind} document", op.name());
-    assert_eq!(session.check_op(op), Some(message.clone()), "{}", op.name());
+    let message = format!("not supported for a {kind} document: {}", op.name());
+    assert_eq!(
+        session.check_op(op).map(|m| m.to_string()),
+        Some(message.clone()),
+        "{}",
+        op.name()
+    );
     let error = session.apply_inverse(op.clone()).expect_err("refused");
     assert!(
         matches!(&error, OpError::Unsupported { op: name, kind: k } if *name == op.name() && *k == kind),
@@ -204,7 +209,8 @@ const EFFECT_BLOCK_OPS: [&str; 9] = [
 #[test]
 fn an_op_stales_details_and_reclassifies_exactly_where_it_changes_what_they_come_from() {
     let renamed_in_a_batch = Op::Batch {
-        description: "Moved and renamed system 0".to_owned(),
+        description: sgf_core::message::Message::new("ops.moved")
+            .arg("what", "and renamed system 0"),
         ops: vec![
             Op::MoveSystem {
                 system: 0,

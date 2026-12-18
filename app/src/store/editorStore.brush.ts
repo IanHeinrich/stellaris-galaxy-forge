@@ -5,8 +5,7 @@ import { flagChanges } from "../lib/brush/flagBrush";
 import { addFlagOp, removeFlagOp } from "../lib/gameFlags";
 import { joinIslands as lanesJoining } from "../lib/geometry/joinIslands";
 import type { Pair } from "../lib/geometry/pairs";
-import { msg, t } from "../lib/i18n";
-import { counted } from "../lib/text";
+import { msg, t, type MessageRef } from "../lib/i18n";
 import { systems, type RunEdit } from "./editorEdits";
 import type { EditorState } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -34,27 +33,33 @@ export function brushActions(
     async paintStroke(points, pairs) {
       if (points.length === 0) return false;
       // Numbered in the queue, once any stroke sent before it has landed and taken its ids.
-      const painted = await runEdit(() => ipc.applyOp(placeSystems({ points, pairs }, "Painted")));
+      const painted = await runEdit(() =>
+        ipc.applyOp(placeSystems({ points, pairs }, msg("ops.painted"))),
+      );
       return painted !== null;
     },
 
     async eraseStroke(ids) {
       if (ids.length === 0) return false;
-      return get().applyOp(removeAll(ids, `Erased ${counted(ids.length, "system")}`));
+      return get().applyOp(
+        removeAll(ids, msg("ops.erased", { systems: msg("counts.system", { n: ids.length }) })),
+      );
     },
 
     async cutLanes(pairs) {
       if (pairs.length === 0) return false;
       return get().applyOp({
         type: "Batch",
-        description: `Cut ${counted(pairs.length, "lane")}`,
+        description: msg("ops.cut", { lanes: msg("counts.lane", { n: pairs.length }) }),
         ops: [{ type: "RemoveLanePairs", lanes: pairs }],
       });
     },
 
     async connectStroke(pairs) {
       if (pairs.length === 0) return false;
-      return get().applyOp(addLanes(pairs, `Connected ${counted(pairs.length, "lane")}`));
+      return get().applyOp(
+        addLanes(pairs, msg("ops.connected", { lanes: msg("counts.lane", { n: pairs.length }) })),
+      );
     },
 
     async spreadStroke(over, gather) {
@@ -64,7 +69,9 @@ export function brushActions(
         if (moves.length === 0) return null;
         return {
           type: "Batch",
-          description: `${gather ? "Gathered" : "Spread"} ${counted(moves.length, "system")}`,
+          description: msg(gather ? "ops.gathered" : "ops.spread", {
+            systems: msg("counts.system", { n: moves.length }),
+          }),
           ops: [{ type: "MoveSystems", moves }],
         };
       });
@@ -75,12 +82,10 @@ export function brushActions(
         const changed = flagChanges(swept, systems(), name, remove);
         if (changed.length === 0) return null;
         const op = remove ? removeFlagOp : addFlagOp;
-        const count = counted(changed.length, "system");
+        const holder = msg("counts.system", { n: changed.length });
         return {
           type: "Batch",
-          description: remove
-            ? `Removed flag ${name} from ${count}`
-            : `Added flag ${name} to ${count}`,
+          description: msg(remove ? "ops.removed_flag" : "ops.added_flag", { flag: name, holder }),
           ops: changed.map((system) => op({ kind: "system", system }, name)),
         };
       });
@@ -97,27 +102,25 @@ export function brushActions(
         const { points, edges } = laneGraph(galaxy);
         const pairs = lanesJoining(points, edges);
         if (pairs.length === 0) {
-          session.setError(t("status.brush.no_join", { islands: String(before) }));
+          session.setError(t("status.brush.no_join", { n: before }));
           return null;
         }
         left = before - pairs.length;
         const description =
           left === 1
-            ? `Joined ${counted(before, "island")}`
-            : `Joined islands with ${counted(pairs.length, "lane")}`;
+            ? msg("ops.joined_islands", { islands: msg("counts.island", { n: before }) })
+            : msg("ops.joined_islands_with", { lanes: msg("counts.lane", { n: pairs.length }) });
         return addLanes(pairs, description);
       });
       if (joined && left > 1) {
-        session.setNotice(
-          t("status.brush.islands_remain", { islands: msg("counts.island", { n: left }) }),
-        );
+        session.setNotice(t("status.brush.islands_remain", { n: left }));
       }
       return joined;
     },
   };
 }
 
-function addLanes(pairs: readonly Pair[], description: string): Op {
+function addLanes(pairs: readonly Pair[], description: MessageRef): Op {
   return {
     type: "Batch",
     description,

@@ -82,9 +82,9 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
       {movable && <WormholePosition system={system} hole={hole} />}
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
-        <PropertyRow label={t("entity.megastructure.type")}>{bypassName(hole.kind)}</PropertyRow>
+        <PropertyRow label={t("core.field.type")}>{bypassName(hole.kind)}</PropertyRow>
         <LinkRow
-          label={t("entity.common.system")}
+          label={t("core.field.system")}
           title={t("entity.common.open_system_page")}
           onOpen={() => openSystem(system)}
         >
@@ -99,15 +99,13 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
             {systemName(partner)}
           </LinkRow>
         )}
-        {!movable && (
-          <PropertyRow label={t("entity.position.distance")}>{rounded(radius)}</PropertyRow>
-        )}
+        {!movable && <PropertyRow label={t("core.field.distance")}>{rounded(radius)}</PropertyRow>}
         {!movable && (
           <PropertyRow label={t("inspector.radius_angle.angle")}>
             {`${Math.round(angle) % 360}°`}
           </PropertyRow>
         )}
-        <PropertyRow label={t("entity.wormhole.bypass")}>#{hole.bypass}</PropertyRow>
+        <PropertyRow label={t("core.field.bypass")}>#{hole.bypass}</PropertyRow>
       </Properties>
       {!movable && hole.kind !== "wormhole" && (
         <div className="muted ins-hint">{t(GEOMETRY_REASONS.lockedWormhole)}</div>

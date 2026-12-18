@@ -10,6 +10,7 @@ use memchr::{memchr, memchr3};
 
 use crate::Span;
 use crate::lexer::Mode;
+use crate::message::Message;
 
 /// The value side of a `key=value` statement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,10 +42,24 @@ pub struct Entity {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("{reason} at byte {offset}")]
 pub struct ScanError {
     pub offset: usize,
     pub reason: &'static str,
+}
+
+impl ScanError {
+    /// Text that could not be read, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        Message::new("errors.at_byte")
+            .arg("reason", self.reason)
+            .arg("offset", self.offset.to_string())
+    }
+}
+
+impl std::fmt::Display for ScanError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// Every top-level statement in file order, with id-keyed entities per block section.

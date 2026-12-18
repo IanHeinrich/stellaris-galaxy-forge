@@ -53,7 +53,7 @@ fn a_belt_added_to_a_system_without_one() {
         add_belt(1, "rocky_asteroid_belt", 120.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added a belt (rocky_asteroid_belt) at radius 120 to Xu Nur #1"
     );
     assert_eq!(result.inverse, remove_belt(1, 0));
@@ -73,7 +73,7 @@ fn a_third_belt_added_then_every_belt_of_140_is_removed() {
 
     let removed_2 = snapshot_step(&mut session, "140_belt_2_removed", remove_belt(140, 2));
     assert_eq!(
-        removed_2.entry.description,
+        removed_2.entry.description.to_string(),
         "Removed the belt at radius 150 from Tharbarite system #140"
     );
     assert_eq!(
@@ -98,7 +98,7 @@ fn a_belts_radius_is_set() {
         set_belt_radius(140, 0, 55.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved the belt at radius 40 in Tharbarite system #140 to 55"
     );
     assert_eq!(result.inverse, set_belt_radius(140, 0, 40.0));
@@ -113,7 +113,7 @@ fn a_belts_kind_is_set() {
         set_belt_kind(140, 0, "icy_asteroid_belt"),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set the belt at radius 40 in Tharbarite system #140 from rocky_asteroid_belt to icy_asteroid_belt"
     );
     assert_eq!(result.inverse, set_belt_kind(140, 0, "rocky_asteroid_belt"));
@@ -137,7 +137,7 @@ fn belt_edits_are_refused() {
             set_belt_kind(140, 0, "bad kind"),
             "\"bad kind\" cannot be written as a belt type",
         ),
-        (set_belt_kind(140, 0, ""), "a belt type may not be empty"),
+        (set_belt_kind(140, 0, ""), "empty text for: a belt type"),
         (
             add_belt(1, "rocky_asteroid_belt", 0.0),
             "radius 0 is invalid: a belt's inner radius must be greater than zero",
@@ -175,7 +175,7 @@ fn the_inner_radius_is_refused_below_the_bodies_reach_and_accepted_above_it() {
         set_inner_radius(1, 160.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set the inner radius of Xu Nur #1 from 186.71 to 160"
     );
     assert_eq!(result.inverse, set_inner_radius(1, 186.71));
@@ -287,7 +287,10 @@ fn a_belts_radius_move_takes_its_scattered_asteroids_with_it() {
     assert!(moved.len() >= 4, "{moved:?}");
 
     let batch = Op::Batch {
-        description: "Moved the belt at radius 270 in system #8 to 280".to_owned(),
+        description: sgf_core::message::Message::new("ops.moved_belt")
+            .arg("radius", "270")
+            .arg("system", "system #8")
+            .arg("to", "280"),
         ops,
     };
     snapshot_step(&mut session, "belt_8_and_its_asteroids_moved", batch);
@@ -350,7 +353,7 @@ fn a_belt_added_past_the_inner_radius_grows_it() {
         add_belt(1, "rocky_asteroid_belt", 200.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added a belt (rocky_asteroid_belt) at radius 200 to Xu Nur #1; \
          set the inner radius of Xu Nur #1 from 186.71 to 230"
     );

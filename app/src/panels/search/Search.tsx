@@ -37,7 +37,7 @@ import {
 } from "./query";
 import "./search.css";
 import { paletteHint, paletteKey } from "../paletteKeys";
-import { t } from "../../lib/i18n";
+import { messageText, t } from "../../lib/i18n";
 import { useT } from "../../store/languageStore";
 
 export const SEARCH_INPUT_ID = "system-search";
@@ -96,8 +96,11 @@ function classLabel(look: Lookups, key: string | null): string | null {
   return bodyClassName(key, look.names);
 }
 
-/** What a system found by its contents matched on: a planet class, or a key or label. */
-function matchedLabel(look: Lookups, matched: string | null): string | null {
+/** What a system found by its contents matched on: a special kind, a bypass, a planet class, or a key. */
+function matchedLabel(look: Lookups, hit: SearchHit): string | null {
+  if (hit.matched_special !== undefined) return messageText(hit.matched_special);
+  if (hit.matched_bypass !== undefined) return bypassName(hit.matched_bypass);
+  const matched = hit.matched_on;
   if (matched === null) return null;
   return matched.startsWith("pc_") ? classLabel(look, matched) : displayName(matched);
 }
@@ -107,12 +110,7 @@ function subline(hit: SearchHit, look: Lookups): string {
   const owner = hit.owner === null ? null : displayTemplate(hit.owner);
   switch (hit.kind) {
     case "system":
-      return parts([
-        owner ?? t("browser.search.unclaimed"),
-        hit.matched_bypass === undefined
-          ? matchedLabel(look, hit.matched_on)
-          : bypassName(hit.matched_bypass),
-      ]);
+      return parts([owner ?? t("browser.search.unclaimed"), matchedLabel(look, hit)]);
     case "country":
       return parts([hit.country_type, systemCount(hit.system_count)]);
     case "planet":

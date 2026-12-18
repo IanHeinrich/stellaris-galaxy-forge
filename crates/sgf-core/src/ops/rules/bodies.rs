@@ -2,20 +2,22 @@
 //! save system's [`Body`] frame; the format then writes the points that changed. The
 //! measuring is [`crate::projections::geometry`]'s.
 
+use crate::message::Message;
 use crate::ops::OpError;
 use crate::projections::geometry::{
     Body, STORED_ORBIT_SLACK, centre, descendants, drawn_radius, find, normalised, point,
 };
 
-/// Refuse a radius that is not a number above zero, `what` naming what it measures.
-pub(crate) fn check_radius(radius: f64, what: &str) -> Result<(), OpError> {
+/// Refuse a radius that is not a number above zero, `what` the key of the message naming
+/// what it measures.
+pub(crate) fn check_radius(radius: f64, what: &'static str) -> Result<(), OpError> {
     if !radius.is_finite() {
         return Err(OpError::NotFinite);
     }
     if radius <= 0.0 {
         return Err(OpError::InvalidRadius {
             radius,
-            reason: format!("{what} must be greater than zero"),
+            reason: Message::new("errors.reason.radius_positive").arg("what", Message::new(what)),
         });
     }
     Ok(())
@@ -23,7 +25,7 @@ pub(crate) fn check_radius(radius: f64, what: &str) -> Result<(), OpError> {
 
 /// Refuse a body's placement that is not a radius above zero at a finite angle.
 pub(crate) fn check_placement(radius: f64, angle: f64) -> Result<(), OpError> {
-    check_radius(radius, "a body's orbit")?;
+    check_radius(radius, "errors.what.body_orbit")?;
     if !angle.is_finite() {
         return Err(OpError::NotFinite);
     }
@@ -58,7 +60,8 @@ pub fn check_parent(
     let is_primary = |id| bodies.first().is_some_and(|primary| primary.id == id);
     if is_primary(id) {
         return Err(OpError::InvalidParent {
-            reason: format!("planet {id} is the system's primary body, which orbits no other body"),
+            reason: Message::new("errors.reason.primary_orbits_nothing")
+                .arg("body", id.to_string()),
         });
     }
     if let Some(parent) = parent {
@@ -67,28 +70,24 @@ pub fn check_parent(
             system,
         })?;
         let reason = if parent == id {
-            Some(format!("planet {id} cannot orbit itself"))
+            Some("errors.reason.orbits_itself")
         } else if descendants(bodies, id).contains(&parent) {
-            Some(format!(
-                "planet {parent} is one of planet {id}'s moons, so it cannot be its parent"
-            ))
+            Some("errors.reason.orbits_own_moon")
         } else if host.parent.is_some() && is_moon(parent) {
-            Some(format!(
-                "planet {parent} is a moon, and a moon cannot have moons"
-            ))
+            Some("errors.reason.orbits_a_moon")
         } else if !star && is_primary(parent) {
-            Some(format!(
-                "planet {parent} is the system's primary body: to make planet {id} a planet, give it no parent"
-            ))
+            Some("errors.reason.orbits_primary")
         } else if stands_at_centre(host) {
-            Some(format!(
-                "planet {parent} stands at the system's centre: to make planet {id} orbit it, give it no parent"
-            ))
+            Some("errors.reason.orbits_centre")
         } else {
             None
         };
         if let Some(reason) = reason {
-            return Err(OpError::InvalidParent { reason });
+            return Err(OpError::InvalidParent {
+                reason: Message::new(reason)
+                    .arg("body", id.to_string())
+                    .arg("parent", parent.to_string()),
+            });
         }
         if !star && bodies.iter().any(|b| b.parent == Some(id)) {
             return Err(OpError::HasMoons(id));
@@ -98,8 +97,7 @@ pub fn check_parent(
         |parent: Option<u32>| parent.is_none_or(|p| find(bodies, p).is_some_and(stands_at_centre));
     if body.parent == parent || (orbits_centre(body.parent) && orbits_centre(parent)) {
         return Err(OpError::unchanged(
-            format!("planet {id}"),
-            "already has that parent",
+            Message::new("errors.unchanged.parent").arg("body", id.to_string()),
         ));
     }
     Ok(())

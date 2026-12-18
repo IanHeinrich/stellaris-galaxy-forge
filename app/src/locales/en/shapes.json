@@ -53,8 +53,14 @@
   "shapes.mix_class_hint": "Tick the star classes the mix rolls from.",
   "shapes.place_hint": "Add the systems shown on the map.",
   "shapes.arrange_hint": "Move the selected systems to the points shown on the map.",
-  "shapes.warning.capped_statements": "Stopped at {cap} systems, the most one shape adds",
-  "shapes.warning.capped_rolled": "Stopped at {cap} systems, the most one shape adds to a save",
+  "shapes.warning.capped_statements": {
+    "one": "Stopped at {n} system, the most one shape adds",
+    "other": "Stopped at {n} systems, the most one shape adds"
+  },
+  "shapes.warning.capped_rolled": {
+    "one": "Stopped at {n} system, the most one shape adds to a save",
+    "other": "Stopped at {n} systems, the most one shape adds to a save"
+  },
   "shapes.across.quarter": "a quarter of the way across",
   "shapes.across.third": "a third of the way across",
   "shapes.across.half": "halfway across",
@@ -69,20 +75,44 @@
     "one": "{n} left out, too close to existing systems",
     "other": "{n} left out, too close to existing systems"
   },
-  "shapes.warning.past_edge": "{n} past the edge",
-  "shapes.warning.left_near_each_other": "{n} left out, too close to each other",
-  "shapes.warning.interleaved": "Symmetry's {n} copies fall between the points: use a count that divides by {n}",
-  "shapes.warning.overlap": "{systems} overlap others on the map",
+  "shapes.warning.past_edge": {
+    "one": "{n} past the edge",
+    "other": "{n} past the edge"
+  },
+  "shapes.warning.left_near_each_other": {
+    "one": "{n} left out, too close to each other",
+    "other": "{n} left out, too close to each other"
+  },
+  "shapes.warning.interleaved": {
+    "one": "Symmetry's {n} copy falls between the points: use a count that divides by {n}",
+    "other": "Symmetry's {n} copies fall between the points: use a count that divides by {n}"
+  },
+  "shapes.warning.overlap": {
+    "one": "{n} system overlaps others on the map",
+    "other": "{n} systems overlap others on the map"
+  },
   "shapes.place_label": "Place {systems}",
   "shapes.arrange.symmetry": "Arrange moves only the selected systems, so it works with symmetry off.",
   "shapes.arrange.needs_two": "Select two or more systems to arrange.",
   "shapes.refusal.needs_game_data": "Load game data to place a shape in a save.",
   "shapes.refusal.no_stars": "None of the ticked stars can be rolled. Tick another.",
-  "shapes.arrange.over_cap": "Arrange moves at most {cap} systems at once.",
+  "shapes.arrange.over_cap": {
+    "one": "Arrange moves at most {n} system at once.",
+    "other": "Arrange moves at most {n} systems at once."
+  },
   "shapes.arrange.too_small": "The shape is too small for {systems}. Make it larger.",
-  "shapes.arrange.short_near_others": "{n} too close to other systems",
-  "shapes.arrange.short_near_each_other": "{n} too close to each other",
-  "shapes.arrange.shortfall": "Only {fit} of {n} systems fit: {why}. Move or resize the shape.",
+  "shapes.arrange.short_near_others": {
+    "one": "{n} too close to other systems",
+    "other": "{n} too close to other systems"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "one": "{n} too close to each other",
+    "other": "{n} too close to each other"
+  },
+  "shapes.arrange.shortfall": {
+    "one": "Only {n} of {total} systems fits: {why}. Move or resize the shape.",
+    "other": "Only {n} of {total} systems fit: {why}. Move or resize the shape."
+  },
   "shapes.arrange.lanes_keep_label": "Keep",
   "shapes.arrange.lanes_keep_title": "Keep the lanes between the selected systems, stretched to follow.",
   "shapes.arrange.lanes_rebuild_label": "Rebuild",
@@ -91,11 +121,17 @@
   "shapes.arrange.lanes_clear_title": "Remove the lanes between the selected systems.",
   "shapes.arrange.label": "Arrange {systems}",
   "shapes.status.lanes_out": "{lanes} out",
-  "shapes.status.lanes_out_outer": "{lanes} out ({outer} to other systems)",
+  "shapes.status.lanes_out_outer": {
+    "one": "{lanes} out ({n} to another system)",
+    "other": "{lanes} out ({n} to other systems)"
+  },
   "shapes.status.lanes_in": "{lanes} in",
   "shapes.status.lanes_kept": "lanes kept",
   "shapes.status.arrange_summary": "{shape} · {arrange} · {lanes}",
-  "shapes.warning.would_cross": "{lanes} would cross others",
+  "shapes.warning.would_cross": {
+    "one": "{n} kept lane would cross others",
+    "other": "{n} kept lanes would cross others"
+  },
   "shapes.field.radius.label": "Radius",
   "shapes.field.radius.hint": "Set how far the shape reaches from its centre, in game units.",
   "shapes.field.rotation.label": "Rotation",
@@ -145,5 +181,46 @@
   "shapes.extra.wobble.label": "Wobble",
   "shapes.extra.wobble.hint": "Nudge each system a little so the shape looks less exact.",
   "shapes.extra.gaps.label": "Gaps",
-  "shapes.extra.gaps.hint": "Break the outline's lanes in this many places to make chokepoints."
+  "shapes.extra.gaps.hint": "Break the outline's lanes in this many places to make chokepoints.",
+  "shapes.noun.line": "a line",
+  "shapes.noun.half_disc": "a half disc",
+  "shapes.noun.half_oval": "a half oval",
+  "shapes.noun.quarter_disc": "a quarter disc",
+  "shapes.noun.quarter_oval": "a quarter oval",
+  "shapes.noun.arc": "an arc",
+  "shapes.noun.oval_arc": "an oval arc",
+  "shapes.noun.ring": "a ring",
+  "shapes.noun.oval_ring": "an oval ring",
+  "shapes.noun.donut": "a donut",
+  "shapes.noun.oval_donut": "an oval donut",
+  "shapes.noun.disc": "a disc",
+  "shapes.noun.oval": "an oval",
+  "shapes.noun.wedge": "a wedge",
+  "shapes.noun.square": "a square",
+  "shapes.noun.rectangle": "a rectangle",
+  "shapes.noun.swirl": "a swirl",
+  "shapes.noun.galaxy": "a galaxy",
+  "shapes.noun.triangle": "a triangle",
+  "shapes.noun.hollow_triangle": "a hollow triangle",
+  "shapes.noun.hollow_square": "a hollow square",
+  "shapes.noun.pentagon": "a pentagon",
+  "shapes.noun.hollow_pentagon": "a hollow pentagon",
+  "shapes.noun.hexagon": "a hexagon",
+  "shapes.noun.hollow_hexagon": "a hollow hexagon",
+  "shapes.noun.heptagon": "a heptagon",
+  "shapes.noun.hollow_heptagon": "a hollow heptagon",
+  "shapes.noun.octagon": "an octagon",
+  "shapes.noun.hollow_octagon": "a hollow octagon",
+  "shapes.noun.nonagon": "a nonagon",
+  "shapes.noun.hollow_nonagon": "a hollow nonagon",
+  "shapes.noun.decagon": "a decagon",
+  "shapes.noun.hollow_decagon": "a hollow decagon",
+  "shapes.noun.hendecagon": "an 11-sided polygon",
+  "shapes.noun.hollow_hendecagon": "a hollow 11-sided polygon",
+  "shapes.noun.dodecagon": "a dodecagon",
+  "shapes.noun.hollow_dodecagon": "a hollow dodecagon",
+  "shapes.noun.polygon": "a {sides}-sided polygon",
+  "shapes.noun.hollow_polygon": "a hollow {sides}-sided polygon",
+  "shapes.noun.star": "a star",
+  "shapes.noun.hollow_star": "a hollow star"
 }

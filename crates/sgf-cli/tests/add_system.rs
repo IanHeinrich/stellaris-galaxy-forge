@@ -344,7 +344,7 @@ fn add_system_layout_comes_with_its_anomaly_unless_no_extras() {
         return;
     }
     ok(&with);
-    assert!(stdout(&with).contains("its anomaly"), "{}", stdout(&with));
+    assert!(stdout(&with).contains("1 anomaly"), "{}", stdout(&with));
     assert_eq!(
         sgf(&["validate", with_path.to_str().unwrap()])
             .status
@@ -398,11 +398,7 @@ fn add_system_layout_comes_with_its_ruined_megastructure() {
         return;
     }
     ok(&out);
-    assert!(
-        stdout(&out).contains("its megastructure"),
-        "{}",
-        stdout(&out)
-    );
+    assert!(stdout(&out).contains("1 megastructure"), "{}", stdout(&out));
     assert_eq!(
         sgf(&["validate", out_path.to_str().unwrap()]).status.code(),
         Some(0)

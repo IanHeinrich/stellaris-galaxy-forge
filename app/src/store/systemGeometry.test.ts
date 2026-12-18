@@ -31,6 +31,7 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { useSceneStore } from "./sceneStore";
 import { applyGeometry, nudgeBody, systemGeometry } from "./systemGeometry";
 import { mockedIpc } from "../test/ipc";
+import { described } from "../test/builders";
 
 /** Sol of the fixture galaxy, read as the save system with moons and belts. */
 const SOL = 0;
@@ -79,7 +80,7 @@ describe("applyGeometry", () => {
     await applyGeometry({ kind: "setBeltRadius", system: SOL, index: 0, radius: 130 });
     expect(mockedIpc.applyOp).toHaveBeenCalledWith(
       expect.objectContaining({
-        description: "Moved the belt at radius 120 in Sol #0 to 130, with 1 asteroid",
+        description: described("Moved the belt at radius 120 in Sol #0 to 130, with 1 asteroid"),
       }),
     );
   });

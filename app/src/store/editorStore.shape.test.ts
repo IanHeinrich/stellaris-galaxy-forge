@@ -17,6 +17,7 @@ import { useSceneStore } from "./sceneStore";
 import { t } from "../lib/i18n";
 import { SHAPE_NEEDS_GAME_DATA, shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
+import { described } from "../test/builders";
 
 const tools = () => useToolStore.getState();
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
@@ -53,7 +54,7 @@ describe("placing a shape", () => {
     const [[op]] = mockedIpc.applyOp.mock.calls;
     expect(op).toMatchObject({
       type: "Batch",
-      description: "Placed a ring of 24 systems and 24 lanes",
+      description: described("Placed a ring of 24 systems and 24 lanes"),
       ops: [{ type: "AddSystems" }, { type: "AddLanePairs" }],
     });
     expect(addedIds(op)).toEqual(Array.from({ length: 24 }, (_, i) => 6 + i));
@@ -167,7 +168,9 @@ describe("placing a shape in a save", () => {
       seed: pending.seed,
       systems: shown.points.map((p, i) => ({ x: p.x, y: p.y, star_class: shown.classes![i] })),
       lanes: shown.pairs.map(([a, b]) => [end(a), end(b)]),
-      description: `Placed a ring of ${shown.points.length} systems and ${shown.pairs.length} lanes`,
+      description: described(
+        `Placed a ring of ${shown.points.length} systems and ${shown.pairs.length} lanes`,
+      ),
     });
     expect(args.lanes.some(([a]) => a.kind === "new")).toBe(true);
     expect(ids()).toHaveLength(SYSTEMS.length + shown.points.length);
@@ -182,7 +185,9 @@ describe("placing a shape in a save", () => {
     expect(await editor().placePendingShape()).toBe(true);
 
     const [[args]] = mockedIpc.addRandomSystems.mock.calls;
-    expect(args.description).toBe(`Placed a swirl of ${n} systems and ${shown.pairs.length} lanes`);
+    expect(args.description).toEqual(
+      described(`Placed a swirl of ${n} systems and ${shown.pairs.length} lanes`),
+    );
     expect(args.systems.map((s) => s.star_class)).toEqual(shown.classes);
     const added = ids().filter((id) => id >= SYSTEMS.length);
     expect(added).toHaveLength(n);

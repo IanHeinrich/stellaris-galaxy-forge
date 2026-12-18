@@ -16,6 +16,7 @@ import {
   type BodyOp,
   type SelectedBody,
 } from "./bodiesEdit";
+import { described } from "../../test/builders";
 
 const CLASSES = new Map(
   [
@@ -115,7 +116,7 @@ describe("the rings of several bodies", () => {
         .op,
     ).toEqual({
       type: "Batch",
-      description: "Removed the ring from 2 planets in Meissa #1",
+      description: described("Removed the ring from 2 planets in Meissa #1"),
       ops: [
         { type: "SetBodyRing", body: 1, ring: false },
         { type: "SetBodyRing", body: 2, ring: false },
@@ -134,7 +135,7 @@ describe("the rings of several bodies", () => {
     );
     expect(plan.op).toEqual({
       type: "Batch",
-      description: "Kept a line at the orbit of 2 planets in Stewarts Resolve #45",
+      description: described("Kept a line at the orbit of 2 planets in Stewarts Resolve #45"),
       ops: [{ type: "AddOrbitalLine", system: 45, orbit: 30, around: null }],
     });
   });

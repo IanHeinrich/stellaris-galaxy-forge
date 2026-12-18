@@ -24,6 +24,7 @@ use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::name_row;
 use crate::format::save::{planet_entity, planet_statement, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{FURNACE_ENTITY, FURNACE_FLAG, named, polar};
 use crate::ops::{
     BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Planned, SavedTable,
@@ -45,23 +46,17 @@ pub(crate) fn plan_move(
         id,
     })?;
     if s.ring_world_types().is_ring_row(&tied.kind) {
-        return Err(refused(
-            id,
-            "it is part of a ring world, which stays where it is".to_owned(),
-        ));
+        return Err(refused(id, Message::new("errors.reason.ring_row_stays")));
     }
     let system = tied
         .system
-        .ok_or_else(|| refused(id, "it isn't in any system".to_owned()))?;
+        .ok_or_else(|| refused(id, Message::new("errors.reason.in_no_system")))?;
     if let Some(bypass) = tied.bypass
         && let Some(found) = row(doc, Table::Bypass, bypass)?
     {
         let kind = read::text(&found.node, keys::TYPE, found.src);
         if !BYPASS_KINDS.contains(&kind.as_str()) {
-            return Err(refused(
-                id,
-                "moving it hasn't been tested in game".to_owned(),
-            ));
+            return Err(refused(id, Message::new("errors.reason.move_untested")));
         }
     }
     let mut saved = Saved::default();
@@ -93,18 +88,12 @@ pub(crate) fn plan_move(
             )?
         }
         (None, MegastructurePlace::Body { .. } | MegastructurePlace::Beside { .. }) => {
-            return Err(refused(
-                id,
-                "it sits in empty space and can't go on a planet or star".to_owned(),
-            ));
+            return Err(refused(id, Message::new("errors.reason.stays_in_space")));
         }
         (Some(from), MegastructurePlace::Free { .. }) => {
             return Err(refused(
                 id,
-                format!(
-                    "it is built at {}, so it has to stay at a planet or star",
-                    named_planet(s, from)?
-                ),
+                Message::new("errors.reason.stays_at_a_body").arg("body", named_planet(s, from)?),
             ));
         }
     };
@@ -114,7 +103,7 @@ pub(crate) fn plan_move(
     })
 }
 
-fn refused(megastructure: u32, reason: String) -> OpError {
+fn refused(megastructure: u32, reason: Message) -> OpError {
     OpError::MegastructureKept {
         megastructure,
         edit: MegastructureEdit::Move,
@@ -129,7 +118,7 @@ fn to_point(
     tied: &Tied,
     system: u32,
     to: (f64, f64),
-) -> Result<String, OpError> {
+) -> Result<Message, OpError> {
     if !(to.0.is_finite() && to.1.is_finite()) {
         return Err(OpError::NotFinite);
     }
@@ -139,18 +128,16 @@ fn to_point(
         .map_err(|reason| OpError::parse(ParseAt::Record, 0, reason))?;
     if same_point(from, to) {
         return Err(OpError::unchanged(
-            format!("megastructure {id}"),
-            "already stands there",
+            Message::new("errors.unchanged.megastructure_stands_there").arg("id", id.to_string()),
         ));
     }
     splice_coordinate(edit, to.0, to.1)?;
-    Ok(format!(
-        "Moved megastructure #{id} ({}) in {} from {} to {}",
-        tied.kind,
-        named(&s.graph, system),
-        polar(from),
-        polar(to),
-    ))
+    Ok(Message::new("ops.moved_megastructure")
+        .arg("id", id.to_string())
+        .arg("kind", &tied.kind)
+        .arg("system", named(&s.graph, system))
+        .arg("from", polar(from))
+        .arg("to", polar(to)))
 }
 
 /// "459.55 at 89.48°": a point's distance and angle about the star.
@@ -164,7 +151,7 @@ fn to_body(
     (system, from): (u32, u32),
     (body, point): (u32, Option<(f64, f64)>),
     marks: &BodyMarks,
-) -> Result<String, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let id = tied.id;
     let (target, src) = planet_entity(doc, body)?;
@@ -177,10 +164,8 @@ fn to_body(
     if planet::made_by_structure(&old, old_src) {
         return Err(refused(
             id,
-            format!(
-                "building it created {}, so it stays with that planet",
-                named_entity(&old, old_src, from)
-            ),
+            Message::new("errors.reason.stays_with_its_planet")
+                .arg("body", named_entity(&old, old_src, from)),
         ));
     }
     if body == from {
@@ -199,29 +184,24 @@ fn to_body(
     {
         return Err(refused(
             id,
-            format!(
-                "{} already has megastructure {other}, and without the game data Galaxy Forge can't tell which flags are whose",
-                named_entity(&target, src, body)
-            ),
+            Message::new("errors.reason.flags_unknown_target")
+                .arg("body", named_entity(&target, src, body))
+                .arg("other", other.to_string()),
         ));
     }
     if !sharing.is_empty() && (marks.of(&tied.kind).is_none() || unknown(&sharing)) {
         return Err(refused(
             id,
-            format!(
-                "{} also has megastructure {}, and without the game data Galaxy Forge can't tell which flags are whose",
-                named_entity(&old, old_src, from),
-                sharing[0].0
-            ),
+            Message::new("errors.reason.flags_unknown_source")
+                .arg("body", named_entity(&old, old_src, from))
+                .arg("other", sharing[0].0.to_string()),
         ));
     }
     if leaves(marks, &tied.kind, HAS_ORBITAL) == Some(true) && !takes_orbital(&target, src) {
         return Err(refused(
             id,
-            format!(
-                "{} already has an orbital",
-                named_entity(&target, src, body)
-            ),
+            Message::new("errors.refusal.holds_orbital")
+                .arg("planet", named_entity(&target, src, body)),
         ));
     }
     let target_flags = flags_of(&target, src);
@@ -247,11 +227,9 @@ fn to_body(
     if hidden && !flagged && onto_star {
         return Err(refused(
             id,
-            format!(
-                "it hides {} without the Arc Furnace's flag, and only an Arc Furnace goes on a star such as {}",
-                named_entity(&old, old_src, from),
-                named_entity(&target, src, body)
-            ),
+            Message::new("errors.reason.furnace_only")
+                .arg("hidden", named_entity(&old, old_src, from))
+                .arg("star", named_entity(&target, src, body)),
         ));
     }
     // A furnace on a star leaves the star's model as it is, so only its flag marks it there.
@@ -279,17 +257,18 @@ fn to_body(
     if hides && target_model.as_deref() != Some(FURNACE_ENTITY) {
         write_entity_name(edit, Some(FURNACE_ENTITY))?;
     }
-    let standing = match point {
-        Some(at) if !same_point(at, to_at) => format!(", standing at {}", polar(at)),
-        _ => String::new(),
-    };
-    Ok(format!(
-        "Moved megastructure #{id} ({}) in {} from {} to {}{standing}",
-        tied.kind,
-        named(&s.graph, system),
-        named_planet(s, from)?,
-        named_planet(s, body)?
-    ))
+    let moved = Message::new("ops.moved_megastructure")
+        .arg("id", id.to_string())
+        .arg("kind", &tied.kind)
+        .arg("system", named(&s.graph, system))
+        .arg("from", named_planet(s, from)?)
+        .arg("to", named_planet(s, body)?);
+    Ok(match point {
+        Some(at) if !same_point(at, to_at) => Message::new("ops.standing_at")
+            .arg("edit", moved)
+            .arg("at", polar(at)),
+        _ => moved,
+    })
 }
 
 /// Stand row `tied`, which stays tied to `body`, at `at`: back at the body's point `home`, or
@@ -302,31 +281,33 @@ fn beside(
     body: u32,
     at: (f64, f64),
     home: (f64, f64),
-) -> Result<String, OpError> {
+) -> Result<Message, OpError> {
     let id = tied.id;
     let edit = plan.edit_record(&s.doc, tied.anchor)?;
     let from = read::coordinate(edit.entity()?, &edit.buf)
         .map_err(|reason| OpError::parse(ParseAt::Record, 0, reason))?;
     if same_point(from, at) {
-        let state = if same_point(at, home) {
-            format!("already stands at {}", named_planet(s, body)?)
+        let unchanged = if same_point(at, home) {
+            Message::new("errors.unchanged.megastructure_stands_at")
+                .arg("body", named_planet(s, body)?)
         } else {
-            "already stands there".to_owned()
+            Message::new("errors.unchanged.megastructure_stands_there")
         };
-        return Err(OpError::unchanged(format!("megastructure {id}"), state));
+        return Err(OpError::unchanged(unchanged.arg("id", id.to_string())));
     }
     splice_coordinate(edit, at.0, at.1)?;
     let planet = named_planet(s, body)?;
-    let to = if same_point(at, home) {
-        format!("back to {planet}")
-    } else {
-        format!("from {} to {}, tied to {planet}", polar(from), polar(at))
+    let moved = match same_point(at, home) {
+        true => Message::new("ops.moved_megastructure_back"),
+        false => Message::new("ops.moved_megastructure_tied")
+            .arg("from", polar(from))
+            .arg("to", polar(at)),
     };
-    Ok(format!(
-        "Moved megastructure #{id} ({}) in {} {to}",
-        tied.kind,
-        named(&s.graph, system)
-    ))
+    Ok(moved
+        .arg("id", id.to_string())
+        .arg("kind", &tied.kind)
+        .arg("system", named(&s.graph, system))
+        .arg("planet", planet))
 }
 
 /// The planet flags of the entity `node`, each with its date, in file order.

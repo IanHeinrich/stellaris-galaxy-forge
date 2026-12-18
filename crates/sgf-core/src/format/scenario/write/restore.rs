@@ -4,6 +4,7 @@
 use crate::cst;
 use crate::format::scenario::index::index;
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::{OpError, Plan, Planned, SavedEntity, SavedTable, Subject, restored_inverse};
 use crate::projections::read;
 use crate::session::Session;
@@ -11,7 +12,7 @@ use crate::session::Session;
 pub(super) fn restore(
     plan: &mut Plan,
     s: &Session,
-    description: &str,
+    description: &Message,
     entities: &[SavedEntity],
 ) -> Result<Planned, OpError> {
     let mut displaced: Vec<SavedEntity> = Vec::with_capacity(entities.len());
@@ -35,7 +36,7 @@ pub(super) fn restore(
         )?;
     }
     Ok(Planned {
-        description: description.to_owned(),
+        description: description.clone(),
         inverse: restored_inverse(description, displaced),
     })
 }

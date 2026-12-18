@@ -60,27 +60,35 @@ fn system_of(doc: &Document, bypass: u32) -> Option<u32> {
 pub(crate) fn sheet(facts: &WormholeFacts) -> Sheet {
     let mut sheet = Sheet::default();
     if !facts.kind.is_empty() {
-        sheet.borrowed("Type", facts.kind.clone());
+        sheet.borrowed("core.field.type", facts.kind.clone());
     }
     if let Some(origin) = facts.origin {
         sheet.reference(
-            "System",
+            "core.field.system",
             EntityKind::System,
             origin,
             &[keys::COORDINATE, keys::ORIGIN],
         );
     }
     if let Some(partner) = facts.partner {
-        sheet.borrowed_reference("Linked to", EntityKind::System, partner);
+        sheet.borrowed_reference("core.field.linked_to", EntityKind::System, partner);
     }
     if let Some((x, y)) = facts.at {
         let distance = x.hypot(y);
         let angle = normalised(written_angle((0.0, 0.0), (x, y), distance));
-        sheet.fact("Distance", &number(distance), &[keys::COORDINATE]);
-        sheet.fact("Angle", &format!("{}°", number(angle)), &[keys::COORDINATE]);
+        sheet.fact(
+            "core.field.distance",
+            &number(distance),
+            &[keys::COORDINATE],
+        );
+        sheet.fact(
+            "core.field.angle",
+            &format!("{}°", number(angle)),
+            &[keys::COORDINATE],
+        );
     }
     if let Some(bypass) = facts.bypass {
-        sheet.fact("Bypass", &bypass.to_string(), &[keys::BYPASS]);
+        sheet.fact("core.field.bypass", &bypass.to_string(), &[keys::BYPASS]);
     }
     sheet
 }

@@ -8,6 +8,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import * as ipc from "../../api/ipc";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { LoadingOverlay } from "./LoadingOverlay";
+import { detail } from "../../test/builders";
 
 const overlay = () => renderToStaticMarkup(<LoadingOverlay />);
 
@@ -51,7 +52,7 @@ describe("the loading overlay", () => {
     let give: (() => void) | undefined;
     vi.mocked(ipc.openAsScenario).mockReturnValueOnce(
       new Promise<never>((_, reject) => {
-        give = () => reject({ kind: "format", message: "gave up" });
+        give = () => reject({ kind: "format", message: detail("gave up") });
       }),
     );
 
@@ -65,7 +66,10 @@ describe("the loading overlay", () => {
   });
 
   it("leaves nothing behind when the open fails", async () => {
-    vi.mocked(ipc.openDocument).mockRejectedValueOnce({ kind: "format", message: "not a zip" });
+    vi.mocked(ipc.openDocument).mockRejectedValueOnce({
+      kind: "format",
+      message: detail("not a zip"),
+    });
     await useFileSessionStore.getState().openSave("C:/saves/bad.sav");
 
     expect(useFileSessionStore.getState().status).toBe("error");

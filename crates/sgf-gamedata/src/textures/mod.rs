@@ -84,35 +84,57 @@ impl TextureKey {
 
 #[derive(Debug, thiserror::Error)]
 pub enum TextureError {
-    #[error("bad texture key `{0}`")]
     BadKey(String),
-    #[error("{0}: not in any layer")]
     NotFound(String),
-    #[error("sprite `{0}` is not in the sprite registry")]
     UnknownSprite(String),
-    #[error("sprite `{name}` has {count} frame(s), not {frame}")]
     BadFrame {
         name: String,
         frame: u32,
         count: u32,
     },
-    #[error("unknown flag colour `{0}`")]
     UnknownColour(String),
-    #[error("planet class `{0}` has no surface map to draw as a disc")]
     NoDisc(String),
-    #[error("planet model `{0}` has no surface map to draw as a disc")]
     NoModelDisc(String),
-    #[error(
-        "no `.asset` file defines the model `{0}` for that culture, the cultures it falls back \
-         to or `mammalian_01`"
-    )]
     NoModel(String),
-    #[error("the model `{0}` has nothing to draw")]
     EmptyModel(String),
-    #[error("{}: {reason}", path.display())]
-    Decode { path: PathBuf, reason: String },
-    #[error("png encoding failed: {0}")]
+    Decode {
+        path: PathBuf,
+        reason: String,
+    },
     Encode(String),
+}
+
+impl std::fmt::Display for TextureError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BadKey(key) => write!(f, "bad texture key `{key}`"),
+            Self::NotFound(key) => write!(f, "{key}: not in any layer"),
+            Self::UnknownSprite(name) => write!(f, "sprite `{name}` is not in the sprite registry"),
+            Self::BadFrame { name, frame, count } => {
+                write!(f, "sprite `{name}` has {count} frame(s), not {frame}")
+            }
+            Self::UnknownColour(colour) => write!(f, "unknown flag colour `{colour}`"),
+            Self::NoDisc(class) => {
+                write!(
+                    f,
+                    "planet class `{class}` has no surface map to draw as a disc"
+                )
+            }
+            Self::NoModelDisc(model) => {
+                write!(
+                    f,
+                    "planet model `{model}` has no surface map to draw as a disc"
+                )
+            }
+            Self::NoModel(model) => write!(
+                f,
+                "no `.asset` file defines the model `{model}` for that culture, the cultures it falls back to or `mammalian_01`"
+            ),
+            Self::EmptyModel(model) => write!(f, "the model `{model}` has nothing to draw"),
+            Self::Decode { path, reason } => write!(f, "{}: {reason}", path.display()),
+            Self::Encode(reason) => write!(f, "png encoding failed: {reason}"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]

@@ -14,9 +14,8 @@ import type { FlagView } from "../generated/FlagView";
 import type { Op } from "../generated/Op";
 import type { SystemNode } from "../generated/SystemNode";
 import { FLAG_DATES } from "../generated/constants";
-import { msg, t, type MessageKey } from "./i18n";
+import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { doneIn, oneStep } from "./systemsBatch";
-import { counted } from "./text";
 
 /** Who holds a flag, as the ops name it. */
 export type FlagHolderKind = FlagHolder["kind"];
@@ -72,14 +71,6 @@ export function systemHeld(system: SystemNode): HeldFlags {
   return { holder: { kind: "system", system: system.id }, names: system.flags.map((f) => f.name) };
 }
 
-/** What several holders of each kind are counted as. */
-const HOLDER_NOUNS: Readonly<Record<FlagHolderKind, readonly [string, string]>> = {
-  galaxy: ["galaxy", "galaxies"],
-  system: ["system", "systems"],
-  body: ["planet", "planets"],
-  country: ["empire", "empires"],
-};
-
 /** How holders of each kind are counted, in the language shown. */
 export const HOLDER_COUNTS: Readonly<Record<FlagHolderKind, MessageKey>> = {
   galaxy: "counts.galaxy",
@@ -87,12 +78,6 @@ export const HOLDER_COUNTS: Readonly<Record<FlagHolderKind, MessageKey>> = {
   body: "counts.planet",
   country: "counts.empire",
 };
-
-/** `n` holders of `kind`: "15 systems", "1 planet". */
-export function holdersCounted(kind: FlagHolderKind, n: number): string {
-  const [one, many] = HOLDER_NOUNS[kind];
-  return counted(n, one, many);
-}
 
 /** The holders of `held` that have flag `name`, and those that lack it. */
 export function flagHolders(
@@ -133,17 +118,34 @@ export function flagSpread(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/**
- * What adding or removing `what` on `holders` did: "Added flag guardian to 15 systems". `what` is
- * the flag as the player knows it, `flag ${name}` unless the caller names it otherwise.
- */
+/** What a flag edit names: the flag by its own name, or `what` the player knows it as. */
+export type FlagWords = { flag: string } | { what: string };
+
+/** What adding or removing a flag on `holders` did: "Added flag guardian to 15 systems." */
 export function flagDone(
   change: "add" | "remove",
-  what: string,
+  words: FlagWords,
   holders: readonly FlagHolder[],
 ): string {
-  const many = holders.length === 0 ? "nothing" : holdersCounted(holders[0].kind, holders.length);
-  return change === "add" ? `Added ${what} to ${many}` : `Removed ${what} from ${many}`;
+  return t("core.sentence", { text: flagDoneMessage(change, words, holders) });
+}
+
+/** What `flagDone` says, as the message the history keeps. */
+function flagDoneMessage(
+  change: "add" | "remove",
+  words: FlagWords,
+  holders: readonly FlagHolder[],
+): MessageRef {
+  const many =
+    holders.length === 0
+      ? msg("ops.nothing")
+      : msg(HOLDER_COUNTS[holders[0].kind], { n: holders.length });
+  if ("flag" in words) {
+    const key = change === "add" ? "ops.added_flag" : "ops.removed_flag";
+    return msg(key, { flag: words.flag, holder: many });
+  }
+  const key = change === "add" ? "ops.added_what_to" : "ops.removed_what_from";
+  return msg(key, { what: words.what, holders: many });
 }
 
 /**
@@ -159,7 +161,7 @@ export function flagBatch(
 ): Op | null {
   if (holders.length === 0) return null;
   const opOf = change === "add" ? addFlagOp : removeFlagOp;
-  const done = flagDone(change, `flag ${name}`, holders);
+  const done = flagDoneMessage(change, { flag: name }, holders);
   return oneStep(
     holders.map((holder) => opOf(holder, name)),
     where === null ? done : doneIn(done, where),
@@ -214,7 +216,7 @@ export function flagWhen(value: FlagValue, today: string | null): string {
       }
       const left = set + value.days - now;
       return left > 0
-        ? t("edits.flag_card.timed_left", { days: msg("counts.day", { n: left }) })
+        ? t("edits.flag_card.timed_left", { n: left })
         : t("edits.flag_card.timed_ran_out");
     }
     case "other":

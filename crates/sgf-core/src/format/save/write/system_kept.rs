@@ -12,6 +12,7 @@ use crate::format::save::write::restore::IdLines;
 use crate::format::save::write::teardown::{StarbaseTeardown, some_id, some_ids};
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::{OpError, Subject};
 use crate::projections::read;
 use crate::scan::{self, Value};
@@ -20,16 +21,14 @@ use crate::session::Session;
 /// The `type` of a pre-FTL country, which goes with its homeworld.
 pub(crate) const PRIMITIVE: &str = "primitive";
 
-const CAPITAL: &str = "it holds an empire's capital";
-const ADDED_WORMHOLE: &str =
-    "it has a wormhole added since the file was opened, so remove the wormhole first";
-const ADDED_MEGASTRUCTURE: &str =
-    "it has a megastructure added since the file was opened, so remove it first";
-const START: &str = "it is an empire's starting system";
+const CAPITAL: &str = "errors.reason.holds_capital";
+const ADDED_WORMHOLE: &str = "errors.reason.holds_added_wormhole";
+const ADDED_MEGASTRUCTURE: &str = "errors.reason.holds_added_megastructure";
+const START: &str = "errors.reason.starting_system";
 /// The starbase `type` of a nomad empire's capital arkship.
 const CAPITAL_ARKSHIP: &str = "sarkship_capital";
 
-/// Why a system is kept.
+/// Why a system is kept, by the key of the message that says so.
 enum Kept {
     /// Deleting it would leave the save broken, or undo could not put it back.
     Refused(&'static str),
@@ -40,8 +39,10 @@ enum Kept {
 /// Refuse the deletion of system `system`, whose planets are `planets`.
 pub(crate) fn check(s: &Session, system: u32, planets: &[u32]) -> Result<(), OpError> {
     let reason = match holds(s, system, planets)? {
-        Some(Kept::Refused(reason)) => reason.to_owned(),
-        Some(Kept::Untried(reason)) => format!("{reason}, and that hasn't been tested in game"),
+        Some(Kept::Refused(reason)) => Message::new(reason),
+        Some(Kept::Untried(reason)) => {
+            Message::new("errors.reason.untested").arg("reason", Message::new(reason))
+        }
         None => return Ok(()),
     };
     Err(OpError::SystemKept { system, reason })

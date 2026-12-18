@@ -32,9 +32,10 @@ import {
 import { armStarClasses } from "../../../store/storeFixture";
 import { buttons, shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
-import { arrangement, starType } from "../../../test/builders";
+import { arrangement, detail, starbaseLevelView, starType } from "../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { until } from "../../../test/wait";
+import { msg } from "../../../lib/i18n";
 
 bindStores();
 
@@ -343,7 +344,11 @@ describe("a wayline network", () => {
         resources: [{ resource: "energy", amount: 3 }],
       }),
     );
+    const level = starbaseLevelView("starbase_level_waystation_2", {
+      ship_size: "starbase_waystation_2",
+    });
     useGameDataStore.setState({
+      starbaseLevels: new Map([[level.key, level]]),
       names: new Map([
         ["starbase_waystation_2", "驿港"],
         ["swaystation_research", "Research Outpost"],
@@ -608,7 +613,9 @@ describe("a system the save already had, where it can be deleted", () => {
     expect(html.indexOf(">Position<")).toBeLessThan(html.indexOf(">Delete system<"));
     const button = drawnButton("Delete system");
     expect(button.disabled).toBe(false);
-    mockedIpc.describeOp.mockResolvedValue("Deleted Alpha Centauri and 4 lanes");
+    mockedIpc.describeOp.mockResolvedValue(
+      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+    );
     mockedIpc.applyOp.mockResolvedValue(editResult());
     button.onClick();
     await vi.advanceTimersByTimeAsync(0);
@@ -617,7 +624,7 @@ describe("a system the save already had, where it can be deleted", () => {
 
   it("is off with the core's reason beside it", async () => {
     const refusal = "system 1 cannot be deleted: it has an owner";
-    mockedIpc.checkOp.mockResolvedValue(refusal);
+    mockedIpc.checkOp.mockResolvedValue(detail(refusal));
     overview();
     await vi.advanceTimersByTimeAsync(0);
     const html = drawnBy(overview);

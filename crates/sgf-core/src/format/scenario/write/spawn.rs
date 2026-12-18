@@ -9,6 +9,7 @@ use crate::cst::Node;
 use crate::emit::coord;
 use crate::format::scenario::paint;
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{Edit, Op, OpError, Plan, Planned};
 use crate::projections::galaxy::SpawnScript;
@@ -52,13 +53,13 @@ pub(super) fn set_script(
 /// The op that puts a seat back. A seat the edit gave its initializer takes the
 /// initializer away again.
 fn restore_seat(s: &Session, id: u32, script: Option<SpawnScript>, remove_initializer: bool) -> Op {
-    let description = paint::description(&named(&s.graph, id), script.as_ref());
+    let description = paint::description(named(&s.graph, id), script.as_ref());
     let restore = Op::SetSpawnScript { system: id, script };
     if !remove_initializer {
         return restore;
     }
     Op::Batch {
-        description: format!("{description} and removed its initializer"),
+        description: Message::new("ops.and_removed_initializer").arg("edit", description),
         ops: vec![
             restore,
             Op::SetInitializer {
@@ -72,7 +73,7 @@ fn restore_seat(s: &Session, id: u32, script: Option<SpawnScript>, remove_initia
 /// What to call a weight change, the entry that puts the base back and, when the whole
 /// block went with it, the script that block was, which only a script puts back, and
 /// whether the system names no initializer for that script to seat.
-type WeightWritten = (String, (u32, Option<f64>), Option<(SpawnScript, bool)>);
+type WeightWritten = (Message, (u32, Option<f64>), Option<(SpawnScript, bool)>);
 
 /// Write one system's spawn weight. A weight that is script is not a number to set:
 /// only its kind changes.
@@ -133,13 +134,10 @@ fn write_weight(
         (None, None) => {}
     }
     let description = match base {
-        Some(base) => format!(
-            "Set the spawn weight of {} to {}",
-            named(&s.graph, id),
-            coord(base)
-        ),
-        None => format!("Cleared the spawn weight of {}", named(&s.graph, id)),
-    };
+        Some(base) => Message::new("ops.set_spawn_weight").arg("weight", coord(base)),
+        None => Message::new("ops.cleared_spawn_weight"),
+    }
+    .arg("system", named(&s.graph, id));
     let script = removed_block
         .then(|| system.spawn_script.clone())
         .flatten()
@@ -149,7 +147,7 @@ fn write_weight(
 
 /// What to call a seat change, the entry that puts the seat back and whether the system
 /// was given an initializer for it.
-type ScriptWritten = (String, (u32, Option<SpawnScript>), bool);
+type ScriptWritten = (Message, (u32, Option<SpawnScript>), bool);
 
 /// Write one system's scripted seat whole. A seat needs a starting initializer, so a
 /// system naming none is given one of the game's random empire starts, before the weight
@@ -195,7 +193,7 @@ fn write_script(
         (None, Some(block)) => edit.bytes().remove_statement(block.statement),
         (None, None) => {}
     }
-    let description = paint::description(&named(&s.graph, id), script);
+    let description = paint::description(named(&s.graph, id), script);
     Ok((description, (id, previous), gave_initializer))
 }
 
@@ -284,7 +282,7 @@ pub(super) fn check_weight(weight: f64) -> Result<(), OpError> {
     if weight < 0.0 {
         return Err(OpError::InvalidWeight {
             weight,
-            reason: "a spawn weight may not be negative".to_owned(),
+            reason: Message::new("errors.reason.negative_weight"),
         });
     }
     Ok(())

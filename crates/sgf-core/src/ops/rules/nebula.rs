@@ -8,12 +8,10 @@
 //! [`decide_membership`] is given the nebula list as the op will leave it and says who
 //! moves.
 
-use std::fmt::Write as _;
-
 use crate::emit::{coord, rounded};
-use crate::ops::rules::{check_name, named};
+use crate::message::Message;
+use crate::ops::rules::{check_name, named, systems, with_clauses};
 use crate::ops::{Op, OpError};
-use crate::plural;
 use crate::projections::galaxy::{GalaxyGraph, Nebula, nearest_prospective};
 use crate::projections::name::NameTemplate;
 
@@ -291,28 +289,27 @@ fn check_radius(radius: f64) -> Result<(), OpError> {
     if radius <= 0.0 {
         return Err(OpError::InvalidRadius {
             radius,
-            reason: "a nebula's radius must be greater than zero".to_owned(),
+            reason: Message::new("errors.reason.nebula_radius"),
         });
     }
     if radius > MAX_RADIUS {
         return Err(OpError::InvalidRadius {
             radius,
-            reason: format!("a nebula's radius may not exceed {}", coord(MAX_RADIUS)),
+            reason: Message::new("errors.reason.nebula_radius_too_large")
+                .arg("most", coord(MAX_RADIUS)),
         });
     }
     Ok(())
 }
 
 impl NebulaMove {
-    pub fn describe(&self) -> String {
-        format!(
-            "Moved {} to ({}, {}); its radius now covers {} (was {})",
-            self.name,
-            coord(self.to.0),
-            coord(self.to.1),
-            plural(self.covered_after, "system"),
-            self.covered_before
-        )
+    pub fn describe(&self) -> Message {
+        Message::new("ops.moved_nebula")
+            .arg("nebula", &self.name)
+            .arg("x", coord(self.to.0))
+            .arg("y", coord(self.to.1))
+            .arg("systems", systems(self.covered_after))
+            .arg("before", self.covered_before)
     }
 
     pub fn inverse(&self) -> Op {
@@ -325,24 +322,20 @@ impl NebulaMove {
 }
 
 impl NebulaAdd {
-    pub fn describe(&self) -> String {
-        let named = if self.name.is_empty() {
-            "Added nebula".to_owned()
-        } else {
-            format!("Added nebula \"{}\"", self.name)
+    pub fn describe(&self) -> Message {
+        let added = match self.name.is_empty() {
+            true => Message::new("ops.added_nebula"),
+            false => Message::new("ops.added_named_nebula").arg("name", &self.name),
         };
-        let joined = self.members.len();
-        let covers = if joined == 0 {
-            "; covers no systems".to_owned()
-        } else {
-            format!("; {} joined", plural(joined, "system"))
+        let added = added
+            .arg("x", coord(self.x))
+            .arg("y", coord(self.y))
+            .arg("radius", coord(self.radius));
+        let covers = match self.members.len() {
+            0 => Message::new("ops.clause.covers_no_systems"),
+            joined => Message::new("ops.clause.joined").count(joined),
         };
-        format!(
-            "{named} at ({}, {}) radius {}{covers}",
-            coord(self.x),
-            coord(self.y),
-            coord(self.radius)
-        )
+        with_clauses(added, [covers])
     }
 
     pub fn inverse(&self) -> Op {
@@ -351,20 +344,19 @@ impl NebulaAdd {
 }
 
 impl NebulaRemove {
-    pub fn describe(&self, graph: &GalaxyGraph) -> String {
+    pub fn describe(&self, graph: &GalaxyGraph) -> Message {
         let released = self
             .changes
             .iter()
             .filter(|c| !c.joined && c.nebula == self.index)
             .count();
-        let mut out = format!(
-            "Removed nebula \"{}\" ({} released",
-            self.name,
-            plural(released, "system")
-        );
-        out.push_str(&joins_elsewhere(graph, &self.changes, self.index));
-        out.push(')');
-        out
+        let released = Message::new("ops.clause.released").count(released);
+        Message::new("ops.removed_nebula")
+            .arg("name", &self.name)
+            .arg(
+                "detail",
+                with_clauses(released, joins_elsewhere(graph, &self.changes, self.index)),
+            )
     }
 
     pub fn inverse(&self) -> Op {
@@ -378,15 +370,15 @@ impl NebulaRemove {
 }
 
 impl NebulaName {
-    pub fn describe(&self) -> String {
-        let mut out = format!(
-            "Renamed nebula {} from \"{}\" to \"{}\"",
-            self.index, self.from, self.to
-        );
-        if self.dropped_variables {
-            out.push_str("; dropped the variables the old name substituted");
-        }
-        out
+    pub fn describe(&self) -> Message {
+        let renamed = Message::new("ops.renamed_nebula")
+            .arg("index", self.index.to_string())
+            .arg("old", &self.from)
+            .arg("new", &self.to);
+        let dropped = self
+            .dropped_variables
+            .then(|| Message::new("ops.clause.dropped_name_variables"));
+        with_clauses(renamed, dropped)
     }
 
     pub fn inverse(&self) -> Op {
@@ -398,14 +390,12 @@ impl NebulaName {
 }
 
 impl NebulaRadius {
-    pub fn describe(&self) -> String {
-        format!(
-            "Set {} radius to {} (was {}){}",
-            self.name,
-            coord(self.to),
-            coord(self.from),
-            traffic(&self.changes, self.index)
-        )
+    pub fn describe(&self) -> Message {
+        let set = Message::new("ops.set_nebula_radius")
+            .arg("nebula", &self.name)
+            .arg("radius", coord(self.to))
+            .arg("before", coord(self.from));
+        with_clauses(set, traffic(&self.changes, self.index))
     }
 
     pub fn inverse(&self) -> Op {
@@ -416,29 +406,34 @@ impl NebulaRadius {
     }
 }
 
-/// `; left <nebula>` / `; joined <nebula>` per change, with the system named first when
-/// `name_systems` is set.
+/// `left <nebula>` / `joined <nebula>` per change, with the system named first when
+/// `name_systems` is set: the clauses an edit's description ends with.
 pub(crate) fn describe_membership(
     graph: &GalaxyGraph,
     changes: &[Membership],
     name_systems: bool,
-) -> String {
-    let mut out = String::new();
-    for c in changes {
-        let nebula = graph.nebulae[c.nebula].display_name();
-        let verb = if c.joined { "joined" } else { "left" };
-        if name_systems {
-            let system = named(graph, c.system);
-            write!(out, "; {system} {verb} {nebula}").unwrap();
-        } else {
-            write!(out, "; {verb} {nebula}").unwrap();
-        }
-    }
-    out
+) -> Vec<Message> {
+    changes
+        .iter()
+        .map(|c| {
+            let nebula = graph.nebulae[c.nebula].display_name();
+            let clause = match (name_systems, c.joined) {
+                (true, true) => Message::new("ops.clause.system_joined_nebula"),
+                (true, false) => Message::new("ops.clause.system_left_nebula"),
+                (false, true) => Message::new("ops.clause.joined_nebula"),
+                (false, false) => Message::new("ops.clause.left_nebula"),
+            };
+            let clause = clause.arg("nebula", nebula);
+            match name_systems {
+                true => clause.arg("system", named(graph, c.system)),
+                false => clause,
+            }
+        })
+        .collect()
 }
 
-/// `; 3 systems joined; 1 system left` for the cloud `nebula`, empty when nobody moved.
-fn traffic(changes: &[Membership], nebula: usize) -> String {
+/// `3 systems joined`, `1 system left` for the cloud `nebula`, none when nobody moved.
+fn traffic(changes: &[Membership], nebula: usize) -> Vec<Message> {
     let joined = changes
         .iter()
         .filter(|c| c.joined && c.nebula == nebula)
@@ -447,18 +442,13 @@ fn traffic(changes: &[Membership], nebula: usize) -> String {
         .iter()
         .filter(|c| !c.joined && c.nebula == nebula)
         .count();
-    let mut out = String::new();
-    if joined > 0 {
-        write!(out, "; {} joined", plural(joined, "system")).unwrap();
-    }
-    if left > 0 {
-        write!(out, "; {} left", plural(left, "system")).unwrap();
-    }
-    out
+    let joined = (joined > 0).then(|| Message::new("ops.clause.joined").count(joined));
+    let left = (left > 0).then(|| Message::new("ops.clause.left").count(left));
+    joined.into_iter().chain(left).collect()
 }
 
-/// `; 1 joined Heart of the Galaxy` per cloud that gained, `except` aside.
-fn joins_elsewhere(graph: &GalaxyGraph, changes: &[Membership], except: usize) -> String {
+/// `1 joined Heart of the Galaxy` per cloud that gained, `except` aside.
+fn joins_elsewhere(graph: &GalaxyGraph, changes: &[Membership], except: usize) -> Vec<Message> {
     let mut gained: Vec<(usize, usize)> = Vec::new();
     for change in changes.iter().filter(|c| c.joined && c.nebula != except) {
         match gained.iter_mut().find(|(i, _)| *i == change.nebula) {
@@ -466,10 +456,12 @@ fn joins_elsewhere(graph: &GalaxyGraph, changes: &[Membership], except: usize) -
             None => gained.push((change.nebula, 1)),
         }
     }
-    let mut out = String::new();
-    for (index, count) in gained {
-        let name = graph.nebulae[index].display_name();
-        write!(out, "; {count} joined {name}").unwrap();
-    }
-    out
+    gained
+        .into_iter()
+        .map(|(index, count)| {
+            Message::new("ops.clause.count_joined_nebula")
+                .count(count)
+                .arg("nebula", graph.nebulae[index].display_name())
+        })
+        .collect()
 }

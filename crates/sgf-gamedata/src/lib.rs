@@ -77,6 +77,7 @@ use registries::{
     starbase_levels,
 };
 use sgf_core::library::IgnoredGameDataPath;
+use sgf_core::message::Message;
 use sgf_core::ops::{RingFlags, SystemRadii};
 
 pub use flag_catalogue::FlagCatalogue;
@@ -256,12 +257,28 @@ pub enum Phase {
 
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
-    #[error("no Stellaris install found; searched {}", join_paths(searched))]
     NoInstall { searched: Vec<PathBuf> },
 }
 
+impl LoadError {
+    /// Why no game data loaded, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoInstall { searched } => {
+                Message::new("errors.no_install").arg("searched", join_paths(searched))
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for LoadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
+}
+
 /// Something worth telling the user that did not stop the load.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Diagnostic {
     /// `key` defined in `from` was replaced by a later definition in `to`.
     Override {
@@ -280,7 +297,7 @@ pub enum Diagnostic {
     /// An enabled mod whose directory exists nowhere; the layer is skipped.
     ModMissing { id: String, name: String },
     /// A registry a rebuild could not read; the previous one is still in use.
-    RebuildFailed { kind: String, reason: String },
+    RebuildFailed { kind: String, reason: Message },
     /// Mods are on, and the user folder is missing or holds neither `dlc_load.json` nor
     /// `mod/`.
     NoPlayset { dir: PathBuf },
@@ -306,29 +323,46 @@ impl Diagnostic {
     }
 }
 
-impl std::fmt::Display for Diagnostic {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl Diagnostic {
+    /// The diagnostic as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
         match self {
-            Self::Override { key, from, to } => {
-                write!(f, "{key}: {} overrides {}", to.display(), from.display())
-            }
+            Self::Override { key, from, to } => Message::new("core.diagnostic.override")
+                .arg("key", key)
+                .arg("to", to.display().to_string())
+                .arg("from", from.display().to_string()),
             Self::ParseError {
                 file,
                 offset,
                 reason,
-            } => write!(f, "{}: {reason} at byte {offset}", file.display()),
-            Self::Unreadable { file, reason } => write!(f, "{}: {reason}", file.display()),
-            Self::ModMissing { id, name } => write!(f, "{name} ({id}): directory not found"),
-            Self::RebuildFailed { kind, reason } => write!(f, "{kind}: {reason}"),
+            } => Message::new("core.diagnostic.parse_error")
+                .arg("file", file.display().to_string())
+                .arg("reason", reason)
+                .arg("offset", offset.to_string()),
+            Self::Unreadable { file, reason } => Message::new("core.diagnostic.unreadable")
+                .arg("file", file.display().to_string())
+                .arg("reason", reason),
+            Self::ModMissing { id, name } => Message::new("core.diagnostic.mod_missing")
+                .arg("name", name)
+                .arg("id", id),
+            Self::RebuildFailed { kind, reason } => Message::new("core.diagnostic.rebuild_failed")
+                .arg("kind", kind)
+                .arg("reason", reason),
             Self::NoPlayset { dir } => {
-                write!(f, "No playset or mods found in {}", dir.display())
+                Message::new("core.diagnostic.no_playset").arg("dir", dir.display().to_string())
             }
-            Self::GameDataPathIgnored { file, ignored } => write!(
-                f,
-                "{}: {ignored}, so the default user folder is read",
-                file.display()
-            ),
+            Self::GameDataPathIgnored { file, ignored } => {
+                Message::new("core.diagnostic.game_data_path_ignored")
+                    .arg("file", file.display().to_string())
+                    .arg("ignored", ignored.message())
+            }
         }
+    }
+}
+
+impl std::fmt::Display for Diagnostic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
     }
 }
 

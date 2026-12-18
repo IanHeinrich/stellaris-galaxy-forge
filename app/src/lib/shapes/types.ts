@@ -9,6 +9,7 @@ import type { LaneMode } from "../placement/lanes";
 import type { Placement } from "../placement/placement";
 import type { PlacementRules } from "../placement/rules";
 import type { StarChoice } from "./stars";
+import type { MessageRef } from "../i18n";
 
 /** The figures the Shape tool draws. */
 export type ShapeKind = "line" | "circle" | "polygon" | "rect" | "star" | "spiral" | "galaxy";
@@ -427,7 +428,7 @@ export interface ShapeSpec<S extends Shape> {
   /** About `n` points round the edge of what a fill fills, every corner among them as for `outline`: an arc's closed sector, and a hollow centre's edge as a run of its own. */
   edge(s: S, n: number, copies?: number): Outline;
   /** What a placed `s` is called after "Placed ": "a ring", "a disc", "a hexagon". */
-  noun(s: S, fill: Fill): string;
+  noun(s: S, fill: Fill): MessageRef;
 }
 
 /** Every kind's row, each typed against its own case. */

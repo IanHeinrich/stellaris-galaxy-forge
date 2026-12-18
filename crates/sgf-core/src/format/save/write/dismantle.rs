@@ -14,23 +14,23 @@ use crate::format::save::write::timed_modifiers::{ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
 use crate::keys;
-use crate::ops::rules::{Form, check_text};
+use crate::message::Message;
+use crate::ops::rules::{Form, check_text, listed};
 use crate::ops::{MegastructureDismantle, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
-use crate::{and_list, plural, plural_of};
 
 /// Refuse a modifier, deposit type or variable that is not an identifier.
 pub(crate) fn check(dismantle: &MegastructureDismantle) -> Result<(), OpError> {
     for modifier in &dismantle.modifiers {
-        check_text("a modifier", modifier, Form::Bare)?;
+        check_text("errors.what.modifier", modifier, Form::Bare)?;
     }
     for deposit in &dismantle.deposits {
-        check_text("a deposit type", deposit, Form::Bare)?;
+        check_text("errors.what.deposit_type", deposit, Form::Bare)?;
     }
     for drop in &dismantle.variables {
-        check_text("a variable", &drop.variable, Form::Bare)?;
+        check_text("errors.what.variable", &drop.variable, Form::Bare)?;
     }
     Ok(())
 }
@@ -45,20 +45,21 @@ pub(crate) struct TakenBack {
 
 impl TakenBack {
     /// ", and took back 12 modifiers and a deposit", or nothing when nothing went.
-    pub(crate) fn what(&self) -> String {
-        let mut parts = Vec::new();
-        if self.modifiers > 0 {
-            parts.push(plural(self.modifiers, "modifier"));
-        }
-        if self.deposits > 0 {
-            parts.push(plural(self.deposits, "deposit"));
-        }
-        if self.variables > 0 {
-            parts.push(plural_of(self.variables, "counter", "counters"));
-        }
-        match parts.is_empty() {
-            true => String::new(),
-            false => format!(", and took back {}", and_list(&parts)),
+    pub(crate) fn what(&self, edit: Message) -> Message {
+        let parts: Vec<Message> = [
+            (self.modifiers, "counts.modifier"),
+            (self.deposits, "counts.deposit"),
+            (self.variables, "counts.counter"),
+        ]
+        .into_iter()
+        .filter(|&(n, _)| n > 0)
+        .map(|(n, key)| Message::new(key).count(n))
+        .collect();
+        match listed(parts) {
+            None => edit,
+            Some(what) => Message::new("ops.and_took_back")
+                .arg("edit", edit)
+                .arg("what", what),
         }
     }
 }

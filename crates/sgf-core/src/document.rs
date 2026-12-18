@@ -19,6 +19,7 @@ use crate::format::save::added::Added;
 use crate::format::save::planet_extras::PlanetExtras;
 use crate::format::scenario::index::{self as scenario, Changes, ScenarioIndex};
 use crate::keys;
+use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index, ScanError, Value, key_name};
@@ -29,22 +30,41 @@ const ZIP_MAGIC: [u8; 4] = [b'P', b'K', 3, 4];
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error(transparent)]
     Archive(#[from] archive::Error),
-    #[error("gamestate: {0}")]
     Scan(#[from] ScanError),
-    #[error("{path}: {source}")]
     Io {
         path: PathBuf,
         #[source]
         source: io::Error,
     },
-    #[error(transparent)]
     Scenario(#[from] scenario::Error),
-    #[error("the document has never been saved, so it has no path to save to")]
     NoPath,
-    #[error("{path} changed on disk after it was opened or last saved")]
-    ChangedOnDisk { path: PathBuf },
+    ChangedOnDisk {
+        path: PathBuf,
+    },
+}
+
+impl Error {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Archive(e) => e.message(),
+            Self::Scan(e) => Message::new("errors.document.scan").arg("error", e.message()),
+            Self::Io { path, source } => Message::new("errors.archive.io")
+                .arg("path", path.display().to_string())
+                .arg("detail", source.to_string()),
+            Self::Scenario(e) => e.message(),
+            Self::NoPath => Message::new("errors.document.no_path"),
+            Self::ChangedOnDisk { path } => Message::new("errors.document.changed_on_disk")
+                .arg("path", path.display().to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// Where a save landed and the backup it displaced, if any.

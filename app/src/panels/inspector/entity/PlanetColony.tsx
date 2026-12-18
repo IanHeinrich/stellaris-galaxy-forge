@@ -18,7 +18,7 @@ export function CountryRow({ label, id }: { label: string; id: number }) {
   const t = useT();
   const name =
     country === undefined
-      ? t("entity.common.country_fallback", { id: String(id) })
+      ? t("core.entity_hash.country", { id: String(id) })
       : templateName(country);
   return (
     <PropertyRow label={label}>
@@ -59,7 +59,7 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
   return (
     <Section id="planet.colony" title={t("entity.colony.title")}>
       <Properties>
-        <CountryRow label={t("entity.colony.owner")} id={page.owner} />
+        <CountryRow label={t("core.field.owner")} id={page.owner} />
         {designation !== null && (
           <PropertyRow label={t("entity.colony.designation")}>
             <span className="pl-designation">
@@ -69,9 +69,9 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
           </PropertyRow>
         )}
         {colony.colonised !== null && (
-          <PropertyRow label={t("entity.colony.colonised")}>{colony.colonised}</PropertyRow>
+          <PropertyRow label={t("core.field.colonised")}>{colony.colonised}</PropertyRow>
         )}
-        <PropertyRow label={t("entity.colony.pops")}>
+        <PropertyRow label={t("core.field.pops")}>
           {[t("entity.colony.pop_count", { pops: colony.pops }), ...split].join(" · ")}
         </PropertyRow>
         <LinkRow

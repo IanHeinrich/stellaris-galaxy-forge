@@ -21,6 +21,7 @@ import { useInspectorStore } from "./inspectorStore";
 import { editResult, historyEntry } from "./fixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { said } from "../test/builders";
 
 const rerollSystem = mockedIpc.rerollSystem;
 const removeAddedSystems = mockedIpc.removeAddedSystems;
@@ -81,7 +82,7 @@ describe("deleting several added systems at once", () => {
 
   function removedSixAndEight(seven: SystemNode): EditResult {
     return editResult({
-      entry: historyEntry(4, "Removed 2 systems (#6, #8) and 0 lanes; renumbered 7 to 6"),
+      entry: historyEntry(4, said("Removed 2 systems (#6, #8) and 0 lanes; renumbered 7 to 6")),
       delta: {
         systems: [{ ...seven, id: 6 }],
         removed: [7, 8],

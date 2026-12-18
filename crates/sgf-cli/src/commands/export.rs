@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use sgf_core::export::{self, ExportReport, ScenarioProfile};
+use sgf_core::message::Message;
 use sgf_core::projections::galaxy::PaintSpawnKind;
 use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
@@ -107,7 +108,10 @@ fn print_paint_report(report: &ExportReport) {
 /// The home initializers the export under `profile` left for review, then the ones it
 /// replaced with the start it gives a seat.
 fn print_homes(report: &ExportReport, profile: ScenarioProfile) {
-    let replaced_with = format!("home initializers replaced with {}", profile.seat_start());
+    let replaced_with = format!(
+        "home initializers replaced with {}",
+        Message::new(profile.seat_start())
+    );
     for (replaced, heading) in [
         (false, "home initializers to review"),
         (true, replaced_with.as_str()),

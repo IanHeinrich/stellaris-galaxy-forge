@@ -159,7 +159,7 @@ fn a_class_change_is_refused_for_stars_fixed_classes_and_colonies() {
             set(585, "pc_barren", "pc_barren"),
             "Xu Nur I #585 is already pc_barren",
         ),
-        (set(585, "pc_barren", ""), "a planet class may not be empty"),
+        (set(585, "pc_barren", ""), "empty text for: a planet class"),
     ];
     common::assert_refusals(&mut session, refusals);
 }
@@ -201,7 +201,7 @@ fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
                 entity: None,
                 entity_name: Some(String::new()),
             },
-            "a planet model may not be empty",
+            "empty text for: a planet model",
         ),
         (
             PlanetLook {

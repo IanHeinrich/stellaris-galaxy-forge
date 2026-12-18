@@ -273,7 +273,7 @@ function NameFields({ country }: { country: CountryNode }) {
   };
   return (
     <EditBlock title={t("entity.country.empire")}>
-      <EditRow label={t("entity.common.name")}>
+      <EditRow label={t("core.field.name")}>
         <TextField
           kind="text"
           label={t("entity.country.empire_name")}

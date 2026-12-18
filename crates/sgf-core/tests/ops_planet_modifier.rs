@@ -110,7 +110,7 @@ fn a_barren_planet_without_timed_modifiers_becomes_a_candidate_and_back() {
     assert!(page(&session, 585).is_empty());
     let result = mark(&mut session, 585, add(585, CANDIDATE, &[-1]), "barren_4_5");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added modifier terraforming_candidate to Xu Nur I #585"
     );
     assert_eq!(result.inverse, remove(585, CANDIDATE, None));
@@ -123,7 +123,7 @@ fn a_barren_planet_without_timed_modifiers_becomes_a_candidate_and_back() {
 
     let removed = session.apply(result.inverse).expect("remove the candidate");
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed modifier terraforming_candidate from Xu Nur I #585"
     );
     assert_eq!(removed.inverse, add(585, CANDIDATE, &[-1]));
@@ -160,7 +160,7 @@ fn a_modifier_for_some_days_is_written_with_them() {
     let mut session = open_4_5();
     let result = mark(&mut session, 585, add(585, CANDIDATE, &[360]), "timed_4_5");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added modifier terraforming_candidate to Xu Nur I #585 for 360 days"
     );
 }
@@ -188,7 +188,7 @@ fn a_planet_feature_writes_its_line_beside_the_timed_item_and_takes_both_away() 
     let op = add_feature(585, "mineral_poor", &[-1], "pm_mineral_poor");
     let result = mark(&mut session, 585, op, "feature_4_5");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added planet feature pm_mineral_poor (mineral_poor) to Xu Nur I #585"
     );
     assert_eq!(features(&session, 585), ["pm_mineral_poor"]);
@@ -199,7 +199,7 @@ fn a_planet_feature_writes_its_line_beside_the_timed_item_and_takes_both_away() 
 
     let removed = session.apply(result.inverse).expect("remove the feature");
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed planet feature pm_mineral_poor (mineral_poor) from Xu Nur I #585"
     );
     assert!(features(&session, 585).is_empty());
@@ -263,7 +263,7 @@ fn a_modifier_is_refused_for_a_star_an_unknown_planet_or_no_change() {
             add_feature(GAS_GIANT, MOONS, &[], PM_MOONS),
             "planet 10 already has pm_extensive_moon_system",
         ),
-        (add(585, "", &[-1]), "a modifier may not be empty"),
+        (add(585, "", &[-1]), "empty text for: a modifier"),
         (
             add(585, "two words", &[-1]),
             "\"two words\" cannot be written as a modifier",
@@ -376,7 +376,7 @@ fn flags_are_written_with_the_modifier_and_its_removal_takes_them_off() {
     let op = with_flags(add(585, CANDIDATE, &[-1]), &both);
     let result = mark(&mut session, 585, op, "flags_4_5");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added modifier terraforming_candidate to Xu Nur I #585"
     );
     assert_eq!(
@@ -386,7 +386,7 @@ fn flags_are_written_with_the_modifier_and_its_removal_takes_them_off() {
 
     let removed = session.apply(result.inverse).expect("remove the candidate");
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed modifier terraforming_candidate from Xu Nur I #585"
     );
     let dated = [(MARKER, Some(TODAY)), (KIND, Some(TODAY))];
@@ -457,7 +457,7 @@ fn a_flag_is_refused_when_it_cannot_be_written() {
         ),
         (
             with_flags(remove(40, HARVESTED, None), &[("", None)]),
-            "a planet flag may not be empty",
+            "empty text for: a planet flag",
         ),
     ];
     common::assert_refusals(&mut session, refusals);

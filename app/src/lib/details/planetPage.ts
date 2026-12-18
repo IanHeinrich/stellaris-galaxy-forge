@@ -150,9 +150,7 @@ export function modifierRows(
 }
 
 export function daysLeft(days: number): string {
-  return days < 0
-    ? t("details.modifier.permanent")
-    : t("details.modifier.days_left", { days: msg("counts.day", { n: days }) });
+  return days < 0 ? t("details.modifier.permanent") : t("details.modifier.days_left", { n: days });
 }
 
 /** How long a modifier an initializer gives lasts: `lasts 30 days`, or `permanent`. */

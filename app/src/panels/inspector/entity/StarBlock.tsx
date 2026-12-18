@@ -89,7 +89,7 @@ export function StarBlock({
       <EditRow label={t("entity.star.type")}>
         <StarTypeField planet={planet} system={system} edits={edits} />
       </EditRow>
-      <EditRow label={t("entity.common.size")}>
+      <EditRow label={t("core.field.size")}>
         <SizeField edits={edits} size={bodySize(planet)} />
       </EditRow>
     </EditBlock>

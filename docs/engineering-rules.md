@@ -101,7 +101,8 @@ format sees it.
   the core refuses it from outside.
 - The description is one past-tense sentence in the player's words. It
   names the thing as `ops::rules::named` does ("Renamed Ferragon #489 to
-  Kel") and counts with `plural` ("Deleted planet #99 and its 2 moons").
+  Kel") and counts with a `counts.*` message ("Deleted planet #99 and its
+  2 moons").
 - The variant's doc says what it writes, what it refuses and what its
   inverse is. A refusal uses the shared error variants (`Unchanged`,
   `Parse`, `StarRefused`) unless a caller acts on that one refusal.

@@ -11,6 +11,8 @@ import { SCENARIO_RESULT, SYSTEMS, editResult, node } from "./fixture";
 import { DEFAULT_SYSTEM_HEIGHT } from "../generated/constants";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { described } from "../test/builders";
+import { detail } from "../test/builders";
 
 beforeEach(() => openFixtureScenario());
 
@@ -107,7 +109,10 @@ describe("adding and removing systems", () => {
   });
 
   it("a refused AddSystem selects nothing", async () => {
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: "a save cannot add systems" });
+    mockedIpc.applyOp.mockRejectedValueOnce({
+      kind: "op",
+      message: detail("a save cannot add systems"),
+    });
 
     await editor().addSystemAt(1, 2);
 
@@ -174,7 +179,7 @@ describe("deleting a selection of systems", () => {
       question: "Delete 3 systems and their 4 lanes?",
       op: {
         type: "Batch",
-        description: "Deleted 3 systems",
+        description: described("Deleted 3 systems"),
         ops: [{ type: "RemoveSystems", systems: [0, 1, 2] }],
       },
     },

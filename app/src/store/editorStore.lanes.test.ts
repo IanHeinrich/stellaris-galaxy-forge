@@ -11,6 +11,7 @@ import { DEFAULT_LANE_DENSITY } from "../lib/geometry/mesh";
 import { linkedPairs, meshLanes, useGalaxyStore } from "./galaxyStore";
 import { editResult, withLaneLength } from "./fixture";
 import { mockedIpc } from "../test/ipc";
+import { described } from "../test/builders";
 
 beforeEach(openFixtureSave);
 
@@ -187,7 +188,7 @@ describe("preventing and allowing lanes", () => {
     await editor().preventLanes([[0, 1]]);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Cut and prevented lane Sol #0 <-> Alpha Centauri #1",
+      description: described("Cut and prevented lane Sol #0 <-> Alpha Centauri #1"),
       ops: [
         { type: "RemoveLane", a: 0, b: 1 },
         { type: "PreventLane", a: 0, b: 1 },
@@ -212,7 +213,7 @@ describe("preventing and allowing lanes", () => {
     await editor().preventLanesToSelected(5);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Cut 1 lane and prevented 2 lanes",
+      description: described("Cut 1 lane and prevented 2 lanes"),
       ops: [
         { type: "RemoveLane", a: 0, b: 5 },
         { type: "PreventLane", a: 0, b: 5 },

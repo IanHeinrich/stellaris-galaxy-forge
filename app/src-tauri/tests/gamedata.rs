@@ -155,7 +155,11 @@ fn game_data_commands_degrade_without_an_install() {
     )
     .expect_err("a directory without common/ is not an install");
     assert_eq!(err.kind, ErrorKind::NoInstall);
-    assert!(err.message.contains("no/such/install"), "{}", err.message);
+    assert!(
+        err.message.to_string().contains("no/such/install"),
+        "{}",
+        err.message
+    );
     let summary: Option<GameDataSummary> =
         invoke(&w, "game_data_summary", json!({})).expect("summary");
     assert_eq!(summary, None, "a failed load leaves nothing loaded");
@@ -441,7 +445,7 @@ fn a_root_that_cannot_be_watched_is_named_in_the_summary() {
     let watched = summary.expect("game data is loaded").watch;
     assert_eq!(watched.watching, 1, "the install is watched as before");
     let reason = watched.reason.expect("the root that could not be watched");
-    assert!(reason.contains("no-such-mod"), "{reason}");
+    assert!(reason.to_string().contains("no-such-mod"), "{reason}");
 }
 
 /// An install whose defines put a system's inner radius 50 past its outermost belt: a belt
@@ -473,11 +477,17 @@ fn an_op_sizes_the_system_by_the_loaded_installs_defines() {
     )
     .unwrap_or_else(|e| panic!("load game data: {}", e.message));
     let description = grown(&w);
-    assert!(description.ends_with(" to 1050"), "{description}");
+    assert!(
+        description.to_string().ends_with(" to 1050"),
+        "{description}"
+    );
 
     common::open(&w, SAMPLE_45);
     let description = grown(&w);
-    assert!(description.ends_with(" to 1050"), "{description}");
+    assert!(
+        description.to_string().ends_with(" to 1050"),
+        "{description}"
+    );
 }
 
 #[test]
@@ -541,7 +551,7 @@ fn issues_read_again_name_a_system_as_the_install_loaded_after_the_open_does() {
         let found: Vec<String> = issues
             .into_iter()
             .filter(|i| i.code == IssueCode::NebulaMembership && i.systems == [789])
-            .map(|i| i.message)
+            .map(|i| i.message.to_string())
             .collect();
         assert_eq!(found.len(), 1, "{found:?}");
         found[0].clone()

@@ -8,7 +8,7 @@ import type { Wayline } from "../../generated/Wayline";
 import type { Waystation } from "../../generated/Waystation";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { name, starbaseSummary, systemDetails } from "../../test/builders";
+import { name, starbaseLevelView, starbaseSummary, systemDetails } from "../../test/builders";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import type { RenderContext } from "../RenderContext";
 import {
@@ -139,7 +139,13 @@ describe("the waylines layer", () => {
   it("names the levels as the game does, once their names arrive", () => {
     const layer = drawn(LINES, STATIONS, { details: DETAILS });
     const names = new Map([["starbase_waystation_2", "驿港"]]);
-    layer.rebuild(context(LINES, STATIONS, { details: DETAILS, names }));
+    const starbaseLevels = new Map([
+      [
+        "starbase_level_waystation_2",
+        starbaseLevelView("starbase_level_waystation_2", { ship_size: "starbase_waystation_2" }),
+      ],
+    ]);
+    layer.rebuild(context(LINES, STATIONS, { details: DETAILS, names, starbaseLevels }));
     expect(badges(layer).map((root) => text(root).text)).toEqual(["驿港", "Wayhold", "Waystation"]);
   });
 

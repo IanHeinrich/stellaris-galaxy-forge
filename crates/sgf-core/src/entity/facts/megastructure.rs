@@ -45,31 +45,46 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> MegastructureFacts {
 
 pub(crate) fn sheet(facts: &MegastructureFacts) -> Sheet {
     let mut sheet = Sheet::default();
-    sheet.fact("Type", &facts.kind, &[keys::TYPE]);
+    sheet.fact("core.field.type", &facts.kind, &[keys::TYPE]);
     if let Some(owner) = facts.owner {
-        sheet.reference("Owner", EntityKind::Country, owner, &[keys::OWNER]);
+        sheet.reference(
+            "core.field.owner",
+            EntityKind::Country,
+            owner,
+            &[keys::OWNER],
+        );
     }
     if let Some(planet) = facts.planet {
-        sheet.reference("Orbits", EntityKind::Planet, planet, &[keys::PLANET]);
+        sheet.reference(
+            "core.field.orbits",
+            EntityKind::Planet,
+            planet,
+            &[keys::PLANET],
+        );
     }
     if let Some(origin) = facts.origin {
         sheet.reference(
-            "System",
+            "core.field.system",
             EntityKind::System,
             origin,
             &[keys::COORDINATE, keys::ORIGIN],
         );
     }
     if let Some(bypass) = facts.bypass {
-        sheet.fact("Bypass", &bypass.to_string(), &[keys::BYPASS]);
+        sheet.fact("core.field.bypass", &bypass.to_string(), &[keys::BYPASS]);
     }
     if facts.dismantle_progress > 0.0 {
         sheet.fact(
-            "Dismantle progress",
+            "core.field.dismantle_progress",
             &facts.dismantle_progress.to_string(),
             &[keys::DISMANTLE_PROGRESS],
         );
     }
-    sheet.rows("Orbitals", facts.orbitals, &[keys::ORBITALS], None);
+    sheet.rows(
+        "core.field.orbitals",
+        facts.orbitals,
+        &[keys::ORBITALS],
+        None,
+    );
     sheet
 }

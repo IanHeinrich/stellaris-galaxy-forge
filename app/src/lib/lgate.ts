@@ -6,10 +6,10 @@ import { msg, t, type MessageKey } from "./i18n";
 
 /** What the game calls each outcome `distar.8000` can roll on day one. */
 export const LGATE_OUTCOME_LABELS: Record<LGateOutcome, MessageKey> = {
-  gray_tempest: "edits.lgate.outcome_gray_tempest",
-  l_drakes: "edits.lgate.outcome_l_drakes",
-  dessanu_consonance: "edits.lgate.outcome_dessanu_consonance",
-  empty: "edits.lgate.outcome_empty",
+  gray_tempest: "core.l_gate.gray_tempest",
+  l_drakes: "core.l_gate.l_drakes",
+  dessanu_consonance: "core.l_gate.dessanu_consonance",
+  empty: "core.l_gate.empty",
 };
 
 /** The outcome's label, plus ", opened" once a gate has been used. */

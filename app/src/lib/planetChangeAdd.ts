@@ -50,7 +50,7 @@ export function keepPlanetText(
     : t("edits.planet_change.keep_unknown_class");
 }
 
-/** What the dialog says before Add when the planet changes: "Kepler I becomes a Food Giant." */
+/** What the dialog says before Add when the planet changes: "Kepler I becomes Food Giant." */
 export function planetChangeNote(
   planet: string,
   change: MegastructurePlanetChange,
@@ -60,10 +60,7 @@ export function planetChangeNote(
     return t("edits.planet_change.becomes_size", { planet, size: String(change.size ?? "") });
   }
   const what = classText(change.class, change.size, names);
-  const key = /^[aeiou]/i.test(what)
-    ? "edits.planet_change.becomes_an"
-    : "edits.planet_change.becomes_a";
-  return t(key, { planet, what });
+  return t("edits.planet_change.becomes", { planet, what });
 }
 
 /** What the dialog says before Add when the planet is kept. */

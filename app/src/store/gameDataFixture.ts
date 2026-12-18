@@ -41,10 +41,11 @@ export const PRECURSORS: PrecursorView[] = [
   { key: "precursor_2", name: "Yuht" },
 ];
 
-/** The galaxy fixture's system and nebula name keys; it has no countries. */
+/** The galaxy fixture's system and nebula name keys, and the one starbase level's ship size; it has no countries. */
 export const GALAXY_KEYS = [
   ...OPEN_RESULT.galaxy.systems.map((s) => s.name.key),
   ...OPEN_RESULT.galaxy.nebulae.map((n) => n.name.key),
+  "starbase_outpost",
 ];
 
 /** A country whose name the save writes as a template. */
@@ -165,6 +166,7 @@ function armGameDataCommands(): void {
   mockedIpc.getStarbaseLevels.mockResolvedValue([
     {
       key: "starbase_outpost",
+      ship_size: "starbase_outpost",
       icon_frame: 1,
       empire_shield: false,
       station_entity: null,

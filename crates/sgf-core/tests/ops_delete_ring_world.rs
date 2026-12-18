@@ -106,8 +106,8 @@ fn lachiums_mixed_ring_goes_with_its_colony_and_leaves_the_interloper() {
     let mut session = open_4_5();
     let result = session.apply(delete(LACHIUM)).expect("delete");
     assert_eq!(
-        result.entry.description,
-        "Deleted the ring world in Lachium #203, its 6 planets and 2 sections, with the colony on Lachium I #2447"
+        result.entry.description.to_string(),
+        "Deleted the ring world in Lachium #203, with 6 planets, 2 sections and the colony on Lachium I #2447"
     );
     common::snapshot("lachium", &footprint(&session, &result, false));
     assert_eq!(common::planet_ids(&session, LACHIUM), [2444, 2450]);
@@ -126,8 +126,8 @@ fn a_fallen_empires_home_ring_goes_with_its_colonies() {
     let mut session = open();
     let result = session.apply(delete(ALPHA_REFUGE)).expect("delete");
     assert_eq!(
-        result.entry.description,
-        "Deleted the ring world in Alpha Refuge #246, its 9 planets and 1 section, with 3 colonies, and left 3 fleets orbiting its star"
+        result.entry.description.to_string(),
+        "Deleted the ring world in Alpha Refuge #246, with 9 planets, 1 section and 3 colonies, and left 3 fleets orbiting its star"
     );
     common::snapshot("alpha_refuge", &footprint(&session, &result, false));
     let system = system_text(&session, ALPHA_REFUGE);
@@ -175,8 +175,8 @@ fn a_radius_picks_one_ring() {
     let mut session = open_4_5();
     let result = session.apply(delete_at(TER_MEKU, 100.0)).expect("delete");
     assert_eq!(
-        result.entry.description,
-        "Deleted the ring world at orbit 100 in Ter Meku Black Hole #100 and its 2 planets"
+        result.entry.description.to_string(),
+        "Deleted the ring world at orbit 100 in Ter Meku Black Hole #100, with 2 planets"
     );
     let mut whole = open_4_5();
     whole.apply(delete(LACHIUM)).expect("every ring");
@@ -249,6 +249,7 @@ fn deleting_one_of_two_rings_keeps_the_others_flags() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Deleted the ring world at orbit 45 in Lachium #203"),
         "{}",
         result.entry.description
@@ -306,7 +307,7 @@ fn added_beside_lachiums(ring: NewRingWorld) -> (Session, Vec<String>) {
     let mut session = open_4_5();
     let before = lachium_flags(&session);
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(LACHIUM, None, ring, false)
         .expect("the ring");
@@ -396,7 +397,7 @@ fn the_last_ring_takes_every_section_flag() {
     let mut session = open_4_5();
     let before = system_flags(&session, HABRAQ);
     let op = session
-        .save("adding a ring world")
+        .save("errors.doing.add_ring_world")
         .expect("a save")
         .ring_world_op(HABRAQ, None, ring, true)
         .expect("the ring");
@@ -464,7 +465,7 @@ fn what_is_refused() {
         ],
     );
     let error = open_4_5()
-        .save("copying planets")
+        .save("errors.doing.copy_planets")
         .expect("a save")
         .copy_bodies(&[2446])
         .expect_err("a segment");
@@ -585,7 +586,11 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
     );
     let result = framed.apply(delete(LACHIUM)).expect("the ring");
     assert!(
-        result.entry.description.contains("and 3 sections"),
+        result
+            .entry
+            .description
+            .to_string()
+            .contains(", 3 sections and"),
         "{}",
         result.entry.description
     );

@@ -3,7 +3,7 @@ import type { EditResult } from "../../generated/EditResult";
 import type { OpenResult } from "../../generated/OpenResult";
 import type { SaveResult } from "../../generated/SaveResult";
 import type { SystemNode } from "../../generated/SystemNode";
-import { historyEntry, name, saveMeta, systemNode } from "../../test/builders";
+import { detail, historyEntry, name, said, saveMeta, systemNode } from "../../test/builders";
 
 type LaneSpec = [to: number, length: number, bridge?: boolean, stale?: boolean];
 
@@ -86,7 +86,7 @@ export const OPEN_RESULT: OpenResult & { path: string } = {
     {
       severity: "warning",
       code: "system_isolated",
-      message: "Deneb has no lanes",
+      message: detail("Deneb has no lanes"),
       systems: [5],
       note: false,
     },
@@ -106,7 +106,7 @@ export const SCENARIO_RESULT: OpenResult & { path: string } = {
 
 /** A minimal `EditResult` built from `SYSTEMS`: an untouched delta and one undo entry. */
 export function editResult(overrides: Partial<EditResult> = {}): EditResult {
-  const entry = historyEntry(1, "Move Sol");
+  const entry = historyEntry(1, said("Move Sol"));
   return {
     entry,
     delta: { systems: [] },

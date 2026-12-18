@@ -43,6 +43,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import type { WorkshopLinks } from "../generated/WorkshopLinks";
 import { isStarBody } from "../lib/details/starBody";
 import { newFeZone } from "../lib/feZone";
+import { messageText, msg, type MessageRef } from "../lib/i18n";
 
 /** A plain localisation key as a name template, which is what the save writes for most nodes. */
 export function name(key: string): NameTemplate {
@@ -156,7 +157,7 @@ export function appIssue(over: Partial<Issue> = {}): Issue {
   return {
     severity: "warning",
     code: "system_isolated",
-    message: "",
+    message: detail(""),
     systems: [],
     note: false,
     ...over,
@@ -630,6 +631,7 @@ export function starbaseLevelView(
 ): StarbaseLevelView {
   return {
     key,
+    ship_size: null,
     icon_frame: null,
     empire_shield: false,
     station_entity: null,
@@ -731,8 +733,29 @@ export function workshopLinks(): WorkshopLinks {
   };
 }
 
+/**
+ * Matches a description that reads `text` in English, for an expectation on an op or entry
+ * that holds the message the core or the app sends.
+ */
+export function described(text: string) {
+  return {
+    asymmetricMatch: (actual: unknown) =>
+      (typeof actual === "string" ? actual : messageText(actual as MessageRef)) === text,
+    toString: () => "Described",
+    toAsymmetricMatcher: () => `described(${JSON.stringify(text)})`,
+  };
+}
+
+/** A test's own description of an edit: "Set {what}". */
+export function said(what: string): MessageRef {
+  return msg("ops.set", { what });
+}
+
 /** One step of the change log. */
-export function historyEntry(seq = 1, description = `Change ${seq}`): HistoryEntry {
+export function historyEntry(
+  seq = 1,
+  description: MessageRef = said(`change ${seq}`),
+): HistoryEntry {
   return { seq, description };
 }
 
@@ -806,7 +829,7 @@ export function planetPage(over: Partial<PlanetPage> = {}): PlanetPage {
     id: 1207,
     name: name("NAME_Planet"),
     name_key: "NAME_Planet",
-    label: "NAME_Planet",
+    label: detail("NAME_Planet"),
     class: "pc_continental",
     size: 16,
     entity_name: null,
@@ -1000,8 +1023,8 @@ export function clusterPick(
   return {
     cluster: {
       key: "junk_ratlings",
-      label: "Junk Ratlings",
-      phrase: "the Junk Ratlings",
+      label: detail("Junk Ratlings"),
+      story_kept: msg("core.cluster.junk_ratlings.story_kept"),
       layouts: ["ratling_1_1", "ratling_1_2", "ratling_1_3"],
       lanes: 2,
       in_galaxy: 0,
@@ -1048,4 +1071,9 @@ export function arrangement(
 /** A star type a slot offers, named by its key, usual unless told. */
 export function starType(key: string, usual = true): StarType {
   return { key, name: `Named ${key}`, usual, effects: false };
+}
+
+/** A message whose text is shown as it is: an error, an issue, a label or a diagnostic. */
+export function detail(text: string): MessageRef {
+  return msg("core.text", { text });
 }

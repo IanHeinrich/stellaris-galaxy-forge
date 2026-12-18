@@ -223,7 +223,7 @@ fn the_inverses_put_the_planet_back_round_its_planet() {
         .apply_inverse(removed.inverse)
         .expect("the ring planet back");
     assert_eq!(
-        back.entry.description,
+        back.entry.description.to_string(),
         "Added planet Processing Ring #16777273 round Alari planet #2 in Alari system #169"
     );
     as_added(&session);

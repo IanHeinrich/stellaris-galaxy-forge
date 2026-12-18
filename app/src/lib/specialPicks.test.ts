@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byId, clusterMember, placedNode } from "../test/builders";
+import { byId, clusterMember, detail, placedNode } from "../test/builders";
 import { PlacementGround } from "./placement/ground";
 import { SpatialGrid } from "./spatialGrid";
 import { SPAWN_BUFFER } from "../generated/constants";
@@ -8,7 +8,7 @@ import { previewArea, specialLinks, specialPlacement, type NewSystems } from "./
 const RATLINGS: NewSystems = {
   places: [
     clusterMember("Home", { x: 0, y: 0, star_class: "sc_pulsar" }),
-    clusterMember("Near", { x: 40, y: 0, refused: "Too close to Ostrava" }),
+    clusterMember("Near", { x: 40, y: 0, refused: detail("Too close to Ostrava") }),
     clusterMember("Far", { x: 0, y: 60, star_class: "sc_k" }),
   ],
   lanes: [

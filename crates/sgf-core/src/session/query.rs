@@ -1,6 +1,7 @@
 use super::Session;
 use crate::format::scenario::effect;
 use crate::format::scenario::placed::Placed;
+use crate::message::Message;
 use crate::ops::{self, Op, OpError, Plan};
 use crate::search;
 use crate::views::{SearchKind, SearchResult};
@@ -58,37 +59,34 @@ impl Session {
     /// is planned against the session and dropped. A batch is refused, since its members
     /// after the first would be planned against a session none of them had changed, and so
     /// is an op with a second step, which is planned against its first.
-    pub fn check_op(&self, op: &Op) -> Option<String> {
+    pub fn check_op(&self, op: &Op) -> Option<Message> {
         self.unchecked(op)
-            .or_else(|| self.refusal(op).map(|error| error.to_string()))
+            .or_else(|| self.refusal(op).map(|error| error.message()))
     }
 
     /// The description the history would give `op`, or why it would be refused, as
     /// [`Self::check_op`] says: the op is planned against the session and dropped, so nothing
     /// is written.
-    pub fn describe_op(&self, op: &Op) -> Result<String, String> {
+    pub fn describe_op(&self, op: &Op) -> Result<Message, Message> {
         if let Some(refused) = self.unchecked(op) {
             return Err(refused);
         }
-        self.planned(op).map_err(|error| error.to_string())
+        self.planned(op).map_err(|error| error.message())
     }
 
     /// Why [`Self::check_op`] refuses `op` before planning it.
-    fn unchecked(&self, op: &Op) -> Option<String> {
+    fn unchecked(&self, op: &Op) -> Option<Message> {
         if matches!(op, Op::Batch { .. }) {
-            return Some("a batch cannot be checked: check each of its ops".to_owned());
+            return Some(Message::new("errors.check.batch"));
         }
         if let Err(error) = op.check_kind(self.kind()) {
-            return Some(error.to_string());
+            return Some(error.message());
         }
         if let Err(error) = op.check_sendable() {
-            return Some(error.to_string());
+            return Some(error.message());
         }
         if op.reach().follow_up {
-            return Some(format!(
-                "{} cannot be checked: its second step needs its first applied",
-                op.name()
-            ));
+            return Some(Message::new("errors.check.follow_up").arg("op", op.name()));
         }
         None
     }
@@ -104,7 +102,7 @@ impl Session {
     /// The description `op` would be given, planned against the session as it is, or the
     /// error the format refuses it with. Nothing is written. An op made of others is refused
     /// for its own reasons or for the first of its ops'.
-    fn planned(&self, op: &Op) -> Result<String, OpError> {
+    fn planned(&self, op: &Op) -> Result<Message, OpError> {
         match ops::composed(&self.graph, op) {
             Some(Ok((description, members))) => {
                 match members.iter().find_map(|member| self.refusal(member)) {

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sgf_core::library::UserDir;
+use sgf_core::message::Message;
 use sgf_core::ops::SystemRadii;
 use ts_rs::TS;
 
@@ -8,18 +9,18 @@ use crate::GameData;
 use crate::registries::asteroid_belts::{AsteroidBeltDef, BeltLook};
 use crate::registries::defines::GraphicsDefines;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct DiagnosticView {
     /// `"override"`, `"parse_error"`, `"unreadable"`, `"mod_missing"`, `"rebuild_failed"`,
     /// `"no_playset"` or `"game_data_path_ignored"`.
     pub kind: String,
-    pub message: String,
+    pub message: Message,
 }
 
 /// What the auto-reload watcher is doing, and why it is doing less than all of it.
 /// Only the shell knows any of this, so [`From`] leaves it at its default.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WatchView {
     /// Roots the watcher holds, `0` when it is not running.
@@ -28,7 +29,7 @@ pub struct WatchView {
     pub paused: bool,
     /// Why it watches none of the roots, or fewer than the loaded game data has,
     /// or why a reread was dropped; `None` when it is doing its whole job.
-    pub reason: Option<String>,
+    pub reason: Option<Message>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -93,7 +94,7 @@ impl BeltKindView {
 }
 
 /// A registry was reread, or the watcher paused or resumed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct GameDataChanged {
     /// [`crate::RegistryKind::as_str`] of each registry rebuilt; empty for a
@@ -144,7 +145,7 @@ impl From<&GameData> for GameDataSummary {
                 .iter()
                 .map(|d| DiagnosticView {
                     kind: d.kind().to_owned(),
-                    message: d.to_string(),
+                    message: d.message(),
                 })
                 .collect(),
         }

@@ -3,6 +3,7 @@
 //! localisation, and the picture and category line of the game's construction card.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::message::Message;
 use sgf_core::ops::{NewRingWorld, RingQuadrant};
 use ts_rs::TS;
 
@@ -67,7 +68,7 @@ pub struct MegastructureView {
     /// For a ring world past its site, why the editor cannot add its chain's ring whole with
     /// every quadrant finished; `None` when it can, and for any other type.
     #[serde(default)]
-    pub ring_world_refused: Option<String>,
+    pub ring_world_refused: Option<Message>,
     /// For a ring world past its site, how far from the star its chain's ring stands: the
     /// radius of its first section with every quadrant finished. `None` for any other type,
     /// and when the editor cannot add that ring.
@@ -115,7 +116,7 @@ const RING_STAGES: [RingStage; 5] = [
 /// What the add dialog reads of a ring world past its site.
 #[derive(Default)]
 struct RingFacts {
-    refused: Option<String>,
+    refused: Option<Message>,
     radius: Option<f64>,
     refused_stages: Vec<RingStage>,
 }

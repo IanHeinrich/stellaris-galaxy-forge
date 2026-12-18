@@ -42,7 +42,7 @@ fn a_planet_made_a_moon_of_a_higher_id() {
         set_parent(1, 588, Some(589), 20.0, 90.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Made planet Xu Nur III #588 a moon of Xu Nur IV #589"
     );
     let Op::SetBodyParent {
@@ -88,7 +88,7 @@ fn a_moon_detached_from_its_planet() {
         set_parent(1, 590, None, 100.0, 200.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Made moon Xu Nur IV a #590 a planet"
     );
     assert!(
@@ -131,7 +131,10 @@ fn a_moon_of_a_missing_planet_is_made_a_planet() {
         "orphan_made_a_planet",
         set_parent(40, 58, None, 120.0, 10.0),
     );
-    assert_eq!(result.entry.description, "Made moon Mantle #58 a planet");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Made moon Mantle #58 a planet"
+    );
     let freed = common::entity_text(&session, EntityKind::Planet, 58);
     assert!(freed.contains("\t\t\tbinary_flags=65\n"), "{freed}");
 }
@@ -151,7 +154,7 @@ fn a_moon_of_a_stars_planet_moves_with_the_star() {
         move_body(53, 1205, radius, 100.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved star Carmenekke #1205 from orbit 220.02 at 128.38° to orbit 220.02 at 100°, \
          with Carmenekke I #1206, Carmenekke I a #1207, Carmenekke II #1208, Carmenekke II a \
          #1209 and Carmenekke III #1210"
@@ -185,10 +188,12 @@ fn a_companion_star_moved_takes_its_planets_with_it() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Moved star Proxima Centauri #327 ")
             && result
                 .entry
                 .description
+                .to_string()
                 .contains(", with Proxima Centauri b #328 and Proxima Centauri c #329;"),
         "{}",
         result.entry.description
@@ -234,7 +239,7 @@ fn a_planet_with_its_moon_made_a_planet_of_a_companion_star() {
         orbit_star(278, 330, 327, 90.0, 30.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Made planet Alpha Centauri I #330 a planet of star Proxima Centauri #327, with its moon \
          Alpha Centauri I a #331; set the inner radius of Alpha Centauri #278 from 330 to 360.02"
     );
@@ -291,7 +296,7 @@ fn a_companion_stars_planet_made_a_planet_of_the_centre() {
         set_parent(278, 328, None, 150.0, 0.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Made planet Proxima Centauri b #328 a planet of the system's centre"
     );
     assert!(

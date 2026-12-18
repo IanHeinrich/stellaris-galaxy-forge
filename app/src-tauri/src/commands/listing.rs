@@ -109,7 +109,10 @@ pub async fn list_scenarios<R: Runtime>(
         );
         ScenarioListings {
             scenarios: listings::list_scenarios_in(&roots),
-            diagnostics: diagnostics.iter().map(ToString::to_string).collect(),
+            diagnostics: diagnostics
+                .iter()
+                .map(sgf_gamedata::Diagnostic::message)
+                .collect(),
         }
     })
     .await

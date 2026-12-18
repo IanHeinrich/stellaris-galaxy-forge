@@ -11,6 +11,7 @@ import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { filteredIssues, newIssues, useIssuesStore } from "./issuesStore";
 import { armSession, resetStores } from "./storeFixture";
+import { detail } from "../test/builders";
 import { until } from "../test/wait";
 
 const AT_LOAD = OPEN_RESULT.issues[0];
@@ -18,14 +19,16 @@ const NOTES: Issue[] = [
   appIssue({
     severity: "warning",
     code: "export_dropped",
-    message: "6 wormhole pairs were not carried into the scenario",
+    message: detail("6 wormhole pairs were not carried into the scenario"),
     systems: [],
     note: true,
   }),
   appIssue({
     severity: "warning",
     code: "home_initializer",
-    message: "system 2 is an empire seat on shattered_ring_start, not a generic home initializer",
+    message: detail(
+      "system 2 is an empire seat on shattered_ring_start, not a generic home initializer",
+    ),
     systems: [2],
     note: true,
   }),
@@ -33,14 +36,16 @@ const NOTES: Issue[] = [
 const SPLIT: Issue = appIssue({
   severity: "error",
   code: "disconnected",
-  message: "galaxy has 3 components, 2 at load; newly separated: 2",
+  message: detail("galaxy has 3 components, 2 at load; newly separated: 2"),
   systems: [2],
 });
 
 const OVERLAP: Issue = appIssue({
   severity: "warning",
   code: "bodies_overlap",
-  message: "Planets #587 and #588 of system #1 stand in the same place, orbit 96.78 at 289.8°",
+  message: detail(
+    "Planets #587 and #588 of system #1 stand in the same place, orbit 96.78 at 289.8°",
+  ),
   systems: [1],
 });
 

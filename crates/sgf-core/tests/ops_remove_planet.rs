@@ -379,7 +379,7 @@ fn a_saved_edit_reopens_on_the_planet_page_and_in_the_details() {
             }
             _ => unreachable!(),
         }
-        assert!(!result.entry.description.is_empty());
+        assert!(!result.entry.description.to_string().is_empty());
     }
 }
 
@@ -390,7 +390,7 @@ fn the_last_colonies_of_a_system_take_its_list() {
     let mut session = open_4_5();
     let result = session.apply(delete(449)).expect("delete");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted planet The Core #449 and its moon, with 2 colonies"
     );
     let system = entity_text(&session, EntityKind::System, 409);

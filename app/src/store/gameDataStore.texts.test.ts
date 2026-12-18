@@ -6,6 +6,7 @@ vi.mock("../api/events");
 import { mockedIpc } from "../test/ipc";
 import { useGameDataStore } from "./gameDataStore";
 import { resetStores } from "./storeFixture";
+import { detail } from "../test/builders";
 
 /** Each test reads from game data of its own, so nothing one asked for stays asked in the next. */
 let loads = 0;
@@ -34,7 +35,7 @@ describe("game texts", () => {
   });
 
   it("asks again for a key whose read failed", async () => {
-    mockedIpc.getGameTexts.mockRejectedValueOnce({ kind: "io", message: "busy" });
+    mockedIpc.getGameTexts.mockRejectedValueOnce({ kind: "io", message: detail("busy") });
     await useGameDataStore.getState().fetchTexts(["A"]);
     expect(useGameDataStore.getState().error).toBe("busy");
     await useGameDataStore.getState().fetchTexts(["A"]);

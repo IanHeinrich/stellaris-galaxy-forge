@@ -16,12 +16,13 @@ use crate::format::save::write::remove_planet::{Deletion, Scope, dug};
 use crate::format::save::write::restore::{Saved, live, tombstoned};
 use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
 use crate::keys;
-use crate::ops::rules::{named, named_body};
+use crate::message::Message;
+use crate::number;
+use crate::ops::rules::{named, named_body, with_parts};
 use crate::ops::{OpError, Plan, Planned, RingFlags, SavedTable, Subject};
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
-use crate::{number, plural};
 
 pub(crate) fn plan_delete(
     plan: &mut Plan,
@@ -35,22 +36,22 @@ pub(crate) fn plan_delete(
     {
         return Err(OpError::InvalidRadius {
             radius,
-            reason: "a ring's radius is a number above 0".to_owned(),
+            reason: Message::new("errors.reason.ring_radius"),
         });
     }
     let doc = &s.doc;
-    let at = radius
-        .map(|radius| format!(" at orbit {}", number(radius)))
-        .unwrap_or_default();
     system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
     let frame = frame_bodies(s, system)?;
     let bodies = segments(s, &frame, radius)?;
     let rows = ring_rows(s, system, radius)?;
     if bodies.is_empty() && rows.is_empty() {
-        return Err(OpError::unchanged(
-            format!("system {system}"),
-            format!("has no ring world{at}"),
-        ));
+        let none = match radius {
+            Some(radius) => {
+                Message::new("errors.unchanged.no_ring_world_at").arg("orbit", number(radius))
+            }
+            None => Message::new("errors.unchanged.no_ring_world"),
+        };
+        return Err(OpError::unchanged(none.arg("system", system.to_string())));
     }
     let going: Vec<u32> = rows.iter().map(|tied| tied.id).collect();
     let standing = rings_left(s, system, &frame, &bodies, &going)?;
@@ -84,33 +85,50 @@ pub(crate) fn plan_delete(
     }
 
     let place = named(&s.graph, system);
-    let parts: Vec<String> = [(deletion.bodies.len(), "planet"), (rows.len(), "section")]
-        .into_iter()
-        .filter(|&(n, _)| n > 0)
-        .map(|(n, noun)| plural(n, noun))
-        .collect();
-    let what = match parts.as_slice() {
-        [one] => format!(" and its {one}"),
-        [planets, sections] => format!(", its {planets} and {sections}"),
-        _ => String::new(),
+    let ring = |key| {
+        let message = Message::new(key).arg("system", &place);
+        match radius {
+            Some(radius) => message.arg("orbit", number(radius)),
+            None => message,
+        }
     };
-    let colonies = match deletion.teardowns.as_slice() {
-        [] => String::new(),
+    let (deleted, restored) = match radius {
+        Some(_) => (
+            ring("ops.deleted_ring_world_at"),
+            ring("ops.restored_ring_world_at"),
+        ),
+        None => (
+            ring("ops.deleted_ring_world"),
+            ring("ops.restored_ring_world"),
+        ),
+    };
+    let mut parts: Vec<Message> = [
+        (deletion.bodies.len(), "counts.planet"),
+        (rows.len(), "counts.section"),
+    ]
+    .into_iter()
+    .filter(|&(n, _)| n > 0)
+    .map(|(n, key)| Message::new(key).count(n))
+    .collect();
+    match deletion.teardowns.as_slice() {
+        [] => {}
         [one] => {
             let (node, src) = planet_entity(doc, one.planet)?;
             let planet = named_body(&read::name(&node, src), one.planet);
-            format!(", with the colony on {planet}")
+            parts.push(Message::new("ops.the_colony_on").arg("planet", planet));
         }
-        many => format!(", with {} colonies", many.len()),
+        many => parts.push(Message::new("counts.colony").count(many.len())),
+    }
+    let deleted = with_parts(deleted, parts);
+    let deleted = dug(deleted, deletion.sites.len());
+    let description = match reorbited {
+        0 => deleted,
+        n => Message::new("ops.left_fleets_orbiting_star")
+            .arg("edit", deleted)
+            .arg("fleets", Message::new("counts.fleet").count(n)),
     };
-    let dug = dug(deletion.sites.len());
-    let fleets = match reorbited {
-        0 => String::new(),
-        n => format!(", and left {} orbiting its star", plural(n, "fleet")),
-    };
-    let restored = format!("Restored the ring world{at} in {place}");
     Ok(Planned {
-        description: format!("Deleted the ring world{at} in {place}{what}{colonies}{dug}{fleets}"),
+        description,
         inverse: deletion.inverse(saved, restored),
     })
 }

@@ -54,7 +54,7 @@ fn a_scenario_offers_star_ruins_on_the_star_and_point_ruins_in_space() {
     assert_eq!(gateway.refusal, None);
     let shell = fit(&in_space, "dyson_sphere_ruined");
     assert_eq!(
-        shell.refusal.as_deref(),
+        shell.refusal.as_ref().map(ToString::to_string).as_deref(),
         Some("Ruined Dyson Sphere goes on the star. Right-click the star to add it.")
     );
 
@@ -81,8 +81,10 @@ fn a_star_the_initializer_gives_a_ruin_takes_no_other() {
     let fits = megastructure_fits(gd, &session(), 2, STAR).expect("the star");
     assert!(!fits.is_empty());
     assert!(
-        fits.iter()
-            .all(|fit| fit.refusal.as_deref() == Some("It already has a megastructure.")),
+        fits.iter().all(|fit| fit
+            .refusal
+            .as_ref()
+            .is_some_and(|r| *r == "It already has a megastructure.")),
         "{fits:?}"
     );
 }

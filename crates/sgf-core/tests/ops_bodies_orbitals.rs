@@ -58,7 +58,7 @@ fn a_planet_moved_in_its_system_takes_its_stations_along() {
         move_body(169, 10, radius, 200.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved planet #10 from orbit 160.08 at 203.99° to orbit 160.08 at 200°, \
          with its moons #11, #12 and #13"
     );

@@ -67,7 +67,7 @@ fn each_kind_goes_as_the_game_leaves_it() {
     ] {
         let mut session = open_4_6();
         let result = snapshot_step(&mut session, name, delete(system));
-        assert_eq!(result.entry.description, description);
+        assert_eq!(result.entry.description.to_string(), description);
         assert!(session.system(system).is_none());
     }
 }
@@ -79,7 +79,7 @@ fn a_marauder_home_goes() {
     let mut session = open_4_6();
     let result = round_trip_step(&mut session, "marauders", delete(2));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted Bir Zun #2 and 5 lanes, with 1 starbase and 19 fleets"
     );
 }
@@ -91,7 +91,7 @@ fn an_owned_megastructure_and_a_shroud_tunnel_go() {
     let mut session = untargeted(50, "mindwarden_enclave_system");
     let result = snapshot_step(&mut session, "owned_megastructure", delete(50));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted Halvam #50 and 2 lanes, with 1 starbase and 1 megastructure"
     );
     let mut session = open_4_6_edited(|text| {
@@ -107,6 +107,7 @@ fn an_owned_megastructure_and_a_shroud_tunnel_go() {
         result
             .entry
             .description
+            .to_string()
             .ends_with("with 1 starbase and 1 shroud tunnel"),
         "{}",
         result.entry.description
@@ -167,11 +168,11 @@ fn a_caravaneer_home_leaves_its_event_targets() {
 fn a_preview_describes_without_deleting() {
     let session = open_4_6();
     assert_eq!(
-        session.describe_op(&delete(478)),
+        session.describe_op(&delete(478)).map(|m| m.to_string()),
         Ok("Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets".to_owned())
     );
     assert_eq!(
-        session.describe_op(&delete(459)),
+        session.describe_op(&delete(459)).map_err(|m| m.to_string()),
         Err("system 459 cannot be deleted: it holds an empire's capital".to_owned())
     );
     assert!(session.system(478).is_some());
@@ -332,7 +333,7 @@ fn a_pre_ftl_countrys_own_megastructure_goes_with_it() {
     });
     let result = round_trip_step(&mut session, "owned", delete(HOMEWORLD));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted Kuhlehm #86 and 2 lanes, with 1 colony, 1 megastructure and 1 pre-FTL country"
     );
 }
@@ -343,7 +344,7 @@ fn an_isolated_system_names_no_lanes() {
     let mut session = open_4_6();
     session.apply(delete(562)).expect("its only neighbour");
     let result = session.apply(delete(OCCIDAN)).expect("delete");
-    assert_eq!(result.entry.description, "Deleted Occidan #516");
+    assert_eq!(result.entry.description.to_string(), "Deleted Occidan #516");
 }
 
 /// A pre-FTL country edited as a station's controller and an anomaly's finder in its own
@@ -377,7 +378,7 @@ fn an_unlisted_starbase_goes_with_its_station() {
     );
     let result = round_trip_step(&mut session, "unlisted", delete(478));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets"
     );
     let text = common::text(&session);

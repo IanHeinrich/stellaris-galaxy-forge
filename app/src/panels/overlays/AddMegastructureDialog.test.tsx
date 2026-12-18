@@ -22,7 +22,7 @@ import { SCENARIO_STAR_BODY } from "../../generated/constants";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { megastructureFits, megastructureTypeView } from "../../test/builders";
+import { detail, megastructureFits, megastructureTypeView } from "../../test/builders";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
@@ -136,7 +136,7 @@ describe("the Add megastructure dialog", () => {
       "Empire effects",
       "+5 Max Energy",
       "It also adds",
-      "A Dyson Glow modifier on the system",
+      "Dyson Glow modifier on the system",
     ].map((part) => html.indexOf(part));
     expect(parts).not.toContain(-1);
     expect(parts).toEqual([...parts].sort((a, b) => a - b));
@@ -193,7 +193,7 @@ describe("the Add megastructure dialog", () => {
   it("lists the base game's megastructures first and a mod's under its name, opens past a second relay, and greys it out with the shell's reason", () => {
     const relayed = {
       hyper_relay: {
-        refusal: "The system already has a Hyper Relay.",
+        refusal: detail("The system already has a Hyper Relay."),
       },
     };
     openAt(space);

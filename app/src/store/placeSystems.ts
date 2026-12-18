@@ -8,24 +8,28 @@ import { provisionalIndex } from "../lib/placement/lanes";
 import type { Placement } from "../lib/placement/placement";
 import { nextSystemId } from "../lib/paint";
 import type { Arrangement } from "../lib/shapes/types";
-import { counted } from "../lib/text";
+import { msg, type MessageKey, type MessageRef } from "../lib/i18n";
 import { systems } from "./editorEdits";
 
-/** `lead` and what a placement adds: "Painted 3 systems and 2 lanes". */
+/** `lead`, given the systems a placement adds, and its lanes: "Painted 3 systems and 2 lanes". */
 export function placeDescription(
-  lead: string,
+  lead: MessageRef,
   points: readonly Pt[],
   pairs: readonly Pair[],
-): string {
-  const lanes = pairs.length > 0 ? ` and ${counted(pairs.length, "lane")}` : "";
-  return `${lead} ${counted(points.length, "system")}${lanes}`;
+): MessageRef {
+  const placed = msg(lead.key as MessageKey, {
+    ...lead.args,
+    systems: msg("counts.system", { n: points.length }),
+  });
+  if (pairs.length === 0) return placed;
+  return msg("ops.and_lanes", { edit: placed, lanes: msg("counts.lane", { n: pairs.length }) });
 }
 
 /**
  * The placement's systems and lanes as one Batch, described by `placeDescription`. It numbers
  * the new systems from the galaxy as it is, so build it inside `runEdit`.
  */
-export function placeSystems({ points, pairs }: Placement, lead: string): Op {
+export function placeSystems({ points, pairs }: Placement, lead: MessageRef): Op {
   const first = nextSystemId(systems().values());
   const real = (id: number) => (id < 0 ? first + provisionalIndex(id) : id);
   const ops: Op[] = [
@@ -44,7 +48,7 @@ export function placeSystems({ points, pairs }: Placement, lead: string): Op {
  * An arrangement as one Batch named `description`: the lanes between selected systems it takes
  * out, the moves, then the lanes it lays, so each new lane is measured where its ends now are.
  */
-export function arrangeSystems({ moves, cut, added }: Arrangement, description: string): Op {
+export function arrangeSystems({ moves, cut, added }: Arrangement, description: MessageRef): Op {
   const ops: Op[] = [];
   if (cut.length > 0) ops.push({ type: "RemoveLanePairs", lanes: [...cut] });
   ops.push({ type: "MoveSystems", moves: [...moves] });
@@ -66,7 +70,7 @@ function laneEnd(id: number): LaneEnd {
 export function rolledArgs(
   { points, pairs, classes }: Placement & { classes: readonly string[] },
   seed: number,
-  description: string,
+  description: MessageRef,
 ): RandomSystems {
   return {
     seed,

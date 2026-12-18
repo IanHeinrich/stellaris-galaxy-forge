@@ -6,7 +6,6 @@ import {
   isEmpireSpawn,
   relativeSource,
 } from "../../lib/initializer/initializerGroups";
-import { msg } from "../../lib/i18n";
 import { displayName } from "../../lib/names";
 import { resourceSprite } from "../../lib/resources";
 import { useDetailsStore } from "../../store/detailsStore";
@@ -139,7 +138,7 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
         <Row label={t("fields.initializers.in_use")}>
           {uses === 0
             ? t("fields.initializers.unused")
-            : t("fields.initializers.used", { systems: msg("counts.system", { n: uses }) })}
+            : t("fields.initializers.used", { n: uses })}
         </Row>
       </div>
       {isEmpireSpawn(entry) && <SpawnWeight />}

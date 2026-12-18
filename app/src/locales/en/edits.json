@@ -15,9 +15,14 @@
   "edits.editor.setting_asks": "Asks which editor to use",
   "edits.editor.setting_opens_default": "Opens in the system default",
   "edits.editor.setting_opens_in": "Opens in {editor}",
+  "edits.editor.program_title": "Choose the editor",
+  "edits.editor.programs": "Programs",
   "edits.selection.link_every": "Every pair",
   "edits.selection.link_nearby": "Nearby",
-  "edits.selection.every_pair_limit": "Every pair is for up to {max} systems.",
+  "edits.selection.every_pair_limit": {
+    "one": "Every pair is for up to {n} system.",
+    "other": "Every pair is for up to {n} systems."
+  },
   "edits.selection.add_lanes": "Add lanes",
   "edits.selection.add_lanes_counted": "Add {lanes}",
   "edits.selection.link_every_pair_item": "Link every pair",
@@ -42,7 +47,10 @@
   "edits.add_system.too_far": "Too far outside the galaxy: systems can be placed up to {reach} from the centre",
   "edits.add_system.too_close": "Too close to {name}: {away} away, the game needs {needed}",
   "edits.add_system.delete_added": "Delete {systems}",
-  "edits.add_system.delete_added_skips": "Delete {systems} (skips {skipped} already in the save)",
+  "edits.add_system.delete_added_skips": {
+    "one": "Delete {systems} (skips {n} already in the save)",
+    "other": "Delete {systems} (skips {n} already in the save)"
+  },
   "edits.add_system.left_out.pre_ftl_civilisation": "a pre-FTL civilisation",
   "edits.add_system.left_out.colony": "colonies and pops",
   "edits.add_system.left_out.empire": "its empire",
@@ -81,7 +89,6 @@
     "other": "Up to {n} per galaxy. {here} so far."
   },
   "edits.pick_card.story_kept": "{name} is already in this galaxy, so its event chain stays with that one.",
-  "edits.pick_card.story_kept_cluster": "{phrase} are already in this galaxy, so their event chain stays with those.",
   "edits.pick_card.missing_dlc": "This save doesn't have {dlc}, so its events won't run.",
   "edits.special.leviathan.label": "Leviathan",
   "edits.special.leviathan.description": "A guardian holds this system: a lone, very powerful creature or machine.",
@@ -152,7 +159,10 @@
   "edits.flag_picker.add_title": "Add {name}",
   "edits.flag_picker.paint_title": "Paint {name}",
   "edits.flag_card.timed": "timed, {days}",
-  "edits.flag_card.timed_left": "timed, {days} left",
+  "edits.flag_card.timed_left": {
+    "one": "timed, {n} day left",
+    "other": "timed, {n} days left"
+  },
   "edits.flag_card.timed_ran_out": "timed, ran out",
   "edits.flag_card.more_objects": "{shown} · +{rest} more",
   "edits.flag_card.setter_option": "{name} (option {option})",
@@ -224,8 +234,7 @@
   "edits.planet_change.keep_class": "Keep {class}",
   "edits.planet_change.keep_unknown_class": "Keep its class",
   "edits.planet_change.becomes_size": "{planet} becomes size {size}.",
-  "edits.planet_change.becomes_a": "{planet} becomes a {what}.",
-  "edits.planet_change.becomes_an": "{planet} becomes an {what}.",
+  "edits.planet_change.becomes": "{planet} changes class to {what}.",
   "edits.planet_change.kept_note": "The planet keeps its class and size.",
   "edits.add_body.planet_here": "Add planet here",
   "edits.add_body.moon": "Add moon",
@@ -273,10 +282,6 @@
   "edits.system_label.unnamed": "Unnamed system #{id}",
   "edits.entities.no_reference": "no reference",
   "edits.entities.written_empty": "written empty",
-  "edits.lgate.outcome_gray_tempest": "Gray Tempest",
-  "edits.lgate.outcome_l_drakes": "L-Drakes",
-  "edits.lgate.outcome_dessanu_consonance": "Dessanu Consonance",
-  "edits.lgate.outcome_empty": "Empty cluster",
   "edits.lgate.outcome_opened": "{label}, opened",
   "edits.lgate.opened_title": "A gate has opened: the outcome has already spawned",
   "edits.lgate.tempest_note": "Chosen by hand, the Gray Tempest ignores the game rule that keeps disruptive outcomes out.",
@@ -289,8 +294,65 @@
   "edits.lgate.mod_warning": "{mod} also changes the L-Gate outcome, so the game may not follow this choice.",
   "edits.bypasses.placed_by_initializer": "Placed by the initializer {key}",
   "edits.bypasses.placed_on_day_one": "Placed on day one by {event}",
-  "edits.bypasses.random_on_day_one": "{things} placed at random on day one",
-  "edits.bypasses.open_endpoints": "{mouths} whose far end the game picks",
+  "edits.bypasses.random_on_day_one": {
+    "one": "{things} placed at random on day one",
+    "other": "{things} placed at random on day one"
+  },
+  "edits.bypasses.open_endpoints": {
+    "one": "{n} wormhole mouth whose far end the game picks",
+    "other": "{n} wormhole mouths whose far end the game picks"
+  },
+  "edits.bodies.why.star": "{name} is a star",
+  "edits.bodies.why.moon": "{name} is a moon without a ring",
+  "edits.bodies.why.asteroid": "{name} is an asteroid",
+  "edits.bodies.why.ring_world": "{name} is a ring world segment",
+  "edits.bodies.why.fixed_class": "{name} keeps its class",
+  "edits.bodies.why.colony_class": "{name} is a colony on a class it keeps",
+  "edits.bodies.why.megastructure": "{name} has a megastructure",
+  "edits.bodies.why.no_size": "{name} has no size",
+  "edits.bodies.count.star": {
+    "one": "the star",
+    "other": "{n} stars"
+  },
+  "edits.bodies.count.ring_world": {
+    "one": "{n} ring world segment",
+    "other": "{n} ring world segments"
+  },
+  "edits.bodies.count.fixed_class": {
+    "one": "{n} planet that keeps its class",
+    "other": "{n} planets that keep their class"
+  },
+  "edits.bodies.count.colony_class": {
+    "one": "{n} colony that keeps its class",
+    "other": "{n} colonies that keep their class"
+  },
+  "edits.bodies.count.megastructure": {
+    "one": "{n} planet with a megastructure",
+    "other": "{n} planets with a megastructure"
+  },
+  "edits.bodies.count.no_size": {
+    "one": "{n} body with no size",
+    "other": "{n} bodies with no size"
+  },
+  "edits.bodies.skips": "Skips {skipped}.",
+  "edits.bodies.done_skipped": "{done}. Skipped {skipped}.",
+  "edits.bodies.nothing": "Nothing changed.",
+  "edits.bodies.nothing_skipped": "Nothing changed. Skipped {skipped}.",
+  "edits.bodies.already": {
+    "one": "{names}, which is already {value}",
+    "other": "{names}, which are already {value}"
+  },
+  "edits.bodies.class_unknown": {
+    "one": "{names}, whose class the game data doesn't list",
+    "other": "{names}, whose classes the game data doesn't list"
+  },
+  "edits.bodies.has_it": {
+    "one": "{names}, which has it",
+    "other": "{names}, which have it"
+  },
+  "edits.bodies.on_of": "on {count} of {total}",
+  "edits.bodies.on_of_named": "on {count} of {total} · {names}",
+  "edits.bodies.named_warning": "{name}: {warning}",
   "edits.flags.unknown_color": "unknown: {name}",
   "edits.flags.needs_game_data": "Load game data to change the flag.",
   "edits.flags.palette_needs_game_data": "Load game data to pick from the game's palette.",
@@ -298,23 +360,26 @@
   "edits.flags.palette_mod": "Palette: {source}",
   "edits.flags.palette_needs_mod": "The save needs this mod to show these colours.",
   "edits.flags.from_mods": "From mods",
-  "edits.flags.mod_count": {
-    "one": "{n} mod",
-    "other": "{n} mods"
-  },
   "edits.issues.duplicate_name": "Another file in the mod lists the same name \"{name}\": {file}. The game shows one size per name.",
   "edits.issues.reserved_spawns": "Reserved seats need the Reserved Spawns submod, which is not enabled. Subscribe to it and enable it in your playset, or these seats spawn at random.",
-  "edits.issues.galaxy_size": "{systems} systems is well above {size}, the game's largest galaxy ({stars} stars). Very large galaxies can make the game slow.",
-  "edits.issues.initializer_once": "{systems} use {initializer}, which the game allows once.",
-  "edits.issues.initializer_times": "{systems} use {initializer}, which the game allows {max} times.",
+  "edits.issues.galaxy_size": {
+    "one": "{n} system is well above {size}, the game's largest galaxy ({stars}). Very large galaxies can make the game slow.",
+    "other": "{n} systems is well above {size}, the game's largest galaxy ({stars}). Very large galaxies can make the game slow."
+  },
+  "edits.issues.initializer_once": {
+    "one": "{n} system uses {initializer}, which the game allows once.",
+    "other": "{n} systems use {initializer}, which the game allows once."
+  },
+  "edits.issues.initializer_times": {
+    "one": "{n} system uses {initializer}, which the game allows {times}.",
+    "other": "{n} systems use {initializer}, which the game allows {times}."
+  },
   "edits.documents.changed_on_disk": "{file} changed on disk.",
   "edits.documents.save_label": "Save",
-  "edits.documents.save_in_line": "save",
   "edits.documents.save_filter": "Stellaris save",
   "edits.documents.save_changed_on_disk": "This save changed on disk. Stellaris may have saved over it.",
   "edits.documents.save_no_meta": "no save metadata",
   "edits.documents.scenario_label": "Scenario",
-  "edits.documents.scenario_in_line": "scenario",
   "edits.documents.scenario_filter": "Stellaris static galaxy scenario",
   "edits.documents.scenario_no_meta": "static galaxy scenario",
   "edits.open.tab_all": "All",
@@ -344,15 +409,24 @@
   "edits.planet_move.orbit": "orbit {radius} · {angle}°",
   "edits.planet_move.and_more": "{first} (and {rest} more)",
   "edits.planet_move.paste_hint": "Right-click a system to paste",
-  "edits.planet_move.cut_count": "{planets} cut",
-  "edits.planet_move.selected_hint": "{planets} selected · Ctrl or Shift-click to add planets · {key} clears",
+  "edits.planet_move.cut_count": {
+    "one": "{n} planet cut",
+    "other": "{n} planets cut"
+  },
+  "edits.planet_move.selected_hint": {
+    "one": "{n} planet selected · Ctrl or Shift-click to add planets · {key} clears",
+    "other": "{n} planets selected · Ctrl or Shift-click to add planets · {key} clears"
+  },
   "edits.planet_move.already_there_one": "{name} is already in {system}",
   "edits.planet_move.already_there": "These planets are already in {system}",
   "edits.planet_move.cut": "Cut {what}",
   "edits.planet_move.copy": "Copy {what}",
   "edits.planet_move.copied": "{what} copied",
   "edits.planet_move.copied_as_planet": "{what} copied as a planet",
-  "edits.planet_move.copy_count": "{planets} copied",
+  "edits.planet_move.copy_count": {
+    "one": "{n} planet copied",
+    "other": "{n} planets copied"
+  },
   "edits.planet_move.moving": "Moving {what} from {from}",
   "edits.planet_move.moving_as_planet": "Moving {what} from {from} as a planet",
   "edits.planet_move.paste": "Paste {what} here",
@@ -376,7 +450,6 @@
   "edits.precursors.other_reason": "This precursor came from the empire's origin or an event Galaxy Forge can't undo, so it can't be removed here.",
   "edits.precursors.empire_fallback": "Empire #{id}",
   "edits.precursors.only_one_given": "Only one empire can have {name}, and {holder} has it.",
-  "edits.precursors.reserved_by": "reserved by {holder}",
   "edits.precursors.only_one_reserved": "Only one empire can have {name}, and {holder} has reserved it.",
   "edits.precursors.another_empire": "another empire",
   "edits.precursors.only_one_unknown": "Only one empire can have {name}, and another empire has it.",

@@ -115,14 +115,20 @@ export function nameActions(
   };
 }
 
-/** Every localisation key the open galaxy shows: the names of its systems and nebulae. */
-export function nameKeys(): string[] {
+/**
+ * Every localisation key the open galaxy shows: the names of its systems and nebulae, and the ship
+ * sizes the game names its starbase levels by.
+ */
+export function nameKeys({ starbaseLevels }: Pick<GameDataState, "starbaseLevels">): string[] {
   const { galaxy } = useGalaxyStore.getState();
   if (galaxy === null) return [];
-  return [...galaxy.systems, ...galaxy.nebulae]
-    .map((node) => node.name)
-    .filter((name) => !name.literal)
-    .map((name) => name.key);
+  return [
+    ...[...galaxy.systems, ...galaxy.nebulae]
+      .map((node) => node.name)
+      .filter((name) => !name.literal)
+      .map((name) => name.key),
+    ...[...starbaseLevels.values()].flatMap((level) => level.ship_size ?? []),
+  ];
 }
 
 /** The name template of every country in the open galaxy. */

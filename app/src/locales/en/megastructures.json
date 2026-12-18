@@ -41,6 +41,9 @@
     "one": "Galaxy Forge can't add {n} effect of building it yet, so it left that out.",
     "other": "Galaxy Forge can't add {n} effects of building it yet, so it left them out."
   },
+  "megastructures.line_modifier": "{name} modifier {place}",
+  "megastructures.line_deposit": "{name} deposit {place}",
+  "megastructures.line_both": "{name} modifier and deposit {place}",
   "megastructures.where_around": "Around {body}",
   "megastructures.where_at": "At {orbit}",
   "megastructures.type_choice": "{entry} — {stage}",
@@ -60,10 +63,6 @@
   "megastructures.variant_tagged.restored": "{tag}, restored",
   "megastructures.variant_tagged.destroyed": "{tag}, destroyed",
   "megastructures.variant_tagged.derelict": "{tag}, derelict",
-  "megastructures.summary_stages": {
-    "one": "{n} stage",
-    "other": "{n} stages"
-  },
   "megastructures.summary_by_star_class": "by star class",
   "megastructures.summary_variants": {
     "one": "{n} variant",
@@ -78,11 +77,5 @@
   "megastructures.place_some_planets": "on some planets in the system",
   "megastructures.place_system_owned": "on the system, when it has an owner",
   "megastructures.place_body_sometimes": "on the planet or star it orbits, in some cases",
-  "megastructures.place_limited": "{place}, for a limited time",
-  "megastructures.line_modifier_a": "A {name} modifier {place}",
-  "megastructures.line_modifier_an": "An {name} modifier {place}",
-  "megastructures.line_deposit_a": "A {name} deposit {place}",
-  "megastructures.line_deposit_an": "An {name} deposit {place}",
-  "megastructures.line_both_a": "A {name} modifier and deposit {place}",
-  "megastructures.line_both_an": "An {name} modifier and deposit {place}"
+  "megastructures.place_limited": "{place}, for a limited time"
 }

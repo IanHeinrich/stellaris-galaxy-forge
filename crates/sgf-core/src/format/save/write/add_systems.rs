@@ -4,19 +4,18 @@
 
 use std::collections::BTreeSet;
 
-use crate::and_list;
 use crate::format::save::alloc;
 use crate::format::save::event_targets;
 use crate::format::save::system_spec::{SpecMegastructurePlace, SpecTarget, SystemAdd, SystemSpec};
 use crate::format::save::write::add_system::{add_description, body_ids, body_place, check_places};
 use crate::format::save::write::nebula::written_literal;
-use crate::ops::rules::{Form, check_text, labelled};
+use crate::message::Message;
+use crate::ops::rules::{Form, check_text, labelled, listed, systems as counted_systems};
 use crate::ops::{
     EventTargetOf, LaneEnd, LanePair, NewMegastructure, NewMegastructurePlace, Op, OpError,
     SpecBody, SpecStar,
 };
 use crate::session::Session;
-use crate::{plural, plural_of};
 
 /// The most systems one bulk add writes into a save.
 pub const BULK_ADD_CAP: usize = 200;
@@ -40,7 +39,7 @@ pub(crate) fn add_op(
     mut systems: Vec<SystemAdd>,
     lanes: &[(LaneEnd, LaneEnd)],
     extras: bool,
-    description: Option<String>,
+    description: Option<Message>,
 ) -> Result<Op, OpError> {
     if systems.is_empty() {
         return Err(OpError::EmptyBatch);
@@ -136,7 +135,7 @@ fn planted(
                 })
         };
         for saved in &add.extras.event_targets {
-            check_text("an event target name", &saved.name, Form::Bare)?;
+            check_text("errors.what.event_target_name", &saved.name, Form::Bare)?;
         }
         if extras {
             for anomaly in &add.extras.anomalies {
@@ -202,8 +201,8 @@ fn planted(
     Ok(ops)
 }
 
-/// What the add says in the undo list: "Added Seddom #601 with its anomaly and 1 lane", or
-/// "Added 3 systems with their 2 anomalies" for several, naming the anomalies, dig sites,
+/// What the add says in the undo list: "Added Seddom #601 with 1 anomaly and 1 lane", or
+/// "Added 3 systems with 2 anomalies" for several, naming the anomalies, dig sites,
 /// megastructures and ring worlds `planted` writes and counting the `lanes`. A lone system
 /// with none of those extras says what its add says, its lanes counted.
 fn describe(
@@ -212,86 +211,80 @@ fn describe(
     systems: &[SystemAdd],
     planted: &[Op],
     lanes: usize,
-) -> String {
+) -> Message {
     let count = |matches: fn(&Op) -> bool| planted.iter().filter(|op| matches(op)).count();
     let anomalies = count(|op| matches!(op, Op::AddAnomaly { .. }));
     let sites = count(|op| matches!(op, Op::AddDigSite { .. }));
     let rows = count(|op| matches!(op, Op::AddMegastructure { .. }));
     let rings = count(|op| matches!(op, Op::AddRingWorld { .. }));
-    let mut parts = Vec::new();
-    match anomalies {
-        0 => {}
-        1 => parts.push("anomaly".to_owned()),
-        n => parts.push(plural_of(n, "anomaly", "anomalies")),
-    }
-    match sites {
-        0 => {}
-        1 => parts.push("dig site".to_owned()),
-        n => parts.push(plural(n, "dig site")),
-    }
-    match rows {
-        0 => {}
-        1 => parts.push("megastructure".to_owned()),
-        n => parts.push(plural(n, "megastructure")),
-    }
-    match rings {
-        0 => {}
-        1 => parts.push("ring world".to_owned()),
-        n => parts.push(plural(n, "ring world")),
-    }
+    let parts: Vec<Message> = [
+        (anomalies, "counts.anomaly"),
+        (sites, "counts.dig_site"),
+        (rows, "counts.megastructure"),
+        (rings, "counts.ring_world"),
+    ]
+    .into_iter()
+    .filter(|&(n, _)| n > 0)
+    .map(|(n, key)| Message::new(key).count(n))
+    .collect();
     if let [one] = systems
         && parts.is_empty()
     {
         return add_description(s, first, &one.spec, lanes);
     }
+    let mut parts = parts;
     if lanes > 0 {
-        parts.push(plural(lanes, "lane"));
+        parts.push(Message::new("counts.lane").count(lanes));
     }
-    let (added, possessive) = match systems {
-        [one] => (
-            labelled(
-                &s.graph,
-                &one.spec.name,
-                written_literal(&one.spec.name),
-                first,
-            ),
-            "its",
+    let added = match systems {
+        [one] => labelled(
+            &s.graph,
+            &one.spec.name,
+            written_literal(&one.spec.name),
+            first,
         ),
-        many => (plural(many.len(), "system"), "their"),
+        many => counted_systems(many.len()),
     };
-    match parts.is_empty() {
-        true => format!("Added {added}"),
-        false => format!("Added {added} with {possessive} {}", and_list(&parts)),
+    match listed(parts) {
+        None => Message::new("ops.added").arg("what", added),
+        Some(what) => Message::new("ops.added_with")
+            .arg("what", added)
+            .arg("extras", what),
     }
 }
 
 /// What the refusal of an extra calls the star `star` of a spec: "the star", or "star 2"
 /// for the companion that is its second planet.
-fn star_named(star: SpecStar) -> String {
+fn star_named(star: SpecStar) -> Message {
     match star {
-        SpecStar::Primary => "the star".to_owned(),
-        SpecStar::Companion(index) => format!("star {}", index + 1),
+        SpecStar::Primary => Message::new("errors.what.the_star"),
+        SpecStar::Companion(index) => {
+            Message::new("errors.spec.companion").arg("index", (index + 1).to_string())
+        }
     }
 }
 
 /// What the refusal of an extra calls the body `at` of a spec: "moon 3 of planet 2".
-fn spec_body_named(at: SpecBody) -> String {
+fn spec_body_named(at: SpecBody) -> Message {
+    let ordinal = |index: usize| (index + 1).to_string();
     match at {
-        SpecBody::Star => "star".to_owned(),
-        SpecBody::Planet { index } => format!("planet {}", index + 1),
-        SpecBody::Moon { of, index } => format!("moon {} of planet {}", index + 1, of + 1),
-        SpecBody::Satellite { star, index } => {
-            format!("planet {} of {}", index + 1, star_named(star))
+        SpecBody::Star => Message::new("errors.spec.star"),
+        SpecBody::Planet { index } => {
+            Message::new("errors.spec.planet").arg("index", ordinal(index))
         }
+        SpecBody::Moon { of, index } => Message::new("errors.spec.moon")
+            .arg("index", ordinal(index))
+            .arg("planet", ordinal(of)),
+        SpecBody::Satellite { star, index } => Message::new("errors.spec.satellite")
+            .arg("index", ordinal(index))
+            .arg("star", star_named(star)),
         SpecBody::SatelliteMoon {
             star,
             satellite,
             index,
-        } => format!(
-            "moon {} of planet {} of {}",
-            index + 1,
-            satellite + 1,
-            star_named(star)
-        ),
+        } => Message::new("errors.spec.satellite_moon")
+            .arg("index", ordinal(index))
+            .arg("planet", ordinal(satellite))
+            .arg("star", star_named(star)),
     }
 }

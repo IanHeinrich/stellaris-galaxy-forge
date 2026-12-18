@@ -7,7 +7,7 @@ import type { SaveFile } from "../../generated/SaveFile";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import type { ScenarioListing } from "../../generated/ScenarioListing";
 import { DOCUMENT_KINDS } from "../../lib/documentKinds";
-import { t, type MessageKey } from "../../lib/i18n";
+import { messageText, t, type MessageKey } from "../../lib/i18n";
 import { displayNameIn, readableKey } from "../../lib/names";
 import {
   countText,
@@ -409,7 +409,7 @@ function ScenarioDetails({ listing, group }: { listing: ScenarioListing; group: 
         {playset && <div className="od-soft">{playset}</div>}
         <PaintFact path={listing.path} listings={[listing]} />
       </header>
-      {listing.error && <Warning>{listing.error}</Warning>}
+      {listing.error && <Warning>{messageText(listing.error)}</Warning>}
       {listing.shadowed_by && (
         <Warning>{t("file.details.shadowed", { name: listing.shadowed_by })}</Warning>
       )}

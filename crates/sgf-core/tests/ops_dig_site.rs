@@ -71,7 +71,7 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
 
     let result = snapshot_step(&mut session, "add_4_5", add(BARREN, LOST_MOMENTS, 1));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added dig site site_lost_moments (#4) to Xu Nur I #585"
     );
     assert_eq!(result.inverse, remove(4));
@@ -93,7 +93,7 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
         .apply(result.inverse)
         .expect("remove the added site");
     assert_eq!(
-        removed.entry.description,
+        removed.entry.description.to_string(),
         "Removed dig site site_lost_moments (#4) from Xu Nur I #585"
     );
     assert_eq!(removed.inverse, add(BARREN, LOST_MOMENTS, 1));
@@ -112,7 +112,7 @@ fn the_4_4_sample_takes_a_site_after_its_last() {
     let mut session = open();
     let result = snapshot_step(&mut session, "add_4_4", add(749, "site_krazura_dig", 3));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added dig site site_krazura_dig (#5) to Grugmora I #749"
     );
     assert_eq!(
@@ -132,7 +132,7 @@ fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
 
     let result = snapshot_step(&mut session, "remove_4_5", remove(GRAVEYARD));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Removed dig site site_tiyanki_graveyard (#1) from Orek Vuul #1019"
     );
     assert_eq!(
@@ -192,7 +192,7 @@ fn removing_a_site_being_dug_says_a_fleet_is_excavating_it() {
     assert_eq!(shown.clues, 5);
     let result = session.apply(remove(GRAVEYARD)).expect("remove it");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Removed dig site site_tiyanki_graveyard (#1) from Orek Vuul #1019, which a fleet is excavating"
     );
 }
@@ -221,7 +221,7 @@ fn a_site_is_refused_for_a_star_a_planet_with_one_or_an_unknown_id() {
             add(GRAVEYARD_PLANET, LOST_MOMENTS, 1),
             "planet 1019 already has dig site 1",
         ),
-        (add(BARREN, "", 1), "a dig site type may not be empty"),
+        (add(BARREN, "", 1), "empty text for: a dig site type"),
         (
             add(BARREN, "two words", 1),
             "\"two words\" cannot be written as a dig site type",

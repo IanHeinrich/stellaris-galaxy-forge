@@ -401,7 +401,7 @@ export class FeZonesLayer implements MapLayer {
     const name = this.ctx.nodeName(s.name);
     const line = {
       kind: feKindLabel(s.fe_zone.kind),
-      system: name === "" ? t("map.fe_zone.unnamed_system", { id: String(s.id) }) : name,
+      system: name === "" ? t("core.entity.system", { id: String(s.id) }) : name,
       note: t("map.fe_zone.note"),
       automatic: t(AUTOMATIC_NOTE),
     };

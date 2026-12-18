@@ -23,6 +23,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 import { useTextureUrl } from "../useTextureUrl";
 import { useForPaint } from "./useForPaint";
+import { messageText } from "../../lib/i18n";
 
 export const IRONMAN_TITLE: MessageKey = "file.open_rows.ironman_title";
 
@@ -231,7 +232,7 @@ function ScenarioRowLine({ row }: { row: ScenarioRow }) {
               {t("file.open_rows.overridden_by", { name: listing.shadowed_by })}
             </span>
           )}
-          {listing.error && <span className="warn"> · {listing.error}</span>}
+          {listing.error && <span className="warn"> · {messageText(listing.error)}</span>}
         </span>
       </span>
       <span className="open-side">
@@ -286,7 +287,7 @@ function rowPath(row: Row): string | null {
 }
 
 function rowTitle(row: Row): string | undefined {
-  if (row.kind === "scenario" && row.listing.error) return row.listing.error;
+  if (row.kind === "scenario" && row.listing.error) return messageText(row.listing.error);
   return rowPath(row) ?? undefined;
 }
 
@@ -334,8 +335,8 @@ export function SectionRows({
       )}
       {section.note && <div className="open-note">{section.note}</div>}
       {section.notices.map((notice, i) => (
-        <div key={`${i}:${notice}`} className="open-note warn">
-          {notice}
+        <div key={`${i}:${messageText(notice)}`} className="open-note warn">
+          {messageText(notice)}
         </div>
       ))}
       {section.rows.map((row, i) => {

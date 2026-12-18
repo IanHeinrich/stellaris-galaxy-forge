@@ -24,6 +24,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use sgf_core::cst::Node;
+use sgf_core::message::{Message, MessageList};
 use sgf_core::ops::{Op, PrecursorFlag, PrecursorScope, PrecursorSite, PrecursorStart};
 
 use crate::GameData;
@@ -121,28 +122,32 @@ pub enum IntroError {
     },
 }
 
-impl fmt::Display for IntroError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl IntroError {
+    /// Why the intro cannot be replayed, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
         match self {
             Self::NoIntro { precursor } => {
-                write!(f, "no survey event in the playset starts {precursor}")
+                Message::new("errors.intro.none").arg("precursor", precursor)
             }
-            Self::ManyIntros { precursor, events } => write!(
-                f,
-                "{} survey events start {precursor}: {}",
-                events.len(),
-                events.join(", ")
-            ),
+            Self::ManyIntros { precursor, events } => Message::new("errors.intro.many")
+                .count(events.len())
+                .arg("precursor", precursor)
+                .arg("events", MessageList::comma(events)),
             Self::Unknown {
                 precursor,
                 event,
                 effects,
-            } => write!(
-                f,
-                "{event}, the intro of {precursor}, does what Galaxy Forge can't write: {}",
-                effects.join(", ")
-            ),
+            } => Message::new("errors.intro.unknown")
+                .arg("event", event)
+                .arg("precursor", precursor)
+                .arg("effects", MessageList::comma(effects)),
         }
+    }
+}
+
+impl fmt::Display for IntroError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.message().fmt(f)
     }
 }
 

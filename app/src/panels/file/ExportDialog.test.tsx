@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { detail } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 
@@ -24,7 +25,7 @@ const FULL = exportReport({
     { system: 12, initializer: "void_dwellers_start", replaced: false },
   ],
   dropped: { wormhole_pairs: 6, gateways: 0, lgates: 1 },
-  dropped_summary: "6 wormhole pairs, 1 L-Gate",
+  dropped_summary: detail("6 wormhole pairs, 1 L-Gate"),
   by_category: [
     { category: "home", systems: 17 },
     { category: "fallen_empire", systems: 28 },

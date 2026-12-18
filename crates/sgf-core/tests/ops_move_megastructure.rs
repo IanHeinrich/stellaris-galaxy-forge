@@ -79,7 +79,7 @@ fn a_gateway_moves_to_another_point_and_keeps_its_links() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "gateway_ruined", to_point(6, 250.0, -100.0));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved megastructure #6 (gateway_ruined) in Melitane #116 from 313.32 at 15.66° to 269.26 at 338.2°"
     );
     assert!(
@@ -119,7 +119,7 @@ fn a_ruined_orbital_ring_moves_to_another_planet_with_its_flag() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "orbital_ring_ruined", to_body(4, 933));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved megastructure #4 (orbital_ring_ruined) in Sargas #38 from Sargas II #936 to Sargas I #933"
     );
     assert!(
@@ -263,7 +263,7 @@ fn a_row_the_session_added_moves_too() {
     let mut session = save_4_5_with_added_megastructure();
     let result = round_trip_step(&mut session, "added", to_body(ADDED_MEGASTRUCTURE, 7));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved megastructure #16 (think_tank_3) in Alari system #169 from planet #6 to planet #7"
     );
     let row = entity_text(&session, EntityKind::Megastructure, ADDED_MEGASTRUCTURE);
@@ -287,7 +287,7 @@ fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
         beside(ADDED_MEGASTRUCTURE, 6, 40.0, -30.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!(
             "Moved megastructure #16 (think_tank_3) in Alari system #169 from {} to 50 at 323.13°, tied to planet #6",
             described_point(&session_before_move())
@@ -313,7 +313,7 @@ fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
 
     let back = round_trip_step(&mut session, "back", to_body(ADDED_MEGASTRUCTURE, 6));
     assert_eq!(
-        back.entry.description,
+        back.entry.description.to_string(),
         "Moved megastructure #16 (think_tank_3) in Alari system #169 back to planet #6"
     );
     assert_refusals(
@@ -408,10 +408,10 @@ fn what_is_refused() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (to_point(14, 30.0, 30.0), "Megastructure 14 does not exist"),
+            (to_point(14, 30.0, 30.0), "megastructure 14 does not exist"),
             (
                 to_point(999, 30.0, 30.0),
-                "Megastructure 999 does not exist",
+                "megastructure 999 does not exist",
             ),
             (
                 to_point(10, 30.0, 30.0),

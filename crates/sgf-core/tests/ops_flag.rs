@@ -194,7 +194,8 @@ fn a_batch_of_two_flag_changes_applies_as_one_and_undoes_to_the_original_meta() 
         ..first.clone()
     };
     let batch = Op::Batch {
-        description: "Change the player's flag twice".to_owned(),
+        description: sgf_core::message::Message::new("ops.set")
+            .arg("what", "the player's flag twice"),
         ops: vec![set(PLAYER, first), set(PLAYER, second.clone())],
     };
     session.apply(batch).expect("apply");
@@ -220,12 +221,13 @@ fn a_batch_is_refused_whole_when_a_later_member_fails() {
     };
     let unchanged_ai = flag(&session.graph().countries, AI);
     let batch = Op::Batch {
-        description: "Change the player, then fail".to_owned(),
+        description: sgf_core::message::Message::new("ops.set")
+            .arg("what", "the player's flag, then failed"),
         ops: vec![set(PLAYER, new), set(AI, unchanged_ai)],
     };
     let error = session.apply(batch).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged { ref what, .. } if *what == format!("country {AI}'s flag")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
         "{error:?}"
     );
     assert_eq!(flag(&session.graph().countries, PLAYER), player_before);
@@ -245,7 +247,7 @@ fn a_flag_is_refused_where_nothing_would_change_or_a_name_cannot_be_written() {
     let unchanged = flag(&session.graph().countries, AI);
     let error = session.apply(set(AI, unchanged.clone())).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged { ref what, .. } if *what == format!("country {AI}'s flag")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
         "{error:?}"
     );
     assert!(matches!(

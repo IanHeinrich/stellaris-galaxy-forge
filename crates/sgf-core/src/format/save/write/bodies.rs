@@ -17,9 +17,10 @@ use crate::format::save::write::planet_entry::{
 use crate::format::save::write::remove_planet::check_segment_stays;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::{check_parent, check_placement, movable, placed};
-use crate::ops::rules::named;
+use crate::ops::rules::{BodyWord, listed as listing, named, with_clauses};
 use crate::ops::{Edit, Op, OpError, Parent, ParseAt, Plan, Planned};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{
@@ -60,26 +61,24 @@ pub(crate) fn plan_move(
     let moved = find(&after, body);
     if stored.iter().any(|b| b.body.id == body && b.holds(moved)) {
         return Err(OpError::unchanged(
-            named_planet(s, body)?,
-            "already stands there",
+            Message::new("errors.unchanged.body_stands_there").arg("body", named_planet(s, body)?),
         ));
     }
     write_points(plan, s, system, &stored, &after, body)?;
     let carried = carry_lines(plan, &s.doc, [system, system], &before, &old, moved.orbit)?;
     let (from, inverse) = where_it_was(&before, &old);
     let label = label_of(&stored, body);
-    let moons = carrying(s, &before, body, label)?;
-    let line = match (carried.is_empty(), moons.is_empty()) {
-        (true, _) => "",
-        (false, true) => ", with its orbit line",
-        (false, false) => " and its orbit line",
+    let moved = Message::new("ops.moved_body_in_system")
+        .arg("body", named_planet_as(&s.doc, label, body)?)
+        .arg("from", from)
+        .arg("radius", number(radius))
+        .arg("angle", number(normalised(angle)));
+    let (moved, with_moons) = carrying(s, &before, body, label, moved)?;
+    let description = match (carried.is_empty(), with_moons) {
+        (true, _) => moved,
+        (false, false) => Message::new("ops.with_orbit_line").arg("edit", moved),
+        (false, true) => Message::new("ops.and_orbit_line").arg("edit", moved),
     };
-    let description = format!(
-        "Moved {} from {from} to orbit {} at {}°{moons}{line}",
-        named_planet_as(&s.doc, label, body)?,
-        number(radius),
-        number(normalised(angle)),
-    );
     let back = Op::MoveBody {
         system,
         body,
@@ -106,7 +105,7 @@ pub(crate) fn plan_move(
                 });
             }
             Op::Batch {
-                description: format!("Undo of \"{description}\""),
+                description: Message::new("ops.undo_of").arg("edit", description.clone()),
                 ops,
             }
         }
@@ -153,18 +152,16 @@ pub(crate) fn plan_parent(
     write_points(plan, s, system, &stored, &after, body)?;
 
     let kind = kind_of(&stored, body);
-    let becomes = match parent {
-        Some(parent) if star => format!("a planet of {}", named_planet_as(&s.doc, "star", parent)?),
-        Some(parent) => format!("a moon of {}", named_planet(s, parent)?),
-        None if kind == "moon" => "a planet".to_owned(),
-        None => "a planet of the system's centre".to_owned(),
+    let made = match parent {
+        Some(parent) if star => Message::new("ops.made_planet_of")
+            .arg("parent", named_planet_as(&s.doc, BodyWord::Star, parent)?),
+        Some(parent) => Message::new("ops.made_moon_of").arg("parent", named_planet(s, parent)?),
+        None if kind == "moon" => Message::new("ops.made_planet"),
+        None => Message::new("ops.made_planet_of_centre"),
     };
     let label = label_of(&stored, body);
-    let description = format!(
-        "Made {} {becomes}{}",
-        named_planet_as(&s.doc, label, body)?,
-        carrying(s, &before, body, label)?
-    );
+    let made = made.arg("body", named_planet_as(&s.doc, label, body)?);
+    let (description, _) = carrying(s, &before, body, label, made)?;
     let (_, (radius, angle)) = where_it_was(&before, &old);
     // A moon of a missing planet, or a planet of the star at the centre, gets that body back
     // as its parent: undo replays bytes, and this inverse is not one to apply.
@@ -251,13 +248,13 @@ fn kind_of(stored: &[Stored], id: u32) -> &'static str {
 
 /// How a description names body `id`: "moon" for a body holding the moon bit, "star" for one
 /// that bodies without the bit orbit, else "planet".
-fn label_of(stored: &[Stored], id: u32) -> &'static str {
+fn label_of(stored: &[Stored], id: u32) -> BodyWord {
     if stored.iter().any(|b| b.body.id == id && b.moon) {
-        "moon"
+        BodyWord::Moon
     } else if stored.iter().any(|b| b.body.parent == Some(id) && !b.moon) {
-        "star"
+        BodyWord::Star
     } else {
-        "planet"
+        BodyWord::Planet
     }
 }
 
@@ -348,7 +345,7 @@ fn tied_megastructures(
 /// The body's orbit and angle about the point it orbits, as the description names them
 /// and as a move back takes them. A moon whose parent the save lacks is measured from the
 /// system's centre.
-fn where_it_was(bodies: &[Body], body: &Body) -> (String, (f64, f64)) {
+fn where_it_was(bodies: &[Body], body: &Body) -> (Message, (f64, f64)) {
     let (radius, angle) = match centre(bodies, body) {
         Some(c) => {
             let radius = drawn_radius(body.at, c, Some(body.orbit));
@@ -359,14 +356,22 @@ fn where_it_was(bodies: &[Body], body: &Body) -> (String, (f64, f64)) {
             (radius, written_angle((0.0, 0.0), body.at, radius))
         }
     };
-    let text = format!("orbit {} at {}°", number(radius), number(angle));
+    let text = Message::new("ops.orbit_at")
+        .arg("radius", number(radius))
+        .arg("angle", number(angle));
     (text, (radius, angle))
 }
 
-/// ", with its moon Lachium I a #586", or for a star ", with Lachium I #328 and Lachium II
+/// `edit`, "with its moon Lachium I a #586", or for a star "with Lachium I #328 and Lachium II
 /// #329", naming every body under `id` labelled `label` by name and id, or by id alone when
-/// it has no name to show; nothing when there is none.
-fn carrying(s: &Session, bodies: &[Body], id: u32, label: &str) -> Result<String, OpError> {
+/// it has no name to show; `edit` alone when there is none. True when it names any.
+fn carrying(
+    s: &Session,
+    bodies: &[Body],
+    id: u32,
+    label: BodyWord,
+    edit: Message,
+) -> Result<(Message, bool), OpError> {
     let mut under = Vec::new();
     for m in descendants(bodies, id) {
         let (node, src) = planet_entity(&s.doc, m)?;
@@ -376,14 +381,13 @@ fn carrying(s: &Session, bodies: &[Body], id: u32, label: &str) -> Result<String
         });
     }
     let with = match (label, under.len()) {
-        ("star", _) => ", with",
-        (_, 1) => ", with its moon",
-        _ => ", with its moons",
+        (BodyWord::Star, _) => "ops.with",
+        (_, 1) => "ops.with_its_moon",
+        _ => "ops.with_its_moons",
     };
-    Ok(match under.as_slice() {
-        [] => String::new(),
-        [one] => format!("{with} {one}"),
-        [rest @ .., last] => format!("{with} {} and {last}", rest.join(", ")),
+    Ok(match listing(under) {
+        None => (edit, false),
+        Some(what) => (Message::new(with).arg("edit", edit).arg("what", what), true),
     })
 }
 
@@ -396,7 +400,7 @@ pub(crate) fn grow(
     system: u32,
     before: &[Body],
     reach: f64,
-    description: String,
+    description: Message,
     inverse: Op,
 ) -> Result<Planned, OpError> {
     let radii = s.radii();
@@ -420,7 +424,7 @@ pub(crate) fn grow_past(
     s: &Session,
     system: u32,
     reach: f64,
-    description: String,
+    description: Message,
     inverse: Op,
 ) -> Result<Planned, OpError> {
     let radii = s.radii();
@@ -435,7 +439,7 @@ fn grow_by(
     plan: &mut Plan,
     s: &Session,
     system: u32,
-    description: String,
+    description: Message,
     inverse: Op,
     rule: impl FnOnce(&Edit, &Node, f64) -> Option<f64>,
 ) -> Result<Planned, OpError> {
@@ -459,12 +463,11 @@ fn grow_by(
     if outer {
         edit.set_scalar(&[keys::OUTER_RADIUS], coord(radii.outer(grown)))?;
     }
-    let description = format!(
-        "{description}; set the inner radius of {} from {} to {}",
-        named(&s.graph, system),
-        number(current),
-        number(grown)
-    );
+    let set = Message::new("ops.clause.set_inner_radius")
+        .arg("system", named(&s.graph, system))
+        .arg("old", number(current))
+        .arg("new", number(grown));
+    let description = with_clauses(description, [set]);
     let mut ops = match inverse {
         Op::Batch { ops, .. } => ops,
         op => vec![op],
@@ -475,7 +478,7 @@ fn grow_by(
     });
     Ok(Planned {
         inverse: Op::Batch {
-            description: format!("Undo of \"{description}\""),
+            description: Message::new("ops.undo_of").arg("edit", description.clone()),
             ops,
         },
         description,

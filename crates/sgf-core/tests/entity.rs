@@ -195,7 +195,7 @@ fn a_wormhole_reads_its_kind_system_partner_and_position() {
         let view = get_entity(&doc, addr(EntityKind::Wormhole, id), &[]).expect("read wormhole");
         view.overview
             .iter()
-            .map(|f| (f.label.clone(), f.value.clone(), f.link))
+            .map(|f| (f.label.to_string(), f.value.to_string(), f.link))
             .collect::<Vec<_>>()
     };
     let row = |label: &str, value: &str, link: Option<EntityAddr>| {
@@ -346,7 +346,7 @@ fn a_tombstone_reads_as_the_scalar_none() {
         &view.nodes[0].value,
         NodeValue::Scalar { text, .. } if text == "none"
     ));
-    assert_eq!(view.label, "pop_group #0");
+    assert_eq!(view.label, "pop group #0");
     let err = get_entity(&doc, addr(EntityKind::PopGroup, 0), &path(&["type"])).unwrap_err();
     assert!(matches!(err, EntityError::NoPath { .. }), "{err}");
 }

@@ -9,6 +9,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { gameDataSummary } from "../../test/builders";
 import { buttons, shown } from "../../test/elements";
 import { Setup } from "./Setup";
+import { detail } from "../../test/builders";
 
 const markup = () => renderToStaticMarkup(<Setup />);
 const card = () => shown(markup());
@@ -31,7 +32,9 @@ describe("Setup mods and saves row", () => {
       status: "ready",
       summary: gameDataSummary({
         user_dir: { path: "D:/Paradox/Stellaris", source: "launcher_settings" },
-        diagnostics: [{ kind: "no_playset", message: "no playset in D:/Paradox/Stellaris" }],
+        diagnostics: [
+          { kind: "no_playset", message: detail("no playset in D:/Paradox/Stellaris") },
+        ],
       }),
     });
     const html = card();

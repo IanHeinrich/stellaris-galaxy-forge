@@ -80,7 +80,7 @@ fn description(session: Session, op: Op) -> (String, Session) {
         .unwrap_or_else(|e| panic!("{name}: {e}"))
         .entry
         .description;
-    (text, before)
+    (text.to_string(), before)
 }
 
 #[test]

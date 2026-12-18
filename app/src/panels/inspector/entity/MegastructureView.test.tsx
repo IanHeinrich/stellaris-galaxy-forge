@@ -15,7 +15,7 @@ import { editResult } from "../../../store/fixture";
 import { drawnBy, drawnField } from "../../../test/drawn";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import type { RowOrigin } from "../../../generated/RowOrigin";
-import { rowOrigin, structureSpawn } from "../../../test/builders";
+import { detail, rowOrigin, structureSpawn } from "../../../test/builders";
 import { mockedIpc } from "../../../test/ipc";
 import { TextField } from "../../EditField";
 import { details, land, open, resetStores, SYSTEM } from "../inspectorFixture";
@@ -68,7 +68,7 @@ describe("a megastructure's page", () => {
 
   it("shows why the core refuses, and disables the action", async () => {
     const refusal = "megastructure 6 cannot be deleted: it stands in no system";
-    mockedIpc.checkOp.mockResolvedValue(refusal);
+    mockedIpc.checkOp.mockResolvedValue(detail(refusal));
     render("overview");
     await vi.advanceTimersByTimeAsync(0);
     const html = render("overview");

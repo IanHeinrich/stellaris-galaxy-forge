@@ -38,6 +38,7 @@ use crate::format::scenario::index::{
 use crate::format::{self, Format};
 use crate::keys::scenario as keys;
 use crate::lexer::{self, Mode};
+use crate::message::Message;
 use crate::ops::{DetailsReach, Op, OpError, Plan, Planned, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{
@@ -243,8 +244,7 @@ impl Format for Scenario {
         if index(doc).header.has_coordinate_transform {
             issues.push(Issue::new(
                 IssueCode::CoordinateTransform,
-                "the scenario has a coordinate_transform; positions are shown untransformed"
-                    .to_owned(),
+                Message::new("validation.coordinate_transform"),
                 Vec::new(),
             ));
         }

@@ -68,6 +68,7 @@ fn the_baol_start_places_its_dig_site_and_star_flag_as_the_intro_does() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Added the Baol precursor to Red Giant Empire #0, on "),
         "{}",
         result.entry.description
@@ -322,6 +323,7 @@ fn the_adakkaria_start_places_its_anomaly_as_jinxon_does() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Added the adAkkaria precursor to Red Giant Empire #0, on "),
         "{}",
         result.entry.description

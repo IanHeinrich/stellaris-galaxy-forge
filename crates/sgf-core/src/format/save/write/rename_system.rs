@@ -13,6 +13,7 @@ use crate::format::save::write::add_system::{NAME_VAR, PARENT_VAR};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::remove_system::check_added;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{check_name, named};
 use crate::ops::{Op, OpError, Plan, Planned};
 use crate::projections::name::variable_values;
@@ -33,14 +34,17 @@ pub(crate) fn plan_rename(
     let old = system.name.key.clone();
     if old == name {
         return Err(OpError::unchanged(
-            format!("system {id}"),
-            format!("is already named {old}"),
+            Message::new("errors.unchanged.system_name")
+                .arg("system", id.to_string())
+                .arg("name", old),
         ));
     }
     rename_entries(plan, s, id, &old, name)?;
     swap_name(plan, s, id, &old, name)?;
     Ok(Planned {
-        description: format!("Renamed {} to {name}", named(&s.graph, id)),
+        description: Message::new("ops.renamed")
+            .arg("old", named(&s.graph, id))
+            .arg("new", name),
         inverse: Op::RenameSystem {
             system: id,
             name: old,

@@ -33,7 +33,7 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
     let add = on_body(ALARI, "yggdrasil_orchid_3", 6);
     let said_removing = |class: Option<&str>, size: Option<u32>, moons: usize| {
         open_4_5()
-            .save("adding a megastructure")
+            .save("errors.doing.add_megastructure")
             .expect("a save")
             .megastructure_planet_change_description("Yggdrasil Orchid", 6, class, size, moons)
             .expect("planet 6")
@@ -41,27 +41,28 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
     let said = |class: Option<&str>, size: Option<u32>| said_removing(class, size, 0);
     let description = said(Some("Food Giant"), None);
     assert_eq!(
-        description, "Added the Yggdrasil Orchid at planet #6 and made it a Food Giant",
+        description.to_string(),
+        "Added the Yggdrasil Orchid at planet #6 and changed its class to Food Giant",
         "a planet whose name reads as no name is called by its id"
     );
     assert_eq!(
-        said(Some("Food Giant"), Some(6)),
-        "Added the Yggdrasil Orchid at planet #6 and made it a Food Giant and size 6"
+        said(Some("Food Giant"), Some(6)).to_string(),
+        "Added the Yggdrasil Orchid at planet #6 and changed its class to Food Giant and its size to 6"
     );
     assert_eq!(
-        said(None, Some(6)),
+        said(None, Some(6)).to_string(),
         "Added the Yggdrasil Orchid at planet #6 and made it size 6"
     );
     assert_eq!(
-        said(Some("Ocean World"), None),
-        "Added the Yggdrasil Orchid at planet #6 and made it an Ocean World"
+        said(Some("Ocean World"), None).to_string(),
+        "Added the Yggdrasil Orchid at planet #6 and changed its class to Ocean World"
     );
     assert_eq!(
-        said_removing(Some("Ocean World"), None, 3),
-        "Added the Yggdrasil Orchid at planet #6 and made it an Ocean World, removing its 3 moons"
+        said_removing(Some("Ocean World"), None, 3).to_string(),
+        "Added the Yggdrasil Orchid at planet #6 and changed its class to Ocean World, removing its 3 moons"
     );
     assert_eq!(
-        said_removing(None, None, 1),
+        said_removing(None, None, 1).to_string(),
         "Added the Yggdrasil Orchid at planet #6, removing its moon"
     );
     let batch = |ops: Vec<Op>| Op::Batch {

@@ -316,7 +316,7 @@ fn each_spot_offers_and_refuses_what_the_dialog_did() {
         let keyed: Vec<_> = fits
             .iter()
             .filter_map(|fit| fit.refusal.as_ref())
-            .filter(|refusal| refusal.contains('_'))
+            .filter(|refusal| refusal.to_string().contains('_'))
             .collect();
         assert!(
             keyed.is_empty(),
@@ -458,7 +458,11 @@ fn the_fits_need_game_data_and_a_body_of_the_system() {
         json!({ "system": 0, "spot": spot_json(Spot::Star(571)) }),
     )
     .expect_err("no game data");
-    assert!(refused.message.contains("game data"), "{}", refused.message);
+    assert!(
+        refused.message.to_string().contains("game data"),
+        "{}",
+        refused.message
+    );
     let Some((w, _)) = with_game_data(SAMPLE_45) else {
         return;
     };
@@ -515,6 +519,8 @@ fn a_scenario_offers_its_ruins_on_the_star_and_at_a_point() {
     assert!(
         shell
             .refusal
+            .as_ref()
+            .map(ToString::to_string)
             .as_deref()
             .is_some_and(|r| r.contains("goes on the star")),
         "{:?}",
@@ -540,9 +546,10 @@ fn a_scenario_offers_its_ruins_on_the_star_and_at_a_point() {
     );
     let taken = scenario_fits(&w, star);
     assert!(
-        taken
-            .iter()
-            .all(|fit| fit.refusal.as_deref() == Some("It already has a megastructure.")),
+        taken.iter().all(|fit| fit
+            .refusal
+            .as_ref()
+            .is_some_and(|r| *r == "It already has a megastructure.")),
         "{taken:?}"
     );
 }
@@ -566,7 +573,7 @@ fn a_scenario_refuses_a_ruin_away_from_where_it_goes() {
     let free = json!({ "place": "free", "x": 50.0, "y": 0.0 });
     let refused = add("dyson_sphere_ruined", free).expect_err("away from the star");
     assert!(
-        refused.message.contains("goes on the star"),
+        refused.message.to_string().contains("goes on the star"),
         "{}",
         refused.message
     );

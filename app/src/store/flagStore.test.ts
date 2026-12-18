@@ -23,6 +23,7 @@ import {
 } from "./flagStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
+import { described } from "../test/builders";
 
 const HOLDERS: FlagHolder[] = [
   { kind: "galaxy" },
@@ -125,7 +126,7 @@ describe("a flag edit over a selection", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Added flag sgf_probe to 3 systems",
+      description: described("Added flag sgf_probe to 3 systems"),
       ops: [1, 2, 3].map((id) => ({ type: "AddFlag", holder: system(id), name: "sgf_probe" })),
     });
   });
@@ -146,7 +147,7 @@ describe("a flag edit over a selection", () => {
     await setFlagOn(held, "guardian", false, sends);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Removed flag guardian from 2 systems in the selection",
+      description: described("Removed flag guardian from 2 systems in the selection"),
       ops: [1, 3].map((id) => ({ type: "RemoveFlag", holder: system(id), name: "guardian" })),
     });
     mockedIpc.applyOp.mockClear();
@@ -167,7 +168,7 @@ describe("a flag edit over a selection", () => {
     await setPrecursorRegion(all, VULTAUM, false, sends);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Removed flag precursor_1 from 3 systems",
+      description: described("Removed flag precursor_1 from 3 systems"),
       ops: [1, 2, 3].map((id) => ({ type: "RemoveFlag", holder: system(id), name: "precursor_1" })),
     });
     expect(notes).toEqual(["Added Vultaum to 1 system.", "Removed Vultaum from 3 systems."]);
@@ -271,7 +272,7 @@ describe("the Add flag picker", () => {
     await picker().add(free);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
-      description: "Added flag sgf_probe to 2 planets in Sol",
+      description: described("Added flag sgf_probe to 2 planets in Sol"),
       ops: [12, 14].map((body) => ({
         type: "AddFlag",
         holder: { kind: "body", body },

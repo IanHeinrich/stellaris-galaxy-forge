@@ -45,7 +45,7 @@ fn a_neutral_planet_with_moons_moves_to_an_unowned_system() {
 
     let result = snapshot_step(&mut session, "neutral_with_moons", move_planet(99, 216));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved planet #99 and its 2 moons from Tharbarite system #140 to Kazam system #216, at orbit 246; \
          set the inner radius of Kazam system #216 from 230 to 291.02"
     );
@@ -89,6 +89,7 @@ fn a_colony_moves_to_a_system_without_colonies() {
         result
             .entry
             .description
+            .to_string()
             .starts_with("Moved planet Linkirk I #402 from Linkirk #449 to Niamba #378, at orbit "),
         "{}",
         result.entry.description
@@ -179,7 +180,7 @@ fn a_planet_with_a_colonised_moon_moves_between_its_owners_systems() {
     let mut session = open();
     let result = snapshot_step(&mut session, "colonised_moon", move_planet(59, 718));
     assert!(
-        result.entry.description.starts_with(
+        result.entry.description.to_string().starts_with(
             "Moved planet #59 and its 2 moons from Valmennax system #189 to Roschon #718"
         ),
         "{}",
@@ -272,7 +273,7 @@ fn a_moon_moved_alone_becomes_a_planet() {
         result
             .entry
             .description
-            .starts_with("Moved moon #100 from Tharbarite system #140 to Kazam system #216 as a planet, at orbit "),
+            .to_string().starts_with("Moved moon #100 from Tharbarite system #140 to Kazam system #216 as a planet, at orbit "),
         "{}",
         result.entry.description
     );
@@ -292,7 +293,7 @@ fn a_planet_of_a_companion_star_and_a_moon_without_its_planet_move() {
             .unwrap_or_else(|e| panic!("move {planet}: {e}"));
         let described = format!("Moved {named} #{planet} from ");
         assert!(
-            result.entry.description.starts_with(&described),
+            result.entry.description.to_string().starts_with(&described),
             "{}",
             result.entry.description
         );
@@ -322,7 +323,7 @@ fn a_planet_goes_where_it_is_placed() {
 
     let result = session.apply(place(120.0, -45.0)).expect("place 99");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved planet #99 and its 2 moons from Tharbarite system #140 to Kazam system #216, at orbit 120"
     );
     let angle = 315f64.to_radians();

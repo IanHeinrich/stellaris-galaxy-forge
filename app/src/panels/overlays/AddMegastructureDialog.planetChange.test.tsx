@@ -50,7 +50,7 @@ describe("the Add megastructure dialog for a type that changes its planet", () =
     expect(html).toMatch(
       /<input type="radio" name="megastructure-planet"\/><span>Keep Gas Giant<\/span>/,
     );
-    expect(html).toContain("becomes a Food Giant.");
+    expect(html).toContain("changes class to Food Giant.");
   });
 
   it("says the planet keeps its class once Keep is picked", () => {
@@ -60,7 +60,7 @@ describe("the Add megastructure dialog for a type that changes its planet", () =
       /<input type="radio" name="megastructure-planet" checked=""\/><span>Keep Gas Giant<\/span>/,
     );
     expect(html).toContain(t(PLANET_KEPT_NOTE));
-    expect(html).not.toContain("becomes a Food Giant.");
+    expect(html).not.toContain("changes class to Food Giant.");
   });
 
   it("shows no planet choice for a type that leaves its planet alone", () => {

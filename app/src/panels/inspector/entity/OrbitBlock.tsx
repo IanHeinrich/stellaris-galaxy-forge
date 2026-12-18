@@ -103,9 +103,9 @@ function OrbitsField({
   };
   if (items.length === 1 && current === star) return null;
   return (
-    <EditRow label={t("entity.orbit.orbits")}>
+    <EditRow label={t("core.field.orbits")}>
       <PickerField
-        label={t("entity.orbit.orbits")}
+        label={t("core.field.orbits")}
         title={t("entity.orbit.orbits_hint")}
         current={current}
         items={items}

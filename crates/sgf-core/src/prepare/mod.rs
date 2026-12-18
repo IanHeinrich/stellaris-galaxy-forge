@@ -17,14 +17,15 @@ pub use types::{
     PrepareRow, Preview, RANDOM_START_DISTANCE, RowChoice, RowSystems, WeightedLayout,
 };
 
+use crate::as_u32;
 use crate::format::scenario::ScenarioProfile;
 use crate::format::scenario::header_counts::fallen_count;
 use crate::format::scenario::marauder::{self, MarauderRole};
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::Op;
 use crate::projections::galaxy::{BypassLink, Galaxy, GalaxyGraph, SystemNode};
 use crate::session::Session;
-use crate::{as_u32, plural};
 use plan::{Plan, nodes};
 use seats::{home_systems, seat_counts_after, une_seat};
 
@@ -94,7 +95,8 @@ fn batch(
     let changed = changed_in(plan.graph, &ops);
     ops.extend(header_counts(plan, &ops));
     let batch = Op::Batch {
-        description: format!("Prepared {} for a new game", plural(changed, "system")),
+        description: Message::new("ops.prepared_for_new_game")
+            .arg("systems", crate::ops::rules::systems(changed)),
         ops,
     };
     Ok((Some(batch), kept))

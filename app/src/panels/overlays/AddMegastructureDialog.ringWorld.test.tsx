@@ -20,7 +20,7 @@ import {
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { megastructureTypeView, planetSummary, systemDetails } from "../../test/builders";
+import { detail, megastructureTypeView, planetSummary, systemDetails } from "../../test/builders";
 import { inSystem } from "../../test/session";
 import {
   SYSTEM,
@@ -30,7 +30,7 @@ import {
   star,
   type FitsOver,
 } from "./addMegastructureFixture";
-import { t } from "../../lib/i18n";
+import { msg, t } from "../../lib/i18n";
 
 bindStores();
 
@@ -149,7 +149,7 @@ describe("the Add megastructure dialog on a ring world", () => {
 
   it("greys out the Ring with the reason the shell refuses its ring world", () => {
     const refusal = "Galaxy Forge can't add Ring World Frame yet, because it lays out no ring.";
-    const page = html({ ring_world_2_intermediate: { refusal } });
+    const page = html({ ring_world_2_intermediate: { refusal: detail(refusal) } });
     expect(page).toContain(
       "Galaxy Forge can't add Ring World Frame yet, because it lays out no ring.",
     );
@@ -227,7 +227,7 @@ describe("the Add megastructure dialog on a ring world", () => {
     it("greys out the Ring at a size the shell refuses, and keeps the sizes to pick another", () => {
       const overlap = {
         ring_world_2_intermediate: {
-          refusal: "This ring would overlap the ring world at orbit 45.",
+          refusal: msg("errors.megastructure.ring_overlap", { orbit: "45" }),
         },
       };
       const refused = "This ring would overlap the ring world at orbit 45.";

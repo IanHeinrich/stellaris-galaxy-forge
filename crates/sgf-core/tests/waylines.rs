@@ -73,7 +73,9 @@ fn cutting_a_wayline_lane_reports_the_shorter_list_and_says_so() {
     let description = result.entry.description.clone();
     let delta = session.edit_result(result).delta;
     assert!(
-        description.ends_with("; the wayline between them ends"),
+        description
+            .to_string()
+            .ends_with("; the wayline between them ends"),
         "{description}"
     );
     assert_eq!(
@@ -112,7 +114,10 @@ fn a_lane_removed_elsewhere_leaves_the_waylines_out_of_the_delta() {
     let result = session.apply(Op::RemoveLane { a, b }).expect("remove");
     let description = result.entry.description.clone();
     let delta = session.edit_result(result).delta;
-    assert!(!description.contains("wayline"), "{description}");
+    assert!(
+        !description.to_string().contains("wayline"),
+        "{description}"
+    );
     assert_eq!(delta.waylines, None);
     assert_eq!(pairs(&session), [(3, 7, 0), (7, 9, 0)]);
 }

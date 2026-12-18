@@ -19,6 +19,7 @@ import type { EditorState } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useMapChromeStore } from "./mapChromeStore";
+import { msg } from "../lib/i18n";
 
 export const NEEDS_A_SYSTEM: MessageKey = "status.fe_zones.needs_system";
 
@@ -26,7 +27,6 @@ export const NEEDS_A_SYSTEM: MessageKey = "status.fe_zones.needs_system";
 export const NOTHING_TO_FIT: MessageKey = "status.fe_zones.nothing_to_fit";
 
 /** What the history calls a fit. */
-const RECOMPUTE_FE_ZONES = "Recompute automatic fallen empire zones";
 
 type FeZoneActions = Pick<
   EditorState,
@@ -131,7 +131,7 @@ export function feZoneActions(
         }
         return ipc.applyOp({
           type: "Batch",
-          description: RECOMPUTE_FE_ZONES,
+          description: msg("ops.recomputed_fe_zones"),
           ops: feZoneOps(entries),
         });
       });

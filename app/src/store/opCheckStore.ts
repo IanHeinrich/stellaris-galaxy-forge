@@ -2,6 +2,7 @@ import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { Op } from "../generated/Op";
 import { latest } from "./reads";
+import type { MessageRef } from "../lib/i18n";
 
 /**
  * What the core said of one op: its refusal, or null, as its system stood at `generation`,
@@ -9,7 +10,7 @@ import { latest } from "./reads";
  */
 export interface OpCheck {
   generation: number;
-  refusal: string | null;
+  refusal: MessageRef | null;
 }
 
 export interface OpCheckState {
@@ -58,11 +59,11 @@ export const useOpCheckStore = create<OpCheckState>((set, get) => ({
     if (held !== undefined && held.generation >= generation) return;
     asked.set(key, { system, generation });
     const mine = session.current();
-    const land = (refusal: string | null) => {
+    const land = (refusal: MessageRef | null) => {
       if (!session.is(mine) || asked.get(key)?.generation !== generation) return;
       set({ answers: new Map([...get().answers, [key, { generation, refusal }]]) });
     };
-    ipc.checkOp(op).then(land, (e: unknown) => land(ipc.errorMessage(e)));
+    ipc.checkOp(op).then(land, (e: unknown) => land(ipc.errorRef(e)));
   },
 
   staled(systems) {

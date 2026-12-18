@@ -20,6 +20,7 @@ import { editResult, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
+import { described } from "../test/builders";
 
 const tools = () => useToolStore.getState();
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
@@ -80,7 +81,7 @@ describe("arranging a selection", () => {
     expect(await editor().placePendingShape()).toBe(true);
 
     const batch = sentBatch();
-    expect(batch.description).toBe("Arranged 4 systems in a ring");
+    expect(batch.description).toEqual(described("Arranged 4 systems in a ring"));
     expect(batch.ops.map((o) => o.type)).toEqual(["MoveSystems"]);
     const moves = opOf(batch, "MoveSystems")!.moves;
     expect(moves.map((m) => m.system).sort()).toEqual(PICKED);
@@ -147,11 +148,11 @@ describe("arranging a selection", () => {
     tools().setArrangeLanes("clear");
     tools().setArrangeAlsoOuter(true);
     const status = shapeStatus(tools().pendingShape!, shapePreview()!, "statements");
-    expect(status.summary).toBe("Circle · Arrange 4 systems · 4 lanes out (1 to other systems)");
+    expect(status.summary).toBe("Circle · Arrange 4 systems · 4 lanes out (1 to another system)");
     await editor().placePendingShape();
     const batch = sentBatch();
-    expect(batch.description).toBe(
-      "Arranged 4 systems in a ring and cut 4 lanes (1 to other systems)",
+    expect(batch.description).toEqual(
+      described("Arranged 4 systems in a ring and cut 4 lanes (1 to another system)"),
     );
     expect(opOf(batch, "RemoveLanePairs")!.lanes).toEqual([...INNER, [1, 4]]);
     arrange();
@@ -215,7 +216,7 @@ describe("arranging a selection", () => {
     expect(await placing).toBe(true);
     const [, [op]] = mockedIpc.applyOp.mock.calls;
     if (op.type !== "Batch") throw new Error(`sent ${op.type}`);
-    expect(op.description).toBe("Arranged 3 systems in a ring");
+    expect(op.description).toEqual(described("Arranged 3 systems in a ring"));
     const moved = opOf(op, "MoveSystems")!.moves.map((m) => m.system);
     expect(moved.sort()).toEqual([0, 1, 2]);
   });

@@ -1,4 +1,3 @@
-import { msg } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
 import { Dialog } from "../Dialog";
@@ -24,7 +23,7 @@ export function SaveIssuesDialog() {
         {t("overlays.save_issues.title")}{" "}
         <HelpLink place="saving" topic={t("overlays.save_issues.help_topic")} />
       </h1>
-      <p>{t("overlays.save_issues.body", { issues: msg("counts.issue", { n: count }) })}</p>
+      <p>{t("overlays.save_issues.body", { n: count })}</p>
       <div className="notice-actions">
         <button type="button" autoFocus onClick={() => answer("review")}>
           {t("overlays.save_issues.view")}

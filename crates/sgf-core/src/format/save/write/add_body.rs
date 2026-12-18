@@ -28,13 +28,15 @@ use crate::format::save::write::shared::placement;
 use crate::format::save::write::{add_habitat, spawned_planet};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
+use crate::number;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::check_name;
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{named, named_as};
+use crate::ops::rules::{BodyWord, named, named_as, with_parts};
 use crate::ops::{
-    BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, Op, OpError, Plan, Planned,
-    Subject,
+    AddedKind, BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, Op, OpError, Plan,
+    Planned, Subject,
 };
 use crate::projections::geometry::{Body, normalised, point, reach};
 use crate::projections::name::{NameTemplate, NameVariable};
@@ -42,7 +44,6 @@ use crate::projections::name::{format, letter, literal};
 use crate::projections::read;
 use crate::session::Session;
 use crate::views::OrbitPlacement;
-use crate::{number, plural};
 
 pub(crate) fn plan_add(
     plan: &mut Plan,
@@ -156,27 +157,25 @@ pub(crate) fn plan_add(
         .iter()
         .map(|body| reach(&after, body))
         .fold(0.0, f64::max);
-    let whose = match spec.moon_of {
-        Some(parent) => format!(
-            "{} of {} in",
-            named_as("moon", &name, id),
-            named_planet(s, parent)?
-        ),
-        None => format!("{} to", named_as("planet", &name, id)),
+    let added = match spec.moon_of {
+        Some(parent) => Message::new("ops.added_moon")
+            .arg("moon", named_as(BodyWord::Moon, &name, id))
+            .arg("planet", named_planet(s, parent)?),
+        None => {
+            Message::new("ops.added_planet").arg("planet", named_as(BodyWord::Planet, &name, id))
+        }
     };
-    let description = format!(
-        "Added {whose} {} ({}, size {}) at orbit {} at {}°{}",
-        named(&s.graph, system),
-        spec.class,
-        spec.size,
-        number(at.radius),
-        number(angle),
-        with(spec),
-    );
+    let added = added
+        .arg("system", named(&s.graph, system))
+        .arg("class", &spec.class)
+        .arg("size", spec.size)
+        .arg("radius", number(at.radius))
+        .arg("angle", number(angle));
+    let description = with_parts(added, with(spec));
     let inverse = match moon_ids.is_empty() {
         true => Op::RemoveBody { body: id },
         false => Op::Batch {
-            description: format!("Undo of \"{description}\""),
+            description: Message::new("ops.undo_of").arg("edit", description.clone()),
             ops: moon_ids
                 .iter()
                 .rev()
@@ -188,9 +187,9 @@ pub(crate) fn plan_add(
     grow_past(plan, s, system, reached, description, inverse)
 }
 
-/// ", with 2 moons and 3 deposits", counting the moons' deposits too; nothing when there
-/// are neither.
-fn with(spec: &NewBody) -> String {
+/// "2 moons" and "3 deposits", counting the moons' deposits too; nothing when there are
+/// neither.
+fn with(spec: &NewBody) -> Vec<Message> {
     let deposits = spec.deposits.len()
         + spec
             .moons
@@ -199,15 +198,12 @@ fn with(spec: &NewBody) -> String {
             .sum::<usize>();
     let mut parts = Vec::new();
     if !spec.moons.is_empty() {
-        parts.push(plural(spec.moons.len(), "moon"));
+        parts.push(Message::new("counts.moon").count(spec.moons.len()));
     }
     if deposits > 0 {
-        parts.push(plural(deposits, "deposit"));
+        parts.push(Message::new("counts.deposit").count(deposits));
     }
-    match parts.is_empty() {
-        true => String::new(),
-        false => format!(", with {}", parts.join(" and ")),
-    }
+    parts
 }
 
 /// The tables an add takes its slots from.
@@ -284,12 +280,12 @@ fn check_listed_once(modifiers: &[NewModifier]) -> Result<(), OpError> {
         .filter(|m| !m.days.is_empty())
         .map(|m| m.modifier.as_str())
         .collect();
-    listed_once("a modifier", &timed, |m| (*m).to_owned())?;
+    listed_once("errors.what.modifier", &timed, |m| (*m).to_owned())?;
     let features: Vec<&str> = modifiers
         .iter()
         .filter_map(|m| m.feature.as_deref())
         .collect();
-    listed_once("a planet feature", &features, |f| (*f).to_owned())
+    listed_once("errors.what.planet_feature", &features, |f| (*f).to_owned())
 }
 
 /// What the add-system writer takes of `spec`, standing at `orbit` and `angle`. A fixed name
@@ -362,7 +358,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
     let (node, src) = planet_entity(&s.doc, planet)?;
     let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) else {
         return Err(OpError::NotAdded {
-            kind: EntityKind::Planet,
+            kind: AddedKind::Planet,
             id: planet,
         });
     };
@@ -446,17 +442,18 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
         add_habitat::untie(plan, s, system, &stored, planet, host, orbital.as_ref())?;
     }
     let name = read::name(&node, src);
-    let whose = match (moon_of, host) {
-        (Some(parent), _) => format!(
-            "{} of {}",
-            named_as("moon", &name, planet),
-            named_planet(s, parent)?
-        ),
-        (None, Some(_)) => named_as("habitat", &name, planet),
-        (None, None) => named_as("planet", &name, planet),
-    };
+    let removed =
+        match (moon_of, host) {
+            (Some(parent), _) => Message::new("ops.removed_moon")
+                .arg("moon", named_as(BodyWord::Moon, &name, planet))
+                .arg("planet", named_planet(s, parent)?),
+            (None, Some(_)) => Message::new("ops.removed_body")
+                .arg("body", named_as(BodyWord::Habitat, &name, planet)),
+            (None, None) => Message::new("ops.removed_body")
+                .arg("body", named_as(BodyWord::Planet, &name, planet)),
+        };
     Ok(Planned {
-        description: format!("Removed {whose} from {}", named(&s.graph, system)),
+        description: removed.arg("system", named(&s.graph, system)),
         inverse,
     })
 }
@@ -473,18 +470,18 @@ fn check_spec(spec: &NewBody) -> Result<(), OpError> {
     check_one(spec)?;
     if spec.naming == BodyNaming::Asteroid {
         if !spec.moons.is_empty() {
-            return Err(OpError::MoonsNotAllowed("an asteroid"));
+            return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
         }
         if spec.moon_of.is_some() {
-            return Err(OpError::AsteroidNotAllowed("a moon"));
+            return Err(OpError::AsteroidNotAllowed("errors.what.moon"));
         }
     }
     if spec.moon_of.is_some() {
         if spec.ring {
-            return Err(OpError::RingNotAllowed("a moon"));
+            return Err(OpError::RingNotAllowed("errors.what.moon"));
         }
         if !spec.moons.is_empty() {
-            return Err(OpError::MoonsNotAllowed("a moon"));
+            return Err(OpError::MoonsNotAllowed("errors.what.moon"));
         }
     }
     for moon in &spec.moons {
@@ -531,18 +528,12 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
             .iter()
             .any(|b| b.body.parent == Some(parent) && !b.moon);
     if asteroid_names::parts(&read::name(&node, src)).is_some() {
-        return Err(OpError::MoonsNotAllowed("an asteroid"));
+        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     }
     let reason = if star {
-        format!(
-            "{} is a star: a moon needs a planet to orbit",
-            named_entity(&node, src, parent)
-        )
+        Message::new("errors.reason.moon_round_star").arg("body", named_entity(&node, src, parent))
     } else if host.moon {
-        format!(
-            "{} is a moon, and a moon cannot have moons",
-            named_entity(&node, src, parent)
-        )
+        Message::new("errors.reason.moon_round_moon").arg("body", named_entity(&node, src, parent))
     } else {
         return Ok(host.body);
     };

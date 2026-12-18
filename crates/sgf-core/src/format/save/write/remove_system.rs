@@ -33,11 +33,13 @@ use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::orbital_lines::{remove_lines, renumber_lines};
 use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
-use crate::ops::rules::each_once;
-use crate::ops::rules::named;
-use crate::ops::{LaneLength, NebulaFootprint, Op, OpError, Plan, Planned, Subject, SystemHeight};
+use crate::message::MessageArg;
+use crate::message::{Message, MessageList};
+use crate::ops::rules::{each_once, named, systems, with_clauses};
+use crate::ops::{
+    AddedKind, LaneLength, NebulaFootprint, Op, OpError, Plan, Planned, Subject, SystemHeight,
+};
 use crate::overlay::Anchor;
-use crate::plural;
 use crate::projections::galaxy::lane_length;
 use crate::projections::read;
 use crate::session::Session;
@@ -103,7 +105,7 @@ pub(crate) fn check_added(s: &Session, id: u32) -> Result<(), OpError> {
         Ok(())
     } else if s.graph.systems.contains_key(&id) {
         Err(OpError::NotAdded {
-            kind: EntityKind::System,
+            kind: AddedKind::System,
             id,
         })
     } else {
@@ -423,27 +425,33 @@ pub(crate) fn return_asteroid_names_of(
     Ok(())
 }
 
-fn describe(s: &Session, removed: &BTreeSet<u32>, renumber: &BTreeMap<u32, u32>) -> String {
+fn describe(s: &Session, removed: &BTreeSet<u32>, renumber: &BTreeMap<u32, u32>) -> Message {
     let ids: Vec<u32> = removed.iter().copied().collect();
-    let what = match ids.as_slice() {
-        &[id] => named(&s.graph, id),
-        ids => {
-            let listed: Vec<String> = ids.iter().map(|id| format!("#{id}")).collect();
-            format!("{} ({})", plural(ids.len(), "system"), listed.join(", "))
-        }
+    let what: MessageArg = match ids.as_slice() {
+        &[id] => named(&s.graph, id).into(),
+        ids => Message::new("ops.systems_by_id")
+            .arg("systems", systems(ids.len()))
+            .arg(
+                "ids",
+                MessageList::comma(ids.iter().map(|id| format!("#{id}"))),
+            )
+            .into(),
     };
-    let mut text = format!(
-        "Removed {what} and {}",
-        plural(lane_count(s, removed), "lane")
-    );
-    if !renumber.is_empty() {
-        let moves: Vec<String> = renumber
-            .iter()
-            .map(|(old, new)| format!("{old} to {new}"))
-            .collect();
-        text.push_str(&format!("; renumbered {}", moves.join(", ")));
-    }
-    text
+    let removed = Message::new("ops.removed_with_lanes")
+        .arg("what", what)
+        .arg(
+            "lanes",
+            Message::new("counts.lane").count(lane_count(s, removed)),
+        );
+    let renumbered = (!renumber.is_empty()).then(|| {
+        let moves = renumber.iter().map(|(old, new)| {
+            Message::new("ops.renumbered_to")
+                .arg("old", old.to_string())
+                .arg("new", new.to_string())
+        });
+        Message::new("ops.clause.renumbered").arg("what", MessageList::comma(moves))
+    });
+    with_clauses(removed, renumbered)
 }
 
 /// How many lanes the systems `ids` list, one between two of them counted once.
@@ -555,7 +563,7 @@ fn restoring(
     Ok(match ops.len() {
         1 => ops.remove(0),
         _ => Op::Batch {
-            description: format!("Added {}", plural(removed.len(), "system")),
+            description: Message::new("ops.added").arg("what", systems(removed.len())),
             ops,
         },
     })

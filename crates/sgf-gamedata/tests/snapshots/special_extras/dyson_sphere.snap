@@ -2,7 +2,7 @@
 source: crates/sgf-gamedata/tests/special_extras.rs
 expression: report
 ---
-Added Durbatur #601 with its megastructure
+Added Durbatur #601 with 1 megastructure
 @@ line 71406
 +	601=
 +	{

@@ -7,7 +7,7 @@ use tauri::{AppHandle, Runtime};
 use super::{require, with_session};
 use crate::views::Added;
 
-const NO_AMBIENT_OBJECTS: &str = "this document takes no added ambient object";
+const NO_AMBIENT_OBJECTS: &str = "errors.app.no_ambient_objects";
 
 /// Add an ambient object of type `kind` to system `system` of the open document, at `x`, `y`
 /// about the system's main star, as one [`Op::AddAmbientObject`], whose doc says what it

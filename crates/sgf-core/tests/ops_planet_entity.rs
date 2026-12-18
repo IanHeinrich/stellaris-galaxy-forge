@@ -116,7 +116,7 @@ fn a_scripted_model_is_taken_off_and_the_flags_stay() {
     let mut session = open_4_5();
     let result = session.apply(set(6268, None)).expect("take the model off");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Took the model mammalian_01_habitat_phase_03_entity off paradisiacal habitat science #6268"
     );
     assert_eq!(model(&session, 6268), None);
@@ -161,7 +161,7 @@ fn a_model_is_refused_for_a_star_an_unknown_planet_or_no_change() {
             set(3318, Some("previously_terraformed_planet_entity")),
             "Eliathion I #3318 already has the model previously_terraformed_planet_entity",
         ),
-        (set(585, Some("")), "a planet model may not be empty"),
+        (set(585, Some("")), "empty text for: a planet model"),
     ];
     common::assert_refusals(&mut session, refusals);
     let error = session

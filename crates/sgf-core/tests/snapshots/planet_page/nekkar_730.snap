@@ -19,7 +19,12 @@ expression: value
     ]
   },
   "name_key": "STAR_NAME_1_OF_1",
-  "label": "STAR_NAME_1_OF_1",
+  "label": {
+    "key": "core.text",
+    "args": {
+      "text": "STAR_NAME_1_OF_1"
+    }
+  },
   "class": "pc_g_star",
   "size": 28,
   "entity_name": null,

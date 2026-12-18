@@ -2,8 +2,8 @@
 source: crates/sgf-core/tests/entity.rs
 expression: report(&view)
 ---
-pop_group 29 at []
-label: pop_group #29
+pop group 29 at []
+label: pop group #29
 bytes: 541 dirty: false span: 71589..72130
   can_procreate = Bool yes @9..26
   can_crossbreed = Bool yes @29..47

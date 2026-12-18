@@ -285,7 +285,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private starbaseTip({ level, owner }: StarbaseSummary): Tip {
-    const title = starbaseName(level, this.ctx.names);
+    const title = starbaseName(level, this.ctx.starbaseLevels, this.ctx.names);
     const lines = owner === null ? [] : [this.ctx.countryName(owner)];
     return { title, lines };
   }

@@ -24,8 +24,11 @@ use crate::format::save::{
     entity_at, planet_entity, planet_statement, planet_system, system_statement,
 };
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::FURNACE_ENTITY;
-use crate::ops::{BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, SavedTable, Subject};
+use crate::ops::{
+    BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, RefusedStructure, SavedTable, Subject,
+};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -77,16 +80,16 @@ pub(crate) const BODY_FLAGS: [&str; 4] = [
 /// and takes off with the Hall.
 const HALL_FLAGS: [&str; 2] = [keys::MEGASTRUCTURE, keys::HAS_GALACTIC_HALL];
 
-/// What refuses an add of megastructure type `kind`, for the reason it is given.
-pub(crate) fn refuse(kind: &str) -> impl Fn(String) -> OpError + '_ {
-    move |reason| refused(kind, MegastructureRefusal::Other(reason))
+/// What refuses an add of `kind`, for the reason it is given.
+pub(crate) fn refuse(kind: RefusedStructure) -> impl Fn(Message) -> OpError {
+    move |reason| refused(&kind, MegastructureRefusal::Other(reason))
 }
 
-/// The refusal of an add of megastructure type `kind`, for `reason`.
-pub(crate) fn refused(kind: &str, reason: MegastructureRefusal) -> OpError {
+/// The refusal of an add of `kind` for `reason`.
+pub(crate) fn refused(kind: &RefusedStructure, reason: MegastructureRefusal) -> OpError {
     OpError::MegastructureRefused {
-        kind: kind.to_owned(),
-        reason,
+        kind: kind.clone(),
+        reason: Box::new(reason),
     }
 }
 

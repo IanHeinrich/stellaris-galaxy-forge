@@ -9,7 +9,7 @@ use tauri::{AppHandle, Runtime};
 use super::{game_data, require, with_session};
 use crate::views::Added;
 
-const NO_RING_WORLDS: &str = "this document takes no added ring world";
+const NO_RING_WORLDS: &str = "errors.app.no_ring_worlds";
 
 /// Add the ring world of megastructure type `kind`, any stage of its chain, round the star of
 /// system `system`, each quadrant at its stage in `stages`, clearing the system first with
@@ -23,7 +23,7 @@ pub async fn add_ring_world<R: Runtime>(
     stages: Vec<RingStage>,
     clear: bool,
 ) -> Result<Added, SgfError> {
-    let gd = game_data(&app, "add a ring world");
+    let gd = game_data(&app, "errors.action.add_ring_world");
     with_session(app, move |mut guard| {
         let session = require(
             guard.as_mut(),
@@ -52,7 +52,7 @@ pub async fn get_ring_world_clearing<R: Runtime>(
             NO_RING_WORLDS,
         )?;
         Ok(session
-            .save("clearing a system for a ring world")?
+            .save("errors.doing.clear_for_ring_world")?
             .ring_world_clearing(system)?)
     })
     .await

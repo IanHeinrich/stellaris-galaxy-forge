@@ -53,6 +53,7 @@ const ASSEMBLY = megastructureTypeView("interstellar_assembly_ruined");
 const LGATE = megastructureTypeView("lgate_base");
 const GATEWAY = megastructureTypeView("gateway_ruined");
 const CITADEL = starbaseLevelView("starbase_level_citadel", {
+  ship_size: "starbase_citadel",
   station_entity: "starbase_citadel_section_entity",
 });
 const SEGMENT = planetClassView("pc_ringworld_habitable", false, null, {

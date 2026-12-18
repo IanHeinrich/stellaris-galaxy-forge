@@ -22,6 +22,7 @@ import {
 } from "../../../store/fixture";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { EntityView } from "./EntityView";
+import { detail } from "../../../test/builders";
 
 const PLANET = entityAddrOf("planet");
 const FLEET = entityAddrOf("fleet");
@@ -110,10 +111,18 @@ describe("a starbase", () => {
         [
           "starbase",
           entitySchema("starbase", [
-            fieldSchema("station", { label: "station", ty: "reference", reference: "ship" }),
-            fieldSchema("level", { label: "level", ty: "enum" }),
-            fieldSchema("owner", { label: "owner", ty: "reference", reference: "country" }),
-            fieldSchema("mia_from", { label: "mia_from", ty: "reference", reference: "system" }),
+            fieldSchema("station", {
+              label: detail("station"),
+              ty: "reference",
+              reference: "ship",
+            }),
+            fieldSchema("level", { label: detail("level"), ty: "enum" }),
+            fieldSchema("owner", { label: detail("owner"), ty: "reference", reference: "country" }),
+            fieldSchema("mia_from", {
+              label: detail("mia_from"),
+              ty: "reference",
+              reference: "system",
+            }),
           ]),
         ],
       ]),

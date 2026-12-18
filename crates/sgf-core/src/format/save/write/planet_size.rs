@@ -3,6 +3,7 @@
 
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::{Op, OpError, ParseAt, Plan, Planned};
 use crate::projections::read;
 use crate::session::Session;
@@ -26,16 +27,17 @@ pub(crate) fn plan_set(
     })?;
     if old == size {
         return Err(OpError::unchanged(
-            named_entity(entity, &edit.buf, id),
-            format!("is already size {old}"),
+            Message::new("errors.unchanged.planet_size")
+                .arg("body", named_entity(entity, &edit.buf, id))
+                .arg("size", old.to_string()),
         ));
     }
     edit.set_scalar(&[keys::PLANET_SIZE], size.to_string())?;
     Ok(Planned {
-        description: format!(
-            "Set the size of {} from {old} to {size}",
-            named_planet(s, id)?
-        ),
+        description: Message::new("ops.set_body_size")
+            .arg("body", named_planet(s, id)?)
+            .arg("old", old)
+            .arg("new", size),
         inverse: Op::SetBodySize {
             body: id,
             size: old,

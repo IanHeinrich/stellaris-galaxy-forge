@@ -215,7 +215,7 @@ fn a_scenario_takes_no_built_system() {
     let message = |r: Result<serde_json::Value, sgf_core::views::SgfError>| {
         let e = r.expect_err("refused");
         assert_eq!(e.kind, ErrorKind::Op);
-        e.message
+        e.message.to_string()
     };
     for (command, args) in [
         ("get_star_arrangements", json!({})),

@@ -88,7 +88,7 @@ fn add_system(id: u32, x: f64, y: f64, initializer: &str) -> Op {
 /// A marauder clan as the app adds one: a home, two raid bases and the lanes to them.
 fn clan() -> Op {
     Op::Batch {
-        description: "Added marauder clan 1".to_owned(),
+        description: sgf_core::message::Message::new("ops.added_marauder_clan").arg("clan", 1),
         ops: vec![
             add_system(4000, 100.0, 100.0, "marauder_1_1"),
             add_system(4001, 100.0, 80.0, "marauder_1_2"),
@@ -122,7 +122,8 @@ fn a_batch_that_rewrites_a_statement_it_inserted_undoes_and_redoes_byte_for_byte
     round_trip(
         GRAMMAR.open(),
         Op::Batch {
-            description: "Added and named a system".to_owned(),
+            description: sgf_core::message::Message::new("ops.added")
+                .arg("what", "and named a system"),
             ops: vec![
                 add_system(4000, 10.0, 10.0, "random_empire_init_01"),
                 Op::RenameSystem {
@@ -139,7 +140,8 @@ fn a_batch_whose_last_member_is_refused_leaves_nothing_behind() {
     let mut session = GRAMMAR.open();
     let error = session
         .apply(Op::Batch {
-            description: "Added a base to nowhere".to_owned(),
+            description: sgf_core::message::Message::new("ops.added")
+                .arg("what", "a base to nowhere"),
             ops: vec![
                 add_system(4000, 100.0, 100.0, "marauder_1_1"),
                 Op::AddLanes {
@@ -161,7 +163,7 @@ fn an_empty_batch_and_a_nested_one_are_refused() {
     let mut session = GRAMMAR.open();
     let error = session
         .apply(Op::Batch {
-            description: "Nothing".to_owned(),
+            description: sgf_core::message::Message::new("ops.added").arg("what", "nothing"),
             ops: vec![],
         })
         .expect_err("empty");
@@ -169,7 +171,7 @@ fn an_empty_batch_and_a_nested_one_are_refused() {
     assert_eq!(error.to_string(), "a batch with nothing in it");
     let error = session
         .apply(Op::Batch {
-            description: "Outer".to_owned(),
+            description: sgf_core::message::Message::new("ops.added").arg("what", "an outer batch"),
             ops: vec![clan()],
         })
         .expect_err("nested");

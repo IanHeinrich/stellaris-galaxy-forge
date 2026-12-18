@@ -17,6 +17,7 @@ use crate::format::save::{
     entity_at, entity_in, planet_statement, planet_system, system_statement,
 };
 use crate::keys;
+use crate::message::Message;
 use crate::ops::{
     Edit, Op, OpError, Plan, Planned, SavedEntity, SavedTable, Subject, restored_inverse,
 };
@@ -27,7 +28,7 @@ use crate::session::Session;
 pub(crate) fn plan_restore(
     plan: &mut Plan,
     s: &Session,
-    description: &str,
+    description: &Message,
     entities: &[SavedEntity],
 ) -> Result<Planned, OpError> {
     let mut saved = Saved::default();
@@ -55,7 +56,7 @@ pub(crate) fn plan_restore(
         plan.replace(&s.doc, subject, anchor, text.clone().into_bytes())?;
     }
     Ok(Planned {
-        description: description.to_owned(),
+        description: description.clone(),
         inverse: saved.undoing(description),
     })
 }
@@ -128,7 +129,7 @@ impl Saved {
     }
 
     /// The inverse that undoes the edit described as `description`.
-    pub(crate) fn undoing(self, description: &str) -> Op {
+    pub(crate) fn undoing(self, description: &Message) -> Op {
         restored_inverse(description, self.entities())
     }
 
@@ -139,7 +140,7 @@ impl Saved {
             .collect()
     }
 
-    pub(crate) fn inverse(self, description: String) -> Op {
+    pub(crate) fn inverse(self, description: Message) -> Op {
         Op::RestoreEntities {
             description,
             entities: self.entities(),

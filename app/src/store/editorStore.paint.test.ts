@@ -12,6 +12,9 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { SYSTEMS, editResult, node } from "./fixture";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
+import { said } from "../test/builders";
+import { described } from "../test/builders";
+import { detail } from "../test/builders";
 
 const headerEmpireCounts = mockedIpc.headerEmpireCounts;
 
@@ -56,7 +59,7 @@ describe("header empire counts", () => {
   });
 
   it("updateEmpireCounts reports a shell that refuses and sends nothing", async () => {
-    headerEmpireCounts.mockRejectedValueOnce({ kind: "op", message: "only a scenario" });
+    headerEmpireCounts.mockRejectedValueOnce({ kind: "op", message: detail("only a scenario") });
     await editor().updateEmpireCounts();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe("only a scenario");
@@ -137,7 +140,7 @@ describe("a save's wormhole pairs", () => {
   });
 
   it("renumberWormholePair applies the batch the shell builds for the pair", async () => {
-    const batch: Op = { type: "Batch", description: "Renumbered", ops: [] };
+    const batch: Op = { type: "Batch", description: said("Renumbered"), ops: [] };
     mockedIpc.renumberWormholeOp.mockResolvedValueOnce(batch);
     mockedIpc.applyOp.mockResolvedValue(editResult());
     expect(await editor().renumberWormholePair(1, 140)).toBe(true);
@@ -172,7 +175,7 @@ describe("marauder clans", () => {
     const current = () => useGalaxyStore.getState().systems;
     mockedIpc.getSystem.mockImplementation(async (id) => {
       const system = current().get(id);
-      if (!system) throw { kind: "not_found", message: `no system ${id}` };
+      if (!system) throw { kind: "not_found", message: detail(`no system ${id}`) };
       return { system, neighbours: [], nebula: null };
     });
     mockedIpc.applyOp.mockImplementation(async (op) => {
@@ -182,7 +185,7 @@ describe("marauder clans", () => {
       const answer = (member: Op) => {
         if (member.type === "AddSystem") {
           if (changed.has(member.system!) || current().has(member.system!)) {
-            throw { kind: "op", message: `system ${member.system} already exists` };
+            throw { kind: "op", message: detail(`system ${member.system} already exists`) };
           }
           write(
             node(member.system!, "", member.x, member.y, "sc_g", [], {
@@ -247,7 +250,7 @@ describe("marauder clans", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Added marauder clan 2",
+      description: described("Added marauder clan 2"),
       ops: [
         expect.objectContaining({ type: "AddSystem", system: 6, initializer: "marauder_2_1" }),
         expect.objectContaining({ type: "AddSystem", system: 7, initializer: "marauder_2_2" }),
@@ -371,7 +374,7 @@ describe("marauder clans", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Added outposts for marauder clan 1",
+      description: described("Added outposts for marauder clan 1"),
       ops: [
         expect.objectContaining({ type: "AddSystem", system: 6, initializer: "marauder_1_3" }),
         { type: "AddLanes", from: 1, to: [[6, false]] },

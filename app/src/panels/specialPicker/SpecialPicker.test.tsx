@@ -11,11 +11,13 @@ import type { PickSummary } from "../../generated/PickSummary";
 import {
   clusterMember,
   clusterPick,
+  detail,
   pickSummary as summary,
   starClassView,
 } from "../../test/builders";
 import type { SpecialLayout } from "../../generated/SpecialLayout";
 import type { SpecialPick } from "../../generated/SpecialPick";
+import { msg } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
@@ -44,7 +46,7 @@ const layout = (
 ): SpecialPick => ({
   layout: {
     key,
-    label,
+    label: detail(label),
     unique: false,
     capped: false,
     in_galaxy: 0,
@@ -90,8 +92,8 @@ const RATLINGS = clusterPick(
 const LEADER = clusterPick(
   {
     key: "legendary_leader",
-    label: "Legendary Leader",
-    phrase: "the Legendary Leader's sites",
+    label: detail("Legendary Leader"),
+    story_kept: msg("core.cluster.legendary_leader.story_kept"),
     layouts: ["paragon_1", "paragon_2", "paragon_3", "paragon_4"],
     lanes: 3,
     in_galaxy: 1,
@@ -119,7 +121,7 @@ const ROLL: ClusterRoll = {
 const TOO_CLOSE = "Too close to Ostrava: 4 away, the game needs 10";
 const REFUSED: ClusterRoll = {
   ...ROLL,
-  members: ROLL.members.map((m, i) => (i === 2 ? { ...m, refused: TOO_CLOSE } : m)),
+  members: ROLL.members.map((m, i) => (i === 2 ? { ...m, refused: detail(TOO_CLOSE) } : m)),
 };
 
 const picker = () => useSpecialPickerStore.getState();

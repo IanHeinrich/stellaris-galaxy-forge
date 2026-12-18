@@ -23,6 +23,7 @@ import { useInspectorStore } from "./inspectorStore";
 import { editResult, saveMeta } from "./fixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 const addRandomSystem = mockedIpc.addRandomSystem;
 const addSpecialSystem = mockedIpc.addSpecialSystem;
@@ -119,7 +120,7 @@ describe("adding a planet or moon to a save system", () => {
 
   it("reports a refusal and opens nothing", async () => {
     const stack = useInspectorStore.getState().stack;
-    mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: "planet 1 is a star" });
+    mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("planet 1 is a star") });
     expect(await editor().addBodyAt(0, at, 1)).toBe(false);
     expect(sessionError()).toBe("planet 1 is a star");
     expect(useInspectorStore.getState().stack).toEqual(stack);

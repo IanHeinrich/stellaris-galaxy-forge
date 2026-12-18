@@ -54,7 +54,7 @@ fn add_systems_is_one_history_entry_and_undo_and_redo_are_byte_identical() {
             systems: three_new_systems(),
         })
         .expect("add three systems");
-    assert_eq!(result.entry.description, "Added 3 systems");
+    assert_eq!(result.entry.description.to_string(), "Added 3 systems");
     assert_eq!(
         result.inverse,
         Op::RemoveSystems {

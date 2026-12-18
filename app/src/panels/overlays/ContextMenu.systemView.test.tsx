@@ -31,6 +31,7 @@ import { useLayoutStore } from "../../store/layoutStore";
 import { buttons, menuItem } from "../../test/elements";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import {
+  detail,
   megastructureSummary,
   megastructureTypeView,
   namedPlanets,
@@ -64,6 +65,7 @@ import type { ContextTarget } from "../../store/mapChromeStore";
 import { until } from "../../test/wait";
 import { flush } from "../../test/flush";
 import { t } from "../../lib/i18n";
+import { said } from "../../test/builders";
 
 bindStores();
 
@@ -122,7 +124,7 @@ describe("the system view's menus", () => {
 
   it("names a star's Delete as no kind of planet, greyed out with the core's reason", async () => {
     const refusal = "Kuma #157 is a star: only a planet or moon can be deleted";
-    vi.mocked(ipc.checkOp).mockResolvedValue(refusal);
+    vi.mocked(ipc.checkOp).mockResolvedValue(detail(refusal));
     const kuma = planetSummary({
       id: 157,
       class: "pc_g_star",
@@ -282,7 +284,7 @@ describe("a megastructure in the system view", () => {
 
   it("greys Delete out with the core's reason", async () => {
     const refusal = "megastructure 6 cannot be deleted: its bypass is a lgate";
-    vi.mocked(ipc.checkOp).mockResolvedValue(refusal);
+    vi.mocked(ipc.checkOp).mockResolvedValue(detail(refusal));
     atTheNexus();
     menu();
     await flush();
@@ -347,7 +349,11 @@ describe("the system view's empty space", () => {
       { name: "Earth", moon: false },
       { name: "Mars", moon: false },
     ];
-    vi.mocked(ipc.pasteBodiesOp).mockResolvedValue({ type: "Batch", description: "x", ops: [] });
+    vi.mocked(ipc.pasteBodiesOp).mockResolvedValue({
+      type: "Batch",
+      description: said("x"),
+      ops: [],
+    });
     vi.mocked(ipc.applyOp).mockResolvedValue(editResult());
     usePlanetMoveStore.setState({ copy: { copies, planets, from: 0 } });
     inSol(target);

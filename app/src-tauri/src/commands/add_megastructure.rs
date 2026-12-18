@@ -9,7 +9,7 @@ use tauri::{AppHandle, Runtime};
 use super::{game_data, require, with_session};
 use crate::views::{Added, AddedMegastructure};
 
-pub(super) const NO_MEGASTRUCTURES: &str = "this document takes no added megastructure";
+pub(super) const NO_MEGASTRUCTURES: &str = "errors.app.no_megastructures";
 
 /// Add a finished megastructure of type `kind` to system `system` of the open document at
 /// `place`, as `sgf_gamedata::generate::megastructure_op` builds it, changing its planet as
@@ -25,7 +25,7 @@ pub async fn add_megastructure<R: Runtime>(
     keep_planet: bool,
     moons: HostMoons,
 ) -> Result<AddedMegastructure, SgfError> {
-    let gd = game_data(&app, "add a megastructure");
+    let gd = game_data(&app, "errors.action.add_megastructure");
     with_session(app, move |mut guard| {
         let session = require(
             guard.as_mut(),

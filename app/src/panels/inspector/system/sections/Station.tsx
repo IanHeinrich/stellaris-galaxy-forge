@@ -58,7 +58,7 @@ export function StationSection({
   const opener = useOpenEntity();
   const owner = starbase.owner === null ? undefined : countries.get(starbase.owner);
   const name = templateName(starbase);
-  const level = starbaseName(starbase.level, names);
+  const level = starbaseName(starbase.level, levels, names);
   const waystation = isWaystationLevel(starbase.level);
   const network = waystation ? waystationLine(starbase.kind, system, waystations, names, t) : null;
   return (
@@ -84,7 +84,7 @@ export function StationSection({
                 <span>
                   {t("system.station.contents", {
                     modules: msg("system.station.modules", { n: starbase.modules.length }),
-                    buildings: msg("system.station.buildings", { n: starbase.buildings.length }),
+                    buildings: msg("counts.building", { n: starbase.buildings.length }),
                   })}
                 </span>
                 {starbase.max_hull > 0 && (

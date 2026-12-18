@@ -20,6 +20,10 @@ import overlays from "../../locales/en/overlays.json";
 import fields from "../../locales/en/fields.json";
 import map from "../../locales/en/map.json";
 import status from "../../locales/en/status.json";
+import core from "../../locales/en/core.json";
+import errors from "../../locales/en/errors.json";
+import ops from "../../locales/en/ops.json";
+import validation from "../../locales/en/validation.json";
 
 /**
  * Every English message by key. An area file under `locales/en` is spread in here, because a
@@ -48,6 +52,10 @@ export const ENGLISH = {
   ...fields,
   ...map,
   ...status,
+  ...core,
+  ...errors,
+  ...ops,
+  ...validation,
 };
 
 /** A key the English files hold, so a misspelt or missing key fails to compile. */

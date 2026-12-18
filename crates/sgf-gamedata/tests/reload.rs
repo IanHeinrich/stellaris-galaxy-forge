@@ -497,9 +497,9 @@ spriteTypes = {
 /// both lists are sorted before they are compared.
 fn summary(gd: &GameData) -> GameDataSummary {
     let mut summary = GameDataSummary::from(gd);
-    summary
-        .diagnostics
-        .sort_by(|a, b| (&a.kind, &a.message).cmp(&(&b.kind, &b.message)));
+    summary.diagnostics.sort_by(|a, b| {
+        (a.kind.clone(), a.message.to_string()).cmp(&(b.kind.clone(), b.message.to_string()))
+    });
     summary
 }
 

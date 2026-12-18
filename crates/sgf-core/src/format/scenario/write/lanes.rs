@@ -9,10 +9,10 @@ use crate::emit::quoted;
 use crate::format::scenario::emit::{hyperlane_stmt, prevent_hyperlane_stmt};
 use crate::format::scenario::index::LaneStmt;
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::rules::lanes as lane_rules;
-use crate::ops::rules::named;
+use crate::ops::rules::{named, systems};
 use crate::ops::{Emitted, LanePair, Op, OpError, Plan, Planned, projected_lane};
-use crate::plural;
 use crate::session::Session;
 use crate::views::DocumentKind;
 
@@ -25,11 +25,9 @@ pub(super) fn add_lane(
 ) -> Result<Planned, OpError> {
     emit_lanes(plan, s, &[LanePair { a, b, bridge }])?;
     Ok(Planned {
-        description: format!(
-            "Added lane {} <-> {}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
+        description: Message::new("ops.added_scenario_lane")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b)),
         inverse: Op::RemoveLane { a, b },
     })
 }
@@ -61,7 +59,8 @@ pub(super) fn add_lane_pairs(
     }
     emit_lanes(plan, s, pairs)?;
     Ok(Planned {
-        description: format!("Added {}", plural(pairs.len(), "lane")),
+        description: Message::new("ops.added")
+            .arg("what", Message::new("counts.lane").count(pairs.len())),
         inverse: Op::RemoveLanePairs {
             lanes: pairs.iter().map(|l| (l.a, l.b)).collect(),
         },
@@ -112,7 +111,7 @@ fn emit_lanes(plan: &mut Plan, s: &Session, pairs: &[LanePair]) -> Result<(), Op
     for lane in pairs {
         if lane.bridge {
             return Err(OpError::Unsupported {
-                op: "a bridge lane",
+                op: Message::new("errors.doing.bridge_lane"),
                 kind: DocumentKind::Scenario,
             });
         }
@@ -147,11 +146,10 @@ pub(super) fn remove_lane(
     }
     let (erased, _) = erase_lanes(plan, s, &[(a, b)])?;
     Ok(Planned {
-        description: format!(
-            "Removed lane {} <-> {} ({erased} statements)",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
+        description: Message::new("ops.removed_scenario_lane")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b))
+            .arg("statements", Message::new("counts.statement").count(erased)),
         inverse: Op::AddLane {
             a,
             b,
@@ -169,10 +167,9 @@ pub(super) fn remove_lanes(
     let pairs: Vec<(u32, u32)> = to.iter().map(|&other| (from, other)).collect();
     let (erased, restore) = erase_lanes(plan, s, &pairs)?;
     Ok(Planned {
-        description: format!(
-            "Removed {} ({erased} statements)",
-            lane_rules::lanes_from(&s.graph, from, to)
-        ),
+        description: Message::new("ops.removed_statements")
+            .arg("what", lane_rules::lanes_from(&s.graph, from, to))
+            .arg("statements", Message::new("counts.statement").count(erased)),
         inverse: Op::AddLanes {
             from,
             to: restore
@@ -191,10 +188,9 @@ pub(super) fn remove_lane_pairs(
 ) -> Result<Planned, OpError> {
     let (erased, restore) = erase_lanes(plan, s, pairs)?;
     Ok(Planned {
-        description: format!(
-            "Removed {} ({erased} statements)",
-            plural(pairs.len(), "lane")
-        ),
+        description: Message::new("ops.removed_statements")
+            .arg("what", Message::new("counts.lane").count(pairs.len()))
+            .arg("statements", Message::new("counts.statement").count(erased)),
         inverse: Op::AddLanePairs { lanes: restore },
     })
 }
@@ -203,11 +199,10 @@ pub(super) fn isolate_one(plan: &mut Plan, s: &Session, id: u32) -> Result<Plann
     let cut = lane_rules::decide_isolate(&s.graph, &[id])?;
     let (erased, _) = erase_lanes(plan, s, &ends(&cut))?;
     Ok(Planned {
-        description: format!(
-            "Isolated {}: removed {} ({erased} statements)",
-            named(&s.graph, id),
-            plural(cut.len(), "lane")
-        ),
+        description: Message::new("ops.isolated_scenario_system")
+            .arg("system", named(&s.graph, id))
+            .arg("lanes", Message::new("counts.lane").count(cut.len()))
+            .arg("statements", Message::new("counts.statement").count(erased)),
         inverse: Op::AddLanes {
             from: id,
             to: cut
@@ -232,11 +227,10 @@ pub(super) fn isolate_many(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<
         })
         .collect();
     Ok(Planned {
-        description: format!(
-            "Isolated {}; removed {} ({erased} statements)",
-            plural(ids.len(), "system"),
-            plural(restore.len(), "lane")
-        ),
+        description: Message::new("ops.isolated_scenario_systems")
+            .arg("systems", systems(ids.len()))
+            .arg("lanes", Message::new("counts.lane").count(restore.len()))
+            .arg("statements", Message::new("counts.statement").count(erased)),
         inverse: Op::AddLanePairs { lanes: restore },
     })
 }
@@ -304,11 +298,9 @@ pub(super) fn prevent_lane(
         ),
     );
     Ok(Planned {
-        description: format!(
-            "Prevented lane {} <-> {}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
+        description: Message::new("ops.prevented_lane")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b)),
         inverse: Op::AllowLane { a, b },
     })
 }
@@ -329,12 +321,13 @@ pub(super) fn unprevent_lane(
         erase(plan, &s.doc, stmt)?;
     }
     Ok(Planned {
-        description: format!(
-            "Unprevented lane {} <-> {} ({} statements)",
-            named(&s.graph, a),
-            named(&s.graph, b),
-            statements.len()
-        ),
+        description: Message::new("ops.unprevented_lane")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b))
+            .arg(
+                "statements",
+                Message::new("counts.statement").count(statements.len()),
+            ),
         inverse: Op::PreventLane { a, b },
     })
 }

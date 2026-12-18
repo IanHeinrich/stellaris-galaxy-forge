@@ -7,6 +7,7 @@ import { openFixtureSave } from "./editorFixture";
 import { editResult } from "./fixture";
 import { usePlanetMoveStore } from "./planetMoveStore";
 import { useSceneStore } from "./sceneStore";
+import { said } from "../test/builders";
 
 export const SOL = 0;
 export const CENTAURI = 1;
@@ -37,7 +38,7 @@ export function targets(
 
 export const MOVE: Op = {
   type: "Batch",
-  description: "Moved 2 planets to Alpha Centauri",
+  description: said("Moved 2 planets to Alpha Centauri"),
   ops: [
     { type: "MoveBodyToSystem", body: EARTH, to: CENTAURI },
     { type: "MoveBodyToSystem", body: MARS, to: CENTAURI },

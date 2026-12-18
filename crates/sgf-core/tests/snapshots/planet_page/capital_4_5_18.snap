@@ -10,7 +10,12 @@ expression: value
     "variables": []
   },
   "name_key": "SPEC_Nagyari_planet",
-  "label": "SPEC_Nagyari_planet",
+  "label": {
+    "key": "core.text",
+    "args": {
+      "text": "SPEC_Nagyari_planet"
+    }
+  },
   "class": "pc_alpine",
   "size": 21,
   "entity_name": null,

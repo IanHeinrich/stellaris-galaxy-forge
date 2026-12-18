@@ -3,6 +3,7 @@ import type { LeftOut } from "../generated/LeftOut";
 import type { SystemNode } from "../generated/SystemNode";
 import { pickSummary, systemNode } from "../test/builders";
 import { addedAmong, deleteAddedLabel, pickCard } from "./addSystem";
+import { msg } from "./i18n";
 
 describe("the Delete added systems entry", () => {
   const systems = new Map<number, SystemNode>(
@@ -111,7 +112,7 @@ describe("a special layout's card", () => {
       { key: "sc_g", name: "Class G Star" },
     ];
     const card = pickCard(pickSummary({ star_classes: stars, story_kept_by_existing: true }), {
-      phrase: "the Junk Ratlings",
+      storyKept: msg("core.cluster.junk_ratlings.story_kept"),
     });
     expect(line(card, "Stars")).toBe("Pulsar, Class M Star, Class K Star and Class G Star");
     expect(card.storyKept).toBe(

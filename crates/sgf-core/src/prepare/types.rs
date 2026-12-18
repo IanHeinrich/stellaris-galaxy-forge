@@ -5,6 +5,7 @@ use ts_rs::TS;
 
 use crate::format::scenario::ScenarioProfile;
 use crate::format::scenario::fe_zone::FeZone;
+use crate::message::{Message, MessageList};
 use crate::ops::Op;
 use crate::rng::unit;
 
@@ -159,36 +160,56 @@ pub struct WeightedLayout {
 /// instead; the others keep a short message naming what was wrong.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum PrepareError {
-    #[error("{} offers no {}", .row.as_str(), .choice.as_str())]
     Unoffered {
         row: PrepareRow,
         choice: PrepareChoice,
     },
-    #[error("{} is chosen twice", .0.as_str())]
     RowTwice(PrepareRow),
-    #[error("no plain layout to draw a plain system from")]
     NoPlainLayouts,
-    #[error("Only a Paint a Galaxy map has a UNE seat.")]
     UneSeatOnPlain,
-    #[error("System #{0} already holds the Sol seat. Keep Sol, or take that seat off first.")]
     SolSeatTaken(u32),
-    #[error("A UNE seat goes on one Sol, and this map has {}: {}.", .0.len(), ids(.0))]
     SeveralSols(Vec<u32>),
-    #[error(
-        "This map has no seats, so there are none to draw again. Add a seat, or keep Empire seats."
-    )]
     NoSeatsToDraw,
-    #[error(
-        "Only {fit} of the {wanted} seats fit on the systems left free, even close together. Let the game decide more rows, or keep Empire seats."
-    )]
-    SeatsDoNotFit { wanted: usize, fit: usize },
-    #[error("Only a Paint a Galaxy map has fallen empire zones.")]
+    SeatsDoNotFit {
+        wanted: usize,
+        fit: usize,
+    },
     RandomZonesOnPlain,
 }
 
-fn ids(systems: &[u32]) -> String {
-    let ids: Vec<String> = systems.iter().map(|id| format!("#{id}")).collect();
-    ids.join(", ")
+impl PrepareError {
+    /// The refusal as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Unoffered { row, choice } => Message::new("errors.prepare.unoffered")
+                .arg("row", row.label())
+                .arg("choice", choice.label()),
+            Self::RowTwice(row) => Message::new("errors.prepare.row_twice").arg("row", row.label()),
+            Self::NoPlainLayouts => Message::new("errors.prepare.no_plain_layouts"),
+            Self::UneSeatOnPlain => Message::new("errors.prepare.une_seat_on_plain"),
+            Self::SolSeatTaken(system) => {
+                Message::new("errors.prepare.sol_seat_taken").arg("system", system.to_string())
+            }
+            Self::SeveralSols(systems) => Message::new("errors.prepare.several_sols")
+                .count(systems.len())
+                .arg("systems", ids(systems)),
+            Self::NoSeatsToDraw => Message::new("errors.prepare.no_seats_to_draw"),
+            Self::SeatsDoNotFit { wanted, fit } => Message::new("errors.prepare.seats_do_not_fit")
+                .count(*fit)
+                .arg("wanted", *wanted),
+            Self::RandomZonesOnPlain => Message::new("errors.prepare.random_zones_on_plain"),
+        }
+    }
+}
+
+impl std::fmt::Display for PrepareError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
+}
+
+fn ids(systems: &[u32]) -> MessageList {
+    MessageList::comma(systems.iter().map(|id| format!("#{id}")))
 }
 
 /// What New random seats and New random zones draw from the seed of `options`.
@@ -224,6 +245,26 @@ pub struct Preview {
 }
 
 impl PrepareRow {
+    /// The row's name on the Prepare page.
+    pub fn label(self) -> Message {
+        Message::new(match self {
+            Self::EmpireSeats => "prepare.empire_seats.label",
+            Self::HomeStarts => "prepare.home_starts.label",
+            Self::Sol => "prepare.sol.label",
+            Self::HomeNeighbours => "prepare.home_neighbours.label",
+            Self::OriginAndEvent => "prepare.origin_and_event.label",
+            Self::FallenEmpires => "prepare.fallen_empires.label",
+            Self::MarauderClans => "prepare.marauder_clans.label",
+            Self::Guardians => "prepare.guardians.label",
+            Self::Enclaves => "prepare.enclaves.label",
+            Self::Primitives => "prepare.primitives.label",
+            Self::SpecialSystems => "prepare.special_systems.label",
+            Self::OrdinarySystems => "prepare.ordinary_systems.label",
+            Self::WormholePairs => "prepare.wormhole_pairs.label",
+            Self::SystemNames => "prepare.system_names.label",
+        })
+    }
+
     pub const ALL: [Self; 14] = [
         Self::EmpireSeats,
         Self::HomeStarts,
@@ -291,6 +332,22 @@ impl PrepareRow {
 }
 
 impl PrepareChoice {
+    /// The choice's name on the Prepare page, where the row gives it none of its own.
+    pub fn label(self) -> Message {
+        Message::new(match self {
+            Self::Keep => "prepare.choice.keep",
+            Self::GenericStart => "prepare.choice.generic_start",
+            Self::Plain => "prepare.choice.plain",
+            Self::GameDecides => "prepare.choice.game_decides",
+            Self::None => "prepare.choice.none",
+            Self::GameNames => "prepare.choice.game_names",
+            Self::PreFtlEarth => "prepare.choice.pre_ftl_earth",
+            Self::UneSeat => "prepare.choice.une_seat",
+            Self::RandomSeats => "prepare.choice.random_seats",
+            Self::RandomZones => "prepare.choice.random_zones",
+        })
+    }
+
     pub const ALL: [Self; 10] = [
         Self::Keep,
         Self::GenericStart,

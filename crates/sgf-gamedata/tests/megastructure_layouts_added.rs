@@ -188,15 +188,18 @@ fn the_ring_world_is_added_with_each_quadrant_at_its_stage() {
         unowned.star_flags.is_empty(),
         "the base game's chain flags no star"
     );
-    for (key, stages) in [
-        ("ring_world_2_intermediate", &[Finished; 3][..]),
-        ("habitat_central_complex", &[Finished][..]),
+    for (key, stages, quadrants) in [
+        (
+            "ring_world_2_intermediate",
+            &[Finished; 3][..],
+            "3 quadrants",
+        ),
+        ("habitat_central_complex", &[Finished][..], "1 quadrant"),
     ] {
         assert_eq!(
-            added::ring_world(gd, key, stages, None, &[]),
+            added::ring_world(gd, key, stages, None, &[]).map_err(|e| e.to_string()),
             Err(format!(
-                "no stage of its chain lays out a ring world of {} quadrants",
-                stages.len()
+                "no stage of its chain lays out a ring world of {quadrants}"
             )),
             "{key}"
         );
@@ -313,7 +316,7 @@ neg_ring_3 = {
     )
     .expect_err("a model behind a country flag");
     assert!(
-        refused.starts_with("the model of its pc_mod_segment hangs on what Galaxy Forge cannot follow: mod_ring_3: a branch behind has_country_flag"),
+        refused.to_string().starts_with("the model of its pc_mod_segment hangs on what Galaxy Forge cannot follow: mod_ring_3: a branch behind has_country_flag"),
         "{refused}"
     );
     let negative = added::ring_world(&gd, "neg_ring_2", &[Finished, Finished], None, &[])
@@ -576,11 +579,12 @@ fz_built = {
         ]
     );
     assert_eq!(
-        added::ring_world(&gd, "fy_frame", &[Finished, Ruined], None, &[]),
+        added::ring_world(&gd, "fy_frame", &[Finished, Ruined], None, &[])
+            .map_err(|e| e.to_string()),
         Err("its chain has no ruined type to stand in place of its fy_section row".to_owned())
     );
     assert_eq!(
-        added::ring_world(&gd, "fxring_0", &[Damaged, Frame], None, &[]),
+        added::ring_world(&gd, "fxring_0", &[Damaged, Frame], None, &[]).map_err(|e| e.to_string()),
         Err(
             "the game's set_ruined_megastructure leaves its fxring_section row as it is".to_owned()
         )

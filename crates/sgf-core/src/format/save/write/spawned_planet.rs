@@ -18,19 +18,18 @@ use crate::format::save::write::planet_entry::{
 use crate::format::save::write::shared::{placement, write_slot};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::{check_flags, check_timed, listed_once};
-use crate::ops::rules::{Form, check_text, named, named_as};
+use crate::ops::rules::{BodyWord, Form, check_text, named, named_as};
 use crate::ops::{
-    Emitted, MegastructureRefusal, NewPlanet, Op, OpError, Plan, Planned, TimedModifier,
+    Emitted, MegastructureRefusal, NewPlanet, Op, OpError, Plan, Planned, RefusedStructure,
+    TimedModifier,
 };
 use crate::projections::geometry::{Body, normalised, point, reach};
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
-
-/// What a refusal calls the planet [`Op::AddSpawnedPlanet`] writes back.
-const PLANET: &str = "planet";
 
 pub(crate) fn plan_add(
     plan: &mut Plan,
@@ -42,16 +41,14 @@ pub(crate) fn plan_add(
     let (node, src) = planet_entity(&s.doc, body)?;
     let system = planet_system(&node, src, body)?;
     let stored = frame(s, system)?;
-    let round = host(s, &stored, system, body, PLANET)?;
+    let round = host(s, &stored, system, body, &RefusedStructure::Planet)?;
     let name = NameTemplate::plain(&planet.name);
     let spawned = Spawned::round(round, planet, &name, normalised(planet.at.angle));
     let (id, reached) = add_round(plan, s, system, &stored, &spawned, &today(&s.doc)?)?;
-    let description = format!(
-        "Added {} round {} in {}",
-        named_as(PLANET, &name, id),
-        named_planet(s, body)?,
-        named(&s.graph, system)
-    );
+    let description = Message::new("ops.added_planet_round")
+        .arg("planet", named_as(BodyWord::Planet, &name, id))
+        .arg("body", named_planet(s, body)?)
+        .arg("system", named(&s.graph, system));
     grow_past(
         plan,
         s,
@@ -93,14 +90,14 @@ pub(crate) fn read_back(
 
 /// Refuse a planet whose values cannot be written, its name key in the form `name`.
 pub(crate) fn check(planet: &NewPlanet, name: Form) -> Result<(), OpError> {
-    check_text("a planet class", &planet.class, Form::Bare)?;
+    check_text("errors.what.planet_class", &planet.class, Form::Bare)?;
     if planet.size == 0 {
         return Err(OpError::ZeroPlanetSize);
     }
     check_placement(planet.at.radius, planet.at.angle)?;
-    check_text("a name key", &planet.name, name)?;
+    check_text("errors.what.name_key", &planet.name, name)?;
     if let Some(model) = &planet.model {
-        check_text("a model", model, Form::Bare)?;
+        check_text("errors.what.model", model, Form::Bare)?;
     }
     planet.modifiers.iter().try_for_each(check_timed)?;
     let names: Vec<&str> = planet
@@ -108,8 +105,8 @@ pub(crate) fn check(planet: &NewPlanet, name: Form) -> Result<(), OpError> {
         .iter()
         .map(|m| m.modifier.as_str())
         .collect();
-    listed_once("a modifier", &names, |name| (*name).to_owned())?;
-    check_flags("a planet flag", &planet.flags)
+    listed_once("errors.what.modifier", &names, |name| (*name).to_owned())?;
+    check_flags("errors.what.planet_flag", &planet.flags)
 }
 
 /// Body `body` of `system`, whose bodies are `stored`, for a planet that structure `kind`
@@ -119,7 +116,7 @@ pub(crate) fn host<'a>(
     stored: &'a [Stored],
     system: u32,
     body: u32,
-    kind: &str,
+    kind: &RefusedStructure,
 ) -> Result<&'a Stored, OpError> {
     let host = stored
         .iter()

@@ -24,7 +24,7 @@ pub async fn delete_megastructure<R: Runtime>(
         let session = guard.as_mut().ok_or_else(SgfError::no_session)?;
         let dismantle = gd.as_ref().and_then(|gd| {
             let kind = session
-                .save("reading a megastructure's type")
+                .save("errors.doing.read_megastructure_type")
                 .ok()?
                 .megastructure_kind(megastructure)?;
             let dismantle = gd.megastructures.get(&kind)?.dismantle.clone();

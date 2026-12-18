@@ -7,6 +7,7 @@ use crate::format::save::country_statement;
 use crate::format::save::event_targets::{self, EventTarget};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, named_country};
 use crate::ops::{Emitted, EventTargetOf, Op, OpError, Plan, Planned, Subject};
 use crate::session::Session;
@@ -17,18 +18,19 @@ pub(crate) fn plan_add(
     name: &str,
     target: EventTargetOf,
 ) -> Result<Planned, OpError> {
-    check_text("an event target name", name, Form::Bare)?;
+    check_text("errors.what.event_target_name", name, Form::Bare)?;
     if event_targets::find(&s.doc, name).is_some() {
-        return Err(OpError::Unchanged {
-            what: format!("event target {name}"),
-            state: "is already saved".to_owned(),
-        });
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.event_target_saved").arg("name", name),
+        ));
     }
     let shown = target_named(s, target)?;
     let (at, indent) = event_targets::insert_at(&s.doc);
     plan.emit(Emitted::Record, at, target_block(&indent, name, target));
     Ok(Planned {
-        description: format!("Added event target {name} for {shown}"),
+        description: Message::new("ops.added_event_target")
+            .arg("name", name)
+            .arg("target", shown),
         inverse: Op::RemoveEventTarget {
             name: name.to_owned(),
         },
@@ -39,11 +41,9 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, name: &str) -> Result<Pl
     let (anchor, EventTarget { target, .. }) = event_targets::find(&s.doc, name)
         .ok_or_else(|| OpError::UnknownEventTarget(name.to_owned()))?;
     if !anchor.is_inserted() {
-        return Err(OpError::Unchanged {
-            what: format!("event target {name}"),
-            state: "was in the file when it was opened, and only an added one can be removed"
-                .to_owned(),
-        });
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.event_target_not_added").arg("name", name),
+        ));
     }
     let subject = Subject::Record(anchor);
     let target = target.ok_or_else(|| {
@@ -51,7 +51,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, name: &str) -> Result<Pl
     })?;
     plan.erase(&s.doc, subject, anchor)?;
     Ok(Planned {
-        description: format!("Removed event target {name}"),
+        description: Message::new("ops.removed_event_target").arg("name", name),
         inverse: Op::AddEventTarget {
             name: name.to_owned(),
             target,
@@ -60,7 +60,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, name: &str) -> Result<Pl
 }
 
 /// What a description calls what `target` names, refused when the save does not hold it.
-pub(crate) fn target_named(s: &Session, target: EventTargetOf) -> Result<String, OpError> {
+pub(crate) fn target_named(s: &Session, target: EventTargetOf) -> Result<Message, OpError> {
     match target {
         EventTargetOf::Body { body } => named_planet(s, body),
         EventTargetOf::System { system } => match s.graph.systems.contains_key(&system) {

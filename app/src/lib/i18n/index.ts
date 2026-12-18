@@ -1,10 +1,11 @@
 import { ENGLISH_TAG, type Catalogue } from "./catalogue";
 import { ENGLISH, type MessageKey } from "./english";
-import { formatMessage, type Message, type MessageArgs, type MessageRef } from "./format";
+import { formatMessage, unfilled } from "./format";
+import type { Message, MessageArgs, MessageRef } from "./format";
 import { PSEUDO, pseudoMessage } from "./pseudo";
 
 export type { MessageKey } from "./english";
-export type { Message, MessageArg, MessageArgs, MessageRef, PluralMessage } from "./format";
+export type { Message, MessageArg, MessageArgs, MessageList, MessageRef } from "./format";
 
 const english: Readonly<Record<string, Message>> = ENGLISH;
 
@@ -27,13 +28,25 @@ function lookup(key: string): Message | undefined {
   return shown.catalogue?.get(key) ?? source;
 }
 
+/** The messages whose braces the player reads, rather than an argument in their place. */
+const SHOWS_BRACES: readonly string[] = ["edits.editor.args_hint"];
+
+/** Formats `key` in the language shown. In a test, a placeholder with no argument is an error. */
+function format(key: string, args: MessageArgs | undefined): string {
+  if (import.meta.env.MODE === "test" && !SHOWS_BRACES.includes(key)) {
+    const missing = unfilled(lookup, key, args);
+    if (missing.length > 0) throw new Error(`No argument for ${missing.join(", ")}`);
+  }
+  return formatMessage(lookup, key, args, formatLocale());
+}
+
 /**
  * The message `key` names in the language shown, with `args` inserted: `{name}` takes
  * `args.name`, a plural message picks its form on `args.n`. Usable anywhere; a component reads it
  * through `useT` so a change of language draws it again.
  */
 export function t(key: MessageKey, args?: MessageArgs): string {
-  return formatMessage(lookup, key, args, formatLocale());
+  return format(key, args);
 }
 
 /**
@@ -47,6 +60,12 @@ export function wordingText(wording: Wording): string {
   return "label" in wording ? t(wording.label) : wording.text;
 }
 
+/** Whether the message `key` names is a whole sentence, which its English says with a full stop. */
+export function isSentence(key: string): boolean {
+  const source = english[key];
+  return typeof source === "object" ? source.other.endsWith(".") : source?.endsWith(".") === true;
+}
+
 /** A message to insert as another's argument, or to format later with `messageText`. */
 export function msg(key: MessageKey, args?: MessageArgs): MessageRef {
   return args === undefined ? { key } : { key, args };
@@ -54,7 +73,7 @@ export function msg(key: MessageKey, args?: MessageArgs): MessageRef {
 
 /** A message sent as `{ key, args }`, as Rust sends one, in the language shown. */
 export function messageText(message: MessageRef): string {
-  return formatMessage(lookup, message.key, message.args, formatLocale());
+  return format(message.key, message.args);
 }
 
 /** The locale numbers, plurals and lists follow: the one whose text shows, English for the pseudo one. */

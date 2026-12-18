@@ -7,6 +7,7 @@ import { SYSTEM_SCRIPTS, TERRITORY } from "./fixture";
 import { useScriptsStore } from "./scriptsStore";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 const getSystemScripts = vi.mocked(ipc.getSystemScripts);
 
@@ -51,7 +52,10 @@ describe("scriptsStore", () => {
   });
 
   it("keeps the message a failed reading gave and does not ask again on its own", async () => {
-    getSystemScripts.mockRejectedValue({ kind: "game_data", message: "no game data is loaded" });
+    getSystemScripts.mockRejectedValue({
+      kind: "game_data",
+      message: detail("no game data is loaded"),
+    });
     useScriptsStore.getState().request(1);
 
     await until(() =>

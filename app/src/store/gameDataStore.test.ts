@@ -29,6 +29,7 @@ import { clearTextures } from "../lib/visual/textures";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -86,7 +87,7 @@ describe("load", () => {
   it("a rejection sets the error state and keeps the message", async () => {
     mockedIpc.loadGameData.mockRejectedValueOnce({
       kind: "no_install",
-      message: "no Stellaris install found; searched C:/Steam, D:/Steam",
+      message: detail("no Stellaris install found; searched C:/Steam, D:/Steam"),
     });
     await useGameDataStore.getState().load();
     const state = useGameDataStore.getState();
@@ -116,7 +117,7 @@ describe("load", () => {
   });
 
   it("a failed load does not remember the path", async () => {
-    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: "nope" });
+    mockedIpc.loadGameData.mockRejectedValueOnce({ kind: "no_install", message: detail("nope") });
     await useGameDataStore.getState().load("D:/Nowhere");
     expect(listeners.storage.has("sgf.installPath")).toBe(false);
   });
@@ -205,7 +206,10 @@ describe("resolveNames", () => {
 
   it("asks again for a batch the backend refused", async () => {
     await useGameDataStore.getState().load();
-    mockedIpc.resolveNames.mockRejectedValueOnce({ kind: "ipc", message: "the bridge is gone" });
+    mockedIpc.resolveNames.mockRejectedValueOnce({
+      kind: "ipc",
+      message: detail("the bridge is gone"),
+    });
     await useGameDataStore.getState().resolveNames([country(3001)]);
     expect(useGameDataStore.getState().error).toBe("the bridge is gone");
 
@@ -289,7 +293,7 @@ describe("names the game data no longer wants", () => {
     const fetching = useGameDataStore.getState().fetchNames(["NAME_Sol"]);
 
     await useGameDataStore.getState().unload();
-    refuse({ kind: "no_game_data", message: "not loaded" });
+    refuse({ kind: "no_game_data", message: detail("not loaded") });
     await fetching;
 
     expect(useGameDataStore.getState().error).toBeNull();
@@ -449,7 +453,7 @@ describe("save hooks", () => {
     await p;
     expect(settled).toBe(true);
 
-    mockedIpc.getScenarioOwners.mockRejectedValueOnce({ kind: "ipc", message: "boom" });
+    mockedIpc.getScenarioOwners.mockRejectedValueOnce({ kind: "ipc", message: detail("boom") });
     await expect(useGameDataStore.getState().onDocumentOpened()).resolves.toBeUndefined();
   });
 

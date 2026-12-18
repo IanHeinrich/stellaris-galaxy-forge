@@ -7,20 +7,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::as_u32;
 use crate::export::policy::{
     Category, builds_gateway, builds_lgate, classify, is_generic_home, is_random_empire_start,
 };
 use crate::export::{Draft, ScenarioProfile, SourceResolver};
 use crate::format::scenario::fe_zone::FeKind;
+use crate::message::{Message, MessageList};
 use crate::projections::galaxy::{BypassLink, GalaxyGraph, PaintSpawnKind};
 use crate::validate::{Issue, IssueCode, Severity};
-use crate::{as_u32, plural};
 
 const DEFAULT_COUNTRY: &str = "default";
 
 /// What a plain export wrote and what it left behind, for the file's comment lines,
 /// the CLI's summary and the app's warnings.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ExportReport {
     /// Systems written with a spawn weight: every [`Category::Home`].
@@ -32,7 +33,7 @@ pub struct ExportReport {
     /// when nothing was dropped.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub dropped_summary: Option<String>,
+    pub dropped_summary: Option<Message>,
     /// Ascending by category; a category with no systems is left out.
     pub by_category: Vec<CategoryCount>,
     /// Sorted by source.
@@ -139,13 +140,11 @@ impl ExportReport {
             .parts()
             .into_iter()
             .map(|(count, noun)| {
-                let verb = if count == 1 { "was" } else { "were" };
                 Issue::new(
                     IssueCode::ExportDropped,
-                    format!(
-                        "{} {verb} not carried into the scenario",
-                        plural(count, noun)
-                    ),
+                    Message::new("validation.export_dropped")
+                        .count(count)
+                        .arg("what", noun.count(count)),
                     Vec::new(),
                 )
             })
@@ -155,21 +154,20 @@ impl ExportReport {
                 Issue::at(
                     Severity::Info,
                     IssueCode::HomeInitializer,
-                    format!(
-                        "system {} is an empire seat on {}, and the export gave it {}",
-                        home.system,
-                        home.initializer,
-                        profile.seat_start()
-                    ),
+                    Message::new(match profile {
+                        ScenarioProfile::Plain => "validation.home_replaced_plain",
+                        ScenarioProfile::PaintAGalaxy => "validation.home_replaced_generic",
+                    })
+                    .arg("system", home.system.to_string())
+                    .arg("initializer", &home.initializer),
                     vec![home.system],
                 )
             } else {
                 Issue::new(
                     IssueCode::HomeInitializer,
-                    format!(
-                        "system {} is an empire seat on {}, not a generic home initializer",
-                        home.system, home.initializer
-                    ),
+                    Message::new("validation.home_initializer")
+                        .arg("system", home.system.to_string())
+                        .arg("initializer", &home.initializer),
                     vec![home.system],
                 )
             }
@@ -192,10 +190,11 @@ impl ExportReport {
             .omitted
             .iter()
             .map(|count| {
-                plural(
-                    count.systems as usize,
-                    &format!("{} system", count.category.label()),
-                )
+                let systems = match count.systems {
+                    1 => "system",
+                    _ => "systems",
+                };
+                format!("{} {} {systems}", count.systems, count.category.label())
             })
             .collect();
         (!parts.is_empty()).then(|| parts.join(", "))
@@ -215,25 +214,23 @@ impl ExportReport {
 
 impl DroppedBypasses {
     /// `3 wormhole pairs, 8 gateways, 1 L-Gate`, or `None` when nothing was dropped.
-    pub fn summary(&self) -> Option<String> {
-        let parts: Vec<String> = self
-            .parts()
-            .into_iter()
-            .map(|(count, noun)| plural(count, noun))
-            .collect();
-        (!parts.is_empty()).then(|| parts.join(", "))
+    pub fn summary(&self) -> Option<Message> {
+        let parts = self.parts().into_iter();
+        Message::listed(MessageList::comma(
+            parts.map(|(count, noun)| noun.count(count)),
+        ))
     }
 
-    /// The non-zero kinds, each with its noun.
-    fn parts(&self) -> Vec<(usize, &'static str)> {
+    /// The non-zero kinds, each with the message that counts it.
+    fn parts(&self) -> Vec<(usize, Message)> {
         [
-            (self.wormhole_pairs, "wormhole pair"),
-            (self.gateways, "gateway"),
-            (self.lgates, "L-Gate"),
+            (self.wormhole_pairs, "counts.wormhole_pair"),
+            (self.gateways, "counts.gateway"),
+            (self.lgates, "counts.l_gate"),
         ]
         .into_iter()
         .filter(|(count, _)| *count > 0)
-        .map(|(count, noun)| (count as usize, noun))
+        .map(|(count, noun)| (count as usize, Message::new(noun)))
         .collect()
     }
 }

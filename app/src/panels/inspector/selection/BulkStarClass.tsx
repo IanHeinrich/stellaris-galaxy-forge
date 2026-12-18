@@ -71,7 +71,7 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
           label={t("selection.star_class.label")}
           disabledReason={
             tooMany
-              ? t("selection.star_class.limit", { max: String(STAR_CLASS_COUNT_MAX) })
+              ? t("selection.star_class.limit", { n: STAR_CLASS_COUNT_MAX })
               : t(STARS_NEED_GAME_DATA)
           }
           current={{ key: "", label }}

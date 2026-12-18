@@ -68,7 +68,7 @@ fn a_planet_added_to_an_owned_system() {
     let id = added(&result);
     assert_eq!(id, ADDED_BODY, "the lowest dead slot, one generation on");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!(
             "Added planet Alari system I #{id} to Alari system #169 (pc_desert, size 12) at orbit 240 at 200°, \
              with 2 deposits; set the inner radius of Alari system #169 from 215 to 270"
@@ -89,7 +89,7 @@ fn a_planet_added_to_an_unowned_system_takes_the_next_numeral() {
     let result = snapshot_step(&mut session, "planet_added_to_unowned_408", meissa_v());
     let id = added(&result);
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         format!(
             "Added planet Meissa V #{id} to Meissa #408 (pc_barren, size 10) at orbit 45 at 300°, \
              with 1 deposit"
@@ -115,7 +115,7 @@ fn moons_added_to_a_planet_are_lettered_in_turn() {
     );
     let a = added(&first);
     assert_eq!(
-        first.entry.description,
+        first.entry.description.to_string(),
         format!(
             "Added moon Meissa IV a #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
         )
@@ -256,7 +256,7 @@ fn adds_and_removals_are_refused() {
         ),
         (
             add(408, body("", 10), 50.0, 0.0),
-            "a planet class may not be empty",
+            "empty text for: a planet class",
         ),
         (
             add(

@@ -15,6 +15,7 @@ use crate::format::save::write::megastructure_links::{
 };
 use crate::format::save::write::restore::{Gone, Saved, tombstoned};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{
     BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Planned, SavedTable,
@@ -25,8 +26,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// Why a ring world's row is not deleted alone.
-pub(crate) const RING_ROW: &str =
-    "it is part of a ring world, so delete the whole ring world instead";
+pub(crate) const RING_ROW: &str = "errors.reason.ring_row_goes_whole";
 
 pub(crate) fn plan_delete(
     plan: &mut Plan,
@@ -46,23 +46,23 @@ pub(crate) fn plan_delete(
         table: SavedTable::Megastructure,
         id,
     })?;
-    let refuse = |reason: String| OpError::MegastructureKept {
+    let refuse = |reason: Message| OpError::MegastructureKept {
         megastructure: id,
         edit: MegastructureEdit::Delete,
         reason,
     };
     if s.ring_world_types().is_ring_row(&tied.kind) {
-        return Err(refuse(RING_ROW.to_owned()));
+        return Err(refuse(Message::new(RING_ROW)));
     }
     let system = tied
         .system
-        .ok_or_else(|| refuse("it isn't in any system".to_owned()))?;
+        .ok_or_else(|| refuse(Message::new("errors.reason.in_no_system")))?;
     let bypass = live_bypass(doc, &tied)?;
     if bypass
         .as_ref()
         .is_some_and(|(_, kind)| !DELETED_BYPASS_KINDS.contains(&kind.as_str()))
     {
-        return Err(refuse("deleting it hasn't been tested in game".to_owned()));
+        return Err(refuse(Message::new("errors.reason.delete_untested")));
     }
     let bypass = bypass.map(|(bypass, _)| bypass);
 
@@ -83,17 +83,23 @@ pub(crate) fn plan_delete(
         None => TakenBack::default(),
     };
 
-    let with_bypass = bypass
-        .map(|bypass| format!(", and its bypass #{bypass}"))
-        .unwrap_or_default();
+    let deleted = Message::new("ops.deleted_megastructure")
+        .arg("id", id.to_string())
+        .arg("kind", &tied.kind)
+        .arg("system", named(&s.graph, system));
+    let deleted = match bypass {
+        Some(bypass) => Message::new("ops.and_its_bypass")
+            .arg("edit", deleted)
+            .arg("bypass", format!("#{bypass}")),
+        None => deleted,
+    };
     Ok(Planned {
-        description: format!(
-            "Deleted megastructure #{id} ({}) in {}{with_bypass}{}",
-            tied.kind,
-            named(&s.graph, system),
-            taken.what()
+        description: taken.what(deleted),
+        inverse: saved.inverse(
+            Message::new("ops.restored_megastructure")
+                .arg("id", id.to_string())
+                .arg("kind", &tied.kind),
         ),
-        inverse: saved.inverse(format!("Restored megastructure #{id} ({})", tied.kind)),
     })
 }
 
@@ -156,7 +162,7 @@ fn log_deaths(
         .ok_or_else(|| OpError::MegastructureKept {
             megastructure: first.id,
             edit: MegastructureEdit::Delete,
-            reason: "the save has no dead_mega_structure table to log it in".to_owned(),
+            reason: Message::new("errors.reason.no_dead_megastructure_table"),
         })?;
     saved.keep(doc, SavedTable::DeadMegastructures, 0, anchor)?;
     let edit = plan.edit_record(doc, anchor)?;

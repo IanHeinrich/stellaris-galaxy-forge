@@ -74,7 +74,7 @@ function takenLine(
       };
     case "reserved":
       return {
-        holder: t("edits.precursors.reserved_by", { holder: nameOf(by.country) }),
+        holder: t("errors.reason.precursor_reserved", { empire: nameOf(by.country) }),
         reason:
           by.country === country
             ? undefined

@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use crate::emit::coord;
+use crate::message::Message;
 use crate::ops::rules::{each_once, named};
 use crate::ops::{Op, OpError, SystemHeight, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
@@ -35,22 +36,20 @@ pub(crate) fn check_reach(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpE
 /// Where a system stands and where it is going, with the name a description calls it by.
 pub(crate) struct Move {
     pub id: u32,
-    pub name: String,
+    pub name: Message,
     pub from: (f64, f64),
     pub to: (f64, f64),
 }
 
 impl Move {
     /// `Moved <name> #<id> from (x, y) to (x, y)`, which both formats open with.
-    pub fn describe(&self) -> String {
-        format!(
-            "Moved {} from ({}, {}) to ({}, {})",
-            self.name,
-            coord(self.from.0),
-            coord(self.from.1),
-            coord(self.to.0),
-            coord(self.to.1)
-        )
+    pub fn describe(&self) -> Message {
+        Message::new("ops.moved_system")
+            .arg("system", &self.name)
+            .arg("from_x", coord(self.from.0))
+            .arg("from_y", coord(self.from.1))
+            .arg("x", coord(self.to.0))
+            .arg("y", coord(self.to.1))
     }
 
     pub fn inverse(&self) -> Op {
@@ -109,13 +108,15 @@ pub(crate) struct Swap {
     pub with: u32,
     /// `system` to `with`'s spot and `with` to `system`'s.
     pub moves: [SystemMove; 2],
-    names: [String; 2],
+    names: [Message; 2],
 }
 
 impl Swap {
     /// `Swapped <name> #<id> and <name> #<id>`, which both formats open with.
-    pub fn describe(&self) -> String {
-        format!("Swapped {} and {}", self.names[0], self.names[1])
+    pub fn describe(&self) -> Message {
+        Message::new("ops.swapped_systems")
+            .arg("system", &self.names[0])
+            .arg("with", &self.names[1])
     }
 
     pub fn inverse(&self) -> Op {

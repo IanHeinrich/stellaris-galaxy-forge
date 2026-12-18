@@ -21,6 +21,7 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { useModifierPickerStore } from "./modifierPickerStore";
 import { bodiesEdits, planetEditAdapterFor } from "./planetEditAdapter";
 import { pickerTarget } from "../test/pickerTarget";
+import { described } from "../test/builders";
 
 const BODY = { system: 4, id: 41 };
 const save = () => planetEditAdapterFor("save", BODY);
@@ -362,7 +363,7 @@ describe("several selected bodies' edits", () => {
       true,
       {
         type: "Batch",
-        description: "Set the size of 2 planets to 12 in Olbers",
+        description: described("Set the size of 2 planets to 12 in Olbers"),
         ops: [41, 42].map((body) => ({ type: "SetBodySize", body, size: 12 })),
       },
     ]);

@@ -5,8 +5,8 @@ import type { PickSummary } from "../generated/PickSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemNode } from "../generated/SystemNode";
 import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
-import { msg, t, type MessageKey } from "./i18n";
-import { capitalised, listed } from "./text";
+import { messageText, msg, t, type MessageKey, type MessageRef } from "./i18n";
+import { listed } from "./text";
 import type { Span } from "../generated/Span";
 import { versionNumber } from "./version";
 
@@ -89,7 +89,7 @@ export function deleteAddedLabel(added: number, skipped: number): string | null 
   const systems = msg("counts.added_system", { n: added });
   return skipped === 0
     ? t("edits.add_system.delete_added", { systems })
-    : t("edits.add_system.delete_added_skips", { systems, skipped });
+    : t("edits.add_system.delete_added_skips", { systems, n: skipped });
 }
 
 /** One labelled line of a pick's hover card. */
@@ -145,9 +145,9 @@ function starText(names: string[]): string {
   return listed(names, "or");
 }
 
-/** A cluster a card is about, by what a sentence calls it: `the Junk Ratlings`. */
+/** A cluster a card is about, by the note that its event chain stays with those already there. */
 export interface ClusterName {
-  phrase: string;
+  storyKept: MessageRef;
 }
 
 /**
@@ -221,7 +221,7 @@ export function pickCard(
     ? null
     : typeof name === "string"
       ? t("edits.pick_card.story_kept", { name })
-      : t("edits.pick_card.story_kept_cluster", { phrase: capitalised(name.phrase) });
+      : messageText(name.storyKept);
   const dlc = summary.dlc;
   const missingDlc =
     how.kind === "built" && dlc && !dlc.met

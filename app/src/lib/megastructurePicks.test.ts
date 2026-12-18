@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { MegastructureFit } from "../generated/MegastructureFit";
-import { showText, t } from "./i18n";
+import { msg, showText, t } from "./i18n";
 import { ENGLISH_TAG } from "./i18n/catalogue";
 import {
   GIGA,
@@ -34,6 +34,7 @@ import {
   megastructureEntries,
   selectedStage,
 } from "./megastructurePicks";
+import { detail } from "../test/builders";
 
 describe("the megastructures the Add megastructure dialog lists", () => {
   it("lists every Dyson Sphere as one base game megastructure, star classes a mod builds over its site as labelled rows", () => {
@@ -175,9 +176,11 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     expect(stage("alderson_disk_1")?.refused).toBe(
       "Galaxy Forge can't add this yet, because building it also creates other planets or sections.",
     );
-    expect(refusalSentence("planet 3 already has megastructure 1.")).toBe(
-      "Planet 3 already has megastructure 1.",
-    );
+    const held = msg("errors.refusal.holds_megastructure", { planet: "planet 3", row: "1" });
+    expect(refusalSentence(held)).toBe("Planet 3 already has megastructure 1.");
+    showText("zh-Hans", new Map([["errors.megastructure.ring_world_binary", "双星系不行。"]]));
+    expect(refusalSentence(msg("errors.megastructure.ring_world_binary"))).toBe("双星系不行。");
+    showText(ENGLISH_TAG, null);
     expect(stage("dyson_sphere_5")?.refused).toBeNull();
     const without = new Map(fitsAt(star));
     without.delete("alderson_disk_1");
@@ -218,8 +221,8 @@ describe("the megastructures the Add megastructure dialog lists", () => {
         .flatMap(entryStages)
         .find((s) => s.ring === true);
     expect(ringTile({})?.refused).toBeNull();
-    const twin = "Can't place a ring world in a binary system.";
-    expect(ringTile({ ring_world_2_intermediate: { refusal: twin } })?.refused).toBe(
+    const refusal = msg("errors.megastructure.ring_world_binary");
+    expect(ringTile({ ring_world_2_intermediate: { refusal } })?.refused).toBe(
       "Can't place a ring world in a binary system.",
     );
   });
@@ -316,11 +319,11 @@ describe("the megastructures the Add megastructure dialog lists", () => {
 describe("the stage the dialog has selected", () => {
   it("opens past a stage the save would refuse here, to the first one it takes", () => {
     const list = entries(space, {
-      hyper_relay: { refusal: "The system already has a Hyper Relay." },
+      hyper_relay: { refusal: msg("errors.megastructure.bypass_present", { name: "Hyper Relay" }) },
     });
     expect(defaultStage(list, space, null)).toBe("gateway_final");
     expect(defaultStage(list, space, "hyper_relay")).toBe("gateway_final");
-    const all = Object.fromEntries([...IN_SPACE].map((key) => [key, { refusal: "no" }]));
+    const all = Object.fromEntries([...IN_SPACE].map((key) => [key, { refusal: detail("no") }]));
     expect(defaultStage(entries(space, all), space, null)).toBe("gateway_final");
   });
 

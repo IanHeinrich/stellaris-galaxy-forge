@@ -333,7 +333,7 @@ fn a_reserved_seat_takes_a_greek_name() {
         .apply(set(1, seat(reserved("omega"), 2)))
         .expect("reserve omega");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Made Beta #1 a Paint a Galaxy spawn (reserved omega, the player's seat)"
     );
     assert_eq!(

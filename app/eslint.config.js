@@ -106,9 +106,6 @@ export default tseslint.config(
       "src/**/*{f,F}ixture*.{ts,tsx}",
       "src/**/fixtures/**",
       "src/**/*Harness.ts",
-      // It plans the bulk edits of bodies, whose op descriptions and skip notes are one text.
-      // Delete this line with OP_DESCRIPTIONS in eslint-rules.js.
-      "src/lib/details/bodiesEdit.ts",
     ],
     plugins: { local: LOCAL },
     rules: { "local/no-raw-words": "error", "local/no-stale-text": "error" },

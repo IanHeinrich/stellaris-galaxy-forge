@@ -21,6 +21,7 @@ import type { PlanetMoveTargets } from "../../generated/PlanetMoveTargets";
 import { usePlanetMoveStore } from "../../store/planetMoveStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { flush } from "../../test/flush";
+import { detail } from "../../test/builders";
 
 bindStores();
 
@@ -86,7 +87,7 @@ describe("the menus of moving planets", () => {
 
     const reason = "Earth has an arc furnace: planets with a megastructure can't move";
     vi.mocked(ipc.planetMoveTargets).mockResolvedValue(
-      targets([EARTH, MARS], { refused: [{ planet: EARTH, reason }], systems: [] }),
+      targets([EARTH, MARS], { refused: [{ planet: EARTH, reason: detail(reason) }], systems: [] }),
     );
     useSceneStore.getState().toggleBody(SOL, MARS);
     useSceneStore.getState().toggleBody(SOL, MARS);

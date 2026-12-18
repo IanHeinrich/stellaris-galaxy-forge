@@ -180,7 +180,6 @@
   "chrome.tool_options.ripple_profile": "Ripple height from the centre to the brush edge",
   "chrome.tool_options.ripple_presets": "Ripple presets",
   "chrome.tool_options.height_field": "Height to set, 0 on the game's default plane",
-  "chrome.status.kind_save": "save",
   "chrome.status.kind_scenario": "static galaxy scenario",
   "chrome.status.idle_hint": "middle-drag to pan · wheel to zoom · WASD/arrows · {fit} to fit · {fitSelection} fits the selection · {search} to search",
   "chrome.status.leave_hint": "{key} back to galaxy",
@@ -191,7 +190,7 @@
     "other": "Fallen empire zones: {n} automatic"
   },
   "chrome.status.counts": "{systems} · {lanes} · {components}",
-  "chrome.status.issues_title": "Since this save was opened: {errors} errors, {warnings} warnings",
+  "chrome.status.issues_title": "Since this save was opened: {errors}, {warnings}",
   "chrome.status.issue_badge": "⚠ {issues}",
   "chrome.status.hot_file": "{file} changed too often; reloads paused",
   "chrome.status.hot_file_counted": {
@@ -207,10 +206,6 @@
   "chrome.status.nebula_selected": "{name} selected · {systems}",
   "chrome.status.lane_selected": "{a} — {b} selected",
   "chrome.status.selected": "{what} selected",
-  "chrome.status.n_systems": {
-    "one": "{n} system",
-    "other": "{n} systems"
-  },
   "chrome.status.held_rings": {
     "one": "{label} · {n} ringed",
     "other": "{label} · {n} ringed"

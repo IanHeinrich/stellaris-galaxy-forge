@@ -10,6 +10,7 @@ import { openFixtureSave, sessionError } from "./editorFixture";
 import { editResult } from "./fixture";
 import { useInspectorStore } from "./inspectorStore";
 import { deletePlanet, removeColony } from "./planetRemoval";
+import { detail } from "../test/builders";
 
 const MOON = {
   id: 1208,
@@ -105,7 +106,7 @@ describe("deleting a planet", () => {
     mockedIpc.getPlanetPage.mockImplementation(async (id) => {
       if (id === 1207)
         return planetPage({ moons: [{ ...MOON, name: name("Luna"), name_key: "Luna" }] });
-      throw { kind: "entity", message: "no planet 1208" };
+      throw { kind: "entity", message: detail("no planet 1208") };
     });
     onTheColony();
 

@@ -234,6 +234,7 @@ fn what_the_sample_accepts() {
     let mut counts: BTreeMap<String, usize> = BTreeMap::new();
     for &id in &session.graph().order {
         let why = session.check_op(&delete(id)).map(|message| {
+            let message = message.to_string();
             let why = message
                 .strip_prefix(&format!("system {id} cannot be deleted: "))
                 .unwrap_or_else(|| panic!("{message}"));

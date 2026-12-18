@@ -12,6 +12,7 @@ use crate::format::save::write::megastructure_links::{
 };
 use crate::format::save::write::place::{self, Place};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named};
 use crate::ops::{
     BodyMarks, Edit, FlagHolder, MegastructureEdit, MegastructureLeaves, MegastructureMarks,
@@ -33,44 +34,41 @@ pub(crate) fn plan_set_type(
         table: SavedTable::Megastructure,
         id,
     })?;
-    check_text("a megastructure type", kind, Form::Bare)?;
+    check_text("errors.what.megastructure_type", kind, Form::Bare)?;
     if tied.kind == kind {
         return Err(OpError::unchanged(
-            format!("megastructure {id}"),
-            format!("is already {kind}"),
+            Message::new("errors.unchanged.megastructure_type")
+                .arg("id", id.to_string())
+                .arg("kind", kind),
         ));
     }
     if s.ring_world_types().is_ring_row(&tied.kind) {
         return Err(refused(
             id,
-            "it is part of a ring world, whose sections change together".to_owned(),
+            Message::new("errors.reason.ring_row_changes_whole"),
         ));
     }
     let system = tied
         .system
-        .ok_or_else(|| refused(id, "it isn't in any system".to_owned()))?;
+        .ok_or_else(|| refused(id, Message::new("errors.reason.in_no_system")))?;
     if !kinds.is_empty() && !kinds.contains(&tied.kind) {
         return Err(refused(
             id,
-            format!(
-                "the game data doesn't define {}, so Galaxy Forge can't tell which types it can become",
-                tied.kind
-            ),
+            Message::new("errors.reason.type_undefined").arg("kind", &tied.kind),
         ));
     }
     if kinds.is_empty() {
         return Err(refused(
             id,
-            "without the game data Galaxy Forge can't tell which types it can become".to_owned(),
+            Message::new("errors.reason.types_need_game_data"),
         ));
     }
     if !kinds.iter().any(|linked| linked == kind) {
         return Err(refused(
             id,
-            format!(
-                "{kind} isn't a stage of {}'s build chain or of one linked to it",
-                tied.kind
-            ),
+            Message::new("errors.reason.not_a_stage")
+                .arg("kind", kind)
+                .arg("of", &tied.kind),
         ));
     }
     for leaves in [from, to] {
@@ -80,7 +78,7 @@ pub(crate) fn plan_set_type(
             .chain(&leaves.system_flags)
             .chain(&leaves.country_flags)
         {
-            check_text("a flag", flag, Form::Bare)?;
+            check_text("errors.what.flag", flag, Form::Bare)?;
         }
         check(s, kind, system, tied.owner, &leaves.construction)?;
     }
@@ -182,11 +180,11 @@ pub(crate) fn plan_set_type(
     wrote.construction = adding;
 
     Ok(Planned {
-        description: format!(
-            "Changed megastructure #{id} ({}) in {} to {kind}",
-            tied.kind,
-            named(&s.graph, system)
-        ),
+        description: Message::new("ops.changed_megastructure_type")
+            .arg("id", id.to_string())
+            .arg("old", &tied.kind)
+            .arg("system", named(&s.graph, system))
+            .arg("new", kind),
         inverse: Op::SetMegastructureType {
             megastructure: id,
             kind: tied.kind,
@@ -198,7 +196,7 @@ pub(crate) fn plan_set_type(
     })
 }
 
-fn refused(megastructure: u32, reason: String) -> OpError {
+fn refused(megastructure: u32, reason: Message) -> OpError {
     OpError::MegastructureKept {
         megastructure,
         edit: MegastructureEdit::SetType,

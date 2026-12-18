@@ -3,11 +3,12 @@
 
 use std::collections::BTreeMap;
 
-use super::{Issue, IssueCode, listed};
+use super::{Issue, IssueCode};
 use crate::format::scenario::fe_link::LINK_REACH;
 use crate::format::scenario::fe_zone;
 use crate::format::scenario::header_counts::{HeaderMismatch, for_graph, header_mismatch, is_seat};
 use crate::format::scenario::marauder;
+use crate::message::{Message, MessageList};
 use crate::ops::rules::fe_zone::label;
 use crate::projections::galaxy::{GalaxyGraph, PaintSpawnKind, SpawnScript, SystemNode};
 
@@ -25,34 +26,24 @@ pub(super) fn fe_zones(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         })
         .collect();
     anchors.sort_unstable_by_key(|(anchor, _, _)| anchor.id);
-    let recompute = |automatic: bool| {
-        if automatic {
-            " Recompute automatic zones to clear it."
-        } else {
-            ""
-        }
-    };
     for (i, &(anchor, centre, automatic)) in anchors.iter().enumerate() {
         let obstacles = fe_zone::obstacles(g, anchor.id, centre);
         if obstacles.off_map {
             issues.push(Issue::new(
                 IssueCode::FeZoneOffMap,
-                format!(
-                    "Fallen empire zone from {} is off the map.",
-                    label(g, anchor)
-                ),
+                Message::new("validation.fe_zone_off_map").arg("anchor", label(g, anchor)),
                 vec![anchor.id],
             ));
         }
         for blocker in obstacles.blockers {
             issues.push(Issue::new(
                 IssueCode::FeZoneBlocked,
-                format!(
-                    "Fallen empire zone from {} is blocked by {}: the mod needs the ring empty.{}",
-                    label(g, anchor),
-                    label(g, blocker),
-                    recompute(automatic)
-                ),
+                Message::new(match automatic {
+                    true => "validation.fe_zone_blocked_automatic",
+                    false => "validation.fe_zone_blocked",
+                })
+                .arg("anchor", label(g, anchor))
+                .arg("blocker", label(g, blocker)),
                 vec![anchor.id, blocker.id],
             ));
         }
@@ -60,17 +51,22 @@ pub(super) fn fe_zones(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             if fe_zone::overlaps(centre, other_centre) {
                 issues.push(Issue::new(
                     IssueCode::FeZoneOverlap,
-                    format!(
-                        "Fallen empire zones from {} and {} overlap: the mod cannot fill both.{}",
-                        label(g, anchor),
-                        label(g, other),
-                        recompute(automatic || other_automatic)
-                    ),
+                    Message::new(match automatic || other_automatic {
+                        true => "validation.fe_zone_overlap_automatic",
+                        false => "validation.fe_zone_overlap",
+                    })
+                    .arg("anchor", label(g, anchor))
+                    .arg("other", label(g, other)),
                     vec![anchor.id, other.id],
                 ));
             }
         }
     }
+}
+
+/// `n` of what the plural message `key` counts.
+fn counted(key: &'static str, n: u32) -> Message {
+    Message::new(key).arg("n", n)
 }
 
 /// What Paint a Galaxy's seats say against each other and against the header: the
@@ -89,17 +85,18 @@ pub(super) fn seats(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
     seated.sort_unstable_by_key(|system| system.id);
     let (seats, zones, clans) = for_graph(g);
     let message = header_mismatch(g, seats, zones, clans).map(|mismatch| match mismatch {
-        HeaderMismatch::Empires { allowed } => format!(
-            "Header allows {allowed} empires but the file has {} seats. Update the empire counts.",
-            seats.seats
-        ),
-            HeaderMismatch::FallenEmpires { allowed } => format!(
-                "Header allows {allowed} fallen empires but the map has {zones} fallen empire zones. Update the empire counts."
-            ),
-            HeaderMismatch::Marauders { allowed } => format!(
-                "Header allows {allowed} marauder clans but the map has {clans} clan homes. Update the empire counts."
-            ),
-        });
+        HeaderMismatch::Empires { allowed } => Message::new("validation.header_empires")
+            .arg("empires", counted("counts.empire", allowed))
+            .arg("seats", counted("counts.seat", seats.seats)),
+        HeaderMismatch::FallenEmpires { allowed } => {
+            Message::new("validation.header_fallen_empires")
+                .arg("empires", counted("counts.fallen_empire", allowed))
+                .arg("zones", counted("counts.fallen_empire_zone", zones))
+        }
+        HeaderMismatch::Marauders { allowed } => Message::new("validation.header_marauders")
+            .arg("marauders", counted("counts.marauder_clan", allowed))
+            .arg("homes", counted("counts.clan_home", clans)),
+    });
     if let Some(message) = message {
         issues.push(Issue::new(
             IssueCode::HeaderEmpireCount,
@@ -130,21 +127,16 @@ pub(super) fn seats(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         }
         issues.push(Issue::new(
             IssueCode::SeatLetterDuplicate,
-            format!(
-                "Reserved {} is on {} systems: only one empire holds the trait.",
-                capitalised(&letter),
-                systems.len()
-            ),
+            Message::new("validation.seat_letter_duplicate")
+                .arg("letter", capitalised(&letter))
+                .count(systems.len()),
             systems,
         ));
     }
     if players.len() > 1 {
         issues.push(Issue::new(
             IssueCode::PlayerSeatDuplicate,
-            format!(
-                "The player's seat is on {} systems: the player starts on only one.",
-                players.len()
-            ),
+            Message::new("validation.player_seat_duplicate").count(players.len()),
             players,
         ));
     }
@@ -164,12 +156,11 @@ fn marauders_near_seats(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
                 if seat.id != home.id && marauder::near_seat((home.x, home.y), (seat.x, seat.y)) {
                     issues.push(Issue::new(
                         IssueCode::MarauderNearSeat,
-                        format!(
-                            "Marauder clan {clan}'s home {} is within {} of the seat {}. Raids hit that empire first.",
-                            label(g, home),
-                            marauder::SEAT_CLEARANCE,
-                            label(g, seat)
-                        ),
+                        Message::new("validation.marauder_near_seat")
+                            .arg("clan", clan.to_string())
+                            .arg("home", label(g, home))
+                            .arg("clearance", marauder::SEAT_CLEARANCE.to_string())
+                            .arg("seat", label(g, seat)),
                         vec![home.id, seat.id],
                     ));
                 }
@@ -189,7 +180,7 @@ pub(super) fn automatic_zones(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
     if painted && !zoned {
         issues.push(Issue::new(
             IssueCode::FeZoneNoAutomatic,
-            "No fallen empire zones. Fit some so the game has rings to choose from.".to_owned(),
+            Message::new("validation.fe_zone_no_automatic"),
             Vec::new(),
         ));
     }
@@ -214,10 +205,7 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         if anchor.fe_zone.is_none() {
             issues.push(Issue::new(
                 IssueCode::FeLinkIsolated,
-                format!(
-                    "{} takes custom connections but anchors no fallen empire zone.",
-                    label(g, anchor)
-                ),
+                Message::new("validation.fe_link_no_zone").arg("anchor", label(g, anchor)),
                 vec![anchor.id],
             ));
             continue;
@@ -229,10 +217,7 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
         if !linked {
             issues.push(Issue::new(
                 IssueCode::FeLinkIsolated,
-                format!(
-                    "{} takes custom connections for its fallen empire zone but no system links to it. The mod will lay no hyperlanes to the fallen empire.",
-                    label(g, anchor)
-                ),
+                Message::new("validation.fe_link_unlinked").arg("anchor", label(g, anchor)),
                 vec![anchor.id],
             ));
         }
@@ -248,11 +233,10 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             involved.extend(others.iter().map(|other| other.id));
             issues.push(Issue::new(
                 IssueCode::FeLinkShared,
-                format!(
-                    "{} shares fallen empire connection {n} with {}. The systems linked to it join both fallen empires.",
-                    label(g, anchor),
-                    listed(&names)
-                ),
+                Message::new("validation.fe_link_shared")
+                    .arg("anchor", label(g, anchor))
+                    .arg("id", n.to_string())
+                    .arg("others", MessageList::and(names)),
                 involved,
             ));
         }
@@ -262,10 +246,9 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             let Some(anchors) = takers.get(n) else {
                 issues.push(Issue::new(
                     IssueCode::FeLinkDangling,
-                    format!(
-                        "{} links to fallen empire connection {n}, which no zone takes.",
-                        label(g, system)
-                    ),
+                    Message::new("validation.fe_link_dangling")
+                        .arg("system", label(g, system))
+                        .arg("id", n.to_string()),
                     vec![system.id],
                 ));
                 continue;
@@ -277,10 +260,9 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
                 if d > LINK_REACH {
                     issues.push(Issue::new(
                         IssueCode::FeLinkFar,
-                        format!(
-                            "{} is {d:.0} from the fallen empire zone it links to. The mod lays the hyperlane anyway.",
-                            label(g, system)
-                        ),
+                        Message::new("validation.fe_link_far")
+                            .arg("system", label(g, system))
+                            .arg("distance", format!("{d:.0}")),
                         vec![system.id, anchor.id],
                     ));
                 }

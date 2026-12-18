@@ -19,8 +19,8 @@ fn a_planet_with_stations_takes_them_along() {
     assert!(fleets(&session, 2).is_empty());
     let result = snapshot_step(&mut session, "stations", move_planet(10, 2));
     assert!(
-        result.entry.description.starts_with(
-            "Moved planet #10 and its 3 moons, with 2 stations, from Alari system #169 to Millistamu #2"
+        result.entry.description.to_string().starts_with(
+            "Moved planet #10 and its 3 moons from Alari system #169 to Millistamu #2, at orbit 271, with 2 stations;"
         ),
         "{}",
         result.entry.description
@@ -40,7 +40,7 @@ fn a_station_joins_a_systems_fleets() {
     let mut session = open_4_5();
     let result = session.apply(move_planet(14, 216)).expect("move 14");
     assert!(
-        result.entry.description.starts_with(
+        result.entry.description.to_string().starts_with(
             "Moved planet #14 and its station from Alari system #169 to Kazam system #216"
         ),
         "{}",

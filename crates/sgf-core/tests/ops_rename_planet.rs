@@ -50,7 +50,7 @@ fn the_diff_a_rename_writes() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "shuckon_i_140", rename(140, "Nova Terra"));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Renamed Shuckon I #140 to Nova Terra"
     );
 }
@@ -147,7 +147,7 @@ fn what_a_rename_refuses() {
     let mut session = open_4_5();
     let refusals = [
         (rename(99_999, "Nova Terra"), "planet 99999 does not exist"),
-        (rename(140, ""), "a name may not be empty"),
+        (rename(140, ""), "empty text for: a name"),
         (rename(140, "Nova \"Terra\""), "cannot be written as a name"),
     ];
     for (op, message) in refusals {

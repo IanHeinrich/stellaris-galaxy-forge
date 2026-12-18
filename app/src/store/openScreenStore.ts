@@ -5,7 +5,7 @@ import type { CampaignListing } from "../generated/CampaignListing";
 import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { SaveFile } from "../generated/SaveFile";
 import type { ScenarioListing } from "../generated/ScenarioListing";
-import { t } from "../lib/i18n";
+import { t, type MessageRef } from "../lib/i18n";
 import { campaignsToRead, type OpenLists, type OpenTab } from "../lib/openRows";
 import { useFileSessionStore, type OpenMode } from "./fileSessionStore";
 import { chosenFolders } from "./gameDataStore";
@@ -61,7 +61,7 @@ const INITIAL = {
   campaignsError: null as string | null,
   scenarios: null as ScenarioListing[] | null,
   scenariosError: null as string | null,
-  scenarioNotices: [] as string[],
+  scenarioNotices: [] as MessageRef[],
   files: {} as Record<string, SaveFile[]>,
   fileErrors: {} as Record<string, string>,
   expanded: null as string | null,

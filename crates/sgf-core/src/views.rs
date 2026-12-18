@@ -17,6 +17,7 @@ use crate::document::{self, Document};
 use crate::entity::views::EntityAddr;
 use crate::export::ExportReport;
 use crate::format;
+use crate::message::{Message, MessageArg};
 use crate::ops::{FlagHolder, OpError};
 use crate::projections::galaxy::{
     BypassLink, CountryNode, Galaxy, GalaxyGraph, HeaderField, LGate, Nebula, SystemNode, Wayline,
@@ -294,6 +295,16 @@ pub enum DocumentKind {
     Scenario,
 }
 
+impl DocumentKind {
+    /// The refusal of its argument `op` for a document of this kind.
+    pub(crate) fn unsupported(self) -> Message {
+        Message::new(match self {
+            Self::Save => "errors.op.unsupported.save",
+            Self::Scenario => "errors.op.unsupported.scenario",
+        })
+    }
+}
+
 impl std::fmt::Display for DocumentKind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
@@ -432,6 +443,10 @@ pub struct SearchHit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub matched_bypass: Option<String>,
+    /// When [`Self::matched_on`] is a special kind, its label, for the app to show.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub matched_special: Option<Message>,
     /// A star type's class key (`sc_pulsar`), the lowest when the localisation names
     /// several classes alike; `StarType` hits only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -459,6 +474,7 @@ impl SearchHit {
             position,
             matched_on: None,
             matched_bypass: None,
+            matched_special: None,
             star_class: None,
             systems: None,
         }
@@ -563,7 +579,7 @@ pub enum PlanetMoveWarningKind {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PlanetMoveCheck {
-    pub refusal: Option<String>,
+    pub refusal: Option<Message>,
     pub warnings: Vec<PlanetMoveWarning>,
 }
 
@@ -572,7 +588,7 @@ pub struct PlanetMoveCheck {
 #[ts(export)]
 pub struct PlanetRefusal {
     pub planet: u32,
-    pub reason: String,
+    pub reason: Message,
 }
 
 /// Systems re-projected by an op; the map replaces its copy of each.
@@ -622,7 +638,7 @@ pub struct GalaxyDelta {
 pub struct HistoryEntry {
     /// Position in the order ops were applied, from 1.
     pub seq: usize,
-    pub description: String,
+    pub description: Message,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]
@@ -704,11 +720,11 @@ pub enum ProgressPhase {
 }
 
 /// Every command failure crosses IPC as this.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SgfError {
     pub kind: ErrorKind,
-    pub message: String,
+    pub message: Message,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -733,24 +749,40 @@ pub enum ErrorKind {
 }
 
 impl SgfError {
-    pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
-        Self {
-            kind,
-            message: message.into(),
-        }
+    pub fn new(kind: ErrorKind, message: Message) -> Self {
+        Self { kind, message }
+    }
+
+    /// A failure whose text came from outside the editor, such as the operating system's,
+    /// which the app shows as it was written.
+    pub fn detail(kind: ErrorKind, detail: impl Into<String>) -> Self {
+        Self::new(kind, Message::text(detail))
     }
 
     pub fn no_session() -> Self {
-        Self::new(ErrorKind::NoSession, "no save is open")
+        Self::new(ErrorKind::NoSession, Message::new("errors.no_session"))
     }
 
-    pub fn not_found(what: impl std::fmt::Display) -> Self {
-        Self::new(ErrorKind::NotFound, format!("{what} not found"))
+    pub fn not_found(what: impl Into<MessageArg>) -> Self {
+        Self::new(
+            ErrorKind::NotFound,
+            Message::new("errors.not_found").arg("what", what),
+        )
     }
 
-    /// No game data is loaded, and `action` needs it.
-    pub fn no_game_data(action: &str) -> Self {
-        Self::new(ErrorKind::Op, format!("load game data to {action}"))
+    /// No game data is loaded, and `action` needs it: what the player was doing, worded to
+    /// follow "load game data to".
+    pub fn no_game_data(action: Message) -> Self {
+        Self::new(
+            ErrorKind::Op,
+            Message::new("errors.no_game_data").arg("action", action),
+        )
+    }
+}
+
+impl std::fmt::Display for SgfError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message.fmt(f)
     }
 }
 
@@ -761,7 +793,7 @@ impl From<archive::Error> for SgfError {
             archive::Error::Io { source, .. } => io_kind(source),
             _ => ErrorKind::Io,
         };
-        Self::new(kind, e.to_string())
+        Self::new(kind, e.message())
     }
 }
 
@@ -770,12 +802,12 @@ impl From<document::Error> for SgfError {
         match e {
             document::Error::Archive(e) => e.into(),
             document::Error::Scan(_) | document::Error::Scenario(_) => {
-                Self::new(ErrorKind::Format, e.to_string())
+                Self::new(ErrorKind::Format, e.message())
             }
-            document::Error::Io { ref source, .. } => Self::new(io_kind(source), e.to_string()),
-            document::Error::NoPath => Self::new(ErrorKind::Io, e.to_string()),
+            document::Error::Io { ref source, .. } => Self::new(io_kind(source), e.message()),
+            document::Error::NoPath => Self::new(ErrorKind::Io, e.message()),
             document::Error::ChangedOnDisk { .. } => {
-                Self::new(ErrorKind::ChangedOnDisk, e.to_string())
+                Self::new(ErrorKind::ChangedOnDisk, e.message())
             }
         }
     }
@@ -792,6 +824,6 @@ fn io_kind(e: &std::io::Error) -> ErrorKind {
 
 impl From<OpError> for SgfError {
     fn from(e: OpError) -> Self {
-        Self::new(e.kind(), e.to_string())
+        Self::new(e.kind(), e.message())
     }
 }

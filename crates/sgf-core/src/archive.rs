@@ -14,6 +14,7 @@ use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
 use crate::backup;
 use crate::cst::{self, CstError, Node};
 use crate::keys;
+use crate::message::Message;
 use crate::projections::galaxy::FlagRef;
 use crate::projections::read;
 use crate::scan::{self, ScanError, Value};
@@ -118,37 +119,71 @@ pub struct GalaxySettings {
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("{path}: {source}")]
     Io {
         path: PathBuf,
         #[source]
         source: io::Error,
     },
-    #[error("{path}: {source}")]
     Zip {
         path: PathBuf,
         #[source]
         source: zip::result::ZipError,
     },
-    #[error("{path}: archive has no `{member}` member")]
-    MissingMember { path: PathBuf, member: &'static str },
-    #[error("{path}: could not write the new save ({source}); the original is at {backup}")]
+    MissingMember {
+        path: PathBuf,
+        member: &'static str,
+    },
     Stranded {
         path: PathBuf,
         backup: PathBuf,
         #[source]
         source: io::Error,
     },
-    #[error("meta: {0}")]
     Meta(#[from] ScanError),
-    #[error("meta: `{0}` is missing or not a scalar")]
     MetaField(&'static str),
-    #[error("{path}: the `galaxy` block: {source}")]
     Galaxy {
         path: PathBuf,
         #[source]
         source: CstError,
     },
+}
+
+impl Error {
+    /// The failure as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Io { path, source } => Message::new("errors.archive.io")
+                .arg("path", path.display().to_string())
+                .arg("detail", source.to_string()),
+            Self::Zip { path, source } => Message::new("errors.archive.zip")
+                .arg("path", path.display().to_string())
+                .arg("detail", source.to_string()),
+            Self::MissingMember { path, member } => Message::new("errors.archive.missing_member")
+                .arg("path", path.display().to_string())
+                .arg("member", *member),
+            Self::Stranded {
+                path,
+                backup,
+                source,
+            } => Message::new("errors.archive.stranded")
+                .arg("path", path.display().to_string())
+                .arg("detail", source.to_string())
+                .arg("backup", backup.display().to_string()),
+            Self::Meta(e) => Message::new("errors.archive.meta").arg("error", e.message()),
+            Self::MetaField(field) => {
+                Message::new("errors.archive.meta_field").arg("field", *field)
+            }
+            Self::Galaxy { path, source } => Message::new("errors.archive.galaxy")
+                .arg("path", path.display().to_string())
+                .arg("error", source.message()),
+        }
+    }
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// Read and inflate both members of a `.sav`.

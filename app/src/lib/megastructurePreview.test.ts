@@ -204,7 +204,7 @@ describe("the preview of the selected type", () => {
       stage: "Stage 2 of 2: Finished",
       add: "Add Dyson Swarm, stage 2 of 2",
       effects: ["+10% Energy Credits"],
-      writes: ["A Dyson Swarm modifier on the planet or star it orbits"],
+      writes: ["Dyson Swarm modifier on the planet or star it orbits"],
     });
     expect(preview.descriptionKeys.slice(0, 3)).toEqual([
       "dyson_swarm_3_b_star_DESC",
@@ -230,7 +230,7 @@ describe("what adding a megastructure also writes", () => {
         line({ kind: "deposit", key: "d_arc_furnace_4" }),
         line({ key: "orbital_arc_furnace_4_mod" }),
       ]),
-    ).toEqual(["An Arc Furnace modifier and deposit on every planet in the system"]);
+    ).toEqual(["Arc Furnace modifier and deposit on every planet in the system"]);
     expect(
       constructionLines([
         line({ kind: "deposit", conditional: true }),
@@ -240,11 +240,11 @@ describe("what adding a megastructure also writes", () => {
         line({ on: "body", name: "Shielded", conditional: true }),
       ]),
     ).toEqual([
-      "An Arc Furnace deposit on some planets in the system",
-      "A Burning Brightly modifier on the system, for a limited time",
-      "A Stellar Haze modifier on the system, when it has an owner",
-      "A Grand Archive modifier for the empire that owns it",
-      "A Shielded modifier on the planet or star it orbits, in some cases",
+      "Arc Furnace deposit on some planets in the system",
+      "Burning Brightly modifier on the system, for a limited time",
+      "Stellar Haze modifier on the system, when it has an owner",
+      "Grand Archive modifier for the empire that owns it",
+      "Shielded modifier on the planet or star it orbits, in some cases",
     ]);
   });
 });

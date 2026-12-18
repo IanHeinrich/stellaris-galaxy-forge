@@ -347,7 +347,11 @@ fn sample_validates_to_one_isolated_system_and_the_games_own_duplicate_lanes() {
     );
     for issue in &issues {
         for id in &issue.systems {
-            assert!(issue.message.contains(&id.to_string()), "{}", issue.message);
+            assert!(
+                issue.message.to_string().contains(&id.to_string()),
+                "{}",
+                issue.message
+            );
         }
     }
     assert!(issues.iter().all(|i| i.code != IssueCode::LaneAsymmetric));

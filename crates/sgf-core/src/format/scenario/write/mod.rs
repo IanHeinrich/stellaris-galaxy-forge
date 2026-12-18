@@ -43,6 +43,7 @@ use crate::format::scenario::index::{
     DEFAULT_INDENT, LaneStmt, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, ScenarioIndex, indent_of, index,
 };
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::rules::lanes::undirected;
 use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
 use crate::overlay::Anchor;
@@ -155,7 +156,7 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         } => restore::restore(plan, s, description, entities),
         Op::Batch { .. } => Err(OpError::NestedBatch),
         _ => Err(OpError::Unsupported {
-            op: op.name(),
+            op: Message::text(op.name()),
             kind: DocumentKind::Scenario,
         }),
     }

@@ -17,6 +17,7 @@ pub mod rules;
 
 use crate::document::Document;
 use crate::format;
+use crate::message::Message;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
 use crate::session::Session;
@@ -41,7 +42,8 @@ pub use crate::projections::geometry::{
 pub use edit::Subject;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub use error::{
-    MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker, RingPart, StarEdit,
+    AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
+    RefusedStructure, RingPart, StarEdit,
 };
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;
@@ -109,7 +111,7 @@ impl Created {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Applied {
     pub op: Op,
-    pub description: String,
+    pub description: Message,
     pub inverse: Op,
     /// Per replaced statement: the slot content it displaced (`None` = the original).
     pub before: Vec<(Anchor, Option<Vec<u8>>)>,
@@ -152,9 +154,9 @@ impl MetaEdit {
 
 /// The [`Op::RestoreEntities`] that undoes the edit described as `description` by writing
 /// `entities` back as they stood.
-pub(crate) fn restored_inverse(description: &str, entities: Vec<SavedEntity>) -> Op {
+pub(crate) fn restored_inverse(description: &Message, entities: Vec<SavedEntity>) -> Op {
     Op::RestoreEntities {
-        description: format!("Undid: {description}"),
+        description: Message::new("ops.undid").arg("edit", description.clone()),
         entities,
     }
 }
@@ -169,7 +171,10 @@ pub(crate) fn apply(session: &mut Session, op: Op) -> Result<Applied, OpError> {
 
 /// The description and the ops of the batch that `op`, an op made of others, writes, as
 /// planned against `graph`; `None` for an op its format writes itself.
-pub(crate) fn composed(graph: &GalaxyGraph, op: &Op) -> Option<Result<(String, Vec<Op>), OpError>> {
+pub(crate) fn composed(
+    graph: &GalaxyGraph,
+    op: &Op,
+) -> Option<Result<(Message, Vec<Op>), OpError>> {
     match op {
         Op::RotateSystems {
             systems,
@@ -252,7 +257,7 @@ fn joined(first: Applied, second: Applied) -> Applied {
 
 fn apply_batch(
     session: &mut Session,
-    description: String,
+    description: Message,
     ops: Vec<Op>,
 ) -> Result<Applied, OpError> {
     if ops.is_empty() {

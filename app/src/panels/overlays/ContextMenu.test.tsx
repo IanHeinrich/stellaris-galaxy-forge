@@ -24,6 +24,8 @@ import { buttons, escaped } from "../../test/elements";
 import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { ContextMenu } from "./ContextMenu";
+import { msg } from "../../lib/i18n";
+import { detail } from "../../test/builders";
 
 bindStores();
 
@@ -497,7 +499,9 @@ describe("Delete system on a system the save already had", () => {
     expect(ipc.checkOp).toHaveBeenCalledWith({ type: "DeleteSystem", system: 1 });
     await until(() => expect(deleteSystem(menu())).not.toContain("disabled="));
 
-    vi.mocked(ipc.describeOp).mockResolvedValue("Deleted Alpha Centauri and 4 lanes");
+    vi.mocked(ipc.describeOp).mockResolvedValue(
+      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+    );
     vi.mocked(ipc.applyOp).mockResolvedValue(editResult());
     drawnBy(menu);
     drawnButton("Delete system").onClick();
@@ -508,7 +512,7 @@ describe("Delete system on a system the save already had", () => {
   });
 
   it("is disabled with the core's reason under it", async () => {
-    vi.mocked(ipc.checkOp).mockResolvedValue(REFUSAL);
+    vi.mocked(ipc.checkOp).mockResolvedValue(detail(REFUSAL));
     menu();
     await until(() => expect(deleteSystem(menu())).toContain(escaped(REFUSAL)));
     expect(deleteSystem(menu())).toContain("disabled=");

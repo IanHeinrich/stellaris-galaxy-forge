@@ -253,7 +253,7 @@ fn removing_two_at_once_renumbers_what_follows_both() {
         &mut session,
         "remove the first twice over",
         Op::Batch {
-            description: "Removed two".to_owned(),
+            description: sgf_core::message::Message::new("ops.removed").arg("what", "two systems"),
             ops: vec![remove(first), remove(first)],
         },
     );

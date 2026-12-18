@@ -92,7 +92,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
           </PropertyRow>
         )}
         <LinkRow
-          label={t("entity.common.system")}
+          label={t("core.field.system")}
           title={t("entity.common.open_system_page")}
           onOpen={() => openSystem(system)}
         >

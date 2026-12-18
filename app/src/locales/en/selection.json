@@ -1,8 +1,14 @@
 {
-  "selection.view.title": "{systems} selected",
+  "selection.view.title": {
+    "one": "{n} system selected",
+    "other": "{n} systems selected"
+  },
   "selection.view.clear_shortcut": "Clear ({shortcut})",
   "selection.view.clear": "Clear ×",
-  "selection.view.summary": "{lanes} between them · {owners} · {isolated} isolated",
+  "selection.view.summary": {
+    "one": "{lanes} between them · {owners} · {n} isolated",
+    "other": "{lanes} between them · {owners} · {n} isolated"
+  },
   "selection.view.gone": "some selected systems are no longer in the galaxy",
   "selection.set_all.title": "Set for all {count}",
   "selection.set_all.stars": "Stars",
@@ -48,7 +54,10 @@
   "selection.position.shape": "Shape",
   "selection.star_class.choose": "Choose…",
   "selection.star_class.label": "Star class",
-  "selection.star_class.limit": "Limited to {max} systems",
+  "selection.star_class.limit": {
+    "one": "Limited to {n} system",
+    "other": "Limited to {n} systems"
+  },
   "selection.star_class.hint": "Change the star class of the selected systems with as many stars",
   "selection.star_class.loading": "Loading…",
   "selection.star_class.reading": "Reading the systems' stars…",

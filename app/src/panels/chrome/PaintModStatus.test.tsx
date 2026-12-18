@@ -12,6 +12,7 @@ import { paintModView, workshopLinks } from "../../test/builders";
 import { elements } from "../../test/elements";
 import { until } from "../../test/wait";
 import { PaintModStatus } from "./PaintModStatus";
+import { detail } from "../../test/builders";
 
 const status = () => renderToStaticMarkup(<PaintModStatus />);
 
@@ -59,7 +60,10 @@ describe("the mod's status line", () => {
 
   it("reports a Workshop link the shell refuses on the session", async () => {
     usePaintModStore.setState({ known: true, paintMod: null });
-    vi.mocked(ipc.openUrl).mockRejectedValueOnce({ kind: "internal", message: "no browser" });
+    vi.mocked(ipc.openUrl).mockRejectedValueOnce({
+      kind: "internal",
+      message: detail("no browser"),
+    });
 
     const link = elements(<PaintModStatus />).find((el) => el.type === "button")!;
     (link.props as { onClick: () => void }).onClick();

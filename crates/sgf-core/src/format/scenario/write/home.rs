@@ -3,6 +3,7 @@
 
 use super::flags::rewrite_statements;
 use crate::format::scenario::{HOME_SYSTEM_EFFECT, is_home_system_statement};
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{Edit, Op, OpError, Plan, Planned};
 use crate::session::Session;
@@ -16,17 +17,18 @@ pub(super) fn set_home_system(
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     let name = named(&s.graph, id);
     if system.home_system == home {
-        let state = match home {
-            true => "is already an empire's home system",
-            false => "is no empire's home system",
+        let unchanged = match home {
+            true => Message::new("errors.unchanged.home_system"),
+            false => Message::new("errors.unchanged.not_home_system"),
         };
-        return Err(OpError::unchanged(name, state));
+        return Err(OpError::unchanged(unchanged.arg("system", name)));
     }
     write_home_system(plan.edit(&s.doc, id)?, home)?;
     let description = match home {
-        true => format!("Marked {name} as an empire's home system"),
-        false => format!("Took the empire's home system mark off {name}"),
-    };
+        true => Message::new("ops.marked_home_system"),
+        false => Message::new("ops.unmarked_home_system"),
+    }
+    .arg("system", &name);
     Ok(Planned {
         description,
         inverse: Op::SetHomeSystem {

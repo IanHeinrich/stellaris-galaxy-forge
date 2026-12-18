@@ -1,7 +1,7 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
-import { msg, t } from "../lib/i18n";
+import { t } from "../lib/i18n";
 import { newSeed } from "../lib/random";
 import { nodeName } from "../lib/names";
 import type { RunEdit } from "./editorEdits";
@@ -70,7 +70,7 @@ export function nebulaActions(
       const name = nodeName(nebula.name);
       const question = t("status.nebula.delete_question", {
         name,
-        systems: msg("counts.system", { n: nebula.systems.length }),
+        n: nebula.systems.length,
       });
       if (!(await confirm(question, { title: name, kind: "warning" }))) return;
       // Removing renumbers everything after `index`, so no selection survives it.

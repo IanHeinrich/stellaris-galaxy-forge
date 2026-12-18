@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Update empire counts
+Updated empire counts
 inverse: SetHeaderKeys { entries: [("num_empires", "{ min = 0 max = 3 }"), ("num_empire_default", "3"), ("advanced_empire_default", "0"), ("nomad_empire_default", "0"), ("nomad_empire_max", "3"), ("fallen_empire_max", "6"), ("fallen_empire_default", "0"), ("marauder_empire_default", "1"), ("marauder_empire_max", "3")] }
 
 --- scenario

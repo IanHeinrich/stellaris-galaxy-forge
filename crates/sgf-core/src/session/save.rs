@@ -4,6 +4,7 @@ use crate::format::save::write::{
     move_planet, wormhole_pair,
 };
 use crate::format::save::{alloc, event_targets, site};
+use crate::message::Message;
 use crate::ops::{LaneEnd, NewBody, NewRingWorld, Op, OpError, SystemAdd};
 use crate::views::details::ConstructionSite;
 use crate::views::{OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, RingWorldClearing};
@@ -25,9 +26,9 @@ pub struct MegastructureStanding {
 }
 
 impl Session {
-    /// The save-only queries, for `query`, what the caller asks them for, such as "copying
-    /// planets"; refused once for a document that is not a save, naming `query` and the
-    /// kind, and for a save before Stellaris 4.0.
+    /// The save-only queries, for `query`, the key of what the caller asks them for, such as
+    /// `errors.doing.copy_planets`; refused once for a document that is not a save, naming
+    /// `query` and the kind, and for a save before Stellaris 4.0.
     pub fn save(&self, query: &'static str) -> Result<SaveQueries<'_>, OpError> {
         self.format().save_queries(&self.doc, query)?;
         Ok(SaveQueries { session: self })
@@ -122,7 +123,7 @@ impl SaveQueries<'_> {
         class: Option<&str>,
         size: Option<u32>,
         moons: usize,
-    ) -> Result<String, OpError> {
+    ) -> Result<Message, OpError> {
         add_megastructure::planet_change_description(self.session, shown, body, class, size, moons)
     }
 
@@ -163,7 +164,7 @@ impl SaveQueries<'_> {
         systems: Vec<SystemAdd>,
         lanes: &[(LaneEnd, LaneEnd)],
         extras: bool,
-        description: Option<String>,
+        description: Option<Message>,
     ) -> Result<Op, OpError> {
         add_systems::add_op(self.session, systems, lanes, extras, description)
     }

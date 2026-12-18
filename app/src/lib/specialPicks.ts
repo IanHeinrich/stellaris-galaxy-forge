@@ -6,7 +6,7 @@ import type { LayoutAdd } from "./addSystem";
 import { pickedGroups, PINNED_GROUP, RECENT_GROUP, type PickedGroup } from "./browsePicks";
 import { pairOf, type Pair } from "./geometry/pairs";
 import type { Pt } from "./geometry/pt";
-import { t, type MessageKey } from "./i18n";
+import { messageText, t, type MessageKey, type MessageRef } from "./i18n";
 import { initializerLabel } from "./initializer/initializerLabels";
 import { FollowGround, type ImageOfNew, type PlacementGround } from "./placement/ground";
 import { placedLanes, provisionalId, provisionalIndex } from "./placement/lanes";
@@ -26,7 +26,7 @@ export function specialKey(entry: SpecialEntry): string {
 
 /** The row's name. */
 export function specialLabel(entry: SpecialEntry): string {
-  return entry.kind === "layout" ? entry.pick.layout.label : entry.pick.cluster.label;
+  return messageText(entry.kind === "layout" ? entry.pick.layout.label : entry.pick.cluster.label);
 }
 
 /** The picker's rows: the clusters, then the layouts. */
@@ -135,13 +135,12 @@ export function clusterRefusal(state: ClusterRollState | null): string | null {
     case "failed":
       return state.reason;
     case "rolled": {
-      const refused = state.roll.members.find((m) => m.refused !== null);
-      return refused
-        ? t("edits.special_picks.member_refused", {
-            name: refused.name,
-            why: refused.refused ?? "",
-          })
-        : null;
+      for (const { name, refused } of state.roll.members) {
+        if (refused !== null) {
+          return t("edits.special_picks.member_refused", { name, why: refused });
+        }
+      }
+      return null;
     }
   }
 }
@@ -151,7 +150,7 @@ export interface NewPlace {
   x: number;
   y: number;
   star_class: string | null;
-  refused: string | null;
+  refused: string | MessageRef | null;
 }
 
 /** The systems the picker would add, and the lanes between them by index, which the add lays. */

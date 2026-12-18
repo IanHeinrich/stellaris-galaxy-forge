@@ -12,15 +12,15 @@ use crate::format::save::write::lanes::{
 };
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::nebula::{plan_membership, restoring};
-use crate::ops::rules::each_once;
+use crate::message::Message;
 use crate::ops::rules::lanes::{
     Touching, check_length, check_new_lane, decide_isolate, decide_remove_pairs, touching_lanes,
     undirected,
 };
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_moves;
+use crate::ops::rules::{each_once, systems, with_clauses};
 use crate::ops::{LaneLength, LanePair, Op, OpError, Plan, Planned, SystemMove, replace_lengths};
-use crate::plural;
 use crate::projections::galaxy::lane_length;
 use crate::session::Session;
 
@@ -31,11 +31,11 @@ pub(crate) fn plan_move_many(
 ) -> Result<Planned, OpError> {
     let (origin, updated) = move_systems(plan, s, moves)?;
     let (membership, had) = plan_membership(plan, s, moves)?;
-    let description = format!(
-        "Moved {}; updated {}{}",
-        plural(moves.len(), "system"),
-        plural(updated, "lane length"),
-        describe_membership(&s.graph, &membership, true)
+    let updated = Message::new("ops.clause.updated")
+        .arg("what", Message::new("counts.lane_length").count(updated));
+    let description = with_clauses(
+        Message::new("ops.moved").arg("what", systems(moves.len())),
+        std::iter::once(updated).chain(describe_membership(&s.graph, &membership, true)),
     );
     Ok(Planned {
         inverse: restoring(Op::MoveSystems { moves: origin }, had, &description),
@@ -103,7 +103,8 @@ pub(crate) fn plan_add_pairs(
         insert_entries(plan.edit(&s.doc, *id)?, entries)?;
     }
     Ok(Planned {
-        description: format!("Added {}", plural(lanes.len(), "lane")),
+        description: Message::new("ops.added")
+            .arg("what", Message::new("counts.lane").count(lanes.len())),
         inverse: Op::RemoveLanePairs {
             lanes: lanes.iter().map(|l| (l.a, l.b)).collect(),
         },
@@ -118,10 +119,9 @@ pub(crate) fn plan_remove_pairs(
     let restore = decide_remove_pairs(&s.graph, lanes)?;
     remove_grouped(plan, s, lanes.iter().copied())?;
     Ok(Planned {
-        description: format!(
-            "Removed {}{}",
-            plural(lanes.len(), "lane"),
-            wayline_note(&s.graph, lanes)
+        description: with_clauses(
+            Message::new("ops.removed").arg("what", Message::new("counts.lane").count(lanes.len())),
+            wayline_note(&s.graph, lanes),
         ),
         inverse: Op::AddLanePairs { lanes: restore },
     })
@@ -140,11 +140,13 @@ pub(crate) fn plan_isolate_many(
         .map(|&(a, b, bridge)| LanePair { a, b, bridge })
         .collect();
     Ok(Planned {
-        description: format!(
-            "Isolated {}; removed {}{}",
-            plural(ids.len(), "system"),
-            plural(restore.len(), "lane"),
-            wayline_note(&s.graph, &cut)
+        description: with_clauses(
+            Message::new("ops.isolated").arg("what", systems(ids.len())),
+            std::iter::once(
+                Message::new("ops.clause.removed")
+                    .arg("what", Message::new("counts.lane").count(restore.len())),
+            )
+            .chain(wayline_note(&s.graph, &cut)),
         ),
         inverse: Op::AddLanePairs { lanes: restore },
     })
@@ -169,7 +171,10 @@ pub(crate) fn plan_set_lengths(
 ) -> Result<Planned, OpError> {
     let (restore, _) = set_lengths(plan, s, lanes)?;
     Ok(Planned {
-        description: format!("Set {}", plural(lanes.len(), "lane length")),
+        description: Message::new("ops.set").arg(
+            "what",
+            Message::new("counts.lane_length").count(lanes.len()),
+        ),
         inverse: Op::SetLaneLengths { lanes: restore },
     })
 }
@@ -236,7 +241,10 @@ pub(crate) fn plan_normalise_lengths(
     }
     let (restore, _) = set_lengths(plan, s, &normalised)?;
     Ok(Planned {
-        description: format!("Normalised {}", plural(restore.len(), "lane length")),
+        description: Message::new("ops.normalised").arg(
+            "what",
+            Message::new("counts.lane_length").count(restore.len()),
+        ),
         inverse: Op::SetLaneLengths { lanes: restore },
     })
 }

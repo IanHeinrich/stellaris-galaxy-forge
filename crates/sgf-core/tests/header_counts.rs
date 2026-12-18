@@ -239,7 +239,7 @@ fn the_fallen_counts_are_checked_against_the_zones_once_the_seats_fit() {
     ]);
     assert_eq!(
         only_message(&max_low.validate(), IssueCode::HeaderEmpireCount),
-        "Header allows 1 fallen empires but the map has 2 fallen empire zones. Update the empire counts."
+        "Header allows 1 fallen empire but the map has 2 fallen empire zones. Update the empire counts."
     );
 
     let unreadable = PAINTED.open_edited(&[
@@ -300,7 +300,7 @@ fn the_marauder_max_may_open_to_the_clans_the_game_knows_but_not_below_the_homes
     ];
     assert_eq!(
         header_issues(&max_low),
-        ["Header allows 1 marauder clans but the map has 2 clan homes. Update the empire counts."]
+        ["Header allows 1 marauder clan but the map has 2 clan homes. Update the empire counts."]
     );
 }
 

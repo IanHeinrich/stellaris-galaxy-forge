@@ -8,6 +8,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::archive;
+use sgf_core::message::Message;
 use sgf_core::placements::SPAWN_MEGASTRUCTURE;
 use sgf_core::session::Session;
 use sgf_core::views::Capabilities;
@@ -125,13 +126,15 @@ pub const CONVERTED_LAYOUTS: [Converted; 19] = [
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Cluster {
     pub key: &'static str,
-    /// What the menu calls it: `Junk Ratlings`.
+    /// The message key of what the menu calls it: `Junk Ratlings`.
     pub label: &'static str,
-    /// What a sentence calls it: `the Junk Ratlings`.
-    pub phrase: &'static str,
+    /// The message key of what adding it says: `Added the Junk Ratlings: 3 systems and 2 lanes`.
+    pub added: &'static str,
+    /// The message key of the note that its event chain stays with the systems already there.
+    pub story_kept: &'static str,
     pub home: &'static str,
-    /// What the menu calls the home offered alone, in place of the label it builds; `None`
-    /// keeps that label.
+    /// The message key of what the menu calls the home offered alone, in place of the label it
+    /// builds; `None` keeps that label.
     pub home_label: Option<&'static str>,
     /// The other layouts, each placed after the one its lane leads from.
     pub members: &'static [&'static str],
@@ -226,21 +229,23 @@ const SOL_LANES: [(&str, &str); 4] = [
 pub const CLUSTERS: [Cluster; 3] = [
     Cluster {
         key: "junk_ratlings",
-        label: "Junk Ratlings",
-        phrase: "the Junk Ratlings",
+        label: "core.cluster.junk_ratlings.label",
+        added: "core.cluster.junk_ratlings.added",
+        story_kept: "core.cluster.junk_ratlings.story_kept",
         home: "ratling_1_1",
-        home_label: Some("Junk Ratlings home"),
+        home_label: Some("core.cluster.junk_ratlings.home_label"),
         members: &["ratling_1_2", "ratling_1_3"],
         // distar.295 joins the home to each partner when the game starts.
         lanes: ClusterLanes::Star,
     },
     Cluster {
         key: "legendary_leader",
-        label: "Legendary Leader",
-        phrase: "the Legendary Leader's sites",
+        label: "core.cluster.legendary_leader.label",
+        added: "core.cluster.legendary_leader.added",
+        story_kept: "core.cluster.legendary_leader.story_kept",
         home: "legendary_leader_start_site",
         // Its fixed name, Dugar, tells a player nothing of the Legendary Leader.
-        home_label: Some("Legendary Leader crash site"),
+        home_label: Some("core.cluster.legendary_leader.home_label"),
         members: &[
             "legendary_leader_1st_site",
             "legendary_leader_2nd_site",
@@ -250,8 +255,9 @@ pub const CLUSTERS: [Cluster; 3] = [
     },
     Cluster {
         key: "sol_neighbours",
-        label: "Sol and Its Neighbours",
-        phrase: "Sol and its neighbours",
+        label: "core.cluster.sol_neighbours.label",
+        added: "core.cluster.sol_neighbours.added",
+        story_kept: "core.cluster.sol_neighbours.story_kept",
         home: "sol_system_initializer",
         home_label: None,
         members: &[
@@ -363,34 +369,38 @@ pub enum Unsupported {
     Effect(String),
 }
 
+impl Unsupported {
+    /// The reason as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::Usage => Message::new("errors.layout.usage").arg("usage", USAGE),
+            Self::EventOnly => Message::new("errors.layout.event_only"),
+            Self::NoStar => Message::new("errors.layout.no_star"),
+            Self::StarCount { blocks, stars } => Message::new("errors.layout.star_count")
+                .count(*blocks)
+                .arg("stars", stars.to_string()),
+            Self::Naming(policy) => Message::new("errors.layout.naming").arg("policy", policy),
+            Self::StarMismatch(class) => {
+                Message::new("errors.layout.star_mismatch").arg("class", class)
+            }
+            Self::Guardian => Message::new("errors.layout.guardian"),
+            Self::Linked => Message::new("errors.layout.linked"),
+            Self::Megastructure => Message::new("errors.layout.megastructure"),
+            Self::Bypass => Message::new("errors.layout.bypass"),
+            Self::Starbase => Message::new("errors.layout.starbase"),
+            Self::Colonised => Message::new("errors.layout.colonised"),
+            Self::PreFtl => Message::new("errors.layout.pre_ftl"),
+            Self::Belt => Message::new("errors.layout.belt"),
+            Self::Body(class) => Message::new("errors.layout.body").arg("class", class),
+            Self::Moons => Message::new("errors.layout.moons"),
+            Self::Effect(key) => Message::new("errors.layout.effect").arg("effect", key),
+        }
+    }
+}
+
 impl fmt::Display for Unsupported {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Usage => write!(f, "its usage is not {USAGE}"),
-            Self::EventOnly => write!(f, "only an event places it"),
-            Self::NoStar => write!(f, "it names no star class"),
-            Self::StarCount { blocks, stars } => {
-                write!(
-                    f,
-                    "it places {blocks} stars where its star class has {stars}"
-                )
-            }
-            Self::Naming(policy) => write!(f, "it numbers a body's satellites by {policy}"),
-            Self::StarMismatch(class) => {
-                write!(f, "its star is a {class}, which its star class is not")
-            }
-            Self::Guardian => write!(f, "it is a guardian's system"),
-            Self::Linked => write!(f, "it places other systems beside it"),
-            Self::Megastructure => write!(f, "it spawns a megastructure"),
-            Self::Bypass => write!(f, "it spawns a bypass"),
-            Self::Starbase => write!(f, "it spawns a starbase"),
-            Self::Colonised => write!(f, "it has a colonised planet"),
-            Self::PreFtl => write!(f, "it has a pre-FTL civilisation"),
-            Self::Belt => write!(f, "it has a belt without a type or radius"),
-            Self::Body(class) => write!(f, "it has a body of class {class}"),
-            Self::Moons => write!(f, "it has a moon or an asteroid with moons"),
-            Self::Effect(key) => write!(f, "its script runs {key} where it cannot be written"),
-        }
+        self.message().fmt(f)
     }
 }
 

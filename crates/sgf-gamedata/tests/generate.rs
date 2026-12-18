@@ -440,6 +440,12 @@ fn findings(session: &Session) -> BTreeSet<(String, Vec<u32>, String)> {
     session
         .validate()
         .into_iter()
-        .map(|issue| (issue.code.to_string(), issue.systems, issue.message))
+        .map(|issue| {
+            (
+                issue.code.to_string(),
+                issue.systems,
+                issue.message.to_string(),
+            )
+        })
         .collect()
 }

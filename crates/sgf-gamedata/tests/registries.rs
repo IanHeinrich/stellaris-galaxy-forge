@@ -5,7 +5,7 @@ use crate::common;
 
 use sgf_core::format::save::details::DetailsResolver;
 use sgf_core::views::details::{ClassPool, SpawnClass};
-use sgf_gamedata::views::{MapColor, ShipSizeView, TerraformCandidateView};
+use sgf_gamedata::views::{MapColor, ShipSizeView, StarbaseLevelView, TerraformCandidateView};
 
 #[test]
 fn sprites_resolve() {
@@ -293,6 +293,32 @@ fn starbase_level_frame_and_negative_frame() {
     assert_eq!(roamer.icon_frame, None, "icon_frame = -1 means none");
     assert!(roamer.empire_shield);
     assert!(!hut.empire_shield);
+}
+
+/// The game names a starbase level by its ship size, whose key need not follow the level's:
+/// `starbase_level_synth_queen_big` is built as `big_starbase_synth_queen`.
+#[test]
+fn a_starbase_level_names_the_ship_size_the_game_calls_it_by() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let name = |level: &str| {
+        let view = StarbaseLevelView::from(gd.starbase_levels.get(level).expect(level));
+        gd.loc.name(&view.ship_size.expect("a ship size"))
+    };
+    for level in [
+        "starbase_level_outpost",
+        "starbase_level_synth_queen_big",
+        "starbase_level_orbital_ring_tier_1",
+        "starbase_level_civilian_arkship_1",
+        "starbase_level_waystation_2",
+    ] {
+        assert!(name(level).is_some(), "{level} has no name");
+    }
+    assert_eq!(
+        name("starbase_level_synth_queen_big").as_deref(),
+        Some("Queen's Wall")
+    );
 }
 
 #[test]

@@ -71,7 +71,7 @@ fn fe_zone_fit_keeps_the_placed_zones_and_spreads_the_count_asked_for() {
         "apply_op",
         json!({ "op": {
             "type": "Batch",
-            "description": "Set the fallen empire zone of 2 systems",
+            "description": { "key": "ops.recomputed_fe_zones", "args": { "n": 2 } },
             "ops": entries
                 .iter()
                 .map(|(system, zone)| json!({ "type": "SetFeZone", "system": system, "zone": zone }))
@@ -80,8 +80,8 @@ fn fe_zone_fit_keeps_the_placed_zones_and_spreads_the_count_asked_for() {
     )
     .expect("apply the entries");
     assert_eq!(
-        edited.entry.description,
-        "Set the fallen empire zone of 2 systems"
+        edited.entry.description.to_string(),
+        "Recomputed automatic fallen empire zones"
     );
     assert!(edited.dirty);
     let again: Vec<(u32, Option<FeZone>)> =
@@ -145,7 +145,10 @@ fn header_empire_counts_sizes_the_keys_by_the_seats_and_the_app_applies_them_as_
         json!({ "op": { "type": "SetHeaderKeys", "entries": entries } }),
     )
     .expect("apply the counts");
-    assert_eq!(edited.entry.description, "Update empire counts");
+    assert_eq!(
+        edited.entry.description.to_string(),
+        "Updated empire counts"
+    );
     assert!(edited.dirty);
     assert!(
         edited
@@ -182,7 +185,7 @@ fn set_fe_links_writes_the_connection_flags_as_one_step_and_undo_takes_them_back
     let edited: EditResult = invoke(&w, "set_fe_links", json!({ "anchor": 9, "linked": [3, 2] }))
         .expect("link Sol and Gamma to Old Seat");
     assert_eq!(
-        edited.entry.description,
+        edited.entry.description.to_string(),
         "Linked 2 systems to the fallen empire zone at Old Seat #9"
     );
     assert!(edited.dirty);

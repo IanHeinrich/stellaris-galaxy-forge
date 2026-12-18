@@ -78,7 +78,7 @@ fn with_rows() -> SystemAdd {
 
 fn built(session: &Session, add: SystemAdd, extras: bool) -> Result<Op, sgf_core::ops::OpError> {
     session
-        .save("adding systems")
+        .save("errors.doing.add_systems")
         .expect("a 4.5 save")
         .add_systems_op(vec![add], &[], extras, None)
 }
@@ -163,8 +163,8 @@ fn the_rows_name_the_new_bodies_and_undo_restores_the_save() {
         .collect();
     let result = round_trip_step(&mut session, "rows", op);
     assert_eq!(
-        result.entry.description,
-        "Added Rows #601 with its 3 megastructures and ring world"
+        result.entry.description.to_string(),
+        "Added Rows #601 with 3 megastructures and 1 ring world"
     );
     let bodies = planet_ids(&session, SAMPLE_4_5.id);
     assert_eq!(hosts, [Some(bodies[0]), Some(bodies[1]), None]);

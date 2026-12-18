@@ -2,7 +2,7 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Deleted the ring world in Lachium #203, its 6 planets and 2 sections, with the colony on Lachium I #2447
+Deleted the ring world in Lachium #203, with 6 planets, 2 sections and the colony on Lachium I #2447
 details stale: [203]
 inverse: Restored the ring world in Lachium #203
 

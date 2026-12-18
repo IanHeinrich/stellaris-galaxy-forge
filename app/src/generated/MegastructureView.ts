@@ -6,6 +6,7 @@ import type { MegastructureOffer } from "./MegastructureOffer";
 import type { MegastructurePlacement } from "./MegastructurePlacement";
 import type { MegastructurePlanetChange } from "./MegastructurePlanetChange";
 import type { MegastructureSwap } from "./MegastructureSwap";
+import type { MessageRef } from "./MessageRef";
 import type { ModifierLineView } from "./ModifierLineView";
 import type { RingStage } from "./RingStage";
 
@@ -45,7 +46,7 @@ removes_host_moons: boolean,
  * For a ring world past its site, why the editor cannot add its chain's ring whole with
  * every quadrant finished; `None` when it can, and for any other type.
  */
-ring_world_refused: string | null, 
+ring_world_refused: MessageRef | null, 
 /**
  * For a ring world past its site, how far from the star its chain's ring stands: the
  * radius of its first section with every quadrant finished. `None` for any other type,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { megastructureFits, megastructureTypeView } from "../test/builders";
+import { detail, megastructureFits, megastructureTypeView } from "../test/builders";
 import {
   hostMoonsChoice,
   hostMoonsOf,
@@ -13,7 +13,7 @@ const nexus = megastructureTypeView("think_tank_3");
 const three = { kind: "removable", count: 3 } as const;
 const refused = {
   kind: "refused",
-  reason: "Kel can't be removed, because a starbase orbits it.",
+  reason: detail("Kel can't be removed, because a starbase orbits it."),
 } as const;
 
 describe("the moons choice of the Add megastructure dialog", () => {

@@ -1,5 +1,6 @@
 import type { Progress } from "../generated/Progress";
-import { intlLocale, t, type MessageKey } from "./i18n";
+import { formatLocale, intlLocale, t, type MessageKey } from "./i18n";
+import { formatList, type ListJoin } from "./i18n/format";
 
 /** `["gas", "giant"]` → `Gas Giant`; empty words are dropped and `special` overrides a word. */
 export function titleCase(words: readonly string[], special: Record<string, string> = {}): string {
@@ -30,17 +31,9 @@ export function thousands(n: number): string {
   return n.toLocaleString(intlLocale("en-US"));
 }
 
-/** `3, "system"` → `3 systems`; `1, "lane"` → `1 lane`; `plural` for a noun that takes no `s`. */
-export function counted(n: number, noun: string, plural = `${noun}s`): string {
-  return `${n} ${n === 1 ? noun : plural}`;
-}
-
-const LIST_TYPES = { and: "conjunction", or: "disjunction" } as const;
-
-/** `["a", "b", "c"], "and"` → `a, b and c`; `"or"` gives `a, b or c`; one item stands alone. */
-export function listed(items: readonly string[], joiner: "and" | "or"): string {
-  const locale = intlLocale("en-GB");
-  return new Intl.ListFormat(locale, { style: "long", type: LIST_TYPES[joiner] }).format(items);
+/** `["a", "b", "c"], "and"` → `a, b and c`, in the language shown; one item stands alone. */
+export function listed(items: readonly string[], joiner: ListJoin): string {
+  return formatList(items, joiner, formatLocale());
 }
 
 const DAY = 86400;

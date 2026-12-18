@@ -63,17 +63,21 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> FleetFacts {
 
 pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     let mut sheet = Sheet::default();
-    sheet.fact("Ship class", &facts.ship_class, &[keys::SHIP_CLASS]);
+    sheet.fact(
+        "core.field.ship_class",
+        &facts.ship_class,
+        &[keys::SHIP_CLASS],
+    );
     if facts.military_power > 0.0 {
         sheet.fact(
-            "Military power",
+            "core.field.military_power",
             &facts.military_power.to_string(),
             &[keys::MILITARY_POWER],
         );
     }
     if facts.hit_points > 0.0 {
         sheet.fact(
-            "Hit points",
+            "core.field.hit_points",
             &facts.hit_points.to_string(),
             &[keys::HIT_POINTS],
         );
@@ -81,12 +85,17 @@ pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     if let Some(order) = &facts.order {
         // The order's own block is a level down, which `nodes` does not hold, so the row
         // badges `current_order` itself.
-        sheet.aimed("Order", &order.key, order.target, &[keys::CURRENT_ORDER]);
+        sheet.aimed(
+            "core.field.order",
+            &order.key,
+            order.target,
+            &[keys::CURRENT_ORDER],
+        );
     }
-    sheet.fact("Stance", &facts.stance, &[keys::FLEET_STANCE]);
+    sheet.fact("core.field.stance", &facts.stance, &[keys::FLEET_STANCE]);
     if let Some(mia) = facts.mia_from {
         sheet.reference(
-            "Missing from",
+            "core.field.missing_from",
             EntityKind::System,
             mia,
             &[keys::MIA_FROM, keys::ORIGIN],
@@ -94,7 +103,7 @@ pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     }
     if facts.disabled_ships > 0 {
         sheet.fact(
-            "Disabled ships",
+            "core.field.disabled_ships",
             &facts.disabled_ships.to_string(),
             &[keys::CACHED_DISABLED_SHIPS],
         );
@@ -102,12 +111,12 @@ pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     // The ships are a row, not rows: a 29 KB fleet lists tens of them and each is its own
     // entity, so the list is read only when it is opened.
     sheet.rows(
-        "Ships",
+        "core.field.ships",
         crate::as_u32(facts.ships.len()),
         &[keys::SHIPS],
         Some(EntityKind::Ship),
     );
-    sheet.rows("Flags", facts.flags, &[keys::FLAGS], None);
+    sheet.rows("core.field.flags", facts.flags, &[keys::FLAGS], None);
     sheet
 }
 

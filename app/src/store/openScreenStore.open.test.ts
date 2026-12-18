@@ -12,6 +12,7 @@ import { usePaintModStore } from "./paintModStore";
 import { RECENT, armScreen, listed, rowKeys, screen, section } from "./openScreenStore.fixture";
 import { useRecentsStore } from "./recentsStore";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 beforeEach(armScreen);
 
@@ -23,7 +24,7 @@ describe("open", () => {
   it("marks a recent document whose file is gone, and forgets it on request", async () => {
     mockedIpc.openDocument.mockRejectedValue({
       kind: "not_found",
-      message: "The system cannot find the file specified. (os error 2)",
+      message: detail("The system cannot find the file specified. (os error 2)"),
     });
 
     await screen().open(RECENT.path, "save");
@@ -41,7 +42,7 @@ describe("open", () => {
   it("leaves a readable file that failed for another reason listed as it was", async () => {
     mockedIpc.openDocument.mockRejectedValue({
       kind: "format",
-      message: "meta is not a save header",
+      message: detail("meta is not a save header"),
     });
 
     await screen().open(RECENT.path, "save");

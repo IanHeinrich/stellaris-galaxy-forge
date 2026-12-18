@@ -78,7 +78,9 @@ fn unprevent_is_refused_when_the_pair_is_not_prevented() {
 #[test]
 fn a_linked_pair_is_cut_and_prevented_as_one_edit() {
     let cut_and_prevent = || Op::Batch {
-        description: "Cut and prevented lane 1 <-> 2".into(),
+        description: sgf_core::message::Message::new("ops.prevented_lane")
+            .arg("a", "1")
+            .arg("b", "2"),
         ops: vec![
             Op::RemoveLane { a: 1, b: 2 },
             Op::PreventLane { a: 1, b: 2 },

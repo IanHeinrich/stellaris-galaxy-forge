@@ -6,6 +6,7 @@ use crate::cst::Node;
 use crate::emit::coord;
 use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::bulk_description;
 use crate::ops::rules::named;
 use crate::ops::rules::systems::decide_heights;
@@ -23,21 +24,23 @@ pub(crate) fn plan_set(
     heights: &[SystemHeight],
 ) -> Result<Planned, OpError> {
     let restore = decide_heights(&s.graph, heights)?;
-    let mut one = String::new();
+    let mut one = None;
     for (new, old) in heights.iter().zip(&restore) {
         let text = new.height.map(height_text);
         write_height(plan.edit(&s.doc, new.system)?, text.as_deref())?;
         let name = named(&s.graph, new.system);
-        one = match (old.height, &text) {
-            (Some(old), Some(text)) => {
-                format!("Set the height of {name} from {} to {text}", coord(old))
-            }
-            (None, Some(text)) => format!("Set the height of {name} to {text}"),
-            (_, None) => format!("Cleared the height of {name}"),
+        let set = match (old.height, &text) {
+            (Some(old), Some(text)) => Message::new("ops.set_height_from")
+                .arg("old", coord(old))
+                .arg("new", text),
+            (None, Some(text)) => Message::new("ops.set_height").arg("new", text),
+            (_, None) => Message::new("ops.cleared_height"),
         };
+        one = Some(set.arg("system", name));
     }
+    let one = one.ok_or(OpError::NoEntries)?;
     Ok(Planned {
-        description: bulk_description(heights.len(), one, "Set the height of"),
+        description: bulk_description(heights.len(), one, "ops.set_heights"),
         inverse: Op::SetSystemHeights { heights: restore },
     })
 }

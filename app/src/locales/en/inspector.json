@@ -22,7 +22,6 @@
   "inspector.lane.length_differs": "Length differs from floor(distance)",
   "inspector.lane.distance": "Distance",
   "inspector.lane.bridge": "Bridge",
-  "inspector.lane.yes": "yes",
   "inspector.lane.no": "no",
   "inspector.lane.cut": "✂ Cut",
   "inspector.lane.reset_length": "Reset length",

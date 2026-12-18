@@ -1,4 +1,5 @@
 //! Search by id, name and what a system holds, on the real sample save.
+use sgf_core::message::Message;
 use sgf_core::projections::galaxy::{StarClasses, display_name};
 use sgf_core::search::NameResolver;
 use sgf_core::session::Session;
@@ -294,7 +295,7 @@ fn a_special_kind_matches_only_when_game_data_names_it() {
 
     let lair = |id: u32| {
         if id == 31 {
-            vec!["Leviathan"]
+            vec!["edits.special.leviathan.label"]
         } else {
             Vec::new()
         }
@@ -305,6 +306,10 @@ fn a_special_kind_matches_only_when_game_data_names_it() {
     );
     let hit = with.iter().find(|h| h.id == 31).expect("the lair");
     assert_eq!(hit.matched_on.as_deref(), Some("Leviathan"));
+    assert_eq!(
+        hit.matched_special,
+        Some(Message::new("edits.special.leviathan.label"))
+    );
 }
 
 #[test]

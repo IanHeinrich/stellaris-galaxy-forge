@@ -21,6 +21,7 @@ use crate::format::save::write::place;
 use crate::format::save::write::restore::{Gone, Saved};
 use crate::format::save::write::wormhole::WORMHOLE;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{Emitted, Op, OpError, PairPoints, Plan, Planned, SavedTable, Subject};
 use crate::projections::geometry::point;
@@ -105,11 +106,9 @@ pub(crate) fn plan_add(
         )?;
     }
     Ok(Planned {
-        description: format!(
-            "Added a wormhole pair between {} and {}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
+        description: Message::new("ops.added_wormhole_pair")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b)),
         inverse: Op::RemoveWormholePair { a, b },
     })
 }
@@ -127,11 +126,9 @@ pub(crate) fn plan_remove(
         take_out(plan, s, end)?;
     }
     Ok(Planned {
-        description: format!(
-            "Removed the wormhole pair between {} and {}",
-            named(&s.graph, a),
-            named(&s.graph, b)
-        ),
+        description: Message::new("ops.removed_wormhole_pair")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b)),
         inverse: Op::AddWormholePair {
             a,
             b,
@@ -187,23 +184,21 @@ pub(crate) fn renumber_op(s: &Session, a: u32, b: u32) -> Result<Op, OpError> {
         (first, second) = (second, first);
     }
     let (a, b) = (first.system, second.system);
-    let pair = format!(
-        "the wormhole between {} and {}",
-        named(&s.graph, a),
-        named(&s.graph, b)
-    );
     let shared = shared_slots(&s.doc, &s.graph.systems)?;
     if !shared
         .iter()
         .any(|row| row.id == first.bypass || row.id == second.bypass)
     {
         return Err(OpError::unchanged(
-            pair,
-            "already has ids the game does not share",
+            Message::new("errors.unchanged.wormhole_ids")
+                .arg("a", named(&s.graph, a))
+                .arg("b", named(&s.graph, b)),
         ));
     }
     Ok(Op::Batch {
-        description: format!("Renumbered {pair}"),
+        description: Message::new("ops.renumbered_wormhole")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b)),
         ops: vec![
             Op::RemoveWormholePair { a, b },
             Op::AddWormholePair {

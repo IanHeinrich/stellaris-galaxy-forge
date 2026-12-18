@@ -135,7 +135,7 @@ fn a_second_anchor_takes_the_next_free_id_and_a_freed_id_is_taken_again() {
         .apply(set_links(12, &[1]))
         .expect("link Beta to High Seat");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Linked 1 system to the fallen empire zone at High Seat #12"
     );
     assert_eq!(
@@ -266,7 +266,7 @@ fn the_flag_op_reaches_the_states_the_mod_reads_oddly_and_undoes_them_exactly() 
         .apply(set_flags(vec![(9, link(true, None, &[]))]))
         .expect("the custom flag with no id");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set the fallen empire connections of 1 system"
     );
     assert_eq!(result.inverse, set_flags(vec![(9, FeLinkFlags::default())]));
@@ -290,7 +290,7 @@ fn the_flag_op_reaches_the_states_the_mod_reads_oddly_and_undoes_them_exactly() 
         ]))
         .expect("odd flags on two systems");
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Set the fallen empire connections of 2 systems"
     );
     assert!(common::text(&session).contains(

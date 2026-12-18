@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use super::spawn::last_of_id_name_position;
 use super::{index, set_position, some_text, system_indent, undirected};
+use crate::NULL_ID;
 use crate::cst::{self, Node};
 use crate::emit::coord;
 use crate::emit::quoted;
@@ -11,6 +12,8 @@ use crate::format::scenario::emit::{SpawnStmt, SystemStmt, system_stmt};
 use crate::format::scenario::index::{LaneStmt, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, statement_id};
 use crate::format::scenario::paint;
 use crate::keys::scenario as keys;
+use crate::message::Message;
+use crate::message::MessageArg;
 use crate::ops::rules;
 use crate::ops::rules::systems::{decide_move, decide_moves};
 use crate::ops::rules::{
@@ -22,7 +25,6 @@ use crate::ops::{
 use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::looks_like_key;
 use crate::session::Session;
-use crate::{NULL_ID, plural};
 
 pub(super) fn move_one(
     plan: &mut Plan,
@@ -49,7 +51,7 @@ pub(super) fn move_many(
         set_position(plan.edit(&s.doc, m.system)?, m.x, m.y)?;
     }
     Ok(Planned {
-        description: format!("Moved {}", plural(moves.len(), "system")),
+        description: Message::new("ops.moved").arg("what", rules::systems(moves.len())),
         inverse: Op::MoveSystems { moves: origin },
     })
 }
@@ -101,12 +103,13 @@ pub(super) fn add_systems(
 ) -> Result<Planned, OpError> {
     each_once(systems, |new| new.system)?;
     let indent = system_indent(&s.doc, index(&s.doc));
-    let mut one = String::new();
+    let mut one = None;
     for new in systems {
-        (_, one) = emit_system(plan, s, &indent, new.into())?;
+        one = Some(emit_system(plan, s, &indent, new.into())?.1);
     }
+    let one = one.ok_or(OpError::NoEntries)?;
     Ok(Planned {
-        description: bulk_description(systems.len(), one, "Added"),
+        description: bulk_description(systems.len(), one, "ops.added_systems"),
         inverse: Op::RemoveSystems {
             systems: systems.iter().map(|new| new.system).collect(),
         },
@@ -121,7 +124,7 @@ fn emit_system(
     s: &Session,
     indent: &[u8],
     new: SystemFields,
-) -> Result<(u32, String), OpError> {
+) -> Result<(u32, Message), OpError> {
     if new.statement.is_none() {
         check_fields(&new)?;
     }
@@ -177,14 +180,17 @@ fn emit_system(
         name.is_some_and(|n| !looks_like_key(n)),
         id,
     );
-    let seat = match spawn_script {
-        Some(script) => format!(" as a Paint a Galaxy spawn ({})", paint::label(script)),
-        None => String::new(),
+    let added = Message::new("ops.added_system_at")
+        .arg("system", label)
+        .arg("x", coord(x))
+        .arg("y", coord(y));
+    let added = match spawn_script {
+        Some(script) => Message::new("ops.as_spawn")
+            .arg("edit", added)
+            .arg("seat", paint::label(script)),
+        None => added,
     };
-    Ok((
-        id,
-        format!("Added {label} at ({}, {}){seat}", coord(x), coord(y)),
-    ))
+    Ok((id, added))
 }
 
 fn check_fields(new: &SystemFields) -> Result<(), OpError> {
@@ -211,7 +217,7 @@ fn check_fields(new: &SystemFields) -> Result<(), OpError> {
 
 /// An initializer is written bare, as the key the game looks it up by.
 fn check_initializer(initializer: &str) -> Result<(), OpError> {
-    check_text("an initializer", initializer, Form::Bare)
+    check_text("errors.what.initializer", initializer, Form::Bare)
 }
 
 /// `statement` on a line of its own, once it reads as one `system` statement for `id`
@@ -243,11 +249,13 @@ pub(super) fn remove_systems(
     ids: &[u32],
 ) -> Result<Planned, OpError> {
     let (inverse, lanes) = erase_systems(plan, s, ids)?;
-    let lanes = plural(lanes, "lane");
-    let description = match ids {
-        [id] => format!("Removed {} ({lanes})", named(&s.graph, *id)),
-        _ => format!("Removed {} ({lanes})", plural(ids.len(), "system")),
+    let what: MessageArg = match ids {
+        [id] => named(&s.graph, *id).into(),
+        _ => rules::systems(ids.len()).into(),
     };
+    let description = Message::new("ops.removed_systems")
+        .arg("what", what)
+        .arg("lanes", Message::new("counts.lane").count(lanes));
     Ok(Planned {
         description,
         inverse,
@@ -295,7 +303,7 @@ fn erase_systems(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<(Op, usize
 /// each pair the erased hyperlane statements prevented and linked, once, where the graph
 /// holds both ends. A pair is prevented before it is linked, since a linked pair cannot be.
 fn put_back(s: &Session, systems: Vec<NewSystem>, statements: &[LaneStmt]) -> Op {
-    let description = format!("Restored {}", plural(systems.len(), "system"));
+    let description = Message::new("ops.restored").arg("what", rules::systems(systems.len()));
     let mut ops = vec![Op::AddSystems { systems }];
     let mut seen = BTreeSet::new();
     let mut lanes = Vec::new();
@@ -355,8 +363,10 @@ pub(super) fn set_name(
     }
     let system = rules::named(&s.graph, id);
     let description = match name.is_empty() {
-        true => format!("Left {system} for the game to name"),
-        false => format!("Renamed {system} to {name}"),
+        true => Message::new("ops.left_for_game_to_name").arg("system", system),
+        false => Message::new("ops.renamed")
+            .arg("old", system)
+            .arg("new", name),
     };
     Ok(Planned {
         description,
@@ -391,7 +401,7 @@ fn write_initializer(
     s: &Session,
     id: u32,
     initializer: Option<&str>,
-) -> Result<(String, Option<String>), OpError> {
+) -> Result<(Message, Option<String>), OpError> {
     if !s.graph.systems.contains_key(&id) {
         return Err(OpError::UnknownSystem(id));
     }
@@ -423,8 +433,9 @@ fn write_initializer(
     }
 
     let description = match initializer {
-        Some(text) => format!("Set the initializer of {} to {text}", named(&s.graph, id)),
-        None => format!("Cleared the initializer of {}", named(&s.graph, id)),
-    };
+        Some(text) => Message::new("ops.set_initializer").arg("initializer", text),
+        None => Message::new("ops.cleared_initializer"),
+    }
+    .arg("system", named(&s.graph, id));
     Ok((description, old_initializer))
 }

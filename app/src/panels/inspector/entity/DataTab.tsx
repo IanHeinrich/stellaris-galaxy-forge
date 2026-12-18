@@ -11,6 +11,7 @@ import {
   type ValueText,
 } from "../../../lib/entities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
+import { messageText } from "../../../lib/i18n";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
 import { FILTER_MIN, FilterField } from "../../parts";
@@ -29,7 +30,8 @@ interface DataRow {
 
 /** A keyless child carries its index (`#3`) as the last step of its path. */
 function labelOf(node: EntityNode, field: FieldSchema | undefined): string {
-  return field?.label ?? node.key ?? node.path[node.path.length - 1] ?? "";
+  if (field !== undefined) return messageText(field.label);
+  return node.key ?? node.path[node.path.length - 1] ?? "";
 }
 
 function rowOf(

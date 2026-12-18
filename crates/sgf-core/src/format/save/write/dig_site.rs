@@ -10,6 +10,7 @@ use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::dig_sites::{self, DigSite, PLANET_LOCATION};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Emitted, Op, OpError, Plan, Planned, StarEdit, Subject};
 use crate::overlay::Anchor;
@@ -25,7 +26,7 @@ pub(crate) fn plan_add(
     kind: &str,
     difficulty: i32,
 ) -> Result<Planned, OpError> {
-    check_text("a dig site type", kind, Form::Bare)?;
+    check_text("errors.what.dig_site_type", kind, Form::Bare)?;
     let PlanetEntry { system, .. } = PlanetEntry::open_unless_star(s, planet, StarEdit::DigSite)?;
     let sites = dig_sites::sites(&s.doc)?;
     if let Some(held) = site_on(&sites, planet) {
@@ -40,10 +41,10 @@ pub(crate) fn plan_add(
     plan.emit(Emitted::Record, end.at(), end.shape(entry.into_bytes()));
     plan.stale(Subject::Planet { id: planet, system });
     Ok(Planned {
-        description: format!(
-            "Added dig site {kind} (#{id}) to {}",
-            named_planet(s, planet)?
-        ),
+        description: Message::new("ops.added_dig_site")
+            .arg("site", kind)
+            .arg("id", id.to_string())
+            .arg("planet", named_planet(s, planet)?),
         inverse: Op::RemoveDigSite { site: id },
     })
 }
@@ -66,17 +67,20 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, site: u32) -> Result<Pla
     if let Ok(system) = planet_of(s, planet) {
         plan.stale(Subject::Planet { id: planet, system });
     }
-    let dig = if found.excavating {
-        ", which a fleet is excavating"
-    } else {
-        ""
-    };
+    let removed = Message::new("ops.removed_dig_site")
+        .arg("site", &found.kind)
+        .arg("id", site.to_string())
+        .arg(
+            "planet",
+            named_planet(s, planet).unwrap_or_else(|_| {
+                Message::new("core.entity_hash.planet").arg("id", planet.to_string())
+            }),
+        );
     Ok(Planned {
-        description: format!(
-            "Removed dig site {} (#{site}) from {}{dig}",
-            found.kind,
-            named_planet(s, planet).unwrap_or_else(|_| format!("planet #{planet}"))
-        ),
+        description: match found.excavating {
+            true => Message::new("ops.which_a_fleet_is_excavating").arg("edit", removed),
+            false => removed,
+        },
         inverse: Op::AddDigSite {
             body: planet,
             site_type: found.kind,

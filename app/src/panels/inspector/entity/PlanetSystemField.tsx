@@ -19,6 +19,7 @@ import {
 import { ComboField, type ComboItem } from "../../ComboField";
 import { EditRow } from "../../EditField";
 import { useWarningNames } from "../../useCut";
+import { messageText } from "../../../lib/i18n";
 
 /** What the field says while the core is first asked where the planet may go. */
 export const READING_TARGETS: MessageKey = "entity.system_field.reading_targets";
@@ -102,15 +103,17 @@ export function SystemChoice({
       ? t(READING_TARGETS)
       : targets === null
         ? t(TARGETS_FAILED)
-        : (refusal ?? undefined);
+        : refusal === null
+          ? undefined
+          : messageText(refusal);
   const note = (active: ComboItem | null) => {
     const shown = active === null ? picked : noteOf(Number(active.key));
     return shown === null ? null : <span title={shown.all}>⚠ {shown.line}</span>;
   };
   return (
-    <EditRow label={t("entity.common.system")}>
+    <EditRow label={t("core.field.system")}>
       <ComboField
-        label={t("entity.common.system")}
+        label={t("core.field.system")}
         value={systemName(system)}
         items={items}
         disabledReason={disabledReason}

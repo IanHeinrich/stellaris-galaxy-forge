@@ -402,7 +402,7 @@ export function strokeLabel(result: StrokeResult): string {
       const systems = msg("counts.system", { n: result.doomed.length });
       return result.kept.length === 0
         ? t("tools.stroke.erase", { systems })
-        : t("tools.stroke.erase_kept", { systems, kept: result.kept.length });
+        : t("tools.stroke.erase_kept", { systems, n: result.kept.length });
     }
     case "cut":
       return t("tools.stroke.cut", { lanes: msg("counts.lane", { n: result.lanes.length }) });

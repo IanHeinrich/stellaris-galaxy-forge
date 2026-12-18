@@ -100,7 +100,11 @@ fn open_replaces_the_session_and_rejects_a_missing_file() {
     let err = invoke::<OpenResult>(&w, "open_document", json!({ "path": "no/such/file.sav" }))
         .expect_err("missing file");
     assert_eq!(err.kind, ErrorKind::NotFound);
-    assert!(err.message.contains("file.sav"), "{}", err.message);
+    assert!(
+        err.message.to_string().contains("file.sav"),
+        "{}",
+        err.message
+    );
     let err = invoke::<OpenResult>(
         &w,
         "open_document",

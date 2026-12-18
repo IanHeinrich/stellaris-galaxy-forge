@@ -7,6 +7,7 @@
 use std::borrow::Cow;
 
 use crate::lexer::{self, Mode, Token, TokenKind};
+use crate::message::Message;
 use crate::span::Span;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,11 +29,25 @@ pub enum Value {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("{reason} at byte {offset}")]
 pub struct CstError {
     /// Absolute offset of the offending token.
     pub offset: usize,
     pub reason: &'static str,
+}
+
+impl CstError {
+    /// Text that could not be read, as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        Message::new("errors.at_byte")
+            .arg("reason", self.reason)
+            .arg("offset", self.offset.to_string())
+    }
+}
+
+impl std::fmt::Display for CstError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 /// The reason of the error raised when the input ends inside an open block.

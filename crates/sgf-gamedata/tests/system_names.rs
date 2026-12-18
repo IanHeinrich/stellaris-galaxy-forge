@@ -24,12 +24,13 @@ fn a_paste_and_a_nebula_issue_name_the_system_as_the_install_does() {
     let mut session = common::open_4_5();
     session.set_names(gd.loc.session_names());
 
-    let save = session.save("pasting planets").expect("a save");
+    let save = session.save("errors.doing.paste_planets").expect("a save");
     let copies = save.copy_bodies(&[GIANT]).expect("a copy");
     let op = save.paste_bodies_op(KAZAM, &copies, None).expect("a paste");
     let description = session.apply(op).expect("the paste").entry.description;
     assert!(
-        description.starts_with("Added planet #") && description.contains(" to Kaz #216 "),
+        description.to_string().starts_with("Added planet #")
+            && description.to_string().contains(" to Kaz #216 "),
         "{description}"
     );
 
@@ -40,7 +41,7 @@ fn a_paste_and_a_nebula_issue_name_the_system_as_the_install_does() {
     let messages: Vec<String> = validate(&graph)
         .into_iter()
         .filter(|issue| issue.code == IssueCode::NebulaMembership && issue.systems == [KAZAM])
-        .map(|issue| issue.message)
+        .map(|issue| issue.message.to_string())
         .collect();
     assert_eq!(messages.len(), 1, "{messages:?}");
     assert!(

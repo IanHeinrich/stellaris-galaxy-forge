@@ -8,6 +8,7 @@ use std::borrow::Cow;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{EntityError, get_planet_page};
+use sgf_core::message::Message;
 use sgf_core::ops::{
     MegastructureConstruction, MegastructurePlace, MegastructureRefusal, NewBypass,
     NewMegastructure, NewMegastructurePlace, NewRingWorld, Op, OpError, RingQuadrant, SpecBody,
@@ -58,30 +59,61 @@ impl Planned {
 /// as the game names them.
 #[derive(Debug, thiserror::Error)]
 pub enum Refusal {
-    #[error("the install and its mods define no megastructure {0}")]
     NoType(String),
     /// The editor does not add type `kind`, or not at the place asked; `reason` says why.
-    #[error("{reason}")]
-    NotAdded { kind: String, reason: String },
-    #[error("{0} doesn't become a habitat when it's finished.")]
+    NotAdded {
+        kind: String,
+        reason: Message,
+    },
     NoHabitat(String),
-    #[error("planet {body} is not a body of system {system}")]
-    NotInSystem { body: u32, system: u32 },
-    #[error("Galaxy Forge can't add {name} yet, because {reason}.")]
-    NoRingWorld { name: String, reason: String },
-    #[error("the install has no planet class {0}")]
+    NotInSystem {
+        body: u32,
+        system: u32,
+    },
+    NoRingWorld {
+        name: String,
+        reason: Message,
+    },
     NoClass(String),
-    #[error(transparent)]
     Planet(#[from] EntityError),
-    #[error(transparent)]
     Op(#[from] OpError),
+}
+
+impl Refusal {
+    /// The refusal as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
+        match self {
+            Self::NoType(kind) => Message::new("errors.megastructure.no_type").arg("kind", kind),
+            Self::NotAdded { reason, .. } => reason.clone(),
+            Self::NoHabitat(name) => {
+                Message::new("errors.megastructure.no_habitat").arg("name", name)
+            }
+            Self::NotInSystem { body, system } => Message::new("errors.op.not_a_body")
+                .arg("body", body.to_string())
+                .arg("system", system.to_string()),
+            Self::NoRingWorld { name, reason } => {
+                Message::new("errors.megastructure.no_ring_world")
+                    .arg("name", name)
+                    .arg("reason", reason)
+            }
+            Self::NoClass(class) => Message::new("errors.no_planet_class").arg("class", class),
+            Self::Planet(e) => e.message(),
+            Self::Op(e) => e.message(),
+        }
+    }
+}
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
+    }
 }
 
 impl From<Refusal> for SgfError {
     fn from(e: Refusal) -> Self {
         match e {
             Refusal::Op(e) => e.into(),
-            e => Self::new(ErrorKind::Op, e.to_string()),
+            e => Self::new(ErrorKind::Op, e.message()),
         }
     }
 }
@@ -140,7 +172,7 @@ fn megastructure_op_at(
 ) -> Result<Planned, Refusal> {
     let def = defined(gd, kind)?;
     check_place(gd, def, place)?;
-    let save = session.save("adding a megastructure")?;
+    let save = session.save("errors.doing.add_megastructure")?;
     let host = match place {
         MegastructurePlace::Body { body } | MegastructurePlace::Beside { body, .. } => Some(body),
         MegastructurePlace::Free { .. } => None,
@@ -158,7 +190,7 @@ fn megastructure_op_at(
     if at_host.planet.is_none() && spawns_beside(gd, kind) {
         return Err(Refusal::NotAdded {
             kind: def.key.clone(),
-            reason: WHOLE_STRUCTURE.to_owned(),
+            reason: Message::new(WHOLE_STRUCTURE),
         });
     }
     let site = site_or_read(save, system, site)?;
@@ -231,7 +263,7 @@ fn habitat_op_at(
     kind: &str,
 ) -> Result<Planned, Refusal> {
     defined(gd, kind)?;
-    let site = site_or_read(session.save("adding a habitat")?, system, site)?;
+    let site = site_or_read(session.save("errors.doing.add_habitat")?, system, site)?;
     let host = site
         .bodies
         .iter()
@@ -277,7 +309,7 @@ fn ring_world_op_at(
     clear: bool,
 ) -> Result<Planned, Refusal> {
     defined(gd, kind)?;
-    let save = session.save("adding a ring world")?;
+    let save = session.save("errors.doing.add_ring_world")?;
     let owner = owner(session, system);
     let culture = culture(session, owner);
     let site = site_or_read(save, system, site)?;
@@ -316,7 +348,7 @@ pub struct MegastructureFit {
     /// Where a row of `variant` stands: on the body, or at the point pressed.
     pub place: MegastructurePlace,
     /// Why the save would refuse `variant` there, as the add would say it; `None` when it goes.
-    pub refusal: Option<String>,
+    pub refusal: Option<Message>,
     /// What the add can do with the moons of the body, which `variant`'s build removes.
     pub host_moons: HostMoonsFit,
     /// The habitat `variant` finishes as comes with its orbital: the body takes one.
@@ -324,7 +356,7 @@ pub struct MegastructureFit {
 }
 
 /// Whether an add's [`HostMoons::Remove`] would delete the moons of the body it stands on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[ts(export)]
 pub enum HostMoonsFit {
@@ -333,7 +365,7 @@ pub enum HostMoonsFit {
     /// The body's `count` moons can be deleted.
     Removable { count: usize },
     /// A moon cannot be deleted: `reason` names it and says why, as [`moons_fit`] words it.
-    Refused { reason: String },
+    Refused { reason: Message },
 }
 
 /// Each type the install defines that goes at `spot` of system `system` of `session`'s save,
@@ -362,7 +394,7 @@ pub fn megastructure_fits(
         return ruin::ruin_fits(gd, session, system, spot);
     }
     let site = session
-        .save("adding a megastructure")?
+        .save("errors.doing.add_megastructure")?
         .construction_site(system)?;
     let body = match spot {
         AddSpot::Body { body } => Some(
@@ -435,7 +467,7 @@ fn with_orbital(
     let orbital = habitat(gd, &def.key, body.star, None).is_some_and(|h| h.orbital.is_some());
     orbital
         && session
-            .save("adding a habitat")
+            .save("errors.doing.add_habitat")
             .and_then(|save| save.takes_orbital(body.id))
             .unwrap_or(false)
 }
@@ -462,7 +494,7 @@ fn moons_fit(
         Ok(moons) => moons,
         Err(refused) => {
             return HostMoonsFit::Refused {
-                reason: refused.to_string(),
+                reason: refused.message(),
             };
         }
     };
@@ -490,19 +522,24 @@ fn moon_kept(
     moon: u32,
     refused: &OpError,
     rows: &[MegastructureSummary],
-) -> String {
+) -> Message {
     let (OpError::PlanetKept { reason, .. } | OpError::ColonyKept { reason, .. }) = refused else {
-        return refused.to_string();
+        return refused.message();
     };
     let name = get_planet_page(session.doc(), moon)
         .map(|page| gd.loc.resolve_template(&page.name))
         .ok()
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| format!("Moon #{moon}"));
+        .map_or_else(
+            || Message::new("errors.megastructure.moon_unnamed").arg("id", moon.to_string()),
+            Message::text,
+        );
     if rows.iter().any(|row| row.planet == Some(moon)) {
-        return format!("{name} has a megastructure.");
+        return Message::new("errors.megastructure.moon_has_megastructure").arg("name", name);
     }
-    format!("{name} can't be removed, because {reason}.")
+    Message::new("errors.megastructure.moon_kept")
+        .arg("name", name)
+        .arg("reason", reason)
 }
 
 /// Where a row added at `spot` stands: at the body, or at the clicked point.
@@ -526,7 +563,7 @@ fn fit_refusal(
     def: &MegastructureDef,
     place: MegastructurePlace,
     rows: &[MegastructureSummary],
-) -> Option<String> {
+) -> Option<Message> {
     let (key, site) = (&def.key, Some(site));
     let planned = match place {
         _ if is_ring_world(def) => {
@@ -548,7 +585,7 @@ fn fit_refusal(
         ),
     };
     let refused = match planned {
-        Err(refused) => return Some(refused.to_string()),
+        Err(refused) => return Some(refused.message()),
         Ok(Planned {
             op: Op::Batch { ops, .. },
             ..
@@ -575,11 +612,11 @@ pub(super) fn worded(
     def: &MegastructureDef,
     refused: &OpError,
     rows: &[MegastructureSummary],
-) -> String {
+) -> Message {
     let OpError::MegastructureRefused { reason, .. } = refused else {
-        return refused.to_string();
+        return refused.message();
     };
-    match reason {
+    match &**reason {
         MegastructureRefusal::BypassPresent { kind, .. } => {
             let held = rows
                 .iter()
@@ -589,25 +626,23 @@ pub(super) fn worded(
                         .is_some_and(|other| other.bypass_type.as_deref() == Some(kind))
                 })
                 .map_or(&def.key, |row| &row.kind);
-            format!(
-                "The system already has a {}.",
-                gd.loc.name_or_readable(held)
-            )
+            Message::new("errors.megastructure.bypass_present")
+                .arg("name", gd.loc.name_or_readable(held))
         }
-        MegastructureRefusal::HoldsMegastructure { .. } => BODY_HAS_MEGASTRUCTURE.to_owned(),
-        MegastructureRefusal::HoldsOrbital { .. } => BODY_HAS_ORBITAL.to_owned(),
-        MegastructureRefusal::RoundSatellite { .. } => ROUND_SATELLITE.to_owned(),
-        MegastructureRefusal::NoStar { .. } => RING_WORLD_NO_STAR.to_owned(),
+        MegastructureRefusal::HoldsMegastructure { .. } => Message::new(BODY_HAS_MEGASTRUCTURE),
+        MegastructureRefusal::HoldsOrbital { .. } => Message::new(BODY_HAS_ORBITAL),
+        MegastructureRefusal::RoundSatellite { .. } => Message::new(ROUND_SATELLITE),
+        MegastructureRefusal::NoStar { .. } => Message::new(RING_WORLD_NO_STAR),
         MegastructureRefusal::ManyStars { count, .. } => match count {
-            2 => "Can't place a ring world in a binary system.".to_owned(),
-            3 => "Can't place a ring world in a trinary system.".to_owned(),
-            _ => format!("Can't place a ring world in a system with {count} stars."),
+            2 => Message::new("errors.megastructure.ring_world_binary"),
+            3 => Message::new("errors.megastructure.ring_world_trinary"),
+            _ => Message::new("errors.megastructure.ring_world_stars").count(*count),
         },
-        MegastructureRefusal::RingOverlap { orbit, .. } => format!(
-            "This ring would overlap the ring world at orbit {}.",
-            orbit.round()
-        ),
-        MegastructureRefusal::Other(_) => refused.to_string(),
+        MegastructureRefusal::RingOverlap { orbit, .. } => {
+            Message::new("errors.megastructure.ring_overlap")
+                .arg("orbit", orbit.round().to_string())
+        }
+        MegastructureRefusal::Other(_) => refused.message(),
     }
 }
 
@@ -749,12 +784,12 @@ fn check_place(
     let reason = match (&def.placement, place) {
         (Placement::Unsupported { why }, _) => unsupported(gd, &name, why),
         (Placement::Body { .. }, MegastructurePlace::Free { .. }) => {
-            format!("{name} goes on a planet or star, not in empty space.")
+            Message::new("errors.megastructure.goes_on_a_body").arg("name", name)
         }
         (
             Placement::Free { .. },
             MegastructurePlace::Body { .. } | MegastructurePlace::Beside { .. },
-        ) => format!("{name} goes in empty space, not on a planet or star."),
+        ) => Message::new("errors.megastructure.goes_in_space").arg("name", name),
         _ => return Ok(()),
     };
     Err(Refusal::NotAdded {
@@ -841,39 +876,30 @@ fn star_only(def: &MegastructureDef) -> bool {
 }
 
 /// Why the editor does not add type `name`.
-fn unsupported(gd: &GameData, name: &str, why: &Unsupported) -> String {
+fn unsupported(gd: &GameData, name: &str, why: &Unsupported) -> Message {
     match why {
         Unsupported::Bypass { .. } => {
-            format!(
-                "Galaxy Forge can't add {name} yet, because adding it hasn't been tested in game."
-            )
+            Message::new("errors.megastructure.bypass_untested").arg("name", name)
         }
         Unsupported::RingWorld => {
-            format!(
-                "{name} is a stage of a ring world. Add the ring world to build the whole ring."
-            )
+            Message::new("errors.megastructure.ring_world_stage").arg("name", name)
         }
         Unsupported::BecomesStarbase => {
-            format!("Galaxy Forge can't add {name} yet, because building it creates a starbase.")
+            Message::new("errors.megastructure.becomes_starbase").arg("name", name)
         }
-        Unsupported::ChangesBody => CHANGES_BODY.to_owned(),
-        Unsupported::FixedClass { class } => format!(
-            "Galaxy Forge can't add this yet, because it can't turn a planet into a {}.",
-            gd.loc.name_or_readable(class)
-        ),
-        Unsupported::WholeStructure { .. } => WHOLE_STRUCTURE.to_owned(),
+        Unsupported::ChangesBody => Message::new(CHANGES_BODY),
+        Unsupported::FixedClass { class } => Message::new("errors.megastructure.fixed_class")
+            .arg("class", gd.loc.name_or_readable(class)),
+        Unsupported::WholeStructure { .. } => Message::new(WHOLE_STRUCTURE),
     }
 }
 
-const CHANGES_BODY: &str =
-    "Galaxy Forge can't add this yet, because it can't tell how building it changes the planet.";
-const WHOLE_STRUCTURE: &str =
-    "Galaxy Forge can't add this yet, because building it also creates other planets or sections.";
-pub(super) const BODY_HAS_MEGASTRUCTURE: &str = "It already has a megastructure.";
-const BODY_HAS_ORBITAL: &str = "It already has an orbital.";
-const ROUND_SATELLITE: &str =
-    "Galaxy Forge can't add this round anything that orbits a planet, such as a moon.";
-const RING_WORLD_NO_STAR: &str = "Can't place a ring world in a system with no star.";
+const CHANGES_BODY: &str = "errors.megastructure.changes_body";
+const WHOLE_STRUCTURE: &str = "errors.megastructure.whole_structure";
+pub(super) const BODY_HAS_MEGASTRUCTURE: &str = "errors.megastructure.body_has_megastructure";
+const BODY_HAS_ORBITAL: &str = "errors.megastructure.body_has_orbital";
+const ROUND_SATELLITE: &str = "errors.megastructure.round_satellite";
+const RING_WORLD_NO_STAR: &str = "errors.megastructure.ring_world_no_star";
 
 /// Where a row a layout's script spawns stands, as the script places it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

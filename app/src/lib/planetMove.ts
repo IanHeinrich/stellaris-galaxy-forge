@@ -9,7 +9,7 @@ import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveWarning } from "../generated/PlanetMoveWarning";
 import type { PlanetRefusal } from "../generated/PlanetRefusal";
 import { polarAbout, wrapDegrees } from "./details/orbits";
-import { msg, t, type MessageKey } from "./i18n";
+import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 
 /** A cut planet as the copy names it: a moon cut without its planet arrives as a planet. */
 export interface MovedPlanet {
@@ -57,13 +57,13 @@ export const PASTE_HINT: MessageKey = "edits.planet_move.paste_hint";
 
 /** The status bar while planets are cut: `3 planets cut`. */
 export function cutCountLabel(count: number): string {
-  return t("edits.planet_move.cut_count", { planets: msg("counts.planet", { n: count }) });
+  return t("edits.planet_move.cut_count", { n: count });
 }
 
 /** The status bar while bodies are selected in the system view. */
 export function selectedHint(count: number, clearKey: string): string {
   return t("edits.planet_move.selected_hint", {
-    planets: msg("counts.planet", { n: count }),
+    n: count,
     key: clearKey,
   });
 }
@@ -87,6 +87,7 @@ export function copyLabel(planets: readonly MovedPlanet[]): string {
 
 /** The bar while planets are copied: `3 planets copied`, `Luna copied as a planet`. */
 export function copiedLabel(planets: readonly MovedPlanet[]): string {
+  if (planets.length > 1) return copyCountLabel(planets.length);
   return t(asPlanet(planets) ? "edits.planet_move.copied_as_planet" : "edits.planet_move.copied", {
     what: what(planets),
   });
@@ -94,7 +95,7 @@ export function copiedLabel(planets: readonly MovedPlanet[]): string {
 
 /** The status bar while planets are copied: `3 planets copied`. */
 export function copyCountLabel(count: number): string {
-  return t("edits.planet_move.copy_count", { planets: msg("counts.planet", { n: count }) });
+  return t("edits.planet_move.copy_count", { n: count });
 }
 
 /** The bar while planets are cut: `Moving 3 planets from Meissa`. */
@@ -147,8 +148,12 @@ export function warningLine(
 }
 
 /** Why a set cannot be cut: the first refusal and how many more; null with none. */
-export function refusalLine(refused: readonly PlanetRefusal[]): string | null {
-  return refused.length === 0 ? null : andMore(refused[0].reason, refused.length);
+export function refusalLine(refused: readonly PlanetRefusal[]): MessageRef | null {
+  if (refused.length === 0) return null;
+  const first = refused[0].reason;
+  return refused.length === 1
+    ? first
+    : msg("edits.planet_move.and_more", { first, rest: refused.length - 1 });
 }
 
 /** The summary's count line: `3 planets · 2 moons come along`, and which planet a lone moon leaves. */

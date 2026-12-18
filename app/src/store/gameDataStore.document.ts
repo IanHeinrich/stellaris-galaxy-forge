@@ -84,7 +84,7 @@ export function documentActions(
       void get().refreshSpecial();
       const owners = get().refreshScenarioOwners();
       if (get().status === "ready") {
-        void get().fetchNames(nameKeys());
+        void get().fetchNames(nameKeys(get()));
         void get().resolveNames(countryNames());
       }
       await owners.catch(() => undefined);

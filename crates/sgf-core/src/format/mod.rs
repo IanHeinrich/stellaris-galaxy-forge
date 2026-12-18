@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use crate::archive;
 use crate::cst::{CstError, Node};
 use crate::document::{self, Document};
+use crate::message::Message;
 use crate::ops::{DetailsReach, Op, OpError, Plan, Planned, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
@@ -101,10 +102,10 @@ pub(crate) trait Format: Sync {
     }
 
     /// Whether the queries only a save answers read this document; the refusal names
-    /// `query`, what the caller asked for, and why not.
+    /// `query`, the key of what the caller asked for, and why not.
     fn save_queries(&self, doc: &Document, query: &'static str) -> Result<(), OpError> {
         Err(OpError::Unsupported {
-            op: query,
+            op: Message::new(query),
             kind: doc.kind(),
         })
     }

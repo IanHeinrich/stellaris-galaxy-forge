@@ -27,6 +27,7 @@ import { resetStores } from "./storeFixture";
 import { until } from "../test/wait";
 import { flush } from "../test/flush";
 import { pickerTarget } from "../test/pickerTarget";
+import { detail } from "../test/builders";
 
 bindStores();
 
@@ -195,7 +196,7 @@ describe.each(PICKERS)("the $name picker", (picker) => {
 
   it("stays open when the add is refused", async () => {
     picker.open(A);
-    mockedIpc.applyOp.mockRejectedValue({ kind: "op", message: "refused" });
+    mockedIpc.applyOp.mockRejectedValue({ kind: "op", message: detail("refused") });
     await picker.add();
     expect(picker.state().target?.key).toBe(A.key);
     expect(picker.state().added).toBeNull();

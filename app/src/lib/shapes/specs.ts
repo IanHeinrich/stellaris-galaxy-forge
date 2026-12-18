@@ -1,3 +1,4 @@
+import { msg, type MessageKey } from "../i18n";
 import { boxOf, inRing, type Rect } from "../geometry/polygon";
 import type { Pt } from "../geometry/pt";
 import { ANGLE_STEP, draggedRotation, snapAngle } from "./drag";
@@ -167,10 +168,14 @@ function hollowEdge<S extends Hollowed>(
   return joined([outer(s, Math.max(least, n - inner)), outer(holeOf(s), inner)]);
 }
 
-/** `noun` for a fill that leaves the centre empty: "a hollow hexagon". */
-function hollowed(noun: string, s: Hollowed, fill: Fill): string {
-  if (fill.kind === "outline" || s.hollow <= 0) return noun;
-  return `a hollow ${noun.replace(/^an? /, "")}`;
+/** A shape's words, whole and for a fill that leaves the centre empty: "a hexagon", "a hollow hexagon". */
+interface HollowNoun {
+  whole: MessageKey;
+  hollow: MessageKey;
+}
+
+function hollowed(noun: HollowNoun, s: Hollowed, fill: Fill): MessageKey {
+  return fill.kind === "outline" || s.hollow <= 0 ? noun.whole : noun.hollow;
 }
 
 function radialFromDrag<S extends Radial>(anchor: Pt, to: Pt, mods: ShapeDragMods, prev: S): S {
@@ -262,7 +267,7 @@ const LINE: ShapeSpec<LineShape> = {
   area: () => 0,
   outline: (s, n) => oneRun(alongPolyline([s.a, s.b], false, n), false),
   edge: (s, n) => LINE.outline(s, n),
-  noun: () => "a line",
+  noun: () => msg("shapes.noun.line"),
 };
 
 // --- Circle, arc and ellipse ---
@@ -309,9 +314,9 @@ function ellipseExtremes(s: CircleShape): number[] {
 }
 
 /** A filled arc's words, round and oval, for each sweep that has its own: any other is a wedge. */
-const SECTOR_NOUNS: Readonly<Record<number, { round: string; oval: string }>> = {
-  180: { round: "a half disc", oval: "a half oval" },
-  90: { round: "a quarter disc", oval: "a quarter oval" },
+const SECTOR_NOUNS: Readonly<Record<number, { round: MessageKey; oval: MessageKey }>> = {
+  180: { round: "shapes.noun.half_disc", oval: "shapes.noun.half_oval" },
+  90: { round: "shapes.noun.quarter_disc", oval: "shapes.noun.quarter_oval" },
 };
 
 const CIRCLE: ShapeSpec<CircleShape> = {
@@ -427,14 +432,16 @@ const CIRCLE: ShapeSpec<CircleShape> = {
   noun(s, fill) {
     const round = s.squash >= 100;
     if (fill.kind === "outline") {
-      if (isArc(s)) return round ? "an arc" : "an oval arc";
-      return round ? "a ring" : "an oval ring";
+      if (isArc(s)) return msg(round ? "shapes.noun.arc" : "shapes.noun.oval_arc");
+      return msg(round ? "shapes.noun.ring" : "shapes.noun.oval_ring");
     }
-    if (!isArc(s) && s.hollow > 0) return round ? "a donut" : "an oval donut";
-    if (!isArc(s)) return round ? "a disc" : "an oval";
+    if (!isArc(s) && s.hollow > 0) {
+      return msg(round ? "shapes.noun.donut" : "shapes.noun.oval_donut");
+    }
+    if (!isArc(s)) return msg(round ? "shapes.noun.disc" : "shapes.noun.oval");
     const sector = SECTOR_NOUNS[Math.round(s.sweep)];
-    if (!sector) return "a wedge";
-    return round ? sector.round : sector.oval;
+    if (!sector) return msg("shapes.noun.wedge");
+    return msg(round ? sector.round : sector.oval);
   },
 };
 
@@ -449,18 +456,23 @@ function polygonCorners(s: PolygonShape): Pt[] {
   );
 }
 
-const POLYGON_NOUNS: Readonly<Record<number, string>> = {
-  3: "a triangle",
-  4: "a square",
-  5: "a pentagon",
-  6: "a hexagon",
-  7: "a heptagon",
-  8: "an octagon",
-  9: "a nonagon",
-  10: "a decagon",
-  11: "an 11-sided polygon",
-  12: "a dodecagon",
+const POLYGON_NOUNS: Readonly<Record<number, HollowNoun>> = {
+  3: { whole: "shapes.noun.triangle", hollow: "shapes.noun.hollow_triangle" },
+  4: { whole: "shapes.noun.square", hollow: "shapes.noun.hollow_square" },
+  5: { whole: "shapes.noun.pentagon", hollow: "shapes.noun.hollow_pentagon" },
+  6: { whole: "shapes.noun.hexagon", hollow: "shapes.noun.hollow_hexagon" },
+  7: { whole: "shapes.noun.heptagon", hollow: "shapes.noun.hollow_heptagon" },
+  8: { whole: "shapes.noun.octagon", hollow: "shapes.noun.hollow_octagon" },
+  9: { whole: "shapes.noun.nonagon", hollow: "shapes.noun.hollow_nonagon" },
+  10: { whole: "shapes.noun.decagon", hollow: "shapes.noun.hollow_decagon" },
+  11: { whole: "shapes.noun.hendecagon", hollow: "shapes.noun.hollow_hendecagon" },
+  12: { whole: "shapes.noun.dodecagon", hollow: "shapes.noun.hollow_dodecagon" },
 };
+const ANY_POLYGON: HollowNoun = {
+  whole: "shapes.noun.polygon",
+  hollow: "shapes.noun.hollow_polygon",
+};
+const STAR_NOUN: HollowNoun = { whole: "shapes.noun.star", hollow: "shapes.noun.hollow_star" };
 
 const POLYGON: ShapeSpec<PolygonShape> = {
   label: "shapes.polygon.label",
@@ -501,7 +513,8 @@ const POLYGON: ShapeSpec<PolygonShape> = {
   area: (s) => (s.sides * s.radius ** 2 * Math.sin((2 * Math.PI) / s.sides) * filledShare(s)) / 2,
   outline: (s, n) => oneRun(cornersThenSides(polygonCorners(s), true, n), true),
   edge: (s, n, copies = 1) => hollowEdge(s, n, copies, POLYGON.outline),
-  noun: (s, fill) => hollowed(POLYGON_NOUNS[s.sides] ?? `a ${s.sides}-sided polygon`, s, fill),
+  noun: (s, fill) =>
+    msg(hollowed(POLYGON_NOUNS[s.sides] ?? ANY_POLYGON, s, fill), { sides: String(s.sides) }),
 };
 
 // --- Rectangle ---
@@ -644,7 +657,7 @@ const RECT: ShapeSpec<RectShape> = {
   area: (s) => s.width * s.height,
   outline: (s, n) => oneRun(cornersThenSides(rectCorners(s), true, n), true),
   edge: (s, n) => RECT.outline(s, n),
-  noun: (s) => (s.width === s.height ? "a square" : "a rectangle"),
+  noun: (s) => msg(s.width === s.height ? "shapes.noun.square" : "shapes.noun.rectangle"),
 };
 
 // --- Star ---
@@ -732,7 +745,7 @@ const STAR: ShapeSpec<StarShape> = {
     filledShare(s),
   outline: (s, n) => oneRun(cornersThenSides(starCorners(s), true, n), true),
   edge: (s, n, copies = 1) => hollowEdge(s, n, copies, STAR.outline),
-  noun: (s, fill) => hollowed("a star", s, fill),
+  noun: (s, fill) => msg(hollowed(STAR_NOUN, s, fill)),
 };
 
 // --- Spiral ---
@@ -856,7 +869,7 @@ const SPIRAL: ShapeSpec<SpiralShape> = {
       ),
     ),
   edge: (s, n) => SPIRAL.outline(s, n),
-  noun: () => "a swirl",
+  noun: () => msg("shapes.noun.swirl"),
 };
 
 // --- Galaxy ---
@@ -895,7 +908,7 @@ const GALAXY: ShapeSpec<GalaxyShape> = {
   area: (s) => Math.PI * s.radius ** 2,
   outline: (s, n) => oneRun(arcPoints(s.centre, s.radius, s.rotation, 360, n), true),
   edge: (s, n) => GALAXY.outline(s, n),
-  noun: () => "a galaxy",
+  noun: () => msg("shapes.noun.galaxy"),
 };
 
 /** Every kind of shape, and all that differs between them. */

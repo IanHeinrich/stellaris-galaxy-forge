@@ -9,7 +9,7 @@ import type { Fact } from "../../generated/Fact";
 import type { FieldSchema } from "../../generated/FieldSchema";
 import type { NodeValue } from "../../generated/NodeValue";
 import type { ScalarForm } from "../../generated/ScalarForm";
-import { name } from "../../test/builders";
+import { detail, name } from "../../test/builders";
 
 /** The id each kind's fixture entity takes, so a test names `planet #1207` the same way twice. */
 const ENTITY_IDS: Record<EntityKind, number> = {
@@ -52,7 +52,14 @@ export function scalar(text: string, form: ScalarForm = "ident"): NodeValue {
 }
 
 export function fact(label: string, value: string, overrides: Partial<Fact> = {}): Fact {
-  return { label, value, icon: null, link: null, path: null, ...overrides };
+  return {
+    label: detail(label),
+    value: detail(value),
+    icon: null,
+    link: null,
+    path: null,
+    ...overrides,
+  };
 }
 
 export function contentsRow(
@@ -60,7 +67,7 @@ export function contentsRow(
   count: number,
   overrides: Partial<ContentsRow> = {},
 ): ContentsRow {
-  return { label, count, link: null, path: null, of: null, ...overrides };
+  return { label: detail(label), count, link: null, path: null, of: null, ...overrides };
 }
 
 /** One entity view: a bare level by default, with whatever the test asserts on laid over it. */
@@ -70,7 +77,7 @@ export function entityView(kind: EntityKind, overrides: Partial<EntityView> = {}
     addr,
     path: [],
     name: name(`NAME_${kind}`),
-    label: `${kind} #${addr.id}`,
+    label: detail(`${kind} #${addr.id}`),
     span: [0, 0],
     dirty: false,
     bytes: 128,
@@ -97,7 +104,7 @@ export function entitySource(
 export function fieldSchema(key: string, overrides: Partial<FieldSchema> = {}): FieldSchema {
   return {
     key,
-    label: key,
+    label: detail(key),
     ty: "text",
     editable: false,
     derived: false,

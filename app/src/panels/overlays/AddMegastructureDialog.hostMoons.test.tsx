@@ -13,7 +13,7 @@ import { HOST_MOONS_LABEL } from "../../lib/hostMoonsAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { megastructureTypeView } from "../../test/builders";
+import { detail, megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
 import { t } from "../../lib/i18n";
 
@@ -62,7 +62,7 @@ describe("the Add megastructure dialog for a type that removes its planet's moon
   it("picks Keep and turns Remove off with the reason where the save refuses to remove them", () => {
     const html = withMoons({
       kind: "refused",
-      reason: "Kel can't be removed, because a starbase orbits it.",
+      reason: detail("Kel can't be removed, because a starbase orbits it."),
     });
     expect(html).toMatch(
       /<input type="radio" disabled="" name="megastructure-moons"\/><span>Remove its moons, as the game does<\/span>/,

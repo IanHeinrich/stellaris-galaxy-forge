@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isSpawnWeight } from "../lib/spawn";
 import { byId, node } from "../store/fixture";
 import { DEFAULT_SPAWN_WEIGHT, spawnPointOp, spawnPointsOp, spawnTargets } from "./spawnPoint";
+import { described } from "../test/builders";
 
 /** A system the generator can weigh, and one it cannot: a weight needs an initializer beside it. */
 const weighable = (id: number) => node(id, `NAME_${id}`, id, 0, "sc_g");
@@ -23,7 +24,7 @@ describe("weighing a selection", () => {
     expect(spawnTargets([0, 1, 2], map, false).map((s) => s.id)).toEqual([0, 2]);
     expect(spawnPointsOp([0, 1, 2], map, true, false)).toEqual({
       type: "Batch",
-      description: "Set the spawn weight of 2 systems",
+      description: described("Set the spawn weight of 2 systems"),
       ops: [
         { type: "SetSpawnWeight", system: 0, base: 1 },
         { type: "SetSpawnWeight", system: 2, base: 1 },
@@ -31,7 +32,7 @@ describe("weighing a selection", () => {
     });
     expect(spawnPointsOp([0, 1, 2], map, false, false)).toEqual({
       type: "Batch",
-      description: "Set the spawn weight of 2 systems",
+      description: described("Set the spawn weight of 2 systems"),
       ops: [
         { type: "SetSpawnWeight", system: 0, base: null },
         { type: "SetSpawnWeight", system: 2, base: null },
@@ -69,7 +70,7 @@ describe("weighing a selection", () => {
     });
     expect(spawnPointsOp([0, 1], map, true, true)).toEqual({
       type: "Batch",
-      description: "Set the scripted spawn of 2 systems",
+      description: described("Set the scripted spawn of 2 systems"),
       ops: [
         {
           type: "SetSpawnScript",
@@ -95,7 +96,7 @@ describe("weighing a selection", () => {
 
     expect(spawnPointsOp([3, 0], map, true, true)).toEqual({
       type: "Batch",
-      description: "Set the scripted spawn of 2 systems",
+      description: described("Set the scripted spawn of 2 systems"),
       ops: [
         { type: "SetSpawnScript", system: 3, script: preferred },
         {
@@ -132,7 +133,7 @@ describe("weighing a selection", () => {
     });
     expect(spawnPointsOp([0, 12], map, true, true)).toEqual({
       type: "Batch",
-      description: "Set the scripted spawn of 2 systems",
+      description: described("Set the scripted spawn of 2 systems"),
       ops: [
         {
           type: "SetSpawnScript",
@@ -148,7 +149,7 @@ describe("weighing a selection", () => {
     });
     expect(spawnPointsOp([0, 12], map, false, true)).toEqual({
       type: "Batch",
-      description: "Set the scripted spawn of 2 systems",
+      description: described("Set the scripted spawn of 2 systems"),
       ops: [
         { type: "SetSpawnScript", system: 0, script: null },
         { type: "SetSpawnScript", system: 12, script: null },

@@ -56,7 +56,7 @@ export function LaneView({ a, b }: { a: number; b: number }) {
         </PropertyRow>
         <PropertyRow label={t("inspector.lane.distance")}>{distance.toFixed(1)}</PropertyRow>
         <PropertyRow label={t("inspector.lane.bridge")}>
-          {lane?.bridge ? t("inspector.lane.yes") : t("inspector.lane.no")}
+          {lane?.bridge ? t("core.value.yes") : t("inspector.lane.no")}
         </PropertyRow>
       </Properties>
       <div className="ins-actions">

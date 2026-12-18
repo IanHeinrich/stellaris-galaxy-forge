@@ -30,6 +30,7 @@ use tokio::time::timeout_at;
 use crate::commands::{GAME_DATA_CHANGED_EVENT, refit_open_session};
 use crate::state::{GameDataState, relock};
 use guard::{Action, Guard};
+use sgf_core::message::{Message, MessageList};
 use sgf_core::paths::Case;
 
 /// How long a path must sit still before the debouncer reports it, for the game data and for
@@ -39,7 +40,7 @@ const DEBOUNCE: Duration = Duration::from_millis(300);
 /// The live watcher; dropping it stops the OS watches and ends the task.
 pub struct Watch {
     _debouncer: Debouncer<RecommendedWatcher>,
-    to_task: UnboundedSender<Message>,
+    to_task: UnboundedSender<Event>,
     shutdown: Arc<AtomicBool>,
     paused: Arc<AtomicBool>,
     roots: u32,
@@ -56,38 +57,34 @@ impl Drop for Watch {
 struct Status {
     watch: Option<Watch>,
     /// The roots this watcher never got, which stands as long as the watcher does.
-    start: Option<String>,
+    start: Option<Message>,
     /// Why the last reread failed; the next one that succeeds takes it back.
-    rebuild: Option<String>,
+    rebuild: Option<Message>,
     /// The last error the OS watcher reported, after which changes may have gone
     /// unseen; it stands as long as the watcher does.
-    missed: Option<String>,
+    missed: Option<Message>,
 }
 
 impl Status {
     /// What the watcher is failing to do: the last reread's news, the changes it
     /// missed, then the roots it never got.
-    fn reason(&self) -> Option<String> {
-        let reasons: Vec<&str> = [&self.rebuild, &self.missed, &self.start]
-            .into_iter()
-            .flatten()
-            .map(String::as_str)
-            .collect();
-        (!reasons.is_empty()).then(|| reasons.join("; "))
+    fn reason(&self) -> Option<Message> {
+        let reasons = [&self.rebuild, &self.missed, &self.start];
+        Message::listed(MessageList::comma(reasons.into_iter().flatten()))
     }
 }
 
 #[derive(Default)]
 pub struct WatchState(Mutex<Status>);
 
-enum Message {
+enum Event {
     Changed(Vec<PathBuf>),
-    Failed(String),
+    Failed(Message),
     Resume,
 }
 
 enum Woke {
-    Message(Message),
+    Event(Event),
     Timer,
     Closed,
 }
@@ -97,25 +94,28 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, gd: &GameData) {
     stop(app);
     let (to_task, from_watcher) = unbounded_channel();
     let Ok(mut debouncer) = new_debouncer(DEBOUNCE, Sink(to_task.clone())) else {
-        note_start(
-            app,
-            Some("the file watcher could not be started".to_owned()),
-        );
+        note_start(app, Some(Message::new("core.watch.not_started")));
         return;
     };
     let (to_watch, missing) = roots_of(&gd.layout.layers, Case::HERE);
     let mut roots = 0;
-    let mut refused: Vec<String> = missing
+    let mut refused: Vec<Message> = missing
         .iter()
-        .map(|root| format!("{}: no such folder", root.display()))
+        .map(|root| {
+            Message::new("core.watch.no_such_folder").arg("folder", root.display().to_string())
+        })
         .collect();
     for root in to_watch {
         match debouncer.watcher().watch(&root, RecursiveMode::Recursive) {
             Ok(()) => roots += 1,
-            Err(e) => refused.push(format!("{}: {e}", root.display())),
+            Err(e) => refused.push(
+                Message::new("core.watch.folder_error")
+                    .arg("folder", root.display().to_string())
+                    .arg("detail", e.to_string()),
+            ),
         }
     }
-    let reason = reason_for(roots, &refused);
+    let reason = reason_for(roots, refused);
     if roots == 0 {
         note_start(app, reason);
         return;
@@ -143,11 +143,11 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, gd: &GameData) {
     };
 }
 
-fn reason_for(roots: u32, refused: &[String]) -> Option<String> {
-    match (roots, refused) {
-        (_, []) if roots > 0 => None,
-        (_, []) => Some("the loaded game data names no folder to watch".to_owned()),
-        (_, refused) => Some(format!("could not watch {}", refused.join("; "))),
+fn reason_for(roots: u32, refused: Vec<Message>) -> Option<Message> {
+    match Message::listed(MessageList::comma(refused)) {
+        Some(folders) => Some(Message::new("core.watch.could_not_watch").arg("folders", folders)),
+        None if roots > 0 => None,
+        None => Some(Message::new("core.watch.no_folder")),
     }
 }
 
@@ -187,25 +187,25 @@ pub fn view<R: Runtime>(app: &AppHandle<R>) -> WatchView {
 pub fn resume<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<WatchState>();
     if let Some(watch) = lock(&state).watch.as_ref() {
-        let _ = watch.to_task.send(Message::Resume);
+        let _ = watch.to_task.send(Event::Resume);
     }
 }
 
-fn note_start<R: Runtime>(app: &AppHandle<R>, reason: Option<String>) {
+fn note_start<R: Runtime>(app: &AppHandle<R>, reason: Option<Message>) {
     lock(&app.state::<WatchState>()).start = reason;
 }
 
-fn note_rebuild<R: Runtime>(app: &AppHandle<R>, reason: Option<String>) {
+fn note_rebuild<R: Runtime>(app: &AppHandle<R>, reason: Option<Message>) {
     lock(&app.state::<WatchState>()).rebuild = reason;
 }
 
-fn note_missed<R: Runtime>(app: &AppHandle<R>, reason: String) {
+fn note_missed<R: Runtime>(app: &AppHandle<R>, reason: Message) {
     lock(&app.state::<WatchState>()).missed = Some(reason);
 }
 
 async fn run<R: Runtime>(
     app: AppHandle<R>,
-    mut from_watcher: UnboundedReceiver<Message>,
+    mut from_watcher: UnboundedReceiver<Event>,
     shutdown: Arc<AtomicBool>,
     paused: Arc<AtomicBool>,
 ) {
@@ -215,18 +215,18 @@ async fn run<R: Runtime>(
         let mut action = match woke(&mut from_watcher, wake_at).await {
             Woke::Closed => break,
             Woke::Timer => guard.wake(Instant::now()),
-            Woke::Message(Message::Resume) => {
+            Woke::Event(Event::Resume) => {
                 let action = guard.resume(Instant::now());
                 paused.store(false, Ordering::Relaxed);
                 announce(&app, Vec::new(), None);
                 action
             }
-            Woke::Message(Message::Failed(reason)) => {
+            Woke::Event(Event::Failed(reason)) => {
                 note_missed(&app, reason);
                 announce(&app, Vec::new(), None);
                 continue;
             }
-            Woke::Message(Message::Changed(paths)) => {
+            Woke::Event(Event::Changed(paths)) => {
                 let Some(gd) = app.state::<GameDataState>().loaded() else {
                     continue;
                 };
@@ -258,7 +258,7 @@ async fn run<R: Runtime>(
     }
 }
 
-async fn woke(from_watcher: &mut UnboundedReceiver<Message>, wake_at: Option<Instant>) -> Woke {
+async fn woke(from_watcher: &mut UnboundedReceiver<Event>, wake_at: Option<Instant>) -> Woke {
     let received = match wake_at {
         Some(at) => match timeout_at(at.into(), from_watcher.recv()).await {
             Ok(received) => received,
@@ -266,7 +266,7 @@ async fn woke(from_watcher: &mut UnboundedReceiver<Message>, wake_at: Option<Ins
         },
         None => from_watcher.recv().await,
     };
-    received.map_or(Woke::Closed, Woke::Message)
+    received.map_or(Woke::Closed, Woke::Event)
 }
 
 /// Reread `kinds` against the snapshot the rebuild started from, and take the
@@ -288,7 +288,7 @@ async fn rebuild<R: Runtime>(
             Err(e) => {
                 note_rebuild(
                     app,
-                    Some(format!("a reread of the changed files failed: {e}")),
+                    Some(Message::new("core.watch.reread_failed").arg("detail", e.to_string())),
                 );
                 announce(app, Vec::new(), None);
                 return;
@@ -307,7 +307,7 @@ async fn rebuild<R: Runtime>(
 
 /// Why a rebuild kept the old definitions of registries it reread, naming the kinds of
 /// the `RebuildFailed` diagnostics it raised for them.
-fn kept_reason(diagnostics: &[Diagnostic], asked: &BTreeSet<RegistryKind>) -> Option<String> {
+fn kept_reason(diagnostics: &[Diagnostic], asked: &BTreeSet<RegistryKind>) -> Option<Message> {
     let kept: Vec<&str> = diagnostics
         .iter()
         .filter_map(|d| match d {
@@ -317,12 +317,8 @@ fn kept_reason(diagnostics: &[Diagnostic], asked: &BTreeSet<RegistryKind>) -> Op
             _ => None,
         })
         .collect();
-    (!kept.is_empty()).then(|| {
-        format!(
-            "a reread of {} found nothing; the definitions already loaded stay in use",
-            kept.join(", ")
-        )
-    })
+    (!kept.is_empty())
+        .then(|| Message::new("core.watch.reread_kept").arg("kinds", MessageList::comma(kept)))
 }
 
 fn announce<R: Runtime>(app: &AppHandle<R>, registries: Vec<String>, hot: Option<(PathBuf, u32)>) {
@@ -366,7 +362,7 @@ fn lock(state: &WatchState) -> MutexGuard<'_, Status> {
     relock(&state.0)
 }
 
-struct Sink(UnboundedSender<Message>);
+struct Sink(UnboundedSender<Event>);
 
 impl DebounceEventHandler for Sink {
     /// A path still being written comes back as `AnyContinuous` and again as
@@ -375,8 +371,8 @@ impl DebounceEventHandler for Sink {
         let events = match result {
             Ok(events) => events,
             Err(e) => {
-                let reason = format!("the file watcher may have missed changes: {e}");
-                let _ = self.0.send(Message::Failed(reason));
+                let reason = Message::new("core.watch.missed").arg("detail", e.to_string());
+                let _ = self.0.send(Event::Failed(reason));
                 return;
             }
         };
@@ -386,7 +382,7 @@ impl DebounceEventHandler for Sink {
             .map(|e| e.path)
             .collect();
         if !paths.is_empty() {
-            let _ = self.0.send(Message::Changed(paths));
+            let _ = self.0.send(Event::Changed(paths));
         }
     }
 }
@@ -446,19 +442,19 @@ mod tests {
     fn a_rebuild_reason_clears_without_touching_the_start_reason() {
         let mut status = Status {
             watch: None,
-            start: Some("could not watch C:/mods/gone".to_owned()),
-            rebuild: Some("a reread of the changed files failed".to_owned()),
+            start: Some(Message::text("could not watch C:/mods/gone")),
+            rebuild: Some(Message::text("a reread of the changed files failed")),
             missed: None,
         };
         assert_eq!(
-            status.reason().as_deref(),
-            Some("a reread of the changed files failed; could not watch C:/mods/gone")
+            status.reason().expect("a reason"),
+            "a reread of the changed files failed, could not watch C:/mods/gone"
         );
 
         status.rebuild = None;
         assert_eq!(
-            status.reason().as_deref(),
-            Some("could not watch C:/mods/gone")
+            status.reason().expect("a reason"),
+            "could not watch C:/mods/gone"
         );
     }
 
@@ -468,7 +464,7 @@ mod tests {
     fn a_rebuild_names_every_registry_it_kept() {
         let failed = |kind: RegistryKind| Diagnostic::RebuildFailed {
             kind: kind.as_str().to_owned(),
-            reason: "reread found nothing".to_owned(),
+            reason: Message::text("reread found nothing"),
         };
         let diagnostics = [
             failed(RegistryKind::Localisation),
@@ -476,7 +472,9 @@ mod tests {
         ];
         let asked = BTreeSet::from([RegistryKind::Colors, RegistryKind::Localisation]);
 
-        let reason = kept_reason(&diagnostics, &asked).expect("a reason");
+        let reason = kept_reason(&diagnostics, &asked)
+            .expect("a reason")
+            .to_string();
 
         assert!(
             reason.contains(RegistryKind::Localisation.as_str()),
@@ -499,20 +497,23 @@ mod tests {
             "event buffer overflow",
         )));
 
-        let Ok(Message::Failed(reason)) = from_watcher.try_recv() else {
+        let Ok(Event::Failed(reason)) = from_watcher.try_recv() else {
             panic!("the error was not passed on");
         };
-        assert!(reason.contains("event buffer overflow"), "{reason}");
+        assert!(
+            reason.to_string().contains("event buffer overflow"),
+            "{reason}"
+        );
 
         let status = Status {
             watch: None,
-            start: Some("could not watch C:/mods/gone".to_owned()),
+            start: Some(Message::text("could not watch C:/mods/gone")),
             rebuild: None,
             missed: Some(reason.clone()),
         };
         assert_eq!(
-            status.reason(),
-            Some(format!("{reason}; could not watch C:/mods/gone"))
+            status.reason().expect("a reason"),
+            format!("{reason}, could not watch C:/mods/gone")
         );
     }
 }

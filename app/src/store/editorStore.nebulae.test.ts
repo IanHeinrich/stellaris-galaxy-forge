@@ -10,6 +10,7 @@ import { useLayoutStore } from "./layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { OPEN_RESULT, SYSTEMS, editResult, name } from "./fixture";
 import { mockedIpc } from "../test/ipc";
+import { detail } from "../test/builders";
 
 const addNebula = mockedIpc.addNebula;
 
@@ -91,7 +92,7 @@ describe("editing nebulae", () => {
   });
 
   it("a refused nebula selects nothing and leaves the remembered radius alone", async () => {
-    addNebula.mockRejectedValueOnce({ kind: "op", message: "radius must be above 0" });
+    addNebula.mockRejectedValueOnce({ kind: "op", message: detail("radius must be above 0") });
 
     expect(await editor().addNebulaAt(0, 0, 0)).toBe(false);
 
@@ -175,7 +176,7 @@ describe("editing nebulae", () => {
   });
 
   it("a refused RemoveNebula keeps the nebula selected", async () => {
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: "no nebula 0" });
+    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no nebula 0") });
 
     editor().selectNebula(0);
     await editor().removeNebula(0);

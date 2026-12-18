@@ -19,6 +19,7 @@ import {
   sent,
   sym,
 } from "./symmetryFixture";
+import { described } from "../test/builders";
 
 beforeEach(openPlaced);
 
@@ -52,7 +53,7 @@ describe("adding a system under symmetry", () => {
     const carried = { initializer: "init_twin", spawn_weight: 1 };
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 2 systems",
+      description: described("Added 2 systems"),
       ops: [
         {
           type: "AddSystems",
@@ -65,7 +66,7 @@ describe("adding a system under symmetry", () => {
     await editor().addSystemAt(200, 100);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 4 systems",
+      description: described("Added 4 systems"),
       ops: [
         {
           type: "AddSystems",
@@ -98,7 +99,7 @@ describe("adding a system under symmetry", () => {
     await editor().addSystemAt(-80, 150);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 3 systems",
+      description: described("Added 3 systems"),
       ops: [
         {
           type: "AddSystems",
@@ -124,7 +125,7 @@ describe("adding a system under symmetry", () => {
     });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Added 2 systems",
+      description: described("Added 2 systems"),
       ops: [
         {
           type: "AddSystems",
@@ -145,7 +146,7 @@ describe("moving systems under symmetry", () => {
     await editor().nudgeSelection(5, 3);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Moved 2 systems",
+      description: described("Moved 2 systems"),
       ops: [
         {
           type: "MoveSystems",
@@ -161,7 +162,7 @@ describe("moving systems under symmetry", () => {
     await editor().applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Moved 4 systems",
+      description: described("Moved 4 systems"),
       ops: [
         {
           type: "MoveSystems",
@@ -207,7 +208,7 @@ describe("moving systems under symmetry", () => {
     ];
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Moved 4 systems",
+      description: described("Moved 4 systems"),
       ops: [{ type: "MoveSystems", moves }],
     });
 
@@ -225,7 +226,7 @@ describe("moving systems under symmetry", () => {
     expect(sent()).toEqual(first);
     expect(first).toEqual({
       type: "Batch",
-      description: "Moved 4 systems",
+      description: described("Moved 4 systems"),
       ops: [{ type: "MoveSystems", moves }],
     });
   });
@@ -242,7 +243,7 @@ describe("deleting systems under symmetry", () => {
     });
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Deleted 4 systems",
+      description: described("Deleted 4 systems"),
       ops: [{ type: "RemoveSystems", systems: [20, 21, 22, 23] }],
     });
 
@@ -250,7 +251,7 @@ describe("deleting systems under symmetry", () => {
     await editor().removeSystems([10, 13]);
     expect(sent()).toEqual({
       type: "Batch",
-      description: "Deleted 3 systems",
+      description: described("Deleted 3 systems"),
       ops: [{ type: "RemoveSystems", systems: [10, 13, 11] }],
     });
   });

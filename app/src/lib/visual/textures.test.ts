@@ -14,6 +14,7 @@ import {
   requestTextures,
   setTextureDecoder,
 } from "./textures";
+import { detail } from "../../test/builders";
 
 const getTextures = vi.mocked(api.getTextures);
 
@@ -81,7 +82,7 @@ describe("requestTextures", () => {
   });
 
   it("asks again key by key when a call of several fails as a whole", async () => {
-    getTextures.mockRejectedValueOnce({ kind: "io", message: "the call failed" });
+    getTextures.mockRejectedValueOnce({ kind: "io", message: detail("the call failed") });
     requestTextures(["model:none:a_entity", "model:none:b_entity"]);
     await vi.advanceTimersByTimeAsync(0);
     expect(getTextures.mock.calls.map(([keys]) => keys)).toEqual([
@@ -94,7 +95,7 @@ describe("requestTextures", () => {
   });
 
   it("a rejected call settles its keys as null", async () => {
-    getTextures.mockRejectedValueOnce({ kind: "no_session", message: "no game data" });
+    getTextures.mockRejectedValueOnce({ kind: "no_session", message: detail("no game data") });
     requestTextures(["star_class:g", "star_class:k"]);
     await vi.advanceTimersByTimeAsync(0);
     expect(getTextures).toHaveBeenCalledTimes(1);

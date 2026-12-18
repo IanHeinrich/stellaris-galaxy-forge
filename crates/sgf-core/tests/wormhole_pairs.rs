@@ -145,7 +145,7 @@ fn rejoining_one_end_inverts_end_by_end_and_the_links_follow() {
         }
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Joined Ingress #7 and Low Seat #13 as wormhole pair 3"
     );
     assert_eq!(
@@ -166,7 +166,7 @@ fn rejoining_one_end_inverts_end_by_end_and_the_links_follow() {
         }
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Removed the wormhole pair from Ingress #7 and Egress #8"
     );
     assert!(session.graph().bypasses.is_empty());

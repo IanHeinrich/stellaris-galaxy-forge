@@ -36,7 +36,7 @@ import {
   saveResult,
   systemDetails,
 } from "../../store/fixture";
-import { bodyLayout } from "../../test/builders";
+import { bodyLayout, detail } from "../../test/builders";
 import { bodySpawn } from "../../test/spawn";
 import { mockedIpc } from "../../test/ipc";
 import { rolledBody, systemRoll } from "../../test/rolls";
@@ -81,7 +81,7 @@ describe("the saved state", () => {
   it("says when the export landed, with its own backup and what it left out in the tooltip", () => {
     const dropped = exportReport({
       dropped: { wormhole_pairs: 6, gateways: 0, lgates: 1 },
-      dropped_summary: "6 wormhole pairs, 1 L-Gate",
+      dropped_summary: detail("6 wormhole pairs, 1 L-Gate"),
     });
     const plain = saveResult({ path: "C:/mods/x.txt", dirty: true });
     const backedUp = saveResult({ path: "C:/mods/x.txt", backup_path: "C:/mods/x.txt.bak" });
@@ -272,7 +272,9 @@ describe("the auto-reload notice", () => {
     useGameDataStore.setState({
       autoReloadPaused: false,
       watching: 1,
-      watchReason: "could not watch C:/mods/gone: the system cannot find the path specified",
+      watchReason: detail(
+        "could not watch C:/mods/gone: the system cannot find the path specified",
+      ),
     });
 
     const html = bar();
@@ -287,7 +289,7 @@ describe("the auto-reload notice", () => {
     useGameDataStore.setState({
       autoReloadPaused: false,
       watching: 0,
-      watchReason: "the file watcher could not be started",
+      watchReason: detail("the file watcher could not be started"),
     });
     expect(bar()).toContain("Auto-reload off");
   });

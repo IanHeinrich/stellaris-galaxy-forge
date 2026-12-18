@@ -15,6 +15,7 @@ import { PREF_KEYS } from "./prefKeys";
 import { readPref } from "./prefs";
 import { updateReady, useUpdateStore } from "./updateStore";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 const mocked = {
   checkForUpdate: vi.mocked(ipc.checkForUpdate),
@@ -115,7 +116,10 @@ describe("a check nobody asked for", () => {
   });
 
   it("fails silently: offline is normal, so nothing opens", async () => {
-    mocked.checkForUpdate.mockRejectedValueOnce({ kind: "io", message: "no route to host" });
+    mocked.checkForUpdate.mockRejectedValueOnce({
+      kind: "io",
+      message: detail("no route to host"),
+    });
 
     await update().check(false);
 
@@ -168,7 +172,7 @@ describe("a check the user asked for", () => {
   });
 
   it("opens the dialog on a failure, carrying the message the backend gave", async () => {
-    mocked.checkForUpdate.mockRejectedValueOnce({ kind: "io", message: "endpoint 403" });
+    mocked.checkForUpdate.mockRejectedValueOnce({ kind: "io", message: detail("endpoint 403") });
 
     await update().check(true);
 
@@ -218,7 +222,10 @@ describe("installing", () => {
   });
 
   it("keeps the update on a failure, with the reason over the buttons that retry it", async () => {
-    mocked.installUpdate.mockRejectedValueOnce({ kind: "io", message: "signature mismatch" });
+    mocked.installUpdate.mockRejectedValueOnce({
+      kind: "io",
+      message: detail("signature mismatch"),
+    });
 
     await update().install();
 
@@ -230,7 +237,7 @@ describe("installing", () => {
   });
 
   it("downloads again when the user retries after a failure", async () => {
-    mocked.installUpdate.mockRejectedValueOnce({ kind: "io", message: "connection reset" });
+    mocked.installUpdate.mockRejectedValueOnce({ kind: "io", message: detail("connection reset") });
     await update().install();
 
     mocked.installUpdate.mockResolvedValueOnce();

@@ -6,8 +6,10 @@ use crate::emit::coord;
 use crate::format::save::write::lanes::moved_length;
 use crate::format::save::write::nebula::{plan_membership, restoring};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_move;
+use crate::ops::rules::with_clauses;
 use crate::ops::{Edit, OpError, Plan, Planned, SystemMove, replace_lengths};
 use crate::session::Session;
 
@@ -39,10 +41,10 @@ pub(crate) fn plan(
         updated += replace_lengths(plan.edit(&s.doc, n)?, id, text)?;
     }
     let (membership, had) = plan_membership(plan, s, &[SystemMove { system: id, x, y }])?;
-    let description = format!(
-        "{}; updated {updated} lane lengths{}",
+    let updated = Message::new("ops.clause.updated_lane_lengths").count(updated);
+    let description = with_clauses(
         moved.describe(),
-        describe_membership(&s.graph, &membership, false)
+        std::iter::once(updated).chain(describe_membership(&s.graph, &membership, false)),
     );
     Ok(Planned {
         inverse: restoring(moved.inverse(), had, &description),

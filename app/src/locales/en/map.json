@@ -37,7 +37,6 @@
   "map.fe_zone.tip_line": "{kind} · {system} · {note}",
   "map.fe_zone.tip_line_automatic": "{kind} · {system} · {note} · {automatic}",
   "map.fe_zone.title": "Fallen empire zone",
-  "map.fe_zone.unnamed_system": "system {id}",
   "map.fe_zone_drag.title": "{direction} · {distance}",
   "map.guides.hide_outcome": "{outcome} · Hide",
   "map.guides.hide_tooltip": "Hide the outcome again",

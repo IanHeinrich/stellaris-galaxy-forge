@@ -4,7 +4,7 @@ import type { DiagnosticView } from "../../generated/DiagnosticView";
 import type { GameDataSummary } from "../../generated/GameDataSummary";
 import type { ModView } from "../../generated/ModView";
 import type { Progress } from "../../generated/Progress";
-import { msg, t, wordingText } from "../../lib/i18n";
+import { messageText, msg, t, wordingText } from "../../lib/i18n";
 import { phaseLabel } from "../../lib/text";
 import {
   LOCATE_USER_DIR,
@@ -45,9 +45,9 @@ function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) 
       </div>
       <div className="menu-list">
         {shown.map((d, i) => (
-          <div key={`${d.kind}-${i}`} className="menu-item diag" title={d.message}>
+          <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
             <span className="muted">{d.kind}</span>
-            <span>{d.message}</span>
+            <span>{messageText(d.message)}</span>
           </div>
         ))}
       </div>

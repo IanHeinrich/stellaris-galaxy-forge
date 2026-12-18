@@ -17,6 +17,7 @@ import {
   removeFlagOp,
   systemHeld,
   systemsWithFlag,
+  type FlagWords,
   type HeldFlags,
 } from "../lib/gameFlags";
 import { useEditorStore } from "./editorStore";
@@ -124,14 +125,14 @@ export interface FlagSends {
 /**
  * Adds flag `name` to each of `held` that lacks it (`on`), or takes it off each that has it, as one
  * edit; `false` where none would change, or while `sends` has another edit out. The line `sends`
- * hears names the flag as `what`.
+ * hears names the flag as `words` do.
  */
 export async function setFlagOn(
   held: readonly HeldFlags[],
   name: string,
   on: boolean,
   sends: FlagSends | null = null,
-  what = `flag ${name}`,
+  words: FlagWords = { flag: name },
 ): Promise<boolean> {
   if (sends?.lock.sending) return false;
   const change = on ? "add" : "remove";
@@ -142,7 +143,7 @@ export async function setFlagOn(
   if (sends !== null) sends.lock.sending = true;
   try {
     const applied = await useEditorStore.getState().applyOp(op);
-    if (applied) sends?.report(`${flagDone(change, what, holders)}.`);
+    if (applied) sends?.report(flagDone(change, words, holders));
     return applied;
   } finally {
     if (sends !== null) sends.lock.sending = false;
@@ -156,7 +157,7 @@ export function setPrecursorRegion(
   on: boolean,
   sends: FlagSends | null = null,
 ): Promise<boolean> {
-  return setFlagOn(systems.map(systemHeld), region.key, on, sends, region.name);
+  return setFlagOn(systems.map(systemHeld), region.key, on, sends, { what: region.name });
 }
 
 /** Replaces the selection with every system that has flag `name`. */

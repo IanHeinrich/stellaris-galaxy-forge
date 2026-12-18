@@ -20,10 +20,11 @@ import {
   planetSummary,
   systemDetails,
 } from "./fixture";
-import { name } from "../test/builders";
+import { name, said } from "../test/builders";
 import { classRolls } from "../test/rolls";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 beforeEach(openFixtureSave);
 
@@ -57,7 +58,7 @@ describe("re-classifying after an edit", () => {
   });
 
   it("leaves them alone when the op is refused", async () => {
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: "no" });
+    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no") });
     mockedIpc.getSpecialSystems.mockClear();
 
     expect(await editor().applyOp({ type: "RemoveSystem", system: 5 })).toBe(false);
@@ -112,7 +113,7 @@ describe("following a delete that renumbers", () => {
   function removeSix(seven: SystemNode) {
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({
-        entry: historyEntry(3, "Removed Added 6 (#6); renumbered 7 to 6"),
+        entry: historyEntry(3, said("Removed Added 6 (#6); renumbered 7 to 6")),
         delta: {
           systems: [{ ...seven, id: 6 }],
           removed: [7],

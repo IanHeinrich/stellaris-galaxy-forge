@@ -75,7 +75,7 @@ fn the_vultaum_start_is_written_as_the_intro_leaves_it_and_read_back() {
     assert!(!flag_names(&session, 0).contains(&"vultaum_intro".to_owned()));
     let result = snapshot_step(&mut session, "add_vultaum_4_6", add_vultaum());
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Added the Vultaum precursor to Red Giant Empire #0"
     );
     assert_eq!(result.inverse, remove_vultaum());
@@ -109,7 +109,7 @@ fn a_start_the_save_holds_is_taken_out_and_written_back() {
     let result = snapshot_step(&mut session, "remove_cybrex_4_4", cybrex(false));
     assert!(!flag_names(&session, 0).contains(&"cybrex_intro".to_owned()));
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Removed the precursor_5 precursor from empire #0"
     );
     session.apply(result.inverse).expect("add it again");
@@ -178,7 +178,7 @@ fn a_second_precursor_is_given_beside_the_first_and_each_is_taken_out_alone() {
         .apply(other(yuht(), "precursor_2"))
         .expect("a second precursor");
     assert_eq!(
-        added.entry.description,
+        added.entry.description.to_string(),
         "Added the precursor_2 precursor to Red Giant Empire #0"
     );
     let both = flag_names(&session, 0);

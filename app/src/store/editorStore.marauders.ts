@@ -23,6 +23,7 @@ import { refuseOr, systems } from "./editorEdits";
 import type { EditorState } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useMapChromeStore } from "./mapChromeStore";
+import { msg } from "../lib/i18n";
 
 type MarauderActions = Pick<
   EditorState,
@@ -56,7 +57,7 @@ export function marauderActions(
           addSystem(home, point, homeInitializer(clan)),
           ...baseOps(home, point, clan, BASE_SITES, home + 1),
         ];
-        return { type: "Batch", description: `Added marauder clan ${clan}`, ops };
+        return { type: "Batch", description: msg("ops.added_marauder_clan", { clan }), ops };
       });
       if (!added) return false;
       useMapChromeStore.getState().setLayerQuietly("marauders", true);
@@ -124,7 +125,7 @@ export function marauderActions(
         if (complete) return null;
         return {
           type: "Batch",
-          description: `Added outposts for marauder clan ${clan}`,
+          description: msg("ops.added_marauder_outposts", { clan }),
           ops: baseOps(home, now, clan, sites, nextSystemId(systems().values())),
         };
       });

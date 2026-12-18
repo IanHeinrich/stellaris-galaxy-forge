@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { RecentDoc } from "../store/recentsStore";
 import {
-  TERRAN,
-  VOID,
   campaignListing,
   campaignSave,
+  detail,
   modScenario,
   saveMeta,
+  TERRAN,
+  VOID,
 } from "../test/builders";
 import {
   crisisTypeName,
@@ -411,7 +412,7 @@ describe("the footer's targets", () => {
   });
 
   it("opens nothing for a scenario that failed to read or a campaign whose saves are unread", () => {
-    const broken = { scenarios: [modScenario({ error: "bad brace" })] };
+    const broken = { scenarios: [modScenario({ error: detail("bad brace") })] };
     expect(targets(broken, `scenario:${listed}`).open).toBeNull();
     expect(targets({ files: {} }, `campaign:${TERRAN.dir}`).open).toBeNull();
   });

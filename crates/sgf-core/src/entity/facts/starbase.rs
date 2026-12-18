@@ -67,54 +67,68 @@ pub(crate) fn hull(ship: &Node, src: &[u8]) -> Option<Hull> {
 
 pub(crate) fn sheet(facts: &StarbaseFacts, doc: &Document) -> Sheet {
     let mut sheet = Sheet::default();
-    sheet.fact("Level", &facts.level, &[keys::LEVEL]);
-    sheet.fact("Type", &facts.kind, &[keys::TYPE]);
+    sheet.fact("core.field.level", &facts.level, &[keys::LEVEL]);
+    sheet.fact("core.field.type", &facts.kind, &[keys::TYPE]);
     if let Some(station) = facts.station {
         // The name and the hull are the station ship's; the starbase entry holds neither.
         if let Some((ship, src)) = other(doc, EntityAddr::new(EntityKind::Ship, station)) {
             let name = read::name(&ship, src).stand_in();
             if !name.is_empty() {
-                sheet.borrowed("Name", name);
+                sheet.borrowed("core.field.name", name);
             }
             if let Some(hull) = hull(&ship, src) {
                 sheet.borrowed(
-                    "Hull",
+                    "core.field.hull",
                     format!("{} / {}", hull.hitpoints, hull.max_hitpoints),
                 );
             }
         }
-        sheet.reference("Station", EntityKind::Ship, station, &[keys::STATION]);
+        sheet.reference(
+            "core.field.station",
+            EntityKind::Ship,
+            station,
+            &[keys::STATION],
+        );
     }
     if facts.shipyard() {
-        sheet.fact("Shipyard", "yes", &[keys::MODULES]);
+        sheet.has("core.field.shipyard", &[keys::MODULES]);
     }
     sheet.fact(
-        "Construction",
+        "core.field.construction",
         &facts.construction_type,
         &[keys::CONSTRUCTION_TYPE],
     );
     if let Some(queue) = facts.build_queue {
-        sheet.fact("Build queue", &queue.to_string(), &[keys::BUILD_QUEUE]);
+        sheet.fact(
+            "core.field.build_queue",
+            &queue.to_string(),
+            &[keys::BUILD_QUEUE],
+        );
     }
     if let Some(queue) = facts.shipyard_build_queue {
         sheet.fact(
-            "Shipyard queue",
+            "core.field.shipyard_queue",
             &queue.to_string(),
             &[keys::SHIPYARD_BUILD_QUEUE],
         );
     }
     sheet.rows(
-        "Modules",
+        "core.field.modules",
         crate::as_u32(facts.modules.len()),
         &[keys::MODULES],
         None,
     );
     sheet.rows(
-        "Buildings",
+        "core.field.buildings",
         crate::as_u32(facts.buildings.len()),
         &[keys::BUILDINGS],
         None,
     );
-    sheet.rows("Orbitals", facts.orbitals, &[keys::ORBITALS], None);
+    sheet.rows(
+        "core.field.orbitals",
+        facts.orbitals,
+        &[keys::ORBITALS],
+        None,
+    );
     sheet
 }

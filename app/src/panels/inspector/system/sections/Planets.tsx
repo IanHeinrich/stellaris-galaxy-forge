@@ -271,7 +271,7 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const total = [
     planetsText(counts, t),
     ...moonsAndAsteroids(counts),
-    t("system.planets.colonies", { n: totals.colonies }),
+    t("counts.colony", { n: totals.colonies }),
     totals.preFtl > 0 ? t("system.planets.pre_ftl", { n: totals.preFtl }) : null,
   ]
     .filter(Boolean)

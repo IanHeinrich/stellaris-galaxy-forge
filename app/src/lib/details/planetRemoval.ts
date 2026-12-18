@@ -53,10 +53,7 @@ export function deleteQuestion(
   colonisedMoons = 0,
 ): string {
   const moons = page.moons.length;
-  const what =
-    moons === 0
-      ? name
-      : t("details.removal.with_moons", { name, moons: msg("counts.moon", { n: moons }) });
+  const what = moons === 0 ? name : t("details.removal.with_moons", { name, n: moons });
   if (page.colony === null) {
     if (colonisedMoons === 0) {
       return t(moon ? "details.removal.delete_moon_plain" : "details.removal.delete_planet_plain", {

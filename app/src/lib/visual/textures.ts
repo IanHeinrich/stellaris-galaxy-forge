@@ -3,7 +3,7 @@
  * than a store: layers read it in their render path and redraw on `onTextures`.
  */
 import type { Texture } from "pixi.js";
-import { isSgfError } from "../../api/errors";
+import { errorMessage, isSgfError } from "../../api/errors";
 import { getTextures } from "../../api/gamedata";
 import type { ModelPlacement } from "../../generated/ModelPlacement";
 import type { TextureView } from "../../generated/TextureView";
@@ -125,7 +125,7 @@ async function fetchBatch(keys: string[], gen: number): Promise<void> {
   const views = await getTextures(keys).catch((e: unknown): TextureView[] | null =>
     keys.length > 1 && oneKeysFault(e)
       ? null
-      : keys.map((key) => ({ key, width: 0, height: 0, png_base64: null, error: String(e) })),
+      : keys.map((key) => ({ key, width: 0, height: 0, png_base64: null, error: errorMessage(e) })),
   );
   if (views === null) {
     await Promise.all(keys.map((key) => fetchBatch([key], gen)));

@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::archive::{SaveMeta, read_meta_only};
+use crate::message::Message;
 use crate::paths;
 
 /// Stellaris on Steam, which names its Steam Cloud directory.
@@ -247,21 +248,26 @@ pub enum IgnoredGameDataPath {
     Missing { value: String, path: PathBuf },
 }
 
-impl std::fmt::Display for IgnoredGameDataPath {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl IgnoredGameDataPath {
+    /// The reason as the player reads it; `Display` is its English.
+    pub fn message(&self) -> Message {
         match self {
             Self::UnknownToken { value } => {
-                write!(f, "gameDataPath \"{value}\" starts with an unknown token")
+                Message::new("core.game_data_path.unknown_token").arg("value", value)
             }
             Self::Relative { value } => {
-                write!(f, "gameDataPath \"{value}\" is not a full path")
+                Message::new("core.game_data_path.relative").arg("value", value)
             }
-            Self::Missing { value, path } => write!(
-                f,
-                "gameDataPath \"{value}\" names no folder ({})",
-                path.display()
-            ),
+            Self::Missing { value, path } => Message::new("core.game_data_path.missing")
+                .arg("value", value)
+                .arg("path", path.display().to_string()),
         }
+    }
+}
+
+impl std::fmt::Display for IgnoredGameDataPath {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.message().fmt(f)
     }
 }
 

@@ -29,7 +29,10 @@ fn heights_are_rewritten_in_place_and_zero_is_written_as_the_least_height() {
 
     let op = heights(&[(0, Some(12.5)), (408, Some(0.0)), (593, Some(-2.25))]);
     let applied = snapshot_step(&mut session, "set_system_heights_4_5", op);
-    assert_eq!(applied.entry.description, "Set the height of 3 systems");
+    assert_eq!(
+        applied.entry.description.to_string(),
+        "Set the height of 3 systems"
+    );
     assert_eq!(
         applied.inverse,
         heights(&[
@@ -51,7 +54,7 @@ fn one_system_is_described_by_name_with_the_height_it_had() {
         .apply(heights(&[(0, Some(0.000004))]))
         .expect("set the height");
     assert_eq!(
-        applied.entry.description,
+        applied.entry.description.to_string(),
         format!("Set the height of {name} #0 from 3.65056 to 0.00001")
     );
 }
@@ -72,7 +75,10 @@ fn a_3_4_system_gets_the_height_it_lacked_and_the_inverse_takes_it_out() {
 
     let name = session.graph().systems[&0].display_name();
     let undone = session.apply(applied.inverse).expect("apply the inverse");
-    assert_eq!(undone.entry.description, "Set the height of 2 systems");
+    assert_eq!(
+        undone.entry.description.to_string(),
+        "Set the height of 2 systems"
+    );
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().systems[&0].height, None);
 
@@ -80,12 +86,12 @@ fn a_3_4_system_gets_the_height_it_lacked_and_the_inverse_takes_it_out() {
         .apply(heights(&[(0, Some(1.0))]))
         .expect("add a height");
     assert_eq!(
-        added.entry.description,
+        added.entry.description.to_string(),
         format!("Set the height of {name} #0 to 1")
     );
     let cleared = session.apply(added.inverse).expect("take it out");
     assert_eq!(
-        cleared.entry.description,
+        cleared.entry.description.to_string(),
         format!("Cleared the height of {name} #0")
     );
     assert_eq!(current(&session), session.doc().original());

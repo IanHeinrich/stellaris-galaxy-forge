@@ -23,6 +23,7 @@ import {
 } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { detail } from "../test/builders";
 
 beforeEach(resetSession);
 
@@ -51,7 +52,7 @@ describe("save", () => {
 
   it("save failure leaves dirty true and sets error", async () => {
     await edit();
-    mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: "disk full" });
+    mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
     await session().save();
 
     const state = session();
@@ -101,7 +102,7 @@ describe("save", () => {
   it("a refused saveAs keeps the session dirty on its own path and reports the message", async () => {
     await edit();
     mockedIpc.saveDialog.mockResolvedValueOnce("D:/read-only/other.sav");
-    mockedIpc.saveAs.mockRejectedValueOnce({ kind: "io", message: "access denied" });
+    mockedIpc.saveAs.mockRejectedValueOnce({ kind: "io", message: detail("access denied") });
 
     await session().saveAs();
 
@@ -382,7 +383,7 @@ describe("the paused save bar", () => {
 });
 
 describe("a file changed on disk", () => {
-  const CHANGED = { kind: "changed_on_disk", message: "the file changed on disk" };
+  const CHANGED = { kind: "changed_on_disk", message: detail("the file changed on disk") };
 
   beforeEach(async () => {
     await session().openSave(OPEN_RESULT.path);

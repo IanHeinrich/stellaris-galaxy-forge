@@ -9,6 +9,7 @@ use crate::emit::{coord, inline, quoted};
 use crate::format::save::write::bodies;
 use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
+use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_radius;
 use crate::ops::rules::named;
@@ -25,8 +26,8 @@ pub(crate) fn plan_add(
     kind: &str,
     radius: f64,
 ) -> Result<Planned, OpError> {
-    check_radius(radius, "a belt's inner radius")?;
-    check_text("a belt type", kind, Form::Bare)?;
+    check_radius(radius, "errors.what.belt_inner_radius")?;
+    check_text("errors.what.belt_type", kind, Form::Bare)?;
     let before = bodies::frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
@@ -47,11 +48,10 @@ pub(crate) fn plan_add(
             insert_key(edit, &[], &place::system::ASTEROID_BELTS, text)?;
         }
     }
-    let description = format!(
-        "Added a belt ({kind}) at radius {} to {}",
-        number(radius),
-        named(&s.graph, system)
-    );
+    let description = Message::new("ops.added_belt")
+        .arg("kind", kind)
+        .arg("radius", number(radius))
+        .arg("system", named(&s.graph, system));
     let inverse = Op::RemoveBelt { system, index };
     bodies::grow(plan, s, system, &before, radius, description, inverse)
 }
@@ -83,11 +83,9 @@ pub(crate) fn plan_remove(
         edit.bytes().remove_lines(entry_span);
     }
     Ok(Planned {
-        description: format!(
-            "Removed the belt at radius {} from {}",
-            number(radius),
-            named(&s.graph, system)
-        ),
+        description: Message::new("ops.removed_belt")
+            .arg("radius", number(radius))
+            .arg("system", named(&s.graph, system)),
         inverse: Op::AddBelt {
             system,
             kind,
@@ -103,7 +101,7 @@ pub(crate) fn plan_set_radius(
     index: usize,
     radius: f64,
 ) -> Result<Planned, OpError> {
-    check_radius(radius, "a belt's inner radius")?;
+    check_radius(radius, "errors.what.belt_inner_radius")?;
     let before = bodies::frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
@@ -124,17 +122,16 @@ pub(crate) fn plan_set_radius(
     let new_text = coord(radius);
     if new_text == old_text {
         return Err(OpError::unchanged(
-            format!("belt {index} of system {system}"),
-            "is already that way",
+            Message::new("errors.unchanged.belt")
+                .arg("index", index.to_string())
+                .arg("system", system.to_string()),
         ));
     }
     edit.replace_span(span, new_text);
-    let description = format!(
-        "Moved the belt at radius {} in {} to {}",
-        number(old),
-        named(&s.graph, system),
-        number(radius)
-    );
+    let description = Message::new("ops.moved_belt")
+        .arg("radius", number(old))
+        .arg("system", named(&s.graph, system))
+        .arg("to", number(radius));
     let inverse = Op::SetBeltRadius {
         system,
         index,
@@ -150,7 +147,7 @@ pub(crate) fn plan_set_kind(
     index: usize,
     kind: &str,
 ) -> Result<Planned, OpError> {
-    check_text("a belt type", kind, Form::Bare)?;
+    check_text("errors.what.belt_type", kind, Form::Bare)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
     let block = entity
@@ -167,8 +164,9 @@ pub(crate) fn plan_set_kind(
     let new_text = quoted(kind);
     if new_text == old_text {
         return Err(OpError::unchanged(
-            format!("belt {index} of system {system}"),
-            "is already that way",
+            Message::new("errors.unchanged.belt")
+                .arg("index", index.to_string())
+                .arg("system", system.to_string()),
         ));
     }
     let radius: f64 = read::required(entry, keys::INNER_RADIUS, &edit.buf)
@@ -176,11 +174,11 @@ pub(crate) fn plan_set_kind(
     let old_kind = read::text(entry, keys::TYPE, &edit.buf);
     edit.replace_span(span, new_text);
     Ok(Planned {
-        description: format!(
-            "Set the belt at radius {} in {} from {old_kind} to {kind}",
-            number(radius),
-            named(&s.graph, system)
-        ),
+        description: Message::new("ops.set_belt_kind")
+            .arg("radius", number(radius))
+            .arg("system", named(&s.graph, system))
+            .arg("old", &old_kind)
+            .arg("new", kind),
         inverse: Op::SetBeltKind {
             system,
             index,
@@ -195,7 +193,7 @@ pub(crate) fn plan_inner_radius(
     system: u32,
     radius: f64,
 ) -> Result<Planned, OpError> {
-    check_radius(radius, "a system's inner radius")?;
+    check_radius(radius, "errors.what.system_inner_radius")?;
     let radii = s.radii();
     let frame = bodies::frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
@@ -211,8 +209,7 @@ pub(crate) fn plan_inner_radius(
     let new_text = coord(radius);
     if new_text == old_text {
         return Err(OpError::unchanged(
-            format!("system {system}"),
-            "already has that inner radius",
+            Message::new("errors.unchanged.inner_radius").arg("system", system.to_string()),
         ));
     }
     let least = radii.inner_floor(system_reach(&frame, &belt_radii(edit, entity)), current);
@@ -225,12 +222,10 @@ pub(crate) fn plan_inner_radius(
         edit.set_scalar(&[keys::OUTER_RADIUS], coord(radii.outer(radius)))?;
     }
     Ok(Planned {
-        description: format!(
-            "Set the inner radius of {} from {} to {}",
-            named(&s.graph, system),
-            number(current),
-            number(radius)
-        ),
+        description: Message::new("ops.set_inner_radius")
+            .arg("system", named(&s.graph, system))
+            .arg("old", number(current))
+            .arg("new", number(radius)),
         inverse: Op::SetInnerRadius {
             system,
             radius: current,

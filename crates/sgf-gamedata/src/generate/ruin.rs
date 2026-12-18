@@ -3,6 +3,7 @@
 //! main star or at a point.
 
 use sgf_core::format::scenario::placed::STAR_BODY;
+use sgf_core::message::Message;
 use sgf_core::ops::{MegastructurePlace, NewMegastructure, Op, OpError};
 use sgf_core::session::Session;
 
@@ -42,7 +43,7 @@ pub(super) fn ruin_fits(
         };
         let refusal = match (fit.fit, spot) {
             (ScenarioFit::StarOnly, AddSpot::Space { .. }) => Some(on_the_star(gd, &fit.kind)),
-            (ScenarioFit::StarOnly, _) if star_held => Some(BODY_HAS_MEGASTRUCTURE.to_owned()),
+            (ScenarioFit::StarOnly, _) if star_held => Some(Message::new(BODY_HAS_MEGASTRUCTURE)),
             _ => {
                 let def = defined(gd, &fit.kind)?;
                 session
@@ -88,10 +89,10 @@ pub(super) fn ruin_op(
         (ScenarioFit::Point, MegastructurePlace::Free { .. }) => None,
         (ScenarioFit::StarOnly, _) if on_star => None,
         (ScenarioFit::StarOnly, _) => Some(on_the_star(gd, kind)),
-        _ => Some(format!(
-            "{} can't go there in a scenario.",
-            gd.loc.name_or_readable(kind)
-        )),
+        _ => Some(
+            Message::new("errors.megastructure.not_in_scenario")
+                .arg("name", gd.loc.name_or_readable(kind)),
+        ),
     };
     match reason {
         Some(reason) => Err(Refusal::NotAdded {
@@ -123,9 +124,6 @@ fn ruin(system: u32, kind: &str, place: MegastructurePlace) -> Op {
 }
 
 /// Why a type that stands round its star is not added in empty space.
-fn on_the_star(gd: &GameData, kind: &str) -> String {
-    format!(
-        "{} goes on the star. Right-click the star to add it.",
-        gd.loc.name_or_readable(kind)
-    )
+fn on_the_star(gd: &GameData, kind: &str) -> Message {
+    Message::new("errors.megastructure.on_the_star").arg("name", gd.loc.name_or_readable(kind))
 }

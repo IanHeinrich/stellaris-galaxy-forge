@@ -3,9 +3,9 @@ source: crates/sgf-core/tests/common/mod.rs
 assertion_line: 360
 expression: value
 ---
-Added 2 systems with their 2 anomalies and dig site
+Added 2 systems with 2 anomalies and 1 dig site
 touched: [601, 602]
-inverse: Batch { description: "Added 2 systems with their 2 anomalies and dig site", ops: [RemoveEventTarget { name: "sgf_system" }, RemoveEventTarget { name: "sgf_planet" }, RemoveAnomaly { body: 6380 }, RemoveDigSite { site: 4 }, RemoveAnomaly { body: 6377 }, RemoveSystem { system: 602 }, RemoveSystem { system: 601 }] }
+inverse: Batch { description: "Added 2 systems with 2 anomalies and 1 dig site", ops: [RemoveEventTarget { name: "sgf_system" }, RemoveEventTarget { name: "sgf_planet" }, RemoveAnomaly { body: 6380 }, RemoveDigSite { site: 4 }, RemoveAnomaly { body: 6377 }, RemoveSystem { system: 602 }, RemoveSystem { system: 601 }] }
 warning system_isolated: system 601 has no hyperlanes
 warning system_isolated: system 602 has no hyperlanes
 warning disconnected: galaxy has 4 components, 2 at load; newly separated: 601, 602

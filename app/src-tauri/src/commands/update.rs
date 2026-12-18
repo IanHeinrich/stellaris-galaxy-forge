@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use sgf_core::message::Message;
 use sgf_core::views::{ErrorKind, SgfError};
 use tauri::utils::config::BundleType;
 use tauri::utils::platform::bundle_type;
@@ -67,7 +68,7 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfErro
     let update = app
         .state::<UpdateState>()
         .take()
-        .ok_or_else(|| SgfError::new(ErrorKind::NotFound, "no update has been checked for"))?;
+        .ok_or_else(|| SgfError::new(ErrorKind::NotFound, Message::new("errors.app.no_update")))?;
 
     let downloaded = Arc::new(AtomicU64::new(0));
     let counted = Arc::clone(&downloaded);

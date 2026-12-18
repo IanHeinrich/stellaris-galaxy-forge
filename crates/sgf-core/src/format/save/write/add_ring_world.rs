@@ -25,22 +25,19 @@ use crate::format::save::write::teardown::some_id;
 use crate::format::save::write::variables;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::{check_flags, listed_once};
-use crate::ops::rules::{Form, check_text, named};
+use crate::ops::rules::{Form, check_text, listed, named, with_parts};
 use crate::ops::{
-    BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned, RingPart,
-    RingQuadrant, RingRow, RingWorldWritten, Subject,
+    AddedKind, BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned,
+    RefusedStructure, RingPart, RingQuadrant, RingRow, RingWorldWritten, Subject,
 };
 use crate::projections::geometry::{Body, descendants, normalised, point, reach};
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
 use crate::views::{ClearedMegastructure, RingWorldClearing};
-use crate::{and_list, plural, plural_of};
-
-/// What a refusal calls the structure.
-const RING_WORLD: &str = "ring world";
 
 /// The radius the game spawns the base game's ring world at, which the points below are for.
 const SPAWN_RADIUS: f64 = 45.0;
@@ -213,7 +210,7 @@ pub(crate) fn plan_remove(
             .added()
             .get(EntityKind::Planet, id)
             .ok_or(OpError::NotAdded {
-                kind: EntityKind::Planet,
+                kind: AddedKind::Planet,
                 id,
             })?;
         planets.free(plan, doc, Subject::Planet { id, system }, id, slot)?;
@@ -223,7 +220,7 @@ pub(crate) fn plan_remove(
     for &id in &written.rows {
         if doc.added().get(EntityKind::Megastructure, id).is_none() {
             return Err(OpError::NotAdded {
-                kind: EntityKind::Megastructure,
+                kind: AddedKind::Megastructure,
                 id,
             });
         }
@@ -252,7 +249,7 @@ pub(crate) fn plan_remove(
         })?;
     }
     Ok(Planned {
-        description: format!("Removed the ring world from {}", named(&s.graph, system)),
+        description: Message::new("ops.removed_ring_world").arg("system", named(&s.graph, system)),
         inverse: Op::AddRingWorld {
             system,
             owner: written.owner,
@@ -348,10 +345,11 @@ pub(crate) fn add_op(
         return Ok(add);
     }
     if let Some(&body) = cleared.starbase_bodies.first() {
-        return Err(megastructure_links::refuse(RING_WORLD)(format!(
-            "a starbase orbits planet {body}, which clearing {} would delete; add the ring with the planets left in place",
-            named(&s.graph, system)
-        )));
+        return Err(megastructure_links::refuse(RefusedStructure::RingWorld)(
+            Message::new("errors.reason.starbase_in_the_way")
+                .arg("body", body.to_string())
+                .arg("system", named(&s.graph, system)),
+        ));
     }
     let mut ops: Vec<Op> = cleared
         .megastructures
@@ -370,52 +368,56 @@ pub(crate) fn add_op(
     );
     ops.push(add);
     Ok(Op::Batch {
-        description: format!("{add_description}{}", cleared.removing()),
+        description: cleared.removing(add_description),
         ops,
     })
 }
 
 impl RingWorldClearing {
-    /// ", removing 4 planets, 1 moon and 1 belt, with the colony on planet #12 and megastructure
-    /// #3", or nothing when there is nothing to clear.
-    fn removing(&self) -> String {
+    /// `edit`, "removing 4 planets, 1 moon and 1 belt, with the colony on planet #12 and
+    /// megastructure #3", or `edit` alone when there is nothing to clear.
+    fn removing(&self, edit: Message) -> Message {
         let planets = self.bodies.len() - self.moons as usize;
-        let parts: Vec<String> = [
-            (planets, "planet", "planets"),
-            (self.moons as usize, "moon", "moons"),
-            (self.belts as usize, "belt", "belts"),
+        let parts: Vec<Message> = [
+            (planets, "counts.planet"),
+            (self.moons as usize, "counts.moon"),
+            (self.belts as usize, "counts.belt"),
         ]
         .into_iter()
-        .filter(|&(n, _, _)| n > 0)
-        .map(|(n, noun, nouns)| plural_of(n, noun, nouns))
+        .filter(|&(n, _)| n > 0)
+        .map(|(n, key)| Message::new(key).count(n))
         .collect();
-        if parts.is_empty() {
-            return String::new();
-        }
-        let listed = and_list(&parts);
+        let Some(listed) = listed(parts) else {
+            return edit;
+        };
         let colonies = match self.colonies.as_slice() {
             [] => None,
-            [one] => Some(format!("the colony on planet #{one}")),
-            many => Some(format!("{} colonies", many.len())),
+            [one] => {
+                let planet = Message::new("core.entity_hash.planet").arg("id", one.to_string());
+                Some(Message::new("ops.the_colony_on").arg("planet", planet))
+            }
+            many => Some(Message::new("counts.colony").count(many.len())),
         };
         let structures = match self.megastructures.as_slice() {
             [] => None,
-            [one] => Some(format!("megastructure #{}", one.id)),
-            many => Some(format!("{} megastructures", many.len())),
+            [one] => {
+                Some(Message::new("core.entity_hash.megastructure").arg("id", one.id.to_string()))
+            }
+            many => Some(Message::new("counts.megastructure").count(many.len())),
         };
-        let with: Vec<String> = [colonies, structures].into_iter().flatten().collect();
-        let with = if with.is_empty() {
-            String::new()
-        } else {
-            format!(", with {}", and_list(&with))
-        };
-        format!(", removing {listed}{with}")
+        let removing = Message::new("ops.removing")
+            .arg("edit", edit)
+            .arg("what", listed);
+        with_parts(
+            removing,
+            [colonies, structures].into_iter().flatten().collect(),
+        )
     }
 }
 
 /// "Added a ring world round Lachium #203", named for the quadrants' stages when they share
 /// one, else with a count of each.
-fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> String {
+fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> Message {
     let place = named(&s.graph, system);
     let stage = |q: &RingQuadrant| match q {
         RingQuadrant::Finished { .. } | RingQuadrant::Restored { .. } => 0,
@@ -429,29 +431,36 @@ fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> String {
     }
     let stages = counts.iter().filter(|&&n| n > 0).count();
     if stages <= 1 {
-        let what = match counts.iter().position(|&n| n > 0) {
-            Some(1) => "a ring world frame",
-            Some(2) => "a ruined ring world",
-            Some(3) => "a damaged ring world",
-            _ => "a ring world",
+        let added = match counts.iter().position(|&n| n > 0) {
+            Some(1) => Message::new("ops.added_ring_world_frame"),
+            Some(2) => Message::new("ops.added_ruined_ring_world"),
+            Some(3) => Message::new("ops.added_damaged_ring_world"),
+            _ => Message::new("ops.added_ring_world"),
         };
-        return format!("Added {what} round {place}");
+        return added.arg("system", place);
     }
-    let words = ["finished", "frame", "ruined", "damaged"];
-    let parts: Vec<String> = counts
+    let sections = [
+        "counts.finished_section",
+        "counts.frame_section",
+        "counts.ruined_section",
+        "counts.damaged_section",
+    ];
+    let parts: Vec<Message> = counts
         .iter()
-        .zip(words)
+        .zip(sections)
         .filter(|&(&n, _)| n > 0)
-        .map(|(&n, word)| plural(n, &format!("{word} section")))
+        .map(|(&n, key)| Message::new(key).count(n))
         .collect();
-    format!("Added a ring world round {place} with {}", and_list(&parts))
+    Message::new("ops.added_ring_world_with")
+        .arg("system", place)
+        .arg("sections", listed(parts).expect("two stages or more"))
 }
 
 /// Refuse a ring whose values cannot be written.
 fn check(ring: &NewRingWorld) -> Result<(), OpError> {
-    let refuse = megastructure_links::refuse(RING_WORLD);
+    let refuse = megastructure_links::refuse(RefusedStructure::RingWorld);
     if ring.quadrants.is_empty() {
-        return Err(refuse("it has no quadrants".to_owned()));
+        return Err(refuse(Message::new("errors.reason.no_quadrants")));
     }
     for quadrant in &ring.quadrants {
         match quadrant {
@@ -459,7 +468,7 @@ fn check(ring: &NewRingWorld) -> Result<(), OpError> {
             | RingQuadrant::Restored { segments }
             | RingQuadrant::Damaged { segments } => {
                 if segments.is_empty() {
-                    return Err(refuse("a quadrant with no planets".to_owned()));
+                    return Err(refuse(Message::new("errors.reason.empty_quadrant")));
                 }
                 for segment in segments {
                     spawned_planet::check(&segment.planet, Form::Quoted)?;
@@ -468,10 +477,10 @@ fn check(ring: &NewRingWorld) -> Result<(), OpError> {
             RingQuadrant::Frame { row } | RingQuadrant::Ruined { row } => check_row(row)?,
         }
     }
-    check_flags("a system flag", &ring.system_flags)?;
-    check_flags("a planet flag", &ring.star_flags)?;
+    check_flags("errors.what.system_flag", &ring.system_flags)?;
+    check_flags("errors.what.planet_flag", &ring.star_flags)?;
     for variable in &ring.system_variables {
-        check_text("a variable", &variable.name, Form::Bare)?;
+        check_text("errors.what.variable", &variable.name, Form::Bare)?;
         if !variable.value.is_finite() {
             return Err(OpError::NotFinite);
         }
@@ -481,15 +490,15 @@ fn check(ring: &NewRingWorld) -> Result<(), OpError> {
         .iter()
         .map(|v| v.name.as_str())
         .collect();
-    listed_once("a variable", &names, |name| (*name).to_owned())
+    listed_once("errors.what.variable", &names, |name| (*name).to_owned())
 }
 
 fn check_row(row: &RingRow) -> Result<(), OpError> {
-    check_text("a megastructure type", &row.kind, Form::Bare)?;
+    check_text("errors.what.megastructure_type", &row.kind, Form::Bare)?;
     check_culture(row.culture.as_deref())?;
     check_placement(row.at.radius, row.at.angle)?;
     if let Some(name) = &row.name {
-        check_text("a name key", name, Form::Quoted)?;
+        check_text("errors.what.name_key", name, Form::Quoted)?;
     }
     Ok(())
 }
@@ -511,7 +520,10 @@ fn the_star(s: &Session, system: u32, stored: &[Stored]) -> Result<u32, OpError>
             count: stars.len(),
         },
     };
-    Err(megastructure_links::refused(RING_WORLD, reason))
+    Err(megastructure_links::refused(
+        &RefusedStructure::RingWorld,
+        reason,
+    ))
 }
 
 /// Refuse a ring that would overlap a ring world of the system: one with a segment or row
@@ -531,7 +543,7 @@ fn check_room(
     let place = named(&s.graph, system);
     let overlap = |part, orbit| {
         megastructure_links::refused(
-            RING_WORLD,
+            &RefusedStructure::RingWorld,
             MegastructureRefusal::RingOverlap {
                 place: place.clone(),
                 part,

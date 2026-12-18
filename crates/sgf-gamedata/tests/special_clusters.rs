@@ -133,7 +133,7 @@ fn a_cluster_is_offered_once_every_system_of_it_can_be_built() {
         .collect();
     let labels: Vec<(String, String)> = special_layouts(gd, &session)
         .into_iter()
-        .map(|layout| (layout.key, layout.label))
+        .map(|layout| (layout.key, layout.label.to_string()))
         .collect();
     for (home, heads_offered, label) in [
         ("ratling_1_1", true, "Junk Ratlings home"),
@@ -209,7 +209,7 @@ fn the_junk_ratlings_go_in_as_one_step_with_their_lanes_pictures_flags_and_targe
         unreachable!()
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added the Junk Ratlings: 3 systems and 2 lanes"
     );
 
@@ -245,7 +245,10 @@ fn a_cluster_whose_targets_the_save_holds_leaves_them_and_its_card_says_so() {
     };
     let held = card(&session);
     assert!(held.summary.story_kept_by_existing);
-    assert_eq!(held.cluster.phrase, "the Junk Ratlings");
+    assert_eq!(
+        held.cluster.story_kept,
+        "The Junk Ratlings are already in this galaxy, so their event chain stays with those."
+    );
     assert_eq!(
         held.cluster.layouts,
         ["ratling_1_1", "ratling_1_2", "ratling_1_3"]
@@ -277,7 +280,7 @@ fn the_legendary_leaders_sites_go_in_as_one_step() {
         unreachable!()
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added the Legendary Leader's sites: 4 systems and 3 lanes"
     );
     let text = applied(&mut session, "legendary_leader", op);
@@ -347,7 +350,7 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
         unreachable!()
     };
     assert_eq!(
-        description,
+        description.to_string(),
         "Added the Junk Ratlings: 3 systems and 4 lanes"
     );
 
@@ -370,7 +373,7 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
     let roll = roll_cluster(gd, &session, 3, on_it, RATLINGS)
         .expect("the roll")
         .view(gd);
-    assert_eq!(roll.members[0].refused, Some(refused.to_string()));
+    assert_eq!(roll.members[0].refused, Some(refused.message()));
     assert!(matches!(
         cluster_op(gd, &session, 3, SPOT, "nope", true, &[]),
         Err(ForSaveError::UnknownCluster(_))
@@ -426,7 +429,10 @@ fn a_special_system_goes_in_with_its_joins() {
     let Op::Batch { description, .. } = &op else {
         panic!("{op:?}")
     };
-    assert!(description.ends_with("and 1 lane"), "{description}");
+    assert!(
+        description.to_string().ends_with("and 1 lane"),
+        "{description}"
+    );
     session.apply(op).expect("the add");
     let lanes = &session.graph().systems[&601].lanes;
     assert!(lanes.iter().any(|lane| lane.to == 169), "{lanes:?}");
@@ -441,7 +447,7 @@ fn a_special_system_goes_in_with_its_joins() {
         panic!("{op:?}")
     };
     assert_eq!(
-        description,
+        &description.to_string(),
         &format!("Added system #{id} at (12.5, -40) with 1 lane")
     );
     let [Op::AddSystems { systems }, Op::AddLanePairs { lanes }] = ops.as_slice() else {

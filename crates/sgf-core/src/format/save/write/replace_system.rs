@@ -28,6 +28,7 @@ use crate::format::save::write::remove_system::{
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
+use crate::message::{Message, MessageList};
 use crate::ops::rules::named;
 use crate::ops::{Edit, Op, OpError, Plan, Planned};
 use crate::session::Session;
@@ -66,23 +67,25 @@ pub(crate) fn plan_strip(
     if spec.star_class != system.star_class {
         became.push(spec.star_class.as_str());
     }
-    let became = match became.is_empty() {
-        true => String::new(),
-        false => format!(" as {}", became.join(", ")),
+    let rolled = match became.is_empty() {
+        true => Message::new("ops.rolled_again"),
+        false => Message::new("ops.rolled_again_as").arg("became", MessageList::comma(became)),
     };
-    let count = 1 + spec
+    Ok(Planned {
+        description: rolled
+            .arg("system", named(&s.graph, id))
+            .arg("bodies", bodies(spec, body_count(spec))),
+        inverse,
+    })
+}
+
+/// How many bodies `spec` writes: its star, its planets and their moons.
+fn body_count(spec: &SystemSpec) -> usize {
+    1 + spec
         .planets
         .iter()
         .map(|planet| 1 + planet.moons.len())
-        .sum::<usize>();
-    Ok(Planned {
-        description: format!(
-            "Rolled {} again{became}, with {}",
-            named(&s.graph, id),
-            bodies(spec, count)
-        ),
-        inverse,
-    })
+        .sum::<usize>()
 }
 
 pub(crate) fn plan_fill(
@@ -106,7 +109,7 @@ pub(crate) fn plan_fill(
         footprints.finish(plan)?;
     }
     Ok(Planned {
-        description: String::new(),
+        description: Message::new("ops.added").arg("what", bodies(spec, body_count(spec))),
         inverse: Op::RemoveSystem { system: id },
     })
 }

@@ -177,7 +177,7 @@ fn a_rename_is_refused_where_nothing_would_change_or_the_name_cannot_be_written(
         .apply(rename(PLAYER, "Test Empire"))
         .expect_err("unchanged");
     assert!(
-        matches!(error, OpError::Unchanged { ref what, .. } if *what == format!("country {PLAYER}")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {PLAYER} already has that name")),
         "{error:?}"
     );
     assert!(matches!(
@@ -219,7 +219,8 @@ fn a_rename_is_refused_where_nothing_would_change_or_the_name_cannot_be_written(
 fn a_batch_renaming_the_player_twice_undoes_to_the_original_meta() {
     let mut session = open_4_5();
     let batch = Op::Batch {
-        description: "Rename the player twice".to_owned(),
+        description: sgf_core::message::Message::new("ops.set")
+            .arg("what", "the player's name twice"),
         ops: vec![rename(PLAYER, "First Name"), rename(PLAYER, NEW_NAME)],
     };
     session.apply(batch).expect("apply");

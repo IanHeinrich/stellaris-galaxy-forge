@@ -27,7 +27,12 @@ expression: value
     ]
   },
   "name_key": "ASTEROID_NAME_FORMAT",
-  "label": "ASTEROID_NAME_FORMAT",
+  "label": {
+    "key": "core.text",
+    "args": {
+      "text": "ASTEROID_NAME_FORMAT"
+    }
+  },
   "class": "pc_asteroid",
   "size": 5,
   "entity_name": null,

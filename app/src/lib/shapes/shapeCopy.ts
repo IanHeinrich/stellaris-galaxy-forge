@@ -1,6 +1,7 @@
-import { msg, t, type MessageKey } from "../i18n";
+import { msg, t, type MessageKey, type MessageRef } from "../i18n";
 import { shortcutLabel } from "../keys";
-import { counted, listed } from "../text";
+import { listedMessage } from "../systemsBatch";
+import { listed } from "../text";
 import type { OptionCopy } from "../toolCopy";
 import { PLACEMENT_RULES, type PlacementPath } from "../placement/rules";
 import { specOf } from "./specs";
@@ -141,7 +142,7 @@ const CAP_WARNING: Record<PlacementPath, MessageKey> = {
 
 /** The warning that `overlaps` systems of the preview overlap others on the map. */
 function overlapWarning(overlaps: number): string {
-  return t("shapes.warning.overlap", { systems: msg("counts.system", { n: overlaps }) });
+  return t("shapes.warning.overlap", { n: overlaps });
 }
 
 /** The status bar's words for a pending shape: what it adds, then each thing it leaves out. */
@@ -206,7 +207,7 @@ export function shapeStatus(
   if (crowded > 0) warnings.push(t("shapes.warning.left_near_each_other", { n: crowded }));
   if (overlaps > 0) warnings.push(overlapWarning(overlaps));
   if (capped) {
-    warnings.push(t(CAP_WARNING[path], { cap: PLACEMENT_RULES[path].cap }));
+    warnings.push(t(CAP_WARNING[path], { n: PLACEMENT_RULES[path].cap }));
   }
   if (interleaved !== null) {
     warnings.push(t("shapes.warning.interleaved", { n: interleaved }));
@@ -214,9 +215,11 @@ export function shapeStatus(
   return { summary, warnings };
 }
 
-/** The history line's start, before `placeSystems` adds the counts: "Placed a ring of". */
-export function placeLead(pending: PendingShape): string {
-  return `Placed ${specOf(pending.shape).noun(pending.shape, pending.fill)} of`;
+/** The history line before `placeSystems` adds the counts: "Placed a ring of {systems}". */
+export function placeLead(pending: PendingShape): MessageRef {
+  return msg("ops.placed_shape", {
+    shape: specOf(pending.shape).noun(pending.shape, pending.fill),
+  });
 }
 
 /** The Place button's label: "Place 22 systems". */
@@ -232,7 +235,7 @@ export const ARRANGE_NEEDS_TWO: MessageKey = "shapes.arrange.needs_two";
 
 /** Why Arrange refuses a selection past `cap`. */
 export function arrangeOverCap(cap: number): string {
-  return t("shapes.arrange.over_cap", { cap });
+  return t("shapes.arrange.over_cap", { n: cap });
 }
 
 /** Why a fill is refused when even its closest spacing holds fewer than `n` systems. */
@@ -255,7 +258,7 @@ export function arrangeShortfall(
     crowded > 0 ? t("shapes.arrange.short_near_each_other", { n: crowded }) : null,
   ].filter((w): w is string => w !== null);
   if (why.length === 0) return arrangeTooSmall(n);
-  return t("shapes.arrange.shortfall", { fit, n, why: listed(why, "and") });
+  return t("shapes.arrange.shortfall", { n: fit, total: n, why: listed(why, "and") });
 }
 
 /** Each choice of what Arrange does with the lanes between selected systems: its name and what it does. */
@@ -283,20 +286,23 @@ export function arrangeLaneRow(choice: ArrangeLanes): { label: MessageKey; title
 export function arrangeDescription(
   pending: PendingShape,
   { count, cut, added }: Arrangement,
-): string {
+): MessageRef {
   const { shape, fill } = pending;
-  const lead = `Arranged ${counted(count, "system")} in ${specOf(shape).noun(shape, fill)}`;
+  const lead = msg("ops.arranged", {
+    systems: msg("counts.system", { n: count }),
+    shape: specOf(shape).noun(shape, fill),
+  });
   const outer = outerCuts(pending, cut);
+  const lanes = (n: number) => msg("counts.lane", { n });
   const parts = [
-    cut.length > 0 ? `cut ${counted(cut.length, "lane")}${outerNote(outer)}` : null,
-    added.length > 0 ? `added ${counted(added.length, "lane")}` : null,
-  ].filter((p): p is string => p !== null);
-  return listed([lead, ...parts], "and");
-}
-
-/** " (2 to other systems)" after a count of lanes cut, when some ran out of the selection. */
-function outerNote(outer: number): string {
-  return outer > 0 ? ` (${outer} to other systems)` : "";
+    cut.length > 0
+      ? outer > 0
+        ? msg("ops.cut_lanes_outer", { lanes: lanes(cut.length), n: outer })
+        : msg("ops.cut_lanes", { lanes: lanes(cut.length) })
+      : null,
+    added.length > 0 ? msg("ops.added_lanes", { lanes: lanes(added.length) }) : null,
+  ].filter((p): p is MessageRef => p !== null);
+  return listedMessage([lead, ...parts]);
 }
 
 /** How many of `cut` run from an arranged system out to one `pending` doesn't arrange. */
@@ -322,7 +328,7 @@ function arrangeStatus(
     cut.length > 0
       ? t(outer > 0 ? "shapes.status.lanes_out_outer" : "shapes.status.lanes_out", {
           lanes: msg("counts.lane", { n: cut.length }),
-          outer,
+          n: outer,
         })
       : null,
     added.length > 0
@@ -338,9 +344,7 @@ function arrangeStatus(
   const warnings: string[] = [];
   if (refusal !== null) warnings.push(refusal);
   if (crossing.length > 0) {
-    warnings.push(
-      t("shapes.warning.would_cross", { lanes: msg("counts.kept_lane", { n: crossing.length }) }),
-    );
+    warnings.push(t("shapes.warning.would_cross", { n: crossing.length }));
   }
   if (refusal === null && preview.overlaps > 0) {
     warnings.push(overlapWarning(preview.overlaps));

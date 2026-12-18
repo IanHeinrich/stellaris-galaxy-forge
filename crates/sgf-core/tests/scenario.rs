@@ -330,7 +330,7 @@ fn of_two_effect_blocks_the_last_is_read_edited_and_warned_about() {
             .validate()
             .into_iter()
             .filter(|i| i.code == IssueCode::DuplicateSystemEffect)
-            .map(|i| (i.message, i.systems))
+            .map(|i| (i.message.to_string(), i.systems))
             .collect::<Vec<_>>()
     };
     assert_eq!(

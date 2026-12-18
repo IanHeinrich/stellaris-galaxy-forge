@@ -77,7 +77,10 @@
   "browser.watchlist.group_title": "The systems a search for \"{query}\" finds",
   "browser.watchlist.pin_placeholder": "Pin a search…",
   "browser.watchlist.pin_label": "Pin a search",
-  "browser.watchlist.pinned": "{searches} pinned",
+  "browser.watchlist.pinned": {
+    "one": "{n} search pinned",
+    "other": "{n} searches pinned"
+  },
   "browser.watchlist.clear_all": "Clear all",
   "browser.search.group_star_type": "Star types",
   "browser.search.group_system": "Systems",

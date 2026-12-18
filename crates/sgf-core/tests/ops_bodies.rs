@@ -97,7 +97,7 @@ fn a_planet_moved_along_its_ring_takes_its_moon_with_it() {
         move_body(1, 585, radius, 100.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur I a #586"
     );
     let Op::MoveBody {
@@ -128,7 +128,7 @@ fn a_planet_moved_past_the_inner_radius_grows_it() {
         move_body(1, 585, 180.0, 40.0),
     );
     assert_eq!(
-        result.entry.description,
+        result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its \
          moon Xu Nur I a #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
     );
@@ -172,6 +172,7 @@ fn a_body_moved_outside_the_inner_radius_inside_a_belt_past_it_grows_it() {
         result
             .entry
             .description
+            .to_string()
             .ends_with("; set the inner radius of Mareenius #14 from 150 to 230"),
         "{}",
         result.entry.description
@@ -194,6 +195,7 @@ fn a_body_moved_outside_the_inner_radius_inside_a_belt_past_it_grows_it() {
         result
             .entry
             .description
+            .to_string()
             .ends_with("; set the inner radius of Mareenius #14 from 150 to 230"),
         "{}",
         result.entry.description

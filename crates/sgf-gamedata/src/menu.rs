@@ -4,6 +4,7 @@
 use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
+use sgf_core::message::{Message, MessageList};
 use sgf_core::session::Session;
 use ts_rs::TS;
 
@@ -27,7 +28,7 @@ pub struct SpecialLayout {
     /// The localised fixed system name, else the notable bodies, modifiers and belts:
     /// `Arboreal World`. A layout with none of them, and labels that would repeat once they
     /// take their belts, have the key made readable: `Star Lifting System`.
-    pub label: String,
+    pub label: Message,
     /// Its `flags` set [`UNIQUE_SYSTEM`], or its [`crate::layouts::Converted`] entry says
     /// so: one of the game's unique systems, which the menu lists apart from its other
     /// special systems.
@@ -50,9 +51,9 @@ pub struct SpecialLayout {
 pub struct SpecialCluster {
     /// Its key in [`CLUSTERS`], which the roll and the add take: `junk_ratlings`.
     pub key: String,
-    pub label: String,
-    /// What a sentence calls it: `the Junk Ratlings`.
-    pub phrase: String,
+    pub label: Message,
+    /// The note that its event chain stays with the systems already in the galaxy.
+    pub story_kept: Message,
     /// The layout of each of its systems, the home first: as many as the add writes.
     pub layouts: Vec<String>,
     /// How many lanes the add lays between its systems.
@@ -128,8 +129,8 @@ pub(crate) fn cluster_row(
 ) -> SpecialCluster {
     SpecialCluster {
         key: cluster.key.to_owned(),
-        label: cluster.label.to_owned(),
-        phrase: cluster.phrase.to_owned(),
+        label: Message::new(cluster.label),
+        story_kept: Message::new(cluster.story_kept),
         layouts: plan
             .layouts
             .iter()
@@ -144,7 +145,7 @@ pub(crate) fn cluster_row(
     }
 }
 
-/// The Special menu's entries for `session`'s save, by label.
+/// The Special menu's entries for `session`'s save, by label in English.
 pub fn special_layouts(gd: &GameData, session: &Session) -> Vec<SpecialLayout> {
     let save = SaveFacts::read(session);
     let layouts = menu_initializers(gd);
@@ -165,7 +166,7 @@ pub fn special_layouts(gd: &GameData, session: &Session) -> Vec<SpecialLayout> {
                 .map(str::to_owned),
         })
         .collect();
-    entries.sort_by(|a, b| a.label.cmp(&b.label).then_with(|| a.key.cmp(&b.key)));
+    entries.sort_by_cached_key(|entry| (entry.label.to_string(), entry.key.clone()));
     entries
 }
 
@@ -173,14 +174,14 @@ pub fn special_layouts(gd: &GameData, session: &Session) -> Vec<SpecialLayout> {
 /// notable bodies and modifiers, and the belts that tell it from another. A phenomenon's card shows its star, so its label
 /// leaves the star out.
 struct LabelParts {
-    main: Vec<String>,
-    belts: Vec<String>,
+    main: Vec<Message>,
+    belts: Vec<Message>,
 }
 
 /// A label for each of `layouts`, no two alike.
-fn labels(gd: &GameData, layouts: &[&Initializer]) -> Vec<String> {
+fn labels(gd: &GameData, layouts: &[&Initializer]) -> Vec<Message> {
     let parts: Vec<LabelParts> = layouts.iter().map(|init| label_parts(gd, init)).collect();
-    let mut labels: Vec<String> = parts
+    let mut labels: Vec<Message> = parts
         .iter()
         .zip(layouts)
         .map(|(parts, init)| {
@@ -188,16 +189,18 @@ fn labels(gd: &GameData, layouts: &[&Initializer]) -> Vec<String> {
                 true => &parts.belts,
                 false => &parts.main,
             };
-            match main.is_empty() {
-                true => Localisation::readable(&init.name),
-                false => main.join(", "),
-            }
+            Message::listed(MessageList::comma(main)).unwrap_or_else(|| readable(init))
         })
         .collect();
     let base = labels.clone();
     for (i, part) in parts.iter().enumerate() {
-        if repeated(&base, i) && !part.main.is_empty() && !part.belts.is_empty() {
-            labels[i] = [part.main.clone(), part.belts.clone()].concat().join(", ");
+        if repeated(&base, i)
+            && !part.main.is_empty()
+            && !part.belts.is_empty()
+            && let Some(both) =
+                Message::listed(MessageList::comma(part.main.iter().chain(&part.belts)))
+        {
+            labels[i] = both;
         }
     }
     let first = labels.clone();
@@ -209,13 +212,18 @@ fn labels(gd: &GameData, layouts: &[&Initializer]) -> Vec<String> {
             .filter(|&j| first[j] == first[i] && layouts[j].max_instances.is_none())
             .collect();
         if uncapped != [i] {
-            labels[i] = Localisation::readable(&init.name);
+            labels[i] = readable(init);
         }
     }
     labels
 }
 
-fn repeated(labels: &[String], i: usize) -> bool {
+/// The layout's key made readable, for one nothing else names.
+fn readable(init: &Initializer) -> Message {
+    Message::text(Localisation::readable(&init.name))
+}
+
+fn repeated(labels: &[Message], i: usize) -> bool {
     labels
         .iter()
         .enumerate()
@@ -223,10 +231,10 @@ fn repeated(labels: &[String], i: usize) -> bool {
 }
 
 fn label_parts(gd: &GameData, init: &Initializer) -> LabelParts {
-    let loc = |key: &str| gd.loc.name_or_readable(key);
-    let mut belts: Vec<String> = Vec::new();
+    let loc = |key: &str| Message::text(gd.loc.name_or_readable(key));
+    let mut belts: Vec<Message> = Vec::new();
     for belt in &init.asteroid_belts {
-        let name = Localisation::readable(&belt.kind);
+        let name = Message::text(Localisation::readable(&belt.kind));
         if !belts.contains(&name) {
             belts.push(name);
         }
@@ -237,7 +245,7 @@ fn label_parts(gd: &GameData, init: &Initializer) -> LabelParts {
         .and_then(|cluster| cluster.home_label);
     if let Some(label) = home_label {
         return LabelParts {
-            main: vec![label.to_owned()],
+            main: vec![Message::new(label)],
             belts,
         };
     }
@@ -252,14 +260,14 @@ fn label_parts(gd: &GameData, init: &Initializer) -> LabelParts {
                 .map(|name| (name, Localisation::readable(&init.name)))
         });
     if let Some((key, fallback)) = fixed {
-        let main = gd.loc.name(key).unwrap_or(fallback);
+        let main = Message::text(gd.loc.name(key).unwrap_or(fallback));
         return LabelParts {
             main: vec![main],
             belts,
         };
     }
-    let mut main: Vec<String> = Vec::new();
-    let mut push = |part: String| {
+    let mut main: Vec<Message> = Vec::new();
+    let mut push = |part: Message| {
         if !main.contains(&part) {
             main.push(part);
         }

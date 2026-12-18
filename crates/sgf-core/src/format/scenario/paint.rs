@@ -29,6 +29,7 @@ use memchr::memmem;
 use crate::cst::Node;
 use crate::format::scenario::unit;
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::OpError;
 use crate::projections::galaxy::{BypassLink, Galaxy, PaintSpawnKind, SpawnScript};
 
@@ -332,27 +333,27 @@ pub(crate) fn check(script: &SpawnScript) -> Result<(), OpError> {
 /// [`named`](crate::ops::rules::named) calls it.
 ///
 /// [`Op::SetSpawnScript`]: crate::ops::Op::SetSpawnScript
-pub(crate) fn description(system: &str, script: Option<&SpawnScript>) -> String {
+pub(crate) fn description(system: Message, script: Option<&SpawnScript>) -> Message {
     match script {
-        Some(script) => format!("Made {system} a Paint a Galaxy spawn ({})", label(script)),
-        None => format!("Cleared {system}'s Paint a Galaxy spawn"),
+        Some(script) => Message::new("ops.made_spawn").arg("seat", label(script)),
+        None => Message::new("ops.cleared_spawn"),
     }
+    .arg("system", system)
 }
 
 /// The kind as the descriptions name it: `enabled`, `1st Player`, `reserved b` or `Sol`,
 /// with `, the player's seat` after the kind of the player's.
-pub(crate) fn label(script: &SpawnScript) -> String {
+pub(crate) fn label(script: &SpawnScript) -> Message {
     let SpawnScript::PaintAGalaxy { kind, player, .. } = script;
     let kind = match kind {
-        PaintSpawnKind::Enabled => "enabled".to_owned(),
-        PaintSpawnKind::Preferred => "1st Player".to_owned(),
-        PaintSpawnKind::Reserved(name) => format!("reserved {name}"),
-        PaintSpawnKind::Sol => "Sol".to_owned(),
+        PaintSpawnKind::Enabled => Message::new("ops.seat.enabled"),
+        PaintSpawnKind::Preferred => Message::new("ops.seat.first_player"),
+        PaintSpawnKind::Reserved(name) => Message::new("ops.seat.reserved").arg("name", name),
+        PaintSpawnKind::Sol => Message::new("ops.seat.sol"),
     };
-    if *player {
-        format!("{kind}, the player's seat")
-    } else {
-        kind
+    match player {
+        true => Message::new("ops.seat.player").arg("seat", kind),
+        false => kind,
     }
 }
 
@@ -424,8 +425,14 @@ mod tests {
             "spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|PREFERRED|yes|RANDOM_MODULO|10|RANDOM_VALUE|7| modifier = { add = 100000 has_country_flag = painted_galaxy_host } }"
         );
         assert_eq!(read(&statement), Some(player(7)));
-        assert_eq!(label(&player(7)), "1st Player, the player's seat");
-        assert_eq!(label(&script(PaintSpawnKind::Preferred, 7)), "1st Player");
+        assert_eq!(
+            label(&player(7)).to_string(),
+            "1st Player, the player's seat"
+        );
+        assert_eq!(
+            label(&script(PaintSpawnKind::Preferred, 7)).to_string(),
+            "1st Player"
+        );
         let value = "add = value:painted_galaxy_spawn_weight|PREFERRED|yes|RANDOM_MODULO|10|RANDOM_VALUE|7|";
         for marker in [
             "modifier = { add = 100000 }",
@@ -465,7 +472,7 @@ mod tests {
             "spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|SOL|yes|RANDOM_MODULO|1|RANDOM_VALUE|0| modifier = { add = 100000 has_country_flag = human_1 } }"
         );
         assert_eq!(read(&statement), Some(sol.clone()));
-        assert_eq!(label(&sol), "Sol, the player's seat");
+        assert_eq!(label(&sol).to_string(), "Sol, the player's seat");
         let reserved = seat(PaintSpawnKind::Reserved("b".to_owned()), 1);
         let statement = weight_statement(&reserved);
         assert_eq!(
@@ -473,7 +480,10 @@ mod tests {
             "spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|RESERVED|b|RANDOM_MODULO|3|RANDOM_VALUE|1| modifier = { add = 100000 has_trait = trait_painted_galaxy_reserved_spawn_b } }"
         );
         assert_eq!(read(&statement), Some(reserved.clone()));
-        assert_eq!(label(&reserved), "reserved b, the player's seat");
+        assert_eq!(
+            label(&reserved).to_string(),
+            "reserved b, the player's seat"
+        );
 
         // The two statements of the marker are read in either order.
         let sol_value =

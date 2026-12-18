@@ -14,6 +14,8 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { SYSTEMS, editResult } from "./fixture";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
+import { described } from "../test/builders";
+import { detail } from "../test/builders";
 
 const feZoneFit = mockedIpc.feZoneFit;
 const feZoneCandidateCount = mockedIpc.feZoneCandidateCount;
@@ -148,7 +150,7 @@ describe("fallen empire zones", () => {
     expect(feZoneFit).toHaveBeenCalledWith(2);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
-      description: "Recompute automatic fallen empire zones",
+      description: described("Recomputed automatic fallen empire zones"),
       ops: [
         { type: "SetFeZone", system: 3, zone: entries[0][1] },
         { type: "SetFeZone", system: 5, zone: null },
@@ -186,7 +188,7 @@ describe("fallen empire zones", () => {
   });
 
   it("fitFeZones reports a backend that refused to answer", async () => {
-    feZoneFit.mockRejectedValueOnce({ kind: "op", message: "not a scenario" });
+    feZoneFit.mockRejectedValueOnce({ kind: "op", message: detail("not a scenario") });
 
     await editor().fitFeZones(1);
 
@@ -212,7 +214,7 @@ describe("fallen empire zones", () => {
     await editor().fitFeZones(3);
     expect(editor().feZoneFitPrompt).toBeNull();
 
-    feZoneCandidateCount.mockRejectedValueOnce({ kind: "op", message: "not a scenario" });
+    feZoneCandidateCount.mockRejectedValueOnce({ kind: "op", message: detail("not a scenario") });
     await editor().promptFeZoneFit();
     expect(editor().feZoneFitPrompt).toBeNull();
     expect(sessionError()).toBe("not a scenario");

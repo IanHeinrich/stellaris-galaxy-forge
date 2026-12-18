@@ -1,6 +1,7 @@
 //! Rolling a star system from the install's rules and writing it into the open save, and
 //! deleting the systems added this session.
 
+use sgf_core::message::Message;
 use sgf_core::ops::{LaneEnd, Op};
 use sgf_core::views::{EditResult, ErrorKind, SgfError};
 use sgf_gamedata::generate::{
@@ -14,13 +15,13 @@ use tauri::{AppHandle, Runtime, State};
 use super::{game_data, require, with_session};
 use crate::state::GameDataState;
 
-const ADD_A_SYSTEM: &str = "add a system";
-const NO_ROLLS: &str = "this document takes no rolled system";
-const NO_BULK_ADD: &str = "this document takes no systems added together";
-const NO_SPECIAL: &str = "this document takes no special systems";
-const NO_ADDED: &str = "this document has no systems added this session";
-const NONE_ADDED: &str = "none of these systems was added this session";
-const NO_BUILT: &str = "this document takes no built binary or trinary systems";
+const ADD_A_SYSTEM: &str = "errors.action.add_system";
+const NO_ROLLS: &str = "errors.app.no_rolls";
+const NO_BULK_ADD: &str = "errors.app.no_bulk_add";
+const NO_SPECIAL: &str = "errors.app.no_special";
+const NO_ADDED: &str = "errors.app.no_added";
+const NONE_ADDED: &str = "errors.app.none_added";
+const NO_BUILT: &str = "errors.app.no_built";
 
 /// Roll a system at (`x`, `y`) from `seed` as `pick` asks, named from the save's pool of unused
 /// star names, and add it to the open save as one `AddSystemFromSpec`.
@@ -52,7 +53,7 @@ pub async fn add_random_systems<R: Runtime>(
     seed: u64,
     systems: Vec<SystemAsk>,
     lanes: Vec<(LaneEnd, LaneEnd)>,
-    description: String,
+    description: Message,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
@@ -277,7 +278,7 @@ pub async fn remove_added_systems<R: Runtime>(
         let session = require(guard.as_mut(), |c| c.added_systems, NO_ADDED)?;
         let added = generate::added_among(session, ids);
         if added.is_empty() {
-            return Err(SgfError::new(ErrorKind::Op, NONE_ADDED));
+            return Err(SgfError::new(ErrorKind::Op, Message::new(NONE_ADDED)));
         }
         let result = session.apply(Op::RemoveSystems { systems: added })?;
         Ok(session.edit_result(result))

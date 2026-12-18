@@ -21,11 +21,12 @@ use crate::format::save::write::timed_modifiers::{End, ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{planet_entity, planet_statement, planet_system};
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::modifiers::{check_timed, listed_once};
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{
     ConstructionDeposit, ConstructionModifier, Edit, Emitted, MegastructureConstruction,
-    ModifierHost, OpError, Plan,
+    ModifierHost, OpError, Plan, RefusedStructure,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -39,7 +40,7 @@ pub(crate) fn check(
     owner: Option<u32>,
     construction: &MegastructureConstruction,
 ) -> Result<(), OpError> {
-    let refuse = megastructure_links::refuse(kind);
+    let refuse = megastructure_links::refuse(RefusedStructure::Type(kind.to_owned()));
     for item in &construction.modifiers {
         check_timed(&item.timed)?;
         if let ModifierHost::Body { body } = item.on {
@@ -51,28 +52,26 @@ pub(crate) fn check(
         .iter()
         .map(|item| (item.on, item.timed.modifier.as_str()))
         .collect();
-    listed_once("a modifier", &hosted, |(_, modifier)| {
+    listed_once("errors.what.modifier", &hosted, |(_, modifier)| {
         (*modifier).to_owned()
     })?;
     for deposit in &construction.deposits {
-        check_text("a deposit type", &deposit.kind, Form::Bare)?;
+        check_text("errors.what.deposit_type", &deposit.kind, Form::Bare)?;
         if !deleted(s, deposit.body)? {
             in_system(s, system, deposit.body)?;
         }
     }
     for raise in &construction.variables {
-        check_text("a variable", &raise.variable, Form::Bare)?;
+        check_text("errors.what.variable", &raise.variable, Form::Bare)?;
         if raise.by == 0 {
-            return Err(refuse(format!(
-                "variable {} is raised by 0",
-                raise.variable
-            )));
+            return Err(refuse(
+                Message::new("errors.reason.raised_by_zero").arg("variable", &raise.variable),
+            ));
         }
         if owner.is_none() {
-            return Err(refuse(format!(
-                "variable {} needs an owner to count it",
-                raise.variable
-            )));
+            return Err(refuse(
+                Message::new("errors.reason.variable_needs_owner").arg("variable", &raise.variable),
+            ));
         }
     }
     Ok(())
@@ -160,14 +159,15 @@ pub(crate) fn write_modifiers(
             .iter()
             .find(|item| held.contains(&item.timed.modifier))
         {
-            let on = match host {
-                ModifierHost::System => "the system".to_owned(),
-                ModifierHost::Body { body } => format!("planet {body}"),
+            let held = match host {
+                ModifierHost::System => Message::new("errors.reason.system_has_modifier"),
+                ModifierHost::Body { body } => {
+                    Message::new("errors.reason.planet_has_modifier").arg("body", body.to_string())
+                }
             };
-            return Err(megastructure_links::refuse(kind)(format!(
-                "{on} already has modifier {}",
-                item.timed.modifier
-            )));
+            return Err(megastructure_links::refuse(RefusedStructure::Type(
+                kind.to_owned(),
+            ))(held.arg("modifier", &item.timed.modifier)));
         }
         let adding: Vec<(&str, ItemEdit)> = items
             .iter()

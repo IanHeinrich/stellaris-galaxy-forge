@@ -133,7 +133,7 @@ export function changesLine(changes: number): string {
 export function customLine(nearest: PreparePreset, differing: number): string {
   return t("prepare.custom_line", {
     preset: msg(PRESET_LABELS[nearest]),
-    rows: msg("counts.row", { n: differing }),
+    n: differing,
   });
 }
 
@@ -155,7 +155,7 @@ export function summaryLine(
   if (applied !== null) {
     return t("prepare.summary_applied", {
       preset: msg(PRESET_LABELS[applied.preset]),
-      systems: msg("counts.system", { n: applied.changed }),
+      n: applied.changed,
     });
   }
   return t("prepare.summary_unchanged", { preset: msg(PRESET_LABELS[preset]) });

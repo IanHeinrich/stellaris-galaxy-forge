@@ -149,7 +149,10 @@ static_galaxy_scenario = {{
             lgates: 0,
         }
     );
-    assert_eq!(report.dropped_summary.as_deref(), Some("6 wormhole pairs"));
+    assert_eq!(
+        report.dropped_summary.as_ref().expect("a summary"),
+        &"6 wormhole pairs"
+    );
     assert_eq!(report.sources, []);
     assert_eq!(report.omitted, []);
     assert_eq!(report.fallen_empires, []);
@@ -194,6 +197,7 @@ static_galaxy_scenario = {{
             assert!(
                 issue
                     .message
+                    .to_string()
                     .ends_with("and the export gave it an ordinary system"),
                 "{issue:?}"
             );
@@ -203,10 +207,10 @@ static_galaxy_scenario = {{
         issues.iter().all(|i| i.note),
         "an export's issues are notes"
     );
-    let dropped: Vec<&str> = issues
+    let dropped: Vec<String> = issues
         .iter()
         .filter(|i| i.code == IssueCode::ExportDropped)
-        .map(|i| i.message.as_str())
+        .map(|i| i.message.to_string())
         .collect();
     assert_eq!(
         dropped,
@@ -216,7 +220,10 @@ static_galaxy_scenario = {{
         .iter()
         .filter(|i| i.code == IssueCode::HomeInitializer)
         .map(|i| {
-            let named = i.message.contains(&format!("system {} ", i.systems[0]));
+            let named = i
+                .message
+                .to_string()
+                .contains(&format!("system {} ", i.systems[0]));
             (i.systems.as_slice(), named)
         })
         .collect();

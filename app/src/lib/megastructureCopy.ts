@@ -13,7 +13,7 @@ import {
   type MegastructureSpot,
   type MegastructureStage,
 } from "./megastructurePicks";
-import { t, type MessageKey } from "./i18n";
+import { isSentence, messageText, msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { orbitText, placementAt } from "./planetMove";
 import { RING_WRITTEN } from "./ringWorldAdd";
 import { capitalised } from "./text";
@@ -39,9 +39,9 @@ export function fitsUnread(why: string): string {
 }
 
 /** Why the save refuses a stage, as a sentence: the core's reason, capitalised and stopped. */
-export function refusalSentence(reason: string): string {
-  const text = capitalised(reason.trim());
-  return /[.!?]$/.test(text) ? text : `${text}.`;
+export function refusalSentence(reason: MessageRef): string {
+  const sentence = isSentence(reason.key) ? reason : msg("core.sentence", { text: reason });
+  return capitalised(messageText(sentence));
 }
 
 /** What the dialog says before Add. */

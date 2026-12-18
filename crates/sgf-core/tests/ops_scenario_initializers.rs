@@ -127,7 +127,10 @@ fn set_initializers_is_one_history_entry_and_stales_every_system() {
     let result = session
         .apply(initializers(three_entries()))
         .expect("set three initializers");
-    assert_eq!(result.entry.description, "Set initializer of 3 systems");
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Set the initializer of 3 systems"
+    );
     assert_eq!(result.details_stale, [1, 16, 3018]);
     let history = session.history();
     assert_eq!(history.undo.len(), 1, "three systems, one undo step");
@@ -254,7 +257,7 @@ fn with_home_if(text: &str) -> String {
 
 fn home_systems(home: bool) -> Op {
     Op::Batch {
-        description: "home systems".to_owned(),
+        description: sgf_core::message::Message::new("ops.set").arg("what", "home systems"),
         ops: [1, 2, 3]
             .map(|system| Op::SetHomeSystem { system, home })
             .to_vec(),

@@ -22,6 +22,7 @@ import {
 import { useSceneStore } from "../../../store/sceneStore";
 import { useClipboard, useMovedPlanets, useWarningNames } from "../../useCut";
 import { MenuItem } from "./MenuItem";
+import { messageText } from "../../../lib/i18n";
 
 const CUT_KEY = shortcutLabel("cutPlanets");
 const COPY_KEY = shortcutLabel("copyPlanets");
@@ -86,7 +87,7 @@ function CheckedPaste({
   const paste = usePlanetMoveStore((s) => s.paste);
   const check = usePasteCheck(system, place);
   const names = useWarningNames();
-  const refusal = check?.refusal ?? null;
+  const refusal = check?.refusal ? messageText(check.refusal) : null;
   const warnings = refusal === null ? (check?.warnings ?? []) : [];
   const line = warningLine(warnings, names);
   const classes = [className, line !== null && "hinted"].filter(Boolean).join(" ");
@@ -121,7 +122,7 @@ export function CutItem({ system }: { system: number }) {
   return (
     <MenuItem
       disabled={availability.kind !== "ready"}
-      title={availability.kind === "refused" ? availability.reason : undefined}
+      title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
       shortcut={CUT_KEY}
       run={cutSelection}
     >

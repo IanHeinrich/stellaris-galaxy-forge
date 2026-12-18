@@ -89,22 +89,34 @@ describe("starbaseKeys / starbaseLabel", () => {
 });
 
 describe("starbaseName", () => {
+  const levels = new Map(
+    [
+      starbaseLevelView("starbase_level_starport", { ship_size: "starbase_starport" }),
+      starbaseLevelView("starbase_level_orbital_ring_tier_1", { ship_size: "orbital_ring_tier_1" }),
+      starbaseLevelView("starbase_level_synth_queen_big", {
+        ship_size: "big_starbase_synth_queen",
+      }),
+      starbaseLevelView("starbase_level_hatchery", { ship_size: "starbase_hatchery" }),
+    ].map((level) => [level.key, level]),
+  );
   const names = new Map([
     ["starbase_starport", "星港"],
     ["orbital_ring_tier_1", "星环基地"],
+    ["big_starbase_synth_queen", "合成女王"],
     ["starbase_hatchery", ""],
   ]);
 
   it.each([
     ["starbase_level_starport", "星港"],
     ["starbase_level_orbital_ring_tier_1", "星环基地"],
+    ["starbase_level_synth_queen_big", "合成女王"],
   ])("names a level as the game names its ship size: %s", (level, label) => {
-    expect(starbaseName(level, names)).toBe(label);
+    expect(starbaseName(level, levels, names)).toBe(label);
   });
 
-  it("makes the key readable where the game has no text for it", () => {
-    expect(starbaseName("starbase_level_hatchery", names)).toBe("Hatchery");
-    expect(starbaseName("starbase_level_waystation_2", names)).toBe("Wayport");
+  it("makes the key readable where the game has no text for it, or no game data is loaded", () => {
+    expect(starbaseName("starbase_level_hatchery", levels, names)).toBe("Hatchery");
+    expect(starbaseName("starbase_level_waystation_2", new Map(), new Map())).toBe("Wayport");
   });
 });
 
@@ -335,8 +347,6 @@ describe("detailNameKeys", () => {
       "STARBASE_NAME_FORMAT",
       "PLANET",
       "NAME_Rijjin",
-      "starbase_outpost",
-      "outpost",
       "think_tank_3",
       "engineering_research",
       "energy",
@@ -345,7 +355,7 @@ describe("detailNameKeys", () => {
 });
 
 describe("detailNameKeys for what the labels look up", () => {
-  it("asks for classes, levels, waystation types, ship sizes and dig sites", () => {
+  it("asks for classes, waystation types, ship sizes and dig sites", () => {
     const keys = detailNameKeys(
       details({
         planets: [planet({ class: "pc_arid" }), planet({ class: "" })],
@@ -361,7 +371,6 @@ describe("detailNameKeys for what the labels look up", () => {
       expect.arrayContaining([
         "pc_arid",
         "science",
-        "starbase_waystation_1",
         "swaystation_research",
         "site_tiyanki_graveyard",
       ]),

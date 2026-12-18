@@ -139,12 +139,17 @@ impl PlanetFacts {
 
 pub(crate) fn sheet(facts: &PlanetFacts, doc: &Document) -> Sheet {
     let mut sheet = Sheet::default();
-    sheet.fact("Class", &facts.class, &[keys::PLANET_CLASS]);
+    sheet.fact("core.field.class", &facts.class, &[keys::PLANET_CLASS]);
     if let Some(size) = facts.size {
-        sheet.fact("Size", &size.to_string(), &[keys::PLANET_SIZE]);
+        sheet.fact("core.field.size", &size.to_string(), &[keys::PLANET_SIZE]);
     }
     if let Some(owner) = facts.owner {
-        sheet.reference("Owner", EntityKind::Country, owner, &[keys::OWNER]);
+        sheet.reference(
+            "core.field.owner",
+            EntityKind::Country,
+            owner,
+            &[keys::OWNER],
+        );
     }
     // The controller is worth a row only while an owned planet is occupied; an unowned
     // star names one too, and there it says nothing.
@@ -153,7 +158,7 @@ pub(crate) fn sheet(facts: &PlanetFacts, doc: &Document) -> Sheet {
         .filter(|c| facts.owner.is_some_and(|owner| owner != *c))
     {
         sheet.reference(
-            "Controller",
+            "core.field.controller",
             EntityKind::Country,
             controller,
             &[keys::CONTROLLER],
@@ -161,32 +166,51 @@ pub(crate) fn sheet(facts: &PlanetFacts, doc: &Document) -> Sheet {
     }
     if let Some(origin) = facts.origin {
         sheet.reference(
-            "Orbits",
+            "core.field.orbits",
             EntityKind::System,
             origin,
             &[keys::COORDINATE, keys::ORIGIN],
         );
     }
     if let Some(moon_of) = facts.moon_of {
-        sheet.reference("Moon of", EntityKind::Planet, moon_of, &[keys::MOON_OF]);
+        sheet.reference(
+            "core.field.moon_of",
+            EntityKind::Planet,
+            moon_of,
+            &[keys::MOON_OF],
+        );
     }
-    sheet.fact("Colonised", &facts.colonize_date, &[keys::COLONIZE_DATE]);
+    sheet.fact(
+        "core.field.colonised",
+        &facts.colonize_date,
+        &[keys::COLONIZE_DATE],
+    );
     if let Some(colony) = facts.colony {
-        sheet.reference("Colony", EntityKind::Colony, colony, &[keys::COLONY]);
+        sheet.reference(
+            "core.field.colony",
+            EntityKind::Colony,
+            colony,
+            &[keys::COLONY],
+        );
         if let Some(pops) = pops(doc, colony) {
-            sheet.borrowed("Pops", pops.to_string());
+            sheet.borrowed("core.field.pops", pops.to_string());
         }
     }
     let deposits = deposit_keys(doc, &facts.deposits);
-    sheet.fact("Deposits", &listed(&deposits), &[keys::DEPOSITS]);
+    sheet.fact("core.field.deposits", &listed(&deposits), &[keys::DEPOSITS]);
     sheet.rows(
-        "Deposits",
+        "core.field.deposits",
         crate::as_u32(facts.deposits.len()),
         &[keys::DEPOSITS],
         Some(EntityKind::Deposit),
     );
-    sheet.rows("Orbitals", facts.orbitals, &[keys::PLANET_ORBITALS], None);
-    sheet.rows("Flags", facts.flags, &[keys::FLAGS], None);
+    sheet.rows(
+        "core.field.orbitals",
+        facts.orbitals,
+        &[keys::PLANET_ORBITALS],
+        None,
+    );
+    sheet.rows("core.field.flags", facts.flags, &[keys::FLAGS], None);
     sheet
 }
 

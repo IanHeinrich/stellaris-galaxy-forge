@@ -17,7 +17,7 @@ pub async fn get_megastructure_fits<R: Runtime>(
     system: u32,
     spot: AddSpot,
 ) -> Result<Vec<MegastructureFit>, SgfError> {
-    let gd = game_data(&app, "add a megastructure");
+    let gd = game_data(&app, "errors.action.add_megastructure");
     with_open(app, move |session| {
         let session = require(
             Some(session),

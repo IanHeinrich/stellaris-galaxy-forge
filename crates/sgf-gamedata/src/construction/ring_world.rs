@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::format::save::ring_world::RingWorldTypes;
+use sgf_core::message::Message;
 use sgf_core::ops::{NewRingWorld, RingFlags, RingQuadrant, RingRow, RingSegment, RingVariable};
 use sgf_core::views::OrbitPlacement;
 use ts_rs::TS;
@@ -49,6 +50,17 @@ impl RingStage {
             Self::Restored => SectionStage::Restored,
         }
     }
+
+    /// The message key of the stage's name, as the ring world dialog lists it.
+    fn label(self) -> &'static str {
+        match self {
+            Self::Finished => "edits.ring_world.stage_finished",
+            Self::Frame => "edits.ring_world.stage_frame",
+            Self::Ruined => "edits.ring_world.stage_ruined",
+            Self::Damaged => "edits.ring_world.stage_damaged",
+            Self::Restored => "edits.ring_world.stage_restored",
+        }
+    }
 }
 
 /// The ring world of type `key`'s chain, any stage of it, its site, its frame, a quadrant or
@@ -68,7 +80,7 @@ pub fn ring_world(
     stages: &[RingStage],
     culture: Option<&str>,
     held_flags: &[String],
-) -> Result<NewRingWorld, String> {
+) -> Result<NewRingWorld, Message> {
     let plan = Plan {
         on_star: true,
         sections: stages.iter().map(|stage| stage.section()).collect(),
@@ -89,12 +101,7 @@ pub fn ring_world(
             Err(None) => {}
         }
     }
-    Err(refused.unwrap_or_else(|| {
-        format!(
-            "no stage of its chain lays out a ring world of {} quadrants",
-            stages.len()
-        )
-    }))
+    Err(refused.unwrap_or_else(|| Message::new("errors.ring_world.no_chain").count(stages.len())))
 }
 
 /// How many quadrants the ring of `key`'s chain has: the rows the stage that spawns them
@@ -233,7 +240,7 @@ fn of_layout(
     laid: &SystemLayout,
     stages: &[RingStage],
     culture: Option<&str>,
-) -> Result<NewRingWorld, Option<String>> {
+) -> Result<NewRingWorld, Option<Message>> {
     let ring = !laid.sections.is_empty()
         && laid.sections.len() == stages.len()
         && laid.sections.iter().all(|s| s.at.around == Around::Centre);
@@ -241,16 +248,14 @@ fn of_layout(
         return Err(None);
     }
     if let Some(row) = &laid.row {
-        return Err(Some(format!(
-            "its own {} row stays standing, which Galaxy Forge does not write with a ring",
-            row.kind
-        )));
+        return Err(Some(
+            Message::new("errors.ring_world.own_row").arg("kind", &row.kind),
+        ));
     }
     if let Some(flag) = laid.host_flags.iter().find(|flag| flag.id_of.is_some()) {
-        return Err(Some(format!(
-            "it gives the star the flag {} with an id, which Galaxy Forge does not write",
-            flag.flag
-        )));
+        return Err(Some(
+            Message::new("errors.ring_world.star_flag_id").arg("flag", &flag.flag),
+        ));
     }
     let mut quadrants = Vec::with_capacity(stages.len());
     for (index, (section, &stage)) in laid.sections.iter().zip(stages).enumerate() {
@@ -269,16 +274,14 @@ fn of_layout(
                 }
             }
             (RingStage::Ruined | RingStage::Restored, Some(row)) if segments.is_empty() => {
-                return Err(Some(format!(
-                    "its chain has no ruined type to stand in place of its {} row",
-                    row.kind
-                )));
+                return Err(Some(
+                    Message::new("errors.ring_world.no_ruined_type").arg("kind", &row.kind),
+                ));
             }
             (RingStage::Damaged, Some(row)) if segments.is_empty() => {
-                return Err(Some(format!(
-                    "the game's set_ruined_megastructure leaves its {} row as it is",
-                    row.kind
-                )));
+                return Err(Some(
+                    Message::new("errors.ring_world.ruin_leaves_row").arg("kind", &row.kind),
+                ));
             }
             (RingStage::Finished | RingStage::Restored | RingStage::Damaged, None)
                 if !segments.is_empty() =>
@@ -286,7 +289,7 @@ fn of_layout(
                 let segments = segments
                     .into_iter()
                     .map(|planet| segment(planet, culture))
-                    .collect::<Result<Vec<_>, String>>()
+                    .collect::<Result<Vec<_>, Message>>()
                     .map_err(Some)?;
                 match stage {
                     RingStage::Finished => RingQuadrant::Finished { segments },
@@ -295,10 +298,11 @@ fn of_layout(
                 }
             }
             _ => {
-                return Err(Some(format!(
-                    "quadrant {} at its {stage:?} stage leaves neither one row nor its planets",
-                    index + 1
-                )));
+                return Err(Some(
+                    Message::new("errors.ring_world.empty_quadrant")
+                        .arg("quadrant", (index + 1).to_string())
+                        .arg("stage", Message::new(stage.label())),
+                ));
             }
         };
         quadrants.push(quadrant);
@@ -338,38 +342,33 @@ fn ring_row(row: &LaidRow, culture: Option<&str>) -> RingRow {
     }
 }
 
-fn segment(planet: &LaidPlanet, culture: Option<&str>) -> Result<RingSegment, String> {
+fn segment(planet: &LaidPlanet, culture: Option<&str>) -> Result<RingSegment, Message> {
     let class = &planet.class;
     if planet.at.around != Around::Centre {
-        return Err(format!(
-            "its {class} orbits a body, not the system's centre"
-        ));
+        return Err(Message::new("errors.ring_world.orbits_a_body").arg("class", class));
     }
     if let Some(flag) = planet.flags.iter().find(|f| f.id_of.is_some()) {
-        return Err(format!(
-            "its {class} takes the flag {} with an id, which Galaxy Forge does not write",
-            flag.flag
-        ));
+        return Err(Message::new("errors.ring_world.planet_flag_id")
+            .arg("class", class)
+            .arg("flag", &flag.flag));
     }
     if planet.model.is_none() && !planet.unfollowed.is_empty() {
-        return Err(format!(
-            "the model of its {class} hangs on what Galaxy Forge cannot follow: {}",
-            planet.unfollowed.join("; ")
-        ));
+        return Err(Message::new("errors.ring_world.model_unfollowed")
+            .arg("class", class)
+            .arg("lines", planet.unfollowed.join("; ")));
     }
     let name = match &planet.name {
         Some(name) if name.variables.is_empty() => name.key.clone(),
         Some(name) => {
-            return Err(format!(
-                "the name of its {class}, {}, is filled in when it is built",
-                name.key
-            ));
+            return Err(Message::new("errors.ring_world.name_filled_in")
+                .arg("class", class)
+                .arg("name", &name.key));
         }
         None => DAMAGED_NAME.to_owned(),
     };
     let size = planet
         .size
-        .ok_or_else(|| format!("the game rolls the size of its {class}"))?;
+        .ok_or_else(|| Message::new("errors.ring_world.rolled_size").arg("class", class))?;
     Ok(RingSegment {
         planet: new_planet(planet, name, size, culture),
         megastructure_icon: planet.megastructure_icon,
