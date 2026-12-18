@@ -1,4 +1,5 @@
-import type { Message } from "./format";
+import { ENGLISH } from "./english";
+import { placeholders, type Message } from "./format";
 
 /** The language the app's text is written in, and falls back to key by key. */
 export const ENGLISH_TAG = "en";
@@ -47,13 +48,28 @@ export function machineTranslated(tag: string): boolean {
   return META[`../../locales/${tag}/_meta.json`]?.machineTranslated === true;
 }
 
+/**
+ * Whether `text` can stand in for `key`'s English: the same shape, with the same placeholders. A
+ * line translated before its English gained or lost one can't, and the English shows instead.
+ */
+export function fits(key: string, text: Message): boolean {
+  const english = (ENGLISH as Readonly<Record<string, Message>>)[key];
+  return (
+    english !== undefined &&
+    typeof english === typeof text &&
+    placeholders(english).join() === placeholders(text).join()
+  );
+}
+
 /** Reads the translation into `tag`; null for English, which needs none. */
 export async function loadCatalogue(tag: string): Promise<Catalogue | null> {
   if (tag === ENGLISH_TAG) return null;
   const files = Object.entries(AREA_FILES).filter(([path]) => tagOf(path) === tag);
   const catalogue = new Map<string, Message>();
   for (const entries of await Promise.all(files.map(([, load]) => load()))) {
-    for (const [key, entry] of Object.entries(entries)) catalogue.set(key, entry.text);
+    for (const [key, { text }] of Object.entries(entries)) {
+      if (fits(key, text)) catalogue.set(key, text);
+    }
   }
   return catalogue;
 }

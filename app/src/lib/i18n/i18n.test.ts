@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readTree } from "../../test/files";
-import { ENGLISH_TAG } from "./catalogue";
+import { ENGLISH_TAG, fits } from "./catalogue";
 import { ENGLISH } from "./english";
 import { formatLocale, msg, onTextChange, showText, t } from "./index";
 import { PSEUDO } from "./pseudo";
@@ -19,6 +19,13 @@ describe("t", () => {
     expect(t("chrome.file.open")).toBe("Öffnen…");
     expect(t("chrome.file.save")).toBe("Save");
     expect(formatLocale()).toBe("de");
+  });
+
+  it("keeps the English for a line whose placeholders or shape no longer match it", () => {
+    expect(fits("chrome.edit.undo_named", "{edit} zurücknehmen")).toBe(true);
+    expect(fits("chrome.edit.undo_named", "Zurücknehmen")).toBe(false);
+    expect(fits("chrome.file.open", { other: "Öffnen…" })).toBe(false);
+    expect(fits("chrome.file.gone", "Weg")).toBe(false);
   });
 
   it("formats a message given as an argument in the same language", () => {

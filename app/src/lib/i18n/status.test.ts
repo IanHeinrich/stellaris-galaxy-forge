@@ -7,10 +7,10 @@ import {
   fingerprint,
   formatReport,
   LOCALES_DIR,
-  main,
   readLocales,
   status,
 } from "../../../scripts/l10n-status.mjs";
+import { main } from "../../../scripts/l10n.mjs";
 
 const ENGLISH = {
   "a.open": "Open {name}",
@@ -53,6 +53,15 @@ describe("a translation's status", () => {
     expect(result.broken).toEqual([
       { key: "a.open", problem: "has placeholders {nom} where the English has {name}" },
     ]);
+  });
+
+  it("calls a line whose English changed stale and not broken, whatever the change", () => {
+    const result = checkLocale("de", ENGLISH, {
+      "a.open": { text: "Öffnen", from: fingerprint("Open") },
+      "a.moons": { text: "Monde", from: fingerprint("moons") },
+    });
+    expect(result.broken).toEqual([]);
+    expect(result.stale).toEqual(["a.moons", "a.open"]);
   });
 
   it("asks a plural message for every form the language's plural rules use", () => {
@@ -117,6 +126,31 @@ describe("the status command", () => {
       JSON.stringify({ "b.open": { text: "Öffnen", from: fingerprint("Open") } }),
     );
     expect(run(["status", "--check"], root).code).toBe(0);
+  });
+
+  it("fails --broken-only on broken lines alone, and not on lines that are missing or stale", () => {
+    const root = locales({
+      "en/a.json": { "a.open": "Open {name}", "a.save": "Save", "a.close": "Close" },
+      "de/a.json": {
+        "a.open": { text: "{nom} öffnen", from: fingerprint("Open {name}") },
+        "a.save": { text: "Speichern", from: "00000000" },
+      },
+    });
+    const broken = run(["status", "--check", "--broken-only"], root);
+    expect(broken.code).toBe(1);
+    expect(broken.out).toBe(
+      "de: 1 broken\n  broken: a.open has placeholders {nom} where the English has {name}\n",
+    );
+
+    writeFileSync(
+      join(root, "de/a.json"),
+      JSON.stringify({ "a.save": { text: "Speichern", from: "00000000" } }),
+    );
+    expect(run(["status", "--check", "--broken-only"], root)).toEqual({
+      code: 0,
+      out: "de: 0 broken\n",
+    });
+    expect(run(["status", "--check"], root).code).toBe(1);
   });
 
   it("prints a key's fingerprint for a translator", () => {
