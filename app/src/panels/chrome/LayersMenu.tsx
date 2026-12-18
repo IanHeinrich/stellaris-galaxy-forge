@@ -230,24 +230,26 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
               {empires.length > 1 ? empire : keys.length > 1 ? "Your precursors" : "Your precursor"}
             </span>
             <span className="edit-field empire-precursor-field">
-              {keys.length === 0 ? (
-                <span className="empire-precursor-held">{heldName(held, names)}</span>
-              ) : (
-                keys.map((key) => {
-                  const index = indexOf.get(key);
-                  return (
-                    <span key={key} className="empire-precursor-held">
-                      {index !== undefined && (
-                        <span
-                          className="swatch"
-                          style={{ background: toCss(precursorColor(index)) }}
-                        />
-                      )}
-                      {names.get(key) ?? key}
-                    </span>
-                  );
-                })
-              )}
+              <span className="empire-precursor-names">
+                {keys.length === 0 ? (
+                  <span className="empire-precursor-held">{heldName(held, names)}</span>
+                ) : (
+                  keys.map((key) => {
+                    const index = indexOf.get(key);
+                    return (
+                      <span key={key} className="empire-precursor-held">
+                        {index !== undefined && (
+                          <span
+                            className="swatch"
+                            style={{ background: toCss(precursorColor(index)) }}
+                          />
+                        )}
+                        {names.get(key) ?? key}
+                      </span>
+                    );
+                  })
+                )}
+              </span>
               <span className="edit-pencil" aria-hidden="true">
                 ✎
               </span>

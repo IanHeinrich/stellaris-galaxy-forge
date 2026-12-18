@@ -1157,7 +1157,7 @@ button.badge.paint-badge:hover {
 
 /*
  * A human empire's precursors above the Precursors legend: a label, then its precursors as a
- * field whose names wrap onto further lines rather than cut the label.
+ * field that lists them one under another, with the pencil beside the list.
  */
 .menu-item.empire-precursor {
   display: flex;
@@ -1177,12 +1177,17 @@ button.badge.paint-badge:hover {
 
 .menu-item.empire-precursor .empire-precursor-field {
   flex: 0 1 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
   margin-left: auto;
-  gap: 2px 8px;
+  gap: 8px;
   padding-top: 2px;
   padding-bottom: 2px;
+}
+
+.menu-item.empire-precursor .empire-precursor-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .menu-item.empire-precursor .empire-precursor-held {
