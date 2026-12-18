@@ -5,6 +5,7 @@ import type { DocumentChange } from "../generated/DocumentChange";
 import type { DocumentChanged } from "../generated/DocumentChanged";
 import type { OpenResult } from "../generated/OpenResult";
 import { DOCUMENT_KINDS } from "../lib/documentKinds";
+import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
 import { selectSystems, useEditorStore } from "./editorStore";
 import type { FileSessionState } from "./fileSessionStore";
@@ -56,7 +57,7 @@ export function refreshActions(session: SessionApi): RefreshActions {
     try {
       const result = await ipc.reloadDocument(discard);
       keepView(session, result);
-      if (!discard) set({ notice: `Reloaded ${fileName(result.path)} after it changed on disk.` });
+      if (!discard) set({ notice: t("status.disk.reloaded", { file: fileName(result.path) }) });
     } catch (e) {
       if (!discard && isSgfError(e) && e.kind === "op") ask();
       else set({ error: ipc.errorMessage(e) });
@@ -72,7 +73,7 @@ export function refreshActions(session: SessionApi): RefreshActions {
       if (changed.change === "gone") {
         set({
           diskChange: { change: "gone", kept: false, at: Date.now() },
-          notice: `${fileName(path)} was moved or deleted. Save writes it again.`,
+          notice: t("status.disk.gone", { file: fileName(path) }),
         });
         return;
       }

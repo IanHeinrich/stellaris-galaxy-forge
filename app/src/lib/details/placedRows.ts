@@ -6,13 +6,14 @@ import type { CapabilityFlag } from "../capabilities";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { RowOrigin } from "../../generated/RowOrigin";
 import type { SystemDetails } from "../../generated/SystemDetails";
+import type { MessageKey } from "../i18n";
 
 /** What a row the page can't edit is marked as. */
 export type OriginMark = "initializer" | "file";
 
-export const ORIGIN_MARK_TEXT: Record<OriginMark, string> = {
-  initializer: "From the initializer",
-  file: "From the file",
+export const ORIGIN_MARK_TEXT: Record<OriginMark, MessageKey> = {
+  initializer: "details.placed.from_initializer",
+  file: "details.placed.from_file",
 };
 
 /** Where a megastructure row comes from: what its scenario spawn says; none in a save. */
@@ -54,16 +55,16 @@ export function megastructurePageNeeds(origin: RowOrigin | undefined): Capabilit
 }
 
 /** What the Megastructures section says where the document can add one and the system has none. */
-export const NO_MEGASTRUCTURES = "None. Right-click in the system view to add one.";
+export const NO_MEGASTRUCTURES: MessageKey = "details.placed.no_megastructures";
 
 /** What the Ambient objects section says where the document can add one and the system has none. */
-export const NO_AMBIENT_OBJECTS = "None. Right-click empty space in the system view to add one.";
+export const NO_AMBIENT_OBJECTS: MessageKey = "details.placed.no_ambient_objects";
 
 /** What the Modifiers section of a scenario system with none says. */
-export const NO_SYSTEM_MODIFIERS = "None.";
+export const NO_SYSTEM_MODIFIERS: MessageKey = "details.placed.no_system_modifiers";
 
 /** Where an ambient object stands when the game picks the spot. */
-export const AT_A_RANDOM_SPOT = "at a random spot";
+export const AT_A_RANDOM_SPOT: MessageKey = "details.placed.at_a_random_spot";
 
 /** A row of a scenario system's own block: the id the ops address it by, and what and where it is. */
 export interface PlacedRow {

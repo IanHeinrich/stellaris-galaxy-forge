@@ -28,7 +28,7 @@ export const useModifierPickerStore = create<ModifierPickerState>((set, get) => 
   ...pickerSlice<ModifierChip, ModifierChoice>(set, get, {
     keyOf: () => ANY_BODY,
     read: readChoices,
-    name: "modifier choices",
+    loggedAs: "modifier choices",
   }),
   days: null,
 

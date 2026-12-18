@@ -5,10 +5,11 @@
 import type { HostMoons } from "../generated/HostMoons";
 import type { HostMoonsFit } from "../generated/HostMoonsFit";
 import type { MegastructureView } from "../generated/MegastructureView";
+import { t, type MessageKey } from "./i18n";
 import { refusalSentence } from "./megastructureCopy";
 import { fitOf, type MegastructureFits } from "./megastructurePicks";
 
-export const HOST_MOONS_LABEL = "Moons";
+export const HOST_MOONS_LABEL: MessageKey = "edits.host_moons.label";
 
 /** What the add can do with the moons of the body a row of `kind`, the type a stage writes, stands on. */
 export function hostMoonsOf(fits: MegastructureFits | null, kind: string): HostMoonsFit {
@@ -34,13 +35,14 @@ export function hostMoonsSent(fit: HostMoonsFit, keptFor: string | null, kind: s
 
 /** The choice that removes the moons: "Remove its 3 moons, as the game does"; no count when unknown. */
 export function removeMoonsText(count: number | null): string {
-  const moons = count === null ? "moons" : count === 1 ? "moon" : `${count} moons`;
-  return `Remove its ${moons}, as the game does`;
+  return count === null
+    ? t("edits.host_moons.remove_unknown")
+    : t("edits.host_moons.remove", { n: count });
 }
 
 /** The choice that keeps the moons: "Keep its moons", or "Keep its moon" for one. */
 export function keepMoonsText(count: number | null): string {
-  return count === 1 ? "Keep its moon" : "Keep its moons";
+  return t("edits.host_moons.keep", count === null ? undefined : { n: count });
 }
 
 /** Why Remove is off, as a sentence. */

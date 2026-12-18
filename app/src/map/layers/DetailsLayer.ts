@@ -8,7 +8,7 @@ import {
   bypassIcons,
   starbaseFrame,
   starbaseKeys,
-  starbaseLabel,
+  starbaseName,
   starbaseShown,
 } from "../../lib/details/labels";
 import {
@@ -20,6 +20,7 @@ import {
   visiblePlanets,
 } from "../../lib/details/layout";
 import { systemIcons } from "../../lib/details/nameIcons";
+import { onTextChange } from "../../lib/i18n";
 import { resourceRows } from "../../lib/details/resources";
 import { nameHalf } from "./nameWidth";
 import type { Camera } from "../Camera";
@@ -88,6 +89,10 @@ export class DetailsLayer implements MapLayer {
     this.container.eventMode = "passive";
     this.unsubscribe.push(
       onTextures(() => {
+        this.layoutRev++;
+        this.scheduleRefresh();
+      }),
+      onTextChange(() => {
         this.layoutRev++;
         this.scheduleRefresh();
       }),
@@ -280,7 +285,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private starbaseTip({ level, owner }: StarbaseSummary): Tip {
-    const title = this.ctx.names.get(level) ?? starbaseLabel(level);
+    const title = starbaseName(level, this.ctx.names);
     const lines = owner === null ? [] : [this.ctx.countryName(owner)];
     return { title, lines };
   }

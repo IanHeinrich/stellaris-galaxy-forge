@@ -3,6 +3,7 @@ import type { InitializerDefinition } from "../../../generated/InitializerDefini
 import type { SourceLine } from "../../../generated/SourceLine";
 import { fileName, normalise } from "../../../lib/paths";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import { ScriptSnippet, type LineLink, type SnippetMark } from "../../ScriptSnippet";
 import { useInitializerDefinition } from "../../../store/initializerDefinitionStore";
 
@@ -47,17 +48,18 @@ type BodyBlock = Pick<BodySpawn, "at" | "from_script">;
 export function InitializerSource({ system, spawn }: { system: number; spawn?: BodyBlock }) {
   const name = useGalaxyStore((s) => s.systems.get(system)?.initializer ?? "");
   const read = useInitializerDefinition(name);
+  const t = useT();
   if (read === null) return null;
   if (read.error !== undefined) {
     return (
       <div className="muted ins-hint">
-        The initializer {name}&apos;s definition could not be read: {read.error}
+        {t("entity.initializer_source.unreadable", { name, error: read.error })}
       </div>
     );
   }
   const definition = read.value;
   if (definition === undefined) {
-    return <div className="muted ins-hint">Reading the initializer {name}…</div>;
+    return <div className="muted ins-hint">{t("entity.initializer_source.reading", { name })}</div>;
   }
   return (
     <div className="ins-init-source">

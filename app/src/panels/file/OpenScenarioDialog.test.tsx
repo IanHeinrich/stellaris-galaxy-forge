@@ -18,6 +18,7 @@ import {
 import { paintModView, scenarioListing } from "../../test/builders";
 import { buttons, shown } from "../../test/elements";
 import { OpenScenarioDialog } from "./OpenScenarioDialog";
+import { t } from "../../lib/i18n";
 
 const noop = () => undefined;
 
@@ -40,18 +41,18 @@ describe("opening a scenario file", () => {
   it("asks about a scenario that isn't for Paint a Galaxy, with the warning and a way to stop asking", () => {
     ask("not_for_paint");
     usePaintModStore.setState({ paintChoice: false });
-    expect(shown(dialog())).toContain(OPEN_NOT_FOR_PAINT);
-    expect(shown(dialog())).toContain(PAINT_CHECK);
-    expect(shown(dialog())).toContain(NEVER_WARN);
-    expect(shown(dialog())).toContain(NEVER_WARN_WHY.split(".")[0]);
+    expect(shown(dialog())).toContain(t(OPEN_NOT_FOR_PAINT));
+    expect(shown(dialog())).toContain(t(PAINT_CHECK));
+    expect(shown(dialog())).toContain(t(NEVER_WARN));
+    expect(shown(dialog())).toContain(t(NEVER_WARN_WHY).split(".")[0]);
     expect(buttons(dialog())).toEqual(["?", "Cancel", "Continue"]);
   });
 
   it("warns that the mod a Paint a Galaxy scenario needs is off, and offers no way to stop warning", () => {
     ask("paint_mod_off");
-    expect(shown(dialog())).toContain(OPEN_PAINT_MOD_OFF);
-    expect(shown(dialog())).toContain(PAINT_MOD_NOT_ENABLED);
-    expect(shown(dialog())).not.toContain(NEVER_WARN);
-    expect(shown(dialog())).not.toContain(PAINT_CHECK);
+    expect(shown(dialog())).toContain(t(OPEN_PAINT_MOD_OFF));
+    expect(shown(dialog())).toContain(t(PAINT_MOD_NOT_ENABLED));
+    expect(shown(dialog())).not.toContain(t(NEVER_WARN));
+    expect(shown(dialog())).not.toContain(t(PAINT_CHECK));
   });
 });

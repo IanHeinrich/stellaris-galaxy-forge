@@ -1,9 +1,11 @@
 import { releaseHeadline } from "../../lib/releaseNotes";
+import { useT } from "../../store/languageStore";
 import { updateReady, useUpdateStore } from "../../store/updateStore";
 import "./chrome.css";
 
 /** The only nudge a found update gets in the top bar; the dialog behind it has the rest. */
 export function UpdateBadge() {
+  const t = useT();
   const ready = useUpdateStore(updateReady);
   const update = useUpdateStore((s) => s.update);
   const showDialog = useUpdateStore((s) => s.showDialog);
@@ -17,7 +19,7 @@ export function UpdateBadge() {
       title={headline || undefined}
       onClick={showDialog}
     >
-      Update {update.version}
+      {t("chrome.update_badge.label", { version: update.version })}
     </button>
   );
 }

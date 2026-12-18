@@ -1,16 +1,16 @@
-import { useMemo } from "react";
 import type { AddSystemPicks } from "../../../generated/AddSystemPicks";
 import { crisisVariantKeys, withoutMultiStars } from "../../../lib/details/starClass";
 import {
   gameStarSets,
   randomStarsCard,
   STAR_COUNTS,
-  starSetNoun,
+  randomStarsLabel,
   type StarCount,
 } from "../../../lib/multiStar";
 import type { StarClassPick } from "../../../store/generatorStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT, useTextMemo } from "../../../store/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { useSpecialPickerStore } from "../../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../../store/starBuilderStore";
@@ -19,12 +19,6 @@ import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { MenuItem } from "./MenuItem";
 import { PickItem } from "./PickCard";
 import { Submenu } from "./Submenu";
-
-const ADD_SYSTEM_LABEL = "Add system here";
-const RANDOM_LABEL = "Random";
-const SPECIAL_LABEL = "Special…";
-const MULTI_STAR_LABEL = "Binary or trinary";
-const BUILD_LABEL = "Build one…";
 
 /** One row per star class, each rolling a system around that class. */
 function StarClassRows({
@@ -73,11 +67,11 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
   const addRandomStarsAt = useEditorStore((s) => s.addRandomStarsAt);
   const views = useGameDataStore((s) => s.starClasses);
   const { arrangements } = useStarData();
-  const lines = useMemo(() => {
+  const lines = useTextMemo(() => {
     const sets = gameStarSets(views.values(), count, crisisVariantKeys(views.values())).length;
     return randomStarsCard(count, arrangements ?? [], sets);
   }, [views, arrangements, count]);
-  const label = `Random ${starSetNoun(count).one}`;
+  const label = randomStarsLabel(count);
   return (
     <PickItem
       className="menu-item"
@@ -92,6 +86,7 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
 
 /** What Binary or trinary offers: a random binary, a random trinary, and the builder. */
 export function MultiStarRows({ x, y }: { x: number; y: number }) {
+  const t = useT();
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openBuilder = useStarBuilderStore((s) => s.openAt);
   return (
@@ -104,7 +99,7 @@ export function MultiStarRows({ x, y }: { x: number; y: number }) {
           className="menu-item context-menu-separated"
           run={() => openBuilder({ x, y }, { x: menu.x, y: menu.y }, menu.perUnit)}
         >
-          {BUILD_LABEL}
+          {t("overlays.menu.build_stars")}
         </MenuItem>
       )}
     </>
@@ -112,8 +107,9 @@ export function MultiStarRows({ x, y }: { x: number; y: number }) {
 }
 
 function MultiStarItems({ x, y }: { x: number; y: number }) {
+  const t = useT();
   return (
-    <Submenu label={MULTI_STAR_LABEL}>
+    <Submenu label={t("overlays.menu.multi_star")}>
       <MultiStarRows x={x} y={y} />
     </Submenu>
   );
@@ -134,6 +130,7 @@ function Rolls({
   picks: AddSystemPicks | null;
   stars: readonly StarClassPick[];
 }) {
+  const t = useT();
   const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openSpecial = useSpecialPickerStore((s) => s.openAt);
@@ -141,11 +138,11 @@ function Rolls({
     <>
       <PickItem
         className="menu-item"
-        title={RANDOM_LABEL}
+        title={t("overlays.menu.random")}
         summary={picks?.random}
         run={() => addRandomSystemAt(x, y)}
       >
-        {RANDOM_LABEL}
+        {t("overlays.menu.random")}
       </PickItem>
       <StarClassItems x={x} y={y} stars={stars} />
       <MultiStarItems x={x} y={y} />
@@ -154,7 +151,7 @@ function Rolls({
           className="menu-item context-menu-separated"
           run={() => openSpecial({ x, y }, { x: menu.x, y: menu.y }, menu.perUnit)}
         >
-          {SPECIAL_LABEL}
+          {t("overlays.menu.special")}
         </MenuItem>
       )}
     </>
@@ -167,12 +164,13 @@ function Rolls({
  * around the spot while the menu is open.
  */
 export function AddSystemItems({ x, y }: { x: number; y: number }) {
+  const t = useT();
   const { picks, stars } = useGeneratorData(true);
   const refusal = useAddSystemPreview(x, y);
 
   return (
     <Submenu
-      label={ADD_SYSTEM_LABEL}
+      label={t("overlays.menu.add_system")}
       hint={refusal?.reason}
       disabled={refusal !== null}
       title={refusal?.reason}

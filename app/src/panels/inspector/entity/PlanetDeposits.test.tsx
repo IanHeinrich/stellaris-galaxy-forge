@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/ipc");
@@ -65,7 +66,7 @@ describe("a colony's deposits", () => {
     expect(html).toContain("+2 Max Mining Districts<");
     expect(html).toContain("+0.05 Farmer Exotic Gases with Exotic Gas Extraction");
     expect(html).toContain("Blockers · 0");
-    expect(html).not.toContain(TERRAFORMING_NOTE);
+    expect(html).not.toContain(t(TERRAFORMING_NOTE));
   });
 
   it("says a terraforming colony's deposits change when it finishes", async () => {
@@ -73,7 +74,7 @@ describe("a colony's deposits", () => {
     await landPage({ ...NEKKAR_COLONY, terraforming: true });
     armColonyData();
 
-    expect(render(WORLD)).toContain(TERRAFORMING_NOTE);
+    expect(render(WORLD)).toContain(t(TERRAFORMING_NOTE));
   });
 });
 

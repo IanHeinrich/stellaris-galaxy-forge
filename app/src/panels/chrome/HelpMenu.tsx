@@ -70,7 +70,7 @@ export function HelpMenuItems({ dismiss }: { dismiss: () => void }) {
       <div className="menu-rule" />
       <div className="menu-section">{t("chrome.help.paint")}</div>
       <EyeRow pressed={warnNotForPaint} onClick={() => setWarnNotForPaint(!warnNotForPaint)}>
-        <span>{WARN_NOT_FOR_PAINT}</span>
+        <span>{t(WARN_NOT_FOR_PAINT)}</span>
       </EyeRow>
       <div className="menu-rule" />
       <div className="menu-section">{t("chrome.help.scripts")}</div>
@@ -119,22 +119,20 @@ const AUTOMATIC_LABEL: Record<AutomaticLanguage["from"], MessageKey> = {
 
 /**
  * Every language Stellaris ships, each in its own name, after the one that follows Stellaris;
- * the pick wears the eye. A language the app has no text in says its app text stays English,
- * and one translated by machine says so, with where to correct it while it is the one shown.
+ * the pick wears the eye. Under the list, a note says when the language in use has no app text,
+ * or was translated by machine, with where to correct it.
  */
 export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
   const pick = useLanguageStore((s) => s.pick);
   const automatic = useLanguageStore((s) => s.automatic);
+  const language = useLanguageStore((s) => s.language);
   const text = useLanguageStore((s) => s.text);
   const chooseLanguage = useGameDataStore((s) => s.chooseLanguage);
   const t = useT();
 
-  const detail = (folder: string) => {
-    const tag = languageOf(folder)?.tag;
-    if (tag === undefined || !hasAppText(tag)) return t("chrome.language.english_app_text");
-    return machineTranslated(tag) ? t("chrome.language.machine_translated") : null;
-  };
-  const row = (choice: string | null, name: string, note: string | null) => (
+  const tag = languageOf(language)?.tag;
+  const englishOnly = pick !== PSEUDO && tag !== undefined && !hasAppText(tag);
+  const row = (choice: string | null, name: string) => (
     <EyeRow
       key={choice ?? ""}
       className="menu-item sub"
@@ -142,7 +140,6 @@ export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
       onClick={() => void chooseLanguage(choice)}
     >
       <span>{name}</span>
-      {note !== null && <span className="menu-detail muted">{note}</span>}
     </EyeRow>
   );
 
@@ -151,10 +148,14 @@ export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
       {row(
         null,
         t(AUTOMATIC_LABEL[automatic.from], { language: languageName(automatic.language) }),
-        detail(automatic.language),
       )}
-      {LANGUAGES.map((language) => row(language.folder, language.name, detail(language.folder)))}
-      {import.meta.env.DEV && row(PSEUDO, t("chrome.language.pseudo"), null)}
+      {LANGUAGES.map((each) => row(each.folder, each.name))}
+      {import.meta.env.DEV && row(PSEUDO, t("chrome.language.pseudo"))}
+      {englishOnly && (
+        <div className="menu-note">
+          {t("chrome.language.english_app_text", { language: languageName(language) })}
+        </div>
+      )}
       {machineTranslated(text) && (
         <>
           <div className="menu-note">{t("chrome.language.corrections_welcome")}</div>

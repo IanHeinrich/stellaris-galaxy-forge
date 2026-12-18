@@ -3,22 +3,22 @@
  */
 import type { Op } from "../../generated/Op";
 import type { PlanetPage } from "../../generated/PlanetPage";
-import { counted, thousands } from "../text";
+import { msg, t, type MessageKey } from "../i18n";
 
 /** What a body in a system's list is, as its Delete names it. */
 export type DeletedBody = "planet" | "moon" | "star";
 
 /** The action's name: a moon is deleted as a moon, and a star, which the core refuses, as neither. */
 export function deleteLabel(body: DeletedBody): string {
-  const labels: Record<DeletedBody, string> = {
-    planet: "Delete planet",
-    moon: "Delete moon",
-    star: "Delete",
+  const labels: Record<DeletedBody, MessageKey> = {
+    planet: "details.removal.delete_planet",
+    moon: "details.removal.delete_moon",
+    star: "details.removal.delete_star",
   };
-  return labels[body];
+  return t(labels[body]);
 }
 
-export const REMOVE_COLONY = "Remove colony";
+export const REMOVE_COLONY: MessageKey = "details.removal.remove_colony";
 
 export function deleteOp(planet: number): Op {
   return { type: "DeleteBody", body: planet };
@@ -33,9 +33,13 @@ export function colonyParts(page: PlanetPage): string {
   const colony = page.colony;
   if (colony === null) return "";
   const buildings = colony.buildings.length;
-  const pops = counted(colony.pops, "pop");
-  const built = buildings === 0 ? "" : `, ${counted(buildings, "building")}`;
-  return `${colony.pops === 1 ? pops : `${thousands(colony.pops)} pops`}${built}, its defence armies and any orbital ring`;
+  const pops = msg("counts.pop", { n: colony.pops });
+  return buildings === 0
+    ? t("details.removal.colony_parts", { pops })
+    : t("details.removal.colony_parts_built", {
+        pops,
+        buildings: msg("counts.building", { n: buildings }),
+      });
 }
 
 /**
@@ -49,23 +53,25 @@ export function deleteQuestion(
   colonisedMoons = 0,
 ): string {
   const moons = page.moons.length;
-  const what = moons === 0 ? name : `${name} and its ${counted(moons, "moon")}`;
-  const kind = moon ? "moon" : "planet";
-  const one = colonisedMoons === 1;
-  const onMoons = one
-    ? "The colony on 1 of its moons"
-    : `The colonies on ${colonisedMoons} of its moons`;
-  const verb = one ? "goes" : "go";
+  const what =
+    moons === 0
+      ? name
+      : t("details.removal.with_moons", { name, moons: msg("counts.moon", { n: moons }) });
   if (page.colony === null) {
-    if (colonisedMoons === 0) return `Delete ${what}? The ${kind} is removed from the save.`;
-    const theirs = one ? "its" : "their";
-    return `Delete ${what}? ${onMoons} ${verb} with it, with ${theirs} pops, buildings, defence armies and any orbital rings.`;
+    if (colonisedMoons === 0) {
+      return t(moon ? "details.removal.delete_moon_plain" : "details.removal.delete_planet_plain", {
+        what,
+      });
+    }
+    return t("details.removal.delete_moon_colonies", { what, n: colonisedMoons });
   }
-  const also = colonisedMoons === 0 ? "" : ` ${onMoons} ${verb} too.`;
-  return `Delete ${what}? Its colony goes with it: ${colonyParts(page)}.${also}`;
+  const parts = colonyParts(page);
+  return colonisedMoons === 0
+    ? t("details.removal.delete_colony", { what, parts })
+    : t("details.removal.delete_colony_and_moons", { what, parts, n: colonisedMoons });
 }
 
 /** The confirm for removing the colony on the body `page` shows, named `name`. */
 export function removeColonyQuestion(page: PlanetPage, name: string): string {
-  return `Remove the colony on ${name}? It goes with ${colonyParts(page)}. The planet stays, with no owner.`;
+  return t("details.removal.remove_colony_question", { name, parts: colonyParts(page) });
 }

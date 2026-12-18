@@ -5,6 +5,7 @@ vi.mock("../api/events");
 
 import type { AddSpot } from "../generated/AddSpot";
 import type { MegastructureFit } from "../generated/MegastructureFit";
+import { t } from "../lib/i18n";
 import { leftOutNotice, MEGASTRUCTURES_NEED_GAME_DATA, NOT_PLACED } from "../lib/megastructureCopy";
 import type { MegastructureSpot } from "../lib/megastructurePicks";
 import { mockedIpc } from "../test/ipc";
@@ -125,7 +126,7 @@ describe("adding a megastructure from the system view", () => {
     adds().open(SYSTEM, { kind: "body", body: 12, star: false });
     expect(await adds().add("think_tank_3")).toBe(false);
     expect(mockedIpc.addMegastructure).not.toHaveBeenCalled();
-    expect(sessionError()).toBe(NOT_PLACED);
+    expect(sessionError()).toBe(t(NOT_PLACED));
 
     mockedIpc.getMegastructureFits.mockRejectedValueOnce({ kind: "op", message: "no such system" });
     await opened({ kind: "body", body: 12, star: false });
@@ -251,7 +252,7 @@ describe("adding a megastructure from the system view", () => {
 
     expect(adds().open(SYSTEM, { kind: "space", x: 30, y: 40 })).toBe(false);
     expect(adds().prompt).toBeNull();
-    expect(sessionError()).toBe(MEGASTRUCTURES_NEED_GAME_DATA);
+    expect(sessionError()).toBe(t(MEGASTRUCTURES_NEED_GAME_DATA));
   });
 });
 

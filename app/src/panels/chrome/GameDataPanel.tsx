@@ -4,7 +4,8 @@ import type { DiagnosticView } from "../../generated/DiagnosticView";
 import type { GameDataSummary } from "../../generated/GameDataSummary";
 import type { ModView } from "../../generated/ModView";
 import type { Progress } from "../../generated/Progress";
-import { counted, phaseLabel } from "../../lib/text";
+import { msg, t, wordingText } from "../../lib/i18n";
+import { phaseLabel } from "../../lib/text";
 import {
   LOCATE_USER_DIR,
   lacksPlayset,
@@ -13,6 +14,7 @@ import {
   userDirShown,
 } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { HelpLink } from "../HelpLink";
 import { FilterField } from "../parts";
 import "./chrome.css";
@@ -25,16 +27,22 @@ const MOD_SEARCH_MIN = 6;
 const DIAGNOSTIC_LIMIT = 20;
 
 function summaryTitle(summary: GameDataSummary): string {
-  return `${summary.install} · ${summary.mods.length} mods`;
+  return t("chrome.game_data.summary_title", {
+    install: summary.install,
+    mods: msg("counts.mod", { n: summary.mods.length }),
+  });
 }
 
 /** What game data could not read or had to pick between, most recent load first. */
 function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) {
+  const t = useT();
   const shown = diagnostics.slice(0, DIAGNOSTIC_LIMIT);
   const rest = diagnostics.length - shown.length;
   return (
     <>
-      <div className="menu-section">Diagnostics · {diagnostics.length}</div>
+      <div className="menu-section">
+        {t("chrome.game_data.diagnostics", { count: String(diagnostics.length) })}
+      </div>
       <div className="menu-list">
         {shown.map((d, i) => (
           <div key={`${d.kind}-${i}`} className="menu-item diag" title={d.message}>
@@ -43,7 +51,9 @@ function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) 
           </div>
         ))}
       </div>
-      {rest > 0 && <div className="menu-note muted">{rest} more</div>}
+      {rest > 0 && (
+        <div className="menu-note muted">{t("chrome.game_data.more", { count: String(rest) })}</div>
+      )}
     </>
   );
 }
@@ -64,18 +74,25 @@ function ModRow({ mod }: { mod: ModView }) {
 
 /** The playset, in load order, filterable once it outgrows the menu. */
 function ModsSection({ mods }: { mods: ModView[] }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const filtered = needle === "" ? mods : mods.filter((m) => m.name.toLowerCase().includes(needle));
   return (
     <>
-      <div className="menu-section">Mods · {mods.length}</div>
+      <div className="menu-section">
+        {t("chrome.game_data.mods", { count: String(mods.length) })}
+      </div>
       {mods.length === 0 ? (
-        <div className="menu-note muted">No mods</div>
+        <div className="menu-note muted">{t("chrome.game_data.no_mods")}</div>
       ) : (
         <>
           {mods.length > MOD_SEARCH_MIN && (
-            <FilterField label={`Filter ${mods.length} mods`} value={query} onChange={setQuery} />
+            <FilterField
+              label={t("chrome.game_data.filter_mods", { n: mods.length })}
+              value={query}
+              onChange={setQuery}
+            />
           )}
           <div className="menu-list">
             {filtered.map((mod) => (
@@ -95,24 +112,28 @@ function pillLabel(
 ): string {
   switch (status) {
     case "loading":
-      return `Game data ${phaseLabel(progress)}`;
+      return t("chrome.game_data.pill_loading", { phase: phaseLabel(progress) });
     case "ready":
-      return `Game data ${summary?.version ?? ""} · ${summary?.mods.length ?? 0} mods`;
+      return t("chrome.game_data.pill_ready", {
+        version: summary?.version ?? "",
+        mods: msg("counts.mod", { n: summary?.mods.length ?? 0 }),
+      });
     case "error":
-      return "Game data unavailable";
+      return t("chrome.game_data.pill_error");
     default:
-      return "Game data off";
+      return t("chrome.game_data.pill_off");
   }
 }
 
 /** What the auto-reload watcher holds, or that it holds nothing. */
 function watchingNote(watching: number): string {
-  if (watching === 0) return "Auto-reload off";
-  return `Watching ${counted(watching, "folder")}`;
+  if (watching === 0) return t("chrome.game_data.reload_off");
+  return t("chrome.game_data.watching", { folders: msg("counts.folder", { n: watching }) });
 }
 
 /** The status pill at the status bar's right end and its menu: install, user folder, reload, unload and the start preference. */
 export function GameDataPanel() {
+  const t = useT();
   const status = useGameDataStore((s) => s.status);
   const summary = useGameDataStore((s) => s.summary);
   const error = useGameDataStore((s) => s.error);
@@ -131,12 +152,16 @@ export function GameDataPanel() {
   const forgetUserDir = useGameDataStore((s) => s.forgetUserDir);
 
   const locate = async () => {
-    const picked = await open({ directory: true, multiple: false, title: "Locate Stellaris" });
+    const picked = await open({
+      directory: true,
+      multiple: false,
+      title: t("chrome.game_data.locate_title"),
+    });
     if (typeof picked === "string") await load(picked);
   };
 
   const locateUserDir = async () => {
-    const picked = await open({ directory: true, multiple: false, title: LOCATE_USER_DIR });
+    const picked = await open({ directory: true, multiple: false, title: t(LOCATE_USER_DIR) });
     if (typeof picked === "string") await chooseUserDir(picked);
   };
 
@@ -151,17 +176,21 @@ export function GameDataPanel() {
         {(dismiss) => (
           <>
             <div className="menu-section">
-              Install <HelpLink place="gameData" topic="Game data" dismiss={dismiss} />
+              {t("chrome.game_data.install")}{" "}
+              <HelpLink place="gameData" topic={t("chrome.game_data.title")} dismiss={dismiss} />
             </div>
-            <div className="menu-note">{install ?? "none found yet"}</div>
+            <div className="menu-note">{install ?? t("chrome.game_data.none_found_yet")}</div>
             {status === "error" && error && <div className="menu-note warn">{error}</div>}
-            <div className="menu-section">{USER_DIR_LABEL}</div>
+            <div className="menu-section">{t(USER_DIR_LABEL)}</div>
             <div className="menu-note">
-              {shownDir?.path ?? (summary ? "none found" : "none found yet")}
+              {shownDir?.path ??
+                (summary ? t("chrome.game_data.none_found") : t("chrome.game_data.none_found_yet"))}
               {shownDir?.note && <span className="muted"> · {shownDir.note}</span>}
             </div>
-            {lacksPlayset(summary) && <div className="menu-note warn">No mods found</div>}
-            {userDirRefusal && <div className="menu-note warn">{userDirRefusal}</div>}
+            {lacksPlayset(summary) && (
+              <div className="menu-note warn">{t("chrome.game_data.no_mods_found")}</div>
+            )}
+            {userDirRefusal && <div className="menu-note warn">{wordingText(userDirRefusal)}</div>}
             <div className="menu-rule" />
             {diagnostics.length > 0 && (
               <>
@@ -175,14 +204,14 @@ export function GameDataPanel() {
               pressed={autoLoad === "on"}
               onClick={() => setAutoLoad(autoLoad === "on" ? "off" : "on")}
             >
-              <span>Load at start</span>
+              <span>{t("chrome.game_data.load_at_start")}</span>
             </EyeRow>
             <div className="menu-rule" />
             {status === "ready" && (
               <div className="menu-note muted">
                 {autoReloadPaused ? (
                   <>
-                    Auto-reload paused
+                    {t("chrome.game_data.reload_paused")}
                     <button
                       type="button"
                       className="link"
@@ -191,7 +220,7 @@ export function GameDataPanel() {
                         void resumeAutoReload();
                       }}
                     >
-                      Resume
+                      {t("chrome.game_data.resume")}
                     </button>
                   </>
                 ) : (
@@ -200,23 +229,33 @@ export function GameDataPanel() {
               </div>
             )}
             <MenuItem
-              label={status === "ready" ? "Reload" : "Load now"}
+              label={t(
+                status === "ready" ? "chrome.game_data.reload" : "chrome.game_data.load_now",
+              )}
               disabled={status === "loading"}
               dismiss={dismiss}
               onClick={() => load()}
             />
             <MenuItem
-              label="Unload"
+              label={t("chrome.game_data.unload")}
               disabled={status !== "ready"}
               dismiss={dismiss}
               onClick={unload}
             />
-            <MenuItem label="Locate Stellaris…" dismiss={dismiss} onClick={locate} />
+            <MenuItem label={t("chrome.game_data.locate")} dismiss={dismiss} onClick={locate} />
             {status !== "loading" && (
-              <MenuItem label={`${LOCATE_USER_DIR}…`} dismiss={dismiss} onClick={locateUserDir} />
+              <MenuItem
+                label={t("chrome.game_data.locate_user_dir", { label: t(LOCATE_USER_DIR) })}
+                dismiss={dismiss}
+                onClick={locateUserDir}
+              />
             )}
             {status !== "loading" && userDir !== undefined && (
-              <MenuItem label="Use the default folder" dismiss={dismiss} onClick={forgetUserDir} />
+              <MenuItem
+                label={t("chrome.game_data.use_default_folder")}
+                dismiss={dismiss}
+                onClick={forgetUserDir}
+              />
             )}
           </>
         )}

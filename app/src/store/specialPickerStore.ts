@@ -20,6 +20,7 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, prefField } from "./prefs";
 import { latest } from "./reads";
+import { useTextMemo } from "./languageStore";
 
 /** The Special picker, whose `highlighted` is a row's `specialKey`. */
 export interface SpecialPickerState extends BrowseState {
@@ -214,7 +215,7 @@ export function useSpecialTree(): PickedGroup<SpecialEntry>[] {
   const entries = useSpecialEntries();
   const pinned = useSpecialPickerStore((s) => s.pinned);
   const recent = useSpecialPickerStore((s) => s.recent);
-  return useMemo(() => specialTree(entries, pinned, recent), [entries, pinned, recent]);
+  return useTextMemo(() => specialTree(entries, pinned, recent), [entries, pinned, recent]);
 }
 
 /** The rows the list draws, narrowed out of the tree its caller already holds. */

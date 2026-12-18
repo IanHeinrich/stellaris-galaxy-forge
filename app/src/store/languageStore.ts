@@ -1,3 +1,4 @@
+import { useMemo, type DependencyList } from "react";
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import { showText, shownLocale, t } from "../lib/i18n";
@@ -117,4 +118,14 @@ void show(initial.text);
 export function useT(): typeof t {
   useLanguageStore((s) => s.text);
   return t;
+}
+
+/**
+ * `useMemo` for a result that holds text: made again when the language changes as well as when
+ * `deps` do. The lint checks `deps` as it does a `useMemo`'s.
+ */
+export function useTextMemo<T>(make: () => T, deps: DependencyList): T {
+  const text = useLanguageStore((s) => s.text);
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo -- `deps` are checked at the call
+  return useMemo(make, [...deps, text]);
 }

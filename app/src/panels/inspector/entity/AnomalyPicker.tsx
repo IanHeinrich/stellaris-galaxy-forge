@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   ANOMALY_CHIPS,
   anomalyPickRows,
@@ -7,10 +6,12 @@ import {
   type AnomalyPickRow,
 } from "../../../lib/details/anomalyPicker";
 import type { AnomalyChoice } from "../../../generated/AnomalyChoice";
+import { t } from "../../../lib/i18n";
 import { useAnomalyPickerStore } from "../../../store/anomalyPickerStore";
 import { Icon } from "../../parts";
 import type { PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
+import { useTextMemo } from "../../../store/languageStore";
 
 /** A category's row: its level, and one Add button. */
 function anomalyItem(row: AnomalyPickRow): PickerItem {
@@ -20,7 +21,13 @@ function anomalyItem(row: AnomalyPickRow): PickerItem {
     effects: row.effects,
     description: row.description,
     art: <Icon keys={[]} glyph="?" />,
-    buttons: [{ text: "Add", label: `Add ${row.label}`, title: `Add ${row.label}` }],
+    buttons: [
+      {
+        text: t("entity.picker.add"),
+        label: t("entity.picker.add_named", { name: row.label }),
+        title: t("entity.picker.add_named", { name: row.label }),
+      },
+    ],
   };
 }
 
@@ -28,17 +35,16 @@ function anomalyItem(row: AnomalyPickRow): PickerItem {
 export const ANOMALY_PICKER: PickerKind<AnomalyPickRow, AnomalyChip, AnomalyChoice> = {
   store: useAnomalyPickerStore,
   words: {
-    name: "Add an anomaly",
-    searchName: "Search anomalies",
-    placeholder: "Search name",
-    chipsName: "Anomaly levels",
-    reading: "Reading the anomalies…",
-    noneMatch: "No anomaly matches",
+    name: "entity.anomaly_picker.name",
+    searchName: "entity.anomaly_picker.search_name",
+    placeholder: "entity.picker.search_name_placeholder",
+    chipsName: "entity.anomaly_picker.chips_name",
+    reading: "entity.anomaly_picker.reading",
+    noneMatch: "entity.anomaly_picker.none_match",
     opener: {
-      label: "+ Add anomaly…",
-      title:
-        "Add an anomaly for a science ship to research. If you have surveyed the planet, it shows at once.",
-      needsGameData: "Adding an anomaly needs the game data",
+      label: "entity.anomaly_picker.opener_label",
+      title: "entity.anomaly_picker.opener_title",
+      needsGameData: "entity.anomaly_picker.opener_needs_game_data",
     },
   },
   chips: ANOMALY_CHIPS,
@@ -46,7 +52,7 @@ export const ANOMALY_PICKER: PickerKind<AnomalyPickRow, AnomalyChip, AnomalyChoi
   useIsOpen: (target) => useAnomalyPickerStore((s) => s.target?.key === target.key),
   open: (target) => useAnomalyPickerStore.getState().open(target),
   useRows: (choices) =>
-    useMemo(() => (choices === null ? null : anomalyPickRows(choices.list)), [choices]),
+    useTextMemo(() => (choices === null ? null : anomalyPickRows(choices.list)), [choices]),
   sections: anomalySections,
   item: anomalyItem,
   onAdd: (row) => void useAnomalyPickerStore.getState().add(row),

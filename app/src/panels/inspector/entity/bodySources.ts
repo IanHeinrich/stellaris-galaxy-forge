@@ -28,9 +28,11 @@ import {
   type ModifierRow,
 } from "../../../lib/details/planetPage";
 import type { Names } from "../../../lib/names";
+import { t } from "../../../lib/i18n";
 import { poolKeys, statedModifierKeys, statedModifierRows } from "../../../lib/details/spawnFacts";
 import { unlistedKey, useEntityStore } from "../../../store/entityStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT, useTextMemo } from "../../../store/languageStore";
 import {
   bodyPickerTarget,
   heldAnomaly,
@@ -119,8 +121,6 @@ export interface BodySource {
   entityTabs: boolean;
 }
 
-export const READING_PLANET = "Reading the planet…";
-
 const NO_DEPOSITS: Omit<HeldDeposits, "count" | "features" | "blockers"> = {
   addWarnings: () => [],
   nameKeys: [],
@@ -154,7 +154,7 @@ function saveRows(
       addWarnings: (key) => addWarnings(page, key, views, names),
       nameKeys: warningNameKeys(page),
       station: page.station,
-      notes: page.terraforming ? [TERRAFORMING_NOTE] : [],
+      notes: page.terraforming ? [t(TERRAFORMING_NOTE)] : [],
     },
     modifiers: modifierRows(page, modifiers).map((row) => ({ row, ref: row })),
     anomaly,
@@ -190,6 +190,7 @@ function useUnlisted(
 }
 
 function useSaveRead(system: number, id: number, listed: Listed): BodyAnswer {
+  const t = useT();
   const { value: page, error } = usePlanetPage(id);
   const views = usePlanetDataStore((s) => s.depositTypes);
   const modifiers = usePlanetDataStore((s) => s.modifiers);
@@ -210,16 +211,20 @@ function useSaveRead(system: number, id: number, listed: Listed): BodyAnswer {
         : savePickerTarget(own.details.id, own.summary, page, anomaly),
     [page, own, anomaly],
   );
-  const rows = useMemo(
+  const rows = useTextMemo(
     () => (page === undefined ? null : saveRows(page, anomaly, views, modifiers, names)),
     [page, anomaly, views, modifiers, names],
   );
   const dataKeys = useMemo(() => (page === undefined ? null : saveDataKeys(page)), [page]);
   const unreadable = "waiting" in listed && listed.settled && alone === null;
   if (error !== undefined || unreadable) return { generic: true };
-  if (page === undefined || rows === null || dataKeys === null) return { waiting: READING_PLANET };
+  if (page === undefined || rows === null || dataKeys === null) {
+    return { waiting: t("entity.body_sources.reading_planet") };
+  }
   if (own === null || target === null) {
-    return { waiting: "waiting" in listed ? listed.waiting : READING_PLANET };
+    return {
+      waiting: "waiting" in listed ? listed.waiting : t("entity.body_sources.reading_planet"),
+    };
   }
   return {
     read: {
@@ -301,6 +306,7 @@ function summaryHeld(summary: PlanetSummary) {
 }
 
 function useScenarioRead(system: number, id: number, listed: Listed): BodyAnswer {
+  const t = useT();
   const views = usePlanetDataStore((s) => s.depositTypes);
   const modifiers = usePlanetDataStore((s) => s.modifiers);
   const summary = "waiting" in listed ? undefined : listed.summary;
@@ -318,7 +324,9 @@ function useScenarioRead(system: number, id: number, listed: Listed): BodyAnswer
     [summary],
   );
   if ("waiting" in listed) return { waiting: listed.waiting };
-  if (target === null || rows === null || dataKeys === null) return { waiting: READING_PLANET };
+  if (target === null || rows === null || dataKeys === null) {
+    return { waiting: t("entity.body_sources.reading_planet") };
+  }
   return {
     read: {
       details: listed.details,

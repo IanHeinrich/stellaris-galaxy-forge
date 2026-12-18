@@ -3,14 +3,15 @@ import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { capabilityFor } from "../../../lib/entities";
+import { t } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import { copyLabel, cutHint, cutLabel, movingBodies, selectionLine } from "../../../lib/planetMove";
-import { counted } from "../../../lib/text";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { bodyEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
+import { useT } from "../../../store/languageStore";
 import { cutAvailability, cutPlanets, usePlanetMoveStore } from "../../../store/planetMoveStore";
 import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
 import { useSystemBodyNamer } from "../../useBodyName";
@@ -36,11 +37,13 @@ function bodyNote(
   names: Names,
 ): string {
   const parts: string[] = [];
-  if (body.moon && body.parent !== null) parts.push(`moon of ${nameOf(body.parent)}`);
-  else if (body.colonised && body.owner !== null) parts.push(`${countryName(body.owner)} colony`);
-  else parts.push(bodyClassName(body.class, names));
+  if (body.moon && body.parent !== null)
+    parts.push(t("selection.bodies.moon_of", { name: nameOf(body.parent) }));
+  else if (body.colonised && body.owner !== null) {
+    parts.push(t("selection.bodies.colony_of", { owner: countryName(body.owner) }));
+  } else parts.push(bodyClassName(body.class, names));
   const moons = planets.filter((p) => p.parent === body.id).length;
-  if (moons > 0) parts.push(counted(moons, "moon"));
+  if (moons > 0) parts.push(t("counts.moon", { n: moons }));
   return parts.join(" · ");
 }
 
@@ -58,12 +61,13 @@ function SelectedBody({
 }) {
   const open = useInspectorStore((s) => s.open);
   const toggleBody = useSceneStore((s) => s.toggleBody);
+  const t = useT();
   return (
     <div className="ins-line ins-body-pick">
       <span>
         <DrillLink
           requires={capabilityFor("planet")}
-          title="Open the planet's page"
+          title={t("selection.bodies.open_planet")}
           onOpen={() => open(bodyEntry(system, id, name))}
         >
           {name}
@@ -73,8 +77,8 @@ function SelectedBody({
       <button
         type="button"
         className="link ins-close"
-        title={`Remove ${name} from the selection`}
-        aria-label={`Remove ${name} from the selection`}
+        title={t("selection.bodies.remove", { name })}
+        aria-label={t("selection.bodies.remove", { name })}
         onClick={() => toggleBody(system, id)}
       >
         ×
@@ -91,8 +95,9 @@ function SelectedBody({
 export function BodySelectionView({ entry }: { entry: Entry }) {
   const system = entry.ref.kind === "bodies" ? entry.ref.system : null;
   const selection = useSceneStore((s) => s.bodySelection);
+  const t = useT();
   if (system === null || selection === null || selection.system !== system) {
-    return <Empty>No bodies are selected.</Empty>;
+    return <Empty>{t("selection.bodies.none")}</Empty>;
   }
   return <SelectedBodies selection={selection} />;
 }
@@ -100,6 +105,7 @@ export function BodySelectionView({ entry }: { entry: Entry }) {
 /** The summary of `selection`, two or more bodies of one system. */
 function SelectedBodies({ selection }: { selection: BodySelection }) {
   const { system } = selection;
+  const t = useT();
   const selectionTargets = usePlanetMoveStore((s) => s.selectionTargets);
   const cut = usePlanetMoveStore((s) => s.cut);
   const cutSelection = usePlanetMoveStore((s) => s.cutSelection);
@@ -137,14 +143,14 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
   return (
     <>
       <div className="ins-head">
-        <span className="name">{counted(moving.length, "planet")}</span>
+        <span className="name">{t("counts.planet", { n: moving.length })}</span>
       </div>
       <div className="ins-line muted">
         <span>{selectionLine(moving.length, moonsAlong, leaving)}</span>
       </div>
       <Section
         id="bodies.planets"
-        title="Planets"
+        title={t("selection.bodies.planets")}
         count={selection.ids.length}
         action={
           foldable && (
@@ -153,7 +159,9 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
               className="link"
               onClick={() => toggleSection(FOLD_SECTION, true)}
             >
-              {folded ? `Show all ${selection.ids.length}` : "Show fewer"}
+              {folded
+                ? t("selection.bodies.show_all", { count: String(selection.ids.length) })
+                : t("selection.bodies.show_fewer")}
             </button>
           )
         }
@@ -172,14 +180,16 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
           );
         })}
         {foldable && folded && (
-          <div className="ins-line muted">and {selection.ids.length - FOLDED_SHOWN} more</div>
+          <div className="ins-line muted">
+            {t("selection.bodies.and_more", { count: String(selection.ids.length - FOLDED_SHOWN) })}
+          </div>
         )}
       </Section>
-      <Section id="bodies.actions" title="Actions">
+      <Section id="bodies.actions" title={t("selection.bodies.actions")}>
         <div className="ins-bulk">
           {isCut ? (
             <button type="button" onClick={() => cancelCut()}>
-              Cancel move
+              {t("selection.bodies.cancel_move")}
             </button>
           ) : (
             <button

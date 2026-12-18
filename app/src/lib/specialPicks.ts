@@ -6,6 +6,7 @@ import type { LayoutAdd } from "./addSystem";
 import { pickedGroups, PINNED_GROUP, RECENT_GROUP, type PickedGroup } from "./browsePicks";
 import { pairOf, type Pair } from "./geometry/pairs";
 import type { Pt } from "./geometry/pt";
+import { t, type MessageKey } from "./i18n";
 import { initializerLabel } from "./initializer/initializerLabels";
 import { FollowGround, type ImageOfNew, type PlacementGround } from "./placement/ground";
 import { placedLanes, provisionalId, provisionalIndex } from "./placement/lanes";
@@ -55,11 +56,19 @@ export function specialGroups(entries: readonly SpecialEntry[]): PickedGroup<Spe
     a.localeCompare(b),
   );
   return [
-    { id: "clusters", label: "Clusters", entries: entries.filter((e) => e.kind === "cluster") },
-    { id: "unique", label: "Unique systems", entries: placed.filter((e) => e.pick.layout.unique) },
+    {
+      id: "clusters",
+      label: t("edits.special_picks.clusters"),
+      entries: entries.filter((e) => e.kind === "cluster"),
+    },
+    {
+      id: "unique",
+      label: t("edits.special_picks.unique"),
+      entries: placed.filter((e) => e.pick.layout.unique),
+    },
     {
       id: "other",
-      label: "Other special systems",
+      label: t("edits.special_picks.other"),
       entries: placed.filter((e) => !e.pick.layout.unique),
     },
     ...mods.map((mod) => ({
@@ -104,7 +113,7 @@ export function visibleSpecials(
 export type ClusterRollState =
   { kind: "rolling" } | { kind: "rolled"; roll: ClusterRoll } | { kind: "failed"; reason: string };
 
-export const CLUSTER_ROLLING = "Rolling the cluster's places…";
+export const CLUSTER_ROLLING: MessageKey = "edits.special_picks.rolling";
 
 /**
  * What the picker calls a member: the name the add writes, or where the game names the system
@@ -122,12 +131,17 @@ export function clusterRefusal(state: ClusterRollState | null): string | null {
   switch (state?.kind) {
     case undefined:
     case "rolling":
-      return CLUSTER_ROLLING;
+      return t(CLUSTER_ROLLING);
     case "failed":
       return state.reason;
     case "rolled": {
       const refused = state.roll.members.find((m) => m.refused !== null);
-      return refused ? `${refused.name}: ${refused.refused}` : null;
+      return refused
+        ? t("edits.special_picks.member_refused", {
+            name: refused.name,
+            why: refused.refused ?? "",
+          })
+        : null;
     }
   }
 }

@@ -30,6 +30,7 @@ import type { FlagParts } from "../generated/FlagParts";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../lib/details/discs";
+import type { Wording } from "../lib/i18n";
 import type { LanguagePick } from "../lib/i18n/languages";
 import { aboveModFolder, USER_DIR_REFUSED } from "../lib/userDir";
 import { setMapNameFont } from "../lib/visual/mapFont";
@@ -119,7 +120,7 @@ export interface GameDataState {
   /** The user folder the user chose, remembered across launches; undefined to find one. */
   userDir: string | undefined;
   /** Why the last folder chosen as the user folder was refused; null when none was. */
-  userDirRefusal: string | null;
+  userDirRefusal: Wording | null;
   /** The localisation folder the loaded game data's names were read from; null without game data. */
   language: string | null;
   /** The backend's generation: one per load, unload and accepted rebuild. */
@@ -172,8 +173,11 @@ export interface GameDataState {
   refreshSpecial(alive?: () => boolean): Promise<void>;
   /** Re-reads the scenario's scripted ownership and bypasses; a no-op without a document. */
   refreshScenarioOwners(alive?: () => boolean): Promise<void>;
-  /** Resolves the keys not yet known, in batches; a no-op without game data, or once `alive` says no. */
-  fetchNames(keys: string[], alive?: () => boolean): Promise<void>;
+  /**
+   * Resolves the keys not yet known, in batches. A key the install has no name for stays out of
+   * `names` and is not asked for again until game data is reloaded. A no-op without game data.
+   */
+  fetchNames(keys: string[]): Promise<void>;
   /**
    * Resolves the texts not yet known, in batches; a key the install has no text for is cached as
    * empty, and a key whose read failed is asked again next time. A no-op without game data.
@@ -351,12 +355,12 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     try {
       userDir = await userDirAt(path);
     } catch (e) {
-      if (userDirPicks.is(mine)) set({ userDirRefusal: ipc.errorMessage(e) });
+      if (userDirPicks.is(mine)) set({ userDirRefusal: { text: ipc.errorMessage(e) } });
       return;
     }
     if (!userDirPicks.is(mine)) return;
     if (userDir === null) {
-      set({ userDirRefusal: USER_DIR_REFUSED });
+      set({ userDirRefusal: { label: USER_DIR_REFUSED } });
       return;
     }
     set({ userDir, userDirRefusal: null });
@@ -642,7 +646,7 @@ async function refetch(alive: () => boolean): Promise<void> {
   if (!alive()) return;
   await state().refreshScenarioOwners(alive);
   if (!alive()) return;
-  await state().fetchNames(nameKeys(), alive);
+  await state().fetchNames(nameKeys());
   if (!alive()) return;
   await state().resolveNames(countryNames(), alive);
 }

@@ -9,6 +9,7 @@ import {
 } from "../../../store/flagStore";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
 import { EditBlock, EditNote, ToggleField } from "../../EditField";
 
@@ -27,6 +28,7 @@ export function PrecursorRegionsBlock({
   /** What a change over several systems is sent through; `null` for one system. */
   sends?: FlagSends | null;
 }) {
+  const t = useT();
   const choices = useOpenedPrecursors();
   const read = useEmpirePrecursors();
   const countries = useGalaxyStore((s) => s.countries);
@@ -44,24 +46,30 @@ export function PrecursorRegionsBlock({
           nameOf,
         );
   return (
-    <EditBlock title="Precursor regions">
+    <EditBlock title={t("flags.precursors.title")}>
       {choices.map((choice) => {
         const have = systems.filter((s) => s.flags.some((f) => f.name === choice.key)).length;
         return (
           <div key={choice.key} className="edit-wide precursor-region-row">
             <ToggleField
-              label={one ? choice.name : `${choice.name} · ${have} of ${systems.length}`}
+              label={
+                one
+                  ? choice.name
+                  : t("flags.precursors.row_count", {
+                      name: choice.name,
+                      have,
+                      total: systems.length,
+                    })
+              }
               lead={
                 <span
                   className="swatch"
                   style={{ background: toCss(precursorColor(choice.index)) }}
                 />
               }
-              title={
-                one
-                  ? `Whether this system is in the ${choice.name} region`
-                  : `Whether these systems are in the ${choice.name} region`
-              }
+              title={t(one ? "flags.precursors.toggle_one" : "flags.precursors.toggle_many", {
+                name: choice.name,
+              })}
               checked={have === systems.length}
               mixed={have > 0 && have < systems.length}
               onChange={(on) => void setPrecursorRegion(systems, choice, on, sends)}
@@ -69,11 +77,11 @@ export function PrecursorRegionsBlock({
             <button
               type="button"
               className="link"
-              title={`Select every system in the ${choice.name} region`}
-              aria-label={`Select the ${choice.name} region`}
+              title={t("flags.precursors.select_title", { name: choice.name })}
+              aria-label={t("flags.precursors.select_label", { name: choice.name })}
               onClick={() => void selectSystemsWithFlag(choice.key)}
             >
-              Select
+              {t("flags.select.short")}
             </button>
           </div>
         );
@@ -83,7 +91,7 @@ export function PrecursorRegionsBlock({
           <button
             type="button"
             className="link"
-            title="Opens the empire's Precursors block with this precursor chosen"
+            title={t("flags.precursors.give_title")}
             onClick={() =>
               useEmpirePrecursorStore
                 .getState()

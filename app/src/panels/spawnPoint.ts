@@ -1,6 +1,7 @@
 import type { Op } from "../generated/Op";
 import type { SpawnModifier } from "../generated/SpawnModifier";
 import type { SystemNode } from "../generated/SystemNode";
+import { t, type MessageKey } from "../lib/i18n";
 import { enabledScript } from "../lib/paint";
 import { spawnScriptsOp, spawnWeightsOp } from "../lib/systemsBatch";
 
@@ -8,7 +9,7 @@ import { spawnScriptsOp, spawnWeightsOp } from "../lib/systemsBatch";
 export const DEFAULT_SPAWN_WEIGHT = 1;
 
 /** Why a system with no initializer cannot be made a spawn point, wherever the control sits. */
-export const NEEDS_INITIALIZER = "Choose an initializer first. A spawn point needs one.";
+export const NEEDS_INITIALIZER: MessageKey = "system.spawn.needs_initializer";
 
 /**
  * The systems in `ids` a spawn weight can be written to: only one with an initializer can take
@@ -75,5 +76,5 @@ export function modifierAmount(modifier: SpawnModifier): string {
 
 /** The empire a modifier's country flag singles out, chipped beside its trigger. */
 export function flagLabel(flag: string): string {
-  return `flag: ${flag}`;
+  return t("fields.spawn.flag", { flag });
 }

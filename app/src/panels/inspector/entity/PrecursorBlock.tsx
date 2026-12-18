@@ -26,6 +26,7 @@ import {
   type PlanetsRead,
   type PrecursorOption,
 } from "../../../lib/empirePrecursors";
+import { msg } from "../../../lib/i18n";
 import type { PrecursorChoice } from "../../../lib/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
@@ -38,17 +39,12 @@ import {
   type PrecursorGiving,
 } from "../../../store/empirePrecursorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { LockedMark } from "../parts";
 import { ConfirmLine } from "./ConfirmLine";
-
-export const PRECURSOR_TITLE = "Precursors";
-const ADD_LABEL = "Add precursor";
-const NEEDS_GAME_DATA = "Load game data to give this empire a precursor";
-const NO_PLANET_ITEM: IconPickerItem = { key: "", label: CHOOSE_PLANET };
-const CHOOSE_ITEM: IconPickerItem = { key: "", label: "Choose a precursor" };
 
 function swatch(index: number) {
   return <span className="swatch" style={{ background: toCss(precursorColor(index)) }} />;
@@ -84,6 +80,7 @@ function HeldRow({
   index: number | undefined;
   onRemove: () => void;
 }) {
+  const t = useT();
   return (
     <div className="edit-wide precursor-held-row">
       <span className="precursor-held-name">
@@ -94,16 +91,16 @@ function HeldRow({
         <button
           type="button"
           className="link"
-          title={`Take ${name} back from this empire`}
-          aria-label={`Remove ${name}`}
+          title={t("entity.precursor.take_back", { name })}
+          aria-label={t("entity.common.remove_named", { name })}
           onClick={onRemove}
         >
-          Remove
+          {t("entity.precursor.remove")}
         </button>
       ) : (
         <LockedMark
-          reason={held.kind === "progressed" ? PROGRESSED_REASON : OTHER_REASON}
-          text="locked"
+          reason={t(held.kind === "progressed" ? PROGRESSED_REASON : OTHER_REASON)}
+          text={t("entity.precursor.locked")}
         />
       )}
     </div>
@@ -146,6 +143,7 @@ function PrecursorFields({
   offers: readonly PrecursorOffer[];
   options: readonly PrecursorOption[];
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const focus = useEmpirePrecursorStore((s) => s.focus);
   const settle = useEmpirePrecursorStore((s) => s.settle);
@@ -183,7 +181,10 @@ function PrecursorFields({
     else give(picked);
   };
   const items = offered.map(optionItem);
-  const current = items.find((item) => item.key === pending) ?? CHOOSE_ITEM;
+  const current = items.find((item) => item.key === pending) ?? {
+    key: "",
+    label: t("entity.precursor.choose"),
+  };
   const far = (key: string) => !regionNearEmpire(systems, country.id, country.capital_system, key);
   const body = chosenPlanet(planets, mine?.body ?? null, mine?.system ?? null);
   const pendingName = pending === null ? "" : nameOf(pending);
@@ -192,7 +193,7 @@ function PrecursorFields({
 
   return (
     <div ref={box} className="precursor-block">
-      <EditBlock title={PRECURSOR_TITLE}>
+      <EditBlock title={t("entity.precursor.title")}>
         {held?.map((one) => (
           <Fragment key={one.precursor}>
             <HeldRow
@@ -207,16 +208,16 @@ function PrecursorFields({
           </Fragment>
         ))}
         {held?.length === 0 && (
-          <div className="edit-wide precursor-held-row muted">{NO_PRECURSOR_LABEL}</div>
+          <div className="edit-wide precursor-held-row muted">{t(NO_PRECURSOR_LABEL)}</div>
         )}
-        <EditRow label="Add">
+        <EditRow label={t("entity.precursor.add")}>
           <PickerField
-            label={ADD_LABEL}
-            title="Give this empire another precursor's chain to follow"
-            disabledReason={held === null ? NEEDS_GAME_DATA : undefined}
+            label={t("entity.precursor.add_label")}
+            title={t("entity.precursor.add_hint")}
+            disabledReason={held === null ? t("entity.precursor.needs_game_data") : undefined}
             current={current}
             items={items}
-            empty="Every precursor with a region here is this empire's already"
+            empty={t("entity.precursor.all_given")}
             onPick={pick}
           />
         </EditRow>
@@ -233,14 +234,14 @@ function PrecursorFields({
           </EditRow>
         )}
         {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
-        {held?.some((one) => one.kind === "other") && <EditNote>{OTHER_REASON}</EditNote>}
+        {held?.some((one) => one.kind === "other") && <EditNote>{t(OTHER_REASON)}</EditNote>}
         {hint !== null && <EditNote>{hint}</EditNote>}
       </EditBlock>
       {pending !== null && (
         <ConfirmLine
           className="precursor-confirm"
           warnings={[]}
-          confirmLabel={`Give ${pendingName}`}
+          confirmLabel={t("entity.precursor.give", { name: pendingName })}
           confirmDisabledReason={blocked ?? undefined}
           onConfirm={() => {
             if (planetFor === null) give(pending);
@@ -267,6 +268,7 @@ function PlanetField({
   onPick: (body: number) => void;
   onRetry: () => void;
 }) {
+  const t = useT();
   const label = placeLabel(places);
   const listed = planets?.kind === "read" ? planets.planets : [];
   const items: IconPickerItem[] = planetOptions(listed).map((option) => ({
@@ -277,27 +279,32 @@ function PlanetField({
   const failed = planets?.kind === "failed" ? planets : null;
   const current =
     items.find((item) => item.key === String(chosen)) ??
-    (failed === null ? NO_PLANET_ITEM : { key: "", label: PLANETS_FAILED });
+    (failed === null
+      ? { key: "", label: t(CHOOSE_PLANET) }
+      : { key: "", label: t(PLANETS_FAILED) });
   return (
     <>
       <PickerField
         label={label}
-        title="The planet the precursor's story starts on"
+        title={t("entity.precursor.planet_hint")}
         disabledReason={
           planets === null
-            ? READING_PLANETS
+            ? t(READING_PLANETS)
             : failed === null
               ? undefined
-              : `${PLANETS_FAILED}: ${failed.message}`
+              : t("entity.precursor.planets_failed", {
+                  reason: msg(PLANETS_FAILED),
+                  message: failed.message,
+                })
         }
         current={current}
         items={items}
-        empty="No planet in its systems can take it"
+        empty={t("entity.precursor.no_planet")}
         onPick={(key) => onPick(Number(key))}
       />
       {failed !== null && (
         <button type="button" className="link" onClick={onRetry}>
-          Try again
+          {t("entity.precursor.try_again")}
         </button>
       )}
     </>

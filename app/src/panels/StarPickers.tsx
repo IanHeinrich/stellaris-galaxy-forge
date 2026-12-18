@@ -4,6 +4,7 @@ import type { StarType } from "../generated/StarType";
 import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
 import { useGameDataStore } from "../store/gameDataStore";
+import { useT, useTextMemo } from "../store/languageStore";
 import { useGeneratorStore } from "../store/generatorStore";
 import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
@@ -43,14 +44,15 @@ export function StarSlot({
   disabledReason?: string;
   onPick: (star: string) => void;
 }) {
+  const t = useT();
   const short = useMemo(() => shortStarNames(starTypes ?? [], true), [starTypes]);
-  const items = useMemo(
+  const items = useTextMemo(
     (): IconPickerItem[] =>
-      (starTypes ?? []).map((t) => ({
-        ...starRow(t.key, t.name, short),
-        group: t.usual ? "Usual stars" : "Other stars",
+      (starTypes ?? []).map((type) => ({
+        ...starRow(type.key, type.name, short),
+        group: t(type.usual ? "fields.star_slot.usual_group" : "fields.star_slot.other_group"),
       })),
-    [starTypes, short],
+    [starTypes, short, t],
   );
   const current = starRow(star, starTypeName(starTypes, star), short);
   return (

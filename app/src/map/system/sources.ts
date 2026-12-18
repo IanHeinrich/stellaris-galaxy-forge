@@ -18,6 +18,8 @@ import { VANILLA_BODY_SCALES, type BodyScales } from "../../lib/details/discs";
 import type { BypassKinds } from "../../lib/details/icons";
 import type { GeometryAdapter } from "../../lib/details/orbitIntent";
 import { geometryAdapterFor, NO_GEOMETRY } from "../../lib/details/geometryAdapters";
+import { onTextChange, shownLocale } from "../../lib/i18n";
+import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { nodeNameIn, stripped, templateKey, templateNameIn } from "../../lib/names";
 import { NO_OWNERSHIP, type Ownership } from "../../lib/ownership";
 import type { SceneLayerId } from "../../lib/visual/layerIds";
@@ -111,6 +113,8 @@ export interface SystemSources extends SceneSubject {
   readonly geometry: GeometryAdapter;
   /** The bodies a drag keeps about what they orbit. */
   readonly lockedBodies: ReadonlySet<number>;
+  /** The locale the app's own words are drawn in. */
+  readonly text: string;
 }
 
 const NO_AMBIENT_OBJECT_TYPES: ReadonlyMap<string, AmbientObjectView> = new Map();
@@ -156,6 +160,7 @@ export const NO_SOURCES: SystemSources = Object.freeze({
   countryName: (id: number) => `#${id}`,
   geometry: NO_GEOMETRY,
   lockedBodies: new Set<number>(),
+  text: ENGLISH_TAG,
 });
 
 /** Whether two snapshots were read from the same state, so the layers can be left alone. */
@@ -185,6 +190,7 @@ export const sameSources = sameFields<SystemSources>({
   countries: true,
   geometry: true,
   lockedBodies: true,
+  text: true,
 });
 
 const NO_BELT_KINDS: readonly BeltKindView[] = [];
@@ -260,7 +266,7 @@ export function documentSubject(): SubjectProvider {
   return kind === null ? GALAXY_SUBJECT : SUBJECTS[kind];
 }
 
-/** Every store field `readSystemSources` reads, whichever subject it is given. */
+/** Everything `readSystemSources` reads, whichever subject it is given. */
 export const SOURCE_FOLLOWS: readonly SourceFollow[] = [
   ...[...new Set(Object.values(SUBJECTS))].flatMap((subject) => subject.follows),
   follows(
@@ -286,6 +292,7 @@ export const SOURCE_FOLLOWS: readonly SourceFollow[] = [
   follows(useSceneStore, [(s) => s.lockedBodies], refresh),
   follows(useNameFormatsStore, [(s) => s.formats], refresh),
   { when: "change", subscribe: (view) => subscribeOwnership(() => view.refresh()) },
+  { when: "change", subscribe: (view) => onTextChange(() => view.refresh()) },
 ];
 
 /** The stores' state for system `id`, as the scene reads it, with `subject` giving the system. */
@@ -333,5 +340,6 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,
+    text: shownLocale(),
   });
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ambientObjectView } from "../test/builders";
+import { t } from "./i18n";
 import {
   ambientObjectEntries,
   ambientObjectGroup,
@@ -27,10 +28,10 @@ describe("the Add ambient object browser's list", () => {
   it("lists what an initializer places first, then every other object, each group by name", () => {
     const entries = ambientObjectEntries(views);
     expect(entries.map((v) => [ambientObjectGroup(v), v.name])).toEqual([
-      [PLACED_IN_SYSTEMS, "Abandoned Ship"],
-      [PLACED_IN_SYSTEMS, "Derelict Ship"],
-      [OTHER_OBJECTS, "Asteroid Field"],
-      [OTHER_OBJECTS, "Ion Storm"],
+      [t(PLACED_IN_SYSTEMS), "Abandoned Ship"],
+      [t(PLACED_IN_SYSTEMS), "Derelict Ship"],
+      [t(OTHER_OBJECTS), "Asteroid Field"],
+      [t(OTHER_OBJECTS), "Ion Storm"],
     ]);
   });
 

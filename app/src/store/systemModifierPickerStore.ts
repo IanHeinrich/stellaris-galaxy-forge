@@ -51,7 +51,7 @@ export const useSystemModifierPickerStore = create<SystemModifierPickerState>((s
   ...pickerSlice<ModifierChip, ModifierChoice, SystemModifierTarget>(set, get, {
     keyOf: (target) => target.key,
     read: (target) => ipc.getSystemModifierChoices(shownOn(target)),
-    name: "system modifier choices",
+    loggedAs: "system modifier choices",
   }),
 
   open(target) {

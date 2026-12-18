@@ -1,3 +1,4 @@
+import type { MessageKey } from "./i18n";
 import type { Op } from "../generated/Op";
 import type { SystemMove } from "../generated/SystemMove";
 import { rotateAbout, selectionCentroid } from "./geometry/rotate";
@@ -55,11 +56,11 @@ export function rotationPreview(
 }
 
 /** The Rotate section's quarter and half turns, clockwise as the map shows it. */
-export const ROTATE_TURNS = [
-  { label: "90° left", degrees: -90 },
-  { label: "90° right", degrees: 90 },
-  { label: "180°", degrees: 180 },
-] as const;
+export const ROTATE_TURNS: ReadonlyArray<{ label: MessageKey; degrees: number }> = [
+  { label: "selection.position.turn_left", degrees: -90 },
+  { label: "selection.position.turn_right", degrees: 90 },
+  { label: "selection.position.turn_half", degrees: 180 },
+];
 
 /**
  * The core's `RotateSystems` for the selected systems, turned about the pivot. The core rounds the

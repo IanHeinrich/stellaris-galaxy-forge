@@ -10,6 +10,7 @@ import type { MegastructureSpot } from "../../../lib/megastructurePicks";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { useMegastructureAddStore } from "../../../store/megastructureAdd";
 import { RefusableMenuItem } from "./MenuItem";
 
@@ -28,11 +29,12 @@ export function AddMegastructureItem({
   label: string;
   refusal?: string | null;
 }) {
+  const t = useT();
   const gameData = useGameDataStore((s) => s.status === "ready");
   const open = useMegastructureAddStore((s) => s.open);
   return (
     <RefusableMenuItem
-      refusal={refusal ?? (gameData ? null : MEGASTRUCTURES_NEED_GAME_DATA)}
+      refusal={refusal ?? (gameData ? null : t(MEGASTRUCTURES_NEED_GAME_DATA))}
       run={() => open(system, spot)}
     >
       {label}
@@ -45,6 +47,7 @@ export function AddMegastructureItem({
  * there; nothing until the system's details list the body.
  */
 export function BodyMegastructureItem({ system, body }: { system: number; body: number }) {
+  const t = useT();
   const planet = useDetailsStore((s) => s.details.get(system)?.planets.find((p) => p.id === body));
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
@@ -55,7 +58,7 @@ export function BodyMegastructureItem({ system, body }: { system: number; body: 
     <AddMegastructureItem
       system={system}
       spot={{ kind: "body", body, star, class: planet.class }}
-      label={ADD_MEGASTRUCTURE_LABEL}
+      label={t(ADD_MEGASTRUCTURE_LABEL)}
       refusal={megastructureAddForm(capabilities).bodyRefusal({
         id: body,
         star,

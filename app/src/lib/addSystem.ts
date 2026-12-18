@@ -5,21 +5,21 @@ import type { PickSummary } from "../generated/PickSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemNode } from "../generated/SystemNode";
 import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
-import { capitalised, counted, listed, needsGameData } from "./text";
+import { msg, t, type MessageKey } from "./i18n";
+import { capitalised, listed } from "./text";
 import type { Span } from "../generated/Span";
 import { versionNumber } from "./version";
 
 export { SPAWN_BUFFER };
 
-export const NEEDS_GAME_DATA = needsGameData("add a system");
-export const NEEDS_STELLARIS_4 = "Adding systems needs a Stellaris 4 save";
-export const ADDED_THIS_SESSION = "Added this session";
-export const DELETABLE_UNTIL_REOPENED = "You can delete it until the file is reopened.";
-const ADDED_SINCE_OPENED = "Added since you opened this file.";
+export const NEEDS_GAME_DATA: MessageKey = "edits.add_system.needs_game_data";
+export const NEEDS_STELLARIS_4: MessageKey = "edits.add_system.needs_stellaris_4";
+export const ADDED_THIS_SESSION: MessageKey = "edits.add_system.added_this_session";
+export const DELETABLE_UNTIL_REOPENED: MessageKey = "edits.add_system.deletable_until_reopened";
 
 /** What the added chip says on hover; a document that deletes any system sets no limit on deleting it. */
 export function addedChipTitle(deletesHeld: boolean): string {
-  return deletesHeld ? ADDED_SINCE_OPENED : `${ADDED_SINCE_OPENED} ${DELETABLE_UNTIL_REOPENED}`;
+  return t(deletesHeld ? "edits.add_system.added_chip" : "edits.add_system.added_chip_deletable");
 }
 
 /** What the placing rules read about the open save and the spot. */
@@ -52,17 +52,21 @@ export function isStellaris4(meta: SaveMeta | null): boolean {
 
 /** Why the core would refuse a system at the spot, checked as it checks, or null when it would take one. */
 export function addSystemRefusal(facts: PlaceFacts): AddRefusal | null {
-  if (!facts.gameData) return { reason: NEEDS_GAME_DATA, limit: null };
-  if (!isStellaris4(facts.meta)) return { reason: NEEDS_STELLARIS_4, limit: null };
+  if (!facts.gameData) return { reason: t(NEEDS_GAME_DATA), limit: null };
+  if (!isStellaris4(facts.meta)) return { reason: t(NEEDS_STELLARIS_4), limit: null };
   const reach = facts.radius * GALAXY_REACH;
   if (reach > 0 && Math.hypot(facts.x, facts.y) > reach) {
-    const reason = `Too far outside the galaxy: systems can be placed up to ${Math.floor(reach)} from the centre`;
+    const reason = t("edits.add_system.too_far", { reach: String(Math.floor(reach)) });
     return { reason, limit: "outside", reach };
   }
   const near = facts.nearest;
   if (near && near.distance < SPAWN_BUFFER) {
     const away = Math.max(1, Math.round(near.distance));
-    const reason = `Too close to ${near.name}: ${away} away, the game needs ${SPAWN_BUFFER}`;
+    const reason = t("edits.add_system.too_close", {
+      name: near.name,
+      away: String(away),
+      needed: String(SPAWN_BUFFER),
+    });
     return { reason, limit: "tooClose" };
   }
   return null;
@@ -82,8 +86,10 @@ export function addedAmong(
  */
 export function deleteAddedLabel(added: number, skipped: number): string | null {
   if (added === 0) return null;
-  const label = `Delete ${counted(added, "added system")}`;
-  return skipped === 0 ? label : `${label} (skips ${skipped} already in the save)`;
+  const systems = msg("counts.added_system", { n: added });
+  return skipped === 0
+    ? t("edits.add_system.delete_added", { systems })
+    : t("edits.add_system.delete_added_skips", { systems, skipped });
 }
 
 /** One labelled line of a pick's hover card. */
@@ -109,19 +115,19 @@ export interface PickCardCopy {
  * What a system added from a layout comes without, in the words a player would use. The rest of
  * its cluster has a sentence of its own, `CLUSTER_SYSTEMS`.
  */
-const LEFT_OUT_WORDS: Record<Exclude<LeftOut, "cluster_systems">, string> = {
-  pre_ftl_civilisation: "a pre-FTL civilisation",
-  colony: "colonies and pops",
-  empire: "its empire",
-  fleets: "fleets and guardians",
-  starbase: "a starbase",
-  anomaly: "an anomaly",
-  dig_site: "a dig site",
-  spawned_planets: "some of its planets",
-  ambient_objects: "debris, wrecks and storms",
+const LEFT_OUT_WORDS: Record<Exclude<LeftOut, "cluster_systems">, MessageKey> = {
+  pre_ftl_civilisation: "edits.add_system.left_out.pre_ftl_civilisation",
+  colony: "edits.add_system.left_out.colony",
+  empire: "edits.add_system.left_out.empire",
+  fleets: "edits.add_system.left_out.fleets",
+  starbase: "edits.add_system.left_out.starbase",
+  anomaly: "edits.add_system.left_out.anomaly",
+  dig_site: "edits.add_system.left_out.dig_site",
+  spawned_planets: "edits.add_system.left_out.spawned_planets",
+  ambient_objects: "edits.add_system.left_out.ambient_objects",
 };
 
-export const CLUSTER_SYSTEMS = "Its event chain also uses the other systems of its cluster.";
+export const CLUSTER_SYSTEMS: MessageKey = "edits.add_system.cluster_systems";
 
 /** "3–11" for a span, "3" when its ends meet. */
 export function spanText({ min, max }: Span): string {
@@ -129,11 +135,13 @@ export function spanText({ min, max }: Span): string {
 }
 
 function featureText(features: Feature[]): string {
-  return features.map((f) => (f.every ? f.name : `${f.name} (sometimes)`)).join(", ");
+  return features
+    .map((f) => (f.every ? f.name : t("edits.add_system.feature_sometimes", { name: f.name })))
+    .join(", ");
 }
 
 function starText(names: string[]): string {
-  if (names.length > 3) return `One of ${names.length} classes`;
+  if (names.length > 3) return t("edits.add_system.one_of_classes", { n: names.length });
   return listed(names, "or");
 }
 
@@ -165,52 +173,61 @@ export function pickCard(
     if (text !== "") lines.push({ label, text });
   };
   const stars = summary.star_classes.map((c) => c.name);
-  if (typeof name === "string") add("Star", starText(stars));
-  else add("Stars", listed(stars, "and"));
-  add("Planets", spanText(summary.planets));
+  if (typeof name === "string") add(t("edits.pick_card.star"), starText(stars));
+  else add(t("edits.pick_card.stars"), listed(stars, "and"));
+  add(t("edits.pick_card.planets"), spanText(summary.planets));
   if (summary.belts.max > 0) {
     const kinds = featureText(summary.belt_kinds);
-    add("Belts", kinds === "" ? spanText(summary.belts) : `${spanText(summary.belts)} (${kinds})`);
+    add(
+      t("edits.pick_card.belts"),
+      kinds === ""
+        ? spanText(summary.belts)
+        : t("edits.pick_card.belts_kinds", { span: spanText(summary.belts), kinds }),
+    );
   }
-  add("Notable", featureText([...summary.named_bodies, ...summary.notable_classes]));
-  add("Modifiers", featureText(summary.modifiers));
+  add(
+    t("edits.pick_card.notable"),
+    featureText([...summary.named_bodies, ...summary.notable_classes]),
+  );
+  add(t("edits.pick_card.modifiers"), featureText(summary.modifiers));
   const planted = (summary.comes_with ?? []).map((planting) => planting.name);
   const without = summary.comes_without ?? [];
   const leftOut = without.flatMap((left) =>
-    left === "cluster_systems" ? [] : [LEFT_OUT_WORDS[left]],
+    left === "cluster_systems" ? [] : [t(LEFT_OUT_WORDS[left])],
   );
   if (how.kind === "built") {
-    add("Comes with", how.extras ? planted.join(", ") : "");
-    add("Comes without", [...(how.extras ? [] : planted), ...leftOut].join(", "));
+    add(t("edits.pick_card.comes_with"), how.extras ? planted.join(", ") : "");
+    add(
+      t("edits.pick_card.comes_without"),
+      [...(how.extras ? [] : planted), ...leftOut].join(", "),
+    );
   }
-  if (summary.dlc) add("DLC", summary.dlc.name);
+  if (summary.dlc) add(t("edits.pick_card.dlc"), summary.dlc.name);
   const inGalaxy = summary.in_galaxy ?? 0;
   const cap = summary.max_instances;
-  const limit = cap === 1 ? "One per galaxy." : `Up to ${cap} per galaxy.`;
   const unique =
     cap === null
       ? null
       : inGalaxy >= cap
-        ? {
-            text: `${limit} Already in this galaxy (${inGalaxy}). You can still place it.`,
-            warn: true,
-          }
+        ? { text: t("edits.pick_card.unique_already", { n: cap, here: inGalaxy }), warn: true }
         : {
             text:
-              inGalaxy === 0 ? `${limit} Not in this galaxy yet.` : `${limit} ${inGalaxy} so far.`,
+              inGalaxy === 0
+                ? t("edits.pick_card.unique_none", { n: cap })
+                : t("edits.pick_card.unique_so_far", { n: cap, here: inGalaxy }),
             warn: false,
           };
   const storyKept = !summary.story_kept_by_existing
     ? null
     : typeof name === "string"
-      ? `${name} is already in this galaxy, so its event chain stays with that one.`
-      : `${capitalised(name.phrase)} are already in this galaxy, so their event chain stays with those.`;
+      ? t("edits.pick_card.story_kept", { name })
+      : t("edits.pick_card.story_kept_cluster", { phrase: capitalised(name.phrase) });
   const dlc = summary.dlc;
   const missingDlc =
     how.kind === "built" && dlc && !dlc.met
-      ? `This save doesn't have ${dlc.name}, so its events won't run.`
+      ? t("edits.pick_card.missing_dlc", { dlc: dlc.name })
       : null;
-  const clusterSystems = without.includes("cluster_systems") ? CLUSTER_SYSTEMS : null;
+  const clusterSystems = without.includes("cluster_systems") ? t(CLUSTER_SYSTEMS) : null;
   return { lines, unique, storyKept, missingDlc, clusterSystems };
 }
 

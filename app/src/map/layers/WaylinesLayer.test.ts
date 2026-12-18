@@ -136,6 +136,13 @@ describe("the waylines layer", () => {
     ]);
   });
 
+  it("names the levels as the game does, once their names arrive", () => {
+    const layer = drawn(LINES, STATIONS, { details: DETAILS });
+    const names = new Map([["starbase_waystation_2", "驿港"]]);
+    layer.rebuild(context(LINES, STATIONS, { details: DETAILS, names }));
+    expect(badges(layer).map((root) => text(root).text)).toEqual(["驿港", "Wayhold", "Waystation"]);
+  });
+
   it("puts the badge on the side the bypass badge leaves free", () => {
     // A bypass badge takes the far side of `badgeSide`, so a station's takes that side itself.
     expect(badges(drawn()).map(side)).toEqual(["above", "above", "above"]);

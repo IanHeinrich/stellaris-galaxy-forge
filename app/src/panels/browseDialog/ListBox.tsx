@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { useT } from "../../store/languageStore";
 
 export interface ListBoxProps<K extends string> {
   /** What the list is called to a screen reader. */
@@ -31,6 +32,7 @@ export function ListBox<K extends string>({
   onHighlight,
   onChoose,
 }: ListBoxProps<K>) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const rowClass = rowClassName === undefined ? "browse-row" : `browse-row ${rowClassName}`;
 
@@ -47,7 +49,9 @@ export function ListBox<K extends string>({
       aria-activedescendant={highlighted === null ? undefined : idPrefix + highlighted}
       tabIndex={0}
     >
-      {keys.length === 0 && <div className="muted browse-empty">Nothing matches that search.</div>}
+      {keys.length === 0 && (
+        <div className="muted browse-empty">{t("browser.dialog.no_matches")}</div>
+      )}
       {keys.map((key) => {
         const active = key === highlighted;
         return (
@@ -67,7 +71,11 @@ export function ListBox<K extends string>({
           </div>
         );
       })}
-      {more > 0 && <div className="muted browse-empty">{more} more — refine the search.</div>}
+      {more > 0 && (
+        <div className="muted browse-empty">
+          {t("browser.dialog.more", { count: String(more) })}
+        </div>
+      )}
     </div>
   );
 }

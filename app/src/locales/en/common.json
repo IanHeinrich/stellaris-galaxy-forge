@@ -1,3 +1,11 @@
 {
-  "common.time.just_now": "just now"
+  "common.time.just_now": "just now",
+  "common.game_data_phase.discover": "finding Stellaris",
+  "common.game_data_phase.definitions": "reading definitions",
+  "common.game_data_phase.localisation": "reading localisation",
+  "common.game_data_phase.done": "done",
+  "common.game_data_phase.with_percent": "{phase} · {percent}%",
+  "common.size.kilobytes": "{size} KB",
+  "common.size.megabytes": "{size} MB",
+  "common.percent": "{percent}%"
 }

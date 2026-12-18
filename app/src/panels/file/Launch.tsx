@@ -1,5 +1,6 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { phaseLabel } from "../../lib/text";
 import { OpenSave } from "./OpenSave";
 import { Setup } from "./Setup";
@@ -22,6 +23,7 @@ function StartScreen({ label, fraction }: { label: string; fraction: number | nu
 
 /** The line the welcome screen carries whenever game data is not loaded. */
 function GameDataLine() {
+  const t = useT();
   const status = useGameDataStore((s) => s.status);
   const autoLoad = useGameDataStore((s) => s.autoLoad);
   const progress = useGameDataStore((s) => s.progress);
@@ -30,7 +32,11 @@ function GameDataLine() {
   const load = useGameDataStore((s) => s.load);
 
   if (status === "loading") {
-    return <div className="welcome-gamedata muted">Loading game data · {phaseLabel(progress)}</div>;
+    return (
+      <div className="welcome-gamedata muted">
+        {t("file.launch.loading", { phase: phaseLabel(progress) })}
+      </div>
+    );
   }
 
   const atStart = (on: boolean) => {
@@ -42,10 +48,10 @@ function GameDataLine() {
     <div className="welcome-gamedata muted">
       {status === "error" ? (
         <span className="warn" title={error ?? undefined}>
-          Game data unavailable
+          {t("file.launch.unavailable")}
         </span>
       ) : (
-        <span>Game data is off</span>
+        <span>{t("file.launch.off")}</span>
       )}
       <label>
         <input
@@ -53,10 +59,10 @@ function GameDataLine() {
           checked={autoLoad === "on"}
           onChange={(e) => atStart(e.currentTarget.checked)}
         />
-        <span>Load at start</span>
+        <span>{t("file.launch.load_at_start")}</span>
       </label>
       <button type="button" className="link" onClick={() => void load()}>
-        Load now
+        {t("file.launch.load_now")}
       </button>
     </div>
   );
@@ -64,6 +70,7 @@ function GameDataLine() {
 
 /** What fills the map area while no save is open: setup card, start screen or welcome screen. */
 export function Launch() {
+  const t = useT();
   const startup = useGameDataStore((s) => s.startup);
   const startupLoad = useGameDataStore((s) => s.startupLoad);
   const gameData = useGameDataStore((s) => s.status);
@@ -71,12 +78,13 @@ export function Launch() {
   const progress = useGameDataStore((s) => s.progress);
   const status = useFileSessionStore((s) => s.status);
 
-  if (startup === "pending") return <StartScreen label="Starting…" fraction={null} />;
+  if (startup === "pending")
+    return <StartScreen label={t("file.launch.starting")} fraction={null} />;
   if (startup === "setup" || (autoLoad === "on" && gameData === "error")) return <Setup />;
   if (startupLoad && status === "empty") {
     return (
       <StartScreen
-        label={`Loading game data · ${phaseLabel(progress)}`}
+        label={t("file.launch.loading", { phase: phaseLabel(progress) })}
         fraction={progress?.fraction ?? 0}
       />
     );

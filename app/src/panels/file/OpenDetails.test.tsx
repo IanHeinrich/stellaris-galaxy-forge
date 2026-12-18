@@ -28,6 +28,7 @@ import { shown } from "../../test/elements";
 import { useTextureUrl } from "../useTextureUrl";
 import { OpenDetails } from "./OpenDetails";
 import { EmpireMark } from "./OpenRows";
+import { t } from "../../lib/i18n";
 
 const SETTINGS: GalaxySettings = {
   template: "medium",
@@ -195,13 +196,13 @@ describe("the details pane", () => {
           <OpenDetails row={scenarioRow({ listing: scenarioListing({ painted }) })} />,
         ),
       );
-    expect(pane(true)).toContain(SCENARIO_FOR_PAINT.line);
-    expect(pane(true)).toContain(PAINT_MOD_OFF_BREAKS);
-    expect(pane(false)).toContain(SCENARIO_PLAIN.line);
-    expect(pane(false)).not.toContain(PAINT_MOD_OFF_BREAKS);
+    expect(pane(true)).toContain(t(SCENARIO_FOR_PAINT.line));
+    expect(pane(true)).toContain(t(PAINT_MOD_OFF_BREAKS));
+    expect(pane(false)).toContain(t(SCENARIO_PLAIN.line));
+    expect(pane(false)).not.toContain(t(PAINT_MOD_OFF_BREAKS));
 
     usePaintModStore.setState({ paintMod: paintModView({ enabled: true }) });
-    expect(pane(true)).not.toContain(PAINT_MOD_OFF_BREAKS);
+    expect(pane(true)).not.toContain(t(PAINT_MOD_OFF_BREAKS));
   });
 
   it("shows a campaign's newest save, its save count and the dates its saves span", () => {

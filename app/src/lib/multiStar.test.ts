@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { showText } from "./i18n";
+import { ENGLISH_TAG } from "./i18n/catalogue";
 import type { LayoutDiagram } from "../generated/LayoutDiagram";
 import { arrangement, planetClassView, starClassView, starType } from "../test/builders";
 import { singleStarClasses } from "./details/starBody";
@@ -38,6 +40,23 @@ describe("a random binary or trinary's card", () => {
 
   it("leaves out a line it has nothing for", () => {
     expect(randomStarsCard(2, [], 0)).toEqual([]);
+  });
+
+  describe("in another language", () => {
+    afterEach(() => showText(ENGLISH_TAG, null));
+
+    it("names each shape in the language shown, in the case a translation gives it", () => {
+      showText(
+        "de",
+        new Map([
+          ["edits.multi_star.shape_name.close_pair", "Enges Paar"],
+          ["edits.multi_star.shape_name_later.distant_companion", "Ferner Begleiter"],
+        ]),
+      );
+      expect(randomStarsCard(2, ARRANGEMENTS, 10)[1].text).toBe(
+        "Enges Paar 6 in 10, Ferner Begleiter 4 in 10",
+      );
+    });
   });
 });
 

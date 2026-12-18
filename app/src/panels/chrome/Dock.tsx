@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { documentCapabilities } from "../../lib/capabilities";
 import { shortcutLabel } from "../../lib/keys";
+import { useT } from "../../store/languageStore";
 import { useEmpireCount, usePointCount } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
@@ -30,13 +31,14 @@ function Body({ tab }: { tab: DockTab }) {
 }
 
 function Resizer() {
+  const t = useT();
   const setWidth = useLayoutStore((s) => s.setWidth);
   const dragging = useRef(false);
   return (
     <div
       className="dock-resizer"
       role="separator"
-      aria-label="Resize the dock"
+      aria-label={t("chrome.dock.resize")}
       aria-orientation="vertical"
       onPointerDown={(e) => {
         e.preventDefault();
@@ -89,6 +91,7 @@ function useTwoRows(list: RefObject<HTMLDivElement | null>, content: string): bo
 }
 
 function TabStrip({ tab }: { tab: DockTab }) {
+  const t = useT();
   const setTab = useLayoutStore((s) => s.setTab);
   const toggleDock = useLayoutStore((s) => s.toggleDock);
   const { fresh, errors } = useFreshIssues();
@@ -114,7 +117,7 @@ function TabStrip({ tab }: { tab: DockTab }) {
         ref={list}
         className={twoRows ? "dock-tablist two-rows" : "dock-tablist"}
         role="tablist"
-        aria-label="Dock"
+        aria-label={t("chrome.dock.label")}
         style={{ "--dock-cols": Math.ceil(tabs.length / 2) } as CSSProperties}
       >
         {tabs.map((id) => {
@@ -128,10 +131,10 @@ function TabStrip({ tab }: { tab: DockTab }) {
               aria-controls={PANEL_ID}
               aria-selected={tab === id}
               className={tab === id ? "dock-tab on" : "dock-tab"}
-              title={DOCK_TAB_REGISTRY[id].label}
+              title={t(DOCK_TAB_REGISTRY[id].label)}
               onClick={() => setTab(id)}
             >
-              <span className="label">{DOCK_TAB_REGISTRY[id].short}</span>
+              <span className="label">{t(DOCK_TAB_REGISTRY[id].short)}</span>
               {count !== null && count > 0 && (
                 <span className={id === "issues" && errors > 0 ? "count warn" : "count"}>
                   {count}
@@ -144,8 +147,8 @@ function TabStrip({ tab }: { tab: DockTab }) {
       <button
         type="button"
         className="dock-collapse icon"
-        title={`Collapse the dock (${DOCK_KEY})`}
-        aria-label="Collapse the dock"
+        title={t("chrome.dock.collapse_titled", { key: DOCK_KEY })}
+        aria-label={t("chrome.dock.collapse")}
         onClick={toggleDock}
       >
         ⇥
@@ -156,6 +159,7 @@ function TabStrip({ tab }: { tab: DockTab }) {
 
 /** The full-height right dock: one tab strip over the panel the tab selects. */
 export function Dock() {
+  const t = useT();
   const tab = useShownTab();
   const width = useLayoutStore((s) => s.width);
   const collapsed = useLayoutStore((s) => s.collapsed);
@@ -167,8 +171,8 @@ export function Dock() {
         <button
           type="button"
           className="dock-collapse icon"
-          title={`Show the dock (${DOCK_KEY})`}
-          aria-label="Show the dock"
+          title={t("chrome.dock.show_titled", { key: DOCK_KEY })}
+          aria-label={t("chrome.dock.show")}
           onClick={toggleDock}
         >
           ⇤

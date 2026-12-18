@@ -7,10 +7,11 @@ import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Op } from "../../generated/Op";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { SystemDetails } from "../../generated/SystemDetails";
-import { counted, listed } from "../text";
+import { t, type MessageKey } from "../i18n";
+import { listed } from "../text";
 import { colonyParts } from "./planetRemoval";
 
-export const DELETE_RING_WORLD = "Delete ring world";
+export const DELETE_RING_WORLD: MessageKey = "details.removal.delete_ring_world";
 
 /** The op that deletes every ring world of `system`. */
 export function deleteRingWorldOp(system: number): Op {
@@ -83,21 +84,27 @@ export function deleteRingWorldQuestion(
 ): string {
   const removed =
     planets === 0
-      ? "It is removed from the save."
-      : `Its ${counted(planets, "planet")} ${planets === 1 ? "is" : "are"} removed from the save.`;
-  return `Delete the ring world in ${system}? ${removed}${settled(colonies)}`;
+      ? t("details.removal.ring_removed_none")
+      : t("details.removal.ring_removed", { n: planets });
+  const colony = settled(colonies);
+  return colony === null
+    ? t("details.removal.ring_question", { system, removed })
+    : t("details.removal.ring_question_settled", { system, removed, settled: colony });
 }
 
-/** What the confirm says of the colonies that go first. */
-function settled(colonies: readonly RingColony[]): string {
+/** What the confirm says of the colonies that go first; `null` for none. */
+function settled(colonies: readonly RingColony[]): string | null {
   const [first, ...rest] = colonies;
-  if (first === undefined) return "";
+  if (first === undefined) return null;
   if (rest.length === 0) {
-    return ` The colony on ${first.planet} goes with it: ${colonyParts(first.page)}.`;
+    return t("details.removal.ring_colony", {
+      planet: first.planet,
+      parts: colonyParts(first.page),
+    });
   }
   const names = listed(
     colonies.map((c) => c.planet),
     "and",
   );
-  return ` The colonies on ${names} go with it, with their pops, buildings and defence armies.`;
+  return t("details.removal.ring_colonies", { names });
 }

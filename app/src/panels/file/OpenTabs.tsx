@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { Tab } from "../../lib/openRows";
 import { listStep } from "../gridKeys";
+import { useT } from "../../store/languageStore";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { tabKeyLabel } from "./openKeys";
 
@@ -11,6 +12,7 @@ function tabId(tab: Tab["id"]): string {
 }
 
 export function TabRail({ tabs, onPick }: { tabs: Tab[]; onPick: (tab: Tab["id"]) => void }) {
+  const t = useT();
   const chosen = useOpenScreenStore((s) => s.tab);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const onKeyDown = (e: KeyboardEvent, at: number) => {
@@ -22,7 +24,12 @@ export function TabRail({ tabs, onPick }: { tabs: Tab[]; onPick: (tab: Tab["id"]
     buttons.current[next]?.focus();
   };
   return (
-    <div className="open-rail" role="tablist" aria-label="Show" aria-orientation="vertical">
+    <div
+      className="open-rail"
+      role="tablist"
+      aria-label={t("file.open_tabs.label")}
+      aria-orientation="vertical"
+    >
       {tabs.map((tab, i) => (
         <button
           key={tab.id}

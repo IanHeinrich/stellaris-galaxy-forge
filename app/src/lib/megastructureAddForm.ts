@@ -7,6 +7,7 @@ import type { Capabilities } from "../generated/Capabilities";
 import { SCENARIO_STAR_BODY } from "../generated/constants";
 import type { MegastructureAdds } from "../generated/MegastructureAdds";
 import type { PlanetSummary } from "../generated/PlanetSummary";
+import { t } from "./i18n";
 import { MAIN_STAR_ONLY, ROLLED_BODY_REFUSAL } from "./megastructureCopy";
 
 /** What the menu reads of the body it was opened on. */
@@ -40,7 +41,7 @@ const RUIN_ADD: MegastructureAddForm = {
   oneStageFooter: false,
   bodyRefusal: ({ id, star, rolled }) => {
     if (id === SCENARIO_STAR_BODY) return null;
-    return rolled && !star ? ROLLED_BODY_REFUSAL : MAIN_STAR_ONLY;
+    return t(rolled && !star ? ROLLED_BODY_REFUSAL : MAIN_STAR_ONLY);
   },
 };
 

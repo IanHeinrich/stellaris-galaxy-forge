@@ -1,11 +1,12 @@
 import type { HeaderField } from "../../../generated/HeaderField";
 import type { Op } from "../../../generated/Op";
+import type { MessageKey } from "../../../lib/i18n";
 
 /** Why a repeated key carries no controls of its own, shown on hover. */
-export const DUPLICATE_KEY_TITLE = "Duplicate key: the first statement is the one edited";
+export const DUPLICATE_KEY_TITLE: MessageKey = "galaxy.header.duplicate_key_title";
 
 /** Why the add row refuses a key the header already states. */
-export const KEY_TAKEN = "That key is already in the header; edit the row above instead.";
+export const KEY_TAKEN: MessageKey = "galaxy.header.key_taken";
 
 /** Writes `key`: the op rewrites the first statement the header holds under that name. */
 export function setHeaderField(key: string, value: string): Op {
@@ -43,7 +44,7 @@ export function headerRowKey(field: HeaderField, index: number): string {
 }
 
 /** What the Name field at the top of a scenario's Galaxy page says under it. */
-export const NAME_HINT = "The game lists this map under this name as a galaxy size.";
+export const NAME_HINT: MessageKey = "galaxy.header.name_hint";
 
 /** Writes the scenario's `name`, quoted as the game reads it; null for an empty name. */
 export function setScenarioName(name: string): Op | null {
@@ -52,13 +53,11 @@ export function setScenarioName(name: string): Op | null {
 }
 
 /** The line under each header key the game reads in a way its value does not show. */
-export const HEADER_KEY_NOTES: Readonly<Record<string, string>> = {
-  random_hyperlanes: "no: the game uses only this map's hyperlanes. yes: it draws its own.",
-  colonizable_planet_odds:
-    "Multiplies the habitable worlds in systems the game rolls. The Habitable Worlds slider does not show it.",
-  primitive_odds: "Meant to set the pre-FTL odds. No effect seen in Stellaris 4.5.",
-  crisis_strength: "Where the Crisis Strength slider starts.",
-  extra_crisis_strength: "Extra steps the Crisis Strength slider offers.",
-  core_radius:
-    "The empty core of the galaxy shape. Changes nothing with fixed positions unless a mod reads it.",
+export const HEADER_KEY_NOTES: Readonly<Record<string, MessageKey>> = {
+  random_hyperlanes: "galaxy.header.note_random_hyperlanes",
+  colonizable_planet_odds: "galaxy.header.note_colonizable_planet_odds",
+  primitive_odds: "galaxy.header.note_primitive_odds",
+  crisis_strength: "galaxy.header.note_crisis_strength",
+  extra_crisis_strength: "galaxy.header.note_extra_crisis_strength",
+  core_radius: "galaxy.header.note_core_radius",
 };

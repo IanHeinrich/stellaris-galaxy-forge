@@ -1,9 +1,9 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
+import { msg, t } from "../lib/i18n";
 import { newSeed } from "../lib/random";
 import { nodeName } from "../lib/names";
-import { counted } from "../lib/text";
 import type { RunEdit } from "./editorEdits";
 import type { EditorState } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
@@ -68,7 +68,10 @@ export function nebulaActions(
       const nebula = useGalaxyStore.getState().nebulae[index];
       if (!nebula) return;
       const name = nodeName(nebula.name);
-      const question = `Delete ${name}? ${counted(nebula.systems.length, "system")} will leave it.`;
+      const question = t("status.nebula.delete_question", {
+        name,
+        systems: msg("counts.system", { n: nebula.systems.length }),
+      });
       if (!(await confirm(question, { title: name, kind: "warning" }))) return;
       // Removing renumbers everything after `index`, so no selection survives it.
       if (await get().applyOp({ type: "RemoveNebula", index })) set({ selectedNebula: null });

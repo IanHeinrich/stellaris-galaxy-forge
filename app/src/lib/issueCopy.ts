@@ -1,3 +1,4 @@
+import { t, type MessageKey } from "./i18n";
 import type { AppIssueCode } from "./issues";
 
 /** What the Issues tab says about one kind of finding, in a player's words. */
@@ -12,232 +13,241 @@ export interface IssueCopy {
   detail: boolean;
 }
 
-const COPY: Record<AppIssueCode, IssueCopy> = {
+/** The messages behind one kind of finding: what `IssueCopy` says, by key. */
+interface IssueKeys {
+  title: MessageKey;
+  why: MessageKey;
+  fix: MessageKey;
+  detail: boolean;
+}
+
+const COPY: Record<AppIssueCode, IssueKeys> = {
   lane_asymmetric: {
-    title: "Hyperlane written at one end only",
-    why: "Stellaris writes a hyperlane into both of the systems it joins. Only one end of this one is written.",
-    fix: "Cut the lane and draw it again, which writes both ends.",
+    title: "issues.lane_asymmetric.title",
+    why: "issues.lane_asymmetric.why",
+    fix: "issues.lane_asymmetric.fix",
     detail: false,
   },
   lane_endpoint_missing: {
-    title: "Hyperlane to a system that is not here",
-    why: "The lane leads to a system the file does not contain, so the map cannot draw it.",
-    fix: "The editor cannot cut this one lane. Right-click the system and choose Isolate, which clears every hyperlane it has, then draw the good ones again.",
+    title: "issues.lane_endpoint_missing.title",
+    why: "issues.lane_endpoint_missing.why",
+    fix: "issues.lane_endpoint_missing.fix",
     detail: false,
   },
   lane_self: {
-    title: "Hyperlane from a system to itself",
-    why: "The system is joined to itself. The map draws nothing for it.",
-    fix: "Open the system and cut the lane to itself from its Hyperlanes list.",
+    title: "issues.lane_self.title",
+    why: "issues.lane_self.why",
+    fix: "issues.lane_self.fix",
     detail: false,
   },
   lane_duplicate: {
-    title: "The same hyperlane written twice",
-    why: "The file lists this hyperlane twice. Stellaris writes duplicates like this in its own saves and they do no harm.",
-    fix: "Nothing needs doing. Deleting the lane removes both copies.",
+    title: "issues.lane_duplicate.title",
+    why: "issues.lane_duplicate.why",
+    fix: "issues.lane_duplicate.fix",
     detail: false,
   },
   system_isolated: {
-    title: "System with no hyperlanes",
-    why: "Nothing links this system to the rest of the galaxy. Fleets can reach it only through a wormhole, a gateway or a jump drive.",
-    fix: "Draw a hyperlane to a neighbour, or leave it if you meant it.",
+    title: "issues.system_isolated.title",
+    why: "issues.system_isolated.why",
+    fix: "issues.system_isolated.fix",
     detail: false,
   },
   out_of_bounds: {
-    title: "System far outside the galaxy edge",
-    why: "The system stands more than half again the galaxy's radius out, further than the editor adds a new system.",
-    fix: "Leave it if you meant it, or drag it in towards the galaxy edge.",
+    title: "issues.out_of_bounds.title",
+    why: "issues.out_of_bounds.why",
+    fix: "issues.out_of_bounds.fix",
     detail: true,
   },
   disconnected: {
-    title: "Galaxy split into unconnected pieces",
-    why: "Your edits have broken the galaxy into more pieces than it had when the file opened. A fleet in one piece cannot reach the others.",
-    fix: "Choose Join islands to link the pieces with the shortest hyperlanes that cross none, or undo the lane you removed.",
+    title: "issues.disconnected.title",
+    why: "issues.disconnected.why",
+    fix: "issues.disconnected.fix",
     detail: true,
   },
   nebula_membership: {
-    title: "Nebula list does not match the map",
-    why: "The save lists each nebula's systems separately from where those systems lie. Here the two disagree.",
-    fix: "Move the system or change the nebula's radius until the two agree. The list itself cannot be edited here.",
+    title: "issues.nebula_membership.title",
+    why: "issues.nebula_membership.why",
+    fix: "issues.nebula_membership.fix",
     detail: true,
   },
   coordinate_transform: {
-    title: "Positions shifted before the game reads them",
-    why: "This scenario shifts every position before the game places its systems. The map draws the positions as the file writes them, so the galaxy in game will sit elsewhere.",
-    fix: "Nothing needs doing. Start a game on this map to see where the systems land.",
+    title: "issues.coordinate_transform.title",
+    why: "issues.coordinate_transform.why",
+    fix: "issues.coordinate_transform.fix",
     detail: false,
   },
   position_range: {
-    title: "Position written as a range",
-    why: "The position here is written as a range, and the generator picks a point inside it every time it builds the galaxy. The map draws the middle.",
-    fix: "Nothing needs doing. Moving the system pins it to one point.",
+    title: "issues.position_range.title",
+    why: "issues.position_range.why",
+    fix: "issues.position_range.fix",
     detail: false,
   },
   duplicate_system_effect: {
-    title: "System with more than one effect block",
-    why: "The system's script has more than one effect block. The game runs only the last and skips the others, so nothing in them happens.",
-    fix: "Open the file in your text editor and move what you need from the earlier blocks into the last one.",
+    title: "issues.duplicate_system_effect.title",
+    why: "issues.duplicate_system_effect.why",
+    fix: "issues.duplicate_system_effect.fix",
     detail: false,
   },
   export_dropped: {
-    title: "Wormholes and gates left behind",
-    why: "The export couldn't write some of the save's wormholes, gateways or L-Gates into the scenario. A map for Paint a Galaxy keeps wormhole pairs unless one end was left out.",
-    fix: "The dropped ones can't be put back as they were. On a map for Paint a Galaxy you can link new wormhole pairs. Otherwise the galaxy settings decide how many the game places and where.",
+    title: "issues.export_dropped.title",
+    why: "issues.export_dropped.why",
+    fix: "issues.export_dropped.fix",
     detail: true,
   },
   home_initializer: {
-    title: "Seat on a start written for one empire",
-    why: "This seat stands on a starting system written for one named empire. The generator offers that start to no other empire, so the seat fits only the one that began there.",
-    fix: "Select the system and pick a generic start with Choose… in the inspector's Initializer section. The Paint a Galaxy export does this for you.",
+    title: "issues.home_initializer.title",
+    why: "issues.home_initializer.why",
+    fix: "issues.home_initializer.fix",
     detail: true,
   },
   fe_zone_blocked: {
-    title: "System in a fallen empire's space",
-    why: "A system stands inside the ring where Paint a Galaxy builds this fallen empire. The mod needs that ring clear.",
-    fix: "Move the system clear of the ring, or fit the zones again.",
+    title: "issues.fe_zone_blocked.title",
+    why: "issues.fe_zone_blocked.why",
+    fix: "issues.fe_zone_blocked.fix",
     detail: false,
   },
   fe_zone_overlap: {
-    title: "Two fallen empire zones overlap",
-    why: "Two zones' rings cover the same space, and the mod cannot build two fallen empires there.",
-    fix: "Move one of the zones, or fit the zones again.",
+    title: "issues.fe_zone_overlap.title",
+    why: "issues.fe_zone_overlap.why",
+    fix: "issues.fe_zone_overlap.fix",
     detail: false,
   },
   fe_zone_off_map: {
-    title: "Fallen empire zone off the edge of the map",
-    why: "The zone's centre lies off the canvas Paint a Galaxy paints on. The mod has nowhere to build the fallen empire.",
-    fix: "Move the zone's system further in, or fit the zones again.",
+    title: "issues.fe_zone_off_map.title",
+    why: "issues.fe_zone_off_map.why",
+    fix: "issues.fe_zone_off_map.fix",
     detail: false,
   },
   fe_zone_no_automatic: {
-    title: "No fallen empire zones on the map",
-    why: "Paint a Galaxy builds fallen empires only where the map lays a ring for them. This map lays none, so a game started on it gets none however many you ask for.",
-    fix: "Press Fit zones… to lay some.",
+    title: "issues.fe_zone_no_automatic.title",
+    why: "issues.fe_zone_no_automatic.why",
+    fix: "issues.fe_zone_no_automatic.fix",
     detail: false,
   },
   fe_link_isolated: {
-    title: "Fallen empire with no way in",
-    why: "This zone takes hand-picked connections and no system links to it. The fallen empire gets no hyperlane, so it starts cut off from the galaxy.",
-    fix: "Press Use nearest systems to link the systems around it.",
+    title: "issues.fe_link_isolated.title",
+    why: "issues.fe_link_isolated.why",
+    fix: "issues.fe_link_isolated.fix",
     detail: false,
   },
   fe_link_dangling: {
-    title: "Link to a fallen empire that is not there",
-    why: "This system is set to connect to a fallen empire zone, and no zone claims that connection.",
-    fix: "Press Unlink to drop the connection.",
+    title: "issues.fe_link_dangling.title",
+    why: "issues.fe_link_dangling.why",
+    fix: "issues.fe_link_dangling.fix",
     detail: false,
   },
   fe_link_shared: {
-    title: "Two fallen empires share a connection",
-    why: "Both zones take the same connection, so every system linked to it joins both fallen empires.",
-    fix: "Open one of the zones and give it a connection of its own.",
+    title: "issues.fe_link_shared.title",
+    why: "issues.fe_link_shared.why",
+    fix: "issues.fe_link_shared.fix",
     detail: false,
   },
   fe_link_far: {
-    title: "Long link to a fallen empire",
-    why: "The link to this fallen empire zone reaches from further off than Paint a Galaxy's own rule allows. The mod lays the hyperlane anyway.",
-    fix: "Nothing needs doing. Link a nearer system if you want a shorter lane.",
+    title: "issues.fe_link_far.title",
+    why: "issues.fe_link_far.why",
+    fix: "issues.fe_link_far.fix",
     detail: true,
   },
   header_empire_count: {
-    title: "Galaxy settings do not match the map",
-    why: "This file's settings and the map disagree on how many empires, fallen empires or marauders there are. The new game screen will offer numbers the map cannot seat.",
-    fix: "Press Update counts.",
+    title: "issues.header_empire_count.title",
+    why: "issues.header_empire_count.why",
+    fix: "issues.header_empire_count.fix",
     detail: true,
   },
   seat_letter_duplicate: {
-    title: "Two seats reserved for the same empire",
-    why: "A reservation keeps a seat for the one empire that carries its trait. More than one seat here is reserved for the same empire, and it can only start on one.",
-    fix: "Open a seat's Spawn point section and give it a different reservation.",
+    title: "issues.seat_letter_duplicate.title",
+    why: "issues.seat_letter_duplicate.why",
+    fix: "issues.seat_letter_duplicate.fix",
     detail: true,
   },
   player_seat_duplicate: {
-    title: "More than one seat weighted for the player",
-    why: "You start on one of them. Which one comes down to the order the game places empires in.",
-    fix: "Clear Weighted for its empire on the seats that are not yours.",
+    title: "issues.player_seat_duplicate.title",
+    why: "issues.player_seat_duplicate.why",
+    fix: "issues.player_seat_duplicate.fix",
     detail: false,
   },
   l_cluster_system: {
-    title: "System in the L-Cluster's space",
-    why: "When it generates the galaxy the game keeps a patch of space for the L-Cluster, and this system stands in it. The map draws that patch as a circle.",
-    fix: "Move the system clear of the circle if you want the L-Cluster left to itself.",
+    title: "issues.l_cluster_system.title",
+    why: "issues.l_cluster_system.why",
+    fix: "issues.l_cluster_system.fix",
     detail: false,
   },
   scenario_name_duplicate: {
-    title: "Another file in the mod uses this name",
-    why: "Two files in the mod are listed under the same name. The game shows one galaxy size per name, so one of them never reaches the new game screen.",
-    fix: "Change the name in the galaxy inspector's Scenario header, or rename the other file.",
+    title: "issues.scenario_name_duplicate.title",
+    why: "issues.scenario_name_duplicate.why",
+    fix: "issues.scenario_name_duplicate.fix",
     detail: true,
   },
   reserved_spawns_missing: {
-    title: "Reserved seats need another mod",
-    why: "A seat reserved for one empire only works with the Reserved Spawns submod. That submod is not in your playset, so these seats are filled at random.",
-    fix: "Press Subscribe ↗, then enable the mod in your playset.",
+    title: "issues.reserved_spawns_missing.title",
+    why: "issues.reserved_spawns_missing.why",
+    fix: "issues.reserved_spawns_missing.fix",
     detail: false,
   },
   galaxy_size_exceeded: {
-    title: "Far more systems than the largest galaxy",
-    why: "The scenario has many more systems than the biggest galaxy size the game and your mods offer. A galaxy this large can make the game slow, most of all late on.",
-    fix: "Nothing needs doing if the game runs well for you. Otherwise remove some systems.",
+    title: "issues.galaxy_size_exceeded.title",
+    why: "issues.galaxy_size_exceeded.why",
+    fix: "issues.galaxy_size_exceeded.fix",
     detail: true,
   },
   initializer_over_limit: {
-    title: "Initializer used more often than the game allows",
-    why: "The game limits how many systems may use this initializer. The systems past the limit may not get what it makes, or the game may place it only once.",
-    fix: "Give the extra systems another initializer.",
+    title: "issues.initializer_over_limit.title",
+    why: "issues.initializer_over_limit.why",
+    fix: "issues.initializer_over_limit.fix",
     detail: false,
   },
   marauder_home_duplicate: {
-    title: "One marauder clan with two homes",
-    why: "A marauder clan has one home, and more than one system here claims to be the same clan's. The clan spawns from only one of them.",
-    fix: "Give the others a different clan's home, or an ordinary start.",
+    title: "issues.marauder_home_duplicate.title",
+    why: "issues.marauder_home_duplicate.why",
+    fix: "issues.marauder_home_duplicate.fix",
     detail: false,
   },
   marauder_base_orphan: {
-    title: "Outpost with no clan home beside it",
-    why: "An outpost only works with a hyperlane to its clan's home. This one has none, so nothing spawns there.",
-    fix: "Draw a hyperlane from the outpost to its clan's home.",
+    title: "issues.marauder_base_orphan.title",
+    why: "issues.marauder_base_orphan.why",
+    fix: "issues.marauder_base_orphan.fix",
     detail: false,
   },
   marauder_bases_missing: {
-    title: "Marauder clan short of outposts",
-    why: "A marauder clan is a home with two outposts, each joined to it by a hyperlane. This home has fewer. Paint a Galaxy adds both to a home with none. Nothing adds the second to a home with one.",
-    fix: "Click Add the outposts.",
+    title: "issues.marauder_bases_missing.title",
+    why: "issues.marauder_bases_missing.why",
+    fix: "issues.marauder_bases_missing.fix",
     detail: true,
   },
   marauder_near_seat: {
-    title: "Marauder clan beside an empire seat",
-    why: "This clan's home stands close to an empire seat. Whoever starts there takes the raids first.",
-    fix: "Nothing needs doing. Move the home away from the seat if you would rather the raids were spread.",
+    title: "issues.marauder_near_seat.title",
+    why: "issues.marauder_near_seat.why",
+    fix: "issues.marauder_near_seat.fix",
     detail: true,
   },
   rolled_near_seat: {
-    title: "Systems near a seat left for the game to fill",
-    why: "These systems have no initializer, so the game fills them at random when a new game starts. Nothing keeps leviathans, marauder homes, L-Gates or voidworms away from a capital.",
-    fix: "Give them an initializer, or apply Prepare for a new game with Keep leviathans, marauders and L-Gates away from starting positions ticked. It turns them into normal systems.",
+    title: "issues.rolled_near_seat.title",
+    why: "issues.rolled_near_seat.why",
+    fix: "issues.rolled_near_seat.fix",
     detail: false,
   },
   bodies_overlap: {
-    title: "Two bodies in the same place",
-    why: "Two planets or moons share an orbit and an angle, so the game draws one on top of the other.",
-    fix: "Open the system view and drag one along its orbit, or type a new angle on its planet page.",
+    title: "issues.bodies_overlap.title",
+    why: "issues.bodies_overlap.why",
+    fix: "issues.bodies_overlap.fix",
     detail: true,
   },
   bypass_slot_shared: {
-    title: "Wormhole or gateway the game cannot load",
-    why: "A version of the editor before 0.27.4 gave this wormhole pair or gateway an id the game already uses. The game crashes while it loads the save.",
-    fix: "For a wormhole pair, click Renumber, which writes the pair again at the same places with new ids. Delete a gateway or hyper relay and add it again. The editor cannot repair any other kind yet.",
+    title: "issues.bypass_slot_shared.title",
+    why: "issues.bypass_slot_shared.why",
+    fix: "issues.bypass_slot_shared.fix",
     detail: true,
   },
 };
 
 export const ISSUE_CODES = Object.keys(COPY) as AppIssueCode[];
 
-/** Everything the panel and the map tooltip say about one kind of finding. */
+/** Everything the panel and the map tooltip say about one kind of finding, in the language shown. */
 export function issueCopy(code: AppIssueCode): IssueCopy {
-  return COPY[code];
+  const keys = COPY[code];
+  return { title: t(keys.title), why: t(keys.why), fix: t(keys.fix), detail: keys.detail };
 }
 
 export function issueTitle(code: AppIssueCode): string {
-  return COPY[code].title;
+  return t(COPY[code].title);
 }

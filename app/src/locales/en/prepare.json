@@ -1,0 +1,199 @@
+{
+  "prepare.placer.forge": "Galaxy Forge",
+  "prepare.placer.game": "The game",
+  "prepare.placer.none": "No one",
+  "prepare.choice.keep": "Keep as is",
+  "prepare.choice.generic_start": "Random starting system",
+  "prepare.choice.plain": "Normal systems",
+  "prepare.choice.game_decides": "Let the game roll",
+  "prepare.choice.none": "Remove",
+  "prepare.choice.game_names": "Random names",
+  "prepare.choice.pre_ftl_earth": "Pre-FTL Earth",
+  "prepare.choice.une_seat": "United Nations of Earth start",
+  "prepare.choice.random_seats": "New random positions",
+  "prepare.choice.random_zones": "New random zones",
+  "prepare.preset.faithful": "Keep everything",
+  "prepare.preset.fresh_start": "Keep the galaxy",
+  "prepare.preset.bare_shell": "Keep the layout",
+  "prepare.preset.custom": "Custom",
+  "prepare.preset.faithful_text": "Everything stays as it is on this map, the old capitals' home systems included. New empires start in them.",
+  "prepare.preset.fresh_start_text": "The galaxy stays as it is, but every empire gets a random starting system at an old capital's position. Sol and the old origin systems become normal systems.",
+  "prepare.preset.bare_shell_text": "Only the star positions, hyperlanes and nebulae stay. Galaxy Forge draws new starting positions, and on a Paint a Galaxy map new fallen empire zones. The game rolls everything else, as if this were a new random galaxy.",
+  "prepare.title": "Prepare for a new game",
+  "prepare.intro": "Choose what the new game takes from this map. Hover over a row to see what each choice does.",
+  "prepare.needs_game_data": "Load game data to sort this scenario's systems into rows.",
+  "prepare.menu_item": "Prepare for a new game…",
+  "prepare.apply": "Apply",
+  "prepare.not_now": "Not now",
+  "prepare.close": "Close",
+  "prepare.one_step": "One step to undo.",
+  "prepare.nothing_to_change": "Nothing to change.",
+  "prepare.counting": "Counting the changes…",
+  "prepare.rows": "Row by row",
+  "prepare.reroll": "Reroll",
+  "prepare.reroll_hint": "Draws the starting positions and zones again.",
+  "prepare.clear_around": "Keep leviathans, marauders and L-Gates away from starting positions",
+  "prepare.no_fallen_empires": "A custom map gets no fallen empires without Paint a Galaxy, which spawns them from zones.",
+  "prepare.faithful_plain": "A custom map gets no fallen empires without Paint a Galaxy.",
+  "prepare.current": "current",
+  "prepare.clear_around_on": "On",
+  "prepare.clear_around_off": "Off",
+  "prepare.kept_clear": {
+    "one": "Turns the {n} system within 2 jumps of a starting position into a normal system. In a random galaxy the game keeps these threats out of that space; on a custom map it doesn't, so Galaxy Forge does.",
+    "other": "Turns the {n} systems within 2 jumps of a starting position into normal systems. In a random galaxy the game keeps these threats out of that space; on a custom map it doesn't, so Galaxy Forge does."
+  },
+  "prepare.kept_clear_unread": "Turns the systems within 2 jumps of a starting position into normal systems. In a random galaxy the game keeps these threats out of that space; on a custom map it doesn't, so Galaxy Forge does.",
+  "prepare.not_kept_clear": "A leviathan, a marauder clan or the L-Gate can spawn right next to a starting position. The game has no rule against it on a custom map.",
+  "prepare.cut_off": "Taking these pairs out cuts {systems} off from the rest of the map.",
+  "prepare.cut_off_seats": {
+    "one": "Taking these pairs out cuts {systems} off from the rest of the map, including a starting position.",
+    "other": "Taking these pairs out cuts {systems} off from the rest of the map, including {n} starting positions."
+  },
+  "prepare.changes": "Changes {systems}.",
+  "prepare.custom_line": "Custom: {preset} with {rows} changed.",
+  "prepare.summary_pending": "{preset} · changes {systems}",
+  "prepare.summary_applied": "{preset} · {systems} changed",
+  "prepare.summary_unchanged": "{preset} · nothing changed",
+  "prepare.outcome.seat": "New starting position",
+  "prepare.outcome.zone": "New fallen empire zone",
+  "prepare.map_preview_note": "The map shows the galaxy as these choices leave it.",
+  "prepare.unit.position": {
+    "one": "{n} position",
+    "other": "{n} positions"
+  },
+  "prepare.unit.clan": {
+    "one": "{n} clan",
+    "other": "{n} clans"
+  },
+  "prepare.empire_seats.label": "Starting positions",
+  "prepare.empire_seats.holds": "Where empires start.",
+  "prepare.empire_seats.keep": {
+    "one": "Empires start at this position.",
+    "other": "Empires start at these {n} positions."
+  },
+  "prepare.empire_seats.keep_unread": "Empires start at these positions.",
+  "prepare.empire_seats.random_seats": {
+    "one": "{n} new starting position, spread out as the game spreads empires in a random galaxy. Reroll draws them again.",
+    "other": "{n} new starting positions, spread out as the game spreads empires in a random galaxy. Reroll draws them again."
+  },
+  "prepare.empire_seats.random_seats_unread": "New starting positions, spread out as the game spreads empires in a random galaxy. Reroll draws them again.",
+  "prepare.empire_seats.none": "No fixed starting positions. The game drops each empire into a random existing system with no spacing: starts can be next to each other or in a black hole, and some AI empires may not spawn at all.",
+  "prepare.home_starts.label": "Starting systems",
+  "prepare.home_starts.holds": "The old capitals' home systems: a random empire start, or one written for one empire, such as Deneb.",
+  "prepare.home_starts.holds_paint": "The home systems the old capitals had, such as Deneb.",
+  "prepare.home_starts.keep": "Empires start in these systems as they are now. An empire whose origin or empire design brings its own home system builds that instead.",
+  "prepare.home_starts.generic_start": "Each starting position gets one of the game's ordinary systems. An empire whose origin or empire design brings its own home system builds that instead.",
+  "prepare.home_starts.generic_start_paint": "Each starting position gets one of the game's random starting systems. An empire whose origin or empire design brings its own home system builds that instead.",
+  "prepare.sol.label": "Sol",
+  "prepare.sol.holds": "The Sol system, with Earth.",
+  "prepare.sol.choice_plain": "Normal system",
+  "prepare.sol.keep": "Sol stays, with Earth. Whichever empire starts there gets it. An empire that starts in Sol somewhere else builds a second Sol.",
+  "prepare.sol.plain": "Sol becomes a normal system. Empires that start in Sol build their own where they land.",
+  "prepare.sol.pre_ftl_earth": "Sol stays, with a pre-FTL humanity on Earth. No empire starts there, and the game adds no other Sol.",
+  "prepare.sol.une_seat": "Only the United Nations of Earth can start in Sol.",
+  "prepare.sol.game_decides": "Sol is rerolled like any other system. There is no Sol unless an empire brings its own.",
+  "prepare.home_neighbours.label": "Guaranteed habitable worlds",
+  "prepare.home_neighbours.holds": "The guaranteed habitable worlds next to each old capital.",
+  "prepare.home_neighbours.keep": {
+    "one": "This one stays next to the old capitals, with the planet class it has now.",
+    "other": "These {n} stay next to the old capitals, with the planet class they have now."
+  },
+  "prepare.home_neighbours.keep_unread": "These stay next to the old capitals, with the planet class they have now.",
+  "prepare.home_neighbours.plain": "These become normal systems. Starting positions get no guaranteed habitable worlds; the game adds none on a custom map.",
+  "prepare.home_neighbours.game_decides": "These are rerolled. Starting positions get no guaranteed habitable worlds; the game adds none on a custom map.",
+  "prepare.home_neighbours.keep_paint": {
+    "one": "This one stays next to the old capitals and takes the new empire's planet class.",
+    "other": "These {n} stay next to the old capitals and take the new empire's planet class."
+  },
+  "prepare.home_neighbours.keep_paint_unread": "These stay next to the old capitals and take the new empire's planet class.",
+  "prepare.home_neighbours.plain_paint": "These become normal systems. Paint a Galaxy adds guaranteed habitable worlds, determined by your in-game Guaranteed Habitable Worlds setting.",
+  "prepare.home_neighbours.game_decides_paint": "These are rerolled. Paint a Galaxy adds guaranteed habitable worlds, determined by your in-game Guaranteed Habitable Worlds setting.",
+  "prepare.origin_and_event.label": "Origin and event systems",
+  "prepare.origin_and_event.holds": "Systems an origin or an event brought with it, such as a Lost Colony's parent.",
+  "prepare.origin_and_event.keep": {
+    "one": "This one stays as it is. New empires' origins bring their own systems anyway.",
+    "other": "These {n} stay as they are. New empires' origins bring their own systems anyway."
+  },
+  "prepare.origin_and_event.keep_unread": "These stay as they are. New empires' origins bring their own systems anyway.",
+  "prepare.origin_and_event.plain": "These become normal systems. Lost Colony and Broken Shackles empires get no parent system, because the game only rolls it. Event systems such as the Sealed System still appear.",
+  "prepare.origin_and_event.game_decides": "These are rerolled. If the game rolls a Lost Colony parent, the Commonwealth of Man appears as an extra empire.",
+  "prepare.fallen_empires.label": "Fallen empires",
+  "prepare.fallen_empires.holds": "The systems a fallen empire left.",
+  "prepare.fallen_empires.holds_paint": "Where Paint a Galaxy spawns fallen empires.",
+  "prepare.fallen_empires.keep": {
+    "one": "Fallen empires spawn in this zone; how many is determined by your in-game Fallen Empires setting.",
+    "other": "Fallen empires spawn in these {n} zones; how many is determined by your in-game Fallen Empires setting."
+  },
+  "prepare.fallen_empires.keep_unread": "Fallen empires spawn in these zones; how many is determined by your in-game Fallen Empires setting.",
+  "prepare.fallen_empires.random_zones": "Up to six new zones, inside the galaxy with at most two on the rim. Your in-game Fallen Empires setting determines how many become fallen empires; the rest fill with normal systems. Reroll draws them again.",
+  "prepare.fallen_empires.none": "No fallen empires. The game adds none on a custom map.",
+  "prepare.marauder_clans.label": "Marauders",
+  "prepare.marauder_clans.holds": "Marauder clan homes.",
+  "prepare.marauder_clans.keep": {
+    "one": "This clan spawns where it is now, whatever your in-game Marauder Empires setting says.",
+    "other": "These {n} clans spawn where they are now, whatever your in-game Marauder Empires setting says."
+  },
+  "prepare.marauder_clans.keep_unread": "These clans spawn where they are now, whatever your in-game Marauder Empires setting says.",
+  "prepare.marauder_clans.plain": "These become normal systems. The in-game Marauder Empires setting only puts clans in rerolled systems, so with nothing rerolled there are no marauders.",
+  "prepare.marauder_clans.game_decides": "These are rerolled. Marauders spawn wherever the game puts them; how many is determined by your in-game Marauder Empires setting.",
+  "prepare.guardians.label": "Leviathans and guardians",
+  "prepare.guardians.holds": "Leviathan lairs and guardian systems.",
+  "prepare.guardians.keep": {
+    "one": "This one spawns where it is now.",
+    "other": "These {n} spawn where they are now."
+  },
+  "prepare.guardians.keep_unread": "These spawn where they are now.",
+  "prepare.guardians.plain": "These become normal systems. Leviathans may still spawn elsewhere; the game rolls them at random, and no galaxy setting controls them.",
+  "prepare.guardians.game_decides": "These are rerolled. Leviathans spawn wherever the game puts them, as in a random galaxy.",
+  "prepare.enclaves.label": "Enclaves",
+  "prepare.enclaves.holds": "Enclave stations: traders, curators, artisans, shroudwalkers, salvagers.",
+  "prepare.enclaves.keep": {
+    "one": "This one spawns where it is now.",
+    "other": "These {n} spawn where they are now."
+  },
+  "prepare.enclaves.keep_unread": "These spawn where they are now.",
+  "prepare.enclaves.plain": "These become normal systems. Enclaves may still spawn elsewhere; the game rolls them at random, and no galaxy setting controls them.",
+  "prepare.enclaves.game_decides": "These are rerolled. Enclaves spawn wherever the game puts them, as in a random galaxy.",
+  "prepare.primitives.label": "Pre-FTL civilizations",
+  "prepare.primitives.holds": "Systems with a pre-FTL civilization.",
+  "prepare.primitives.keep": {
+    "one": "This one gets a pre-FTL civilization, rolled fresh, whatever your in-game Pre-FTL Civilizations setting says.",
+    "other": "Each of these {n} gets a pre-FTL civilization, rolled fresh, whatever your in-game Pre-FTL Civilizations setting says."
+  },
+  "prepare.primitives.keep_unread": "Each of these gets a pre-FTL civilization, rolled fresh, whatever your in-game Pre-FTL Civilizations setting says.",
+  "prepare.primitives.plain": "These become normal systems with no pre-FTL civilization.",
+  "prepare.primitives.game_decides": "These are rerolled. Pre-FTL civilizations appear as determined by your in-game Pre-FTL Civilizations setting.",
+  "prepare.special_systems.label": "Unique systems",
+  "prepare.special_systems.holds": "One-of-a-kind systems: the L-Gate, caravaneers, precursor homes.",
+  "prepare.special_systems.keep": {
+    "one": "This one stays where it is, even if turned off in your in-game galaxy settings.",
+    "other": "These {n} stay where they are, even if turned off in your in-game galaxy settings."
+  },
+  "prepare.special_systems.keep_unread": "These stay where they are, even if turned off in your in-game galaxy settings.",
+  "prepare.special_systems.plain": "These become normal systems. The game rolls its own unique systems elsewhere, determined by your in-game galaxy settings.",
+  "prepare.special_systems.game_decides": "These are rerolled. Unique systems appear wherever the game puts them, determined by your in-game galaxy settings.",
+  "prepare.ordinary_systems.label": "Regular systems",
+  "prepare.ordinary_systems.holds": "Every other star, with the planets it has now.",
+  "prepare.ordinary_systems.keep": {
+    "one": "This one keeps the planets it has now.",
+    "other": "These {n} keep the planets they have now."
+  },
+  "prepare.ordinary_systems.keep_unread": "These keep the planets they have now.",
+  "prepare.ordinary_systems.game_decides": {
+    "one": "The game rolls new planets in it. Positions and hyperlanes stay.",
+    "other": "The game rolls new planets in all {n}. Positions and hyperlanes stay."
+  },
+  "prepare.ordinary_systems.game_decides_unread": "The game rolls new planets in all of them. Positions and hyperlanes stay.",
+  "prepare.wormhole_pairs.label": "Wormhole pairs",
+  "prepare.wormhole_pairs.holds": "The wormholes this map links.",
+  "prepare.wormhole_pairs.keep": {
+    "one": "This wormhole stays. The game still adds its own on top, five random pairs for every step of your in-game Wormhole Pairs setting.",
+    "other": "These {n} wormholes stay. The game still adds its own on top, five random pairs for every step of your in-game Wormhole Pairs setting."
+  },
+  "prepare.wormhole_pairs.keep_unread": "These wormholes stay. The game still adds its own on top, five random pairs for every step of your in-game Wormhole Pairs setting.",
+  "prepare.wormhole_pairs.none": "These wormholes go. The game still adds its own, five random pairs for every step of your in-game Wormhole Pairs setting.",
+  "prepare.system_names.label": "System names",
+  "prepare.system_names.holds": "The names the save gave its systems.",
+  "prepare.system_names.keep": "Systems keep their names.",
+  "prepare.system_names.game_names": "The game names every system, as in a random galaxy."
+}

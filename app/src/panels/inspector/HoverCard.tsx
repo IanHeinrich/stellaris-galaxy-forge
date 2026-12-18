@@ -12,13 +12,11 @@ import {
   pickerCardPlace,
   visibleSpan,
 } from "../../lib/details/picker";
+import { useT } from "../../store/languageStore";
 import { GameText } from "../GameText";
 import { scrollParents } from "../scrollParents";
 import "../panels.css";
 import "./inspector.css";
-
-export const NO_DESCRIPTION = "No description";
-export const NO_EFFECT = "No effect";
 
 /** What a card shows of a row. */
 export interface CardItem {
@@ -38,8 +36,9 @@ export interface CardItem {
 
 /** A row's first effects, and how many more the card lists. */
 export function EffectSummary({ effects }: { effects: readonly string[] }) {
+  const t = useT();
   const { shown, more } = effectSummary(effects);
-  if (shown === "") return <span className="muted">{NO_EFFECT}</span>;
+  if (shown === "") return <span className="muted">{t("inspector.card.no_effect")}</span>;
   return (
     <span>
       {shown}
@@ -53,6 +52,7 @@ export function EffectSummary({ effects }: { effects: readonly string[] }) {
  * description where it has a place for one.
  */
 function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
+  const t = useT();
   return (
     <>
       <span className="dp-card-name">
@@ -73,7 +73,7 @@ function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
       {item.description !== undefined && (
         <span className="dp-card-text">
           {item.description === null ? (
-            <span className="muted">{NO_DESCRIPTION}</span>
+            <span className="muted">{t("inspector.card.no_description")}</span>
           ) : (
             <GameText text={item.description} />
           )}

@@ -21,6 +21,7 @@ import {
 import { buttons, shown } from "../../test/elements";
 import type { RecentRow, Section } from "../../lib/openRows";
 import { IRONMAN_TITLE, RowLine, SectionRows } from "./OpenRows";
+import { t } from "../../lib/i18n";
 
 const noop = () => undefined;
 
@@ -51,7 +52,7 @@ describe("the latest save card", () => {
   it("marks an Ironman save as a save row does", () => {
     const campaign = campaignListing({ meta: saveMeta({ ironman: true }) });
     const html = renderToStaticMarkup(<RowLine row={latestRow({ campaign })} onForget={noop} />);
-    expect(html).toContain(`title="${IRONMAN_TITLE}"`);
+    expect(html).toContain(`title="${t(IRONMAN_TITLE)}"`);
     expect(shown(html)).toContain("Terran Federation ⚿");
   });
 });
@@ -101,9 +102,9 @@ describe("a row", () => {
         onForget={noop}
       />,
     );
-    expect(painted).toContain(`title="${SCENARIO_FOR_PAINT.line}">PaG<`);
+    expect(painted).toContain(`title="${t(SCENARIO_FOR_PAINT.line)}">PaG<`);
     const plain = renderToStaticMarkup(<RowLine row={scenarioRow()} onForget={noop} />);
-    expect(plain).toContain(`title="${SCENARIO_PLAIN.line}">Plain<`);
+    expect(plain).toContain(`title="${t(SCENARIO_PLAIN.line)}">Plain<`);
   });
 
   it("tags a recent scenario only when the listing or the mod's folder can tell", () => {

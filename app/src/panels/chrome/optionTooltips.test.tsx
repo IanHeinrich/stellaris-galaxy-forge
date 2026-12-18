@@ -22,6 +22,7 @@ import {
   fillChoiceHint,
   fillKindOf,
   SHAPE_OPTIONS,
+  symmetryHint,
 } from "../../lib/shapes/shapeCopy";
 import { SHAPE_KINDS, SHAPE_SPECS, specOf } from "../../lib/shapes/specs";
 import type {
@@ -43,6 +44,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
+import { t } from "../../lib/i18n";
 import { ToolOptions } from "./ToolOptions";
 
 /** The elements a player sets an option with. */
@@ -147,12 +149,14 @@ describe("the Shape tool's options", () => {
     const all = seen.join("");
     const hints = [
       ...SHAPE_KINDS.flatMap((k) => [
-        SHAPE_SPECS[k].hint,
-        ...SHAPE_SPECS[k].fields.map((f) => f.hint),
+        t(SHAPE_SPECS[k].hint),
+        ...SHAPE_SPECS[k].fields.map((f) => t(f.hint)),
       ]),
       ...FILL_CHOICES.map(fillChoiceHint),
-      ...EXTRA_KEYS.map((k) => EXTRA_ROWS[k].hint),
-      ...Object.values(SHAPE_OPTIONS).map((o) => o.hint),
+      ...EXTRA_KEYS.map((k) => t(EXTRA_ROWS[k].hint)),
+      ...Object.entries(SHAPE_OPTIONS).map(([k, o]) =>
+        k === "symmetry" ? symmetryHint() : t(o.hint),
+      ),
     ];
     for (const hint of hints) {
       expect(hint).not.toBe("");
@@ -180,9 +184,9 @@ describe("the brush options", () => {
     for (const html of seen) expect(untitled(html)).toEqual([]);
     const all = seen.join("");
     for (const hint of [
-      ...Object.values(TOOL_OPTIONS).map((o) => o.hint),
-      ...Object.values(HEIGHT_MODE_ROWS).map((r) => r.title),
-      ...Object.values(RIPPLE_PRESET_ROWS).map((r) => r.title),
+      ...Object.values(TOOL_OPTIONS).map((o) => t(o.hint)),
+      ...Object.values(HEIGHT_MODE_ROWS).map((r) => t(r.title)),
+      ...Object.values(RIPPLE_PRESET_ROWS).map((r) => t(r.title)),
     ]) {
       expect(hint).not.toBe("");
       expect(all).toContain(`title="${hint}"`);

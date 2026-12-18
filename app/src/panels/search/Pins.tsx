@@ -1,11 +1,12 @@
 import type { MouseEvent, ReactNode } from "react";
-import { counted } from "../../lib/text";
+import type { MessageKey } from "../../lib/i18n";
 import { toCss } from "../../lib/visual/color";
 import { pinnedEntry, shownLabel, unpinLabel, type WatchEntry } from "../../lib/watchlist";
+import { useT } from "../../store/languageStore";
 import { useWatchlistStore } from "../../store/watchlistStore";
 import { PinGlyph } from "./icons";
 
-export const PINNED_GROUP = "Pinned · ringed on the map";
+export const PINNED_GROUP: MessageKey = "browser.pins.group";
 
 /** Keeps the press from taking focus from the field, or reaching the row it sits on. */
 function keepFocus(e: MouseEvent) {
@@ -57,6 +58,7 @@ export function PinnedRows({
   onHover(index: number): void;
   onRun(entry: WatchEntry): void;
 }) {
+  const t = useT();
   const entries = useWatchlistStore((s) => s.entries);
   const results = useWatchlistStore((s) => s.results);
   const toggleShown = useWatchlistStore((s) => s.toggleShown);
@@ -70,7 +72,7 @@ export function PinnedRows({
         if (!entry.shown) classes.push("off");
         return (
           <li key={entry.query}>
-            {i === 0 && <div className="palette-group">{PINNED_GROUP}</div>}
+            {i === 0 && <div className="palette-group">{t(PINNED_GROUP)}</div>}
             <div
               role="option"
               aria-selected={i === active}
@@ -84,7 +86,7 @@ export function PinnedRows({
               <Dot colour={entry.colour} />
               <span className="palette-name">{entry.query}</span>
               <span className="palette-sub">
-                {found === undefined ? "" : counted(found.length, "system")}
+                {found === undefined ? "" : t("counts.system", { n: found.length })}
               </span>
               <RowButton
                 label={shownLabel(entry)}
@@ -104,24 +106,22 @@ export function PinnedRows({
   );
 }
 
-const PIN_TITLE = "Pin this search: its systems stay ringed on every save";
-const UNPIN_TITLE = "Unpin this search";
-
 /** The button inside the field that pins what it holds, or unpins it. */
 export function PinToggle({ text }: { text: string }) {
+  const t = useT();
   const entry = useWatchlistStore((s) => pinnedEntry(s.entries, text));
   const togglePin = useWatchlistStore((s) => s.togglePin);
   return (
     <button
       type="button"
       className={entry === undefined ? "pin-toggle" : "pin-toggle on"}
-      title={entry === undefined ? PIN_TITLE : UNPIN_TITLE}
+      title={t(entry === undefined ? "browser.pins.pin_title" : "browser.pins.unpin_title")}
       tabIndex={-1}
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => togglePin(text)}
     >
       {entry === undefined ? <PinGlyph /> : <Dot colour={entry.colour} />}
-      {entry === undefined ? "Pin" : "Pinned"}
+      {t(entry === undefined ? "browser.pins.pin" : "browser.pins.pinned")}
     </button>
   );
 }

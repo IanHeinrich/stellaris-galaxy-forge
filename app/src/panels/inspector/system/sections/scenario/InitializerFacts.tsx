@@ -17,6 +17,7 @@ import {
   usageWeight,
   usageWords,
 } from "../../../../../lib/details/spawnFacts";
+import { useT } from "../../../../../store/languageStore";
 import { ScriptSnippet, type SnippetSource } from "../../../../ScriptSnippet";
 import { Group, Properties, PropertyRow } from "../../../parts";
 import { HintedRow, SetByRows, Why } from "../../../states";
@@ -24,18 +25,23 @@ import { OtherLinesGroup, ScriptGroup } from "../../../ScriptGroup";
 
 /** `usage_odds` as written: a number, a value Galaxy Forge can't read, or where conditions change it. */
 function HowOftenRow({ odds }: { odds: UsageOdds }) {
+  const t = useT();
   switch (odds.kind) {
     case "number":
-      return <PropertyRow label="How often">{usageWeight(odds.value)}</PropertyRow>;
+      return (
+        <PropertyRow label={t("system.initializer_facts.how_often")}>
+          {usageWeight(odds.value)}
+        </PropertyRow>
+      );
     case "unknown":
       return (
-        <PropertyRow label="How often" mono>
+        <PropertyRow label={t("system.initializer_facts.how_often")} mono>
           {odds.written}
         </PropertyRow>
       );
     case "script":
       return (
-        <HintedRow label="How often" hint={usageOddsHint(odds.base)}>
+        <HintedRow label={t("system.initializer_facts.how_often")} hint={usageOddsHint(odds.base)}>
           {usageOddsText(odds.base)}
         </HintedRow>
       );
@@ -46,6 +52,7 @@ function HowOftenRow({ odds }: { odds: UsageOdds }) {
 
 /** What only a random galaxy reads: how often it adds this system and the systems it links to it. */
 function RandomSettings({ spawn, source }: { spawn: SystemSpawn; source?: SnippetSource }) {
+  const t = useT();
   const odds = spawn.usage_odds;
   const chances =
     spawn.spawn_chance !== null || spawn.scaled_spawn_chance !== null || spawn.neighbors.length > 0;
@@ -54,7 +61,7 @@ function RandomSettings({ spawn, source }: { spawn: SystemSpawn; source?: Snippe
       {(spawn.usage !== null || odds !== null) && (
         <Properties>
           {spawn.usage !== null && (
-            <PropertyRow label="Used as">
+            <PropertyRow label={t("system.initializer_facts.used_as")}>
               <span title={spawn.usage}>{usageWords(spawn.usage)}</span>
             </PropertyRow>
           )}
@@ -65,18 +72,24 @@ function RandomSettings({ spawn, source }: { spawn: SystemSpawn; source?: Snippe
       {chances && (
         <Properties>
           {spawn.spawn_chance !== null && (
-            <HintedRow label="Spawn chance" hint={SPAWN_CHANCE_HINT}>
+            <HintedRow
+              label={t("system.initializer_facts.spawn_chance")}
+              hint={t(SPAWN_CHANCE_HINT)}
+            >
               {spawn.spawn_chance}
             </HintedRow>
           )}
           {spawn.scaled_spawn_chance !== null && (
-            <HintedRow label="Scaled chance" hint={SCALED_CHANCE_HINT}>
+            <HintedRow
+              label={t("system.initializer_facts.scaled_chance")}
+              hint={t(SCALED_CHANCE_HINT)}
+            >
               {spawn.scaled_spawn_chance}
             </HintedRow>
           )}
           {spawn.neighbors.length > 0 && (
             <>
-              <HintedRow label="Neighbours" hint={NEIGHBOURS_WHY}>
+              <HintedRow label={t("system.initializer_facts.neighbours")} hint={t(NEIGHBOURS_WHY)}>
                 {spawn.neighbors.length}
               </HintedRow>
               <Why mono>
@@ -98,20 +111,24 @@ function RandomSettings({ spawn, source }: { spawn: SystemSpawn; source?: Snippe
  * script or an `@variable` sets. They go inside the section's one `Properties` grid.
  */
 export function StatedRows({ spawn }: { spawn: SystemSpawn }) {
+  const t = useT();
   return (
     <>
       {spawn.max_instances !== null && (
-        <HintedRow label="Per galaxy" hint={perGalaxyHint(spawn.max_instances)}>
+        <HintedRow
+          label={t("system.initializer_facts.per_galaxy")}
+          hint={perGalaxyHint(spawn.max_instances)}
+        >
           {perGalaxyText(spawn.max_instances)}
         </HintedRow>
       )}
       {spawn.primitive_system && (
-        <HintedRow label="Pre-FTL" hint={PRIMITIVE_HINT}>
-          Yes
+        <HintedRow label={t("system.initializer_facts.pre_ftl")} hint={t(PRIMITIVE_HINT)}>
+          {t("system.initializer_facts.yes")}
         </HintedRow>
       )}
       {spawn.namelist !== null && (
-        <PropertyRow label="Name list" mono>
+        <PropertyRow label={t("system.initializer_facts.name_list")} mono>
           {spawn.namelist}
         </PropertyRow>
       )}
@@ -126,6 +143,7 @@ export function StatedRows({ spawn }: { spawn: SystemSpawn }) {
  * `file` is the initializer's file, which each snippet names.
  */
 export function StatedGroups({ spawn, file }: { spawn: SystemSpawn; file: string | null }) {
+  const t = useT();
   const source = file === null ? undefined : { file };
   return (
     <>
@@ -133,9 +151,9 @@ export function StatedGroups({ spawn, file }: { spawn: SystemSpawn; file: string
       {hasRandomOnly(spawn) && (
         <Group
           id="system.initializer.random"
-          title={RANDOM_SETTINGS_TITLE}
-          hint={RANDOM_SETTINGS_HINT}
-          tail={RANDOM_SETTINGS_TAIL}
+          title={t(RANDOM_SETTINGS_TITLE)}
+          hint={t(RANDOM_SETTINGS_HINT)}
+          tail={t(RANDOM_SETTINGS_TAIL)}
           folded
         >
           <RandomSettings spawn={spawn} source={source} />

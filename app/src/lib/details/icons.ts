@@ -1,5 +1,6 @@
 /** The texture keys, frames and tints the details bar and the map's badges draw with. */
 import type { BypassView } from "../../generated/BypassView";
+import { t } from "../i18n";
 
 /** Frames of `GFX_fleet_presence_icons`: the bright yellow, blue and red upright chevrons. */
 export const FLEET_ICON_KEY = "sprite:GFX_fleet_presence_icons#10";
@@ -85,12 +86,14 @@ export interface Icon {
   frame: IconFrame;
 }
 
-export const PRE_FTL_ICON: Icon = {
-  keys: [PRE_FTL_ICON_KEY],
-  glyph: "☗",
-  label: "Pre-FTL civilisation",
-  frame: "poi",
-};
+export function preFtlIcon(): Icon {
+  return {
+    keys: [PRE_FTL_ICON_KEY],
+    glyph: "☗",
+    label: t("details.icons.pre_ftl"),
+    frame: "poi",
+  };
+}
 
 /** Bypass kind → what `common/bypass` says about it. */
 export type BypassKinds = ReadonlyMap<string, BypassView>;

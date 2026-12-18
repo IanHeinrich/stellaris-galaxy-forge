@@ -11,6 +11,7 @@ import {
 import { TOOL_OPTIONS } from "../../../lib/toolCopy";
 import { useWormholePairAction } from "../../../store/bypassSelectors";
 import { useEditorStore } from "../../../store/editorStore";
+import { useT } from "../../../store/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { CountedButton, WormholePairButton } from "../../BulkActions";
 import {
@@ -33,28 +34,29 @@ export function LanesSection() {
   const isolateSelected = useEditorStore((s) => s.isolateSelected);
   const resetSelectedLaneLengths = useEditorStore((s) => s.resetSelectedLaneLengths);
   const lanes = useBulkLanes();
+  const t = useT();
   return (
-    <Section id="selection.lanes" title="Hyperlanes">
+    <Section id="selection.lanes" title={t("selection.lanes.title")}>
       <AddLanesBlock />
-      <EditBlock title="Remove lanes">
+      <EditBlock title={t("selection.lanes.remove")}>
         <CountedButton
           className="edit-wide"
-          label={CUT_BETWEEN}
+          label={t(CUT_BETWEEN)}
           count={lanes.linked}
           run={cutLanesBetweenSelected}
         />
         <CountedButton
           className="edit-wide"
-          label={ISOLATE_THEM}
+          label={t(ISOLATE_THEM)}
           count={lanes.laned}
           run={isolateSelected}
         />
       </EditBlock>
       {lanes.stale !== null && (
-        <EditBlock title="Lengths">
+        <EditBlock title={t("selection.lanes.lengths")}>
           <CountedButton
             className="edit-wide"
-            label={RESET_LENGTHS}
+            label={t(RESET_LENGTHS)}
             count={lanes.stale}
             run={resetSelectedLaneLengths}
           />
@@ -71,6 +73,7 @@ export function LanesSection() {
  * it out. The lanes it would add show on the map while the block is pointed at or focused.
  */
 function AddLanesBlock() {
+  const t = useT();
   const laneIslands = useMapChromeStore((s) => s.laneIslands);
   const setLaneIslands = useMapChromeStore((s) => s.setLaneIslands);
   const { everyPairRefusal } = useBulkLanes();
@@ -91,9 +94,9 @@ function AddLanesBlock() {
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
     >
-      <EditBlock title="Add lanes">
-        <EditRow label="Link">
-          <span className="segmented" role="group" aria-label="Link">
+      <EditBlock title={t("selection.lanes.add")}>
+        <EditRow label={t("selection.lanes.link")}>
+          <span className="segmented" role="group" aria-label={t("selection.lanes.link")}>
             {LINK_CHOICES.map(({ choice, label }) => {
               const refusal = choice === "every" ? everyPairRefusal : null;
               return (
@@ -105,7 +108,7 @@ function AddLanesBlock() {
                   title={refusal ?? undefined}
                   onClick={() => setPicked(choice)}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               );
             })}
@@ -113,16 +116,16 @@ function AddLanesBlock() {
         </EditRow>
         {link === "nearby" && (
           <>
-            <EditRow label="Density">
+            <EditRow label={t("selection.lanes.density")}>
               <span className="lane-density">
-                <span className="muted">sparse</span>
-                <LaneDensitySlider label="Lane density" />
-                <span className="muted">dense</span>
+                <span className="muted">{t("selection.lanes.sparse")}</span>
+                <LaneDensitySlider label={t("selection.lanes.lane_density")} />
+                <span className="muted">{t("selection.lanes.dense")}</span>
               </span>
             </EditRow>
             <ToggleField
-              label={LIKE_THE_GAME}
-              title={TOOL_OPTIONS.laneIslands.hint}
+              label={t(LIKE_THE_GAME)}
+              title={t(TOOL_OPTIONS.laneIslands.hint)}
               checked={laneIslands}
               onChange={setLaneIslands}
             />
@@ -147,9 +150,10 @@ function AddLanesBlock() {
 
 /** Two selected systems the document can pair by wormhole, or parts again. */
 function WormholeBlock({ a, b }: { a: number; b: number }) {
+  const t = useT();
   if (useWormholePairAction(a, b) === null) return null;
   return (
-    <EditBlock title="Wormholes">
+    <EditBlock title={t("selection.lanes.wormholes")}>
       <WormholePairButton className="edit-wide" a={a} b={b} />
     </EditBlock>
   );

@@ -13,30 +13,29 @@ import {
   type MegastructureSpot,
   type MegastructureStage,
 } from "./megastructurePicks";
+import { t, type MessageKey } from "./i18n";
 import { orbitText, placementAt } from "./planetMove";
 import { RING_WRITTEN } from "./ringWorldAdd";
-import { capitalised, needsGameData } from "./text";
+import { capitalised } from "./text";
 
-export const ADD_MEGASTRUCTURE_HERE_LABEL = "Add megastructure here…";
-export const ADD_MEGASTRUCTURE_LABEL = "Add megastructure…";
-export const MEGASTRUCTURES_NEED_GAME_DATA = needsGameData("add a megastructure");
-export const NO_MEGASTRUCTURE_FITS = "No megastructure can go here.";
+export const ADD_MEGASTRUCTURE_HERE_LABEL: MessageKey = "megastructures.add_here";
+export const ADD_MEGASTRUCTURE_LABEL: MessageKey = "megastructures.add";
+export const MEGASTRUCTURES_NEED_GAME_DATA: MessageKey = "megastructures.needs_game_data";
+export const NO_MEGASTRUCTURE_FITS: MessageKey = "megastructures.no_fits";
 
 /** Why a scenario places nothing on a planet or moon the game rolls. */
-export const ROLLED_BODY_REFUSAL =
-  "The game rolls this planet when it makes the galaxy, so the scenario can't place anything on it.";
+export const ROLLED_BODY_REFUSAL: MessageKey = "megastructures.rolled_body_refusal";
 /** Why a scenario places nothing on any other body. */
-export const MAIN_STAR_ONLY = "Only the system's main star takes a ruin in a scenario.";
+export const MAIN_STAR_ONLY: MessageKey = "megastructures.main_star_only";
 /** What the dialog says while it asks the save what goes at the spot. */
-export const READING_FITS = "Checking what can go here…";
+export const READING_FITS: MessageKey = "megastructures.reading_fits";
 
 /** Why Add wrote nothing: the dialog hadn't read where the megastructure stands. */
-export const NOT_PLACED =
-  "Galaxy Forge hadn't finished checking what can go here, so nothing was added. Open the dialog again.";
+export const NOT_PLACED: MessageKey = "megastructures.not_placed";
 
 /** What the dialog says when it can't learn what goes at the spot. */
 export function fitsUnread(why: string): string {
-  return `Couldn't check what can go here: ${why}`;
+  return t("megastructures.fits_unread", { why });
 }
 
 /** Why the save refuses a stage, as a sentence: the core's reason, capitalised and stopped. */
@@ -46,54 +45,49 @@ export function refusalSentence(reason: string): string {
 }
 
 /** What the dialog says before Add. */
-export const WRITTEN_FINISHED =
-  "The megastructure is added already built, at the stage you picked.";
+export const WRITTEN_FINISHED: MessageKey = "megastructures.written_finished";
 /**
  * What the dialog says before Add of a type whose finished stage is a habitat, in a system an
  * empire owns when `owned`.
  */
 export function writtenAsHabitat(owned: boolean): string {
-  const skin = owned
-    ? "It has the habitat skin of the empire that owns the system."
-    : "No one owns the system, so it has the default habitat skin.";
-  return `The habitat is added already built, as a planet with no colony. ${skin}`;
+  return t(
+    owned ? "megastructures.habitat_written_owned" : "megastructures.habitat_written_unowned",
+  );
 }
 /** What the dialog says of a habitat's owner. */
-export const HABITAT_OWNER_NOTE = "A habitat is added with no owner.";
+export const HABITAT_OWNER_NOTE: MessageKey = "megastructures.habitat_owner_note";
 /** What the dialog says of the owner of the major orbital that comes with a habitat. */
-export const HABITAT_ORBITAL_OWNER_NOTE =
-  "Its major orbital goes to the empire that owns the system.";
+export const HABITAT_ORBITAL_OWNER_NOTE: MessageKey = "megastructures.habitat_orbital_owner_note";
 /** Why a habitat comes with no major orbital. */
-export const HABITAT_ORBITAL_HOST_TAKEN =
-  "The planet or star it orbits already has an orbital, so no major orbital is added.";
+export const HABITAT_ORBITAL_HOST_TAKEN: MessageKey = "megastructures.habitat_orbital_host_taken";
 /**
  * What the dialog says of the major orbital that comes with a habitat, in a system an empire
  * owns when `owned`, and `hostTaken` when the habitat's host has an orbital already.
  */
 export function habitatOrbitalNote(owned: boolean, hostTaken: boolean): string {
-  if (hostTaken) return HABITAT_ORBITAL_HOST_TAKEN;
-  const owner = owned ? "owned by the empire that owns the system" : "with no owner";
-  return `A major orbital is added at the planet or star it orbits, ${owner}.`;
+  if (hostTaken) return t(HABITAT_ORBITAL_HOST_TAKEN);
+  return t(owned ? "megastructures.orbital_added_owned" : "megastructures.orbital_added_unowned");
 }
 
 /** What the dialog calls a ring world, its tile that adds the whole ring, and the list's summary of it. */
-export const RING_WORLD_LABEL = "Ring World";
-export const RING_STAGE = "Ring";
-export const RING_WORLD_SUMMARY = "Site or whole ring";
+export const RING_WORLD_LABEL: MessageKey = "megastructures.ring_world";
+export const RING_STAGE: MessageKey = "megastructures.ring_stage";
+export const RING_WORLD_SUMMARY: MessageKey = "megastructures.ring_world_summary";
 
-export const BASE_GAME = "Base game";
-export const UNNAMED_TYPES = "Unnamed megastructures";
+export const BASE_GAME: MessageKey = "megastructures.base_game";
+export const UNNAMED_TYPES: MessageKey = "megastructures.unnamed_types";
 
 /**
  * The heading the list shows `entry` under: its mod's name, `Base game`, or
  * `Unnamed megastructures` for one the game names nothing of, which the list shows last.
  */
 export function entryHeading(entry: MegastructureEntry): string {
-  return entry.unnamed ? UNNAMED_TYPES : (entry.section ?? BASE_GAME);
+  return entry.unnamed ? t(UNNAMED_TYPES) : (entry.section ?? t(BASE_GAME));
 }
 
 /** What a stage's short name falls back to for the last stage of a chain. */
-export const FINISHED = "Finished";
+export const FINISHED: MessageKey = "megastructures.finished";
 
 /** Whether `stage` is told by its place in a build chain of more than one stage. */
 const numbered = (stage: MegastructureStage, chain: MegastructureChain) =>
@@ -101,7 +95,13 @@ const numbered = (stage: MegastructureStage, chain: MegastructureChain) =>
 
 /** `Stage 3 of 4: Maturity`; null for a chain of one, a ruins row or a variant's row. */
 export function stageLine(stage: MegastructureStage, chain: MegastructureChain): string | null {
-  return numbered(stage, chain) ? `Stage ${stage.index} of ${stage.count}: ${stage.short}` : null;
+  return numbered(stage, chain)
+    ? t("megastructures.stage_line", {
+        index: stage.index,
+        count: stage.count,
+        short: stage.short,
+      })
+    : null;
 }
 
 /**
@@ -109,15 +109,15 @@ export function stageLine(stage: MegastructureStage, chain: MegastructureChain):
  * one; `Add <name>` for a chain of one, a ruins row or a variant's row.
  */
 export function addLabel(stage: MegastructureStage, chain: MegastructureChain): string {
-  if (!numbered(stage, chain)) return `Add ${stage.label}`;
-  const name = stage.short.startsWith(FINISHED) ? stage.label : stage.short;
-  return `Add ${name}, stage ${stage.index} of ${stage.count}`;
+  if (!numbered(stage, chain)) return t("megastructures.add_label", { name: stage.label });
+  const name = stage.finishedShort === true ? stage.label : stage.short;
+  return t("megastructures.add_stage_label", { name, index: stage.index, count: stage.count });
 }
 
 /** What the dialog says of the owner a new megastructure gets. */
-export const OWNER_NOTE = "It goes to the empire that owns the system.";
-export const NO_OWNER = "No owner";
-export const NO_OWNER_NOTE = "No one owns the system, so the megastructure has no owner.";
+export const OWNER_NOTE: MessageKey = "megastructures.owner_note";
+export const NO_OWNER: MessageKey = "megastructures.no_owner";
+export const NO_OWNER_NOTE: MessageKey = "megastructures.no_owner_note";
 
 /**
  * The dialog's Owner line: who the megastructure goes to, `ownerName` naming the empire that owns
@@ -130,11 +130,17 @@ export function ownerLine(
   orbitHosted: boolean,
 ): { name: string; note: string } {
   if (habitat) {
-    const orbital = orbitHosted && owner !== null ? ` ${HABITAT_ORBITAL_OWNER_NOTE}` : "";
-    return { name: NO_OWNER, note: `${HABITAT_OWNER_NOTE}${orbital}` };
+    const note =
+      orbitHosted && owner !== null
+        ? t("megastructures.habitat_owner_orbital_note")
+        : t(HABITAT_OWNER_NOTE);
+    return { name: t(NO_OWNER), note };
   }
-  if (owner === null) return { name: NO_OWNER, note: NO_OWNER_NOTE };
-  return { name: ownerName ?? `Empire #${owner}`, note: OWNER_NOTE };
+  if (owner === null) return { name: t(NO_OWNER), note: t(NO_OWNER_NOTE) };
+  return {
+    name: ownerName ?? t("megastructures.empire_fallback", { id: String(owner) }),
+    note: t(OWNER_NOTE),
+  };
 }
 
 /** What the type being added is, as the dialog's closing line tells it. */
@@ -160,19 +166,19 @@ export function footerLine(
   planetNote: string,
 ): string {
   const written = kind.ring
-    ? RING_WRITTEN
+    ? t(RING_WRITTEN)
     : kind.habitat
       ? writtenAsHabitat(owned)
       : kind.oneStage
         ? ""
-        : WRITTEN_FINISHED;
+        : t(WRITTEN_FINISHED);
   const orbital = kind.habitat && kind.orbital ? ` ${habitatOrbitalNote(owned, !orbitHosted)}` : "";
   return `${written}${orbital}${kind.ring ? "" : planetNote}`.trim();
 }
 
 /** What the dialog says of a type it has no model for. */
-export const NO_MODEL = "No model yet";
-export const NO_MODEL_NOTE = "Galaxy Forge can't show this megastructure's model yet.";
+export const NO_MODEL: MessageKey = "megastructures.no_model";
+export const NO_MODEL_NOTE: MessageKey = "megastructures.no_model_note";
 
 /**
  * The notice after an add that left out effects of its construction: `unsure` the editor could not
@@ -180,31 +186,19 @@ export const NO_MODEL_NOTE = "Galaxy Forge can't show this megastructure's model
  */
 export function leftOutNotice(name: string, unsure: number, unwritten: number): string | null {
   if (unsure === 0 && unwritten === 0) return null;
-  const parts = [`Added the ${name}.`];
-  if (unsure === 1) {
-    parts.push(
-      "Galaxy Forge couldn't tell whether 1 effect of building it applies here, so it left that out.",
-    );
-  } else if (unsure > 1) {
-    parts.push(
-      `Galaxy Forge couldn't tell whether ${unsure} effects of building it apply here, so it left them out.`,
-    );
-  }
-  if (unwritten === 1) {
-    parts.push("Galaxy Forge can't add 1 effect of building it yet, so it left that out.");
-  } else if (unwritten > 1) {
-    parts.push(
-      `Galaxy Forge can't add ${unwritten} effects of building it yet, so it left them out.`,
-    );
-  }
+  const parts = [t("megastructures.left_out_added", { name })];
+  if (unsure > 0) parts.push(t("megastructures.left_out_unsure", { n: unsure }));
+  if (unwritten > 0) parts.push(t("megastructures.left_out_unwritten", { n: unwritten }));
   return parts.join(" ");
 }
 
 /** The dialog's Where line: around the body, or where in the system the row stands. */
 export function whereText(spot: MegastructureSpot, bodyName: string | undefined): string {
-  if (spot.kind === "body") return `Around ${bodyName ?? `#${spot.body}`}`;
+  if (spot.kind === "body") {
+    return t("megastructures.where_around", { body: bodyName ?? `#${spot.body}` });
+  }
   const at = placementAt(spot.x, spot.y);
-  return `At ${orbitText(at)}`;
+  return t("megastructures.where_at", { orbit: orbitText(at) });
 }
 
 /** One type a megastructure may change to, as its Type field lists it. */
@@ -237,7 +231,10 @@ export function typeChoices(
           const line = stageLine(stage, chain);
           return {
             key: stage.key,
-            label: line === null ? stage.label : `${entry.label} — ${line}`,
+            label:
+              line === null
+                ? stage.label
+                : t("megastructures.type_choice", { entry: entry.label, stage: line }),
           };
         }),
     ),

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Op } from "../../../generated/Op";
+import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import { ENTER, ESCAPE } from "../../keys";
 import {
   CLEAR_KEY_TITLE,
@@ -26,12 +28,13 @@ function NumberCell({
   onCommit,
 }: {
   label: string;
-  title: string;
+  title: MessageKey;
   value: number | null;
   decimals: boolean;
   /** Null once the cell was cleared. */
   onCommit: (value: number | null) => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = value === null ? "" : String(value);
   const commit = () => {
@@ -53,7 +56,7 @@ function NumberCell({
       aria-label={label}
       placeholder="–"
       value={draft ?? shown}
-      title={title}
+      title={t(title)}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
@@ -66,8 +69,12 @@ function NumberCell({
 
 /** Text the grid cannot read as a number, left to the raw list below. */
 function RawCell({ text, wide }: { text: string; wide?: boolean }) {
+  const t = useT();
   return (
-    <span className={`ins-setup-cell raw mono muted${wide ? " wide" : ""}`} title={RAW_CELL_TITLE}>
+    <span
+      className={`ins-setup-cell raw mono muted${wide ? " wide" : ""}`}
+      title={t(RAW_CELL_TITLE)}
+    >
       {text}
     </span>
   );
@@ -125,7 +132,7 @@ function BoundCell({
 }) {
   return (
     <NumberCell
-      label={`${label} ${which}`}
+      label={label}
       title={CLEAR_RANGE_TITLE}
       value={range.kind === "bounds" ? range[which] : null}
       decimals={decimals}
@@ -142,6 +149,7 @@ function BoundCell({
 
 /** The min and max cells of a row: its range key's two bounds, or its scalar max alone. */
 export function BoundCells({ view, applyOp }: { view: SetupView; applyOp: (op: Op) => void }) {
+  const t = useT();
   const { row, range } = view;
   const decimals = row.decimals ?? false;
   if (row.range === undefined || range === null) {
@@ -149,7 +157,7 @@ export function BoundCells({ view, applyOp }: { view: SetupView; applyOp: (op: O
       <>
         <span />
         <ScalarCell
-          label={`${row.label} max`}
+          label={t("galaxy.setup.max_label", { label: t(row.label) })}
           keyName={row.max}
           reading={view.max}
           decimals={decimals}
@@ -162,7 +170,9 @@ export function BoundCells({ view, applyOp }: { view: SetupView; applyOp: (op: O
   const key = row.range;
   const cell = (which: "min" | "max") => (
     <BoundCell
-      label={row.label}
+      label={t(which === "min" ? "galaxy.setup.min_label" : "galaxy.setup.max_label", {
+        label: t(row.label),
+      })}
       keyName={key}
       range={range}
       which={which}

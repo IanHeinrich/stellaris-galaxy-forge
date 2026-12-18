@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../../lib/i18n";
 import { MEGASTRUCTURE_REFUSALS } from "../../lib/details/megastructureMoves";
 import { DRAG_HINTS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import { polar, polarAbout } from "../../lib/details/orbits";
@@ -34,7 +35,7 @@ describe("a handle dragged in the system scene", () => {
     const step = lastStep(intent);
     expect(step?.intent).toEqual({ kind: "setBeltRadius", system: ORBITS, index: 0, radius: 135 });
     expect(step?.readout.text).toBe("Belt · rocky · r 120 → 135");
-    expect(step?.hint).toBe(DRAG_HINTS.belt);
+    expect(step?.hint).toBe(t(DRAG_HINTS.belt));
     model.handle(on("move", [0, -121]), intent);
     expect(lastStep(intent)?.intent).toMatchObject({ radius: 124 });
     expect(named(intent.calls, "openBody")).toEqual([]);
@@ -77,7 +78,7 @@ describe("a wormhole dragged in the system scene", () => {
     const moved = { kind: "moveWormhole", system: ORBITS, wormhole: WORMHOLE, radius: 72 };
     expect(lastStep(intent)?.intent).toEqual({ ...moved, angle: 16 });
     expect(lastStep(intent)?.readout.text).toBe("r 100 → 72 · 16°");
-    expect(lastStep(intent)?.hint).toBe(DRAG_HINTS.wormhole);
+    expect(lastStep(intent)?.hint).toBe(t(DRAG_HINTS.wormhole));
     model.handle(on("move", [69.6, 20.2], { shift: true }), intent);
     model.handle(on("up", [69.6, 20.2], { shift: true }), intent);
     expect(named(intent.calls, "commit")).toEqual([["commit", { ...moved, angle: 15 }]]);
@@ -166,7 +167,7 @@ describe("a megastructure dragged in the system scene", () => {
     const step = lastStep(intent);
     expect(step?.intent).toMatchObject({ megastructure: GATEWAY, at: { place: "free" } });
     expect(step?.readout.text).toBe("r 250 → 300 · 90°");
-    expect(step?.hint).toBe(DRAG_HINTS.megastructure);
+    expect(step?.hint).toBe(t(DRAG_HINTS.megastructure));
     model.handle(on("move", [0, 211.3]), intent);
     expect(lastStep(intent)?.readout.text).toBe("r 250 → 211 · 90°");
     model.handle(on("up", [0, 211.3]), intent);
@@ -232,7 +233,7 @@ describe("a megastructure dragged in the system scene", () => {
     model.handle(on("move", pointOf(frame, BESIDE)), intent);
     expect(lastStep(intent)?.marks.targets).toEqual([]);
     const sphere = frame.structures.find((s) => s.id === SPHERE)!.name;
-    expect(lastStep(intent)?.refused).toBe(MEGASTRUCTURE_REFUSALS.starOnly(sphere));
+    expect(lastStep(intent)?.refused).toBe(t(MEGASTRUCTURE_REFUSALS.starOnly, { name: sphere }));
   });
 
   it("says why the star refuses a type the game never builds on a star", () => {
@@ -240,7 +241,7 @@ describe("a megastructure dragged in the system scene", () => {
     const { model, intent } = press(FURNACE, pointOf(frame, FURNACE_MOON), frame);
     model.handle(on("move", pointOf(frame, STAR)), intent);
     const name = frame.structures.find((s) => s.id === FURNACE)!.name;
-    const why = MEGASTRUCTURE_REFUSALS.planetOnly(name);
+    const why = t(MEGASTRUCTURE_REFUSALS.planetOnly, { name });
     expect(lastStep(intent)?.readout).toEqual({ text: why, tone: "warn" });
     expect(lastStep(intent)?.marks).toMatchObject({ tone: "refused", other: STAR });
     expect(lastStep(intent)?.marks.targets).not.toContain(STAR);
@@ -338,7 +339,7 @@ describe("a megastructure dragged in the system scene", () => {
     const angle = Math.round(about.angle) % 360;
     const to = polar(home.x, home.y, radius, angle);
     expect(drawnAt(intent, NEXUS)).toEqual({ x: to.x, y: to.y });
-    expect(lastStep(intent)?.hint).toBe(DRAG_HINTS.floating);
+    expect(lastStep(intent)?.hint).toBe(t(DRAG_HINTS.floating));
     expect(lastStep(intent)?.readout.text).toBe(
       `r 0 → ${radius} · ${angle}° about ${frame.bodyById.get(LONE)!.name}`,
     );
@@ -394,7 +395,7 @@ describe("a megastructure dragged in the system scene", () => {
     expect(about.radius).toBeCloseTo(moved.radius as number, 6);
     expect(about.angle).toBeCloseTo(moved.angle as number, 6);
     expect(moved.angle).toBe(30);
-    expect(step.hint).toBe(DRAG_HINTS.floating);
+    expect(step.hint).toBe(t(DRAG_HINTS.floating));
   });
 
   it("holds a floating structure's angle with Ctrl, as a moon's", () => {
@@ -410,7 +411,7 @@ describe("a megastructure dragged in the system scene", () => {
     const about = polarAbout(at, home);
     expect(about.angle).toBeCloseTo(0, 6);
     expect(about.radius).toBe(51);
-    expect(step.hint).toBe(DRAG_HINTS.across);
+    expect(step.hint).toBe(t(DRAG_HINTS.across));
   });
 
   it("ties a floating structure dropped on another planet to that planet", () => {

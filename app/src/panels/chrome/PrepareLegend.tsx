@@ -1,6 +1,7 @@
 import { MAP_PREVIEW_NOTE, OUTCOME_LABELS, type Outcome } from "../../lib/prepareCopy";
 import { toCss } from "../../lib/visual/color";
 import { OUTCOME_COLORS, OUTCOME_STROKE } from "../../lib/visual/outcomeColors";
+import { useT } from "../../store/languageStore";
 import { shownProjection, systemOutcomes, usePrepareStore } from "../../store/prepareStore";
 import "./chrome.css";
 import "../panels.css";
@@ -13,6 +14,7 @@ const OUTCOMES: readonly Outcome[] = ["seat", "zone"];
  * the galaxy as the choices leave it.
  */
 export function PrepareLegend() {
+  const t = useT();
   const shown = usePrepareStore((s) => s.outcomeShown);
   const preview = usePrepareStore((s) => s.preview);
   const projected = usePrepareStore((s) => shownProjection(s) !== null);
@@ -23,8 +25,12 @@ export function PrepareLegend() {
   }
   if (counts.size === 0 && !projected) return null;
   return (
-    <div className="prepare-legend pop-surface" role="note" aria-label="What the map shows">
-      {projected && <div className="muted">{MAP_PREVIEW_NOTE}</div>}
+    <div
+      className="prepare-legend pop-surface"
+      role="note"
+      aria-label={t("chrome.prepare_legend.label")}
+    >
+      {projected && <div className="muted">{t(MAP_PREVIEW_NOTE)}</div>}
       {OUTCOMES.filter((outcome) => counts.has(outcome)).map((outcome) => (
         <div key={outcome} className="prepare-legend-row">
           <span
@@ -35,7 +41,7 @@ export function PrepareLegend() {
             }}
             aria-hidden="true"
           />
-          <span>{OUTCOME_LABELS[outcome]}</span>
+          <span>{t(OUTCOME_LABELS[outcome])}</span>
           <span className="muted">{counts.get(outcome)}</span>
         </div>
       ))}

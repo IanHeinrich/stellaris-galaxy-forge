@@ -4,6 +4,7 @@ import type { FeZone } from "../../generated/FeZone";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
 import { newFeZone } from "../../lib/feZone";
+import { t } from "../../lib/i18n";
 import { GHOST_ALPHA } from "../../lib/visual/style";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { AUTOMATIC_NOTE, FeZonesLayer } from "./FeZonesLayer";
@@ -218,7 +219,7 @@ describe("the fallen empire zones layer", () => {
 
     ringAt(layer, 160).emit("pointerover", { global: { x: 4, y: 6 } } as never);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
-      lines: [`Random · S1 · the mod creates the empire's systems here · ${AUTOMATIC_NOTE}`],
+      lines: [`Random · S1 · the mod creates the empire's systems here · ${t(AUTOMATIC_NOTE)}`],
     });
   });
 

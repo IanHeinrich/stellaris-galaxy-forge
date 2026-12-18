@@ -1,3 +1,4 @@
+import { msg, t } from "../i18n";
 import { BRUSH_TOOLS, type BrushTool, type EraseTarget, type StrokeKind } from "./brushTools";
 import { flagChanges, type FlagBrush } from "./flagBrush";
 import { HeightSculpt, type HeightBrush, type HeightsOver } from "./heightBrush";
@@ -16,7 +17,6 @@ import type { Pt } from "../geometry/pt";
 import type { SegmentIndex, Segment } from "../geometry/segments";
 import { seeded } from "../random";
 import type { SpatialGrid } from "../spatialGrid";
-import { counted } from "../text";
 import type { HeightPreview } from "../height";
 import type { SystemMove } from "../../generated/SystemMove";
 import type { SystemNode } from "../../generated/SystemNode";
@@ -394,22 +394,33 @@ export class BrushStroke {
 export function strokeLabel(result: StrokeResult): string {
   switch (result.kind) {
     case "paint":
-      return `+${counted(result.points.length, "system")} · +${counted(result.pairs.length, "lane")}`;
-    case "erase":
+      return t("tools.stroke.paint", {
+        systems: msg("counts.system", { n: result.points.length }),
+        lanes: msg("counts.lane", { n: result.pairs.length }),
+      });
+    case "erase": {
+      const systems = msg("counts.system", { n: result.doomed.length });
       return result.kept.length === 0
-        ? `−${counted(result.doomed.length, "system")}`
-        : `−${counted(result.doomed.length, "system")} · ${result.kept.length} special kept`;
+        ? t("tools.stroke.erase", { systems })
+        : t("tools.stroke.erase_kept", { systems, kept: result.kept.length });
+    }
     case "cut":
-      return `−${counted(result.lanes.length, "lane")}`;
+      return t("tools.stroke.cut", { lanes: msg("counts.lane", { n: result.lanes.length }) });
     case "connect":
       return result.sparse
-        ? "+0 lanes · raise lane density"
-        : `+${counted(result.pairs.length, "lane")}`;
+        ? t("tools.stroke.connect_sparse")
+        : t("tools.stroke.connect", { lanes: msg("counts.lane", { n: result.pairs.length }) });
     case "height":
-      return `↕ ${counted(result.heights.size, "system")}`;
+      return t("tools.stroke.height", {
+        systems: msg("counts.system", { n: result.heights.size }),
+      });
     case "move":
-      return `${result.gather ? "→←" : "↔"} ${counted(result.moves.length, "system")}`;
+      return t(result.gather ? "tools.stroke.gather" : "tools.stroke.spread", {
+        systems: msg("counts.system", { n: result.moves.length }),
+      });
     case "flag":
-      return `${result.brush.remove ? "−" : "+"}⚑ ${counted(result.systems.length, "system")}`;
+      return t(result.brush.remove ? "tools.stroke.flag_remove" : "tools.stroke.flag_add", {
+        systems: msg("counts.system", { n: result.systems.length }),
+      });
   }
 }

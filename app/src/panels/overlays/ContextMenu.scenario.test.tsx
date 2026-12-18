@@ -46,6 +46,7 @@ import { inSystem, openWith } from "../../test/session";
 import { ContextMenu } from "./ContextMenu";
 import { BodyMenu } from "./contextMenu/BodyMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -154,29 +155,29 @@ describe("a scenario's system view menus", () => {
 
   it("offers Add ambient object in empty space where the document places them, and opens the browser at the point", async () => {
     inSystem(systemDetails({ id: 0 }));
-    expect(menuOn(space)).not.toContain(ADD_AMBIENT_OBJECT_HERE_LABEL);
+    expect(menuOn(space)).not.toContain(t(ADD_AMBIENT_OBJECT_HERE_LABEL));
 
     await openWith(SCENARIO_RESULT);
     inSystem(systemDetails({ id: 0 }));
     expect(menuOn(space)).toMatch(/<button[^>]*disabled=""[^>]*>Add ambient object here…/);
-    expect(menuOn(space)).toContain(escaped(AMBIENT_OBJECTS_NEED_GAME_DATA));
+    expect(menuOn(space)).toContain(escaped(t(AMBIENT_OBJECTS_NEED_GAME_DATA)));
 
     useGameDataStore.setState({ status: "ready" });
     mockedIpc.getAmbientObjectTypes.mockResolvedValue([]);
     const html = menuOn(space);
-    expect(html.indexOf(ADD_MEGASTRUCTURE_HERE_LABEL)).toBeLessThan(
-      html.indexOf(ADD_AMBIENT_OBJECT_HERE_LABEL),
+    expect(html.indexOf(t(ADD_MEGASTRUCTURE_HERE_LABEL))).toBeLessThan(
+      html.indexOf(t(ADD_AMBIENT_OBJECT_HERE_LABEL)),
     );
     menuItem(
       <SceneSpaceMenu target={space} frame={{}} />,
-      ADD_AMBIENT_OBJECT_HERE_LABEL,
+      t(ADD_AMBIENT_OBJECT_HERE_LABEL),
     ).props.onClick();
     expect(useAmbientObjectAddStore.getState().prompt).toEqual({ system: 0, x: 90, y: -120 });
 
     useFileSessionStore.setState({
       capabilities: { ...SCENARIO_CAPABILITIES, ambient_objects: false },
     });
-    expect(menuOn(space)).not.toContain(ADD_AMBIENT_OBJECT_HERE_LABEL);
+    expect(menuOn(space)).not.toContain(t(ADD_AMBIENT_OBJECT_HERE_LABEL));
   });
 
   it("offers Add megastructure on the main star and in empty space, and refuses any other body with its reason", async () => {
@@ -208,7 +209,7 @@ describe("a scenario's system view menus", () => {
     expect(star).not.toMatch(/<button[^>]*disabled=""[^>]*>Add megastructure…/);
     menuItem(
       <BodyMenu target={body(SCENARIO_STAR_BODY)} frame={{}} />,
-      ADD_MEGASTRUCTURE_LABEL,
+      t(ADD_MEGASTRUCTURE_LABEL),
     ).props.onClick();
     expect(prompt()).toEqual({
       system: 0,
@@ -217,7 +218,7 @@ describe("a scenario's system view menus", () => {
 
     menuItem(
       <SceneSpaceMenu target={space} frame={{}} />,
-      ADD_MEGASTRUCTURE_HERE_LABEL,
+      t(ADD_MEGASTRUCTURE_HERE_LABEL),
     ).props.onClick();
     expect(prompt()).toEqual({ system: 0, spot: { kind: "space", x: 90, y: -120 } });
 
@@ -228,7 +229,7 @@ describe("a scenario's system view menus", () => {
     ] as const) {
       const html = menuOn(body(id));
       expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add megastructure…/);
-      expect(html).toContain(escaped(reason));
+      expect(html).toContain(escaped(t(reason)));
     }
   });
 });

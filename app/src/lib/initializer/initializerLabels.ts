@@ -1,11 +1,16 @@
+import { t, type MessageKey } from "../i18n";
+
 /** What the map and the legend call a system the game gives a random initializer to. */
-export const RANDOM_INITIALIZER_LABEL = "random";
+export const RANDOM_INITIALIZER_LABEL: MessageKey = "edits.initializers.random";
 
 /** Above this many distinct keys the legend offers a search box. */
 export const INITIALIZER_SEARCH_MIN = 6;
 
 /** What the legend calls the keys the loaded game data does not account for. */
-const OTHER_GROUP = { id: "other", label: "Other" };
+const OTHER_GROUP: { id: string; label: MessageKey } = {
+  id: "other",
+  label: "edits.initializers.group_other",
+};
 
 /** One initializer key and how many systems carry it. */
 export interface InitializerCount {
@@ -29,7 +34,7 @@ export interface InitializerSource {
 
 /** An initializer key as it is drawn and listed. */
 export function initializerLabel(key: string): string {
-  return key === "" ? RANDOM_INITIALIZER_LABEL : key;
+  return key === "" ? t(RANDOM_INITIALIZER_LABEL) : key;
 }
 
 /** The distinct initializer keys over `systems`, most used first, ties broken by label. */
@@ -65,7 +70,8 @@ export function legendGroups(
     }
     if (rows.length > 0) out.push({ id: group.id, label: group.label, rows });
   }
-  if (byKey.size > 0) out.push({ ...OTHER_GROUP, rows: [...byKey.values()] });
+  if (byKey.size > 0)
+    out.push({ id: OTHER_GROUP.id, label: t(OTHER_GROUP.label), rows: [...byKey.values()] });
   return out;
 }
 

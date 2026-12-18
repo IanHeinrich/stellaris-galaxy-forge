@@ -2,6 +2,8 @@ import { isStar } from "../../../lib/details/starBody";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
+import { t } from "../../../lib/i18n";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { canEnterSystem, useSceneStore } from "../../../store/sceneStore";
 import { useSystemBodyNamer } from "../../useBodyName";
@@ -10,8 +12,8 @@ import { MenuItem } from "./MenuItem";
 
 /** The way to a body in the system view, named for what the body is. */
 function goToLabel(star: boolean, moon: boolean): string {
-  if (star) return "Go to star";
-  return moon ? "Go to moon" : "Go to planet";
+  if (star) return t("overlays.menu.go_to_star");
+  return t(moon ? "overlays.menu.go_to_moon" : "overlays.menu.go_to_planet");
 }
 
 /**
@@ -25,6 +27,7 @@ export function BodyRowMenu({
   target: Extract<ContextTarget, { kind: "bodyRow" }>;
   frame: Frame;
 }) {
+  useT();
   const planet = useDetailsStore((s) =>
     s.details.get(target.system)?.planets.find((p) => p.id === target.id),
   );

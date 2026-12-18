@@ -43,7 +43,7 @@ export interface ChoicesSource<T, G extends PickTarget = PickerTarget> {
   keyOf(target: G): string;
   read(target: G): Promise<T[]>;
   /** Names the list in the warning when it cannot be read. */
-  name: string;
+  loggedAs: string;
 }
 
 /** A closed picker's state, its search and chip cleared. */
@@ -83,7 +83,7 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
       const list = read();
       asked = { body, list };
       list.then(land, (e: unknown) => {
-        console.warn(source.name, errorMessage(e));
+        console.warn(source.loggedAs, errorMessage(e));
         land([]);
       });
       return list;

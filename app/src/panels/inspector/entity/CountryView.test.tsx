@@ -18,6 +18,7 @@ import { openWith } from "../../../test/session";
 import { drawnBy, drawnField } from "../../../test/drawn";
 import { SwatchField, TextField, ToggleField } from "../../EditField";
 import { TilePicker } from "../../TilePicker";
+import { t } from "../../../lib/i18n";
 import { FLAG_NEEDS_GAME_DATA } from "../../../lib/flags";
 import {
   CountryView,
@@ -122,7 +123,7 @@ describe("an empire's Overview", () => {
     expect(html).toContain('aria-label="Map colours"');
     expect(html).toContain('class="icon-picker-trigger edit-field"');
     expect(html).toContain('aria-label="Border: intense_red"');
-    expect(html).toContain(INDEPENDENT_MAP_COLOUR);
+    expect(html).toContain(t(INDEPENDENT_MAP_COLOUR));
     expect(html.indexOf("Map colours")).toBeLessThan(html.indexOf("About"));
     expect(html).toContain('title="Select the capital system"');
     expect(html).toContain("2 systems");
@@ -134,9 +135,9 @@ describe("an empire's Overview", () => {
     await openSaveWith(EMPIRE);
 
     const html = page("overview");
-    expect(html).toContain(MAP_COLORS_NEED_4_5);
-    expect(html).toContain(`title="${MAP_COLORS_NEED_4_5}" disabled=""`);
-    expect(html).not.toContain(INDEPENDENT_MAP_COLOUR);
+    expect(html).toContain(t(MAP_COLORS_NEED_4_5));
+    expect(html).toContain(`title="${t(MAP_COLORS_NEED_4_5)}" disabled=""`);
+    expect(html).not.toContain(t(INDEPENDENT_MAP_COLOUR));
   });
 
   it("keeps the generic view on the Data tab", async () => {
@@ -159,7 +160,7 @@ describe("an empire's map colour fields", () => {
     expect(html).toContain("background:#f0b0c0");
     expect(html).toMatch(/<input[^>]*checked/);
     expect(html).toContain("Palette: Stellaris");
-    expect(html).not.toContain(MAP_COLORS_NEED_4_5);
+    expect(html).not.toContain(t(MAP_COLORS_NEED_4_5));
   });
 
   it("shows the flag colours as plain text when independent map colour is off", async () => {
@@ -186,7 +187,7 @@ describe("an empire's map colour fields", () => {
       }),
     );
 
-    drawnField(ToggleField, INDEPENDENT_MAP_COLOUR).onChange(false);
+    drawnField(ToggleField, t(INDEPENDENT_MAP_COLOUR)).onChange(false);
     await until(() =>
       expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
         type: "SetEmpireMapColors",
@@ -248,14 +249,14 @@ describe("an empire's flag fields", () => {
     useGameDataStore.setState({ flagParts: { emblems: [], backgrounds: [] } });
 
     const html = page("overview");
-    expect(html).toContain(FLAG_NEEDS_GAME_DATA);
-    expect(html).toContain(`title="${FLAG_NEEDS_GAME_DATA}" disabled=""`);
+    expect(html).toContain(t(FLAG_NEEDS_GAME_DATA));
+    expect(html).toContain(`title="${t(FLAG_NEEDS_GAME_DATA)}" disabled=""`);
   });
 
   it("shows disabled fields for an empire whose flag the save does not give", async () => {
     await openSaveWith(CHOSEN);
 
-    expect(page("overview")).toContain(FLAG_UNREADABLE);
+    expect(page("overview")).toContain(t(FLAG_UNREADABLE));
   });
 
   it("sends the empire's flag with only the picked part changed", async () => {

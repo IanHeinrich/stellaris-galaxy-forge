@@ -10,6 +10,8 @@ import { toCss } from "../../lib/visual/color";
 import { OPEN_RESULT } from "../../store/fixture";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useWatchlistStore } from "../../store/watchlistStore";
+import { t } from "../../lib/i18n";
+import { PALETTE_KEYS } from "../paletteKeys";
 import { Watchlist, WATCHLIST_EMPTY } from "./Watchlist";
 
 const systemName = (id: number) => systemNameOf(useGalaxyStore.getState().systems, new Map(), id);
@@ -27,7 +29,9 @@ describe("the Pinned searches tab", () => {
     const html = render();
 
     expect(html).toContain('placeholder="Pin a search…"');
-    expect(html).toContain(WATCHLIST_EMPTY.replace(/"/g, "&quot;"));
+    expect(html).toContain(
+      t(WATCHLIST_EMPTY, { key: PALETTE_KEYS.pin.label }).replace(/"/g, "&quot;"),
+    );
     expect(html).not.toContain("Clear all");
   });
 

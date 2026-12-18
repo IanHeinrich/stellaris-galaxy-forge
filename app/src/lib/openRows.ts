@@ -9,10 +9,10 @@ import type { DocumentKind } from "../generated/DocumentKind";
 import type { Setting } from "../generated/Setting";
 import type { OpenMode } from "../store/fileSessionStore";
 import type { RecentDoc } from "../store/recentsStore";
-import { displayName } from "./names";
+import { msg, t, type MessageKey } from "./i18n";
+import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./paint";
 import { fileName, joinPath, normalise } from "./paths";
-import { counted } from "./text";
 import { versionShort } from "./version";
 
 /** The All tab's latest save card, then one section per tab. */
@@ -23,11 +23,11 @@ export type OpenTab = "all" | Exclude<SectionId, "latest">;
 
 export const OPEN_TABS: OpenTab[] = ["all", "recent", "saves", "scenarios"];
 
-const TAB_LABEL: Record<OpenTab, string> = {
-  all: "All",
-  recent: "Recent",
-  saves: "Saves",
-  scenarios: "Scenarios",
+const TAB_LABEL: Record<OpenTab, MessageKey> = {
+  all: "edits.open.tab_all",
+  recent: "edits.open.tab_recent",
+  saves: "edits.open.tab_saves",
+  scenarios: "edits.open.tab_scenarios",
 };
 
 export interface RecentRow {
@@ -200,10 +200,10 @@ function recentSection(state: OpenLists, recents: RecentDoc[], words: string[]):
     }));
   return {
     id: "recent",
-    label: "Recent",
+    label: t("edits.open.tab_recent"),
     rows,
     count: rows.length,
-    note: recents.length === 0 ? "Nothing opened yet." : null,
+    note: recents.length === 0 ? t("edits.open.nothing_opened") : null,
     notices: [],
   };
 }
@@ -272,7 +272,7 @@ function savesSection(state: OpenLists, words: string[]): Section {
       campaign,
       empire: campaignEmpire(campaign),
       subtitle: meta ? [versionShort(meta.version), meta.date].filter(Boolean).join(" · ") : "",
-      count: counted(campaign.file_names.length, "save"),
+      count: t("counts.save", { n: campaign.file_names.length }),
       expanded,
       loading: state.loadingDirs.includes(campaign.dir),
       error: state.fileErrors[campaign.dir] ?? null,
@@ -282,26 +282,26 @@ function savesSection(state: OpenLists, words: string[]): Section {
   }
   return {
     id: "saves",
-    label: "Saves",
+    label: t("edits.open.tab_saves"),
     rows,
     count,
     notices: [],
     note: state.campaignsError
-      ? `Could not list saves: ${state.campaignsError}`
+      ? t("edits.open.saves_error", { why: state.campaignsError })
       : state.campaigns === null
-        ? "Finding saves…"
+        ? t("edits.open.finding_saves")
         : state.campaigns.length === 0
-          ? "No saves found."
+          ? t("edits.open.no_saves")
           : null,
   };
 }
 
 const SOURCE_ORDER: ScenarioSource[] = ["user_mod", "mod", "install"];
 
-const SOURCE_LABEL: Record<ScenarioSource, string> = {
-  user_mod: "My mods",
-  mod: "Workshop mods",
-  install: "Install",
+const SOURCE_LABEL: Record<ScenarioSource, MessageKey> = {
+  user_mod: "edits.open.source_user_mod",
+  mod: "edits.open.source_mod",
+  install: "edits.open.source_install",
 };
 
 /** Workshop scenarios the playset leaves out come after the ones it carries. */
@@ -322,22 +322,25 @@ function scenariosSection(state: OpenLists, words: string[]): Section {
         kind: "scenario",
         key: `scenario:${listing.path}`,
         listing,
-        group: SOURCE_LABEL[source],
-        subtitle: `${counted(listing.systems, "system")} · ${listing.mod_name ?? "Stellaris"}`,
+        group: t(SOURCE_LABEL[source]),
+        subtitle: t("edits.open.scenario_subtitle", {
+          systems: msg("counts.system", { n: listing.systems }),
+          mod: listing.mod_name ?? "Stellaris",
+        }),
         disabled: listing.error !== null,
       });
     }
   }
   return {
     id: "scenarios",
-    label: "Scenarios",
+    label: t("edits.open.tab_scenarios"),
     rows,
     count: rows.length,
     notices: state.scenarioNotices,
     note: state.scenariosError
-      ? `Could not list scenarios: ${state.scenariosError}`
+      ? t("edits.open.scenarios_error", { why: state.scenariosError })
       : state.scenarios === null
-        ? "Finding scenarios…"
+        ? t("edits.open.finding_scenarios")
         : null,
   };
 }
@@ -371,7 +374,7 @@ function withLatest(state: OpenLists, sections: Section[]): Section[] {
   const shown = normalise(row.path);
   const latest: Section = {
     id: "latest",
-    label: "Latest save",
+    label: t("edits.open.latest_save"),
     rows: [row],
     count: 0,
     note: null,
@@ -422,7 +425,7 @@ export function openTabs(state: OpenLists, recents: RecentDoc[]): Tab[] {
   const all = everySection(state, recents);
   const count = (id: OpenTab) =>
     all.filter((s) => id === "all" || s.id === id).reduce((sum, s) => sum + s.count, 0);
-  return OPEN_TABS.map((id) => ({ id, label: TAB_LABEL[id], count: count(id) }));
+  return OPEN_TABS.map((id) => ({ id, label: t(TAB_LABEL[id]), count: count(id) }));
 }
 
 /** The rows the keyboard walks, in one list across the sections. */
@@ -490,7 +493,7 @@ export function recentTarget(
     return null;
   }
   const listing = state.scenarios?.find((s) => s.path === doc.path);
-  return listing ? { kind: "scenario", listing, group: SOURCE_LABEL[listing.source] } : null;
+  return listing ? { kind: "scenario", listing, group: t(SOURCE_LABEL[listing.source]) } : null;
 }
 
 /** The save whose galaxy settings the details pane shows for `row`, when its path is known. */
@@ -592,6 +595,16 @@ export function timesText(n: number | null): string | null {
 /** A count the galaxy settings write, or null when the file leaves it out. */
 export function countText(n: number | null): string | null {
   return n === null ? null : plainNumber(n);
+}
+
+/** The key the game's setup screen names a `crisis_type` by: `all` is `CRISIS_TYPE_ALL`. */
+export function crisisTypeKey(type: string): string {
+  return `CRISIS_TYPE_${type.toUpperCase()}`;
+}
+
+/** What a crisis type is called: the game's name, else the key made readable. */
+export function crisisTypeName(type: string, names: Names): string {
+  return names.get(crisisTypeKey(type)) || readableKey(type);
 }
 
 /** `2–4` for a range, the one number when its bounds agree, else its default; null with none. */

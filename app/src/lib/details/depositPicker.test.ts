@@ -10,6 +10,7 @@ import {
   depositSections,
   describes,
 } from "./depositPicker";
+import { t, wordingText } from "../i18n";
 
 const choice = (over: Partial<DepositChoice> & { key: string }): DepositChoice => ({
   family: over.key,
@@ -219,7 +220,9 @@ describe("the blocker picker's chips", () => {
     depositSections(rows, chip, "").flatMap((s) => s.rows.map((r) => r.family));
 
   it("offers each clearing tech by name in the Cleared by drop-down, then no tech, can't be cleared and Special", () => {
-    expect(blockerChips(rows).map((c) => [c.label, c.menu?.label ?? null])).toEqual([
+    expect(
+      blockerChips(rows).map((c) => [wordingText(c), c.menu ? t(c.menu.label) : null]),
+    ).toEqual([
       ["All", null],
       ["Usual here", null],
       ["Climate Control Network", "Cleared by"],
@@ -228,7 +231,8 @@ describe("the blocker picker's chips", () => {
       ["Can't be cleared", null],
       ["Special", null],
     ]);
-    expect(CLEARED_BY.any).toEqual({ chip: "All", label: "Any technology" });
+    expect(CLEARED_BY.any.chip).toBe("All");
+    expect(wordingText(CLEARED_BY.any)).toBe("Any technology");
   });
 
   it("keeps under a tech's chip every blocker that tech clears", () => {

@@ -4,6 +4,7 @@ import { enabledScript } from "../../../../../lib/paint";
 import { isSpawnWeight } from "../../../../../lib/spawn";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
+import { useT } from "../../../../../store/languageStore";
 import { useApplySymmetricOp } from "../../../../useApplyOp";
 import { TextField } from "../../../../EditField";
 import { Chip } from "../../../../parts";
@@ -22,14 +23,16 @@ import {
  * others. The weight is written beside the initializer, so a system without one cannot carry it.
  */
 export function SpawnPointSection({ system }: { system: SystemNode }) {
+  const t = useT();
   return (
-    <Section id="system.spawn" title="Spawn point">
+    <Section id="system.spawn" title={t("system.spawn.title")}>
       <SpawnPoint system={system} />
     </Section>
   );
 }
 
 function SpawnPoint({ system }: { system: SystemNode }) {
+  const t = useT();
   const applyOp = useApplySymmetricOp();
   const setSeat = useEditorStore((s) => s.setSeat);
   const paint = usePaintLayer();
@@ -53,15 +56,15 @@ function SpawnPoint({ system }: { system: SystemNode }) {
             disabled={none}
             onChange={() => toggle(!scripted && weight === null)}
           />
-          Spawn point
+          {t("system.spawn.title")}
         </label>
         {!scripted && weight !== null && (
           <>
-            <span className="k">weight</span>
+            <span className="k">{t("system.spawn.weight")}</span>
             <TextField
               kind="number"
               className="coord"
-              label="Spawn weight"
+              label={t("system.spawn.weight_label")}
               value={weight}
               onCommit={commit}
               onDone={() => setRefused(false)}
@@ -69,8 +72,8 @@ function SpawnPoint({ system }: { system: SystemNode }) {
           </>
         )}
       </div>
-      {refused && <div className="muted ins-hint">A spawn weight must be more than zero.</div>}
-      {none && <div className="muted ins-hint">{NEEDS_INITIALIZER}</div>}
+      {refused && <div className="muted ins-hint">{t("system.spawn.weight_refused")}</div>}
+      {none && <div className="muted ins-hint">{t(NEEDS_INITIALIZER)}</div>}
       {paint && !scripted && weight !== null && (
         <>
           <div className="ins-actions">
@@ -78,10 +81,10 @@ function SpawnPoint({ system }: { system: SystemNode }) {
               type="button"
               onClick={() => void setSeat(system.id, (s) => s.spawn_script ?? enabledScript(s))}
             >
-              Use a Paint a Galaxy seat
+              {t("system.spawn.use_seat")}
             </button>
           </div>
-          <div className="muted ins-hint">The mod fills seats by kind and ignores this weight.</div>
+          <div className="muted ins-hint">{t("system.spawn.seat_note")}</div>
         </>
       )}
       {scripted && <ScriptedSeat system={system} />}
@@ -95,12 +98,15 @@ function SpawnPoint({ system }: { system: SystemNode }) {
  * never rewrites, so every one is shown, whether or not it names an empire.
  */
 function Modifiers({ system }: { system: SystemNode }) {
+  const t = useT();
   const modifiers = system.spawn_modifiers;
   if (modifiers.length === 0 && system.spawn_design === null) return null;
   return (
     <>
       {modifiers.length > 0 && (
-        <div className="muted ins-spawn-head">Modifiers · {modifiers.length}</div>
+        <div className="muted ins-spawn-head">
+          {t("system.spawn.modifiers", { n: modifiers.length })}
+        </div>
       )}
       {modifiers.map((m, i) => (
         <div className="ins-spawn-modifier" key={i}>
@@ -111,7 +117,7 @@ function Modifiers({ system }: { system: SystemNode }) {
       ))}
       {system.spawn_design !== null && (
         <div className="ins-line">
-          <span className="k muted">design</span>
+          <span className="k muted">{t("system.spawn.design")}</span>
           <span className="mono">{system.spawn_design}</span>
         </div>
       )}

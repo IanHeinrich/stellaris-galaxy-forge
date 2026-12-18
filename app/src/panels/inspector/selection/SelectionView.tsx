@@ -8,8 +8,9 @@ import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore
 import { useSystemNames } from "../../../store/browserRows";
 import { linkedSystems, selectionLanes, useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { deleteSystemsLabel } from "../../../lib/selectionCopy";
-import { counted } from "../../../lib/text";
+import { msg } from "../../../lib/i18n";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
 import { useSelectionDeletion } from "../../useSelectionActions";
@@ -34,33 +35,39 @@ export function SelectionView() {
   const selection = useEditorStore((s) => s.selection);
   const select = useEditorStore((s) => s.select);
   const systems = useGalaxyStore((s) => s.systems);
+  const t = useT();
 
   const owners = new Set(
     selection.map((id) => systems.get(id)?.owner ?? null).filter((o) => o !== null),
   );
   const lanes = selectionLanes(systems, selection).linked.length;
   const isolated = selection.length - linkedSystems(systems, selection).length;
-  const between = `${counted(lanes, "lane")} between them · ${counted(owners.size, "owner")}`;
   return (
     <>
       <div className="ins-head">
-        <span className="name">{selection.length} systems selected</span>
+        <span className="name">
+          {t("selection.view.title", { systems: msg("counts.system", { n: selection.length }) })}
+        </span>
         <button
           className="link ins-close"
           onClick={() => void select(null)}
-          title={`Clear (${shortcutLabel("clearSelection")})`}
+          title={t("selection.view.clear_shortcut", { shortcut: shortcutLabel("clearSelection") })}
         >
-          Clear ×
+          {t("selection.view.clear")}
         </button>
       </div>
       <div className="ins-line muted">
         <span>
-          {between} · {isolated} isolated
+          {t("selection.view.summary", {
+            lanes: msg("counts.lane", { n: lanes }),
+            owners: msg("counts.owner", { n: owners.size }),
+            isolated: String(isolated),
+          })}
         </span>
       </div>
       {selection.some((id) => !systems.has(id)) && (
         <div className="ins-line">
-          <Chip warn>some selected systems are no longer in the galaxy</Chip>
+          <Chip warn>{t("selection.view.gone")}</Chip>
         </div>
       )}
       <LanesSection />
@@ -77,6 +84,7 @@ export function SelectionView() {
  * scenario.
  */
 function SetForAllSection() {
+  const t = useT();
   const selection = useEditorStore((s) => s.selection);
   const gameData = useGameDataStore((s) => s.status === "ready");
   const canAssign = useCanEdit("create_systems");
@@ -84,21 +92,24 @@ function SetForAllSection() {
   const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
   if (!bodies && !canAssign && !flags) return null;
   return (
-    <Section id="selection.setAll" title={`Set for all ${selection.length}`}>
+    <Section
+      id="selection.setAll"
+      title={t("selection.set_all.title", { count: String(selection.length) })}
+    >
       {bodies && (
-        <EditBlock title="Stars">
+        <EditBlock title={t("selection.set_all.stars")}>
           <BulkStarClass ids={selection} />
         </EditBlock>
       )}
       {flags && <SelectionFlags />}
       {canAssign && (
-        <EditBlock title="Scripts">
-          <EditRow label="Initializer">
+        <EditBlock title={t("selection.set_all.scripts")}>
+          <EditRow label={t("selection.set_all.initializer")}>
             <DialogField
-              label="Initializer"
-              text="Choose…"
-              title="Give every selected system one initializer"
-              disabledReason={gameData ? undefined : INITIALIZERS_NEED_GAME_DATA}
+              label={t("selection.set_all.initializer")}
+              text={t("selection.set_all.choose")}
+              title={t("selection.set_all.initializer_hint")}
+              disabledReason={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
               onOpen={() => browseInitializers(selection)}
             />
           </EditRow>
@@ -162,6 +173,7 @@ function DeleteSelection() {
 
 /** The selected systems as chips that each drop their system; a long selection is filtered, not listed whole. */
 function SelectedChips() {
+  const t = useT();
   const selection = useEditorStore((s) => s.selection);
   const toggleSelect = useEditorStore((s) => s.toggleSelect);
   const setSelection = useEditorStore((s) => s.setSelection);
@@ -181,13 +193,12 @@ function SelectedChips() {
   const hidden = (needle === "" ? selection.length : matches.length) - shown.length;
 
   return (
-    <Section id="selection.systems" title={`Systems · ${selection.length}`}>
+    <Section
+      id="selection.systems"
+      title={t("selection.chips.title", { count: String(selection.length) })}
+    >
       {selection.length > FILTER_MIN && (
-        <FilterField
-          label="Filter the selection by name or #id"
-          value={query}
-          onChange={setQuery}
-        />
+        <FilterField label={t("selection.chips.filter")} value={query} onChange={setQuery} />
       )}
       <div className="ins-chips">
         {shown.map((i) => {
@@ -197,7 +208,7 @@ function SelectedChips() {
               type="button"
               className="chip pick"
               key={id}
-              title={`Remove ${labels[i]} from the selection`}
+              title={t("selection.chips.remove", { name: labels[i] })}
               onClick={() => void toggleSelect(id)}
             >
               <Swatch owner={systems.get(id)?.owner ?? null} />
@@ -209,7 +220,9 @@ function SelectedChips() {
       </div>
       {hidden > 0 && (
         <div className="muted ins-hint">
-          {hidden} more{needle === "" ? ", type to filter" : ""}
+          {needle === ""
+            ? t("selection.chips.more_filter", { count: String(hidden) })
+            : t("selection.chips.more", { count: String(hidden) })}
         </div>
       )}
       {needle !== "" && matches.length > 0 && matches.length < selection.length && (
@@ -224,7 +237,7 @@ function SelectedChips() {
             setQuery("");
           }}
         >
-          Deselect {matches.length} matching
+          {t("selection.chips.deselect", { n: matches.length })}
         </button>
       )}
     </Section>

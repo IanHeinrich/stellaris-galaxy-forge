@@ -10,6 +10,7 @@ import {
 import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/details/placedRows";
 import { splitsBySource, type Source } from "../lib/visual/layerGroups";
 import { useFileSessionStore } from "../store/fileSessionStore";
+import { useT } from "../store/languageStore";
 import { useTextureUrl } from "./useTextureUrl";
 import "./panels.css";
 
@@ -114,8 +115,9 @@ const MARK_SOURCE: Record<Mark, Source> = { initializer: "initializers", file: "
 
 /** Where a row the page can't edit comes from, in the hue of that source. */
 export function OriginMark({ mark }: { mark: Mark }) {
+  const t = useT();
   return (
-    <span className={`${CHIP_CLASS[MARK_SOURCE[mark]]} origin`}>{ORIGIN_MARK_TEXT[mark]}</span>
+    <span className={`${CHIP_CLASS[MARK_SOURCE[mark]]} origin`}>{t(ORIGIN_MARK_TEXT[mark])}</span>
   );
 }
 

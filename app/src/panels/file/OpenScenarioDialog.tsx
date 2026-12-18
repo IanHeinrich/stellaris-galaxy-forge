@@ -8,6 +8,7 @@ import {
 } from "../../lib/paintCopy";
 import { fileName } from "../../lib/paths";
 import { useFileSessionStore, type ScenarioPrompt } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { standingProfile, usePaintModStore } from "../../store/paintModStore";
 import { PaintModStatus } from "../chrome/PaintModStatus";
 import { Dialog, DialogFrame } from "../Dialog";
@@ -25,6 +26,7 @@ export function OpenScenarioDialog() {
 }
 
 function Question({ prompt }: { prompt: ScenarioPrompt }) {
+  const t = useT();
   const answer = useFileSessionStore((s) => s.answerScenarioPrompt);
   const setWarnNotForPaint = usePaintModStore((s) => s.setWarnNotForPaint);
   const [neverWarn, setNeverWarn] = useState(false);
@@ -37,11 +39,16 @@ function Question({ prompt }: { prompt: ScenarioPrompt }) {
     answer(notForPaint ? standingProfile() : "plain");
   };
   return (
-    <Dialog className="dialog" label="Open scenario" onClose={cancel} onDismiss={cancel}>
+    <Dialog
+      className="dialog"
+      label={t("file.open_scenario.label")}
+      onClose={cancel}
+      onDismiss={cancel}
+    >
       <DialogFrame
-        title={<>Open {fileName(prompt.path)}</>}
+        title={t("file.open_scenario.title", { name: fileName(prompt.path) })}
         onSubmit={proceed}
-        note={notForPaint && <p className="hint never-warn-why">{NEVER_WARN_WHY}</p>}
+        note={notForPaint && <p className="hint never-warn-why">{t(NEVER_WARN_WHY)}</p>}
         actions={
           <>
             {notForPaint && (
@@ -51,28 +58,28 @@ function Question({ prompt }: { prompt: ScenarioPrompt }) {
                   checked={neverWarn}
                   onChange={(e) => setNeverWarn(e.currentTarget.checked)}
                 />
-                {NEVER_WARN}
+                {t(NEVER_WARN)}
               </label>
             )}
             <button type="button" onClick={cancel}>
-              Cancel
+              {t("file.open_scenario.cancel")}
             </button>
             <button type="submit" className="primary">
-              Continue
+              {t("file.open_scenario.continue")}
             </button>
           </>
         }
       >
         {notForPaint ? (
           <>
-            <p className="muted">{OPEN_NOT_FOR_PAINT}</p>
+            <p className="muted">{t(OPEN_NOT_FOR_PAINT)}</p>
             <PaintChoice />
           </>
         ) : (
           <>
             <p className="setup-warn" role="alert">
               <span aria-hidden="true">⚠</span>
-              {prompt.forPaint ? OPEN_FOR_PAINT_MOD_OFF : OPEN_PAINT_MOD_OFF}
+              {t(prompt.forPaint ? OPEN_FOR_PAINT_MOD_OFF : OPEN_PAINT_MOD_OFF)}
             </p>
             <PaintModStatus />
           </>

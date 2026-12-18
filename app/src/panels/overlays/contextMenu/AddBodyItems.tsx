@@ -2,6 +2,8 @@ import { BODIES_NEED_GAME_DATA, RANDOM_BODY_LABEL, sizeRange } from "../../../li
 import { PLANET_ICON_KEYS, planetTint } from "../../../lib/details/icons";
 import { toCss } from "../../../lib/visual/color";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
+
 import { Icon } from "../../parts";
 import { useBodyClasses } from "../../useBodyClasses";
 import { MenuItem } from "./MenuItem";
@@ -36,17 +38,18 @@ export function AddBodyItems({
   className?: string;
   add: (planetClass: string | null) => unknown;
 }) {
+  const t = useT();
   const gameData = useGameDataStore((s) => s.status === "ready");
   const classes = useBodyClasses(moon);
   return (
     <Submenu
       label={label}
       className={className}
-      hint={gameData ? undefined : BODIES_NEED_GAME_DATA}
+      hint={gameData ? undefined : t(BODIES_NEED_GAME_DATA)}
       disabled={!gameData}
     >
       <MenuItem className="menu-item" run={() => add(null)}>
-        {RANDOM_BODY_LABEL}
+        {t(RANDOM_BODY_LABEL)}
       </MenuItem>
       {(classes ?? []).map((pick, i) => (
         <MenuItem

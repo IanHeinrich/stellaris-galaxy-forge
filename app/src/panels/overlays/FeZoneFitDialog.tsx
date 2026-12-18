@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { counted } from "../../lib/text";
+import { msg } from "../../lib/i18n";
 import { useEditorStore, type EditorState } from "../../store/editorStore";
+import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
 
@@ -15,6 +16,7 @@ export function FeZoneFitDialog() {
 
 /** The dialog's form for `prompt`, mounted afresh each time it opens. */
 function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitPrompt"]> }) {
+  const t = useT();
   const cancel = useEditorStore((s) => s.cancelFeZoneFit);
   const fit = useEditorStore((s) => s.fitFeZones);
   const { candidates, automatic } = prompt;
@@ -28,30 +30,33 @@ function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitP
   };
 
   return (
-    <Dialog className="dialog" label="Fit fallen empire zones" onClose={cancel} onDismiss={cancel}>
+    <Dialog
+      className="dialog"
+      label={t("overlays.fe_zone_fit.title")}
+      onClose={cancel}
+      onDismiss={cancel}
+    >
       <DialogFrame
-        title="Fit fallen empire zones"
+        title={t("overlays.fe_zone_fit.title")}
         onSubmit={submit}
         actions={
           <>
             <button type="button" onClick={cancel}>
-              Cancel
+              {t("overlays.fe_zone_fit.cancel")}
             </button>
             <button type="submit" className="primary" disabled={roomless}>
-              {roomless ? "No room for a zone" : `Fit ${counted(count, "zone")}`}
+              {roomless
+                ? t("overlays.fe_zone_fit.no_room")
+                : t("overlays.fe_zone_fit.fit", { zones: msg("counts.zone", { n: count }) })}
             </button>
           </>
         }
       >
-        <div className="muted">
-          The mod fills empty space with fallen empire zones on its own. Choose how many to fit here
-          so you can see and adjust them. Zones you placed by hand stay. Fitting again replaces the
-          automatic ones.
-        </div>
+        <div className="muted">{t("overlays.fe_zone_fit.note")}</div>
         <div className="field">
-          <span>Fallen empire zones</span>
+          <span>{t("overlays.fe_zone_fit.zones")}</span>
           <div className="fe-zone-fit-slider">
-            <span className="muted">none</span>
+            <span className="muted">{t("overlays.fe_zone_fit.none")}</span>
             <input
               type="range"
               min={0}
@@ -61,12 +66,12 @@ function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitP
               disabled={roomless}
               autoFocus
               onChange={(e) => setCount(Number(e.currentTarget.value))}
-              aria-label="Zones to fit"
+              aria-label={t("overlays.fe_zone_fit.slider")}
             />
-            <span className="muted">all</span>
+            <span className="muted">{t("overlays.fe_zone_fit.all")}</span>
           </div>
           <output className="fe-zone-fit-count">
-            {count} of {candidates}
+            {t("overlays.fe_zone_fit.count", { count: String(count), total: String(candidates) })}
           </output>
         </div>
       </DialogFrame>

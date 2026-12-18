@@ -1,4 +1,5 @@
 import { Container } from "pixi.js";
+import { t, type MessageKey } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import type { Camera } from "../../Camera";
 import type { Textures } from "../../layers/details/cell";
@@ -52,7 +53,7 @@ export interface StructurePlatePick {
 }
 
 /** What a structure's resource tooltip adds: the type's figure is not the empire's. */
-export const BASE_OUTPUT_LINE = "Base output, before empire modifiers";
+export const BASE_OUTPUT_LINE: MessageKey = "map.system.structure_base_output";
 
 /** A structure that stands on no body: its block alone, slotted with the bodies' plates. */
 export interface StructureLabel {
@@ -221,5 +222,5 @@ export function structureTip(
   const x = (sx - top.x) / pick.scale;
   const y = pick.top + (sy - top.y) / pick.scale;
   const tip = pick.block.resources.tipAt(x, y);
-  return tip ? { ...tip, lines: [...tip.lines, BASE_OUTPUT_LINE] } : null;
+  return tip ? { ...tip, lines: [...tip.lines, t(BASE_OUTPUT_LINE)] } : null;
 }

@@ -8,6 +8,7 @@ import {
   modifierLine,
 } from "../../../lib/details/spawnFacts";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { Section } from "../parts";
 import { ModifierArt } from "./ModifierArt";
 import { MODIFIER_PICKER } from "./ModifierPicker";
@@ -39,6 +40,7 @@ export function ModifierRowView({
   /** Drawn after the name: where a row the page can't edit comes from. */
   mark?: ReactNode;
 }) {
+  const t = useT();
   const view = row.view;
   const card = modifierCard(row);
   const name = card.label;
@@ -74,8 +76,10 @@ export function ModifierRowView({
           onRemove === null
             ? null
             : {
-                title: row.feature ? "Remove this planet feature" : "Remove this modifier",
-                label: `Remove ${name}`,
+                title: row.feature
+                  ? t("entity.modifiers.remove_feature")
+                  : t("entity.modifiers.remove"),
+                label: t("entity.common.remove_named", { name }),
                 run: onRemove,
                 describedBy,
               }
@@ -92,6 +96,7 @@ export function ModifierRowView({
  * or clears the planet features the game rolls.
  */
 export function PlanetModifiers({ read, offers }: PlanetSectionProps) {
+  const t = useT();
   const editable = offers.modifiers;
   const { modifiers } = read.rows;
   const { target } = read;
@@ -106,7 +111,7 @@ export function PlanetModifiers({ read, offers }: PlanetSectionProps) {
   const rolls = pool !== undefined && pool.state !== "fixed" && !folded;
   if (modifiers.length === 0 && !editable && line === null && !rolls) return null;
   return (
-    <Section id="planet.modifiers" title="Modifiers" count={modifiers.length}>
+    <Section id="planet.modifiers" title={t("entity.modifiers.title")} count={modifiers.length}>
       {line !== null && <div className="muted ins-hint">{line}</div>}
       {modifiers.map(({ row, ref }) => (
         <ModifierRowView

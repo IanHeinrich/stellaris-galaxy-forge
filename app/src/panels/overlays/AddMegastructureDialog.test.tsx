@@ -27,6 +27,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
 import { OWNER, dialog, openAt, ownSystem, setUpDialog, space } from "./addMegastructureFixture";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -47,7 +48,7 @@ describe("the Add megastructure dialog", () => {
     expect(html).toContain("<h2>Dyson Sphere</h2>");
     expect(html).toContain("Stage 2 of 2: Finished");
     expect(html).toContain("+1000 Energy");
-    expect(html).toContain(WRITTEN_FINISHED);
+    expect(html).toContain(t(WRITTEN_FINISHED));
   });
 
   it("leaves out the Owner row and the stage line for a scenario's ruin, and lists only what the shell offers", () => {
@@ -66,7 +67,7 @@ describe("the Add megastructure dialog", () => {
 
     expect(html).toContain("<span>Where</span>");
     expect(html).not.toContain("<span>Owner</span>");
-    expect(html).not.toContain(WRITTEN_FINISHED);
+    expect(html).not.toContain(t(WRITTEN_FINISHED));
     expect(html).toContain("<h2>Ruined Dyson Sphere</h2>");
     expect(html).not.toContain("Loom");
     expect(html).toContain(">Add Ruined Dyson Sphere</button>");
@@ -83,7 +84,7 @@ describe("the Add megastructure dialog", () => {
 
     expect(html).toContain("<span>Owner</span>");
     expect(html).toContain(">Add Ruined Dyson Sphere</button>");
-    expect(html).toContain(WRITTEN_FINISHED);
+    expect(html).toContain(t(WRITTEN_FINISHED));
   });
 
   it("shows a tile's place in its row above its short name, and a list option's summary under its name", () => {
@@ -169,14 +170,14 @@ describe("the Add megastructure dialog", () => {
   it("names the system's owner, draws the models in its culture, and says who gets an unowned system's", () => {
     ownSystem(OWNER);
     let html = dialog();
-    expect(html).toContain(OWNER_NOTE);
+    expect(html).toContain(t(OWNER_NOTE));
     expect(html).toContain('src="tex:model:mammalian_01:dyson_sphere_5_entity:tilt40:px256"');
     expect(html).not.toContain("<select");
 
     ownSystem(null);
     html = dialog();
     expect(html).toContain("No owner");
-    expect(html).toContain(NO_OWNER_NOTE);
+    expect(html).toContain(t(NO_OWNER_NOTE));
     expect(html).toContain('src="tex:model:none:dyson_sphere_5_entity:tilt40:px256"');
   });
 
@@ -185,7 +186,7 @@ describe("the Add megastructure dialog", () => {
     const html = dialog();
     expect(html).toContain("<h2>Science Nexus Site</h2>");
     expect(html).toContain(`src="tex:${MEGASTRUCTURE_ICON_KEY}"`);
-    expect(html).toContain(NO_MODEL);
+    expect(html).toContain(t(NO_MODEL));
     expect(html).not.toContain("Stage ");
   });
 
@@ -214,7 +215,7 @@ describe("the Add megastructure dialog", () => {
   it("says what goes at the spot is being read until the shell answers, and why it couldn't be", () => {
     useMegastructureAddStore.setState({ fits: null, fitsError: null });
     let html = renderToStaticMarkup(<AddMegastructureDialog />);
-    expect(html).toContain(READING_FITS);
+    expect(html).toContain(t(READING_FITS));
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('type="submit" class="primary" disabled=""');
     useMegastructureAddStore.setState({ fitsError: "no such system" });

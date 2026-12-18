@@ -69,7 +69,7 @@ describe("user folder", () => {
     mockedIpc.loadGameData.mockClear();
     mockedIpc.isUserDir.mockResolvedValue(false);
     await data().chooseUserDir("E:/Empty");
-    expect(data().userDirRefusal).toBe(USER_DIR_REFUSED);
+    expect(data().userDirRefusal).toEqual({ label: USER_DIR_REFUSED });
     expect(data().userDir).toBeUndefined();
     expect(listeners.storage.has(KEY)).toBe(false);
     expect(mockedIpc.loadGameData).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe("user folder", () => {
     expect(data().userDir).toBe(windows);
 
     await data().chooseUserDir("E:\\Elsewhere\\mod");
-    expect(data().userDirRefusal).toBe(USER_DIR_REFUSED);
+    expect(data().userDirRefusal).toEqual({ label: USER_DIR_REFUSED });
     expect(data().userDir).toBe(windows);
   });
 
@@ -154,7 +154,7 @@ describe("user folder", () => {
   it("a refusal is cleared when a load starts", async () => {
     mockedIpc.isUserDir.mockResolvedValue(false);
     await data().chooseUserDir("E:/Empty");
-    expect(data().userDirRefusal).toBe(USER_DIR_REFUSED);
+    expect(data().userDirRefusal).toEqual({ label: USER_DIR_REFUSED });
     await data().load();
     expect(data().userDirRefusal).toBeNull();
   });

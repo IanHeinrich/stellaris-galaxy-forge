@@ -11,9 +11,9 @@ import type { SystemDetails } from "../generated/SystemDetails";
 import { MEGASTRUCTURE_ICON_KEY } from "./details/icons";
 import { producedRows, type ResourceRow } from "./details/resources";
 import { cleanName } from "./details/labels";
-import { capitalised, withArticle } from "./text";
 import { megastructureLook, modelKey } from "./details/structures";
 import { plainGameText } from "./gameText";
+import { t, type MessageKey } from "./i18n";
 import { addLabel, stageLine } from "./megastructureCopy";
 import {
   type MegastructureChain,
@@ -96,21 +96,31 @@ export function megastructureDescriptionKeys(
   return keys.filter((k, i) => keys.indexOf(k) === i);
 }
 
-const PLACES: Readonly<Record<ConstructionLineView["on"], string>> = {
-  system: "on the system",
-  body: "on the planet or star it orbits",
-  planets: "on every planet in the system",
-  owner: "for the empire that owns it",
+const PLACES: Readonly<Record<ConstructionLineView["on"], MessageKey>> = {
+  system: "megastructures.place_system",
+  body: "megastructures.place_body",
+  planets: "megastructures.place_planets",
+  owner: "megastructures.place_owner",
 };
 
 const KINDS: readonly SummaryKind[] = ["modifier", "deposit"];
 
+/** A line's words by the kinds it names and by the article its name takes. */
+const LINES: Record<string, Record<"a" | "an", MessageKey>> = {
+  modifier: { a: "megastructures.line_modifier_a", an: "megastructures.line_modifier_an" },
+  deposit: { a: "megastructures.line_deposit_a", an: "megastructures.line_deposit_an" },
+  modifier_and_deposit: {
+    a: "megastructures.line_both_a",
+    an: "megastructures.line_both_an",
+  },
+};
+
 /** Where a line lands, in the player's words, with when it lands when that is not always. */
 function placeOf(line: ConstructionLineView): string {
-  if (!line.conditional || line.on === "owner") return PLACES[line.on];
-  if (line.on === "planets") return "on some planets in the system";
-  if (line.on === "system") return `${PLACES.system}, when it has an owner`;
-  return `${PLACES.body}, in some cases`;
+  if (!line.conditional || line.on === "owner") return t(PLACES[line.on]);
+  if (line.on === "planets") return t("megastructures.place_some_planets");
+  if (line.on === "system") return t("megastructures.place_system_owned");
+  return t("megastructures.place_body_sometimes");
 }
 
 /**
@@ -122,15 +132,18 @@ export function constructionLines(summary: readonly ConstructionLineView[]): str
   const lines = new Map<string, { name: string; place: string; kinds: Set<SummaryKind> }>();
   for (const line of summary) {
     const name = plainGameText(line.name) || line.key;
-    const place = line.permanent ? placeOf(line) : `${placeOf(line)}, for a limited time`;
+    const place = line.permanent
+      ? placeOf(line)
+      : t("megastructures.place_limited", { place: placeOf(line) });
     const at = `${name}|${place}`;
     const seen = lines.get(at);
     if (seen) seen.kinds.add(line.kind);
     else lines.set(at, { name, place, kinds: new Set([line.kind]) });
   }
   return [...lines.values()].map(({ name, place, kinds }) => {
-    const what = KINDS.filter((kind) => kinds.has(kind)).join(" and ");
-    return `${capitalised(withArticle(name))} ${what} ${place}`;
+    const what = KINDS.filter((kind) => kinds.has(kind)).join("_and_");
+    const an = /^[aeiou]/i.test(name) ? "an" : "a";
+    return t(LINES[what]?.[an] ?? LINES.modifier[an], { name, place });
   });
 }
 

@@ -11,6 +11,7 @@ import type { FlagLevel } from "../generated/FlagLevel";
 import type { FlagRow } from "../generated/FlagRow";
 import type { Op } from "../generated/Op";
 import type { PickTarget } from "../lib/details/picker";
+import { msg, t } from "../lib/i18n";
 import {
   chipGroup,
   groupsByName,
@@ -22,7 +23,7 @@ import {
 import {
   addFlagOp,
   flagHolders,
-  holdersCounted,
+  HOLDER_COUNTS,
   removeFlagOp,
   type HeldFlags,
 } from "../lib/gameFlags";
@@ -126,7 +127,7 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
     keyOf: (target) => `${target.level}|${get().chip}|${get().query.trim()}`,
     read: (target) => readRows(target.level, get().chip, get().query.trim()),
-    name: "flag choices",
+    loggedAs: "flag choices",
   });
   const reload = () => {
     const target = get().target;
@@ -192,9 +193,14 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
       const { holders } = target;
       const lacking = flagHolders(holders, row.name).lack;
       if ((await setFlagOn(holders, row.name, true, target.sends)) && stillOn(get(), target)) {
-        const to =
-          holders.length === 1 ? "" : ` to ${holdersCounted(lacking[0].kind, lacking.length)}`;
-        set({ added: `Added ${row.name}${to}` });
+        const added =
+          holders.length === 1
+            ? t("status.flag_picker.added", { name: row.name })
+            : t("status.flag_picker.added_to", {
+                name: row.name,
+                holders: msg(HOLDER_COUNTS[lacking[0].kind], { n: lacking.length }),
+              });
+        set({ added });
       }
     },
 

@@ -4,6 +4,7 @@ import type { PrecursorChoice } from "../../lib/precursors";
 import { TOOL_OPTIONS } from "../../lib/toolCopy";
 import { toCss } from "../../lib/visual/color";
 import { precursorColor } from "../../lib/visual/precursorColors";
+import { useT } from "../../store/languageStore";
 import { useFlagPickerStore, type FlagChoiceTarget } from "../../store/flagPickerStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import { useToolStore } from "../../store/toolStore";
@@ -25,10 +26,15 @@ function RegionChoices({
   choices: readonly PrecursorChoice[];
   flag: string | null;
 }) {
+  const t = useT();
   const setFlag = useToolStore((s) => s.setFlagName);
   if (choices.length === 0) return null;
   return (
-    <div className="segmented flag-choices" role="radiogroup" aria-label="Precursor regions">
+    <div
+      className="segmented flag-choices"
+      role="radiogroup"
+      aria-label={t("chrome.flag_brush.regions")}
+    >
       {choices.map((choice) => (
         <button
           key={choice.key}
@@ -51,6 +57,7 @@ function RegionChoices({
  * named, and "Other flag…" for any system flag.
  */
 export function FlagChoice() {
+  const t = useT();
   const choices = useOpenedPrecursors();
   const flag = chosenFlag(
     useToolStore((s) => s.flagName),
@@ -69,11 +76,11 @@ export function FlagChoice() {
   const { label, hint } = TOOL_OPTIONS.flag;
   return (
     <>
-      <span className="tool-option" title={hint}>
-        {label}
+      <span className="tool-option" title={t(hint)}>
+        {t(label)}
         <RegionChoices choices={choices} flag={flag} />
         {flag === null ? (
-          <span className="muted">none chosen</span>
+          <span className="muted">{t("chrome.flag_brush.none_chosen")}</span>
         ) : region ? (
           <span>{region.name}</span>
         ) : (

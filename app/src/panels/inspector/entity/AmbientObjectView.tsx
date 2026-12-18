@@ -1,4 +1,4 @@
-import { ABOUT_MAIN_STAR, ambientObjectName, inGameLines } from "../../../lib/ambientObjectAdd";
+import { ambientObjectName, inGameLines } from "../../../lib/ambientObjectAdd";
 import { documentCapabilities } from "../../../lib/capabilities";
 import {
   ambientObjectPoint,
@@ -9,6 +9,7 @@ import { ambientObjectFieldIntent, type PositionField } from "../../../lib/detai
 import { editableId } from "../../../lib/details/placedRows";
 import { openSystem } from "../../../store/commands";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import type { Entry } from "../../../store/inspectorStore";
 import { useSystemGeometry } from "../../../store/systemGeometry";
@@ -39,7 +40,7 @@ function AmbientObjectPosition({ system, id }: { system: number; id: number }) {
       return from === null ? null : ambientObjectFieldIntent(system, id, from, main, field, typed);
     });
   return (
-    <PositionBlock centre={star} at={at} about={ABOUT_MAIN_STAR} onCommit={commit}>
+    <PositionBlock centre={star} at={at} about="main_star" onCommit={commit}>
       {note()}
     </PositionBlock>
   );
@@ -56,6 +57,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const { frame } = useSystemGeometry(system);
   const { views, problem } = useAmbientObjectViews();
   const systemName = useGalaxyStore((s) => s.systemName);
+  const t = useT();
   const removable = useFileSessionStore((s) => documentCapabilities(s).ambient_objects);
   const object = id === null ? undefined : placedAmbientObject(frame.details, id);
   const view = object === undefined ? undefined : views?.get(object.kind);
@@ -69,23 +71,31 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
     return (
       <>
         {head}
-        <Empty>This ambient object is not in the system.</Empty>
+        <Empty>{t("entity.ambient.not_in_system")}</Empty>
       </>
     );
   }
   return (
     <>
       {head}
-      <div className="ins-sub muted">Ambient object in {systemName(system)}</div>
+      <div className="ins-sub muted">
+        {t("entity.ambient.in_system", { system: systemName(system) })}
+      </div>
       {view?.portrait != null && <Icon className="ins-ambient-picture" keys={[view.portrait]} />}
       {problem !== null && <div className="muted">{problem}</div>}
       <AmbientObjectPosition system={system} id={id} />
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
         {view !== undefined && (
-          <PropertyRow label="In game">{inGameLines(view).join(", ")}</PropertyRow>
+          <PropertyRow label={t("entity.ambient.in_game")}>
+            {inGameLines(view).join(", ")}
+          </PropertyRow>
         )}
-        <LinkRow label="System" title="Open the system's page" onOpen={() => openSystem(system)}>
+        <LinkRow
+          label={t("entity.common.system")}
+          title={t("entity.common.open_system_page")}
+          onOpen={() => openSystem(system)}
+        >
           {systemName(system)}
         </LinkRow>
       </Properties>

@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -86,7 +87,7 @@ describe("a wormhole's page", () => {
     const html = render(TUNNEL.id);
     expect(html).not.toContain('aria-label="Distance"');
     expect(html).toContain('<span class="k">Distance</span><span>100</span>');
-    expect(html).toContain(GEOMETRY_REASONS.lockedWormhole);
+    expect(html).toContain(t(GEOMETRY_REASONS.lockedWormhole));
     expect(html).not.toContain("Leads to");
   });
 });

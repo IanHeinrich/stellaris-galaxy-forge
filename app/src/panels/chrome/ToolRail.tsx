@@ -3,9 +3,11 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { shortcutLabel, toolAction } from "../../lib/keys";
 import { TOOLS, toolTakes, type Tool } from "../../lib/tools";
 import { barShows } from "../../lib/visual/barMode";
+import { t } from "../../lib/i18n";
 import { redo, undo } from "../../store/commands";
 import { nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
@@ -81,7 +83,7 @@ const ICONS: Record<Tool, ReactNode> = {
 
 /** A button's tooltip: what it does, then its key. */
 function titled(what: string, key: string): string {
-  return `${what} (${key})`;
+  return t("chrome.shortcut.titled", { label: what, key });
 }
 
 /**
@@ -89,6 +91,7 @@ function titled(what: string, key: string): string {
  * (ADR 0005). The bar's mode says which of the tools and whether the symmetry show.
  */
 export function ToolRail() {
+  const t = useT();
   const tool = useToolStore((s) => s.tool);
   const setTool = useToolStore((s) => s.setTool);
   const capabilities = useFileSessionStore(documentCapabilities);
@@ -99,37 +102,52 @@ export function ToolRail() {
   const redoEntry = useEditorStore(nextRedo);
 
   return (
-    <div className="tool-rail" role="toolbar" aria-orientation="vertical" aria-label="Map tools">
-      <div className="tool-rail-group" role="group" aria-label="Tools">
-        {TOOLS.filter((t) => (t.id === "select" || brushes) && toolTakes(capabilities, t.id)).map(
-          (t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="icon"
-              aria-pressed={tool === t.id}
-              aria-label={t.label}
-              title={titled(t.label, shortcutLabel(toolAction(t.id)))}
-              onClick={() => setTool(t.id)}
-            >
-              {ICONS[t.id]}
-            </button>
-          ),
-        )}
+    <div
+      className="tool-rail"
+      role="toolbar"
+      aria-orientation="vertical"
+      aria-label={t("chrome.rail.map_tools")}
+    >
+      <div className="tool-rail-group" role="group" aria-label={t("chrome.rail.tools")}>
+        {TOOLS.filter(
+          (entry) => (entry.id === "select" || brushes) && toolTakes(capabilities, entry.id),
+        ).map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            className="icon"
+            aria-pressed={tool === entry.id}
+            aria-label={t(entry.label)}
+            title={titled(t(entry.label), shortcutLabel(toolAction(entry.id)))}
+            onClick={() => setTool(entry.id)}
+          >
+            {ICONS[entry.id]}
+          </button>
+        ))}
       </div>
       {symmetryShown && (
-        <div className="tool-rail-group tool-rail-symmetry" role="group" aria-label="Symmetry">
+        <div
+          className="tool-rail-group tool-rail-symmetry"
+          role="group"
+          aria-label={t("chrome.symmetry.title")}
+        >
           <SymmetryControl />
         </div>
       )}
-      <div className="tool-rail-group tool-rail-foot" role="group" aria-label="History">
+      <div
+        className="tool-rail-group tool-rail-foot"
+        role="group"
+        aria-label={t("chrome.rail.history")}
+      >
         <button
           type="button"
           className="icon"
           disabled={!undoEntry}
-          aria-label="Undo"
+          aria-label={t("chrome.edit.undo")}
           title={titled(
-            undoEntry ? `Undo ${undoEntry.description}` : "Undo",
+            undoEntry
+              ? t("chrome.edit.undo_named", { edit: undoEntry.description })
+              : t("chrome.edit.undo"),
             shortcutLabel("undo"),
           )}
           onClick={undo}
@@ -143,9 +161,11 @@ export function ToolRail() {
           type="button"
           className="icon"
           disabled={!redoEntry}
-          aria-label="Redo"
+          aria-label={t("chrome.edit.redo")}
           title={titled(
-            redoEntry ? `Redo ${redoEntry.description}` : "Redo",
+            redoEntry
+              ? t("chrome.edit.redo_named", { edit: redoEntry.description })
+              : t("chrome.edit.redo"),
             shortcutLabel("redo"),
           )}
           onClick={redo}

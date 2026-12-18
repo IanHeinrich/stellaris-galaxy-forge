@@ -1,23 +1,22 @@
 import type { KindCount } from "../generated/KindCount";
 import type { SpecialKind } from "../generated/SpecialKind";
+import { msg, t, type MessageKey } from "./i18n";
 
 /** What the app says and draws for one kind of special system. */
 interface KindInfo {
-  label: string;
+  label: MessageKey;
   /** What the kind means in the game, for the chips and rows that name one. */
-  description: string;
+  description: MessageKey;
   /** Galaxy generation places it in a system before anything in the game uses it. */
   hidden: boolean;
   /** Rare and always worth a badge, even zoomed all the way out. */
   notable: boolean;
   /** The Points of interest tab's group, if the kind has one, listed in ascending `rank`. */
-  point?: { label: string; rank: number };
+  point?: { label: MessageKey; rank: number };
   color: number;
   /** The texture key of the badge's icon. */
   icon: string;
 }
-
-const HORIZON_SIGNAL = "Horizon Signal";
 
 /**
  * Every kind, in the order the backend counts them: `KIND_ORDER` in
@@ -25,94 +24,90 @@ const HORIZON_SIGNAL = "Horizon Signal";
  */
 export const SPECIAL_KINDS = {
   leviathan: {
-    label: "Leviathan",
-    description: "A guardian holds this system: a lone, very powerful creature or machine.",
+    label: "edits.special.leviathan.label",
+    description: "edits.special.leviathan.description",
     hidden: false,
     notable: true,
-    point: { label: "Leviathans", rank: 0 },
+    point: { label: "edits.special.leviathan.point", rank: 0 },
     color: 0xff5533,
     icon: "symbol:pirate/flag_pirate_3.dds",
   },
   enclave: {
-    label: "Enclave",
-    description:
-      "An enclave station trades here: traders, artists, curators, shroudwalkers or salvagers.",
+    label: "edits.special.enclave.label",
+    description: "edits.special.enclave.description",
     hidden: false,
     notable: true,
-    point: { label: "Enclaves", rank: 1 },
+    point: { label: "edits.special.enclave.point", rank: 1 },
     color: 0x2dd4bf,
     icon: "symbol:enclaves/enclaves_flag_curator.dds",
   },
   marauder: {
-    label: "Marauder",
-    description:
-      "A marauder clan lives here, raiding its neighbours and hiring out as mercenaries.",
+    label: "edits.special.marauder.label",
+    description: "edits.special.marauder.description",
     hidden: false,
     notable: true,
     color: 0x9333ea,
     icon: "symbol:pirate/flag_pirate_5.dds",
   },
   holy_world: {
-    label: "Holy world",
-    description: "A fallen empire's holy world, which the Holy Guardians protect.",
+    label: "edits.special.holy_world.label",
+    description: "edits.special.holy_world.description",
     hidden: true,
     notable: true,
-    point: { label: "Holy worlds", rank: 3 },
+    point: { label: "edits.special.holy_world.point", rank: 3 },
     color: 0xfacc15,
     icon: "symbol:special/the_empire.dds",
   },
   fallen_empire: {
-    label: "Fallen empire",
-    description: "A fallen empire's system: an ancient power that sits still until it awakens.",
+    label: "edits.special.fallen_empire.label",
+    description: "edits.special.fallen_empire.description",
     hidden: false,
     notable: true,
     color: 0xd4af37,
     icon: "symbol:special/the_empire.dds",
   },
   landmark: {
-    label: "Landmark",
-    description:
-      "A galactic landmark: a sight the galaxy is built around, with a deposit of its own.",
+    label: "edits.special.landmark.label",
+    description: "edits.special.landmark.description",
     hidden: false,
     notable: true,
-    point: { label: "Galactic landmarks", rank: 2 },
+    point: { label: "edits.special.landmark.point", rank: 2 },
     color: 0x8b5cf6,
     icon: "sprite:GFX_point_of_interest_levels#1",
   },
   unique: {
-    label: "Unique",
-    description: "A hand-written system from the game or a mod, not one the galaxy generator made.",
+    label: "edits.special.unique.label",
+    description: "edits.special.unique.description",
     hidden: false,
     notable: false,
-    point: { label: "Scripted systems", rank: 7 },
+    point: { label: "edits.special.unique.point", rank: 7 },
     color: 0x22c55e,
     icon: "symbol:pointy/flag_pointy_16.dds",
   },
   contingency: {
-    label: "Contingency hub",
-    description:
-      "One of the four hubs every galaxy is built with. It is only used if the Contingency is the crisis.",
+    label: "edits.special.contingency.label",
+    description: "edits.special.contingency.description",
     hidden: true,
     notable: true,
-    point: { label: "Contingency hubs", rank: 4 },
+    point: { label: "edits.special.contingency.point", rank: 4 },
     color: 0xef4444,
     icon: "symbol:special/ai_01.dds",
   },
   horizon_signal: {
-    label: HORIZON_SIGNAL,
-    description: "The black hole the Horizon Signal event chain starts from.",
+    label: "edits.special.horizon_signal.label",
+    description: "edits.special.horizon_signal.description",
     hidden: true,
     notable: true,
-    point: { label: HORIZON_SIGNAL, rank: 5 },
+    point: { label: "edits.special.horizon_signal.point", rank: 5 },
     color: 0x38bdf8,
     icon: "symbol:special/unknown.dds",
   },
   cutholoid: {
-    label: "Cutholoid",
-    description: "A Cutholoid hides in an asteroid here.",
+    label: "edits.special.cutholoid.label",
+    description: "edits.special.cutholoid.description",
     hidden: true,
     notable: false,
-    point: { label: "Hidden Cutholoids", rank: 6 },
+    point: { label: "edits.special.cutholoid.point", rank: 6 },
     color: 0xa3a3a3,
     icon: "symbol:zoological/flag_zoological_1.dds",
   },
@@ -137,12 +132,15 @@ export function kindOrder(counts: readonly KindCount[]): SpecialKind[] {
 }
 
 export function kindLabel(kind: SpecialKind): string {
-  return info(kind).label;
+  return t(info(kind).label);
 }
 
 /** What a chip or row naming `kind` says on hover. */
 export function kindTitle(kind: SpecialKind): string {
-  return `${info(kind).label}: ${info(kind).description}`;
+  return t("edits.special.kind_title", {
+    label: msg(info(kind).label),
+    description: msg(info(kind).description),
+  });
 }
 
 /** The kind's colour on the map and in the lists that name it. */
@@ -167,7 +165,7 @@ export const POINT_KINDS: readonly PointKind[] = KIND_ORDER.filter(
 
 /** The heading of a kind's group on the Points of interest tab. */
 export function pointLabel(kind: PointKind): string {
-  return SPECIAL_KINDS[kind].point.label;
+  return t(SPECIAL_KINDS[kind].point.label);
 }
 
 /** What each piece of hidden content in a system is, one line each, from its kinds. */

@@ -1,9 +1,9 @@
 import { bodyName } from "../../../lib/details/labels";
 import { capabilityFor } from "../../../lib/entities";
 import { templateName } from "../../../lib/names";
-import { thousands } from "../../../lib/text";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { Icon } from "../../parts";
 import { DrillLink, LinkRow, Properties, PropertyRow, Section, Swatch } from "../parts";
@@ -15,14 +15,18 @@ import { useOpenEntity } from "./useEntity";
 export function CountryRow({ label, id }: { label: string; id: number }) {
   const opener = useOpenEntity();
   const country = useGalaxyStore((s) => s.countries.get(id));
-  const name = country === undefined ? `country #${id}` : templateName(country);
+  const t = useT();
+  const name =
+    country === undefined
+      ? t("entity.common.country_fallback", { id: String(id) })
+      : templateName(country);
   return (
     <PropertyRow label={label}>
       <span className="pl-country">
         <Swatch owner={id} />
         <DrillLink
           requires={capabilityFor("country")}
-          title="Open the empire's page"
+          title={t("entity.colony.open_empire")}
           onOpen={() => opener.open({ kind: "country", id }, name)}
         >
           {name}
@@ -37,21 +41,27 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
   const colonyTypes = usePlanetDataStore((s) => s.colonyTypes);
   const names = useGameDataStore((s) => s.names);
   const opener = useOpenEntity();
+  const t = useT();
   const page = read.page;
   const colony = page?.colony ?? null;
   if (page === null || colony === null || page.owner === null) return null;
   const designation = colony.final_designation ?? colony.designation;
   const type = designation === null ? undefined : colonyTypes.get(designation);
-  const split = colony.species.map(
-    (s) =>
-      `${s.name.key === "" ? `species #${s.id}` : templateName({ name: s.name, name_key: s.name.key })} ${thousands(s.pops)}`,
+  const split = colony.species.map((s) =>
+    t("entity.colony.species_pops", {
+      name:
+        s.name.key === ""
+          ? t("entity.colony.species_fallback", { id: String(s.id) })
+          : templateName({ name: s.name, name_key: s.name.key }),
+      pops: s.pops,
+    }),
   );
   return (
-    <Section id="planet.colony" title="Colony">
+    <Section id="planet.colony" title={t("entity.colony.title")}>
       <Properties>
-        <CountryRow label="Owner" id={page.owner} />
+        <CountryRow label={t("entity.colony.owner")} id={page.owner} />
         {designation !== null && (
-          <PropertyRow label="Designation">
+          <PropertyRow label={t("entity.colony.designation")}>
             <span className="pl-designation">
               {type?.icon != null && <Icon className="gi" keys={[type.icon]} />}
               {type?.name ?? designation}
@@ -59,14 +69,21 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
           </PropertyRow>
         )}
         {colony.colonised !== null && (
-          <PropertyRow label="Colonised">{colony.colonised}</PropertyRow>
+          <PropertyRow label={t("entity.colony.colonised")}>{colony.colonised}</PropertyRow>
         )}
-        <PropertyRow label="Pops">{[thousands(colony.pops), ...split].join(" · ")}</PropertyRow>
+        <PropertyRow label={t("entity.colony.pops")}>
+          {[t("entity.colony.pop_count", { pops: colony.pops }), ...split].join(" · ")}
+        </PropertyRow>
         <LinkRow
-          label="Colony"
+          label={t("entity.colony.title")}
           requires={capabilityFor("colony")}
-          title="Open the colony's page"
-          onOpen={() => opener.open({ kind: "colony", id: colony.id }, `Colony #${colony.id}`)}
+          title={t("entity.colony.open_colony")}
+          onOpen={() =>
+            opener.open(
+              { kind: "colony", id: colony.id },
+              t("entity.colony.colony_label", { id: String(colony.id) }),
+            )
+          }
         >
           #{colony.id}
         </LinkRow>

@@ -49,7 +49,7 @@ export const useDepositPickerStore = create<DepositPickerState>((set, get) => {
   const slice = pickerSlice<DepositChip, DepositChoice>(set, get, {
     keyOf: (target) => [target.planetClass, target.size, target.moon, ...target.deposits].join("|"),
     read: depositChoices,
-    name: "deposit choices",
+    loggedAs: "deposit choices",
   });
   return {
     ...slice,

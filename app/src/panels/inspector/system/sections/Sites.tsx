@@ -1,5 +1,7 @@
 import type { ArchaeologySite } from "../../../../generated/ArchaeologySite";
-import { siteLabel } from "../../../../lib/details/labels";
+import { siteName } from "../../../../lib/details/labels";
+import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { Empty, Section } from "../../parts";
 
 /**
@@ -13,23 +15,25 @@ export function SiteSection({
   sites: ArchaeologySite[];
   systemKinds?: readonly string[];
 }) {
+  const t = useT();
+  const names = useGameDataStore((s) => s.names);
   const count = sites.length + systemKinds.length;
   return (
-    <Section id="system.sites" title="Archaeological sites" count={count}>
+    <Section id="system.sites" title={t("system.sites.title")} count={count}>
       {count === 0 ? (
-        <Empty>No archaeological sites in this system.</Empty>
+        <Empty>{t("system.sites.none")}</Empty>
       ) : (
         <>
           {sites.map((site) => (
             <div key={site.id} className="ins-line">
-              <span>{siteLabel(site.kind)}</span>
+              <span>{siteName(site.kind, names)}</span>
               <span className="muted mono">#{site.id}</span>
             </div>
           ))}
           {systemKinds.map((kind, i) => (
             <div key={`${kind}-${i}`} className="ins-line">
-              <span>{siteLabel(kind)}</span>
-              <span className="muted">on the system</span>
+              <span>{siteName(kind, names)}</span>
+              <span className="muted">{t("system.sites.on_system")}</span>
             </div>
           ))}
         </>

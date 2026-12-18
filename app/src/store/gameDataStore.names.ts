@@ -3,8 +3,9 @@ import * as ipc from "../api/ipc";
 import type { NameTemplate } from "../generated/NameTemplate";
 import { templateKey } from "../lib/names";
 import { NAMES_BATCH } from "./batching";
-import type { GameDataState } from "./gameDataStore";
+import { loadedNow, useGameDataStore, type GameDataState } from "./gameDataStore";
 import { useGalaxyStore } from "./galaxyStore";
+import { keyedReads } from "./reads";
 
 /** The templates a render asked for, resolved together on the next tick. */
 let queued: NameTemplate[] = [];
@@ -12,8 +13,34 @@ let flushing: ReturnType<typeof setTimeout> | null = null;
 /** Every name already asked for, so a miss is asked for once however often it is shown. */
 const requested = new Set<string>();
 
+/** The keys the game data loaded as `of` has no name for, kept apart so a reader's fallback holds. */
+let unnamed = { of: "", keys: new Set<string>() };
+
+function unnamedNow(): Set<string> {
+  const of = loadedNow();
+  if (unnamed.of !== of) unnamed = { of, keys: new Set() };
+  return unnamed.keys;
+}
+
+const nameReads = keyedReads((keys: string[]) => ipc.getNames(keys), {
+  scope: loadedNow,
+  batch: NAMES_BATCH,
+  answered(keys, resolved) {
+    const missing = unnamedNow();
+    const found = keys.filter((key) => key in resolved);
+    for (const key of keys) if (!(key in resolved)) missing.add(key);
+    if (found.length === 0) return;
+    const names = new Map(useGameDataStore.getState().names);
+    for (const key of found) names.set(key, resolved[key]);
+    useGameDataStore.setState({ names });
+  },
+  failed: (_keys, message) => useGameDataStore.setState({ error: message }),
+});
+
 /** Drops what was resolved from the game data that is going away, and what was asked for. */
 export function forgetNames(): Map<string, string> {
+  nameReads.clear();
+  unnamed.keys.clear();
   requested.clear();
   queued = [];
   return new Map();
@@ -39,23 +66,11 @@ export function nameActions(
   }
 
   return {
-    async fetchNames(keys, alive) {
-      if (get().status !== "ready") return;
-      const known = get().names;
-      const wanted = [...new Set(keys)].filter((key) => !known.has(key));
-      const still = alive ?? sameGameData();
-      for (let i = 0; i < wanted.length; i += NAMES_BATCH) {
-        try {
-          const resolved = await ipc.getNames(wanted.slice(i, i + NAMES_BATCH));
-          if (!still()) return;
-          const names = new Map(get().names);
-          for (const [key, name] of Object.entries(resolved)) names.set(key, name);
-          set({ names });
-        } catch (e) {
-          if (still()) set({ error: ipc.errorMessage(e) });
-          return;
-        }
-      }
+    async fetchNames(keys) {
+      const { status, names } = get();
+      if (status !== "ready") return;
+      const missing = unnamedNow();
+      await nameReads.read(keys.filter((key) => !names.has(key) && !missing.has(key)));
     },
 
     async resolveNames(names, alive) {

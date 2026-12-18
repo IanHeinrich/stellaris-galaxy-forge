@@ -9,6 +9,7 @@ import {
   MODELS_NEED_GAME_DATA,
 } from "../../../lib/details/planetModel";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { EditRow, PickerField } from "../../EditField";
 
 /**
@@ -24,18 +25,19 @@ export function PlanetModelField({
   planetClass: string;
   current: string | null;
 }) {
+  const t = useT();
   const ready = useGameDataStore((s) => s.status === "ready");
   const models = useGameDataStore((s) => s.planetModels);
   const names = useGameDataStore((s) => s.names);
   useEffect(() => void useGameDataStore.getState().loadPlanetModels(), [ready]);
   const list = models ?? [];
   const rows = modelRows(list, planetClass, bodyClassName(planetClass, names), current);
-  const reason = list.length === 0 && current === null ? MODELS_NEED_GAME_DATA : undefined;
+  const reason = list.length === 0 && current === null ? t(MODELS_NEED_GAME_DATA) : undefined;
   return (
-    <EditRow label="Model">
+    <EditRow label={t("entity.model.label")}>
       <PickerField
-        label="Model"
-        title={MODEL_TITLE}
+        label={t("entity.model.label")}
+        title={t(MODEL_TITLE)}
         disabledReason={reason}
         current={{ key: current ?? DEFAULT_MODEL, label: modelLabel(list, current) }}
         items={rows}

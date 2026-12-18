@@ -2,7 +2,8 @@ import type { BypassLink } from "../generated/BypassLink";
 import type { ScenarioBypass } from "../generated/ScenarioBypass";
 import type { ScenarioBypasses } from "../generated/ScenarioBypasses";
 import { PairSet } from "./geometry/pairs";
-import { counted } from "./text";
+import { msg, t } from "./i18n";
+import { listed } from "./text";
 import type { Source } from "./visual/layerGroups";
 
 /** Which group's toggle an endpoint answers to: its initializer's, or the scripts'. */
@@ -13,8 +14,8 @@ export function bypassSource(bypass: ScenarioBypass): Source {
 /** Where the reader found an endpoint, as its chip says on hover. */
 export function bypassSourceTitle(bypass: ScenarioBypass): string {
   return bypass.source.type === "initializer"
-    ? `Placed by the initializer ${bypass.source.key}`
-    : `Placed on day one by ${bypass.source.event}`;
+    ? t("edits.bypasses.placed_by_initializer", { key: bypass.source.key })
+    : t("edits.bypasses.placed_on_day_one", { event: bypass.source.event });
 }
 
 /**
@@ -72,13 +73,19 @@ export function randomBypassLine(bypasses: ScenarioBypasses | null): string | nu
   if (bypasses === null) return null;
   const parts: string[] = [];
   if (bypasses.random_wormhole_pairs > 0) {
-    parts.push(counted(bypasses.random_wormhole_pairs, "wormhole pair"));
+    parts.push(t("counts.wormhole_pair", { n: bypasses.random_wormhole_pairs }));
   }
-  if (bypasses.random_gateways > 0) parts.push(counted(bypasses.random_gateways, "gateway"));
-  const random = parts.length === 0 ? null : `${parts.join(" and ")} placed at random on day one`;
+  if (bypasses.random_gateways > 0)
+    parts.push(t("counts.gateway", { n: bypasses.random_gateways }));
+  const random =
+    parts.length === 0
+      ? null
+      : t("edits.bypasses.random_on_day_one", { things: listed(parts, "and") });
   const open =
     bypasses.open_endpoints > 0
-      ? `${counted(bypasses.open_endpoints, "wormhole mouth")} whose far end the game picks`
+      ? t("edits.bypasses.open_endpoints", {
+          mouths: msg("counts.wormhole_mouth", { n: bypasses.open_endpoints }),
+        })
       : null;
   return [random, open].filter((s) => s !== null).join("; ") || null;
 }

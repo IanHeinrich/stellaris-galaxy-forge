@@ -26,6 +26,8 @@ function pseudoText(text: string): string {
 export function pseudoMessage(message: Message): Message {
   if (typeof message === "string") return pseudoText(message);
   const out: Record<string, string> = {};
-  for (const [category, text] of Object.entries(message)) out[category] = pseudoText(text ?? "");
+  for (const [field, text] of Object.entries(message)) {
+    out[field] = field === "type" ? text : pseudoText(text);
+  }
   return out as Message;
 }

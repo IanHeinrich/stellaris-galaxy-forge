@@ -2,15 +2,17 @@ import { useMemo, useState } from "react";
 import { useEditorStore, type HeightChange } from "../store/editorStore";
 import { heightTint, isFlat, relativeHeight } from "../lib/height";
 import { useGalaxyStore } from "../store/galaxyStore";
+import { useT } from "../store/languageStore";
+import type { MessageKey } from "../lib/i18n";
 import { toCss } from "../lib/visual/color";
 import { FLATTEN_TITLE } from "../lib/selectionCopy";
 import { EditBlock, TextField } from "./EditField";
 import "./panels.css";
 
-const HEIGHT_CHANGES: ReadonlyArray<{ change: HeightChange; label: string }> = [
-  { change: "set", label: "Set to" },
-  { change: "raise", label: "Raise by" },
-  { change: "lower", label: "Lower by" },
+const HEIGHT_CHANGES: ReadonlyArray<{ change: HeightChange; label: MessageKey }> = [
+  { change: "set", label: "fields.bulk_height.set" },
+  { change: "raise", label: "fields.bulk_height.raise" },
+  { change: "lower", label: "fields.bulk_height.lower" },
 ];
 
 const STRIP_WIDTH = 300;
@@ -39,6 +41,7 @@ function heightLabel(h: number): string {
 
 /** The selected systems' shown heights as dots on one axis, coloured as the map tints them. */
 function HeightStrip({ heights }: { heights: readonly number[] }) {
+  const t = useT();
   const { lo, hi, x } = stripScale(heights);
   const zero = x(0);
   return (
@@ -46,7 +49,7 @@ function HeightStrip({ heights }: { heights: readonly number[] }) {
       className="height-strip edit-wide"
       viewBox={`0 0 ${STRIP_WIDTH} ${STRIP_HEIGHT}`}
       role="img"
-      aria-label="Heights of the selected systems"
+      aria-label={t("fields.bulk_height.strip_label")}
     >
       <line
         className="height-strip-axis"
@@ -88,6 +91,7 @@ function HeightStrip({ heights }: { heights: readonly number[] }) {
  * lowers them all, or puts them back on the plane.
  */
 export function BulkHeight({ ids }: { ids: readonly number[] }) {
+  const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
   const setSelectedHeights = useEditorStore((s) => s.setSelectedHeights);
   const flattenSelected = useEditorStore((s) => s.flattenSelected);
@@ -103,12 +107,16 @@ export function BulkHeight({ ids }: { ids: readonly number[] }) {
   );
   const raised = heights.filter((h) => !isFlat(h)).length;
   return (
-    <EditBlock title="Height" className="height-group">
+    <EditBlock title={t("fields.bulk_height.title")} className="height-group">
       <HeightStrip heights={heights} />
-      <div className="segmented edit-wide" role="group" aria-label="Height change">
+      <div
+        className="segmented edit-wide"
+        role="group"
+        aria-label={t("fields.bulk_height.change_label")}
+      >
         {HEIGHT_CHANGES.map(({ change: c, label }) => (
           <button key={c} type="button" aria-pressed={change === c} onClick={() => setChange(c)}>
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -116,20 +124,20 @@ export function BulkHeight({ ids }: { ids: readonly number[] }) {
         <TextField
           kind="number"
           className="coord"
-          label="Height value"
+          label={t("fields.bulk_height.value_label")}
           value={value}
           onCommit={setValue}
         />
         <button type="button" onClick={() => void setSelectedHeights(change, value)}>
-          Apply
+          {t("fields.bulk_height.apply")}
         </button>
         <button
           type="button"
           disabled={raised === 0}
-          title={FLATTEN_TITLE}
+          title={t(FLATTEN_TITLE)}
           onClick={() => void flattenSelected()}
         >
-          Flatten ({raised})
+          {t("fields.bulk_height.flatten", { count: String(raised) })}
         </button>
       </div>
     </EditBlock>

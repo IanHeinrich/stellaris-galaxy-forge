@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GUIDE_PLACES, guideSlug, issueAnchor } from "../lib/guideLinks";
+import { t } from "../lib/i18n";
 import { ISSUE_CODES, issueTitle } from "../lib/issueCopy";
 import { shortcutLabelsByAction } from "../lib/keys";
 import { LAYER_GROUPS, LAYER_LABELS } from "../lib/visual/layerIds";
@@ -112,7 +113,7 @@ describe("the guide keeps up with the app", () => {
     const path = "map/layers";
     const named = entries(page(path) ?? "");
     const missing = LAYER_GROUPS.flatMap((group) => group.layers)
-      .map((id) => LAYER_LABELS[id])
+      .map((id) => t(LAYER_LABELS[id]))
       .filter((label) => !named.has(label));
     expect(missing, `Add these layers to ${file(path)}`).toEqual([]);
   });

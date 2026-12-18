@@ -12,6 +12,7 @@ import { usePaintModStore } from "../../store/paintModStore";
 import { paintModView } from "../../test/builders";
 import { elements, shown } from "../../test/elements";
 import { PaintChoice } from "./PaintChoice";
+import { t } from "../../lib/i18n";
 
 const choice = () => renderToStaticMarkup(<PaintChoice />);
 const box = (html: string) => html.match(/<input type="checkbox"[^>]*>/)![0];
@@ -30,8 +31,8 @@ describe("the Paint a Galaxy choice", () => {
   it("follows the standing choice, says why, and shows the mod's state while ticked", () => {
     const html = choice();
     expect(box(html)).toContain("checked=");
-    expect(shown(html)).toContain(PAINT_CHECK);
-    expect(shown(html)).toContain(PAINT_CHOICE_WHY);
+    expect(shown(html)).toContain(t(PAINT_CHECK));
+    expect(shown(html)).toContain(t(PAINT_CHOICE_WHY));
     expect(html).toContain("paint-mod-status");
     expect(html).not.toContain('class="setup-warn" role="alert"');
   });
@@ -42,7 +43,7 @@ describe("the Paint a Galaxy choice", () => {
     expect(box(html)).not.toContain("checked=");
     expect(html).not.toContain("paint-mod-status");
     expect(html).toContain('class="setup-warn" role="alert"');
-    expect(shown(html)).toContain(PAINT_UNTICKED.split(":")[0]);
+    expect(shown(html)).toContain(t(PAINT_UNTICKED).split(":")[0]);
   });
 
   it("makes ticking the box the standing choice", () => {

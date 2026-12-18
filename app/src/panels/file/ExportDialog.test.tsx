@@ -15,6 +15,7 @@ import { usePaintModStore } from "../../store/paintModStore";
 import { ExportDialog, ExportForm, ExportReportRows } from "./ExportDialog";
 import { PAINT_CHECK } from "../../lib/paintCopy";
 import { fallenEmpiresSummary, omittedLines, seatsSummary } from "./exportReport";
+import { t } from "../../lib/i18n";
 
 const FULL = exportReport({
   seats: 17,
@@ -281,7 +282,7 @@ describe("the dialog", () => {
     const html = renderToStaticMarkup(<ExportDialog />);
     expect(html).toContain('aria-label="Export as scenario"');
     expect(html).toContain("Not carried over");
-    expect(html).toContain(PAINT_CHECK);
+    expect(html).toContain(t(PAINT_CHECK));
   });
 
   it("exports under the profile the box says on submit, and Cancel answers with none", () => {

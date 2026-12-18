@@ -5,13 +5,11 @@
 import type { MegastructurePlanetChange } from "../generated/MegastructurePlanetChange";
 import type { MegastructureView } from "../generated/MegastructureView";
 import { bodyClassName } from "./details/labels";
+import { t, type MessageKey } from "./i18n";
 import type { MegastructureSpot } from "./megastructurePicks";
 import type { Names } from "./names";
-import { withArticle } from "./text";
 
-export const PLANET_CHANGE_LABEL = "Planet";
-/** The planet's class when the spot doesn't say it. */
-const UNKNOWN_CLASS = "its class";
+export const PLANET_CHANGE_LABEL: MessageKey = "edits.planet_change.label";
 
 /** The change type `type` makes to the planet at `spot`; null for a type that makes none, or off a planet. */
 export function planetChangeAt(
@@ -22,18 +20,22 @@ export function planetChangeAt(
   return type.planet_change;
 }
 
-/** What the planet becomes: `Gaia World`, `size 6`, `Gaia World, size 6`. */
-export function changedTo(change: MegastructurePlanetChange, names: Names): string {
-  const parts = [
-    ...(change.class === null ? [] : [bodyClassName(change.class, names)]),
-    ...(change.size === null ? [] : [`size ${change.size}`]),
-  ];
-  return parts.join(", ");
+/** The class a planet becomes, with its size where that changes too: `Gaia World, size 6`. */
+function classText(planetClass: string, size: number | null, names: Names): string {
+  const name = bodyClassName(planetClass, names);
+  return size === null
+    ? name
+    : t("edits.planet_change.class_size", { class: name, size: String(size) });
 }
 
 /** The choice that changes the planet: "Change to Food Giant, as in the game". */
 export function changePlanetText(change: MegastructurePlanetChange, names: Names): string {
-  return `Change to ${changedTo(change, names)}, as in the game`;
+  if (change.class === null) {
+    return t("edits.planet_change.change_to_size", { size: String(change.size ?? "") });
+  }
+  return t("edits.planet_change.change_to", {
+    what: classText(change.class, change.size, names),
+  });
 }
 
 /** The choice that keeps the planet: "Keep Gas Giant", or "Keep its size" for a size change. */
@@ -42,8 +44,10 @@ export function keepPlanetText(
   planetClass: string | null | undefined,
   names: Names,
 ): string {
-  if (change.class === null) return "Keep its size";
-  return `Keep ${planetClass ? bodyClassName(planetClass, names) : UNKNOWN_CLASS}`;
+  if (change.class === null) return t("edits.planet_change.keep_size");
+  return planetClass
+    ? t("edits.planet_change.keep_class", { class: bodyClassName(planetClass, names) })
+    : t("edits.planet_change.keep_unknown_class");
 }
 
 /** What the dialog says before Add when the planet changes: "Kepler I becomes a Food Giant." */
@@ -52,9 +56,15 @@ export function planetChangeNote(
   change: MegastructurePlanetChange,
   names: Names,
 ): string {
-  if (change.class === null) return `${planet} becomes ${changedTo(change, names)}.`;
-  return `${planet} becomes ${withArticle(changedTo(change, names))}.`;
+  if (change.class === null) {
+    return t("edits.planet_change.becomes_size", { planet, size: String(change.size ?? "") });
+  }
+  const what = classText(change.class, change.size, names);
+  const key = /^[aeiou]/i.test(what)
+    ? "edits.planet_change.becomes_an"
+    : "edits.planet_change.becomes_a";
+  return t(key, { planet, what });
 }
 
 /** What the dialog says before Add when the planet is kept. */
-export const PLANET_KEPT_NOTE = "The planet keeps its class and size.";
+export const PLANET_KEPT_NOTE: MessageKey = "edits.planet_change.kept_note";

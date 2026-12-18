@@ -18,6 +18,9 @@ import type { Camera } from "../../Camera";
 import { DISC_PX } from "../../layers/details/cell";
 import { NAME_STYLE } from "../../layers/nameWidth";
 import { clearTextures, setTextureDecoder } from "../../../lib/visual/textures";
+import { showText } from "../../../lib/i18n";
+import { ENGLISH_TAG } from "../../../lib/i18n/catalogue";
+import { PSEUDO } from "../../../lib/i18n/pseudo";
 import { countryNode, saveBody } from "../../../test/builders";
 import { textureFetch } from "../../../test/textures";
 import { systemContext } from "../context";
@@ -523,6 +526,20 @@ describe("the system scene's labels layer at wormholes", () => {
     const unnamed = { ...ctx.sceneLayers, labels: false };
     layer.rebuild(systemContext({ ...ctx, sceneLayers: unnamed }));
     expect(plateTexts(layer.container, "name")).toEqual([]);
+    layer.destroy();
+  });
+
+  it("names them again when the language shown changes", () => {
+    const layer = new LabelsLayer();
+    const ctx = context({ planets: [SUN] });
+    layer.rebuild(ctx);
+    viewport(layer, 2);
+    showText(PSEUDO, null);
+    layer.rebuild(systemContext({ ...ctx, text: PSEUDO }));
+    const names = plateTexts(layer.container, "name");
+    showText(ENGLISH_TAG, null);
+    expect(names).toContain("[S5 [Ŵöŕɱĥöļé~~~~]~~~~~~]");
+    expect(names).not.toContain("S5 Wormhole");
     layer.destroy();
   });
 

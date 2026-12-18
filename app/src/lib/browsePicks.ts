@@ -1,8 +1,16 @@
+import { t, type MessageKey } from "./i18n";
+
 /** How many picks a browser's recent list keeps. */
 export const RECENT_CAP = 10;
 
-export const PINNED_GROUP = { id: "pinned", label: "Pinned" };
-export const RECENT_GROUP = { id: "recent", label: "Recent" };
+export const PINNED_GROUP: { id: string; label: MessageKey } = {
+  id: "pinned",
+  label: "edits.picks.pinned",
+};
+export const RECENT_GROUP: { id: string; label: MessageKey } = {
+  id: "recent",
+  label: "edits.picks.recent",
+};
 
 /** One of the groups a browser lists ahead of its own: the pinned or the recent picks. */
 export interface PickedGroup<T> {
@@ -28,7 +36,7 @@ export function pickedGroups<T>(
     [RECENT_GROUP, recent],
   ] as const) {
     const entries = keys.flatMap((key) => byKey.get(key) ?? []);
-    if (entries.length > 0) groups.push({ ...group, entries });
+    if (entries.length > 0) groups.push({ id: group.id, label: t(group.label), entries });
   }
   return groups;
 }

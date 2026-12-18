@@ -1,18 +1,15 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
+import { wordingText } from "../../lib/i18n";
 import { LOCATE_USER_DIR, lacksPlayset, USER_DIR_LABEL, userDirShown } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { HelpLink } from "../HelpLink";
 import "./open.css";
 
-const EXPLANATION =
-  "The editor reads definitions, localisation and art from your Stellaris install. " +
-  "With them, systems, planets and empires show their in-game names, icons and colours, " +
-  "mods are recognised, and scripted systems are classified. Nothing is copied out of the " +
-  "install. It takes a few seconds at each start.";
-
 /** First launch: the one card that decides whether game data is read, before anything is. */
 export function Setup() {
+  const t = useT();
   const status = useGameDataStore((s) => s.status);
   const error = useGameDataStore((s) => s.error);
   const installPath = useGameDataStore((s) => s.installPath);
@@ -34,14 +31,18 @@ export function Setup() {
   useEffect(() => go.current?.focus(), []);
 
   const change = async () => {
-    const picked = await open({ directory: true, multiple: false, title: "Locate Stellaris" });
+    const picked = await open({
+      directory: true,
+      multiple: false,
+      title: t("file.setup.locate_title"),
+    });
     if (typeof picked !== "string") return;
     if (notFound) await load(picked);
     else setInstallPath(picked);
   };
 
   const changeUserDir = async () => {
-    const picked = await open({ directory: true, multiple: false, title: LOCATE_USER_DIR });
+    const picked = await open({ directory: true, multiple: false, title: t(LOCATE_USER_DIR) });
     if (typeof picked === "string") await chooseUserDir(picked);
   };
 
@@ -55,8 +56,8 @@ export function Setup() {
         }}
       >
         <h1>
-          {notFound ? "Stellaris was not found" : "Before you start"}{" "}
-          <HelpLink place="gameDataSetup" topic="Game data" />
+          {t(notFound ? "file.setup.not_found_title" : "file.setup.title")}{" "}
+          <HelpLink place="gameDataSetup" topic={t("file.setup.help_topic")} />
         </h1>
         {notFound && error && <div className="error-box">{error}</div>}
         <label className="setup-check">
@@ -66,47 +67,49 @@ export function Setup() {
             onChange={(e) => setWanted(e.currentTarget.checked)}
           />
           <span>
-            <b>Load Stellaris game data</b>
-            <span className="setup-why">{EXPLANATION}</span>
+            <b>{t("file.setup.load_label")}</b>
+            <span className="setup-why">{t("file.setup.explanation")}</span>
           </span>
         </label>
         <div className="setup-install">
-          <span className="muted setup-label">Install</span>
+          <span className="muted setup-label">{t("file.setup.install")}</span>
           <span className="setup-path">
-            {installPath ?? <span className="muted">found automatically when you continue</span>}
+            {installPath ?? <span className="muted">{t("file.setup.found_automatically")}</span>}
           </span>
-          {notFound && <span className="warn">not found</span>}
+          {notFound && <span className="warn">{t("file.setup.not_found")}</span>}
           <button type="button" className="link" onClick={() => void change()}>
-            {notFound ? "Locate Stellaris…" : "Change install…"}
+            {t(notFound ? "file.setup.locate" : "file.setup.change_install")}
           </button>
         </div>
         <div className="setup-install">
-          <span className="muted setup-label">{USER_DIR_LABEL}</span>
+          <span className="muted setup-label">{t(USER_DIR_LABEL)}</span>
           <span className="setup-path">
             {shownDir?.path ?? (
               <span className="muted">
-                {summary ? "none found" : "found automatically when you continue"}
+                {summary ? t("file.setup.none_found") : t("file.setup.found_automatically")}
               </span>
             )}
           </span>
           {shownDir?.note && <span className="muted">{shownDir.note}</span>}
-          {noPlayset && <span className="warn">no mods found</span>}
+          {noPlayset && <span className="warn">{t("file.setup.no_mods")}</span>}
           {!loading && (
             <button type="button" className="link" onClick={() => void changeUserDir()}>
-              {noPlayset ? `${LOCATE_USER_DIR}…` : "Change folder…"}
+              {noPlayset
+                ? t("file.setup.locate_user_dir", { label: t(LOCATE_USER_DIR) })
+                : t("file.setup.change_folder")}
             </button>
           )}
           {!loading && userDir !== undefined && (
             <button type="button" className="link" onClick={() => void forgetUserDir()}>
-              Use the default folder
+              {t("file.setup.use_default_folder")}
             </button>
           )}
         </div>
-        {userDirRefusal && <div className="error-box">{userDirRefusal}</div>}
+        {userDirRefusal && <div className="error-box">{wordingText(userDirRefusal)}</div>}
         <div className="dialog-actions">
-          <span className="hint">You can change this later under Game data in the status bar.</span>
+          <span className="hint">{t("file.setup.hint")}</span>
           <button type="submit" ref={go} disabled={status === "loading"}>
-            Continue
+            {t("file.setup.continue")}
           </button>
         </div>
       </form>

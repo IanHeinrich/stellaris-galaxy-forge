@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/ipc");
@@ -146,8 +147,8 @@ describe("a scenario body's class picker", () => {
     expect(html).not.toContain('aria-busy="true"');
     expect(row(html, "Size")).toContain(rolled("Suits its class"));
     expect(row(html, "Ring")).toContain(rolled("Suits its class"));
-    expect(row(html, "Deposits")).toContain(CAN_ROLL_TITLE);
-    expect(row(html, "Planet features")).toContain(CAN_ROLL_TITLE);
+    expect(row(html, "Deposits")).toContain(t(CAN_ROLL_TITLE));
+    expect(row(html, "Planet features")).toContain(t(CAN_ROLL_TITLE));
     expect(mockedIpc.getClassRolls).not.toHaveBeenCalled();
   });
 
@@ -163,7 +164,7 @@ describe("a scenario body's class picker", () => {
     const waiting = page(100, "Planet");
     expect(waiting).toContain('<div class="muted ins-hint">If it rolls Toxic</div>');
     expect(waiting).toContain('<div class="ins-class-dependent ins-busy" aria-busy="true">');
-    expect(row(waiting, "Deposits")).toContain(CAN_ROLL_TITLE);
+    expect(row(waiting, "Deposits")).toContain(t(CAN_ROLL_TITLE));
 
     answer(TOXIC);
     await vi.advanceTimersByTimeAsync(0);
@@ -177,7 +178,7 @@ describe("a scenario body's class picker", () => {
     expect(row(html, "Size")).toContain(DIE);
     expect(row(html, "Ring")).toContain(rolled("21% chance"));
     expect(row(html, "Model")).toContain(rolled("Suits its class"));
-    expect(html).not.toContain(CAN_ROLL_TITLE);
+    expect(html).not.toContain(t(CAN_ROLL_TITLE));
     expect(html).not.toContain('<span class="k">Deposits</span>');
     expect(html).toContain("Can roll · 2 resources");
     expect(depositRowsOf(html).map((r) => r.title)).toEqual(["Minerals · 60%", "Energy · 30%"]);
@@ -213,7 +214,7 @@ describe("a scenario body's class picker", () => {
     expect(cls).not.toContain("cannot be pc_toxic");
     expect(hintOf("Toxic")).toBe("body 100 cannot be pc_toxic");
     expect(html).not.toContain('aria-busy="true"');
-    expect(row(html, "Deposits")).toContain(CAN_ROLL_TITLE);
+    expect(row(html, "Deposits")).toContain(t(CAN_ROLL_TITLE));
   });
 
   it("names each class in the strip to a keyboard, with its card on focus outside the button", async () => {
@@ -245,7 +246,7 @@ describe("a scenario body's class picker", () => {
 
     await pick("pc_toxic");
     const html = page(100, "Planet");
-    expect(html).not.toContain(CAN_ROLL_TITLE);
+    expect(html).not.toContain(t(CAN_ROLL_TITLE));
     expect(html).not.toContain('<span class="k">Deposits</span>');
     expect(html).not.toContain('<span class="k">Planet features</span>');
     expect(html).toContain("Can roll · 2 resources");

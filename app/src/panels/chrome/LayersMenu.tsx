@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
+import type { MessageKey } from "../../lib/i18n";
 import { KIND_ORDER, kindOrder, kindTitle } from "../../lib/special";
 import { barShows, layerKey } from "../../lib/visual/barMode";
 import { LAYER_GROUPS, LAYER_LABELS, type LayerId } from "../../lib/visual/layerIds";
@@ -19,6 +20,7 @@ import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorCo
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT, useTextMemo } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePrecursors, useOpenedPrecursors } from "../../store/precursors";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
@@ -28,6 +30,7 @@ import { InitializerLegend, LEGEND_LABEL } from "./InitializerLegend";
 import { LayerIcon } from "./LayerIcons";
 import {
   MASTER_KEYS,
+  MASTER_LAYERS_LABEL,
   MASTER_PILL,
   kindsLabel,
   sourced,
@@ -42,9 +45,6 @@ import {
 } from "./layerState";
 import { Eye, EyeRow, Menu } from "./Menu";
 
-/** The precursors legend's last row: the systems in no precursor's region. */
-const NO_PRECURSOR_LABEL = "No precursor";
-
 /** How much of the points of interest is drawn: every kind, none, or some. */
 function useKindsPressed(): Pressed {
   const on = useMapChromeStore((s) => KIND_ORDER.filter((kind) => kindVisible(s, kind)).length);
@@ -53,6 +53,7 @@ function useKindsPressed(): Pressed {
 }
 
 function LayerRow({ id, source, dead }: { id: LayerId; source?: Source; dead?: string }) {
+  const t = useT();
   const { on, toggle } = useLayerSwitch(id);
   const key = layerKey(id, useBarMode());
   return (
@@ -64,7 +65,7 @@ function LayerRow({ id, source, dead }: { id: LayerId; source?: Source; dead?: s
       onClick={toggle}
     >
       <LayerIcon id={id} />
-      <span>{LAYER_LABELS[id]}</span>
+      <span>{t(LAYER_LABELS[id])}</span>
       {key > 0 && <kbd>{key}</kbd>}
     </EyeRow>
   );
@@ -72,6 +73,7 @@ function LayerRow({ id, source, dead }: { id: LayerId; source?: Source; dead?: s
 
 /** The points-of-interest row turns every kind on, or every kind off once they all are. */
 function AllKindsRow({ source, dead }: { source?: Source; dead?: string }) {
+  const t = useT();
   const toggleAllKinds = useMapChromeStore((s) => s.toggleAllKinds);
   const pressed = useKindsPressed();
   const key = layerKey("special", useBarMode());
@@ -84,7 +86,7 @@ function AllKindsRow({ source, dead }: { source?: Source; dead?: string }) {
       onClick={toggleAllKinds}
     >
       <LayerIcon id="special" />
-      <span>{LAYER_LABELS.special}</span>
+      <span>{t(LAYER_LABELS.special)}</span>
       {key > 0 && <kbd>{key}</kbd>}
     </EyeRow>
   );
@@ -92,6 +94,7 @@ function AllKindsRow({ source, dead }: { source?: Source; dead?: string }) {
 
 /** The master row: one switch for every layer and kind its source decides, on its own key. */
 function MasterPill({ group, dead }: { group: Group; dead?: string }) {
+  const t = useT();
   const pressed = useGroupPressed(group);
   const toggleGroup = useMapChromeStore((s) => s.toggleGroup);
   return (
@@ -100,15 +103,19 @@ function MasterPill({ group, dead }: { group: Group; dead?: string }) {
       role="menuitem"
       className={sourced("master-pill", group.source)}
       aria-pressed={pressed}
-      aria-label={`All ${group.label.toLowerCase()} layers in the bar`}
+      aria-label={t(MASTER_LAYERS_LABEL[group.source])}
       disabled={dead !== undefined}
       title={
-        dead ?? `All ${group.label.toLowerCase()} layers in the bar (${MASTER_KEYS[group.source]})`
+        dead ??
+        t("chrome.shortcut.titled", {
+          label: t(MASTER_LAYERS_LABEL[group.source]),
+          key: MASTER_KEYS[group.source],
+        })
       }
       onClick={() => toggleGroup(group.source)}
     >
       <kbd>{MASTER_KEYS[group.source]}</kbd>
-      <span>{MASTER_PILL}</span>
+      <span>{t(MASTER_PILL)}</span>
     </button>
   );
 }
@@ -150,6 +157,7 @@ function KindRows({ source, dead }: { source?: Source; dead?: string }) {
  * that region alone, or every region again once it already is.
  */
 function PrecursorRow({ region }: { region: PrecursorRegion }) {
+  const t = useT();
   const { key, name, index, count } = region;
   const on = useMapChromeStore((s) => !s.hiddenPrecursors.has(key));
   const soloed = useMapChromeStore((s) => s.soloPrecursor === key) && on;
@@ -162,8 +170,8 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
         role="menuitem"
         className="menu-item"
         aria-pressed={on}
-        aria-label={`${on ? "Hide" : "Show"} ${name}`}
-        title={`${on ? "Hide" : "Show"} ${name}`}
+        aria-label={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
+        title={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
         onClick={() => togglePrecursor(key)}
       >
         <Eye pressed={on ? "true" : "false"} />
@@ -173,7 +181,11 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
         role="menuitem"
         className="menu-item"
         aria-pressed={soloed}
-        title={soloed ? "Show every region" : `Show only ${name}'s region`}
+        title={
+          soloed
+            ? t("chrome.layers.show_every_region")
+            : t("chrome.layers.show_only_region", { name })
+        }
         onClick={() => toggleSoloPrecursor(key)}
       >
         {soloed ? <strong>{name}</strong> : <span className="muted">{name}</span>}
@@ -186,11 +198,12 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
 
 /** The systems in no precursor's region: an eye alone, as there is no region to show. */
 function NoPrecursorRow({ count }: { count: number }) {
+  const t = useT();
   const on = useMapChromeStore((s) => !s.hiddenPrecursors.has(NO_PRECURSOR));
   const togglePrecursor = useMapChromeStore((s) => s.togglePrecursor);
   return (
     <EyeRow className="menu-item sub" pressed={on} onClick={() => togglePrecursor(NO_PRECURSOR)}>
-      <span className="muted">{NO_PRECURSOR_LABEL}</span>
+      <span className="muted">{t("chrome.layers.no_precursor")}</span>
       <span className="count">{count}</span>
       <span className="swatch" style={{ background: toCss(NO_PRECURSOR_COLOR) }} />
     </EyeRow>
@@ -202,6 +215,7 @@ function NoPrecursorRow({ count }: { count: number }) {
  * is one human empire: it opens the empire's page at the Precursors block and closes the menu.
  */
 function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
+  const t = useT();
   const read = useEmpirePrecursors();
   const regions = useOpenedPrecursors();
   const countries = useGalaxyStore((s) => s.countries);
@@ -220,14 +234,20 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
             type="button"
             role="menuitem"
             className="menu-item sub empire-precursor"
-            title={`Open ${empire}'s Precursors block`}
+            title={t("chrome.layers.open_precursors", { empire })}
             onClick={() => {
               useEmpirePrecursorStore.getState().openBlock(country, empire);
               onOpen?.();
             }}
           >
             <span className="empire-precursor-label">
-              {empires.length > 1 ? empire : keys.length > 1 ? "Your precursors" : "Your precursor"}
+              {empires.length > 1
+                ? empire
+                : t(
+                    keys.length > 1
+                      ? "chrome.layers.your_precursors"
+                      : "chrome.layers.your_precursor",
+                  )}
             </span>
             <span className="edit-field empire-precursor-field">
               <span className="empire-precursor-names">
@@ -264,10 +284,11 @@ function EmpirePrecursorLines({ onOpen }: { onOpen?: () => void }) {
 
 /** The switch for the rings round each member system, under the Precursors layer it draws with. */
 function PrecursorRingsRow() {
+  const t = useT();
   const { on, toggle } = useLayerSwitch("precursorRings");
   return (
     <EyeRow className="menu-item sub" pressed={on} onClick={toggle}>
-      <span className="muted">{LAYER_LABELS.precursorRings}</span>
+      <span className="muted">{t(LAYER_LABELS.precursorRings)}</span>
     </EyeRow>
   );
 }
@@ -290,7 +311,7 @@ function PrecursorRows({ onOpen }: { onOpen?: () => void }) {
 /** The keys the open document carries, with their counts; the row and the legend share them. */
 function useInitializerCounts(): InitializerCount[] {
   const systems = useGalaxyStore((s) => s.systems);
-  return useMemo(() => initializerCounts(systems.values()), [systems]);
+  return useTextMemo(() => initializerCounts(systems.values()), [systems]);
 }
 
 /** The Initializer keys row: its own toggle, and the chevron that opens the legend beside it. */
@@ -309,6 +330,7 @@ function InitializerKeysRow({
   open: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   return (
     <div className="menu-row" ref={anchor}>
       <LayerRow id="initializers" source={source} dead={dead} />
@@ -317,10 +339,10 @@ function InitializerKeysRow({
           type="button"
           role="menuitem"
           className="menu-chevron"
-          aria-label={LEGEND_LABEL}
+          aria-label={t(LEGEND_LABEL)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title={LEGEND_LABEL}
+          title={t(LEGEND_LABEL)}
           onClick={onToggle}
         >
           {open ? "◂" : "▸"}
@@ -331,7 +353,7 @@ function InitializerKeysRow({
 }
 
 interface MenuGroup {
-  label: string;
+  label: MessageKey;
   group?: Group;
   layers: readonly LayerId[];
 }
@@ -353,6 +375,7 @@ function menuGroups(registered: ReadonlySet<LayerId>, kind: DocumentKind | null)
 
 /** Every layer the map can draw, grouped, scrolling within the window, the reset at its foot. */
 export function LayersMenuBody({ close }: { close?: () => void } = {}) {
+  const t = useT();
   const resetLayers = useMapChromeStore((s) => s.resetLayers);
   const keysOn = useMapChromeStore((s) => s.layers.initializers);
   const precursorsOn = useMapChromeStore((s) => s.layers.precursors);
@@ -376,12 +399,13 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
     <>
       <div className="menu-body">
         {groups.map((group) => {
-          const off = dead && group.group?.needsGameData ? group.group.deadTitle : undefined;
+          const deadTitle = dead && group.group?.needsGameData ? group.group.deadTitle : undefined;
+          const off = deadTitle === undefined ? undefined : t(deadTitle);
           const source = group.group?.source;
           return (
             <div key={group.label}>
               <div className={sourced("menu-section", source ?? null)}>
-                {group.label}
+                {t(group.label)}
                 {group.group?.master && barShows(mode, "masters") && (
                   <MasterPill group={group.group} dead={off} />
                 )}
@@ -415,7 +439,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
       )}
       <div className="menu-rule" />
       <button type="button" role="menuitem" className="menu-item" onClick={resetLayers}>
-        Reset to defaults
+        {t("chrome.layers.reset")}
       </button>
     </>
   );
@@ -423,11 +447,12 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
 
 /** Every layer the map can draw, behind the "Layers" button after the bar's layer toggles. */
 export function LayersMenu() {
+  const t = useT();
   const document = useDocument();
   if (!document) return null;
   return (
     <div className="layers-menu">
-      <Menu label="Layers" align="right">
+      <Menu label={t("chrome.layers.menu")} align="right">
         {(close) => <LayersMenuBody close={close} />}
       </Menu>
     </div>

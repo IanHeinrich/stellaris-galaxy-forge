@@ -8,6 +8,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { PlanetPicker } from "../entity/PlanetPicker";
 import { RemoveButton } from "../entity/RowParts";
@@ -72,15 +73,16 @@ export function SelectWithFlag({
   short?: boolean;
   onSelect: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
       className={short ? "link" : "dp-amount"}
-      title="Select every system with this flag"
-      aria-label={`Select systems with ${name}`}
+      title={t("flags.select.title")}
+      aria-label={t("flags.select.label", { name })}
       onClick={onSelect}
     >
-      {short ? "Select" : "Select systems with this flag"}
+      {short ? t("flags.select.short") : t("flags.select.long")}
     </button>
   );
 }
@@ -101,6 +103,7 @@ function FlagLine({
   onRemove: (() => void) | null;
   onSelect: (() => void) | null;
 }) {
+  const t = useT();
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
   const ready = useGameDataStore((s) => s.status === "ready");
   const focusable = onRemove === null;
@@ -126,8 +129,8 @@ function FlagLine({
         <RemoveButton
           className="flag-remove"
           remove={{
-            title: "Remove this flag",
-            label: `Remove ${flag.name}`,
+            title: t("flags.row.remove_title"),
+            label: t("flags.row.remove_label", { name: flag.name }),
             run: onRemove,
             describedBy,
           }}
@@ -159,6 +162,7 @@ export function FlagsBlock({
   hidden?: (name: string) => boolean;
   notes?: ReactNode;
 }) {
+  const t = useT();
   const level = flagLevel(holder);
   const editable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), holder.kind));
   const today = useFileSessionStore((s) => s.meta?.date ?? null);
@@ -182,10 +186,16 @@ export function FlagsBlock({
   );
   if (!editable && shown.length === 0 && notes === undefined) return null;
   return (
-    <EditBlock title={shown.length === 0 ? "Flags" : `Flags · ${shown.length}`}>
+    <EditBlock
+      title={
+        shown.length === 0
+          ? t("flags.block.title")
+          : t("flags.block.title_count", { n: shown.length })
+      }
+    >
       {notes}
       {field !== null && <div className="edit-wide">{field}</div>}
-      {shown.length === 0 && <EditNote>No flags.</EditNote>}
+      {shown.length === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
       {listed.length > 0 && (
         <div className="flag-list">
           {rows.map((flag) => (

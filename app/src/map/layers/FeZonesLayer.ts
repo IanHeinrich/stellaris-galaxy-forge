@@ -10,6 +10,7 @@ import {
   spawnSatellites,
 } from "../../lib/feSpawnGhosts";
 import { FE_ZONE_RADIUS, feKindLabel, feZoneCentre } from "../../lib/feZone";
+import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import { FE_ZONE_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import { OwnedTooltip } from "../ownedTooltip";
@@ -27,14 +28,8 @@ const SELECTED_RING = { color: 0xf5d0fe, alpha: 1 };
 const SELECTED_FILL = { color: FE_ZONE_COLOR, alpha: 0.12 };
 const DASHES = 32;
 
-/** What the tooltip calls the ring. */
-export const FE_ZONE_TITLE = "Fallen empire zone";
-
-/** What the tooltip says the ring is for. */
-export const FE_ZONE_NOTE = "the mod creates the empire's systems here";
-
 /** What the tooltip adds for a zone the mod offered rather than the user placed. */
-export const AUTOMATIC_NOTE = "automatic";
+export const AUTOMATIC_NOTE: MessageKey = "map.fe_zone.automatic";
 
 /** One shared instance: PixiJS keys a stroked dynamic bitmap font by the style object. */
 const TAG_STYLE = new TextStyle({
@@ -112,7 +107,10 @@ function drawn(ctx: RenderContext): boolean {
 
 /** The centre text: the ring's name, and the kind's full label below it unless it is random. */
 function centreText(kind: FeKind): string {
-  return kind === "random" ? FE_ZONE_TITLE : `${FE_ZONE_TITLE}\n${feKindLabel(kind)}`;
+  const title = t("map.fe_zone.title");
+  return kind === "random"
+    ? title
+    : t("map.fe_zone.centre_with_kind", { title, kind: feKindLabel(kind) });
 }
 
 /**
@@ -157,6 +155,7 @@ export class FeZonesLayer implements MapLayer {
   private camScale = 1;
   private linkStyle = linkStyleAt(1);
   private readonly scale = { x: 1, y: 1 };
+  private readonly unsubscribeText = onTextChange(() => this.replaceAll());
 
   constructor() {
     this.container.eventMode = "passive";
@@ -233,7 +232,16 @@ export class FeZonesLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.unsubscribeText();
     this.container.destroy({ children: true });
+  }
+
+  /** Draws every ring again, so the tags read in the language now shown. */
+  private replaceAll(): void {
+    for (const id of [...this.rings.keys()]) {
+      const s = this.systems.get(id);
+      if (s) this.place(s);
+    }
   }
 
   private place(s: SystemNode): void {
@@ -391,17 +399,19 @@ export class FeZonesLayer implements MapLayer {
     if (!s || s.fe_zone === null) return;
     this.hovered = id;
     const name = this.ctx.nodeName(s.name);
-    const parts = [
-      feKindLabel(s.fe_zone.kind),
-      name === "" ? `system ${s.id}` : name,
-      FE_ZONE_NOTE,
-    ];
-    if (!s.fe_zone.preferred) parts.push(AUTOMATIC_NOTE);
+    const line = {
+      kind: feKindLabel(s.fe_zone.kind),
+      system: name === "" ? t("map.fe_zone.unnamed_system", { id: String(s.id) }) : name,
+      note: t("map.fe_zone.note"),
+      automatic: t(AUTOMATIC_NOTE),
+    };
     this.tip.show({
       x: at.x,
       y: at.y,
-      title: FE_ZONE_TITLE,
-      lines: [parts.join(" · ")],
+      title: t("map.fe_zone.title"),
+      lines: [
+        t(s.fe_zone.preferred ? "map.fe_zone.tip_line" : "map.fe_zone.tip_line_automatic", line),
+      ],
     });
   }
 

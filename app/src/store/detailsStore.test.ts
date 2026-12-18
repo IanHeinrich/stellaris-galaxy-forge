@@ -140,7 +140,13 @@ describe("request", () => {
     );
     useDetailsStore.getState().request([1]);
     await vi.advanceTimersByTimeAsync(100);
-    expect(fetchNames).toHaveBeenCalledWith(["PLANET_NAME_FORMAT", "NAME", "NAME_Alpha", "energy"]);
+    expect(fetchNames).toHaveBeenCalledWith([
+      "PLANET_NAME_FORMAT",
+      "NAME",
+      "NAME_Alpha",
+      "pc_continental",
+      "energy",
+    ]);
   });
 
   it("skips ids the Rust side does not know and does not ask for them again until invalidated", async () => {

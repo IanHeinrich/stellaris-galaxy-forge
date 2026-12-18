@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { showText } from "./i18n";
+import { ENGLISH_TAG } from "./i18n/catalogue";
 import { SYSTEMS } from "../store/fixture";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";
 import {
@@ -56,6 +58,26 @@ describe("the legend line and the search row", () => {
     expect(searchesPrecursors("cybrex", REGIONS)).toBe(true);
     expect(searchesPrecursors("cy", REGIONS)).toBe(false);
     expect(searchesPrecursors("sol", REGIONS)).toBe(false);
+  });
+
+  describe("in another language", () => {
+    afterEach(() => showText(ENGLISH_TAG, null));
+
+    it("answer the word in the language shown, and the English one still", () => {
+      showText("de", new Map([["edits.precursors.search_word", "Vorläufer"]]));
+      expect(searchesPrecursors("vorläu", REGIONS)).toBe(true);
+      expect(searchesPrecursors("Vorläufer Cybrex", REGIONS)).toBe(true);
+      expect(searchesPrecursors("precursor", REGIONS)).toBe(true);
+      expect(searchesPrecursors("vor", [])).toBe(true);
+      expect(searchesPrecursors("sol", REGIONS)).toBe(false);
+    });
+
+    it("answer a word of two letters typed whole", () => {
+      showText("zh-Hans", new Map([["edits.precursors.search_word", "先驱"]]));
+      expect(searchesPrecursors("先驱", REGIONS)).toBe(true);
+      expect(searchesPrecursors("先", REGIONS)).toBe(false);
+      expect(searchesPrecursors("星海", [{ ...REGIONS[0], name: "星海" }])).toBe(true);
+    });
   });
 });
 

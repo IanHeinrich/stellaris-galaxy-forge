@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useT } from "../../store/languageStore";
 import { listStep } from "../gridKeys";
 
 /** One group a browser lists down its left edge, with how many entries it holds. */
@@ -23,8 +24,12 @@ export interface GroupTreeProps {
  * button is tabbable, and the arrows move between them.
  */
 export function GroupTree({ label, groups, total, selected, onSelect }: GroupTreeProps) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
-  const rows = [{ id: null as string | null, label: "All", count: total }, ...groups];
+  const rows = [
+    { id: null as string | null, label: t("browser.dialog.all"), count: total },
+    ...groups,
+  ];
   const at = Math.max(
     0,
     rows.findIndex((row) => row.id === selected),

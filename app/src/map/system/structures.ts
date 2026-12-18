@@ -15,7 +15,7 @@ import {
   megastructureName,
   randomlyPlacedLabel,
   starbaseKeys,
-  starbaseLabel,
+  starbaseName,
 } from "../../lib/details/labels";
 import {
   floatsFree,
@@ -343,7 +343,7 @@ function starbase(
   );
   if (placed === null) return null;
   const owner = station.owner === null ? undefined : src.countries.get(station.owner);
-  const label = starbaseLabel(station.level);
+  const label = starbaseName(station.level, src.names);
   const art = stable(
     keptArt,
     station,

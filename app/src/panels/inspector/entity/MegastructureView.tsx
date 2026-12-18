@@ -8,6 +8,7 @@ import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useMegastructureKind, useMegastructureTypeField } from "../../../store/megastructureType";
 import { Icon } from "../../parts";
@@ -70,6 +71,7 @@ function ScenarioMegastructure({ id, label }: { id: number; label: string }) {
   const row = useDetailsStore((s) =>
     system === null ? undefined : s.details.get(system)?.megastructures.find((m) => m.id === id),
   );
+  const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
   const removable = useFileSessionStore(
@@ -85,19 +87,27 @@ function ScenarioMegastructure({ id, label }: { id: number; label: string }) {
     return (
       <>
         {head}
-        <Empty>This megastructure is not in the system.</Empty>
+        <Empty>{t("entity.megastructure.not_in_system")}</Empty>
       </>
     );
   }
   return (
     <>
       {head}
-      <div className="ins-sub muted">Megastructure in {systemName(system)}</div>
+      <div className="ins-sub muted">
+        {t("entity.megastructure.in_system", { system: systemName(system) })}
+      </div>
       <MegastructurePosition id={id} />
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
-        <PropertyRow label="Type">{megastructureName(row.kind, names)}</PropertyRow>
-        <LinkRow label="System" title="Open the system's page" onOpen={() => openSystem(system)}>
+        <PropertyRow label={t("entity.megastructure.type")}>
+          {megastructureName(row.kind, names)}
+        </PropertyRow>
+        <LinkRow
+          label={t("entity.common.system")}
+          title={t("entity.common.open_system_page")}
+          onOpen={() => openSystem(system)}
+        >
           {systemName(system)}
         </LinkRow>
       </Properties>

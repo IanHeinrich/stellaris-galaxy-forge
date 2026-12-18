@@ -6,6 +6,7 @@ import {
   moonsRefusal,
   removeMoonsText,
 } from "../../lib/hostMoonsAdd";
+import { useT } from "../../store/languageStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";
 
@@ -21,6 +22,7 @@ export function HostMoonsPicks({
   kind: string;
   choice: Exclude<HostMoonsFit, { kind: "kept" }>;
 }) {
+  const t = useT();
   const keptFor = useMegastructureAddStore((s) => s.keepMoonsOf);
   const setKeepMoons = useMegastructureAddStore((s) => s.setKeepMoons);
   const keep = hostMoonsSent(choice, keptFor, kind) === "keep";
@@ -29,7 +31,7 @@ export function HostMoonsPicks({
 
   return (
     <RadioChoice
-      label={HOST_MOONS_LABEL}
+      label={t(HOST_MOONS_LABEL)}
       name="megastructure-moons"
       options={[
         {

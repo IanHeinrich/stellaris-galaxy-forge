@@ -23,6 +23,7 @@ import { armSession, resetStores } from "../../store/storeFixture";
 import { openWith } from "../../test/session";
 import { LayersMenu, LayersMenuBody } from "./LayersMenu";
 import { LayerToggles } from "./LayerToggles";
+import { t } from "../../lib/i18n";
 
 const bar = () => renderToStaticMarkup(<LayerToggles />);
 const menu = () => renderToStaticMarkup(<LayersMenu />);
@@ -39,7 +40,7 @@ const rowNames = (html: string) =>
     .filter((name): name is string => name !== undefined);
 
 /** A group's name as the markup carries it, where `&` is an entity. */
-const label = (source: Source) => SOURCE_LABELS[source].replace("&", "&amp;");
+const label = (source: Source) => t(SOURCE_LABELS[source]).replace("&", "&amp;");
 
 beforeEach(() => {
   useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
@@ -143,8 +144,8 @@ describe("the split layer bar", () => {
     readyAs(SCENARIO_RESULT);
 
     const html = bar();
-    expect(html).toContain(NO_GAME_DATA_KEYS_TITLE);
-    expect(html).toContain(NO_GAME_DATA_TITLE);
+    expect(html).toContain(t(NO_GAME_DATA_KEYS_TITLE));
+    expect(html).toContain(t(NO_GAME_DATA_TITLE));
   });
 
   it("leaves a save the one bar it has always had", () => {
@@ -230,7 +231,9 @@ describe("the split layer bar", () => {
     expect(useMapChromeStore.getState().sceneLayers).toBe(sceneLayers);
     expect(menuBody()).not.toContain("master-pill");
     expect(html).toMatch(
-      new RegExp(`aria-label="System details"[^>]*disabled[^>]*title="${NO_GAME_DATA_KEYS_TITLE}"`),
+      new RegExp(
+        `aria-label="System details"[^>]*disabled[^>]*title="${t(NO_GAME_DATA_KEYS_TITLE)}"`,
+      ),
     );
   });
 

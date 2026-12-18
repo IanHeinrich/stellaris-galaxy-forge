@@ -1,4 +1,5 @@
 import type { Pt } from "../geometry/pt";
+import type { MessageKey } from "../i18n";
 import { seeded, type Rand } from "../random";
 import { pointDraws } from "./fills";
 import { distance, lerp, type ShapeFrame } from "./frame";
@@ -19,9 +20,9 @@ import type {
 
 /** One extra's row: how the options panel shows it, and what it changes. */
 export interface ExtraRow {
-  label: string;
+  label: MessageKey;
   /** What it does to the shape, for its tooltip. */
-  hint: string;
+  hint: MessageKey;
   range: { min: number; max: number };
   step: number;
   /** Shown after the number: "" or "%". */
@@ -37,8 +38,8 @@ export interface ExtraRow {
 /** Every extra that is a number, in the options panel's order. */
 export const EXTRA_ROWS: Record<ExtraKey, ExtraRow> = {
   band: {
-    label: "Band",
-    hint: "Draw the outline several systems thick.",
+    label: "shapes.extra.band.label",
+    hint: "shapes.extra.band.hint",
     range: { min: 1, max: 5 },
     step: 1,
     unit: "",
@@ -47,8 +48,8 @@ export const EXTRA_ROWS: Record<ExtraKey, ExtraRow> = {
     followOnly: false,
   },
   rings: {
-    label: "Rings",
-    hint: "Add smaller copies of the outline inside it.",
+    label: "shapes.extra.rings.label",
+    hint: "shapes.extra.rings.hint",
     range: { min: 1, max: 10 },
     step: 1,
     unit: "",
@@ -57,8 +58,8 @@ export const EXTRA_ROWS: Record<ExtraKey, ExtraRow> = {
     followOnly: false,
   },
   wobble: {
-    label: "Wobble",
-    hint: "Nudge each system a little so the shape looks less exact.",
+    label: "shapes.extra.wobble.label",
+    hint: "shapes.extra.wobble.hint",
     range: { min: 0, max: 100 },
     step: 1,
     unit: "%",
@@ -67,8 +68,8 @@ export const EXTRA_ROWS: Record<ExtraKey, ExtraRow> = {
     followOnly: false,
   },
   gaps: {
-    label: "Gaps",
-    hint: "Break the outline's lanes in this many places to make chokepoints.",
+    label: "shapes.extra.gaps.label",
+    hint: "shapes.extra.gaps.hint",
     range: { min: 0, max: 12 },
     step: 1,
     unit: "",

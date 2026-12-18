@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { documentCapabilities, supports } from "../../lib/capabilities";
+import { t, type MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { PlanetPage } from "../../generated/PlanetPage";
@@ -9,11 +10,12 @@ import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT, useTextMemo } from "../../store/languageStore";
+import { useSceneStore } from "../../store/sceneStore";
 import { useEntityStore, viewKey } from "../../store/entityStore";
 import {
   entityAddr,
   GALAXY_ENTRY,
-  INSPECTOR_TAB_LABELS,
   systemTabsOf,
   tabsFor,
   useInspectorStore,
@@ -26,8 +28,19 @@ import { Empty } from "./parts";
 import { ChildView } from "./entity/ChildView";
 import { INSPECTOR_VIEWS } from "./entity/views";
 
+/** The label of each tab, by key. */
+const TAB_LABELS: Record<InspectorTab, MessageKey> = {
+  overview: "inspector.tabs.overview",
+  scripts: "inspector.tabs.scripts",
+  contents: "inspector.tabs.contents",
+  lanes: "inspector.tabs.lanes",
+  data: "inspector.tabs.data",
+  source: "inspector.tabs.source",
+};
+
 /** What a crumb reads its name from: the galaxy's countries, the save bodies' pages as read. */
 interface CrumbNames {
+  selectedBodies: number;
   countries: ReadonlyMap<number, CountryNode>;
   pages: ReadonlyMap<number, PlanetPage>;
   names: Names;
@@ -35,9 +48,12 @@ interface CrumbNames {
 
 /**
  * What a crumb reads: a country's or a save body's name as it stands now, since a rename happens
- * with its page open, and any other page's label as it was opened.
+ * with its page open, how many bodies are selected, and any other page's label as it was opened.
  */
-function crumbLabel(entry: Entry, { countries, pages, names }: CrumbNames): string {
+function crumbLabel(entry: Entry, { countries, pages, names, selectedBodies }: CrumbNames): string {
+  if (entry.ref.kind === "bodies" && selectedBodies > 0) {
+    return t("inspector.crumbs.n_selected", { n: selectedBodies });
+  }
   if (entry.ref.kind === "country") {
     const country = countries.get(entry.ref.id);
     return country === undefined ? entry.label : templateName(country);
@@ -54,11 +70,13 @@ export function Breadcrumb() {
   const countries = useGalaxyStore((s) => s.countries);
   const pages = useEntityStore((s) => s.pages);
   const names = useGameDataStore((s) => s.names);
-  const named: CrumbNames = { countries, pages, names };
+  const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
+  const named: CrumbNames = { countries, pages, names, selectedBodies };
   const popTo = useInspectorStore((s) => s.popTo);
   const home = useInspectorStore((s) => s.home);
   const back = useInspectorStore((s) => s.back);
   const select = useEditorStore((s) => s.select);
+  const t = useT();
   if (stack.length === 1 && stack[0].ref.kind === "galaxy") return null;
   return (
     <div className="ins-crumbs">
@@ -66,15 +84,15 @@ export function Breadcrumb() {
         <button
           type="button"
           className="ins-back"
-          aria-label="Back"
-          title={`Back (${shortcutLabel("inspectorBack")})`}
+          aria-label={t("inspector.crumbs.back")}
+          title={t("inspector.crumbs.back_shortcut", { shortcut: shortcutLabel("inspectorBack") })}
           onClick={() => back()}
         >
           ‹
         </button>
       )}
       <button type="button" className="link" onClick={() => home() || void select(null)}>
-        Galaxy
+        {t("inspector.crumbs.galaxy")}
       </button>
       {stack.map((entry, i) =>
         entry.ref.kind === "galaxy" ? null : (
@@ -108,9 +126,10 @@ function useHasContents(ref: EntityRef): boolean {
 function TabStrip({ tabs }: { tabs: InspectorTab[] }) {
   const tab = useInspectorStore((s) => s.tab);
   const setTab = useInspectorStore((s) => s.setTab);
+  const t = useT();
   if (tabs.length < 2) return null;
   return (
-    <div className="ins-tabs" role="tablist" aria-label="Inspector">
+    <div className="ins-tabs" role="tablist" aria-label={t("inspector.tabs.label")}>
       {tabs.map((id) => (
         <button
           key={id}
@@ -120,7 +139,7 @@ function TabStrip({ tabs }: { tabs: InspectorTab[] }) {
           className={tab === id ? "ins-tab on" : "ins-tab"}
           onClick={() => setTab(id)}
         >
-          {INSPECTOR_TAB_LABELS[id]}
+          {t(TAB_LABELS[id])}
         </button>
       ))}
     </div>
@@ -152,6 +171,7 @@ export function Inspector() {
   const tab = useInspectorStore((s) => s.tab);
   const setTab = useInspectorStore((s) => s.setTab);
   const entry = stack[stack.length - 1];
+  const t = useT();
   const hasContents = useHasContents(entry.ref);
   const capabilities = useFileSessionStore(documentCapabilities);
   const gameData = useGameDataStore((s) => s.status === "ready");
@@ -161,7 +181,7 @@ export function Inspector() {
     [entry.ref, hasContents, scripts, data],
   );
 
-  const root = useMemo<Entry>(() => {
+  const root = useTextMemo<Entry>(() => {
     const name = (id: number) => systemNameOf(systems, names, id);
     if (selectedNebula !== null) {
       return {
@@ -174,13 +194,13 @@ export function Inspector() {
       return { ref: { kind: "lane", a, b }, label: laneLabel(name(a), name(b)) };
     }
     if (selection.length > 1) {
-      return { ref: { kind: "selection" }, label: `${selection.length} systems` };
+      return { ref: { kind: "selection" }, label: t("counts.system", { n: selection.length }) };
     }
     if (selection.length === 1) {
       return { ref: { kind: "system", id: selection[0] }, label: name(selection[0]) };
     }
     return GALAXY_ENTRY;
-  }, [selection, selectedLane, selectedNebula, systems, nebulae, names]);
+  }, [selection, selectedLane, selectedNebula, systems, nebulae, names, t]);
 
   useEffect(() => setRoot(root), [root, setRoot]);
 
@@ -189,7 +209,7 @@ export function Inspector() {
     if (!tabs.includes(tab)) setTab(tabs[0]);
   }, [tabs, tab, setTab]);
 
-  if (status !== "ready") return <Empty>Open a save to inspect it.</Empty>;
+  if (status !== "ready") return <Empty>{t("inspector.empty.open_a_save")}</Empty>;
   return (
     <div className="inspector">
       <TabStrip tabs={tabs} />

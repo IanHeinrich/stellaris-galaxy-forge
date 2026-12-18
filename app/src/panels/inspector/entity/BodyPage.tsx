@@ -19,6 +19,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { canEnterSystem, useBodyShown, useSceneStore } from "../../../store/sceneStore";
+import { useT } from "../../../store/languageStore";
 import { useSystemGeometry } from "../../../store/systemGeometry";
 import { Chip } from "../../parts";
 import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../EditField";
@@ -83,10 +84,11 @@ function ShowInSystemView({ system, body }: { system: number; body: number }) {
   const enterable = useFileSessionStore(canEnterSystem);
   const shown = useBodyShown(system, body);
   const goToBody = useSceneStore((s) => s.goToBody);
+  const t = useT();
   if (!enterable || shown) return null;
   return (
     <button type="button" className="link ins-head-action" onClick={() => goToBody(system, body)}>
-      Show in system view
+      {t("entity.body_page.show_in_system_view")}
     </button>
   );
 }
@@ -110,6 +112,7 @@ function Head({
   const starClasses = useGameDataStore((s) => s.starClasses);
   const own = body?.star_class === undefined ? undefined : starClasses.get(body.star_class);
   const star = useIsStar(body);
+  const t = useT();
   return (
     <div className={`ins-head${star ? " ins-star-head" : " pl-head"}`}>
       {body !== null &&
@@ -124,7 +127,7 @@ function Head({
         ))}
       <span className="name">{name}</span>
       {id !== null && <span className="muted mono">#{id}</span>}
-      {body?.colonised && <Chip>colonised</Chip>}
+      {body?.colonised && <Chip>{t("entity.body_page.colonised")}</Chip>}
       {body !== null && <BodyChips body={body} />}
       {neverSpawns(body?.spawn) && <NeverPlaced />}
       {action}
@@ -163,21 +166,22 @@ function PlanetBlock({
   edits: PlanetEditAdapter;
   fields: PlanetFields;
 }) {
+  const t = useT();
   return (
-    <EditBlock title="Planet">
+    <EditBlock title={t("entity.body_page.planet")}>
       {name !== null && (
-        <EditRow label="Name">
+        <EditRow label={t("entity.common.name")}>
           <TextField
             kind="text"
-            label="Name"
-            title="Rename this planet. Its moons named after it follow."
+            label={t("entity.common.name")}
+            title={t("entity.body_page.rename_hint")}
             value={name}
             onCommit={(text) => void edits.rename(text, name)}
           />
         </EditRow>
       )}
       {size !== null && (
-        <EditRow label="Size">
+        <EditRow label={t("entity.common.size")}>
           <SizeField edits={edits} size={size.value} title={size.title} />
         </EditRow>
       )}
@@ -200,8 +204,8 @@ function PlanetBlock({
       )}
       {ring !== null && (
         <ToggleField
-          label="Ring"
-          title="Draws a ring around this body"
+          label={t("entity.common.ring")}
+          title={t("entity.body_page.ring_hint")}
           checked={ring}
           onChange={(on) => void edits.setRing(on)}
         />
@@ -259,6 +263,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
   const preview = useClassPreview(listedRead);
   const read = preview.read;
   usePageData(read);
+  const t = useT();
   const names = useGameDataStore((s) => s.names);
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
@@ -289,7 +294,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
   const fields: PlanetFields = {
     name: offers.planetFields ? name : null,
     size: offers.planetFields
-      ? { value: size, title: summary.colonised ? COLONY_SIZE : undefined }
+      ? { value: size, title: summary.colonised ? t(COLONY_SIZE) : undefined }
       : null,
     planetClass: offers.planetClass
       ? { current: summary.class, colonised: summary.colonised, moon: summary.moon }
@@ -318,7 +323,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       {parts.starBlock && system !== undefined && (
         <StarBlock planet={summary} system={system} edits={target.edits} />
       )}
-      {parts.starWait && <Empty>{READING_STARS}</Empty>}
+      {parts.starWait && <Empty>{t(READING_STARS)}</Empty>}
       <SpawnHeadNotes read={read} />
       <OrbitBlock system={details.id} body={summary.id} />
       {offers.orbitLine && read.listed && hasLineOrbit(summary) && (
@@ -330,17 +335,17 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       {summary.spawn === undefined && (parts.classRow || parts.sizeRow || parts.ringRow) && (
         <Properties>
           {parts.classRow && (
-            <PropertyRow label="Class">
-              {summary.drawn ? "random" : bodyClassName(summary.class, names)}
+            <PropertyRow label={t("entity.common.class")}>
+              {summary.drawn ? t("entity.body_fields.random") : bodyClassName(summary.class, names)}
             </PropertyRow>
           )}
           {parts.sizeRow && size !== null && (
-            <PropertyRow label="Size">
+            <PropertyRow label={t("entity.common.size")}>
               <PlanetSize size={rangeText(size)} />
             </PropertyRow>
           )}
           {parts.ringRow && (
-            <PropertyRow label="Ring">
+            <PropertyRow label={t("entity.common.ring")}>
               <StateValue value={ringValue(undefined, summary.ring)} />
             </PropertyRow>
           )}
@@ -362,19 +367,20 @@ function useListed(system: number, id: number): Listed {
   const failed = useDetailsStore((s) => s.failed.get(system));
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
+  const t = useT();
+  const reading = t("entity.body_page.reading_system");
+  const gone = t("entity.body_page.body_gone");
   useEffect(() => {
     request([system]);
   }, [system, request, version]);
   return useMemo(() => {
     if (details === undefined) {
-      return { waiting: failed ?? "Reading the system…", settled: failed !== undefined };
+      return { waiting: failed ?? reading, settled: failed !== undefined };
     }
     const summary = details.planets.find((p) => p.id === id);
-    if (summary === undefined) {
-      return { waiting: "This body is not in the system any more.", settled: true };
-    }
+    if (summary === undefined) return { waiting: gone, settled: true };
     return { details, summary };
-  }, [details, failed, id]);
+  }, [details, failed, id, reading, gone]);
 }
 
 /**

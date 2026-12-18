@@ -1,6 +1,7 @@
 import { bodyEditHint } from "../../../lib/details/planetEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { Section } from "../parts";
 import { PlanetRow } from "../system/sections/Planets";
 import type { PlanetSectionProps } from "./planetSection";
@@ -11,12 +12,13 @@ export function PlanetMoons({ read }: PlanetSectionProps) {
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const bodies = useCanEdit("bodies");
+  const t = useT();
   const { details, summary } = read;
   const given = useGivenNames(details);
   const moons = details.planets.filter((p) => p.parent === summary.id);
   if (moons.length === 0) return null;
   return (
-    <Section id="planet.moons" title="Moons" count={moons.length}>
+    <Section id="planet.moons" title={t("entity.moons.title")} count={moons.length}>
       {moons.map((moon) => (
         <PlanetRow
           key={moon.id}

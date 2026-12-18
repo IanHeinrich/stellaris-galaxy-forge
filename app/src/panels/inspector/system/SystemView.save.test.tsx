@@ -10,6 +10,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import type { StarbaseSummary } from "../../../generated/StarbaseSummary";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { NO_MEGASTRUCTURES } from "../../../lib/details/placedRows";
+import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -62,7 +63,7 @@ describe("a save system's overview", () => {
     ]);
     expect(html.indexOf('role="group" aria-label="Flags"')).toBeGreaterThan(-1);
     expect(html.indexOf('aria-label="Flags"')).toBeLessThan(html.indexOf("Hyperlanes · 4"));
-    expect(html).toContain(NO_MEGASTRUCTURES);
+    expect(html).toContain(t(NO_MEGASTRUCTURES));
     expect(html).toContain('role="group" aria-label="Position"');
     expect(html).toContain("System total");
     expect(html).toContain('role="button"');
@@ -330,6 +331,31 @@ describe("a wayline network", () => {
     expect(html).toContain(">Starport<");
     expect(html).toContain("0 modules · 0 buildings");
     expect(html).not.toContain("Wayline network");
+  });
+
+  it("names the level, the waystation's type, the dig site and the resource as the game does", async () => {
+    await open("save");
+    await land(
+      details({
+        starbase: starbase("starbase_level_waystation_2", "swaystation_research"),
+        planets: [planet(100, "Tarkin")],
+        sites: [{ id: 5, kind: "site_tiyanki_graveyard", planet: 100 }],
+        resources: [{ resource: "energy", amount: 3 }],
+      }),
+    );
+    useGameDataStore.setState({
+      names: new Map([
+        ["starbase_waystation_2", "驿港"],
+        ["swaystation_research", "Research Outpost"],
+        ["site_tiyanki_graveyard", "Tiyanki Grave Mound"],
+        ["energy", "能量币"],
+      ]),
+    });
+
+    const html = overview();
+    for (const text of ["驿港", "Research Outpost", "能量币"]) expect(html).toContain(text);
+    useInspectorStore.setState({ tab: "contents" });
+    expect(overview()).toContain("Tiyanki Grave Mound");
   });
 
   it("chips the lanes a wayline runs along and no others", async () => {

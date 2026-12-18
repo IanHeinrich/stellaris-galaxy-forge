@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { SpecialKind } from "../../generated/SpecialKind";
+import { t } from "../../lib/i18n";
 import { kindTitle } from "../../lib/special";
 import { barShows, layerKey, type BarMode } from "../../lib/visual/barMode";
 import {
@@ -16,6 +17,7 @@ import {
   type Group,
   type Source,
 } from "../../lib/visual/layerGroups";
+import { useT } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
@@ -35,7 +37,7 @@ import {
 } from "./layerState";
 
 function withKey(label: string, key: number): string {
-  return key > 0 ? `${label} (${key})` : label;
+  return key > 0 ? t("chrome.shortcut.titled", { label, key: String(key) }) : label;
 }
 
 function KindToggle({ kind, source, dead }: { kind: SpecialKind; source?: Source; dead?: string }) {
@@ -67,16 +69,17 @@ function LayerToggle({
   split?: boolean;
   dead?: string;
 }) {
+  const t = useT();
   const { on, toggle } = useLayerSwitch(id);
   const kind = useKind();
   return (
     <button
       type="button"
       className={split ? sourced("icon", sourceOf(id, kind)) : "icon"}
-      aria-label={LAYER_LABELS[id]}
+      aria-label={t(LAYER_LABELS[id])}
       aria-pressed={on}
       disabled={dead !== undefined}
-      title={dead ?? withKey(LAYER_LABELS[id], layerKey(id, mode))}
+      title={dead ?? withKey(t(LAYER_LABELS[id]), layerKey(id, mode))}
       onClick={toggle}
     >
       <LayerIcon id={id} />
@@ -86,30 +89,35 @@ function LayerToggle({
 
 /** The one switch for everything a source decides; it heads the group it switches. */
 function MasterToggle({ group }: { group: Group }) {
+  const t = useT();
   const pressed = useGroupPressed(group);
   const toggleGroup = useMapChromeStore((s) => s.toggleGroup);
   const ready = useScriptsReady();
-  const why = ready ? undefined : group.deadTitle;
+  const why = ready || group.deadTitle === undefined ? undefined : t(group.deadTitle);
   return (
     <button
       type="button"
       className={sourced("master", group.source)}
-      aria-label={group.label}
+      aria-label={t(group.label)}
       aria-pressed={pressed}
       disabled={why !== undefined}
-      title={why ?? `${group.label} (${MASTER_KEYS[group.source]})`}
+      title={
+        why ??
+        t("chrome.shortcut.titled", { label: t(group.label), key: MASTER_KEYS[group.source] })
+      }
       onClick={() => toggleGroup(group.source)}
     >
-      {MASTER_PILL}
+      {t(MASTER_PILL)}
     </button>
   );
 }
 
 /** One framed group of the split bar: its icons behind a label sitting on the frame. */
 function LayerGroup({ group, children }: { group: Group; children: ReactNode }) {
+  const t = useT();
   return (
-    <div className={sourced("layer-group", group.source)} role="group" aria-label={group.label}>
-      <span className="layer-group-label">{group.label}</span>
+    <div className={sourced("layer-group", group.source)} role="group" aria-label={t(group.label)}>
+      <span className="layer-group-label">{t(group.label)}</span>
       {children}
     </div>
   );
@@ -122,6 +130,7 @@ function LayerGroup({ group, children }: { group: Group; children: ReactNode }) 
  * alone; the menu keeps the rest.
  */
 export function LayerToggles() {
+  const t = useT();
   const document = useDocument();
   const mode = useBarMode();
   const registered = useShownLayers();
@@ -153,7 +162,10 @@ export function LayerToggles() {
         const master = group.master && barShows(mode, "masters");
         if (icons === 0 && !master) return null;
         const masterOnly = master && icons === 1;
-        const groupOff = dead && group.needsGameData ? group.deadTitle : undefined;
+        const groupOff =
+          dead && group.needsGameData && group.deadTitle !== undefined
+            ? t(group.deadTitle)
+            : undefined;
         const toggles = (ids: LayerId[]) =>
           ids.map((id) => <LayerToggle key={id} id={id} mode={mode} split dead={groupOff} />);
         return (

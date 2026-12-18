@@ -5,6 +5,7 @@ import * as ipc from "../api/ipc";
 import type { SaveResult } from "../generated/SaveResult";
 import { documentCapabilities } from "../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../lib/documentKinds";
+import { t } from "../lib/i18n";
 import { paintLayer, scenarioHeaderName } from "../lib/paint";
 import { fileName, isUnder, joinPath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
@@ -159,9 +160,7 @@ function noteSavedIntoPaintMod({ getState }: SessionApi): void {
   if (!isPaintTarget(kind) || path === null || dir === null || !isUnder(path, dir)) return;
   const name = scenarioHeaderName(useGalaxyStore.getState().header);
   if (name === null) return;
-  setNotice(
-    `Saved into the Paint a Galaxy mod. In Stellaris, start a new game and pick the size ${name}.`,
-  );
+  setNotice(t("status.paint_mod.saved_into", { size: name }));
 }
 
 /**

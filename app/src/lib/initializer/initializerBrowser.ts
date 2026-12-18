@@ -3,6 +3,7 @@ import type { InitPlanetView } from "../../generated/InitPlanetView";
 import type { InitializerView } from "../../generated/InitializerView";
 import type { SystemNode } from "../../generated/SystemNode";
 import { pickedGroups } from "../browsePicks";
+import { t, type MessageKey } from "../i18n";
 import { groupInitializers, type ModRef } from "./initializerGroups";
 import { compareResources } from "../resources";
 
@@ -73,7 +74,7 @@ export function initializerTotals(
 }
 
 /** What the menu calls the absent initializer, which leaves the new system to the game. */
-export const RANDOM_DETAIL = "random";
+export const RANDOM_DETAIL: MessageKey = "edits.initializers.random";
 
 export interface NewSystemRow {
   label: string;
@@ -89,10 +90,14 @@ export interface NewSystemRow {
  */
 export function newSystemRows(defaultKey: string | null, lastUsed: string | null): NewSystemRow[] {
   const rows: NewSystemRow[] = [
-    { label: "New system", key: defaultKey, detail: defaultKey ?? RANDOM_DETAIL },
+    {
+      label: t("edits.initializers.new_system"),
+      key: defaultKey,
+      detail: defaultKey ?? t(RANDOM_DETAIL),
+    },
   ];
   if (lastUsed !== null && lastUsed !== defaultKey) {
-    rows.push({ label: "New system, last used", key: lastUsed, detail: lastUsed });
+    rows.push({ label: t("edits.initializers.new_system_last"), key: lastUsed, detail: lastUsed });
   }
   return rows;
 }

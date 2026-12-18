@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { ScenarioProfile } from "../../generated/ScenarioProfile";
+import type { MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { Glyph } from "../Glyph";
@@ -13,12 +15,12 @@ const MAX_RADIUS = 460;
 const DEFAULT_NAME = "new_galaxy";
 
 /** The galaxy sizes the generator offers, by the radius each one lays out. */
-const PRESETS = [
-  { id: "tiny", label: "Tiny · 200", radius: 200 },
-  { id: "small", label: "Small · 300", radius: 300 },
-  { id: "medium", label: "Medium · 400", radius: 400 },
-  { id: "large", label: "Large · 450", radius: 450 },
-  { id: "huge", label: "Huge · 450", radius: 450 },
+const PRESETS: { id: string; label: MessageKey; radius: number }[] = [
+  { id: "tiny", label: "file.new_scenario.size_tiny", radius: 200 },
+  { id: "small", label: "file.new_scenario.size_small", radius: 300 },
+  { id: "medium", label: "file.new_scenario.size_medium", radius: 400 },
+  { id: "large", label: "file.new_scenario.size_large", radius: 450 },
+  { id: "huge", label: "file.new_scenario.size_huge", radius: 450 },
 ];
 
 function clampRadius(radius: number): number {
@@ -39,26 +41,24 @@ type Route = "blank" | "game";
 /** The name and canvas size a blank scenario starts from, and the profile a new one is written under. */
 type Blank = { name: string; radius: number; coreRadius: number; profile: ScenarioProfile };
 
-const ROUTES: { id: Route; title: string; copy: string; primary: string }[] = [
+const ROUTES: { id: Route; title: MessageKey; copy: MessageKey; primary: MessageKey }[] = [
   {
     id: "blank",
-    title: "Blank canvas",
-    copy: "Place every system yourself.",
-    primary: "Create",
+    title: "file.new_scenario.blank_title",
+    copy: "file.new_scenario.blank_copy",
+    primary: "file.new_scenario.blank_primary",
   },
   {
     id: "game",
-    title: "A galaxy from the game",
-    copy:
-      "Start a new game in Stellaris with the size and shape you want, save on day one, then open " +
-      "that save here. You get the generator's layout, names and empires to edit.",
-    primary: "Open a save…",
+    title: "file.new_scenario.game_title",
+    copy: "file.new_scenario.game_copy",
+    primary: "file.new_scenario.game_primary",
   },
 ];
 
-const GAME_STEPS = [
-  "Start a new game in Stellaris, any size and shape, and save on day one.",
-  "Open that save here as a scenario.",
+const GAME_STEPS: MessageKey[] = [
+  "file.new_scenario.game_step_start",
+  "file.new_scenario.game_step_open",
 ];
 
 const DOTS = [3.2, 8, 12.8];
@@ -95,6 +95,7 @@ const ARROW: Record<string, number | undefined> = {
 
 /** The two ways to start, as a radio group: arrows move the choice, Enter and Space take it. */
 export function RouteCards({ route, onRoute }: { route: Route; onRoute: (route: Route) => void }) {
+  const t = useT();
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = ARROW[e.key];
     if (step === undefined) return;
@@ -106,7 +107,12 @@ export function RouteCards({ route, onRoute }: { route: Route; onRoute: (route: 
   };
 
   return (
-    <div className="route-cards" role="radiogroup" aria-label="How to start" onKeyDown={onKeyDown}>
+    <div
+      className="route-cards"
+      role="radiogroup"
+      aria-label={t("file.new_scenario.how_to_start")}
+      onKeyDown={onKeyDown}
+    >
       {ROUTES.map((r) => (
         <button
           key={r.id}
@@ -119,9 +125,9 @@ export function RouteCards({ route, onRoute }: { route: Route; onRoute: (route: 
         >
           <span className="route-head">
             {glyphOf(r.id)}
-            <span className="route-title">{r.title}</span>
+            <span className="route-title">{t(r.title)}</span>
           </span>
-          <span className="muted">{r.copy}</span>
+          <span className="muted">{t(r.copy)}</span>
         </button>
       ))}
     </div>
@@ -130,11 +136,12 @@ export function RouteCards({ route, onRoute }: { route: Route; onRoute: (route: 
 
 /** What starting from a game save asks of the user before that file exists. */
 export function RouteHelp() {
+  const t = useT();
   return (
     <div className="route-help">
       <ol className="route-steps">
         {GAME_STEPS.map((step) => (
-          <li key={step}>{step}</li>
+          <li key={step}>{t(step)}</li>
         ))}
       </ol>
       <PaintChoice />
@@ -158,10 +165,11 @@ function start(route: Route, blank: Blank): void {
 }
 
 export function RouteFoot({ route, blank }: { route: Route; blank: Blank }) {
+  const t = useT();
   return (
     <>
       <button type="button" onClick={() => useLayoutStore.getState().hideScenarioDialog()}>
-        Cancel
+        {t("file.new_scenario.cancel")}
       </button>
       <button
         type="button"
@@ -169,7 +177,7 @@ export function RouteFoot({ route, blank }: { route: Route; blank: Blank }) {
         disabled={route === "blank" && blank.name === ""}
         onClick={() => start(route, blank)}
       >
-        {ROUTES.find((r) => r.id === route)?.primary}
+        {t(ROUTES.find((r) => r.id === route)?.primary ?? "file.new_scenario.blank_primary")}
       </button>
     </>
   );
@@ -183,6 +191,7 @@ export function NewScenarioDialog() {
 
 /** The dialog's form, mounted afresh each time it opens. */
 function NewScenarioForm() {
+  const t = useT();
   const hide = useLayoutStore((s) => s.hideScenarioDialog);
   const [route, setRoute] = useState<Route>("blank");
   const [name, setName] = useState(DEFAULT_NAME);
@@ -207,10 +216,10 @@ function NewScenarioForm() {
   };
 
   return (
-    <Dialog className="dialog" label="New scenario" onClose={hide} onDismiss={hide}>
+    <Dialog className="dialog" label={t("file.new_scenario.title")} onClose={hide} onDismiss={hide}>
       <DialogFrame
-        title="New scenario"
-        aside={<HelpLink place="newScenario" topic="Make a scenario" />}
+        title={t("file.new_scenario.title")}
+        aside={<HelpLink place="newScenario" topic={t("file.new_scenario.help_topic")} />}
         onSubmit={submit}
         actions={<RouteFoot route={route} blank={blank} />}
       >
@@ -218,7 +227,7 @@ function NewScenarioForm() {
         {route === "blank" ? (
           <>
             <label className="field">
-              <span>Name</span>
+              <span>{t("file.new_scenario.name")}</span>
               <input
                 value={name}
                 required
@@ -227,19 +236,19 @@ function NewScenarioForm() {
               />
             </label>
             <label className="field">
-              <span>Size</span>
+              <span>{t("file.new_scenario.size")}</span>
               <select value={preset} onChange={(e) => setPreset(e.currentTarget.value)}>
                 {PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.label}
+                    {t(p.label)}
                   </option>
                 ))}
-                <option value="custom">Custom</option>
+                <option value="custom">{t("file.new_scenario.size_custom")}</option>
               </select>
             </label>
             {preset === "custom" && (
               <label className="field">
-                <span>Radius</span>
+                <span>{t("file.new_scenario.radius")}</span>
                 <input
                   type="number"
                   min={1}
@@ -250,7 +259,7 @@ function NewScenarioForm() {
               </label>
             )}
             <label className="field">
-              <span>Core radius</span>
+              <span>{t("file.new_scenario.core_radius")}</span>
               <input
                 type="number"
                 min={0}
@@ -259,10 +268,7 @@ function NewScenarioForm() {
                 onChange={(e) => setCore(e.currentTarget.valueAsNumber)}
               />
             </label>
-            <div className="muted">
-              The radius only sizes the canvas until the systems you add give it an extent. The core
-              radius is written to the file and drawn as a ring: keep stars outside it.
-            </div>
+            <div className="muted">{t("file.new_scenario.radius_note")}</div>
             <PaintChoice />
           </>
         ) : (

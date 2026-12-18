@@ -4,7 +4,9 @@ import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityView as EntityViewData } from "../../../generated/EntityView";
 import type { Fact } from "../../../generated/Fact";
 import { capabilityFor, iconKeys, kindWords } from "../../../lib/entities";
+import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { entityAddr, useInspectorStore, type Entry } from "../../../store/inspectorStore";
+import { useT } from "../../../store/languageStore";
 import { DataTab } from "./DataTab";
 import { Icon } from "../../parts";
 import { ChangedBadge, DrillLink, DrillRow, Empty, Properties, PropertyRow } from "../parts";
@@ -21,12 +23,13 @@ function changedPaths(view: EntityViewData): Set<string> {
 }
 
 function Head({ label, addr, view }: { label: string; addr: EntityAddr; view?: EntityViewData }) {
+  const t = useT();
   return (
     <>
       <div className="ins-head">
         <span className="name">{label}</span>
         <span className="muted mono">#{addr.id}</span>
-        {view?.dirty === true && <ChangedBadge title="an edit rewrote this entity" />}
+        {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
       </div>
       <div className="ins-sub muted">{kindWords(addr.kind)}</div>
     </>
@@ -35,6 +38,7 @@ function Head({ label, addr, view }: { label: string; addr: EntityAddr; view?: E
 
 function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
   const opener = useOpenEntity();
+  const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
   return (
     <PropertyRow label={fact.label}>
@@ -44,7 +48,7 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
       ) : (
         <DrillLink
           requires={capabilityFor(link.kind)}
-          title={`Open ${kindWords(link.kind)} #${link.id}`}
+          title={t(ENTITY_MESSAGES.open[link.kind], { id: String(link.id) })}
           onOpen={() => opener.open(link, fact.value)}
         >
           {fact.value}
@@ -57,17 +61,13 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
 
 /** The curated facts of `view`, but those at the paths `hidden` names, joined with `/`. */
 function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly string[] }) {
+  const t = useT();
   const changed = changedPaths(view);
   const shown = view.overview.filter(
     (fact) => fact.path === null || !(hidden ?? []).includes(fact.path.join("/")),
   );
   if (view.overview.length === 0) {
-    return (
-      <Empty>
-        No curated overview for a {kindWords(view.addr.kind)} yet; its Data tab shows every field
-        the save wrote.
-      </Empty>
-    );
+    return <Empty>{t(ENTITY_MESSAGES.noOverview[view.addr.kind])}</Empty>;
   }
   return (
     <Properties>
@@ -121,8 +121,9 @@ function ContentsRowView({ row, addr }: { row: ContentsRow; addr: EntityAddr }) 
 }
 
 function Contents({ view }: { view: EntityViewData }) {
+  const t = useT();
   if (view.contents.length === 0) {
-    return <Empty>This {kindWords(view.addr.kind)} lists nothing of its own.</Empty>;
+    return <Empty>{t(ENTITY_MESSAGES.listsNothing[view.addr.kind])}</Empty>;
   }
   return (
     <>
@@ -148,6 +149,7 @@ function EntityBody({
 }) {
   const tab = useInspectorStore((s) => s.tab);
   const { value: view, error } = useEntityView(addr, ROOT);
+  const t = useT();
   if (tab === "data") {
     return (
       <>
@@ -169,11 +171,9 @@ function EntityBody({
       <Head label={label} addr={addr} view={view} />
       {fields}
       {error !== undefined ? (
-        <Empty>
-          This {kindWords(addr.kind)} could not be read: {error}
-        </Empty>
+        <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>
       ) : view === undefined ? (
-        <Empty>Reading the {kindWords(addr.kind)}…</Empty>
+        <Empty>{t(ENTITY_MESSAGES.reading[addr.kind])}</Empty>
       ) : tab === "contents" ? (
         <Contents view={view} />
       ) : (
@@ -198,9 +198,11 @@ export function EntityView({
   /** The Overview facts the page's `fields` edit, by their path joined with `/`, left out. */
   hidden?: readonly string[];
 }) {
+  const t = useT();
   const ref = entry.ref;
   const addr = entityAddr(ref);
-  if (addr === null) return <Empty>Nothing to show for {entry.label}.</Empty>;
+  if (addr === null)
+    return <Empty>{t("entity.view.nothing_to_show", { name: entry.label })}</Empty>;
   if (ref.kind === "nodelist") {
     return (
       <>

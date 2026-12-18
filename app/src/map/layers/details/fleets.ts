@@ -13,6 +13,7 @@ import {
   HOSTILE_FLEET_ICON_KEY,
 } from "../../../lib/details/icons";
 import { PLANET_STACK } from "../../../lib/details/layout";
+import { t } from "../../../lib/i18n";
 import type { MapTooltipLine } from "../../../store/mapChromeStore";
 import type { RenderContext } from "../../RenderContext";
 import { GLYPH_STYLE, PLANET_DX, PLANET_PX, PLANET_Y, type Textures } from "./cell";
@@ -75,7 +76,10 @@ function fleetLines(ctx: RenderContext, groups: FleetGroup[]): MapTooltipLine[] 
   const lines: MapTooltipLine[] = [];
   for (const g of groups) {
     lines.push({
-      heading: `${g.name} · ${fleetLabel(g.fleets.length)}`,
+      heading: t("map.details.fleet_heading", {
+        name: g.name,
+        fleets: fleetLabel(g.fleets.length),
+      }),
       value: formatPower(g.power),
     });
     for (const f of g.fleets) {

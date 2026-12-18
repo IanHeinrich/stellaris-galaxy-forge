@@ -7,9 +7,12 @@ import type { SaveFile } from "../../generated/SaveFile";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import type { ScenarioListing } from "../../generated/ScenarioListing";
 import { DOCUMENT_KINDS } from "../../lib/documentKinds";
+import { t, type MessageKey } from "../../lib/i18n";
 import { displayNameIn, readableKey } from "../../lib/names";
 import {
   countText,
+  crisisTypeKey,
+  crisisTypeName,
   detailsSave,
   rangeText,
   recentTarget,
@@ -21,9 +24,10 @@ import {
 import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
 import { fileName, folderOf } from "../../lib/paths";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
-import { counted, formatSize, formatWhen } from "../../lib/text";
+import { formatSize, formatWhen } from "../../lib/text";
 import { versionNumber } from "../../lib/version";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { detailsKey, useOpenScreenStore } from "../../store/openScreenStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import type { RecentDoc } from "../../store/recentsStore";
@@ -41,35 +45,37 @@ function PaintFact({
   path: string;
   listings: readonly ScenarioListing[] | null;
 }) {
+  const t = useT();
   const forPaint = useForPaint(path, listings);
   const modOff = usePaintModStore((s) => s.known && !s.paintMod?.enabled);
   if (forPaint === null) return null;
   return (
     <>
-      <div className="od-soft">{(forPaint ? SCENARIO_FOR_PAINT : SCENARIO_PLAIN).line}</div>
-      {forPaint && modOff && <Warning>{PAINT_MOD_OFF_BREAKS}</Warning>}
+      <div className="od-soft">{t((forPaint ? SCENARIO_FOR_PAINT : SCENARIO_PLAIN).line)}</div>
+      {forPaint && modOff && <Warning>{t(PAINT_MOD_OFF_BREAKS)}</Warning>}
     </>
   );
 }
 
-type Fact = [label: string, value: ReactNode | null | undefined];
+type Fact = [label: MessageKey, value: ReactNode | null | undefined];
 
 /** The last two rows of every File block: the file's name and the folder it sits in. */
 function whereFacts(path: string): Fact[] {
   return [
-    ["File", fileName(path)],
-    ["Folder", folderOf(path)],
+    ["file.details.fact_file", fileName(path)],
+    ["file.details.fact_folder", folderOf(path)],
   ];
 }
 
 function Facts({ facts }: { facts: Fact[] }) {
+  const t = useT();
   const shown = facts.filter(([, value]) => value !== null && value !== undefined && value !== "");
   if (shown.length === 0) return null;
   return (
     <dl className="od-facts">
       {shown.map(([label, value]) => (
         <div key={label} className="od-fact">
-          <dt>{label}</dt>
+          <dt>{t(label)}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -91,6 +97,7 @@ function Warning({ children }: { children: ReactNode }) {
 }
 
 function VersionBadge({ version }: { version: string }) {
+  const t = useT();
   const installed = useGameDataStore((s) => (s.status === "ready" ? s.summary?.version : null));
   const theirs = versionNumber(version);
   const ours = installed ? versionNumber(installed) : null;
@@ -99,14 +106,15 @@ function VersionBadge({ version }: { version: string }) {
   return (
     <span
       className={same ? "od-badge" : "od-badge differs"}
-      title={`The game data is ${installed}`}
+      title={t("file.details.game_data_is", { version: installed ?? "" })}
     >
-      {same ? "matches install" : "differs from install"}
+      {t(same ? "file.details.matches_install" : "file.details.differs_from_install")}
     </span>
   );
 }
 
 function MetaHead({ meta, fallback }: { meta: SaveMeta | null; fallback: string }) {
+  const t = useT();
   const label = useNamed(meta?.portrait ? [meta.portrait] : [], readableKey);
   const names = useGameDataStore((s) => s.names);
   return (
@@ -122,8 +130,12 @@ function MetaHead({ meta, fallback }: { meta: SaveMeta | null; fallback: string 
       {meta?.version && (
         <div className="od-version">
           <span>
-            {meta.version}
-            {meta.version_revision !== null && ` · rev ${meta.version_revision}`}
+            {meta.version_revision !== null
+              ? t("file.details.version_revision", {
+                  version: meta.version,
+                  revision: String(meta.version_revision),
+                })
+              : meta.version}
           </span>
           <VersionBadge version={meta.version} />
         </div>
@@ -131,12 +143,18 @@ function MetaHead({ meta, fallback }: { meta: SaveMeta | null; fallback: string 
       {meta && (
         <Facts
           facts={[
-            ["Planets", meta.planets === null ? null : counted(meta.planets, "planet")],
-            ["Fleets", meta.fleets === null ? null : counted(meta.fleets, "fleet")],
+            [
+              "file.details.fact_planets",
+              meta.planets === null ? null : t("counts.planet", { n: meta.planets }),
+            ],
+            [
+              "file.details.fact_fleets",
+              meta.fleets === null ? null : t("counts.fleet", { n: meta.fleets }),
+            ],
           ]}
         />
       )}
-      {!meta && <div className="od-soft">The save's header could not be read.</div>}
+      {!meta && <div className="od-soft">{t("file.details.header_unreadable")}</div>}
     </header>
   );
 }
@@ -147,39 +165,57 @@ function GalaxyFacts({ settings }: { settings: GalaxySettings }) {
   return (
     <Facts
       facts={[
-        ["Size", key(settings.template)],
-        ["Shape", key(settings.shape)],
-        ["AI empires", countText(settings.num_empires)],
-        ["Advanced", countText(settings.num_advanced_empires)],
-        ["Fallen", countText(settings.num_fallen_empires)],
-        ["Marauders", countText(settings.num_marauder_empires)],
-        ["Nomads", countText(settings.num_nomad_empires)],
-        ["Gateways", timesText(settings.num_gateways)],
-        ["Wormholes", timesText(settings.num_wormhole_pairs)],
-        ["Hyperlanes", timesText(settings.num_hyperlanes)],
-        ["Habitable", timesText(settings.habitability)],
-        ["Primitives", timesText(settings.primitive)],
+        ["file.details.fact_galaxy_size", key(settings.template)],
+        ["file.details.fact_shape", key(settings.shape)],
+        ["file.details.fact_ai_empires", countText(settings.num_empires)],
+        ["file.details.fact_advanced", countText(settings.num_advanced_empires)],
+        ["file.details.fact_fallen", countText(settings.num_fallen_empires)],
+        ["file.details.fact_marauders", countText(settings.num_marauder_empires)],
+        ["file.details.fact_nomads", countText(settings.num_nomad_empires)],
+        ["file.details.fact_gateways", timesText(settings.num_gateways)],
+        ["file.details.fact_wormholes", timesText(settings.num_wormhole_pairs)],
+        ["file.details.fact_hyperlanes", timesText(settings.num_hyperlanes)],
+        ["file.details.fact_habitable", timesText(settings.habitability)],
+        ["file.details.fact_primitives", timesText(settings.primitive)],
       ]}
     />
   );
 }
 
 function RulesFacts({ settings }: { settings: GalaxySettings }) {
-  const label = useNamed([settings.difficulty ?? "", settings.scaling ?? ""], readableKey);
+  const t = useT();
+  const names = useGameDataStore((s) => s.names);
+  const { crisis_type: crisisType } = settings;
+  const label = useNamed(
+    [
+      settings.difficulty ?? "",
+      settings.scaling ?? "",
+      crisisType === null ? "" : crisisTypeKey(crisisType),
+    ],
+    readableKey,
+  );
   const key = (k: string | null) => (k === null ? null : label(k));
   const year = (n: number | null) => (n === null ? null : String(START_YEAR + n));
-  const crisis = [key(settings.crisis_type), timesText(settings.crises)]
+  const crisis = [
+    crisisType === null ? null : crisisTypeName(crisisType, names),
+    timesText(settings.crises),
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
     <Facts
       facts={[
-        ["Difficulty", key(settings.difficulty)],
-        ["Scaling", key(settings.scaling)],
-        ["Crisis", crisis],
-        ["Mid game", year(settings.mid_game_start)],
-        ["End game", year(settings.end_game_start)],
-        ["Ironman", settings.ironman === null ? null : settings.ironman ? "Yes" : "No"],
+        ["file.details.fact_difficulty", key(settings.difficulty)],
+        ["file.details.fact_scaling", key(settings.scaling)],
+        ["file.details.fact_crisis", crisis],
+        ["file.details.fact_mid_game", year(settings.mid_game_start)],
+        ["file.details.fact_end_game", year(settings.end_game_start)],
+        [
+          "file.details.fact_ironman",
+          settings.ironman === null
+            ? null
+            : t(settings.ironman ? "file.details.yes" : "file.details.no"),
+        ],
       ]}
     />
   );
@@ -187,14 +223,15 @@ function RulesFacts({ settings }: { settings: GalaxySettings }) {
 
 /** The galaxy and rules blocks, read from the save when it is shown. */
 function SettingsBlocks({ file }: { file: SaveFile }) {
+  const t = useT();
   const details = useOpenScreenStore((s) => s.details[detailsKey(file.path, file.modified)]);
   if (details?.status === "ready") {
     return (
       <>
-        <Block title="Galaxy">
+        <Block title={t("file.details.block_galaxy")}>
           <GalaxyFacts settings={details.settings} />
         </Block>
-        <Block title="Rules">
+        <Block title={t("file.details.block_rules")}>
           <RulesFacts settings={details.settings} />
         </Block>
       </>
@@ -202,22 +239,23 @@ function SettingsBlocks({ file }: { file: SaveFile }) {
   }
   const line =
     details?.status === "error"
-      ? `Could not read the galaxy settings: ${details.message}`
-      : "Reading the galaxy settings…";
+      ? t("file.details.settings_failed", { message: details.message })
+      : t("file.details.settings_reading");
   return (
-    <Block title="Galaxy">
+    <Block title={t("file.details.block_galaxy")}>
       <p className={details?.status === "error" ? "od-warn" : "od-soft"}>{line}</p>
     </Block>
   );
 }
 
 function RequiredDlc({ dlcs }: { dlcs: string[] }) {
+  const t = useT();
   const [all, setAll] = useState(false);
   if (dlcs.length === 0) return null;
   const shown = all ? dlcs : dlcs.slice(0, DLC_SHOWN);
   const hidden = dlcs.length - DLC_SHOWN;
   return (
-    <Block title={`Required DLC · ${dlcs.length}`}>
+    <Block title={t("file.details.required_dlc", { count: String(dlcs.length) })}>
       <div className="od-tags">
         {shown.map((dlc) => (
           <span key={dlc} className="od-tag">
@@ -228,11 +266,17 @@ function RequiredDlc({ dlcs }: { dlcs: string[] }) {
           <button
             type="button"
             className="od-tag od-more"
-            title={all ? `Show the first ${DLC_SHOWN}` : "Show every DLC the save requires"}
+            title={
+              all
+                ? t("file.details.dlc_first", { count: String(DLC_SHOWN) })
+                : t("file.details.dlc_every")
+            }
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setAll(!all)}
           >
-            {all ? "fewer" : `+${hidden}`}
+            {all
+              ? t("file.details.dlc_fewer")
+              : t("file.details.dlc_more", { count: String(hidden) })}
           </button>
         )}
       </div>
@@ -241,19 +285,20 @@ function RequiredDlc({ dlcs }: { dlcs: string[] }) {
 }
 
 function SaveDetails({ file }: { file: SaveFile }) {
+  const t = useT();
   const meta = file.meta;
   return (
     <>
       <MetaHead meta={meta} fallback={file.file_name} />
-      {file.cloud && <Warning>{CLOUD_TITLE}</Warning>}
-      {meta?.ironman && <Warning>{IRONMAN_TITLE}</Warning>}
+      {file.cloud && <Warning>{t(CLOUD_TITLE)}</Warning>}
+      {meta?.ironman && <Warning>{t(IRONMAN_TITLE)}</Warning>}
       {meta && <SettingsBlocks file={file} />}
       <RequiredDlc key={file.path} dlcs={meta?.required_dlcs ?? []} />
-      <Block title="File">
+      <Block title={t("file.details.block_file")}>
         <Facts
           facts={[
-            ["Saved", formatWhen(file.modified)],
-            ["Size", formatSize(file.size)],
+            ["file.details.fact_saved", formatWhen(file.modified)],
+            ["file.details.fact_file_size", formatSize(file.size)],
             ...whereFacts(file.path),
           ]}
         />
@@ -268,32 +313,33 @@ function dateRange(files: SaveFile[]): string | null {
   if (dates.length === 0) return null;
   const first = dates[0];
   const last = dates[dates.length - 1];
-  return first === last ? first : `${first} – ${last}`;
+  return first === last ? first : t("file.details.date_range", { first, last });
 }
 
 function CampaignDetails({ campaign, empire }: { campaign: CampaignListing; empire: string }) {
+  const t = useT();
   const files = useOpenScreenStore((s) => s.files[campaign.dir]);
   const newest = files?.[0];
   return (
     <>
       <MetaHead meta={campaign.meta} fallback={empire} />
-      {campaign.cloud && <Warning>{CLOUD_TITLE}</Warning>}
-      <Block title="Campaign">
+      {campaign.cloud && <Warning>{t(CLOUD_TITLE)}</Warning>}
+      <Block title={t("file.details.block_campaign")}>
         <Facts
           facts={[
-            ["Saves", counted(campaign.file_names.length, "save")],
-            ["Dates", files ? dateRange(files) : null],
-            ["Last saved", formatWhen(campaign.newest)],
+            ["file.details.fact_saves", t("counts.save", { n: campaign.file_names.length })],
+            ["file.details.fact_dates", files ? dateRange(files) : null],
+            ["file.details.fact_last_saved", formatWhen(campaign.newest)],
           ]}
         />
       </Block>
       {newest?.meta && <SettingsBlocks file={newest} />}
       <RequiredDlc key={campaign.dir} dlcs={campaign.meta?.required_dlcs ?? []} />
-      <Block title="Folder">
+      <Block title={t("file.details.block_folder")}>
         <Facts
           facts={[
-            ["Name", campaign.name],
-            ["Path", campaign.dir],
+            ["file.details.fact_name", campaign.name],
+            ["file.details.fact_path", campaign.dir],
           ]}
         />
       </Block>
@@ -304,34 +350,35 @@ function CampaignDetails({ campaign, empire }: { campaign: CampaignListing; empi
 type EmpireKind =
   "empires" | "advanced_empires" | "fallen_empires" | "marauder_empires" | "nomad_empires";
 
-const EMPIRE_KINDS: Array<[string, EmpireKind]> = [
-  ["Empires", "empires"],
-  ["Advanced", "advanced_empires"],
-  ["Fallen", "fallen_empires"],
-  ["Marauders", "marauder_empires"],
-  ["Nomads", "nomad_empires"],
+const EMPIRE_KINDS: Array<[MessageKey, EmpireKind]> = [
+  ["file.details.fact_empires", "empires"],
+  ["file.details.fact_advanced", "advanced_empires"],
+  ["file.details.fact_fallen", "fallen_empires"],
+  ["file.details.fact_marauders", "marauder_empires"],
+  ["file.details.fact_nomads", "nomad_empires"],
 ];
 
 function EmpireTable({ listing }: { listing: ScenarioListing }) {
-  const rows = EMPIRE_KINDS.map(([label, key]): [string, EmpireCount] => [
+  const t = useT();
+  const rows = EMPIRE_KINDS.map(([label, key]): [MessageKey, EmpireCount] => [
     label,
     listing.summary[key],
   ]).filter(([, c]) => c.default !== null || c.max !== null);
   if (rows.length === 0) return null;
   return (
-    <Block title="Empires">
+    <Block title={t("file.details.block_empires")}>
       <table className="od-table">
         <thead>
           <tr>
             <th />
-            <th>Default</th>
-            <th>Up to</th>
+            <th>{t("file.details.default")}</th>
+            <th>{t("file.details.up_to")}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(([label, c]) => (
             <tr key={label}>
-              <th>{label}</th>
+              <th>{t(label)}</th>
               <td>{c.default ?? "–"}</td>
               <td>{c.max ?? "–"}</td>
             </tr>
@@ -343,10 +390,13 @@ function EmpireTable({ listing }: { listing: ScenarioListing }) {
 }
 
 function ScenarioDetails({ listing, group }: { listing: ScenarioListing; group: string }) {
+  const t = useT();
   const summary = listing.summary;
   const label = useNamed(summary.supports_shape, readableKey);
   const playset =
-    listing.source !== "mod" ? null : listing.enabled ? "In the playset" : "Not in the playset";
+    listing.source !== "mod"
+      ? null
+      : t(listing.enabled ? "file.details.in_playset" : "file.details.not_in_playset");
   return (
     <>
       <header className="od-head">
@@ -354,44 +404,44 @@ function ScenarioDetails({ listing, group }: { listing: ScenarioListing; group: 
           <span>{listing.name}</span>
         </div>
         <div className="od-soft">
-          {listing.mod_name ?? "Stellaris"} · {group}
+          {t("file.details.scenario_source", { source: listing.mod_name ?? "Stellaris", group })}
         </div>
         {playset && <div className="od-soft">{playset}</div>}
         <PaintFact path={listing.path} listings={[listing]} />
       </header>
       {listing.error && <Warning>{listing.error}</Warning>}
       {listing.shadowed_by && (
-        <Warning>The game reads {listing.shadowed_by}'s file of this name instead.</Warning>
+        <Warning>{t("file.details.shadowed", { name: listing.shadowed_by })}</Warning>
       )}
-      <Block title="Scenario">
+      <Block title={t("file.details.block_scenario")}>
         <Facts
           facts={[
-            ["Systems", counted(listing.systems, "system")],
-            ["Radius", countText(summary.radius)],
-            ["Core radius", countText(summary.core_radius)],
-            ["Shapes", summary.supports_shape.map(label).join(", ")],
+            ["file.details.fact_systems", t("counts.system", { n: listing.systems })],
+            ["file.details.fact_radius", countText(summary.radius)],
+            ["file.details.fact_core_radius", countText(summary.core_radius)],
+            ["file.details.fact_shapes", summary.supports_shape.map(label).join(", ")],
           ]}
         />
       </Block>
       <EmpireTable listing={listing} />
-      <Block title="Galaxy">
+      <Block title={t("file.details.block_galaxy")}>
         <Facts
           facts={[
-            ["Habitable", timesText(summary.colonizable_planet_odds)],
-            ["Primitives", timesText(summary.primitive_odds)],
-            ["Gateways", rangeText(summary.num_gateways)],
-            ["Wormholes", rangeText(summary.num_wormhole_pairs)],
-            ["Nebulas", rangeText(summary.num_nebulas)],
-            ["Hyperlanes", rangeText(summary.num_hyperlanes)],
-            ["Crisis", timesText(summary.crisis_strength)],
+            ["file.details.fact_habitable", timesText(summary.colonizable_planet_odds)],
+            ["file.details.fact_primitives", timesText(summary.primitive_odds)],
+            ["file.details.fact_gateways", rangeText(summary.num_gateways)],
+            ["file.details.fact_wormholes", rangeText(summary.num_wormhole_pairs)],
+            ["file.details.fact_nebulas", rangeText(summary.num_nebulas)],
+            ["file.details.fact_hyperlanes", rangeText(summary.num_hyperlanes)],
+            ["file.details.fact_crisis", timesText(summary.crisis_strength)],
           ]}
         />
       </Block>
-      <Block title="File">
+      <Block title={t("file.details.block_file")}>
         <Facts
           facts={[
-            ["Modified", formatWhen(listing.modified)],
-            ["Size", formatSize(listing.size)],
+            ["file.details.fact_modified", formatWhen(listing.modified)],
+            ["file.details.fact_file_size", formatSize(listing.size)],
             ...whereFacts(listing.path),
           ]}
         />
@@ -401,6 +451,7 @@ function ScenarioDetails({ listing, group }: { listing: ScenarioListing; group: 
 }
 
 function RecentDetails({ doc, missing }: { doc: RecentDoc; missing: boolean }) {
+  const t = useT();
   const lists = useOpenScreenStore(useShallow((s) => ({ files: s.files, scenarios: s.scenarios })));
   const target = recentTarget(doc, lists);
   if (target?.kind === "save") return <SaveDetails file={target.file} />;
@@ -414,12 +465,12 @@ function RecentDetails({ doc, missing }: { doc: RecentDoc; missing: boolean }) {
         {doc.subtitle && <div className="od-soft">{doc.subtitle}</div>}
         {doc.kind === "scenario" && <PaintFact path={doc.path} listings={null} />}
       </header>
-      {missing && <Warning>The file was not found the last time it was opened.</Warning>}
-      <Block title="File">
+      {missing && <Warning>{t("file.details.not_found_last_time")}</Warning>}
+      <Block title={t("file.details.block_file")}>
         <Facts
           facts={[
-            ["Kind", DOCUMENT_KINDS[doc.kind].label],
-            ["Opened", formatWhen(doc.openedAt / 1000)],
+            ["file.details.fact_kind", DOCUMENT_KINDS[doc.kind].label],
+            ["file.details.fact_opened", formatWhen(doc.openedAt / 1000)],
             ...whereFacts(doc.path),
           ]}
         />
@@ -452,9 +503,14 @@ function RowDetails({ row }: { row: Row }) {
 
 /** What the selected row is, at more length than its row has room for. */
 export function OpenDetails({ row }: { row: Row | undefined }) {
+  const t = useT();
   return (
-    <aside className="open-details" aria-label="Details">
-      {row ? <RowDetails row={row} /> : <p className="od-soft">Nothing selected.</p>}
+    <aside className="open-details" aria-label={t("file.details.label")}>
+      {row ? (
+        <RowDetails row={row} />
+      ) : (
+        <p className="od-soft">{t("file.details.nothing_selected")}</p>
+      )}
     </aside>
   );
 }

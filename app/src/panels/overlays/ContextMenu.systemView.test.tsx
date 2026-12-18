@@ -63,6 +63,7 @@ import { placementAt } from "../../lib/planetMove";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { until } from "../../test/wait";
 import { flush } from "../../test/flush";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -463,21 +464,21 @@ describe("adding a megastructure in the system view", () => {
   };
 
   it("opens the dialog where empty space was pressed, and on a planet or the star", () => {
-    expect(buttons(menuOn(space))).toContain(ADD_MEGASTRUCTURE_HERE_LABEL);
+    expect(buttons(menuOn(space))).toContain(t(ADD_MEGASTRUCTURE_HERE_LABEL));
     menuItem(
       <SceneSpaceMenu target={space} frame={{}} />,
-      ADD_MEGASTRUCTURE_HERE_LABEL,
+      t(ADD_MEGASTRUCTURE_HERE_LABEL),
     ).props.onClick();
     expect(prompt()).toEqual({ system: 0, spot: { kind: "space", x: 90, y: -120 } });
 
-    expect(buttons(menuOn(body(2)))).toContain(ADD_MEGASTRUCTURE_LABEL);
-    menuItem(<BodyMenu target={body(2)} frame={{}} />, ADD_MEGASTRUCTURE_LABEL).props.onClick();
+    expect(buttons(menuOn(body(2)))).toContain(t(ADD_MEGASTRUCTURE_LABEL));
+    menuItem(<BodyMenu target={body(2)} frame={{}} />, t(ADD_MEGASTRUCTURE_LABEL)).props.onClick();
     expect(prompt()).toEqual({
       system: 0,
       spot: { kind: "body", body: 2, star: false, class: "pc_continental" },
     });
 
-    menuItem(<BodyMenu target={body(1)} frame={{}} />, ADD_MEGASTRUCTURE_LABEL).props.onClick();
+    menuItem(<BodyMenu target={body(1)} frame={{}} />, t(ADD_MEGASTRUCTURE_LABEL)).props.onClick();
     expect(prompt()).toEqual({
       system: 0,
       spot: { kind: "body", body: 1, star: true, class: "pc_g_star" },
@@ -496,7 +497,7 @@ describe("adding a megastructure in the system view", () => {
     useGameDataStore.setState({ status: "idle" });
     html = menuOn(space);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add megastructure here…/);
-    expect(html).toContain(MEGASTRUCTURES_NEED_GAME_DATA);
+    expect(html).toContain(t(MEGASTRUCTURES_NEED_GAME_DATA));
   });
 
   it("opens from a megastructure's own menu on the body it covers, or at a free one's point", () => {
@@ -507,10 +508,10 @@ describe("adding a megastructure in the system view", () => {
       details: new Map([[0, { ...read, megastructures: [ring, gate] }]]),
     });
     const on = (id: number) => ({ kind: "megastructure", system: 0, id }) as const;
-    expect(buttons(menuOn(on(7)))).toContain(ADD_MEGASTRUCTURE_LABEL);
+    expect(buttons(menuOn(on(7)))).toContain(t(ADD_MEGASTRUCTURE_LABEL));
     menuItem(
       <MegastructureMenu target={on(7)} frame={{}} />,
-      ADD_MEGASTRUCTURE_LABEL,
+      t(ADD_MEGASTRUCTURE_LABEL),
     ).props.onClick();
     expect(prompt()).toEqual({
       system: 0,
@@ -518,7 +519,7 @@ describe("adding a megastructure in the system view", () => {
     });
     menuItem(
       <MegastructureMenu target={on(8)} frame={{}} />,
-      ADD_MEGASTRUCTURE_HERE_LABEL,
+      t(ADD_MEGASTRUCTURE_HERE_LABEL),
     ).props.onClick();
     expect(prompt()).toEqual({ system: 0, spot: { kind: "space", x: 30, y: 40 } });
   });

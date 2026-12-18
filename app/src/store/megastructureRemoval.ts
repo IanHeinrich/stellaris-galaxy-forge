@@ -3,6 +3,7 @@
  * op, and closes the inspector's pages on what went. A scenario's ruin goes alone, once asked.
  */
 import * as ipc from "../api/ipc";
+import { t } from "../lib/i18n";
 import type { MegastructureDismantle } from "../generated/MegastructureDismantle";
 import {
   addedThisSession,
@@ -44,7 +45,7 @@ export function deleteMegastructure(
 ): Promise<boolean> {
   return confirmDeletion({
     title: name,
-    unreadable: `Couldn't read ${name}, so nothing was deleted`,
+    unreadable: t("status.deletion.unreadable", { name }),
     read: () => lossOf(id),
     question(loss) {
       const where = system === null ? null : useGalaxyStore.getState().systemName(system);

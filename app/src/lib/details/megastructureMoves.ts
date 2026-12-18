@@ -8,6 +8,7 @@ import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Op } from "../../generated/Op";
+import { t, type MessageKey } from "../i18n";
 import { originOf } from "./placedRows";
 import { isRingRow } from "./ringWorldRemoval";
 
@@ -39,23 +40,23 @@ export type MegastructureMove =
 
 /** Why a row stays where it is, as the tooltip and the status bar say it. */
 export const MEGASTRUCTURE_FIXED = {
-  ringWorld: "A ring world section stays where it is",
-  bypass: "Galaxy Forge can't move this yet, because moving it hasn't been tested in game",
-  starbase: "It comes with a starbase, so it stays where it is",
-  whole: "It's part of a larger structure, so it stays where it is",
-  centre: "It isn't attached to a planet or star, so it stays at the system's centre",
-  made: "Building it created its planet, so it stays with that planet",
-  initializer: "The initializer places it, so it stays where it is",
-  file: "Galaxy Forge doesn't edit the way the file writes it, so it stays where it is",
-  onStar: "It stands on the star, so it stays there",
-} as const;
+  ringWorld: "details.megastructure_fixed.ring_world",
+  bypass: "details.megastructure_fixed.bypass",
+  starbase: "details.megastructure_fixed.starbase",
+  whole: "details.megastructure_fixed.whole",
+  centre: "details.megastructure_fixed.centre",
+  made: "details.megastructure_fixed.made",
+  initializer: "details.megastructure_fixed.initializer",
+  file: "details.megastructure_fixed.file",
+  onStar: "details.megastructure_fixed.on_star",
+} as const satisfies Record<string, MessageKey>;
 
-/** Why a body will not take a dragged row. */
+/** Why a body will not take a dragged row; `starOnly` and `planetOnly` name the row as `{name}`. */
 export const MEGASTRUCTURE_REFUSALS = {
-  elsewhere: "That planet or star isn't in this system",
-  starOnly: (name: string) => `${name} can only be attached to a star`,
-  planetOnly: (name: string) => `${name} can't be attached to a star`,
-} as const;
+  elsewhere: "details.megastructure_refusal.elsewhere",
+  starOnly: "details.megastructure_refusal.star_only",
+  planetOnly: "details.megastructure_refusal.planet_only",
+} as const satisfies Record<string, MessageKey>;
 
 /** What a row's move reads of the body it is tied to. */
 export interface HomeBody {
@@ -103,12 +104,12 @@ export function megastructureMove(
 }
 
 function fixed(why: keyof typeof MEGASTRUCTURE_FIXED): MegastructureMove {
-  return { place: "fixed", why: MEGASTRUCTURE_FIXED[why] };
+  return { place: "fixed", why: t(MEGASTRUCTURE_FIXED[why]) };
 }
 
 /** The label of the menu item that stands a floating structure back at its planet's point. */
 export function snapLabel(planet: string): string {
-  return `Snap to ${planet}`;
+  return t("details.megastructure_move.snap_to", { planet });
 }
 
 /**
@@ -146,8 +147,8 @@ export function targetRefusal(
   name: string,
   body: TargetBody,
 ): string | null {
-  if (move.starOnly && !body.star) return MEGASTRUCTURE_REFUSALS.starOnly(name);
-  if (move.planetOnly && body.star) return MEGASTRUCTURE_REFUSALS.planetOnly(name);
+  if (move.starOnly && !body.star) return t(MEGASTRUCTURE_REFUSALS.starOnly, { name });
+  if (move.planetOnly && body.star) return t(MEGASTRUCTURE_REFUSALS.planetOnly, { name });
   return null;
 }
 

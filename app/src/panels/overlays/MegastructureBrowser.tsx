@@ -18,10 +18,12 @@ import {
   megastructureThumbKeys,
   type MegastructurePreview,
 } from "../../lib/megastructurePreview";
+import { useT } from "../../store/languageStore";
 import { columnsOf, groupedGridStep } from "../gridKeys";
 import { ENTER } from "../keys";
 import { GameText } from "../GameText";
 import { Icon } from "../parts";
+import { useNamed } from "../useNamed";
 import "../panels.css";
 import { PortraitList } from "./PortraitList";
 
@@ -46,6 +48,7 @@ export function MegastructureList({
   onSelect: (entry: MegastructureEntry) => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
     <PortraitList
       entries={entries}
@@ -64,9 +67,9 @@ export function MegastructureList({
           <span className="megastructure-add-summary muted">{entry.summary}</span>
         </>
       )}
-      filterLabel="Filter megastructures"
-      listLabel="Megastructures"
-      noMatch="No megastructure matches."
+      filterLabel={t("overlays.megastructure.filter")}
+      listLabel={t("overlays.megastructure.list")}
+      noMatch={t("overlays.megastructure.no_match")}
       query={query}
       onQuery={onQuery}
       onSelect={onSelect}
@@ -102,6 +105,7 @@ function Tile({
   onSelect: (key: string) => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   const refused = stage.refused !== null;
   const numbered = stageLine(stage, chain) !== null;
   return (
@@ -122,11 +126,14 @@ function Tile({
       <Icon className="megastructure-add-thumb" keys={megastructureThumbKeys(type, culture)} lazy />
       {numbered && (
         <span className="megastructure-add-count muted">
-          {stage.index} of {stage.count}
+          {t("overlays.megastructure.stage_of", {
+            index: String(stage.index),
+            count: String(stage.count),
+          })}
         </span>
       )}
       <span className="megastructure-add-caption">{tileCaption(stage, chain)}</span>
-      {!hasModel(type) && <span className="megastructure-add-mark muted">{NO_MODEL}</span>}
+      {!hasModel(type) && <span className="megastructure-add-mark muted">{t(NO_MODEL)}</span>}
     </li>
   );
 }
@@ -152,6 +159,7 @@ export function MegastructureStages({
   onSelect: (key: string) => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const grid = useRef<HTMLDivElement>(null);
   const stages = entryStages(entry);
@@ -178,7 +186,11 @@ export function MegastructureStages({
   };
 
   const row = (chain: MegastructureChain) => (
-    <div key={chain.first} role="group" aria-label={chain.label ?? `${entry.label} stages`}>
+    <div
+      key={chain.first}
+      role="group"
+      aria-label={chain.label ?? t("overlays.megastructure.stages", { name: entry.label })}
+    >
       {chain.label !== null && (
         <div className="megastructure-add-row-label muted">{chain.label}</div>
       )}
@@ -204,7 +216,7 @@ export function MegastructureStages({
     <div
       className="megastructure-add-grid"
       role="listbox"
-      aria-label={`${entry.label} stages`}
+      aria-label={t("overlays.megastructure.stages", { name: entry.label })}
       aria-activedescendant={active >= 0 ? tileId(current) : undefined}
       tabIndex={0}
       ref={grid}
@@ -216,11 +228,16 @@ export function MegastructureStages({
 }
 
 function Produced({ row }: { row: ResourceRow }) {
+  const t = useT();
+  const named = useNamed([row.resource], resourceLabel);
   const amount = formatAmount(row.amount);
   return (
     <li>
       <Icon keys={[row.sprite]} glyph={resourceAbbrev(row.resource)} />
-      {row.amount > 0 ? `+${amount}` : amount} {resourceLabel(row.resource)}
+      {t("overlays.megastructure.produced", {
+        amount: row.amount > 0 ? `+${amount}` : amount,
+        resource: named(row.resource),
+      })}
     </li>
   );
 }
@@ -256,8 +273,9 @@ export function MegastructurePreviewPane({
   type: MegastructureView | undefined;
   culture: string | null;
 }) {
+  const t = useT();
   return (
-    <aside className="megastructure-add-preview" aria-label="Selected megastructure">
+    <aside className="megastructure-add-preview" aria-label={t("overlays.megastructure.selected")}>
       {type?.portrait ? (
         <Icon className="megastructure-add-banner" keys={[type.portrait]} />
       ) : (
@@ -266,7 +284,7 @@ export function MegastructurePreviewPane({
       <h2>{preview.label}</h2>
       {preview.stage !== null && <div className="muted">{preview.stage}</div>}
       {preview.refused !== null && <p className="megastructure-add-refusal">{preview.refused}</p>}
-      {!preview.model && <p className="muted">{NO_MODEL_NOTE}</p>}
+      {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
       {preview.description !== null && (
         <p className="megastructure-add-description">
           <GameText text={preview.description} />
@@ -274,7 +292,7 @@ export function MegastructurePreviewPane({
       )}
       {preview.produces.length > 0 && (
         <div className="megastructure-add-produces">
-          <span className="muted">Produces each month</span>
+          <span className="muted">{t("overlays.megastructure.produces")}</span>
           <ul>
             {preview.produces.map((produced) => (
               <Produced key={produced.resource} row={produced} />
@@ -282,8 +300,8 @@ export function MegastructurePreviewPane({
           </ul>
         </div>
       )}
-      <Lines title="Empire effects" lines={preview.effects} />
-      <Lines title="It also adds" lines={preview.writes} />
+      <Lines title={t("overlays.megastructure.effects")} lines={preview.effects} />
+      <Lines title={t("overlays.megastructure.also_adds")} lines={preview.writes} />
     </aside>
   );
 }

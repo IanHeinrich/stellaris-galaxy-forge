@@ -3,7 +3,7 @@ import type { DocumentKind } from "../generated/DocumentKind";
 import type { SaveMeta } from "../generated/SaveMeta";
 import { documentCapabilities, SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "./capabilities";
 import { fileName } from "./paths";
-import { counted } from "./text";
+import { t } from "./i18n";
 import { versionShort } from "./version";
 import type { GalaxyLayers } from "./visual/layerIds";
 
@@ -34,8 +34,10 @@ export interface FileFilter {
 
 /** What differs between the kinds of document in data alone. A new kind fails to compile until its row is written. */
 export interface DocumentKindInfo {
-  /** The kind as a person names it; a row writes it in the casing it needs. */
+  /** The kind as a person names it, as a label. */
   label: string;
+  /** The kind as a line names it after other words. */
+  inLine: string;
   fileFilter: FileFilter;
   barMode: GalaxyBarMode;
   /** What the layers are set to when a document of the kind opens. */
@@ -120,13 +122,23 @@ const SAVE_LAYERS: GalaxyLayers = {
 };
 
 function changedOnDisk(path: string | null): string {
-  return `${fileName(path)} changed on disk.`;
+  return t("edits.documents.changed_on_disk", { file: fileName(path) });
 }
 
 export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = {
   save: {
-    label: "Save",
-    fileFilter: { name: "Stellaris save", extensions: ["sav"] },
+    get label() {
+      return t("edits.documents.save_label");
+    },
+    get inLine() {
+      return t("edits.documents.save_in_line");
+    },
+    fileFilter: {
+      get name() {
+        return t("edits.documents.save_filter");
+      },
+      extensions: ["sav"],
+    },
     barMode: "save",
     layers: SAVE_LAYERS,
     groups: "single",
@@ -137,17 +149,29 @@ export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = 
     // Stellaris writes over a save while it runs, so a save never reloads unasked.
     diskChange: {
       alwaysAsks: true,
-      banner: () => "This save changed on disk. Stellaris may have saved over it.",
+      banner: () => t("edits.documents.save_changed_on_disk"),
     },
-    noMetaLine: "no save metadata",
+    get noMetaLine() {
+      return t("edits.documents.save_no_meta");
+    },
     recentSubtitle: (meta) =>
       meta === null
         ? ""
         : [meta.name, meta.date, versionShort(meta.version)].filter(Boolean).join(" · "),
   },
   scenario: {
-    label: "Scenario",
-    fileFilter: { name: "Stellaris static galaxy scenario", extensions: ["txt"] },
+    get label() {
+      return t("edits.documents.scenario_label");
+    },
+    get inLine() {
+      return t("edits.documents.scenario_in_line");
+    },
+    fileFilter: {
+      get name() {
+        return t("edits.documents.scenario_filter");
+      },
+      extensions: ["txt"],
+    },
     barMode: "scenario",
     layers: SCENARIO_LAYERS,
     groups: "by_source",
@@ -156,9 +180,11 @@ export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = 
     capabilities: SCENARIO_CAPABILITIES,
     paintTarget: true,
     diskChange: { alwaysAsks: false, banner: changedOnDisk },
-    noMetaLine: "static galaxy scenario",
+    get noMetaLine() {
+      return t("edits.documents.scenario_no_meta");
+    },
     recentSubtitle: (_meta, galaxySystems) =>
-      typeof galaxySystems === "number" ? counted(galaxySystems, "system") : "",
+      typeof galaxySystems === "number" ? t("counts.system", { n: galaxySystems }) : "",
   },
 };
 /** What a document of `kind` supports, or what the app assumes while none is open. */

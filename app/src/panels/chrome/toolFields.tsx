@@ -1,7 +1,9 @@
 import { useRef, type CSSProperties, type InputHTMLAttributes } from "react";
+import type { MessageKey } from "../../lib/i18n";
 import type { LaneMode } from "../../lib/placement/lanes";
 import { typedNumber } from "../../lib/text";
 import { LANE_MODE_CHOICES, TOOL_OPTIONS, type OptionCopy } from "../../lib/toolCopy";
+import { useT } from "../../store/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { ENTER } from "../keys";
 import { LaneDensitySlider, LaneIslandsCheckbox } from "../LaneDensitySlider";
@@ -91,8 +93,8 @@ export function SliderOption({
   field,
   unit = "",
 }: {
-  label: string;
-  hint: string;
+  label: MessageKey;
+  hint: MessageKey;
   range: { min: number; max: number };
   value: number;
   onChange(value: number): void;
@@ -100,9 +102,10 @@ export function SliderOption({
   field?: string;
   unit?: string;
 }) {
+  const t = useT();
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <input
         type="range"
         min={range.min}
@@ -110,7 +113,7 @@ export function SliderOption({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={label}
+        aria-label={t(label)}
       />
       {field === undefined ? (
         <span className="tool-value">{`${value}${unit}`}</span>
@@ -136,10 +139,11 @@ export function LaneModeSelect({
   value: LaneMode;
   onChange(mode: LaneMode): void;
 }) {
+  const t = useT();
   const { label, hint } = TOOL_OPTIONS.lanes;
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <Select value={value} choices={LANE_MODE_CHOICES} onChange={onChange} />
     </label>
   );
@@ -154,11 +158,12 @@ export function LaneModeOption() {
 
 /** The Lane density of the lanes a brush adds, shared with the selection's mesh. */
 export function LaneDensityOption({ disabled = false }: { disabled?: boolean }) {
+  const t = useT();
   const { label, hint } = TOOL_OPTIONS.laneDensity;
   return (
-    <label className="tool-option" title={hint}>
-      {label}
-      <LaneDensitySlider label={label} disabled={disabled} />
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
+      <LaneDensitySlider label={t(label)} disabled={disabled} />
     </label>
   );
 }
@@ -169,26 +174,30 @@ export function LaneIslandsOption() {
 }
 
 /** A tool's checkbox with its label and tooltip. */
+export type CheckCopy = OptionCopy | { text: string; hint: MessageKey };
+
+/** A tool's checkbox with its label and tooltip. */
 export function CheckOption({
-  copy: { label, hint },
+  copy,
   checked,
   onChange,
   disabled = false,
 }: {
-  copy: OptionCopy;
+  copy: CheckCopy;
   checked: boolean;
   onChange(on: boolean): void;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
-    <label className="tool-option" title={hint}>
+    <label className="tool-option" title={t(copy.hint)}>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {label}
+      {"text" in copy ? copy.text : t(copy.label)}
     </label>
   );
 }

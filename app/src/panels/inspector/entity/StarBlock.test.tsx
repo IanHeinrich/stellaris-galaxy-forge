@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/ipc");
@@ -94,7 +95,7 @@ describe("a save star body's page", () => {
     useDetailsStore.getState().invalidate([SYSTEM]);
     const html = render(STAR);
     expect(html.match(PICKER)?.[0]).toContain("disabled");
-    expect(html).toContain(READING_STARS.replace("'", "&#x27;"));
+    expect(html).toContain(t(READING_STARS).replace("'", "&#x27;"));
   });
 
   it("waits for its system's details before showing the star", async () => {
@@ -117,7 +118,7 @@ describe("a save star body's page", () => {
 
     const html = render(STAR);
     expect(html.match(PICKER)?.[0]).toContain("disabled");
-    expect(html).toContain(STARS_NEED_GAME_DATA);
+    expect(html).toContain(t(STARS_NEED_GAME_DATA));
   });
 
   it("keeps the generic view on the Data tab", async () => {

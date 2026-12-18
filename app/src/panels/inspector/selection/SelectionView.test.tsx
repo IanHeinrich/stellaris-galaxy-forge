@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -218,7 +219,7 @@ describe("the bulk star class", () => {
     useGameDataStore.setState({ status: "idle" });
     await useEditorStore.getState().setSelection(CHAIN, "replace");
 
-    expect(render()).toContain(`title="${STARS_NEED_GAME_DATA}"`);
+    expect(render()).toContain(`title="${t(STARS_NEED_GAME_DATA)}"`);
   });
 });
 

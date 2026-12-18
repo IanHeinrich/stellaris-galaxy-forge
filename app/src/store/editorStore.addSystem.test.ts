@@ -5,6 +5,7 @@ vi.mock("../api/events");
 
 import type { SystemNode } from "../generated/SystemNode";
 import { NEEDS_GAME_DATA, NEEDS_STELLARIS_4 } from "../lib/addSystem";
+import { t } from "../lib/i18n";
 import {
   addedNode,
   editor,
@@ -215,13 +216,13 @@ describe("why a system cannot be added", () => {
       "asks for game data",
       () => useGameDataStore.getState().unload(),
       [-50, -20],
-      expect.objectContaining({ reason: NEEDS_GAME_DATA }),
+      expect.objectContaining({ reason: t(NEEDS_GAME_DATA) }),
     ],
     [
       "asks for a Stellaris 4 save",
       async () => useFileSessionStore.setState({ meta: saveMeta({ version: "Libra v3.4.5" }) }),
       [-50, -20],
-      expect.objectContaining({ reason: NEEDS_STELLARIS_4 }),
+      expect.objectContaining({ reason: t(NEEDS_STELLARIS_4) }),
     ],
     [
       "is null for an Ironman save",

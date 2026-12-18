@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from "react";
+import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
 
@@ -27,6 +28,7 @@ export function PlaceDialog({
   onConfirm: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (addable) onConfirm();
@@ -49,7 +51,7 @@ export function PlaceDialog({
         actions={
           <>
             <button type="button" onClick={onCancel}>
-              Cancel
+              {t("overlays.place.cancel")}
             </button>
             <button type="submit" className="primary" disabled={!addable}>
               {addLabel}
@@ -58,7 +60,7 @@ export function PlaceDialog({
         }
       >
         <div className="field">
-          <span>Where</span>
+          <span>{t("overlays.place.where")}</span>
           <output>{where}</output>
         </div>
         {children}

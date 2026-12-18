@@ -10,6 +10,7 @@ import {
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
 import { useApplyOp } from "../../useApplyOp";
 import { useStarClassItems } from "../../useStarClassItems";
@@ -23,6 +24,7 @@ const STAR_CLASS_COUNT_MAX = 1000;
  * once the picker is opened, and not at all above `STAR_CLASS_COUNT_MAX` systems.
  */
 export function BulkStarClass({ ids }: { ids: readonly number[] }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
@@ -60,15 +62,17 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
   const choices = bulkStarClassChoices(targets, starClasses);
   const items = useStarClassItems(choices);
 
-  const label = "Choose…";
+  const label = t("selection.star_class.choose");
   const tooMany = ids.length > STAR_CLASS_COUNT_MAX;
   if (!gameData || tooMany) {
     return (
-      <EditRow label="Star class">
+      <EditRow label={t("selection.star_class.label")}>
         <PickerField
-          label="Star class"
+          label={t("selection.star_class.label")}
           disabledReason={
-            tooMany ? `Limited to ${STAR_CLASS_COUNT_MAX} systems` : STARS_NEED_GAME_DATA
+            tooMany
+              ? t("selection.star_class.limit", { max: String(STAR_CLASS_COUNT_MAX) })
+              : t(STARS_NEED_GAME_DATA)
           }
           current={{ key: "", label }}
           items={[]}
@@ -96,13 +100,13 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
   };
   return (
     <>
-      <EditRow label="Star class">
+      <EditRow label={t("selection.star_class.label")}>
         <PickerField
-          label="Star class"
-          title="Change the star class of the selected systems with as many stars"
-          current={{ key: "", label: loading ? "Loading…" : label }}
+          label={t("selection.star_class.label")}
+          title={t("selection.star_class.hint")}
+          current={{ key: "", label: loading ? t("selection.star_class.loading") : label }}
           items={loading ? [] : items}
-          empty={loading ? "Reading the systems' stars…" : "No star class fits these systems"}
+          empty={loading ? t("selection.star_class.reading") : t("selection.star_class.none_fits")}
           onOpen={open}
           onPick={pick}
         />

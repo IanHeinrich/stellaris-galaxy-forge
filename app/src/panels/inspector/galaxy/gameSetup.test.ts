@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../../../lib/i18n";
 import type { HeaderField } from "../../../generated/HeaderField";
 import {
   formatRange,
@@ -16,7 +17,7 @@ const header = (...entries: Array<[string, string]>): HeaderField[] =>
   entries.map(([key, value], i) => ({ key, value, line: i + 1 }));
 
 const view = (fields: HeaderField[], label: string) =>
-  setupViews(fields).find((one) => one.row.label === label)!;
+  setupViews(fields).find((one) => t(one.row.label) === label)!;
 
 describe("parseRange", () => {
   it("reads the bounds however the file spaces them", () => {

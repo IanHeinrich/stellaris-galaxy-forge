@@ -15,6 +15,7 @@ import { useCountryName } from "../../../../store/browserRows";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon, OriginMark } from "../../../parts";
 import { DrillRow, Empty, FocusButton, MoreButton, Section, Swatch } from "../../parts";
@@ -27,6 +28,7 @@ function MegastructureRowView({
   megastructure: MegastructureSummary;
   system: number;
 }) {
+  const t = useT();
   const owner = useCountryName(megastructure.owner);
   const bypasses = useGalaxyStore((s) => s.bypasses);
   const names = useGameDataStore((s) => s.names);
@@ -44,7 +46,11 @@ function MegastructureRowView({
   const parsed = megastructureParts(megastructure.kind);
   const name = names.get(megastructure.kind) ?? parsed.name;
   const gateway = isGatewayMegastructure(megastructure.kind);
-  const state = gateway ? (gatewayActive(bypasses, system) ? "active" : "inactive") : parsed.state;
+  const state = gateway
+    ? gatewayActive(bypasses, system)
+      ? t("system.megastructures.active")
+      : t("system.megastructures.inactive")
+    : parsed.state;
   const mark = originMark(origin, opens);
   return (
     <DrillRow
@@ -61,10 +67,12 @@ function MegastructureRowView({
           {mark !== null && <OriginMark mark={mark} />}
         </span>
         <span className="l2">
-          {owner ?? "unowned"}
+          {owner ?? t("system.megastructures.unowned")}
           {megastructure.planet !== null && (
             <span>
-              around {orbits === undefined ? `#${megastructure.planet}` : templateName(orbits)}
+              {t("system.megastructures.around", {
+                name: orbits === undefined ? `#${megastructure.planet}` : templateName(orbits),
+              })}
             </span>
           )}
         </span>
@@ -82,13 +90,18 @@ export function MegastructureSection({
   megastructures: MegastructureSummary[];
   system: number;
 }) {
+  const t = useT();
   const [all, setAll] = useState(false);
   const addable = useFileSessionStore((s) => documentCapabilities(s).add_megastructures !== "none");
   if (megastructures.length === 0 && !addable) return null;
   const shown = all ? megastructures : megastructures.slice(0, LIST_LIMIT);
   return (
-    <Section id="system.megastructures" title="Megastructures" count={megastructures.length}>
-      {megastructures.length === 0 && <Empty>{NO_MEGASTRUCTURES}</Empty>}
+    <Section
+      id="system.megastructures"
+      title={t("system.megastructures.title")}
+      count={megastructures.length}
+    >
+      {megastructures.length === 0 && <Empty>{t(NO_MEGASTRUCTURES)}</Empty>}
       {shown.map((m) => (
         <MegastructureRowView key={m.id} megastructure={m} system={system} />
       ))}

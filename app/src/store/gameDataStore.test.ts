@@ -70,8 +70,7 @@ describe("load", () => {
     expect(state.counts).toEqual(SPECIAL.counts);
     expect(state.specialWithGameData).toBe(true);
 
-    expect(mockedIpc.getNames).toHaveBeenCalledTimes(1);
-    expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS);
+    expect(mockedIpc.getNames.mock.calls).toEqual([[["special_init_01_NAME"]], [GALAXY_KEYS]]);
     expect(state.displayNameOf("NAME_Sol")).toBe("Sol");
     expect(state.displayNameOf("NAME_Nowhere")).toBeUndefined();
   });
@@ -166,6 +165,29 @@ describe("fetchNames", () => {
     expect(mockedIpc.getNames).toHaveBeenCalledTimes(1);
     expect(mockedIpc.getNames).toHaveBeenCalledWith(["NAME_new"]);
     expect(useGameDataStore.getState().displayNameOf("NAME_new")).toBe("new");
+  });
+
+  it("asks once for a key the game has no name for, and leaves it to the reader's fallback", async () => {
+    await useGameDataStore.getState().load();
+    mockedIpc.getNames.mockResolvedValue({});
+    await useGameDataStore.getState().fetchNames(["NOPE"]);
+    await useGameDataStore.getState().fetchNames(["NOPE"]);
+    expect(mockedIpc.getNames).toHaveBeenCalledTimes(1);
+    expect(useGameDataStore.getState().displayNameOf("NOPE") ?? "fallback").toBe("fallback");
+
+    await useGameDataStore.getState().load();
+    mockedIpc.getNames.mockClear();
+    await useGameDataStore.getState().fetchNames(["NOPE"]);
+    expect(mockedIpc.getNames).toHaveBeenCalledWith(["NOPE"]);
+  });
+
+  it("keeps the same names when an answer adds none, so nothing draws again", async () => {
+    await useGameDataStore.getState().load();
+    await useGameDataStore.getState().fetchNames(["NAME_Sol"]);
+    const { names } = useGameDataStore.getState();
+    mockedIpc.getNames.mockResolvedValue({});
+    await useGameDataStore.getState().fetchNames(["NAME_Sol", "NOPE"]);
+    expect(useGameDataStore.getState().names).toBe(names);
   });
 });
 
@@ -393,7 +415,8 @@ describe("save hooks", () => {
 
     useGameDataStore.getState().onDocumentOpened();
     await until(() => expect(mockedIpc.resolveNames).toHaveBeenCalledWith([RIHINAR.name]));
-    expect(mockedIpc.getNames).toHaveBeenLastCalledWith(GALAXY_KEYS);
+    expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS);
+    expect(mockedIpc.getNames.mock.calls.flat(2)).not.toContain(RIHINAR.name.key);
     expect(useGameDataStore.getState().names.get(templateKey(RIHINAR.name))).toBe(
       "SPEC_RihiNar Sovereignty",
     );

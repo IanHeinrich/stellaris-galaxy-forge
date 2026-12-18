@@ -6,6 +6,7 @@ import { systemModifiersOf } from "../../../lib/details/systemModifiers";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
+import { useT } from "../../../store/languageStore";
 import { useScriptsStore } from "../../../store/scriptsStore";
 import { SourceChip } from "../../parts";
 import { SystemFlags } from "../flags/SystemFlags";
@@ -39,14 +40,16 @@ function scriptsCount(
   scripts: { rows: unknown[] } | undefined,
   missing: boolean,
   failed: boolean,
+  t: ReturnType<typeof useT>,
 ): string {
-  if (failed) return "unavailable";
+  if (failed) return t("system.scripts_row.unavailable");
   if (scripts !== undefined) return String(scripts.rows.length);
   return missing ? "0" : "…";
 }
 
 /** The closed row the overview ends with: how many scripts reach the system, and the way to them. */
 function ScriptsRow({ system }: { system: number }) {
+  const t = useT();
   const setTab = useInspectorStore((s) => s.setTab);
   const request = useScriptsStore((s) => s.request);
   const scripts = useScriptsStore((s) => s.scripts.get(system));
@@ -61,11 +64,11 @@ function ScriptsRow({ system }: { system: number }) {
     <button
       type="button"
       className="ins-sec ins-sec-link"
-      title={SCRIPTS_TAB_TITLE}
+      title={t(SCRIPTS_TAB_TITLE)}
       onClick={() => setTab("scripts")}
     >
       <span className={`ins-sec-title${failed ? " muted" : ""}`}>
-        Scripts · {scriptsCount(scripts, missing, failed)}
+        {t("system.scripts_row.title", { count: scriptsCount(scripts, missing, failed, t) })}
       </span>
       <SourceChip source="scripts" />
     </button>
@@ -178,11 +181,12 @@ export function SystemModifiers({ detail, details }: OverviewProps) {
 }
 
 export function MilitaryFleets({ detail, details }: OverviewProps) {
+  const t = useT();
   const fleets = details?.fleets_present.filter((f) => f.military) ?? [];
   return (
     <FleetSection
       id="system.military"
-      title="Military fleets"
+      title={t("system.tabs.military_fleets")}
       fleets={fleets}
       system={detail.system.id}
     />
@@ -190,11 +194,12 @@ export function MilitaryFleets({ detail, details }: OverviewProps) {
 }
 
 export function UtilityFleets({ detail, details }: OverviewProps) {
+  const t = useT();
   const fleets = details?.fleets_present.filter((f) => !f.military) ?? [];
   return (
     <FleetSection
       id="system.utility"
-      title="Utility ships"
+      title={t("system.tabs.utility_ships")}
       fleets={fleets}
       system={detail.system.id}
     />

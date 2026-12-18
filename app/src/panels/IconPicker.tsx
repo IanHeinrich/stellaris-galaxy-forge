@@ -16,6 +16,7 @@ import {
   type Across,
   type Down,
 } from "./iconPickerPlace";
+import { useT } from "../store/languageStore";
 import { listStep } from "./gridKeys";
 import { activeRow, hasFilter, iconPickerRows } from "./iconPickerRows";
 import { ENTER, ESCAPE, SPACE } from "./keys";
@@ -78,6 +79,7 @@ export function PickerTrigger({
   onClick: () => void;
   onKeyDown?: (e: KeyboardEvent) => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -87,7 +89,7 @@ export function PickerTrigger({
       ref={ref}
       aria-haspopup={popup}
       aria-expanded={expanded}
-      aria-label={`${label}: ${current.fullLabel ?? current.label}`}
+      aria-label={t("fields.picker.labelled", { label, value: current.fullLabel ?? current.label })}
       title={title}
       disabled={disabled}
       onClick={onClick}
@@ -247,6 +249,7 @@ export function IconPicker({
   onActive?: (key: string | null) => void;
   onPick: (key: string) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [query, setQuery] = useState("");
@@ -263,7 +266,7 @@ export function IconPicker({
   const rows = iconPickerRows(items, query);
   const at = activeRow(active, rows.length);
   const activeId = at >= 0 ? optionId(at) : undefined;
-  const emptyRow = items.length > 0 ? "No matches" : empty;
+  const emptyRow = items.length > 0 ? t("fields.picker.no_matches") : empty;
   const activeKey = open && at >= 0 ? rows[at].item.key : null;
 
   useOutsidePress(open, () => setOpen(false), root);
@@ -395,7 +398,7 @@ export function IconPicker({
             ref={filteredPop}
           >
             <FilterField
-              label={`Filter ${items.length} choices`}
+              label={t("fields.picker.filter", { n: items.length })}
               value={query}
               onChange={onQuery}
               ref={filter}

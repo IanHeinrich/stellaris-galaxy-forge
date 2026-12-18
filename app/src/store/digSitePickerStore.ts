@@ -11,7 +11,7 @@ export const useDigSitePickerStore = create<DigSitePickerState>((set, get) =>
   pickOneSlice(
     set,
     get,
-    { keyOf: () => "", read: () => ipc.getDigSiteChoices(), name: "dig site choices" },
+    { keyOf: () => "", read: () => ipc.getDigSiteChoices(), loggedAs: "dig site choices" },
     (edits, row) => edits.addDigSite(row.choice),
   ),
 );

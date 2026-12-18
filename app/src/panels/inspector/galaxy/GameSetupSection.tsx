@@ -1,14 +1,15 @@
 import { Fragment, useEffect } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
-import type { AppIssue } from "../../../lib/issues";
+import { issueMessage, type AppIssue } from "../../../lib/issues";
+import type { MessageKey } from "../../../lib/i18n";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { useApplyOp } from "../../useApplyOp";
 import { Section } from "../parts";
 import {
   LOAD_SHAPES_HINT,
   NO_SHAPES_HINT,
-  SCRIPTS_LINE_PREFIX,
   SCRIPTS_LINE_TITLE,
   setupViews,
   SHAPES_LABEL,
@@ -21,14 +22,15 @@ import {
 import { BoundCells, ScalarCell } from "./SetupCells";
 
 function SetupRow({ view }: { view: SetupView }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const { row } = view;
   return (
     <>
-      <span className="k">{row.label}</span>
+      <span className="k">{t(row.label)}</span>
       <BoundCells view={view} applyOp={applyOp} />
       <ScalarCell
-        label={`${row.label} default`}
+        label={t("galaxy.setup.default_label", { label: t(row.label) })}
         keyName={row.default}
         reading={view.default}
         decimals={row.decimals ?? false}
@@ -40,6 +42,7 @@ function SetupRow({ view }: { view: SetupView }) {
 
 /** The shapes the header names, one checkbox each. */
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const ready = useGameDataStore((s) => s.status === "ready");
   const shapes = useGameDataStore((s) => s.galaxyShapes);
@@ -48,42 +51,50 @@ function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const choices = shapeChoices(header, shapes);
   return (
     <>
-      <div className="ins-shapes" title={SHAPES_TITLE}>
-        <span className="k">{SHAPES_LABEL}</span>
+      <div className="ins-shapes" title={t(SHAPES_TITLE)}>
+        <span className="k">{t(SHAPES_LABEL)}</span>
         <div className="ins-shape-list">
           {choices.map((choice) => (
             <label key={choice.name} className="ins-shape">
               <input
                 type="checkbox"
-                aria-label={`${choice.name} shape`}
+                aria-label={t("galaxy.shapes.shape_label", { name: choice.name })}
                 checked={choice.ticked}
                 onChange={() => applyOp(toggleShape(choices, choice.name))}
               />
               <span className="mono">{choice.name}</span>
-              {!choice.known && <span className="muted">{UNKNOWN_SHAPE_SUFFIX}</span>}
+              {!choice.known && (
+                <>
+                  {" "}
+                  <span className="muted">{t(UNKNOWN_SHAPE_SUFFIX)}</span>
+                </>
+              )}
             </label>
           ))}
         </div>
       </div>
-      {shapes === null && <div className="muted ins-hint">{LOAD_SHAPES_HINT}</div>}
-      {!choices.some((choice) => choice.ticked) && <div className="ins-warn">{NO_SHAPES_HINT}</div>}
+      {shapes === null && <div className="muted ins-hint">{t(LOAD_SHAPES_HINT)}</div>}
+      {!choices.some((choice) => choice.ticked) && (
+        <div className="ins-warn">{t(NO_SHAPES_HINT)}</div>
+      )}
     </>
   );
 }
 
 /** The validator's word on the header's empire counts, and the button that rewrites them. */
 function EmpireCounts({ issue }: { issue: AppIssue }) {
+  const t = useT();
   const updateEmpireCounts = useEditorStore((s) => s.updateEmpireCounts);
   return (
     <>
-      <div className="ins-warn">{issue.message}</div>
+      <div className="ins-warn">{issueMessage(issue)}</div>
       <div className="ins-actions">
         <button
           type="button"
-          title="Set the counts from the seats and fallen empire zones on the map."
+          title={t("galaxy.setup.update_counts_title")}
           onClick={() => void updateEmpireCounts()}
         >
-          Update counts
+          {t("galaxy.setup.update_counts")}
         </button>
       </div>
     </>
@@ -92,22 +103,23 @@ function EmpireCounts({ issue }: { issue: AppIssue }) {
 
 /** The button that asks how many of the mod's automatic zones to place, spread across the map. */
 function FeZoneFit() {
+  const t = useT();
   const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
   return (
     <div className="ins-actions">
       <button
         type="button"
-        title="Place the mod's automatic zones, as many as you choose, spread across the map."
+        title={t("galaxy.setup.fit_zones_title")}
         onClick={() => void promptFeZoneFit()}
       >
-        Fit fallen empire zones…
+        {t("galaxy.setup.fit_zones")}
       </button>
     </div>
   );
 }
 
 /** The row the scripts line sits under: the last of the bypass rows the day-one events add to. */
-const SCRIPTS_LINE_AFTER = "Gateways";
+const SCRIPTS_LINE_AFTER: MessageKey = "galaxy.setup.row_gateways";
 
 /** The counts the new-game screen reads from the header, as a grid of min, max and default. */
 export function GameSetupSection({
@@ -124,21 +136,21 @@ export function GameSetupSection({
   scriptsLine: string | null;
   countsIssue: AppIssue | null;
 }) {
+  const t = useT();
   const views = setupViews(header);
   return (
-    <Section id="galaxy.setup" title="Game setup">
+    <Section id="galaxy.setup" title={t("galaxy.setup.title")}>
       <div className="ins-setup">
         <span />
-        <span className="ins-setup-head">Min</span>
-        <span className="ins-setup-head">Max</span>
-        <span className="ins-setup-head">Default</span>
+        <span className="ins-setup-head">{t("galaxy.setup.head_min")}</span>
+        <span className="ins-setup-head">{t("galaxy.setup.head_max")}</span>
+        <span className="ins-setup-head">{t("galaxy.setup.head_default")}</span>
         {views.map((view) => (
           <Fragment key={view.row.label}>
             <SetupRow view={view} />
             {scriptsLine !== null && view.row.label === SCRIPTS_LINE_AFTER && (
-              <div className="muted ins-hint ins-setup-note" title={SCRIPTS_LINE_TITLE}>
-                {SCRIPTS_LINE_PREFIX}
-                {scriptsLine}
+              <div className="muted ins-hint ins-setup-note" title={t(SCRIPTS_LINE_TITLE)}>
+                {t("galaxy.setup.scripts_line", { line: scriptsLine })}
               </div>
             )}
           </Fragment>

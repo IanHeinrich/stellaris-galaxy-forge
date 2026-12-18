@@ -14,6 +14,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { open, resetStores, SYSTEM } from "../inspectorFixture";
 import type { TargetsRead } from "../../../store/planetMoveStore";
+import { t } from "../../../lib/i18n";
 import { READING_TARGETS, SystemChoice, TARGETS_FAILED } from "./PlanetSystemField";
 import { escaped as escapedText } from "../../../test/elements";
 import { drawnBy, drawnField } from "../../../test/drawn";
@@ -50,7 +51,7 @@ describe("the System field", () => {
   it("is on the page only where the document moves planets", async () => {
     await open("save");
     await landPage(planetPage({ id: WORLD, system: SYSTEM }));
-    const moveTitle = `title="${READING_TARGETS}"`;
+    const moveTitle = `title="${t(READING_TARGETS)}"`;
     expect(render(WORLD)).toContain(moveTitle);
 
     useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, planet_moves: false } });
@@ -59,7 +60,7 @@ describe("the System field", () => {
 
   it("shows the planet's system, and waits for where it can move", async () => {
     await open("save");
-    expect(field(null)).toContain(`title="${READING_TARGETS}"`);
+    expect(field(null)).toContain(`title="${t(READING_TARGETS)}"`);
     const html = field({ targets: targets() });
     expect(html).toContain('value="Alpha Centauri"');
     expect(html).not.toContain("disabled");
@@ -85,7 +86,7 @@ describe("the System field", () => {
     await open("save");
     const html = field({ failed: true });
     expect(html).toContain("disabled");
-    expect(html).toContain(escapedText(TARGETS_FAILED));
+    expect(html).toContain(escapedText(t(TARGETS_FAILED)));
   });
 
   it("is disabled with the core's refusal for a planet that cannot move", async () => {

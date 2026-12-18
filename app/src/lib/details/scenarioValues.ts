@@ -9,8 +9,8 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { SpawnName } from "../../generated/SpawnName";
 import type { SpawnRing } from "../../generated/SpawnRing";
 import type { SpawnStar } from "../../generated/SpawnStar";
+import { t, type MessageKey } from "../i18n";
 import { templateName, type Names } from "../names";
-import { capitalised } from "../text";
 import { blockNoun } from "./bodyBlocks";
 import { bodyClassName, boundsText, givenBodyName, isUnrolledClass } from "./labels";
 import { rounded } from "./orbits";
@@ -33,6 +33,7 @@ import {
   UNKNOWN_STAR,
   type PlanetCounts,
 } from "./spawnFacts";
+import type { BodyNoun } from "./nounMessages";
 import {
   NAMED_AFTER_SYSTEM,
   namedAfterParent,
@@ -62,10 +63,12 @@ const rolled = (text: string): StateText => ({ state: "rolled", text });
 const unknown = (text: string): StateText => ({ state: "unknown", text });
 
 /** What the Planets section says beside its title of a count a script gives. */
-export const FROM_SCRIPT = "from a script";
+export const FROM_SCRIPT: MessageKey = "details.values.from_script";
 
 /** A value left to the class the body gets. */
-export const CLASS_SUITED_VALUE = rolled(CLASS_SUITED);
+export function classSuitedValue(): StateText {
+  return rolled(t(CLASS_SUITED));
+}
 
 /** A range, rolled where its bounds differ, worded by `text`. */
 export function rangeValue(range: Range, text: (range: Range) => string = boundsText): StateText {
@@ -74,20 +77,20 @@ export function rangeValue(range: Range, text: (range: Range) => string = bounds
 
 /** A system's star: its class's `label`, or what an initializer that rolls it or names none says. */
 export function starValue(star: SpawnStar | undefined, label: string): StateText {
-  if (star?.state === "rolled") return rolled(RANDOM_STAR);
-  if (star?.state === "unknown") return unknown(UNKNOWN_STAR);
+  if (star?.state === "rolled") return rolled(t(RANDOM_STAR));
+  if (star?.state === "unknown") return unknown(t(UNKNOWN_STAR));
   return fixed(label);
 }
 
 /** A system's planets, planets alone: `14 planets`, a range the game rolls, or a script's. */
 export function planetCountValue(counts: PlanetCounts): StateText {
-  if (counts.planets === null) return unknown(PLANETS_FROM_SCRIPT);
+  if (counts.planets === null) return unknown(t(PLANETS_FROM_SCRIPT));
   return rangeValue(counts.planets, (range) => countWords(range, "planet"));
 }
 
 /** What the Planets section says beside its title: nothing for a count the file states. */
 export function planetsSummaryValue(counts: PlanetCounts): StateText | null {
-  if (counts.planets === null) return unknown(FROM_SCRIPT);
+  if (counts.planets === null) return unknown(t(FROM_SCRIPT));
   return isRanged(counts.planets) ? rolled(boundsText(counts.planets)) : null;
 }
 
@@ -116,8 +119,8 @@ export function ringValue(ring: SpawnRing | undefined, stated: boolean | null): 
   if (ring !== undefined) {
     return { state: ring.state === "fixed" ? "fixed" : "rolled", text: ringWords(ring) };
   }
-  if (stated === null) return rolled(RING_ROLLED);
-  return fixed(stated ? "Yes" : "No");
+  if (stated === null) return rolled(t(RING_ROLLED));
+  return fixed(t(stated ? "details.spawn.ring_yes" : "details.spawn.ring_no"));
 }
 
 /** A body's name as lists show it, rolled where its numeral depends on bodies that may not spawn. */
@@ -140,8 +143,8 @@ export function nameValue(
   given: GivenName | undefined,
   naming: SpawnName | undefined,
   stated: string | null,
-  noun: string,
-  parentNoun: string,
+  noun: BodyNoun,
+  parentNoun: BodyNoun,
 ): HintedValue {
   if (given !== undefined) {
     return {
@@ -151,17 +154,17 @@ export function nameValue(
   }
   if (naming?.state === "template" && stated === null) {
     return naming.parent === null
-      ? { value: unknown(NAMED_AFTER_SYSTEM), hint: SYSTEM_UNNAMED_WHY }
+      ? { value: unknown(t(NAMED_AFTER_SYSTEM)), hint: t(SYSTEM_UNNAMED_WHY) }
       : { value: unknown(namedAfterParent(parentNoun)), hint: parentUnnamedWhy(parentNoun) };
   }
-  if (stated === null) return { value: rolled(NAME_RANDOM), hint: NAME_RANDOM_WHY };
+  if (stated === null) return { value: rolled(t(NAME_RANDOM)), hint: t(NAME_RANDOM_WHY) };
   return { value: fixed(stated), hint: null };
 }
 
 /** A body's size: as the initializer's effect changes it, its range, or left to its class. */
 export function sizeValue(changed: number | null, size: Range | null): StateText {
   if (changed !== null) return fixed(`${changed}`);
-  return size === null ? CLASS_SUITED_VALUE : rangeValue(size);
+  return size === null ? classSuitedValue() : rangeValue(size);
 }
 
 /**
@@ -180,11 +183,30 @@ export function classValue(
     case "fixed":
       return fixed(bodyClassName(cls.class, names, moon));
     case "unknown":
-      return unknown(CLASS_DECIDED);
+      return unknown(t(CLASS_DECIDED));
     case "rolled":
-      return rolled(stars === null ? capitalised(classDraw(cls.pool)) : starClassesWords(stars));
+      return rolled(stars === null ? classDraw(cls.pool, true) : starClassesWords(stars));
   }
 }
+
+/** What a Planets row heads with where it has no name: `Random planets`, `Moon`, by plurality. */
+const DESCRIBED: Record<
+  "random" | "plain",
+  Record<"planet" | "moon" | "asteroid" | "star", MessageKey>
+> = {
+  random: {
+    planet: "details.values.random_planet",
+    moon: "details.values.random_moon",
+    asteroid: "details.values.random_asteroid",
+    star: "details.values.random_star",
+  },
+  plain: {
+    planet: "details.values.plain_planet",
+    moon: "details.values.plain_moon",
+    asteroid: "details.values.plain_asteroid",
+    star: "details.values.plain_star",
+  },
+};
 
 /** What a Planets row heads with, and what it says of the body's class. */
 export interface RowLabel {
@@ -214,10 +236,10 @@ export function rowLabel(
   const spawn = planet.spawn;
   const state = spawn?.class.state;
   const plural = count !== null && count.max > 1;
-  const noun = blockNoun(planet.moon, isAsteroidClass(planet.class, facts.planetClasses), !plural);
+  const noun = blockNoun(planet.moon, isAsteroidClass(planet.class, facts.planetClasses));
   const random = unrolled || (state !== undefined && state !== "fixed");
   const described = named === "" && (plural || random);
-  const describedText = random ? `Random ${noun}` : capitalised(noun);
+  const describedText = t(DESCRIBED[random ? "random" : "plain"][noun], { n: plural ? 2 : 1 });
   const text =
     span ?? (given !== undefined ? nameSpan(given, given) : described ? describedText : name);
   const rolledSpan = span !== undefined && count !== null && isRanged(count);
@@ -230,8 +252,8 @@ export function rowLabel(
   const classText = (): StateText | null => {
     if (named === "" && !described) return null;
     if (spawn?.class.state === "rolled") return rolled(classDraw(spawn.class.pool));
-    if (state === "unknown") return unknown(CLASS_DECIDED_ROW);
-    if (described && unrolled) return fixed(RANDOM_CLASS);
+    if (state === "unknown") return unknown(t(CLASS_DECIDED_ROW));
+    if (described && unrolled) return fixed(t(RANDOM_CLASS));
     return fixed(bodyClassName(planet.class, facts.names, planet.moon));
   };
   return { name, title: { state: titleState, text }, class: classText(), described };

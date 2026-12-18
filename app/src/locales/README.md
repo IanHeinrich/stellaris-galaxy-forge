@@ -70,6 +70,30 @@ A translation gives every category its language uses, from `zero`, `one`,
 list them for each language, and `bash scripts/l10n.sh status` names any
 that are missing.
 
+A text that says a place in a row, such as "2nd", has `"type": "ordinal"`,
+and its forms are the language's ordinal ones:
+
+```json
+"details.spawn.copy_line.moon": {
+  "type": "ordinal",
+  "one": "{n}st of {bounds} moons like this one",
+  "two": "{n}nd of {bounds} moons like this one",
+  "few": "{n}rd of {bounds} moons like this one",
+  "other": "{n}th of {bounds} moons like this one"
+}
+```
+
+Keep the `type` and give the forms your language uses for places. German,
+Russian, Polish and Japanese need only `other`, and French needs `one` and
+`other`. You may also word it without an ordinal, as "number {n} of
+{bounds}" would.
+
+## Texts that differ by one noun
+
+Some texts come once for each kind of thing: `…some_games.planet`,
+`…some_games.moon`, and so on. The English differs only in the noun. Yours
+can change whatever else the noun's gender or case needs.
+
 ## Checking a language
 
 From the repository's root:

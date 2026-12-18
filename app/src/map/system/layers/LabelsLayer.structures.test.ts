@@ -5,6 +5,7 @@ import { until } from "../../../test/wait";
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 
 import { BitmapText, Container, Texture } from "pixi.js";
+import { t } from "../../../lib/i18n";
 import { clearTextures, requestTextures, setTextureDecoder } from "../../../lib/visual/textures";
 import {
   megastructureSummary,
@@ -147,7 +148,7 @@ describe("the system scene's labels layer at megastructures and starbases", () =
       }
     }
     expect(tips.length).toBeGreaterThan(0);
-    for (const tip of tips) expect(tip.lines).toContain(BASE_OUTPUT_LINE);
+    for (const tip of tips) expect(tip.lines).toContain(t(BASE_OUTPUT_LINE));
     layer.destroy();
   });
 

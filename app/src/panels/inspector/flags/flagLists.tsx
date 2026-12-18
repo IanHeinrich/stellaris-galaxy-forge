@@ -4,6 +4,7 @@ import { flagTemplate } from "../../../lib/gameFlags";
 import { hiddenContentLines } from "../../../lib/special";
 import { useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { FilterField, FILTER_MIN } from "../../parts";
 
 /** How many flags a block lists before the rest wait behind Show all. */
@@ -23,13 +24,18 @@ export function useFlagFilter<T>(
   flags: readonly T[],
   nameOf: (flag: T) => string,
 ): { field: ReactNode; listed: readonly T[] } {
+  const t = useT();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const listed =
     needle === "" ? flags : flags.filter((flag) => nameOf(flag).toLowerCase().includes(needle));
   const field =
     flags.length > FILTER_MIN ? (
-      <FilterField label={`Filter ${flags.length} flags`} value={query} onChange={setQuery} />
+      <FilterField
+        label={t("flags.filter_label", { n: flags.length })}
+        value={query}
+        onChange={setQuery}
+      />
     ) : null;
   return { field, listed };
 }
@@ -39,13 +45,14 @@ export function useFlagFilter<T>(
  * button that shows them all or fewer, `null` for a shorter list.
  */
 export function useFolded<T>(listed: readonly T[]): { rows: readonly T[]; toggle: ReactNode } {
+  const t = useT();
   const [all, setAll] = useState(false);
   const folds = listed.length > FLAGS_FOLDED;
   const rows = folds && !all ? listed.slice(0, FLAGS_FOLDED) : listed;
   const toggle = folds ? (
     <div className="edit-wide">
       <button type="button" className="link" onClick={() => setAll(!all)}>
-        {all ? "Show fewer" : `Show all ${listed.length}`}
+        {all ? t("flags.show_fewer") : t("flags.show_all", { n: listed.length })}
       </button>
     </div>
   ) : null;

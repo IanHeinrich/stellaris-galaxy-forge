@@ -2,7 +2,7 @@ import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import { DOCUMENT_KINDS, type GroupLayout } from "../documentKinds";
 import { KIND_ORDER } from "../special";
-import { needsGameData } from "../text";
+import type { MessageKey } from "../i18n";
 import {
   LAYER_IDS,
   PRIMARY_KINDS,
@@ -25,12 +25,12 @@ export const SOURCES: readonly Source[] = ["scenario", "initializers", "scripts"
  */
 export interface Group {
   source: Source;
-  label: string;
+  label: MessageKey;
   layers: readonly LayerId[];
   master: boolean;
   needsGameData: boolean;
   /** Why the group is dead, for a group that needs the install and has not been given it. */
-  deadTitle?: string;
+  deadTitle?: MessageKey;
 }
 
 /** The layers the bar carries an icon for: the primary ones, and the two only a scenario has. */
@@ -64,17 +64,17 @@ export function barKinds(group: Group): readonly SpecialKind[] {
 }
 
 /** What the bar and the menu head each group with. */
-export const SOURCE_LABELS: Record<Source, string> = {
-  scenario: "Scenario",
-  initializers: "Initializers",
-  scripts: "Scripts",
+export const SOURCE_LABELS: Record<Source, MessageKey> = {
+  scenario: "edits.layers.source_scenario",
+  initializers: "edits.layers.source_initializers",
+  scripts: "edits.layers.source_scripts",
 };
 
 /** Why the scripts group is dead until the install has been read. */
-export const NO_GAME_DATA_TITLE = needsGameData("see what the scripts add");
+export const NO_GAME_DATA_TITLE: MessageKey = "edits.layers.scripts_need_game_data";
 
 /** Why the initializers group is dead until the install has been read. */
-export const NO_GAME_DATA_KEYS_TITLE = needsGameData("read what each initializer places");
+export const NO_GAME_DATA_KEYS_TITLE: MessageKey = "edits.layers.keys_need_game_data";
 
 const SCENARIO_GROUPS: readonly Group[] = [
   {
@@ -121,7 +121,7 @@ const SCENARIO_GROUPS: readonly Group[] = [
 const SAVE_GROUPS: readonly Group[] = [
   {
     source: "scenario",
-    label: "Layers",
+    label: "edits.layers.group_layers",
     layers: LAYER_IDS,
     master: false,
     needsGameData: false,

@@ -74,6 +74,21 @@ describe("a translation's status", () => {
     expect(ja.broken).toEqual([]);
   });
 
+  it("asks an ordinal message for the forms the language's ordinals use, and to say it is one", () => {
+    const english = {
+      "a.place": { type: "ordinal", one: "{n}st", two: "{n}nd", few: "{n}rd", other: "{n}th" },
+    };
+    const problems = (tag: string, text: unknown) =>
+      checkLocale(tag, english, {
+        "a.place": { text, from: fingerprint(english["a.place"]) },
+      }).broken.map((b) => b.problem);
+    expect(problems("ru", { type: "ordinal", other: "{n}-й" })).toEqual([]);
+    expect(problems("fr", { type: "ordinal", other: "{n}e" })).toEqual([
+      "lacks the plural forms one",
+    ]);
+    expect(problems("ru", { other: "{n}-й" })).toEqual(['lacks "type": "ordinal"']);
+  });
+
   it("flags a line not in the translation shape, or plural where the English isn't", () => {
     const result = checkLocale("de", ENGLISH, {
       "a.save": "Speichern",

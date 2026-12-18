@@ -9,6 +9,7 @@ import {
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpawnScript } from "../../generated/SpawnScript";
 import type { SystemNode } from "../../generated/SystemNode";
+import { t } from "../../lib/i18n";
 import { SEAT_KINDS, seatKindOf, spawnScriptLabel } from "../../lib/paint";
 import { isSpawnPoint } from "../../lib/spawn";
 import { CAUTION_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
@@ -290,12 +291,12 @@ export class SpawnsLayer implements MapLayer {
     const name = this.ctx.nodeName(s.name);
     const weight =
       s.spawn_script === null
-        ? `Spawn point · weight ${s.spawn_weight ?? 0}`
-        : `Spawn point · Paint a Galaxy ${spawnScriptLabel(s.spawn_script)}`;
+        ? t("map.spawns.weight_line", { weight: String(s.spawn_weight ?? 0) })
+        : t("map.spawns.script_line", { script: spawnScriptLabel(s.spawn_script) });
     this.tip.show({
       x: at.x,
       y: at.y,
-      title: name === "" ? "Spawn point" : name,
+      title: name === "" ? t("map.spawns.title") : name,
       lines: [weight],
     });
   }

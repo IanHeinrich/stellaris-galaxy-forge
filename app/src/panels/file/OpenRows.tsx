@@ -10,6 +10,7 @@ import {
   type Section,
 } from "../../lib/openRows";
 import { DOCUMENT_KINDS } from "../../lib/documentKinds";
+import type { MessageKey } from "../../lib/i18n";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { Twisty } from "../Twisty";
@@ -19,10 +20,11 @@ import { saveFlagKey } from "../../lib/flagKey";
 import { SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
 import { formatSize, formatWhen, savedAgo } from "../../lib/text";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { useTextureUrl } from "../useTextureUrl";
 import { useForPaint } from "./useForPaint";
 
-export const IRONMAN_TITLE = "Ironman save: the game only loads it in ironman mode.";
+export const IRONMAN_TITLE: MessageKey = "file.open_rows.ironman_title";
 
 /** The empire's own colour, when game data knows the key the header names. */
 function EmpireDot({ meta }: { meta: SaveMeta | null }) {
@@ -48,35 +50,39 @@ function PaintTag({
   path: string;
   listings: readonly ScenarioListing[] | null;
 }) {
+  const t = useT();
   const forPaint = useForPaint(path, listings);
   if (forPaint === null) return null;
   const copy = forPaint ? SCENARIO_FOR_PAINT : SCENARIO_PLAIN;
   return (
-    <span className="flag" title={copy.line}>
-      {copy.tag}
+    <span className="flag" title={t(copy.line)}>
+      {t(copy.tag)}
     </span>
   );
 }
 
 function CloudFlag({ cloud }: { cloud: boolean }) {
+  const t = useT();
   if (!cloud) return null;
   return (
-    <span className="flag" title={CLOUD_TITLE}>
+    <span className="flag" title={t(CLOUD_TITLE)}>
       ☁
     </span>
   );
 }
 
 function IronmanFlag({ ironman }: { ironman: boolean }) {
+  const t = useT();
   if (!ironman) return null;
   return (
-    <span className="flag" title={IRONMAN_TITLE}>
+    <span className="flag" title={t(IRONMAN_TITLE)}>
       ⚿
     </span>
   );
 }
 
 function RecentRowLine({ row, onForget }: { row: RecentRow; onForget: () => void }) {
+  const t = useT();
   const scenarios = useOpenScreenStore((s) => s.scenarios);
   return (
     <>
@@ -90,7 +96,7 @@ function RecentRowLine({ row, onForget }: { row: RecentRow; onForget: () => void
       </span>
       <span className="open-side">
         {row.missing ? (
-          <span className="warn">not found</span>
+          <span className="warn">{t("file.open_rows.not_found")}</span>
         ) : (
           formatWhen(row.doc.openedAt / 1000)
         )}
@@ -100,14 +106,14 @@ function RecentRowLine({ row, onForget }: { row: RecentRow; onForget: () => void
           type="button"
           className="ghost"
           tabIndex={-1}
-          title="Remove it from the list"
+          title={t("file.open_rows.forget_title")}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
             onForget();
           }}
         >
-          forget
+          {t("file.open_rows.forget")}
         </button>
       )}
     </>
@@ -115,6 +121,7 @@ function RecentRowLine({ row, onForget }: { row: RecentRow; onForget: () => void
 }
 
 function CampaignRowLine({ row }: { row: CampaignRow }) {
+  const t = useT();
   return (
     <>
       <span className="open-main">
@@ -130,7 +137,7 @@ function CampaignRowLine({ row }: { row: CampaignRow }) {
         </span>
       </span>
       <span className="open-side">
-        {row.loading ? "reading…" : row.count}
+        {row.loading ? t("file.open_rows.reading") : row.count}
         <span>{formatWhen(row.campaign.newest)}</span>
       </span>
     </>
@@ -151,11 +158,14 @@ function useMinuteClock(): number {
 
 /** The All tab's card: the newest save, how long ago it was saved, and its own Open. */
 function LatestCard({ row, onOpen }: { row: LatestRow; onOpen?: (path: string) => void }) {
+  const t = useT();
   const now = useMinuteClock();
   return (
     <>
       <span className="open-main">
-        <span className="open-latest-head">Latest save · saved {savedAgo(row.modified, now)}</span>
+        <span className="open-latest-head">
+          {t("file.open_rows.latest_head", { ago: savedAgo(row.modified, now) })}
+        </span>
         <span className="open-title">
           <EmpireMark meta={row.campaign.meta} size="row" />
           {row.empire}
@@ -174,19 +184,20 @@ function LatestCard({ row, onOpen }: { row: LatestRow; onOpen?: (path: string) =
         }}
         onClick={() => onOpen?.(row.path)}
       >
-        Open
+        {t("file.open_rows.open")}
       </button>
     </>
   );
 }
 
 function SaveRowLine({ row }: { row: SaveRow }) {
+  const t = useT();
   return (
     <>
       <span className="open-main">
         <span className="open-title">
           <span className="open-date">{row.title}</span>
-          {row.autosave && <span className="flag">autosave</span>}
+          {row.autosave && <span className="flag">{t("file.open_rows.autosave")}</span>}
           <CloudFlag cloud={row.file.cloud} />
           <IronmanFlag ironman={row.file.meta?.ironman ?? false} />
         </span>
@@ -198,6 +209,7 @@ function SaveRowLine({ row }: { row: SaveRow }) {
 }
 
 function ScenarioRowLine({ row }: { row: ScenarioRow }) {
+  const t = useT();
   const { listing } = row;
   return (
     <>
@@ -206,15 +218,18 @@ function ScenarioRowLine({ row }: { row: ScenarioRow }) {
           {listing.name}
           <PaintTag path={listing.path} listings={[listing]} />
           {!listing.enabled && listing.source === "mod" && (
-            <span className="flag" title="The playset does not carry this mod">
-              not in playset
+            <span className="flag" title={t("file.open_rows.not_in_playset_title")}>
+              {t("file.open_rows.not_in_playset")}
             </span>
           )}
         </span>
         <span className="open-sub">
           {row.subtitle}
           {listing.shadowed_by && (
-            <span className="warn"> · overridden by {listing.shadowed_by}</span>
+            <span className="warn">
+              {" · "}
+              {t("file.open_rows.overridden_by", { name: listing.shadowed_by })}
+            </span>
           )}
           {listing.error && <span className="warn"> · {listing.error}</span>}
         </span>
@@ -298,6 +313,7 @@ export function SectionRows({
   onClear: () => void;
   onShowAll: () => void;
 }) {
+  const t = useT();
   return (
     <section className="open-section">
       {section.id !== "latest" && (
@@ -307,11 +323,11 @@ export function SectionRows({
             <button
               type="button"
               className="ghost"
-              title="Empty the recent list"
+              title={t("file.open_rows.clear_title")}
               onMouseDown={(e) => e.preventDefault()}
               onClick={onClear}
             >
-              Clear
+              {t("file.open_rows.clear")}
             </button>
           )}
         </div>
@@ -369,7 +385,7 @@ export function SectionRows({
           onMouseDown={(e) => e.preventDefault()}
           onClick={onShowAll}
         >
-          Show all {section.count} recent
+          {t("file.open_rows.show_all", { n: section.count })}
         </button>
       )}
     </section>

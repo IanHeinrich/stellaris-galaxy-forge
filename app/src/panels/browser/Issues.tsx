@@ -1,12 +1,13 @@
 import type { Severity } from "../../generated/Severity";
 import { issueAnchor } from "../../lib/guideLinks";
-import type { AppIssue, AppIssueCode } from "../../lib/issues";
-import { titleCase } from "../../lib/text";
+import { msg, type MessageKey } from "../../lib/i18n";
+import { issueMessage, type AppIssue, type AppIssueCode } from "../../lib/issues";
 import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import {
   baselineIssues,
   filteredIssues,
@@ -20,41 +21,49 @@ import { Select } from "../Select";
 import { useCollapse } from "./collapse";
 import { Action, Group, Row } from "./rows";
 
-const FILTER_LABELS: Record<IssueFilter, string> = {
-  new: "From my edits",
-  baseline: "Already in the save",
-  all: "Everything",
+const FILTER_LABELS: Record<IssueFilter, MessageKey> = {
+  new: "browser.issues.filter_new",
+  baseline: "browser.issues.filter_baseline",
+  all: "browser.issues.filter_all",
 };
 
 /** What an empty list means, which depends on what was asked for. */
-const EMPTY_LABELS: Record<IssueFilter, string> = {
-  new: "Your edits have raised no issues.",
-  baseline: "The file opened with nothing wrong.",
-  all: "Nothing is wrong with this file.",
+const EMPTY_LABELS: Record<IssueFilter, MessageKey> = {
+  new: "browser.issues.empty_new",
+  baseline: "browser.issues.empty_baseline",
+  all: "browser.issues.empty_all",
+};
+
+const SEVERITY_LABELS: Record<Severity, MessageKey> = {
+  error: "browser.issues.severity_error",
+  warning: "browser.issues.severity_warning",
+  info: "browser.issues.severity_info",
 };
 
 function FilterButton({ filter, count }: { filter: IssueFilter; count: number }) {
+  const t = useT();
   const current = useIssuesStore((s) => s.filter);
   const setFilter = useIssuesStore((s) => s.setFilter);
   return (
     <button type="button" aria-pressed={current === filter} onClick={() => setFilter(filter)}>
-      {FILTER_LABELS[filter]} · {count}
+      {t("browser.issues.filter_count", { label: t(FILTER_LABELS[filter]), count: String(count) })}
     </button>
   );
 }
 
 function CodeFilter({ codes }: { codes: AppIssueCode[] }) {
+  const t = useT();
   const code = useIssuesStore((s) => s.code);
   const setCode = useIssuesStore((s) => s.setCode);
   if (codes.length < 2) return null;
   return (
     <Select<AppIssueCode | "">
       className="browser-code-filter"
-      label="Filter by kind"
+      label={t("browser.issues.filter_kind")}
       value={code ?? ""}
       choices={[
-        { value: "", label: "Every kind" },
-        ...codes.map((c) => ({ value: c, label: issueTitle(c) })),
+        { value: "", label: "browser.issues.every_kind" },
+        ...codes.map((c) => ({ value: c, text: issueTitle(c) })),
       ]}
       onChange={(next) => setCode(next === "" ? null : next)}
     />
@@ -63,12 +72,14 @@ function CodeFilter({ codes }: { codes: AppIssueCode[] }) {
 
 /** A row's own severity, for a group whose rows do not all share one. */
 function SeverityDot({ severity }: { severity: Severity }) {
-  const label = titleCase([severity]);
+  const t = useT();
+  const label = t(SEVERITY_LABELS[severity]);
   return <span className={`browser-dot ${severity}`} role="img" aria-label={label} title={label} />;
 }
 
 /** What a row can do about its issue, by code; most codes have nothing but the jump. */
 function IssueFix({ issue }: { issue: AppIssue }) {
+  const t = useT();
   const updateEmpireCounts = useEditorStore((s) => s.updateEmpireCounts);
   const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
   const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
@@ -79,50 +90,55 @@ function IssueFix({ issue }: { issue: AppIssue }) {
   const renumbers = useCanEdit("wormhole_pairs");
   const { code } = issue;
   const [first, second] = issue.systems;
-  const fix =
+  const fix: { label: MessageKey; run: () => unknown } | null =
     code === "header_empire_count"
-      ? { label: "Update counts", run: updateEmpireCounts }
+      ? { label: "browser.issues.fix_update_counts", run: updateEmpireCounts }
       : code === "fe_zone_no_automatic"
-        ? { label: "Fit zones…", run: promptFeZoneFit }
+        ? { label: "browser.issues.fix_fit_zones", run: promptFeZoneFit }
         : code === "reserved_spawns_missing"
-          ? { label: "Subscribe ↗", run: openReservedSpawnsWorkshop }
+          ? { label: "browser.issues.fix_subscribe", run: openReservedSpawnsWorkshop }
           : code === "marauder_bases_missing" && first !== undefined
-            ? { label: "Add the outposts", run: () => addMarauderBases(first) }
+            ? { label: "browser.issues.fix_add_outposts", run: () => addMarauderBases(first) }
             : code === "fe_link_isolated" && first !== undefined
-              ? { label: "Use nearest systems", run: () => resetFeLinks(first) }
+              ? { label: "browser.issues.fix_nearest", run: () => resetFeLinks(first) }
               : code === "fe_link_dangling" && first !== undefined
-                ? { label: "Unlink", run: () => dropDanglingFeLinks(first) }
+                ? { label: "browser.issues.fix_unlink", run: () => dropDanglingFeLinks(first) }
                 : code === "disconnected"
-                  ? { label: "Join islands", run: joinIslands }
+                  ? { label: "browser.issues.fix_join_islands", run: joinIslands }
                   : code === "bypass_slot_shared" &&
                       renumbers &&
                       first !== undefined &&
                       second !== undefined
-                    ? { label: "Renumber", run: () => renumberWormholePair(first, second) }
+                    ? {
+                        label: "browser.issues.fix_renumber",
+                        run: () => renumberWormholePair(first, second),
+                      }
                     : null;
   if (fix === null) return null;
   return (
     <button type="button" className="browser-fix" onClick={() => void fix.run()}>
-      {fix.label}
+      {t(fix.label)}
     </button>
   );
 }
 
 /** A save that stopped here, and the two ways out of it. */
 function PausedSaveBar() {
+  const t = useT();
   const paused = useFileSessionStore((s) => s.pausedSave);
   const resume = useFileSessionStore((s) => s.resumePausedSave);
   const dismiss = useFileSessionStore((s) => s.dismissPausedSave);
   if (paused === null) return null;
-  const count = paused.count === 1 ? "1 issue" : `${paused.count} issues`;
   return (
     <div className="browser-paused">
-      <span>⚠ Save paused with {count} to check</span>
+      <span>
+        {t("browser.issues.paused", { issues: msg("counts.issue", { n: paused.count }) })}
+      </span>
       <button type="button" onClick={() => void resume()}>
-        Save anyway
+        {t("browser.issues.save_anyway")}
       </button>
       <button type="button" onClick={dismiss}>
-        Dismiss
+        {t("browser.issues.dismiss")}
       </button>
     </div>
   );
@@ -130,6 +146,7 @@ function PausedSaveBar() {
 
 /** The validator's findings: what the file arrived with sits behind its own filter button. */
 export function Issues() {
+  const t = useT();
   const status = useFileSessionStore((s) => s.status);
   const issues = useIssuesStore((s) => s.issues);
   const setSelection = useEditorStore((s) => s.setSelection);
@@ -171,7 +188,7 @@ export function Issues() {
       </div>
       {shown.length === 0 && (
         <div className="muted">
-          {code === null ? EMPTY_LABELS[filter] : "Nothing of that kind is listed."}
+          {code === null ? t(EMPTY_LABELS[filter]) : t("browser.issues.none_of_kind")}
         </div>
       )}
       {issueGroups(shown, nameOf).map((group) => {
@@ -198,9 +215,9 @@ export function Issues() {
                 <Row
                   key={`${group.code}-${i}`}
                   lead={group.mixed ? <SeverityDot severity={issue.severity} /> : undefined}
-                  name={here ? named : issue.message}
-                  title={issue.message}
-                  subline={here && copy.detail ? issue.message : undefined}
+                  name={here ? named : issueMessage(issue)}
+                  title={issueMessage(issue)}
+                  subline={here && copy.detail ? issueMessage(issue) : undefined}
                   stacked
                   onName={here ? () => void go(issue) : null}
                   actions={
@@ -209,7 +226,7 @@ export function Issues() {
                       {here && (
                         <Action
                           glyph="⌖"
-                          label="Focus these systems"
+                          label={t("browser.issues.focus")}
                           onClick={() => void go(issue)}
                         />
                       )}

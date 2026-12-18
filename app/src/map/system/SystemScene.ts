@@ -1,5 +1,6 @@
 import { Container, type Renderer } from "pixi.js";
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
+import { t } from "../../lib/i18n";
 import { laneLabel } from "../../lib/names";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -295,9 +296,12 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
       return;
     }
     const here = useGalaxyStore.getState().systemName(this.id);
-    useMapChromeStore
-      .getState()
-      .setSceneHint(`${laneLabel(here, lane.name)} · length ${lane.length}`);
+    useMapChromeStore.getState().setSceneHint(
+      t("map.system.lane_hint", {
+        lane: laneLabel(here, lane.name),
+        length: String(lane.length),
+      }),
+    );
   }
 
   /**

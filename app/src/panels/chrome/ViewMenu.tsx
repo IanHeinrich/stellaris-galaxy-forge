@@ -56,7 +56,7 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
           {rollable && (
             <MenuItem
               label={t("chrome.view.roll_again")}
-              title={ROLL_AGAIN_TITLE}
+              title={t(ROLL_AGAIN_TITLE)}
               dismiss={dismiss}
               onClick={rollAgain}
             />

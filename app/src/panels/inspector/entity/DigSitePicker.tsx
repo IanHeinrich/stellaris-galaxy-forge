@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { DigSiteChoice } from "../../../generated/DigSiteChoice";
 import {
   DIG_SITE_CHIPS,
@@ -7,10 +6,12 @@ import {
   type DigSiteChip,
   type DigSitePickRow,
 } from "../../../lib/details/digSitePicker";
+import { t } from "../../../lib/i18n";
 import { useDigSitePickerStore } from "../../../store/digSitePickerStore";
 import type { PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 import { SiteArt } from "./SiteArt";
+import { useTextMemo } from "../../../store/languageStore";
 
 /** A site type's row: its name, how many stages and how it is found, and one Add button. */
 function digSiteItem(row: DigSitePickRow): PickerItem {
@@ -21,7 +22,13 @@ function digSiteItem(row: DigSitePickRow): PickerItem {
     description: row.choice.description,
     artClass: "pl-mod-icon",
     art: <SiteArt />,
-    buttons: [{ text: "Add", label: `Add ${row.label}`, title: `Add ${row.label}` }],
+    buttons: [
+      {
+        text: t("entity.picker.add"),
+        label: t("entity.picker.add_named", { name: row.label }),
+        title: t("entity.picker.add_named", { name: row.label }),
+      },
+    ],
   };
 }
 
@@ -29,16 +36,16 @@ function digSiteItem(row: DigSitePickRow): PickerItem {
 export const DIG_SITE_PICKER: PickerKind<DigSitePickRow, DigSiteChip, DigSiteChoice> = {
   store: useDigSitePickerStore,
   words: {
-    name: "Add an archaeological site",
-    searchName: "Search archaeological sites",
-    placeholder: "Search name",
-    chipsName: "How an archaeological site is found",
-    reading: "Reading the archaeological sites…",
-    noneMatch: "No archaeological site matches",
+    name: "entity.dig_site_picker.name",
+    searchName: "entity.dig_site_picker.search_name",
+    placeholder: "entity.picker.search_name_placeholder",
+    chipsName: "entity.dig_site_picker.chips_name",
+    reading: "entity.dig_site_picker.reading",
+    noneMatch: "entity.dig_site_picker.none_match",
     opener: {
-      label: "+ Add archaeological site…",
-      title: "Add an archaeological site. A planet holds one.",
-      needsGameData: "Adding an archaeological site needs the game data",
+      label: "entity.dig_site_picker.opener_label",
+      title: "entity.dig_site_picker.opener_title",
+      needsGameData: "entity.dig_site_picker.opener_needs_game_data",
     },
   },
   chips: DIG_SITE_CHIPS,
@@ -46,7 +53,7 @@ export const DIG_SITE_PICKER: PickerKind<DigSitePickRow, DigSiteChip, DigSiteCho
   useIsOpen: (target) => useDigSitePickerStore((s) => s.target?.key === target.key),
   open: (target) => useDigSitePickerStore.getState().open(target),
   useRows: (choices) =>
-    useMemo(() => (choices === null ? null : digSitePickRows(choices.list)), [choices]),
+    useTextMemo(() => (choices === null ? null : digSitePickRows(choices.list)), [choices]),
   sections: digSiteSections,
   item: digSiteItem,
   onAdd: (row) => void useDigSitePickerStore.getState().add(row),

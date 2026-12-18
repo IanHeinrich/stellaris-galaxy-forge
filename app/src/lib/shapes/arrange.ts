@@ -5,6 +5,7 @@ import type { Pt } from "../geometry/pt";
 import { SEGMENT_CELL, SegmentIndex, type Segment } from "../geometry/segments";
 import { copies, type Symmetry } from "../geometry/symmetry";
 import type { MapExtent } from "../guides";
+import { t } from "../i18n";
 import { PlacementGround } from "../placement/ground";
 import { laneIndex, provisionalId, provisionalIndex } from "../placement/lanes";
 import { ON_TOP, SAMPLE_CAP } from "../placement/limits";
@@ -70,8 +71,8 @@ export interface ArrangeGround {
  * hold, so Arrange works with it off.
  */
 export function arrangeRefusal(count: number, symmetry: Symmetry): string | null {
-  if (copies(symmetry) > 1) return ARRANGE_SYMMETRY;
-  if (count < 2) return ARRANGE_NEEDS_TWO;
+  if (copies(symmetry) > 1) return t(ARRANGE_SYMMETRY);
+  if (count < 2) return t(ARRANGE_NEEDS_TWO);
   return count > ARRANGE_CAP ? arrangeOverCap(ARRANGE_CAP) : null;
 }
 

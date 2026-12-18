@@ -1,3 +1,4 @@
+import { msg } from "../../../lib/i18n";
 import { bodyClassName } from "../../../lib/details/labels";
 import type { PlanetEditAdapter } from "../../../lib/details/picker";
 import {
@@ -14,6 +15,7 @@ import {
   type ClassBody,
 } from "../../../lib/details/planetClass";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { useNamed } from "../../useNamed";
@@ -37,6 +39,7 @@ export function PlanetClassField({
   bodies: readonly ClassFieldBody[];
   edits: PlanetEditAdapter;
 }) {
+  const t = useT();
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const names = useGameDataStore((s) => s.names);
   const classes = [...new Set(bodies.map((b) => b.class))];
@@ -55,25 +58,31 @@ export function PlanetClassField({
     ? sharedClassRows(bodies, planetClasses, label)
     : classRows(first.class, first.colonised, first.moon, planetClasses, label);
   const items: IconPickerItem[] = rows.map((row) => ({ ...row, icon: icon(row.key) }));
-  const reason = several
+  const reasonKey = several
     ? planetClasses.size === 0
       ? CLASSES_NEED_GAME_DATA
       : items.length === 0
         ? NO_SHARED_CLASS
         : undefined
     : (classFieldReason(first.class, first.colonised, planetClasses) ?? undefined);
+  const reason = reasonKey === undefined ? undefined : t(reasonKey);
   const current: IconPickerItem =
     classes.length === 1
       ? { key: first.class, label: label(first.class), icon: icon(first.class, first.id) }
-      : { key: "", label: `Mixed (${classes.length} classes)` };
+      : {
+          key: "",
+          label: t("entity.class_field.mixed", {
+            count: msg("counts.class", { n: classes.length }),
+          }),
+        };
   const warning = several ? fewerClassesWarning(bodies, planetClasses) : null;
   return (
     <>
-      <EditRow label="Class">
+      <EditRow label={t("entity.common.class")}>
         <span className="pl-class-field">
           <PickerField
-            label="Class"
-            title={several ? CLASSES_TITLE : CLASS_TITLE}
+            label={t("entity.common.class")}
+            title={t(several ? CLASSES_TITLE : CLASS_TITLE)}
             disabledReason={reason}
             current={current}
             items={items}
@@ -82,7 +91,9 @@ export function PlanetClassField({
         </span>
       </EditRow>
       {warning !== null && <EditNote warn>⚠ {warning}</EditNote>}
-      {reason === undefined && <EditNote>{several ? CLASSES_LOOK_NOTE : CLASS_LOOK_NOTE}</EditNote>}
+      {reason === undefined && (
+        <EditNote>{t(several ? CLASSES_LOOK_NOTE : CLASS_LOOK_NOTE)}</EditNote>
+      )}
     </>
   );
 }

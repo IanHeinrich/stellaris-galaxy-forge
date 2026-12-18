@@ -15,6 +15,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -39,7 +40,7 @@ describe("the Add megastructure dialog for a type that removes its planet's moon
 
   it("offers to remove the moons as the game does, picked on opening, or keep them", () => {
     const html = withMoons({ kind: "removable", count: 3 });
-    expect(html).toContain(HOST_MOONS_LABEL);
+    expect(html).toContain(t(HOST_MOONS_LABEL));
     expect(html).toMatch(
       /<input type="radio" name="megastructure-moons" checked=""\/><span>Remove its 3 moons, as the game does<\/span>/,
     );

@@ -1,3 +1,4 @@
+import { t, type MessageKey } from "../lib/i18n";
 import type { KeyLike } from "../lib/keys";
 
 /** What a key does in the search palette. */
@@ -30,6 +31,6 @@ export function paletteKey(e: KeyLike): PaletteKey | null {
 }
 
 /** `Ctrl+Enter pin`: a hint naming the key for `key` and what it does. */
-export function paletteHint(key: PaletteKey, does: string): string {
-  return `${PALETTE_KEYS[key].label} ${does}`;
+export function paletteHint(key: PaletteKey, does: MessageKey): string {
+  return t("browser.search.hint", { key: PALETTE_KEYS[key].label, action: t(does) });
 }

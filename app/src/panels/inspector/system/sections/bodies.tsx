@@ -5,13 +5,23 @@ import {
   resourceAbbrev,
   resourceLabel,
 } from "../../../../lib/details/resources";
+import { useT } from "../../../../store/languageStore";
+import { useNamed } from "../../../useNamed";
 import { useTextureUrl } from "../../../useTextureUrl";
 import { Icon } from "../../../parts";
 
 export function Pill({ row }: { row: ResourceRow }) {
+  const t = useT();
+  const named = useNamed([row.resource], resourceLabel);
   const url = useTextureUrl([row.sprite]);
   return (
-    <span className="res" title={`${resourceLabel(row.resource)} ${formatAmount(row.amount)}`}>
+    <span
+      className="res"
+      title={t("system.bodies.pill_title", {
+        resource: named(row.resource),
+        amount: formatAmount(row.amount),
+      })}
+    >
       {url ? <img src={url} alt="" /> : <i>{resourceAbbrev(row.resource)}</i>}
       {formatAmount(row.amount)}
     </span>

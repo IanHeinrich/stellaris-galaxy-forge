@@ -2,11 +2,13 @@ import { Fragment, useState } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
 import { DOCUMENT_KINDS } from "../../../lib/documentKinds";
 import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/paint";
+import { t as text } from "../../../lib/i18n";
 import { fileName } from "../../../lib/paths";
 import { randomBypassLine } from "../../../lib/scenarioBypasses";
 import { useShownBypasses } from "../../../store/bypassSelectors";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { useGalaxyVersion } from "../../../store/browserRows";
 import { galaxyIslandCount, galaxyLaneCount, useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -41,6 +43,7 @@ import "./galaxy.css";
 
 /** One header statement as the file writes it: its key, its raw text, and the way to drop it. */
 function HeaderRow({ field }: { field: HeaderField }) {
+  const t = useT();
   const applyOp = useApplyOp();
   return (
     <div className="ins-header-row">
@@ -48,15 +51,15 @@ function HeaderRow({ field }: { field: HeaderField }) {
       <TextField
         kind="text"
         className="mono"
-        label={`${field.key} value`}
+        label={t("galaxy.header.value_label", { key: field.key })}
         value={field.value}
         onCommit={(value) => applyOp(setHeaderField(field.key, value))}
       />
       <button
         type="button"
         className="link"
-        title={`Remove ${field.key}`}
-        aria-label={`Remove ${field.key}`}
+        title={t("galaxy.header.remove_label", { key: field.key })}
+        aria-label={t("galaxy.header.remove_label", { key: field.key })}
         onClick={() => applyOp(removeHeaderField(field.key))}
       >
         ×
@@ -67,8 +70,9 @@ function HeaderRow({ field }: { field: HeaderField }) {
 
 /** A key the file states more than once: the op names the key, so only the first row edits it. */
 function RepeatedRow({ field }: { field: HeaderField }) {
+  const t = useT();
   return (
-    <div className="ins-header-row repeated" title={DUPLICATE_KEY_TITLE}>
+    <div className="ins-header-row repeated" title={t(DUPLICATE_KEY_TITLE)}>
       <span className="k mono">{field.key}</span>
       <span className="mono muted">{field.value}</span>
     </div>
@@ -76,6 +80,7 @@ function RepeatedRow({ field }: { field: HeaderField }) {
 }
 
 function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
@@ -92,23 +97,23 @@ function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
       <div className="ins-header-row add">
         <input
           className="mono"
-          aria-label="New key"
-          placeholder="key"
+          aria-label={t("galaxy.header.new_key_label")}
+          placeholder={t("galaxy.header.new_key_placeholder")}
           value={key}
           onChange={(e) => setKey(e.target.value)}
         />
         <input
           className="mono"
-          aria-label="New value"
-          placeholder="value"
+          aria-label={t("galaxy.header.new_value_label")}
+          placeholder={t("galaxy.header.new_value_placeholder")}
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
         <button type="button" disabled={key.trim() === "" || taken} onClick={add}>
-          Add
+          {t("galaxy.header.add")}
         </button>
       </div>
-      {taken && <div className="muted ins-hint">{KEY_TAKEN}</div>}
+      {taken && <div className="muted ins-hint">{t(KEY_TAKEN)}</div>}
     </>
   );
 }
@@ -116,24 +121,26 @@ function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
 /** `Seats N · 1st Player P · reserved A, C · Sol · safe AI empires K`, parts dropped while zero. */
 function seatSummaryLine({ seats, preferred, reserved, sol, safeAi }: SeatSummary): string | null {
   if (seats === 0) return null;
-  const parts = [`Seats ${seats}`];
-  if (preferred > 0) parts.push(`1st Player ${preferred}`);
-  if (reserved.length > 0) parts.push(`reserved ${reserved.join(", ")}`);
-  if (sol) parts.push("Sol");
-  if (safeAi > 0) parts.push(`safe AI empires ${safeAi}`);
+  const parts = [text("galaxy.seats.seats", { n: seats })];
+  if (preferred > 0) parts.push(text("galaxy.seats.first_player", { n: preferred }));
+  if (reserved.length > 0)
+    parts.push(text("galaxy.seats.reserved", { names: reserved.join(", ") }));
+  if (sol) parts.push(text("galaxy.seats.sol"));
+  if (safeAi > 0) parts.push(text("galaxy.seats.safe_ai", { n: safeAi }));
   return parts.join(" · ");
 }
 
 /** The name the game lists the scenario under, at the top of its Galaxy page. */
 function NameField({ header }: { header: readonly HeaderField[] }) {
+  const t = useT();
   const applyOp = useApplyOp();
   return (
     <>
       <div className="ins-map-name">
-        <span className="k">Name</span>
+        <span className="k">{t("galaxy.name.label")}</span>
         <TextField
           kind="text"
-          label="Name"
+          label={t("galaxy.name.label")}
           value={scenarioHeaderName(header) ?? ""}
           onCommit={(value) => {
             const op = setScenarioName(value);
@@ -141,7 +148,7 @@ function NameField({ header }: { header: readonly HeaderField[] }) {
           }}
         />
       </div>
-      <div className="muted ins-hint">{NAME_HINT}</div>
+      <div className="muted ins-hint">{t(NAME_HINT)}</div>
     </>
   );
 }
@@ -152,18 +159,19 @@ function NameField({ header }: { header: readonly HeaderField[] }) {
  * row, since the Name field edits the first.
  */
 function HeaderSection({ header }: { header: readonly HeaderField[] }) {
+  const t = useT();
   const handled = handledKeys(header);
   const name = header.findIndex((field) => field.key === "name");
   const raw = header.filter((field, i) => i !== name && !handled.has(field.key));
   return (
-    <Section id="galaxy.header" title="Scenario header" count={raw.length} startClosed>
+    <Section id="galaxy.header" title={t("galaxy.header.title")} count={raw.length} startClosed>
       {raw.map((field, i) => {
         const repeated = field.key === "name" || isRepeatedKey(raw, i);
         const note = repeated ? undefined : HEADER_KEY_NOTES[field.key];
         return (
           <Fragment key={headerRowKey(field, i)}>
             {repeated ? <RepeatedRow field={field} /> : <HeaderRow field={field} />}
-            {note !== undefined && <div className="muted ins-hint">{note}</div>}
+            {note !== undefined && <div className="muted ins-hint">{t(note)}</div>}
           </Fragment>
         );
       })}
@@ -174,6 +182,7 @@ function HeaderSection({ header }: { header: readonly HeaderField[] }) {
 
 /** Nothing selected: the save itself, and what to do next. */
 export function GalaxyView() {
+  const t = useT();
   const meta = useFileSessionStore((s) => s.meta);
   const title = useFileSessionStore((s) => s.title);
   const kind = useFileSessionStore((s) => s.kind);
@@ -205,10 +214,10 @@ export function GalaxyView() {
   const random = scripted ? randomBypassLine(placed) : null;
   const seatsLine = paint ? seatSummaryLine(seatSummary(systems.values())) : null;
   const components = galaxyIslandCount(systems);
-  if (galaxy === null) return <Empty>Open a save to look at its galaxy.</Empty>;
+  if (galaxy === null) return <Empty>{t("galaxy.view.open_a_save")}</Empty>;
   const head = (
     <div className="ins-head">
-      <span className="name">{title ?? "Galaxy"}</span>
+      <span className="name">{title ?? t("galaxy.view.default_title")}</span>
     </div>
   );
   if (setup) {
@@ -223,7 +232,9 @@ export function GalaxyView() {
     <>
       {head}
       <div className="ins-sub muted">
-        {meta ? `${meta.date} · ${meta.version}` : DOCUMENT_KINDS[kind ?? "save"].noMetaLine}
+        {meta
+          ? t("galaxy.view.meta_line", { date: meta.date, version: meta.version })
+          : DOCUMENT_KINDS[kind ?? "save"].noMetaLine}
       </div>
       {ownHeader && <NameField header={header} />}
       {prepares && <PrepareSection />}
@@ -231,14 +242,16 @@ export function GalaxyView() {
       {globalEditable && (
         <FlagsBlock holder={{ kind: "galaxy" }} flags={globalFlags} system={null} />
       )}
-      <Section id="galaxy.counts" title="Galaxy">
+      <Section id="galaxy.counts" title={t("galaxy.counts.title")}>
         <Properties>
-          <PropertyRow label="Systems">{systems.size}</PropertyRow>
-          <PropertyRow label="Hyperlanes">{galaxyLaneCount(systems)}</PropertyRow>
-          <PropertyRow label="Empires">{countries.size}</PropertyRow>
-          <PropertyRow label="Nebulae">{nebulae.length}</PropertyRow>
-          <PropertyRow label="Bypasses">{bypasses}</PropertyRow>
-          <PropertyRow label="Components">
+          <PropertyRow label={t("galaxy.counts.systems")}>{systems.size}</PropertyRow>
+          <PropertyRow label={t("galaxy.counts.hyperlanes")}>
+            {galaxyLaneCount(systems)}
+          </PropertyRow>
+          <PropertyRow label={t("galaxy.counts.empires")}>{countries.size}</PropertyRow>
+          <PropertyRow label={t("galaxy.counts.nebulae")}>{nebulae.length}</PropertyRow>
+          <PropertyRow label={t("galaxy.counts.bypasses")}>{bypasses}</PropertyRow>
+          <PropertyRow label={t("galaxy.counts.components")}>
             {components}
             {components > 1 && (
               <>
@@ -246,24 +259,24 @@ export function GalaxyView() {
                 <button
                   type="button"
                   className="link"
-                  title="Link every separate cluster with the shortest hyperlanes that cross none"
+                  title={t("galaxy.counts.join_title")}
                   onClick={() => void joinIslands()}
                 >
-                  Join
+                  {t("galaxy.counts.join")}
                 </button>
               </>
             )}
           </PropertyRow>
-          <PropertyRow label="Radius">{galaxy.galaxy_radius}</PropertyRow>
+          <PropertyRow label={t("galaxy.counts.radius")}>{galaxy.galaxy_radius}</PropertyRow>
           {galaxy.kaleidoscope && (
-            <PropertyRow label="Kaleidoscope" title={KALEIDOSCOPE_TITLE}>
-              {KALEIDOSCOPE_VALUE}
+            <PropertyRow label={t("galaxy.counts.kaleidoscope")} title={t(KALEIDOSCOPE_TITLE)}>
+              {t(KALEIDOSCOPE_VALUE)}
             </PropertyRow>
           )}
           {ownHeader && (
             <PropertyRow
-              label="Core radius"
-              title="Where the scenario's core sits, as its text states it"
+              label={t("galaxy.counts.core_radius")}
+              title={t("galaxy.counts.core_radius_title")}
             >
               {galaxy.core_radius}
             </PropertyRow>
@@ -283,29 +296,24 @@ export function GalaxyView() {
         </>
       )}
       {galaxy.settings !== null && <SaveSetupSection settings={galaxy.settings} />}
-      <Section id="galaxy.file" title="File">
+      <Section id="galaxy.file" title={t("galaxy.file.title")}>
         <Properties>
-          <PropertyRow label="Name">{path === null ? "not saved yet" : fileName(path)}</PropertyRow>
-          <PropertyRow label="Path" mono>
+          <PropertyRow label={t("galaxy.name.label")}>
+            {path === null ? t("galaxy.file.not_saved") : fileName(path)}
+          </PropertyRow>
+          <PropertyRow label={t("galaxy.file.path")} mono>
             {path ?? "—"}
           </PropertyRow>
         </Properties>
-        {cloud && (
-          <div className="ins-warn">
-            This save sits in Steam Cloud; Steam may overwrite it with its cloud copy.
-          </div>
-        )}
+        {cloud && <div className="ins-warn">{t("galaxy.file.cloud_warning")}</div>}
       </Section>
-      <Section id="galaxy.next" title="Next">
+      <Section id="galaxy.next" title={t("galaxy.next.title")}>
         <div className="ins-actions">
           <button type="button" onClick={() => requestFit()}>
-            Fit the galaxy (Home)
+            {t("galaxy.next.fit")}
           </button>
         </div>
-        <div className="muted ins-hint">
-          Click a system to inspect it, drag a system to move it, or drag from a system&apos;s ring
-          to lay a hyperlane.
-        </div>
+        <div className="muted ins-hint">{t("galaxy.next.hint")}</div>
       </Section>
     </>
   );

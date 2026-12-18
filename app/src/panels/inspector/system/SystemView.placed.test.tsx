@@ -15,6 +15,7 @@ import {
   NO_MEGASTRUCTURES,
   ORIGIN_MARK_TEXT,
 } from "../../../lib/details/placedRows";
+import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -66,7 +67,7 @@ describe("the Megastructures and Ambient objects sections", () => {
     await land(details());
     const html = overview();
     expect(sections(html)).toContain("Megastructures · 0");
-    expect(html).toContain(NO_MEGASTRUCTURES);
+    expect(html).toContain(t(NO_MEGASTRUCTURES));
   });
 
   it("show a scenario's Megastructures and Ambient objects with none, and leave Ambient objects out where it can't add one", async () => {
@@ -75,8 +76,8 @@ describe("the Megastructures and Ambient objects sections", () => {
     let html = overview();
     expect(sections(html)).toContain("Megastructures · 0");
     expect(sections(html)).toContain("Ambient objects · 0");
-    expect(html).toContain(NO_MEGASTRUCTURES);
-    expect(html).toContain(NO_AMBIENT_OBJECTS);
+    expect(html).toContain(t(NO_MEGASTRUCTURES));
+    expect(html).toContain(t(NO_AMBIENT_OBJECTS));
 
     switchTo("ambient_objects", false);
     html = overview();
@@ -90,8 +91,8 @@ describe("the Megastructures and Ambient objects sections", () => {
     await land(details({ spawn: systemSpawn({ ambient_objects: [object({})] }) }));
     const html = overview();
     expect(sections(html)).toContain("Ambient objects · 1");
-    expect(html).not.toContain(NO_AMBIENT_OBJECTS);
-    expect(rowOf(html, "Derelict Ship Object")).toContain(AT_A_RANDOM_SPOT);
+    expect(html).not.toContain(t(NO_AMBIENT_OBJECTS));
+    expect(rowOf(html, "Derelict Ship Object")).toContain(t(AT_A_RANDOM_SPOT));
   });
 
   it("mark each row the page can't edit with where it comes from", async () => {
@@ -124,7 +125,8 @@ describe("the Megastructures and Ambient objects sections", () => {
       }),
     );
     let html = overview();
-    const { initializer, file } = ORIGIN_MARK_TEXT;
+    const initializer = t(ORIGIN_MARK_TEXT.initializer);
+    const file = t(ORIGIN_MARK_TEXT.file);
     expect(rowOf(html, "Fx Sphere")).toContain(initializer);
     expect(rowOf(html, "Fx Gate")).toContain(file);
     const own = rowOf(html, "Fx Yard");
@@ -147,7 +149,7 @@ describe("the Megastructures and Ambient objects sections", () => {
       details({ megastructures: [megastructureSummary({ id: 6, kind: "think_tank_3" })] }),
     );
     const html = overview();
-    expect(html).not.toContain(ORIGIN_MARK_TEXT.initializer);
-    expect(html).not.toContain(ORIGIN_MARK_TEXT.file);
+    expect(html).not.toContain(t(ORIGIN_MARK_TEXT.initializer));
+    expect(html).not.toContain(t(ORIGIN_MARK_TEXT.file));
   });
 });

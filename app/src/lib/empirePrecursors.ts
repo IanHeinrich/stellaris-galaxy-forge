@@ -11,34 +11,35 @@ import type { SystemNode } from "../generated/SystemNode";
 import type { TakenBy } from "../generated/TakenBy";
 import { templateName } from "./names";
 import { jumpsFrom, jumpsText } from "./planetMove";
+import { t, type MessageKey } from "./i18n";
+import { listed } from "./text";
 import type { PrecursorChoice } from "./precursors";
 
 /** How many hyperlane jumps from an empire's systems a region system counts as near its space. */
 export const NEAR_JUMPS = 5;
 
 /** What an empire's precursor lines show when it has none. */
-export const NO_PRECURSOR_LABEL = "None";
+export const NO_PRECURSOR_LABEL: MessageKey = "edits.precursors.none";
 
 /** The picker's line for each precursor the replay refuses, as a player reads it. */
-const REFUSALS: Record<PrecursorRefusal, string> = {
-  no_intro: "No event in your game starts this precursor, so Galaxy Forge can't give it.",
-  many_intros:
-    "Several events in your game start this precursor, so Galaxy Forge can't tell which to follow.",
-  unwritable: "Galaxy Forge can't give this precursor yet.",
+const REFUSALS: Record<PrecursorRefusal, MessageKey> = {
+  no_intro: "edits.precursors.refused_no_intro",
+  many_intros: "edits.precursors.refused_many_intros",
+  unwritable: "edits.precursors.refused_unwritable",
 };
 
 /** Why a precursor's row is locked once its chain has gone on. */
-export const PROGRESSED_REASON =
-  "The precursor's chain has gone on since its first event, so it can't be removed.";
+export const PROGRESSED_REASON: MessageKey = "edits.precursors.progressed_reason";
 
 /** Why a precursor that came another way is shown read-only. */
-export const OTHER_REASON =
-  "This precursor came from the empire's origin or an event Galaxy Forge can't undo, so it can't be removed here.";
+export const OTHER_REASON: MessageKey = "edits.precursors.other_reason";
 
 /** An empire's name as the precursor lines show it, by its number where the galaxy lacks it. */
 export function empireName(countries: ReadonlyMap<number, CountryNode>, id: number): string {
   const node = countries.get(id);
-  return node === undefined ? `Empire #${id}` : templateName(node);
+  return node === undefined
+    ? t("edits.precursors.empire_fallback", { id: String(id) })
+    : templateName(node);
 }
 
 /** One line of the Add precursor picker: a precursor with a region here, or why it can't be chosen. */
@@ -69,20 +70,20 @@ function takenLine(
       if (by.country === country) return null;
       return {
         holder: nameOf(by.country),
-        reason: `Only one empire can have ${name}, and ${nameOf(by.country)} has it.`,
+        reason: t("edits.precursors.only_one_given", { name, holder: nameOf(by.country) }),
       };
     case "reserved":
       return {
-        holder: `reserved by ${nameOf(by.country)}`,
+        holder: t("edits.precursors.reserved_by", { holder: nameOf(by.country) }),
         reason:
           by.country === country
             ? undefined
-            : `Only one empire can have ${name}, and ${nameOf(by.country)} has reserved it.`,
+            : t("edits.precursors.only_one_reserved", { name, holder: nameOf(by.country) }),
       };
     case "unknown":
       return {
-        holder: "another empire",
-        reason: `Only one empire can have ${name}, and another empire has it.`,
+        holder: t("edits.precursors.another_empire"),
+        reason: t("edits.precursors.only_one_unknown", { name }),
       };
     default:
       return by satisfies never;
@@ -114,17 +115,22 @@ export function precursorOptions(
     if (offer.places !== undefined) option.places = offer.places;
     const by = takenBy.get(region.key);
     const taken = by === undefined ? null : takenLine(by, region.name, country, nameOf);
-    if (taken !== null) option.label = `${region.name} — ${taken.holder}`;
-    const reason = offer.refused !== undefined ? REFUSALS[offer.refused] : taken?.reason;
+    if (taken !== null) {
+      option.label = t("edits.precursors.option_taken", {
+        name: region.name,
+        holder: taken.holder,
+      });
+    }
+    const reason = offer.refused !== undefined ? t(REFUSALS[offer.refused]) : taken?.reason;
     if (reason !== undefined) option.disabledReason = reason;
     return [option];
   });
 }
 
 /** Why a planet can't take a precursor's start, as its line in the Planet row says on hover. */
-const PLANET_REFUSALS: Record<PrecursorPlanetRefusal["kind"], string> = {
-  dig_site: "Has a dig site already",
-  anomaly: "Has an anomaly already",
+const PLANET_REFUSALS: Record<PrecursorPlanetRefusal["kind"], MessageKey> = {
+  dig_site: "edits.precursors.planet_has_dig_site",
+  anomaly: "edits.precursors.planet_has_anomaly",
 };
 
 /** One line of the Planet row: "Kel — Barren World, 3 jumps", or why it can't be chosen. */
@@ -137,12 +143,16 @@ export interface PlanetOption {
 /** The Planet row's lines, in the order the planets came: nearest the empire's capital first. */
 export function planetOptions(planets: readonly PrecursorPlanetChoice[]): PlanetOption[] {
   return planets.map((planet) => {
-    const kind = `${planet.name} — ${planet.class_name}`;
+    const kind = t("edits.precursors.planet_kind", { name: planet.name, class: planet.class_name });
     const option: PlanetOption = {
       body: planet.body,
-      label: planet.jumps === undefined ? kind : `${kind}, ${jumpsText(planet.jumps)}`,
+      label:
+        planet.jumps === undefined
+          ? kind
+          : t("edits.precursors.planet_label", { kind, jumps: jumpsText(planet.jumps) }),
     };
-    if (planet.refused !== undefined) option.disabledReason = PLANET_REFUSALS[planet.refused.kind];
+    if (planet.refused !== undefined)
+      option.disabledReason = t(PLANET_REFUSALS[planet.refused.kind]);
     return option;
   });
 }
@@ -155,37 +165,35 @@ export type PlanetsRead =
 export function placeLabel(places: PrecursorPlaces): string {
   switch (places.kind) {
     case "dig_site":
-      return "Dig site";
+      return t("edits.precursors.place_dig_site");
     case "anomaly":
-      return "Anomaly";
+      return t("edits.precursors.place_anomaly");
     case "marks":
-      return "Planet";
+      return t("edits.precursors.place_planet");
     default:
       return places satisfies never;
   }
 }
 
-const NEAREST_FIRST = "with the nearest to your capital first";
-
 /** The line under the Precursor row while a precursor `name` waits on its planet. */
 export function placeHint(name: string, places: PrecursorPlaces): string {
   switch (places.kind) {
     case "dig_site":
-      return `${name}'s story starts at a dig site. Choose the planet it's on, ${NEAREST_FIRST}.`;
+      return t("edits.precursors.hint_dig_site", { name });
     case "anomaly":
-      return `${name}'s story starts with an anomaly. Choose the planet it's on, ${NEAREST_FIRST}.`;
+      return t("edits.precursors.hint_anomaly", { name });
     case "marks":
-      return `${name}'s story starts on a planet. Choose the planet, ${NEAREST_FIRST}.`;
+      return t("edits.precursors.hint_marks", { name });
     default:
       return places satisfies never;
   }
 }
 
 /** What the Planet row shows while the planets are read, and when the read failed. */
-export const READING_PLANETS = "Reading the planets";
-export const PLANETS_FAILED = "Couldn't read the planets";
+export const READING_PLANETS: MessageKey = "edits.precursors.reading_planets";
+export const PLANETS_FAILED: MessageKey = "edits.precursors.planets_failed";
 /** The Planet row before a planet is chosen. */
-export const CHOOSE_PLANET = "Choose a planet";
+export const CHOOSE_PLANET: MessageKey = "edits.precursors.choose_planet";
 
 /**
  * The planet Give sends: the one the player picked while it is still listed and free, else the
@@ -208,15 +216,19 @@ export function giveBlocked(
   name: string,
   places: PrecursorPlaces,
 ): string | null {
-  if (read === null) return READING_PLANETS;
-  if (read.kind === "failed") return PLANETS_FAILED;
+  if (read === null) return t(READING_PLANETS);
+  if (read.kind === "failed") return t(PLANETS_FAILED);
   if (body !== null) return null;
-  if (read.planets.length === 0) return `No planet in ${name}'s systems can take it`;
+  if (read.planets.length === 0) return t("edits.precursors.no_planet_takes_it", { name });
   if (read.planets.every((p) => p.refused !== undefined)) {
-    const held = places.kind === "anomaly" ? "an anomaly" : "a dig site";
-    return `Every planet in ${name}'s systems has ${held} already`;
+    return t(
+      places.kind === "anomaly"
+        ? "edits.precursors.every_planet_has_anomaly"
+        : "edits.precursors.every_planet_has_dig_site",
+      { name },
+    );
   }
-  return `${CHOOSE_PLANET} first`;
+  return t("edits.precursors.choose_planet_first");
 }
 
 /**
@@ -242,8 +254,8 @@ export function heldKeys(held: HeldPrecursors): string[] {
 
 /** The empire's precursors as a line names them: their names, "None", or that game data is needed. */
 export function heldName(held: HeldPrecursors, names: ReadonlyMap<string, string>): string {
-  if (held === null) return "Load game data to see it";
-  if (held.length === 0) return NO_PRECURSOR_LABEL;
+  if (held === null) return t("edits.precursors.needs_game_data");
+  if (held.length === 0) return t(NO_PRECURSOR_LABEL);
   return held.map((one) => names.get(one.precursor) ?? one.precursor).join(", ");
 }
 
@@ -270,9 +282,10 @@ export function catchUpHint(
     .filter((key) => caught.has(key))
     .map((key) => names.get(key) ?? key);
   if (shared.length < 2) return null;
-  const listed = `${shared.slice(0, -1).join(", ")} and ${shared[shared.length - 1]}`;
-  const rest = shared.length === 2 ? "the other" : "the others";
-  return `The game's catch-up help reaches only one of ${listed}, so ${rest} can take longer to finish.`;
+  return t(
+    shared.length === 2 ? "edits.precursors.catch_up_other" : "edits.precursors.catch_up_others",
+    { names: listed(shared, "and") },
+  );
 }
 
 /** Each precursor's name by its key, as the legend names it. */
@@ -286,23 +299,34 @@ export function searchRowName(
   held: HeldPrecursors,
   names: ReadonlyMap<string, string>,
 ): string {
-  const label = held !== null && held.length > 1 ? "Precursors" : "Precursor";
-  return `${empire} — ${label}: ${heldName(held, names)}`;
+  return t(
+    held !== null && held.length > 1
+      ? "edits.precursors.search_row_many"
+      : "edits.precursors.search_row_one",
+    { empire, held: heldName(held, names) },
+  );
 }
 
 /** What the search row says under its name. */
-export const SEARCH_ROW_SUBLINE = "Opens the Precursors block";
+export const SEARCH_ROW_SUBLINE: MessageKey = "edits.precursors.search_row_subline";
 
-const PRECURSOR_WORD = "precursor";
-/** The shortest text that searches for precursors, so two letters don't list the empires. */
+/** The English word, which also searches for precursors in a translation. */
+const ENGLISH_WORD = "precursor";
+/** The shortest part of a word that searches for precursors, so two letters don't list the empires. */
 const MIN_SEARCH = 3;
 
-/** Whether `text` searches for precursors: the word itself, or a precursor's name. */
+/**
+ * Whether `text` searches for precursors: the word in the language shown or in English, or a
+ * precursor's name.
+ */
 export function searchesPrecursors(text: string, regions: readonly PrecursorChoice[]): boolean {
   const typed = text.trim().toLowerCase();
+  const words = [t("edits.precursors.search_word").toLowerCase(), ENGLISH_WORD];
+  const names = regions.map((region) => region.name.toLowerCase());
+  if (words.includes(typed) || names.includes(typed)) return true;
   if (typed.length < MIN_SEARCH) return false;
-  if (PRECURSOR_WORD.startsWith(typed) || typed.includes(PRECURSOR_WORD)) return true;
-  return regions.some((region) => region.name.toLowerCase().includes(typed));
+  if (words.some((word) => word.startsWith(typed) || typed.includes(word))) return true;
+  return names.some((name) => name.includes(typed));
 }
 
 /** The system page's link that opens an empire's block with `precursor` chosen. */
@@ -331,7 +355,10 @@ export function giveLinks(
         .map((option) => ({
           country: empire.country,
           precursor: option.key,
-          text: `Give ${nameOf(empire.country)} ${option.name}`,
+          text: t("edits.precursors.give_link", {
+            empire: nameOf(empire.country),
+            precursor: option.name,
+          }),
         })),
     );
 }
@@ -359,5 +386,5 @@ export function regionNearEmpire(
 
 /** The line under the precursors when one of them has no region near the empire's space. */
 export function notNearLine(name: string): string {
-  return `No ${name} systems near your space`;
+  return t("edits.precursors.not_near", { name });
 }

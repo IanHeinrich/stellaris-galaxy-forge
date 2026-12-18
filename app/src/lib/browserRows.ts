@@ -2,7 +2,7 @@ import type { CountryNode } from "../generated/CountryNode";
 import { issueTitle } from "./issueCopy";
 import type { AppIssue, AppIssueCode } from "./issues";
 import type { SpecialSystem } from "../generated/SpecialSystem";
-import { badgeLabel, humaniseInitializer } from "./visual/specialStyle";
+import { badgeLabel, humaniseInitializer, initializerName } from "./visual/specialStyle";
 import {
   drawsBorders,
   isFauna,
@@ -12,7 +12,8 @@ import {
 } from "./countryKinds";
 import { supersededCountry, systemsOf, type Ownership } from "./ownership";
 import { kindLabel, POINT_KINDS, pointLabel, type PointKind } from "./special";
-import { counted, titleCase } from "./text";
+import { msg, t, type MessageKey } from "./i18n";
+import { titleCase } from "./text";
 
 export { issueTitle };
 
@@ -35,13 +36,13 @@ export const EMPIRE_GROUPS = [
 
 export type EmpireGroupKey = (typeof EMPIRE_GROUPS)[number];
 
-const EMPIRE_GROUP_LABELS: Record<EmpireGroupKey, string> = {
-  empire: "Empires",
-  fallen: "Fallen empires",
-  awakened: "Awakened empires",
-  marauder: "Marauders",
-  caravaneer: "Caravaneers",
-  other: "Other",
+const EMPIRE_GROUP_LABELS: Record<EmpireGroupKey, MessageKey> = {
+  empire: "edits.empires.group_empire",
+  fallen: "edits.empires.group_fallen",
+  awakened: "edits.empires.group_awakened",
+  marauder: "edits.empires.group_marauder",
+  caravaneer: "edits.empires.group_caravaneer",
+  other: "edits.empires.group_other",
 };
 
 export interface EmpireRow {
@@ -82,14 +83,16 @@ export function empireGroup(country: CountryNode, types: CountryTypes): EmpireGr
 }
 
 function subline(where: string, count: number): string {
-  return `${where} · ${counted(count, "system")}`;
+  return t("edits.empires.subline", { where, systems: msg("counts.system", { n: count }) });
 }
 
 function empireRow(country: CountryNode, index: number, lookups: RowLookups): EmpireRow {
   const capital = country.capital_system ?? lookups.centralSystem(country.id);
   const count = country.system_count;
   const where =
-    country.capital_system === null ? "no capital" : lookups.systemName(country.capital_system);
+    country.capital_system === null
+      ? t("edits.empires.no_capital")
+      : lookups.systemName(country.capital_system);
   return {
     id: country.id,
     country,
@@ -113,7 +116,10 @@ function clanRows(ownership: Ownership, lookups: RowLookups): EmpireRow[] {
       country: null,
       index: 0,
       name: entry.label,
-      subline: subline(home === null ? "no home" : lookups.systemName(home), count),
+      subline: subline(
+        home === null ? t("edits.empires.no_home") : lookups.systemName(home),
+        count,
+      ),
       systemCount: count,
       capital: home,
     });
@@ -146,7 +152,7 @@ export function empireGroups(
     const rows = grouped.get(key);
     if (rows === undefined) return [];
     rows.sort((a, b) => b.systemCount - a.systemCount || a.name.localeCompare(b.name));
-    return [{ key, label: EMPIRE_GROUP_LABELS[key], rows }];
+    return [{ key, label: t(EMPIRE_GROUP_LABELS[key]), rows }];
   });
 }
 
@@ -192,7 +198,7 @@ function pointRow(
 ): PointRow {
   const name = systemName(s.id);
   if (kind === "unique") {
-    const subline = s.initializer === "" ? null : humaniseInitializer(s.initializer);
+    const subline = s.initializer === "" ? null : initializerName(s.initializer, names);
     return { id: s.id, label: name, subline };
   }
   const labelled = withGameData ? s : { ...s, label: "" };
@@ -215,7 +221,7 @@ function scriptedGroupOf(s: SpecialSystem): { key: string; label: string } {
   }
   const prefix = s.initializer.split("_")[0];
   return prefix === ""
-    ? { key: "prefix", label: "Other" }
+    ? { key: "prefix", label: t("edits.empires.group_other") }
     : { key: prefix, label: titleCase(prefix.split("_")) };
 }
 

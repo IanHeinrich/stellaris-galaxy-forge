@@ -4,6 +4,7 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import { AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/ambientObjectAdd";
+import { t } from "../lib/i18n";
 import { mainStarPoint } from "../lib/details/ambientObjects";
 import { ambientObjectView, offCentreMainStar } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
@@ -47,7 +48,7 @@ describe("adding an ambient object", () => {
     useGameDataStore.setState({ status: "idle" });
     expect(adds().open(SYSTEM, 10, 10)).toBe(false);
     expect(adds().prompt).toBeNull();
-    expect(sessionError()).toBe(AMBIENT_OBJECTS_NEED_GAME_DATA);
+    expect(sessionError()).toBe(t(AMBIENT_OBJECTS_NEED_GAME_DATA));
   });
 
   it("sends the point pressed measured from an off-centre main star, and opens the new object's page", async () => {

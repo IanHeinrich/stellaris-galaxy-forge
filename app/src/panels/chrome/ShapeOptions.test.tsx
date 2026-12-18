@@ -26,6 +26,7 @@ vi.mock("../../store/shapePreview", async (actual) => ({
 
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { NO_EXTRAS } from "../../lib/shapes/extras";
+import { t } from "../../lib/i18n";
 import { SHAPE_SPECS } from "../../lib/shapes/specs";
 import type { Fill, PendingShape, ShapeKind } from "../../lib/shapes/types";
 import { useEditorStore } from "../../store/editorStore";
@@ -236,7 +237,7 @@ describe("the shape options", () => {
       expect(html).toContain(`aria-label="${label}"`);
     }
     expect(html).toMatch(/aria-checked="true" aria-label="Polygon"/);
-    expect(html).toContain(`title="Polygon\n${SHAPE_SPECS.polygon.hint}"`);
+    expect(html).toContain(`title="Polygon\n${t(SHAPE_SPECS.polygon.hint)}"`);
     expect(html).toMatch(/aria-checked="false" aria-label="Circle"/);
   });
 

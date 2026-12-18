@@ -9,14 +9,16 @@ import {
   roundHeight,
   sliderToHeight,
 } from "../../../lib/height";
+import type { MessageKey } from "../../../lib/i18n";
 import { toCss } from "../../../lib/visual/color";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
+import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, TextField } from "../../EditField";
 import { HeightMark } from "../../HeightMark";
 
-export const HEIGHT_HINT = "0 is flat. Above 0 rises above the galaxy plane, below 0 sinks.";
+export const HEIGHT_HINT: MessageKey = "system.height.hint";
 
 /** Where the icon's plane sits, and how far its star may stand off it. */
 const PLANE_Y = 12;
@@ -63,6 +65,7 @@ const previews = () => useHeightPreviewStore.getState();
  * let go, then a field and a Flat button. Hidden where the document has no heights.
  */
 export function HeightRow({ system }: { system: SystemNode }) {
+  const t = useT();
   const editable = useCanEdit("system_heights");
   const setSystemHeight = useEditorStore((s) => s.setSystemHeight);
   const previewed = useHeightPreviewStore((s) => s.inspector.get(system.id));
@@ -112,7 +115,7 @@ export function HeightRow({ system }: { system: SystemNode }) {
   };
   return (
     <>
-      <EditRow label="Height">
+      <EditRow label={t("system.height.label")}>
         <span className="ins-height">
           <span className="ins-height-track">
             <HeightIcon relative={shown} />
@@ -121,7 +124,7 @@ export function HeightRow({ system }: { system: SystemNode }) {
               min={-1}
               max={1}
               step="any"
-              aria-label="Height slider"
+              aria-label={t("system.height.slider_label")}
               aria-valuetext={String(roundHeight(shown))}
               value={heightToSlider(shown)}
               onChange={(e) => show(sliderToHeight(Number(e.target.value)))}
@@ -137,7 +140,7 @@ export function HeightRow({ system }: { system: SystemNode }) {
             <TextField
               kind="number"
               className="coord"
-              label="Height"
+              label={t("system.height.label")}
               value={shown}
               decimals={previewed === undefined ? 2 : 1}
               onCommit={commit}
@@ -145,15 +148,15 @@ export function HeightRow({ system }: { system: SystemNode }) {
             <button
               type="button"
               disabled={isFlat(shown)}
-              title="Back to the game's default height"
+              title={t("system.height.flat_title")}
               onClick={() => commit(0)}
             >
-              Flat
+              {t("system.height.flat")}
             </button>
           </span>
         </span>
       </EditRow>
-      <EditNote>{HEIGHT_HINT}</EditNote>
+      <EditNote>{t(HEIGHT_HINT)}</EditNote>
     </>
   );
 }

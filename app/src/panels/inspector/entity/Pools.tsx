@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { SpawnPool } from "../../../generated/SpawnPool";
-import { CLASS_SUITED_VALUE } from "../../../lib/details/scenarioValues";
+import { classSuitedValue } from "../../../lib/details/scenarioValues";
 import { NEUTRAL_BAR, oddsRows } from "../../../lib/details/oddsBars";
+import type { BodyNoun } from "../../../lib/details/nounMessages";
 import {
   CLASS_SUITED,
   classSuitedHint,
@@ -10,6 +11,8 @@ import {
   poolTitle,
   type PoolPick,
 } from "../../../lib/details/spawnFacts";
+import { useT } from "../../../store/languageStore";
+import { richMessage } from "../../richMessage";
 import { DependsOnClass, Hinted, Rolled, StateValue } from "../states";
 import { OddsList } from "./OddsBar";
 import { useFeatureNamer } from "./useFeatureNamer";
@@ -24,6 +27,7 @@ const MOST_FEATURE_NAMES = 8;
  * its card.
  */
 export function FeaturePool({ picks, picked }: { picks: readonly PoolPick[]; picked: boolean }) {
+  const t = useT();
   const named = useFeatureNamer();
   const merged = mergedByName(picks, named);
   if (merged.every((pick) => pick.chance === null)) {
@@ -33,16 +37,19 @@ export function FeaturePool({ picks, picked }: { picks: readonly PoolPick[]; pic
       <>
         {!picked && <DependsOnClass />}
         <div className="pl-pool-names">
-          {cut > 0 ? (
-            <>
-              {names.slice(0, MOST_FEATURE_NAMES).join(", ")},{" "}
-              <Hinted label="All planet features" hint={names.join(", ")}>
-                +{cut} more
-              </Hinted>
-            </>
-          ) : (
-            names.join(", ")
-          )}
+          {cut > 0
+            ? richMessage(
+                "entity.pools.names_and_more",
+                {
+                  more: (
+                    <Hinted label={t("entity.pools.all_features")} hint={names.join(", ")}>
+                      {t("entity.pools.more", { n: cut })}
+                    </Hinted>
+                  ),
+                },
+                { names: names.slice(0, MOST_FEATURE_NAMES).join(", ") },
+              )
+            : names.join(", ")}
         </div>
       </>
     );
@@ -69,17 +76,18 @@ export function PoolLines({
   pool: SpawnPool | undefined;
   stated: number;
   /** What the page calls the body, for the cards. */
-  noun: string;
+  noun: BodyNoun;
   /** The line's tail after "Can roll ·". */
   tail: (picks: PoolPick[]) => string;
   body: (picks: PoolPick[]) => ReactNode;
 }) {
+  const t = useT();
   if (pool === undefined || pool.state === "fixed") return null;
   if (pool.state === "unknown") {
     return (
       <div className="pl-sub-head">
-        <Hinted label={CLASS_SUITED} hint={classSuitedHint(noun)}>
-          <StateValue value={CLASS_SUITED_VALUE} />
+        <Hinted label={t(CLASS_SUITED)} hint={classSuitedHint(noun)}>
+          <StateValue value={classSuitedValue()} />
         </Hinted>
       </div>
     );

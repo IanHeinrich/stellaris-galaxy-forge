@@ -16,6 +16,7 @@ import {
   placeBases,
   type BaseSite,
 } from "../lib/marauder";
+import { t } from "../lib/i18n";
 import { nextSystemId } from "../lib/paint";
 import { initializersOp } from "../lib/systemsBatch";
 import { refuseOr, systems } from "./editorEdits";
@@ -35,7 +36,7 @@ type MarauderActions = Pick<
 /** The next free clan in the galaxy as it stands, or null having said all three are placed. */
 function freeClan(): number | null {
   const clan = nextFreeClan(systems());
-  if (clan === null) useFileSessionStore.getState().setError(ALL_CLANS_PLACED);
+  if (clan === null) useFileSessionStore.getState().setError(t(ALL_CLANS_PLACED));
   return clan;
 }
 
@@ -67,7 +68,7 @@ export function marauderActions(
       if (freeClan() === null) return false;
       const lanes = systems().get(home)?.lanes ?? [];
       const linked = bases.every((base) => lanes.some((lane) => lane.to === base));
-      const applied = await refuseOr(linked ? null : BASES_NEED_LANES, () =>
+      const applied = await refuseOr(linked ? null : t(BASES_NEED_LANES), () =>
         get().applyOp(() => {
           const clan = freeClan();
           if (clan === null) return null;

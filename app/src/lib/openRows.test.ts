@@ -9,6 +9,7 @@ import {
   saveMeta,
 } from "../test/builders";
 import {
+  crisisTypeName,
   detailsSave,
   footerOpens,
   navigableRows,
@@ -43,6 +44,14 @@ const RECENTS: RecentDoc[] = [
 ];
 
 const B_SCENARIO = modScenario({ path: "C:/mods/b.txt", name: "b_galaxy", mod_name: "Other Mod" });
+
+describe("crisisTypeName", () => {
+  it("is the setup screen's name for it, else the key made readable", () => {
+    const names = new Map([["CRISIS_TYPE_PRETHORYN", "Prethoryn Scourge"]]);
+    expect(crisisTypeName("prethoryn", names)).toBe("Prethoryn Scourge");
+    expect(crisisTypeName("synth_queen", names)).toBe("Synth queen");
+  });
+});
 
 function lists(over: Partial<OpenLists> = {}): OpenLists {
   return {

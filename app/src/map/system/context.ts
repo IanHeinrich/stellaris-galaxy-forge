@@ -33,6 +33,7 @@ import { planetResourceRows, type ResourceRow } from "../../lib/details/resource
 import { maySpawn, neverSpawns } from "../../lib/details/spawnFacts";
 import { isStarBody, singleStarClasses, STAR_BODY_CLASS } from "../../lib/details/starBody";
 import { bodyModelKey } from "../../lib/details/structures";
+import { shownLocale } from "../../lib/i18n";
 import { lastOf } from "../../lib/memo";
 import type { Ownership } from "../../lib/ownership";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
@@ -602,8 +603,8 @@ const MADE_FROM: { readonly [K in keyof SystemSources]?: readonly (keyof SystemS
 };
 
 /**
- * `compute`, giving its last answer again while the fields `keys` names and every other argument
- * are the ones it was computed from. It is handed those fields alone, so it reads none unseen.
+ * `compute`, giving its last answer again while the fields `keys` names, every other argument and
+ * the language shown are the ones it was computed from. It is handed those fields alone, so it reads none unseen.
  */
 function memoOn<K extends keyof SystemSources, A extends readonly unknown[], R>(
   keys: readonly K[],
@@ -612,7 +613,7 @@ function memoOn<K extends keyof SystemSources, A extends readonly unknown[], R>(
   const last = lastOf<R>();
   const compared = keys.flatMap((key) => MADE_FROM[key] ?? [key]);
   return (src, ...args) =>
-    last([...compared.map((key) => src[key]), ...args], () => compute(src, ...args));
+    last([shownLocale(), ...compared.map((key) => src[key]), ...args], () => compute(src, ...args));
 }
 
 const lastBodies = memoOn(BODY_KEYS, sceneBodies);

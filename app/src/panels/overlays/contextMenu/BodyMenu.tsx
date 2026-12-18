@@ -10,6 +10,7 @@ import { useDetailsStore } from "../../../store/detailsStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../store/inspectorStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
@@ -34,6 +35,7 @@ export function BodyMenu({
   target: Extract<ContextTarget, { kind: "body" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const openFromMap = useInspectorStore((s) => s.openFromMap);
   const details = useDetailsStore((s) => s.details.get(target.system));
   const planetClasses = useGameDataStore((s) => s.planetClasses);
@@ -75,6 +77,7 @@ export function BodyMenu({
       target.id,
       planetClass,
     );
+  const lockTo = placed === undefined ? null : lockedToName(orbitParent(layout, placed), nameOf);
   return (
     <MenuFrame {...frame} label={name}>
       {name !== undefined && <div className="context-menu-header">{name}</div>}
@@ -84,19 +87,21 @@ export function BodyMenu({
           if (listed !== undefined) openFromMap(bodyEntry(target.system, target.id, listed.text));
         }}
       >
-        Inspect
+        {t("overlays.menu.inspect")}
       </MenuItem>
       {!segment && <CutItem system={target.system} />}
       {!star && !segment && <CopyItem system={target.system} />}
       {lockable &&
         (locked ? (
-          <MenuItem run={() => unlockBody(target.id)}>Unlock</MenuItem>
+          <MenuItem run={() => unlockBody(target.id)}>{t("overlays.menu.unlock")}</MenuItem>
         ) : (
           <MenuItem run={() => lockBody(target.id)}>
-            {`Lock to ${lockedToName(orbitParent(layout, placed), nameOf)}`}
+            {lockTo === null
+              ? t("overlays.menu.lock_to_star")
+              : t("overlays.menu.lock_to", { name: lockTo })}
           </MenuItem>
         ))}
-      {offers.addMoon && <AddBodyItems label={ADD_MOON_LABEL} moon add={addMoon} />}
+      {offers.addMoon && <AddBodyItems label={t(ADD_MOON_LABEL)} moon add={addMoon} />}
       <BodyMegastructureItem system={target.system} body={target.id} />
       {offers.deleteBody && name !== undefined && planet !== undefined && (
         <DeleteItem
@@ -111,7 +116,7 @@ export function BodyMenu({
         />
       )}
       <MenuItem className="context-menu-separated" run={backToGalaxy}>
-        Back to galaxy
+        {t("overlays.menu.back_to_galaxy")}
       </MenuItem>
     </MenuFrame>
   );

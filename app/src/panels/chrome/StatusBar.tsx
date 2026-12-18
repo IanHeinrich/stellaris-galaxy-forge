@@ -1,16 +1,17 @@
+import type { DocumentKind } from "../../generated/DocumentKind";
 import type { ExportResult } from "../../generated/ExportResult";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { shownBodyName } from "../../lib/details/labels";
 import type { GivenName } from "../../lib/details/spawnNames";
 import { DRAG_HINTS, inspectedBody } from "../../lib/details/orbitIntent";
 import type { SystemLayout } from "../../lib/details/orbits";
+import { msg, t, type MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import { nodeName, type Names } from "../../lib/names";
 import { copyCountLabel, cutCountLabel, PASTE_HINT, selectedHint } from "../../lib/planetMove";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
 import { shapePath } from "../../lib/placement/rules";
 import { shapeStatus } from "../../lib/shapes/shapeCopy";
-import { counted } from "../../lib/text";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { diskChangeShown } from "../../store/fileSessionStore.refresh";
@@ -18,6 +19,7 @@ import { useGalaxyVersion, useSystemNames } from "../../store/browserRows";
 import { useDetailsStore } from "../../store/detailsStore";
 import { galaxyLaneCount, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useFreshIssues } from "../../store/issuesStore";
 import { useLayoutStore } from "../../store/layoutStore";
@@ -31,21 +33,24 @@ import { useGivenNames } from "../useBodyName";
 import { useClipboard, type Clipboard } from "../useCut";
 import { GameDataPanel } from "./GameDataPanel";
 
-const DOCUMENT_KIND: Record<string, string> = {
-  save: "save",
-  scenario: "static galaxy scenario",
+const DOCUMENT_KIND: Record<DocumentKind, MessageKey> = {
+  save: "chrome.status.kind_save",
+  scenario: "chrome.status.kind_scenario",
 };
 
-const IDLE_HINT =
-  `middle-drag to pan · wheel to zoom · WASD/arrows · ${shortcutLabel("fit")} to fit · ` +
-  `${shortcutLabel("fitSelection")} fits the selection · ${shortcutLabel("focusSearch")} to search`;
+function idleHint(): string {
+  return t("chrome.status.idle_hint", {
+    fit: shortcutLabel("fit"),
+    fitSelection: shortcutLabel("fitSelection"),
+    search: shortcutLabel("focusSearch"),
+  });
+}
 
 const DELETE_KEY = shortcutLabel("deleteSelection");
 
-const SHAPE_HINT = "Enter places · Esc drops · drag a handle to adjust";
-const ARRANGE_HINT = "Enter arranges · Esc moves nothing · drag a handle to adjust";
-
-const LEAVE_HINT = `${shortcutLabel("clearSelection")} back to galaxy`;
+function leaveHint(): string {
+  return t("chrome.status.leave_hint", { key: shortcutLabel("clearSelection") });
+}
 
 /** `14:02`: when the save landed, by the clock the user reads. */
 function clockTime(at: number): string {
@@ -56,16 +61,17 @@ function clockTime(at: number): string {
 /** The backup the export set aside and what it left out, a line each; nothing when neither. */
 function exportedTitle({ save, report }: ExportResult): string | undefined {
   const lines: string[] = [];
-  if (save.backup_path !== null) lines.push(`Backup: ${save.backup_path}`);
+  if (save.backup_path !== null) lines.push(t("chrome.status.backup", { path: save.backup_path }));
   const dropped = report.dropped_summary ?? null;
-  if (dropped !== null) lines.push(`Not carried over: ${dropped}`);
+  if (dropped !== null) lines.push(t("chrome.status.not_carried_over", { what: dropped }));
   if (report.fallen_empire_zones > 0) {
-    lines.push(`Fallen empire zones: ${report.fallen_empire_zones} automatic`);
+    lines.push(t("chrome.status.fallen_empire_zones", { n: report.fallen_empire_zones }));
   }
   return lines.length === 0 ? undefined : lines.join("\n");
 }
 
 function Counts() {
+  const t = useT();
   const galaxy = useGalaxyStore((s) => s.galaxy);
   const systems = useGalaxyStore((s) => s.systems);
   useGalaxyVersion();
@@ -73,12 +79,17 @@ function Counts() {
   const lanes = galaxyLaneCount(systems);
   return (
     <span>
-      {systems.size} systems · {lanes} lanes · {counted(galaxy.components, "component")}
+      {t("chrome.status.counts", {
+        systems: msg("counts.system", { n: systems.size }),
+        lanes: msg("counts.lane", { n: lanes }),
+        components: msg("counts.component", { n: galaxy.components }),
+      })}
     </span>
   );
 }
 
 function IssueBadge() {
+  const t = useT();
   const { fresh, errors } = useFreshIssues();
   const setTab = useLayoutStore((s) => s.setTab);
   if (fresh.length === 0) return null;
@@ -86,10 +97,13 @@ function IssueBadge() {
     <button
       type="button"
       className={errors > 0 ? "badge warn" : "badge"}
-      title={`Since this save was opened: ${errors} errors, ${fresh.length - errors} warnings`}
+      title={t("chrome.status.issues_title", {
+        errors: String(errors),
+        warnings: String(fresh.length - errors),
+      })}
       onClick={() => setTab("issues")}
     >
-      ⚠ {counted(fresh.length, "issue")}
+      {t("chrome.status.issue_badge", { issues: msg("counts.issue", { n: fresh.length }) })}
     </button>
   );
 }
@@ -97,12 +111,13 @@ function IssueBadge() {
 /** How often the hot file changed, when the backend counted it. */
 function pauseTitle(hotFile: string | null, hotCount: number): string | undefined {
   if (hotFile === null) return undefined;
-  if (hotCount === 0) return `${hotFile} changed too often; reloads paused`;
-  return `${hotFile} changed ${hotCount} times in a minute; reloads paused`;
+  if (hotCount === 0) return t("chrome.status.hot_file", { file: hotFile });
+  return t("chrome.status.hot_file_counted", { file: hotFile, n: hotCount });
 }
 
 /** What auto-reload is not doing and why: the breaker with the way back on, or the watcher's reason. */
 function AutoReloadBadge() {
+  const t = useT();
   const paused = useGameDataStore((s) => s.autoReloadPaused);
   const hotFile = useGameDataStore((s) => s.hotFile);
   const hotCount = useGameDataStore((s) => s.hotCount);
@@ -112,9 +127,9 @@ function AutoReloadBadge() {
   if (paused) {
     return (
       <span className="badge warn auto-reload" title={pauseTitle(hotFile, hotCount)}>
-        ⟳ Auto-reload paused
+        {t("chrome.status.reload_paused")}
         <button type="button" className="link" onClick={() => void resume()}>
-          Resume
+          {t("chrome.game_data.resume")}
         </button>
       </span>
     );
@@ -122,36 +137,42 @@ function AutoReloadBadge() {
   if (reason === null) return null;
   return (
     <span className="badge warn auto-reload" title={reason}>
-      ⟳ {watching === 0 ? "Auto-reload off" : "Auto-reload incomplete"}
+      {t(watching === 0 ? "chrome.status.reload_off" : "chrome.status.reload_incomplete")}
     </span>
   );
 }
 
 /** The open file changed on disk and the user chose to keep editing: the next save asks. */
 function DiskChangeBadge() {
+  const t = useT();
   const shown = useFileSessionStore(diskChangeShown);
   if (shown !== "badge") return null;
   return (
-    <span className="badge warn" title="Saving asks whether to overwrite the other version.">
-      Changed on disk
+    <span className="badge warn" title={t("chrome.status.disk_badge_title")}>
+      {t("chrome.status.disk_badge")}
     </span>
   );
 }
 
 /** The system shown, with its bodies and belts once its details are in. */
 function SceneSelected({ system }: { system: number }) {
+  const t = useT();
   const [name] = useSystemNames([system]);
   const details = useDetailsStore((s) => s.details.get(system));
   if (!details) return <span className="accent">{name}</span>;
   return (
     <span className="accent">
-      {name} · {counted(details.planets.length, "body", "bodies")} ·{" "}
-      {counted(details.belts.length, "belt")}
+      {t("chrome.status.scene_selected", {
+        name,
+        bodies: msg("counts.body", { n: details.planets.length }),
+        belts: msg("counts.belt", { n: details.belts.length }),
+      })}
     </span>
   );
 }
 
 function Selected() {
+  const t = useT();
   const shown = useSceneSystem();
   const selection = useEditorStore((s) => s.selection);
   const selectedLane = useEditorStore((s) => s.selectedLane);
@@ -166,27 +187,34 @@ function Selected() {
     if (!nebula) return null;
     return (
       <span className="accent">
-        {nodeName(nebula.name)} selected · {counted(nebula.systems.length, "system")}
+        {t("chrome.status.nebula_selected", {
+          name: nodeName(nebula.name),
+          systems: msg("counts.system", { n: nebula.systems.length }),
+        })}
       </span>
     );
   }
   if (selectedLane) {
     return (
       <span className="accent">
-        {named[0]} — {named[1]} selected
+        {t("chrome.status.lane_selected", { a: named[0], b: named[1] })}
       </span>
     );
   }
   if (selection.length === 0) return null;
   return (
     <span className="accent">
-      {selection.length === 1 ? named[0] : `${selection.length} systems`} selected
+      {t("chrome.status.selected", {
+        what:
+          selection.length === 1 ? named[0] : t("chrome.status.n_systems", { n: selection.length }),
+      })}
     </span>
   );
 }
 
 /** On the galaxy map, the systems a star type taken from search left ringed, with a × that clears them. */
 function HeldRings() {
+  const t = useT();
   const shown = useSceneSystem();
   const count = useEditorStore((s) => s.heldRings.length);
   const label = useEditorStore((s) => s.heldLabel);
@@ -194,12 +222,12 @@ function HeldRings() {
   if (shown !== null || count === 0) return null;
   return (
     <span className="accent held-rings">
-      {label} · {count} ringed
+      {t("chrome.status.held_rings", { label, n: count })}
       <button
         type="button"
         className="link"
-        aria-label="Clear the rings"
-        title={`Clear the rings (${shortcutLabel("clearSelection")})`}
+        aria-label={t("chrome.status.clear_rings")}
+        title={t("chrome.status.clear_rings_titled", { key: shortcutLabel("clearSelection") })}
         onClick={() => clear()}
       >
         ×
@@ -242,7 +270,11 @@ function bodyReadout(
   const name = shownBodyName(planet, given, names);
   if (placed.ring === null) return name;
   const orbit = Math.round(placed.ring.radius);
-  return `${name} · orbit ${orbit} · angle ${Math.round(placed.angle) % 360}°`;
+  return t("chrome.status.body_readout", {
+    name,
+    orbit: String(orbit),
+    angle: String(Math.round(placed.angle) % 360),
+  });
 }
 
 /**
@@ -251,6 +283,7 @@ function bodyReadout(
  * where it can move, else the way out.
  */
 function SceneHint({ system }: { system: number }) {
+  const t = useT();
   const details = useDetailsStore((s) => s.details.get(system));
   const reading = useDetailsStore(
     (s) => !s.details.has(system) && !s.missing.has(system) && !s.failed.has(system),
@@ -264,7 +297,7 @@ function SceneHint({ system }: { system: number }) {
   const selected = useSceneStore((s) =>
     s.bodySelection !== null && s.bodySelection.system === system ? s.bodySelection.ids.length : 0,
   );
-  if (reading) return <span className="muted">Reading the system…</span>;
+  if (reading) return <span className="muted">{t("chrome.status.reading_system")}</span>;
   if (sceneHint !== null) return <span className="muted">{sceneHint}</span>;
   if (clipboard !== null) return <ClipboardHint clipboard={clipboard} />;
   if (selected > 1) {
@@ -272,22 +305,28 @@ function SceneHint({ system }: { system: number }) {
   }
   const id = details ? inspectedBody(layout, system, top?.ref ?? null) : null;
   const body = details && id !== null ? bodyReadout(details, layout, id, given, names) : null;
-  if (body === null) return <span className="muted">{LEAVE_HINT}</span>;
+  if (body === null) return <span className="muted">{leaveHint()}</span>;
   const movable = id !== null && editing.bodies.get(id)?.move === true;
-  return <span className="muted">{movable ? `${body} · ${DRAG_HINTS.movable}` : body}</span>;
+  return (
+    <span className="muted">
+      {movable ? t("chrome.status.body_movable", { body, hint: t(DRAG_HINTS.movable) }) : body}
+    </span>
+  );
 }
 
 /** While planets are cut or copied: how to paste them, and how many there are. */
 function ClipboardHint({ clipboard: { kind, count } }: { clipboard: Clipboard }) {
+  const t = useT();
   return (
     <>
-      <span className="muted">{PASTE_HINT}</span>
+      <span className="muted">{t(PASTE_HINT)}</span>
       <span className="muted">{kind === "cut" ? cutCountLabel(count) : copyCountLabel(count)}</span>
     </>
   );
 }
 
 function Hint() {
+  const t = useT();
   const shown = useSceneSystem();
   const hover = useEditorStore((s) => s.hover);
   const selectedLane = useEditorStore((s) => s.selectedLane);
@@ -296,33 +335,33 @@ function Hint() {
   const clipboard = useClipboard();
   const shapePending = useToolStore((s) => s.pendingShape?.purpose.kind ?? null);
   if (gesture === "connecting") {
-    return <span className="muted">release on a system to connect</span>;
+    return <span className="muted">{t("chrome.status.connecting")}</span>;
   }
   if (shown !== null && gesture === null) return <SceneHint system={shown} />;
   if (shapePending !== null && gesture === null) {
-    const hint = shapePending === "arrange" ? ARRANGE_HINT : SHAPE_HINT;
+    const hint = t(
+      shapePending === "arrange" ? "chrome.status.arrange_hint" : "chrome.status.shape_hint",
+    );
     return <span className="muted">{hint}</span>;
   }
   if (clipboard !== null && gesture === null) return <ClipboardHint clipboard={clipboard} />;
   if (hover !== null) {
-    return <span className="muted">drag to move · drag ring to connect · Shift+click to add</span>;
+    return <span className="muted">{t("chrome.status.hover_hint")}</span>;
   }
-  if (gesture === "lane") return <span className="muted">click to inspect</span>;
+  if (gesture === "lane")
+    return <span className="muted">{t("chrome.status.lane_gesture_hint")}</span>;
   if (selectedNebula !== null) {
-    return (
-      <span className="muted">
-        drag the centre to move · drag the ring to resize · {DELETE_KEY} to remove
-      </span>
-    );
+    return <span className="muted">{t("chrome.status.nebula_hint", { key: DELETE_KEY })}</span>;
   }
   if (selectedLane) {
-    return <span className="muted">{DELETE_KEY} to cut · right-click for more</span>;
+    return <span className="muted">{t("chrome.status.lane_hint", { key: DELETE_KEY })}</span>;
   }
-  return <span className="muted">{IDLE_HINT}</span>;
+  return <span className="muted">{idleHint()}</span>;
 }
 
 /** Save counts and issues on the left, the selection and its gesture hint in the centre, the file's state and the game data on the right. */
 export function StatusBar() {
+  const t = useT();
   const status = useFileSessionStore((s) => s.status);
   const error = useFileSessionStore((s) => s.error);
   const notice = useFileSessionStore((s) => s.notice);
@@ -338,10 +377,12 @@ export function StatusBar() {
   if (status !== "ready") {
     return (
       <footer className="status-bar">
-        <span className="muted">{status === "loading" ? "Opening…" : "No save open"}</span>
+        <span className="muted">
+          {t(status === "loading" ? "chrome.status.opening" : "chrome.status.no_save")}
+        </span>
         <AutoReloadBadge />
         <span className="spacer" />
-        <span className="muted">{IDLE_HINT}</span>
+        <span className="muted">{idleHint()}</span>
         <span className="spacer" />
         <GameDataPanel />
       </footer>
@@ -362,25 +403,32 @@ export function StatusBar() {
       <Hint />
       <span className="spacer" />
       {cloud && (
-        <span className="warn" title={CLOUD_TITLE}>
-          ☁ Steam Cloud <HelpLink place="steamCloud" topic="Steam Cloud" />
+        <span className="warn" title={t(CLOUD_TITLE)}>
+          {t("chrome.status.cloud")}{" "}
+          <HelpLink place="steamCloud" topic={t("chrome.status.cloud_topic")} />
         </span>
       )}
       {!dirty && lastSave && savedAt !== null && (
         <span
           className="muted"
-          title={lastSave.backup_path === null ? undefined : `Backup: ${lastSave.backup_path}`}
+          title={
+            lastSave.backup_path === null
+              ? undefined
+              : t("chrome.status.backup", { path: lastSave.backup_path })
+          }
         >
-          Saved {clockTime(savedAt)}
+          {t("chrome.status.saved", { time: clockTime(savedAt) })}
         </span>
       )}
       {lastExport && exportedAt !== null && (
         <span className="muted" title={exportedTitle(lastExport)}>
-          Exported {clockTime(exportedAt)}
+          {t("chrome.status.exported", { time: clockTime(exportedAt) })}
         </span>
       )}
       <span className="muted">
-        {meta ? `${meta.date} · ${meta.version}` : DOCUMENT_KIND[kind ?? "save"]}
+        {meta
+          ? t("chrome.status.meta", { date: meta.date, version: meta.version })
+          : t(DOCUMENT_KIND[kind ?? "save"])}
       </span>
       <GameDataPanel />
     </footer>

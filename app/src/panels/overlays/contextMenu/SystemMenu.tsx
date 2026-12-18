@@ -14,6 +14,7 @@ import {
   useGalaxyStore,
 } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
 import { canEnterSystem, useSceneStore } from "../../../store/sceneStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
@@ -37,6 +38,7 @@ export function SystemMenu({
   target: Extract<ContextTarget, { kind: "system" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const closeContextMenu = useMapChromeStore((s) => s.closeContextMenu);
   const applySymmetric = useEditorStore((s) => s.applySymmetric);
   const connectSelectedTo = useEditorStore((s) => s.connectSelectedTo);
@@ -84,7 +86,11 @@ export function SystemMenu({
     <MenuFrame {...frame} label={name}>
       <div className="context-menu-header">{name}</div>
       <PasteItem system={target.id} className="context-menu-lead" />
-      {enterable && <MenuItem run={() => enterSystem(target.id)}>Open system view</MenuItem>}
+      {enterable && (
+        <MenuItem run={() => enterSystem(target.id)}>
+          {t("overlays.menu.open_system_view")}
+        </MenuItem>
+      )}
       {inBulk ? (
         <SelectionItems dismiss={closeContextMenu} />
       ) : (
@@ -93,20 +99,20 @@ export function SystemMenu({
             disabled={!canIsolate}
             run={() => applySymmetric({ type: "IsolateSystem", system: target.id })}
           >
-            Isolate
+            {t("overlays.menu.isolate")}
           </MenuItem>
           {selection.length > 0 && !inSelection && (
             <>
               <MenuItem disabled={connectable === 0} run={() => connectSelectedTo(target.id)}>
-                Connect selected to {name} ({connectable})
+                {t("overlays.menu.connect_selected", { name, count: String(connectable) })}
               </MenuItem>
               {selected !== undefined && (
                 <MenuItem run={() => swapSystems(target.id, selected.id)}>
-                  Swap with {selectedName}
+                  {t("overlays.menu.swap_with", { name: selectedName })}
                 </MenuItem>
               )}
               <MenuItem disabled={cuttable === 0} run={() => cutLanesToSelected(target.id)}>
-                Cut hyperlanes to selected ({cuttable})
+                {t("overlays.menu.cut_to_selected", { count: String(cuttable) })}
               </MenuItem>
               {canCreate && (
                 <>
@@ -114,10 +120,10 @@ export function SystemMenu({
                     disabled={preventable === 0}
                     run={() => preventLanesToSelected(target.id)}
                   >
-                    Prevent lanes to selected ({preventable})
+                    {t("overlays.menu.prevent_to_selected", { count: String(preventable) })}
                   </MenuItem>
                   <MenuItem disabled={allowable === 0} run={() => allowLanesToSelected(target.id)}>
-                    Allow lanes to selected ({allowable})
+                    {t("overlays.menu.allow_to_selected", { count: String(allowable) })}
                   </MenuItem>
                 </>
               )}
@@ -128,29 +134,38 @@ export function SystemMenu({
       {canCreate && (
         <MenuItem
           disabled={!gameData}
-          title={gameData ? undefined : INITIALIZERS_NEED_GAME_DATA}
+          title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
           run={() => browseInitializers(initializerTargets)}
         >
-          Set initializer…
-          {initializerTargets.length > 1 && ` (${initializerTargets.length} systems)`}
+          {initializerTargets.length > 1
+            ? t("overlays.menu.set_initializer_many", { n: initializerTargets.length })
+            : t("overlays.menu.set_initializer")}
         </MenuItem>
       )}
       {canCreate && (
         <MenuItem
           disabled={weighable.length === 0}
-          title={weighable.length === 0 ? NEEDS_INITIALIZER : undefined}
+          title={weighable.length === 0 ? t(NEEDS_INITIALIZER) : undefined}
           run={() => {
             const op = spawnPointsOp(initializerTargets, systems, !weighted, paint);
             if (op !== null) void applySymmetric(op);
           }}
         >
-          {weighted ? "Remove spawn point" : "Set as spawn point"}
-          {weighable.length > 1 && ` (${weighable.length} systems)`}
+          {t(
+            weighted
+              ? weighable.length > 1
+                ? "overlays.menu.remove_spawn_many"
+                : "overlays.menu.remove_spawn"
+              : weighable.length > 1
+                ? "overlays.menu.set_spawn_many"
+                : "overlays.menu.set_spawn",
+            { n: weighable.length },
+          )}
         </MenuItem>
       )}
       {zones && (
         <RefusableMenuItem refusal={zoneRefusal} run={() => addFeZone(target.id)}>
-          Add fallen empire zone
+          {t("overlays.menu.add_fe_zone")}
         </RefusableMenuItem>
       )}
       {link !== null && (
@@ -162,11 +177,11 @@ export function SystemMenu({
       {canCreate && role !== null && (
         <MenuItem
           className="hinted"
-          title={REMOVE_CLAN_HINT}
+          title={t(REMOVE_CLAN_HINT)}
           run={() => removeMarauderClan(clanOf(role))}
         >
-          Remove marauder clan {clanOf(role)}
-          <span className="muted">{REMOVE_CLAN_HINT}</span>
+          {t("overlays.menu.remove_marauder_clan", { clan: String(clanOf(role)) })}
+          <span className="muted">{t(REMOVE_CLAN_HINT)}</span>
         </MenuItem>
       )}
       {deletable === "held" && !inBulk && (
@@ -177,7 +192,7 @@ export function SystemMenu({
       )}
       {(deletable === "systems" || deletable === "added") && (
         <MenuItem className="context-menu-separated" run={() => removeSystems([target.id])}>
-          {DELETE_SYSTEM}
+          {t(DELETE_SYSTEM)}
         </MenuItem>
       )}
     </MenuFrame>

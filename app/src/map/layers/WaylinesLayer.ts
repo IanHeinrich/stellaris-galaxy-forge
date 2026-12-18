@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Wayline } from "../../generated/Wayline";
 import type { Waystation } from "../../generated/Waystation";
-import { isWaystationLevel, starbaseLabel } from "../../lib/details/labels";
+import { isWaystationLevel, starbaseName } from "../../lib/details/labels";
 import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { OwnedTooltip } from "../ownedTooltip";
@@ -13,7 +13,7 @@ import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import { Badge, BADGE_RING_RADIUS } from "./badge";
 import { evenDashedLine } from "./dashes";
 import { markerScale, type DragState, type MapLayer } from "./MapLayer";
-import { counted } from "../../lib/text";
+import { msg, onTextChange, t } from "../../lib/i18n";
 
 /** The band the game lays over the lane: broad, translucent grey, its dashes twice their gaps. */
 const BAND = { color: 0xd6dde3, alpha: 0.35, width: 3, dash: 6, gap: 3 };
@@ -48,12 +48,14 @@ export class WaylinesLayer implements MapLayer {
   private stations: ReadonlyMap<number, Waystation> = NO_STATIONS;
   private details: ReadonlyMap<number, SystemDetails> = EMPTY_CONTEXT.details;
   private nodeName = EMPTY_CONTEXT.nodeName;
+  private names = EMPTY_CONTEXT.names;
   private dragged: ReadonlyMap<number, MoveGhost> = NO_DRAG;
   private readonly badgeScale = { x: 1, y: 1 };
   private ringScale = 1;
   private tier = labelTier(0);
   private hovered: Waystation | null = null;
   private readonly tip = new OwnedTooltip();
+  private readonly unsubscribeText = onTextChange(() => this.place());
 
   constructor(private readonly drawn: DrawnPositions) {
     this.container.addChild(this.bands, this.badgeLayer);
@@ -65,7 +67,8 @@ export class WaylinesLayer implements MapLayer {
       ctx.systems === this.systems &&
       ctx.waylines === this.waylines &&
       ctx.waystations === this.stations &&
-      ctx.details === this.details;
+      ctx.details === this.details &&
+      ctx.names === this.names;
     const restation = ctx.galaxy !== this.galaxy || ctx.waystations !== this.stations;
     this.galaxy = ctx.galaxy;
     this.systems = ctx.systems;
@@ -73,6 +76,7 @@ export class WaylinesLayer implements MapLayer {
     this.stations = ctx.waystations;
     this.details = ctx.details;
     this.nodeName = ctx.nodeName;
+    this.names = ctx.names;
     if (same) return;
     if (restation) this.build();
     this.place();
@@ -113,6 +117,7 @@ export class WaylinesLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.unsubscribeText();
     this.container.destroy({ children: true });
   }
 
@@ -147,7 +152,7 @@ export class WaylinesLayer implements MapLayer {
   private levelOf(station: Waystation): string {
     const starbase = this.details.get(station.system)?.starbase;
     const level = starbase?.id === station.starbase ? starbase.level : "";
-    return starbaseLabel(isWaystationLevel(level) ? level : UNREAD_LEVEL);
+    return starbaseName(isWaystationLevel(level) ? level : UNREAD_LEVEL, this.names);
   }
 
   private place(): void {
@@ -189,7 +194,10 @@ export class WaylinesLayer implements MapLayer {
       title: this.levelOf(station),
       lines: [
         this.nodeName(s.name),
-        `Network ${station.network} · ${counted(stations, "station")}`,
+        t("map.waylines.network_line", {
+          network: String(station.network),
+          stations: msg("counts.station", { n: stations }),
+        }),
       ],
     });
   }

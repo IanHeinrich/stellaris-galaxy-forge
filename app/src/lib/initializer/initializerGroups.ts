@@ -1,5 +1,6 @@
 import type { InitializerView } from "../../generated/InitializerView";
 import type { SpawnedCountry } from "../../generated/SpawnedCountry";
+import { t, type MessageKey } from "../i18n";
 import { isUnder, lastSegment, normalise } from "../paths";
 
 /** One enabled mod: what to call it, and the folder its files live under. */
@@ -57,35 +58,51 @@ const SPECIAL_GROUP = "unique";
 
 interface Category {
   id: string;
-  label: string;
+  label: MessageKey;
   match(entry: InitializerView, stem: string): boolean;
 }
 
 /** Tried in order; the first that matches owns the entry, so nothing appears twice. */
 const CATEGORIES: Category[] = [
-  { id: "empire", label: "Empire spawn", match: (entry) => isEmpireSpawn(entry) },
+  {
+    id: "empire",
+    label: "edits.initializers.group_empire",
+    match: (entry) => isEmpireSpawn(entry),
+  },
   {
     id: "fallen_empire",
-    label: "Fallen empire",
+    label: "edits.initializers.group_fallen_empire",
     match: (entry, stem) =>
       entry.usage === "fallen_empire_init" || stem === "fallen_empire_initializers",
   },
   {
     id: "marauder",
-    label: "Marauder",
+    label: "edits.initializers.group_marauder",
     match: (entry, stem) => entry.usage === "nomad_init" || stem === "marauder_initializers",
   },
-  { id: "origin", label: "Origin", match: (entry) => entry.usage === "origin" },
-  { id: "leviathan", label: "Leviathans", match: (_, stem) => stem.startsWith("leviathans_") },
-  { id: "hostile", label: "Hostile", match: (_, stem) => stem.startsWith("hostile_") },
+  {
+    id: "origin",
+    label: "edits.initializers.group_origin",
+    match: (entry) => entry.usage === "origin",
+  },
+  {
+    id: "leviathan",
+    label: "edits.initializers.group_leviathan",
+    match: (_, stem) => stem.startsWith("leviathans_"),
+  },
+  {
+    id: "hostile",
+    label: "edits.initializers.group_hostile",
+    match: (_, stem) => stem.startsWith("hostile_"),
+  },
   {
     id: "megastructure",
-    label: "Megastructures",
+    label: "edits.initializers.group_megastructure",
     match: (entry) => MEGASTRUCTURE.test(entry.name.toLowerCase()),
   },
   {
     id: SPECIAL_GROUP,
-    label: "Unique & special",
+    label: "edits.initializers.group_unique",
     match: (_, stem) =>
       stem.startsWith("unique_") ||
       stem.startsWith("special_") ||
@@ -151,7 +168,7 @@ export function groupInitializers(list: InitializerView[], mods: ModRef[]): Init
 
   const groups: InitializerGroup[] = [];
   for (const category of CATEGORIES) {
-    append(groups, category.id, category.label, byCategory.get(category.id) ?? []);
+    append(groups, category.id, t(category.label), byCategory.get(category.id) ?? []);
   }
   for (const mod of known) {
     append(groups, `mod:${mod.path}`, modLabel(mod), byMod.get(mod.path) ?? []);

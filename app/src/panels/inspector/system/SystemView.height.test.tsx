@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "../../../lib/i18n";
 import { detailOf } from "../../../store/fixture";
 
 vi.mock("../../../api/ipc");
@@ -53,7 +54,7 @@ describe("the height row", () => {
     expect(html).toContain(`value="${heightToSlider(50)}"`);
     expect(html).toContain('aria-label="Height" value="50.00"');
     expect(flatButton(html)).not.toContain("disabled");
-    expect(html).toContain(HEIGHT_HINT.replace("'", "&#x27;"));
+    expect(html).toContain(t(HEIGHT_HINT).replace("'", "&#x27;"));
   });
 
   it("reads a system with no height as flat, its Flat button disabled", async () => {

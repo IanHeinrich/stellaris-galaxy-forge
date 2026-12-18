@@ -1,5 +1,6 @@
 import type { RolledStar } from "../../../../../lib/details/classList";
 import { starListSource } from "../../../../../lib/details/spawnFacts";
+import { useT } from "../../../../../store/languageStore";
 import { OddsList } from "../../../entity/OddsBar";
 import { Section } from "../../../parts";
 import { Hinted, Rolled } from "../../../states";
@@ -12,14 +13,19 @@ export function StarOddsList({ star }: { star: RolledStar }) {
 
 /** The star classes an `rl_` list draws the system's star from, likeliest first, with the odds the game's files give. */
 export function StarListSection({ star }: { star: RolledStar }) {
+  const t = useT();
   return (
     <Section
       id="system.starList"
-      title="Star class"
+      title={t("system.star_list.title")}
       count={star.members.length}
       summary={
-        <Hinted label="Star class" hint={starListSource(star.list)} focusable={false}>
-          <Rolled>rolled</Rolled>
+        <Hinted
+          label={t("system.star_list.title")}
+          hint={starListSource(star.list)}
+          focusable={false}
+        >
+          <Rolled>{t("system.star_list.rolled")}</Rolled>
         </Hinted>
       }
     >

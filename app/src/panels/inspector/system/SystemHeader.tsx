@@ -9,6 +9,7 @@ import { kindLabel } from "../../../lib/special";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { deletableSystems, useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { useCountryName, useSystemName } from "../../../store/browserRows";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -30,15 +31,12 @@ import { useStarClassLabel } from "./useStarNames";
 import { renameSystemOp } from "./systemName";
 import { shortcutLabel } from "../../../lib/keys";
 
-/** Why the owner line's day-one chip means what it means, shown on hover. */
-const DAY_ONE_OWNER_TITLE =
-  "An event gives this system to the empire on the first day of the game.";
-
 function PositionBlock({ system }: { system: SystemNode }) {
+  const t = useT();
   const applyOp = useApplySymmetricOp();
   const move = (x: number, y: number) => applyOp({ type: "MoveSystem", system: system.id, x, y });
   return (
-    <EditBlock title="Position">
+    <EditBlock title={t("system.head.position")}>
       <EditRow label="x">
         <TextField
           kind="number"
@@ -64,17 +62,11 @@ function PositionBlock({ system }: { system: SystemNode }) {
   );
 }
 
-/** What the head's name says on hover where the document lets it change. */
-const RENAME_TITLE = "Rename this system";
-
-/** What a scenario system with no name shows at the head, and why, under it. */
-const RANDOM_NAME = "Random name";
-const RANDOM_NAME_NOTE = "No name. Stellaris picks a random one when the game starts.";
-
 /** The head's name text: a scenario system with no name says the game will pick one. */
 function NameText({ system }: { system: SystemNode }) {
+  const t = useT();
   if (system.name.key !== "") return <>{nodeName(system.name)}</>;
-  return <span className="ins-random-name">{RANDOM_NAME}</span>;
+  return <span className="ins-random-name">{t("system.head.random_name")}</span>;
 }
 
 /**
@@ -82,6 +74,7 @@ function NameText({ system }: { system: SystemNode }) {
  * plain system has none of. A document that cannot name a system shows text.
  */
 function HeadName({ system }: { system: SystemNode }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const editable = useCanEdit("rename_systems");
   const unnamed = system.name.key === "";
@@ -96,9 +89,9 @@ function HeadName({ system }: { system: SystemNode }) {
     <TextField
       kind="text"
       className="ins-name-field"
-      label="System name"
-      title={unnamed ? "Type to name it" : RENAME_TITLE}
-      placeholder={RANDOM_NAME}
+      label={t("system.head.name_label")}
+      title={unnamed ? t("system.head.name_type_title") : t("system.head.rename_title")}
+      placeholder={t("system.head.random_name")}
       value={system.name.key}
       display={unnamed ? undefined : nodeName(system.name)}
       onCommit={(name) => applyOp(renameSystemOp(system.id, name))}
@@ -108,13 +101,14 @@ function HeadName({ system }: { system: SystemNode }) {
 
 /** The owner at the head: a link to the empire's page where the document has empires. */
 function OwnerName({ id, label }: { id: number; label: string | null }) {
+  const t = useT();
   const opener = useOpenEntity();
   const known = useGalaxyStore((s) => s.countries.has(id));
   if (!known || label === null) return <span>{label}</span>;
   return (
     <DrillLink
       requires={capabilityFor("country")}
-      title={`Open ${label}'s page`}
+      title={t("system.head.open_owner_title", { name: label })}
       onOpen={() => opener.open({ kind: "country", id }, label)}
     >
       {label}
@@ -123,6 +117,7 @@ function OwnerName({ id, label }: { id: number; label: string | null }) {
 }
 
 export function Header({ detail }: { detail: SystemDetail }) {
+  const t = useT();
   const { system } = detail;
   const select = useEditorStore((s) => s.select);
   const { owners, table } = useOwnership();
@@ -156,12 +151,14 @@ export function Header({ detail }: { detail: SystemDetail }) {
         <button
           className="link ins-close"
           onClick={() => void select(null)}
-          title={`Clear (${shortcutLabel("clearSelection")})`}
+          title={t("system.head.clear_title", { shortcut: shortcutLabel("clearSelection") })}
         >
           ×
         </button>
       </div>
-      {system.name.key === "" && <div className="ins-sub muted">{RANDOM_NAME_NOTE}</div>}
+      {system.name.key === "" && (
+        <div className="ins-sub muted">{t("system.head.random_name_note")}</div>
+      )}
       <div className="ins-sub muted">
         {starLabel !== "" && (
           <>
@@ -175,7 +172,9 @@ export function Header({ detail }: { detail: SystemDetail }) {
             {" · "}
           </>
         )}
-        nebula: {detail.nebula ? nodeName(detail.nebula.name) : "none"}
+        {detail.nebula
+          ? t("system.head.nebula", { name: nodeName(detail.nebula.name) })
+          : t("system.head.nebula_none")}
       </div>
       {!rolled && starLabel !== "" && (
         <StarMismatchNote system={system} planets={details?.planets} label={starLabel} />
@@ -184,23 +183,25 @@ export function Header({ detail }: { detail: SystemDetail }) {
         <div className="ins-line">
           <Swatch owner={ownerId} />
           <OwnerName id={ownerId} label={owner} />
-          {capital && <Chip>capital</Chip>}
+          {capital && <Chip>{t("system.head.capital")}</Chip>}
           {scenarioOwner?.tier === "day_one" && (
-            <Chip title={DAY_ONE_OWNER_TITLE}>
-              day 1{scenarioOwner.claimed_by !== null && ` · ${scenarioOwner.claimed_by}`}
+            <Chip title={t("system.head.day_one_title")}>
+              {scenarioOwner.claimed_by !== null
+                ? t("system.head.day_one_claimed", { empire: scenarioOwner.claimed_by })
+                : t("system.head.day_one")}
             </Chip>
           )}
           {scenarioOwner?.assumed && (
-            <Chip warn title={ASSUMED_CLAIM_TITLE}>
-              assumed
+            <Chip warn title={t(ASSUMED_CLAIM_TITLE)}>
+              {t("system.head.assumed")}
             </Chip>
           )}
           <SourceChip
             source={claimedBy === null ? "initializers" : "scripts"}
             title={
               claimedBy === null
-                ? "Its initializer gives this system to this empire when a new game starts."
-                : "An event gives this system to this empire on the first day."
+                ? t("system.head.source_initializer")
+                : t("system.head.source_event")
             }
           />
         </div>
@@ -209,7 +210,7 @@ export function Header({ detail }: { detail: SystemDetail }) {
         <div className="ins-chips">
           {system.added && (
             <Chip added title={addedChipTitle(deletesHeld)}>
-              + added this session
+              {t("system.head.added")}
             </Chip>
           )}
           {kinds.map((k) => (

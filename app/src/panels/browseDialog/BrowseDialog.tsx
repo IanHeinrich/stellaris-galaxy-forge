@@ -5,6 +5,7 @@ import { ListBox, type ListBoxProps } from "./ListBox";
 import "./browse.css";
 import { fallbackHighlight } from "./highlight";
 import type { Rect } from "../../lib/menuAim";
+import { useT } from "../../store/languageStore";
 import { useBeside } from "./useBeside";
 import { useBrowserKeys } from "./useBrowserKeys";
 
@@ -70,6 +71,7 @@ export function BrowseDialog<K extends string>({
   detail,
   foot,
 }: BrowseDialogProps<K>) {
+  const t = useT();
   const inner = useRef<HTMLDivElement>(null);
   const placed = useBeside(beside, inner, onClose);
   const shown = useMemo(() => keys.slice(0, MAX_ROWS), [keys]);
@@ -102,8 +104,8 @@ export function BrowseDialog<K extends string>({
             type="button"
             className="link browse-close"
             onClick={onClose}
-            title="Close (Esc)"
-            aria-label="Close"
+            title={t("browser.dialog.close_titled", { key: "Esc" })}
+            aria-label={t("browser.dialog.close")}
           >
             ×
           </button>

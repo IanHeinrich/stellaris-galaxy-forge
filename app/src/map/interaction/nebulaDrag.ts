@@ -3,7 +3,7 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import type { Camera } from "../Camera";
 import { nebulaPreview, type NebulaGeometry, type NebulaPreview } from "../nebulaPreview";
 import { SettlingPreview } from "./settlingPreview";
-import { counted } from "../../lib/text";
+import { msg, t } from "../../lib/i18n";
 
 /** Where the nebula previews are drawn. */
 export interface NebulaSink {
@@ -12,7 +12,11 @@ export interface NebulaSink {
 
 /** What the cursor says while a nebula drag is open: its members, and the swing either way. */
 function readout(preview: NebulaPreview): string {
-  return `${counted(preview.total, "system")} (+${preview.joining.length} −${preview.leaving.length})`;
+  return t("map.nebula_drag.readout", {
+    systems: msg("counts.system", { n: preview.total }),
+    joining: preview.joining.length,
+    leaving: preview.leaving.length,
+  });
 }
 
 function centreOf(index: number): NebulaGeometry {

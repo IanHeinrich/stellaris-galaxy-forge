@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "../../api/ipc";
 import type { SearchHit } from "../../generated/SearchHit";
-import { bypassName, planetClassLabel } from "../../lib/details/labels";
+import { bodyClassName, bypassName } from "../../lib/details/labels";
 import { displayName, displayTemplate, templateName } from "../../lib/names";
 import { pinnedEntry, type WatchEntry } from "../../lib/watchlist";
 import { useEditorStore } from "../../store/editorStore";
@@ -21,13 +21,24 @@ import {
 } from "../../lib/empirePrecursors";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
+import type { MessageKey } from "../../lib/i18n";
+import { useNamed } from "../useNamed";
 import { useOutsidePress } from "../useOutsidePress";
 import { RowIcon, StarTypeIcon, type RowKind } from "./icons";
 import { PinnedRows, PinToggle } from "./Pins";
-import { GROUP_LABELS, KIND_ORDER, nextPrefix, parseQuery, prefixLabel, type Query } from "./query";
+import {
+  GROUP_LABELS,
+  KIND_ORDER,
+  nextPrefix,
+  parseQuery,
+  prefixLabel,
+  sublineKeys,
+  type Query,
+} from "./query";
 import "./search.css";
 import { paletteHint, paletteKey } from "../paletteKeys";
-import { counted } from "../../lib/text";
+import { t } from "../../lib/i18n";
+import { useT } from "../../store/languageStore";
 
 export const SEARCH_INPUT_ID = "system-search";
 const DEBOUNCE_MS = 120;
@@ -67,7 +78,7 @@ function parts(fields: Array<string | null>): string {
 }
 
 function systemCount(n: number | null): string | null {
-  return n === null ? null : counted(n, "system");
+  return n === null ? null : t("counts.system", { n });
 }
 
 /** The galaxy and the localisation a row's subline is read through, as the panel has them. */
@@ -82,7 +93,7 @@ function systemName(look: Lookups, id: number | null): string | null {
 
 function classLabel(look: Lookups, key: string | null): string | null {
   if (key === null) return null;
-  return look.names.get(key) ?? planetClassLabel(key);
+  return bodyClassName(key, look.names);
 }
 
 /** What a system found by its contents matched on: a planet class, or a key or label. */
@@ -97,7 +108,7 @@ function subline(hit: SearchHit, look: Lookups): string {
   switch (hit.kind) {
     case "system":
       return parts([
-        owner ?? "unclaimed",
+        owner ?? t("browser.search.unclaimed"),
         hit.matched_bypass === undefined
           ? matchedLabel(look, hit.matched_on)
           : bypassName(hit.matched_bypass),
@@ -166,10 +177,10 @@ function precursorRow(
   const label = empireName(countries, empire.country);
   return {
     key: `precursor.${empire.country}`,
-    group: GROUP_LABELS.country,
+    group: t(GROUP_LABELS.country),
     icon: "country",
     name: () => searchRowName(label, empire.held, names),
-    subline: SEARCH_ROW_SUBLINE,
+    subline: t(SEARCH_ROW_SUBLINE),
     activate: () => useEmpirePrecursorStore.getState().openBlock(empire.country, label),
   };
 }
@@ -185,7 +196,7 @@ function buildRows(
   if (text === "") {
     return recent
       .filter((hit) => hit.system_id === null || look.systems.has(hit.system_id))
-      .map((hit) => hitRow(hit, "Recent", look));
+      .map((hit) => hitRow(hit, t("browser.search.recent"), look));
   }
   if (hits.text !== text) return [];
   return [
@@ -193,7 +204,7 @@ function buildRows(
     ...hits.items
       .filter((hit) => kind === null || hit.kind === kind)
       .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
-      .map((hit) => hitRow(hit, GROUP_LABELS[hit.kind], look)),
+      .map((hit) => hitRow(hit, t(GROUP_LABELS[hit.kind]), look)),
   ];
 }
 
@@ -229,12 +240,13 @@ function SearchGlyph() {
 }
 
 /** What the field can find, in the words of each document kind. */
-const PLACEHOLDER: Record<DocumentKind, string> = {
-  save: "Search systems, empires, planets, fleets…",
-  scenario: "Search systems and nebulae…",
+const PLACEHOLDER: Record<DocumentKind, MessageKey> = {
+  save: "browser.search.placeholder_save",
+  scenario: "browser.search.placeholder_scenario",
 };
 
 function SearchPanel() {
+  const t = useT();
   const kind = useFileSessionStore((s) => s.kind);
   const recent = useEditorStore((s) => s.recentHits);
   const ringed = useEditorStore((s) => s.searchRings.length);
@@ -297,6 +309,7 @@ function SearchPanel() {
     searching && precursors !== null
       ? precursors.empires.map((empire) => precursorRow(empire, countries, precursorNames(regions)))
       : [];
+  useNamed(sublineKeys([...hits.items, ...recent]));
   const rows = buildRows(parsed, hits, recent, { systems, names }, first);
   const failure = failed !== null && failed.text === text ? failed.message : null;
 
@@ -328,19 +341,19 @@ function SearchPanel() {
   };
 
   const wide = open || query !== "";
-  const placeholder = kind === null ? "Search…" : PLACEHOLDER[kind];
+  const placeholder = t(kind === null ? "browser.search.placeholder" : PLACEHOLDER[kind]);
   const hints =
     text === ""
       ? [
-          paletteHint("go", pinAt ? "run" : "go"),
-          ...(pins.length > 0 ? [paletteHint("unpin", "unpin")] : []),
-          paletteHint("close", "close"),
+          paletteHint("go", pinAt ? "browser.search.hint_run" : "browser.search.hint_go"),
+          ...(pins.length > 0 ? [paletteHint("unpin", "browser.search.hint_unpin")] : []),
+          paletteHint("close", "browser.search.hint_close"),
         ]
       : [
-          paletteHint("go", "go"),
-          paletteHint("select", "select"),
-          paletteHint("pin", pinned ? "unpin" : "pin"),
-          paletteHint("close", "close"),
+          paletteHint("go", "browser.search.hint_go"),
+          paletteHint("select", "browser.search.hint_select"),
+          paletteHint("pin", pinned ? "browser.search.hint_unpin" : "browser.search.hint_pin"),
+          paletteHint("close", "browser.search.hint_close"),
         ];
   const classes = ["search"];
   if (wide) classes.push("wide");
@@ -360,8 +373,8 @@ function SearchPanel() {
         type="search"
         className="palette-field"
         placeholder={wide ? placeholder : ""}
-        aria-label="Search"
-        title={wide ? "Tab filters by kind" : "Search (F)"}
+        aria-label={t("browser.search.label")}
+        title={wide ? t("browser.search.tab_hint") : t("browser.search.titled", { key: "F" })}
         value={query}
         autoComplete="off"
         role="combobox"
@@ -409,8 +422,8 @@ function SearchPanel() {
           <button
             type="button"
             className="search-clear"
-            aria-label="Clear the search"
-            title="Clear the search"
+            aria-label={t("browser.search.clear")}
+            title={t("browser.search.clear")}
             tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -426,7 +439,7 @@ function SearchPanel() {
         <div className="palette" id="search-palette" ref={fitToWindow}>
           {failure !== null && (
             <div className="palette-error warn" role="alert">
-              Search failed · {failure}
+              {t("browser.search.failed", { message: failure })}
             </div>
           )}
           <ul className="palette-rows" role="listbox" aria-label={prefixLabel(parsed)}>
@@ -439,7 +452,9 @@ function SearchPanel() {
                   <div className="palette-group">
                     <span>{row.group}</span>
                     {i === 0 && ringed > 0 && (
-                      <span className="palette-group-count">{ringed} ringed on the map</span>
+                      <span className="palette-group-count">
+                        {t("browser.search.ringed", { n: ringed })}
+                      </span>
                     )}
                   </div>
                 )}

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { showText } from "./i18n";
 import { ENGLISH_TAG } from "./i18n/catalogue";
-import { counted, formatWhen, listed, savedAgo, thousands, withArticle } from "./text";
+import { counted, formatWhen, listed, savedAgo, thousands } from "./text";
 
 const NOW = 1_800_000_000;
 
@@ -36,14 +36,6 @@ describe("savedAgo", () => {
     expect(savedAgo(NOW - 4 * 60 - 30, NOW)).toBe("4 minutes ago");
     expect(savedAgo(NOW - 3 * 3600, NOW)).toBe("3 hours ago");
     expect(savedAgo(NOW - 2 * 86400, NOW)).toBe("2 days ago");
-  });
-});
-
-describe("withArticle", () => {
-  it("picks a or an from the first letter", () => {
-    expect(withArticle("Habitat")).toBe("a Habitat");
-    expect(withArticle("Ocean world")).toBe("an Ocean world");
-    expect(withArticle("arid")).toBe("an arid");
   });
 });
 

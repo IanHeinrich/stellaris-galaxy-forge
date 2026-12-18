@@ -8,6 +8,7 @@ import {
   tiltAvailable,
 } from "../../lib/visual/tilt";
 import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
 import "./chrome.css";
@@ -37,6 +38,7 @@ const TRACK_MARKS = {
  * and its default angle marked.
  */
 export function TiltControl() {
+  const t = useT();
   const shown = useTiltShown();
   const tilt = useToolStore((s) => s.tilt);
   const setTilt = useToolStore((s) => s.setTilt);
@@ -44,15 +46,12 @@ export function TiltControl() {
   const settle = () => setTilt(settledTilt(useToolStore.getState().tilt));
   return (
     <div className="tilt-control">
-      <label
-        className="tilt-slider pop-surface"
-        title="Tilt the map to see how high each system sits. Double-click to lay it flat."
-      >
-        Tilt
+      <label className="tilt-slider pop-surface" title={t("chrome.tilt.hint")}>
+        {t("chrome.tilt.label")}
         <span className="tilt-track" style={TRACK_MARKS}>
           <span className="tilt-band" aria-hidden="true" />
-          <span className="tilt-game" title="Stellaris's default camera angle">
-            Stellaris
+          <span className="tilt-game" title={t("chrome.tilt.game_title")}>
+            {t("chrome.tilt.game_label")}
           </span>
           <input
             type="range"
@@ -64,7 +63,7 @@ export function TiltControl() {
             onPointerUp={settle}
             onKeyUp={settle}
             onDoubleClick={() => setTilt(0)}
-            aria-label="Tilt"
+            aria-label={t("chrome.tilt.label")}
           />
         </span>
         <span className="tilt-value">{tilt}°</span>

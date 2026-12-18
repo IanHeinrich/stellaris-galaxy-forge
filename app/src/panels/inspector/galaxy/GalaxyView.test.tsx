@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { t } from "../../../lib/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LGateModTouch } from "../../../generated/LGateModTouch";
 import type { LGateOutcome } from "../../../generated/LGateOutcome";
@@ -123,7 +124,7 @@ describe("the bypasses a scenario places", () => {
     const html = galaxy();
     expect(html).toContain(">Bypasses</span><span>3</span>");
     const line = html.indexOf(
-      `<div class="muted ins-hint ins-setup-note" title="${SCRIPTS_LINE_TITLE.replace("'", "&#x27;")}">Also from scripts: 3 wormhole pairs and 1 gateway placed at random on day one</div>`,
+      `<div class="muted ins-hint ins-setup-note" title="${t(SCRIPTS_LINE_TITLE).replace("'", "&#x27;")}">Also from scripts: 3 wormhole pairs and 1 gateway placed at random on day one</div>`,
     );
     expect(line).toBeGreaterThan(html.indexOf("Gateways default"));
     expect(line).toBeLessThan(html.indexOf("Hyperlane density"));
@@ -148,7 +149,7 @@ describe("the L-Gate outcome", () => {
     expect(html).toContain('aria-label="L-Gate"');
     expect(html).toContain(">Reveal</button>");
     expect(html).not.toContain("Gray Tempest");
-    expect(html).not.toContain(LGATE_TEMPEST_NOTE);
+    expect(html).not.toContain(t(LGATE_TEMPEST_NOTE));
 
     drawnButton("Reveal").onClick();
     html = drawnBy(galaxy);
@@ -168,7 +169,7 @@ describe("the L-Gate outcome", () => {
   it("applies the outcome picked and shows it once the edit comes back", async () => {
     await openLGate("gray_tempest");
     useLGateStore.getState().reveal();
-    expect(drawnBy(galaxy)).toContain(LGATE_TEMPEST_NOTE);
+    expect(drawnBy(galaxy)).toContain(t(LGATE_TEMPEST_NOTE));
 
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: [], lgate: { outcome: "l_drakes", opened: false } } }),
@@ -184,7 +185,7 @@ describe("the L-Gate outcome", () => {
 
     const html = galaxy();
     expect(html).toContain('aria-label="L-Gate outcome: L-Drakes"');
-    expect(html).not.toContain(LGATE_TEMPEST_NOTE);
+    expect(html).not.toContain(t(LGATE_TEMPEST_NOTE));
   });
 
   it("locks the choice once a gate has opened", async () => {
@@ -192,8 +193,8 @@ describe("the L-Gate outcome", () => {
     useLGateStore.getState().reveal();
 
     const html = drawnBy(galaxy);
-    expect(drawnField(PickerField, "L-Gate outcome").disabledReason).toBe(LGATE_OPENED_TITLE);
-    expect(html).not.toContain(LGATE_TEMPEST_NOTE);
+    expect(drawnField(PickerField, "L-Gate outcome").disabledReason).toBe(t(LGATE_OPENED_TITLE));
+    expect(html).not.toContain(t(LGATE_TEMPEST_NOTE));
   });
 
   it("warns under the picker when an enabled mod also touches the outcome, folding past three", async () => {
@@ -275,7 +276,7 @@ describe("what day one rolled and set up", () => {
 
   it("says the Kaleidoscope will appear only when the roll set its flag", async () => {
     await openWith(OPEN_RESULT, { galaxy: { kaleidoscope: true } });
-    expect(galaxy()).toContain(`>Kaleidoscope</span><span>${KALEIDOSCOPE_VALUE}</span>`);
+    expect(galaxy()).toContain(`>Kaleidoscope</span><span>${t(KALEIDOSCOPE_VALUE)}</span>`);
 
     await openWith(OPEN_RESULT);
     expect(galaxy()).not.toContain(">Kaleidoscope<");
@@ -300,6 +301,12 @@ describe("what day one rolled and set up", () => {
     }
     expect(html).not.toContain("Cosmic storm devastation");
     expect(html).not.toContain("<input");
+  });
+
+  it("names the crisis as the game's setup screen does", async () => {
+    await openWith(OPEN_RESULT, { galaxy: { settings: SETTINGS } });
+    useGameDataStore.setState({ names: new Map([["CRISIS_TYPE_ALL", "全部"]]) });
+    expect(galaxy()).toContain("全部 · 5×");
   });
 
   it("shows no setup on a scenario's page beyond its header grid", async () => {
@@ -330,43 +337,43 @@ describe("the Prepare section", () => {
 
   it("shows only on a scenario, with the preset's line and the rows open under Row by row", async () => {
     await open("save");
-    expect(galaxy()).not.toContain(PREPARE_TITLE);
+    expect(galaxy()).not.toContain(t(PREPARE_TITLE));
 
     await open("scenario");
     await until(() => expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(false));
     let html = drawnBy(galaxy);
     expect(html).toContain("Load game data to sort this scenario&#x27;s systems into rows.");
-    expect(html).toContain(PRESET_ANSWERS.faithful.replace("'", "&#x27;"));
+    expect(html).toContain(t(PRESET_ANSWERS.faithful).replace("'", "&#x27;"));
     const preset = html.slice(
       html.indexOf('class="prep-preset"'),
       html.indexOf('class="prep-option"'),
     );
     expect(preset).not.toContain("prep-tag");
-    expect(html).toContain(FAITHFUL_PLAIN);
+    expect(html).toContain(t(FAITHFUL_PLAIN));
     expect(html).toContain('<button type="button" class="prep-disclosure" aria-expanded="true">');
     for (const row of PREPARE_ROWS.filter((row) => row !== "sol")) {
-      expect(drawnField(PickerField, `${PREPARE_COPY.plain[row].label} choice`)).toBeDefined();
+      expect(drawnField(PickerField, `${t(PREPARE_COPY.plain[row].label)} choice`)).toBeDefined();
     }
     expect(html).not.toContain(">Sol<");
     expect(drawnCheckbox().checked).toBe(true);
     expect(drawnButton("Apply").disabled).toBe(true);
 
-    const items = drawnField(PickerField, `${enclaves.label} choice`).items;
+    const items = drawnField(PickerField, `${t(enclaves.label)} choice`).items;
     expect(items.map((item) => item.label)).toEqual([
       "Keep as is",
       "Normal systems",
       "Let the game roll",
     ]);
     expect(renderToStaticMarkup(<>{items[2].note}</>)).toBe(
-      `<div class="prep-choice-line"><span class="prep-tag game">The game</span> ${enclaves.answers.game_decides!.text as string}</div>`,
+      `<div class="prep-choice-line"><span class="prep-tag game">The game</span> ${lineText(enclaves.answers.game_decides!.text, null)}</div>`,
     );
-    drawnField(PickerField, `${enclaves.label} choice`).onPick("plain");
+    drawnField(PickerField, `${t(enclaves.label)} choice`).onPick("plain");
     expect(usePrepareStore.getState().choices.enclaves).toBe("plain");
 
     drawnButton("Row by row").onClick();
     html = drawnBy(galaxy);
     expect(html).toContain('class="prep-disclosure" aria-expanded="false"');
-    expect(() => drawnField(PickerField, `${enclaves.label} choice`)).toThrow();
+    expect(() => drawnField(PickerField, `${t(enclaves.label)} choice`)).toThrow();
     expect(html).toContain("Custom: Keep everything with 1 row changed.");
   });
 
@@ -398,7 +405,7 @@ describe("the Prepare section", () => {
     usePrepareStore.setState({ current: true });
     const html = drawnBy(galaxy);
     expect(html).toContain(
-      `<span class="prep-tag game">The game</span> ${enclaves.answers.game_decides!.text as string}</div>`,
+      `<span class="prep-tag game">The game</span> ${lineText(enclaves.answers.game_decides!.text, null)}</div>`,
     );
     expect(html).toContain("Changes 2 systems. One step to undo.");
     expect(html).not.toMatch(/left out/i);
@@ -408,7 +415,7 @@ describe("the Prepare section", () => {
 
     useInspectorStore.getState().closeSection(PREPARE_SECTION);
     const closed = galaxy();
-    expect(closed).toContain(`<span class="ins-sec-title">${PREPARE_TITLE}</span>`);
+    expect(closed).toContain(`<span class="ins-sec-title">${t(PREPARE_TITLE)}</span>`);
     expect(closed).toContain('<span class="ins-sec-aside" title="Custom · changes 2 systems">');
   });
 
@@ -424,7 +431,7 @@ describe("the Prepare section", () => {
     const html = galaxy();
     const card = html.slice(html.indexOf('id="prep-card"'));
     expect(html).toContain('id="prep-row-guardians"');
-    expect(card).toContain(PREPARE_COPY.plain.guardians.holds);
+    expect(card).toContain(t(PREPARE_COPY.plain.guardians.holds));
     expect(card).toContain("These 2 spawn where they are now.");
     expect(card).toContain('Keep as is<span class="muted"> · current</span>');
     expect(card).toContain("Normal systems");
@@ -437,7 +444,9 @@ describe("the Prepare section", () => {
     await open("scenario");
     usePrepareStore.setState({ preview: previewOf({ fallen_empires: [9] }), rowsOpen: true });
     drawnBy(galaxy);
-    expect(drawnField(PickerField, "Fallen empires choice").disabledReason).toBe(NO_FALLEN_EMPIRES);
+    expect(drawnField(PickerField, "Fallen empires choice").disabledReason).toBe(
+      t(NO_FALLEN_EMPIRES),
+    );
 
     usePrepareStore.setState({
       preview: previewOf({ fallen_empires: [9] }, { profile: "paint_a_galaxy" }),
@@ -472,21 +481,23 @@ describe("the Prepare section", () => {
       current: true,
     });
     const on = drawnBy(galaxy);
-    expect(on).toContain(`<span>${CLEAR_AROUND_LABEL}</span><span class="muted">3 systems</span>`);
+    expect(on).toContain(
+      `<span>${t(CLEAR_AROUND_LABEL)}</span><span class="muted">3 systems</span>`,
+    );
     expect(on).not.toContain("Turns the");
-    expect(on).not.toContain(NOT_KEPT_CLEAR.text as string);
+    expect(on).not.toContain(lineText(NOT_KEPT_CLEAR.text, null));
     expect(on).not.toContain('id="prep-card"');
 
     usePrepareStore.getState().hover("clear_around");
     const hovered = galaxy();
     const card = hovered.slice(hovered.indexOf('id="prep-card"'));
-    expect(card).toContain(CLEAR_AROUND_LABEL);
+    expect(card).toContain(t(CLEAR_AROUND_LABEL));
     expect(card).toContain('On<span class="muted"> · current</span>');
     expect(card).toContain(
       '<span class="prep-tag forge">Galaxy Forge</span> Turns the 3 systems within 2 jumps',
     );
     expect(card).toContain(
-      `<span class="prep-tag game">The game</span> ${NOT_KEPT_CLEAR.text as string}`,
+      `<span class="prep-tag game">The game</span> ${lineText(NOT_KEPT_CLEAR.text, null)}`,
     );
     expect(ringedSystems(usePrepareStore.getState())).toEqual([3, 5, 6]);
 
@@ -495,18 +506,18 @@ describe("the Prepare section", () => {
     const off = galaxy();
     expect(off).not.toContain('<span class="muted">3 systems</span>');
     expect(off).toContain('Off<span class="muted"> · current</span>');
-    expect(off.split(NOT_KEPT_CLEAR.text as string).length - 1).toBe(1);
+    expect(off.split(lineText(NOT_KEPT_CLEAR.text, null)).length - 1).toBe(1);
     usePrepareStore.getState().hover(null);
     usePrepareStore.getState().setClearAroundSeats(true);
   });
 
   it("offers Reroll while a row draws new seats or zones", async () => {
     await open("scenario");
-    expect(galaxy()).not.toContain(REROLL_HINT);
+    expect(galaxy()).not.toContain(t(REROLL_HINT));
     usePrepareStore.setState({
       choices: { ...usePrepareStore.getState().choices, empire_seats: "random_seats" },
     });
-    expect(drawnBy(galaxy)).toContain(REROLL_HINT);
+    expect(drawnBy(galaxy)).toContain(t(REROLL_HINT));
     const { seed } = usePrepareStore.getState().options;
     drawnButton("Reroll").onClick();
     expect(usePrepareStore.getState().options.seed).not.toBe(seed);
@@ -533,7 +544,7 @@ describe("the setup screen", () => {
     await open("scenario", true);
     const html = drawnBy(galaxy);
     expect(html).toContain('<div class="prep-setup">');
-    expect(html).toContain(`<div class="prep-setup-title">${PREPARE_TITLE} <button`);
+    expect(html).toContain(`<div class="prep-setup-title">${t(PREPARE_TITLE)} <button`);
     expect(html).not.toContain('class="ins-sec"');
     expect(html).not.toContain(">Components<");
     expect(html).toContain(">Apply</button>");
@@ -543,7 +554,7 @@ describe("the setup screen", () => {
     const page = galaxy();
     expect(page).not.toContain("prep-setup");
     expect(page).toContain(">Components<");
-    expect(page).toContain(`<span class="ins-sec-title">${PREPARE_TITLE}</span>`);
+    expect(page).toContain(`<span class="ins-sec-title">${t(PREPARE_TITLE)}</span>`);
     expect(useInspectorStore.getState().sections[PREPARE_SECTION]).toBe(true);
   });
 
@@ -566,10 +577,10 @@ describe("the setup screen", () => {
       await open("scenario", true);
       withPreview(0);
       const html = drawnBy(galaxy);
-      expect(html).toContain(`>${CLOSE_LABEL}</button>`);
+      expect(html).toContain(`>${t(CLOSE_LABEL)}</button>`);
       expect(html).not.toContain(">Apply</button>");
       expect(html).not.toContain(">Not now</button>");
-      const close = drawnButton(CLOSE_LABEL);
+      const close = drawnButton(t(CLOSE_LABEL));
       expect(close.disabled).toBe(false);
 
       close.onClick();
@@ -583,7 +594,7 @@ describe("the setup screen", () => {
       const html = drawnBy(galaxy);
       expect(html).toContain(">Apply</button>");
       expect(html).toContain(">Not now</button>");
-      expect(html).not.toContain(`>${CLOSE_LABEL}</button>`);
+      expect(html).not.toContain(`>${t(CLOSE_LABEL)}</button>`);
       expect(drawnButton("Apply").disabled).toBe(false);
     });
 
@@ -593,7 +604,7 @@ describe("the setup screen", () => {
       const html = drawnBy(galaxy);
       expect(html).toContain(">Apply</button>");
       expect(html).toContain(">Not now</button>");
-      expect(html).not.toContain(`>${CLOSE_LABEL}</button>`);
+      expect(html).not.toContain(`>${t(CLOSE_LABEL)}</button>`);
       expect(drawnButton("Apply").disabled).toBe(true);
     });
 
@@ -601,7 +612,7 @@ describe("the setup screen", () => {
       await open("scenario");
       withPreview(0);
       const html = drawnBy(galaxy);
-      expect(html).not.toContain(`>${CLOSE_LABEL}</button>`);
+      expect(html).not.toContain(`>${t(CLOSE_LABEL)}</button>`);
       expect(drawnButton("Apply").disabled).toBe(true);
     });
   });

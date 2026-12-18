@@ -5,6 +5,7 @@ import { nearestSystem, useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import {
   lastUsed,
   spawnWeightFor,
@@ -27,6 +28,7 @@ export function SpaceMenu({
   target: Extract<ContextTarget, { kind: "space" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const addSystemAt = useEditorStore((s) => s.addSystemAt);
   const addMarauderClanAt = useEditorStore((s) => s.addMarauderClanAt);
   const addNebulaAt = useEditorStore((s) => s.addNebulaAt);
@@ -47,7 +49,7 @@ export function SpaceMenu({
   if (!canCreate && !canNebulae && !canAdd) return null;
   const freeClan = canCreate ? nextFreeClan(systems) : null;
   return (
-    <MenuFrame {...frame} label="Empty space">
+    <MenuFrame {...frame} label={t("overlays.menu.empty_space")}>
       {canAdd && <AddSystemItems x={target.x} y={target.y} />}
       {canCreate &&
         newSystemRows(defaultKey, lastUsed()).map((row) => (
@@ -64,22 +66,22 @@ export function SpaceMenu({
         <MenuItem
           className="menu-item"
           disabled={!gameData}
-          title={gameData ? undefined : INITIALIZERS_NEED_GAME_DATA}
+          title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
           run={() => createSystemFrom(target.x, target.y)}
         >
-          New system from…
+          {t("overlays.menu.new_system_from")}
         </MenuItem>
       )}
       {canCreate && menu && (
         <MenuItem
           className="menu-item"
           disabled={!gameData}
-          title={gameData ? undefined : INITIALIZERS_NEED_GAME_DATA}
+          title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
           run={() =>
             openSpecial({ x: target.x, y: target.y }, { x: menu.x, y: menu.y }, menu.perUnit)
           }
         >
-          New special system…
+          {t("overlays.menu.new_special_system")}
         </MenuItem>
       )}
       {canNebulae && (
@@ -89,7 +91,7 @@ export function SpaceMenu({
             if (await addNebulaAt(target.x, target.y)) focusNebulaRadius();
           }}
         >
-          New nebula here
+          {t("overlays.menu.new_nebula")}
         </MenuItem>
       )}
       {zones && (
@@ -97,17 +99,19 @@ export function SpaceMenu({
           className="menu-item context-menu-separated"
           run={() => addFeZoneAt({ x: target.x, y: target.y })}
         >
-          Add fallen empire zone{anchorName !== undefined && `, anchored to ${anchorName}`}
+          {anchorName === undefined
+            ? t("overlays.menu.add_fe_zone")
+            : t("overlays.menu.add_fe_zone_anchored", { anchor: anchorName })}
         </MenuItem>
       )}
       {canCreate && (
         <MenuItem
           className="menu-item context-menu-separated"
           disabled={freeClan === null}
-          title={freeClan === null ? ALL_CLANS_PLACED : undefined}
+          title={freeClan === null ? t(ALL_CLANS_PLACED) : undefined}
           run={() => addMarauderClanAt({ x: target.x, y: target.y })}
         >
-          Add marauder clan here
+          {t("overlays.menu.add_marauder_clan")}
         </MenuItem>
       )}
     </MenuFrame>

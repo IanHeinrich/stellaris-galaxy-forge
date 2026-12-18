@@ -8,6 +8,7 @@ import {
   type ModifierChip,
   type ModifierPickRow,
 } from "../../../lib/details/modifierPicker";
+import { t } from "../../../lib/i18n";
 import { chipLabel, type PickerTarget } from "../../../lib/details/picker";
 import type { SystemModifierTarget } from "../../../lib/details/systemModifiers";
 import { terraformCandidateTitle } from "../../../lib/details/terraform";
@@ -18,24 +19,37 @@ import { ModifierDuration } from "./ModifierDuration";
 import type { PickerItem } from "./PickerMenu";
 import { ModifierArt } from "./ModifierArt";
 import type { PickerKind, PickerWords } from "./PlanetPicker";
+import { useTextMemo } from "../../../store/languageStore";
 
 /** What a row's Add button says and its hover, for one planet or for several. */
 function addButtonText(row: ModifierPickRow): { text: string; title: string } {
   if (row.lacking === null) {
     return row.held
-      ? { text: "Has it", title: "This planet already has it" }
-      : { text: "Add", title: `Add ${row.label}` };
+      ? {
+          text: t("entity.modifier_picker.has_it"),
+          title: t("entity.modifier_picker.planet_has_it"),
+        }
+      : { text: t("entity.picker.add"), title: t("entity.picker.add_named", { name: row.label }) };
   }
   return row.held
-    ? { text: "All have it", title: "Every selected planet already has it" }
-    : { text: `Add to ${row.lacking}`, title: `Add ${row.label} to the planets without it` };
+    ? {
+        text: t("entity.modifier_picker.all_have_it"),
+        title: t("entity.modifier_picker.all_selected_have_it"),
+      }
+    : {
+        text: t("entity.modifier_picker.add_to_count", { count: row.lacking }),
+        title: t("entity.modifier_picker.add_to_lacking", { name: row.label }),
+      };
 }
 
 /** What a system's row's Add button says and its hover. */
 function systemAddButtonText(row: SystemModifierPickRow): { text: string; title: string } {
   return row.held
-    ? { text: "Has it", title: `${row.system} already has it` }
-    : { text: "Add", title: `Add ${row.label}` };
+    ? {
+        text: t("entity.modifier_picker.has_it"),
+        title: t("entity.modifier_picker.system_has_it", { system: row.system }),
+      }
+    : { text: t("entity.picker.add"), title: t("entity.picker.add_named", { name: row.label }) };
 }
 
 /** A modifier's row: its icon in its frame, and one Add button, spent once `row` is held. */
@@ -52,7 +66,7 @@ function modifierItem(row: ModifierPickRow, button: { text: string; title: strin
     buttons: [
       {
         text: button.text,
-        label: `Add ${row.label}`,
+        label: t("entity.picker.add_named", { name: row.label }),
         title: button.title,
         disabled: row.held,
       },
@@ -71,7 +85,7 @@ function useModifierRows(
     target.planetClass === null
       ? null
       : (planetClasses.get(target.planetClass)?.terraform_candidate ?? null);
-  return useMemo(
+  return useTextMemo(
     () =>
       choices === null
         ? null
@@ -88,16 +102,16 @@ function useModifierRows(
 
 /** What a planet's modifier picker says; a system's changes only what is a planet's. */
 const MODIFIER_WORDS: PickerWords = {
-  name: "Add modifiers",
-  searchName: "Search modifiers",
-  placeholder: "Search name or effect",
-  chipsName: "Modifier categories",
-  reading: "Reading the modifiers…",
-  noneMatch: "No modifier matches",
+  name: "entity.modifier_picker.name",
+  searchName: "entity.modifier_picker.search_name",
+  placeholder: "entity.modifier_picker.placeholder",
+  chipsName: "entity.modifier_picker.chips_name",
+  reading: "entity.modifier_picker.reading",
+  noneMatch: "entity.modifier_picker.none_match",
   opener: {
-    label: "+ Add modifier…",
-    title: "Add a modifier, for good or for some days. A planet feature adds as a feature.",
-    needsGameData: "Adding a modifier needs the game data",
+    label: "entity.modifier_picker.opener_label",
+    title: "entity.modifier_picker.opener_title",
+    needsGameData: "entity.modifier_picker.opener_needs_game_data",
   },
 };
 
@@ -157,8 +171,8 @@ export const SYSTEM_MODIFIER_PICKER: PickerKind<
   store: useSystemModifierPickerStore,
   words: {
     ...MODIFIER_WORDS,
-    name: "Add system modifiers",
-    opener: { ...MODIFIER_WORDS.opener, title: "Add a modifier to the system for good" },
+    name: "entity.modifier_picker.system_name",
+    opener: { ...MODIFIER_WORDS.opener, title: "entity.modifier_picker.system_opener_title" },
   },
   chips: systemModifierChips,
   idPrefix: (target) => `smp-row-${target.key}`,

@@ -1,12 +1,14 @@
 import { isPaintTarget } from "../../lib/documentKinds";
 import { PAINT_NOTICE_WHY } from "../../lib/paintCopy";
 import { useFileSessionStore, usePaintLayer } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import "./chrome.css";
 import { PaintModStatus } from "./PaintModStatus";
 
 /** One row under the top bar for a scenario outside the mod, until the user says it is not for them. */
 export function PaintNotice() {
+  const t = useT();
   const ready = useFileSessionStore((s) => s.status === "ready");
   const target = useFileSessionStore((s) => isPaintTarget(s.kind));
   const saveIntoPaintMod = useFileSessionStore((s) => s.saveIntoPaintMod);
@@ -18,14 +20,14 @@ export function PaintNotice() {
 
   return (
     <div className="paint-notice" role="status">
-      <span>{PAINT_NOTICE_WHY}</span>
+      <span>{t(PAINT_NOTICE_WHY)}</span>
       <PaintModStatus />
       <span className="spacer" />
       <button type="button" disabled={dir === null} onClick={() => void saveIntoPaintMod()}>
-        Save into the Paint a Galaxy mod…
+        {t("chrome.file.save_into_paint_mod")}
       </button>
       <button type="button" className="link" onClick={dismissNotice}>
-        Not for me
+        {t("chrome.paint_notice.not_for_me")}
       </button>
     </div>
   );

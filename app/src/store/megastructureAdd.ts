@@ -10,6 +10,7 @@ import type { RingStage } from "../generated/RingStage";
 import type { RingWorldClearing } from "../generated/RingWorldClearing";
 import { megastructureName } from "../lib/details/labels";
 import { hostMoonsOf, hostMoonsSent } from "../lib/hostMoonsAdd";
+import { t } from "../lib/i18n";
 import { leftOutNotice, MEGASTRUCTURES_NEED_GAME_DATA, NOT_PLACED } from "../lib/megastructureCopy";
 import {
   fitsByKind,
@@ -149,7 +150,7 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
 
   open(system, spot) {
     if (useGameDataStore.getState().status !== "ready") {
-      useFileSessionStore.getState().setError(MEGASTRUCTURES_NEED_GAME_DATA);
+      useFileSessionStore.getState().setError(t(MEGASTRUCTURES_NEED_GAME_DATA));
       return false;
     }
     set({
@@ -247,7 +248,7 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
     }
     const at = fits === null ? null : placeOf(fits, kind);
     if (at === null) {
-      useFileSessionStore.getState().setError(NOT_PLACED);
+      useFileSessionStore.getState().setError(t(NOT_PLACED));
       return false;
     }
     const moons = hostMoonsSent(hostMoonsOf(fits, kind), keepMoonsOf, kind);

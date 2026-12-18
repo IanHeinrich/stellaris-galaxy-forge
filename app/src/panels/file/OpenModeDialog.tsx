@@ -1,11 +1,9 @@
 import { fileName } from "../../lib/paths";
 import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { PaintChoice } from "./PaintChoice";
 import "./open.css";
-
-const AS_SCENARIO =
-  "Take its galaxy into a new static galaxy scenario. The save is left untouched.";
 
 /**
  * The question a save asks before it opens: edited as itself or taken into a scenario, with the
@@ -22,11 +20,16 @@ function OpenAsDialog({
   onScenario: () => void;
   onCancel: () => void;
 }) {
-  const heading = onSave ? `Open ${fileName(path)}` : `Open ${fileName(path)} as a scenario`;
+  const t = useT();
+  const name = fileName(path);
+  const heading = onSave
+    ? t("file.open_mode.heading", { name })
+    : t("file.open_mode.heading_scenario", { name });
+  const asScenario = t("file.open_mode.as_scenario_note");
   return (
     <Dialog
       className="dialog"
-      label={onSave ? "Open as" : "Open as scenario"}
+      label={t(onSave ? "file.open_mode.label" : "file.open_mode.label_scenario")}
       onClose={onCancel}
       onDismiss={onCancel}
     >
@@ -43,11 +46,11 @@ function OpenAsDialog({
         actions={
           <>
             <button type="button" onClick={onCancel}>
-              Cancel
+              {t("file.open_mode.cancel")}
             </button>
             {!onSave && (
               <button type="submit" className="primary">
-                Continue
+                {t("file.open_mode.continue")}
               </button>
             )}
           </>
@@ -56,15 +59,13 @@ function OpenAsDialog({
         {onSave ? (
           <>
             <button type="button" className="mode-choice" onClick={onSave}>
-              <span className="mode-name">Edit as save</span>
-              <span className="muted">
-                Edit the galaxy in the save itself, with its empires, fleets and planets.
-              </span>
+              <span className="mode-name">{t("file.open_mode.edit_save")}</span>
+              <span className="muted">{t("file.open_mode.edit_save_note")}</span>
             </button>
-            <div className="mode-group" aria-label="Edit as scenario">
+            <div className="mode-group" aria-label={t("file.open_mode.edit_scenario")}>
               <button type="button" className="mode-choice" onClick={onScenario}>
-                <span className="mode-name">Edit as scenario</span>
-                <span className="muted">{AS_SCENARIO}</span>
+                <span className="mode-name">{t("file.open_mode.edit_scenario")}</span>
+                <span className="muted">{asScenario}</span>
               </button>
               <div className="mode-option">
                 <PaintChoice />
@@ -73,7 +74,7 @@ function OpenAsDialog({
           </>
         ) : (
           <>
-            <p className="muted">{AS_SCENARIO}</p>
+            <p className="muted">{asScenario}</p>
             <PaintChoice />
           </>
         )}

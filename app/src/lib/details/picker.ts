@@ -8,22 +8,31 @@ import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
+import { t, wordingText, type MessageKey, type Wording } from "../i18n";
 import { EDGE_PX, type Rect } from "../menuAim";
 
 /** The chips every picker starts with: every row, and the rows usual for the planet. */
 export type CommonChip = "All" | "Usual";
 
-/** A chip and what it says. */
-export interface ChipItem<C extends string> {
+/** A chip and what it says: a message, or a name the game or the save gives. */
+export type ChipItem<C extends string> = Wording & {
   chip: C;
-  label: string;
   /** The drop-down it is a choice in, in place of a chip of its own. */
   menu?: ChipMenu<C>;
+};
+
+/** A chip whose label is the message `label`. */
+export function messageChip<C extends string>(
+  chip: C,
+  label: MessageKey,
+  menu?: ChipMenu<C>,
+): ChipItem<C> {
+  return menu === undefined ? { chip, label } : { chip, label, menu };
 }
 
 /** A drop-down on the chip line holding a run of choices: what it is called, and its first choice. */
 export interface ChipMenu<C extends string> {
-  label: string;
+  label: MessageKey;
   /** The choice that leaves the rows unnarrowed by the drop-down. */
   any: ChipItem<C>;
 }
@@ -48,8 +57,8 @@ export function chipLine<C extends string>(chips: readonly ChipItem<C>[]): ChipP
 }
 
 export const COMMON_CHIPS: readonly ChipItem<CommonChip>[] = [
-  { chip: "All", label: "All" },
-  { chip: "Usual", label: "Usual here" },
+  messageChip("All", "details.picker.chip_all"),
+  messageChip("Usual", "details.picker.chip_usual"),
 ];
 
 /** What the shared filtering reads of a row. */
@@ -67,12 +76,13 @@ export interface PickerSection<R> {
   rows: R[];
 }
 
-export const USUAL_TITLE = "Usual for this planet";
-export const EVERYTHING_ELSE = "Everything else";
+export const USUAL_TITLE: MessageKey = "details.picker.usual_title";
+export const EVERYTHING_ELSE: MessageKey = "details.picker.everything_else";
 
 /** A chip's label, or the chip itself where `chips` has none for it. */
 export function chipLabel<C extends string>(chips: readonly ChipItem<C>[], chip: C): string {
-  return chips.find((each) => each.chip === chip)?.label ?? chip;
+  const found = chips.find((each) => each.chip === chip);
+  return found === undefined ? chip : wordingText(found);
 }
 
 /** How many effects a row names before it counts the rest. */
@@ -83,7 +93,7 @@ export function effectSummary(effects: readonly string[]): { shown: string; more
   const rest = effects.length - ROW_EFFECTS;
   return {
     shown: effects.slice(0, ROW_EFFECTS).join(", "),
-    more: rest > 0 ? `+${rest} more` : null,
+    more: rest > 0 ? t("details.picker.more_effects", { n: String(rest) }) : null,
   };
 }
 
@@ -138,7 +148,8 @@ export function byLabel<R extends PickRow>(rows: R[]): R[] {
 /**
  * The rows `chip` and `query` leave, as the list shows them: under All, the usual ones first, then
  * everything else, titled `restAlone` when none is usual; under any other chip, one list.
- * `inChip` says whether a row stays under a chip of the picker's own.
+ * `inChip` says whether a row stays under a chip of the picker's own. `restAlone` is that title's
+ * text, in the language shown.
  */
 export function pickerSections<R extends PickRow, C extends string>(
   rows: readonly R[],
@@ -152,9 +163,9 @@ export function pickerSections<R extends PickRow, C extends string>(
   if (chip === "All") {
     const usual = matching.filter((row) => row.usual);
     return [
-      { title: USUAL_TITLE, rows: usual },
+      { title: t(USUAL_TITLE), rows: usual },
       {
-        title: usual.length > 0 ? EVERYTHING_ELSE : restAlone,
+        title: usual.length > 0 ? t(EVERYTHING_ELSE) : restAlone,
         rows: matching.filter((row) => !row.usual),
       },
     ].filter((section) => section.rows.length > 0);

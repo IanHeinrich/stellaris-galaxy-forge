@@ -3,8 +3,16 @@ import type { Op } from "../../generated/Op";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
-import { counted, needsGameData } from "../text";
-import { eachStarKeys, isStarBody, joinStarNames, starCount, starGroup } from "./starBody";
+import { counted } from "../text";
+import { msg, t, type MessageKey } from "../i18n";
+import {
+  eachStarKeys,
+  isStarBody,
+  joinStarNames,
+  isOrdinaryStarBody,
+  starCount,
+  starGroup,
+} from "./starBody";
 
 type Body = Pick<PlanetSummary, "id" | "class">;
 
@@ -14,9 +22,9 @@ export interface StarClassRow {
   group: string;
 }
 
-export const INTERNAL = "Internal";
+export const INTERNAL: MessageKey = "details.star.group_internal";
 
-export const STARS_NEED_GAME_DATA = needsGameData("change the star class and type");
+export const STARS_NEED_GAME_DATA: MessageKey = "details.star.needs_game_data";
 
 /** Every key some class points to as its `crisis_star_class`: the crisis variant of that class. */
 export function crisisVariantKeys(starClasses: Iterable<StarClassView>): Set<string> {
@@ -62,29 +70,32 @@ export function currentStarBodies<P extends Body>(
  * crisis variant does not read as a duplicate of its normal class.
  */
 function starClassGroup(view: StarClassView, crisisVariants: ReadonlySet<string>): string {
-  if (isInternalStarClass(view)) return INTERNAL;
-  if (crisisVariants.has(view.key)) return "Crisis variants";
-  if (view.spawn_odds === 0) return "Special";
+  if (isInternalStarClass(view)) return t(INTERNAL);
+  if (crisisVariants.has(view.key)) return t(GROUP_CRISIS);
+  if (view.spawn_odds === 0) return t(GROUP_SPECIAL);
   const count = starCount(view);
-  if (count === 0) return NO_STAR;
-  if (count === 2) return "Binaries";
-  if (count === 3) return "Trinaries";
-  if (count !== 1) return `${count} stars`;
+  if (count === 0) return t(NO_STAR);
+  if (count === 2) return t("details.star.group_binaries");
+  if (count === 3) return t("details.star.group_trinaries");
+  if (count !== 1) return t("details.star.group_count", { n: count });
   return starGroup(view.planet_keys[0]);
 }
 
-const NO_STAR = "No star";
+const NO_STAR: MessageKey = "details.star.group_no_star";
+const GROUP_CRISIS: MessageKey = "details.star.group_crisis";
+const GROUP_SPECIAL: MessageKey = "details.star.group_special";
 
 /**
- * Where a group ranks, after the star-count groups: no star, special, crisis variants, then
- * internal.
+ * Where `view`'s group ranks, as `starClassGroup` groups it: by star count, exotic after ordinary
+ * single stars, then no star, special, crisis variants and internal.
  */
-function groupRank(row: StarClassRow): number {
-  if (row.group === INTERNAL) return 3000;
-  if (row.group === "Crisis variants") return 2000;
-  if (row.group === "Special") return 1000;
-  if (row.group === NO_STAR) return 999;
-  return starCount(row.view) * 2 + (row.group === "Exotic" ? 1 : 0);
+function groupRank(view: StarClassView, crisisVariants: ReadonlySet<string>): number {
+  if (isInternalStarClass(view)) return 3000;
+  if (crisisVariants.has(view.key)) return 2000;
+  if (view.spawn_odds === 0) return 1000;
+  const count = starCount(view);
+  if (count === 0) return 999;
+  return count * 2 + (count === 1 && !isOrdinaryStarBody(view.planet_keys[0]) ? 1 : 0);
 }
 
 /** A multiple star named by its bodies, since every binary is called "Binary Stars"; else `name`. */
@@ -134,13 +145,14 @@ export function starClassRows(
   label: (key: string) => string,
   crisisVariants: ReadonlySet<string>,
 ): StarClassRow[] {
+  const rank = (row: StarClassRow) => groupRank(row.view, crisisVariants);
   return choices
     .map((view): StarClassRow => ({
       view,
       label: starClassLabel(view, label(view.key), label),
       group: starClassGroup(view, crisisVariants),
     }))
-    .sort((a, b) => groupRank(a) - groupRank(b) || a.label.localeCompare(b.label));
+    .sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
 }
 
 /**
@@ -151,8 +163,9 @@ export function visibleStarClassRows(
   rows: readonly StarClassRow[],
   revealInternal: boolean,
 ): { rows: StarClassRow[]; internalCount: number } {
-  const internalCount = rows.filter((row) => row.group === INTERNAL).length;
-  const shown = revealInternal ? [...rows] : rows.filter((row) => row.group !== INTERNAL);
+  const internal = (row: StarClassRow) => isInternalStarClass(row.view);
+  const internalCount = rows.filter(internal).length;
+  const shown = revealInternal ? [...rows] : rows.filter((row) => !internal(row));
   return { rows: shown, internalCount };
 }
 
@@ -248,14 +261,16 @@ export function planStarClass(
 /** What a bulk star class edit left alone and why, or `null` when it left nothing. */
 export function skippedNote(skipped: StarClassSkips, label: string): string | null {
   const reasons: [number, string][] = [
-    [skipped.stars, "a different number of stars"],
-    [skipped.same, `already ${label}`],
-    [skipped.unread, "no details read"],
+    [skipped.stars, t("details.star.skip_stars")],
+    [skipped.same, t("details.star.skip_same", { label })],
+    [skipped.unread, t("details.star.skip_unread")],
   ];
   const given = reasons.filter(([n]) => n > 0);
   const total = given.reduce((sum, [n]) => sum + n, 0);
   if (total === 0) return null;
   const why =
-    given.length === 1 ? given[0][1] : given.map(([n, reason]) => `${reason} (${n})`).join(", ");
-  return `${counted(total, "system")} skipped: ${why}`;
+    given.length === 1
+      ? given[0][1]
+      : given.map(([n, reason]) => t("details.star.skip_reason", { reason, n })).join(", ");
+  return t("details.star.skipped", { systems: msg("counts.system", { n: total }), why });
 }

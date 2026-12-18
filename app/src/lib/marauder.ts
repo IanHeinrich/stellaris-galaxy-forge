@@ -7,6 +7,7 @@
 import type { MarauderRole } from "../generated/MarauderRole";
 import type { SystemNode } from "../generated/SystemNode";
 import type { Pt } from "./geometry/pt";
+import { t, type MessageKey } from "./i18n";
 
 /** How many clans the game's initializers name. */
 export const CLANS = 3;
@@ -26,23 +27,23 @@ export const BASE_DISTANCES: Readonly<Record<BaseSite, number>> = { 2: 20, 3: 25
 export const BASE_CLEARANCE = 8;
 
 /** Why no clan can be added: what the empty-space menu says over its disabled item. */
-export const ALL_CLANS_PLACED = "All three clans are placed";
+export const ALL_CLANS_PLACED: MessageKey = "edits.marauder.all_placed";
 
 /** Why three selected systems cannot be made a clan. */
-export const BASES_NEED_LANES = "Both outposts need a hyperlane to the home";
+export const BASES_NEED_LANES: MessageKey = "edits.marauder.bases_need_lanes";
 
 /** Why three selected systems have no home among them: none is linked to the other two. */
-export const HOME_NEEDS_LANES = "The home needs a hyperlane to both outposts";
+export const HOME_NEEDS_LANES: MessageKey = "edits.marauder.home_needs_lanes";
 
 /** What making a clan of three systems does to them. */
-export const MAKE_CLAN_HINT = "Replaces the three initializers, star class included";
+export const MAKE_CLAN_HINT: MessageKey = "edits.marauder.make_hint";
 
 /** What removing a clan does to its systems. */
-export const REMOVE_CLAN_HINT = "The three systems become random. Undo puts back what they were";
+export const REMOVE_CLAN_HINT: MessageKey = "edits.marauder.remove_hint";
 
 /** Why a clan cannot take a number: another home already carries it. */
 export function clanInUse(clan: number): string {
-  return `Clan ${clan} is in use`;
+  return t("edits.marauder.in_use", { clan });
 }
 
 /** The initializer that makes a system clan `clan`'s home. */
@@ -204,14 +205,18 @@ export function clanMenuItem(
   systems: ReadonlyMap<number, SystemNode>,
   freeClan: number | null,
 ): ClanMenuItem {
-  const disabled = (hint: string, label = "Add marauder clan") => ({ label, hint, clan: null });
-  if (selection.length <= 1) return disabled("Select two more systems to make a clan");
-  if (selection.length === 2) return disabled("Select one more system");
-  if (selection.length > 3) return disabled("Select exactly three systems");
+  const disabled = (hint: MessageKey, label = t("edits.marauder.add_clan")) => ({
+    label,
+    hint: t(hint),
+    clan: null,
+  });
+  if (selection.length <= 1) return disabled("edits.marauder.select_two_more");
+  if (selection.length === 2) return disabled("edits.marauder.select_one_more");
+  if (selection.length > 3) return disabled("edits.marauder.select_three");
   if (freeClan === null) return disabled(ALL_CLANS_PLACED);
-  const label = `Make these marauder clan ${freeClan}`;
+  const label = t("edits.marauder.make_these", { clan: freeClan });
   const home = middleOf(selection, systems);
   if (home === null) return disabled(HOME_NEEDS_LANES, label);
   const [second, third] = selection.filter((id) => id !== home);
-  return { label, hint: MAKE_CLAN_HINT, clan: { home, bases: [second, third] } };
+  return { label, hint: t(MAKE_CLAN_HINT), clan: { home, bases: [second, third] } };
 }

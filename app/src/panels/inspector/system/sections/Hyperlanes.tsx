@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import type { SystemDetail } from "../../../../generated/SystemDetail";
 import type { ScenarioBypass } from "../../../../generated/ScenarioBypass";
 import type { WormholeSummary } from "../../../../generated/WormholeSummary";
+import type { MessageKey } from "../../../../lib/i18n";
 import { bypassIconKey } from "../../../../lib/details/icons";
 import {
   bypassIcons,
   bypassName,
+  bypassPageTitle,
   scenarioBypassIcon,
   wormholePlateName,
 } from "../../../../lib/details/labels";
@@ -19,14 +21,14 @@ import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { useGalaxyVersion, useSystemName } from "../../../../store/browserRows";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
 import { useApplySymmetricOp } from "../../../useApplyOp";
 import { Chip, Icon, SourceChip } from "../../../parts";
 import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";
 
 /** Where a scenario's prevented pairs are made, since the inspector makes none. */
-export const PREVENT_HINT =
-  "Right-click a lane to prevent it, or select other systems and right-click this one.";
+export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
 
 /** A row naming another system: a lane the reader can jump to, or a pair the file forbids. */
 function LaneRow({
@@ -78,14 +80,15 @@ function LaneRow({
  * its inverse would have to add a lane to a system that does not exist, so the core refuses it.
  */
 function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) {
+  const t = useT();
   const applyOp = useApplySymmetricOp();
   if (missing) return <span />;
   return (
     <button
       type="button"
       className="ins-lane-cut"
-      aria-label={`Cut the lane to #${b}`}
-      title={`Cut the lane to #${b}`}
+      aria-label={t("system.lanes.cut", { id: String(b) })}
+      title={t("system.lanes.cut", { id: String(b) })}
       onClick={(e) => {
         e.stopPropagation();
         void applyOp({ type: "RemoveLane", a, b });
@@ -98,6 +101,7 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
 
 /** A pair the scenario forbids a generated lane between, and the way to allow it again. */
 function PreventedRow({ system, other }: { system: number; other: number }) {
+  const t = useT();
   const applyOp = useApplySymmetricOp();
   const name = useSystemName(other);
   return (
@@ -106,10 +110,10 @@ function PreventedRow({ system, other }: { system: number; other: number }) {
       <button
         type="button"
         className="link"
-        title={`Allow a lane between #${system} and #${other}`}
+        title={t("system.lanes.allow_title", { a: String(system), b: String(other) })}
         onClick={() => applyOp({ type: "AllowLane", a: system, b: other })}
       >
-        Allow
+        {t("system.lanes.allow")}
       </button>
     </LaneRow>
   );
@@ -120,15 +124,18 @@ function PreventedRow({ system, other }: { system: number; other: number }) {
  * more of them.
  */
 function Prevented({ system, prevented }: { system: number; prevented: readonly number[] }) {
+  const t = useT();
   return (
     <>
       {prevented.length > 0 && (
-        <div className="muted ins-spawn-head">Prevented · {prevented.length}</div>
+        <div className="muted ins-spawn-head">
+          {t("system.lanes.prevented", { n: prevented.length })}
+        </div>
       )}
       {prevented.map((other) => (
         <PreventedRow key={other} system={system} other={other} />
       ))}
-      <div className="muted ins-hint">{PREVENT_HINT}</div>
+      <div className="muted ins-hint">{t(PREVENT_HINT)}</div>
     </>
   );
 }
@@ -143,6 +150,7 @@ export function HyperlaneSection({
   limit?: number;
   startClosed?: boolean;
 }) {
+  const t = useT();
   const { system, neighbours } = detail;
   const jumpTo = useEditorStore((s) => s.jumpTo);
   const setLanePreview = useMapChromeStore((s) => s.setLanePreview);
@@ -159,12 +167,12 @@ export function HyperlaneSection({
   return (
     <Section
       id="system.hyperlanes"
-      title="Hyperlanes"
+      title={t("system.lanes.title")}
       count={neighbours.length}
       startClosed={startClosed}
     >
       {neighbours.length === 0 ? (
-        <Empty>Isolated: no hyperlanes.</Empty>
+        <Empty>{t("system.lanes.isolated")}</Empty>
       ) : (
         <>
           {shown.map((n, i) => {
@@ -173,14 +181,18 @@ export function HyperlaneSection({
               <LaneRow
                 key={`${n.id}-${i}`}
                 className="ins-lane"
-                title={`Jump to #${n.id}`}
+                title={t("system.lanes.jump", { id: String(n.id) })}
                 onOpen={() => void jumpTo(n.id)}
                 onPointerEnter={() => setLanePreview([[system.id, n.id]])}
                 onPointerLeave={() => setLanePreview(null)}
                 name={
                   <>
-                    {displayName(n.name_key)} {n.bridge && <Chip>bridge</Chip>}{" "}
-                    {wayline(n.id) && <Chip title="A leg of a wayline network">wayline</Chip>}
+                    {displayName(n.name_key)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
+                    {wayline(n.id) && (
+                      <Chip title={t("system.lanes.wayline_title")}>
+                        {t("system.lanes.wayline")}
+                      </Chip>
+                    )}
                   </>
                 }
               >
@@ -188,7 +200,7 @@ export function HyperlaneSection({
                 <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
                 <span className="num">
                   {mismatch && (
-                    <Chip warn title="Length differs from floor(distance)">
+                    <Chip warn title={t("system.lanes.length_differs")}>
                       !
                     </Chip>
                   )}
@@ -200,7 +212,7 @@ export function HyperlaneSection({
           {shown.length < neighbours.length && (
             <MoreButton
               count={neighbours.length - shown.length}
-              where="on the Lanes tab"
+              where={t("system.lanes.where_more")}
               onClick={() => setTab("lanes")}
             />
           )}
@@ -211,16 +223,13 @@ export function HyperlaneSection({
   );
 }
 
-/** Why an endpoint is marked assumed, shown on hover. */
-const ASSUMED_BYPASS_TITLE =
-  "Galaxy Forge can't check this endpoint's conditions, so it assumes the endpoint is there.";
-
 /** The system at the far end, named and jumped to. */
 function PartnerLink({ id }: { id: number }) {
+  const t = useT();
   const jumpTo = useEditorStore((s) => s.jumpTo);
   const name = useSystemName(id);
   return (
-    <DrillLink title={`Jump to #${id}`} onOpen={() => void jumpTo(id)}>
+    <DrillLink title={t("system.lanes.jump", { id: String(id) })} onOpen={() => void jumpTo(id)}>
       {name}
     </DrillLink>
   );
@@ -228,6 +237,7 @@ function PartnerLink({ id }: { id: number }) {
 
 /** One endpoint the game data places here: what it is, where it leads, and which reader found it. */
 function ScenarioBypassRow({ bypass }: { bypass: ScenarioBypass }) {
+  const t = useT();
   const kinds = useGameDataStore((s) => s.bypasses);
   const icon = scenarioBypassIcon(bypass.kind, kinds);
   return (
@@ -237,8 +247,8 @@ function ScenarioBypassRow({ bypass }: { bypass: ScenarioBypass }) {
       {bypass.partner !== null && <PartnerLink id={bypass.partner} />}
       <SourceChip source={bypassSource(bypass)} title={bypassSourceTitle(bypass)} />
       {bypass.assumed && (
-        <Chip warn title={ASSUMED_BYPASS_TITLE}>
-          assumed
+        <Chip warn title={t("system.bypasses.assumed_title")}>
+          {t("system.bypasses.assumed")}
         </Chip>
       )}
     </div>
@@ -249,17 +259,19 @@ const NO_WORMHOLES: readonly WormholeSummary[] = [];
 
 /** A save's natural wormhole or shroud tunnel here, opening its own page. */
 function WormholeRow({ system, hole }: { system: number; hole: WormholeSummary }) {
+  const t = useT();
   const open = useInspectorStore((s) => s.open);
   const kinds = useGameDataStore((s) => s.bypasses);
   const here = useSystemName(system);
   const key = bypassIconKey(hole.kind, kinds);
-  const label = hole.kind === "wormhole" ? "Natural wormhole" : bypassName(hole.kind);
+  const natural = hole.kind === "wormhole";
+  const label = natural ? t("system.bypasses.natural_wormhole") : bypassName(hole.kind);
   return (
     <div className="ins-line">
       <Icon className="gi" keys={key === null ? [] : [key]} glyph="◎" />
       <DrillLink
         requires="details"
-        title={`Open the ${label.toLowerCase()}'s page`}
+        title={natural ? t("system.bypasses.natural_wormhole_page") : bypassPageTitle(hole.kind)}
         onOpen={() => open(wormholeEntry(system, hole.id, wormholePlateName(here, hole.kind)))}
       >
         {label}
@@ -273,6 +285,7 @@ function WormholeRow({ system, hole }: { system: number; hole: WormholeSummary }
  * scripts that place them, each endpoint with what placed it, shown only where there are any.
  */
 export function BypassSection({ system }: { system: number }) {
+  const t = useT();
   const scripted = useCanEdit("scripts");
   const shown = useShownBypasses();
   const placed = useGameDataStore((s) => s.scenarioBypasses);
@@ -282,7 +295,7 @@ export function BypassSection({ system }: { system: number }) {
     const bypasses = bypassesOf(placed, system);
     if (bypasses.length === 0) return null;
     return (
-      <Section id="system.bypasses" title="Bypasses" count={bypasses.length}>
+      <Section id="system.bypasses" title={t("system.bypasses.title")} count={bypasses.length}>
         {bypasses.map((bypass, i) => (
           <ScenarioBypassRow key={`${bypass.system}-${i}`} bypass={bypass} />
         ))}
@@ -291,9 +304,13 @@ export function BypassSection({ system }: { system: number }) {
   }
   const icons = bypassIcons(shown, system, kinds, holes);
   return (
-    <Section id="system.bypasses" title="Bypasses" count={holes.length + icons.length}>
+    <Section
+      id="system.bypasses"
+      title={t("system.bypasses.title")}
+      count={holes.length + icons.length}
+    >
       {holes.length + icons.length === 0 ? (
-        <Empty>No bypasses touch this system.</Empty>
+        <Empty>{t("system.bypasses.none")}</Empty>
       ) : (
         <>
           {holes.map((hole) => (

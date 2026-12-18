@@ -10,6 +10,7 @@ import {
   SET_ALL,
   SIZE_LABEL,
 } from "../../lib/ringWorldAdd";
+import { useT } from "../../store/languageStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";
 
@@ -32,6 +33,7 @@ export function RingWorldPicks({
   ring: boolean;
   clearBlocked: string | null;
 }) {
+  const t = useT();
   const stages = useMegastructureAddStore((s) => s.ringStages);
   const clear = useMegastructureAddStore((s) => s.ringClear);
   const setRingStage = useMegastructureAddStore((s) => s.setRingStage);
@@ -46,7 +48,7 @@ export function RingWorldPicks({
     <div className="ring-world-picks">
       {sizes.length > 1 && (
         <RadioChoice
-          label={SIZE_LABEL}
+          label={t(SIZE_LABEL)}
           name="ring-size"
           options={sizes.map((option) => ({
             key: option.ring,
@@ -59,19 +61,19 @@ export function RingWorldPicks({
       {size.refused !== null ? (
         <div className="ring-world-picks-area ring-world-picks-refused">
           <p className="megastructure-add-refusal">{size.refused}</p>
-          {otherFits && <p className="muted">{OTHER_SIZE}</p>}
+          {otherFits && <p className="muted">{t(OTHER_SIZE)}</p>}
         </div>
       ) : (
         <div className="ring-world-picks-area">
           {ring && (
             <>
-              <table className="ring-world-quadrants" aria-label={QUADRANTS_LABEL}>
+              <table className="ring-world-quadrants" aria-label={t(QUADRANTS_LABEL)}>
                 <thead>
                   <tr>
-                    <th scope="col">{QUADRANTS_LABEL}</th>
+                    <th scope="col">{t(QUADRANTS_LABEL)}</th>
                     {columns.map(({ stage, label }) => (
                       <th key={stage} scope="col">
-                        {label}
+                        {t(label)}
                       </th>
                     ))}
                   </tr>
@@ -85,7 +87,10 @@ export function RingWorldPicks({
                           <input
                             type="radio"
                             name={`ring-quadrant-${quadrant}`}
-                            aria-label={`${quadrant} ${label}`}
+                            aria-label={t("overlays.ring_world.cell", {
+                              quadrant,
+                              stage: t(label),
+                            })}
                             checked={stages[i] === stage}
                             onChange={() => setRingStage(i, stage)}
                           />
@@ -96,26 +101,26 @@ export function RingWorldPicks({
                 </tbody>
               </table>
               <div className="ring-world-set-all">
-                <span className="muted">{SET_ALL}</span>
+                <span className="muted">{t(SET_ALL)}</span>
                 {columns.map(({ stage, label }) => (
                   <button key={stage} type="button" onClick={() => setRingStages(stage)}>
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
               <RadioChoice
-                label={PLANETS_LABEL}
+                label={t(PLANETS_LABEL)}
                 name="ring-planets"
                 options={[
                   {
                     key: "leave",
-                    label: LEAVE_PLANETS,
+                    label: t(LEAVE_PLANETS),
                     checked: !clearing,
                     onPick: () => setRingClear(false),
                   },
                   {
                     key: "clear",
-                    label: CLEAR_PLANETS,
+                    label: t(CLEAR_PLANETS),
                     checked: clearing,
                     disabled: clearBlocked !== null,
                     onPick: () => setRingClear(true),

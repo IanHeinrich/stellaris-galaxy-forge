@@ -8,6 +8,7 @@ import { useSystemNames } from "../../../store/browserRows";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { backToGalaxy } from "../../../store/commands";
 import { useEditorStore } from "../../../store/editorStore";
+import { useT } from "../../../store/languageStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { applyGeometry, useSystemGeometry } from "../../../store/systemGeometry";
 import { AddAmbientObjectItem } from "./AddAmbientObjectItem";
@@ -28,6 +29,7 @@ export function SceneSpaceMenu({
   target: Extract<ContextTarget, { kind: "systemSpace" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const [name] = useSystemNames([target.system]);
   const { editing, frame: geometry } = useSystemGeometry(target.system);
   const radius = Math.round(Math.hypot(target.x, target.y));
@@ -49,19 +51,21 @@ export function SceneSpaceMenu({
       <PasteItem system={target.system} at={placementAt(target.x, target.y)} />
       {planet && (
         <AddBodyItems
-          label={ADD_PLANET_LABEL}
+          label={t(ADD_PLANET_LABEL)}
           moon={false}
           add={(planetClass) =>
             addBodyAt(target.system, placementAt(target.x, target.y), null, planetClass)
           }
         />
       )}
-      {belt && <MenuItem run={addBelt}>Add belt here (r {radius})</MenuItem>}
+      {belt && (
+        <MenuItem run={addBelt}>{t("overlays.menu.add_belt", { radius: String(radius) })}</MenuItem>
+      )}
       {offers.addMegastructure && (
         <AddMegastructureItem
           system={target.system}
           spot={{ kind: "space", x: target.x, y: target.y }}
-          label={ADD_MEGASTRUCTURE_HERE_LABEL}
+          label={t(ADD_MEGASTRUCTURE_HERE_LABEL)}
         />
       )}
       {capabilities.ambient_objects && (
@@ -75,7 +79,7 @@ export function SceneSpaceMenu({
             : undefined
         }
       >
-        Back to galaxy
+        {t("overlays.menu.back_to_galaxy")}
       </MenuItem>
     </MenuFrame>
   );

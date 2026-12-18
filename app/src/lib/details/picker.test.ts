@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CLEARED_BY } from "./depositPicker";
+import { wordingText } from "../i18n";
 import {
   byLabel,
   chipLabel,
@@ -76,22 +78,20 @@ describe("a picker row's effects", () => {
   });
 
   it("puts a drop-down's choices in one place on the chip line, where its first was", () => {
-    const menu = { label: "Cleared by", any: { chip: "All", label: "Any technology" } };
-    const line = chipLine([
-      { chip: "All", label: "All" },
-      { chip: "tech:a", label: "A", menu },
-      { chip: "tech:b", label: "B", menu },
-      { chip: "NoTech", label: "No tech needed" },
+    const menu = CLEARED_BY;
+    const line = chipLine<string>([
+      { chip: "All", text: "All" },
+      { chip: "tech:a", text: "A", menu },
+      { chip: "tech:b", text: "B", menu },
+      { chip: "NoTech", text: "No tech needed" },
     ]);
-    expect(line.map((p) => ("menu" in p ? p.choices.map((c) => c.label) : p.chip.label))).toEqual([
-      "All",
-      ["A", "B"],
-      "No tech needed",
-    ]);
+    const text = (p: (typeof line)[number]) =>
+      "menu" in p ? p.choices.map(wordingText) : wordingText(p.chip);
+    expect(line.map(text)).toEqual(["All", ["A", "B"], "No tech needed"]);
   });
 
   it("calls a category by its chip's label, or by itself without one", () => {
-    const chips = [{ chip: "Feature", label: "Features" }];
+    const chips = [{ chip: "Feature", text: "Features" }];
     expect(chipLabel(chips, "Feature")).toBe("Features");
     expect(chipLabel<string>(chips, "Blockers")).toBe("Blockers");
   });

@@ -1,9 +1,9 @@
 import { Circle, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { Severity } from "../../generated/Severity";
+import { t, type MessageKey } from "../../lib/i18n";
 import { issueCopy } from "../../lib/issueCopy";
 import type { AppIssue } from "../../lib/issues";
-import { titleCase } from "../../lib/text";
 import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
@@ -30,6 +30,12 @@ function draw(g: Graphics, severity: Severity): void {
 }
 
 const SEVERITY_RANK: Record<Severity, number> = { info: 0, warning: 1, error: 2 };
+
+const SEVERITY_TITLE: Record<Severity, MessageKey> = {
+  info: "map.issues.severity.info",
+  warning: "map.issues.severity.warning",
+  error: "map.issues.severity.error",
+};
 
 /** The most severe issue naming each system; the first of equals stays. */
 export function worstIssueBySystem(issues: readonly AppIssue[]): Map<number, AppIssue> {
@@ -133,7 +139,7 @@ export class IssuesLayer implements MapLayer {
     this.tip.show({
       x: at.x,
       y: at.y,
-      title: titleCase([issue.severity]),
+      title: t(SEVERITY_TITLE[issue.severity]),
       lines: [copy.title, copy.why],
     });
   }

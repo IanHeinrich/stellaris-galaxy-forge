@@ -9,6 +9,7 @@ import {
   starbaseTileKey,
 } from "../../lib/details/icons";
 import { FALLBACK_HABITABLE, isColony } from "../../lib/details/labels";
+import { t, type MessageKey } from "../../lib/i18n";
 import { canonicalResource, resourceSprite } from "../../lib/resources";
 import { keyWords } from "../../lib/text";
 
@@ -147,12 +148,12 @@ export function fleetGlyph(icon: string | null): string {
   return "✶";
 }
 
-const SHIP_ROLES: Record<string, string> = {
-  constructor: "Construction ship",
-  science: "Science ship",
-  colonizer: "Colony ship",
-  transport: "Transport ship",
-};
+const SHIP_ROLES = new Map<string, MessageKey>([
+  ["constructor", "inspector.rows.role_constructor"],
+  ["science", "inspector.rows.role_science"],
+  ["colonizer", "inspector.rows.role_colonizer"],
+  ["transport", "inspector.rows.role_transport"],
+]);
 
 /** The save's own deposit keys with their counts, as the resource pills' title lists them. */
 export function depositTitle(deposits: readonly DepositCount[]): string | undefined {
@@ -163,12 +164,18 @@ export function depositTitle(deposits: readonly DepositCount[]): string | undefi
 /** What a utility fleet is: its first ship size, localised when the game data knows the key. */
 export function shipRole(f: FleetSummary, names: ReadonlyMap<string, string>): string {
   const key = f.ship_sizes[0]?.key;
-  if (!key) return "No ships";
-  return names.get(key) ?? SHIP_ROLES[key] ?? keyWords(key);
+  if (!key) return t("inspector.rows.no_ships");
+  const role = SHIP_ROLES.get(key);
+  return names.get(key) ?? (role === undefined ? keyWords(key) : t(role));
 }
 
 export function shipSizeChips(f: FleetSummary, names: ReadonlyMap<string, string>): string {
   return f.ship_sizes
-    .map(({ key, count }) => `${count} × ${names.get(key) ?? keyWords(key)}`)
+    .map(({ key, count }) =>
+      t("inspector.rows.ship_size_chip", {
+        count: String(count),
+        name: names.get(key) ?? keyWords(key),
+      }),
+    )
     .join(" · ");
 }

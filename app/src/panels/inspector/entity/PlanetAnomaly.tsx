@@ -1,9 +1,11 @@
 import type { HeldAnomaly, PickerTarget } from "../../../lib/details/picker";
 import type { StatedAnomalies } from "../../../generated/StatedAnomalies";
+import type { BodyNoun } from "../../../lib/details/nounMessages";
 import { bodyNoun, placedAnomaly } from "../../../lib/details/spawnFacts";
 import { templateName } from "../../../lib/names";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { useNamed } from "../../useNamed";
 import { Icon } from "../../parts";
@@ -16,20 +18,26 @@ import type { PlanetSectionProps } from "./planetSection";
 /** Who has found `anomaly`: "found by …", "not found yet", or `null` where its source keeps no finders. */
 function useFinders(anomaly: HeldAnomaly): string | null {
   const countries = useGalaxyStore((s) => s.countries);
+  const t = useT();
   if (anomaly.foundBy === null) return null;
   const finders = anomaly.foundBy.map((id) => {
     const country = countries.get(id);
-    return country === undefined ? `country #${id}` : templateName(country);
+    return country === undefined
+      ? t("entity.common.country_fallback", { id: String(id) })
+      : templateName(country);
   });
-  return finders.length === 0 ? "not found yet" : `found by ${finders.join(", ")}`;
+  return finders.length === 0
+    ? t("entity.anomaly.not_found")
+    : t("entity.anomaly.found_by", { names: finders.join(", ") });
 }
 
 /** The anomaly waiting on the planet, by the name the game gives its category, and who found it. */
 export function AnomalyRow({ anomaly }: { anomaly: HeldAnomaly }) {
   const named = useNamed([anomaly.category]);
   const found = useFinders(anomaly);
+  const t = useT();
   return (
-    <PropertyRow label="Anomaly">
+    <PropertyRow label={t("entity.anomaly.title")}>
       {named(anomaly.category)}
       {found !== null && (
         <span className="muted">
@@ -48,6 +56,7 @@ export function AnomalyRow({ anomaly }: { anomaly: HeldAnomaly }) {
 function AnomalyRowView({ anomaly, target }: { anomaly: HeldAnomaly; target: PickerTarget }) {
   const named = useNamed([anomaly.category]);
   const found = useFinders(anomaly);
+  const t = useT();
   const name = named(anomaly.category);
   const description = usePlanetDataStore(
     (s) => s.anomalies.get(anomaly.category)?.description ?? null,
@@ -63,8 +72,8 @@ function AnomalyRowView({ anomaly, target }: { anomaly: HeldAnomaly; target: Pic
           : [{ className: "pl-anomaly-desc" as const, text: description }]),
       ]}
       remove={{
-        title: "Remove this anomaly",
-        label: `Remove ${name}`,
+        title: t("entity.anomaly.remove"),
+        label: t("entity.common.remove_named", { name }),
         run: () => void target.edits.removeAnomaly(),
       }}
     />
@@ -72,7 +81,7 @@ function AnomalyRowView({ anomaly, target }: { anomaly: HeldAnomaly; target: Pic
 }
 
 /** An anomaly a scenario body's initializer places, by its category's name, with no remove button. */
-function PlacedAnomalyRow({ category, noun }: { category: string; noun: string }) {
+function PlacedAnomalyRow({ category, noun }: { category: string; noun: BodyNoun }) {
   const named = useNamed([category]);
   const description = usePlanetDataStore((s) => s.anomalies.get(category)?.description ?? null);
   return (
@@ -91,10 +100,11 @@ function PlacedAnomalyRow({ category, noun }: { category: string; noun: string }
 }
 
 /** What a scenario body's initializer says of its anomalies: the ones it places. */
-function StatedAnomalySection({ anomalies, noun }: { anomalies: StatedAnomalies; noun: string }) {
+function StatedAnomalySection({ anomalies, noun }: { anomalies: StatedAnomalies; noun: BodyNoun }) {
+  const t = useT();
   if (anomalies.categories.length === 0) return null;
   return (
-    <Section id="planet.anomaly" title="Anomaly">
+    <Section id="planet.anomaly" title={t("entity.anomaly.title")}>
       {anomalies.categories.map((category, i) => (
         <PlacedAnomalyRow key={`${category}-${i}`} category={category} noun={noun} />
       ))}
@@ -109,6 +119,7 @@ function StatedAnomalySection({ anomalies, noun }: { anomalies: StatedAnomalies;
 export function PlanetAnomaly({ read, offers }: PlanetSectionProps) {
   const spawn = read.summary.spawn;
   const planetClasses = useGameDataStore((s) => s.planetClasses);
+  const t = useT();
   if (spawn !== undefined && !offers.anomaly) {
     return (
       <StatedAnomalySection
@@ -120,7 +131,7 @@ export function PlanetAnomaly({ read, offers }: PlanetSectionProps) {
   if (!offers.anomaly) return null;
   const { anomaly } = read.rows;
   return (
-    <Section id="planet.anomaly" title="Anomaly">
+    <Section id="planet.anomaly" title={t("entity.anomaly.title")}>
       {anomaly === null ? (
         <PlanetPicker kind={ANOMALY_PICKER} target={read.target} />
       ) : (

@@ -12,6 +12,7 @@ import { orbitParent } from "../../../lib/details/orbitReach";
 import { NO_GEOMETRY } from "../../../lib/details/geometryAdapters";
 import { polarAbout, type BodyPlacement, type Point } from "../../../lib/details/orbits";
 import { useDetailsStore } from "../../../store/detailsStore";
+import { useT } from "../../../store/languageStore";
 import { useSystemGeometry, type SystemGeometry } from "../../../store/systemGeometry";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
@@ -20,7 +21,6 @@ import { RadiusAngleFields } from "../RadiusAngleFields";
 import { useGeometryEdit } from "../useGeometryEdit";
 import { useSystemBodyNamer } from "../../useBodyName";
 
-const READING = "Reading the system…";
 const THE_STAR = "star";
 const ORIGIN: Point = { x: 0, y: 0 };
 
@@ -79,6 +79,7 @@ function OrbitsField({
   geometry: SystemGeometry;
   send: (build: Build) => void;
 }) {
+  const t = useT();
   const named = useSystemBodyNamer(system);
   const nameOf = (id: number) => named(id) ?? `#${id}`;
   const { layout, editing, frame } = geometry;
@@ -89,7 +90,7 @@ function OrbitsField({
         (b) => b.id !== body.id && editing.bodies.get(b.id)?.host && (b.star || own?.asMoon),
       );
   const byKind = [...hosts.filter((b) => b.star), ...hosts.filter((b) => !b.star)];
-  const star: IconPickerItem = { key: THE_STAR, label: "The star" };
+  const star: IconPickerItem = { key: THE_STAR, label: t("entity.orbit.the_star") };
   const items = [star, ...byKind.map((b) => ({ key: String(b.id), label: nameOf(b.id) }))];
   // A moon whose planet is missing is drawn with no parent, but the details still name its planet.
   const parent =
@@ -102,10 +103,10 @@ function OrbitsField({
   };
   if (items.length === 1 && current === star) return null;
   return (
-    <EditRow label="Orbits">
+    <EditRow label={t("entity.orbit.orbits")}>
       <PickerField
-        label="Orbits"
-        title="Make it a planet of a star, or a moon of another planet"
+        label={t("entity.orbit.orbits")}
+        title={t("entity.orbit.orbits_hint")}
         current={current}
         items={items}
         onPick={pick}
@@ -123,10 +124,11 @@ export function OrbitBlock({ system, body }: { system: number; body: number }) {
   const geometry = useSystemGeometry(system);
   const failed = useDetailsStore((s) => s.failed.has(system));
   const nameOf = useSystemBodyNamer(system);
+  const t = useT();
   const { send, note } = useGeometryEdit(system);
   const { layout, editing, frame, adapter } = geometry;
   if (frame.details === null) {
-    return adapter === NO_GEOMETRY || failed ? null : <Empty>{READING}</Empty>;
+    return adapter === NO_GEOMETRY || failed ? null : <Empty>{t("entity.orbit.reading")}</Empty>;
   }
   const orbit = bodyOrbit(layout, body);
   const own = editing.bodies.get(body);
@@ -143,7 +145,7 @@ export function OrbitBlock({ system, body }: { system: number; body: number }) {
   const hostPlanet =
     measuredFrom !== null ? frame.details.planets.find((p) => p.id === measuredFrom) : undefined;
   return (
-    <EditBlock title="Orbit">
+    <EditBlock title={t("entity.orbit.title")}>
       {own.reparent && (
         <OrbitsField system={system} body={placed} geometry={geometry} send={send} />
       )}
@@ -151,15 +153,19 @@ export function OrbitBlock({ system, body }: { system: number; body: number }) {
         <RadiusAngleFields
           radius={orbit.radius}
           angle={orbit.angle}
-          radiusLabel="Orbit radius"
-          radiusTitle="How far it stands from what it orbits"
-          angleTitle="Where it stands on its orbit, in degrees"
+          radiusLabel={t("entity.orbit.radius")}
+          radiusTitle={t("entity.orbit.radius_hint")}
+          angleTitle={t("entity.orbit.angle_hint")}
           ranges={adapter.ranges}
           onCommit={commit}
         />
       )}
-      {own.detachOnly && <EditNote>{GEOMETRY_REASONS.noOrbit}</EditNote>}
-      {hostPlanet && <EditNote>Measured from {nameOf(hostPlanet.id)}</EditNote>}
+      {own.detachOnly && <EditNote>{t(GEOMETRY_REASONS.noOrbit)}</EditNote>}
+      {hostPlanet && (
+        <EditNote>
+          {t("entity.orbit.measured_from", { name: nameOf(hostPlanet.id) ?? "" })}
+        </EditNote>
+      )}
       {note()}
     </EditBlock>
   );

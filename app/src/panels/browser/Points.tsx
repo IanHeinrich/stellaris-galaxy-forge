@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import { pointGroups } from "../../lib/browserRows";
 import { kindLabel, kindTitle } from "../../lib/special";
@@ -7,6 +6,7 @@ import { toCss } from "../../lib/visual/color";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
 import { type PointGroup, type PointRow } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
+import { useT, useTextMemo } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
@@ -15,18 +15,19 @@ import { useCollapse, type Collapse } from "./collapse";
 import { Action, Eye, Group, Row } from "./rows";
 
 function PointLine({ row, kind }: { row: PointRow; kind: SpecialKind }) {
+  const t = useT();
   const setSelection = useEditorStore((s) => s.setSelection);
   const jumpTo = useEditorStore((s) => s.jumpTo);
   return (
     <Row
       name={row.label}
-      title={`Go to ${row.label} — ${kindTitle(kind)}`}
+      title={t("browser.points.go_to", { label: row.label, kind: kindTitle(kind) })}
       subline={row.subline}
       onName={() => void jumpTo(row.id)}
       actions={
         <Action
           glyph="⊙"
-          label={`Select ${row.label}`}
+          label={t("browser.points.select", { label: row.label })}
           onClick={() => void setSelection([row.id], "replace")}
         />
       }
@@ -35,6 +36,7 @@ function PointLine({ row, kind }: { row: PointRow; kind: SpecialKind }) {
 }
 
 function KindEye({ group }: { group: PointGroup }) {
+  const t = useT();
   const shown = useMapChromeStore((s) => kindVisible(s, group.kind));
   const toggleKind = useMapChromeStore((s) => s.toggleKind);
   const label = kindLabel(group.kind);
@@ -42,7 +44,7 @@ function KindEye({ group }: { group: PointGroup }) {
     <>
       <Eye
         on={shown}
-        label={shown ? `Hide ${label} on the map` : `Show ${label} on the map`}
+        label={t(shown ? "browser.points.hide" : "browser.points.show", { label })}
         onToggle={() => toggleKind(group.kind)}
       />
       <span
@@ -83,13 +85,9 @@ function PointSection({
   );
 }
 
-/** Why a scenario's points of interest are not statements of the file the user is editing. */
-export const POINTS_NOTE =
-  "Points of interest are read from the initializer scripts and the loaded game data, not from " +
-  "the scenario's own text.";
-
 /** Systems worth finding, grouped by kind, each group's eye driving its map layer. */
 export function Points() {
+  const t = useT();
   const scripted = useCanEdit("scripts");
   const systems = useGalaxyStore((s) => s.systems);
   const special = useGameDataStore((s) => s.special);
@@ -97,21 +95,19 @@ export function Points() {
   const names = useGameDataStore((s) => s.names);
   const collapse = useCollapse("points");
   const pending = useGameDataStore((s) => s.specialPending);
-  const groups = useMemo(
+  const groups = useTextMemo(
     () => pointGroups(special, withGameData, names, (id) => systemNameOf(systems, names, id)),
     [special, withGameData, names, systems],
   );
 
   if (groups.length === 0) {
     return (
-      <div className="muted">
-        {pending ? "Finding points of interest…" : "No points of interest in this save."}
-      </div>
+      <div className="muted">{t(pending ? "browser.points.finding" : "browser.points.none")}</div>
     );
   }
   return (
     <div className="browser">
-      {scripted && <div className="browser-note src">{POINTS_NOTE}</div>}
+      {scripted && <div className="browser-note src">{t("browser.points.note")}</div>}
       {groups.map((group) => (
         <PointSection key={group.key} group={group} collapse={collapse} />
       ))}

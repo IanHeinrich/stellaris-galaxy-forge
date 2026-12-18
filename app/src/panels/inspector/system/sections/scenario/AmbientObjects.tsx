@@ -10,33 +10,43 @@ import {
 import { keyWords } from "../../../../../lib/text";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { useT } from "../../../../../store/languageStore";
 import { ambientObjectEntry, useInspectorStore } from "../../../../../store/inspectorStore";
 import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
+import { richMessage } from "../../../../richMessage";
 import { DrillLink, DrillRow, Empty, Section } from "../../../parts";
 import { openBody } from "../../../entity/openBody";
 import { useSystemBodyNamer } from "../../../../useBodyName";
 
 /** The body an ambient object is created at, opening its page. */
 function AtBody({ system, body }: { system: number; body: number }) {
+  const t = useT();
   const name = useSystemBodyNamer(system)(body) ?? `#${body}`;
   return (
     <span className="l2">
-      at{" "}
-      <DrillLink title="Open the body's page" onOpen={() => openBody(system, body, name)}>
-        {name}
-      </DrillLink>
+      {richMessage("system.ambient.at", {
+        body: (
+          <DrillLink
+            title={t("system.ambient.open_body")}
+            onOpen={() => openBody(system, body, name)}
+          >
+            {name}
+          </DrillLink>
+        ),
+      })}
     </span>
   );
 }
 
 /** Where an ambient object stands, under its name; nothing for one at a point of its own. */
 function Where({ system, place }: { system: number; place: AmbientPlace }) {
+  const t = useT();
   switch (place.place) {
     case "body":
       return <AtBody system={system} body={place.body} />;
     case "random":
-      return <span className="l2">{AT_A_RANDOM_SPOT}</span>;
+      return <span className="l2">{t(AT_A_RANDOM_SPOT)}</span>;
     case "point":
       return null;
     default:
@@ -55,6 +65,7 @@ export function AmbientObjectSection({
   system: number;
   objects: readonly AmbientObject[];
 }) {
+  const t = useT();
   const editable = useFileSessionStore((s) => documentCapabilities(s).ambient_objects);
   const named = useNamed(
     objects.map((o) => o.kind),
@@ -63,8 +74,8 @@ export function AmbientObjectSection({
   const views = useGameDataStore((s) => s.ambientObjects);
   const open = useInspectorStore((s) => s.open);
   return (
-    <Section id="system.ambientObjects" title="Ambient objects" count={objects.length}>
-      {objects.length === 0 && <Empty>{NO_AMBIENT_OBJECTS}</Empty>}
+    <Section id="system.ambientObjects" title={t("system.ambient.title")} count={objects.length}>
+      {objects.length === 0 && <Empty>{t(NO_AMBIENT_OBJECTS)}</Empty>}
       {objects.map((object, i) => {
         const mark = originMark(object.origin, editable);
         const id = editableId(object.origin);

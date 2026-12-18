@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { AmbientObjectView } from "../generated/AmbientObjectView";
 import { AMBIENT_OBJECTS_NEED_GAME_DATA, ambientObjectsUnread } from "../lib/ambientObjectAdd";
+import { t } from "../lib/i18n";
 import { useGameDataStore } from "../store/gameDataStore";
 
 /**
@@ -19,7 +20,7 @@ export function useAmbientObjectViews(): {
   useEffect(() => {
     if (ready) void load();
   }, [ready, version, load]);
-  if (!ready) return { views: null, problem: AMBIENT_OBJECTS_NEED_GAME_DATA };
+  if (!ready) return { views: null, problem: t(AMBIENT_OBJECTS_NEED_GAME_DATA) };
   if (views === null && error !== null)
     return { views: null, problem: ambientObjectsUnread(error) };
   return { views, problem: null };

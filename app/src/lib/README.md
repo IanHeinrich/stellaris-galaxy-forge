@@ -11,6 +11,9 @@ concept or the screen it serves.
   the Shape tool, and the rules (`rules.ts`) systems placed or moved hold to.
 - `lib/shapes/`: the Shape tool's figures, their handles and fills, what a
   pending shape would place, and its words.
+- `lib/i18n/`: the app's text in the language shown, read with `t()` from
+  `locales/`, and the language table. A component reads it through `useT()`
+  from `store/languageStore`.
 - `lib/initializer/`: how the game's initializers group, search and read.
 - `lib/details/`: one system's and one body's detail, the system view's
   layout, and the pickers and edit adapters a body's page uses.

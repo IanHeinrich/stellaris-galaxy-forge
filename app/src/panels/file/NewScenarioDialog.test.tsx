@@ -13,6 +13,7 @@ import { useLayoutStore } from "../../store/layoutStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { PAINT_CHECK } from "../../lib/paintCopy";
 import { NewScenarioDialog, RouteCards, RouteFoot, RouteHelp } from "./NewScenarioDialog";
+import { t } from "../../lib/i18n";
 
 const BLANK = { name: "new_galaxy", radius: 400, coreRadius: 100, profile: "plain" as const };
 
@@ -91,7 +92,7 @@ describe("the blank canvas", () => {
   });
 
   it("offers the Paint a Galaxy choice", () => {
-    expect(renderToStaticMarkup(<NewScenarioDialog />)).toContain(PAINT_CHECK);
+    expect(renderToStaticMarkup(<NewScenarioDialog />)).toContain(t(PAINT_CHECK));
   });
 
   it("creates the scenario under the Paint a Galaxy profile once the box is checked", () => {
@@ -137,6 +138,6 @@ describe("a galaxy from the game", () => {
     const html = renderToStaticMarkup(<RouteHelp />);
     expect(html).toContain("save on day one");
     expect(html).toContain("Open that save here as a scenario.");
-    expect(html).toContain(PAINT_CHECK);
+    expect(html).toContain(t(PAINT_CHECK));
   });
 });
