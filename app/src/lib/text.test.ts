@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { listed, savedAgo, withArticle } from "./text";
+import { afterEach, describe, expect, it } from "vitest";
+import { showText } from "./i18n";
+import { ENGLISH_TAG } from "./i18n/catalogue";
+import { counted, formatWhen, listed, savedAgo, thousands, withArticle } from "./text";
+
+const NOW = 1_800_000_000;
+
+/** Noon today, in seconds, so a day before it is yesterday whatever the hour. */
+function noonToday(): number {
+  const noon = new Date();
+  noon.setHours(12, 0, 0, 0);
+  return noon.getTime() / 1000;
+}
 
 describe("listed", () => {
   it("joins with and, without a comma before the last", () => {
@@ -19,7 +30,6 @@ describe("listed", () => {
 });
 
 describe("savedAgo", () => {
-  const NOW = 1_800_000_000;
   it("says how long ago, in the largest whole unit", () => {
     expect(savedAgo(NOW - 20, NOW)).toBe("just now");
     expect(savedAgo(NOW - 60, NOW)).toBe("1 minute ago");
@@ -34,5 +44,23 @@ describe("withArticle", () => {
     expect(withArticle("Habitat")).toBe("a Habitat");
     expect(withArticle("Ocean world")).toBe("an Ocean world");
     expect(withArticle("arid")).toBe("an arid");
+  });
+});
+
+describe("in another language", () => {
+  afterEach(() => showText(ENGLISH_TAG, null));
+
+  it("counts, groups, lists and dates in the language shown", () => {
+    expect(thousands(1600)).toBe("1,600");
+    expect(counted(1, "planet")).toBe("1 planet");
+    expect(counted(0, "planet")).toBe("0 planets");
+    expect(savedAgo(NOW - 60, NOW)).toBe("1 minute ago");
+    expect(formatWhen(noonToday() - 86400)).toBe("yesterday");
+
+    showText("de", new Map());
+    expect(thousands(1600)).toBe("1.600");
+    expect(listed(["a", "b", "c"], "and")).toBe("a, b und c");
+    expect(savedAgo(NOW - 3 * 3600, NOW)).toBe("vor 3 Stunden");
+    expect(formatWhen(noonToday() - 86400)).toBe("gestern");
   });
 });

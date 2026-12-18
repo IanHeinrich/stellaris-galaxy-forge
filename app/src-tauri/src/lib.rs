@@ -111,6 +111,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::answer_editor_chooser,
             commands::open_url,
             commands::paint_mod,
+            commands::stellaris_language,
             commands::workshop_links,
             commands::get_system_scripts,
             commands::get_names,

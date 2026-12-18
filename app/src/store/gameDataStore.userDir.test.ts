@@ -46,7 +46,7 @@ describe("user folder", () => {
     await loadGameData();
     await data().chooseUserDir(MOVED);
     expect(mockedIpc.isUserDir).toHaveBeenCalledWith(MOVED);
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED, "english");
     expect(data().userDir).toBe(MOVED);
     expect(listeners.storage.get(KEY)).toBe(MOVED);
   });
@@ -55,12 +55,12 @@ describe("user folder", () => {
     mockedIpc.loadGameData.mockRejectedValue({ kind: "no_install", message: "nope" });
     await data().load();
     await data().chooseUserDir(MOVED);
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED, "english");
     expect(data().status).toBe("error");
     expect(listeners.storage.has(KEY)).toBe(false);
 
     await loadGameData();
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED, "english");
     expect(listeners.storage.get(KEY)).toBe(MOVED);
   });
 
@@ -85,7 +85,7 @@ describe("user folder", () => {
     mockedIpc.isUserDir.mockImplementation(async (path) => path === MOVED || path === windows);
     await data().chooseUserDir(`${MOVED}/mod`);
     expect(data().userDir).toBe(MOVED);
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, MOVED, "english");
 
     await data().chooseUserDir(`${windows}\\Mod\\`);
     expect(data().userDir).toBe(windows);
@@ -101,7 +101,7 @@ describe("user folder", () => {
     await data().forgetUserDir();
     expect(data().userDir).toBeUndefined();
     expect(listeners.storage.has(KEY)).toBe(false);
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, undefined);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, undefined, "english");
   });
 
   it("a folder chosen on the setup card is sent by the load Continue starts", async () => {
@@ -109,7 +109,7 @@ describe("user folder", () => {
     expect(mockedIpc.loadGameData).not.toHaveBeenCalled();
     expect(listeners.storage.has(KEY)).toBe(false);
     await data().continueSetup(true);
-    expect(mockedIpc.loadGameData).toHaveBeenCalledExactlyOnceWith(undefined, MOVED);
+    expect(mockedIpc.loadGameData).toHaveBeenCalledExactlyOnceWith(undefined, MOVED, "english");
     expect(listeners.storage.get(KEY)).toBe(MOVED);
   });
 
@@ -119,7 +119,9 @@ describe("user folder", () => {
     const reply = held<GameDataSummary>();
     mockedIpc.loadGameData.mockReturnValueOnce(reply.promise);
     const loading = data().load();
-    await until(() => expect(mockedIpc.loadGameData).toHaveBeenCalledWith(undefined, MOVED));
+    await until(() =>
+      expect(mockedIpc.loadGameData).toHaveBeenCalledWith(undefined, MOVED, "english"),
+    );
 
     await data().forgetUserDir();
     reply.settle(SUMMARY);
@@ -128,7 +130,7 @@ describe("user folder", () => {
     expect(listeners.storage.has(KEY)).toBe(false);
 
     await data().load();
-    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, undefined);
+    expect(mockedIpc.loadGameData).toHaveBeenLastCalledWith(undefined, undefined, "english");
   });
 
   it("a slow check of an earlier pick does not undo a later pick or forgetting the folder", async () => {

@@ -2,6 +2,7 @@ import { shortcutLabel } from "../../lib/keys";
 import { backToGalaxy, fitAll, fitSelected, rollAgain } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import {
@@ -27,17 +28,18 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
   const inSystem = useSceneSystem() !== null;
   const enterSystem = useSceneStore((s) => s.enterSystem);
   const rollable = useCanRollAgain();
+  const t = useT();
 
   return (
     <>
       <MenuItem
-        label="Fit all"
+        label={t("chrome.view.fit_all")}
         shortcut={shortcutLabel("fit")}
         dismiss={dismiss}
         onClick={fitAll}
       />
       <MenuItem
-        label="Fit selection"
+        label={t("chrome.view.fit_selection")}
         shortcut={shortcutLabel("fitSelection")}
         disabled={nothingSelected}
         dismiss={dismiss}
@@ -46,14 +48,14 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
       {inSystem ? (
         <>
           <MenuItem
-            label="Back to galaxy"
+            label={t("chrome.view.back_to_galaxy")}
             shortcut={shortcutLabel("clearSelection")}
             dismiss={dismiss}
             onClick={backToGalaxy}
           />
           {rollable && (
             <MenuItem
-              label="Roll again"
+              label={t("chrome.view.roll_again")}
               title={ROLL_AGAIN_TITLE}
               dismiss={dismiss}
               onClick={rollAgain}
@@ -63,7 +65,7 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
       ) : (
         enterable && (
           <MenuItem
-            label="Open system view"
+            label={t("chrome.view.open_system_view")}
             shortcut={shortcutLabel("toggleSystemView")}
             disabled={selection.length !== 1}
             dismiss={dismiss}
@@ -73,13 +75,13 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
       )}
       <div className="menu-rule" />
       <MenuItem
-        label={collapsed ? "Show dock" : "Hide dock"}
+        label={collapsed ? t("chrome.view.show_dock") : t("chrome.view.hide_dock")}
         shortcut={shortcutLabel("toggleDock")}
         dismiss={dismiss}
         onClick={toggleDock}
       />
       <div className="menu-rule" />
-      <MenuItem label="Reset layers to defaults" dismiss={dismiss} onClick={resetLayers} />
+      <MenuItem label={t("chrome.view.reset_layers")} dismiss={dismiss} onClick={resetLayers} />
     </>
   );
 }
@@ -87,8 +89,9 @@ export function ViewMenuItems({ dismiss }: { dismiss: () => void }) {
 /** Framing the map, the dock, and putting the layers back as they started. */
 export function ViewMenu() {
   const ready = useFileSessionStore((s) => s.status === "ready");
+  const t = useT();
   return (
-    <Menu label="View" disabled={!ready}>
+    <Menu label={t("chrome.menu.view")} disabled={!ready}>
       {(dismiss) => <ViewMenuItems dismiss={dismiss} />}
     </Menu>
   );

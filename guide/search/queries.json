@@ -423,5 +423,9 @@
   {"q": "orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
   {"q": "orbit ring disappeared after stellar ignition", "expect": "system/planet-pages#show-an-orbit-line"},
   {"q": "habitat has no orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
-  {"q": "remove orbit line", "expect": "system/planet-pages#show-an-orbit-line"}
+  {"q": "remove orbit line", "expect": "system/planet-pages#show-an-orbit-line"},
+  {"q": "language", "expect": "start/game-data#language"},
+  {"q": "chinese", "expect": "start/game-data"},
+  {"q": "translation", "expect": "start/game-data"},
+  {"q": "change language", "expect": "start/game-data#language"}
 ]

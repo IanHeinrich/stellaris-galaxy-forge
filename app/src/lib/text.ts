@@ -1,4 +1,5 @@
 import type { Progress } from "../generated/Progress";
+import { intlLocale, t } from "./i18n";
 
 /** `["gas", "giant"]` → `Gas Giant`; empty words are dropped and `special` overrides a word. */
 export function titleCase(words: readonly string[], special: Record<string, string> = {}): string {
@@ -24,9 +25,9 @@ export function typedNumber(text: string): number | null {
   return text.trim() !== "" && Number.isFinite(n) ? n : null;
 }
 
-/** `1600` → `1,600`: a count or a cost as the game writes it. */
+/** `1600` → `1,600`: a count or a cost as the game writes it, in the language shown. */
 export function thousands(n: number): string {
-  return n.toLocaleString("en-US");
+  return n.toLocaleString(intlLocale("en-US"));
 }
 
 /** `3, "system"` → `3 systems`; `1, "lane"` → `1 lane`; `plural` for a noun that takes no `s`. */
@@ -38,7 +39,8 @@ const LIST_TYPES = { and: "conjunction", or: "disjunction" } as const;
 
 /** `["a", "b", "c"], "and"` → `a, b and c`; `"or"` gives `a, b or c`; one item stands alone. */
 export function listed(items: readonly string[], joiner: "and" | "or"): string {
-  return new Intl.ListFormat("en-GB", { style: "long", type: LIST_TYPES[joiner] }).format(items);
+  const locale = intlLocale("en-GB");
+  return new Intl.ListFormat(locale, { style: "long", type: LIST_TYPES[joiner] }).format(items);
 }
 
 /** `add a system` → `Load game data to add a system.`: why a control is off until the install is read. */
@@ -59,19 +61,22 @@ export function formatWhen(seconds: number): string {
   const midnight = new Date();
   midnight.setHours(0, 0, 0, 0);
   const startOfToday = midnight.getTime() / 1000;
+  const locale = intlLocale(undefined);
   if (seconds >= startOfToday) {
-    return when.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    return when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   }
-  if (seconds >= startOfToday - DAY) return "yesterday";
+  if (seconds >= startOfToday - DAY) {
+    return new Intl.RelativeTimeFormat(intlLocale("en"), { numeric: "auto" }).format(-1, "day");
+  }
   const sameYear = when.getFullYear() === midnight.getFullYear();
-  return when.toLocaleDateString(undefined, {
+  return when.toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: sameYear ? undefined : "numeric",
   });
 }
 
-const AGO_UNITS: [seconds: number, noun: string][] = [
+const AGO_UNITS: [seconds: number, unit: Intl.RelativeTimeFormatUnit][] = [
   [DAY, "day"],
   [3600, "hour"],
   [60, "minute"],
@@ -80,10 +85,11 @@ const AGO_UNITS: [seconds: number, noun: string][] = [
 /** "just now", "4 minutes ago", "3 hours ago", "2 days ago": how long before `now` it was. */
 export function savedAgo(seconds: number, now: number): string {
   const elapsed = Math.max(0, now - seconds);
-  for (const [unit, noun] of AGO_UNITS) {
-    if (elapsed >= unit) return `${counted(Math.floor(elapsed / unit), noun)} ago`;
+  const ago = new Intl.RelativeTimeFormat(intlLocale("en"), { numeric: "always" });
+  for (const [length, unit] of AGO_UNITS) {
+    if (elapsed >= length) return ago.format(-Math.floor(elapsed / length), unit);
   }
-  return "just now";
+  return t("common.time.just_now");
 }
 
 export function formatSize(bytes: number): string {

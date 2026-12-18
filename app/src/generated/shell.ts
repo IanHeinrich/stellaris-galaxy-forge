@@ -17,3 +17,6 @@ export const RELEASES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-for
 
 /** The user guide's front page, which the Help menu opens and the guide's pages are opened under. */
 export const GUIDE_URL = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
+
+/** The folder of one language's app text on GitHub, where a player can correct a translation; a language tag follows it. */
+export const LOCALES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/locales/";

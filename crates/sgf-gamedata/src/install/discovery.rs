@@ -81,6 +81,66 @@ pub fn user_dir(
     resolve_user_dir(chosen, install.or(found.as_deref())).dir
 }
 
+/// The language the game is set to: the folder name behind `l_russian` in the user folder
+/// ([`user_dir`] picks it from `chosen` and `install`, never from loaded game data), read
+/// from `pdx_settings.txt`, else `settings.txt`. `None` when neither names one starting with
+/// `l_`; the name is not checked against a list.
+pub fn stellaris_language(chosen: Option<&Path>, install: Option<&Path>) -> Option<String> {
+    let dir = user_dir(None, chosen, install)?.path;
+    let read = |file: &str| {
+        let text = fs::read_to_string(dir.join(file)).ok()?;
+        Some(text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())
+    };
+    read("pdx_settings.txt")
+        .and_then(|text| pdx_settings_language(&text))
+        .or_else(|| read("settings.txt").and_then(|text| settings_language(&text)))
+}
+
+/// `value` of the `"language"` block inside `"System"`, where 4.x keeps the setting; the
+/// game indents what it nests, and a `language` elsewhere is not the setting. Which of the
+/// two files the in-game language menu writes is not known.
+fn pdx_settings_language(settings: &str) -> Option<String> {
+    let mut path: Vec<&str> = Vec::new();
+    let mut pending = None;
+    for line in settings.lines().map(str::trim) {
+        match line {
+            "{" => path.extend(pending.take()),
+            "}" => {
+                path.pop();
+            }
+            _ => {
+                let (key, value) = line.split_once('=')?;
+                let key = key.trim().trim_matches('"');
+                match value.trim() {
+                    "" => pending = Some(key),
+                    "{" => path.push(key),
+                    value if key == "value" && path == ["System", "language"] => {
+                        return language_name(value);
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    None
+}
+
+/// The top-level `language` value of a `settings.txt`. A nested key of the same name is
+/// not the setting, and the game's own files indent what they nest.
+fn settings_language(settings: &str) -> Option<String> {
+    let value = settings.lines().find_map(|line| {
+        let (key, value) = line.split_once('=')?;
+        (key.trim_end() == "language").then_some(value)
+    })?;
+    language_name(value)
+}
+
+/// `russian` from `"l_russian"`, quoted or not.
+fn language_name(value: &str) -> Option<String> {
+    let name = value.trim().trim_matches('"').strip_prefix("l_")?;
+    (!name.is_empty()).then(|| name.to_owned())
+}
+
 /// Every Steam library root: the Steam installs themselves plus each `path`
 /// their `libraryfolders.vdf` lists, deduplicated, existing ones only.
 pub fn steam_libraries() -> Vec<PathBuf> {

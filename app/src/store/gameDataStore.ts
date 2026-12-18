@@ -30,6 +30,7 @@ import type { FlagParts } from "../generated/FlagParts";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../lib/details/discs";
+import type { LanguagePick } from "../lib/i18n/languages";
 import { aboveModFolder, USER_DIR_REFUSED } from "../lib/userDir";
 import { setMapNameFont } from "../lib/visual/mapFont";
 import { clearTextures } from "../lib/visual/textures";
@@ -39,6 +40,7 @@ import { useScriptsStore } from "./scriptsStore";
 import { documentActions, NO_DOCUMENT } from "./gameDataStore.document";
 import { countryNames, forgetNames, nameActions, nameKeys } from "./gameDataStore.names";
 import { PREF_KEYS } from "./prefKeys";
+import { useLanguageStore } from "./languageStore";
 import { keyedReads, latest } from "./reads";
 import { pathPref, prefField } from "./prefs";
 
@@ -118,6 +120,8 @@ export interface GameDataState {
   userDir: string | undefined;
   /** Why the last folder chosen as the user folder was refused; null when none was. */
   userDirRefusal: string | null;
+  /** The localisation folder the loaded game data's names were read from; null without game data. */
+  language: string | null;
   /** The backend's generation: one per load, unload and accepted rebuild. */
   version: number;
   /** Roots the auto-reload watcher holds; `0` when it is not running. */
@@ -144,6 +148,11 @@ export interface GameDataState {
   chooseUserDir(path: string): Promise<void>;
   /** Forgets the chosen user folder; game data that is loaded or failed is loaded again without it. */
   forgetUserDir(): Promise<void>;
+  /**
+   * Takes `pick` as the player's language, null to follow Stellaris; game data that is loaded in
+   * another language is loaded again in this one.
+   */
+  chooseLanguage(pick: LanguagePick | null): Promise<void>;
   /** Loads from `installPath`, the remembered one, or the discovered install. */
   load(installPath?: string): Promise<void>;
   /** Adopts game data the backend already holds, as after a page reload. */
@@ -213,6 +222,7 @@ const UNLOADED = {
   scenarioOwners: null as ScenarioOwners | null,
   scenarioOwnersPending: false,
   scenarioBypasses: null as ScenarioBypasses | null,
+  language: null as string | null,
   version: 0,
   watching: 0,
   autoReloadPaused: false,
@@ -302,6 +312,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
   userDirRefusal: null,
 
   async start() {
+    await readStellaris();
     const autoLoad = AUTO_LOAD.read();
     set({ autoLoad });
     await get().sync();
@@ -359,17 +370,25 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     await loadForUserDir();
   },
 
+  async chooseLanguage(pick) {
+    useLanguageStore.getState().choose(pick);
+    await loadForLanguage();
+  },
+
   async load(installPath) {
     if (get().status === "loading") return;
     abandonTail();
     set({ status: "loading", error: null, progress: null, userDirRefusal: null });
     let unlisten: (() => void) | null = null;
+    let asked: string | null = null;
     try {
       unlisten = await onProgress((progress) => {
         if (get().status === "loading") set({ progress });
       });
       const { userDir } = get();
-      const summary = await ipc.loadGameData(installPath ?? INSTALL_PATH.read(), userDir);
+      const install = installPath ?? INSTALL_PATH.read();
+      asked = await useLanguageStore.getState().readStellaris(install, userDir);
+      const summary = await ipc.loadGameData(install, userDir, asked);
       if (installPath !== undefined) get().setInstallPath(installPath);
       if (userDir !== undefined && get().userDir === userDir) USER_DIR.save(userDir);
       set({
@@ -377,6 +396,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
         summary,
         progress: null,
         ...freshData(),
+        language: summary.language,
         version: summary.generation,
         watching: summary.watch.watching,
         autoReloadPaused: summary.watch.paused,
@@ -393,6 +413,10 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     } finally {
       unlisten?.();
     }
+    // Compared with what was asked rather than what was loaded, so an answer naming the language
+    // otherwise can't load again and again.
+    const chosen = useLanguageStore.getState().language;
+    if (get().status === "ready" && asked !== null && asked !== chosen) await get().load();
   },
 
   async sync() {
@@ -405,6 +429,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
         status: "ready",
         summary,
         ...freshData(),
+        language: summary.language,
         version: summary.generation,
         watching: summary.watch.watching,
         autoReloadPaused: summary.watch.paused,
@@ -417,6 +442,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     } catch (e) {
       set({ ...unloaded(), status: "error", error: ipc.errorMessage(e) });
     }
+    await loadForLanguage();
   },
 
   async unload() {
@@ -679,8 +705,24 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
  */
 async function loadForUserDir(): Promise<void> {
   const { status, startup, load } = useGameDataStore.getState();
-  if (status === "ready" || status === "error") await load();
-  else if (status === "idle" && startup === "ready") rememberChosenUserDir();
+  if (status === "ready" || status === "error") return load();
+  void readStellaris().then(loadForLanguage);
+  if (status === "idle" && startup === "ready") rememberChosenUserDir();
+}
+
+/** Reads the language Stellaris is set to, for the install and user folder a load would use. */
+async function readStellaris(): Promise<void> {
+  const { userDir } = useGameDataStore.getState();
+  await useLanguageStore.getState().readStellaris(INSTALL_PATH.read(), userDir);
+}
+
+/**
+ * Loads game data again when it is loaded in a language other than the one chosen now, as after
+ * the player picks another, or picks one while a load is on its way.
+ */
+async function loadForLanguage(): Promise<void> {
+  const { status, language, load } = useGameDataStore.getState();
+  if (status === "ready" && language !== useLanguageStore.getState().language) await load();
 }
 
 /** `path` when it holds mods, a playset or saves, else the folder above it when `path` is its `mod` folder. */
