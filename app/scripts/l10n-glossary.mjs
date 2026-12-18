@@ -34,9 +34,14 @@ export function parseLocalisation(text) {
   return entries;
 }
 
-/** A game text without its colour and icon markup, or null when it holds more than words. */
+/**
+ * A game text without its colour and icon markup, in the plain one of its grammatical variants
+ * (`Солнце|||gen:Солнца`, `Тина&!fem`), or null when it holds more than words.
+ */
 export function cleanText(text) {
   const plain = text
+    .split("|||")[0]
+    .replace(/&![\w,]+/g, "")
     .replace(/§./g, "")
     .replace(/£[^£]*£/g, "")
     .replace(/\s+/g, " ")

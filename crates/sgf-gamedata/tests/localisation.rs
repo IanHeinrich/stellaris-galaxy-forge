@@ -486,3 +486,132 @@ fn reads_a_name_format_raw_with_its_references_kept() {
     );
     assert_ne!(gd.loc.get("STAR_NAME_1_OF_2").as_deref(), Some("$NAME$ A"));
 }
+
+/// Invented words in the shapes the game's Russian, French and German files use.
+fn inflected() -> (tempfile::TempDir, sgf_gamedata::GameData) {
+    common::hand_written(&[
+        ("common/scripted_variables/00_fx.txt", ""),
+        (
+            "localisation/english/fx_l_english.yml",
+            "l_english:
+ sun: \"Sonn|||gen:Sonna\"
+ sun_alias: \"$sun$\"
+ sun_line: \"Near $sun$, far\"
+ realm: \"Realma&!fem\"
+ order: \"Ordo&!masc|||gen:Orda&!masc\"
+ holy: \"Holyi $1$|||fem:Holya $1$|||gen,masc:Holyego $1$\"
+ of: \"$1$ of $2&gen$&!1\"
+ Kelt_adj: \"Keltsk|||corp:Kelt\"
+ adj_format: \"adj $1$|||masc:adji $1$|||fem:adja $1$\"
+ ORD: \"1:1re, def:$C$e|||masc: 1:1er, def:$C$e\"
+ ORD0: \"-1, n10+(1-2):N!, def:N.\"
+ fleet: \"$ORD$ Flotte\"
+ fleet_masc: \"$ORD&masc$ Trupp\"
+ wing: \"$ORD0$ Wing\"
+ plot: \"We found [From.GetName::a <1> plot|||vowel:an <1> plot] by [Root.GetLeaderName&gen].\"
+",
+        ),
+    ])
+}
+
+#[test]
+fn a_name_with_grammatical_variants_shows_its_plain_one() {
+    let (_dir, gd) = inflected();
+    let get = |key: &str| gd.loc.get(key).expect("a text");
+    assert_eq!(get("sun"), "Sonn");
+    assert_eq!(get("sun_alias"), "Sonn");
+    assert_eq!(get("sun_line"), "Near Sonn, far");
+    assert_eq!(get("realm"), "Realma");
+    assert_eq!(gd.loc.resolve_template(&plain("order")), "Ordo");
+}
+
+#[test]
+fn a_composed_name_takes_the_variants_its_parts_ask_for() {
+    let (_dir, gd) = inflected();
+    let name = |template: NameTemplate| gd.loc.resolve_template(&template);
+    let holy = |noun: &str| template("holy", vec![("1", plain(noun))]);
+    assert_eq!(name(holy("realm")), "Holya Realma");
+    assert_eq!(name(holy("order")), "Holyi Ordo");
+
+    let of = |a: NameTemplate, b: NameTemplate| template("of", vec![("1", a), ("2", b)]);
+    assert_eq!(
+        name(of(plain("realm"), plain("sun_alias"))),
+        "Realma of Sonna"
+    );
+    // The genitive reaches the order inside, and only the first part's gender comes out.
+    assert_eq!(
+        name(of(plain("realm"), holy("order"))),
+        "Realma of Holyego Orda"
+    );
+    assert_eq!(
+        name(template(
+            "holy",
+            vec![("1", of(plain("realm"), plain("order")))]
+        )),
+        "Holya Realma of Orda"
+    );
+}
+
+#[test]
+fn an_adjective_agrees_with_the_noun_it_qualifies() {
+    let (_dir, gd) = inflected();
+    let adjective = |noun: &str| {
+        gd.loc.resolve_template(&template(
+            "%ADJECTIVE%",
+            vec![("adjective", plain("Kelt")), ("1", plain(noun))],
+        ))
+    };
+    assert_eq!(adjective("realm"), "Keltska Realma");
+    assert_eq!(adjective("order"), "Keltski Ordo");
+    assert_eq!(adjective("sun"), "Keltsk Sonn");
+}
+
+#[test]
+fn an_ordinal_follows_the_languages_own_rules() {
+    let (_dir, gd) = inflected();
+    let nth = |fmt: &str, num: &str| {
+        gd.loc.resolve_template(&template(
+            "%SEQ%",
+            vec![("fmt", plain(fmt)), ("num", literal(num))],
+        ))
+    };
+    assert_eq!(nth("fleet", "1"), "1re Flotte");
+    assert_eq!(nth("fleet", "21"), "21e Flotte");
+    assert_eq!(nth("wing", "3"), "2! Wing");
+    assert_eq!(nth("wing", "4"), "3. Wing");
+}
+
+#[test]
+fn a_description_words_the_text_around_a_name_plainly() {
+    let (_dir, gd) = inflected();
+    assert_eq!(
+        gd.loc.description("plot").as_deref(),
+        Some("We found a plot by your scientist.")
+    );
+}
+
+#[test]
+fn a_description_in_another_language_marks_the_place_of_a_name() {
+    let (dir, _) = common::hand_written(&[
+        ("common/scripted_variables/00_fx.txt", ""),
+        ("localisation/english/fx_l_english.yml", "l_english:\n"),
+        (
+            "localisation/german/fx_l_german.yml",
+            "l_german:\n plot: \"Auf [From.GetPlanetMoon_X&dat] [From.Planet.GetName] fand [From.GetName::der <1>|||fem:die <1>] Ruinen.\"\n",
+        ),
+    ]);
+    let gd = sgf_gamedata::load(
+        &LoadOptions {
+            install: Some(dir.path().join("install")),
+            user_dir: Some(dir.path().join("user")),
+            language: "german".to_owned(),
+            mods: false,
+        },
+        sgf_gamedata::Meter::silent(),
+    )
+    .expect("loads");
+    assert_eq!(
+        gd.loc.description("plot").as_deref(),
+        Some("Auf … fand der … Ruinen.")
+    );
+}

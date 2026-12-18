@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use sgf_core::projections::galaxy::LocalisedNames;
 
+use super::grammar::base;
 use crate::install::layers::Layout;
 use crate::{Diagnostic, Meter};
 
@@ -108,8 +109,8 @@ impl Localisation {
             .join(" ")
     }
 
-    /// The display text: `$ref$` resolved, icon, colour and scope markup
-    /// removed, whitespace trimmed. Memoised, as the callers ask for the
+    /// The display text: `$ref$` resolved, the plain variant of a name that varies by
+    /// grammar, icon, colour and scope markup removed, whitespace trimmed. Memoised, as the callers ask for the
     /// same key once per system or per row.
     pub fn get(&self, key: &str) -> Option<String> {
         if let Some(done) = self
@@ -121,7 +122,9 @@ impl Localisation {
             return Some(done.clone());
         }
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        let text = strip_markup(&resolved, Scopes::Drop).trim().to_owned();
+        let text = strip_markup(&base(&resolved), Scopes::Drop)
+            .trim()
+            .to_owned();
         self.display
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -141,7 +144,9 @@ impl Localisation {
     /// planet", where a name drops it.
     pub fn description(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        let text = strip_markup(&resolved, Scopes::StandIn).trim().to_owned();
+        let text = strip_markup(&base(&resolved), self.stand_ins())
+            .trim()
+            .to_owned();
         (!text.is_empty()).then_some(text)
     }
 
@@ -149,13 +154,32 @@ impl Localisation {
     /// `£icon£` and `§X` … `§!` colour codes stay in the text for the caller to draw.
     pub fn rich(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        let text = markup(&resolved, Scopes::StandIn, true).trim().to_owned();
+        let text = markup(&base(&resolved), self.stand_ins(), true)
+            .trim()
+            .to_owned();
         (!text.is_empty()).then_some(text)
     }
 
-    /// `key`'s entry with references substituted and markup intact.
+    /// The stand-ins are English, so a text in another language marks the place instead.
+    fn stand_ins(&self) -> Scopes {
+        if self.fell_back || self.language == "english" {
+            Scopes::StandIn
+        } else {
+            Scopes::Ellipsis
+        }
+    }
+
+    /// `key`'s entry with references substituted and markup intact, in its plain variant.
     pub(crate) fn resolved(&self, key: &str) -> Option<String> {
-        self.resolve_key(key, &mut Vec::new())
+        let resolved = self.resolve_key(key, &mut Vec::new())?;
+        Some(base(&resolved).into_owned())
+    }
+
+    /// `key`'s entry as [`Self::get`] shows it, with every grammatical variant and tag kept for
+    /// [`choose`](super::grammar::choose).
+    pub(crate) fn entry(&self, key: &str) -> Option<String> {
+        let resolved = self.resolve_key(key, &mut Vec::new())?;
+        Some(strip_markup(&resolved, Scopes::Drop).trim().to_owned())
     }
 
     /// `key`'s entry with references substituted. A reference to a key on
@@ -201,8 +225,11 @@ impl Localisation {
             let blocked = chain.contains(&key) || chain.len() >= MAX_REF_DEPTH;
             match (blocked, is_key(key)) {
                 (false, true) => match self.resolve_key(key, chain) {
-                    Some(value) if !is_number_format(&value) => out.push_str(&value),
-                    _ => out.push_str(literal),
+                    Some(value) if is_number_format(&value) => out.push_str(literal),
+                    // An entry that is another under a new name keeps its variants.
+                    Some(value) if literal == text => out.push_str(&value),
+                    Some(value) => out.push_str(&base(&value)),
+                    None => out.push_str(literal),
                 },
                 (true, true) => {
                     complete = false;
@@ -279,6 +306,8 @@ pub(crate) enum Scopes {
     Drop,
     /// Put a stand-in for what it names, as running text wants.
     StandIn,
+    /// Put `…` where a stand-in would go.
+    Ellipsis,
 }
 
 /// Remove `£icon£` and `§X` … `§!` colour codes, keeping the text around and
@@ -317,12 +346,29 @@ fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
             '[' => {
                 let rest = &text[i + 1..];
                 match rest.find(']') {
+                    Some(end) if rest[..end].contains("::") => {
+                        if scopes != Scopes::Drop {
+                            out.push_str(&worded(&rest[..end], scopes));
+                        }
+                        skip_to(&mut chars, i + 1 + end + 1);
+                    }
                     Some(end) if end > 0 && !rest[..end].contains(char::is_whitespace) => {
                         let close = i + 1 + end + 1;
-                        let taken = (scopes == Scopes::StandIn)
-                            .then(|| stand_in(&rest[..end]))
-                            .flatten()
-                            .map_or(0, |word| push_stand_in(&mut out, word, &text[close..]));
+                        let taken = match (scopes, stand_in(&rest[..end])) {
+                            (Scopes::StandIn, Some(word)) => {
+                                push_stand_in(&mut out, word, &text[close..])
+                            }
+                            (Scopes::Ellipsis, Some(_)) => {
+                                // "[a moon] [its name]" is one place.
+                                if out.ends_with("… ") {
+                                    out.pop();
+                                } else {
+                                    out.push('…');
+                                }
+                                0
+                            }
+                            _ => 0,
+                        };
                         skip_to(&mut chars, close + taken);
                     }
                     _ => out.push(c),
@@ -332,6 +378,23 @@ fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
         }
     }
     out
+}
+
+/// The words of `[Scope.GetName::a <1> plot|||vowel:an <1> plot]` in their plain variant, with a
+/// stand-in for the name at `<1>`.
+fn worded(expression: &str, scopes: Scopes) -> String {
+    let (scope, words) = expression.split_once("::").unwrap_or((expression, ""));
+    let name = match (scopes, stand_in(scope)) {
+        (Scopes::Ellipsis, Some(_)) => "…",
+        // "it" stands for a name alone, not inside a phrase about it.
+        (_, Some(word)) if word != "it" => word,
+        _ => "",
+    };
+    base(words)
+        .replace("<1>", name)
+        .split("  ")
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// The scopes that say nothing of what they hold, so a name read through only
@@ -357,7 +420,7 @@ const BARE_SCOPES: [&str; 10] = [
 /// its own such as `[artisan.GetName]`, and what is not an expression, such as
 /// `['concept_pops']`.
 fn stand_in(expression: &str) -> Option<&'static str> {
-    let expression = expression.split('|').next()?;
+    let expression = expression.split(['|', '&']).next()?;
     let parts: Vec<String> = expression
         .split('.')
         .map(|part| {
@@ -383,7 +446,7 @@ fn stand_in(expression: &str) -> Option<&'static str> {
         "gethisher" | "getherhis" => return Some("their"),
         "getheshe" | "getshehe" => return Some("they"),
         "gethimher" | "getherhim" => return Some("them"),
-        "getplanetmoon" => return Some("planet"),
+        f if f.starts_with("getplanetmoon") => return Some("planet"),
         _ => {}
     }
     let names = ["name", "nameplural", "names"]
