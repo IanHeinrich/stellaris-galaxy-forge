@@ -116,6 +116,12 @@ YAML**.
   `§H…§!` is colour markup. Strip both before display.
 - Files in `localisation/replace/` win over every other file, whatever
   the load order.
+- A name can vary by grammar, as `localisation/99_README_GRAMMAR.txt`
+  explains. `Солнце|||gen:Солнца` has a variant for the genitive, which a
+  longer name asks for with `$1&gen$`. `Тина&!fem` carries a tag that the
+  name around it picks its own variant by. Every language has some, and
+  Russian has thousands. `loc/grammar.rs` picks the variants, and text
+  shown on its own takes the first.
 - Mods use the same layout. They have a subfolder per language, and can
   have `random_names/` subfolders too.
 - The game picks the files for a language by their first line, the

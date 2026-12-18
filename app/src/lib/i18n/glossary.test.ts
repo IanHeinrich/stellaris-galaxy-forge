@@ -34,6 +34,8 @@ describe("a game localisation file", () => {
 
   it("strips colour and icon markup, and refuses texts with references or placeholders", () => {
     expect(cleanText("£energy£ §YEnergy§! Credits")).toBe("Energy Credits");
+    expect(cleanText("Солнце|||gen:Солнца")).toBe("Солнце");
+    expect(cleanText("Тина&!fem")).toBe("Тина");
     expect(cleanText("$pc_g_star$")).toBeNull();
     expect(cleanText("[Root.GetName] Prime")).toBeNull();
     expect(cleanText("£energy£")).toBeNull();
