@@ -11,6 +11,7 @@ import { useLayoutStore } from "../../store/layoutStore";
 import { showOpenScreen, useOpenScreenStore } from "../../store/openScreenStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { usePrepareStore } from "../../store/prepareStore";
+import { useT } from "../../store/languageStore";
 import { useRecentsStore, type RecentDoc } from "../../store/recentsStore";
 import { formatWhen } from "../../lib/text";
 import "./chrome.css";
@@ -21,12 +22,13 @@ const RECENT = 4;
 /** The documents opened last, either kind, straight back to the file. */
 function RecentDocs({ onOpen }: { onOpen: (doc: RecentDoc) => void }) {
   const recents = useRecentsStore((s) => s.recents);
+  const t = useT();
   if (recents.length === 0) return null;
   const shown = [...recents].sort((a, b) => b.openedAt - a.openedAt).slice(0, RECENT);
 
   return (
     <>
-      <div className="menu-section">Open recent</div>
+      <div className="menu-section">{t("chrome.file.recent")}</div>
       {shown.map((doc) => (
         <button
           key={doc.path}
@@ -39,7 +41,10 @@ ${doc.subtitle}`}
         >
           <span className="menu-file">{recentTitle(doc)}</span>
           <span className="menu-detail muted">
-            {DOCUMENT_KINDS[doc.kind].label.toLowerCase()} · {formatWhen(doc.openedAt / 1000)}
+            {t("chrome.file.recent_detail", {
+              kind: DOCUMENT_KINDS[doc.kind].label.toLowerCase(),
+              when: formatWhen(doc.openedAt / 1000),
+            })}
           </span>
         </button>
       ))}
@@ -48,10 +53,9 @@ ${doc.subtitle}`}
   );
 }
 
-const SUBSCRIBE_FIRST = "Subscribe to the Paint a Galaxy mod on the Steam Workshop first";
-
 /** Every file action, for the open menu: `dismiss` closes it once a command is taken. */
 export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
+  const t = useT();
   const status = useFileSessionStore((s) => s.status);
   const dirty = useFileSessionStore((s) => s.dirty);
   const requestOpen = useFileSessionStore((s) => s.requestOpen);
@@ -79,44 +83,53 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
           void requestOpen(doc.path, { listings });
         }}
       />
-      <MenuItem label="New scenario…" dismiss={dismiss} onClick={showScenarioDialog} />
       <MenuItem
-        label="Open…"
+        label={t("chrome.file.new_scenario")}
+        dismiss={dismiss}
+        onClick={showScenarioDialog}
+      />
+      <MenuItem
+        label={t("chrome.file.open")}
         shortcut={shortcutLabel("open")}
         dismiss={dismiss}
         onClick={showOpenScreen}
       />
-      <MenuItem label="Reload from disk" disabled={!open} dismiss={dismiss} onClick={reload} />
+      <MenuItem
+        label={t("chrome.file.reload")}
+        disabled={!open}
+        dismiss={dismiss}
+        onClick={reload}
+      />
       <div className="menu-rule" />
       <MenuItem
-        label="Save"
+        label={t("chrome.file.save")}
         shortcut={shortcutLabel("save")}
         disabled={!open || !dirty}
         dismiss={dismiss}
         onClick={save}
       />
       <MenuItem
-        label="Save as…"
+        label={t("chrome.file.save_as")}
         shortcut={shortcutLabel("saveAs")}
         disabled={!open}
         dismiss={dismiss}
         onClick={saveAs}
       />
       <MenuItem
-        label="Save into the Paint a Galaxy mod…"
+        label={t("chrome.file.save_into_paint_mod")}
         disabled={!open || !paintTarget || paintDir === null || inPaintMod}
-        title={modMissing ? SUBSCRIBE_FIRST : undefined}
+        title={modMissing ? t("chrome.file.subscribe_first") : undefined}
         dismiss={dismiss}
         onClick={saveIntoPaintMod}
       />
       <MenuItem
-        label="Export as scenario…"
+        label={t("chrome.file.export_scenario")}
         disabled={!open || !capabilities.export}
         dismiss={dismiss}
         onClick={exportScenario}
       />
       <MenuItem
-        label="Open save as scenario…"
+        label={t("chrome.file.open_save_as_scenario")}
         dismiss={dismiss}
         onClick={() => pickAndOpen("scenario")}
       />
@@ -127,7 +140,7 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
         onClick={() => void revealPrepare()}
       />
       <MenuItem
-        label="Close"
+        label={t("chrome.file.close")}
         shortcut={shortcutLabel("close")}
         disabled={!open}
         dismiss={dismiss}
@@ -141,8 +154,9 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
 export function FileMenu() {
   const saving = useFileSessionStore((s) => s.saving);
   const startup = useGameDataStore((s) => s.startup);
+  const t = useT();
   return (
-    <Menu label="File" disabled={saving || startup === "setup"}>
+    <Menu label={t("chrome.menu.file")} disabled={saving || startup === "setup"}>
       {(dismiss) => <FileMenuItems dismiss={dismiss} />}
     </Menu>
   );

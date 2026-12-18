@@ -13,6 +13,7 @@ use sgf_gamedata::deposit_choices::DepositChoice;
 use sgf_gamedata::dig_site_choices::DigSiteChoice;
 use sgf_gamedata::flag_catalogue::view::{FlagGroupCount, FlagRow, FlagView};
 use sgf_gamedata::flag_catalogue::{FlagGroup, FlagLevel};
+use sgf_gamedata::install::discovery;
 use sgf_gamedata::megastructure_views::MegastructureView;
 use sgf_gamedata::modifier_choices::ModifierChoice;
 use sgf_gamedata::planet_models::PlanetModelChoice;
@@ -117,6 +118,25 @@ pub async fn paint_mod<R: Runtime>(
     tauri::async_runtime::spawn_blocking(move || {
         PaintModView::find(
             gd.as_deref(),
+            user_dir.as_deref().map(Path::new),
+            install_path.as_deref().map(Path::new),
+        )
+    })
+    .await
+    .map_err(io_error)
+}
+
+/// The language Stellaris is set to: the folder name behind `l_russian` in
+/// `pdx_settings.txt`, else `settings.txt`, of the user folder, as `russian`. The folder is
+/// the one `load_game_data` would read for the same `install_path` and `user_dir`, never the
+/// loaded game data's. `None` when there is no user folder or neither file names a language.
+#[tauri::command]
+pub async fn stellaris_language(
+    install_path: Option<String>,
+    user_dir: Option<String>,
+) -> Result<Option<String>, SgfError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        discovery::stellaris_language(
             user_dir.as_deref().map(Path::new),
             install_path.as_deref().map(Path::new),
         )

@@ -64,6 +64,10 @@ by the reason.
 - Derive a list that must match the code, or test it against the code. A
   `Record<Union, …>` fails to compile when the union grows, and the verb
   list below is tested against `Op`.
+- Word what a player reads through `t()`, with its English in
+  `app/src/locales/en`. A table holds keys and a component draws them, so
+  a change of language needs no restart, and each language translates
+  whole sentences, as `app/src/locales/README.md` says.
 
 ## Naming ops
 

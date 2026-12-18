@@ -50,6 +50,7 @@ export const PREF_KEYS = {
   warnNotForPaint: "sgf.paint.warnNotForPaint",
   watchlist: "sgf.search.watchlist",
   scriptEditor: "sgf.scriptEditor",
+  language: "sgf.language",
 } as const;
 
 /** The collapse memory of one browser list, which keys on the list's name. */

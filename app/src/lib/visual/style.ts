@@ -1,5 +1,6 @@
 /** The typeface every text style on the map is built from. */
-export const MAP_FONT = "Segoe UI, Inter, Helvetica, Arial, sans-serif";
+export const MAP_FONT =
+  "Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, Inter, Helvetica, Arial, sans-serif";
 
 /** A dragged system's own art, left behind at the position it is being moved from. */
 export const ORIGIN_ALPHA = 0.25;

@@ -64,6 +64,14 @@ export function loadGameData(
   });
 }
 
+/** The language Stellaris is set to, as a localisation folder name, or null; see `stellaris_language`. */
+export function stellarisLanguage(installPath?: string, userDir?: string): Promise<string | null> {
+  return invoke<string | null>("stellaris_language", {
+    installPath: installPath ?? null,
+    userDir: userDir ?? null,
+  });
+}
+
 /** The loaded game data, or null when none is loaded. */
 export function gameDataSummary(): Promise<GameDataSummary | null> {
   return invoke<GameDataSummary | null>("game_data_summary");

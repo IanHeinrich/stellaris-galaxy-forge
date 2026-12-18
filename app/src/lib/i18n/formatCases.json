@@ -1,0 +1,101 @@
+{
+  "about": "Cases both message formatters run: the app's (format.ts) and Rust's English one, which runs the cases whose locale is en. Each formats the message `key` names in `messages` with `args` in `locale`.",
+  "messages": {
+    "case.plain": "Open recent",
+    "case.renamed": "Renamed {old} to {new}",
+    "case.twice": "{name} and {name} again",
+    "case.systems": "{count} systems",
+    "case.moons": { "one": "{n} moon", "other": "{n} moons" },
+    "case.items": { "other": "{n} items" },
+    "case.deleted": "Deleted {planet} and its {moons}",
+    "case.outer": "Before {inner} after",
+    "case.inner": "inside",
+    "case.greeting": "Hello {name}",
+    "case.not_placeholders": "a {b c} {} {-x} stays",
+    "case.ru_planets": {
+      "one": "{n} планета",
+      "few": "{n} планеты",
+      "many": "{n} планет",
+      "other": "{n} планеты"
+    },
+    "case.pl_files": {
+      "one": "{n} plik",
+      "few": "{n} pliki",
+      "many": "{n} plików",
+      "other": "{n} pliku"
+    }
+  },
+  "cases": [
+    { "locale": "en", "key": "case.plain", "expected": "Open recent" },
+    {
+      "locale": "en",
+      "key": "case.renamed",
+      "args": { "old": "Ferragon #489", "new": "Kel" },
+      "expected": "Renamed Ferragon #489 to Kel"
+    },
+    {
+      "locale": "en",
+      "key": "case.twice",
+      "args": { "name": "Sol" },
+      "expected": "Sol and Sol again"
+    },
+    {
+      "locale": "en",
+      "key": "case.systems",
+      "args": { "count": 1600 },
+      "expected": "1,600 systems"
+    },
+    {
+      "locale": "en",
+      "key": "case.systems",
+      "args": { "count": 2.5 },
+      "expected": "2.5 systems"
+    },
+    {
+      "locale": "en",
+      "key": "case.systems",
+      "args": { "count": "1600" },
+      "expected": "1600 systems"
+    },
+    {
+      "locale": "de",
+      "key": "case.systems",
+      "args": { "count": 1600 },
+      "expected": "1.600 systems"
+    },
+    { "locale": "en", "key": "case.moons", "args": { "n": 1 }, "expected": "1 moon" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 0 }, "expected": "0 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 2 }, "expected": "2 moons" },
+    { "locale": "en", "key": "case.moons", "args": { "n": 1600 }, "expected": "1,600 moons" },
+    { "locale": "en", "key": "case.moons", "expected": "{n} moons" },
+    { "locale": "en", "key": "case.items", "args": { "n": 1 }, "expected": "1 items" },
+    {
+      "locale": "en",
+      "key": "case.deleted",
+      "args": { "planet": "planet #99", "moons": { "key": "case.moons", "args": { "n": 2 } } },
+      "expected": "Deleted planet #99 and its 2 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.outer",
+      "args": { "inner": { "key": "case.inner" } },
+      "expected": "Before inside after"
+    },
+    { "locale": "en", "key": "case.greeting", "expected": "Hello {name}" },
+    {
+      "locale": "en",
+      "key": "case.not_placeholders",
+      "args": { "b": "x" },
+      "expected": "a {b c} {} {-x} stays"
+    },
+    { "locale": "en", "key": "case.unknown", "expected": "case.unknown" },
+    { "locale": "ru", "key": "case.ru_planets", "args": { "n": 1 }, "expected": "1 планета" },
+    { "locale": "ru", "key": "case.ru_planets", "args": { "n": 3 }, "expected": "3 планеты" },
+    { "locale": "ru", "key": "case.ru_planets", "args": { "n": 5 }, "expected": "5 планет" },
+    { "locale": "ru", "key": "case.ru_planets", "args": { "n": 21 }, "expected": "21 планета" },
+    { "locale": "ru", "key": "case.ru_planets", "args": { "n": 1.5 }, "expected": "1,5 планеты" },
+    { "locale": "pl", "key": "case.pl_files", "args": { "n": 1 }, "expected": "1 plik" },
+    { "locale": "pl", "key": "case.pl_files", "args": { "n": 22 }, "expected": "22 pliki" },
+    { "locale": "pl", "key": "case.pl_files", "args": { "n": 25 }, "expected": "25 plików" }
+  ]
+}

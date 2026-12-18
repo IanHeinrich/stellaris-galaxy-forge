@@ -688,7 +688,7 @@ export function gameDataSummary(over: Partial<GameDataSummary> = {}): GameDataSu
     install: "C:/Stellaris",
     user_dir: { path: "C:/Users/me/Documents/Paradox Interactive/Stellaris", source: "default" },
     version: "4.4.6",
-    language: "l_english",
+    language: "english",
     language_fell_back: false,
     mods: [{ id: "1", name: "A mod", dir: "C:/mods/1", status: "loaded" }],
     initializers: 10,

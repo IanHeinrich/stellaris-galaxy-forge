@@ -41,7 +41,9 @@
   --sev-warning: #f59e0b;
   --sev-error: #ef4444;
 
-  --font-ui: "Segoe UI", Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --font-ui:
+    "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", Inter, system-ui,
+    -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   --text-micro: 9px;
   --text-fine: 10px;

@@ -8,6 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use sgf_core::library::{IgnoredGameDataPath, UserDir, UserDirSource};
+use sgf_gamedata::install::discovery;
 use sgf_gamedata::views::GameDataSummary;
 use sgf_gamedata::{Diagnostic, GameData};
 
@@ -164,4 +165,111 @@ fn a_user_folder_without_a_playset_says_so() {
         Vec::<&Diagnostic>::new(),
         "only a load with mods looks for a playset"
     );
+}
+
+fn settings_in(root: &Path, text: &str) -> PathBuf {
+    let dir = root.join("user");
+    fs::create_dir_all(&dir).expect("the user folder");
+    fs::write(dir.join("settings.txt"), text).expect("settings.txt");
+    dir
+}
+
+fn language_of(user_dir: &Path) -> Option<String> {
+    discovery::stellaris_language(Some(user_dir), None)
+}
+
+#[test]
+fn the_language_is_the_folder_name_behind_the_settings_language_line() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = settings_in(
+        dir.path(),
+        "force_pow2_textures=no\nlanguage=\"l_russian\"\ngraphics=\n{\n\tsize=\n\t{\n\t\tx=1920\n\t}\n}\n",
+    );
+    assert_eq!(language_of(&user).as_deref(), Some("russian"));
+
+    let user = settings_in(
+        dir.path(),
+        "language = \"l_simp_chinese\"\r\nmusic_volume=0.5\r\n",
+    );
+    assert_eq!(language_of(&user).as_deref(), Some("simp_chinese"));
+
+    let user = settings_in(dir.path(), "language=l_english\n");
+    assert_eq!(language_of(&user).as_deref(), Some("english"));
+}
+
+#[test]
+fn a_nested_or_malformed_language_line_is_no_language() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    for text in [
+        "music_volume=0.5\n",
+        "graphics=\n{\n\tlanguage=\"l_russian\"\n}\n",
+        "language=\"russian\"\n",
+        "language=\"l_\"\n",
+        "language=\n",
+        "",
+    ] {
+        let user = settings_in(dir.path(), text);
+        assert_eq!(language_of(&user), None, "{text:?}");
+    }
+}
+
+#[test]
+fn a_user_folder_without_settings_has_no_language() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    assert_eq!(language_of(dir.path()), None);
+}
+
+#[test]
+fn the_language_is_read_where_the_launcher_settings_put_the_user_folder() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let moved = settings_in(dir.path(), "language=\"l_polish\"\n");
+    let install = install_pointing_at(dir.path(), &moved.to_string_lossy());
+    assert_eq!(
+        discovery::stellaris_language(None, Some(&install)).as_deref(),
+        Some("polish")
+    );
+}
+
+const PDX_SETTINGS: &str = "\"graphics\"=\n{\n\t\"language\"=\n\t{\n\t\tvalue=\"l_french\"\n\t\tversion=0\n\t}\n}\n\"System\"=\n{\n\t\"language\"=\n\t{\n\t\tvalue=\"l_german\"\n\t\tversion=0\n\t}\n}\n";
+
+#[test]
+fn pdx_settings_holds_the_language_in_a_system_block() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = dir.path().join("user");
+    fs::create_dir_all(&user).expect("the user folder");
+    fs::write(user.join("pdx_settings.txt"), PDX_SETTINGS).expect("pdx_settings.txt");
+    assert_eq!(language_of(&user).as_deref(), Some("german"));
+}
+
+#[test]
+fn pdx_settings_wins_over_settings() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = settings_in(dir.path(), "language=\"l_russian\"\n");
+    fs::write(user.join("pdx_settings.txt"), PDX_SETTINGS).expect("pdx_settings.txt");
+    assert_eq!(language_of(&user).as_deref(), Some("german"));
+}
+
+#[test]
+fn settings_answers_when_pdx_settings_names_no_language() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = settings_in(dir.path(), "language=\"l_russian\"\n");
+    fs::write(
+        user.join("pdx_settings.txt"),
+        "\"System\"=\n{\n\t\"fullscreen\"=\n\t{\n\t\tvalue=yes\n\t\tversion=0\n\t}\n}\n",
+    )
+    .expect("pdx_settings.txt");
+    assert_eq!(language_of(&user).as_deref(), Some("russian"));
+}
+
+#[test]
+fn a_byte_order_mark_does_not_hide_the_language() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = settings_in(dir.path(), "\u{feff}language=\"l_polish\"\n");
+    assert_eq!(language_of(&user).as_deref(), Some("polish"));
+    fs::write(
+        user.join("pdx_settings.txt"),
+        ["\u{feff}", PDX_SETTINGS].concat(),
+    )
+    .expect("pdx_settings.txt");
+    assert_eq!(language_of(&user).as_deref(), Some("german"));
 }

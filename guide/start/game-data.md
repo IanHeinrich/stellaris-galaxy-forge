@@ -1,7 +1,7 @@
 ---
 title: Game data and mods
 description: How Galaxy Forge reads your Stellaris install and enabled mods, and what to do when it can't find them.
-aliases: [install folder, stellaris folder, locate stellaris, game path, mods, modded, playset, star art, localisation, names, game data off, game data unavailable, reload, unload, load at start, auto-reload, plain stars, before you start, setup, user folder, mods not found, moved mod folder, documents folder, save folder, mods and saves folder]
+aliases: [install folder, stellaris folder, locate stellaris, game path, mods, modded, playset, star art, localisation, names, game data off, game data unavailable, reload, unload, load at start, auto-reload, plain stars, before you start, setup, user folder, mods not found, moved mod folder, documents folder, save folder, mods and saves folder, language, translation, russian, chinese, spanish, german, french]
 ---
 # Game data and mods <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -65,6 +65,20 @@ Forge loaded, such as "Game data v4.5.1 · 0 mods".
   Reload.
 - Unload clears game data from the app until you load it again. Your
   game files stay as they are.
+
+## Language
+
+Galaxy Forge shows names from the game, such as planets, stars and
+megastructures, in the language Stellaris is set to. It reads the
+language from Stellaris's settings when it loads game data. Without a
+setting from Stellaris, it uses your system's language if Stellaris has
+it, and English if not.
+
+To pick another language, open the Help menu and click the Language
+row. Game data loads again in the new language. The first row in the
+list, such as "Same as Stellaris", goes back to the automatic choice.
+
+The app's own menus and messages are still in English.
 
 ## Keep up with mod updates
 

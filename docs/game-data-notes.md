@@ -125,6 +125,12 @@ YAML**.
   Opening every file to read its header is slow. So when a file's name
   follows the convention, the editor matches it by name, and it opens
   only the other files to check their header.
+- The user folder holds the game's language twice: `language="l_english"`
+  at the top of `settings.txt`, and `value="l_english"` in the
+  `"language"` block of `"System"` in `pdx_settings.txt`. Both were
+  written at the same moment on 4.6. Which one the in-game language menu
+  writes is not checked yet, so the editor reads `pdx_settings.txt` first
+  and `settings.txt` after it.
 
 ## Map art
 

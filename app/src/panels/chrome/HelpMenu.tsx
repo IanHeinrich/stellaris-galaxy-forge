@@ -1,5 +1,20 @@
+import { useState } from "react";
+import * as ipc from "../../api/ipc";
 import { editorSettingNote } from "../../lib/editorCopy";
+import { hasAppText, machineTranslated } from "../../lib/i18n/catalogue";
+import type { MessageKey } from "../../lib/i18n";
+import {
+  LANGUAGES,
+  languageName,
+  languageOf,
+  localeFilesUrl,
+  type AutomaticLanguage,
+} from "../../lib/i18n/languages";
+import { PSEUDO } from "../../lib/i18n/pseudo";
 import { WARN_NOT_FOR_PAINT } from "../../lib/paintCopy";
+import { reportFailure } from "../../store/fileSessionStore";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { useLanguageStore, useT } from "../../store/languageStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useUpdateStore } from "../../store/updateStore";
@@ -9,11 +24,14 @@ import { EyeRow, Menu, MenuItem } from "./Menu";
 
 /**
  * The app's own corner: the guide, what is running, whether it looks for something newer, and
- * where; whether it asks before opening a scenario that isn't for Paint a Galaxy; and the editor
- * script files open in.
+ * where; the language; whether it asks before opening a scenario that isn't for Paint a Galaxy;
+ * and the editor script files open in.
  */
 export function HelpMenu() {
-  return <Menu label="Help">{(dismiss) => <HelpMenuItems dismiss={dismiss} />}</Menu>;
+  const t = useT();
+  return (
+    <Menu label={t("chrome.menu.help")}>{(dismiss) => <HelpMenuItems dismiss={dismiss} />}</Menu>
+  );
 }
 
 /** Every Help command, for the open menu: `dismiss` closes it once a command is taken. */
@@ -29,38 +47,124 @@ export function HelpMenuItems({ dismiss }: { dismiss: () => void }) {
   const editor = useScriptEditorStore((s) => s.choice);
   const changeEditor = useScriptEditorStore((s) => s.change);
   const forgetEditor = useScriptEditorStore((s) => s.forget);
+  const t = useT();
   const busy = status === "checking" || status === "installing";
 
   return (
     <>
-      <div className="menu-section">Stellaris Galaxy Forge</div>
-      <div className="menu-note">{version ?? "version unknown"}</div>
-      <MenuItem label="User guide" dismiss={dismiss} onClick={openGuide} />
+      <div className="menu-section">{t("chrome.help.app")}</div>
+      <div className="menu-note">{version ?? t("chrome.help.version_unknown")}</div>
+      <MenuItem label={t("chrome.help.guide")} dismiss={dismiss} onClick={openGuide} />
       <MenuItem
-        label="Check for updates…"
+        label={t("chrome.help.check_updates")}
         disabled={busy}
         dismiss={dismiss}
         onClick={() => check(true)}
       />
       <EyeRow pressed={checkAtStart} onClick={() => setCheckAtStart(!checkAtStart)}>
-        <span>Check for updates at start</span>
+        <span>{t("chrome.help.check_at_start")}</span>
       </EyeRow>
-      <MenuItem label="Releases page" dismiss={dismiss} onClick={openReleases} />
+      <MenuItem label={t("chrome.help.releases")} dismiss={dismiss} onClick={openReleases} />
       <div className="menu-rule" />
-      <div className="menu-section">Paint a Galaxy</div>
+      <LanguagePicker dismiss={dismiss} />
+      <div className="menu-rule" />
+      <div className="menu-section">{t("chrome.help.paint")}</div>
       <EyeRow pressed={warnNotForPaint} onClick={() => setWarnNotForPaint(!warnNotForPaint)}>
         <span>{WARN_NOT_FOR_PAINT}</span>
       </EyeRow>
       <div className="menu-rule" />
-      <div className="menu-section">Script files</div>
+      <div className="menu-section">{t("chrome.help.scripts")}</div>
       <div className="menu-note">{editorSettingNote(editor)}</div>
-      <MenuItem label="Change editor…" dismiss={dismiss} onClick={changeEditor} />
+      <MenuItem label={t("chrome.help.change_editor")} dismiss={dismiss} onClick={changeEditor} />
       <MenuItem
-        label="Forget editor"
+        label={t("chrome.help.forget_editor")}
         disabled={editor === null}
         dismiss={dismiss}
         onClick={forgetEditor}
       />
+    </>
+  );
+}
+
+/** The language row: the language in use, which opens the list of them below it. */
+function LanguagePicker({ dismiss }: { dismiss: () => void }) {
+  const [open, setOpen] = useState(false);
+  const pick = useLanguageStore((s) => s.pick);
+  const language = useLanguageStore((s) => s.language);
+  const t = useT();
+  return (
+    <>
+      <div className="menu-section">{t("chrome.language.title")}</div>
+      <button
+        type="button"
+        role="menuitem"
+        className="menu-item"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{pick === PSEUDO ? t("chrome.language.pseudo") : languageName(language)}</span>
+        <span className="menu-detail muted">{open ? "▴" : "▾"}</span>
+      </button>
+      {open && <LanguageChoices dismiss={dismiss} />}
+    </>
+  );
+}
+
+/** What the row that follows no pick says, by where the language it follows came from. */
+const AUTOMATIC_LABEL: Record<AutomaticLanguage["from"], MessageKey> = {
+  stellaris: "chrome.language.same_as_stellaris",
+  system: "chrome.language.same_as_system",
+  default: "chrome.language.automatic",
+};
+
+/**
+ * Every language Stellaris ships, each in its own name, after the one that follows Stellaris;
+ * the pick wears the eye. A language the app has no text in says its app text stays English,
+ * and one translated by machine says so, with where to correct it while it is the one shown.
+ */
+export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
+  const pick = useLanguageStore((s) => s.pick);
+  const automatic = useLanguageStore((s) => s.automatic);
+  const text = useLanguageStore((s) => s.text);
+  const chooseLanguage = useGameDataStore((s) => s.chooseLanguage);
+  const t = useT();
+
+  const detail = (folder: string) => {
+    const tag = languageOf(folder)?.tag;
+    if (tag === undefined || !hasAppText(tag)) return t("chrome.language.english_app_text");
+    return machineTranslated(tag) ? t("chrome.language.machine_translated") : null;
+  };
+  const row = (choice: string | null, name: string, note: string | null) => (
+    <EyeRow
+      key={choice ?? ""}
+      className="menu-item sub"
+      pressed={pick === choice}
+      onClick={() => void chooseLanguage(choice)}
+    >
+      <span>{name}</span>
+      {note !== null && <span className="menu-detail muted">{note}</span>}
+    </EyeRow>
+  );
+
+  return (
+    <>
+      {row(
+        null,
+        t(AUTOMATIC_LABEL[automatic.from], { language: languageName(automatic.language) }),
+        detail(automatic.language),
+      )}
+      {LANGUAGES.map((language) => row(language.folder, language.name, detail(language.folder)))}
+      {import.meta.env.DEV && row(PSEUDO, t("chrome.language.pseudo"), null)}
+      {machineTranslated(text) && (
+        <>
+          <div className="menu-note">{t("chrome.language.corrections_welcome")}</div>
+          <MenuItem
+            label={t("chrome.language.files")}
+            dismiss={dismiss}
+            onClick={() => reportFailure(ipc.openUrl(localeFilesUrl(text)))}
+          />
+        </>
+      )}
     </>
   );
 }

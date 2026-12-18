@@ -345,6 +345,30 @@ fn the_guide_and_its_pages_are_links_the_app_opens() {
     }
 }
 
+/// A language's folder of app text is a link the app opens; a path that only starts the same,
+/// or reaches past the folder, is not.
+#[test]
+fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
+    use sgf_app_lib::commands::{LOCALES_URL, is_locales_url};
+
+    assert!(is_locales_url(&format!("{LOCALES_URL}zh-Hans")));
+    assert!(is_locales_url(&format!("{LOCALES_URL}ru")));
+    for url in [
+        LOCALES_URL.to_owned(),
+        format!("{LOCALES_URL}ru/../../../../secrets"),
+        format!("{LOCALES_URL}ru?x=1"),
+        "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/localesru".into(),
+        format!("https://evil.com/{LOCALES_URL}ru"),
+    ] {
+        assert!(!is_locales_url(&url), "{url}");
+        assert_eq!(
+            kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
+            ErrorKind::NotFound,
+            "{url}"
+        );
+    }
+}
+
 /// The shell opens a link or a file only from the lists it holds, and refuses the rest before
 /// anything is handed to the system.
 #[test]

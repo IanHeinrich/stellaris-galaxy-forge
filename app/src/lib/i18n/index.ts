@@ -1,0 +1,76 @@
+import { ENGLISH_TAG, type Catalogue } from "./catalogue";
+import { ENGLISH, type MessageKey } from "./english";
+import { formatMessage, type Message, type MessageArgs, type MessageRef } from "./format";
+import { PSEUDO, pseudoMessage } from "./pseudo";
+
+export type { MessageKey } from "./english";
+export type { Message, MessageArg, MessageArgs, MessageRef, PluralMessage } from "./format";
+
+const english: Readonly<Record<string, Message>> = ENGLISH;
+
+/** The text shown now: the locale's tag and its translation, null for English and the pseudo locale. */
+let shown: { tag: string; catalogue: Catalogue | null } = { tag: ENGLISH_TAG, catalogue: null };
+const pseudoCache = new Map<string, Message>();
+const listeners = new Set<() => void>();
+
+/** The message `key` names in the text shown, English where the translation has none. */
+function lookup(key: string): Message | undefined {
+  const source = english[key];
+  if (shown.tag === PSEUDO && source !== undefined) {
+    let pseudo = pseudoCache.get(key);
+    if (pseudo === undefined) {
+      pseudo = pseudoMessage(source);
+      pseudoCache.set(key, pseudo);
+    }
+    return pseudo;
+  }
+  return shown.catalogue?.get(key) ?? source;
+}
+
+/**
+ * The message `key` names in the language shown, with `args` inserted: `{name}` takes
+ * `args.name`, a plural message picks its form on `args.n`. Usable anywhere; a component reads it
+ * through `useT` so a change of language draws it again.
+ */
+export function t(key: MessageKey, args?: MessageArgs): string {
+  return formatMessage(lookup, key, args, formatLocale());
+}
+
+/** A message to insert as another's argument, or to format later with `messageText`. */
+export function msg(key: MessageKey, args?: MessageArgs): MessageRef {
+  return args === undefined ? { key } : { key, args };
+}
+
+/** A message sent as `{ key, args }`, as Rust sends one, in the language shown. */
+export function messageText(message: MessageRef): string {
+  return formatMessage(lookup, message.key, message.args, formatLocale());
+}
+
+/** The locale numbers, plurals and lists follow: the one whose text shows, English for the pseudo one. */
+export function formatLocale(): string {
+  return shown.tag === PSEUDO ? ENGLISH_TAG : shown.tag;
+}
+
+/** The locale `Intl` takes in the text shown, or `english` while it is English, which pins its own. */
+export function intlLocale<T extends string | undefined>(english: T): string | T {
+  const locale = formatLocale();
+  return locale === ENGLISH_TAG ? english : locale;
+}
+
+/** The locale whose text shows now. */
+export function shownLocale(): string {
+  return shown.tag;
+}
+
+/** Shows the locale `tag`'s text from `catalogue`, and tells every listener. */
+export function showText(tag: string, catalogue: Catalogue | null): void {
+  if (shown.tag === tag && shown.catalogue === catalogue) return;
+  shown = { tag, catalogue };
+  for (const listener of listeners) listener();
+}
+
+/** Called whenever the text shown changes, as the map's labels need to redraw it. */
+export function onTextChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}

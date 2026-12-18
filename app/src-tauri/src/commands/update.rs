@@ -16,6 +16,17 @@ pub const RELEASES_URL: &str =
     "https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest";
 pub const GUIDE_URL: &str = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
 
+/// The folder of one language's app text on GitHub, where a player can correct a translation.
+pub const LOCALES_URL: &str =
+    "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/locales/";
+
+/// Whether `url` is the folder of one language's app text: [`LOCALES_URL`] and a language tag.
+pub fn is_locales_url(url: &str) -> bool {
+    url.strip_prefix(LOCALES_URL).is_some_and(|tag| {
+        !tag.is_empty() && tag.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    })
+}
+
 /// Whether `url` is the guide's front page or a page under it.
 pub fn is_guide_url(url: &str) -> bool {
     url.starts_with(GUIDE_URL)
