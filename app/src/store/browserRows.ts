@@ -1,9 +1,9 @@
-import { useMemo } from "react";
 import * as rows from "../lib/browserRows";
 import { templateName } from "../lib/names";
 import { centralOwnedSystems, systemNameOf, useGalaxyStore, type Systems } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useOwnership } from "./ownership";
+import { useTextMemo } from "./languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
 export { issueGroups, issueTitle } from "../lib/browserRows";
@@ -56,7 +56,7 @@ export function useEmpireCount(): number {
   const types = useGameDataStore((s) => s.countryTypes);
   const names = useGameDataStore((s) => s.names);
   const ownership = useOwnership();
-  return useMemo(
+  return useTextMemo(
     () =>
       rows
         .empireGroups(countries, types, rowLookups(systems, names), ownership)
@@ -71,7 +71,7 @@ export function usePointCount(): number {
   const special = useGameDataStore((s) => s.special);
   const withGameData = useGameDataStore((s) => s.specialWithGameData);
   const names = useGameDataStore((s) => s.names);
-  return useMemo(
+  return useTextMemo(
     () =>
       rows
         .pointGroups(special, withGameData, names, (id) => systemNameOf(systems, names, id))

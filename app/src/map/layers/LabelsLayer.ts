@@ -2,6 +2,7 @@ import { BitmapText, Container, type NineSliceSprite } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
 import { nameRowY, plateBox, plateKey } from "../../lib/details/layout";
+import { onTextChange } from "../../lib/i18n";
 import type { Camera } from "../Camera";
 import { compareImportance, labelTier } from "../../lib/visual/labels";
 import type { MoveGhost } from "../moveGhosts";
@@ -78,7 +79,14 @@ export class LabelsLayer implements MapLayer {
 
   constructor(private readonly drawn: DrawnPositions) {
     this.container.addChild(this.plates);
-    this.unsubscribe.push(onTextures(() => this.schedulePlates()));
+    this.unsubscribe.push(
+      onTextures(() => this.schedulePlates()),
+      // An unnamed system's label can be the initializer's word for it.
+      onTextChange(() => {
+        this.namesDirty = true;
+        this.lastRev = -1;
+      }),
+    );
   }
 
   rebuild(ctx: RenderContext): void {

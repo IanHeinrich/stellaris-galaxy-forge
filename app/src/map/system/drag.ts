@@ -1,5 +1,6 @@
 import { DRAG_HINTS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import { near, polar, polarAbout, wrapDegrees } from "../../lib/details/orbits";
+import { t, type MessageKey } from "../../lib/i18n";
 import type { Pt } from "../../lib/geometry/pt";
 import type { SystemContext } from "./context";
 import { drawnDisc } from "./geometry";
@@ -187,9 +188,9 @@ export function heldAbout(
 }
 
 /** What the status bar says while a thing moves freely or on Ctrl's `hold` axis. */
-export function holdHint(hold: Hold | null, free: string): string {
-  if (hold === null) return free;
-  return hold.axis === "along" ? DRAG_HINTS.along : DRAG_HINTS.across;
+export function holdHint(hold: Hold | null, free: MessageKey): string {
+  if (hold === null) return t(free);
+  return t(hold.axis === "along" ? DRAG_HINTS.along : DRAG_HINTS.across);
 }
 
 /** How far, in screen pixels, `at` is from the pointer. */
@@ -251,7 +252,12 @@ export function freeStep(held: Pt, was: Pt, shift: boolean, centre: Pt = ORIGIN)
     radius,
     angle,
     point: polar(centre.x, centre.y, radius, angle),
-    readout: { text: `r ${change(from.radius, radius)} · ${degrees(angle)}` },
+    readout: {
+      text: t("map.drag.free_readout", {
+        radius: change(from.radius, radius),
+        angle: degrees(angle),
+      }),
+    },
     changed: !same,
   };
 }

@@ -8,11 +8,12 @@ import {
 } from "../../../lib/addSystem";
 import { isStarBody, singleStarClasses } from "../../../lib/details/starBody";
 import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
-import { arrangementOf, fitSlots } from "../../../lib/multiStar";
+import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
 import { spareStar } from "../../../store/starBuilderStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
@@ -21,20 +22,8 @@ import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { MapIconPicker, StarSlot } from "../../StarPickers";
 
-const REPLACES_BODIES =
-  "Changing the class or rerolling replaces the bodies. The name, position and lanes stay.";
-const REBUILDS_STARS =
-  "Changing the arrangement, a star or the map icon builds the system again. The name, position and lanes stay.";
-const ROLL_BODIES = "Roll new bodies around the same star class";
 /** The key of the Arrangement picker's single star: never a layout. */
 const ONE_STAR = "__one_star__";
-const ONE_STAR_LABEL = "One star";
-const UNUSED_SLOT = "This arrangement has no third star";
-const READING_CLASS = "Reading which star class these stars are filed under…";
-
-function rebuildsSpecial(label: string): string {
-  return `Reroll builds ${label} again. Changing the class rolls a regular system around that star. The name, position and lanes stay.`;
-}
 
 /** What an added system is built of: its stars in list order, its arrangement and whether it has planets. */
 interface AddedStars {
@@ -72,6 +61,7 @@ function useAddedStars(
  * new class makes it a regular system; a binary or trinary is built again from its stars.
  */
 export function AddedSystemBlock({ system }: { system: SystemNode }) {
+  const t = useT();
   const rerollSystem = useEditorStore((s) => s.rerollSystem);
   const rebuildSystem = useEditorStore((s) => s.rebuildSystem);
   const renameAddedSystem = useEditorStore((s) => s.renameAddedSystem);
@@ -92,7 +82,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   useEffect(() => {
     if (built) useGeneratorStore.getState().fileStars(stars);
   }, [built, stars]);
-  const reason = gameData ? undefined : NEEDS_GAME_DATA;
+  const reason = gameData ? undefined : t(NEEDS_GAME_DATA);
   // A change keeps a chosen map icon, which tells only once the automatic class is known.
   const builtReason =
     reason ??
@@ -100,7 +90,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
       ? undefined
       : known?.kind === "refused"
         ? known.reason
-        : READING_CLASS);
+        : t("system.added.reading_class"));
   const spare = built ? spareStar(stars, built.stars, starTypes) : null;
   const offersArrangement = built !== null || stars.length === 1;
   const singles = useMemo(() => singleStarClasses(views), [views]);
@@ -124,8 +114,8 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
     }
   };
   const arrangementItems: IconPickerItem[] = [
-    { key: ONE_STAR, label: ONE_STAR_LABEL },
-    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: a.name })),
+    { key: ONE_STAR, label: t("system.added.one_star") },
+    ...(arrangements ?? []).map((a) => ({ key: a.layout, label: shapeName(a.shape) })),
   ];
 
   const icon = (key: string, Icon: typeof StarRowIcon) => {
@@ -146,27 +136,27 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
     icon: icon(system.star_class, StarTriggerIcon),
   };
   return (
-    <EditBlock title={ADDED_THIS_SESSION} className="added">
-      <EditRow label="Name">
+    <EditBlock title={t(ADDED_THIS_SESSION)} className="added">
+      <EditRow label={t("system.added.name")}>
         <TextField
           kind="text"
-          label="System name"
-          title="Rename this system; its star and planets take the new name"
+          label={t("system.added.name_label")}
+          title={t("system.added.name_title")}
           value={system.name.key}
           display={nodeName(system.name)}
           onCommit={(name) => void renameAddedSystem(system.id, name)}
         />
       </EditRow>
       {offersArrangement && arrangements !== null && arrangements.length > 0 && (
-        <EditRow label="Arrangement">
+        <EditRow label={t("system.added.arrangement")}>
           <PickerField
-            label="Arrangement"
-            title="Pick how the system's stars are arranged"
+            label={t("system.added.arrangement")}
+            title={t("system.added.arrangement_title")}
             disabledReason={builtReason}
             current={
               built
                 ? { key: built.layout, label: built.name }
-                : { key: ONE_STAR, label: ONE_STAR_LABEL }
+                : { key: ONE_STAR, label: t("system.added.one_star") }
             }
             items={arrangementItems}
             onPick={pickArrangement}
@@ -175,12 +165,12 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
       )}
       {built ? (
         <>
-          <EditRow label="Stars">
+          <EditRow label={t("system.added.stars")}>
             <span className="ins-star-slots">
               {stars.map((star, i) => (
                 <StarSlot
                   key={i}
-                  label={`Star ${i + 1}`}
+                  label={t("system.added.star_n", { n: i + 1 })}
                   star={star}
                   starTypes={starTypes}
                   triggerClassName="edit-field"
@@ -198,20 +188,20 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
               ))}
               {spare !== null && (
                 <StarSlot
-                  label={`Star ${stars.length + 1}`}
+                  label={t("system.added.star_n", { n: stars.length + 1 })}
                   star={spare}
                   starTypes={starTypes}
                   triggerClassName="edit-field"
-                  disabledReason={UNUSED_SLOT}
+                  disabledReason={t("system.added.unused_slot")}
                   onPick={() => undefined}
                 />
               )}
             </span>
           </EditRow>
-          <EditRow label="Map icon">
+          <EditRow label={t("system.added.map_icon")}>
             <MapIconPicker
-              label="Map icon"
-              title={builtReason ?? "Pick the star class the galaxy map shows for this system"}
+              label={t("system.added.map_icon")}
+              title={builtReason ?? t("system.added.map_icon_title")}
               disabled={builtReason !== undefined}
               automatic={automatic}
               chosen={override}
@@ -223,10 +213,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           </EditRow>
         </>
       ) : (
-        <EditRow label="Star class">
+        <EditRow label={t("system.added.star_class")}>
           <PickerField
-            label="Star class"
-            title="Pick a star class to roll new bodies around it"
+            label={t("system.added.star_class")}
+            title={t("system.added.star_class_title")}
             disabledReason={reason}
             current={current}
             items={items}
@@ -234,23 +224,29 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           />
         </EditRow>
       )}
-      <EditRow label="Bodies">
+      <EditRow label={t("system.added.bodies")}>
         <button
           type="button"
           className="ins-reroll"
           disabled={(built ? builtReason : reason) !== undefined}
           title={
             (built ? builtReason : reason) ??
-            (special ? `Build ${special} again with new bodies` : ROLL_BODIES)
+            (special
+              ? t("system.added.reroll_special_title", { label: special })
+              : t("system.added.reroll_title"))
           }
           onClick={() => void rerollSystem(system.id)}
         >
-          <span aria-hidden="true">↻</span> Reroll
+          <span aria-hidden="true">↻</span> {t("system.added.reroll")}
         </button>
       </EditRow>
       {known?.kind === "refused" && <EditNote warn>{known.reason}</EditNote>}
       <EditNote>
-        {special ? rebuildsSpecial(special) : built ? REBUILDS_STARS : REPLACES_BODIES}
+        {special
+          ? t("system.added.rebuilds_special", { label: special })
+          : built
+            ? t("system.added.rebuilds_stars")
+            : t("system.added.replaces_bodies")}
       </EditNote>
       <div className="ins-added-actions">
         <button
@@ -258,9 +254,9 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           className="ins-danger"
           onClick={() => void removeSystems([system.id])}
         >
-          {DELETE_SYSTEM}
+          {t(DELETE_SYSTEM)}
         </button>
-        {!deletesHeld && <span className="muted">{DELETABLE_UNTIL_REOPENED}</span>}
+        {!deletesHeld && <span className="muted">{t(DELETABLE_UNTIL_REOPENED)}</span>}
       </div>
     </EditBlock>
   );

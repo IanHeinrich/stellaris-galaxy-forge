@@ -2,6 +2,7 @@ import { BitmapText, Container, type FederatedPointerEvent, Graphics, TextStyle 
 import type { Guide } from "../../generated/Guide";
 import type { LGate } from "../../generated/LGate";
 import { lClusterGuide, mapExtent } from "../../lib/guides";
+import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { LayerId } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, MAP_FONT } from "../../lib/visual/style";
 import { useLGateStore } from "../../store/lgateStore";
@@ -18,8 +19,8 @@ const DASH = 8;
 const GAP = 6;
 const CIRCLE_DASHES = 48;
 
-export const MAP_BORDER_LABEL = "Map border";
-export const L_CLUSTER_LABEL = "L-Cluster";
+export const MAP_BORDER_LABEL: MessageKey = "map.guides.map_border";
+export const L_CLUSTER_LABEL: MessageKey = "map.guides.l_cluster";
 
 /** One shared instance: PixiJS keys a stroked dynamic bitmap font by the style object. */
 const LABEL_STYLE = new TextStyle({
@@ -43,10 +44,6 @@ const LINK_STYLE = new TextStyle({
 /** Screen pixels between the circle's top and the link just inside it. */
 const LINK_GAP_PX = 6;
 const LINK_ALPHA = 0.8;
-const REVEAL_LABEL = "Reveal outcome";
-const HIDE_LABEL = "Hide";
-const REVEAL_TOOLTIP = "Reveal which outcome the L-Cluster rolled on day one";
-const HIDE_TOOLTIP = "Hide the outcome again";
 
 /** Where a shape sits: its centre and the y of its top, in world units. */
 interface Placed {
@@ -79,13 +76,15 @@ abstract class GuideLayer implements MapLayer {
   protected placed: Placed | null = null;
   private shown = true;
   private ctx: RenderContext = EMPTY_CONTEXT;
+  private readonly unsubscribeText: () => void;
 
-  constructor(text: string) {
+  constructor(private readonly name: MessageKey) {
     this.container.eventMode = "none";
-    this.label = new BitmapText({ text, style: LABEL_STYLE });
+    this.label = new BitmapText({ text: t(name), style: LABEL_STYLE });
     this.label.anchor.set(0.5, 1);
     this.container.addChild(this.shape);
     this.container.addChild(this.label);
+    this.unsubscribeText = onTextChange(() => this.retext());
   }
 
   rebuild(ctx: RenderContext): void {
@@ -118,7 +117,13 @@ abstract class GuideLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.unsubscribeText();
     this.container.destroy({ children: true });
+  }
+
+  /** Reads the label again in the language now shown. */
+  protected retext(): void {
+    this.label.text = t(this.name);
   }
 
   /** Whether the shape drawn from `prev` still stands for `ctx`. */
@@ -232,14 +237,19 @@ export class LClusterLayer extends GuideLayer {
     super.destroy();
   }
 
+  protected override retext(): void {
+    super.retext();
+    this.placeLink();
+  }
+
   private placeLink(): void {
     if (this.lgate === null || this.placed === null) {
       this.link.visible = false;
       return;
     }
     this.link.text = this.revealed
-      ? `${lgateOutcomeLine(this.lgate)} · ${HIDE_LABEL}`
-      : REVEAL_LABEL;
+      ? t("map.guides.hide_outcome", { outcome: lgateOutcomeLine(this.lgate) })
+      : t("map.guides.reveal_outcome");
     this.link.scale.set(this.scale.x, this.scale.y);
     this.link.position.set(this.placed.x, this.placed.top + LINK_GAP_PX * this.scale.y);
     this.link.visible = true;
@@ -261,8 +271,8 @@ export class LClusterLayer extends GuideLayer {
     this.tip.show({
       x: e.global.x,
       y: e.global.y,
-      title: L_CLUSTER_LABEL,
-      lines: [this.revealed ? HIDE_TOOLTIP : REVEAL_TOOLTIP],
+      title: t(L_CLUSTER_LABEL),
+      lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
     });
   }
 

@@ -9,6 +9,10 @@ vi.mock("../../store/systemGeometry", async (original) => ({
 
 import { Texture, type Renderer } from "pixi.js";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { showText, t } from "../../lib/i18n";
+import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
+import { PSEUDO } from "../../lib/i18n/pseudo";
+import { capitalised } from "../../lib/text";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -92,6 +96,7 @@ function camera(shown: SystemScene): { x: number; y: number; scale: number } {
 }
 
 afterEach(() => {
+  showText(ENGLISH_TAG, null);
   scene?.dispose();
   scene = null;
   vi.unstubAllGlobals();
@@ -355,6 +360,11 @@ describe("the system scene's tooltip", () => {
     fire("pointermove", at.x, at.y);
 
     expect(useMapChromeStore.getState().tooltip?.title).toBe("Random planet, any class");
+
+    showText(PSEUDO, null);
+    expect(useMapChromeStore.getState().tooltip?.title).toBe(
+      capitalised(t("details.random_class.random")),
+    );
   });
 });
 

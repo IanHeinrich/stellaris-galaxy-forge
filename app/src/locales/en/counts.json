@@ -1,0 +1,194 @@
+{
+  "counts.added_system": {
+    "one": "{n} added system",
+    "other": "{n} added systems"
+  },
+  "counts.anchor_system": {
+    "one": "{n} anchor system",
+    "other": "{n} anchor systems"
+  },
+  "counts.asteroid": {
+    "one": "{n} asteroid",
+    "other": "{n} asteroids"
+  },
+  "counts.belt": {
+    "one": "{n} belt",
+    "other": "{n} belts"
+  },
+  "counts.blocker": {
+    "one": "{n} blocker",
+    "other": "{n} blockers"
+  },
+  "counts.body": {
+    "one": "{n} body",
+    "other": "{n} bodies"
+  },
+  "counts.building": {
+    "one": "{n} building",
+    "other": "{n} buildings"
+  },
+  "counts.class": {
+    "one": "{n} class",
+    "other": "{n} classes"
+  },
+  "counts.clue": {
+    "one": "{n} clue",
+    "other": "{n} clues"
+  },
+  "counts.component": {
+    "one": "{n} component",
+    "other": "{n} components"
+  },
+  "counts.copy": {
+    "one": "{n} copy",
+    "other": "{n} copies"
+  },
+  "counts.day": {
+    "one": "{n} day",
+    "other": "{n} days"
+  },
+  "counts.district": {
+    "one": "{n} district",
+    "other": "{n} districts"
+  },
+  "counts.empire": {
+    "one": "{n} empire",
+    "other": "{n} empires"
+  },
+  "counts.fallen_empire_zone": {
+    "one": "{n} fallen empire zone",
+    "other": "{n} fallen empire zones"
+  },
+  "counts.flag": {
+    "one": "{n} flag",
+    "other": "{n} flags"
+  },
+  "counts.fleet": {
+    "one": "{n} fleet",
+    "other": "{n} fleets"
+  },
+  "counts.folder": {
+    "one": "{n} folder",
+    "other": "{n} folders"
+  },
+  "counts.galaxy": {
+    "one": "{n} galaxy",
+    "other": "{n} galaxies"
+  },
+  "counts.gateway": {
+    "one": "{n} gateway",
+    "other": "{n} gateways"
+  },
+  "counts.internal_class": {
+    "one": "{n} internal class",
+    "other": "{n} internal classes"
+  },
+  "counts.island": {
+    "one": "{n} island",
+    "other": "{n} islands"
+  },
+  "counts.issue": {
+    "one": "{n} issue",
+    "other": "{n} issues"
+  },
+  "counts.jump": {
+    "one": "{n} jump",
+    "other": "{n} jumps"
+  },
+  "counts.kept_lane": {
+    "one": "{n} kept lane",
+    "other": "{n} kept lanes"
+  },
+  "counts.kind": {
+    "one": "{n} kind",
+    "other": "{n} kinds"
+  },
+  "counts.lane": {
+    "one": "{n} lane",
+    "other": "{n} lanes"
+  },
+  "counts.line": {
+    "one": "{n} line",
+    "other": "{n} lines"
+  },
+  "counts.mod": {
+    "one": "{n} mod",
+    "other": "{n} mods"
+  },
+  "counts.moon": {
+    "one": "{n} moon",
+    "other": "{n} moons"
+  },
+  "counts.new_starting_position": {
+    "one": "{n} new starting position",
+    "other": "{n} new starting positions"
+  },
+  "counts.owner": {
+    "one": "{n} owner",
+    "other": "{n} owners"
+  },
+  "counts.planet": {
+    "one": "{n} planet",
+    "other": "{n} planets"
+  },
+  "counts.planet_feature": {
+    "one": "{n} planet feature",
+    "other": "{n} planet features"
+  },
+  "counts.pop": {
+    "one": "{n} pop",
+    "other": "{n} pops"
+  },
+  "counts.resource": {
+    "one": "{n} resource",
+    "other": "{n} resources"
+  },
+  "counts.row": {
+    "one": "{n} row",
+    "other": "{n} rows"
+  },
+  "counts.save": {
+    "one": "{n} save",
+    "other": "{n} saves"
+  },
+  "counts.search": {
+    "one": "{n} search",
+    "other": "{n} searches"
+  },
+  "counts.seat": {
+    "one": "{n} seat",
+    "other": "{n} seats"
+  },
+  "counts.stage": {
+    "one": "{n} stage",
+    "other": "{n} stages"
+  },
+  "counts.star_class": {
+    "one": "{n} star class",
+    "other": "{n} star classes"
+  },
+  "counts.station": {
+    "one": "{n} station",
+    "other": "{n} stations"
+  },
+  "counts.system": {
+    "one": "{n} system",
+    "other": "{n} systems"
+  },
+  "counts.type": {
+    "one": "{n} type",
+    "other": "{n} types"
+  },
+  "counts.wormhole_mouth": {
+    "one": "{n} wormhole mouth",
+    "other": "{n} wormhole mouths"
+  },
+  "counts.wormhole_pair": {
+    "one": "{n} wormhole pair",
+    "other": "{n} wormhole pairs"
+  },
+  "counts.zone": {
+    "one": "{n} zone",
+    "other": "{n} zones"
+  }
+}

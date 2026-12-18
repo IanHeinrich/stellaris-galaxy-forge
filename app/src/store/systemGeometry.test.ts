@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "../lib/i18n";
 
 vi.mock("../api/ipc");
 vi.mock("../api/events");
@@ -96,11 +97,11 @@ describe("applyGeometry", () => {
     const said: string[] = [];
     const intent = { kind: "move", system: SOL, body: STAR, radius: 10, angle: 0 } as const;
     expect(await applyGeometry(intent, (reason) => said.push(reason))).toBe(false);
-    expect(said).toEqual([GEOMETRY_REASONS.star]);
+    expect(said).toEqual([t(GEOMETRY_REASONS.star)]);
     expect(useMapChromeStore.getState().sceneHint).toBeNull();
 
     expect(await applyGeometry(intent)).toBe(false);
-    expect(useMapChromeStore.getState().sceneHint).toBe(GEOMETRY_REASONS.star);
+    expect(useMapChromeStore.getState().sceneHint).toBe(t(GEOMETRY_REASONS.star));
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });
@@ -143,7 +144,10 @@ describe("a megastructure's move", () => {
     const say = (reason: string) => said.push(reason);
     expect(await applyGeometry(moved(99, { place: "body", body: 2 }), say)).toBe(false);
     expect(await applyGeometry(moved(41, { place: "body", body: 99 }), say)).toBe(false);
-    expect(said).toEqual([GEOMETRY_REASONS.megastructureElsewhere, GEOMETRY_REASONS.elsewhere]);
+    expect(said).toEqual([
+      t(GEOMETRY_REASONS.megastructureElsewhere),
+      t(GEOMETRY_REASONS.elsewhere),
+    ]);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -288,10 +292,10 @@ describe("a scenario's own structures, with placing them switched on", () => {
     } as const;
     expect(await applyGeometry(object, say)).toBe(false);
     expect(said).toEqual([
-      MEGASTRUCTURE_FIXED.onStar,
-      MEGASTRUCTURE_FIXED.file,
-      MEGASTRUCTURE_FIXED.initializer,
-      MEGASTRUCTURE_FIXED.file,
+      t(MEGASTRUCTURE_FIXED.onStar),
+      t(MEGASTRUCTURE_FIXED.file),
+      t(MEGASTRUCTURE_FIXED.initializer),
+      t(MEGASTRUCTURE_FIXED.file),
     ]);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

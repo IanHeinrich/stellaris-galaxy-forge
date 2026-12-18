@@ -42,7 +42,7 @@ ${doc.subtitle}`}
           <span className="menu-file">{recentTitle(doc)}</span>
           <span className="menu-detail muted">
             {t("chrome.file.recent_detail", {
-              kind: DOCUMENT_KINDS[doc.kind].label.toLowerCase(),
+              kind: DOCUMENT_KINDS[doc.kind].inLine,
               when: formatWhen(doc.openedAt / 1000),
             })}
           </span>
@@ -134,7 +134,7 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
         onClick={() => pickAndOpen("scenario")}
       />
       <MenuItem
-        label={PREPARE_MENU_ITEM}
+        label={t(PREPARE_MENU_ITEM)}
         disabled={!open || !capabilities.prepare}
         dismiss={dismiss}
         onClick={() => void revealPrepare()}

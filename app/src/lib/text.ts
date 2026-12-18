@@ -1,5 +1,5 @@
 import type { Progress } from "../generated/Progress";
-import { intlLocale, t } from "./i18n";
+import { intlLocale, t, type MessageKey } from "./i18n";
 
 /** `["gas", "giant"]` → `Gas Giant`; empty words are dropped and `special` overrides a word. */
 export function titleCase(words: readonly string[], special: Record<string, string> = {}): string {
@@ -43,16 +43,6 @@ export function listed(items: readonly string[], joiner: "and" | "or"): string {
   return new Intl.ListFormat(locale, { style: "long", type: LIST_TYPES[joiner] }).format(items);
 }
 
-/** `add a system` → `Load game data to add a system.`: why a control is off until the install is read. */
-export function needsGameData(task: string): string {
-  return `Load game data to ${task}.`;
-}
-
-/** `Habitat` → `a Habitat`; `Ocean world` → `an Ocean world`. */
-export function withArticle(text: string): string {
-  return /^[aeiou]/i.test(text) ? `an ${text}` : `a ${text}`;
-}
-
 const DAY = 86400;
 
 /** "14:02" today, "yesterday", then "3 Sep" and the year once it is not this one. */
@@ -92,21 +82,30 @@ export function savedAgo(seconds: number, now: number): string {
   return t("common.time.just_now");
 }
 
+/** `2.0 MB`, `640 KB`: a file's size, in the language shown. */
 export function formatSize(bytes: number): string {
-  if (bytes >= 1 << 20) return `${(bytes / (1 << 20)).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1 << 20) {
+    return t("common.size.kilobytes", { size: Math.max(1, Math.round(bytes / 1024)) });
+  }
+  const size = (bytes / (1 << 20)).toLocaleString(intlLocale("en-US"), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return t("common.size.megabytes", { size });
 }
 
-const GAME_DATA_PHASE: Record<string, string> = {
-  discover: "finding Stellaris",
-  definitions: "reading definitions",
-  localisation: "reading localisation",
-  done: "done",
+const GAME_DATA_PHASE: Record<string, MessageKey> = {
+  discover: "common.game_data_phase.discover",
+  definitions: "common.game_data_phase.definitions",
+  localisation: "common.game_data_phase.localisation",
+  done: "common.game_data_phase.done",
 };
 
 /** "reading localisation · 43%" for the game-data pill and the start screen. */
 export function phaseLabel(progress: Progress | null): string {
-  const percent = Math.round((progress?.fraction ?? 0) * 100);
+  const percent = String(Math.round((progress?.fraction ?? 0) * 100));
   const phase = GAME_DATA_PHASE[progress?.phase ?? ""];
-  return phase ? `${phase} · ${percent}%` : `${percent}%`;
+  return phase === undefined
+    ? t("common.percent", { percent })
+    : t("common.game_data_phase.with_percent", { phase: t(phase), percent });
 }

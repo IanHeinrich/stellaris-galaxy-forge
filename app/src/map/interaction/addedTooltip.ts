@@ -1,4 +1,5 @@
 import { ADDED_THIS_SESSION } from "../../lib/addSystem";
+import { t } from "../../lib/i18n";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { OwnedTooltip } from "../ownedTooltip";
 
@@ -18,7 +19,7 @@ export class AddedTooltip {
       x: sx,
       y: sy,
       title: `${galaxy.systemName(node.id)} #${node.id}`,
-      lines: [ADDED_THIS_SESSION],
+      lines: [t(ADDED_THIS_SESSION)],
     });
   }
 

@@ -4,6 +4,7 @@
  */
 import { create } from "zustand";
 import { ambientObjectName, AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/ambientObjectAdd";
+import { t } from "../lib/i18n";
 import { aboutMainStar, mainStarPoint } from "../lib/details/ambientObjects";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -41,7 +42,7 @@ export const useAmbientObjectAddStore = create<AmbientObjectAddState>((set, get)
   open(system, x, y) {
     const data = useGameDataStore.getState();
     if (data.status !== "ready") {
-      useFileSessionStore.getState().setError(AMBIENT_OBJECTS_NEED_GAME_DATA);
+      useFileSessionStore.getState().setError(t(AMBIENT_OBJECTS_NEED_GAME_DATA));
       return false;
     }
     set({ prompt: { system, x, y } });

@@ -1,6 +1,8 @@
 import type { UpdateProgress } from "../../generated/UpdateProgress";
 import type { UpdateView } from "../../generated/UpdateView";
+import { t } from "../../lib/i18n";
 import { notesSince, type NoteSpan } from "../../lib/releaseNotes";
+import { useT } from "../../store/languageStore";
 import { useUpdateStore, type UpdateStatus } from "../../store/updateStore";
 import { formatSize, formatWhen } from "../../lib/text";
 import { Dialog } from "../Dialog";
@@ -27,11 +29,11 @@ function published(date: string): string {
 
 /** How far the download has got, in the sizes the open screen uses for files. */
 function downloadLabel(progress: UpdateProgress | null): string {
-  if (progress === null) return "Starting the download…";
-  if (progress.done) return "Downloaded · starting the installer";
+  if (progress === null) return t("overlays.update.download_starting");
+  if (progress.done) return t("overlays.update.download_done");
   const got = formatSize(progress.downloaded);
-  if (progress.total === null) return `Downloading… ${got}`;
-  return `Downloading… ${got} of ${formatSize(progress.total)}`;
+  if (progress.total === null) return t("overlays.update.download_got", { got });
+  return t("overlays.update.download_of", { got, total: formatSize(progress.total) });
 }
 
 function Spans({ spans }: { spans: NoteSpan[] }) {
@@ -55,7 +57,7 @@ function ReleaseNotes({ notes, running }: { notes: string; running: string | nul
       {blocks.map((block, i) =>
         block.kind === "version" ? (
           <h2 key={i} className="update-version">
-            Version {block.version}
+            {t("overlays.update.version", { version: block.version })}
           </h2>
         ) : block.kind === "heading" ? (
           <Heading key={i}>
@@ -94,7 +96,11 @@ function DownloadState({ progress }: { progress: UpdateProgress | null }) {
   return (
     <div className="update-download">
       {fraction === null ? (
-        <div className="progress-bar indeterminate" role="progressbar" aria-label="Downloading">
+        <div
+          className="progress-bar indeterminate"
+          role="progressbar"
+          aria-label={t("overlays.update.downloading")}
+        >
           <div className="progress-fill" />
         </div>
       ) : (
@@ -103,9 +109,7 @@ function DownloadState({ progress }: { progress: UpdateProgress | null }) {
         </div>
       )}
       <div className="muted">{downloadLabel(progress)}</div>
-      <div className="muted">
-        The app closes while the installer runs, and opens again after it.
-      </div>
+      <div className="muted">{t("overlays.update.installer_note")}</div>
     </div>
   );
 }
@@ -122,17 +126,18 @@ export function UpdateBody({
   onSkip,
   onClose,
 }: UpdateBodyProps) {
+  const t = useT();
   if (status === "failed") {
     return (
       <>
-        <h1>Update failed</h1>
-        <p className="warn">{error ?? "The update could not be checked for."}</p>
+        <h1>{t("overlays.update.failed")}</h1>
+        <p className="warn">{error ?? t("overlays.update.check_failed")}</p>
         <div className="notice-actions">
           <button type="button" onClick={onReleases}>
-            Open releases page
+            {t("overlays.update.releases")}
           </button>
           <button type="button" onClick={onClose}>
-            Close
+            {t("overlays.update.close")}
           </button>
         </div>
       </>
@@ -142,11 +147,13 @@ export function UpdateBody({
   if (update === null) {
     return (
       <>
-        <h1>{status === "current" ? "Up to date" : "Checking for updates"}</h1>
-        {status === "current" && <p>Stellaris Galaxy Forge {version} is up to date.</p>}
+        <h1>{t(status === "current" ? "overlays.update.current" : "overlays.update.checking")}</h1>
+        {status === "current" && (
+          <p>{t("overlays.update.up_to_date", { version: version ?? "" })}</p>
+        )}
         <div className="notice-actions">
           <button type="button" onClick={onClose}>
-            Close
+            {t("overlays.update.close")}
           </button>
         </div>
       </>
@@ -157,37 +164,41 @@ export function UpdateBody({
   const installs = update.install === "app";
   return (
     <>
-      <h1>Version {update.version} is available</h1>
+      <h1>{t("overlays.update.available", { version: update.version })}</h1>
       <p className="muted">
-        You are running {version ?? "an unknown version"}
-        {update.date !== null && ` · published ${published(update.date)}`}
+        {update.date === null
+          ? t("overlays.update.running", {
+              version: version ?? t("overlays.update.unknown_version"),
+            })
+          : t("overlays.update.running_published", {
+              version: version ?? t("overlays.update.unknown_version"),
+              date: published(update.date),
+            })}
       </p>
       {update.notes !== "" && <ReleaseNotes notes={update.notes} running={version} />}
-      {update.install === "manual" && (
-        <p>This copy is replaced by hand: download the new version from the releases page.</p>
-      )}
+      {update.install === "manual" && <p>{t("overlays.update.manual")}</p>}
       {installing && <DownloadState progress={progress} />}
       {error !== null && <p className="warn">{error}</p>}
       <div className="notice-actions">
         {installs && (
           <button type="button" className="primary" disabled={installing} onClick={onInstall}>
-            Install and restart
+            {t("overlays.update.install")}
           </button>
         )}
         {installs ? (
           <button type="button" onClick={onReleases}>
-            Open releases page
+            {t("overlays.update.releases")}
           </button>
         ) : (
           <button type="button" className="primary" onClick={onReleases}>
-            Open releases page
+            {t("overlays.update.releases")}
           </button>
         )}
         <button type="button" onClick={onSkip}>
-          Skip this version
+          {t("overlays.update.skip")}
         </button>
         <button type="button" onClick={onClose}>
-          Later
+          {t("overlays.update.later")}
         </button>
       </div>
     </>
@@ -196,6 +207,7 @@ export function UpdateBody({
 
 /** What a check found, and what can be done about it. */
 export function UpdateDialog() {
+  const t = useT();
   const status = useUpdateStore((s) => s.status);
   const version = useUpdateStore((s) => s.version);
   const update = useUpdateStore((s) => s.update);
@@ -211,7 +223,7 @@ export function UpdateDialog() {
   return (
     <Dialog
       className="notice-dialog update-dialog"
-      label="Update"
+      label={t("overlays.update.label")}
       onClose={dismissDialog}
       onDismiss={dismissDialog}
     >

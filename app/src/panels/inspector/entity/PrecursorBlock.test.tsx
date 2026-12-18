@@ -20,6 +20,7 @@ import {
   PROGRESSED_REASON,
   READING_PLANETS,
 } from "../../../lib/empirePrecursors";
+import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { planetsKey, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -198,7 +199,7 @@ describe("the empire page's Precursors block", () => {
       readAs([given("precursor_1"), { kind: "progressed", precursor: "precursor_5" }]),
     );
     expect(html).toContain('class="ins-locked"');
-    expect(html).toContain(`title="${escaped(PROGRESSED_REASON)}"`);
+    expect(html).toContain(`title="${escaped(t(PROGRESSED_REASON))}"`);
     expect(html).toContain("Cybrex");
     expect(html).not.toContain('aria-label="Remove Cybrex"');
     expect(html).toContain('aria-label="Remove Vultaum"');
@@ -208,7 +209,7 @@ describe("the empire page's Precursors block", () => {
     const html = page(readAs([{ kind: "other", precursor: "precursor_zroni_1" }]));
     expect(html).not.toContain('aria-label="Remove Zroni"');
     expect(html).toContain("Zroni");
-    expect(html).toContain(escaped(OTHER_REASON));
+    expect(html).toContain(escaped(t(OTHER_REASON)));
     expect(drawnField(PickerField, "Add precursor").items.map((item) => item.key)).toEqual([
       "precursor_1",
       "precursor_5",
@@ -293,7 +294,7 @@ describe("the empire page's Precursors block", () => {
   it("sends only a planet that is listed and free, and nothing while the list is read", async () => {
     useEmpirePrecursorStore.getState().wait(EMPIRE.id, "precursor_zroni_1");
     page(readZroni([]));
-    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: READING_PLANETS });
+    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: t(READING_PLANETS) });
 
     zroniPlanets([
       planet(10, 1, { refused: { kind: "dig_site", site_type: "site_zroni_1" } }),
@@ -330,9 +331,9 @@ describe("the empire page's Precursors block", () => {
     });
     page(readZroni([]));
     expect(drawnField(PickerField, "Dig site")).toMatchObject({
-      disabledReason: `${PLANETS_FAILED}: no game data`,
+      disabledReason: `${t(PLANETS_FAILED)}: no game data`,
     });
-    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: PLANETS_FAILED });
+    expect(drawnButton("Give Zroni")).toMatchObject({ disabled: true, title: t(PLANETS_FAILED) });
     mockedIpc.getPrecursorPlanets.mockResolvedValue([planet(11, 2)]);
     drawnButton("Try again").onClick();
     await until(() =>

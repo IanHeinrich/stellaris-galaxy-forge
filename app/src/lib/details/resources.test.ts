@@ -6,6 +6,7 @@ import {
   planetResourceRows,
   resourceChips,
   resourceLabel,
+  resourceName,
   resourceRows,
   resourceStride,
 } from "./resources";
@@ -92,6 +93,14 @@ describe("formatAmount", () => {
     [2.5, "2.5"],
   ])("keeps one decimal and drops the fraction of a whole number: %s", (n, text) => {
     expect(formatAmount(n)).toBe(text);
+  });
+});
+
+describe("resourceName", () => {
+  it("is the game's name, else the key's words", () => {
+    const names = new Map([["sr_dark_matter", "暗物质"]]);
+    expect(resourceName("sr_dark_matter", names)).toBe("暗物质");
+    expect(resourceName("sr_living_metal", names)).toBe("Living Metal");
   });
 });
 

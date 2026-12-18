@@ -14,6 +14,7 @@ import type { FlagView } from "../generated/FlagView";
 import type { Op } from "../generated/Op";
 import type { SystemNode } from "../generated/SystemNode";
 import { FLAG_DATES } from "../generated/constants";
+import { msg, t, type MessageKey } from "./i18n";
 import { doneIn, oneStep } from "./systemsBatch";
 import { counted } from "./text";
 
@@ -79,10 +80,13 @@ const HOLDER_NOUNS: Readonly<Record<FlagHolderKind, readonly [string, string]>> 
   country: ["empire", "empires"],
 };
 
-/** What one holder of `kind` is called: "system", "planet". */
-export function holderNoun(kind: FlagHolderKind): string {
-  return HOLDER_NOUNS[kind][0];
-}
+/** How holders of each kind are counted, in the language shown. */
+export const HOLDER_COUNTS: Readonly<Record<FlagHolderKind, MessageKey>> = {
+  galaxy: "counts.galaxy",
+  system: "counts.system",
+  body: "counts.planet",
+  country: "counts.empire",
+};
 
 /** `n` holders of `kind`: "15 systems", "1 planet". */
 export function holdersCounted(kind: FlagHolderKind, n: number): string {
@@ -205,9 +209,13 @@ export function flagWhen(value: FlagValue, today: string | null): string {
     case "timed": {
       const now = today === null ? null : gameDay(today);
       const set = Math.floor((value.date - FLAG_ORIGIN) / DAY_HOURS);
-      if (now === null) return `timed, ${counted(value.days, "day")}`;
+      if (now === null) {
+        return t("edits.flag_card.timed", { days: msg("counts.day", { n: value.days }) });
+      }
       const left = set + value.days - now;
-      return left > 0 ? `timed, ${counted(left, "day")} left` : "timed, ran out";
+      return left > 0
+        ? t("edits.flag_card.timed_left", { days: msg("counts.day", { n: left }) })
+        : t("edits.flag_card.timed_ran_out");
     }
     case "other":
       return value.text;
@@ -242,12 +250,14 @@ function objectList(names: readonly string[]): string {
   const once = [...new Set(names)];
   const rest = once.length - CARD_OBJECTS;
   const shown = once.slice(0, CARD_OBJECTS).join(" · ");
-  return rest > 0 ? `${shown} · +${rest} more` : shown;
+  return rest > 0 ? t("edits.flag_card.more_objects", { shown, rest }) : shown;
 }
 
 /** What a set site says: its object, and the option it sits in where it has one. */
 function setter(site: FlagSiteView): string {
-  return site.option === null ? objectName(site) : `${objectName(site)} (option ${site.option})`;
+  return site.option === null
+    ? objectName(site)
+    : t("edits.flag_card.setter_option", { name: objectName(site), option: String(site.option) });
 }
 
 /** How long the timed sets of a flag last, the longest constant first; `null` for a permanent flag. */
@@ -255,15 +265,17 @@ function lasts(sites: readonly FlagSiteView[]): string | null {
   const days = sites.flatMap((site) =>
     site.action.kind === "set" && site.action.lasts.kind === "days" ? [site.action.lasts.days] : [],
   );
-  if (days.length > 0) return `Lasts ${counted(Math.max(...days), "day")}`;
+  if (days.length > 0) {
+    return t("edits.flag_card.lasts", { days: msg("counts.day", { n: Math.max(...days) }) });
+  }
   const varies = sites.some(
     (site) => site.action.kind === "set" && site.action.lasts.kind === "varies",
   );
-  return varies ? "Lasts a while" : null;
+  return varies ? t("edits.flag_card.lasts_a_while") : null;
 }
 
-export const NOTHING_SETS_IT = "Nothing in your game sets or tests it";
-export const ONLY_TESTED = "Nothing in your game sets it";
+export const NOTHING_SETS_IT: MessageKey = "edits.flag_card.nothing_sets_it";
+const ONLY_TESTED: MessageKey = "edits.flag_card.only_tested";
 
 /**
  * A flag's hover card from what the catalogue read of it: its name and label, then what its tests
@@ -276,24 +288,32 @@ export function flagCard(
   view: FlagView | null,
   template: string | null = null,
 ): CardItem {
-  const from = template === null ? null : `Made from ${template}`;
+  const from = template === null ? null : t("edits.flag_card.made_from", { template });
   if (view === null) {
-    return { label: name, effects: [], note: [from, NOTHING_SETS_IT].filter(Boolean).join(" · ") };
+    return {
+      label: name,
+      effects: [],
+      note: [from, t(NOTHING_SETS_IT)].filter(Boolean).join(" · "),
+    };
   }
   const tests = (role: "allows" | "blocks" | "weights") =>
     view.sites
       .filter((site) => site.action.kind === "test" && site.action.role === role)
       .map(objectName);
-  const lines: [string, string[]][] = [
-    ["Allows", tests("allows")],
-    ["Blocks", tests("blocks")],
-    ["Weights", tests("weights")],
-    ["Set by", view.sites.filter((site) => site.action.kind === "set").map(setter)],
+  const lines: [MessageKey, string[]][] = [
+    ["edits.flag_card.allows", tests("allows")],
+    ["edits.flag_card.blocks", tests("blocks")],
+    ["edits.flag_card.weights", tests("weights")],
+    ["edits.flag_card.set_by", view.sites.filter((site) => site.action.kind === "set").map(setter)],
   ];
   const effects = lines
     .filter(([, names]) => names.length > 0)
-    .map(([what, names]) => `${what}: ${objectList(names)}`);
-  const note = [from, lasts(view.sites), view.set ? null : ONLY_TESTED].filter((n) => n !== null);
+    .map(([what, names]) =>
+      t("edits.flag_card.effect_line", { what: msg(what), names: objectList(names) }),
+    );
+  const note = [from, lasts(view.sites), view.set ? null : t(ONLY_TESTED)].filter(
+    (n) => n !== null,
+  );
   const label = view.label === view.name ? view.hint : view.label;
   return {
     label: name,

@@ -5,6 +5,7 @@ import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemPick } from "../generated/SystemPick";
 import { BODIES_NEED_GAME_DATA } from "../lib/addBody";
 import { addSystemRefusal, type AddRefusal } from "../lib/addSystem";
+import { t } from "../lib/i18n";
 import { newSeed } from "../lib/random";
 import {
   nearestSystem,
@@ -161,7 +162,7 @@ export function addSystemActions(
 
     addBodyAt(system, at, parent = null, planetClass = null) {
       const gameData = useGameDataStore.getState().status === "ready";
-      return refuseOr(gameData ? null : BODIES_NEED_GAME_DATA, async () => {
+      return refuseOr(gameData ? null : t(BODIES_NEED_GAME_DATA), async () => {
         const added = await runAnswered(runEdit, () =>
           ipc.addBody(system, parent, planetClass, null, at.radius, at.angle, newSeed()),
         );

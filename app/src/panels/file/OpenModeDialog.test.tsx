@@ -10,6 +10,7 @@ import { NEVER_WARN, PAINT_CHECK } from "../../lib/paintCopy";
 import { buttons, shown } from "../../test/elements";
 import { saveFile } from "../../test/builders";
 import { OpenModeDialog } from "./OpenModeDialog";
+import { t } from "../../lib/i18n";
 
 beforeEach(() => {
   useFileSessionStore.setState({ ...useFileSessionStore.getInitialState() });
@@ -22,12 +23,12 @@ describe("opening a save as a scenario", () => {
   };
 
   it("asks the Paint a Galaxy question", () => {
-    expect(shown(dialog())).toContain(PAINT_CHECK);
+    expect(shown(dialog())).toContain(t(PAINT_CHECK));
     expect(buttons(dialog())).toEqual(["?", "Cancel", "Continue"]);
   });
 
   it("leaves the question without a way to stop asking", () => {
-    expect(shown(dialog())).not.toContain(NEVER_WARN);
+    expect(shown(dialog())).not.toContain(t(NEVER_WARN));
   });
 });
 
@@ -42,7 +43,7 @@ describe("opening a picked save", () => {
     expect(shown(html)).toContain("Open 2206.11.16.sav");
     expect(shown(html)).toContain("Edit as save");
     expect(shown(html)).toContain("Take its galaxy into a new static galaxy scenario.");
-    expect(shown(html)).toContain(PAINT_CHECK);
+    expect(shown(html)).toContain(t(PAINT_CHECK));
     expect(buttons(html).slice(-1)).toEqual(["Cancel"]);
   });
 });

@@ -1,11 +1,11 @@
 import { useMemo } from "react";
+import type { MessageKey } from "../../../lib/i18n";
 import { documentCapabilities } from "../../../lib/capabilities";
 import {
   editsFlags,
   FLAG_LEVELS,
   flagSpread,
   holderKey,
-  holderNoun,
   type FlagHolderKind,
   type FlagSpread,
   type HeldFlags,
@@ -14,6 +14,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
 import { selectSystemsWithFlag, setFlagOn, type FlagSends } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { PlanetPicker } from "../entity/PlanetPicker";
 import { SpreadActions } from "../entity/RowParts";
@@ -24,10 +25,13 @@ import { useFlagFilter, useFlagTemplates, useFolded } from "./flagLists";
 
 const byName = (spread: FlagSpread) => spread.name;
 
-/** "9 of 24 have it". */
-function haveLine(have: number, of: number): string {
-  return `${have} of ${of} ${have === 1 ? "has" : "have"} it`;
-}
+/** What a button over several holders of each kind says when it adds or removes the flag. */
+const SPREAD_TITLES: Readonly<Record<FlagHolderKind, { add: MessageKey; remove: MessageKey }>> = {
+  galaxy: { add: "flags.spread.add_galaxy", remove: "flags.spread.remove_galaxy" },
+  system: { add: "flags.spread.add_system", remove: "flags.spread.remove_system" },
+  body: { add: "flags.spread.add_body", remove: "flags.spread.remove_body" },
+  country: { add: "flags.spread.add_country", remove: "flags.spread.remove_country" },
+};
 
 /** One flag over several holders: its name, who has it, Add to the others, Remove and Select. */
 function SpreadLine({
@@ -43,10 +47,11 @@ function SpreadLine({
   template: string | null;
   sends: FlagSends;
 }) {
+  const t = useT();
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
   const ready = useGameDataStore((s) => s.status === "ready");
   const { name, have } = spread;
-  const noun = holderNoun(kind);
+  const titles = SPREAD_TITLES[kind];
   return (
     <div
       id={id}
@@ -60,14 +65,14 @@ function SpreadLine({
         <span className="flag-name mono">
           <BreakableName name={name} />
         </span>
-        <span className="flag-when">{haveLine(have, held.length)}</span>
+        <span className="flag-when">{t("flags.spread.have", { n: have, total: held.length })}</span>
       </div>
       <div className="pl-spread-acts">
         <SpreadActions
           lacking={held.length - have}
           holders={have}
-          addTitle={`Add ${name} to each ${noun} without it`}
-          removeTitle={`Remove ${name} from each ${noun} that has it`}
+          addTitle={t(titles.add, { name })}
+          removeTitle={t(titles.remove, { name })}
           onAdd={() => void setFlagOn(held, name, true, sends)}
           onRemove={() => void setFlagOn(held, name, false, sends)}
         />
@@ -108,6 +113,7 @@ export function FlagSpreadBlock({
   sends: FlagSends;
   hidden?: (name: string) => boolean;
 }) {
+  const t = useT();
   const level = FLAG_LEVELS[kind];
   const editable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), kind));
   const templateOf = useFlagTemplates(level);
@@ -126,9 +132,15 @@ export function FlagSpreadBlock({
   );
   if (!editable || held.length === 0) return null;
   return (
-    <EditBlock title={spreads.length === 0 ? "Flags" : `Flags · ${spreads.length}`}>
+    <EditBlock
+      title={
+        spreads.length === 0
+          ? t("flags.block.title")
+          : t("flags.block.title_count", { n: spreads.length })
+      }
+    >
       {field !== null && <div className="edit-wide">{field}</div>}
-      {spreads.length === 0 && <EditNote>No flags.</EditNote>}
+      {spreads.length === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
       {listed.length > 0 && (
         <div className="flag-list">
           {rows.map((spread) => (

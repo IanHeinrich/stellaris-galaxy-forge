@@ -1,5 +1,6 @@
 import { mainStarPoint } from "../../lib/details/ambientObjects";
 import { beltLabel } from "../../lib/details/labels";
+import { t } from "../../lib/i18n";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import { targetRefusal, type MegastructureMove } from "../../lib/details/megastructureMoves";
 import { DRAG_HINTS, toStructureHint, type GeometryIntent } from "../../lib/details/orbitIntent";
@@ -56,7 +57,7 @@ export class WormholeDrag implements Drag {
       intent: { kind: "moveWormhole", system: this.system, wormhole: id, radius, angle },
       marks: { ...NO_MARKS, wormhole: id },
       readout,
-      hint: DRAG_HINTS.wormhole,
+      hint: t(DRAG_HINTS.wormhole),
       changed,
     };
   }
@@ -98,7 +99,7 @@ export class AmbientObjectDrag implements Drag {
       intent: { kind: "moveAmbientObject", system: this.system, ambientObject: this.id, ...point },
       marks: NO_MARKS,
       readout,
-      hint: DRAG_HINTS.ambientObject,
+      hint: t(DRAG_HINTS.ambientObject),
       changed,
     };
   }
@@ -144,8 +145,8 @@ export class HandleDrag implements Drag {
       return {
         intent: { kind: "innerRadius", system, radius },
         marks,
-        readout: { text: `Inner radius ${change(this.radius, radius)}` },
-        hint: DRAG_HINTS.innerRadius,
+        readout: { text: t("map.drag.inner_radius", { radius: change(this.radius, radius) }) },
+        hint: t(DRAG_HINTS.innerRadius),
         changed: !near(radius, this.radius),
       };
     }
@@ -159,8 +160,10 @@ export class HandleDrag implements Drag {
     return {
       intent: { kind: "setBeltRadius", system, index, radius },
       marks: shared ? { ...marks, tone: "shared", other: shared.id } : marks,
-      readout: { text: `Belt · ${kind} · r ${change(this.radius, radius)}` },
-      hint: DRAG_HINTS.belt,
+      readout: {
+        text: t("map.drag.belt", { kind, radius: change(this.radius, radius) }),
+      },
+      hint: t(DRAG_HINTS.belt),
       changed: !near(radius, this.radius),
     };
   }
@@ -255,7 +258,7 @@ export class MegastructureDrag implements Drag {
       intent: this.intent({ place: "free", x: point.x, y: point.y }),
       marks: { ...NO_MARKS, megastructure: this.id },
       readout,
-      hint: DRAG_HINTS.megastructure,
+      hint: t(DRAG_HINTS.megastructure),
       changed,
     };
   }
@@ -269,7 +272,7 @@ export class MegastructureDrag implements Drag {
     if (over === null || over.placement.id === on) {
       if (floats) return this.beside(on, held, pointer, marks);
       const readout = { text: this.name };
-      return { intent: stay, marks, readout, hint: DRAG_HINTS.toBody, changed: false };
+      return { intent: stay, marks, readout, hint: t(DRAG_HINTS.toBody), changed: false };
     }
     const id = over.placement.id;
     const why = this.refusals.get(id);
@@ -286,7 +289,7 @@ export class MegastructureDrag implements Drag {
     return {
       intent: this.intent({ place: "body", body: id }),
       marks: { ...marks, host: id },
-      readout: { text: `${this.name} · to ${over.name}` },
+      readout: { text: t("map.drag.structure_to_body", { name: this.name, body: over.name }) },
       hint: toStructureHint(over.name),
       changed: true,
     };
@@ -323,7 +326,13 @@ export class MegastructureDrag implements Drag {
     return {
       intent: this.intent({ place: "beside", body: on, x, y }),
       marks,
-      readout: { text: `r ${change(was.radius, radius)} · ${degrees(angle)} about ${name}` },
+      readout: {
+        text: t("map.drag.beside", {
+          radius: change(was.radius, radius),
+          angle: degrees(angle),
+          name,
+        }),
+      },
       hint: holdHint(this.hold, DRAG_HINTS.floating),
       changed: !(near(x, this.at.x) && near(y, this.at.y)),
     };

@@ -3,6 +3,7 @@ import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import type { SystemDetails } from "../../generated/SystemDetails";
+import { t, type MessageKey } from "../i18n";
 import type { GroupedRow } from "./picker";
 
 export interface FoundPlanet {
@@ -29,7 +30,7 @@ export const STAR_BODY_CLASS = "star";
 const EXOTIC_BODIES = new Set(["pc_black_hole", "pc_neutron_star", "pc_pulsar"]);
 
 /** Whether a star body's class is an ordinary `*_star`, not one of the collapsed remnants. */
-function isOrdinaryStarBody(planetClass: string): boolean {
+export function isOrdinaryStarBody(planetClass: string): boolean {
   return planetClass.endsWith("_star") && !EXOTIC_BODIES.has(planetClass);
 }
 
@@ -49,9 +50,13 @@ export function joinStarNames(names: readonly string[]): string {
 }
 
 /** The group a star body's class sits in on a picker. */
-export function starGroup(planetClass: string): "Stars" | "Exotic" {
-  return isOrdinaryStarBody(planetClass) ? "Stars" : "Exotic";
+export function starGroup(planetClass: string): string {
+  return t(isOrdinaryStarBody(planetClass) ? STAR_GROUP_STARS : STAR_GROUP_EXOTIC);
 }
+
+/** The picker's group names for a single star: an ordinary one, or an exotic body. */
+export const STAR_GROUP_STARS: MessageKey = "details.star.group_stars";
+export const STAR_GROUP_EXOTIC: MessageKey = "details.star.group_exotic";
 
 /**
  * Whether a body is a star: the bare `star` an initializer writes, a planet class the game flags
@@ -104,7 +109,7 @@ export function starTypeRows(
   choices: readonly string[],
   label: (key: string) => string,
 ): GroupedRow[] {
-  const exotic = (row: GroupedRow) => (row.group === "Exotic" ? 1 : 0);
+  const exotic = (row: GroupedRow) => (isOrdinaryStarBody(row.key) ? 0 : 1);
   return choices
     .map((key) => ({ key, label: label(key), group: starGroup(key) }))
     .sort((a, b) => exotic(a) - exotic(b) || a.label.localeCompare(b.label));

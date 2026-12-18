@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { MegastructurePlanetChange } from "../../generated/MegastructurePlanetChange";
 import type { Names } from "../../lib/names";
 import { changePlanetText, keepPlanetText, PLANET_CHANGE_LABEL } from "../../lib/planetChangeAdd";
+import { useT } from "../../store/languageStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { useNamed } from "../useNamed";
 import { RadioChoice } from "./RadioChoice";
@@ -20,6 +21,7 @@ export function PlanetChangePicks({
   planetClass: string | null | undefined;
   names: Names;
 }) {
+  const t = useT();
   const keep = useMegastructureAddStore((s) => s.keepPlanet);
   const setKeepPlanet = useMegastructureAddStore((s) => s.setKeepPlanet);
   const classKeys = useMemo(
@@ -30,7 +32,7 @@ export function PlanetChangePicks({
 
   return (
     <RadioChoice
-      label={PLANET_CHANGE_LABEL}
+      label={t(PLANET_CHANGE_LABEL)}
       name="megastructure-planet"
       options={[
         {

@@ -29,6 +29,7 @@ import {
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
@@ -90,8 +91,13 @@ function BlockCount({
   moon: boolean;
   asteroid: boolean;
 }) {
+  const t = useT();
   return (
-    <Hinted label="Copies" hint={blockCountTitle(count, moon, asteroid)} focusable={false}>
+    <Hinted
+      label={t("system.planets.copies")}
+      hint={blockCountTitle(count, moon, asteroid)}
+      focusable={false}
+    >
       <StateValue className="ins-block-count" value={copiesValue(count)} />
     </Hinted>
   );
@@ -137,6 +143,7 @@ export function PlanetRow({
   /** The names from the first copy of its block to the last, where the row stands for several. */
   span?: string;
 }) {
+  const t = useT();
   const icons = useDetailsStore((s) => s.resourceIcons);
   const classes = useGameDataStore((s) => s.planetClasses);
   const names = useGameDataStore((s) => s.names);
@@ -154,7 +161,7 @@ export function PlanetRow({
   const parentNever =
     never && details.planets.some((p) => p.id === planet.parent && neverSpawns(p.spawn));
   const countMark = never ? (
-    <NeverPlaced hint={neverLine(blockNoun(planet.moon, asteroid, true), parentNever)} />
+    <NeverPlaced hint={neverLine(blockNoun(planet.moon, asteroid), parentNever)} />
   ) : count === null ? null : (
     <BlockCount count={count} moon={planet.moon} asteroid={asteroid} />
   );
@@ -173,7 +180,7 @@ export function PlanetRow({
           <BodyChips body={planet} />
           {editHint !== null && (
             <span className="ins-edit-chip">
-              <span aria-hidden="true">✎</span> Edit
+              <span aria-hidden="true">✎</span> {t("system.planets.edit")}
             </span>
           )}
         </span>
@@ -183,18 +190,20 @@ export function PlanetRow({
             parts={[
               label.class !== null && <StateValue value={label.class} />,
               planet.moon && !flat && !isUnrolledClass(planet.class) && count === null && (
-                <span>moon</span>
+                <span>{t("system.planets.moon")}</span>
               ),
               size !== null && <PlanetSize size={size} />,
               planet.pops > 0 && <Pops pops={planet.pops} />,
               moons > 0 && <span>{moonsEach(moons)}</span>,
               planet.orbit !== null && count === null && (
-                <span>orbit {Math.round(planet.orbit)}</span>
+                <span>
+                  {t("system.planets.orbit", { orbit: String(Math.round(planet.orbit)) })}
+                </span>
               ),
               !planet.colonised && habitable(planet) && (
-                <span className="ok">habitable, unclaimed</span>
+                <span className="ok">{t("system.planets.habitable_unclaimed")}</span>
               ),
-              wide && <span>{rows.length} resources</span>,
+              wide && <span>{t("counts.resource", { n: rows.length })}</span>,
             ]}
           />
         </span>
@@ -215,8 +224,8 @@ export function PlanetRow({
 }
 
 /** `14 planets`, `2 to 10 planets`, or what a script's count says. */
-function planetsText(counts: PlanetCounts): string {
-  return counts.planets === null ? PLANETS_FROM_SCRIPT : countWords(counts.planets, "planet");
+function planetsText(counts: PlanetCounts, t: ReturnType<typeof useT>): string {
+  return counts.planets === null ? t(PLANETS_FROM_SCRIPT) : countWords(counts.planets, "planet");
 }
 
 /** The whole system, heading the totals: a star with one orbit, on the disc the bodies use. */
@@ -232,6 +241,7 @@ function SystemIcon() {
 }
 
 export function PlanetSection({ details }: { details: SystemDetails }) {
+  const t = useT();
   const icons = useDetailsStore((s) => s.resourceIcons);
   const classes = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
@@ -259,35 +269,35 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const summaryValue = planetsSummaryValue(counts);
   const summary = summaryValue === null ? undefined : <StateValue value={summaryValue} />;
   const total = [
-    planetsText(counts),
+    planetsText(counts, t),
     ...moonsAndAsteroids(counts),
-    `${totals.colonies} colonies`,
-    totals.preFtl > 0 ? `${totals.preFtl} pre-FTL` : null,
+    t("system.planets.colonies", { n: totals.colonies }),
+    totals.preFtl > 0 ? t("system.planets.pre_ftl", { n: totals.preFtl }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
   const openView =
     enterable && !inView ? (
       <button type="button" className="link" onClick={() => enterSystem(details.id)}>
-        Show in system view
+        {t("system.planets.show_in_system_view")}
       </button>
     ) : undefined;
   return (
     <Section
       id="system.planets"
-      title="Planets"
+      title={t("system.planets.title")}
       count={fixed ?? undefined}
       summary={summary}
       action={openView}
     >
       {planets.length === 0 ? (
-        <Empty>No planets in this system.</Empty>
+        <Empty>{t("system.planets.none")}</Empty>
       ) : (
         <>
           <div className="ins-total wide">
             <SystemIcon />
             <span>
-              <span className="l1">System total</span>
+              <span className="l1">{t("system.resources.total")}</span>
               <span className="l2">
                 {total}
                 <SizeAndPops size={null} pops={totals.pops} />
@@ -314,8 +324,11 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
           )}
           {details.spawn?.from_script != null && (
             <div className="muted ins-hint">
-              <Hinted label="Shared script" hint={sharedScriptHint(details.spawn.from_script)}>
-                {EVERY_BODY_FROM}
+              <Hinted
+                label={t("system.planets.shared_script")}
+                hint={sharedScriptHint(details.spawn.from_script)}
+              >
+                {t(EVERY_BODY_FROM)}
               </Hinted>
             </div>
           )}

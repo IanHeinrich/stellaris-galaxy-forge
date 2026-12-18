@@ -18,9 +18,10 @@ import {
   sameFlag,
 } from "../../../lib/flags";
 import { readableKey, stripped, templateName } from "../../../lib/names";
-import { counted } from "../../../lib/text";
+import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { openSystem } from "../../../store/commands";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import {
@@ -44,16 +45,16 @@ import { PrecursorBlock } from "./PrecursorBlock";
 import "./entity.css";
 import { useEntityView } from "./useEntity";
 
-export const MAP_COLORS_NEED_4_5 = "Map colours need a Stellaris 4.5 save";
-export const INDEPENDENT_MAP_COLOUR = "Independent map colour";
-export const FLAG_UNREADABLE = "The save has no complete flag for this empire";
+export const MAP_COLORS_NEED_4_5: MessageKey = "entity.country.map_colors_need_4_5";
+export const INDEPENDENT_MAP_COLOUR: MessageKey = "entity.country.independent_map_colour";
+export const FLAG_UNREADABLE: MessageKey = "entity.country.flag_unreadable";
 
 /** The root level of the country, whose government the About block reads. */
 const ROOT: readonly string[] = [];
 
 /** What a disabled picker shows in place of a choice. */
-const NO_TILE: TileItem = { key: "", label: "none", textures: [] };
-const NO_COLOR: Swatch = { key: "", label: "none" };
+const noTile = (label: string): TileItem => ({ key: "", label, textures: [] });
+const noColor = (label: string): Swatch => ({ key: "", label });
 
 /** Which of the flag's tile panels is open; one at a time. */
 type FlagPanel = "emblem" | "background" | null;
@@ -62,7 +63,7 @@ type FlagPanel = "emblem" | "background" | null;
 function editableFlag(
   country: CountryNode,
   hasParts: boolean,
-): { flag: EmpireFlag; background: FlagRef } | { reason: string } {
+): { flag: EmpireFlag; background: FlagRef } | { reason: MessageKey } {
   const flag = empireFlag(country);
   const background = country.flag_background;
   if (flag === null || !background) return { reason: FLAG_UNREADABLE };
@@ -72,6 +73,7 @@ function editableFlag(
 
 /** A save empire's flag: its emblem, its background and its two colours. */
 function FlagFields({ country }: { country: CountryNode }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const [panel, setPanel] = useState<FlagPanel>(null);
   const parts = useGameDataStore((s) => s.flagParts);
@@ -79,7 +81,8 @@ function FlagFields({ country }: { country: CountryNode }) {
   const source = useGameDataStore((s) => s.mapColorSource);
   const editable = editableFlag(country, parts.emblems.length + parts.backgrounds.length > 0);
   const ready = "flag" in editable ? editable : null;
-  const reason = "reason" in editable ? editable.reason : undefined;
+  const reason = "reason" in editable ? t(editable.reason) : undefined;
+  const none = t("entity.country.none");
   const set = (change: Partial<EmpireFlag>) => {
     if (ready === null) return;
     const next = { ...ready.flag, ...change };
@@ -94,7 +97,7 @@ function FlagFields({ country }: { country: CountryNode }) {
       : [
           {
             key: "backgrounds",
-            label: "Backgrounds",
+            label: t("entity.country.backgrounds"),
             items: parts.backgrounds.map((f) =>
               backgroundItem(f.file, ready.background, country.colors),
             ),
@@ -102,13 +105,13 @@ function FlagFields({ country }: { country: CountryNode }) {
         ];
   const swatches = [...palette.keys()].map((name) => paletteSwatch(name, palette, "flag"));
   return (
-    <EditBlock title="Flag">
+    <EditBlock title={t("entity.country.flag")}>
       <TilePicker
-        label="Emblem"
-        title="The emblem in the middle of the flag"
+        label={t("entity.country.emblem")}
+        title={t("entity.country.emblem_hint")}
         disabledReason={reason}
         current={
-          ready === null ? NO_TILE : emblemItem(ready.flag.icon_category, ready.flag.icon_file)
+          ready === null ? noTile(none) : emblemItem(ready.flag.icon_category, ready.flag.icon_file)
         }
         groups={ready === null ? [] : emblemGroups(parts)}
         open={panel === "emblem"}
@@ -119,12 +122,12 @@ function FlagFields({ country }: { country: CountryNode }) {
         }}
       />
       <TilePicker
-        label="Background"
-        title="The pattern behind the emblem"
+        label={t("entity.country.background")}
+        title={t("entity.country.background_hint")}
         disabledReason={reason}
         current={
           ready === null
-            ? NO_TILE
+            ? noTile(none)
             : backgroundItem(ready.flag.background, ready.background, country.colors)
         }
         groups={backgrounds}
@@ -132,23 +135,27 @@ function FlagFields({ country }: { country: CountryNode }) {
         onOpenChange={openPanel("background")}
         onPick={(file) => set({ background: file })}
       />
-      <EditRow label="Primary">
+      <EditRow label={t("entity.country.primary")}>
         <SwatchField
-          label="Primary"
-          title="The flag's main colour"
+          label={t("entity.country.primary")}
+          title={t("entity.country.primary_hint")}
           disabledReason={reason}
-          current={ready === null ? NO_COLOR : paletteSwatch(ready.flag.primary, palette, "flag")}
+          current={
+            ready === null ? noColor(none) : paletteSwatch(ready.flag.primary, palette, "flag")
+          }
           swatches={swatches}
           onOpen={() => setPanel(null)}
           onPick={(primary) => set({ primary })}
         />
       </EditRow>
-      <EditRow label="Secondary">
+      <EditRow label={t("entity.country.secondary")}>
         <SwatchField
-          label="Secondary"
-          title="The flag's second colour"
+          label={t("entity.country.secondary")}
+          title={t("entity.country.secondary_hint")}
           disabledReason={reason}
-          current={ready === null ? NO_COLOR : paletteSwatch(ready.flag.secondary, palette, "flag")}
+          current={
+            ready === null ? noColor(none) : paletteSwatch(ready.flag.secondary, palette, "flag")
+          }
           swatches={swatches}
           onOpen={() => setPanel(null)}
           onPick={(secondary) => set({ secondary })}
@@ -159,7 +166,7 @@ function FlagFields({ country }: { country: CountryNode }) {
       ) : (
         <>
           {flagMods(ready.flag, parts).map((mod) => (
-            <EditNote key={mod}>{`The save needs ${mod} to show this flag.`}</EditNote>
+            <EditNote key={mod}>{t("entity.country.flag_needs_mod", { mod })}</EditNote>
           ))}
           {paletteLines(palette, source).map((line) => (
             <EditNote key={line}>{line}</EditNote>
@@ -172,10 +179,12 @@ function FlagFields({ country }: { country: CountryNode }) {
 
 /** A save empire's map border and fill, or its flag colours in their place. */
 function MapColorFields({ country }: { country: CountryNode }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const palette = useGameDataStore((s) => s.mapColors);
   const source = useGameDataStore((s) => s.mapColorSource);
-  const reason = country.has_map_colors ? undefined : MAP_COLORS_NEED_4_5;
+  const reason = country.has_map_colors ? undefined : t(MAP_COLORS_NEED_4_5);
+  const none = t("entity.country.none");
   const on = country.use_map_color;
   const border = country.painted_border ?? "";
   const fill = country.painted_fill ?? "";
@@ -185,34 +194,34 @@ function MapColorFields({ country }: { country: CountryNode }) {
     if (pair.border !== border || pair.fill !== fill) set(pair);
   };
   const swatch = (name: string) =>
-    reason === undefined ? paletteSwatch(name, palette, "map") : NO_COLOR;
+    reason === undefined ? paletteSwatch(name, palette, "map") : noColor(none);
   const swatches = [...palette.keys()].map((name) => paletteSwatch(name, palette, "map"));
   return (
-    <EditBlock title="Map colours">
+    <EditBlock title={t("entity.country.map_colours")}>
       {reason === undefined && (
         <ToggleField
-          label={INDEPENDENT_MAP_COLOUR}
-          title="On: the border and fill use the colours below. Off: they come from the flag's primary and secondary colours."
+          label={t(INDEPENDENT_MAP_COLOUR)}
+          title={t("entity.country.independent_hint")}
           checked={on}
           onChange={(independent) => set(independent ? { border, fill } : null)}
         />
       )}
       {on || reason !== undefined ? (
         <>
-          <EditRow label="Border">
+          <EditRow label={t("entity.country.border")}>
             <SwatchField
-              label="Border"
-              title="The colour of the empire's border on the map"
+              label={t("entity.country.border")}
+              title={t("entity.country.border_hint")}
               disabledReason={reason}
               current={swatch(border)}
               swatches={swatches}
               onPick={(name) => pick({ border: name, fill })}
             />
           </EditRow>
-          <EditRow label="Fill">
+          <EditRow label={t("entity.country.fill")}>
             <SwatchField
-              label="Fill"
-              title="The colour the empire's territory is filled with on the map"
+              label={t("entity.country.fill")}
+              title={t("entity.country.fill_hint")}
               disabledReason={reason}
               current={swatch(fill)}
               swatches={swatches}
@@ -222,13 +231,13 @@ function MapColorFields({ country }: { country: CountryNode }) {
         </>
       ) : (
         <>
-          <EditRow label="Border">
-            <FlagColourText swatch={swatch(border)} source="flag primary" />
+          <EditRow label={t("entity.country.border")}>
+            <FlagColourText swatch={swatch(border)} source={t("entity.country.flag_primary")} />
           </EditRow>
-          <EditRow label="Fill">
-            <FlagColourText swatch={swatch(fill)} source="flag secondary" />
+          <EditRow label={t("entity.country.fill")}>
+            <FlagColourText swatch={swatch(fill)} source={t("entity.country.flag_secondary")} />
           </EditRow>
-          <EditNote>The map uses the flag&apos;s primary and secondary colours.</EditNote>
+          <EditNote>{t("entity.country.map_uses_flag")}</EditNote>
         </>
       )}
       {reason === undefined ? (
@@ -255,6 +264,7 @@ function FlagColourText({ swatch, source }: { swatch: Swatch; source: string }) 
 
 /** A save empire's name, as the game shows it: what the player types is written as it stands. */
 function NameFields({ country }: { country: CountryNode }) {
+  const t = useT();
   const applyOp = useApplyOp();
   const shown = templateName(country);
   const rename = (typed: string) => {
@@ -262,12 +272,12 @@ function NameFields({ country }: { country: CountryNode }) {
     if (name !== "" && name !== shown) applyOp({ type: "RenameEmpire", country: country.id, name });
   };
   return (
-    <EditBlock title="Empire">
-      <EditRow label="Name">
+    <EditBlock title={t("entity.country.empire")}>
+      <EditRow label={t("entity.common.name")}>
         <TextField
           kind="text"
-          label="Empire name"
-          title="The empire's name. Renaming the player's empire also renames the save on the load screen."
+          label={t("entity.country.empire_name")}
+          title={t("entity.country.empire_name_hint")}
           value={shown}
           onCommit={rename}
         />
@@ -278,8 +288,9 @@ function NameFields({ country }: { country: CountryNode }) {
 
 /** A pre-FTL civilisation's age, as the game names it. */
 function Age({ age }: { age: string }) {
+  const t = useT();
   const named = useNamed([age], readableKey);
-  return <PropertyRow label="Age">{named(age)}</PropertyRow>;
+  return <PropertyRow label={t("entity.country.age")}>{named(age)}</PropertyRow>;
 }
 
 /** The authority key `government` states, where the country's root level has been read. */
@@ -295,32 +306,39 @@ function Government({ id }: { id: number }) {
   const { value: view } = useEntityView(addr, ROOT);
   const authority = authorityOf(view);
   const named = useNamed(authority === null ? [] : [authority], stripped);
+  const t = useT();
   return (
-    <LockedRow label="Government" reason="This editor cannot change an empire's government yet.">
-      {authority === null ? "on the Data tab" : named(authority)}
+    <LockedRow
+      label={t("entity.country.government")}
+      reason={t("entity.country.government_locked")}
+    >
+      {authority === null ? t("entity.country.on_data_tab") : named(authority)}
     </LockedRow>
   );
 }
 
 function About({ country }: { country: CountryNode }) {
+  const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const capital = country.capital_system;
   return (
     <>
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
         {capital === null ? (
-          <PropertyRow label="Capital">none</PropertyRow>
+          <PropertyRow label={t("entity.country.capital")}>{t("entity.country.none")}</PropertyRow>
         ) : (
           <LinkRow
-            label="Capital"
-            title="Select the capital system"
+            label={t("entity.country.capital")}
+            title={t("entity.country.select_capital")}
             onOpen={() => openSystem(capital)}
           >
             {systemName(capital)}
           </LinkRow>
         )}
-        <PropertyRow label="Systems">{counted(country.system_count, "system")}</PropertyRow>
+        <PropertyRow label={t("entity.country.systems")}>
+          {t("counts.system", { n: country.system_count })}
+        </PropertyRow>
         {country.preftl_age !== undefined && <Age age={country.preftl_age} />}
         <Government id={country.id} />
       </Properties>

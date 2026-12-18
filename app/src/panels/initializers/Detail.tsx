@@ -6,12 +6,14 @@ import {
   isEmpireSpawn,
   relativeSource,
 } from "../../lib/initializer/initializerGroups";
+import { msg } from "../../lib/i18n";
 import { displayName } from "../../lib/names";
 import { resourceSprite } from "../../lib/resources";
-import { counted } from "../../lib/text";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { useInitializerBrowserStore } from "../../store/initializerBrowserStore";
+import { richMessage } from "../richMessage";
 import { useNamed } from "../useNamed";
 import { InitializerSpawn } from "../inspector/system/sections/scenario/Initializer";
 import { Pills } from "../inspector/system/sections/bodies";
@@ -28,18 +30,22 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /** The weight an empire spawn is written with, which is the only number the browser sets. */
 function SpawnWeight() {
+  const t = useT();
   const spawnWeight = useInitializerBrowserStore((s) => s.spawnWeight);
   const setSpawnWeight = useInitializerBrowserStore((s) => s.setSpawnWeight);
   return (
     <div className="ib-weight">
       <span>
-        Empire spawn — writes <span className="mono">spawn_weight = &#123; base = N &#125;</span>
+        {richMessage("fields.initializers.spawn_weight", {
+          // eslint-disable-next-line local/no-raw-text -- the script the game reads
+          code: <span className="mono">spawn_weight = &#123; base = N &#125;</span>,
+        })}
       </span>
       <input
         type="number"
         min={0}
         step={1}
-        aria-label="Spawn weight"
+        aria-label={t("fields.initializers.spawn_weight_label")}
         value={spawnWeight ?? 1}
         onChange={(e) => {
           const value = Number(e.currentTarget.value);
@@ -52,6 +58,7 @@ function SpawnWeight() {
 
 /** What the highlighted initializer is and spawns, down to the resources its bodies carry. */
 export function Detail({ entry, uses }: { entry: InitializerView | null; uses: number }) {
+  const t = useT();
   const names = useGameDataStore((s) => s.names);
   const summary = useGameDataStore((s) => s.summary);
   const deposits = useGameDataStore((s) => s.deposits);
@@ -75,10 +82,10 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
     return (
       <div className="browse-detail">
         <div className="browse-detail-head">
-          <div className="browse-detail-name">Random</div>
-          <div className="muted mono">no initializer</div>
+          <div className="browse-detail-name">{t("fields.initializers.random")}</div>
+          <div className="muted mono">{t("fields.initializers.no_initializer")}</div>
         </div>
-        <div className="muted">The game picks what the system holds when the galaxy is built.</div>
+        <div className="muted">{t("fields.initializers.random_note")}</div>
       </div>
     );
   }
@@ -95,7 +102,7 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
       <InitializerSpawn name={entry.name} />
       {totals.length > 0 && (
         <div className="ib-totals">
-          <span className="k">Resources</span>
+          <span className="k">{t("fields.initializers.resources")}</span>
           <span className="rs">
             <Pills rows={totals} />
           </span>
@@ -103,7 +110,7 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
       )}
       <div className="browse-facts">
         {about.countries.length > 0 && (
-          <Row label="Spawns">
+          <Row label={t("fields.initializers.spawns")}>
             {about.countries.map((country, i) => (
               <span key={`${country.name_key}-${i}`} className="ib-country">
                 {displayName(country.name_key)}{" "}
@@ -112,25 +119,27 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
             ))}
           </Row>
         )}
-        {about.usage !== null && <Row label="Usage">{about.usage}</Row>}
-        {about.maxInstances !== null && <Row label="Max instances">{about.maxInstances}</Row>}
+        {about.usage !== null && <Row label={t("fields.initializers.usage")}>{about.usage}</Row>}
+        {about.maxInstances !== null && (
+          <Row label={t("fields.initializers.max_instances")}>{about.maxInstances}</Row>
+        )}
         {about.flags.length > 0 && (
-          <Row label="Flags">
+          <Row label={t("fields.initializers.flags")}>
             <span className="mono">{about.flags.join(" ")}</span>
           </Row>
         )}
         {entry.spawns.length > 0 && (
-          <Row label="Neighbours">
+          <Row label={t("fields.initializers.neighbours")}>
             <span className="mono">{entry.spawns.join(" ")}</span>
           </Row>
         )}
-        <Row label="Source">
+        <Row label={t("fields.initializers.source")}>
           <span className="mono">{relativeSource(about.source, roots)}</span>
         </Row>
-        <Row label="In use">
+        <Row label={t("fields.initializers.in_use")}>
           {uses === 0
-            ? "No system in this document uses it"
-            : `${counted(uses, "system")} in this document use it`}
+            ? t("fields.initializers.unused")
+            : t("fields.initializers.used", { systems: msg("counts.system", { n: uses }) })}
         </Row>
       </div>
       {isEmpireSpawn(entry) && <SpawnWeight />}

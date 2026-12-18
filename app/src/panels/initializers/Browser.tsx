@@ -4,6 +4,7 @@ import { initializerCounts } from "../../lib/initializer/initializerLabels";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import {
   RANDOM_KEY,
   useBrowserGroups,
@@ -20,6 +21,7 @@ import { Row } from "./Row";
 const PREFIX_HINT = "usage: · mod: · class: · flag: · planets:>5";
 
 function Browsing() {
+  const t = useT();
   const close = useInitializerBrowserStore((s) => s.close);
   const query = useInitializerBrowserStore((s) => s.query);
   const setQuery = useInitializerBrowserStore((s) => s.setQuery);
@@ -67,29 +69,29 @@ function Browsing() {
   };
 
   const creating = mode === "create";
-  const verb = creating ? "create" : "assign";
   const at = pending === null ? "" : `${pending.x.toFixed(2)}, ${pending.y.toFixed(2)}`;
   const summary = creating
-    ? `New system at ${at}`
+    ? t("fields.initializers.new_system_at", { at })
     : targets.length === 1
-      ? `Assign to ${targetNames[0]}`
-      : `Assign to ${targets.length} systems`;
+      ? t("fields.initializers.assign_to", { name: targetNames[0] })
+      : t("fields.initializers.assign_to_many", { n: targets.length });
 
   return (
     <BrowseDialog
-      label="Choose an initializer"
+      label={t("fields.initializers.dialog_label")}
       className="ib"
       onClose={close}
-      searchLabel="Search initializers"
+      searchLabel={t("fields.initializers.search")}
       query={query}
       onQuery={setQuery}
       hint={
         <>
-          {PREFIX_HINT} <HelpLink place="initializers" topic="Initializers" />
+          {PREFIX_HINT}{" "}
+          <HelpLink place="initializers" topic={t("fields.initializers.help_topic")} />
         </>
       }
       tree={{
-        label: "Initializer groups",
+        label: t("fields.initializers.groups"),
         groups,
         total: initializers?.length ?? 0,
         selected: group,
@@ -97,7 +99,7 @@ function Browsing() {
       }}
       keys={keys}
       rows={{
-        label: "Initializers",
+        label: t("fields.initializers.list"),
         idPrefix: "ib-row-",
         rowClassName: "ib-row",
         renderRow: (key) => (
@@ -108,7 +110,7 @@ function Browsing() {
           />
         ),
       }}
-      waiting={initializers === null ? "Reading the initializers…" : undefined}
+      waiting={initializers === null ? t("fields.initializers.reading") : undefined}
       highlighted={highlighted}
       onHighlight={highlight}
       onChoose={(keepOpen) => void assign(keepOpen)}
@@ -118,16 +120,20 @@ function Browsing() {
         <>
           <span className="ib-summary">{summary}</span>
           <span className="muted ib-hints">
-            Up/Down move · Enter {verb} · Shift+Enter {verb} and keep open · Ctrl+D pin · Esc close
+            {t(creating ? "fields.initializers.hints_create" : "fields.initializers.hints_assign")}
           </span>
           <button
             type="button"
             className={`ib-default-button${isDefault ? " on" : ""}`}
             disabled={highlighted === null || (clearsDefault && defaultKey === null)}
-            title="The initializer a new system spawns from without being asked"
+            title={t("fields.initializers.default_title")}
             onClick={() => setDefault(clearsDefault ? null : highlighted)}
           >
-            {clearsDefault ? "Clear default" : "Set as default"}
+            {t(
+              clearsDefault
+                ? "fields.initializers.clear_default"
+                : "fields.initializers.set_default",
+            )}
           </button>
           <button
             type="button"
@@ -138,7 +144,7 @@ function Browsing() {
               if (highlighted !== null) pin(highlighted);
             }}
           >
-            {pinnedNow ? "★ Unpin" : "☆ Pin"}
+            {t(pinnedNow ? "fields.initializers.unpin_button" : "fields.initializers.pin_button")}
           </button>
           <button
             type="button"
@@ -146,7 +152,7 @@ function Browsing() {
             disabled={highlighted === null}
             onClick={() => void assign()}
           >
-            {creating ? "Create" : "Assign"}
+            {t(creating ? "fields.initializers.create" : "fields.initializers.assign")}
           </button>
         </>
       }

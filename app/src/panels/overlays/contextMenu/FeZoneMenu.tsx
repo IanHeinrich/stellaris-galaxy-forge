@@ -1,5 +1,6 @@
 import { linkSelectedLabel, takesCustomLinks, USE_NEAREST_LABEL } from "../../../lib/feLinks";
 import { useSystemNames } from "../../../store/browserRows";
+import { useT } from "../../../store/languageStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
@@ -15,6 +16,7 @@ export function FeZoneMenu({
   target: Extract<ContextTarget, { kind: "feZone" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const setFeZone = useEditorStore((s) => s.setFeZone);
   const select = useEditorStore((s) => s.select);
   const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
@@ -27,10 +29,12 @@ export function FeZoneMenu({
   const link = linkItem(anchor, selected);
   const custom = anchor !== undefined && takesCustomLinks(anchor);
   return (
-    <MenuFrame {...frame} label={`Fallen empire zone of ${name}`}>
-      <div className="context-menu-header">Fallen empire zone</div>
-      <MenuItem run={() => setFeZone(target.anchor, null)}>Remove fallen empire zone</MenuItem>
-      <MenuItem run={() => select(target.anchor)}>Select {name}</MenuItem>
+    <MenuFrame {...frame} label={t("overlays.menu.fe_zone_of", { name })}>
+      <div className="context-menu-header">{t("overlays.menu.fe_zone")}</div>
+      <MenuItem run={() => setFeZone(target.anchor, null)}>
+        {t("overlays.menu.remove_fe_zone")}
+      </MenuItem>
+      <MenuItem run={() => select(target.anchor)}>{t("overlays.menu.select", { name })}</MenuItem>
       {link !== null && (
         <MenuItem className="context-menu-separated" run={link.run}>
           {linkSelectedLabel(link.change, selectedName)}
@@ -41,7 +45,7 @@ export function FeZoneMenu({
           className={link === null ? "context-menu-separated" : undefined}
           run={() => resetFeLinks(target.anchor)}
         >
-          {USE_NEAREST_LABEL}
+          {t(USE_NEAREST_LABEL)}
         </MenuItem>
       )}
     </MenuFrame>

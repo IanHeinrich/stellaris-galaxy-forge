@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { MegastructureFit } from "../generated/MegastructureFit";
 import type { MegastructureView } from "../generated/MegastructureView";
+import { showText, t } from "./i18n";
+import { ENGLISH_TAG } from "./i18n/catalogue";
 import { megastructureFits, megastructureSwap, megastructureTypeView } from "../test/builders";
 import {
   RING_STAGE,
@@ -343,6 +345,55 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     expect([frame.index, frame.count]).toEqual([2, 4]);
   });
 
+  it("tells a ruin apart by what its name leaves unsaid, whatever the language of the names", () => {
+    const russian = new Map([
+      ...NAMES,
+      ["dyson_sphere_0", "Участок Сферы Дайсона"],
+      ["dyson_sphere_5", "Сфера Дайсона"],
+      ["dyson_sphere_ruined", "Разрушенная Сфера Дайсона"],
+      ["dyson_sphere_restored", "Сфера Дайсона"],
+      ["dyson_sphere_0_a_star", "Участок Сферы Дайсона"],
+      ["dyson_sphere_1_a_star", "Каркас Сферы Дайсона"],
+      ["dyson_sphere_2_a_star", "Сфера Дайсона: начало"],
+      ["dyson_sphere_5_a_star", "Сфера Дайсона"],
+      ["dyson_sphere_ruined_a_star", "Разрушенная Сфера Дайсона"],
+      ["dyson_sphere_restored_a_star", "Сфера Дайсона"],
+    ]);
+    const sphere = named(megastructureEntries(TYPES, russian, fitsAt(star)), "Сфера Дайсона");
+    expect(sphere?.chains.slice(3).map((chain) => chain.stages.map((s) => s.label))).toEqual([
+      ["Разрушенная Сфера Дайсона", "Сфера Дайсона (Restored)"],
+      ["Разрушенная Сфера Дайсона (A-class star)", "Сфера Дайсона (A-class star, restored)"],
+    ]);
+  });
+
+  describe("in another language", () => {
+    afterEach(() => showText(ENGLISH_TAG, null));
+
+    it("words a ruin's state in the language shown", () => {
+      showText(
+        "de",
+        new Map([
+          ["megastructures.variant.ruined", "Zerstört"],
+          ["megastructures.variant.restored", "Wiederhergestellt"],
+          ["megastructures.variant_tagged.restored", "{tag}, wiederhergestellt"],
+        ]),
+      );
+      const sphere = named(entries(star), "Dyson Sphere");
+      expect(
+        shape(sphere)
+          ?.rows.slice(3)
+          .map(([, label]) => label),
+      ).toEqual(["Zerstört", "Zerstört (A-class star)"]);
+      expect(titles(sphere)?.slice(3)).toEqual([
+        ["Ruined Dyson Sphere | Ruined", "Dyson Sphere (Wiederhergestellt) | Wiederhergestellt"],
+        [
+          "Ruined Dyson Sphere (A-class star) | Ruined",
+          "Dyson Sphere (A-class star, wiederhergestellt) | Wiederhergestellt",
+        ],
+      ]);
+    });
+  });
+
   it("names a megastructure after its main chain's finished stage, with the ruins in rows of their own and no type the game data hides", () => {
     const nexus = named(entries(planet), "Science Nexus");
     expect(shape(nexus)?.rows).toEqual([
@@ -393,14 +444,14 @@ describe("the megastructures the Add megastructure dialog lists", () => {
 
   it("lists a ring world as its site and a Ring tile, opens it on the ring, and never opens the dialog on it", () => {
     const listed = entries(star);
-    const ring = named(listed, RING_WORLD_LABEL);
+    const ring = named(listed, t(RING_WORLD_LABEL));
     expect(shape(ring)?.rows).toEqual([
       ["ring", null, ["ring_world_1", "ring_world_2_intermediate"]],
     ]);
     expect(titles(ring)).toEqual([
-      ["Ring World Site | Site", `${RING_WORLD_LABEL} | ${RING_STAGE}`],
+      ["Ring World Site | Site", `${t(RING_WORLD_LABEL)} | ${t(RING_STAGE)}`],
     ]);
-    expect(ring?.summary).toBe(RING_WORLD_SUMMARY);
+    expect(ring?.summary).toBe(t(RING_WORLD_SUMMARY));
     expect(ring?.chains[0].stages.map((s) => [s.ring === true, s.refused])).toEqual([
       [false, null],
       [true, null],
@@ -488,7 +539,7 @@ describe("the megastructures the Add megastructure dialog lists", () => {
       ringSize: string | null = null,
     ) =>
       megastructureEntries(RINGS, RING_NAMES, fitsAt(star, over, RINGS), ringSize).filter(
-        (entry) => entry.label === RING_WORLD_LABEL,
+        (entry) => entry.label === t(RING_WORLD_LABEL),
       );
 
     it("lists every ring world chain as one Ring World in the base game's section, with the vanilla ring's picture, and a size for each", () => {
@@ -518,12 +569,26 @@ describe("the megastructures the Add megastructure dialog lists", () => {
       ]);
     });
 
+    it("labels each size by the words its name adds to the base game ring's, in any language", () => {
+      const russian = new Map([
+        ...NAMES,
+        ["ring_world_1", "Кольцо Мир Участок"],
+        ["ringworld_titanic_0", "Титанический Кольцомир Участок"],
+        ["ringworld_behemoth_0", "Бегемотов Кольцомир Участок"],
+      ]);
+      expect(ringWorldSizes(RINGS, russian).map((s) => [s.radius, s.name, s.label])).toEqual([
+        [45, "Кольцо Мир", t(RING_WORLD_LABEL)],
+        [90, "Титанический Кольцомир", "Титанический"],
+        [134, "Бегемотов Кольцомир", "Бегемотов"],
+      ]);
+    });
+
     it("adds the picked size's site and ring from the Site and Ring tiles, which keep the first size's keys", () => {
       const [ring] = ringEntries({}, "ringworld_titanic_1");
       const row = ring.chains[0];
       expect(row.stages.map((s) => [s.key, s.variant, s.label, s.short])).toEqual([
         ["ring_world_1", "ringworld_titanic_0", "Titanic Ringworld Site", "Site"],
-        ["ring_world_2_intermediate", "ringworld_titanic_1", "Titanic Ringworld", RING_STAGE],
+        ["ring_world_2_intermediate", "ringworld_titanic_1", "Titanic Ringworld", t(RING_STAGE)],
       ]);
       expect(ring.size?.label).toBe("Titanic");
       expect(addLabel(row.stages[1], row)).toBe("Add Titanic Ringworld");
@@ -542,7 +607,7 @@ describe("the megastructures the Add megastructure dialog lists", () => {
 
   it("shows a type no localisation names only to a filter on its key, last, under Unnamed megastructures", () => {
     const listed = entries(star);
-    expect(listed.map(entryHeading).slice(-2)).toEqual(["Zeta Structures", UNNAMED_TYPES]);
+    expect(listed.map(entryHeading).slice(-2)).toEqual(["Zeta Structures", t(UNNAMED_TYPES)]);
     const giga = listed.filter((entry) => entry.section === GIGA);
     expect(giga.map((entry) => [entry.label, entry.unnamed])).toEqual([
       ["Alderson Disk Frame", false],
@@ -592,6 +657,15 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     const relay = findStage(entries(space), "hyper_relay")!;
     expect(stageLine(relay.stage, relay.chain)).toBeNull();
     expect(addLabel(relay.stage, relay.chain)).toBe("Add Hyper Relay");
+    const finishedWord = new Map([
+      ...NAMES,
+      ["mega_art_installation_2", "Mega Art Installation: Finished Frame"],
+    ]);
+    const frame = findStage(
+      megastructureEntries(TYPES, finishedWord, fitsAt(planet)),
+      "mega_art_installation_2",
+    )!;
+    expect(addLabel(frame.stage, frame.chain)).toBe("Add Finished Frame, stage 3 of 4");
   });
 
   it("filters the megastructures by their own and their stages' names and keys, ignoring case", () => {

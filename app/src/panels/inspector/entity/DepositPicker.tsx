@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { DepositChoice } from "../../../generated/DepositChoice";
 import {
   amountText,
@@ -11,6 +10,7 @@ import {
   type PickerMode,
 } from "../../../lib/details/depositPicker";
 import { chipLabel } from "../../../lib/details/picker";
+import { t } from "../../../lib/i18n";
 import { useDepositPickerStore } from "../../../store/depositPickerStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { Icon } from "../../parts";
@@ -18,6 +18,7 @@ import { ConfirmLine } from "./ConfirmLine";
 import type { PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 import { ResourceIcon } from "./ResourceIcon";
+import { useTextMemo } from "../../../store/languageStore";
 
 /** What the game will take away for adding the deposit type `key`, for the user to confirm. */
 export type DepositWarnings = (key: string) => readonly string[];
@@ -35,7 +36,10 @@ function depositItem(row: DepositRow): PickerItem {
     yields: view?.yields.map((y) => <ResourceIcon key={y.resource} amount={y} />),
     buttons: row.amounts.map((amount) => ({
       text: amountText(amount),
-      label: `Add ${amount.amount === null ? "" : `${amountText(amount)} `}${row.label}`,
+      label:
+        amount.amount === null
+          ? t("entity.picker.add_named", { name: row.label })
+          : t("entity.deposit_picker.add_amount", { amount: amountText(amount), name: row.label }),
       title: amount.title,
     })),
   };
@@ -50,7 +54,7 @@ function usePendingConfirm() {
     <ConfirmLine
       className="dp-confirm"
       warnings={pending.warnings}
-      confirmLabel="Add anyway"
+      confirmLabel={t("entity.deposit_picker.add_anyway")}
       onConfirm={() => void store.confirm()}
       onCancel={() => store.cancel()}
     />
@@ -68,16 +72,28 @@ function depositPicker(
   return {
     store: useDepositPickerStore,
     words: {
-      name: blockers ? "Add blockers" : "Add deposits",
-      searchName: blockers ? "Search blockers" : "Search deposits",
-      placeholder: blockers ? "Search name or effect" : "Search name, resource or category",
-      chipsName: blockers ? "Blocker filters" : "Deposit categories",
-      reading: "Reading the deposit types…",
-      noneMatch: "No deposit type matches",
+      name: blockers
+        ? "entity.deposit_picker.blockers_name"
+        : "entity.deposit_picker.deposits_name",
+      searchName: blockers
+        ? "entity.deposit_picker.blockers_search_name"
+        : "entity.deposit_picker.deposits_search_name",
+      placeholder: blockers
+        ? "entity.deposit_picker.blockers_placeholder"
+        : "entity.deposit_picker.deposits_placeholder",
+      chipsName: blockers
+        ? "entity.deposit_picker.blockers_chips_name"
+        : "entity.deposit_picker.deposits_chips_name",
+      reading: "entity.deposit_picker.reading",
+      noneMatch: "entity.deposit_picker.none_match",
       opener: {
-        label: blockers ? "+ Add blocker…" : "+ Add deposit…",
-        title: `Add ${blockers ? "blockers" : "deposits"} of any type. The ones the game places on this planet come first.`,
-        needsGameData: "Adding a deposit needs the game data",
+        label: blockers
+          ? "entity.deposit_picker.blockers_opener_label"
+          : "entity.deposit_picker.deposits_opener_label",
+        title: blockers
+          ? "entity.deposit_picker.blockers_opener_title"
+          : "entity.deposit_picker.deposits_opener_title",
+        needsGameData: "entity.deposit_picker.opener_needs_game_data",
       },
     },
     chips: blockers ? blockerChips : DEPOSIT_CHIPS,
@@ -88,7 +104,7 @@ function depositPicker(
     open: (target) => useDepositPickerStore.getState().open(target, mode),
     useRows(choices) {
       const views = usePlanetDataStore((s) => s.depositTypes);
-      return useMemo(
+      return useTextMemo(
         () => (choices === null ? null : depositRows(choices.list, views, mode)),
         [choices, views],
       );

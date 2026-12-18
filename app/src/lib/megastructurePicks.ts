@@ -15,6 +15,7 @@ import {
   RING_WORLD_SUMMARY,
   refusalSentence,
 } from "./megastructureCopy";
+import { t, type MessageKey } from "./i18n";
 import { swappedTypes, swapsByStarClass } from "./megastructureVariants";
 import { offeredStages } from "./ringWorldAdd";
 
@@ -50,7 +51,9 @@ export interface RingWorldSizeName {
 
 /**
  * Each size of ring world among `types`, its ring world types grouped by the radius their ring
- * stands at, named from the site its chain starts from, else from its ring.
+ * stands at, named from the site its chain starts from, else from its ring. A size's label leaves
+ * out the words the base game's ring adds to the words every size shares, also run together, so
+ * `Titanic Ringworld` beside `Ring World` reads `Titanic` in any language.
  */
 export function ringWorldSizes(
   types: ReadonlyMap<string, MegastructureView>,
@@ -66,8 +69,8 @@ export function ringWorldSizes(
   if (groups.length < 2) {
     return groups.map(({ radius }) => ({
       radius,
-      name: RING_WORLD_LABEL,
-      label: RING_WORLD_LABEL,
+      name: t(RING_WORLD_LABEL),
+      label: t(RING_WORLD_LABEL),
     }));
   }
   const nameOf = (key: string) => megastructureName(key, names);
@@ -85,22 +88,49 @@ export function ringWorldSizes(
       .filter((word) => word !== "");
   });
   const wordOf = (word: string) => plainWords(word)[0] ?? "";
-  const ringWords = new Set([
-    ...plainWords(RING_WORLD_LABEL),
-    plainWords(RING_WORLD_LABEL).join(""),
-  ]);
   const shared = sources[0]
     .map(wordOf)
     .filter((word) => sources.every((words) => words.some((w) => wordOf(w) === word)));
+  const owns = sources.map((words) => words.filter((word) => !shared.includes(wordOf(word))));
+  const base = groups.findIndex(({ keys }) => keys.some((key) => types.get(key)!.base_game));
+  const baseWords = base < 0 ? [] : owns[base].map(wordOf);
+  const ringWords = new Set([...baseWords, baseWords.join("")]);
   return groups.map(({ radius }, i) => {
-    const own = sources[i].filter((word) => !shared.includes(wordOf(word)));
+    const own = owns[i];
     const name = (own.length > 0 ? own : sources[i]).join(" ");
     const label = own.filter((word) => !ringWords.has(wordOf(word))).join(" ");
-    return { radius, name, label: label === "" ? RING_WORLD_LABEL : label };
+    return { radius, name, label: label === "" ? t(RING_WORLD_LABEL) : label };
   });
 }
 
 const VARIANT_WORDS = new Set(["permanently", "ruined", "restored", "destroyed", "derelict"]);
+
+/**
+ * What a variant's key words say of it, alone and after what tells its row apart: `ruined` as
+ * `Ruined` and `A-class star, ruined`.
+ */
+const VARIANT_STATES: Readonly<Record<string, { alone: MessageKey; tagged: MessageKey }>> = {
+  ruined: {
+    alone: "megastructures.variant.ruined",
+    tagged: "megastructures.variant_tagged.ruined",
+  },
+  permanently_ruined: {
+    alone: "megastructures.variant.permanently_ruined",
+    tagged: "megastructures.variant_tagged.permanently_ruined",
+  },
+  restored: {
+    alone: "megastructures.variant.restored",
+    tagged: "megastructures.variant_tagged.restored",
+  },
+  destroyed: {
+    alone: "megastructures.variant.destroyed",
+    tagged: "megastructures.variant_tagged.destroyed",
+  },
+  derelict: {
+    alone: "megastructures.variant.derelict",
+    tagged: "megastructures.variant_tagged.derelict",
+  },
+};
 
 /** Whether a type is a ruined, restored, destroyed or derelict variant of a working one. */
 function isVariant(type: MegastructureView): boolean {
@@ -129,6 +159,8 @@ export interface MegastructureStage {
    * star's Dyson Swarm, else `key`.
    */
   variant: string;
+  /** Whether `short` is the Finished stand-in, the stage's name being the megastructure's. */
+  finishedShort?: boolean;
   /** The tile that adds a ring world whole, with each quadrant at its own stage. */
   ring?: boolean;
 }
@@ -275,12 +307,30 @@ const bareStem = (key: string) =>
     .filter((word) => !VARIANT_WORDS.has(word))
     .join("_");
 
+/** A name and what tells it apart, as `Dyson Sphere (Ruined)`. */
+function qualified(name: string, detail: string): string {
+  return t("megastructures.qualified", { name, detail });
+}
+
+/** Whether key words name a star class, a letter then more words: `o star`, `m giant star`. */
+const classWords = (words: readonly string[]) => words.length > 1 && words[0].length === 1;
+
+/** The sentence for the words a star class's key has after its letter. */
+const CLASS_STARS: Readonly<Record<string, MessageKey>> = {
+  star: "megastructures.star_class.star",
+  "giant star": "megastructures.star_class.giant_star",
+};
+
 /** `o star` → `O-class star`, `scaling` → `Scaling`; `Standard` for no words. */
 function keyWords(words: readonly string[]): string {
-  if (words.length === 0) return "Standard";
-  const [head, ...rest] = words;
-  if (head.length === 1 && rest.length > 0) {
-    return [`${head.toUpperCase()}-class`, ...rest].join(" ");
+  if (words.length === 0) return t("megastructures.standard");
+  if (classWords(words)) {
+    const letter = words[0].toUpperCase();
+    const star = words.slice(1).join(" ");
+    const known = CLASS_STARS[star];
+    return known === undefined
+      ? t("megastructures.star_class.other", { letter, star })
+      : t(known, { letter });
   }
   const text = words.join(" ");
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -297,6 +347,8 @@ interface Row {
   kind: MegastructureRowKind;
   keys: string[];
   label: string | null;
+  /** Whether its label names a star class its keys spell. */
+  starClass?: boolean;
   /** For a ruins row, the label of the variant row whose star class or kind it shares. */
   attached: string | null;
   /** For a ruins row, what tells it apart from the others of its kind. */
@@ -412,13 +464,23 @@ function shortName(name: string, family: string): string {
   return left === "" ? "" : left.charAt(0).toUpperCase() + left.slice(1);
 }
 
+/** The variant words of `key`: `think_tank_permanently_ruined` → permanently ruined. */
+const variantKeyWords = (key: string) => key.split("_").filter((word) => VARIANT_WORDS.has(word));
+
 /** The variant words of `key`, as the player says them: `permanently_ruined` → Permanently ruined. */
 function variantWords(key: string): string {
-  return keyWords(key.split("_").filter((word) => VARIANT_WORDS.has(word)));
+  const words = variantKeyWords(key);
+  const state = VARIANT_STATES[words.join("_")];
+  return state === undefined ? keyWords(words) : t(state.alone);
 }
 
-/** Whether `label` names a star class: `O-class star`, `M-class giant star`. */
-const starClass = (label: string) => /^[A-Z]-class\b/.test(label);
+/** `tag` with the variant words of `key` after it: `A-class star, restored`. */
+function taggedState(tag: string, key: string): string {
+  const words = variantKeyWords(key);
+  const state = VARIANT_STATES[words.join("_")];
+  if (state !== undefined) return t(state.tagged, { tag });
+  return t("megastructures.tag_state", { tag, state: keyWords(words).toLowerCase() });
+}
 
 /**
  * Labels `rows`, the rows of one megastructure named `family`, each told apart from the others:
@@ -436,8 +498,9 @@ function labelRows(
   const variants = rows.filter((row) => row.kind === "variant");
   const firsts = [main, ...variants].map((row) => stemWords(row.keys[0]));
   const shared = firsts[0].filter((word, i) => firsts.every((w) => w[i] === word)).length;
-  const own = (row: Row) => keyWords(stemWords(row.keys[0]).slice(shared));
-  main.label = starClass(own(main)) ? own(main) : family;
+  const ownWords = (row: Row) => stemWords(row.keys[0]).slice(shared);
+  main.starClass = classWords(ownWords(main));
+  main.label = main.starClass ? keyWords(ownWords(main)) : family;
   const mainWords = stemWords(main.keys[0]);
   const leafName = (row: Row) => {
     const leaf = row.keys[row.keys.length - 1];
@@ -445,11 +508,16 @@ function labelRows(
   };
   const leafNames = variants.map(leafName);
   for (const row of variants) {
-    const fromKeys = keyWords(pastShared(stemWords(row.keys[0]), mainWords));
+    const keyed = pastShared(stemWords(row.keys[0]), mainWords);
+    const fromKeys = keyWords(keyed);
     const name = leafName(row);
     const unique = name !== null && leafNames.filter((n) => n === name).length === 1;
-    if (!starClass(fromKeys) && unique && name !== family) row.label = name;
-    else row.label = stemWords(row.keys[0]).length > shared ? fromKeys : nameOf(row.keys[0]);
+    const fromClass = classWords(keyed);
+    if (!fromClass && unique && name !== family) row.label = name;
+    else if (stemWords(row.keys[0]).length > shared) {
+      row.label = fromKeys;
+      row.starClass = fromClass;
+    } else row.label = nameOf(row.keys[0]);
   }
   const ruins = rows.filter((row) => row.kind === "ruins");
   for (const row of ruins) {
@@ -462,7 +530,7 @@ function labelRows(
         ? undefined
         : variants.find((other) => stem(other.keys[0]) === bare);
     row.attached = owner?.label ?? null;
-    row.label = owner ? `${variantWords(root)} (${owner.label})` : variantWords(root);
+    row.label = owner ? qualified(variantWords(root), owner.label!) : variantWords(root);
   }
   const byLabel = new Map<string, Row[]>();
   for (const row of ruins) byLabel.set(row.label!, [...(byLabel.get(row.label!) ?? []), row]);
@@ -474,7 +542,7 @@ function labelRows(
       const part = stemWords(row.keys[0]).filter((word) => !common.includes(word));
       if (part.length === 0) continue;
       row.part = keyWords(part);
-      row.label = `${row.label} (${row.part})`;
+      row.label = qualified(row.label!, row.part);
     }
   }
   const seen = new Map<string, number>();
@@ -482,13 +550,19 @@ function labelRows(
     const label = row.label!;
     const count = (seen.get(label) ?? 0) + 1;
     seen.set(label, count);
-    if (count > 1) row.label = `${label} (${count})`;
+    if (count > 1) row.label = qualified(label, String(count));
   }
 }
 
-/** Each stage's title, unique in its megastructure: its name, then what tells it apart. */
+/**
+ * Each stage's title, unique in its megastructure: its name, then what tells it apart. A ruin
+ * whose name no working stage has says its state already, so its title adds only its tag.
+ */
 function stageTitles(rows: readonly Row[], nameOf: (key: string) => string): Map<string, string> {
   const titles = new Map<string, string>();
+  const working = new Set(
+    rows.filter((row) => row.kind !== "ruins").flatMap((row) => row.keys.map(nameOf)),
+  );
   const byName = new Map<string, { key: string; row: Row; index: number }[]>();
   for (const row of rows) {
     row.keys.forEach((key, index) => {
@@ -508,31 +582,31 @@ function stageTitles(rows: readonly Row[], nameOf: (key: string) => string): Map
         : [...same].sort((a, b) => a.key.split("_").length - b.key.split("_").length)[0]);
     const words = same.map((s) => s.key.split("_"));
     const common = words[0].filter((word) => words.every((w) => w.includes(word)));
-    const named = plainWords(name);
+    const stated = !working.has(name);
     for (const s of same) {
       if (s === keeper) continue;
       const own = s.key.split("_").filter((word) => !common.includes(word));
-      const state = variantWords(s.key);
-      const stated = plainWords(state).every((word) => named.includes(word));
       const tag = s.row.attached ?? s.row.part;
       let part: string;
       if (s.row === keeper?.row) {
-        part = own.every((word) => /^\d+$/.test(word)) ? `Stage ${s.index + 1}` : keyWords(own);
+        part = own.every((word) => /^\d+$/.test(word))
+          ? t("megastructures.stage_number", { n: s.index + 1 })
+          : keyWords(own);
       } else if (s.row.kind === "variant" && s.row.label !== null && s.row.label !== name) {
         part = s.row.label;
       } else if (s.row.kind === "ruins") {
-        part = tag === undefined ? state : stated ? tag : `${tag}, ${state.toLowerCase()}`;
+        part = tag === undefined ? variantWords(s.key) : stated ? tag : taggedState(tag, s.key);
       } else {
         part = keyWords(own);
       }
-      titles.set(s.key, `${name} (${part})`);
+      titles.set(s.key, qualified(name, part));
     }
   }
   const taken = new Map<string, number>();
   for (const [key, title] of titles) {
     const count = (taken.get(title) ?? 0) + 1;
     taken.set(title, count);
-    if (count > 1) titles.set(key, `${title} (${key})`);
+    if (count > 1) titles.set(key, qualified(title, key));
   }
   return titles;
 }
@@ -543,14 +617,14 @@ function stageTitles(rows: readonly Row[], nameOf: (key: string) => string): Map
  */
 function summaryOf(rows: readonly Row[], swapsByClass: boolean): string {
   const stages = rows[0].keys.length;
-  const parts = [`${stages} ${stages === 1 ? "stage" : "stages"}`];
+  const parts = [t("megastructures.summary_stages", { n: stages })];
   const variants = rows.filter((row) => row.kind === "variant");
-  const starClass = variants.filter((row) => /-class/i.test(row.label ?? "")).length;
+  const starClass = variants.filter((row) => row.starClass === true).length;
   const classRows = starClass > 0 && starClass * 2 >= variants.length ? starClass : 0;
-  if (swapsByClass || classRows > 0) parts.push("by star class");
+  if (swapsByClass || classRows > 0) parts.push(t("megastructures.summary_by_star_class"));
   const others = variants.length - classRows;
-  if (others > 0) parts.push(`${others} ${others === 1 ? "variant" : "variants"}`);
-  if (rows.some((row) => row.kind === "ruins")) parts.push("ruins");
+  if (others > 0) parts.push(t("megastructures.summary_variants", { n: others }));
+  if (rows.some((row) => row.kind === "ruins")) parts.push(t("megastructures.summary_ruins"));
   return parts.join(" · ");
 }
 
@@ -684,11 +758,14 @@ export function megastructureEntries(
     const titles = stageTitles(rows, nameOf);
     return rows.map((row): MegastructureChain => {
       const working = row.keys.filter((k) => !isVariant(types.get(k)!)).length;
+      const finishedAt = new Set<number>();
       const shorts = row.keys.map((k, i) => {
         const short = shortName(nameOf(k), label);
         if (short !== "") return short;
         if (isVariant(types.get(k)!)) return variantWords(k);
-        return i === row.keys.length - 1 ? FINISHED : `Stage ${i + 1}`;
+        if (i < row.keys.length - 1) return t("megastructures.stage_number", { n: i + 1 });
+        finishedAt.add(i);
+        return t(FINISHED);
       });
       return {
         label: row.label,
@@ -700,9 +777,10 @@ export function megastructureEntries(
           short:
             shorts.indexOf(shorts[i]) === shorts.lastIndexOf(shorts[i])
               ? shorts[i]
-              : `${shorts[i]} (${i + 1})`,
+              : qualified(shorts[i], String(i + 1)),
           index: i + 1,
           count: row.keys.length,
+          ...(finishedAt.has(i) ? { finishedShort: true } : {}),
           refused: refusalOf(fits, k),
           variant: fits.get(k)?.variant ?? k,
         })),
@@ -729,12 +807,12 @@ export function megastructureEntries(
     const sized = rings.map((group) => {
       const type = types.get(group.ring)!;
       const sizeName = sizeNames.find((s) => s.radius === group.radius);
-      const name = rings.length > 1 ? (sizeName?.name ?? RING_WORLD_LABEL) : RING_WORLD_LABEL;
+      const name = rings.length > 1 ? (sizeName?.name ?? t(RING_WORLD_LABEL)) : t(RING_WORLD_LABEL);
       const chains = chainsOf(group.rows, name);
       const build = chains[0]?.kind === "build";
       const size: RingWorldSize = {
         ring: group.ring,
-        label: sizeName?.label ?? RING_WORLD_LABEL,
+        label: sizeName?.label ?? t(RING_WORLD_LABEL),
         refused: refusalOf(fits, group.ring),
         stages: offeredStages(type.ring_world_refused_stages),
       };
@@ -756,11 +834,11 @@ export function megastructureEntries(
     });
     const section = rings[0].section;
     entries.push({
-      key: `${section ?? ""}/${RING_WORLD_LABEL}`,
-      label: RING_WORLD_LABEL,
+      key: `${section ?? ""}/ring_world`,
+      label: t(RING_WORLD_LABEL),
       section,
       unnamed: false,
-      summary: RING_WORLD_SUMMARY,
+      summary: t(RING_WORLD_SUMMARY),
       chains,
       ...cardOf(chains[0], types),
       sizes: sized.map((s) => s.size),
@@ -823,7 +901,7 @@ function ringChains(
   const count = site.length + 1;
   const stage: MegastructureStage = {
     ...ring,
-    short: RING_STAGE,
+    short: t(RING_STAGE),
     index: count,
     count,
     ring: true,

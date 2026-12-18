@@ -9,6 +9,7 @@ import {
   byLabel,
   COMMON_CHIPS,
   EVERYTHING_ELSE,
+  messageChip,
   pickerSections,
   searchText,
   type ChipItem,
@@ -17,6 +18,7 @@ import {
   type PickerSection,
 } from "./picker";
 import { plainGameText } from "../gameText";
+import { t } from "../i18n";
 import { formatAmount } from "./resources";
 import { effectText } from "./planetEdits";
 
@@ -33,13 +35,13 @@ export type DepositChip = CommonChip | DepositCategory | "NoTech" | "Uncleared" 
 /** The chips the deposit picker shows, in order, each with its label. */
 export const DEPOSIT_CHIPS: readonly ChipItem<DepositChip>[] = [
   ...COMMON_CHIPS,
-  { chip: "Energy", label: "Energy" },
-  { chip: "Minerals", label: "Minerals" },
-  { chip: "Food", label: "Food" },
-  { chip: "Research", label: "Research" },
-  { chip: "Strategic", label: "Strategic" },
-  { chip: "Features", label: "Features" },
-  { chip: "Special", label: "Special" },
+  messageChip("Energy", "details.deposit.chip_energy"),
+  messageChip("Minerals", "details.deposit.chip_minerals"),
+  messageChip("Food", "details.deposit.chip_food"),
+  messageChip("Research", "details.deposit.chip_research"),
+  messageChip("Strategic", "details.deposit.chip_strategic"),
+  messageChip("Features", "details.deposit.chip_features"),
+  messageChip("Special", "details.deposit.chip_special"),
 ];
 
 /** One deposit type a row adds: its key, and the amount its button shows in a family. */
@@ -90,13 +92,18 @@ function signed(n: number): string {
   return n > 0 ? `+${formatAmount(n)}` : formatAmount(n);
 }
 
+/** `Energy Credits and Minerals`: the names of the resources a type yields. */
+function yieldNames(names: readonly string[]): string {
+  return names.reduce((all, name) => t("details.deposit.and", { first: all, second: name }));
+}
+
 /**
  * What a type is called: the resources an orbital deposit yields, whose own name is only its
  * amount ("+10"), or else its localised name, or its key without a view.
  */
 function typeLabel(key: string, view: DepositTypeView | undefined): string {
   if (view === undefined) return key;
-  if (view.yields.length > 0) return view.yields.map((y) => y.name).join(" and ");
+  if (view.yields.length > 0) return yieldNames(view.yields.map((y) => y.name));
   return plainGameText(view.name) || key;
 }
 
@@ -122,7 +129,7 @@ function typeEffects(view: DepositTypeView | undefined): string[] {
 /** What a family gives, whatever the amount picked: its resources per month. */
 function familyEffects(view: DepositTypeView | undefined): string[] {
   if (view === undefined || view.yields.length === 0) return typeEffects(view);
-  return [`${view.yields.map((y) => y.name).join(" and ")} per month`];
+  return [t("details.deposit.per_month", { names: yieldNames(view.yields.map((y) => y.name)) })];
 }
 
 /** The offered types `mode` adds as rows, one per family, by name; a family's types by amount. */
@@ -163,7 +170,10 @@ export function depositRows(
         return {
           key: m.key,
           amount,
-          title: own === null ? gives : `${gives}. ${plainGameText(own)}`,
+          title:
+            own === null
+              ? gives
+              : t("details.deposit.title_described", { gives, description: plainGameText(own) }),
         };
       }),
       search: searchText([label, effects.join(", "), category]),
@@ -186,8 +196,8 @@ function plainBlock(view: DepositTypeView | undefined): boolean {
 
 /** The drop-down that holds the blocker picker's techs. */
 export const CLEARED_BY: ChipMenu<DepositChip> = {
-  label: "Cleared by",
-  any: { chip: "All", label: "Any technology" },
+  label: "details.deposit.cleared_by",
+  any: messageChip("All", "details.deposit.any_technology"),
 };
 
 /**
@@ -203,16 +213,18 @@ export function blockerChips(rows: readonly DepositRow[]): ChipItem<DepositChip>
     ...COMMON_CHIPS,
     ...byName.map(([key, name]): ChipItem<DepositChip> => ({
       chip: `tech:${key}`,
-      label: name,
+      text: name,
       menu: CLEARED_BY,
     })),
     ...(some((r) => r.clearedBy?.length === 0)
-      ? [{ chip: "NoTech" as const, label: "No tech needed" }]
+      ? [messageChip<DepositChip>("NoTech", "details.deposit.no_tech")]
       : []),
     ...(some((r) => r.clearedBy === null)
-      ? [{ chip: "Uncleared" as const, label: "Can't be cleared" }]
+      ? [messageChip<DepositChip>("Uncleared", "details.deposit.uncleared")]
       : []),
-    ...(some((r) => r.special) ? [{ chip: "Special" as const, label: "Special" }] : []),
+    ...(some((r) => r.special)
+      ? [messageChip<DepositChip>("Special", "details.deposit.chip_special")]
+      : []),
   ];
 }
 
@@ -223,7 +235,7 @@ function kept(row: DepositRow, chip: DepositChip): boolean {
   if (chip === "Uncleared") return row.category === "Blockers" && row.clearedBy === null;
   if (chip.startsWith("tech:")) {
     const tech = chip.slice("tech:".length);
-    return row.clearedBy?.some((t) => t.key === tech) === true;
+    return row.clearedBy?.some((each) => each.key === tech) === true;
   }
   return row.category === chip;
 }
@@ -237,17 +249,17 @@ export function depositSections(
   chip: DepositChip,
   query: string,
 ): PickerSection<DepositRow>[] {
-  return pickerSections(rows, chip, query, kept, EVERYTHING_ELSE);
+  return pickerSections(rows, chip, query, kept, t(EVERYTHING_ELSE));
 }
 
 /** The line that confirms an add: "Added +3 Energy", or "Added Rich Mountains". */
 export function addedLine(row: DepositRow, amount: DepositAmount): string {
   return amount.amount === null
-    ? `Added ${row.label}`
-    : `Added ${signed(amount.amount)} ${row.label}`;
+    ? t("details.deposit.added", { name: row.label })
+    : t("details.deposit.added_amount", { amount: signed(amount.amount), name: row.label });
 }
 
 /** An amount button's text. */
 export function amountText(amount: DepositAmount): string {
-  return amount.amount === null ? "Add" : signed(amount.amount);
+  return amount.amount === null ? t("details.deposit.add") : signed(amount.amount);
 }

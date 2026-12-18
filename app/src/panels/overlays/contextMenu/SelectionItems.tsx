@@ -9,6 +9,7 @@ import {
 } from "../../../lib/selectionCopy";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import {
   ArrangeButton,
   CountedButton,
@@ -27,6 +28,7 @@ import { LaneDensitySlider, LaneIslandsCheckbox } from "../../LaneDensitySlider"
 
 /** The system menu's items for a selection it is part of: its lanes, its pair or clan, its shape and its removal. */
 export function SelectionItems({ dismiss }: { dismiss: () => void }) {
+  const t = useT();
   const selection = useEditorStore((s) => s.selection);
   const connectSelected = useEditorStore((s) => s.connectSelected);
   const cutLanesBetweenSelected = useEditorStore((s) => s.cutLanesBetweenSelected);
@@ -40,7 +42,7 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
     <>
       <CountedButton
         {...host}
-        label={LINK_EVERY_PAIR_ITEM}
+        label={t(LINK_EVERY_PAIR_ITEM)}
         count={lanes.unlinked}
         refusal={lanes.everyPairRefusal}
         run={connectSelected}
@@ -48,15 +50,15 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
       <NearbyRow dismiss={dismiss} />
       <CountedButton
         {...host}
-        label={CUT_BETWEEN}
+        label={t(CUT_BETWEEN)}
         count={lanes.linked}
         run={cutLanesBetweenSelected}
       />
-      <CountedButton {...host} label={ISOLATE_THEM} count={lanes.laned} run={isolateSelected} />
+      <CountedButton {...host} label={t(ISOLATE_THEM)} count={lanes.laned} run={isolateSelected} />
       {lanes.stale !== null && (
         <CountedButton
           {...host}
-          label={RESET_LENGTHS}
+          label={t(RESET_LENGTHS)}
           count={lanes.stale}
           run={resetSelectedLaneLengths}
         />
@@ -64,7 +66,7 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
       {selection.length === 2 && <WormholePairButton {...host} a={selection[0]} b={selection[1]} />}
       {selection.length === 2 && <SwapSystemsButton {...host} a={selection[0]} b={selection[1]} />}
       {canCreate && selection.length === 3 && <MarauderClanButton {...host} ids={selection} />}
-      <ArrangeButton {...host} ids={selection} label={ARRANGE_ITEM} />
+      <ArrangeButton {...host} ids={selection} label={t(ARRANGE_ITEM)} />
       {deletion !== null && (
         <button
           type="button"
@@ -74,7 +76,9 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
             deletion.run();
           }}
         >
-          {deletion.kind === "systems" ? `Delete systems (${selection.length})` : deletion.label}
+          {deletion.kind === "systems"
+            ? t("overlays.menu.delete_systems", { count: String(selection.length) })
+            : deletion.label}
         </button>
       )}
     </>
@@ -83,6 +87,7 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
 
 /** Link nearby, under the Lane density it links at, previewing its lanes while hovered or focused. */
 function NearbyRow({ dismiss }: { dismiss: () => void }) {
+  const t = useT();
   const connectSelectedMesh = useEditorStore((s) => s.connectSelectedMesh);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -96,13 +101,13 @@ function NearbyRow({ dismiss }: { dismiss: () => void }) {
       onPointerLeave={() => setHovered(false)}
     >
       <label className="mesh-slider">
-        <span className="muted">sparse</span>
+        <span className="muted">{t("overlays.menu.sparse")}</span>
         <LaneDensitySlider
-          label="Lane density"
+          label={t("overlays.menu.lane_density")}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         />
-        <span className="muted">dense</span>
+        <span className="muted">{t("overlays.menu.dense")}</span>
       </label>
       <LaneIslandsCheckbox className="mesh-slider" />
       <button
@@ -114,8 +119,9 @@ function NearbyRow({ dismiss }: { dismiss: () => void }) {
           void connectSelectedMesh();
         }}
       >
-        {LINK_NEARBY_ITEM}
-        {pairs === null ? "" : ` (${pairs.length})`}
+        {pairs === null
+          ? t(LINK_NEARBY_ITEM)
+          : t("fields.bulk.counted", { label: t(LINK_NEARBY_ITEM), count: String(pairs.length) })}
       </button>
     </div>
   );

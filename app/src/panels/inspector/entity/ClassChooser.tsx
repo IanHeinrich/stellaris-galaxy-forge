@@ -19,7 +19,9 @@ import {
   unknownClassWhy,
   CHANGED_BY_EFFECT,
 } from "../../../lib/details/spawnFacts";
+import { t } from "../../../lib/i18n";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { Hinted, HintedRow, StateValue, Why } from "../states";
 import { PlanetIcon } from "../PlanetIcon";
 import { useStarOdds } from "../system/sections/scenario/useStarOdds";
@@ -78,7 +80,7 @@ function ClassChoices({
               aria-pressed={any.pressed}
               onClick={any.onPress}
             >
-              {ANY_CLASS}
+              {t(ANY_CLASS)}
             </button>
           )}
           {choices.map((choice) => (
@@ -96,7 +98,7 @@ function ClassChoices({
         </span>
       ) : (
         <OddsList
-          lead={any === undefined ? undefined : { name: ANY_CLASS, press: any }}
+          lead={any === undefined ? undefined : { name: t(ANY_CLASS), press: any }}
           rows={choices.map((choice) => ({ ...choice, press: pressOf(choice) }))}
         />
       )}
@@ -160,7 +162,7 @@ function classHint(
   listed: Extract<SpawnStar, { state: "rolled" }> | null,
   read: BodyRead,
 ): ReactNode {
-  if (spawn.changed_class !== null) return CHANGED_BY_EFFECT;
+  if (spawn.changed_class !== null) return t(CHANGED_BY_EFFECT);
   const cls = spawn.class;
   if (cls.state === "unknown") return unknownClassWhy(cls.reason, cls.written);
   if (cls.state === "fixed") return null;
@@ -178,7 +180,7 @@ function rolledClassHint(
     return (
       <>
         <span className="ins-set-by">{classListSource(pool.list)}</span>
-        <span className="ins-set-by">{LIST_ORBIT_HINT}</span>
+        <span className="ins-set-by">{t(LIST_ORBIT_HINT)}</span>
       </>
     );
   }
@@ -204,13 +206,14 @@ export function ClassRow({
   read: BodyRead;
   pick: ClassPick;
 }) {
+  const t = useT();
   const names = useGameDataStore((s) => s.names);
   const list = useClassList(read);
   const listed = list?.kind === "stars" ? list.star : null;
   const value = classValue(spawn, names, read.summary.moon, listed?.members.length ?? null);
   return (
     <>
-      <HintedRow label="Class" hint={classHint(spawn, listed, read)}>
+      <HintedRow label={t("entity.common.class")} hint={classHint(spawn, listed, read)}>
         <StateValue value={value} />
       </HintedRow>
       {list?.kind === "stars" && <StarClassList list={list} pick={pick} />}

@@ -1,5 +1,6 @@
 import type { NameTemplate } from "../generated/NameTemplate";
 import { useGameDataStore } from "../store/gameDataStore";
+import { t } from "./i18n";
 
 /** A name table: localisation keys to the text the game shows for them. */
 export type Names = ReadonlyMap<string, string>;
@@ -34,7 +35,9 @@ export function nebulaNameIn(
   nebula: { name: NameTemplate } | undefined,
   index: number,
 ): string {
-  return nebula ? nodeNameIn(names, nebula.name) : `Nebula ${index}`;
+  return nebula
+    ? nodeNameIn(names, nebula.name)
+    : t("edits.names.nebula", { index: String(index) });
 }
 
 /** `Sol — Alpha Centauri`: a lane by the names of its two ends. */

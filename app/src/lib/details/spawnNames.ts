@@ -5,8 +5,10 @@
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { NameTemplate } from "../../generated/NameTemplate";
 import type { SpawnName } from "../../generated/SpawnName";
+import { t, type MessageKey } from "../i18n";
 import { displayNameIn, nodeNameIn, templateName } from "../names";
 import { listed } from "../text";
+import { NOUN_MESSAGES, type BodyNoun } from "./nounMessages";
 
 /** A body's name as the game will give it. */
 export interface GivenName {
@@ -181,22 +183,22 @@ export function nameSpan(first: GivenName, last: GivenName): string {
   while (shared < highs.length - 1 && shared < lows.length - 1 && lows[shared] === highs[shared]) {
     shared++;
   }
-  return `${low} to ${highs.slice(shared).join(" ")}`;
+  return t("details.spawn_name.span", { low, high: highs.slice(shared).join(" ") });
 }
 
 /** What the Name row says under a name whose numeral is rolled. */
-export function rolledNameWhy(given: GivenName, noun: string): string {
-  return `The game numbers ${noun}s in order, so this one is ${listed(given.all, "or")}, depending on how many before it are placed.`;
+export function rolledNameWhy(given: GivenName, noun: BodyNoun): string {
+  return t(NOUN_MESSAGES.rolledName[noun], { names: listed(given.all, "or") });
 }
 
 /** What the Name row says of a body named after a system that has no name yet. */
-export const NAMED_AFTER_SYSTEM = "Named after the system";
-export const SYSTEM_UNNAMED_WHY = "The game picks the system's name when a new game starts.";
+export const NAMED_AFTER_SYSTEM: MessageKey = "details.spawn_name.after_system";
+export const SYSTEM_UNNAMED_WHY: MessageKey = "details.spawn_name.system_unnamed_why";
 
 /** What the Name row says of a body named after a body whose name can't be told yet. */
-export function namedAfterParent(parentNoun: string): string {
-  return `Named after the ${parentNoun} it orbits`;
+export function namedAfterParent(parentNoun: BodyNoun): string {
+  return t(NOUN_MESSAGES.namedAfter[parentNoun]);
 }
-export function parentUnnamedWhy(parentNoun: string): string {
-  return `That ${parentNoun}'s name isn't known until a new game starts.`;
+export function parentUnnamedWhy(parentNoun: BodyNoun): string {
+  return t(NOUN_MESSAGES.parentUnnamed[parentNoun]);
 }

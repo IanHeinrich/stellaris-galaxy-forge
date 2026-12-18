@@ -16,15 +16,21 @@ import {
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
+import { useT } from "../../../../../store/languageStore";
 import { openLocalClusterWorkshop, openReservedSpawnsWorkshop } from "../../../../paintMod";
+import { richMessage } from "../../../../richMessage";
 
 /** `k`'s label, marked "in use" when a system other than the one being edited already holds it. */
-function optionLabel(k: { key: string; label: string }, others: ReturnType<typeof seatSummary>) {
+function optionLabel(
+  k: { key: string; label: string },
+  others: ReturnType<typeof seatSummary>,
+  t: ReturnType<typeof useT>,
+) {
   const inUse =
     k.key === "sol"
       ? others.sol
       : isReservedKey(k.key) && others.reserved.includes(reservedSeatName(k.key));
-  return inUse ? `${k.label} · in use` : k.label;
+  return inUse ? t("system.seat.in_use", { label: k.label }) : k.label;
 }
 
 /** `system`'s seat with its holder's weight turned `on`; none where its seat cannot carry one. */
@@ -40,6 +46,7 @@ function reweighed(system: SystemNode, on: boolean): SpawnScript | undefined {
  * writes; the weight the script resolves to is the mod's to compute.
  */
 export function ScriptedSeat({ system }: { system: SystemNode }) {
+  const t = useT();
   const setSeat = useEditorStore((s) => s.setSeat);
   const editable = useCanEdit("create_systems");
   const systems = useGalaxyStore((s) => s.systems);
@@ -53,9 +60,9 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
     <>
       <div className="ins-spawn-point">
         <label>
-          Seat
+          {t("system.seat.seat")}
           <select
-            aria-label="Spawn kind"
+            aria-label={t("system.seat.kind_label")}
             value={paintKindKey(script)}
             disabled={!editable}
             onChange={(e) => {
@@ -65,13 +72,13 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
           >
             {PLAIN_SPAWN_KINDS.map((k) => (
               <option key={k.key} value={k.key}>
-                {optionLabel(k, others)}
+                {optionLabel(k, others, t)}
               </option>
             ))}
-            <optgroup label="Reserved for one empire">
+            <optgroup label={t("system.seat.reserved_group")}>
               {RESERVED_SPAWN_KINDS.map((k) => (
                 <option key={k.key} value={k.key}>
-                  {optionLabel(k, others)}
+                  {optionLabel(k, others, t)}
                 </option>
               ))}
             </optgroup>
@@ -82,20 +89,26 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
         {paintKindDescription(script)}
         {reserved && (
           <>
-            {" The trait comes from the "}
-            <button type="button" className="link" onClick={openReservedSpawnsWorkshop}>
-              Reserved Spawns submod ↗
-            </button>
-            .
+            {" "}
+            {richMessage("system.seat.trait_from", {
+              submod: (
+                <button type="button" className="link" onClick={openReservedSpawnsWorkshop}>
+                  {t("system.seat.reserved_submod")}
+                </button>
+              ),
+            })}
           </>
         )}
         {sol && (
           <>
-            {" For Alpha Centauri and the other neighbours beside it, the "}
-            <button type="button" className="link" onClick={openLocalClusterWorkshop}>
-              Local Cluster mod
-            </button>
-            {" is the usual workaround."}
+            {" "}
+            {richMessage("system.seat.neighbours", {
+              mod: (
+                <button type="button" className="link" onClick={openLocalClusterWorkshop}>
+                  {t("system.seat.local_cluster")}
+                </button>
+              ),
+            })}
           </>
         )}
       </div>
@@ -109,7 +122,7 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
                 disabled={!editable}
                 onChange={() => void setSeat(system.id, (s) => reweighed(s, !player))}
               />
-              {others.player ? "Weighted for its empire · in use" : "Weighted for its empire"}
+              {others.player ? t("system.seat.weighted_in_use") : t("system.seat.weighted")}
             </label>
           </div>
           {player && <div className="muted ins-hint">{weightedDescription(kind)}</div>}

@@ -6,8 +6,9 @@ import type { FlagGroup } from "../generated/FlagGroup";
 import type { FlagGroupCount } from "../generated/FlagGroupCount";
 import type { FlagLevel } from "../generated/FlagLevel";
 import type { FlagRow } from "../generated/FlagRow";
-import type { ChipItem, ChipMenu, PickerSection } from "./details/picker";
+import { messageChip, type ChipItem, type ChipMenu, type PickerSection } from "./details/picker";
 import { NOTHING_SETS_IT } from "./gameFlags";
+import { t, type MessageKey } from "./i18n";
 
 /** A chip above the rows: every flag, one group, or one mod's. */
 export type FlagChip = "All" | Exclude<FlagGroup["kind"], "mod"> | `mod:${string}`;
@@ -15,19 +16,19 @@ export type FlagChip = "All" | Exclude<FlagGroup["kind"], "mod"> | `mod:${string
 /** A catalogue group that is not a mod's. */
 export type FlagGroupKind = Exclude<FlagGroup["kind"], "mod">;
 
-const GROUP_LABELS: Readonly<Record<FlagGroupKind, string>> = {
-  precursor_regions: "Precursor regions",
-  spawn_markers: "Spawn markers",
-  set_by_event: "Set by an event",
-  only_tested: "Only tested",
+const GROUP_LABELS: Readonly<Record<FlagGroupKind, MessageKey>> = {
+  precursor_regions: "edits.flag_picker.group_precursor_regions",
+  spawn_markers: "edits.flag_picker.group_spawn_markers",
+  set_by_event: "edits.flag_picker.group_set_by_event",
+  only_tested: "edits.flag_picker.group_only_tested",
 };
 
 /** What a row says of the group it is in. */
-const GROUP_ROW_WORDS: Readonly<Record<FlagGroupKind, string>> = {
-  precursor_regions: "Precursor region",
-  spawn_markers: "Spawn marker",
-  set_by_event: "Set by an event",
-  only_tested: "Only tested",
+const GROUP_ROW_WORDS: Readonly<Record<FlagGroupKind, MessageKey>> = {
+  precursor_regions: "edits.flag_picker.row_precursor_region",
+  spawn_markers: "edits.flag_picker.row_spawn_marker",
+  set_by_event: "edits.flag_picker.group_set_by_event",
+  only_tested: "edits.flag_picker.group_only_tested",
 };
 
 /** The groups a row is named by, the first that holds it winning. */
@@ -62,16 +63,19 @@ export function chipGroup(chip: FlagChip): FlagGroup | null {
   return { kind: chip as Exclude<FlagGroup["kind"], "mod"> };
 }
 
-const MOD_MENU: ChipMenu<FlagChip> = { label: "Mod", any: { chip: "All", label: "Any" } };
+const MOD_MENU: ChipMenu<FlagChip> = {
+  label: "edits.flag_picker.mod_menu",
+  any: messageChip("All", "edits.flag_picker.mod_any"),
+};
 
 /** All, then each group the level has, the mods' in one drop-down. */
 export function flagChips(groups: readonly FlagGroupCount[]): ChipItem<FlagChip>[] {
   return [
-    { chip: "All", label: "All" },
+    messageChip("All", "edits.flag_picker.chip_all"),
     ...groups.map(({ group }): ChipItem<FlagChip> =>
       group.kind === "mod"
-        ? { chip: groupChip(group), label: group.name, menu: MOD_MENU }
-        : { chip: group.kind, label: GROUP_LABELS[group.kind] },
+        ? { chip: groupChip(group), text: group.name, menu: MOD_MENU }
+        : messageChip(group.kind, GROUP_LABELS[group.kind]),
     ),
   ];
 }
@@ -108,13 +112,13 @@ export const FLAG_ROWS_SHOWN = 200;
 
 /** Where a flag comes from, as a player names it. */
 function sourceName(source: string): string {
-  return source === "vanilla" ? "base game" : source;
+  return source === "vanilla" ? t("edits.flag_picker.base_game") : source;
 }
 
 /** The line under a catalogue row's name: "Spawn marker · base game". */
 function rowLine(row: FlagRow, group: FlagGroupKind | undefined): string {
   return [
-    group === undefined ? null : GROUP_ROW_WORDS[group],
+    group === undefined ? null : t(GROUP_ROW_WORDS[group]),
     row.label === row.name ? null : row.label,
     row.sources.map(sourceName).join(", "),
   ]
@@ -162,7 +166,7 @@ export function flagPickRows(
     level,
     name,
     label: null,
-    line: refusal ?? NOTHING_SETS_IT,
+    line: refusal ?? t(NOTHING_SETS_IT),
     held: at.held.has(name),
     free: true,
     refusal,
@@ -179,19 +183,30 @@ export function flagSections(rows: readonly FlagPickRow[]): PickerSection<FlagPi
 /** The line over a list cut short, or `null` for one shown whole. */
 export function flagsShownLine(count: number): string | null {
   return count > FLAG_ROWS_SHOWN
-    ? `Showing ${FLAG_ROWS_SHOWN} of ${count} flags. Search to find the rest.`
+    ? t("edits.flag_picker.shown_line", { shown: FLAG_ROWS_SHOWN, n: count })
     : null;
 }
 
-export const CHECKING = "Checking the name…";
+export const CHECKING: MessageKey = "edits.flag_picker.checking";
 
 /** What a row's button says and does, worded `verb`. */
 export function flagButton(
   row: FlagPickRow,
-  verb = "Add",
+  verb: "Add" | "Paint" = "Add",
 ): { text: string; title: string; disabled: boolean } {
-  if (row.held) return { text: "Has it", title: "It has this flag already", disabled: true };
-  if (row.refusal === undefined) return { text: verb, title: CHECKING, disabled: true };
-  if (row.refusal !== null) return { text: verb, title: row.refusal, disabled: true };
-  return { text: verb, title: `${verb} ${row.name}`, disabled: false };
+  if (row.held) {
+    return {
+      text: t("edits.flag_picker.has_it"),
+      title: t("edits.flag_picker.has_it_title"),
+      disabled: true,
+    };
+  }
+  const text = t(verb === "Add" ? "edits.flag_picker.verb_add" : "edits.flag_picker.verb_paint");
+  if (row.refusal === undefined) return { text, title: t(CHECKING), disabled: true };
+  if (row.refusal !== null) return { text, title: row.refusal, disabled: true };
+  const title = t(
+    verb === "Add" ? "edits.flag_picker.add_title" : "edits.flag_picker.paint_title",
+    { name: row.name },
+  );
+  return { text, title, disabled: false };
 }

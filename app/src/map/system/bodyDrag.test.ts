@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../../lib/i18n";
 import { DRAG_HINTS, GEOMETRY_REASONS, toMoonHint } from "../../lib/details/orbitIntent";
 import { polar } from "../../lib/details/orbits";
 import { NO_GEOMETRY } from "../../lib/details/geometryAdapters";
@@ -53,7 +54,7 @@ describe("a body dragged in the system scene", () => {
       angle: 133,
     });
     expect(step?.readout.text).toBe("orbit 100 → 107 · 133°");
-    expect(step?.hint).toBe(DRAG_HINTS.free);
+    expect(step?.hint).toBe(t(DRAG_HINTS.free));
   });
 
   it("with Ctrl, moves it along its orbit at its radius in whole degrees", () => {
@@ -69,7 +70,7 @@ describe("a body dragged in the system scene", () => {
       angle: 133,
     });
     expect(step?.readout.text).toBe("orbit 100 · 133°");
-    expect(step?.hint).toBe(DRAG_HINTS.along);
+    expect(step?.hint).toBe(t(DRAG_HINTS.along));
   });
 
   it("snaps to 15° with Shift, also when Shift changes with the pointer still", () => {
@@ -92,7 +93,7 @@ describe("a body dragged in the system scene", () => {
     expect(step?.intent).toMatchObject({ kind: "move", body: LONE, radius: 107 });
     expect(step?.intent.kind === "move" && step.intent.angle).toBeCloseTo(120);
     expect(step?.readout.text).toBe("orbit 100 → 107 · 120°");
-    expect(step?.hint).toBe(DRAG_HINTS.across);
+    expect(step?.hint).toBe(t(DRAG_HINTS.across));
   });
 
   it("holds it where it is when Ctrl goes down mid-drag, and frees it when Ctrl is released", () => {
@@ -105,12 +106,12 @@ describe("a body dragged in the system scene", () => {
     model.handle(on("move", there, { ctrl: true }), intent);
     const held = lastStep(intent);
     expect(held?.intent).toMatchObject({ radius: 107, angle: 131 });
-    expect(held?.hint).toBe(DRAG_HINTS.along);
+    expect(held?.hint).toBe(t(DRAG_HINTS.along));
     model.handle(on("move", polar(0, 0, 97, 140), { ctrl: true }), intent);
     expect(lastStep(intent)?.intent).toMatchObject({ radius: 107, angle: 140 });
     model.handle(on("move", polar(0, 0, 97, 140)), intent);
     expect(lastStep(intent)?.intent).toMatchObject({ radius: 97, angle: 140 });
-    expect(lastStep(intent)?.hint).toBe(DRAG_HINTS.free);
+    expect(lastStep(intent)?.hint).toBe(t(DRAG_HINTS.free));
   });
 
   it("with Ctrl pressed mid-drag, takes the axis from the travel so far and holds the angle it has reached", () => {
@@ -121,7 +122,7 @@ describe("a body dragged in the system scene", () => {
     model.handle(on("move", there, { ctrl: true }), intent);
     const held = lastStep(intent);
     expect(held?.intent).toMatchObject({ radius: 145, angle: 123 });
-    expect(held?.hint).toBe(DRAG_HINTS.across);
+    expect(held?.hint).toBe(t(DRAG_HINTS.across));
     model.handle(on("move", polar(0, 0, 160.4, 110), { ctrl: true }), intent);
     expect(lastStep(intent)?.intent).toMatchObject({ radius: 160, angle: 123 });
   });
@@ -134,7 +135,7 @@ describe("a body dragged in the system scene", () => {
     const over = lastStep(intent);
     expect(over?.intent).toMatchObject({ kind: "move", body: LONE, radius: 100 });
     expect(over?.marks.host).toBeNull();
-    expect(over?.hint).toBe(DRAG_HINTS.along);
+    expect(over?.hint).toBe(t(DRAG_HINTS.along));
     model.handle(on("move", pointOf(intent.frame(), MOON), { ctrl: true }), intent);
     const refusing = lastStep(intent);
     expect(refusing?.intent).toMatchObject({ kind: "move", body: LONE, radius: 100 });
@@ -203,9 +204,9 @@ describe("a body dragged in the system scene", () => {
   });
 
   it.each([
-    ["a moon", MOON, GEOMETRY_REASONS.moonHost, "P3 is a moon"],
-    ["an asteroid", ASTEROID, GEOMETRY_REASONS.asteroidHost, "P6 is an asteroid"],
-    ["the star it orbits", STAR, GEOMETRY_REASONS.orbitsCentre, "P1 is the star it orbits"],
+    ["a moon", MOON, t(GEOMETRY_REASONS.moonHost), "P3 is a moon"],
+    ["an asteroid", ASTEROID, t(GEOMETRY_REASONS.asteroidHost), "P6 is an asteroid"],
+    ["the star it orbits", STAR, t(GEOMETRY_REASONS.orbitsCentre), "P1 is the star it orbits"],
   ])(
     "refuses %s as a parent, held on its orbit, and says why on release",
     (_, id, reason, text) => {
@@ -249,7 +250,7 @@ describe("a body dragged in the system scene", () => {
     grab(model, intent, LONE, around(120));
     model.handle(on("move", [0, -160]), intent);
     const step = lastStep(intent);
-    expect(step?.refused).toBe(GEOMETRY_REASONS.ringworld);
+    expect(step?.refused).toBe(t(GEOMETRY_REASONS.ringworld));
     expect(step?.readout).toEqual({ text: "P8 is a ring world segment", tone: "warn" });
   });
 
@@ -278,7 +279,7 @@ describe("a body dragged in the system scene", () => {
     expect(step?.readout).toEqual({ text: "overlaps P5", tone: "warn" });
     expect(step?.marks.host).toBeNull();
     model.handle(on("move", polar(0, 0, 100, 125)), intent);
-    expect(lastStep(intent)?.readout).toEqual({ text: GEOMETRY_REASONS.starMoon, tone: "warn" });
+    expect(lastStep(intent)?.readout).toEqual({ text: t(GEOMETRY_REASONS.starMoon), tone: "warn" });
   });
 
   it("makes a moon a planet once it is dragged far from its planet", () => {
@@ -298,7 +299,7 @@ describe("a body dragged in the system scene", () => {
       radius: Math.round(Math.hypot(away.x, away.y)),
       angle: Math.round((Math.atan2(away.y, away.x) * 180) / Math.PI),
     });
-    expect(step?.hint).toBe(DRAG_HINTS.toPlanet);
+    expect(step?.hint).toBe(t(DRAG_HINTS.toPlanet));
     expect(step?.readout.text).toMatch(/^planet · orbit \d+ · \d+°$/);
   });
 
@@ -355,7 +356,7 @@ describe("a body dragged in the system scene", () => {
     const over = polar(0, 0, 100, 125);
     model.handle(on("move", over), intent);
     const step = lastStep(intent);
-    expect(step?.readout).toEqual({ text: GEOMETRY_REASONS.hasMoons, tone: "warn" });
+    expect(step?.readout).toEqual({ text: t(GEOMETRY_REASONS.hasMoons), tone: "warn" });
     expect(step?.marks.host).toBeNull();
     expect(step?.refused).toBeUndefined();
     expect(step?.intent).toMatchObject({ kind: "move", body: PLANET, radius: 100, angle: 125 });

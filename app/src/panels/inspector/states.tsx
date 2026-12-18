@@ -10,11 +10,13 @@ import {
   valueSources,
   type ValueSource,
 } from "../../lib/details/spawnFacts";
+import { useT } from "../../store/languageStore";
 import { OpenButton } from "../OpenButton";
 import { Chip } from "../parts";
 import type { Press } from "./entity/OddsBar";
 import { HoverCard } from "./HoverCard";
 import { PropertyRow } from "./parts";
+import { richMessage } from "../richMessage";
 import { useHoverCard } from "./useHoverCard";
 
 /**
@@ -24,8 +26,9 @@ import { useHoverCard } from "./useHoverCard";
 
 /** The die that marks a rolled value, which says on hover what it means. */
 export function RolledMark() {
+  const t = useT();
   return (
-    <span className="ins-die" role="img" aria-label={ROLLED_TITLE} title={ROLLED_TITLE}>
+    <span className="ins-die" role="img" aria-label={t(ROLLED_TITLE)} title={t(ROLLED_TITLE)}>
       <svg viewBox="0 0 10 10" aria-hidden="true">
         <rect x="0.75" y="0.75" width="8.5" height="8.5" rx="2" />
         <circle cx="3.1" cy="3.1" r="0.95" />
@@ -80,9 +83,10 @@ export function StateValue({
 
 /** The line over a list of what a roll can give, where the class the body gets decides the odds. */
 export function DependsOnClass() {
+  const t = useT();
   return (
     <div className="muted ins-hint">
-      <Unknown>{DEPENDS_ON_CLASS}</Unknown>
+      <Unknown>{t(DEPENDS_ON_CLASS)}</Unknown>
     </div>
   );
 }
@@ -94,10 +98,11 @@ export function Why({ mono, children }: { mono?: boolean; children: ReactNode })
 
 /** The mark a body the game never places shows, on its list row and its page's head; `hint` says why. */
 export function NeverPlaced({ hint }: { hint?: string }) {
-  const mark = <span className="ins-block-count ins-never">{NEVER_PLACED}</span>;
+  const t = useT();
+  const mark = <span className="ins-block-count ins-never">{t(NEVER_PLACED)}</span>;
   if (hint === undefined) return mark;
   return (
-    <Hinted label={NEVER_PLACED} hint={hint} focusable={false}>
+    <Hinted label={t(NEVER_PLACED)} hint={hint} focusable={false}>
       {mark}
     </Hinted>
   );
@@ -213,36 +218,44 @@ function SourceName({ source, at }: { source: ValueSource; at?: SourceLine }) {
         {mono}
       </OpenButton>
     );
-  return source.via === "variable" ? name : <>the shared script {name}</>;
+  return source.via === "variable" ? name : richMessage("inspector.states.shared_script", { name });
 }
 
 /** What sets a value, as a line in its card: `The smallest size: from @base_size`. */
 function SetByLine({ source, lead }: { source: ValueSource; lead?: string }) {
   return (
     <span className="ins-set-by">
-      {lead === undefined ? "From" : `${lead}: from`} <SourceName source={source} />
+      {lead === undefined
+        ? richMessage("inspector.states.from", { source: <SourceName source={source} /> })
+        : richMessage(
+            "inspector.states.lead_from",
+            { source: <SourceName source={source} /> },
+            { lead },
+          )}
     </span>
   );
 }
 
 /** What sets a row's value, in its card: a line per `@variable`. */
 export function SetByLines({ sources }: { sources: readonly ValueSource[] }) {
+  const t = useT();
   if (sources.length === 0) return null;
   return (
     <>
       {sources.map((source) => (
         <SetByLine key={`${source.label}-${source.name}`} source={source} lead={source.label} />
       ))}
-      <span className="ins-set-by muted">{SHARED_VALUE_HINT}</span>
+      <span className="ins-set-by muted">{t(SHARED_VALUE_HINT)}</span>
     </>
   );
 }
 
 /** A value an inline script or an `@variable` gives, as a row: what it is, then what sets it. */
 function SetByRow({ source, at }: { source: ValueSource; at?: SourceLine }) {
+  const t = useT();
   return (
-    <HintedRow label={source.label} hint={SHARED_VALUE_HINT}>
-      From <SourceName source={source} at={at} />
+    <HintedRow label={source.label} hint={t(SHARED_VALUE_HINT)}>
+      {richMessage("inspector.states.from", { source: <SourceName source={source} at={at} /> })}
     </HintedRow>
   );
 }

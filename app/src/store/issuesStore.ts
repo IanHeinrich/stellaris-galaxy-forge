@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { Issue } from "../generated/Issue";
-import type { AppIssue, AppIssueCode, NoteCode } from "../lib/issues";
+import { sameMessage, type AppIssue, type AppIssueCode, type NoteCode } from "../lib/issues";
 
 /** Which issues the tab lists: the ones an edit introduced, the ones the save arrived with, or both. */
 export type IssueFilter = "new" | "baseline" | "all";
@@ -118,7 +118,7 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
     const same =
       current.length === notes.length &&
       current.every(
-        (note, i) => issueKey(note) === issueKey(notes[i]) && note.message === notes[i].message,
+        (note, i) => issueKey(note) === issueKey(notes[i]) && sameMessage(note, notes[i]),
       );
     if (same) return;
     set({

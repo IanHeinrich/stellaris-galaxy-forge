@@ -8,6 +8,7 @@ import type { SystemDetails } from "../generated/SystemDetails";
 import type { SystemNode } from "../generated/SystemNode";
 import { documentCapabilities } from "../lib/capabilities";
 import type { AppIssue } from "../lib/issues";
+import { shownLocale } from "../lib/i18n";
 import { lastOf } from "../lib/memo";
 import { templateName } from "../lib/names";
 import { composeOwnership, settledOwnership, type Ownership } from "../lib/ownership";
@@ -93,7 +94,7 @@ export function mapOwnership(): Ownership {
   if (shown === null) return currentOwnership();
   const data = useGameDataStore.getState();
   const capabilities = documentCapabilities(useFileSessionStore.getState());
-  const from = [shown, capabilities, data.countryTypes, data.mapColors, data.names];
+  const from = [shown, capabilities, data.countryTypes, data.mapColors, data.names, shownLocale()];
   return ownershipMemo(from, (previous) => {
     const next = composeOwnership({
       capabilities,

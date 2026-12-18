@@ -1,4 +1,6 @@
+import type { SearchHit } from "../../generated/SearchHit";
 import type { SearchKind } from "../../generated/SearchKind";
+import { t, type MessageKey } from "../../lib/i18n";
 
 /** What each kind prefix (`e:`) restricts the palette to. */
 export const KIND_PREFIXES: ReadonlyArray<[prefix: string, kind: SearchKind]> = [
@@ -11,13 +13,13 @@ export const KIND_PREFIXES: ReadonlyArray<[prefix: string, kind: SearchKind]> = 
 ];
 
 /** The group heading each kind of hit sits under, in the order the core returns them. */
-export const GROUP_LABELS: Record<SearchKind, string> = {
-  star_type: "Star types",
-  system: "Systems",
-  country: "Empires",
-  planet: "Planets",
-  fleet: "Fleets",
-  nebula: "Nebulae",
+export const GROUP_LABELS: Record<SearchKind, MessageKey> = {
+  star_type: "browser.search.group_star_type",
+  system: "browser.search.group_system",
+  country: "browser.search.group_country",
+  planet: "browser.search.group_planet",
+  fleet: "browser.search.group_fleet",
+  nebula: "browser.search.group_nebula",
 };
 
 export const KIND_ORDER: readonly SearchKind[] = [
@@ -49,7 +51,7 @@ export function parseQuery(raw: string): Query {
 
 /** What the prefix a query carries is called in the field's own hint. */
 export function prefixLabel(q: Query): string {
-  return q.kind === null ? "Everything" : GROUP_LABELS[q.kind];
+  return q.kind === null ? t("browser.search.everything") : t(GROUP_LABELS[q.kind]);
 }
 
 const CYCLE: readonly string[] = ["", ...KIND_PREFIXES.map(([p]) => `${p}:`)];
@@ -64,4 +66,13 @@ export function nextPrefix(raw: string): string {
 
 function kindPrefix(kind: SearchKind): string {
   return `${KIND_PREFIXES.find(([, k]) => k === kind)?.[0] ?? ""}:`;
+}
+
+/** Every localisation key the sublines of `hits` show. */
+export function sublineKeys(
+  hits: readonly Pick<SearchHit, "planet_class" | "matched_on">[],
+): string[] {
+  return hits
+    .flatMap((hit) => [hit.planet_class, hit.matched_on])
+    .filter((key): key is string => key !== null);
 }

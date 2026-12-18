@@ -7,10 +7,9 @@ import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { PlanetPageDeposit } from "../../generated/PlanetPageDeposit";
 import { displayNameIn, readableKey, type Names } from "../names";
-import { counted, thousands } from "../text";
+import { msg, t, type MessageKey } from "../i18n";
 
-export const TERRAFORMING_NOTE =
-  "This planet is terraforming. The game changes its deposits, added ones too, when it finishes.";
+export const TERRAFORMING_NOTE: MessageKey = "details.deposit_warning.terraforming";
 
 const DISTRICT_CAP = /^(district_\w+)_max_add$/;
 const MAX_DISTRICTS = "planet_max_districts_add";
@@ -140,8 +139,12 @@ function depositName(kind: string, views: ReadonlyMap<string, DepositTypeView>):
 
 /** `district_generator` as the game names it, "Generator District", counted. */
 function districts(names: Names, key: string, n: number): string {
-  const name = names.get(key) ?? `${readableKey(key.replace(/^district_/, ""))} District`;
-  return counted(n, name);
+  const name =
+    names.get(key) ??
+    t("details.deposit_warning.district_name", {
+      name: readableKey(key.replace(/^district_/, "")),
+    });
+  return t("details.deposit_warning.named_count", { n, name });
 }
 
 /** What the planet's deposits add to one cap, `except` one of them. */
@@ -183,7 +186,11 @@ function capWarnings(
     if (key === MAX_DISTRICTS) {
       const built = colony.districts.reduce((n, d) => n + d.level, 0);
       const n = Math.min(-value, built);
-      if (n > 0) warnings.push(`The game may demolish ${counted(n, "district")} within a month.`);
+      if (n > 0) {
+        warnings.push(
+          t("details.deposit_warning.may_demolish", { what: msg("counts.district", { n }) }),
+        );
+      }
       continue;
     }
     const district = DISTRICT_CAP.exec(key)?.[1];
@@ -195,9 +202,16 @@ function capWarnings(
     const after = depositCap(page, views, key, except) + (except === null ? value : 0);
     const n = Math.min(-value, built - Math.max(after, 0));
     if (n <= 0) continue;
-    const verb = built <= before ? "demolishes" : "may demolish";
-    const what = pooled.length === 1 ? districts(names, pooled[0].kind, n) : counted(n, "district");
-    warnings.push(`The game ${verb} ${what} within a month.`);
+    const what =
+      pooled.length === 1 ? districts(names, pooled[0].kind, n) : t("counts.district", { n });
+    warnings.push(
+      t(
+        built <= before
+          ? "details.deposit_warning.demolishes"
+          : "details.deposit_warning.may_demolish",
+        { what },
+      ),
+    );
   }
   return warnings;
 }
@@ -205,8 +219,10 @@ function capWarnings(
 /** "750 Energy Credits and 250 Minerals". */
 function costText(cost: readonly [string, number][], names: Names): string {
   return cost
-    .map(([resource, n]) => `${thousands(n)} ${displayNameIn(names, resource)}`)
-    .join(" and ");
+    .map(([resource, n]) =>
+      t("details.deposit_warning.cost_item", { amount: n, name: displayNameIn(names, resource) }),
+    )
+    .reduce((all, item) => t("details.deposit.and", { first: all, second: item }));
 }
 
 /** What removing `deposit` from the page's planet costs the colony, one sentence each. */
@@ -220,10 +236,11 @@ export function removalWarnings(
   const warnings: string[] = [];
   const clearing = page.clearing.find((c) => c.deposit === deposit.id);
   if (clearing !== undefined) {
-    const spent = clearing.cost.length === 0 ? "resources" : costText(clearing.cost, names);
-    warnings.push(
-      `${name} is being cleared. Removing it cancels the clearing, and the ${spent} already spent isn't refunded.`,
-    );
+    const spent =
+      clearing.cost.length === 0
+        ? t("details.deposit_warning.resources")
+        : costText(clearing.cost, names);
+    warnings.push(t("details.deposit_warning.being_cleared", { name, spent }));
   }
   const lost = (views.get(deposit.kind)?.effects ?? []).map((e) => ({
     key: e.key,
@@ -244,7 +261,7 @@ export function removalWarnings(
       if (!built.has(key) || warned.has(key)) continue;
       warned.add(key);
       warnings.push(
-        `${displayNameIn(names, key)} needs ${name}. The game removes it within a month.`,
+        t("details.deposit_warning.needs", { building: displayNameIn(names, key), name }),
       );
     }
   }

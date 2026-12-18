@@ -2,6 +2,7 @@ import { laneLabel } from "../../../lib/names";
 import { useSystemNames } from "../../../store/browserRows";
 import { useEditorStore } from "../../../store/editorStore";
 import { isPrevented, useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
@@ -14,6 +15,7 @@ export function PreventedMenu({
   target: Extract<ContextTarget, { kind: "prevented" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const applySymmetric = useEditorStore((s) => s.applySymmetric);
   const systems = useGalaxyStore((s) => s.systems);
   const { a, b } = target;
@@ -24,7 +26,7 @@ export function PreventedMenu({
     <MenuFrame {...frame} label={label}>
       <div className="context-menu-header">{label}</div>
       <MenuItem disabled={!prevented} run={() => applySymmetric({ type: "AllowLane", a, b })}>
-        Allow
+        {t("overlays.menu.allow")}
       </MenuItem>
     </MenuFrame>
   );

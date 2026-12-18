@@ -1,13 +1,23 @@
 /**
  * The app's message format: `{name}` inserts an argument, and a plural message is an object of
- * CLDR plural categories chosen on the argument `n`. Rust sends `{ key, args }` in the same shape,
+ * CLDR plural categories chosen on the argument `n`, as a count or as a place in a row. Rust sends `{ key, args }` in the same shape,
  * so its English formatter and this one run the cases in `formatCases.json`.
  */
 
-/** A message with a count: one text per CLDR plural category the language uses, `other` always. */
-export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+/**
+ * A message with a count: one text per CLDR plural category the language uses, `other` always.
+ * With `type` as `ordinal` it says a place in a row, such as 2nd, and its categories are the
+ * language's ordinal ones. `type` is a plain string because a JSON file's fields are typed as one.
+ */
+export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & {
+  other: string;
+  type?: string;
+};
 
 export type Message = string | PluralMessage;
+
+/** The `type` of a plural message that says a place in a row. */
+export const ORDINAL = "ordinal";
 
 /** A message by its key, with its arguments: what an argument holds to insert another message. */
 export interface MessageRef {
@@ -34,6 +44,7 @@ export function placeholders(message: Message): string[] {
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
+const ordinalRules = new Map<string, Intl.PluralRules>();
 
 function cached<T>(cache: Map<string, T>, locale: string, make: () => T): T {
   let made = cache.get(locale);
@@ -54,12 +65,19 @@ export function pluralCategory(n: number, locale: string): Intl.LDMLPluralRule {
   return cached(pluralRules, locale, () => new Intl.PluralRules(locale)).select(n);
 }
 
+/** The CLDR category the place `n` falls in for `locale`: `two` for the English 2nd and 22nd. */
+export function ordinalCategory(n: number, locale: string): Intl.LDMLPluralRule {
+  const make = () => new Intl.PluralRules(locale, { type: "ordinal" });
+  return cached(ordinalRules, locale, make).select(n);
+}
+
 /** The text of `message` that suits `args`: its category for `n` when it is a plural message. */
 function chosen(message: Message, args: MessageArgs | undefined, locale: string): string {
   if (typeof message === "string") return message;
   const n = args?.n;
   if (typeof n !== "number") return message.other;
-  return message[pluralCategory(n, locale)] ?? message.other;
+  const category = message.type === ORDINAL ? ordinalCategory : pluralCategory;
+  return message[category(n, locale)] ?? message.other;
 }
 
 function formatArg(arg: MessageArg, lookup: Lookup, locale: string): string {

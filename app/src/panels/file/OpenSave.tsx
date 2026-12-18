@@ -9,6 +9,7 @@ import {
 import { useShallow } from "zustand/react/shallow";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { openRoute } from "./openRoute";
+import { useT } from "../../store/languageStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import {
   OPEN_TABS,
@@ -61,6 +62,7 @@ function screenLists(s: OpenScreenState) {
  * `footnote` goes under the buttons.
  */
 export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnote?: ReactNode }) {
+  const t = useT();
   const pickAndOpen = useFileSessionStore((s) => s.pickAndOpen);
   const requestOpen = useFileSessionStore((s) => s.requestOpen);
   const hide = useLayoutStore((s) => s.hideOpenDialog);
@@ -179,12 +181,12 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
   const body = (
     <>
       <div className="dialog-head">
-        <h1>Open</h1>
+        <h1>{t("file.open_screen.title")}</h1>
         {modal && (
           <button
             type="button"
             className="link"
-            title={`Close (${OPEN_KEYS.close.label})`}
+            title={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
             onClick={hide}
           >
             ✕
@@ -196,7 +198,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
           ref={field}
           type="search"
           className="open-field"
-          placeholder="Filter by empire, campaign, file, scenario or mod"
+          placeholder={t("file.open_screen.filter")}
           value={lists.filter}
           autoComplete="off"
           role="combobox"
@@ -216,7 +218,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
             className={idle ? "open-list" : "open-list busy"}
             id="open-list"
             role="listbox"
-            aria-label="Documents to open"
+            aria-label={t("file.open_screen.documents")}
             aria-busy={!idle}
           >
             {sections.map((s) => (
@@ -272,7 +274,12 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
 
   if (modal) {
     return (
-      <Dialog className="dialog open-screen" label="Open" onClose={hide} onDismiss={hide}>
+      <Dialog
+        className="dialog open-screen"
+        label={t("file.open_screen.title")}
+        onClose={hide}
+        onDismiss={hide}
+      >
         {frame}
       </Dialog>
     );

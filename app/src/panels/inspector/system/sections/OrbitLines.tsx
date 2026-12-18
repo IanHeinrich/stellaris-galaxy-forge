@@ -3,6 +3,7 @@ import { useSystemBodyNamer } from "../../../useBodyName";
 import { removeLineOp, strayLines } from "../../../../lib/details/orbitLines";
 import { rounded } from "../../../../lib/details/orbits";
 import { useEditorStore } from "../../../../store/editorStore";
+import { useT } from "../../../../store/languageStore";
 import { EditRow } from "../../../EditField";
 import { Section } from "../../parts";
 
@@ -11,25 +12,31 @@ import { Section } from "../../parts";
  * edited on its page.
  */
 export function OrbitLineSection({ details }: { details: SystemDetails }) {
+  const t = useT();
   const nameOf = useSystemBodyNamer(details.id);
   const applyOp = useEditorStore((s) => s.applyOp);
   const lines = strayLines(details);
   if (lines.length === 0) return null;
   return (
-    <Section id="system.orbitLines" title="Orbit lines" count={lines.length}>
+    <Section id="system.orbitLines" title={t("system.orbit_lines.title")} count={lines.length}>
       <div className="edit-grid">
         {lines.map((line) => {
-          const about =
-            line.around === null ? "" : ` around ${nameOf(line.around) ?? `#${line.around}`}`;
+          const orbit = String(rounded(line.orbit));
           return (
-            <EditRow key={line.id} label={`Orbit ${rounded(line.orbit)}`}>
+            <EditRow key={line.id} label={t("system.orbit_lines.orbit", { orbit })}>
               <span className="sys-belt-radius">
-                <span>{`No body on it${about}`}</span>
+                <span>
+                  {line.around === null
+                    ? t("system.orbit_lines.no_body")
+                    : t("system.orbit_lines.no_body_around", {
+                        name: nameOf(line.around) ?? `#${line.around}`,
+                      })}
+                </span>
                 <button
                   type="button"
                   className="link"
-                  title="Remove this orbit line"
-                  aria-label={`Remove the orbit line at orbit ${rounded(line.orbit)}`}
+                  title={t("system.orbit_lines.remove_title")}
+                  aria-label={t("system.orbit_lines.remove_label", { orbit })}
                   onClick={() => void applyOp(removeLineOp(details.id, line.id))}
                 >
                   ×

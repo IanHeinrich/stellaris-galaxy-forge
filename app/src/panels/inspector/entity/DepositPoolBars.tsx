@@ -13,8 +13,9 @@ import {
   percent,
   type PoolPick,
 } from "../../../lib/details/spawnFacts";
-import { counted } from "../../../lib/text";
+import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
+import { richMessage } from "../../richMessage";
 import { DependsOnClass, Hinted } from "../states";
 import { BarTrack, PoolList, PoolRow } from "./OddsBar";
 import { HoverCard } from "../HoverCard";
@@ -31,6 +32,7 @@ function hasIcon(row: BarRow): boolean {
  * the deposits behind it. Where they are not, only the amounts, and a note that the class decides.
  */
 function DepositBarCardLines({ row }: { row: BarRow }) {
+  const t = useT();
   const known = row.chance !== null;
   return (
     <>
@@ -61,7 +63,7 @@ function DepositBarCardLines({ row }: { row: BarRow }) {
             )}
           </span>
         ))}
-      <span className="dp-card-note muted">{known ? DEPOSIT_CARD_NOTE : DEPENDS_ON_CLASS}</span>
+      <span className="dp-card-note muted">{t(known ? DEPOSIT_CARD_NOTE : DEPENDS_ON_CLASS)}</span>
     </>
   );
 }
@@ -165,13 +167,21 @@ function DepositChip({ row }: { row: BarRow }) {
 
 /** `Blockers: 3 kinds`, the kinds named in its card; nothing where there are none. */
 function KindsLine({ label, names }: { label: string; names: readonly string[] }) {
+  const t = useT();
   if (names.length === 0) return null;
   return (
     <div className="pl-pool-kinds">
-      {label}:{" "}
-      <Hinted label={label} hint={names.join(", ")}>
-        {counted(names.length, "kind")}
-      </Hinted>
+      {richMessage(
+        "entity.pool_bars.kinds_line",
+        {
+          kinds: (
+            <Hinted label={label} hint={names.join(", ")}>
+              {t("counts.kind", { n: names.length })}
+            </Hinted>
+          ),
+        },
+        { label },
+      )}
     </div>
   );
 }
@@ -182,6 +192,7 @@ function KindsLine({ label, names }: { label: string; names: readonly string[] }
  * kind counted on one line.
  */
 export function DepositKindsList({ kinds, picked }: { kinds: DepositKinds; picked: boolean }) {
+  const t = useT();
   return (
     <>
       {!picked && <DependsOnClass />}
@@ -192,8 +203,8 @@ export function DepositKindsList({ kinds, picked }: { kinds: DepositKinds; picke
           ))}
         </div>
       )}
-      <KindsLine label={BLOCKERS_LABEL} names={kinds.blockers} />
-      <KindsLine label={OTHER_DEPOSITS_LABEL} names={kinds.other} />
+      <KindsLine label={t(BLOCKERS_LABEL)} names={kinds.blockers} />
+      <KindsLine label={t(OTHER_DEPOSITS_LABEL)} names={kinds.other} />
     </>
   );
 }

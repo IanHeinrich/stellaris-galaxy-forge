@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { describe, expect, it } from "vitest";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "./geometry/geometry";
 import { rotateAbout } from "./geometry/rotate";
@@ -41,7 +42,7 @@ describe("the Rotate section's turns", () => {
     const lands = Object.fromEntries(
       ROTATE_TURNS.map(({ label, degrees }) => {
         const p = rotateAbout(right, { x: 0, y: 0 }, degrees);
-        return [label, { x: Math.round(p.x) || 0, y: Math.round(p.y) || 0 }];
+        return [t(label), { x: Math.round(p.x) || 0, y: Math.round(p.y) || 0 }];
       }),
     );
     expect(lands).toEqual({

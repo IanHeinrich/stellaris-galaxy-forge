@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { t } from "../../../lib/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HeaderField } from "../../../generated/HeaderField";
 
@@ -98,7 +99,7 @@ describe("the scenario header", () => {
     expect(count(html, 'aria-label="priority value"')).toBe(1);
     expect(count(html, 'aria-label="Remove priority"')).toBe(1);
     expect(html).toContain('value="1"');
-    expect(html).toContain(`title="${DUPLICATE_KEY_TITLE}"`);
+    expect(html).toContain(`title="${t(DUPLICATE_KEY_TITLE)}"`);
     expect(html).toContain(">2<");
   });
 
@@ -159,7 +160,7 @@ describe("the scenario header", () => {
     await open("scenario");
 
     const html = galaxy();
-    expect(html).toContain(HEADER_KEY_NOTES.random_hyperlanes.replace("'", "&#x27;"));
+    expect(html).toContain(t(HEADER_KEY_NOTES.random_hyperlanes).replace("'", "&#x27;"));
     const priority = html.slice(html.indexOf('aria-label="Remove priority"'));
     expect(priority.slice(0, priority.indexOf("ins-header-row"))).not.toContain("ins-hint");
   });
@@ -177,7 +178,7 @@ describe("the scenario header", () => {
     const html = galaxy();
     expect(html).toContain("Scenario header · 3");
     expect(html).toContain(
-      `<div class="ins-header-row repeated" title="${DUPLICATE_KEY_TITLE}"><span class="k mono">name</span>`,
+      `<div class="ins-header-row repeated" title="${t(DUPLICATE_KEY_TITLE)}"><span class="k mono">name</span>`,
     );
     expect(html).not.toContain('aria-label="name value"');
   });
@@ -186,7 +187,7 @@ describe("the scenario header", () => {
     await open("scenario");
 
     const html = drawnBy(galaxy);
-    expect(html.indexOf(NAME_HINT)).toBeLessThan(html.indexOf("Prepare for a new game"));
+    expect(html.indexOf(t(NAME_HINT))).toBeLessThan(html.indexOf("Prepare for a new game"));
     const name = drawnField(TextField, "Name") as { value: string; onCommit(value: string): void };
     expect(name.value).toBe("My Galaxy");
     name.onCommit(" Other Galaxy ");
@@ -232,7 +233,7 @@ describe("the scenario header", () => {
     await open("scenario");
 
     const html = galaxy();
-    expect(html).toContain(NAME_HINT);
+    expect(html).toContain(t(NAME_HINT));
     expect(html).toContain("Seats 2 · 1st Player 1 · reserved B");
     expect(html).toContain(">Fit fallen empire zones…</button>");
   });
@@ -241,8 +242,8 @@ describe("the scenario header", () => {
 describe("the game setup grid", () => {
   const cell = (label: string, title: string, value: string) =>
     `aria-label="${label}" placeholder="–" title="${title}" value="${value}"`;
-  const bound = (label: string, value: string) => cell(label, CLEAR_RANGE_TITLE, value);
-  const count = (label: string, value: string) => cell(label, CLEAR_KEY_TITLE, value);
+  const bound = (label: string, value: string) => cell(label, t(CLEAR_RANGE_TITLE), value);
+  const count = (label: string, value: string) => cell(label, t(CLEAR_KEY_TITLE), value);
 
   async function openSetup(): Promise<string> {
     mockedIpc.openAsScenario.mockResolvedValueOnce({
@@ -266,7 +267,7 @@ describe("the game setup grid", () => {
 
   it("shows a range with a scripted constant as text and leaves it to the raw list", async () => {
     const html = await openSetup();
-    expect(html).toContain(`title="${RAW_CELL_TITLE}"`);
+    expect(html).toContain(`title="${t(RAW_CELL_TITLE)}"`);
     expect(html).toContain(">{ min = 0 max = @gw }<");
     expect(html).not.toContain('aria-label="Gateways min"');
     expect(html).toContain('aria-label="num_gateways value"');
@@ -322,14 +323,14 @@ describe("the shapes row", () => {
     useGameDataStore.setState({ status: "ready", galaxyShapes: SHAPES });
 
     const html = galaxy();
-    expect(html).toContain(`title="${SHAPES_TITLE}"`);
+    expect(html).toContain(`title="${t(SHAPES_TITLE)}"`);
     expect(html).toContain("Supported shapes");
     expect(html).toContain(box("elliptical", true));
     expect(html).toContain(box("ring", true));
     expect(html).toContain(box("spiral_2", false));
     expect(html).not.toContain("not in loaded game data");
-    expect(html).not.toContain(LOAD_SHAPES_HINT);
-    expect(html).not.toContain(NO_SHAPES_HINT);
+    expect(html).not.toContain(t(LOAD_SHAPES_HINT));
+    expect(html).not.toContain(t(NO_SHAPES_HINT));
     expect(html).not.toContain('aria-label="supports_shape value"');
     expect(html).not.toContain('aria-label="Remove supports_shape"');
   });
@@ -347,7 +348,7 @@ describe("the shapes row", () => {
 
     const html = galaxy();
     expect(html).toContain(
-      `${box("paint_custom", true)}<span class="mono">paint_custom</span><span class="muted"> (not in loaded game data)</span>`,
+      `${box("paint_custom", true)}<span class="mono">paint_custom</span> <span class="muted">(not in loaded game data)</span>`,
     );
     expect(html.indexOf("paint_custom")).toBeGreaterThan(html.indexOf('"spiral_2 shape"'));
   });
@@ -359,7 +360,7 @@ describe("the shapes row", () => {
     expect(html).toContain(box("elliptical", true));
     expect(html).toContain(box("ring", true));
     expect(html).not.toContain("spiral_2");
-    expect(html).toContain(LOAD_SHAPES_HINT);
+    expect(html).toContain(t(LOAD_SHAPES_HINT));
   });
 
   it("warns when no shape is ticked", async () => {
@@ -372,7 +373,7 @@ describe("the shapes row", () => {
 
     const html = galaxy();
     expect(html).toContain(box("elliptical", false));
-    expect(html).toContain(`<div class="ins-warn">${NO_SHAPES_HINT}</div>`);
+    expect(html).toContain(`<div class="ins-warn">${t(NO_SHAPES_HINT)}</div>`);
   });
 
   it("writes the whole list when a box is toggled", async () => {

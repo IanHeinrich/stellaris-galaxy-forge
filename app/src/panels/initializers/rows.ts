@@ -1,7 +1,8 @@
 import type { InitializerView } from "../../generated/InitializerView";
+import type { MessageKey } from "../../lib/i18n";
 
 /** What the list calls the random choice, which is no initializer at all. */
-export const RANDOM_LABEL = "Random (no initializer)";
+export const RANDOM_LABEL: MessageKey = "fields.initializers.random_label";
 
 /** The keys an entry's own name may be written under: its display name, else the star body's. */
 export function nameKeysOf(entry: InitializerView): string[] {

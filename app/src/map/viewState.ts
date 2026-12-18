@@ -1,6 +1,7 @@
 import type { GalaxyDelta } from "../generated/GalaxyDelta";
 import type { PreparedMap } from "../generated/PreparedMap";
 import type { SpecialKind } from "../generated/SpecialKind";
+import { onTextChange } from "../lib/i18n";
 import type { HeightPreview } from "../lib/height";
 import type { AppIssue } from "../lib/issues";
 import type { Outcome } from "../lib/prepareCopy";
@@ -78,6 +79,14 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
   }),
   watches(useGameDataStore, (_state, _prev, view) => view.refreshContext()),
   watches(useDetailsStore, (_state, _prev, view) => view.refreshContext()),
+  {
+    when: "change",
+    subscribe: (view) =>
+      onTextChange(() => {
+        view.refreshContext();
+        view.invalidate();
+      }),
+  },
 
   follows(
     useEditorStore,

@@ -3,6 +3,7 @@ import type { SystemDetails } from "../../../generated/SystemDetails";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { nodeName } from "../../../lib/names";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { DataTab } from "../entity/DataTab";
 import { SourceTab } from "../entity/SourceTab";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
@@ -28,12 +29,13 @@ export function Overview({
   detail: SystemDetail;
   details: SystemDetails | undefined;
 }) {
+  const t = useT();
   const capabilities = useFileSessionStore(documentCapabilities);
   if (!capabilities.rolled_layout && !details) {
     return (
       <>
         <OverviewHead detail={detail} />
-        <Empty>Reading the system's contents…</Empty>
+        <Empty>{t("system.tabs.reading_contents")}</Empty>
       </>
     );
   }
@@ -57,7 +59,16 @@ export function Contents({
   details: SystemDetails | undefined;
   failed: string | undefined;
 }) {
-  if (failed !== undefined || !details) return <Empty>{contentsText(failed)}</Empty>;
+  const t = useT();
+  if (failed !== undefined || !details) {
+    return (
+      <Empty>
+        {failed !== undefined
+          ? t("system.tabs.contents_failed", { error: failed })
+          : t("system.tabs.reading_contents")}
+      </Empty>
+    );
+  }
   const military = details.fleets_present.filter((f) => f.military);
   const utility = details.fleets_present.filter((f) => !f.military);
   return (
@@ -68,25 +79,19 @@ export function Contents({
       <MegastructureSection megastructures={details.megastructures} system={detail.system.id} />
       <FleetSection
         id="system.military"
-        title="Military fleets"
+        title={t("system.tabs.military_fleets")}
         fleets={military}
         system={detail.system.id}
       />
       <FleetSection
         id="system.utility"
-        title="Utility ships"
+        title={t("system.tabs.utility_ships")}
         fleets={utility}
         system={detail.system.id}
       />
       <SiteSection sites={details.sites} />
     </>
   );
-}
-
-/** What stands in for the contents: still reading, or why the reading failed. */
-function contentsText(failed: string | undefined): string {
-  if (failed !== undefined) return `The contents could not be read: ${failed}`;
-  return "Reading the system's contents…";
 }
 
 export function Scripts({ detail }: { detail: SystemDetail }) {
@@ -99,20 +104,25 @@ export function Scripts({ detail }: { detail: SystemDetail }) {
 }
 
 export function Lanes({ detail }: { detail: SystemDetail }) {
+  const t = useT();
   return (
     <>
       <Header detail={detail} />
       <HyperlaneSection detail={detail} />
       <BypassSection system={detail.system.id} />
-      <Section id="system.nebula" title="Nebula">
+      <Section id="system.nebula" title={t("system.tabs.nebula")}>
         {detail.nebula ? (
           <Properties>
-            <PropertyRow label="Name">{nodeName(detail.nebula.name)}</PropertyRow>
-            <PropertyRow label="Radius">{detail.nebula.radius}</PropertyRow>
-            <PropertyRow label="Systems">{detail.nebula.systems.length}</PropertyRow>
+            <PropertyRow label={t("system.tabs.nebula_name")}>
+              {nodeName(detail.nebula.name)}
+            </PropertyRow>
+            <PropertyRow label={t("system.tabs.nebula_radius")}>{detail.nebula.radius}</PropertyRow>
+            <PropertyRow label={t("system.tabs.nebula_systems")}>
+              {detail.nebula.systems.length}
+            </PropertyRow>
           </Properties>
         ) : (
-          <Empty>This system is not in a nebula.</Empty>
+          <Empty>{t("system.tabs.no_nebula")}</Empty>
         )}
       </Section>
     </>

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "../../../../../lib/i18n";
 
 vi.mock("../../../../../api/ipc");
 vi.mock("../../../../../api/events");
@@ -84,11 +85,11 @@ describe("a scenario system's marauder clan", () => {
     await openWith({ home: 1 }, { 0: [{ base: 1 }, 2], 2: [{ base: 1 }, 3], 3: [{ base: 2 }] });
     const html = drawnBy(overview);
     expect(html).toContain("Clan 1&#x27;s home. The clan spawns here at game start.");
-    expect(hintOf("Marauder clan")).toBe(CLAN_CARD);
+    expect(hintOf("Marauder clan")).toBe(t(CLAN_CARD));
     expect(html).not.toContain("two outposts");
     expect(html).toMatch(/Outpost 2: <button[^>]*>Sol<\/button>/);
     expect(html).toMatch(/Outpost 3: <button[^>]*>Barnard<\/button>/);
-    expect(html).not.toContain(ADD_BASES);
+    expect(html).not.toContain(t(ADD_BASES));
     expect(html).toContain('<option value="1" selected="">1</option>');
     expect(html).toContain('<option value="2">2</option>');
     expect(html).toContain('<option value="3">3</option>');
@@ -100,7 +101,7 @@ describe("a scenario system's marauder clan", () => {
     const html = overview();
     expect(html).toMatch(/Outpost 2: <button[^>]*>Sol<\/button>/);
     expect(html).toContain("Outpost 3: missing");
-    expect(html).toContain(`>${ADD_BASES}</button>`);
+    expect(html).toContain(`>${t(ADD_BASES)}</button>`);
   });
 
   it("marks a clan another system holds as in use, and cannot pick it", async () => {
@@ -116,12 +117,12 @@ describe("a scenario system's marauder clan", () => {
     expect(sections(html)).toContain("Marauder clan 2");
     expect(html).toContain("Outpost of clan 2.");
     expect(html).toMatch(/Its clan home is <button[^>]*>Sol<\/button>\./);
-    expect(html).not.toContain(NO_HOME_BESIDE);
+    expect(html).not.toContain(t(NO_HOME_BESIDE));
 
     await openWith({ base: 2 }, { 5: [{ home: 2 }], 0: [{ home: 1 }] });
     html = overview();
     expect(html).toContain("Outpost of clan 2.");
-    expect(html).toContain(`<div class="ins-warn">${NO_HOME_BESIDE}</div>`);
+    expect(html).toContain(`<div class="ins-warn">${t(NO_HOME_BESIDE)}</div>`);
     expect(html).not.toContain("Its clan home is");
   });
 });

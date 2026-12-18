@@ -8,6 +8,7 @@ import {
 } from "../../../../../lib/initializer/initializerRows";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { useT, useTextMemo } from "../../../../../store/languageStore";
 import { useNamed } from "../../../../useNamed";
 import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
 import { INLINE_RESOURCES } from "../../../rows";
@@ -16,6 +17,7 @@ import { PlanetIcon } from "../../../PlanetIcon";
 import { Pills, PlanetSize } from "../bodies";
 
 function BodyRow({ row }: { row: InitializerRow }) {
+  const t = useT();
   const names = useGameDataStore((s) => s.names);
   const wide = row.resources.length > INLINE_RESOURCES;
   const classText = (row.classKey && names.get(row.classKey)) ?? row.classLabel;
@@ -27,15 +29,15 @@ function BodyRow({ row }: { row: InitializerRow }) {
         <span className="l1">
           {name}
           {row.count > 1 && <Chip>×{row.count}</Chip>}
-          {row.homePlanet && <Chip>home planet</Chip>}
+          {row.homePlanet && <Chip>{t("system.initializer_spawn.home_planet")}</Chip>}
         </span>
         <span className="l2">
           {classText}
-          {row.moon && <span>moon</span>}
+          {row.moon && <span>{t("system.initializer_spawn.moon")}</span>}
           {row.size !== null && <PlanetSize size={row.size} />}
-          {row.ring === true && <span>ring</span>}
-          {row.ring === null && <Rolled>ring</Rolled>}
-          {wide && <span>{row.resources.length} resources</span>}
+          {row.ring === true && <span>{t("system.initializer_spawn.ring")}</span>}
+          {row.ring === null && <Rolled>{t("system.initializer_spawn.ring")}</Rolled>}
+          {wide && <span>{t("counts.resource", { n: row.resources.length })}</span>}
         </span>
         {wide && (
           <span className="l3">
@@ -53,6 +55,7 @@ function BodyRow({ row }: { row: InitializerRow }) {
 }
 
 function StarRow({ entry }: { entry: InitializerView }) {
+  const t = useT();
   const names = useGameDataStore((s) => s.names);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const texture = entry.class === null ? undefined : starClasses.get(entry.class)?.texture_key;
@@ -61,7 +64,7 @@ function StarRow({ entry }: { entry: InitializerView }) {
       <Icon className="pi ghost" keys={texture ? [texture] : []} glyph="★" />
       <span>
         <span className="l1">{starClassLabel(entry.class, names)}</span>
-        <span className="l2">star</span>
+        <span className="l2">{t("system.initializer_spawn.star")}</span>
       </span>
     </div>
   );
@@ -69,6 +72,7 @@ function StarRow({ entry }: { entry: InitializerView }) {
 
 /** What the initializer spawns here: its star, then every planet and moon it places. */
 export function InitializerSpawn({ name }: { name: string }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const ready = useGameDataStore((s) => s.status === "ready");
   const initializers = useGameDataStore((s) => s.initializers);
@@ -83,7 +87,7 @@ export function InitializerSpawn({ name }: { name: string }) {
     () => initializers?.find((e) => e.name === name) ?? null,
     [initializers, name],
   );
-  const rows = useMemo(
+  const rows = useTextMemo(
     () => (entry === null ? [] : initializerRows(entry, classes, deposits, icons)),
     [entry, classes, deposits, icons],
   );
@@ -100,9 +104,17 @@ export function InitializerSpawn({ name }: { name: string }) {
   return (
     <>
       <StarRow entry={entry} />
-      {rows.length > 0 && <div className="muted ins-spawn-head">Planets · {rows.length}</div>}
+      {rows.length > 0 && (
+        <div className="muted ins-spawn-head">
+          {t("system.initializer_spawn.planets", { n: rows.length })}
+        </div>
+      )}
       {rows.length > FILTER_MIN && (
-        <FilterField label={`Filter ${rows.length} bodies`} value={query} onChange={setQuery} />
+        <FilterField
+          label={t("system.initializer_spawn.filter", { n: rows.length })}
+          value={query}
+          onChange={setQuery}
+        />
       )}
       {shown.map((row) => (
         <BodyRow key={row.id} row={row} />

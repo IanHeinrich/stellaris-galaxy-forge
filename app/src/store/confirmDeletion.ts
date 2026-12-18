@@ -1,5 +1,6 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import * as ipc from "../api/ipc";
+import { t } from "../lib/i18n";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useInspectorStore, type Entry, type GonePages } from "./inspectorStore";
 
@@ -39,9 +40,9 @@ export async function confirmDeletion<Loss>(deletion: {
     const stem =
       e instanceof Unreadable
         ? e.stem
-        : (deletion.unreadable ?? `Couldn't read ${deletion.title}, so nothing was deleted`);
+        : (deletion.unreadable ?? t("status.deletion.unreadable", { name: deletion.title }));
     const why = ipc.errorMessage(e instanceof Unreadable ? e.reason : e);
-    useFileSessionStore.getState().setError(`${stem}: ${why}`);
+    useFileSessionStore.getState().setError(t("status.deletion.failed", { stem, why }));
     return false;
   }
   const question = deletion.question(loss);

@@ -1,5 +1,6 @@
 import { Circle, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
 import type { BypassLink } from "../../generated/BypassLink";
+import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { Camera } from "../Camera";
 import { type BypassKinds, bypassIconKey, RELAY_BYPASS } from "../../lib/details/icons";
 import { bypassName } from "../../lib/details/labels";
@@ -16,8 +17,17 @@ import { dashedLine } from "./dashes";
 import { markerScale, type MapLayer } from "./MapLayer";
 
 const WORMHOLE = { color: WORMHOLE_COLOR, alpha: 0.8, dash: 5, gap: 4 };
-const GATEWAY = { color: 0x38bdf8, icon: "gateway", label: "Gateway", ruined: "Ruined gateway" };
-const LGATE = { color: 0x22d3ee, icon: "lgate", label: "L-Gate" };
+const GATEWAY: { color: number; icon: string; label: MessageKey; ruined: MessageKey } = {
+  color: 0x38bdf8,
+  icon: "gateway",
+  label: "map.bypasses.gateway",
+  ruined: "map.bypasses.gateway_ruined",
+};
+const LGATE: { color: number; icon: string; label: MessageKey } = {
+  color: 0x22d3ee,
+  icon: "lgate",
+  label: "map.bypasses.l_gate",
+};
 const OTHER = { color: 0xa3e635, size: 3.5, width: 1.5, alpha: 0.85 };
 /** Late game nearly every system has a relay, so its marker stays in the background. */
 const RELAY = { ...OTHER, kind: RELAY_BYPASS, width: 1, alpha: 0.2 };
@@ -25,15 +35,13 @@ const RELAY = { ...OTHER, kind: RELAY_BYPASS, width: 1, alpha: 0.2 };
 const OFFSET = { x: 12, y: -12 };
 /** The marker's own hit area, around its offset centre, clear of the star's own hover and drag. */
 const HIT = new Circle(OFFSET.x, OFFSET.y, OTHER.size + 2.5);
-/** What a wormhole endpoint's other end not being drawn means, whether it has none or is hidden. */
-const WORMHOLE_ALONE_NOTE = "Its other end is not shown";
 
 type Marker = Extract<BypassLink, { type: "other" }>;
 type Badged = Extract<BypassLink, { type: "gateway" } | { type: "l_gate" }>;
 
 interface BadgeStyle {
   color: number;
-  label: string;
+  label: MessageKey;
   icon: string | null;
 }
 
@@ -99,6 +107,7 @@ export class BypassesLayer implements MapLayer {
   private hoveredMarker: Marker | null = null;
   private readonly badgeTip = new OwnedTooltip();
   private readonly markerTip = new OwnedTooltip();
+  private readonly unsubscribeText = onTextChange(() => this.placeBadges());
 
   constructor(private readonly drawn: DrawnPositions) {
     this.container.addChild(this.lines, this.markerLayer, this.badgeLayer);
@@ -182,6 +191,7 @@ export class BypassesLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.unsubscribeText();
     this.container.destroy({ children: true });
   }
 
@@ -230,7 +240,7 @@ export class BypassesLayer implements MapLayer {
       if (!s) continue;
       badge.root.position.set(s.x, this.drawn.y(s));
       badge.setScale(this.badgeScale, this.ringScale);
-      badge.setLabel(geo, style.label);
+      badge.setLabel(geo, t(style.label));
       badge.setIcon(style.icon === null ? null : badgeTexture(style.icon), geo.icon, style.color);
       const side = otherSide(badgeSide(link.system, this.tier));
       badge.layout(geo, side, style.color, BADGE_RING_RADIUS * this.ringScale, slot);
@@ -249,7 +259,7 @@ export class BypassesLayer implements MapLayer {
     this.badgeTip.show({
       x: at.x,
       y: at.y,
-      title: badgeStyle(link, this.bypassKinds).label,
+      title: t(badgeStyle(link, this.bypassKinds).label),
       lines,
     });
   }
@@ -270,7 +280,7 @@ export class BypassesLayer implements MapLayer {
       title: bypassName(link.kind),
       lines:
         link.kind === "wormhole"
-          ? [WORMHOLE_ALONE_NOTE, this.nodeName(s.name)]
+          ? [t("map.bypasses.wormhole_alone_note"), this.nodeName(s.name)]
           : [this.nodeName(s.name)],
     });
   }

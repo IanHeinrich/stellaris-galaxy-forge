@@ -1,5 +1,6 @@
 import type { MegastructureSummary } from "../../../generated/MegastructureSummary";
-import { megastructureName, shownMegastructures, siteLabel } from "../../../lib/details/labels";
+import { t } from "../../../lib/i18n";
+import { megastructureName, shownMegastructures, siteName } from "../../../lib/details/labels";
 import {
   type NameIconKind,
   type NameIconSlot,
@@ -17,8 +18,6 @@ import type { Row } from "./Row";
 export interface NameIcon extends NameIconSlot {
   readonly lines: MapTooltipLine[];
 }
-
-const ANOMALY_LINES: MapTooltipLine[] = ["Anomaly"];
 
 /** The icons right of a name, as `nameIconSlots` orders them, each with its tooltip's lines. */
 export function nameIcons(ctx: PlanetLineContext, tex: Textures, s: NameIconSubject): NameIcon[] {
@@ -54,7 +53,7 @@ function slotLines(
     case "sites":
       return siteLines(ctx, s);
     case "anomaly":
-      return ANOMALY_LINES;
+      return [t("map.details.anomaly")];
     case "preFtl":
       return planetLines(ctx, tex, preFtlWorlds(s));
   }
@@ -67,7 +66,7 @@ function megastructureLines(
   if (structures.length < 2) return [];
   return structures.map((m) => ({
     label: megastructureName(m.kind, ctx.names),
-    value: m.owner === null ? "unowned" : ctx.countryName(m.owner),
+    value: m.owner === null ? t("map.details.unowned") : ctx.countryName(m.owner),
   }));
 }
 
@@ -75,6 +74,6 @@ function siteLines(ctx: PlanetLineContext, s: NameIconSubject): MapTooltipLine[]
   return s.sites.map((site) => {
     const planet = s.planets.find((p) => p.id === site.planet);
     const value = planet ? ctx.templateName(planet) : "";
-    return s.sites.length > 1 ? { label: siteLabel(site.kind), value } : value;
+    return s.sites.length > 1 ? { label: siteName(site.kind, ctx.names), value } : value;
   });
 }

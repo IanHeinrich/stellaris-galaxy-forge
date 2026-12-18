@@ -13,6 +13,7 @@ import { openSystem } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useSystemGeometry } from "../../../store/systemGeometry";
 import { EditKey } from "../../EditField";
@@ -44,7 +45,7 @@ function WormholePosition({ system, hole }: { system: number; hole: WormholeSumm
       return now ? wormholeFieldIntent(system, now, field, typed) : null;
     });
   return (
-    <PositionBlock centre={{ x: 0, y: 0 }} at={hole} about="the star" onCommit={commit}>
+    <PositionBlock centre={{ x: 0, y: 0 }} at={hole} about="star" onCommit={commit}>
       {note()}
     </PositionBlock>
   );
@@ -54,6 +55,7 @@ function WormholePosition({ system, hole }: { system: number; hole: WormholeSumm
 function WormholeOverview({ system, id, label }: { system: number; id: number; label: string }) {
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
+  const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const { frame, editing } = useSystemGeometry(system);
   useEffect(() => request([system]), [system, request, version]);
@@ -66,7 +68,7 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
           <span className="muted mono">#{id}</span>
         </div>
         <Empty>
-          {frame.details ? "This wormhole is not in the system." : "Reading the system…"}
+          {frame.details ? t("entity.wormhole.not_in_system") : t("entity.wormhole.reading")}
         </Empty>
       </>
     );
@@ -78,27 +80,37 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
     <>
       <Head hole={hole} name={wormholePlateName(systemName(system), hole.kind)} />
       {movable && <WormholePosition system={system} hole={hole} />}
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
-        <PropertyRow label="Type">{bypassName(hole.kind)}</PropertyRow>
-        <LinkRow label="System" title="Open the system's page" onOpen={() => openSystem(system)}>
+        <PropertyRow label={t("entity.megastructure.type")}>{bypassName(hole.kind)}</PropertyRow>
+        <LinkRow
+          label={t("entity.common.system")}
+          title={t("entity.common.open_system_page")}
+          onOpen={() => openSystem(system)}
+        >
           {systemName(system)}
         </LinkRow>
         {partner !== null && (
           <LinkRow
-            label="Leads to"
-            title="Open the system at the other end"
+            label={t("entity.wormhole.leads_to")}
+            title={t("entity.wormhole.open_other_end")}
             onOpen={() => openSystem(partner)}
           >
             {systemName(partner)}
           </LinkRow>
         )}
-        {!movable && <PropertyRow label="Distance">{rounded(radius)}</PropertyRow>}
-        {!movable && <PropertyRow label="Angle">{`${Math.round(angle) % 360}°`}</PropertyRow>}
-        <PropertyRow label="Bypass">#{hole.bypass}</PropertyRow>
+        {!movable && (
+          <PropertyRow label={t("entity.position.distance")}>{rounded(radius)}</PropertyRow>
+        )}
+        {!movable && (
+          <PropertyRow label={t("inspector.radius_angle.angle")}>
+            {`${Math.round(angle) % 360}°`}
+          </PropertyRow>
+        )}
+        <PropertyRow label={t("entity.wormhole.bypass")}>#{hole.bypass}</PropertyRow>
       </Properties>
       {!movable && hole.kind !== "wormhole" && (
-        <div className="muted ins-hint">{GEOMETRY_REASONS.lockedWormhole}</div>
+        <div className="muted ins-hint">{t(GEOMETRY_REASONS.lockedWormhole)}</div>
       )}
       {movable && <EditKey />}
     </>

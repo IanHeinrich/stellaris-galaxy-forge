@@ -42,6 +42,9 @@ export function readLocales(dir = LOCALES_DIR) {
   return locales;
 }
 
+/** The `type` of a plural message that says a place in a row, as `lib/i18n/format.ts` reads it. */
+const ORDINAL = "ordinal";
+
 function placeholders(message) {
   const texts = typeof message === "string" ? [message] : Object.values(message);
   const names = new Set();
@@ -63,7 +66,12 @@ export function problemOf(tag, english, text) {
     return isPlural(english) ? "should be a plural message" : "should not be a plural message";
   }
   if (isPlural(text)) {
-    const needed = new Intl.PluralRules(tag).resolvedOptions().pluralCategories;
+    const ordinal = english.type === ORDINAL;
+    if (english.type !== text.type) {
+      return ordinal ? 'lacks "type": "ordinal"' : "should have no type";
+    }
+    const rules = new Intl.PluralRules(tag, { type: ordinal ? "ordinal" : "cardinal" });
+    const needed = rules.resolvedOptions().pluralCategories;
     const lacking = needed.filter((category) => typeof text[category] !== "string");
     if (lacking.length > 0) return `lacks the plural forms ${lacking.join(", ")}`;
   } else if (typeof text !== "string") {

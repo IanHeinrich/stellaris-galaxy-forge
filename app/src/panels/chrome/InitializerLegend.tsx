@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import type { MessageKey } from "../../lib/i18n";
 import { groupInitializers, modRefs } from "../../lib/initializer/initializerGroups";
 import {
   INITIALIZER_SEARCH_MIN,
@@ -7,6 +8,7 @@ import {
   type InitializerCount,
 } from "../../lib/initializer/initializerLabels";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT, useTextMemo } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { FilterField } from "../parts";
 import { ESCAPE } from "../keys";
@@ -17,7 +19,7 @@ import { EyeRow } from "./Menu";
 import "../panels.css";
 
 /** What the legend flyout and the chevron that opens it are called. */
-export const LEGEND_LABEL = "Initializer keys legend";
+export const LEGEND_LABEL: MessageKey = "chrome.legend.label";
 
 /** The gap the flyout keeps from the menu it hangs beside and from the window's edges. */
 const FLYOUT_GAP = 6;
@@ -102,6 +104,7 @@ export function InitializerLegend({
   anchor: RefObject<HTMLDivElement | null>;
   onClose: () => void;
 }) {
+  const t = useT();
   const hidden = useMapChromeStore((s) => s.hiddenInitializers);
   const showAllInitializers = useMapChromeStore((s) => s.showAllInitializers);
   const hideAllInitializers = useMapChromeStore((s) => s.hideAllInitializers);
@@ -122,7 +125,7 @@ export function InitializerLegend({
   }, [onClose]);
   useOutsidePress(true, onClose, self, anchor);
 
-  const groups = useMemo(
+  const groups = useTextMemo(
     () =>
       initializers === null
         ? []
@@ -137,10 +140,10 @@ export function InitializerLegend({
   const flat = needle === "" ? named : named.filter(matches);
   const grouped = needle === "" && groups.length > 0;
   return (
-    <div className="menu-flyout pop-surface" role="dialog" aria-label={LEGEND_LABEL} ref={self}>
+    <div className="menu-flyout pop-surface" role="dialog" aria-label={t(LEGEND_LABEL)} ref={self}>
       {counts.length > INITIALIZER_SEARCH_MIN && (
         <FilterField
-          label={`Filter ${counts.length} initializers`}
+          label={t("chrome.legend.filter", { n: counts.length })}
           value={query}
           onChange={setQuery}
         />
@@ -161,7 +164,7 @@ export function InitializerLegend({
             ))}
       </div>
       <button type="button" role="menuitem" className="menu-item sub" onClick={showAllInitializers}>
-        <span className="muted">Show all</span>
+        <span className="muted">{t("chrome.legend.show_all")}</span>
       </button>
       <button
         type="button"
@@ -169,7 +172,7 @@ export function InitializerLegend({
         className="menu-item sub"
         onClick={() => hideAllInitializers(counts.map((c) => c.key))}
       >
-        <span className="muted">Hide all</span>
+        <span className="muted">{t("chrome.legend.hide_all")}</span>
       </button>
     </div>
   );

@@ -84,7 +84,7 @@ function system(
   return withStructures(scenario(PLANETS, roll, OVER), rows.map(megastructureSummary), {
     types: [ASSEMBLY, LGATE, GATEWAY],
     levels: [CITADEL],
-    names: { [GATEWAY.key]: "Ruined Gateway" },
+    names: { [GATEWAY.key]: "Ruined Gateway", starbase_citadel: "擎天堡" },
     stations: starbase ? [starbase] : [],
   });
 }
@@ -140,6 +140,11 @@ describe("a scenario's megastructures and starbase in its system view", () => {
       modelKey: "model:none:starbase_citadel_section_entity",
       chance: { mayNotSpawn: false, random: false },
     });
+  });
+
+  it("names the starbase's level as the game does", () => {
+    const citadel = starbaseSummary({ level: CITADEL.key, at: [18.3, -18.3] });
+    expect(system([], citadel).structures[0].level).toBe("擎天堡");
   });
 
   it("marks a row the game may not place, and leaves a certain one and a save's unmarked", () => {

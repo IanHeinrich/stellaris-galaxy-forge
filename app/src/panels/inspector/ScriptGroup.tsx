@@ -9,7 +9,7 @@ import {
   SCRIPT_HINT,
   SCRIPT_TITLE,
 } from "../../lib/details/spawnFacts";
-import { counted } from "../../lib/text";
+import { useT } from "../../store/languageStore";
 import { ScriptSnippet, type SnippetSource } from "../ScriptSnippet";
 import { Group } from "./parts";
 
@@ -38,16 +38,17 @@ export function ScriptGroup({
   statements: readonly RawStatement[];
   file: string | null;
 }) {
+  const t = useT();
   if (statements.length === 0) return null;
   const text = rawText(statements);
   return (
     <Group
       id={id}
-      title={SCRIPT_TITLE}
-      hint={SCRIPT_HINT}
-      tail={counted(lineCount(statements), "line")}
+      title={t(SCRIPT_TITLE)}
+      hint={t(SCRIPT_HINT)}
+      tail={t("counts.line", { n: lineCount(statements) })}
     >
-      {looksForNeighbours(text) && <div className="ins-warn">{NEIGHBOUR_LOOKUP_WARNING}</div>}
+      {looksForNeighbours(text) && <div className="ins-warn">{t(NEIGHBOUR_LOOKUP_WARNING)}</div>}
       <ScriptSnippet text={text} source={snippetSource(statements, file)} />
     </Group>
   );
@@ -63,9 +64,15 @@ export function OtherLinesGroup({
   statements: readonly RawStatement[];
   file: string | null;
 }) {
+  const t = useT();
   if (statements.length === 0) return null;
   return (
-    <Group id={id} title={OTHER_KEYS_TITLE} hint={OTHER_KEYS_HINT} tail={`${statements.length}`}>
+    <Group
+      id={id}
+      title={t(OTHER_KEYS_TITLE)}
+      hint={t(OTHER_KEYS_HINT)}
+      tail={`${statements.length}`}
+    >
       <ScriptSnippet text={rawText(statements)} source={snippetSource(statements, file)} />
     </Group>
   );

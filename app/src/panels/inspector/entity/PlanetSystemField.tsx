@@ -8,7 +8,9 @@ import {
   warningLine,
   warningLines,
 } from "../../../lib/planetMove";
+import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import {
   usePlanetMoveStore,
   usePlanetTargets,
@@ -19,10 +21,10 @@ import { EditRow } from "../../EditField";
 import { useWarningNames } from "../../useCut";
 
 /** What the field says while the core is first asked where the planet may go. */
-export const READING_TARGETS = "Reading where this planet can move…";
+export const READING_TARGETS: MessageKey = "entity.system_field.reading_targets";
 
 /** What the field says when the core could not say where the planet may go. */
-export const TARGETS_FAILED = "Couldn't read where this planet can move";
+export const TARGETS_FAILED: MessageKey = "entity.system_field.targets_failed";
 
 /** A warning line and every warning behind it, for under the field. */
 interface Note {
@@ -49,6 +51,7 @@ export function SystemChoice({
   system: number;
   read: TargetsRead | null;
 }) {
+  const t = useT();
   const targets = read !== null && "targets" in read ? read.targets : null;
   const systems = useGalaxyStore((s) => s.systems);
   const systemName = useGalaxyStore((s) => s.systemName);
@@ -66,10 +69,10 @@ export function SystemChoice({
         ? Number.POSITIVE_INFINITY
         : Math.hypot(there.x - here.x, there.y - here.y);
     };
-    return nearestFirst(targets?.systems.map((t) => t.system) ?? [], jumps, distance);
+    return nearestFirst(targets?.systems.map((target) => target.system) ?? [], jumps, distance);
   }, [targets, systems, system, jumps]);
 
-  const byId = new Map(targets?.systems.map((t) => [t.system, t]) ?? []);
+  const byId = new Map(targets?.systems.map((target) => [target.system, target]) ?? []);
   const noteOn = (warnings: readonly PlanetMoveWarning[]): Note | null => {
     const line = warningLine(warnings, names);
     return line === null ? null : { line, all: warningLines(warnings, names).join("\n") };
@@ -86,7 +89,7 @@ export function SystemChoice({
       detail: (
         <>
           {warned && <span className="warn">⚠ </span>}
-          {owner === null ? "no owner" : countryName(owner)}
+          {owner === null ? t("entity.system_field.no_owner") : countryName(owner)}
         </>
       ),
       aside: hops === undefined ? undefined : jumpsText(hops),
@@ -95,21 +98,25 @@ export function SystemChoice({
 
   const refusal = targets === null ? null : refusalLine(targets.refused);
   const disabledReason =
-    read === null ? READING_TARGETS : targets === null ? TARGETS_FAILED : (refusal ?? undefined);
+    read === null
+      ? t(READING_TARGETS)
+      : targets === null
+        ? t(TARGETS_FAILED)
+        : (refusal ?? undefined);
   const note = (active: ComboItem | null) => {
     const shown = active === null ? picked : noteOf(Number(active.key));
     return shown === null ? null : <span title={shown.all}>⚠ {shown.line}</span>;
   };
   return (
-    <EditRow label="System">
+    <EditRow label={t("entity.common.system")}>
       <ComboField
-        label="System"
+        label={t("entity.common.system")}
         value={systemName(system)}
         items={items}
         disabledReason={disabledReason}
-        title="Type to find a system to move this planet to"
-        more="Type to find more…"
-        empty="No system matches"
+        title={t("entity.system_field.find_hint")}
+        more={t("entity.system_field.more")}
+        empty={t("entity.system_field.empty")}
         note={note}
         onPick={(key) => {
           const to = Number(key);

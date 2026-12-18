@@ -1,41 +1,38 @@
-import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 /** What a test does with a button it found: press it, or ask whether it can be pressed. */
 type ButtonElement = ReactElement<{ onClick(): void; disabled?: boolean }>;
 
 /**
- * Walks a pure element tree, calling function components to reach their handlers. This is safe
- * only for components that take no hooks of their own, since it runs outside React's render pass:
- * one that calls React's own hooks, such as a submenu, is passed over with what it holds. Any
- * other error it throws reaches the test.
+ * Walks an element tree, calling function components to reach their handlers. Each component is
+ * called inside a render pass of its own, so its hooks read the stores as a render would; state
+ * it sets later goes nowhere. Any error it throws reaches the test.
  */
 export function elements(node: ReactNode): ReactElement[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!isValidElement(node)) return [];
   const element = node as ReactElement<{ children?: ReactNode }>;
-  if (typeof element.type === "function") {
-    let rendered: ReactNode;
-    try {
-      rendered = (element.type as (props: unknown) => ReactNode)(element.props);
-    } catch (e) {
-      if (hookOutsideRender(e)) return [];
-      throw e;
-    }
-    return elements(rendered);
-  }
+  if (typeof element.type === "function") return elements(renderedBy(element));
   return [element, ...elements(element.props.children)];
 }
 
-/**
- * Whether `e` is what React throws when a hook runs with no render pass to hold it: its hook
- * dispatcher is null, so reading `useState`, `useEffect` or another hook off it fails.
- */
-function hookOutsideRender(e: unknown): boolean {
-  return (
-    e instanceof TypeError &&
-    /^Cannot read properties of null \(reading 'use\w*'\)$/.test(e.message)
-  );
+/** What the function component `element` returns, called while React renders. */
+function renderedBy(element: ReactElement): ReactNode {
+  const component = element.type as (props: unknown) => ReactNode;
+  let rendered: ReactNode = null;
+  let failure: { error: unknown } | null = null;
+  function Capture() {
+    try {
+      rendered = component(element.props);
+    } catch (error) {
+      failure = { error };
+    }
+    return null;
+  }
+  renderToStaticMarkup(createElement(Capture));
+  if (failure !== null) throw (failure as { error: unknown }).error;
+  return rendered;
 }
 
 /** The first button in `tree` named `label`, by its `aria-label` or its whole text; undefined with none. */

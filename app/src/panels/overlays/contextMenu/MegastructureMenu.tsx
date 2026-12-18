@@ -6,6 +6,7 @@ import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructureCopy";
 import { snapBody, snapLabel } from "../../../lib/details/megastructureMoves";
 import { megastructurePageNeeds, originOf } from "../../../lib/details/placedRows";
 import { backToGalaxy } from "../../../store/commands";
+import { useT } from "../../../store/languageStore";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -31,6 +32,7 @@ export function MegastructureMenu({
   target: Extract<ContextTarget, { kind: "megastructure" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const openFromMap = useInspectorStore((s) => s.openFromMap);
   const row = useDetailsStore((s) =>
     s.details.get(target.system)?.megastructures.find((m) => m.id === target.id),
@@ -52,7 +54,7 @@ export function MegastructureMenu({
       {name !== undefined && <div className="context-menu-header">{name}</div>}
       {paged && (
         <MenuItem disabled={name === undefined} run={inspect}>
-          Inspect
+          {t("overlays.menu.inspect")}
         </MenuItem>
       )}
       {row !== undefined && <SnapItem system={target.system} row={row} />}
@@ -69,7 +71,7 @@ export function MegastructureMenu({
         />
       )}
       <MenuItem className="context-menu-separated" run={backToGalaxy}>
-        Back to galaxy
+        {t("overlays.menu.back_to_galaxy")}
       </MenuItem>
     </MenuFrame>
   );
@@ -77,6 +79,7 @@ export function MegastructureMenu({
 
 /** Stands a floating megastructure back at its planet's point, where it stands away from it. */
 function SnapItem({ system, row }: { system: number; row: MegastructureSummary }) {
+  useT();
   const { editing, layout } = useSystemGeometry(system);
   const type = useGameDataStore((s) => s.megastructureTypes.get(row.kind));
   const named = useSystemBodyNames(system);
@@ -94,6 +97,7 @@ function SnapItem({ system, row }: { system: number; row: MegastructureSummary }
  * take another: on its body, or at its point for one in empty space.
  */
 function AddBesideItem({ system, row }: { system: number; row: MegastructureSummary }) {
+  const t = useT();
   const offered = useFileSessionStore(
     (s) => planetPageOffers(documentCapabilities(s)).addMegastructure,
   );
@@ -104,7 +108,7 @@ function AddBesideItem({ system, row }: { system: number; row: MegastructureSumm
     <AddMegastructureItem
       system={system}
       spot={{ kind: "space", x, y }}
-      label={ADD_MEGASTRUCTURE_HERE_LABEL}
+      label={t(ADD_MEGASTRUCTURE_HERE_LABEL)}
     />
   );
 }

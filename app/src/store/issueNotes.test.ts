@@ -7,6 +7,7 @@ import type { PaintSpawnKind } from "../generated/PaintSpawnKind";
 import type { SystemNode } from "../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../generated/constants";
 import { paintModView } from "../test/builders";
+import { issueMessage, type AppIssue } from "../lib/issues";
 import { useEditorStore } from "./editorStore";
 import {
   OPEN_RESULT,
@@ -41,11 +42,15 @@ const loadHuge = () =>
     gameDataSummary({ largest_galaxy: { name: "huge", label: "Huge", num_stars: 1000 } }),
   );
 
+/** `issues` with each message worded, as the Issues tab shows it. */
+const worded = (issues: readonly AppIssue[]) =>
+  issues.map((issue) => ({ ...issue, message: issueMessage(issue) }));
+
 const sizeMessages = () =>
   useIssuesStore
     .getState()
     .issues.filter((issue) => issue.code === "galaxy_size_exceeded")
-    .map((issue) => issue.message);
+    .map(issueMessage);
 
 beforeEach(() => {
   resetSession();
@@ -73,7 +78,7 @@ describe("scenario names the mod's folder already lists", () => {
     await session().requestOpen(mine, { listings: null });
     await until(() => expect(useIssuesStore.getState().issues).toHaveLength(2));
     expect(mockedIpc.siblingScenarioNames).toHaveBeenCalledWith(mine);
-    expect(useIssuesStore.getState().issues[1]).toEqual({
+    expect(worded(useIssuesStore.getState().issues)[1]).toEqual({
       severity: "warning",
       code: "scenario_name_duplicate",
       message:
@@ -142,7 +147,7 @@ describe("reserved seats", () => {
     expect(codes()).toEqual(["system_isolated"]);
 
     await withPaintMod(mod(false));
-    expect(useIssuesStore.getState().issues[1]).toEqual({
+    expect(worded(useIssuesStore.getState().issues)[1]).toEqual({
       severity: "warning",
       code: "reserved_spawns_missing",
       message:
@@ -183,7 +188,7 @@ describe("the galaxy size note", () => {
     await loadHuge();
     mockedIpc.openDocument.mockResolvedValue(scenarioOf(1300));
     await session().openSave(SCENARIO_RESULT.path);
-    expect(useIssuesStore.getState().issues).toEqual([
+    expect(worded(useIssuesStore.getState().issues)).toEqual([
       {
         severity: "warning",
         code: "galaxy_size_exceeded",
@@ -240,7 +245,9 @@ describe("the galaxy size note", () => {
 
 describe("the initializer limit note", () => {
   const limited = () =>
-    useIssuesStore.getState().issues.filter((issue) => issue.code === "initializer_over_limit");
+    worded(
+      useIssuesStore.getState().issues.filter((issue) => issue.code === "initializer_over_limit"),
+    );
 
   it("names the systems past an initializer's max_instances, and none for unlimited ones", async () => {
     const systems = [

@@ -36,6 +36,17 @@ export function t(key: MessageKey, args?: MessageArgs): string {
   return formatMessage(lookup, key, args, formatLocale());
 }
 
+/**
+ * What a label shows: a message, or text already in the language shown, such as a name the game
+ * or the save gives. A label never holds a key as text, so `t` is never handed a name.
+ */
+export type Wording = { label: MessageKey } | { text: string };
+
+/** `wording` as text, in the language shown. */
+export function wordingText(wording: Wording): string {
+  return "label" in wording ? t(wording.label) : wording.text;
+}
+
 /** A message to insert as another's argument, or to format later with `messageText`. */
 export function msg(key: MessageKey, args?: MessageArgs): MessageRef {
   return args === undefined ? { key } : { key, args };

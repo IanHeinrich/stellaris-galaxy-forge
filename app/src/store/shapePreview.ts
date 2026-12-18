@@ -2,7 +2,7 @@ import type { Capabilities } from "../generated/Capabilities";
 import type { SystemNode } from "../generated/SystemNode";
 import type { Symmetry } from "../lib/geometry/symmetry";
 import { reachOf } from "../lib/guides";
-import { needsGameData } from "../lib/text";
+import { onTextChange, t, type MessageKey } from "../lib/i18n";
 import { groundFor } from "../lib/placement/ground";
 import { arrangement } from "../lib/shapes/arrange";
 import { shapePlacement } from "../lib/shapes/placement";
@@ -17,10 +17,10 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { useToolStore } from "./toolStore";
 
 /** Why a shape cannot be rolled into a save without the generator's star classes. */
-export const SHAPE_NEEDS_GAME_DATA = needsGameData("place a shape in a save");
+export const SHAPE_NEEDS_GAME_DATA: MessageKey = "shapes.refusal.needs_game_data";
 
 /** Why a shape cannot be rolled when none of the stars it may take can be rolled. */
-export const SHAPE_NO_STARS = "None of the ticked stars can be rolled. Tick another.";
+export const SHAPE_NO_STARS: MessageKey = "shapes.refusal.no_stars";
 
 /**
  * Why `preview` cannot be placed on `path`, or null when it can: an arrange as it says, and a
@@ -29,8 +29,13 @@ export const SHAPE_NO_STARS = "None of the ticked stars can be rolled. Tick anot
 export function shapeRefusal(preview: ShapePreview, path: PlacementPath | null): string | null {
   if (preview.arranged) return preview.arranged.refusal;
   if (path !== "rolled") return null;
-  if (preview.classes === null) return SHAPE_NEEDS_GAME_DATA;
-  return preview.classes.length < preview.points.length ? SHAPE_NO_STARS : null;
+  if (preview.classes === null) return t(SHAPE_NEEDS_GAME_DATA);
+  return preview.classes.length < preview.points.length ? t(SHAPE_NO_STARS) : null;
+}
+
+/** Whether `preview` waits for the star classes game data gives before it can be placed on `path`. */
+export function needsStarClasses(preview: ShapePreview, path: PlacementPath | null): boolean {
+  return !preview.arranged && path === "rolled" && preview.classes === null;
 }
 
 /** Everything a shape's preview reads, each compared by identity. */
@@ -90,6 +95,10 @@ export function placementNow(pending: PendingShape): ShapePreview | null {
 }
 
 let cached: { inputs: Inputs; preview: ShapePreview | null } | null = null;
+// A refusal in the preview is worded when it is made.
+onTextChange(() => {
+  cached = null;
+});
 
 function sameInputs(a: Inputs, b: Inputs): boolean {
   return (Object.keys(a) as Array<keyof Inputs>).every((key) => a[key] === b[key]);

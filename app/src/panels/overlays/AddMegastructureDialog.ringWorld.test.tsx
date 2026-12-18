@@ -30,6 +30,7 @@ import {
   star,
   type FitsOver,
 } from "./addMegastructureFixture";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -103,11 +104,11 @@ describe("the Add megastructure dialog on a ring world", () => {
     }
     expect(page).not.toContain("Restored");
     expect(page).not.toContain('aria-label="Size"');
-    expect(page).toContain(SET_ALL);
+    expect(page).toContain(t(SET_ALL));
     expect(page).not.toContain("quadrants are finished");
-    expect(page).toContain(LEAVE_PLANETS);
-    expect(page).toContain(CLEAR_PLANETS);
-    expect(page).toContain(RING_WRITTEN);
+    expect(page).toContain(t(LEAVE_PLANETS));
+    expect(page).toContain(t(CLEAR_PLANETS));
+    expect(page).toContain(t(RING_WRITTEN));
     expect(page).toContain(">Add Ring World</button>");
     expect(page).not.toContain("Clearing deletes");
   });
@@ -153,7 +154,7 @@ describe("the Add megastructure dialog on a ring world", () => {
       "Galaxy Forge can't add Ring World Frame yet, because it lays out no ring.",
     );
     expect(page).toContain('aria-disabled="true"');
-    expect(page).not.toContain(SET_ALL);
+    expect(page).not.toContain(t(SET_ALL));
     expect(page).toContain(">Add Ring World Site</button>");
   });
 
@@ -237,16 +238,16 @@ describe("the Add megastructure dialog on a ring world", () => {
       const area = picksArea(page);
       expect(area).toContain("ring-world-picks-refused");
       expect(area).toContain(`<p class="megastructure-add-refusal">${refused}</p>`);
-      expect(area).toContain(OTHER_SIZE);
+      expect(area).toContain(t(OTHER_SIZE));
       expect(area).not.toContain("ring-world-quadrants");
-      expect(page).not.toContain(SET_ALL);
+      expect(page).not.toContain(t(SET_ALL));
       expect(sizeFirst(page)).toBe(true);
 
       useMegastructureAddStore.setState({ ringSize: "ringworld_titanic_1" });
       const titanic = html(overlap);
       expect(titanic).not.toContain(refused);
       expect(picksArea(titanic)).toContain("ring-world-quadrants");
-      expect(titanic).toContain(SET_ALL);
+      expect(titanic).toContain(t(SET_ALL));
       expect(sizeFirst(titanic)).toBe(true);
       expect(titanic).not.toContain('type="submit" class="primary" disabled=""');
     });

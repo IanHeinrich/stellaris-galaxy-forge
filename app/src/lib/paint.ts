@@ -9,6 +9,7 @@ import type { SpawnScript } from "../generated/SpawnScript";
 import type { SystemNode } from "../generated/SystemNode";
 import { RESERVED_SEAT_NAMES } from "../generated/constants";
 import { isPaintTarget } from "./documentKinds";
+import { t } from "./i18n";
 import { isUnder, normalise } from "./paths";
 
 /** The facts of the open document the Paint a Galaxy layer is derived from. */
@@ -137,41 +138,32 @@ interface SeatKindInfo {
  */
 export const SEAT_KINDS: Record<SeatKind, SeatKindInfo> = {
   enabled: {
-    label: () => "enabled",
+    label: () => t("tools.seat.enabled_label"),
     tag: () => null,
-    description: () => "Any empire may start here.",
+    description: () => t("tools.seat.enabled_description"),
     weightable: false,
     weighted: () => "",
   },
   preferred: {
-    label: () => "1st Player",
+    label: () => t("tools.seat.preferred_label"),
     tag: () => "P",
-    description: () =>
-      "Kept for the first player: you in single player, the host in multiplayer. AI empires and " +
-      "other players seldom start here. Use reserved seats to choose where they start.",
+    description: () => t("tools.seat.preferred_description"),
     weightable: true,
-    weighted: () => "Weighted so the first player is all but certain to start here.",
+    weighted: () => t("tools.seat.preferred_weighted"),
   },
   sol: {
-    label: () => "Sol",
+    label: () => t("tools.seat.sol_label"),
     tag: () => "Sol",
-    description: () =>
-      'Only the United Nations of Earth, or an empire with the "Reserved Spawn Sol" trait, starts ' +
-      "here. Give it Sol's initializer. When no one plays the United Nations of Earth, Paint a " +
-      "Galaxy puts it on this Sol as the parent of a human Lost Colony, such as the Commonwealth " +
-      "of Man.",
+    description: () => t("tools.seat.sol_description"),
     weightable: true,
-    weighted: () =>
-      "Weighted so the United Nations of Earth is certain to start here. No other empire can.",
+    weighted: () => t("tools.seat.sol_weighted"),
   },
   reserved: {
-    label: (name) => `reserved ${name.shown}`,
+    label: (name) => t("tools.seat.reserved_label", { name: name.shown }),
     tag: (name) => name.tag,
-    description: (name) =>
-      `Only an empire whose species has the "Reserved Spawn: ${name.display}" trait starts here.`,
+    description: (name) => t("tools.seat.reserved_description", { trait: name.display }),
     weightable: true,
-    weighted: (name) =>
-      `Weighted so an empire with the "Reserved Spawn: ${name.display}" trait is certain to start here. No other empire can.`,
+    weighted: (name) => t("tools.seat.reserved_weighted", { trait: name.display }),
   },
 };
 
@@ -187,7 +179,7 @@ export function spawnScriptLabel(script: SpawnScript): string {
   const { kind, player } = script.paint_a_galaxy;
   const { seat, name } = seatKindOf(kind);
   const label = SEAT_KINDS[seat].label(name);
-  return player ? `${label}, weighted` : label;
+  return player ? t("tools.seat.weighted_label", { label }) : label;
 }
 
 /** One choice of seat, keyed for a select. */
@@ -200,14 +192,31 @@ const RESERVED_PREFIX = "reserved:";
 /** The random values an enabled or 1st Player seat is drawn from, as the mod reads them. */
 const SEAT_MODULO = 10;
 
-/** Every seat the site knows: enabled, 1st Player, Sol, then one reservation per name. */
+/** Every seat the site knows: enabled, 1st Player, Sol, then one reservation per name. Each label is read when shown. */
 export const PAINT_SPAWN_KINDS: readonly PaintSpawnKindOption[] = [
-  { key: "enabled", label: "Enabled" },
-  { key: "preferred", label: "1st Player" },
-  { key: "sol", label: "Sol" },
+  {
+    key: "enabled",
+    get label() {
+      return t("tools.seat.enabled_option");
+    },
+  },
+  {
+    key: "preferred",
+    get label() {
+      return t("tools.seat.preferred_label");
+    },
+  },
+  {
+    key: "sol",
+    get label() {
+      return t("tools.seat.sol_label");
+    },
+  },
   ...RESERVED_SEAT_NAMES.map((name) => ({
     key: `${RESERVED_PREFIX}${name}`,
-    label: `Reserved ${reservedName(name).shown}`,
+    get label() {
+      return t("tools.seat.reserved_option", { name: reservedName(name).shown });
+    },
   })),
 ];
 

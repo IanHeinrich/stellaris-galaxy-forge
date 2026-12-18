@@ -12,6 +12,7 @@ import {
 } from "../../lib/details/orbitIntent";
 import { isCentreStar, orbitParent, overlapOf } from "../../lib/details/orbitReach";
 import { near, polarAbout, wrapDegrees, type BodyPlacement } from "../../lib/details/orbits";
+import { messageText, msg, t, type MessageKey, type MessageRef } from "../../lib/i18n";
 import type { Pt } from "../../lib/geometry/pt";
 import {
   captureReach,
@@ -70,18 +71,23 @@ function subtree(bodies: readonly BodyPlacement[], id: number): Set<number> {
   return found;
 }
 
-/** What the readout calls a body that refuses to be orbited, by why it refuses. */
-const REFUSING_HOST: Readonly<Record<BodyRefusal, string>> = {
-  star: "the star at the centre",
-  orbitsCentre: "the star it orbits",
-  starMoon: "a star",
-  hasMoons: "a planet with moons",
-  moonHost: "a moon",
-  asteroidHost: "an asteroid",
-  aboutPlanet: "a body orbiting a planet",
-  ringworld: "a ring world segment",
-  noOrbit: "a moon",
+/** What the readout says of a body that refuses to be orbited, by why it refuses. */
+const REFUSED_HOST: Readonly<Record<BodyRefusal, MessageKey>> = {
+  star: "map.drag.refused.star",
+  orbitsCentre: "map.drag.refused.orbitsCentre",
+  starMoon: "map.drag.refused.starMoon",
+  hasMoons: "map.drag.refused.hasMoons",
+  moonHost: "map.drag.refused.moonHost",
+  asteroidHost: "map.drag.refused.asteroidHost",
+  aboutPlanet: "map.drag.refused.aboutPlanet",
+  ringworld: "map.drag.refused.ringworld",
+  noOrbit: "map.drag.refused.noOrbit",
 };
+
+/** `readout` after what leads it, such as `orbits Sol · `, which takes it as its `readout`. */
+function led(lead: MessageRef | null, readout: string): string {
+  return lead === null ? readout : messageText({ key: lead.key, args: { ...lead.args, readout } });
+}
 
 /** Where a drag would put the body, before what it is marked with. */
 interface Landing {
@@ -112,7 +118,7 @@ export class BodyDrag implements Drag {
     /** Its planet's outermost moon ring, for a moon that may come away; null otherwise. */
     private readonly outerMoonRing: number | null,
     /** What it is locked to, as the readout names it; null while it is not locked. */
-    private readonly lockedTo: string | null,
+    private readonly locked: string | null,
   ) {
     const centre = { x: body.ring.cx, y: body.ring.cy };
     this.last = { radius: body.ring.radius, angle: polarAbout(body, centre).angle };
@@ -151,15 +157,16 @@ export class BodyDrag implements Drag {
       { x: body.x - from.x, y: body.y - from.y },
       passed,
       outer ? Math.max(...siblings.map((b) => b.ring!.radius)) : null,
-      locked ? lockedToName(orbitParent(frame.layout, body), nameOf) : null,
+      locked ? lockedHint(lockedToName(orbitParent(frame.layout, body), nameOf)) : null,
     );
   }
 
   move(pointer: DragPointer): DragStep {
     this.hold = pointer.ctrl ? (this.hold ?? this.holdAt(pointer)) : null;
-    if (this.lockedTo !== null) {
-      const lead = `${lockedHint(this.lockedTo)} · `;
-      return this.marked(this.landing(pointer), lead + this.hint(), lead);
+    const { locked } = this;
+    if (locked !== null) {
+      const hint = t("map.drag.locked_hint", { locked, hint: this.hint() });
+      return this.marked(this.landing(pointer), hint, msg("map.drag.locked_lead", { locked }));
     }
     if (this.hold !== null) {
       this.holder = null;
@@ -173,7 +180,7 @@ export class BodyDrag implements Drag {
       if (isCentreStar(target) && !orbitsCentre) return this.toCentre(target);
       if (!editing?.host) return this.refused(target, editing, pointer);
       if (target.star) return this.aboutStar(target, pointer);
-      if (!this.own.asMoon) return this.unmoored(pointer, GEOMETRY_REASONS.hasMoons);
+      if (!this.own.asMoon) return this.unmoored(pointer, t(GEOMETRY_REASONS.hasMoons));
       return this.hosted(target, pointer);
     }
     if (this.detaches(pointer)) return this.detached(pointer);
@@ -197,7 +204,7 @@ export class BodyDrag implements Drag {
     if (step.marks.tone === "overlap") return step;
     const own = this.own.refusal === undefined ? undefined : GEOMETRY_REASONS[this.own.refusal];
     const text =
-      why ?? (this.body.star ? GEOMETRY_REASONS.starMoon : (own ?? GEOMETRY_REASONS.hasMoons));
+      why ?? t(this.body.star ? GEOMETRY_REASONS.starMoon : (own ?? GEOMETRY_REASONS.hasMoons));
     return { ...step, readout: { text, tone: "warn" } };
   }
 
@@ -340,28 +347,33 @@ export class BodyDrag implements Drag {
   private marked(
     landing: Landing,
     hint: string,
-    lead = "",
+    lead: MessageRef | null = null,
     marks: Partial<DragMarks> = {},
   ): DragStep {
     const { parent, radius, angle, shared } = landing;
     const over = overlapOf(this.frame.layout, this.body.id, parent, radius, angle);
     if (over !== null) {
-      const text = `overlaps ${this.name(over)}`;
+      const text = t("map.drag.overlaps", { name: this.name(over) });
       const overlap = { ...marks, tone: "overlap" as const, other: over };
       return this.step(landing, overlap, { text, tone: "warn" }, hint);
     }
     if (shared !== null) {
-      const text = `${lead}orbit ${whole(radius)} · shared with ${this.name(shared)}`;
+      const text = led(
+        lead,
+        t("map.drag.shared", { radius: whole(radius), name: this.name(shared) }),
+      );
       return this.step(landing, { ...marks, tone: "shared", other: shared }, { text }, hint);
     }
-    const note = this.own.note === undefined ? "" : ` · ${this.own.note}`;
-    return this.step(landing, marks, { text: lead + this.orbitText(landing) + note }, hint);
+    const text = led(lead, this.orbitText(landing));
+    return this.step(landing, marks, { text }, hint);
   }
 
   private orbitText({ parent, radius, angle }: Landing): string {
     const from = this.body.ring.radius;
     const orbit = parent !== this.body.parent ? whole(radius) : change(from, radius);
-    return `orbit ${orbit} · ${degrees(angle)}`;
+    const { note } = this.own;
+    if (note === undefined) return t("map.drag.orbit", { orbit, angle: degrees(angle) });
+    return t("map.drag.orbit_note", { orbit, angle: degrees(angle), note });
   }
 
   /** Dropped on `host`, it would orbit it on its next moon ring at the pointer's angle about it. */
@@ -373,7 +385,7 @@ export class BodyDrag implements Drag {
     );
     const landing = { parent: host.id, radius, angle, shared: null };
     const name = this.name(host.id);
-    const text = `moon of ${name} · orbit ${whole(radius)} · ${degrees(angle)}`;
+    const text = t("map.drag.moon_of", { name, radius: whole(radius), angle: degrees(angle) });
     return this.step(landing, { host: host.id }, { text }, toMoonHint(name));
   }
 
@@ -394,14 +406,16 @@ export class BodyDrag implements Drag {
       shared,
     };
     const name = this.name(star.id);
-    return this.marked(landing, toStarHint(name), `orbits ${name} · `, { host: star.id });
+    return this.marked(landing, toStarHint(name), msg("map.drag.lead_orbits", { name }), {
+      host: star.id,
+    });
   }
 
   /** Dropped on the star at the centre, it would orbit the centre where it stands now. */
   private toCentre(star: BodyPlacement): DragStep {
     const landing = { parent: null, ...polarAbout(this.body, ORIGIN), shared: null };
-    const lead = `orbits ${this.name(star.id)} · `;
-    return this.marked(landing, DRAG_HINTS.toPlanet, lead, { host: star.id });
+    const lead = msg("map.drag.lead_orbits", { name: this.name(star.id) });
+    return this.marked(landing, t(DRAG_HINTS.toPlanet), lead, { host: star.id });
   }
 
   /** Over a body that cannot take it: held about its own parent, and releasing does nothing. */
@@ -411,8 +425,8 @@ export class BodyDrag implements Drag {
     pointer: DragPointer,
   ): DragStep {
     const refusal = editing?.hostRefusal ?? "asteroidHost";
-    const reason = GEOMETRY_REASONS[refusal];
-    const text = `${this.name(target.id)} is ${REFUSING_HOST[refusal]}`;
+    const reason = t(GEOMETRY_REASONS[refusal]);
+    const text = t(REFUSED_HOST[refusal], { name: this.name(target.id) });
     const marks = { tone: "refused" as const, other: target.id };
     return this.step(this.landing(pointer), marks, { text, tone: "warn" }, reason, reason);
   }
@@ -423,6 +437,6 @@ export class BodyDrag implements Drag {
     const centre = this.pointOf(parent);
     const angle = snapAngle(polarAbout(this.held(pointer), centre).angle, pointer.shift);
     const landing = { parent, angle, ...this.radiusAbout(parent, centre, pointer) };
-    return this.marked(landing, DRAG_HINTS.toPlanet, "planet · ");
+    return this.marked(landing, t(DRAG_HINTS.toPlanet), msg("map.drag.lead_planet"));
   }
 }

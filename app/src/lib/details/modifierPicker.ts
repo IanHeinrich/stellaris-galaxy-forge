@@ -5,10 +5,11 @@
  */
 import type { ModifierCategory } from "../../generated/ModifierCategory";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
-import { counted } from "../text";
+import { msg, t } from "../i18n";
 import {
   byLabel,
   COMMON_CHIPS,
+  messageChip,
   pickerSections,
   searchText,
   type ChipItem,
@@ -21,11 +22,11 @@ export type ModifierChip = CommonChip | ModifierCategory;
 
 export const MODIFIER_CHIPS: readonly ChipItem<ModifierChip>[] = [
   ...COMMON_CHIPS,
-  { chip: "Feature", label: "Features" },
-  { chip: "Terraforming", label: "Terraforming" },
-  { chip: "Positive", label: "Positive" },
-  { chip: "Negative", label: "Negative" },
-  { chip: "Other", label: "Other" },
+  messageChip("Feature", "details.modifier.chip_feature"),
+  messageChip("Terraforming", "details.modifier.chip_terraforming"),
+  messageChip("Positive", "details.modifier.chip_positive"),
+  messageChip("Negative", "details.modifier.chip_negative"),
+  messageChip("Other", "details.modifier.chip_other"),
 ];
 
 /** The chips for a system's modifiers: All, then each category some row is filed under. */
@@ -82,7 +83,9 @@ export function modifierPickRows(
     const label = choice.view.name || choice.view.key;
     const effects = choice.view.effects.map((e) => e.text);
     const need = choice.category === "Terraforming" ? needs(choice.modifier) : null;
-    const described = [choice.description, need].filter((t): t is string => !!t).join("\n\n");
+    const described = [choice.description, need]
+      .filter((text): text is string => !!text)
+      .join("\n\n");
     const lacking =
       spread === undefined
         ? null
@@ -122,7 +125,9 @@ export function modifierSections<R extends ModifierPickRow>(
 
 /** The line that confirms an add: "Added Mineral Poor", or "Added Mineral Poor for 360 days". */
 export function addedModifierLine(row: ModifierPickRow, days: number | null): string {
-  return days === null ? `Added ${row.label}` : `Added ${row.label} for ${counted(days, "day")}`;
+  return days === null
+    ? t("details.modifier.added", { name: row.label })
+    : t("details.modifier.added_for", { name: row.label, days: msg("counts.day", { n: days }) });
 }
 
 /** A days field's text as days, or `null` for anything but a whole number above zero. */

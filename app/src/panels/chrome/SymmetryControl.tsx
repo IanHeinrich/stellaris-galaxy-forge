@@ -1,6 +1,8 @@
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import type { Symmetry } from "../../lib/geometry/symmetry";
+import { messageText } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
+import { useT } from "../../store/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";
@@ -34,6 +36,7 @@ function onMenuKey(e: KeyboardEvent<HTMLDivElement>, close: () => void): void {
 }
 
 function Choice({ choice, current }: { choice: SymmetryChoice; current: Symmetry }) {
+  useT();
   const setSymmetry = useToolStore((s) => s.setSymmetry);
   const setMenu = useToolStore((s) => s.setSymmetryMenu);
   const checked = choiceOf(current).value === choice.value;
@@ -42,8 +45,8 @@ function Choice({ choice, current }: { choice: SymmetryChoice; current: Symmetry
       type="button"
       role="menuitemradio"
       aria-checked={checked}
-      aria-label={choice.label}
-      title={choice.label}
+      aria-label={messageText(choice.label)}
+      title={messageText(choice.label)}
       autoFocus={checked}
       onClick={(e) => {
         setSymmetry(choice.symmetry);
@@ -51,7 +54,7 @@ function Choice({ choice, current }: { choice: SymmetryChoice; current: Symmetry
         setMenu(false);
       }}
     >
-      {choice.short}
+      {messageText(choice.short)}
     </button>
   );
 }
@@ -67,6 +70,7 @@ function Row({ label, children }: { label?: string; children: ReactNode }) {
 
 /** The global symmetry: the button opens the flyout that picks it, and Shift+M turns it off and back on. */
 export function SymmetryControl() {
+  const t = useT();
   const symmetry = useToolStore((s) => s.symmetry);
   const last = useToolStore((s) => s.lastSymmetry);
   const open = useToolStore((s) => s.symmetryMenu);
@@ -85,13 +89,13 @@ export function SymmetryControl() {
         type="button"
         className="icon symmetry-toggle"
         aria-pressed={on}
-        aria-label="Symmetry"
+        aria-label={t("chrome.symmetry.title")}
         aria-haspopup="menu"
         aria-expanded={open}
         title={
           on
-            ? `Symmetry: ${choice.label} (${key} turns it off)`
-            : `Symmetry off (${key} turns on ${choice.label.toLowerCase()})`
+            ? t("chrome.symmetry.on_titled", { choice: messageText(choice.label), key })
+            : t("chrome.symmetry.off_titled", { choice: messageText(choice.inline), key })
         }
         onClick={() => setMenu(!open)}
         onKeyDown={(e) => {
@@ -104,30 +108,30 @@ export function SymmetryControl() {
         <Glyph className="rail-icon" size={14}>
           <path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" />
         </Glyph>
-        {on && <span className="symmetry-badge">{choice.short}</span>}
+        {on && <span className="symmetry-badge">{messageText(choice.short)}</span>}
       </button>
       {open && (
         <div
           className="symmetry-menu"
           role="menu"
-          aria-label="Symmetry"
+          aria-label={t("chrome.symmetry.title")}
           ref={pressOutside}
           onKeyDown={(e) => onMenuKey(e, close)}
         >
           <Row>
             <Choice choice={SYMMETRY_OFF} current={symmetry} />
           </Row>
-          <Row label="Mirror">
+          <Row label={t("chrome.symmetry.mirror")}>
             {MIRRORS.map((c) => (
               <Choice key={c.value} choice={c} current={symmetry} />
             ))}
           </Row>
-          <Row label="Rotate">
+          <Row label={t("chrome.symmetry.rotate")}>
             {ROTATIONS.map((c) => (
               <Choice key={c.value} choice={c} current={symmetry} />
             ))}
           </Row>
-          <HelpLink place="symmetry" topic="Symmetry" />
+          <HelpLink place="symmetry" topic={t("chrome.symmetry.title")} />
         </div>
       )}
     </div>

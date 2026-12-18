@@ -14,6 +14,7 @@ import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useSceneStore } from "./sceneStore";
+import { t } from "../lib/i18n";
 import { SHAPE_NEEDS_GAME_DATA, shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
 
@@ -221,7 +222,7 @@ describe("placing a shape in a save", () => {
     const before = tools().pendingShape;
     expect(await editor().placePendingShape()).toBe(false);
     expect(mockedIpc.addRandomSystems).not.toHaveBeenCalled();
-    expect(sessionError()).toBe(SHAPE_NEEDS_GAME_DATA);
+    expect(sessionError()).toBe(t(SHAPE_NEEDS_GAME_DATA));
     expect(tools().pendingShape).toBe(before);
   });
 });

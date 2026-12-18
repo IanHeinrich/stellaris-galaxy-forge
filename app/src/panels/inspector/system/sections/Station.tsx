@@ -4,33 +4,39 @@ import { formatPower } from "../../../../lib/details/fleets";
 import {
   isWaystationLevel,
   starbaseKeys,
-  starbaseLabel,
+  starbaseName,
   waystationType,
 } from "../../../../lib/details/labels";
 import { capabilityFor } from "../../../../lib/entities";
-import { templateName } from "../../../../lib/names";
+import { msg } from "../../../../lib/i18n";
+import { templateName, type Names } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon } from "../../../parts";
 import { DrillRow, FocusButton, Section, Swatch } from "../../parts";
 
-/** `research · Wayline network 2 · 3 stations`; a system the save lists no station in names its type alone. */
+type Text = ReturnType<typeof useT>;
+
+/** `Research Outpost · Wayline network 2 · 3 stations`; a system the save lists no station in names its type alone. */
 function waystationLine(
   kind: string,
   system: number,
   waystations: readonly Waystation[],
+  names: Names,
+  t: Text,
 ): string | null {
   const pieces: string[] = [];
   const type = waystationType(kind);
-  if (type !== null) pieces.push(type);
+  if (type !== null) pieces.push(names.get(kind) || type);
   const here = waystations.find((w) => w.system === system);
   if (here !== undefined) {
     const stations = waystations.filter((w) => w.network === here.network).length;
     pieces.push(
-      `Wayline network ${here.network}`,
-      `${stations} station${stations === 1 ? "" : "s"}`,
+      t("system.station.wayline_network", { network: String(here.network) }),
+      t("counts.station", { n: stations }),
     );
   }
   return pieces.length === 0 ? null : pieces.join(" · ");
@@ -43,18 +49,20 @@ export function StationSection({
   starbase: StarbaseSummary;
   system: number;
 }) {
+  const t = useT();
   const levels = useGameDataStore((s) => s.starbaseLevels);
   const countries = useGalaxyStore((s) => s.countries);
   const waystations = useGalaxyStore((s) => s.waystations);
+  const names = useGameDataStore((s) => s.names);
   const ownerName = useCountryName(starbase.owner);
   const opener = useOpenEntity();
   const owner = starbase.owner === null ? undefined : countries.get(starbase.owner);
   const name = templateName(starbase);
-  const level = starbaseLabel(starbase.level);
+  const level = starbaseName(starbase.level, names);
   const waystation = isWaystationLevel(starbase.level);
-  const network = waystation ? waystationLine(starbase.kind, system, waystations) : null;
+  const network = waystation ? waystationLine(starbase.kind, system, waystations, names, t) : null;
   return (
-    <Section id="system.station" title="Station">
+    <Section id="system.station" title={t("system.station.title")}>
       <DrillRow
         requires={capabilityFor("starbase")}
         onOpen={() => opener.open({ kind: "starbase", id: starbase.id }, name)}
@@ -65,20 +73,26 @@ export function StationSection({
             <Swatch owner={starbase.owner} />
             {waystation ? level : name}
             {!waystation && <Chip>{level}</Chip>}
-            {starbase.shipyard && <Chip>shipyard</Chip>}
+            {starbase.shipyard && <Chip>{t("system.station.shipyard")}</Chip>}
           </span>
           <span className="l2">
             {waystation ? (
               network !== null && <span>{network}</span>
             ) : (
               <>
-                {ownerName ?? "unowned"}
+                {ownerName ?? t("system.station.unowned")}
                 <span>
-                  {starbase.modules.length} modules · {starbase.buildings.length} buildings
+                  {t("system.station.contents", {
+                    modules: msg("system.station.modules", { n: starbase.modules.length }),
+                    buildings: msg("system.station.buildings", { n: starbase.buildings.length }),
+                  })}
                 </span>
                 {starbase.max_hull > 0 && (
-                  <span title="Hull of the station ship">
-                    {formatPower(starbase.hull)} / {formatPower(starbase.max_hull)} hull
+                  <span title={t("system.station.hull_title")}>
+                    {t("system.station.hull", {
+                      hull: formatPower(starbase.hull),
+                      max: formatPower(starbase.max_hull),
+                    })}
                   </span>
                 )}
               </>

@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,7 +55,7 @@ describe("a planet's model", () => {
     await arm();
     const html = drawnBy(() => render(WORLD));
     expect(html).toContain(MODEL);
-    expect(html).toContain(escapedText(MODEL_TITLE));
+    expect(html).toContain(escapedText(t(MODEL_TITLE)));
     const field = drawnField(PickerField, "Model");
     expect(field.current.label).toBe("Default");
     expect(field.items.map((item) => [item.label, item.group])).toEqual([
@@ -130,7 +131,7 @@ describe("a planet's class", () => {
     await arm();
     const html = drawnBy(() => render(WORLD));
     expect(html).toContain(CLASS);
-    expect(html).toContain(escapedText(CLASS_LOOK_NOTE));
+    expect(html).toContain(escapedText(t(CLASS_LOOK_NOTE)));
     expect(html).not.toContain('<span class="k">Class</span>');
     const field = drawnField(PickerField, "Class");
     expect(field.current.label).toBe("Arctic World");
@@ -188,8 +189,8 @@ describe("a planet's class", () => {
     drawnBy(() => render(WORLD));
     const field = drawnField(PickerField, "Class");
     expect(field.items).toEqual([]);
-    expect(render(WORLD)).toContain(escapedText(CLASS_FIXED));
-    expect(render(WORLD)).not.toContain(escapedText(CLASS_LOOK_NOTE));
+    expect(render(WORLD)).toContain(escapedText(t(CLASS_FIXED)));
+    expect(render(WORLD)).not.toContain(escapedText(t(CLASS_LOOK_NOTE)));
 
     await open("scenario");
     await landPage(planetPage({ id: WORLD, class: "pc_arctic" }));

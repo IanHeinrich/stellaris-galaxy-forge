@@ -7,12 +7,13 @@ import type { SystemNode } from "../generated/SystemNode";
 import type { Pt } from "./geometry/pt";
 import type { Segment } from "./geometry/segments";
 import { FE_ZONE_RADIUS, feZoneCentre } from "./feZone";
+import { t, type MessageKey } from "./i18n";
 
 /** What the ring's menu and the inspector offer to give a zone back to the mod's own rule. */
-export const USE_NEAREST_LABEL = "Use nearest systems instead";
+export const USE_NEAREST_LABEL: MessageKey = "edits.fe_links.use_nearest";
 
 /** The inspector's shorter wording of the same button, under the Connections block. */
-export const USE_NEAREST_SHORT_LABEL = "Use nearest instead";
+export const USE_NEAREST_SHORT_LABEL: MessageKey = "edits.fe_links.use_nearest_short";
 
 /** Whether `system` anchors a zone and takes custom connections for it under an id. */
 export function takesCustomLinks(system: SystemNode): boolean {
@@ -75,10 +76,10 @@ export function linkRefusal(
   system: SystemNode,
   name: (s: SystemNode) => string,
 ): string | null {
-  if (anchor.fe_zone === null) return `${name(anchor)} anchors no fallen empire zone`;
-  if (system.id === anchor.id) return `${name(anchor)} cannot link to its own zone`;
+  if (anchor.fe_zone === null) return t("edits.fe_links.anchors_no_zone", { name: name(anchor) });
+  if (system.id === anchor.id) return t("edits.fe_links.own_zone", { name: name(anchor) });
   if (isLinked(anchor, system)) {
-    return `${name(system)} is already linked to ${name(anchor)}'s fallen empire zone`;
+    return t("edits.fe_links.already_linked", { system: name(system), anchor: name(anchor) });
   }
   return null;
 }
@@ -90,7 +91,7 @@ export function unlinkRefusal(
   name: (s: SystemNode) => string,
 ): string | null {
   if (isLinked(anchor, system)) return null;
-  return `${name(system)} is not linked to ${name(anchor)}'s fallen empire zone`;
+  return t("edits.fe_links.not_linked", { system: name(system), anchor: name(anchor) });
 }
 
 export type LinkChange = "link" | "unlink";
@@ -108,11 +109,13 @@ export function linkChange(anchor: SystemNode, system: SystemNode): LinkChange |
 /** The system menu's item, named after the selected anchor. */
 export function linkToZoneLabel(change: LinkChange, anchor: string): string {
   return change === "link"
-    ? `Link to ${anchor}'s fallen empire zone`
-    : `Unlink from ${anchor}'s fallen empire zone`;
+    ? t("edits.fe_links.link_to_zone", { anchor })
+    : t("edits.fe_links.unlink_from_zone", { anchor });
 }
 
 /** The ring menu's item, named after the selected system. */
 export function linkSelectedLabel(change: LinkChange, system: string): string {
-  return change === "link" ? `Link ${system} to this zone` : `Unlink ${system} from this zone`;
+  return change === "link"
+    ? t("edits.fe_links.link_selected", { system })
+    : t("edits.fe_links.unlink_selected", { system });
 }

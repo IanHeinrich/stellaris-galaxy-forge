@@ -32,6 +32,7 @@ import {
 } from "../../test/builders";
 import { inSystem, openWith } from "../../test/session";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -48,14 +49,14 @@ beforeEach(async () => {
 
 describe("the Add ambient object browser", () => {
   it("waits for the ambient objects while they are read, and says why there are none", () => {
-    expect(dialog()).toContain(READING_AMBIENT_OBJECTS);
+    expect(dialog()).toContain(t(READING_AMBIENT_OBJECTS));
 
     useGameDataStore.setState({ ambientObjectsError: "the install went away" });
     expect(dialog()).toContain(escaped(ambientObjectsUnread("the install went away")));
-    expect(dialog()).not.toContain(READING_AMBIENT_OBJECTS);
+    expect(dialog()).not.toContain(t(READING_AMBIENT_OBJECTS));
 
     useGameDataStore.setState({ status: "idle" });
-    expect(dialog()).toContain(AMBIENT_OBJECTS_NEED_GAME_DATA);
+    expect(dialog()).toContain(t(AMBIENT_OBJECTS_NEED_GAME_DATA));
   });
 
   it("reads the spot about an off-centre main star, as the page that opens does", () => {
@@ -107,8 +108,8 @@ describe("the Add ambient object browser", () => {
     expect(html).toContain("Add an ambient object in");
     expect(html).toContain("At orbit 112 · 90°");
     expect(html).toContain('aria-label="Filter ambient objects"');
-    const order = [PLACED_IN_SYSTEMS, "Derelict Ship", OTHER_OBJECTS, "Ion Storm"].map((text) =>
-      html.indexOf(text),
+    const order = [t(PLACED_IN_SYSTEMS), "Derelict Ship", t(OTHER_OBJECTS), "Ion Storm"].map(
+      (text) => html.indexOf(text),
     );
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

@@ -1,12 +1,13 @@
 import type { DiagnosticView } from "../generated/DiagnosticView";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { UserDirSource } from "../generated/UserDirSource";
+import { t, type MessageKey } from "./i18n";
 
 /** The name the Setup card and the Game data panel give the user folder. */
-export const USER_DIR_LABEL = "Mods and saves";
+export const USER_DIR_LABEL: MessageKey = "edits.user_dir.label";
 
 /** The action that picks the user folder, and the title of the folder dialog it opens. */
-export const LOCATE_USER_DIR = "Locate mods and saves folder";
+export const LOCATE_USER_DIR: MessageKey = "edits.user_dir.locate";
 
 /** The folder above `path` when `path` is a folder named `mod`, which players often pick for their mods. */
 export function aboveModFolder(path: string): string | null {
@@ -15,13 +16,12 @@ export function aboveModFolder(path: string): string | null {
 }
 
 /** What choosing a folder that holds no mods, playset or saves says. */
-export const USER_DIR_REFUSED =
-  "That folder has no mods, playset or saves. Choose the Stellaris folder that holds them.";
+export const USER_DIR_REFUSED: MessageKey = "edits.user_dir.refused";
 
 /** The note beside the folder's path saying where it came from; none for the default. */
-const SOURCE_NOTE: Record<UserDirSource, string | null> = {
-  chosen: "chosen",
-  launcher_settings: "from the game's launcher settings",
+const SOURCE_NOTE: Record<UserDirSource, MessageKey | null> = {
+  chosen: "edits.user_dir.note_chosen",
+  launcher_settings: "edits.user_dir.note_launcher",
   default: null,
 };
 
@@ -39,10 +39,14 @@ export function userDirShown(
   summary: GameDataSummary | null,
   chosen: string | undefined,
 ): UserDirShown | null {
+  const note = (source: UserDirSource) => {
+    const key = SOURCE_NOTE[source];
+    return key === null ? null : t(key);
+  };
   if (summary?.user_dir) {
-    return { path: summary.user_dir.path, note: SOURCE_NOTE[summary.user_dir.source] };
+    return { path: summary.user_dir.path, note: note(summary.user_dir.source) };
   }
-  return chosen === undefined ? null : { path: chosen, note: SOURCE_NOTE.chosen };
+  return chosen === undefined ? null : { path: chosen, note: note("chosen") };
 }
 
 function isNoPlayset(d: DiagnosticView): boolean {

@@ -2,6 +2,7 @@ import type { SystemMove } from "../../generated/SystemMove";
 import type { Pair } from "../geometry/pairs";
 import type { Rect } from "../geometry/polygon";
 import type { Pt } from "../geometry/pt";
+import type { MessageKey } from "../i18n";
 import type { MapExtent } from "../guides";
 import type { PlacementGround } from "../placement/ground";
 import type { LaneMode } from "../placement/lanes";
@@ -358,9 +359,9 @@ export type ShapeFieldKey<K extends ShapeKind> = NumberKey<ShapeOf<K>>;
 /** One number field the options panel shows for a kind of shape. */
 export interface ShapeField<S extends Shape> {
   key: NumberKey<S>;
-  label: string;
+  label: MessageKey;
   /** What the field does to the shape, for its tooltip. */
-  hint: string;
+  hint: MessageKey;
   range: { min: number; max: number };
   step: number;
   /** Shown after the number: "", "°" or "%". */
@@ -380,9 +381,9 @@ export interface Thinning<S extends Shape> {
 /** Everything that differs between kinds of shape: one row of `SHAPE_SPECS`. */
 export interface ShapeSpec<S extends Shape> {
   /** The kind's name in the picker and the status bar: "Rectangle". */
-  label: string;
+  label: MessageKey;
   /** What the kind lays, for the picker's tooltip. */
-  hint: string;
+  hint: MessageKey;
   /** The picker's icon: SVG path data on `Glyph`'s 16-unit grid, stroked. */
   glyph: string;
   /** The shape a kind starts as before it is ever drawn: about the origin, at a default size. */

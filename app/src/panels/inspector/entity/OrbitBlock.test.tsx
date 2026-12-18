@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/ipc");
@@ -134,7 +135,7 @@ describe("a body's orbit", () => {
     const html = drawnBy(() => render(58));
     expect(html).toContain('aria-label="Orbits: #57"');
     expect(html).not.toContain("Orbit radius");
-    expect(html).toContain(GEOMETRY_REASONS.noOrbit);
+    expect(html).toContain(t(GEOMETRY_REASONS.noOrbit));
     const orbits = drawnField(PickerField, "Orbits");
     expect(orbits.items.map((item) => item.label)).toEqual(["The star"]);
     mockedIpc.applyOp.mockResolvedValue(editResult());

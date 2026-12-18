@@ -1,12 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { showText } from "../i18n";
+import { ENGLISH_TAG } from "../i18n/catalogue";
 import type { BypassLink } from "../../generated/BypassLink";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { WormholeSummary } from "../../generated/WormholeSummary";
-import { starbaseLevelView } from "../../test/builders";
+import { starbaseLevelView, starbaseSummary } from "../../test/builders";
 import { COUNTRY, details, fleet, planet } from "./fixture";
 import { type BypassKinds, bypassIconKey } from "./icons";
 import {
   bypassIcons,
+  bypassPageTitle,
   detailNameKeys,
   isBypassMegastructure,
   isGatewayMegastructure,
@@ -22,6 +25,7 @@ import {
   starbaseFrame,
   starbaseKeys,
   starbaseLabel,
+  starbaseName,
   starbaseShown,
   waystationType,
 } from "./labels";
@@ -81,6 +85,26 @@ describe("starbaseKeys / starbaseLabel", () => {
     ["starbase_level_marauder", "Marauder"],
   ])("labels a level from its key: %s", (level, label) => {
     expect(starbaseLabel(level)).toBe(label);
+  });
+});
+
+describe("starbaseName", () => {
+  const names = new Map([
+    ["starbase_starport", "星港"],
+    ["orbital_ring_tier_1", "星环基地"],
+    ["starbase_hatchery", ""],
+  ]);
+
+  it.each([
+    ["starbase_level_starport", "星港"],
+    ["starbase_level_orbital_ring_tier_1", "星环基地"],
+  ])("names a level as the game names its ship size: %s", (level, label) => {
+    expect(starbaseName(level, names)).toBe(label);
+  });
+
+  it("makes the key readable where the game has no text for it", () => {
+    expect(starbaseName("starbase_level_hatchery", names)).toBe("Hatchery");
+    expect(starbaseName("starbase_level_waystation_2", names)).toBe("Wayport");
   });
 });
 
@@ -218,9 +242,14 @@ describe("megastructureParts / megastructureLabel / megastructureIcon", () => {
 
 describe("siteIcon", () => {
   it("collapses the sites the same way", () => {
-    expect(siteIcon(["site_tiyanki_graveyard"])?.label).toBe("Tiyanki Graveyard");
-    expect(siteIcon(["site_a", "site_b"])?.label).toBe("2 archaeological sites");
-    expect(siteIcon([])).toBeNull();
+    expect(siteIcon(["site_tiyanki_graveyard"], new Map())?.label).toBe("Tiyanki Graveyard");
+    expect(siteIcon(["site_a", "site_b"], new Map())?.label).toBe("2 archaeological sites");
+    expect(siteIcon([], new Map())).toBeNull();
+  });
+
+  it("names one site as the game does", () => {
+    const names = new Map([["site_tiyanki_graveyard", "Tiyanki Grave Mound"]]);
+    expect(siteIcon(["site_tiyanki_graveyard"], names)?.label).toBe("Tiyanki Grave Mound");
   });
 });
 
@@ -300,15 +329,44 @@ describe("detailNameKeys", () => {
       "PLANET_NAME_FORMAT",
       "NAME",
       "NAME_Alpha",
+      "pc_continental",
       "AIANOM_RESEARCHDEPO_CAT",
       "NAME_Fleet",
       "STARBASE_NAME_FORMAT",
       "PLANET",
       "NAME_Rijjin",
+      "starbase_outpost",
+      "outpost",
       "think_tank_3",
       "engineering_research",
       "energy",
     ]);
+  });
+});
+
+describe("detailNameKeys for what the labels look up", () => {
+  it("asks for classes, levels, waystation types, ship sizes and dig sites", () => {
+    const keys = detailNameKeys(
+      details({
+        planets: [planet({ class: "pc_arid" }), planet({ class: "" })],
+        fleets_present: [fleet({ ship_sizes: [{ key: "science", count: 1 }] })],
+        starbase: starbaseSummary({
+          level: "starbase_level_waystation_1",
+          kind: "swaystation_research",
+        }),
+        sites: [{ id: 1, kind: "site_tiyanki_graveyard", planet: 0 }],
+      }),
+    );
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "pc_arid",
+        "science",
+        "starbase_waystation_1",
+        "swaystation_research",
+        "site_tiyanki_graveyard",
+      ]),
+    );
+    expect(keys).not.toContain("");
   });
 });
 
@@ -390,5 +448,17 @@ describe("bypassIcons", () => {
       (i) => i.label,
     );
     expect(labels).toEqual(["Relay Bypass"]);
+  });
+});
+
+describe("the title of the link to a bypass's page", () => {
+  afterEach(() => showText(ENGLISH_TAG, null));
+
+  it("is one message per kind the app names, so a translation keeps its own case", () => {
+    expect(bypassPageTitle("gateway")).toBe("Open the gateway's page");
+    expect(bypassPageTitle("lgate")).toBe("Open the l-gate's page");
+    expect(bypassPageTitle("mod_bypass")).toBe("Open the mod bypass's page");
+    showText("de", new Map([["details.bypass.page_gateway", "Die Seite des Gateways öffnen"]]));
+    expect(bypassPageTitle("gateway")).toBe("Die Seite des Gateways öffnen");
   });
 });

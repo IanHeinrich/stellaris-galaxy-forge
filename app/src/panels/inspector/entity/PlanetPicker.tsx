@@ -5,19 +5,26 @@ import type {
   PickerTarget,
   PickTarget,
 } from "../../../lib/details/picker";
+import type { MessageKey } from "../../../lib/i18n";
 import type { CardItem } from "../HoverCard";
-import { PickerMenu, PickerOpener, type PickerHook, type PickerItem } from "./PickerMenu";
+import {
+  PickerMenu,
+  PickerOpener,
+  type PickerHook,
+  type PickerItem,
+  type PickerOpenerWords,
+} from "./PickerMenu";
 
-/** What a picker says: the menu's words, for a screen reader and the screen, and the opener's. */
+/** What a picker says, as message keys: the menu's words, for a screen reader and the screen, and the opener's. */
 export interface PickerWords {
-  name: string;
-  searchName: string;
-  placeholder: string;
-  chipsName: string;
+  name: MessageKey;
+  searchName: MessageKey;
+  placeholder: MessageKey;
+  chipsName: MessageKey;
   /** Shown while the choices are read. */
-  reading: string;
-  noneMatch: string;
-  opener: { label: string; title: string; needsGameData: string };
+  reading: MessageKey;
+  noneMatch: MessageKey;
+  opener: PickerOpenerWords;
 }
 
 /**
@@ -103,13 +110,5 @@ export function PlanetPicker<
 >({ kind, target, extra }: { kind: PickerKind<R, C, T, X, G>; target: G; extra?: X }) {
   const open = kind.useIsOpen(target);
   if (open) return <PickerOpen kind={kind} target={target} extra={extra} />;
-  const { opener } = kind.words;
-  return (
-    <PickerOpener
-      label={opener.label}
-      title={opener.title}
-      needsGameData={opener.needsGameData}
-      onOpen={() => kind.open(target)}
-    />
-  );
+  return <PickerOpener words={kind.words.opener} onOpen={() => kind.open(target)} />;
 }

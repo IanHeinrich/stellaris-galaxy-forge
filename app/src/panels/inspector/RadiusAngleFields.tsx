@@ -1,6 +1,7 @@
 import type { Bounds } from "../../generated/Bounds";
 import { rounded } from "../../lib/details/orbits";
 import { BoundsField } from "../BoundsField";
+import { useT } from "../../store/languageStore";
 import { EditRow } from "../EditField";
 
 /**
@@ -28,6 +29,7 @@ export function RadiusAngleFields({
   disabledReason?: string;
   onCommit: (field: "radius" | "angle", next: Bounds) => void;
 }) {
+  const t = useT();
   return (
     <>
       <EditRow label={radiusLabel}>
@@ -41,9 +43,9 @@ export function RadiusAngleFields({
           onCommit={(next) => onCommit("radius", next)}
         />
       </EditRow>
-      <EditRow label="Angle">
+      <EditRow label={t("inspector.radius_angle.angle")}>
         <BoundsField
-          label="Angle"
+          label={t("inspector.radius_angle.angle")}
           title={angleTitle}
           value={{ min: angle, max: angle }}
           editAs={rounded}

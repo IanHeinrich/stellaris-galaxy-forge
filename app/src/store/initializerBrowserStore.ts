@@ -20,6 +20,7 @@ import { useGameDataStore } from "./gameDataStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isString, prefField } from "./prefs";
+import { useTextMemo } from "./languageStore";
 
 export { RANDOM_KEY };
 
@@ -93,7 +94,7 @@ export function useBrowserGroups(): BrowserGroup[] {
   const pinned = useInitializerBrowserStore((s) => s.pinned);
   const recent = useInitializerBrowserStore((s) => s.recent);
   const systems = useGalaxyStore((s) => s.systems);
-  return useMemo(
+  return useTextMemo(
     () => browserGroupsOf(list ?? NO_INITIALIZERS, mods ?? NO_MODS, pinned, recent, systems),
     [list, mods, pinned, recent, systems],
   );

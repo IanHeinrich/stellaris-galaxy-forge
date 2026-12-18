@@ -233,6 +233,14 @@ describe("the Points of interest tab", () => {
     expect(leviathan.rows[0]).toMatchObject({ id: 1, subline: "Alpha Centauri" });
   });
 
+  it("names a scripted system's initializer as the game does, where it has text", () => {
+    const names = new Map([["distant_stars_01_NAME", "遥远星辰"]]);
+    const scripted = pointGroups(SPECIAL, true, names, LOOKUPS.systemName).find(
+      (g) => g.kind === "unique",
+    )!;
+    expect(scripted.groups[0].rows.map((r) => r.subline)).toEqual(["遥远星辰", "Distant Stars"]);
+  });
+
   it("splits the scripted systems by the file that defines them", () => {
     const scripted = groups.find((g) => g.kind === "unique")!;
     expect(scripted.rows).toEqual([]);

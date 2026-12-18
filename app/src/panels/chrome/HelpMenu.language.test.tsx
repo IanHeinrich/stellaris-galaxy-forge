@@ -31,15 +31,22 @@ describe("the Help menu's language", () => {
     const labels = buttons(renderToStaticMarkup(choices()));
     expect(labels[0]).toBe("◉ Same as the system (English)");
     expect(labels).toContain("○ English");
-    expect(labels).toContain("○ Русский app text in English");
-    expect(labels).toContain("○ 简体中文 app text in English");
+    expect(labels).toContain("○ Русский");
+    expect(labels).toContain("○ 简体中文");
+    expect(labels).toContain("○ Português do Brasil");
+  });
+
+  it("says under the list when the language in use has no app text", () => {
+    expect(renderToStaticMarkup(choices())).not.toContain("stay in English");
+    useLanguageStore.getState().choose("russian");
+    expect(renderToStaticMarkup(choices())).toContain(
+      "Names from the game show in Русский. Menus and messages stay in English.",
+    );
   });
 
   it("claims Stellaris's language only once its setting is read", () => {
     useLanguageStore.setState({ automatic: { language: "russian", from: "stellaris" } });
-    expect(buttons(renderToStaticMarkup(choices()))[0]).toBe(
-      "◉ Same as Stellaris (Русский) app text in English",
-    );
+    expect(buttons(renderToStaticMarkup(choices()))[0]).toBe("◉ Same as Stellaris (Русский)");
     useLanguageStore.setState({ automatic: { language: "english", from: "default" } });
     expect(buttons(renderToStaticMarkup(choices()))[0]).toBe("◉ Automatic (English)");
   });

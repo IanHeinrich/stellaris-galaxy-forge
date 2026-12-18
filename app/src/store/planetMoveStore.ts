@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { NewBody } from "../generated/NewBody";
@@ -9,6 +9,7 @@ import type { PlanetMoveWarning } from "../generated/PlanetMoveWarning";
 import { documentCapabilities } from "../lib/capabilities";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { bodyName } from "../lib/details/labels";
+import { t } from "../lib/i18n";
 import { movingBodies, placementAt, refusalLine, type MovedPlanet } from "../lib/planetMove";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
@@ -17,6 +18,7 @@ import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
 import { latest } from "./reads";
 import { sceneSystem, useSceneStore, type BodySelection } from "./sceneStore";
+import { useTextMemo } from "./languageStore";
 
 /** Planets cut and waiting for a paste. Nothing has moved. */
 export interface PlanetCut {
@@ -293,7 +295,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
       const planets =
         named.length === copies.length
           ? named
-          : copies.map(() => ({ name: "a planet", moon: false }));
+          : copies.map(() => ({ name: t("status.planet_move.unnamed_planet"), moon: false }));
       cutAsk.next();
       set({ copy: { copies, planets, from: selection.system }, cut: null, checks: NO_CHECKS });
       return true;
@@ -469,7 +471,7 @@ export function usePasteCheck(to: number, at?: OrbitPlacement | null): PlanetMov
   const checks = usePlanetMoveStore((s) => s.checks);
   const radius = at?.radius;
   const angle = at?.angle;
-  const check = useMemo(() => {
+  const check = useTextMemo(() => {
     const place = radius === undefined || angle === undefined ? null : { radius, angle };
     return pasteCheckOf(cut, checks, to, place);
   }, [cut, checks, to, radius, angle]);

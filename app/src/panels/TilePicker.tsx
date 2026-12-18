@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useT } from "../store/languageStore";
 import { EditRow } from "./EditField";
 import { columnsOf, gridPlace, gridStep } from "./gridKeys";
 import { groupItems } from "./tileGroups";
@@ -49,6 +50,7 @@ function TilePanel({
   onPick: (key: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [start] = useState(() => gridPlace(groups, current.key));
   const [group, setGroup] = useState(start.group);
   const [active, setActive] = useState(start.index);
@@ -105,7 +107,7 @@ function TilePanel({
       {groups.length > 1 && (
         <div className="tile-panel-dropdown" ref={dropdown}>
           <IconPicker
-            label={`${label} group`}
+            label={t("fields.tile_picker.group_label", { label })}
             current={{ key: groups[group]?.key ?? "", label: groups[group]?.label ?? "" }}
             items={groupItems(groups)}
             triggerClassName="edit-field"
@@ -116,7 +118,11 @@ function TilePanel({
       <ul
         className="tile-panel-grid"
         role="listbox"
-        aria-label={groups.length > 1 ? `${label}: ${groups[group]?.label}` : label}
+        aria-label={
+          groups.length > 1
+            ? t("fields.picker.labelled", { label, value: groups[group]?.label ?? "" })
+            : label
+        }
         aria-activedescendant={items.length > 0 ? tileId(active) : undefined}
         tabIndex={0}
         ref={grid}
@@ -175,6 +181,7 @@ export function TilePicker({
   onOpenChange: (open: boolean) => void;
   onPick: (key: string) => void;
 }) {
+  const t = useT();
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const disabled = disabledReason !== undefined;
@@ -199,7 +206,7 @@ export function TilePicker({
           ref={trigger}
           aria-expanded={shown}
           aria-controls={shown ? id : undefined}
-          aria-label={`${label}: ${current.label}`}
+          aria-label={t("fields.picker.labelled", { label, value: current.label })}
           title={disabledReason ?? title}
           disabled={disabled}
           onClick={() => onOpenChange(!open)}

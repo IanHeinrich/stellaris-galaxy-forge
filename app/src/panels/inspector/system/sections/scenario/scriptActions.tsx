@@ -2,6 +2,7 @@ import type { MouseEvent } from "react";
 import type { ScriptRef } from "../../../../../generated/ScriptRef";
 import { fileName } from "../../../../../lib/paths";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
+import { useT } from "../../../../../store/languageStore";
 import { OpenButton } from "../../../../OpenButton";
 import { showInFolder } from "../../../../openGameFile";
 
@@ -16,6 +17,7 @@ function keepRowShut(e: MouseEvent) {
  * game-data file. A line of the scenario itself opens in the open document.
  */
 export function ScriptActions({ location }: { location: ScriptRef }) {
+  const t = useT();
   const document = useFileSessionStore((s) => s.path);
   const file = location.file ?? document;
   if (file === null) return null;
@@ -27,8 +29,8 @@ export function ScriptActions({ location }: { location: ScriptRef }) {
         <button
           type="button"
           className="link"
-          title="Show in Explorer"
-          aria-label={`Show ${fileName(own) || own} in Explorer`}
+          title={t("system.script_actions.show_in_explorer")}
+          aria-label={t("system.script_actions.show_file", { file: fileName(own) || own })}
           onClick={() => showInFolder(own)}
         >
           ▤

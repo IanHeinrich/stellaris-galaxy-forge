@@ -6,6 +6,7 @@ vi.mock("../api/events");
 import type { EditResult } from "../generated/EditResult";
 import type { FeZone } from "../generated/FeZone";
 import { NO_FREE_DIRECTION, newFeZone } from "../lib/feZone";
+import { t } from "../lib/i18n";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { NEEDS_A_SYSTEM, NOTHING_TO_FIT } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
@@ -77,7 +78,7 @@ describe("fallen empire zones", () => {
 
     expect(await editor().addFeZone(5)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-    expect(sessionError()).toBe(NO_FREE_DIRECTION);
+    expect(sessionError()).toBe(t(NO_FREE_DIRECTION));
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);
   });
 
@@ -85,7 +86,7 @@ describe("fallen empire zones", () => {
     useGalaxyStore.setState({ systems: new Map() });
     expect(await editor().addFeZoneAt({ x: 10, y: 10 })).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-    expect(sessionError()).toBe(NEEDS_A_SYSTEM);
+    expect(sessionError()).toBe(t(NEEDS_A_SYSTEM));
   });
 
   it("addFeZoneAt anchors the nearest system and snaps the ring to the mod's grid", async () => {
@@ -162,7 +163,7 @@ describe("fallen empire zones", () => {
     await editor().fitFeZones(1);
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-    expect(sessionError()).toBe(NOTHING_TO_FIT);
+    expect(sessionError()).toBe(t(NOTHING_TO_FIT));
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);
   });
 

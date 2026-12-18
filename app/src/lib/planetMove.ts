@@ -9,7 +9,7 @@ import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveWarning } from "../generated/PlanetMoveWarning";
 import type { PlanetRefusal } from "../generated/PlanetRefusal";
 import { polarAbout, wrapDegrees } from "./details/orbits";
-import { counted } from "./text";
+import { msg, t, type MessageKey } from "./i18n";
 
 /** A cut planet as the copy names it: a moon cut without its planet arrives as a planet. */
 export interface MovedPlanet {
@@ -31,68 +31,78 @@ export function placementAt(x: number, y: number): OrbitPlacement {
 
 /** `orbit 108 · 20°`. */
 export function orbitText(at: OrbitPlacement): string {
-  return `orbit ${Math.round(at.radius)} · ${Math.round(wrapDegrees(at.angle)) % 360}°`;
+  return t("edits.planet_move.orbit", {
+    radius: String(Math.round(at.radius)),
+    angle: String(Math.round(wrapDegrees(at.angle)) % 360),
+  });
 }
 
 /** `first`, and how many others stand behind it: `… (and 2 more)`. */
 export function andMore(first: string, total: number): string {
-  return total > 1 ? `${first} (and ${total - 1} more)` : first;
+  return total > 1 ? t("edits.planet_move.and_more", { first, rest: total - 1 }) : first;
 }
 
 /** What the planets are called: the one planet's name, else the count. */
 function what(planets: readonly MovedPlanet[]): string {
-  return planets.length === 1 ? planets[0].name : counted(planets.length, "planet");
+  return planets.length === 1 ? planets[0].name : t("counts.planet", { n: planets.length });
 }
 
-/** ` as a planet` when the one planet cut is a moon. */
-function asPlanet(planets: readonly MovedPlanet[]): string {
-  return planets.length === 1 && planets[0].moon ? " as a planet" : "";
+/** Whether the one body is a moon, which arrives as a planet. */
+function asPlanet(planets: readonly MovedPlanet[]): boolean {
+  return planets.length === 1 && planets[0].moon;
 }
 
 /** The status bar's hint while planets are cut. */
-export const PASTE_HINT = "Right-click a system to paste";
+export const PASTE_HINT: MessageKey = "edits.planet_move.paste_hint";
 
 /** The status bar while planets are cut: `3 planets cut`. */
 export function cutCountLabel(count: number): string {
-  return `${counted(count, "planet")} cut`;
+  return t("edits.planet_move.cut_count", { planets: msg("counts.planet", { n: count }) });
 }
 
 /** The status bar while bodies are selected in the system view. */
 export function selectedHint(count: number, clearKey: string): string {
-  const added = "Ctrl or Shift-click to add planets";
-  return `${counted(count, "planet")} selected · ${added} · ${clearKey} clears`;
+  return t("edits.planet_move.selected_hint", {
+    planets: msg("counts.planet", { n: count }),
+    key: clearKey,
+  });
 }
 
 /** Why Paste is refused in the system the planets stand in: `These planets are already in Meissa`. */
 export function alreadyThere(planets: readonly MovedPlanet[], system: string): string {
   return planets.length === 1
-    ? `${planets[0].name} is already in ${system}`
-    : `These planets are already in ${system}`;
+    ? t("edits.planet_move.already_there_one", { name: planets[0].name, system })
+    : t("edits.planet_move.already_there", { system });
 }
 
 /** The Cut item and button: `Cut 3 planets`, or the one body's name, `Cut Fatis I`. */
 export function cutLabel(planets: readonly MovedPlanet[]): string {
-  return `Cut ${what(planets)}`;
+  return t("edits.planet_move.cut", { what: what(planets) });
 }
 
 /** The Copy item: `Copy 3 planets`, or the one body's name, `Copy Fatis I`. */
 export function copyLabel(planets: readonly MovedPlanet[]): string {
-  return `Copy ${what(planets)}`;
+  return t("edits.planet_move.copy", { what: what(planets) });
 }
 
 /** The bar while planets are copied: `3 planets copied`, `Luna copied as a planet`. */
 export function copiedLabel(planets: readonly MovedPlanet[]): string {
-  return `${what(planets)} copied${asPlanet(planets)}`;
+  return t(asPlanet(planets) ? "edits.planet_move.copied_as_planet" : "edits.planet_move.copied", {
+    what: what(planets),
+  });
 }
 
 /** The status bar while planets are copied: `3 planets copied`. */
 export function copyCountLabel(count: number): string {
-  return `${counted(count, "planet")} copied`;
+  return t("edits.planet_move.copy_count", { planets: msg("counts.planet", { n: count }) });
 }
 
 /** The bar while planets are cut: `Moving 3 planets from Meissa`. */
 export function movingLabel(planets: readonly MovedPlanet[], from: string): string {
-  return `Moving ${what(planets)} from ${from}${asPlanet(planets)}`;
+  return t(asPlanet(planets) ? "edits.planet_move.moving_as_planet" : "edits.planet_move.moving", {
+    what: what(planets),
+    from,
+  });
 }
 
 /**
@@ -100,8 +110,15 @@ export function movingLabel(planets: readonly MovedPlanet[], from: string): stri
  * `Paste Meissa II here (orbit 108 · 20°)`, and a lone moon says it arrives as a planet.
  */
 export function pasteLabel(planets: readonly MovedPlanet[], at?: OrbitPlacement | null): string {
-  const place = at && planets.length === 1 ? ` (${orbitText(at)})` : "";
-  return `Paste ${what(planets)} here${asPlanet(planets)}${place}`;
+  const orbit = at && planets.length === 1 ? orbitText(at) : null;
+  const args = { what: what(planets), orbit: orbit ?? "" };
+  if (asPlanet(planets)) {
+    return t(
+      orbit === null ? "edits.planet_move.paste_as_planet" : "edits.planet_move.paste_as_planet_at",
+      args,
+    );
+  }
+  return t(orbit === null ? "edits.planet_move.paste" : "edits.planet_move.paste_at", args);
 }
 
 /** What the game does with one colony or station the move takes into another empire's system. */
@@ -109,8 +126,8 @@ export function warningText(warning: PlanetMoveWarning, names: WarningNames): st
   const planet = names.planet(warning.planet);
   const country = names.country(warning.new_owner);
   return warning.kind === "colony"
-    ? `${planet} will change ownership to ${country} about a month after you load`
-    : `${planet}'s station will change ownership to ${country}`;
+    ? t("edits.planet_move.warning_colony", { planet, country })
+    : t("edits.planet_move.warning_station", { planet, country });
 }
 
 /** Every warning, one line each, as the hover lists them. */
@@ -140,25 +157,26 @@ export function selectionLine(
   moonsAlong: number,
   leaving: readonly { moon: string; planet: string }[],
 ): string {
-  const parts = [counted(planets, "planet")];
-  if (moonsAlong > 0)
-    parts.push(`${counted(moonsAlong, "moon")} ${moonsAlong === 1 ? "comes" : "come"} along`);
+  const parts = [t("counts.planet", { n: planets })];
+  if (moonsAlong > 0) parts.push(t("edits.planet_move.moons_along", { n: moonsAlong }));
   if (leaving.length > 0) {
-    parts.push(andMore(`${leaving[0].moon} leaves ${leaving[0].planet}`, leaving.length));
+    const leaves = t("edits.planet_move.leaves", {
+      moon: leaving[0].moon,
+      planet: leaving[0].planet,
+    });
+    parts.push(andMore(leaves, leaving.length));
   }
   return parts.join(" · ");
 }
 
 /** The inspector's hint under Cut: where else it is, or what to do once these planets are cut. */
 export function cutHint(cut: boolean): string {
-  return cut
-    ? "Cut. Right-click a system to paste them there."
-    : "Also in the right-click menu on the map.";
+  return t(cut ? "edits.planet_move.hint_cut" : "edits.planet_move.hint_uncut");
 }
 
 /** `1 jump`, `2 jumps`. */
 export function jumpsText(jumps: number): string {
-  return counted(jumps, "jump");
+  return t("counts.jump", { n: jumps });
 }
 
 /**

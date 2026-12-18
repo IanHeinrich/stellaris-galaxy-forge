@@ -2,6 +2,7 @@ import type { CapabilityFlag } from "./capabilities";
 import { NULL_ID } from "../generated/constants";
 import type { EntityKind } from "../generated/EntityKind";
 import type { ScalarForm } from "../generated/ScalarForm";
+import { t, type MessageKey } from "./i18n";
 
 /** What a value reads as, with the title it needs when the text alone does not say it. */
 export interface ValueText {
@@ -17,9 +18,9 @@ export function scalarText(text: string, form: ScalarForm): ValueText {
     case "bool":
       return { text: TRUE.has(text) ? "yes" : "no" };
     case "null":
-      return { text: "—", title: "no reference" };
+      return { text: "—", title: t("edits.entities.no_reference") };
     case "empty":
-      return { text: "—", title: "written empty" };
+      return { text: "—", title: t("edits.entities.written_empty") };
     case "int":
     case "decimal":
     case "date":
@@ -38,7 +39,7 @@ export function scalarText(text: string, form: ScalarForm): ValueText {
 export function referenceText(text: string, form: ScalarForm): ValueText {
   const id = Number(text);
   if (form === "null" || form === "empty" || !Number.isInteger(id) || id === NULL_ID) {
-    return { text: "—", title: "no reference" };
+    return { text: "—", title: t("edits.entities.no_reference") };
   }
   return { text: `#${id}` };
 }
@@ -48,9 +49,25 @@ export function orderLabel(order: string): string {
   return order.replace(/_order$/, "").replace(/_/g, " ");
 }
 
+/** What a page calls each kind of entity. */
+const KIND_WORDS: Readonly<Record<EntityKind, MessageKey>> = {
+  system: "entity.kind.system",
+  planet: "entity.kind.planet",
+  colony: "entity.kind.colony",
+  fleet: "entity.kind.fleet",
+  ship: "entity.kind.ship",
+  starbase: "entity.kind.starbase",
+  megastructure: "entity.kind.megastructure",
+  country: "entity.kind.country",
+  pop_group: "entity.kind.pop_group",
+  sector: "entity.kind.sector",
+  deposit: "entity.kind.deposit",
+  wormhole: "entity.kind.wormhole",
+};
+
 /** `pop_group` → `pop group`: a kind in words, for a row the save gives no name. */
 export function kindWords(kind: EntityKind): string {
-  return kind.replace(/_/g, " ");
+  return t(KIND_WORDS[kind]);
 }
 
 /** A fact's `GFX_` key as the texture cache wants it. */

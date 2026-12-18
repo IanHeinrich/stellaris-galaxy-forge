@@ -3,23 +3,22 @@
  * planet's class first.
  */
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
-import { needsGameData } from "../text";
+import { t, type MessageKey } from "../i18n";
 import type { GroupedRow } from "./picker";
 
 /** The row that takes the planet's own model off, back to its class's. */
 export const DEFAULT_MODEL = "";
-export const DEFAULT_MODEL_LABEL = "Default";
+export const DEFAULT_MODEL_LABEL: MessageKey = "details.model.default";
 
 /** The Model field's hover text. */
-export const MODEL_TITLE =
-  "Change how this planet looks. Changing its class in game, by terraforming for example, puts back its class's look.";
+export const MODEL_TITLE: MessageKey = "details.model.title";
 
 /** The Model field's hover text while no game data lists the models. */
-export const MODELS_NEED_GAME_DATA = needsGameData("pick a model");
+export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data";
 
 /** The label the field shows for `current`: its model's, its key where no model matches, or Default. */
 export function modelLabel(models: readonly PlanetModelChoice[], current: string | null): string {
-  if (current === null) return DEFAULT_MODEL_LABEL;
+  if (current === null) return t(DEFAULT_MODEL_LABEL);
   return models.find((m) => m.entity === current)?.label ?? current;
 }
 
@@ -33,16 +32,16 @@ export function modelRows(
   className: string,
   current: string | null,
 ): GroupedRow[] {
-  const usualGroup = `Usual for ${className}`;
+  const usualGroup = t("details.model.usual_group", { className });
   const usual: GroupedRow[] = [];
   const other: GroupedRow[] = [];
   for (const model of models) {
     const row = { key: model.entity, label: model.label };
     if (model.classes.includes(planetClass)) usual.push({ ...row, group: usualGroup });
-    else other.push({ ...row, group: "Other models" });
+    else other.push({ ...row, group: t("details.model.other_group") });
   }
   if (current !== null && !models.some((m) => m.entity === current)) {
     usual.unshift({ key: current, label: current, group: usualGroup });
   }
-  return [{ key: DEFAULT_MODEL, label: DEFAULT_MODEL_LABEL }, ...usual, ...other];
+  return [{ key: DEFAULT_MODEL, label: t(DEFAULT_MODEL_LABEL) }, ...usual, ...other];
 }

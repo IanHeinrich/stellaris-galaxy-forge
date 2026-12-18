@@ -4,7 +4,8 @@
  */
 import type { CountRange } from "../../generated/CountRange";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
-import { counted } from "../text";
+import { msg, t } from "../i18n";
+import { NOUN_MESSAGES, type BodyNoun } from "./nounMessages";
 import { isRanged, placedWords } from "./spawnFacts";
 
 /** A row of the Planets list: a body, or the first of the copies its block places. */
@@ -89,20 +90,19 @@ export function bodyBlocks(bodies: readonly PlanetSummary[]): BodyBlock[] {
   return rows;
 }
 
-/** What a block's bodies are, plural, or what one of them is. */
-export function blockNoun(moon: boolean, asteroid: boolean, singular = false): string {
-  const noun = asteroid ? "asteroid" : moon ? "moon" : "planet";
-  return singular ? noun : `${noun}s`;
+/** What a block's bodies are: a kind the messages word, singly or in the plural. */
+export function blockNoun(moon: boolean, asteroid: boolean): BodyNoun {
+  return asteroid ? "asteroid" : moon ? "moon" : "planet";
 }
 
 /** What a block's count says on hover. */
 export function blockCountTitle(count: CountRange, moon: boolean, asteroid: boolean): string {
-  const noun = blockNoun(moon, asteroid, true);
-  if (count.max <= 1) return `Some games have this ${noun} and some don't.`;
+  const noun = blockNoun(moon, asteroid);
+  if (count.max <= 1) return t(NOUN_MESSAGES.someGames[noun]);
   return placedWords(count, noun, moon);
 }
 
 /** The moons each planet of a block has, on its row. */
 export function moonsEach(moons: number): string {
-  return `each with up to ${counted(moons, "moon")}`;
+  return t("details.block.moons_each", { moons: msg("counts.moon", { n: moons }) });
 }

@@ -3,32 +3,30 @@
  * search over them, and what its preview says of the one picked.
  */
 import type { AmbientObjectView } from "../generated/AmbientObjectView";
-import { keyWords, needsGameData } from "./text";
+import { t, type MessageKey } from "./i18n";
+import { keyWords } from "./text";
 
-export const ADD_AMBIENT_OBJECT_HERE_LABEL = "Add ambient object here…";
+export const ADD_AMBIENT_OBJECT_HERE_LABEL: MessageKey = "edits.ambient.add_here";
 
-export const AMBIENT_OBJECTS_NEED_GAME_DATA = needsGameData("add an ambient object");
+export const AMBIENT_OBJECTS_NEED_GAME_DATA: MessageKey = "edits.ambient.needs_game_data";
 
-export const READING_AMBIENT_OBJECTS = "Reading the ambient objects…";
+export const READING_AMBIENT_OBJECTS: MessageKey = "edits.ambient.reading";
 
-export const NO_AMBIENT_OBJECT_TYPES = "The game data has no ambient objects.";
+export const NO_AMBIENT_OBJECT_TYPES: MessageKey = "edits.ambient.no_types";
 
-export const NO_AMBIENT_OBJECT_MATCHES = "No ambient object matches.";
+export const NO_AMBIENT_OBJECT_MATCHES: MessageKey = "edits.ambient.no_matches";
 
 /** The heading of the objects an initializer places in its systems. */
-export const PLACED_IN_SYSTEMS = "Placed in systems";
+export const PLACED_IN_SYSTEMS: MessageKey = "edits.ambient.placed_in_systems";
 
 /** The heading of every other object, mods' included. */
-export const OTHER_OBJECTS = "Other objects";
+export const OTHER_OBJECTS: MessageKey = "edits.ambient.other_objects";
 
-export const DELETE_AMBIENT_OBJECT = "Delete ambient object";
-
-/** What the page and its fields say the object stands about. */
-export const ABOUT_MAIN_STAR = "the system's main star";
+export const DELETE_AMBIENT_OBJECT: MessageKey = "edits.ambient.delete";
 
 /** The heading `view` is listed under. */
 export function ambientObjectGroup(view: AmbientObjectView): string {
-  return view.placed_by.length > 0 ? PLACED_IN_SYSTEMS : OTHER_OBJECTS;
+  return t(view.placed_by.length > 0 ? PLACED_IN_SYSTEMS : OTHER_OBJECTS);
 }
 
 /** Every object of `views`: those an initializer places first, then the rest, each by name. */
@@ -57,8 +55,8 @@ export function matchingAmbientObjects(
 /** What the game does with `view` in a system: whether its name shows and whether it can be selected. */
 export function inGameLines(view: AmbientObjectView): string[] {
   return [
-    view.show_name ? "Visible by name" : "No name shown",
-    view.selectable ? "Can be selected" : "Can't be selected",
+    t(view.show_name ? "edits.ambient.visible_by_name" : "edits.ambient.no_name_shown"),
+    t(view.selectable ? "edits.ambient.selectable" : "edits.ambient.not_selectable"),
   ];
 }
 
@@ -72,7 +70,7 @@ export function ambientObjectName(
 
 /** What the browser and the page say when the ambient objects couldn't be read. */
 export function ambientObjectsUnread(why: string): string {
-  return `Couldn't read the ambient objects: ${why}`;
+  return t("edits.ambient.unread", { why });
 }
 
 /** The keys of `entries` whose name another of them shares, which show their key to tell them apart. */

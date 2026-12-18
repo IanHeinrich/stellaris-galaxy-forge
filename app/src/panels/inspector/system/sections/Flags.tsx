@@ -1,4 +1,5 @@
 import type { SystemNode } from "../../../../generated/SystemNode";
+import { useT } from "../../../../store/languageStore";
 import { useFlagFilter, useHiddenContentLines } from "../../flags/flagLists";
 import { Empty, Section } from "../../parts";
 
@@ -15,17 +16,23 @@ export function FlagsSection({
   system: SystemNode;
   flags?: readonly string[];
 }) {
+  const t = useT();
   const hidden = useHiddenContentLines(system.id);
   const { field, listed } = useFlagFilter(flags, byName);
   return (
-    <Section id="system.flags" title="Flags" count={flags.length} startClosed={hidden.length === 0}>
+    <Section
+      id="system.flags"
+      title={t("system.flags.title")}
+      count={flags.length}
+      startClosed={hidden.length === 0}
+    >
       {hidden.map((line) => (
         <div key={line} className="ins-line">
           {line}
         </div>
       ))}
       {flags.length === 0 ? (
-        <Empty>No flags on this system.</Empty>
+        <Empty>{t("system.flags.none")}</Empty>
       ) : (
         <>
           {field}

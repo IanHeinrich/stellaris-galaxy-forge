@@ -22,6 +22,7 @@ import {
   unlinkedPairs,
   useGalaxyStore,
 } from "../store/galaxyStore";
+import { useTextMemo } from "../store/languageStore";
 
 /** Above this many selected systems the nearby lanes are worked out only while they are previewed. */
 const MESH_COUNT_MAX = 1000;
@@ -49,7 +50,7 @@ export function useBulkLanes(): BulkLanes {
   const selection = useEditorStore((s) => s.selection);
   const systems = useGalaxyStore((s) => s.systems);
   const laneLengths = useCanEdit("lane_lengths");
-  return useMemo(() => {
+  return useTextMemo(() => {
     const lanes = selectionLanes(systems, selection);
     return {
       unlinked: lanes.unlinked,

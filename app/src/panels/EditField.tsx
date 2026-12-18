@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { typedNumber } from "../lib/text";
+import { useT } from "../store/languageStore";
 import { IconPicker, PickerTrigger, type IconPickerItem } from "./IconPicker";
 import { useDraft } from "./useDraft";
 import "./panels.css";
@@ -263,12 +264,13 @@ export function EditNote({
 
 /** The foot of a page with editable fields: how to tell them from the information around them. */
 export function EditKey() {
+  const t = useT();
   return (
     <div className="edit-key">
       <span className="edit-field edit-key-sample" aria-hidden="true">
         Aa
       </span>
-      editable · plain text is information
+      {t("fields.edit_key.text")}
     </div>
   );
 }

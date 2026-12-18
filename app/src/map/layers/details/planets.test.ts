@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planetClassView, planetSummary } from "../../../test/builders";
+import { t } from "../../../lib/i18n";
 import { mapContext } from "../contextFixture";
 import type { Textures } from "./cell";
 import { planetLines } from "./planets";
@@ -25,5 +26,20 @@ describe("a planet's tooltip line", () => {
         stacked: true,
       },
     ]);
+  });
+
+  it("names the class as the game does, and keeps its own words where the game's are empty", () => {
+    const ctx = mapContext([], {
+      names: new Map([
+        ["pc_arid", "干旱星球"],
+        ["random", ""],
+      ]),
+    });
+    const values = planetLines(ctx, LOADED, [
+      planetSummary({ class: "pc_arid", size: 16 }),
+      planetSummary({ class: "random", size: 16 }),
+    ]).map((line) => (line as { value: string }).value);
+    expect(values[0]).toBe("干旱星球 · size 16");
+    expect(values[1]).toBe(`${t("details.random_class.random")} · size 16`);
   });
 });

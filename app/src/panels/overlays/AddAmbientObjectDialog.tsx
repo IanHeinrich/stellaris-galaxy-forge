@@ -17,6 +17,7 @@ import {
   type AmbientObjectAddPrompt,
 } from "../../store/ambientObjectAdd";
 import { useSystemNames } from "../../store/browserRows";
+import { useT } from "../../store/languageStore";
 import { useSystemGeometry } from "../../store/systemGeometry";
 import { GameText } from "../GameText";
 import { Icon } from "../parts";
@@ -35,8 +36,9 @@ export function AddAmbientObjectDialog() {
  * description, what the game does with it and what places it.
  */
 function AmbientObjectPreview({ view, keyed }: { view: AmbientObjectView; keyed: boolean }) {
+  const t = useT();
   return (
-    <aside className="megastructure-add-preview" aria-label="Selected ambient object">
+    <aside className="megastructure-add-preview" aria-label={t("overlays.ambient.selected")}>
       {view.portrait === null ? (
         <span className="megastructure-add-picture ambient-object-placeholder" />
       ) : (
@@ -50,7 +52,7 @@ function AmbientObjectPreview({ view, keyed }: { view: AmbientObjectView; keyed:
         </p>
       )}
       <div className="megastructure-add-lines">
-        <span className="muted">In game</span>
+        <span className="muted">{t("overlays.ambient.in_game")}</span>
         <ul>
           {inGameLines(view).map((line) => (
             <li key={line}>{line}</li>
@@ -59,7 +61,7 @@ function AmbientObjectPreview({ view, keyed }: { view: AmbientObjectView; keyed:
       </div>
       {view.placed_by.length > 0 && (
         <div className="megastructure-add-lines">
-          <span className="muted">Placed by</span>
+          <span className="muted">{t("overlays.ambient.placed_by")}</span>
           <ul>
             {view.placed_by.map((key) => (
               <li key={key}>
@@ -87,6 +89,7 @@ function KeyLine({ view }: { view: AmbientObjectView }) {
  * searched by name, shown in the preview.
  */
 function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
+  const t = useT();
   const cancel = useAmbientObjectAddStore((s) => s.cancel);
   const add = useAmbientObjectAddStore((s) => s.add);
   const last = useAmbientObjectAddStore((s) => s.last);
@@ -108,27 +111,27 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   return (
     <PlaceDialog
       className="ambient-object-add-dialog"
-      title={`Add an ambient object in ${systemName}`}
+      title={t("overlays.ambient.title", { system: systemName })}
       where={whereText({ kind: "space", ...at }, undefined)}
-      addLabel="Add"
+      addLabel={t("overlays.ambient.add")}
       addable={found !== null}
       onCancel={cancel}
       onConfirm={confirm}
     >
       {problem !== null ? (
         <div className="field">
-          <span>Type</span>
+          <span>{t("overlays.ambient.type")}</span>
           <output className="muted">{problem}</output>
         </div>
       ) : views === null ? (
         <div className="megastructure-add-loading" role="status" aria-busy="true">
           <span className="spinner" aria-hidden="true" />
-          {READING_AMBIENT_OBJECTS}
+          {t(READING_AMBIENT_OBJECTS)}
         </div>
       ) : entries.length === 0 ? (
         <div className="field">
-          <span>Type</span>
-          <output className="muted">{NO_AMBIENT_OBJECT_TYPES}</output>
+          <span>{t("overlays.ambient.type")}</span>
+          <output className="muted">{t(NO_AMBIENT_OBJECT_TYPES)}</output>
         </div>
       ) : (
         <div className="megastructure-add-browse ambient-object-add-browse">
@@ -140,16 +143,16 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
             portrait={(view) => view.portrait}
             name={(view) => view.name}
             details={(view) => (keyed.has(view.key) ? <KeyLine view={view} /> : null)}
-            filterLabel="Filter ambient objects"
-            listLabel="Ambient objects"
-            noMatch={NO_AMBIENT_OBJECT_MATCHES}
+            filterLabel={t("overlays.ambient.filter")}
+            listLabel={t("overlays.ambient.list")}
+            noMatch={t(NO_AMBIENT_OBJECT_MATCHES)}
             query={query}
             onQuery={setQuery}
             onSelect={(view) => setPicked(view.key)}
             onConfirm={confirm}
           />
           {found === null ? (
-            <div className="muted">{NO_AMBIENT_OBJECT_MATCHES}</div>
+            <div className="muted">{t(NO_AMBIENT_OBJECT_MATCHES)}</div>
           ) : (
             <AmbientObjectPreview view={found} keyed={keyed.has(found.key)} />
           )}

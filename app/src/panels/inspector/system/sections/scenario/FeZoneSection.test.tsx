@@ -1,3 +1,4 @@
+import { t } from "../../../../../lib/i18n";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../../../api/ipc");
@@ -71,7 +72,7 @@ describe("a scenario system's fallen empire zone", () => {
     expect(sections(html)).toContain("Fallen empire zone");
     expect(html.indexOf("Spawn point")).toBeLessThan(html.indexOf("Fallen empire zone"));
     expect(html.indexOf("Fallen empire zone")).toBeLessThan(html.indexOf("basic_init_01"));
-    expect(html).toContain(FE_ZONE_LINE);
+    expect(html).toContain(t(FE_ZONE_LINE));
     expect(html).not.toContain("hyperlanes to systems nearby");
     expect(hintOf("Fallen empire zone")).toBe(
       escaped(
@@ -89,7 +90,7 @@ describe("a scenario system's fallen empire zone", () => {
     expect(html).toContain(">None<");
     const button = html.match(/<button[^>]*>Add zone<\/button>/)![0];
     expect(button).not.toContain("disabled=");
-    expect(html).toContain(FE_ZONE_LINE);
+    expect(html).toContain(t(FE_ZONE_LINE));
   });
 
   it("refuses to add a zone where every ring at distance 40 would cover a system, and says why", async () => {
@@ -137,7 +138,7 @@ describe("a scenario system's fallen empire zone", () => {
     );
     expect(hintOf("Direction")).toBe(placement);
     expect(hintOf("Distance")).toBe(placement);
-    expect(html).toContain(FALLBACK_LABEL);
+    expect(html).toContain(t(FALLBACK_LABEL));
     expect(html.match(/<input type="checkbox"[^>]*>/g)!.pop()).toContain("checked=");
     expect(hintOf("Fallback")).toBe(
       "If no fallen empire is placed here, the mod creates a few ordinary systems in the ring instead.",
@@ -145,7 +146,7 @@ describe("a scenario system's fallen empire zone", () => {
     const labels = html.match(/<label>[\s\S]*?<\/label>/g) ?? [];
     expect(labels.length).toBeGreaterThanOrEqual(4);
     for (const label of labels) expect(label).not.toContain("tabindex");
-    expect(html).not.toContain(AUTOMATIC_NOTE);
+    expect(html).not.toContain(t(AUTOMATIC_NOTE));
     expect(html).toContain(">Remove zone</button>");
     expect(html).not.toContain(">None<");
   });
@@ -154,35 +155,35 @@ describe("a scenario system's fallen empire zone", () => {
     await openWith(newFeZone("n"));
     const html = drawnBy(overview);
     expect(html).toContain("Connections");
-    expect(html).toContain(NEAREST_NOTE);
-    expect(html).not.toContain(LINK_HINT);
-    expect(hintOf("Connections")).toBe(LINK_HINT);
+    expect(html).toContain(t(NEAREST_NOTE));
+    expect(html).not.toContain(t(LINK_HINT));
+    expect(hintOf("Connections")).toBe(t(LINK_HINT));
     expect(html).not.toContain("Use nearest instead");
   });
 
   it("lists the linked systems with a link and an unlink each, and offers the mod's own rule", async () => {
     await openWith(newFeZone("n"), { custom: true, id: 1, to: [] }, [3, 0]);
     const html = overview();
-    expect(html).not.toContain(NEAREST_NOTE);
+    expect(html).not.toContain(t(NEAREST_NOTE));
     expect(html).toMatch(
       /<button[^>]*>Sol<\/button><button[^>]*aria-label="Unlink Sol"[^>]*>×<\/button>/,
     );
     expect(html).toMatch(/<button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink Sirius"/);
     expect(html.indexOf(">Sol</button>")).toBeLessThan(html.indexOf(">Sirius</button>"));
     expect(html).toContain(">Use nearest instead</button>");
-    expect(html).not.toContain(NONE_LINKED);
+    expect(html).not.toContain(t(NONE_LINKED));
   });
 
   it("says when a zone takes custom connections and nothing links to it", async () => {
     await openWith(newFeZone("n"), { custom: true, id: 1, to: [] });
     const html = overview();
-    expect(html).toContain(NONE_LINKED);
+    expect(html).toContain(t(NONE_LINKED));
     expect(html).toContain(">Use nearest instead</button>");
   });
 
   it("says when the zone is the mod's own, and that a change takes it over", async () => {
     await openWith({ ...newFeZone("n"), preferred: false });
-    expect(overview()).toContain(AUTOMATIC_NOTE);
+    expect(overview()).toContain(t(AUTOMATIC_NOTE));
   });
 
   it("carries the zone's own issues, an overlap from either end", async () => {

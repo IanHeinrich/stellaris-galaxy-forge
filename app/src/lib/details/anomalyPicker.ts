@@ -3,9 +3,11 @@
  * that narrow the rows to a level, and the search by name.
  */
 import type { AnomalyChoice } from "../../generated/AnomalyChoice";
+import { t } from "../i18n";
 import {
   byLabel,
   COMMON_CHIPS,
+  messageChip,
   pickerSections,
   searchText,
   type ChipItem,
@@ -18,9 +20,9 @@ export type AnomalyChip = CommonChip | "Low" | "Middle" | "High";
 
 export const ANOMALY_CHIPS: readonly ChipItem<AnomalyChip>[] = [
   ...COMMON_CHIPS,
-  { chip: "Low", label: "Level 1–2" },
-  { chip: "Middle", label: "Level 3–4" },
-  { chip: "High", label: "Level 5+" },
+  messageChip("Low", "details.anomaly.chip_low"),
+  messageChip("Middle", "details.anomaly.chip_middle"),
+  messageChip("High", "details.anomaly.chip_high"),
 ];
 
 /** One category the picker offers. */
@@ -43,7 +45,8 @@ export function anomalyPickRows(choices: readonly AnomalyChoice[]): AnomalyPickR
     choice,
     key: choice.key,
     label: choice.name || choice.key,
-    effects: choice.level === null ? [] : [`Level ${choice.level}`],
+    effects:
+      choice.level === null ? [] : [t("details.anomaly.level", { level: String(choice.level) })],
     description: choice.description,
     usual: choice.usual,
     search: searchText([choice.name, choice.key]),

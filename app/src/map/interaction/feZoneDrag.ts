@@ -1,4 +1,5 @@
 import { feDirectionLabel, feZoneRefusal } from "../../lib/feZone";
+import { t } from "../../lib/i18n";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { MapTooltip } from "../../store/mapChromeStore";
@@ -48,7 +49,10 @@ export class FeZoneDrag {
     this.preview.update({
       x: at.x,
       y: at.y,
-      title: `${feDirectionLabel(preview.direction)} · ${preview.distance}`,
+      title: t("map.fe_zone_drag.title", {
+        direction: feDirectionLabel(preview.direction),
+        distance: String(preview.distance),
+      }),
       lines: zoneReadout(preview),
     });
   }

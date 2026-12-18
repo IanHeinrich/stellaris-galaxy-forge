@@ -1,5 +1,6 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
+import { t } from "../lib/i18n";
 import { blocksSave } from "../lib/issues";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
 import type { ChangedOnDiskAnswer, FileSessionState, SaveIssuesAnswer } from "./fileSessionStore";
@@ -84,7 +85,10 @@ export async function confirmCloudWrite(
   path: string,
 ): Promise<boolean> {
   if (getState().cloudAcknowledged === path) return true;
-  const ok = await confirm(CLOUD_SAVE_ANYWAY, { title: "Steam Cloud save", kind: "warning" });
+  const ok = await confirm(t(CLOUD_SAVE_ANYWAY), {
+    title: t("status.cloud_save.title"),
+    kind: "warning",
+  });
   if (ok) setState({ cloudAcknowledged: path });
   return ok;
 }

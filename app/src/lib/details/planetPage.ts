@@ -3,7 +3,7 @@ import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { ModifierView } from "../../generated/ModifierView";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { PlanetPageDeposit } from "../../generated/PlanetPageDeposit";
-import { counted } from "../text";
+import { msg, t } from "../i18n";
 
 /** Deposits of one type hiding the same feature, counted. */
 export interface DepositGroup {
@@ -150,12 +150,16 @@ export function modifierRows(
 }
 
 export function daysLeft(days: number): string {
-  return days < 0 ? "permanent" : `${counted(days, "day")} left`;
+  return days < 0
+    ? t("details.modifier.permanent")
+    : t("details.modifier.days_left", { days: msg("counts.day", { n: days }) });
 }
 
 /** How long a modifier an initializer gives lasts: `lasts 30 days`, or `permanent`. */
 export function lastsFor(days: number): string {
-  return days < 0 ? "permanent" : `lasts ${counted(days, "day")}`;
+  return days < 0
+    ? t("details.modifier.permanent")
+    : t("details.modifier.lasts", { days: msg("counts.day", { n: days }) });
 }
 
 /** The planet features and timed modifiers save body `page` holds, by key. */

@@ -5,13 +5,14 @@ import type { EntityNode } from "../../../generated/EntityNode";
 import type { FieldSchema } from "../../../generated/FieldSchema";
 import {
   capabilityFor,
-  kindWords,
   referenceText,
   rowMatches,
   scalarText,
   type ValueText,
 } from "../../../lib/entities";
+import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { useInspectorStore } from "../../../store/inspectorStore";
+import { useT } from "../../../store/languageStore";
 import { FILTER_MIN, FilterField } from "../../parts";
 import { ChangedBadge, DrillLink, Empty, Properties, PropertyRow } from "../parts";
 import { useEntitySchema, useEntityView, useOpenEntity } from "./useEntity";
@@ -56,6 +57,7 @@ function rowOf(
 
 function ScalarCell({ row }: { row: DataRow }) {
   const opener = useOpenEntity();
+  const t = useT();
   if (row.node.value.kind !== "scalar") return null;
   const { text, form } = row.node.value;
   const reference = row.reference;
@@ -68,11 +70,11 @@ function ScalarCell({ row }: { row: DataRow }) {
       </span>
     );
   }
-  const label = `${kindWords(reference)} ${shown.text}`;
+  const label = t(ENTITY_MESSAGES.reference[reference], { id: shown.text });
   return (
     <DrillLink
       requires={capabilityFor(reference)}
-      title={`Open ${label}`}
+      title={t(ENTITY_MESSAGES.open[reference], { id: String(addr.id) })}
       onOpen={() => opener.open(addr, label)}
     >
       {shown.text}
@@ -83,11 +85,12 @@ function ScalarCell({ row }: { row: DataRow }) {
 /** A list or a block reads as its count and drills in, so no row ever nests another. */
 function BlockCell({ row, parent }: { row: DataRow; parent: EntityAddr }) {
   const open = useInspectorStore((s) => s.open);
+  const t = useT();
   if (row.node.value.kind === "scalar") return null;
   const { count } = row.node.value;
   return (
     <DrillLink
-      title={`Open ${row.label}`}
+      title={t("entity.data.open", { name: row.label })}
       onOpen={() =>
         open({
           ref: { kind: "nodelist", parent, path: row.node.path, of: row.reference },
@@ -116,38 +119,43 @@ export function DataTab({
   const { value: view, error } = useEntityView(addr, path);
   const fields = useEntitySchema(addr.kind);
   const [query, setQuery] = useState("");
+  const t = useT();
 
   if (error !== undefined) {
-    return (
-      <Empty>
-        This {kindWords(addr.kind)} could not be read: {error}
-      </Empty>
-    );
+    return <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>;
   }
-  if (view === undefined) return <Empty>Reading the {kindWords(addr.kind)}…</Empty>;
+  if (view === undefined) {
+    return <Empty>{t(ENTITY_MESSAGES.reading[addr.kind])}</Empty>;
+  }
 
   const rows = view.nodes.map((node) => rowOf(node, fields, listOf));
-  if (rows.length === 0) return <Empty>Nothing is written here.</Empty>;
+  if (rows.length === 0) return <Empty>{t("entity.data.empty")}</Empty>;
   const needle = query.trim();
   const shown = rows.filter((row) => rowMatches(row.label, row.text, needle));
   return (
     <>
       {rows.length > FILTER_MIN && (
-        <FilterField label={`Filter ${rows.length} fields`} value={query} onChange={setQuery} />
+        <FilterField
+          label={t("entity.data.filter", { n: rows.length })}
+          value={query}
+          onChange={setQuery}
+        />
       )}
       <Properties>
         {shown.map((row) => (
           <PropertyRow
             key={row.node.path.join("/")}
             label={row.label}
-            title={row.field?.derived === true ? "the game recomputes this" : undefined}
+            title={row.field?.derived === true ? t("entity.data.derived") : undefined}
           >
             {row.node.value.kind === "scalar" ? (
               <ScalarCell row={row} />
             ) : (
               <BlockCell row={row} parent={addr} />
             )}
-            {row.field === undefined && <span className="muted ins-raw">raw</span>}
+            {row.field === undefined && (
+              <span className="muted ins-raw">{t("entity.data.raw")}</span>
+            )}
             {row.node.changed && <ChangedBadge />}
           </PropertyRow>
         ))}

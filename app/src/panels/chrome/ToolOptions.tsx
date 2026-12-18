@@ -34,6 +34,7 @@ import {
   spacingOfSlider,
   useToolStore,
 } from "../../store/toolStore";
+import { useT } from "../../store/languageStore";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
 import { FlagChoice } from "./FlagBrushOptions";
@@ -51,32 +52,34 @@ import "../panels.css";
 
 /** The brush diameter as a slider and a number. */
 function SizeOption() {
+  const t = useT();
   const size = useToolStore((s) => s.size);
   const setSize = useToolStore((s) => s.setSize);
   const { label, hint } = TOOL_OPTIONS.size;
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <input
         type="range"
         min={SIZE_RANGE.min}
         max={SIZE_RANGE.max}
         value={size}
         onChange={(e) => setSize(Number(e.target.value))}
-        aria-label="Brush size"
+        aria-label={t("chrome.tool_options.brush_size")}
       />
       <DraftNumber
         min={SIZE_RANGE.min}
         max={SIZE_RANGE.max}
         value={size}
         onApply={setSize}
-        aria-label="Brush size in game units"
+        aria-label={t("chrome.tool_options.brush_size_units")}
       />
     </label>
   );
 }
 
 function PaintOptions() {
+  const t = useT();
   const size = useToolStore((s) => s.size);
   const chosen = useToolStore((s) => s.spacing);
   const spacing = effectiveSpacing(size, chosen);
@@ -90,9 +93,9 @@ function PaintOptions() {
   return (
     <>
       <SizeOption />
-      <label className="tool-option" title={hint}>
-        {label}
-        <span className="muted">sparse</span>
+      <label className="tool-option" title={t(hint)}>
+        {t(label)}
+        <span className="muted">{t("chrome.tool_options.sparse")}</span>
         <span className="density-track" style={{ "--reach": `${reach * 100}%` } as CSSProperties}>
           <input
             type="range"
@@ -100,23 +103,23 @@ function PaintOptions() {
             max={SPACING_SLIDER_MAX}
             value={sliderOfSpacing(spacing)}
             onChange={(e) => setSpacing(spacingOfSlider(Number(e.target.value)))}
-            aria-label="Density"
+            aria-label={t("chrome.tool_options.density")}
           />
           {reach < 1 && <span className="density-blocked" title={why} aria-hidden="true" />}
         </span>
-        <span className="muted">dense</span>
+        <span className="muted">{t("chrome.tool_options.dense")}</span>
         <DraftNumber
           min={SPACING_RANGE.min}
           max={SPACING_RANGE.max}
           step={0.1}
           value={spacing}
           onApply={setSpacing}
-          aria-label="Spacing between painted systems in game units"
-          title="Distance between painted systems, in game units"
+          aria-label={t("chrome.tool_options.spacing_units")}
+          title={t("chrome.tool_options.spacing_title")}
         />
         {limited && (
           <span className="density-limit" title={why}>
-            limited by brush size
+            {t("chrome.tool_options.limited")}
           </span>
         )}
       </label>
@@ -128,6 +131,7 @@ function PaintOptions() {
 }
 
 function EraseOptions() {
+  const t = useT();
   const eraseTarget = useToolStore((s) => s.eraseTarget);
   const setEraseTarget = useToolStore((s) => s.setEraseTarget);
   const eraseSpecials = useToolStore((s) => s.eraseSpecials);
@@ -136,8 +140,8 @@ function EraseOptions() {
   return (
     <>
       <SizeOption />
-      <label className="tool-option" title={target.hint}>
-        {target.label}
+      <label className="tool-option" title={t(target.hint)}>
+        {t(target.label)}
         <Select value={eraseTarget} choices={ERASE_TARGET_CHOICES} onChange={setEraseTarget} />
       </label>
       <CheckOption
@@ -161,20 +165,21 @@ function ConnectOptions() {
 }
 
 function HeightModeOption() {
+  const t = useT();
   const mode = useToolStore((s) => s.heightMode);
   const setMode = useToolStore((s) => s.setHeightMode);
   return (
-    <div className="segmented" role="radiogroup" aria-label="Height brush mode">
+    <div className="segmented" role="radiogroup" aria-label={t("chrome.tool_options.height_mode")}>
       {HEIGHT_MODES.map((m) => (
         <button
           key={m}
           type="button"
           role="radio"
           aria-checked={mode === m}
-          title={HEIGHT_MODE_ROWS[m].title}
+          title={t(HEIGHT_MODE_ROWS[m].title)}
           onClick={() => setMode(m)}
         >
-          {HEIGHT_MODE_ROWS[m].label}
+          {t(HEIGHT_MODE_ROWS[m].label)}
         </button>
       ))}
     </div>
@@ -198,6 +203,7 @@ function profilePath(ys: readonly number[], top: number): string {
 
 /** The ripple's height from its centre (left) to the brush edge (right), inside its fade. */
 function RippleProfile({ shape, r }: { shape: RippleShape; r: number }) {
+  const t = useT();
   const { width, height, samples } = PROFILE;
   const along = Array.from({ length: samples + 1 }, (_, i) => (i / samples) * r);
   const top = Math.max(1, Math.abs(shape.height));
@@ -210,7 +216,7 @@ function RippleProfile({ shape, r }: { shape: RippleShape; r: number }) {
       width={width}
       height={height}
       role="img"
-      aria-label="Ripple height from the centre to the brush edge"
+      aria-label={t("chrome.tool_options.ripple_profile")}
     >
       <path className="ripple-axis" d={`M0 ${height / 2}H${width}`} />
       <path className="ripple-fade" d={profilePath(fade, top)} />
@@ -227,6 +233,7 @@ function RippleProfile({ shape, r }: { shape: RippleShape; r: number }) {
 }
 
 function RippleOptions() {
+  const t = useT();
   const shape = useToolStore((s) => s.ripple);
   const preset = useToolStore((s) => s.ripplePreset);
   const size = useToolStore((s) => s.size);
@@ -234,16 +241,16 @@ function RippleOptions() {
   const pick = useToolStore((s) => s.pickRipplePreset);
   return (
     <>
-      <div className="segmented" role="group" aria-label="Ripple presets">
+      <div className="segmented" role="group" aria-label={t("chrome.tool_options.ripple_presets")}>
         {RIPPLE_PRESETS.map((p) => (
           <button
             key={p}
             type="button"
             aria-pressed={preset === p}
-            title={RIPPLE_PRESET_ROWS[p].title}
+            title={t(RIPPLE_PRESET_ROWS[p].title)}
             onClick={() => pick(p)}
           >
-            {RIPPLE_PRESET_ROWS[p].label}
+            {t(RIPPLE_PRESET_ROWS[p].label)}
           </button>
         ))}
       </div>
@@ -272,6 +279,7 @@ function RippleOptions() {
 
 /** The height brush: its mode, its size, the mode's own controls and a line on how to use it. */
 function HeightOptions() {
+  const t = useT();
   const mode = useToolStore((s) => s.heightMode);
   const value = useToolStore((s) => s.heightValue);
   const setValue = useToolStore((s) => s.setHeightValue);
@@ -290,7 +298,7 @@ function HeightOptions() {
           step={HEIGHT_SET_RANGE.step}
           value={value}
           onChange={setValue}
-          field="Height to set, 0 on the game's default plane"
+          field={t("chrome.tool_options.height_field")}
         />
       )}
       {mode === "raise" && (
@@ -311,13 +319,14 @@ function HeightOptions() {
           unit="%"
         />
       )}
-      <span className="tool-hint muted">{HEIGHT_MODE_ROWS[mode].hint}</span>
+      <span className="tool-hint muted">{t(HEIGHT_MODE_ROWS[mode].hint)}</span>
     </>
   );
 }
 
 /** The spread brush: its size, how far each pass moves a system, and whether special and home systems move. */
 function SpreadOptions() {
+  const t = useT();
   const strength = useToolStore((s) => s.spreadStrength);
   const setStrength = useToolStore((s) => s.setSpreadStrength);
   const specials = useToolStore((s) => s.spreadSpecials);
@@ -333,18 +342,19 @@ function SpreadOptions() {
         unit="%"
       />
       <CheckOption copy={TOOL_OPTIONS.spreadSpecials} checked={specials} onChange={setSpecials} />
-      <span className="tool-hint muted">{SPREAD_HINT}</span>
+      <span className="tool-hint muted">{t(SPREAD_HINT)}</span>
     </>
   );
 }
 
 /** The flag brush: the flag it paints, its size, and a line on how to use it. */
 function FlagOptions() {
+  const t = useT();
   return (
     <>
       <FlagChoice />
       <SizeOption />
-      <span className="tool-hint muted">{FLAG_HINT}</span>
+      <span className="tool-hint muted">{t(FLAG_HINT)}</span>
     </>
   );
 }
@@ -364,14 +374,19 @@ const OPTIONS: Record<Tool, ComponentType | null> = {
 
 /** The active brush's options, floating over the map's top-left corner beside the tool rail. */
 export function ToolOptions() {
+  const t = useT();
   const tool = useToolStore((s) => s.tool);
   const Options = OPTIONS[tool];
   const { help, label } = TOOL_ENTRY[tool];
   if (Options === null) return null;
   return (
-    <div className="tool-options pop-surface" role="toolbar" aria-label="Brush options">
+    <div
+      className="tool-options pop-surface"
+      role="toolbar"
+      aria-label={t("chrome.tool_options.label")}
+    >
       <Options />
-      {help !== null && !help.onHeading && <HelpLink place={help.place} topic={label} />}
+      {help !== null && !help.onHeading && <HelpLink place={help.place} topic={t(label)} />}
     </div>
   );
 }

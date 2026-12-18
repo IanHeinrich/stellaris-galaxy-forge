@@ -14,6 +14,7 @@ import {
   type PrecursorRegion,
   type PrecursorRegions,
 } from "../../lib/precursors";
+import { t } from "../../lib/i18n";
 import { precursorColor } from "../../lib/visual/precursorColors";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
@@ -59,8 +60,6 @@ const HAIRLINE_SATURATION = 0.6;
 /** `drawEdge` strokes the outline twice, the band and then the line. */
 const STROKES_PER_EDGE = 2;
 
-const TOOLTIP_LABEL = "Precursors";
-const NO_PRECURSOR_LINE = "No precursor";
 /** Between the names of the regions under the pointer, in its tooltip. */
 const REGION_SEPARATOR = " · ";
 
@@ -444,7 +443,9 @@ export class PrecursorsLayer implements MapLayer {
       x,
       y,
       title: this.ctx.nodeName(system.name),
-      lines: [keys.length === 0 ? NO_PRECURSOR_LINE : { label: TOOLTIP_LABEL, value }],
+      lines: [
+        keys.length === 0 ? t("map.precursors.none") : { label: t("map.precursors.label"), value },
+      ],
     });
   }
 

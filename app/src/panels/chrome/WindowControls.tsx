@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
+import { useT } from "../../store/languageStore";
 import "./chrome.css";
 
 /** macOS keeps its own traffic lights over the bar, so the bar draws no controls there. */
@@ -34,6 +35,7 @@ export function TrafficLightInset() {
 
 /** Minimise, maximise or restore, and close, at the bar's right end in place of the window frame's. */
 export function WindowControls() {
+  const t = useT();
   const [maximised, setMaximised] = useState(false);
 
   useEffect(() => {
@@ -51,16 +53,16 @@ export function WindowControls() {
     <div className="window-controls">
       <button
         type="button"
-        aria-label="Minimise"
-        title="Minimise"
+        aria-label={t("chrome.window.minimise")}
+        title={t("chrome.window.minimise")}
         onClick={() => void win().minimize()}
       >
         <Glyph d={MINIMISE} />
       </button>
       <button
         type="button"
-        aria-label={maximised ? "Restore" : "Maximise"}
-        title={maximised ? "Restore" : "Maximise"}
+        aria-label={t(maximised ? "chrome.window.restore" : "chrome.window.maximise")}
+        title={t(maximised ? "chrome.window.restore" : "chrome.window.maximise")}
         onClick={() => void win().toggleMaximize()}
       >
         <Glyph d={maximised ? RESTORE : MAXIMISE} />
@@ -68,8 +70,8 @@ export function WindowControls() {
       <button
         type="button"
         className="close"
-        aria-label="Close"
-        title="Close"
+        aria-label={t("chrome.window.close")}
+        title={t("chrome.window.close")}
         onClick={() => void win().close()}
       >
         <Glyph d={CLOSE} />

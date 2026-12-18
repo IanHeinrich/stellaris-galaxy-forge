@@ -95,6 +95,13 @@ describe("badgeLabel", () => {
     expect(badgeLabel("landmark", gateways, "Xirak", NAMES)).toBe("Abandoned Gateways");
   });
 
+  it("names an initializer as the empire creator does, where the game names it", () => {
+    const start = special({ primary: "landmark", initializer: "shattered_ring_start" });
+    const names = new Map([["shattered_ring_start_NAME", "破碎之环"]]);
+    expect(badgeLabel("landmark", start, "Xirak", names)).toBe("破碎之环");
+    expect(badgeLabel("landmark", start, "Xirak", new Map())).toBe("Shattered Ring Start");
+  });
+
   it("keeps the classifier's name for other kinds when it says more than the system name", () => {
     const enclave = special({ primary: "enclave", label: "Curator Enclave" });
     expect(badgeLabel("enclave", enclave, "Vilnius", NAMES)).toBe("Curator Enclave");

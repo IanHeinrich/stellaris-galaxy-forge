@@ -6,6 +6,7 @@ vi.mock("../api/events");
 import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
 import { PairSet } from "../lib/geometry/pairs";
+import { t } from "../lib/i18n";
 import { provisionalIndex } from "../lib/placement/lanes";
 import { NO_EXTRAS } from "../lib/shapes/extras";
 import { outlineStep } from "../lib/shapes/outline";
@@ -280,7 +281,7 @@ describe("arranging a selection", () => {
   it("is refused under symmetry, where the shape's images have no systems to move", async () => {
     arrange();
     tools().setSymmetry({ kind: "rotate", n: 4 });
-    expect(shapePreview()!.arranged!.refusal).toBe(ARRANGE_SYMMETRY);
+    expect(shapePreview()!.arranged!.refusal).toBe(t(ARRANGE_SYMMETRY));
     expect(await editor().placePendingShape()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

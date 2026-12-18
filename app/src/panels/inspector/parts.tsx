@@ -4,6 +4,7 @@ import { documentCapabilities, supports } from "../../lib/capabilities";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { refKey, useInspectorStore } from "../../store/inspectorStore";
+import { useT } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import {
   SECTION_SOURCES,
@@ -250,9 +251,10 @@ export function DrillRow({
 }
 
 /** The mark an entity or a row carries once an op has rewritten it. */
-export function ChangedBadge({ title = "changed by an edit" }: { title?: string }) {
+export function ChangedBadge({ title }: { title?: string }) {
+  const t = useT();
   return (
-    <span className="ins-badge" title={title}>
+    <span className="ins-badge" title={title ?? t("inspector.parts.changed_by_edit")}>
       ●
     </span>
   );
@@ -326,10 +328,11 @@ export function LockedRow({
   reason: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <PropertyRow label={label}>
       {children}
-      <LockedMark reason={reason} text="can't edit yet" />
+      <LockedMark reason={reason} text={t("inspector.parts.cant_edit_yet")} />
     </PropertyRow>
   );
 }
@@ -346,12 +349,13 @@ export function LockedMark({ reason, text }: { reason: string; text: string }) {
 
 export function FocusButton({ name, system }: { name: string; system: number }) {
   const jumpTo = useEditorStore((s) => s.jumpTo);
+  const t = useT();
   return (
     <button
       type="button"
       className="link ins-focus"
-      title="Focus the system on the map"
-      aria-label={`Focus ${name} on the map`}
+      title={t("inspector.parts.focus_system")}
+      aria-label={t("inspector.parts.focus_named", { name })}
       onClick={(e) => {
         e.stopPropagation();
         void jumpTo(system);
@@ -372,9 +376,12 @@ export function MoreButton({
   where?: string;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button type="button" className="link ins-more" onClick={onClick}>
-      show {count} more{where === undefined ? "" : ` ${where}`}
+      {where === undefined
+        ? t("inspector.parts.show_more", { count: String(count) })
+        : t("inspector.parts.show_more_where", { count: String(count), where })}
     </button>
   );
 }

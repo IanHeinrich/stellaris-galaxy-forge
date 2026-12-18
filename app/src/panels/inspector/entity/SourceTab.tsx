@@ -1,6 +1,7 @@
 import type { EntityAddr } from "../../../generated/EntityAddr";
-import { kindWords } from "../../../lib/entities";
+import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { ScriptSnippet } from "../../ScriptSnippet";
 import { Empty } from "../parts";
 import { InitializerSource } from "./InitializerSource";
@@ -24,14 +25,13 @@ export function SourceTab({ addr, system }: { addr: EntityAddr; system?: number 
 function OwnText({ addr }: { addr: EntityAddr }) {
   const { value: source, error } = useEntitySource(addr);
   const path = useFileSessionStore((s) => s.path);
+  const t = useT();
   if (error !== undefined) {
-    return (
-      <Empty>
-        This {kindWords(addr.kind)}&apos;s text could not be read: {error}
-      </Empty>
-    );
+    return <Empty>{t(ENTITY_MESSAGES.textUnreadable[addr.kind], { error })}</Empty>;
   }
-  if (source === undefined) return <Empty>Reading the {kindWords(addr.kind)}&apos;s text…</Empty>;
+  if (source === undefined) {
+    return <Empty>{t(ENTITY_MESSAGES.textReading[addr.kind])}</Empty>;
+  }
   return (
     <>
       <ScriptSnippet
@@ -43,9 +43,7 @@ function OwnText({ addr }: { addr: EntityAddr }) {
         }
       />
       {source.truncated && (
-        <div className="muted ins-hint">
-          Showing the first mebibyte of this {kindWords(addr.kind)}.
-        </div>
+        <div className="muted ins-hint">{t(ENTITY_MESSAGES.textTruncated[addr.kind])}</div>
       )}
     </>
   );

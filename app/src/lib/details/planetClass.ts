@@ -4,34 +4,33 @@
  */
 import type { PlanetClassRule } from "../../generated/PlanetClassRule";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
-import { needsGameData } from "../text";
+import { t, type MessageKey } from "../i18n";
 import type { GroupedRow } from "./picker";
 
 /** The Class field's hover text. */
-export const CLASS_TITLE = "Change this planet's class. Deposits, modifiers and any colony stay.";
+export const CLASS_TITLE: MessageKey = "details.class.title";
 
 /** The field's hover text when it changes several planets. */
-export const CLASSES_TITLE =
-  "Change the class of the selected planets. Deposits, modifiers and any colony stay.";
+export const CLASSES_TITLE: MessageKey = "details.class.titles";
 
 /** The line under the field. */
-export const CLASS_LOOK_NOTE = "Changing the class resets the planet's look.";
+export const CLASS_LOOK_NOTE: MessageKey = "details.class.look_note";
 
 /** The line under the field when it changes several planets. */
-export const CLASSES_LOOK_NOTE = "Changing the class resets each planet's look.";
+export const CLASSES_LOOK_NOTE: MessageKey = "details.class.looks_note";
 
 /** Why the field takes no pick. */
-export const CLASSES_NEED_GAME_DATA = needsGameData("pick a class");
-export const CLASS_FIXED = "This kind of planet keeps its class";
-export const COLONY_CLASS_FIXED = "A colony on this class keeps it";
-export const NO_SHARED_CLASS = "No class fits every selected planet";
+export const CLASSES_NEED_GAME_DATA: MessageKey = "details.class.needs_game_data";
+export const CLASS_FIXED: MessageKey = "details.class.fixed";
+export const COLONY_CLASS_FIXED: MessageKey = "details.class.colony_fixed";
+export const NO_SHARED_CLASS: MessageKey = "details.class.no_shared";
 
-/** Why a planet of `current` cannot change class, or `null` when it can. */
+/** The message that says why a planet of `current` cannot change class, or `null` when it can. */
 export function classFieldReason(
   current: string,
   colonised: boolean,
   planetClasses: ReadonlyMap<string, PlanetClassView>,
-): string | null {
+): MessageKey | null {
   if (planetClasses.size === 0) return CLASSES_NEED_GAME_DATA;
   const view = planetClasses.get(current);
   if (view === undefined || view.change === "never") return CLASS_FIXED;
@@ -82,12 +81,21 @@ export function sharedClassRows(
   label: (key: string) => string,
 ): GroupedRow[] {
   if (bodies.length === 0) return [];
-  const group = (view: PlanetClassView) => (view.habitable ? "Habitable" : "Other");
   return [...planetClasses.values()]
     .filter((c) => bodies.every((b) => opensTo(c, b)))
     .filter((c) => !bodies.every((b) => b.class === c.key))
-    .map((c) => ({ key: c.key, label: label(c.key), group: group(c) }))
-    .sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label));
+    .map((c) => ({
+      habitable: c.habitable,
+      row: {
+        key: c.key,
+        label: label(c.key),
+        group: t(c.habitable ? "details.class.group_habitable" : "details.class.group_other"),
+      },
+    }))
+    .sort(
+      (a, b) => Number(b.habitable) - Number(a.habitable) || a.row.label.localeCompare(b.row.label),
+    )
+    .map(({ row }) => row);
 }
 
 /**
@@ -109,11 +117,13 @@ export function fewerClassesWarning(
     );
   const reasons = bodies.flatMap((body, i) => [
     ...(body.colonised && narrows(i, { ...body, colonised: false })
-      ? [`${body.name} is colonised.`]
+      ? [t("details.class.is_colonised", { name: body.name })]
       : []),
-    ...(body.moon && narrows(i, { ...body, moon: false }) ? [`${body.name} is a moon.`] : []),
+    ...(body.moon && narrows(i, { ...body, moon: false })
+      ? [t("details.class.is_moon", { name: body.name })]
+      : []),
   ]);
-  return reasons.length === 0 ? null : `Fewer classes: ${reasons.join(" ")}`;
+  return reasons.length === 0 ? null : t("details.class.fewer", { reasons: reasons.join(" ") });
 }
 
 /** What the core reads of a class to change a planet to or from it. */

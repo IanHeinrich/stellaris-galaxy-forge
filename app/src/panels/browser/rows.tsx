@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "../../store/languageStore";
 import { Twisty } from "../Twisty";
 import { useTextureUrl } from "../useTextureUrl";
 import "./browser.css";
@@ -49,13 +50,14 @@ export function Group({
   onToggle(): void;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className={sub ? "browser-group browser-sub-group" : "browser-group"}>
       <div className={error ? "browser-head error" : "browser-head"} title={title}>
         <button
           type="button"
           className="browser-twisty"
-          aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+          aria-label={t(open ? "browser.rows.collapse" : "browser.rows.expand", { label })}
           aria-expanded={open}
           onClick={onToggle}
         >

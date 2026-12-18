@@ -1,4 +1,5 @@
 import { useEditorStore } from "../../../store/editorStore";
+import { useT } from "../../../store/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { focusNebulaRadius, nebulaLabel } from "../../nebula";
 import { MenuFrame, type Frame } from "./MenuFrame";
@@ -12,6 +13,7 @@ export function NebulaMenu({
   target: Extract<ContextTarget, { kind: "nebula" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const selectNebula = useEditorStore((s) => s.selectNebula);
   const removeNebula = useEditorStore((s) => s.removeNebula);
   const name = nebulaLabel(target.index);
@@ -24,10 +26,10 @@ export function NebulaMenu({
           focusNebulaRadius();
         }}
       >
-        Set radius…
+        {t("overlays.menu.set_radius")}
       </MenuItem>
       <MenuItem className="context-menu-separated" run={() => removeNebula(target.index)}>
-        Delete nebula
+        {t("overlays.menu.delete_nebula")}
       </MenuItem>
     </MenuFrame>
   );

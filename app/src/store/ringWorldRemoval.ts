@@ -4,6 +4,7 @@
  */
 import * as ipc from "../api/ipc";
 import { bodyName } from "../lib/details/labels";
+import { t } from "../lib/i18n";
 import {
   deleteRingWorldQuestion,
   ringWorldParts,
@@ -30,7 +31,7 @@ export function deleteRingWorld(system: number): Promise<boolean> {
   const name = useGalaxyStore.getState().systemName(system);
   return confirmDeletion({
     title: name,
-    unreadable: `Couldn't read the ring world in ${name}, so nothing was deleted`,
+    unreadable: t("status.deletion.unreadable_ring_world", { name }),
     read: () => lossOf(system),
     question: ({ parts, colonies }) =>
       deleteRingWorldQuestion(name, parts.planets.length, colonies),

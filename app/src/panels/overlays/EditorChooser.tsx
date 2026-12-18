@@ -11,6 +11,7 @@ import {
   SYSTEM_DEFAULT,
 } from "../../lib/editorCopy";
 import { fileName } from "../../lib/paths";
+import { useT } from "../../store/languageStore";
 import {
   useScriptEditorStore,
   type EditorChoice,
@@ -36,6 +37,7 @@ function firstKey(choices: EditorChoices, last: EditorChoice | null): string {
 
 /** The chooser, while the store has it open. */
 export function EditorChooser() {
+  const t = useT();
   const chooser = useScriptEditorStore((s) => s.chooser);
   const choices = useScriptEditorStore((s) => s.choices);
   const last = useScriptEditorStore((s) => s.choice);
@@ -44,11 +46,11 @@ export function EditorChooser() {
   const pickProgram = useScriptEditorStore((s) => s.pickProgram);
   if (chooser === null) return null;
   return (
-    <Dialog className="notice-dialog" label={CHOOSER_TITLE} onClose={cancel} onDismiss={cancel}>
+    <Dialog className="notice-dialog" label={t(CHOOSER_TITLE)} onClose={cancel} onDismiss={cancel}>
       {choices === null ? (
         <>
-          <h1>{CHOOSER_TITLE}</h1>
-          <p className="muted">Looking for editors…</p>
+          <h1>{t(CHOOSER_TITLE)}</h1>
+          <p className="muted">{t("overlays.editor_chooser.looking")}</p>
         </>
       ) : (
         <ChooserBody
@@ -88,6 +90,7 @@ export function ChooserBody({
   onBrowse,
   onCancel,
 }: ChooserBodyProps) {
+  const t = useT();
   const [selected, setSelected] = useState(() => firstKey(choices, last));
   const [args, setArgs] = useState(last?.pick.kind === "other" ? last.pick.args : "{file}");
   const [remember, setRemember] = useState(last?.remember ?? true);
@@ -122,29 +125,37 @@ export function ChooserBody({
 
   return (
     <form className="editor-chooser" onSubmit={submit}>
-      <h1>{CHOOSER_TITLE}</h1>
+      <h1>{t(CHOOSER_TITLE)}</h1>
       {target !== null && (
         <p className="muted">
           {fileName(target.file)}
-          {target.line == null ? "" : `, line ${target.line}`}
+          {target.line == null
+            ? ""
+            : t("overlays.editor_chooser.line", { line: String(target.line) })}
         </p>
       )}
-      {choices.steam_replaces && <p className="warn">{STEAM_REPLACES}</p>}
-      <div role="radiogroup" aria-label="Editors" className="editor-chooser-list">
+      {choices.steam_replaces && <p className="warn">{t(STEAM_REPLACES)}</p>}
+      <div
+        role="radiogroup"
+        aria-label={t("overlays.editor_chooser.editors")}
+        className="editor-chooser-list"
+      >
         {choices.editors.map((e) => radio(`found:${e.id}`, e.name))}
-        {radio(SYSTEM, SYSTEM_DEFAULT)}
-        {radio(OTHER, OTHER_EDITOR)}
+        {radio(SYSTEM, t(SYSTEM_DEFAULT))}
+        {radio(OTHER, t(OTHER_EDITOR))}
       </div>
       {other && (
         <div className="editor-chooser-other">
           <span className="editor-chooser-program">
-            <span className={program === null ? "muted" : undefined}>{program ?? NO_PROGRAM}</span>
+            <span className={program === null ? "muted" : undefined}>
+              {program ?? t(NO_PROGRAM)}
+            </span>
             <button type="button" onClick={onBrowse}>
-              Browse…
+              {t("overlays.editor_chooser.browse")}
             </button>
           </span>
           <label>
-            <span>Arguments</span>
+            <span>{t("overlays.editor_chooser.arguments")}</span>
             <input
               type="text"
               value={args}
@@ -152,7 +163,7 @@ export function ChooserBody({
               onChange={(e) => setArgs(e.currentTarget.value)}
             />
           </label>
-          <span className="muted">{ARGS_HINT}</span>
+          <span className="muted">{t(ARGS_HINT)}</span>
         </div>
       )}
       <label className="editor-chooser-row">
@@ -161,14 +172,14 @@ export function ChooserBody({
           checked={remember}
           onChange={(e) => setRemember(e.currentTarget.checked)}
         />
-        <span>{REMEMBER_CHOICE}</span>
+        <span>{t(REMEMBER_CHOICE)}</span>
       </label>
       <div className="notice-actions">
         <button type="submit" autoFocus disabled={other && program === null}>
-          {target === null ? "Save" : "Open"}
+          {t(target === null ? "overlays.editor_chooser.save" : "overlays.editor_chooser.open")}
         </button>
         <button type="button" onClick={onCancel}>
-          Cancel
+          {t("overlays.editor_chooser.cancel")}
         </button>
       </div>
     </form>

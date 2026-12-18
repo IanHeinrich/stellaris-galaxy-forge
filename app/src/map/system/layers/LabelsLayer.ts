@@ -295,6 +295,8 @@ export class LabelsLayer implements SystemLayer {
   private tips: TipContext = tipContext(EMPTY_SYSTEM_CONTEXT);
   private detailsShown = EMPTY_SYSTEM_CONTEXT.sceneLayers.details;
   private labelsShown = EMPTY_SYSTEM_CONTEXT.sceneLayers.labels;
+  /** The locale its labels were drawn in. */
+  private text = EMPTY_SYSTEM_CONTEXT.text;
   private fitRadius = EMPTY_SYSTEM_CONTEXT.layout.fitRadius;
   private labels: Label[] = [];
   /** The labels of bodies that are not moons of a labelled planet, which head their groups. */
@@ -365,6 +367,7 @@ export class LabelsLayer implements SystemLayer {
     const switched =
       ctx.sceneLayers.details !== this.detailsShown ||
       ctx.sceneLayers.labels !== this.labelsShown ||
+      ctx.text !== this.text ||
       !platedAlike(ctx.structures, this.structures);
     this.structures = ctx.structures;
     this.models = sceneModels(ctx);
@@ -385,6 +388,7 @@ export class LabelsLayer implements SystemLayer {
     this.tips = tipContext(ctx);
     this.detailsShown = ctx.sceneLayers.details;
     this.labelsShown = ctx.sceneLayers.labels;
+    this.text = ctx.text;
     this.fitRadius = ctx.layout.fitRadius;
     for (const child of this.container.removeChildren()) child.destroy({ children: true });
     this.wormholeLabels = [];

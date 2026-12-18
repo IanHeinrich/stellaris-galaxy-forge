@@ -15,30 +15,31 @@ import {
   FE_ZONE_RADIUS,
 } from "../generated/constants";
 import type { Pt } from "./geometry/pt";
+import { t, type MessageKey } from "./i18n";
 
 export { FE_ZONE_DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FE_ZONE_MAP_EXTENT, FE_ZONE_RADIUS };
 
 /** The eight compass directions in the mod's order, named as the user sees them on screen. */
-export const FE_DIRECTIONS: ReadonlyArray<{ key: FeDirection; label: string }> = [
-  { key: "e", label: "East" },
-  { key: "se", label: "South-east" },
-  { key: "s", label: "South" },
-  { key: "sw", label: "South-west" },
-  { key: "w", label: "West" },
-  { key: "nw", label: "North-west" },
-  { key: "n", label: "North" },
-  { key: "ne", label: "North-east" },
+export const FE_DIRECTIONS: ReadonlyArray<{ key: FeDirection; label: MessageKey }> = [
+  { key: "e", label: "edits.fe_zone.direction_e" },
+  { key: "se", label: "edits.fe_zone.direction_se" },
+  { key: "s", label: "edits.fe_zone.direction_s" },
+  { key: "sw", label: "edits.fe_zone.direction_sw" },
+  { key: "w", label: "edits.fe_zone.direction_w" },
+  { key: "nw", label: "edits.fe_zone.direction_nw" },
+  { key: "n", label: "edits.fe_zone.direction_n" },
+  { key: "ne", label: "edits.fe_zone.direction_ne" },
 ];
 
 /** The fallen empires the mod can seat. */
-export const FE_KINDS: ReadonlyArray<{ key: FeKind; label: string }> = [
-  { key: "random", label: "Random" },
-  { key: "materialist", label: "Materialist" },
-  { key: "spiritualist", label: "Spiritualist" },
-  { key: "xenophobe", label: "Xenophobe" },
-  { key: "xenophile", label: "Xenophile" },
-  { key: "machine", label: "Machine" },
-  { key: "hive", label: "Hive" },
+export const FE_KINDS: ReadonlyArray<{ key: FeKind; label: MessageKey }> = [
+  { key: "random", label: "edits.fe_zone.kind_random" },
+  { key: "materialist", label: "edits.fe_zone.kind_materialist" },
+  { key: "spiritualist", label: "edits.fe_zone.kind_spiritualist" },
+  { key: "xenophobe", label: "edits.fe_zone.kind_xenophobe" },
+  { key: "xenophile", label: "edits.fe_zone.kind_xenophile" },
+  { key: "machine", label: "edits.fe_zone.kind_machine" },
+  { key: "hive", label: "edits.fe_zone.kind_hive" },
 ];
 
 const HALF_DIAGONAL = 1 / Math.SQRT2;
@@ -56,11 +57,13 @@ const UNIT: Record<FeDirection, Pt> = {
 };
 
 export function feDirectionLabel(direction: FeDirection): string {
-  return FE_DIRECTIONS.find((d) => d.key === direction)?.label ?? direction;
+  const found = FE_DIRECTIONS.find((d) => d.key === direction);
+  return found === undefined ? direction : t(found.label);
 }
 
 export function feKindLabel(kind: FeKind): string {
-  return FE_KINDS.find((k) => k.key === kind)?.label ?? kind;
+  const found = FE_KINDS.find((k) => k.key === kind);
+  return found === undefined ? kind : t(found.label);
 }
 
 /** The zone a new anchor gets: the mod's defaults, placed by hand. */
@@ -138,22 +141,22 @@ export function firstFreeDirection(
 /** Why a ring cannot go where it was asked to, in the words the status bar shows. */
 export function feZoneRefusal(blocked: SystemNode | null, name: (s: SystemNode) => string): string {
   return blocked === null
-    ? "The ring would lie off the map."
-    : `The ring would cover ${name(blocked)}. A fallen empire zone must be empty space.`;
+    ? t("edits.fe_zone.off_map")
+    : t("edits.fe_zone.would_cover", { name: name(blocked) });
 }
 
 /** Why a system cannot be given a second zone. */
-export const ALREADY_ANCHORS = "This system already anchors a zone";
+export const ALREADY_ANCHORS: MessageKey = "edits.fe_zone.already_anchors";
 
 /** Why a system cannot be given a zone: every ring at the default distance would cover a system. */
-export const NO_FREE_DIRECTION = "No clear space for a ring at distance 40";
+export const NO_FREE_DIRECTION: MessageKey = "edits.fe_zone.no_free_direction";
 
 /** Why a system cannot be given a zone by hand, or null when it can. */
 export function addFeZoneRefusal(
   system: SystemNode,
   systems: ReadonlyMap<number, SystemNode>,
 ): string | null {
-  if (system.fe_zone !== null) return ALREADY_ANCHORS;
-  if (firstFreeDirection(system, systems) === null) return NO_FREE_DIRECTION;
+  if (system.fe_zone !== null) return t(ALREADY_ANCHORS);
+  if (firstFreeDirection(system, systems) === null) return t(NO_FREE_DIRECTION);
   return null;
 }

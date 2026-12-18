@@ -2,18 +2,25 @@
 import type { Arrangement } from "../generated/Arrangement";
 import type { LayoutDiagram } from "../generated/LayoutDiagram";
 import type { PlanetClassView } from "../generated/PlanetClassView";
+import type { Shape } from "../generated/Shape";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
 import { spanText, type CardLine } from "./addSystem";
 import { starCount } from "./details/starBody";
+import { t, type MessageKey } from "./i18n";
 
 /** The star counts the builder and the random rolls offer. */
 export const STAR_COUNTS = [2, 3] as const;
 export type StarCount = (typeof STAR_COUNTS)[number];
 
-/** What the menu and the cards call a system of `count` stars. */
-export function starSetNoun(count: StarCount): { one: string; many: string } {
-  return count === 2 ? { one: "binary", many: "pairs" } : { one: "trinary", many: "trios" };
+/** The menu's item that adds a system of `count` stars drawn at random: "Random binary". */
+export function randomStarsLabel(count: StarCount): string {
+  return t(count === 2 ? "edits.multi_star.random_binary" : "edits.multi_star.random_trinary");
+}
+
+/** The heading over the game's own sets of `count` stars: "The game's pairs". */
+export function gameSetsLabel(count: StarCount): string {
+  return t(count === 2 ? "edits.multi_star.game_pairs" : "edits.multi_star.game_trios");
 }
 
 /** The arrangements of `count` stars, in the order the core lists them. */
@@ -77,17 +84,46 @@ export function gameStarSets(
 /** "6 in 10" for a share of 0.6; a share under one in twenty reads "under 1 in 10". */
 function shareText(share: number): string {
   const tenths = Math.round(share * 10);
-  return tenths === 0 ? "under 1 in 10" : `${tenths} in 10`;
+  return tenths === 0 ? t("edits.multi_star.share_under") : t("edits.multi_star.share", { tenths });
+}
+
+/** What the builder calls each shape: as a line starts, and later in a list. */
+const SHAPE_NAMES: Readonly<Record<Shape, { first: MessageKey; later: MessageKey }>> = {
+  close_pair: {
+    first: "edits.multi_star.shape_name.close_pair",
+    later: "edits.multi_star.shape_name_later.close_pair",
+  },
+  close_trio: {
+    first: "edits.multi_star.shape_name.close_trio",
+    later: "edits.multi_star.shape_name_later.close_trio",
+  },
+  distant_companion: {
+    first: "edits.multi_star.shape_name.distant_companion",
+    later: "edits.multi_star.shape_name_later.distant_companion",
+  },
+  two_distant_companions: {
+    first: "edits.multi_star.shape_name.two_distant_companions",
+    later: "edits.multi_star.shape_name_later.two_distant_companions",
+  },
+  other: {
+    first: "edits.multi_star.shape_name.other",
+    later: "edits.multi_star.shape_name_later.other",
+  },
+};
+
+/** What the builder calls a shape: "Close pair". */
+export function shapeName(shape: Shape): string {
+  return t(SHAPE_NAMES[shape].first);
 }
 
 /** Each shape's share of the draw: "Close pair 6 in 10, distant companion 4 in 10". */
 export function shapeShares(arrangements: readonly Arrangement[]): string {
-  const shares = new Map<string, number>();
-  for (const a of arrangements) shares.set(a.name, (shares.get(a.name) ?? 0) + a.share);
+  const shares = new Map<Shape, number>();
+  for (const a of arrangements) shares.set(a.shape, (shares.get(a.shape) ?? 0) + a.share);
   return [...shares]
-    .map(([name, share], i) => {
-      const said = i === 0 ? name : name.charAt(0).toLowerCase() + name.slice(1);
-      return `${said} ${shareText(share)}`;
+    .map(([shape, share], i) => {
+      const said = t(i === 0 ? SHAPE_NAMES[shape].first : SHAPE_NAMES[shape].later);
+      return t("edits.multi_star.shape_share", { shape: said, share: shareText(share) });
     })
     .join(", ");
 }
@@ -101,17 +137,19 @@ export function randomStarsCard(
   const lines: CardLine[] = [];
   if (gameSets > 0) {
     lines.push({
-      label: "Stars",
-      text: `Any of the game's ${gameSets} ${starSetNoun(count).many}`,
+      label: t("edits.pick_card.stars"),
+      text: t(count === 2 ? "edits.multi_star.any_pairs" : "edits.multi_star.any_trios", {
+        n: gameSets,
+      }),
     });
   }
   const offered = arrangementsOf(arrangements, count);
   const shapes = shapeShares(offered);
-  if (shapes !== "") lines.push({ label: "Shape", text: shapes });
+  if (shapes !== "") lines.push({ label: t("edits.multi_star.shape"), text: shapes });
   if (offered.length > 0) {
     const min = Math.min(...offered.map((a) => a.planets.min));
     const max = Math.max(...offered.map((a) => a.planets.max));
-    lines.push({ label: "Planets", text: spanText({ min, max }) });
+    lines.push({ label: t("edits.pick_card.planets"), text: spanText({ min, max }) });
   }
   return lines;
 }

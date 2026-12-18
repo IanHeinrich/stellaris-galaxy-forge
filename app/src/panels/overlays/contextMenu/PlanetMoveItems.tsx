@@ -12,6 +12,7 @@ import {
 } from "../../../lib/planetMove";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import {
   cutAvailability,
   cutPlanets,
@@ -81,6 +82,7 @@ function CheckedPaste({
   label: string;
   className?: string;
 }) {
+  const t = useT();
   const paste = usePlanetMoveStore((s) => s.paste);
   const check = usePasteCheck(system, place);
   const names = useWarningNames();
@@ -99,7 +101,7 @@ function CheckedPaste({
       run={() => paste(system, place)}
     >
       {label}
-      {line !== null && <span className="warn">⚠ {line}</span>}
+      {line !== null && <span className="warn">{t("overlays.menu.warning_line", { line })}</span>}
     </MenuItem>
   );
 }

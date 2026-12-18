@@ -10,6 +10,7 @@ import { OUTCOME_LABELS } from "../../lib/prepareCopy";
 import { PREPARE_ROWS, usePrepareStore } from "../../store/prepareStore";
 import { resetStores } from "../../store/storeFixture";
 import { PrepareLegend } from "./PrepareLegend";
+import { t } from "../../lib/i18n";
 
 const legend = () => renderToStaticMarkup(<PrepareLegend />);
 
@@ -41,8 +42,8 @@ describe("the Prepare legend", () => {
     expect(legend()).toBe("");
     usePrepareStore.getState().showOutcome(true);
     const html = legend();
-    expect(html).toContain(`<span>${OUTCOME_LABELS.seat}</span><span class="muted">2</span>`);
-    expect(html).toContain(`<span>${OUTCOME_LABELS.zone}</span><span class="muted">1</span>`);
+    expect(html).toContain(`<span>${t(OUTCOME_LABELS.seat)}</span><span class="muted">2</span>`);
+    expect(html).toContain(`<span>${t(OUTCOME_LABELS.zone)}</span><span class="muted">1</span>`);
 
     usePrepareStore.getState().showOutcome(false);
     expect(legend()).toBe("");
@@ -55,7 +56,7 @@ describe("the Prepare legend", () => {
 
     usePrepareStore.setState({ preview: preview({ new_seats: [4] }) });
     const html = legend();
-    expect(html).toContain(OUTCOME_LABELS.seat);
-    expect(html).not.toContain(OUTCOME_LABELS.zone);
+    expect(html).toContain(t(OUTCOME_LABELS.seat));
+    expect(html).not.toContain(t(OUTCOME_LABELS.zone));
   });
 });

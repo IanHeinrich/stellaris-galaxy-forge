@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** A pinned search: the text it runs, the colour its rings take, whether they draw. */
 export interface WatchEntry {
   query: string;
@@ -38,12 +40,12 @@ export function pinnedEntry(entries: readonly WatchEntry[], query: string): Watc
 
 /** What the eye beside an entry does when pressed. */
 export function shownLabel(entry: WatchEntry): string {
-  return `${entry.shown ? "Hide" : "Show"} "${entry.query}" on the map`;
+  return t(entry.shown ? "edits.watchlist.hide" : "edits.watchlist.show", { query: entry.query });
 }
 
 /** What the unpin button beside an entry does. */
 export function unpinLabel(query: string): string {
-  return `Unpin "${query}"`;
+  return t("edits.watchlist.unpin", { query });
 }
 
 /** The rings the map draws: one set per shown entry, placed by the entry's slot in the list. */

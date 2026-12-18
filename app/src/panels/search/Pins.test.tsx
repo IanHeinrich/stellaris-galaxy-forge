@@ -5,6 +5,7 @@ vi.mock("../../api/ipc");
 vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import { t } from "../../lib/i18n";
 import { toCss } from "../../lib/visual/color";
 import { WATCH_COLOURS } from "../../lib/watchlist";
 import { useWatchlistStore } from "../../store/watchlistStore";
@@ -33,7 +34,7 @@ describe("the empty palette's pinned group", () => {
   it("heads the group once and lists each pinned search with its colour and count", () => {
     const html = rows(-1);
 
-    expect(html.split(PINNED_GROUP)).toHaveLength(2);
+    expect(html.split(t(PINNED_GROUP))).toHaveLength(2);
     expect(html).toContain('<span class="palette-name">salvager</span>');
     expect(html).toContain('<span class="palette-name">gaia</span>');
     expect(html).toContain(`background:${toCss(WATCH_COLOURS[0])}`);

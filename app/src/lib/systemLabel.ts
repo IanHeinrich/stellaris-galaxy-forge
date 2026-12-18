@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** An identifier the game would show only through localisation, such as `HUMAN2_SYS` or `NGC`. */
 function looksLikeKey(word: string): boolean {
   return /^[A-Z][A-Za-z0-9_]*$/.test(word) && (word.includes("_") || !/[a-z]/.test(word));
@@ -5,7 +7,7 @@ function looksLikeKey(word: string): boolean {
 
 /** What a sentence or a list calls a system whose name is empty: `Unnamed system #591`. */
 export function unnamedSystem(id: number): string {
-  return `Unnamed system #${id}`;
+  return t("edits.system_label.unnamed", { id: String(id) });
 }
 
 /** Whether a name shows nothing: empty, or an empty quoted string. */

@@ -2,6 +2,7 @@ import { clanMenuItem, nextFreeClan } from "../lib/marauder";
 import { useWormholePairAction } from "../store/bypassSelectors";
 import { useEditorStore } from "../store/editorStore";
 import { useGalaxyStore } from "../store/galaxyStore";
+import { useT } from "../store/languageStore";
 import { useArrange } from "./useSelectionActions";
 import "./panels.css";
 
@@ -27,6 +28,7 @@ export function CountedButton({
   refusal?: string | null;
   className?: string;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -39,7 +41,7 @@ export function CountedButton({
         void run();
       }}
     >
-      {label} ({count})
+      {t("fields.bulk.counted", { label, count: String(count) })}
     </button>
   );
 }
@@ -113,6 +115,7 @@ export function WormholePairButton({
 }: BulkHost & { a: number; b: number; className?: string }) {
   const linkWormholePair = useEditorStore((s) => s.linkWormholePair);
   const unlinkWormholePair = useEditorStore((s) => s.unlinkWormholePair);
+  const t = useT();
   const action = useWormholePairAction(a, b);
   if (action === null) return null;
   const run = action === "link" ? linkWormholePair : unlinkWormholePair;
@@ -126,7 +129,7 @@ export function WormholePairButton({
         void run(a, b);
       }}
     >
-      {action === "link" ? "Link as wormhole pair" : "Unlink wormhole pair"}
+      {t(action === "link" ? "fields.bulk.link_wormhole_pair" : "fields.bulk.unlink_wormhole_pair")}
     </button>
   );
 }
@@ -139,6 +142,7 @@ export function SwapSystemsButton({
   dismiss,
   itemRole,
 }: BulkHost & { a: number; b: number; className?: string }) {
+  const t = useT();
   const swapSystems = useEditorStore((s) => s.swapSystems);
   return (
     <button
@@ -150,7 +154,7 @@ export function SwapSystemsButton({
         void swapSystems(a, b);
       }}
     >
-      Swap systems
+      {t("fields.bulk.swap_systems")}
     </button>
   );
 }

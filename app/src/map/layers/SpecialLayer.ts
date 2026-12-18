@@ -4,6 +4,7 @@ import type { MegastructureSummary } from "../../generated/MegastructureSummary"
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
 import type { SystemNode } from "../../generated/SystemNode";
+import { onTextChange } from "../../lib/i18n";
 import { kindLabel } from "../../lib/special";
 import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
@@ -62,6 +63,7 @@ export class SpecialLayer implements MapLayer {
   private ringScale = 1;
   private tier: LabelTier = "none";
   private readonly unsubscribeTextures: () => void;
+  private readonly unsubscribeText = onTextChange(() => this.replaceAll());
 
   constructor(private readonly drawn: DrawnPositions) {
     this.container.eventMode = "passive";
@@ -133,6 +135,7 @@ export class SpecialLayer implements MapLayer {
 
   destroy(): void {
     this.unsubscribeTextures();
+    this.unsubscribeText();
     this.container.destroy({ children: true });
   }
 

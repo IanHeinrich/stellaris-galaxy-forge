@@ -4,7 +4,7 @@ import type { MegastructureSummary } from "../../generated/MegastructureSummary"
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Names } from "../names";
-import { type Icon, PRE_FTL_ICON } from "./icons";
+import { type Icon, preFtlIcon } from "./icons";
 import {
   anomalyIcon,
   anomalyName,
@@ -52,10 +52,13 @@ export function nameIconSlots(s: NameIconSubject, names: Names): NameIconSlot[] 
     slots.push({ kind: "megastructures", icon: megastructures, count: structures.length });
   }
   for (const icon of s.bypasses) slots.push({ kind: "bypass", icon, count: 1 });
-  const sites = siteIcon(s.sites.map((site) => site.kind));
+  const sites = siteIcon(
+    s.sites.map((site) => site.kind),
+    names,
+  );
   if (sites) slots.push({ kind: "sites", icon: sites, count: s.sites.length });
   if (s.anomaly !== null) slots.push({ kind: "anomaly", icon: anomalyIcon(s.anomaly), count: 1 });
-  if (preFtlWorlds(s).length > 0) slots.push({ kind: "preFtl", icon: PRE_FTL_ICON, count: 1 });
+  if (preFtlWorlds(s).length > 0) slots.push({ kind: "preFtl", icon: preFtlIcon(), count: 1 });
   return slots;
 }
 

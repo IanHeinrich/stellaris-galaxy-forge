@@ -8,6 +8,7 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { Nebula } from "../../generated/Nebula";
+import { t } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { useEditorStore } from "../../store/editorStore";
 import { OPEN_RESULT } from "../../store/fixture";
@@ -78,7 +79,7 @@ describe("a save nebula's turbulence", () => {
 
   const toggle = () => {
     drawnBy(() => renderToStaticMarkup(<NebulaView index={0} />));
-    return drawnField(ToggleField, TURBULENT);
+    return drawnField(ToggleField, t(TURBULENT));
   };
 
   it("is a checkbox that makes a calm nebula turbulent and a turbulent one calm", async () => {

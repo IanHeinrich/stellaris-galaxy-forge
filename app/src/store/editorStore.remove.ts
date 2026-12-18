@@ -8,6 +8,7 @@ import { addedAmong } from "../lib/addSystem";
 import { documentCapabilities } from "../lib/capabilities";
 import { deleteQuestion, deleteSystemOp } from "../lib/details/systemRemoval";
 import { PairSet } from "../lib/geometry/pairs";
+import { msg, t } from "../lib/i18n";
 import { counted } from "../lib/text";
 import { refuseOr, systems, withTrackedSystems, type RunEdit } from "./editorEdits";
 import type { Deletable, EditorState } from "./editorStore";
@@ -128,13 +129,27 @@ function question(
   if (one) {
     const name = useGalaxyStore.getState().systemName(ids[0]);
     if (said !== null) return [said, { title: name, kind: "warning" }];
-    const what = lanes === 0 ? name : `${name} and its ${counted(lanes, "lane")}`;
-    return [`Delete ${what}?`, { title: name, kind: "warning" }];
+    const text =
+      lanes === 0
+        ? t("status.remove.one", { name })
+        : t("status.remove.one_with_lanes", { name, lanes: msg("counts.lane", { n: lanes }) });
+    return [text, { title: name, kind: "warning" }];
   }
-  const what = counted(ids.length, save ? "added system" : "system");
+  const what = msg(save ? "counts.added_system" : "counts.system", { n: ids.length });
   const text =
-    lanes === 0 ? `Delete ${what}?` : `Delete ${what} and their ${counted(lanes, "lane")}?`;
-  return [text, { title: save ? "Delete added systems" : "Delete systems", kind: "warning" }];
+    lanes === 0
+      ? t("status.remove.many", { systems: what })
+      : t("status.remove.many_with_lanes", {
+          systems: what,
+          lanes: msg("counts.lane", { n: lanes }),
+        });
+  return [
+    text,
+    {
+      title: t(save ? "status.remove.title_added" : "status.remove.title_systems"),
+      kind: "warning",
+    },
+  ];
 }
 
 export function removeAll(ids: readonly number[], description: string): Op {

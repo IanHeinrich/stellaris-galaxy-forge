@@ -3,7 +3,7 @@ import type { MegastructureSummary } from "../../generated/MegastructureSummary"
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
 import { megastructureName, shownMegastructures } from "../details/labels";
-import { displayNameIn } from "../names";
+import { displayNameIn, type Names } from "../names";
 import { KIND_ORDER, kindColor, kindIcon, kindLabel, kindNotable } from "../special";
 import { titleCase } from "../text";
 import type { LabelTier } from "./labels";
@@ -102,6 +102,16 @@ export function humaniseInitializer(initializer: string): string {
   return titleCase((core === "" ? initializer : core).split("_"));
 }
 
+/** The key the game names an initializer by where the empire creator offers it as a start. */
+export function initializerNameKey(initializer: string): string {
+  return `${initializer}_NAME`;
+}
+
+/** What an initializer is called: the game's name, else its key made readable. */
+export function initializerName(initializer: string, names: Names): string {
+  return names.get(initializerNameKey(initializer)) || humaniseInitializer(initializer);
+}
+
 /**
  * The vanilla stand-in for an initializer the loaded game data does not define, which is every
  * one of them when no game data is loaded.
@@ -116,8 +126,8 @@ function classifierLabel(special: SpecialSystem | undefined, systemName: string)
   return label !== "" && label !== systemName ? label : null;
 }
 
-function initializerLabel(special: SpecialSystem | undefined): string | null {
-  return special && special.initializer !== "" ? humaniseInitializer(special.initializer) : null;
+function initializerLabel(special: SpecialSystem | undefined, names: Names): string | null {
+  return special && special.initializer !== "" ? initializerName(special.initializer, names) : null;
 }
 
 /** Vanilla enclaves whose country takes a random generated name, so the badge names the enclave. */
@@ -145,14 +155,17 @@ export function badgeLabel(
       const key = vanilla(special, LEVIATHANS)?.name;
       const name = key === undefined ? undefined : displayNameIn(names, key);
       return (
-        classifierLabel(special, systemName) ?? name ?? initializerLabel(special) ?? kindLabel(kind)
+        classifierLabel(special, systemName) ??
+        name ??
+        initializerLabel(special, names) ??
+        kindLabel(kind)
       );
     }
     case "landmark": {
       const megastructure = shownMegastructures(megastructures)[0];
       return (
         (megastructure && megastructureName(megastructure.kind, names)) ??
-        initializerLabel(special) ??
+        initializerLabel(special, names) ??
         classifierLabel(special, systemName) ??
         kindLabel(kind)
       );
@@ -161,7 +174,7 @@ export function badgeLabel(
       const hidden =
         special?.label_is_generated_name === true && hidesGeneratedName(special.initializer);
       const label = hidden ? null : classifierLabel(special, systemName);
-      return label ?? initializerLabel(special) ?? kindLabel(kind);
+      return label ?? initializerLabel(special, names) ?? kindLabel(kind);
     }
     case "holy_world":
     case "contingency":

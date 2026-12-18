@@ -5,6 +5,7 @@
 import * as ipc from "../api/ipc";
 import type { PlanetPage } from "../generated/PlanetPage";
 import { bodyName } from "../lib/details/labels";
+import { t } from "../lib/i18n";
 import {
   deleteOp,
   deleteQuestion,
@@ -21,10 +22,7 @@ async function moonPages(page: PlanetPage, name: string): Promise<PlanetPage[]> 
   return read.map((result, i) => {
     if (result.status === "fulfilled") return result.value;
     const moon = bodyName(page.moons[i], useGameDataStore.getState().names);
-    throw new Unreadable(
-      `Couldn't read ${moon}, a moon of ${name}, so nothing was deleted`,
-      result.reason,
-    );
+    throw new Unreadable(t("status.deletion.unreadable_moon", { moon, name }), result.reason);
   });
 }
 
@@ -32,7 +30,7 @@ async function moonPages(page: PlanetPage, name: string): Promise<PlanetPage[]> 
 export function deletePlanet(planet: number, name: string, moon: boolean): Promise<boolean> {
   return confirmDeletion({
     title: name,
-    unreadable: `Couldn't read ${name}, so nothing was deleted`,
+    unreadable: t("status.deletion.unreadable", { name }),
     async read() {
       const page = await ipc.getPlanetPage(planet);
       return { page, moons: await moonPages(page, name) };
@@ -55,7 +53,7 @@ export function deletePlanet(planet: number, name: string, moon: boolean): Promi
 export function removeColony(planet: number, name: string): Promise<boolean> {
   return confirmDeletion({
     title: name,
-    unreadable: `Couldn't read ${name}, so nothing was removed`,
+    unreadable: t("status.deletion.unreadable_colony", { name }),
     read: () => ipc.getPlanetPage(planet),
     question: (page) => (page.colony === null ? null : removeColonyQuestion(page, name)),
     apply: () => useEditorStore.getState().applyOp(removeColonyOp(planet)),

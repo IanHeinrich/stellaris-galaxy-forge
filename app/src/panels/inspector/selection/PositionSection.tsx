@@ -4,6 +4,7 @@ import { ARRANGE_IN_SHAPE, ROTATE_NOTE } from "../../../lib/selectionCopy";
 import { typedNumber } from "../../../lib/text";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
+import { useT } from "../../../store/languageStore";
 import { ArrangeButton, SwapSystemsButton } from "../../BulkActions";
 import { useArrange } from "../../useSelectionActions";
 import { BulkHeight } from "../../BulkHeight";
@@ -14,13 +15,14 @@ import { Section } from "../parts";
 export function PositionSection() {
   const selection = useEditorStore((s) => s.selection);
   const heights = useCanEdit("system_heights");
+  const t = useT();
   return (
-    <Section id="selection.position" title="Position">
+    <Section id="selection.position" title={t("selection.position.title")}>
       <RotateBlock />
       {heights && <BulkHeight ids={selection} />}
       <ShapeBlock ids={selection} />
       {selection.length === 2 && (
-        <EditBlock title="Swap">
+        <EditBlock title={t("selection.position.swap")}>
           <SwapSystemsButton className="edit-wide" a={selection[0]} b={selection[1]} />
         </EditBlock>
       )}
@@ -36,11 +38,12 @@ function RotateBlock() {
   const setRotateNebulae = useEditorStore((s) => s.setRotateNebulae);
   const rotateSelection = useEditorStore((s) => s.rotateSelection);
   const [degrees, setDegrees] = useState(45);
+  const t = useT();
 
   const turn = (by: number) => void rotateSelection(by);
   return (
-    <EditBlock title="Rotate">
-      <EditRow label="Degrees">
+    <EditBlock title={t("selection.position.rotate")}>
+      <EditRow label={t("selection.position.degrees")}>
         <span
           className="rotate-angle"
           onKeyDown={(e) => {
@@ -52,55 +55,60 @@ function RotateBlock() {
         >
           <TextField
             kind="number"
-            label="Degrees"
-            title="Clockwise; negative turns the other way. Press Enter to rotate."
+            label={t("selection.position.degrees")}
+            title={t("selection.position.degrees_hint")}
             value={degrees}
             onCommit={setDegrees}
           />
           <button type="button" onClick={() => turn(degrees)}>
-            Rotate
+            {t("selection.position.rotate_button")}
           </button>
         </span>
       </EditRow>
-      <div className="rotate-turns edit-wide" role="group" aria-label="Quick turns">
+      <div
+        className="rotate-turns edit-wide"
+        role="group"
+        aria-label={t("selection.position.quick_turns")}
+      >
         {ROTATE_TURNS.map(({ label, degrees: by }) => (
           <button type="button" key={label} onClick={() => turn(by)}>
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
       <ToggleField
-        label="Nebulae too"
-        title="Also turn the nebulae centred inside the selection"
+        label={t("selection.position.nebulae_too")}
+        title={t("selection.position.nebulae_hint")}
         checked={rotateNebulae}
         onChange={setRotateNebulae}
       />
       {rotatePivot !== null && (
-        <EditRow label="Pivot">
+        <EditRow label={t("selection.position.pivot")}>
           <span className="rotate-pivot">
-            moved ·
+            {t("selection.position.pivot_moved")}
             <button
               type="button"
               className="link"
-              title="Turn about the middle of the selection again"
+              title={t("selection.position.centre_hint")}
               onClick={() => setRotatePivot(null)}
             >
-              Centre
+              {t("selection.position.centre")}
             </button>
           </span>
         </EditRow>
       )}
-      <EditNote>{ROTATE_NOTE}</EditNote>
+      <EditNote>{t(ROTATE_NOTE)}</EditNote>
     </EditBlock>
   );
 }
 
 /** Opens the Shape tool to lay the selection onto a shape, where the bar mode offers it. */
 function ShapeBlock({ ids }: { ids: readonly number[] }) {
+  const t = useT();
   if (useArrange(ids) === null) return null;
   return (
-    <EditBlock title="Shape">
-      <ArrangeButton className="edit-wide" ids={ids} label={ARRANGE_IN_SHAPE} />
+    <EditBlock title={t("selection.position.shape")}>
+      <ArrangeButton className="edit-wide" ids={ids} label={t(ARRANGE_IN_SHAPE)} />
     </EditBlock>
   );
 }

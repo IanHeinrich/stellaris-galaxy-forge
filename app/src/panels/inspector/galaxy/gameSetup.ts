@@ -1,31 +1,28 @@
 import type { GalaxyShapeView } from "../../../generated/GalaxyShapeView";
 import type { HeaderField } from "../../../generated/HeaderField";
 import type { Op } from "../../../generated/Op";
-import { needsGameData } from "../../../lib/text";
+import { t, type MessageKey } from "../../../lib/i18n";
 import { setHeaderField } from "./header";
 
 /** Why a cell the grid cannot read as a number is text, shown on hover. */
-export const RAW_CELL_TITLE = "Edit this key in Scenario header below";
+export const RAW_CELL_TITLE: MessageKey = "galaxy.setup.raw_cell_title";
 
 /** What clearing a cell does, shown on hover: the raw list no longer holds the key's remove control. */
-export const CLEAR_KEY_TITLE = "Clear to drop the key";
-export const CLEAR_RANGE_TITLE = "Clear to drop the whole range";
+export const CLEAR_KEY_TITLE: MessageKey = "galaxy.setup.clear_key_title";
+export const CLEAR_RANGE_TITLE: MessageKey = "galaxy.setup.clear_range_title";
 
 /** The header key that names the shapes a static map supports. */
 export const SHAPES_KEY = "supports_shape";
-export const SHAPES_LABEL = "Supported shapes";
-export const SHAPES_TITLE =
-  "The shapes the header names. The new-game screen lists a static map as a galaxy size and then offers no shape, so this changes nothing there. Elliptical is the safe choice, and the Paint a Galaxy mod asks for a vanilla shape.";
-export const NO_SHAPES_HINT = "No shapes ticked. The Paint a Galaxy mod asks for at least one.";
-export const LOAD_SHAPES_HINT = needsGameData("see every shape");
-export const UNKNOWN_SHAPE_SUFFIX = " (not in loaded game data)";
-export const SCRIPTS_LINE_PREFIX = "Also from scripts: ";
-export const SCRIPTS_LINE_TITLE =
-  "What the loaded game data's day-one events add wherever they like. Read from the scripts, not editable here.";
+export const SHAPES_LABEL: MessageKey = "galaxy.shapes.label";
+export const SHAPES_TITLE: MessageKey = "galaxy.shapes.title";
+export const NO_SHAPES_HINT: MessageKey = "galaxy.shapes.none_ticked";
+export const LOAD_SHAPES_HINT: MessageKey = "galaxy.shapes.load_hint";
+export const UNKNOWN_SHAPE_SUFFIX: MessageKey = "galaxy.shapes.unknown";
+export const SCRIPTS_LINE_TITLE: MessageKey = "galaxy.setup.scripts_line_title";
 
 /** One row of the grid: the label the new-game screen uses, and the header keys it reads. */
 export type SetupRow = {
-  label: string;
+  label: MessageKey;
   /** The key written `{ min = A max = B }`. */
   range?: string;
   /** The key holding the max as a plain number, for a row without a range key. */
@@ -37,15 +34,31 @@ export type SetupRow = {
 };
 
 export const SETUP_ROWS: readonly SetupRow[] = [
-  { label: "AI empires", range: "num_empires", default: "num_empire_default" },
-  { label: "Advanced starts", default: "advanced_empire_default" },
-  { label: "Fallen empires", default: "fallen_empire_default", max: "fallen_empire_max" },
-  { label: "Marauder empires", default: "marauder_empire_default", max: "marauder_empire_max" },
-  { label: "Nomad empires", default: "nomad_empire_default", max: "nomad_empire_max" },
-  { label: "Wormhole pairs", range: "num_wormhole_pairs", default: "num_wormhole_pairs_default" },
-  { label: "Gateways", range: "num_gateways", default: "num_gateways_default" },
+  { label: "galaxy.setup.row_ai_empires", range: "num_empires", default: "num_empire_default" },
+  { label: "galaxy.setup.row_advanced_starts", default: "advanced_empire_default" },
   {
-    label: "Hyperlane density",
+    label: "galaxy.setup.row_fallen_empires",
+    default: "fallen_empire_default",
+    max: "fallen_empire_max",
+  },
+  {
+    label: "galaxy.setup.row_marauder_empires",
+    default: "marauder_empire_default",
+    max: "marauder_empire_max",
+  },
+  {
+    label: "galaxy.setup.row_nomad_empires",
+    default: "nomad_empire_default",
+    max: "nomad_empire_max",
+  },
+  {
+    label: "galaxy.setup.row_wormhole_pairs",
+    range: "num_wormhole_pairs",
+    default: "num_wormhole_pairs_default",
+  },
+  { label: "galaxy.setup.row_gateways", range: "num_gateways", default: "num_gateways_default" },
+  {
+    label: "galaxy.setup.row_hyperlane_density",
     range: "num_hyperlanes",
     default: "num_hyperlanes_default",
     decimals: true,
@@ -129,11 +142,17 @@ function hintsOf(row: SetupRow, view: Pick<SetupView, "range" | "max" | "default
   const hints: string[] = [];
   const bounds = boundsOf(view);
   if (bounds === null) return hints;
-  if (bounds.max < bounds.min) hints.push(`${row.label} · Max is below min`);
+  const label = t(row.label);
+  if (bounds.max < bounds.min) hints.push(t("galaxy.setup.hint_max_below_min", { label }));
   const value = view.default?.kind === "number" ? view.default.value : null;
   if (value !== null && (value < bounds.min || value > bounds.max)) {
     hints.push(
-      `${row.label} · Default ${formatNumber(value)} is outside ${formatNumber(bounds.min)}–${formatNumber(bounds.max)}`,
+      t("galaxy.setup.hint_default_outside", {
+        label,
+        value: formatNumber(value),
+        min: formatNumber(bounds.min),
+        max: formatNumber(bounds.max),
+      }),
     );
   }
   return hints;

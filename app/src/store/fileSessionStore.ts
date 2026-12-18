@@ -24,6 +24,7 @@ import {
   scenarioOpenPrompt,
   type ScenarioOpenPrompt,
 } from "../lib/paint";
+import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
 import {
   followDiskChanges,
@@ -330,7 +331,11 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
       defaultPath,
       filters:
         mode === undefined
-          ? [{ name: "All supported", extensions: ["sav", "txt"] }, SAVE_FILTER, SCENARIO_FILTER]
+          ? [
+              { name: t("status.open.all_supported"), extensions: ["sav", "txt"] },
+              SAVE_FILTER,
+              SCENARIO_FILTER,
+            ]
           : [SAVE_FILTER],
       multiple: false,
       directory: false,
@@ -365,11 +370,11 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
 
   async confirmDiscard() {
     if (!get().dirty) return true;
-    return confirm("Discard unsaved changes?", {
+    return confirm(t("status.discard.question"), {
       title: fileName(get().path) || (get().title ?? ""),
       kind: "warning",
-      okLabel: "Discard",
-      cancelLabel: "Cancel",
+      okLabel: t("status.discard.ok"),
+      cancelLabel: t("status.discard.cancel"),
     });
   },
 

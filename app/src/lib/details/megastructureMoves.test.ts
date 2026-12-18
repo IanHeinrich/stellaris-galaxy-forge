@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { describe, expect, it } from "vitest";
 import {
   megastructureSummary,
@@ -101,7 +102,7 @@ describe("how a megastructure moves", () => {
     });
     expect(megastructureMove(world, nexus)).toEqual({
       place: "fixed",
-      why: MEGASTRUCTURE_FIXED.made,
+      why: t(MEGASTRUCTURE_FIXED.made),
     });
     const bodies = [{ id: 5, x: 100, y: 0, star: false }];
     expect(snapBody({ ...world, at: [-40, 30] }, nexus, bodies)).toBeNull();
@@ -144,22 +145,22 @@ describe("how a megastructure moves", () => {
     const catapultType = megastructureTypeView("quantum_catapult_3", {
       bypass_type: "quantum_catapult",
     });
-    expect(megastructureMove(catapult, catapultType)).toEqual(fixed(MEGASTRUCTURE_FIXED.bypass));
+    expect(megastructureMove(catapult, catapultType)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.bypass)));
     const ring = megastructureSummary({ kind: "ring_world_ruined", at: [45, 0] });
-    expect(megastructureMove(ring, undefined)).toEqual(fixed(MEGASTRUCTURE_FIXED.ringWorld));
+    expect(megastructureMove(ring, undefined)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.ringWorld)));
     const giga = megastructureSummary({ kind: "giga_ring_frame", at: [90, 0] });
     const gigaType = megastructureTypeView("giga_ring_frame", { ring_world: true });
-    expect(megastructureMove(giga, gigaType)).toEqual(fixed(MEGASTRUCTURE_FIXED.ringWorld));
+    expect(megastructureMove(giga, gigaType)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.ringWorld)));
     const citadel = megastructureTypeView("deep_space_citadel_0", {
       placement: { place: "unsupported", why: { kind: "becomes_starbase" } },
     });
     const station = megastructureSummary({ kind: "deep_space_citadel_0", planet: 4 });
-    expect(megastructureMove(station, citadel)).toEqual(fixed(MEGASTRUCTURE_FIXED.starbase));
+    expect(megastructureMove(station, citadel)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.starbase)));
     const ruin = megastructureSummary({ kind: "dyson_sphere_5", at: [0, 0] });
-    expect(megastructureMove(ruin, sphere)).toEqual(fixed(MEGASTRUCTURE_FIXED.centre));
+    expect(megastructureMove(ruin, sphere)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.centre)));
     const shipyardType = megastructureTypeView("giga_equatorial_shipyard_3", { host_planet: true });
     const shipyard = megastructureSummary({ kind: "giga_equatorial_shipyard_3", planet: 6 });
-    expect(megastructureMove(shipyard, shipyardType)).toEqual(fixed(MEGASTRUCTURE_FIXED.whole));
+    expect(megastructureMove(shipyard, shipyardType)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.whole)));
   });
 });
 
@@ -176,7 +177,7 @@ describe("which bodies take a dragged megastructure", () => {
 
   it("refuses a planet for a type built only around a star", () => {
     expect(targetRefusal(starOnly, "Dyson Sphere", body(7))).toBe(
-      MEGASTRUCTURE_REFUSALS.starOnly("Dyson Sphere"),
+      t(MEGASTRUCTURE_REFUSALS.starOnly, { name: "Dyson Sphere" }),
     );
     expect(targetRefusal(starOnly, "Dyson Sphere", body(1, true))).toBeNull();
   });
@@ -184,7 +185,7 @@ describe("which bodies take a dragged megastructure", () => {
   it("refuses a star for a type the game never builds on one, as an Arc Furnace is", () => {
     const furnace = { ...tied, planetOnly: true } as const;
     expect(targetRefusal(furnace, "Arc Furnace", body(1, true))).toBe(
-      MEGASTRUCTURE_REFUSALS.planetOnly("Arc Furnace"),
+      t(MEGASTRUCTURE_REFUSALS.planetOnly, { name: "Arc Furnace" }),
     );
     expect(targetRefusal(furnace, "Arc Furnace", body(7))).toBeNull();
   });

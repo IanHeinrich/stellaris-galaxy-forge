@@ -1,5 +1,5 @@
 {
-  "about": "Cases both message formatters run: the app's (format.ts) and Rust's English one, which runs the cases whose locale is en. Each formats the message `key` names in `messages` with `args` in `locale`.",
+  "about": "Cases both message formatters run: the app's (format.ts) and Rust's English one, which runs the cases whose locale is en. Each formats the message `key` names in `messages` with `args` in `locale`. Only the app's formatter runs `ordinalCases`: Rust's has no ordinal messages, so a message the core sends can't be one.",
   "messages": {
     "case.plain": "Open recent",
     "case.renamed": "Renamed {old} to {new}",
@@ -23,7 +23,16 @@
       "few": "{n} pliki",
       "many": "{n} plików",
       "other": "{n} pliku"
-    }
+    },
+    "case.en_place": {
+      "type": "ordinal",
+      "one": "the {n}st of {bounds} moons",
+      "two": "the {n}nd of {bounds} moons",
+      "few": "the {n}rd of {bounds} moons",
+      "other": "the {n}th of {bounds} moons"
+    },
+    "case.ru_place": { "type": "ordinal", "other": "{n}-я из {bounds} лун" },
+    "case.it_place": { "type": "ordinal", "many": "l'{n}ª luna", "other": "la {n}ª luna" }
   },
   "cases": [
     { "locale": "en", "key": "case.plain", "expected": "Open recent" },
@@ -97,5 +106,63 @@
     { "locale": "pl", "key": "case.pl_files", "args": { "n": 1 }, "expected": "1 plik" },
     { "locale": "pl", "key": "case.pl_files", "args": { "n": 22 }, "expected": "22 pliki" },
     { "locale": "pl", "key": "case.pl_files", "args": { "n": 25 }, "expected": "25 plików" }
+  ],
+  "ordinalCases": [
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 1, "bounds": "2 to 30" },
+      "expected": "the 1st of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 2, "bounds": "2 to 30" },
+      "expected": "the 2nd of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 3, "bounds": "2 to 30" },
+      "expected": "the 3rd of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 4, "bounds": "2 to 30" },
+      "expected": "the 4th of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 11, "bounds": "2 to 30" },
+      "expected": "the 11th of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 12, "bounds": "2 to 30" },
+      "expected": "the 12th of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 13, "bounds": "2 to 30" },
+      "expected": "the 13th of 2 to 30 moons"
+    },
+    {
+      "locale": "en",
+      "key": "case.en_place",
+      "args": { "n": 22, "bounds": "2 to 30" },
+      "expected": "the 22nd of 2 to 30 moons"
+    },
+    {
+      "locale": "ru",
+      "key": "case.ru_place",
+      "args": { "n": 3, "bounds": "2 to 30" },
+      "expected": "3-я из 2 to 30 лун"
+    },
+    { "locale": "it", "key": "case.it_place", "args": { "n": 2 }, "expected": "la 2ª luna" },
+    { "locale": "it", "key": "case.it_place", "args": { "n": 8 }, "expected": "l'8ª luna" }
   ]
 }

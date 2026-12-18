@@ -6,7 +6,7 @@ import type { MapColor } from "../generated/MapColor";
 import type { Swatch } from "../panels/EditField";
 import type { TileGroup, TileItem } from "../panels/TilePicker";
 import { flagKey } from "./flagKey";
-import { needsGameData } from "./text";
+import { t, type MessageKey } from "./i18n";
 
 /** Which of a palette colour's looks a swatch shows: on the map, or in the flag. */
 export type PaletteUse = "map" | "flag";
@@ -18,21 +18,21 @@ export function paletteSwatch(
   use: PaletteUse,
 ): Swatch {
   const color = palette.get(name);
-  if (color === undefined) return { key: name, label: `unknown: ${name}` };
+  if (color === undefined) return { key: name, label: t("edits.flags.unknown_color", { name }) };
   return { key: name, label: name, color: color[use] };
 }
 
 /** Why the flag is read-only until the install's emblems and backgrounds are read. */
-export const FLAG_NEEDS_GAME_DATA = needsGameData("change the flag");
+export const FLAG_NEEDS_GAME_DATA: MessageKey = "edits.flags.needs_game_data";
 
 /** Which palette the swatches come from, and what choosing from a mod's asks of the save. */
 export function paletteLines(
   palette: ReadonlyMap<string, MapColor>,
   source: string | null,
 ): string[] {
-  if (palette.size === 0) return [needsGameData("pick from the game's palette")];
-  if (source === null) return ["Palette: Stellaris"];
-  return [`Palette: ${source}`, "The save needs this mod to show these colours."];
+  if (palette.size === 0) return [t("edits.flags.palette_needs_game_data")];
+  if (source === null) return [t("edits.flags.palette_stellaris")];
+  return [t("edits.flags.palette_mod", { source }), t("edits.flags.palette_needs_mod")];
 }
 
 /** The flag an empire has, as the op takes it; null when the save gives no complete flag. */
@@ -86,8 +86,12 @@ export function emblemGroups(parts: FlagParts): TileGroup[] {
     return {
       key: category.name,
       label: name,
-      section: modded ? "From mods" : undefined,
-      note: modded ? (mods.length === 1 ? mods[0] : `${mods.length} mods`) : undefined,
+      section: modded ? t("edits.flags.from_mods") : undefined,
+      note: modded
+        ? mods.length === 1
+          ? mods[0]
+          : t("edits.flags.mod_count", { n: mods.length })
+        : undefined,
       items: category.files.map((f) => emblemItem(category.name, f.file)),
     };
   });

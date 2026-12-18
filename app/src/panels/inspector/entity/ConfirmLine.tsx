@@ -1,3 +1,5 @@
+import { useT } from "../../../store/languageStore";
+
 /** What the game will take away for an edit waiting on the user, and the buttons that make it or drop it. */
 export function ConfirmLine({
   className,
@@ -15,6 +17,7 @@ export function ConfirmLine({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
     <div className={className} role="alert">
       {warnings.map((warning) => (
@@ -31,7 +34,7 @@ export function ConfirmLine({
           {confirmLabel}
         </button>
         <button type="button" className="dp-amount" onClick={onCancel}>
-          Cancel
+          {t("entity.common.cancel")}
         </button>
       </span>
     </div>

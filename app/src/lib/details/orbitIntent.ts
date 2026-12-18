@@ -16,6 +16,7 @@ import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemRadii } from "../../generated/SystemRadii";
 import type { WormholeSummary } from "../../generated/WormholeSummary";
 import type { EntityRef } from "../../store/inspectorStore";
+import { t, type MessageKey } from "../i18n";
 import {
   polar,
   polarAbout,
@@ -149,61 +150,60 @@ export interface GeometryAdapter {
 
 /** Why a body may not do what is asked of it, as the status bar and the pages say it. */
 export const GEOMETRY_REASONS = {
-  star: "The star at the system's centre stays where it is",
-  orbitsCentre: "It already orbits the star at the system's centre",
-  starMoon: "A star can't become a moon",
-  hasMoons: "A planet with moons can't become a moon",
-  moonHost: "A moon can't have moons of its own",
-  asteroidHost: "An asteroid can't have moons",
-  aboutPlanet: "A body orbiting a planet can't have moons",
-  ringworld: "A ring world segment stays where it is",
-  noOrbit: "Its planet is missing, so it has no orbit to move along",
-  itself: "A body can't orbit itself",
-  elsewhere: "That body is not in this system",
-  notANumber: "That isn't a number",
-  range: "A save's orbit takes one value, not a range",
-  asteroidPast: "One of the belt's asteroids would end up at or past the centre",
-  lockedWormhole: "Only a natural wormhole can be moved",
-  wormholeElsewhere: "That wormhole is not in this system",
-  wormholeAtCentre: "A wormhole can't stand at the system's centre",
-  megastructureElsewhere: "That megastructure is not in this system",
-  ambientObjectElsewhere: "That ambient object is not in this system",
-} as const;
+  star: "details.geometry_reason.star",
+  orbitsCentre: "details.geometry_reason.orbits_centre",
+  starMoon: "details.geometry_reason.star_moon",
+  hasMoons: "details.geometry_reason.has_moons",
+  moonHost: "details.geometry_reason.moon_host",
+  asteroidHost: "details.geometry_reason.asteroid_host",
+  aboutPlanet: "details.geometry_reason.about_planet",
+  ringworld: "details.geometry_reason.ringworld",
+  noOrbit: "details.geometry_reason.no_orbit",
+  itself: "details.geometry_reason.itself",
+  elsewhere: "details.geometry_reason.elsewhere",
+  notANumber: "details.geometry_reason.not_a_number",
+  range: "details.geometry_reason.range",
+  asteroidPast: "details.geometry_reason.asteroid_past",
+  lockedWormhole: "details.geometry_reason.locked_wormhole",
+  wormholeElsewhere: "details.geometry_reason.wormhole_elsewhere",
+  wormholeAtCentre: "details.geometry_reason.wormhole_at_centre",
+  megastructureElsewhere: "details.geometry_reason.megastructure_elsewhere",
+  ambientObjectElsewhere: "details.geometry_reason.ambient_object_elsewhere",
+} as const satisfies Record<string, MessageKey>;
 
 /** The inner radius may not go below `least`. */
 export function innerTooSmall(least: number): string {
-  return `The inner radius can't go below ${rounded(least)}`;
+  return t("details.geometry_reason.inner_too_small", { least: String(rounded(least)) });
 }
 
 /** What the status bar says while something is dragged. */
 export const DRAG_HINTS = {
-  free: "drag to move · Ctrl holds the orbit or the angle · Shift snaps to 15° · Esc cancels",
-  along: "along its orbit · Shift snaps to 15° · Esc cancels",
-  across: "across orbits · Esc cancels",
-  toPlanet: "release to make it a planet",
-  belt: "belt radius · Esc cancels",
-  innerRadius: "inner radius · Esc cancels",
-  wormhole: "drag to move · Shift snaps to 15° · Esc cancels",
+  free: "details.drag_hint.free",
+  along: "details.drag_hint.along",
+  across: "details.drag_hint.across",
+  toPlanet: "details.drag_hint.to_planet",
+  belt: "details.drag_hint.belt",
+  innerRadius: "details.drag_hint.inner_radius",
+  wormhole: "details.drag_hint.wormhole",
   /** Added to the readout of a body that can move. */
-  movable: "drag to move · Shift+arrows nudge",
+  movable: "details.drag_hint.movable",
   /** Under the name of a wormhole that can move. */
-  movableWormhole: "drag to move",
+  movableWormhole: "details.drag_hint.movable_wormhole",
   /** A megastructure standing at a point of its own. */
-  megastructure: "drag to move · Shift snaps to 15° · Esc cancels",
+  megastructure: "details.drag_hint.megastructure",
   /** A megastructure tied to a body, before it is over one that takes it. */
-  toBody: "drop it on a highlighted planet or star · Esc cancels",
+  toBody: "details.drag_hint.to_body",
   /** A megastructure tied to a body that stands at a point of its own. */
-  floating:
-    "drag to move · Ctrl holds the distance or the angle · Shift snaps to 15° · drop it on a highlighted planet or star to move it there · Esc cancels",
+  floating: "details.drag_hint.floating",
   /** An ambient object, which stands at a point of its own. */
-  ambientObject: "drag to move · Shift snaps to 15° · Esc cancels",
+  ambientObject: "details.drag_hint.ambient_object",
   /** Under the name of a megastructure at a point of its own. */
-  movableMegastructure: "drag to move",
+  movableMegastructure: "details.drag_hint.movable_megastructure",
   /** Under the name of a megastructure tied to a body. */
-  movableToBody: "drag onto another planet or star to move",
+  movableToBody: "details.drag_hint.movable_to_body",
   /** Under the name of a megastructure tied to a body that stands at a point of its own. */
-  movableFloating: "drag to move, or onto another planet or star",
-} as const;
+  movableFloating: "details.drag_hint.movable_floating",
+} as const satisfies Record<string, MessageKey>;
 
 /** Whether a `natural_wormholes` entry is a natural wormhole, the only kind that may be moved. */
 export function isNaturalWormhole(wormhole: WormholeSummary): boolean {
@@ -283,29 +283,32 @@ export function ambientObjectFieldIntent(
 
 /** What the status bar says while a megastructure is held over `body`, which takes it. */
 export function toStructureHint(body: string): string {
-  return `release to move it to ${body}`;
+  return t("details.drag_hint.to_structure", { body });
 }
 
 /** What the status bar says while a body is held over `host`, which it would orbit. */
 export function toMoonHint(host: string): string {
-  return `release to make it a moon of ${host}`;
+  return t("details.drag_hint.to_moon", { host });
 }
 
 /** What the status bar says while a body is held over `star`, which it would orbit as a planet. */
 export function toStarHint(star: string): string {
-  return `release to make it orbit ${star}`;
+  return t("details.drag_hint.to_star", { star });
 }
 
-/** What a lock keeps a body on: `parent`'s name, or the star for the centre (null) or a body with none. */
+/** The name of what a lock keeps a body on; null where that is the star, or a body with no name. */
 export function lockedToName(
   parent: number | null,
   nameOf: (id: number) => string | undefined,
-): string {
-  return (parent === null ? undefined : nameOf(parent)) || "the star";
+): string | null {
+  return (parent === null ? undefined : nameOf(parent)) || null;
 }
 
-export function lockedHint(parent: string): string {
-  return `locked to ${parent}`;
+/** What the status bar says of a body locked to `parent`, as `lockedToName` names it. */
+export function lockedHint(parent: string | null): string {
+  return parent === null
+    ? t("details.drag_hint.locked_to_star")
+    : t("details.drag_hint.locked_to", { parent });
 }
 
 /** The belt kind a new belt gets: the system's first belt's, else rocky. */

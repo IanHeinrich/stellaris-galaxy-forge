@@ -9,6 +9,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import type { EffectModifier } from "../../../generated/EffectModifier";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { NO_SYSTEM_MODIFIERS, ORIGIN_MARK_TEXT } from "../../../lib/details/placedRows";
+import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { modifierView } from "../../../store/fixtures/planet";
@@ -53,7 +54,7 @@ describe("a scenario system's Modifiers section", () => {
     await land(details({ spawn: systemSpawn() }));
     let html = overview();
     expect(sections(html)).toContain("Modifiers · 0");
-    expect(html).toContain(`>${NO_SYSTEM_MODIFIERS}<`);
+    expect(html).toContain(`>${t(NO_SYSTEM_MODIFIERS)}<`);
     expect(html).toContain(ADD);
 
     systemModifiersTo(false);
@@ -88,16 +89,16 @@ describe("a scenario system's Modifiers section", () => {
     );
     const html = overview();
     expect(sections(html)).toContain("Modifiers · 2");
-    expect(html).not.toContain(`>${NO_SYSTEM_MODIFIERS}<`);
+    expect(html).not.toContain(`>${t(NO_SYSTEM_MODIFIERS)}<`);
 
     const own = rowOf(html, "Veil of Scorn");
     expect(own).toContain('aria-label="Remove Veil of Scorn"');
     expect(own).toContain("permanent");
-    expect(own).not.toContain(ORIGIN_MARK_TEXT.file);
+    expect(own).not.toContain(t(ORIGIN_MARK_TEXT.file));
 
     const timed = rowOf(html, "Vluur Storm");
     expect(timed).not.toContain("Remove Vluur Storm");
-    expect(timed).toContain(ORIGIN_MARK_TEXT.file);
+    expect(timed).toContain(t(ORIGIN_MARK_TEXT.file));
     expect(timed).toContain("lasts 30 days");
   });
 });

@@ -15,7 +15,9 @@ import {
   type PickerTarget,
   type PickTarget,
 } from "../../../lib/details/picker";
+import { wordingText, type MessageKey } from "../../../lib/i18n";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import type { PickerState } from "../../../store/pickerSlice";
 import { listStep } from "../../gridKeys";
 import { ENTER, ESCAPE } from "../../keys";
@@ -149,13 +151,14 @@ function ChipDropDown<C extends string>({
   chip: C;
   onPick: (chip: C) => void;
 }) {
+  const t = useT();
   const chosen = choices.find((each) => each.chip === chip);
-  const choice = (each: ChipItem<C>) => ({ key: each.chip, label: each.label });
+  const choice = (each: ChipItem<C>) => ({ key: each.chip, label: wordingText(each) });
   return (
     <span className={chosen === undefined ? "dp-chip-menu" : "dp-chip-menu on"}>
-      {menu.label}:
+      {t("inspector.picker.chip_menu", { label: t(menu.label) })}
       <IconPicker
-        label={menu.label}
+        label={t(menu.label)}
         current={choice(chosen ?? menu.any)}
         items={[menu.any, ...choices].map(choice)}
         triggerClassName="dp-chip"
@@ -226,6 +229,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   notice?: ReactNode;
 }) {
   const { store: usePicker, item, variants = false } = kind;
+  const t = useT();
   const { name, searchName, placeholder, chipsName, reading, noneMatch } = kind.words;
   const onAdd = (row: R, button: number) => kind.onAdd(row, button, extra);
   const query = usePicker((s) => s.query);
@@ -297,7 +301,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
       ref={root}
       style={{ height }}
       role="group"
-      aria-label={name}
+      aria-label={t(name)}
       onKeyDown={onKey}
       onMouseLeave={() => setHovered(null)}
     >
@@ -305,8 +309,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
         <input
           ref={search}
           type="search"
-          aria-label={searchName}
-          placeholder={placeholder}
+          aria-label={t(searchName)}
+          placeholder={t(placeholder)}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -314,11 +318,11 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
           }}
         />
         <button type="button" className="dp-done" onClick={() => close()}>
-          Done
+          {t("inspector.picker.done")}
         </button>
       </div>
       {chips.length > 0 && (
-        <div className="dp-chips" role="group" aria-label={chipsName}>
+        <div className="dp-chips" role="group" aria-label={t(chipsName)}>
           {chipLine(chips).map((place) =>
             "menu" in place ? (
               <ChipDropDown
@@ -336,7 +340,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
                 aria-pressed={chip === place.chip.chip}
                 onClick={() => pickChip(place.chip.chip)}
               >
-                {place.chip.label}
+                {wordingText(place.chip)}
               </button>
             ),
           )}
@@ -350,15 +354,18 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
           </div>
         ))}
       <div className="dp-list">
-        {sections === null && <div className="dp-empty muted">{reading}</div>}
+        {sections === null && <div className="dp-empty muted">{t(reading)}</div>}
         {sections !== null && flat.length === 0 && (
-          <div className="dp-empty muted">{noneMatch}</div>
+          <div className="dp-empty muted">{t(noneMatch)}</div>
         )}
         {(sections ?? []).map((section) => (
           <div key={section.title}>
             {section.title !== "" && (
               <div className="dp-group">
-                {section.title} · {section.rows.length}
+                {t("inspector.picker.section_heading", {
+                  title: section.title,
+                  count: String(section.rows.length),
+                })}
               </div>
             )}
             {section.rows.map((row) => {
@@ -395,18 +402,16 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   );
 }
 
+/** What a closed picker's button says: its label, its tooltip, and why it waits for game data. */
+export interface PickerOpenerWords {
+  label: MessageKey;
+  title: MessageKey;
+  needsGameData: MessageKey;
+}
+
 /** A closed picker's button, which needs the game data to open. */
-export function PickerOpener({
-  label,
-  title,
-  needsGameData,
-  onOpen,
-}: {
-  label: string;
-  title: string;
-  needsGameData: string;
-  onOpen: () => void;
-}) {
+export function PickerOpener({ words, onOpen }: { words: PickerOpenerWords; onOpen: () => void }) {
+  const t = useT();
   const ready = useGameDataStore((s) => s.status === "ready");
   return (
     <div className="pl-dep-add">
@@ -414,10 +419,10 @@ export function PickerOpener({
         type="button"
         className="edit-field dp-open"
         disabled={!ready}
-        title={ready ? title : needsGameData}
+        title={t(ready ? words.title : words.needsGameData)}
         onClick={onOpen}
       >
-        {label}
+        {t(words.label)}
       </button>
     </div>
   );

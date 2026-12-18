@@ -4,6 +4,7 @@ import type { PrepareRow } from "../generated/PrepareRow";
 import type { PrepareChoice } from "../generated/PrepareChoice";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
 import { offeredChoices } from "../store/prepareStore";
+import { t } from "./i18n";
 
 import {
   choiceLabel,
@@ -83,7 +84,7 @@ describe("the Prepare copy", () => {
         }
       }
     }
-    for (const preset of Object.values(PRESET_ANSWERS)) expect(preset).not.toMatch(/you get/i);
+    for (const preset of Object.values(PRESET_ANSWERS)) expect(t(preset)).not.toMatch(/you get/i);
   });
 
   it("gives every choice a row offers, on either kind of map, a tag and a line", () => {

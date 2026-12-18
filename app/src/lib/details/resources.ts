@@ -3,12 +3,14 @@ import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { ResourceAmount } from "../../generated/ResourceAmount";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { canonicalResource, resourceRows as rowsInOrder, type ResourceRow } from "../resources";
+import type { Names } from "../names";
+import { t, type MessageKey } from "../i18n";
 import { titleCase } from "../text";
 
-const ABBREVIATIONS: Record<string, string> = {
-  physics_research: "Phy",
-  society_research: "Soc",
-  engineering_research: "Eng",
+const ABBREVIATIONS: Readonly<Record<string, MessageKey>> = {
+  physics_research: "details.resource_abbrev.physics",
+  society_research: "details.resource_abbrev.society",
+  engineering_research: "details.resource_abbrev.engineering",
 };
 
 export type { ResourceRow };
@@ -65,7 +67,7 @@ export function formatAmount(n: number): string {
 /** `E`, `M`, `Eng`, `CG`: the chip shown for a resource when its icon is unavailable. */
 export function resourceAbbrev(resource: string): string {
   const known = ABBREVIATIONS[resource];
-  if (known) return known;
+  if (known) return t(known);
   const words = resource.replace(/^sr_/, "").split("_").filter(Boolean);
   if (words.length === 0) return "?";
   const letters = words.length === 1 ? words[0][0] : words.map((w) => w[0]).join("");
@@ -76,6 +78,11 @@ export function resourceAbbrev(resource: string): string {
 export function resourceLabel(resource: string): string {
   const words = resource.replace(/^sr_/, "").split("_").filter(Boolean);
   return words.length === 0 ? resource : titleCase(words);
+}
+
+/** What a resource is called: the game's name, else its key's words. */
+export function resourceName(resource: string, names: Names): string {
+  return names.get(resource) || resourceLabel(resource);
 }
 
 export function resourceChips(d: SystemDetails): string {

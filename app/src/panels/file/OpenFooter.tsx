@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { footerOpens, type FooterOpen, type OpenLists, type Row } from "../../lib/openRows";
+import { useT } from "../../store/languageStore";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { OPEN_KEYS } from "./openKeys";
@@ -25,6 +26,7 @@ export function OpenFooter({
   onAsScenario: (path: string) => void;
   children?: ReactNode;
 }) {
+  const t = useT();
   const paintMod = usePaintModStore((s) => s.paintMod);
   const footer = footerOpens(row, lists, paintMod);
   const open = (target: FooterOpen | null) => {
@@ -36,27 +38,27 @@ export function OpenFooter({
     <div className="dialog-foot">
       <div className="open-actions">
         <button type="button" onClick={onNewScenario}>
-          New scenario…
+          {t("file.open_footer.new_scenario")}
         </button>
         <button type="button" onClick={onBrowse}>
-          Browse…
+          {t("file.open_footer.browse")}
         </button>
         <span className="spacer" />
         {footer.asScenario && (
           <button
             type="button"
-            title={`Take its galaxy into a new scenario (${OPEN_KEYS.asScenario.label})`}
+            title={t("file.open_footer.as_scenario_title", { key: OPEN_KEYS.asScenario.label })}
             aria-disabled={!idle}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => open(footer.asScenario)}
           >
-            Open as scenario
+            {t("file.open_footer.as_scenario")}
           </button>
         )}
         {footer.forPaint && (
           <button
             type="button"
-            title="Edit it for the Paint a Galaxy mod"
+            title={t("file.open_footer.for_paint_title")}
             aria-disabled={!idle}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -65,18 +67,18 @@ export function OpenFooter({
               }
             }}
           >
-            Open for Paint a Galaxy
+            {t("file.open_footer.for_paint")}
           </button>
         )}
         <button
           type="button"
           className={primary ? "primary" : undefined}
-          title={`Open it as it is (${OPEN_KEYS.open.label} asks first for a save)`}
+          title={t("file.open_footer.open_title", { key: OPEN_KEYS.open.label })}
           aria-disabled={footer.open === null || !idle}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => open(footer.open)}
         >
-          Open
+          {t("file.open_footer.open")}
         </button>
       </div>
       {children}

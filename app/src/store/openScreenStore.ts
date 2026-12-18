@@ -5,6 +5,7 @@ import type { CampaignListing } from "../generated/CampaignListing";
 import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { SaveFile } from "../generated/SaveFile";
 import type { ScenarioListing } from "../generated/ScenarioListing";
+import { t } from "../lib/i18n";
 import { campaignsToRead, type OpenLists, type OpenTab } from "../lib/openRows";
 import { useFileSessionStore, type OpenMode } from "./fileSessionStore";
 import { chosenFolders } from "./gameDataStore";
@@ -121,9 +122,6 @@ export function watchWindowFocus(): () => void {
   return () => void unlisten.then((stop) => stop());
 }
 
-/** What a refused open says when the session named no failure of its own. */
-const ANOTHER_OPENING = "Another document is still opening.";
-
 export const useOpenScreenStore = create<OpenScreenState>((set, get) => ({
   ...INITIAL,
 
@@ -195,7 +193,8 @@ export const useOpenScreenStore = create<OpenScreenState>((set, get) => ({
     }
     if (outcome === "cancelled") return;
     const failed = useFileSessionStore.getState();
-    const message = failed.error ?? ANOTHER_OPENING;
+    // A refused open names no failure of its own.
+    const message = failed.error ?? t("status.open.another_opening");
     const missing = failed.errorKind === "not_found" && !get().missing.includes(path);
     set({
       rowError: { path, message },

@@ -7,6 +7,7 @@ import type { Bounds } from "../../generated/Bounds";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import type { Op } from "../../generated/Op";
 import { BELT_SCATTER, VANILLA_SYSTEM_RADII } from "../../generated/constants";
+import { t } from "../i18n";
 import { systemLabel } from "../systemLabel";
 import { counted } from "../text";
 import {
@@ -260,14 +261,14 @@ export function layoutPreview(intent: GeometryIntent, frame: GeometryFrame): Lay
 }
 
 function moveOp(system: number, body: BodyPlacement, radius: number, angle: number): GeometryOp {
-  if (!body.ring) return { refused: GEOMETRY_REASONS.noOrbit };
+  if (!body.ring) return { refused: t(GEOMETRY_REASONS.noOrbit) };
   if (near(body.ring.radius, radius) && angleGap(body.angle, angle) < SAME) return null;
   return { op: { type: "MoveBody", system, body: body.id, radius, angle: wrapDegrees(angle) } };
 }
 
 /** The words for `refusal`, where there is one. */
 function reasonOf(refusal: BodyRefusal | undefined): string | undefined {
-  return refusal === undefined ? undefined : GEOMETRY_REASONS[refusal];
+  return refusal === undefined ? undefined : t(GEOMETRY_REASONS[refusal]);
 }
 
 /** An intent whose radius and angle are each one value, as a save's ops take them. */
@@ -281,28 +282,28 @@ function reparentOp(
   const { system, radius, angle } = intent;
   const { layout } = frame;
   const body = layout.bodies.find((b) => b.id === intent.body);
-  if (!body) return { refused: GEOMETRY_REASONS.elsewhere };
+  if (!body) return { refused: t(GEOMETRY_REASONS.elsewhere) };
   const parent = asOrbitParent(layout, intent.parent);
   const current = orbitParent(layout, body);
-  if (isCentreStar(body)) return { refused: GEOMETRY_REASONS.star };
-  if (body.star && parent !== current) return { refused: GEOMETRY_REASONS.starMoon };
+  if (isCentreStar(body)) return { refused: t(GEOMETRY_REASONS.star) };
+  if (body.star && parent !== current) return { refused: t(GEOMETRY_REASONS.starMoon) };
   if (isRingSegment(classOfBody(frame, body.id), frame.planetClasses)) {
-    return { refused: GEOMETRY_REASONS.ringworld };
+    return { refused: t(GEOMETRY_REASONS.ringworld) };
   }
   if (!isOrphan(body) && parent === current) return moveOp(system, body, radius, angle);
   const editing = layoutEditing(frame).bodies;
   const own = editing.get(body.id);
-  if (!own?.reparent) return { refused: reasonOf(own?.refusal) ?? GEOMETRY_REASONS.hasMoons };
+  if (!own?.reparent) return { refused: reasonOf(own?.refusal) ?? t(GEOMETRY_REASONS.hasMoons) };
   if (parent !== null) {
-    if (under(layout, parent, body.id)) return { refused: GEOMETRY_REASONS.itself };
+    if (under(layout, parent, body.id)) return { refused: t(GEOMETRY_REASONS.itself) };
     const host = layout.bodies.find((b) => b.id === parent);
-    if (!host) return { refused: GEOMETRY_REASONS.elsewhere };
+    if (!host) return { refused: t(GEOMETRY_REASONS.elsewhere) };
     const hostEditing = editing.get(parent);
     if (!hostEditing?.host) {
       const refusal = hostEditing?.hostRefusal ?? hostEditing?.refusal;
-      return { refused: reasonOf(refusal) ?? GEOMETRY_REASONS.moonHost };
+      return { refused: reasonOf(refusal) ?? t(GEOMETRY_REASONS.moonHost) };
     }
-    if (!host.star && !own.asMoon) return { refused: GEOMETRY_REASONS.hasMoons };
+    if (!host.star && !own.asMoon) return { refused: t(GEOMETRY_REASONS.hasMoons) };
   }
   return {
     op: {
@@ -325,7 +326,8 @@ function beltRadiusOp(
   if (!belt || near(belt.radius, radius)) return null;
   const op: Op = { type: "SetBeltRadius", system, index, radius };
   const carried = [...carriedAsteroids(frame, belt.radius, radius)];
-  if (carried.some(([, to]) => !(to.radius > 0))) return { refused: GEOMETRY_REASONS.asteroidPast };
+  if (carried.some(([, to]) => !(to.radius > 0)))
+    return { refused: t(GEOMETRY_REASONS.asteroidPast) };
   if (carried.length === 0) return { op };
   const moves: Op[] = carried.map(([body, to]) => ({
     type: "MoveBody",
@@ -346,9 +348,9 @@ function wormholeOp(
 ): GeometryOp {
   const { wormhole: id, radius, angle } = intent;
   const wormhole = frame.details?.wormholes.find((w) => w.id === id);
-  if (!wormhole) return { refused: GEOMETRY_REASONS.wormholeElsewhere };
-  if (!isNaturalWormhole(wormhole)) return { refused: GEOMETRY_REASONS.lockedWormhole };
-  if (!(radius > 0)) return { refused: GEOMETRY_REASONS.wormholeAtCentre };
+  if (!wormhole) return { refused: t(GEOMETRY_REASONS.wormholeElsewhere) };
+  if (!isNaturalWormhole(wormhole)) return { refused: t(GEOMETRY_REASONS.lockedWormhole) };
+  if (!(radius > 0)) return { refused: t(GEOMETRY_REASONS.wormholeAtCentre) };
   const { x, y } = wormhole;
   const unmoved = near(Math.hypot(x, y), radius) && angleGap(saveAngle(0, 0, x, y), angle) < SAME;
   if (unmoved) return null;
@@ -360,14 +362,14 @@ export function megastructureOp(
   frame: GeometryFrame,
 ): GeometryOp {
   const row = frame.details?.megastructures.find((m) => m.id === intent.megastructure);
-  if (!row) return { refused: GEOMETRY_REASONS.megastructureElsewhere };
+  if (!row) return { refused: t(GEOMETRY_REASONS.megastructureElsewhere) };
   const { at } = intent;
   if (at.place !== "body" && !(Number.isFinite(at.x) && Number.isFinite(at.y))) {
-    return { refused: GEOMETRY_REASONS.notANumber };
+    return { refused: t(GEOMETRY_REASONS.notANumber) };
   }
   const bodies = frame.layout.bodies;
   if (at.place !== "free" && !bodies.some((b) => b.id === at.body)) {
-    return { refused: GEOMETRY_REASONS.elsewhere };
+    return { refused: t(GEOMETRY_REASONS.elsewhere) };
   }
   const home = bodies.find((b) => b.id === row.planet);
   const op = moveMegastructureOp(row, at, home ? [home.x, home.y] : null);
@@ -405,16 +407,16 @@ function finite(intent: FixedIntent): boolean {
 
 function saveOp(asked: GeometryIntent, frame: GeometryFrame): GeometryOp {
   const intent = fixedIntent(asked);
-  if (intent === null) return { refused: GEOMETRY_REASONS.range };
-  if (!finite(intent)) return { refused: GEOMETRY_REASONS.notANumber };
+  if (intent === null) return { refused: t(GEOMETRY_REASONS.range) };
+  if (!finite(intent)) return { refused: t(GEOMETRY_REASONS.notANumber) };
   const { layout } = frame;
   switch (intent.kind) {
     case "move": {
       const body = layout.bodies.find((b) => b.id === intent.body);
-      if (!body) return { refused: GEOMETRY_REASONS.elsewhere };
-      if (body.star && atCentre(body)) return { refused: GEOMETRY_REASONS.star };
+      if (!body) return { refused: t(GEOMETRY_REASONS.elsewhere) };
+      if (body.star && atCentre(body)) return { refused: t(GEOMETRY_REASONS.star) };
       if (isRingSegment(classOfBody(frame, body.id), frame.planetClasses)) {
-        return { refused: GEOMETRY_REASONS.ringworld };
+        return { refused: t(GEOMETRY_REASONS.ringworld) };
       }
       return moveOp(intent.system, body, intent.radius, intent.angle);
     }
@@ -452,7 +454,7 @@ function saveOp(asked: GeometryIntent, frame: GeometryFrame): GeometryOp {
     case "moveMegastructure":
       return megastructureOp(intent, frame);
     case "moveAmbientObject":
-      return { refused: GEOMETRY_REASONS.ambientObjectElsewhere };
+      return { refused: t(GEOMETRY_REASONS.ambientObjectElsewhere) };
   }
 }
 

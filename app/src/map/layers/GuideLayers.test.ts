@@ -1,6 +1,7 @@
 import { BitmapText, Graphics } from "pixi.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { L_CLUSTER, SCENARIO_HALF_EXTENT } from "../../lib/guides";
+import { t } from "../../lib/i18n";
 import { useLGateStore } from "../../store/lgateStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { L_CLUSTER_LABEL, LClusterLayer, MAP_BORDER_LABEL, MapBorderLayer } from "./GuideLayers";
@@ -48,7 +49,7 @@ describe("the map border guide", () => {
     layer.rebuild(mapContext(PLAIN, { radius: 60 }));
     viewport(layer, 2);
     expect(reach(shape(layer))).toBeCloseTo(Math.hypot(SCENARIO_HALF_EXTENT, SCENARIO_HALF_EXTENT));
-    expect(label(layer).text).toBe(MAP_BORDER_LABEL);
+    expect(label(layer).text).toBe(t(MAP_BORDER_LABEL));
     expect(label(layer).y).toBeLessThan(-SCENARIO_HALF_EXTENT);
     expect(layer.container.visible).toBe(true);
   });
@@ -81,7 +82,7 @@ describe("the L-Cluster guide", () => {
     expect(layer.circle).toEqual(L_CLUSTER);
     expect([shape(layer).x, shape(layer).y]).toEqual([L_CLUSTER.x, L_CLUSTER.y]);
     expect(reach(shape(layer))).toBeCloseTo(L_CLUSTER.radius);
-    expect(label(layer).text).toBe(L_CLUSTER_LABEL);
+    expect(label(layer).text).toBe(t(L_CLUSTER_LABEL));
     expect(label(layer).x).toBe(L_CLUSTER.x);
     expect(label(layer).y).toBeLessThan(L_CLUSTER.y - L_CLUSTER.radius);
   });
@@ -119,7 +120,7 @@ describe("the L-Cluster reveal link", () => {
 
     expect(link(layer).visible).toBe(true);
     expect(link(layer).text).toBe("Reveal outcome");
-    expect(label(layer).text).toBe(L_CLUSTER_LABEL);
+    expect(label(layer).text).toBe(t(L_CLUSTER_LABEL));
 
     const native = new Event("pointerdown");
     const stopImmediatePropagation = vi.spyOn(native, "stopImmediatePropagation");
@@ -139,7 +140,7 @@ describe("the L-Cluster reveal link", () => {
 
     link(layer).emit("pointerover", { global: { x: 4, y: 6 } } as never);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
-      title: L_CLUSTER_LABEL,
+      title: t(L_CLUSTER_LABEL),
       lines: ["Reveal which outcome the L-Cluster rolled on day one"],
     });
     link(layer).emit("pointerout", {} as never);
@@ -160,7 +161,7 @@ describe("the L-Cluster reveal link", () => {
     viewport(layer, 1);
 
     expect(link(layer).text).toBe("L-Drakes, opened · Hide");
-    expect(label(layer).text).toBe(L_CLUSTER_LABEL);
+    expect(label(layer).text).toBe(t(L_CLUSTER_LABEL));
 
     link(layer).emit("pointerdown", { stopImmediatePropagation: () => {} } as never);
     expect(useLGateStore.getState().revealed).toBe(false);

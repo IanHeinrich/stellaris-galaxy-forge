@@ -5,13 +5,13 @@ import type { SpecialKind } from "../generated/SpecialKind";
 import type { SystemNode } from "../generated/SystemNode";
 import { drawsBorders, isMarauder, territoryKind, type CountryTypes } from "./countryKinds";
 import { basesBeside, clanOf, isHome } from "./marauder";
+import { t, type MessageKey } from "./i18n";
 import { MARAUDER_COLORS, ownerColors, type OwnerColors } from "./visual/ownerColors";
 
 export type OwnerKind = "country" | "marauder_clan";
 
 /** What an assumed claim's mark says on hover, wherever a territory or an owner shows one. */
-export const ASSUMED_CLAIM_TITLE =
-  "Galaxy Forge can't check this claim's conditions, so it assumes the claim holds.";
+export const ASSUMED_CLAIM_TITLE: MessageKey = "edits.ownership.assumed_claim";
 
 /** One owner the map paints a territory for and the Empires list names. */
 export interface OwnerEntry {
@@ -53,7 +53,7 @@ export function clanOwnerId(clan: number): number {
 }
 
 export function clanLabel(clan: number): string {
-  return `Marauder clan ${clan}`;
+  return t("edits.ownership.marauder_clan", { clan });
 }
 
 /**

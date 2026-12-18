@@ -1,5 +1,6 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
+import { t, type MessageKey } from "../lib/i18n";
 import type { FeZone } from "../generated/FeZone";
 import type { SystemNode } from "../generated/SystemNode";
 import { linkedAnchors, linkedTo, linkRefusal, unlinkRefusal } from "../lib/feLinks";
@@ -19,11 +20,10 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useMapChromeStore } from "./mapChromeStore";
 
-export const NEEDS_A_SYSTEM =
-  "Add a system first. A fallen empire zone belongs to one of your systems.";
+export const NEEDS_A_SYSTEM: MessageKey = "status.fe_zones.needs_system";
 
 /** What the status bar says when a fit would change no zone. */
-export const NOTHING_TO_FIT = "The automatic fallen empire zones already stand as asked.";
+export const NOTHING_TO_FIT: MessageKey = "status.fe_zones.nothing_to_fit";
 
 /** What the history calls a fit. */
 const RECOMPUTE_FE_ZONES = "Recompute automatic fallen empire zones";
@@ -75,7 +75,7 @@ export function feZoneActions(
       if (!anchor) return false;
       const direction = firstFreeDirection(anchor, systems());
       if (direction === null) {
-        useFileSessionStore.getState().setError(NO_FREE_DIRECTION);
+        useFileSessionStore.getState().setError(t(NO_FREE_DIRECTION));
         return false;
       }
       return placeFeZone(id, newFeZone(direction));
@@ -84,7 +84,7 @@ export function feZoneActions(
     async addFeZoneAt(point) {
       const anchor = nearestSystem(point);
       if (!anchor) {
-        useFileSessionStore.getState().setError(NEEDS_A_SYSTEM);
+        useFileSessionStore.getState().setError(t(NEEDS_A_SYSTEM));
         return false;
       }
       const snapped = snapFeZone(anchor, point);
@@ -126,7 +126,7 @@ export function feZoneActions(
       const fitted = await runEdit(async () => {
         const entries = await ipc.feZoneFit(count);
         if (entries.length === 0) {
-          useFileSessionStore.getState().setError(NOTHING_TO_FIT);
+          useFileSessionStore.getState().setError(t(NOTHING_TO_FIT));
           return null;
         }
         return ipc.applyOp({

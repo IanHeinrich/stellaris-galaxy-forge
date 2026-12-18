@@ -3,15 +3,16 @@ import { useEditorStore } from "../../store/editorStore";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
+import { useT } from "../../store/languageStore";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
 import { Empty, Properties, PropertyRow, Swatch } from "./parts";
 import { shortcutLabel } from "../../lib/keys";
-import { counted } from "../../lib/text";
+import type { MessageKey } from "../../lib/i18n";
 
 const NO_SYSTEMS: number[] = [];
 
-export const TURBULENT = "Turbulent";
+export const TURBULENT: MessageKey = "inspector.nebula.turbulent";
 
 /** One nebula: where it sits, how wide it is, which systems it holds, and the one way to unmake it. */
 export function NebulaView({ index }: { index: number }) {
@@ -26,8 +27,9 @@ export function NebulaView({ index }: { index: number }) {
   const systems = useGalaxyStore((s) => s.systems);
   const nebula = nebulae[index];
   const names = useSystemNames(nebula?.systems ?? NO_SYSTEMS);
+  const t = useT();
 
-  if (!nebula) return <Empty>Loading nebula #{index}…</Empty>;
+  if (!nebula) return <Empty>{t("inspector.nebula.loading", { index: String(index) })}</Empty>;
   return (
     <>
       <div className="ins-head">
@@ -36,44 +38,44 @@ export function NebulaView({ index }: { index: number }) {
         <button
           className="link ins-close"
           onClick={() => selectNebula(null)}
-          title={`Clear (${shortcutLabel("clearSelection")})`}
+          title={t("inspector.nebula.clear", { shortcut: shortcutLabel("clearSelection") })}
         >
           ×
         </button>
       </div>
-      <EditBlock title="Nebula">
-        <EditRow label="Name">
+      <EditBlock title={t("inspector.nebula.title")}>
+        <EditRow label={t("inspector.nebula.name")}>
           <TextField
             kind="text"
-            label="Nebula name"
+            label={t("inspector.nebula.name_field")}
             value={nebula.name.key}
             onCommit={(name) => void setNebulaName(index, name)}
           />
         </EditRow>
-        <EditRow label="Radius">
+        <EditRow label={t("inspector.nebula.radius")}>
           <TextField
             kind="number"
             id={NEBULA_RADIUS_INPUT_ID}
             className="coord"
-            label="Radius"
+            label={t("inspector.nebula.radius")}
             value={nebula.radius}
             onCommit={(radius) => void setNebulaRadius(index, radius)}
           />
         </EditRow>
         {canSetTurbulence && nebula.turbulence !== undefined && (
           <ToggleField
-            label={TURBULENT}
-            title="Ticked: every system in this nebula is turbulent. Unticked: every one is calm."
+            label={t(TURBULENT)}
+            title={t("inspector.nebula.turbulent_hint")}
             checked={nebula.turbulence === "all"}
             mixed={nebula.turbulence === "some"}
             disabledReason={
-              nebula.systems.length === 0 ? "There are no systems in this nebula." : undefined
+              nebula.systems.length === 0 ? t("inspector.nebula.no_systems") : undefined
             }
             onChange={(turbulent) => void setNebulaTurbulent(index, turbulent)}
           />
         )}
       </EditBlock>
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("inspector.nebula.about")}</div>
       <Properties>
         <PropertyRow label="x" mono>
           {nebula.x.toFixed(2)}
@@ -83,7 +85,7 @@ export function NebulaView({ index }: { index: number }) {
         </PropertyRow>
       </Properties>
       <div className="ins-line muted">
-        <span>{counted(nebula.systems.length, "system")}</span>
+        <span>{t("counts.system", { n: nebula.systems.length })}</span>
       </div>
       {nebula.systems.length > 0 && (
         <div className="ins-chips">
@@ -92,7 +94,7 @@ export function NebulaView({ index }: { index: number }) {
               type="button"
               className="chip jump"
               key={id}
-              title={`Jump to #${id}`}
+              title={t("inspector.nebula.jump_to", { id: String(id) })}
               onClick={() => void jumpTo(id)}
             >
               <Swatch owner={systems.get(id)?.owner ?? null} />
@@ -103,7 +105,7 @@ export function NebulaView({ index }: { index: number }) {
       )}
       <div className="ins-actions">
         <button type="button" onClick={() => void removeNebula(index)}>
-          Delete nebula
+          {t("inspector.nebula.delete")}
         </button>
       </div>
     </>

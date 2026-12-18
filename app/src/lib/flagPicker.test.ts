@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FlagRow } from "../generated/FlagRow";
+import { t, wordingText } from "./i18n";
 import {
   chipGroup,
   flagButton,
@@ -82,7 +83,7 @@ describe("the flag picker's rows", () => {
       query: "new_flag",
       freeRefusal: undefined,
     })[0];
-    expect(flagButton(unanswered)).toMatchObject({ disabled: true, title: CHECKING });
+    expect(flagButton(unanswered)).toMatchObject({ disabled: true, title: t(CHECKING) });
 
     expect(flagPickRows("system", [row("my_flag")], { ...at, query: "my_flag" })).toHaveLength(1);
     expect(flagPickRows("system", [], { ...at, query: "x", chip: "spawn_markers" })).toEqual([]);
@@ -106,7 +107,7 @@ describe("the flag picker's rows", () => {
 
   it("are cut short past a few hundred, with a line saying so", () => {
     expect(flagsShownLine(150)).toBeNull();
-    expect(flagsShownLine(6712)).toBe("Showing 200 of 6712 flags. Search to find the rest.");
+    expect(flagsShownLine(6712)).toBe("Showing 200 of 6,712 flags. Search to find the rest.");
   });
 });
 
@@ -116,7 +117,7 @@ describe("the flag picker's chips", () => {
       { group: { kind: "precursor_regions" }, count: 9 },
       { group: { kind: "mod", name: "Giga" }, count: 3 },
     ]);
-    expect(chips.map((c) => [c.chip, c.label, c.menu?.label])).toEqual([
+    expect(chips.map((c) => [c.chip, wordingText(c), c.menu && t(c.menu.label)])).toEqual([
       ["All", "All", undefined],
       ["precursor_regions", "Precursor regions", undefined],
       ["mod:Giga", "Giga", "Mod"],

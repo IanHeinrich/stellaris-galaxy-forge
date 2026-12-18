@@ -12,6 +12,7 @@ import {
   type FlagPickRow,
 } from "../../../lib/flagPicker";
 import { flagCard, heldByAll } from "../../../lib/gameFlags";
+import { t } from "../../../lib/i18n";
 import { regionIndex } from "../../../lib/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
@@ -28,6 +29,7 @@ import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
 import type { PickerItem } from "../entity/PickerMenu";
 import type { PickerKind } from "../entity/PlanetPicker";
+import { useTextMemo } from "../../../store/languageStore";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
 const CHECK_DELAY_MS = 150;
@@ -71,7 +73,7 @@ function useFlagRows(
   const holders = choosesOnly(target) ? null : target.holders;
   const held = useMemo(() => new Set(holders === null ? [] : heldByAll(holders)), [holders]);
   const groups = grouped?.level === target.level ? grouped.names : NO_GROUPS;
-  return useMemo(
+  return useTextMemo(
     () =>
       list === null
         ? null
@@ -108,12 +110,14 @@ function useFlagCard(row: FlagPickRow | undefined): CardItem | undefined {
   return flagCard(row.name, view);
 }
 
-/** A row, its button worded `verb`, as Add or Paint. */
-function flagItem(row: FlagPickRow, verb = "Add"): PickerItem {
-  const button = flagButton(row, verb);
+/** A row, its button saying Add or, where `paint`, Paint. */
+function flagItem(row: FlagPickRow, paint = false): PickerItem {
+  const button = flagButton(row, paint ? "Paint" : "Add");
   return {
     key: row.key,
-    label: row.free ? `${verb} “${row.name}”` : row.name,
+    label: row.free
+      ? t(paint ? "flags.picker.paint_new" : "flags.picker.add_new", { name: row.name })
+      : row.name,
     mono: !row.free,
     effects: [],
     description: null,
@@ -127,7 +131,9 @@ function flagItem(row: FlagPickRow, verb = "Add"): PickerItem {
     buttons: [
       {
         text: button.text,
-        label: `${verb} flag ${row.name}`,
+        label: t(paint ? "flags.picker.paint_button" : "flags.picker.add_button", {
+          name: row.name,
+        }),
         title: button.title,
         disabled: button.disabled,
       },
@@ -141,16 +147,16 @@ type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, Flag
 export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
   words: {
-    name: "Add a flag",
-    searchName: "Search flags",
-    placeholder: "Search, or type a new flag",
-    chipsName: "Flag groups",
-    reading: "Reading the flags…",
-    noneMatch: "No flag matches the search.",
+    name: "flags.picker.name",
+    searchName: "flags.picker.search_name",
+    placeholder: "flags.picker.placeholder",
+    chipsName: "flags.picker.chips_name",
+    reading: "flags.picker.reading",
+    noneMatch: "flags.picker.none_match",
     opener: {
-      label: "Add flag…",
-      title: "Add a flag",
-      needsGameData: "Load the game data to add flags",
+      label: "flags.picker.opener_label",
+      title: "flags.picker.opener_title",
+      needsGameData: "flags.picker.opener_needs_game_data",
     },
   },
   chips: () => flagChips(useFlagPickerStore.getState().groups?.list ?? []),
@@ -173,12 +179,12 @@ export const FLAG_CHOICE_PICKER: FlagPickerKind = {
   ...FLAG_PICKER,
   words: {
     ...FLAG_PICKER.words,
-    name: "Choose a flag to paint",
+    name: "flags.picker.paint_name",
     opener: {
-      label: "Other flag…",
-      title: "Choose any system flag to paint",
-      needsGameData: "Load the game data to choose other flags",
+      label: "flags.picker.paint_opener_label",
+      title: "flags.picker.paint_opener_title",
+      needsGameData: "flags.picker.paint_opener_needs_game_data",
     },
   },
-  item: (row) => flagItem(row, "Paint"),
+  item: (row) => flagItem(row, true),
 };

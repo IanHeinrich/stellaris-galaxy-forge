@@ -12,9 +12,9 @@ import {
   type SpecialEntry,
 } from "../../lib/specialPicks";
 import { specialStars, systemReach } from "../../lib/multiStar";
-import { counted } from "../../lib/text";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
+import { useT } from "../../store/languageStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import {
   useHighlightedSpecial,
@@ -31,9 +31,6 @@ import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import "./specialPicker.css";
 
-const IN_GALAXY = "Already in this galaxy";
-const EXTRAS_LABEL = "Add its anomalies, dig sites and megastructures";
-const JOIN_LABEL = "Join to nearby systems";
 const DIAGRAM_PX = 160;
 const DIAGRAM_STAR_PX = 32;
 
@@ -68,6 +65,7 @@ function SpecialStars({ entry }: { entry: SpecialEntry }) {
 
 /** One row: its name, a cluster's count of systems, its marks and its pin. */
 function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
+  const t = useT();
   const pinned = useSpecialPickerStore((s) => s.pinned);
   const togglePin = useSpecialPickerStore((s) => s.togglePin);
   const key = specialKey(entry);
@@ -81,10 +79,17 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
       <span className="sp-label">{label}</span>
       <span className="sp-marks">
         {entry.kind === "cluster" && (
-          <span className="sp-count">{counted(entry.pick.cluster.layouts.length, "system")}</span>
+          <span className="sp-count">
+            {t("counts.system", { n: entry.pick.cluster.layouts.length })}
+          </span>
         )}
         {marks.inGalaxy && (
-          <span className="warn" role="img" aria-label={IN_GALAXY} title={IN_GALAXY}>
+          <span
+            className="warn"
+            role="img"
+            aria-label={t("fields.special_picker.in_galaxy")}
+            title={t("fields.special_picker.in_galaxy")}
+          >
             ⚠
           </span>
         )}
@@ -98,7 +103,7 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
             className="sp-lock"
             width={9}
             height={11}
-            title={`Needs ${dlc}, which this save doesn't have`}
+            title={t("fields.special_picker.needs_dlc", { dlc })}
           />
         )}
       </span>
@@ -106,8 +111,13 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
         type="button"
         tabIndex={-1}
         className={`link sp-pin${pin ? " on" : ""}`}
-        aria-label={pin ? `Unpin ${label}` : `Pin ${label}`}
-        title={`${pin ? "Unpin" : "Pin"} (Ctrl+D)`}
+        aria-label={t(
+          pin ? "fields.special_picker.unpin_named" : "fields.special_picker.pin_named",
+          {
+            name: label,
+          },
+        )}
+        title={t(pin ? "fields.special_picker.unpin_titled" : "fields.special_picker.pin_titled")}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => togglePin(key)}
       >
@@ -119,16 +129,19 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
 
 /** Why a cluster's systems can't go where they were rolled, each by name, or why they weren't rolled. */
 function ClusterRefusals({ roll }: { roll: ClusterRollState | null }) {
+  const t = useT();
   if (roll === null || roll.kind === "rolling") return null;
   if (roll.kind === "failed") return <div className="sp-note warn">{roll.reason}</div>;
   const refused = roll.roll.members.filter((m) => m.refused !== null);
   return (
     <>
       {refused.map((m, i) => (
-        <div key={i} className="sp-note warn">{`${m.name}: ${m.refused}`}</div>
+        <div key={i} className="sp-note warn">
+          {t("fields.special_picker.refused", { name: m.name, reason: m.refused ?? "" })}
+        </div>
       ))}
       {refused.length > 0 && (
-        <div className="sp-note muted">Shuffle, or right-click another spot.</div>
+        <div className="sp-note muted">{t("fields.special_picker.shuffle_or_move")}</div>
       )}
     </>
   );
@@ -149,6 +162,7 @@ function Detail({
   roll: ClusterRollState | null;
   how: LayoutAdd["kind"];
 }) {
+  const t = useT();
   const extras = useSpecialPickerStore((s) => s.extras);
   const setExtras = useSpecialPickerStore((s) => s.setExtras);
   const join = useSpecialPickerStore((s) => s.join);
@@ -157,7 +171,7 @@ function Detail({
   if (entry === null || summary === undefined) {
     return (
       <div className="browse-detail">
-        <div className="muted">Nothing highlighted.</div>
+        <div className="muted">{t("fields.special_picker.nothing_highlighted")}</div>
       </div>
     );
   }
@@ -188,7 +202,7 @@ function Detail({
         ))}
         {roll?.kind === "rolled" && (
           <div className="browse-fact">
-            <span className="k">Systems</span>
+            <span className="k">{t("fields.special_picker.systems")}</span>
             <span>{roll.roll.members.map((m) => memberName(m, how)).join(", ")}</span>
           </div>
         )}
@@ -208,7 +222,7 @@ function Detail({
       )}
       <label className="sp-extras">
         <input type="checkbox" checked={join} onChange={(e) => setJoin(e.currentTarget.checked)} />
-        {JOIN_LABEL}
+        {t("fields.special_picker.join")}
       </label>
       {how === "built" && (summary.comes_with ?? []).length > 0 && (
         <label className="sp-extras">
@@ -217,7 +231,7 @@ function Detail({
             checked={extras}
             onChange={(e) => setExtras(e.currentTarget.checked)}
           />
-          {EXTRAS_LABEL}
+          {t("fields.special_picker.extras")}
         </label>
       )}
     </div>
@@ -240,6 +254,7 @@ function useSpecialAdded(
 }
 
 function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) {
+  const t = useT();
   const close = useSpecialPickerStore((s) => s.close);
   const query = useSpecialPickerStore((s) => s.query);
   const setQuery = useSpecialPickerStore((s) => s.setQuery);
@@ -280,15 +295,15 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
 
   return (
     <BrowseDialog
-      label="Add a special system"
+      label={t("fields.special_picker.dialog_label")}
       className="sp"
       beside={area}
       onClose={close}
-      searchLabel="Search special systems"
+      searchLabel={t("fields.special_picker.search")}
       query={query}
       onQuery={setQuery}
       tree={{
-        label: "Special system groups",
+        label: t("fields.special_picker.groups"),
         groups,
         total,
         selected: group,
@@ -296,7 +311,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
       }}
       keys={keys}
       rows={{
-        label: "Special systems",
+        label: t("fields.special_picker.list"),
         idPrefix: "sp-row-",
         rowClassName: "sp-row",
         renderRow: (key) => {
@@ -304,7 +319,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
           return row === undefined ? null : <Row entry={row} how={how} />;
         },
       }}
-      waiting={read ? undefined : "Reading the special systems…"}
+      waiting={read ? undefined : t("fields.special_picker.reading")}
       highlighted={highlighted}
       onHighlight={highlight}
       onChoose={choose}
@@ -316,12 +331,13 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
             {entry === null
               ? ""
               : cluster
-                ? `${cluster.layouts.length} new systems around ${spot}`
-                : `New system at ${spot}`}
+                ? t("fields.special_picker.new_systems_around", {
+                    n: cluster.layouts.length,
+                    spot,
+                  })
+                : t("fields.special_picker.new_system_at", { spot })}
           </span>
-          <span className="muted sp-hints">
-            Up/Down move · Enter place · Ctrl+D pin · Esc close
-          </span>
+          <span className="muted sp-hints">{t("fields.special_picker.hints")}</span>
           <button
             type="button"
             className={`sp-pin-button${pinnedNow ? " on" : ""}`}
@@ -331,11 +347,13 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
               if (highlighted !== null) togglePin(highlighted);
             }}
           >
-            {pinnedNow ? "★ Unpin" : "☆ Pin"}
+            {t(
+              pinnedNow ? "fields.special_picker.unpin_button" : "fields.special_picker.pin_button",
+            )}
           </button>
           {cluster && (
             <button type="button" className="sp-shuffle" onClick={shuffle}>
-              Shuffle
+              {t("fields.special_picker.shuffle")}
             </button>
           )}
           <button
@@ -345,7 +363,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
             title={blocked ?? undefined}
             onClick={choose}
           >
-            Place
+            {t("fields.special_picker.place")}
           </button>
         </>
       }

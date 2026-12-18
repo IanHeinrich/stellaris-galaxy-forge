@@ -2,6 +2,7 @@ import type { Capabilities } from "../generated/Capabilities";
 import { supports, type CapabilityFlag } from "./capabilities";
 import { editsFlags, type FlagHolderKind } from "./gameFlags";
 import type { GuidePlace } from "./guideLinks";
+import type { MessageKey } from "./i18n";
 import type { BrushTool } from "./brush/brushTools";
 
 /**
@@ -26,7 +27,7 @@ export interface ToolEntry {
   id: Tool;
   /** The key that picks the tool, as `KeyboardEvent.key` gives it without Shift. */
   key: string;
-  label: string;
+  label: MessageKey;
   /** The tool's "?"; null for a tool with no options row. */
   help: ToolHelp | null;
   /** What the open document must support for the tool to be offered; null for every kind. */
@@ -34,37 +35,37 @@ export interface ToolEntry {
 }
 
 const ENTRIES: Record<Tool, Omit<ToolEntry, "id">> = {
-  select: { key: "v", label: "Select", help: null, requires: null },
+  select: { key: "v", label: "tools.tool.select", help: null, requires: null },
   paint: {
     key: "b",
-    label: "Paint systems",
+    label: "tools.tool.paint",
     help: atEnd("paintBrushes"),
     requires: "create_systems",
   },
   erase: {
     key: "e",
-    label: "Erase systems",
+    label: "tools.tool.erase",
     help: atEnd("paintBrushes"),
     requires: "create_systems",
   },
   shape: {
     key: "o",
-    label: "Draw shapes",
+    label: "tools.tool.shape",
     help: { place: "shapes", onHeading: true },
     requires: "bulk_add_systems",
   },
-  connect: { key: "c", label: "Connect lanes", help: atEnd("laneBrushes"), requires: null },
-  cut: { key: "x", label: "Cut lanes", help: atEnd("laneBrushes"), requires: null },
+  connect: { key: "c", label: "tools.tool.connect", help: atEnd("laneBrushes"), requires: null },
+  cut: { key: "x", label: "tools.tool.cut", help: atEnd("laneBrushes"), requires: null },
   height: {
     key: "h",
-    label: "Height brush",
+    label: "tools.tool.height",
     help: atEnd("heightBrush"),
     requires: "system_heights",
   },
-  spread: { key: "r", label: "Spread systems", help: atEnd("spreadBrush"), requires: null },
+  spread: { key: "r", label: "tools.tool.spread", help: atEnd("spreadBrush"), requires: null },
   flag: {
     key: "g",
-    label: "Flag brush",
+    label: "tools.tool.flag",
     help: atEnd("flagBrush"),
     requires: { flags: "system" },
   },

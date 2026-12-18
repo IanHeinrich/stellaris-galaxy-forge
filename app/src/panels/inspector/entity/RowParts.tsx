@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "../../../store/languageStore";
 
 /** The button that takes a row's thing off its body. */
 export interface RemoveAction {
@@ -64,15 +65,16 @@ export function SpreadActions({
   onAdd: () => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   return (
     <>
       {lacking > 0 && (
         <button type="button" className="dp-amount" title={addTitle} onClick={onAdd}>
-          Add to the other {lacking}
+          {t("entity.spread.add_to_others", { count: lacking })}
         </button>
       )}
       <button type="button" className="dp-amount" title={removeTitle} onClick={onRemove}>
-        Remove from {holders}
+        {t("entity.spread.remove_from", { count: holders })}
       </button>
     </>
   );

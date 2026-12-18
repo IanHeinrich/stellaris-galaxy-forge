@@ -48,12 +48,14 @@ import { TrafficLightInset, WindowControls } from "./panels/chrome/WindowControl
 import { pressKey, type CommandEffects } from "./store/commands";
 import { useFileSessionStore } from "./store/fileSessionStore";
 import { useGameDataStore } from "./store/gameDataStore";
+import { useT } from "./store/languageStore";
 import { useLayoutStore } from "./store/layoutStore";
 import { usePaintModStore } from "./store/paintModStore";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
 import { useUpdateStore } from "./store/updateStore";
 
 function FileState() {
+  const t = useT();
   const path = useFileSessionStore((s) => s.path);
   const title = useFileSessionStore((s) => s.title);
   const dirty = useFileSessionStore((s) => s.dirty);
@@ -62,8 +64,8 @@ function FileState() {
   if (saving) {
     const percent = Math.round((progress?.fraction ?? 0) * 100);
     return (
-      <div className="save-progress" title="Writing the save">
-        <span>Saving… {percent}%</span>
+      <div className="save-progress" title={t("chrome.top_bar.saving_title")}>
+        <span>{t("chrome.top_bar.saving", { percent: String(percent) })}</span>
         <div className="progress-bar">
           <div className="progress-fill" style={{ width: `${percent}%` }} />
         </div>
@@ -75,7 +77,7 @@ function FileState() {
       <span className="file-name" title={path ?? undefined} data-tauri-drag-region>
         {fileName(path) || (title ?? "")}
         {dirty && (
-          <span className="dirty-marker" title="Unsaved changes">
+          <span className="dirty-marker" title={t("chrome.top_bar.unsaved")}>
             {" "}
             ●
           </span>
@@ -87,12 +89,13 @@ function FileState() {
 }
 
 function TopBar() {
+  const t = useT();
   const ready = useFileSessionStore((s) => s.status === "ready");
   return (
     <header className="top-bar" data-tauri-drag-region>
       <TrafficLightInset />
       <img className="app-icon" src="/app-icon.png" alt="" data-tauri-drag-region />
-      <nav className="menu-bar" aria-label="Menus" data-tauri-drag-region>
+      <nav className="menu-bar" aria-label={t("chrome.top_bar.menus")} data-tauri-drag-region>
         <FileMenu />
         <EditMenu />
         <ViewMenu />

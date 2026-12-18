@@ -6,6 +6,7 @@ import {
   systemModifierTarget,
 } from "../../../../../lib/details/systemModifiers";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
+import { useT } from "../../../../../store/languageStore";
 import { usePlanetDataStore } from "../../../../../store/planetDataStore";
 import { removeSystemModifier } from "../../../../../store/systemModifierPickerStore";
 import { OriginMark } from "../../../../parts";
@@ -27,6 +28,7 @@ export function SystemModifierSection({
   system: number;
   modifiers: readonly EffectModifier[];
 }) {
+  const t = useT();
   const name = useGalaxyStore((s) => s.systemName(system));
   const views = usePlanetDataStore((s) => s.modifiers);
   const keys = useMemo(
@@ -45,8 +47,8 @@ export function SystemModifierSection({
     [system, name, modifiers],
   );
   return (
-    <Section id="system.modifiers" title="Modifiers" count={modifiers.length}>
-      {modifiers.length === 0 && <Empty>{NO_SYSTEM_MODIFIERS}</Empty>}
+    <Section id="system.modifiers" title={t("system.modifiers.title")} count={modifiers.length}>
+      {modifiers.length === 0 && <Empty>{t(NO_SYSTEM_MODIFIERS)}</Empty>}
       {modifiers.map((modifier, i) => {
         const mark = effectMark(modifier.editable, true);
         const row = systemModifierRow(modifier, views);

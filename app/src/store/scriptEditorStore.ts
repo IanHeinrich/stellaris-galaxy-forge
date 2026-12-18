@@ -3,6 +3,7 @@ import * as ipc from "../api/ipc";
 import type { EditorChoices } from "../generated/EditorChoices";
 import type { EditorPick } from "../generated/EditorPick";
 import { fellBackNotice, openLabel, SAVE_TO_OPEN_AT_LINE, STEAM_REPLACES } from "../lib/editorCopy";
+import { t } from "../lib/i18n";
 import { normalise } from "../lib/paths";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
@@ -83,11 +84,13 @@ async function launch(file: string, line: number | null, choice: EditorChoice): 
   const session = useFileSessionStore.getState();
   try {
     const opened = await ipc.openInEditor(file, line, choice.pick);
-    const notes = [
-      ...(opened.fell_back ? [fellBackNotice(choice.name)] : []),
-      ...(opened.steam_replaces ? [STEAM_REPLACES] : []),
-    ];
-    if (notes.length > 0) session.setNotice(notes.join(" "));
+    const fellBack = opened.fell_back ? fellBackNotice(choice.name) : null;
+    const steam = opened.steam_replaces ? t(STEAM_REPLACES) : null;
+    const notice =
+      fellBack !== null && steam !== null
+        ? t("edits.editor.both_notes", { first: fellBack, second: steam })
+        : (fellBack ?? steam);
+    if (notice !== null) session.setNotice(notice);
   } catch (e) {
     session.setError(ipc.errorMessage(e));
   }
@@ -185,7 +188,7 @@ export function useOpenLabel(): string {
 /** An Open button's tooltip for `file`: why it opens at the top, while it does. */
 export function useOpenTitle(file: string): string | undefined {
   const opensAtTop = useFileSessionStore((s) => unsaved(s, file));
-  return opensAtTop ? SAVE_TO_OPEN_AT_LINE : undefined;
+  return opensAtTop ? t(SAVE_TO_OPEN_AT_LINE) : undefined;
 }
 
 /** Opens `target` in the modder's editor: the store action every Open button calls. */

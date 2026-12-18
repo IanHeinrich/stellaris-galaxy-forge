@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { documentCapabilities } from "../lib/capabilities";
+import { onTextChange, shownLocale } from "../lib/i18n";
 import { lastOf } from "../lib/memo";
 import { templateName } from "../lib/names";
 import {
@@ -30,7 +31,8 @@ function inputNow(): OwnershipInput {
 
 /**
  * Who owns what, as the stores stand: composed once per change to what it reads, and kept
- * by identity while an edit leaves it as it was. The labels follow the localisation.
+ * by identity while an edit leaves it as it was. The labels follow the localisation and the
+ * language shown.
  */
 export function currentOwnership(): Ownership {
   const input = inputNow();
@@ -42,6 +44,7 @@ export function currentOwnership(): Ownership {
     countryTypes,
     mapColors,
     useGameDataStore.getState().names,
+    shownLocale(),
   ];
   return composed(from, (previous) =>
     settledOwnership(previous ?? NO_OWNERSHIP, composeOwnership(input)),
@@ -63,6 +66,7 @@ export function subscribeOwnership(listener: () => void): () => void {
         listener();
       }
     }),
+    onTextChange(listener),
   ];
   return () => {
     for (const off of offs) off();

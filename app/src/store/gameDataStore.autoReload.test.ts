@@ -143,7 +143,7 @@ describe("auto-reload", () => {
     expect(useGameDataStore.getState().scenarioOwners).toBeNull();
     expect(useGalaxyStore.getState().systems.get(1)?.owner).toBeNull();
     expect(useGalaxyStore.getState().countries.size).toBe(0);
-    expect(mockedIpc.getNames).not.toHaveBeenCalled();
+    expect(mockedIpc.getNames).not.toHaveBeenCalledWith(GALAXY_KEYS);
   });
 
   it("a second rebuild supersedes the first, whose answer no longer counts", async () => {

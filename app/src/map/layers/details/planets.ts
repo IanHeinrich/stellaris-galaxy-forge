@@ -1,8 +1,9 @@
 import type { Graphics } from "pixi.js";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { PLANET_ICON_KEYS, PLANET_SIZE_ICON_KEY, planetTint } from "../../../lib/details/icons";
-import { planetClassLabel, planetLine } from "../../../lib/details/labels";
+import { bodyClassName, planetLine } from "../../../lib/details/labels";
 import { PLANET_STACK } from "../../../lib/details/layout";
+import { t } from "../../../lib/i18n";
 import type { MapTooltipLine } from "../../../store/mapChromeStore";
 import type { RenderContext } from "../../RenderContext";
 import { PLANET_DX, PLANET_PX, PLANET_Y, type Textures } from "./cell";
@@ -60,7 +61,7 @@ export function planetLines(
     const sprite = ctx.planetClasses.get(p.class)?.icon_sprite;
     const classKey = sprite ? `sprite:${sprite}` : null;
     const classIcon = classKey && tex.texture(classKey) ? classKey : null;
-    const classLabel = ctx.names.get(p.class) ?? planetClassLabel(p.class);
+    const classLabel = bodyClassName(p.class, ctx.names, p.moon);
     return planetLine(p, ctx.templateName(p), classLabel, ctx.countryName, sizeIcon, classIcon);
   });
 }
@@ -82,5 +83,5 @@ function planetOverflow(row: Row, planets: PlanetSummary[], tip: Tip): void {
 }
 
 function planetsTip(ctx: RenderContext, tex: Textures, planets: PlanetSummary[]): Tip {
-  return { title: "Free habitable planets", lines: planetLines(ctx, tex, planets) };
+  return { title: t("map.details.free_habitable_planets"), lines: planetLines(ctx, tex, planets) };
 }

@@ -15,6 +15,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -42,7 +43,7 @@ describe("the Add megastructure dialog for a type that changes its planet", () =
 
   it("offers to change the planet as the game does, picked on opening, or keep its class", () => {
     const html = dialog();
-    expect(html).toContain(PLANET_CHANGE_LABEL);
+    expect(html).toContain(t(PLANET_CHANGE_LABEL));
     expect(html).toMatch(
       /<input type="radio" name="megastructure-planet" checked=""\/><span>Change to Food Giant, as in the game<\/span>/,
     );
@@ -58,7 +59,7 @@ describe("the Add megastructure dialog for a type that changes its planet", () =
     expect(html).toMatch(
       /<input type="radio" name="megastructure-planet" checked=""\/><span>Keep Gas Giant<\/span>/,
     );
-    expect(html).toContain(PLANET_KEPT_NOTE);
+    expect(html).toContain(t(PLANET_KEPT_NOTE));
     expect(html).not.toContain("becomes a Food Giant.");
   });
 

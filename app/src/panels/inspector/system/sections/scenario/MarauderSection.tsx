@@ -1,4 +1,5 @@
 import type { SystemNode } from "../../../../../generated/SystemNode";
+import type { MessageKey } from "../../../../../lib/i18n";
 import {
   BASE_SITES,
   basesBeside,
@@ -11,14 +12,16 @@ import {
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
+import { useT } from "../../../../../store/languageStore";
+import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
-import { CLAN_CARD, homeLine } from "./sectionCopy";
+import { CLAN_CARD } from "./sectionCopy";
 
 /** What the section says of a base with no home of its clan on a lane. */
-export const NO_HOME_BESIDE = "No clan home beside it. Nothing spawns here.";
+export const NO_HOME_BESIDE: MessageKey = "system.marauder.no_home_beside";
 
-export const ADD_BASES = "Add the missing outposts";
+export const ADD_BASES: MessageKey = "system.marauder.add_bases";
 
 /**
  * The marauder clan a scenario system is part of: a home, whose bases the section lists or
@@ -35,6 +38,7 @@ export function MarauderSection({ system }: { system: SystemNode }) {
 }
 
 function Home({ system, clan }: { system: SystemNode; clan: number }) {
+  const t = useT();
   const renumberMarauderClan = useEditorStore((s) => s.renumberMarauderClan);
   const removeMarauderClan = useEditorStore((s) => s.removeMarauderClan);
   const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
@@ -52,28 +56,34 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
   const homes = clanHomes(systems);
   const heldByAnother = (n: number) => (homes.get(n) ?? []).some((id) => id !== system.id);
   return (
-    <Section id="system.marauder" title={`Marauder clan ${clan}`}>
+    <Section id="system.marauder" title={t("system.marauder.title", { clan: String(clan) })}>
       <div className="muted ins-hint">
-        <Hinted label="Marauder clan" hint={CLAN_CARD}>
-          {homeLine(clan)}
+        <Hinted label={t("system.marauder.label")} hint={t(CLAN_CARD)}>
+          {t("system.marauder.home_line", { clan: String(clan) })}
         </Hinted>
       </div>
       {BASE_SITES.map((site) => {
         const base = bySite.get(site);
         return (
           <div className="ins-line" key={site}>
-            Outpost {site}:{" "}
-            {base === undefined ? (
-              "missing"
-            ) : (
-              <button
-                type="button"
-                className="link"
-                title="Select the outpost"
-                onClick={() => void select(base.id)}
-              >
-                {base.name}
-              </button>
+            {richMessage(
+              "system.marauder.outpost",
+              {
+                base:
+                  base === undefined ? (
+                    t("system.marauder.missing")
+                  ) : (
+                    <button
+                      type="button"
+                      className="link"
+                      title={t("system.marauder.select_outpost")}
+                      onClick={() => void select(base.id)}
+                    >
+                      {base.name}
+                    </button>
+                  ),
+              },
+              { site: String(site) },
             )}
           </div>
         );
@@ -81,21 +91,21 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
       {missing && (
         <div className="ins-actions">
           <button type="button" onClick={() => void addMarauderBases(system.id)}>
-            {ADD_BASES}
+            {t(ADD_BASES)}
           </button>
         </div>
       )}
       <div className="ins-fe-zone">
         <label>
-          Clan
+          {t("system.marauder.clan")}
           <select
-            aria-label="Marauder clan"
+            aria-label={t("system.marauder.label")}
             value={clan}
             onChange={(e) => void renumberMarauderClan(system.id, Number(e.currentTarget.value))}
           >
             {CLAN_NUMBERS.map((n) => (
               <option key={n} value={n} disabled={heldByAnother(n)}>
-                {heldByAnother(n) ? `${n} · in use` : n}
+                {heldByAnother(n) ? t("system.marauder.clan_in_use", { n: String(n) }) : n}
               </option>
             ))}
           </select>
@@ -103,7 +113,7 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
       </div>
       <div className="ins-actions">
         <button type="button" onClick={() => void removeMarauderClan(clan)}>
-          Remove clan
+          {t("system.marauder.remove")}
         </button>
       </div>
     </Section>
@@ -111,27 +121,30 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
 }
 
 function Base({ system, clan }: { system: SystemNode; clan: number }) {
+  const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
   const select = useEditorStore((s) => s.select);
   const home = homeBeside(system, systems);
   const [homeName] = useSystemNames(home === null ? [] : [home.id]);
   return (
-    <Section id="system.marauder" title={`Marauder clan ${clan}`}>
-      <div className="ins-line">Outpost of clan {clan}.</div>
+    <Section id="system.marauder" title={t("system.marauder.title", { clan: String(clan) })}>
+      <div className="ins-line">{t("system.marauder.outpost_of", { clan: String(clan) })}</div>
       {home === null ? (
-        <div className="ins-warn">{NO_HOME_BESIDE}</div>
+        <div className="ins-warn">{t(NO_HOME_BESIDE)}</div>
       ) : (
         <div className="ins-line">
-          Its clan home is{" "}
-          <button
-            type="button"
-            className="link"
-            title="Select the home"
-            onClick={() => void select(home.id)}
-          >
-            {homeName}
-          </button>
-          .
+          {richMessage("system.marauder.home_is", {
+            home: (
+              <button
+                type="button"
+                className="link"
+                title={t("system.marauder.select_home")}
+                onClick={() => void select(home.id)}
+              >
+                {homeName}
+              </button>
+            ),
+          })}
         </div>
       )}
     </Section>

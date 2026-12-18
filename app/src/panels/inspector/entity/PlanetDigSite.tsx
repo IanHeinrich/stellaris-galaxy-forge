@@ -1,6 +1,7 @@
 import type { PlanetPageDigSite } from "../../../generated/PlanetPageDigSite";
 import { digSiteLine } from "../../../lib/details/digSitePicker";
 import { siteLabel } from "../../../lib/details/labels";
+import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { useNamed } from "../../useNamed";
 import { Section } from "../parts";
@@ -21,6 +22,7 @@ function DigSiteRow({
   site: PlanetPageDigSite;
   onRemove: (() => void) | null;
 }) {
+  const t = useT();
   const named = useNamed([site.kind], siteLabel);
   const type = usePlanetDataStore((s) => s.digSites.get(site.kind));
   const description = type?.description ?? null;
@@ -38,9 +40,9 @@ function DigSiteRow({
           ? null
           : {
               title: site.excavating
-                ? "Remove this archaeological site. The ship excavating it stops on the game's first day."
-                : "Remove this archaeological site",
-              label: `Remove ${name}`,
+                ? t("entity.dig_site.remove_excavating")
+                : t("entity.dig_site.remove"),
+              label: t("entity.common.remove_named", { name }),
               run: onRemove,
             }
       }
@@ -56,9 +58,10 @@ export function PlanetDigSite({ read, offers }: PlanetSectionProps) {
   const held = read.rows.digSite;
   const { target } = read;
   const editable = offers.digSite;
+  const t = useT();
   if (held === null && !editable) return null;
   return (
-    <Section id="planet.digSite" title="Archaeological site">
+    <Section id="planet.digSite" title={t("entity.dig_site.title")}>
       {held !== null && (
         <DigSiteRow
           site={held.site}

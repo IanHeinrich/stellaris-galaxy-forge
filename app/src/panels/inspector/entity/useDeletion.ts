@@ -2,6 +2,7 @@ import type { DocumentKind } from "../../../generated/DocumentKind";
 import type { MegastructureView } from "../../../generated/MegastructureView";
 import type { Op } from "../../../generated/Op";
 import { DELETE_AMBIENT_OBJECT } from "../../../lib/ambientObjectAdd";
+import { t } from "../../../lib/i18n";
 import { removeAmbientObjectOp } from "../../../lib/details/ambientObjects";
 import {
   deleteMegastructureOp,
@@ -25,6 +26,7 @@ import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemova
 import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { deleteMegastructure, removeRuin } from "../../../store/megastructureRemoval";
 import { removeAmbientObject } from "../../../store/placedRemoval";
 import { planetEditAdapterFor } from "../../../store/planetEditAdapter";
@@ -60,7 +62,7 @@ interface Deletion {
 
 function ringWorld(system: number): Deletion {
   return {
-    label: DELETE_RING_WORLD,
+    label: t(DELETE_RING_WORLD),
     op: deleteRingWorldOp(system),
     run: () => deleteRingWorld(system),
   };
@@ -70,46 +72,48 @@ function ringWorld(system: number): Deletion {
 const DELETIONS: {
   [K in Kind]: (target: Extract<DeletionTarget, { kind: K }>, setting: Setting) => Deletion;
 } = {
-  planet: (t, { documentKind }) =>
-    isRingSegment(t.class)
-      ? ringWorld(t.system)
+  planet: (target, { documentKind }) =>
+    isRingSegment(target.class)
+      ? ringWorld(target.system)
       : {
-          label: deleteLabel(t.body),
-          op: deleteOp(t.id),
+          label: deleteLabel(target.body),
+          op: deleteOp(target.id),
           run: () =>
-            planetEditAdapterFor(documentKind, { system: t.system, id: t.id }).remove(
-              t.name,
-              t.body === "moon",
+            planetEditAdapterFor(documentKind, { system: target.system, id: target.id }).remove(
+              target.name,
+              target.body === "moon",
             ),
         },
-  colony: (t, { documentKind }) => ({
-    label: REMOVE_COLONY,
-    op: removeColonyOp(t.id),
+  colony: (target, { documentKind }) => ({
+    label: t(REMOVE_COLONY),
+    op: removeColonyOp(target.id),
     run: () =>
-      planetEditAdapterFor(documentKind, { system: t.system, id: t.id }).removeColony(t.name),
+      planetEditAdapterFor(documentKind, { system: target.system, id: target.id }).removeColony(
+        target.name,
+      ),
   }),
-  megastructure: (t, { types }) =>
-    t.system !== null && isRingRow(t.row, types)
-      ? ringWorld(t.system)
+  megastructure: (target, { types }) =>
+    target.system !== null && isRingRow(target.row, types)
+      ? ringWorld(target.system)
       : {
-          label: DELETE_MEGASTRUCTURE,
-          op: deleteMegastructureOp(t.id),
-          run: () => deleteMegastructure(t.id, t.name, t.system),
+          label: t(DELETE_MEGASTRUCTURE),
+          op: deleteMegastructureOp(target.id),
+          run: () => deleteMegastructure(target.id, target.name, target.system),
         },
-  ruin: (t) => ({
-    label: DELETE_MEGASTRUCTURE,
-    op: removeRuinOp(t.id),
-    run: () => removeRuin(t.id, t.name, t.system),
+  ruin: (target) => ({
+    label: t(DELETE_MEGASTRUCTURE),
+    op: removeRuinOp(target.id),
+    run: () => removeRuin(target.id, target.name, target.system),
   }),
-  ambientObject: (t) => ({
-    label: DELETE_AMBIENT_OBJECT,
-    op: removeAmbientObjectOp(t.id),
-    run: () => removeAmbientObject(t.id, t.name, t.system),
+  ambientObject: (target) => ({
+    label: t(DELETE_AMBIENT_OBJECT),
+    op: removeAmbientObjectOp(target.id),
+    run: () => removeAmbientObject(target.id, target.name, target.system),
   }),
-  system: (t) => ({
-    label: DELETE_SYSTEM,
-    op: deleteSystemOp(t.id),
-    run: () => useEditorStore.getState().removeSystems([t.id]),
+  system: (target) => ({
+    label: t(DELETE_SYSTEM),
+    op: deleteSystemOp(target.id),
+    run: () => useEditorStore.getState().removeSystems([target.id]),
   }),
 };
 
@@ -129,6 +133,7 @@ export function useDeletion(target: DeletionTarget): {
   refusal: string | null | undefined;
   run: () => Promise<boolean>;
 } {
+  useT();
   const documentKind = useFileSessionStore((s) => s.kind);
   const types = useGameDataStore((s) => s.megastructureTypes);
   const { label, op, run } = deletionOf(target, { documentKind, types });

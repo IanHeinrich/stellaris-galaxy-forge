@@ -7,6 +7,7 @@ import { lastOf } from "../../../lib/memo";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useEntityStore } from "../../../store/entityStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useLanguageStore } from "../../../store/languageStore";
 import { bodiesStale } from "../../../store/planetEditAdapter";
 import type { PlanetDataKeys } from "../../../store/planetDataStore";
 import type { BodySelection } from "../../../store/sceneStore";
@@ -87,10 +88,11 @@ export function useSelectedBodies(
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
+  const text = useLanguageStore((s) => s.text);
   const [memo] = useState(() => lastOf<ReadBodies | null>());
   useRowData(answers);
   return memo(
-    [listing, read, planetClasses, starClasses, names, ...answers.flatMap(answerParts)],
+    [listing, read, planetClasses, starClasses, names, text, ...answers.flatMap(answerParts)],
     () => {
       const megastructures = new Set(read.megastructures.flatMap((m) => m.planet ?? []));
       const facts = { planetClasses, starClasses, megastructures };

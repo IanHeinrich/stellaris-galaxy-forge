@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "../../../../../lib/i18n";
 import { SYSTEM_SCRIPTS } from "../../../../../store/fixture";
 
 vi.mock("../../../../../api/ipc");
@@ -24,7 +25,7 @@ import {
 } from "../../../inspectorFixture";
 import { SCRIPTS_LIMITS, SCRIPTS_TAB_TITLE } from "./ScriptsTab";
 
-const SCRIPTS_LIMITS_HTML = SCRIPTS_LIMITS.replace(/'/g, "&#x27;");
+const SCRIPTS_LIMITS_HTML = t(SCRIPTS_LIMITS).replace(/'/g, "&#x27;");
 
 bindStores();
 
@@ -56,7 +57,7 @@ describe("a scenario system's scripts", () => {
 
     const row = overview();
     expect(sections(row)).toContain("Scripts · 5");
-    expect(row).toContain(SCRIPTS_TAB_TITLE);
+    expect(row).toContain(t(SCRIPTS_TAB_TITLE));
     expect(row).toContain(">scripts<");
     // The rows themselves are the tab's, not the Overview's.
     expect(row).not.toContain("empire_capital_init");

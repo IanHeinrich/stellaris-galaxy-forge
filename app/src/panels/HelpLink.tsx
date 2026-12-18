@@ -1,4 +1,5 @@
 import type { GuidePlace } from "../lib/guideLinks";
+import { useT } from "../store/languageStore";
 import { openGuide } from "./helpLinks";
 import "./panels.css";
 
@@ -17,7 +18,8 @@ export function HelpLink({
   topic: string;
   dismiss?: () => void;
 }) {
-  const label = `Help: ${topic}`;
+  const t = useT();
+  const label = t("fields.help_link.label", { topic });
   return (
     <button
       type="button"

@@ -2,7 +2,7 @@ import type { GalaxySizeView } from "../generated/GalaxySizeView";
 import type { IssueCode } from "../generated/IssueCode";
 import type { Severity } from "../generated/Severity";
 import type { SystemNode } from "../generated/SystemNode";
-import { thousands } from "./text";
+import { messageText, msg, type MessageRef } from "./i18n";
 
 /** The codes the app raises on its own, which the validator's list does not carry. */
 export type NoteCode =
@@ -17,7 +17,8 @@ export type AppIssueCode = IssueCode | NoteCode;
 export interface AppIssue {
   severity: Severity;
   code: AppIssueCode;
-  message: string;
+  /** The validator's text, or one of the app's notes as a message, worded when it is shown. */
+  message: string | MessageRef;
   /** The systems involved, in the order the message names them. */
   systems: number[];
   /**
@@ -25,6 +26,16 @@ export interface AppIssue {
    * stays out of the baseline, counts as new, and outlives every edit.
    */
   note: boolean;
+}
+
+/** What `issue` says, in the language shown. */
+export function issueMessage(issue: AppIssue): string {
+  return typeof issue.message === "string" ? issue.message : messageText(issue.message);
+}
+
+/** Whether `a` and `b` say the same thing. */
+export function sameMessage(a: AppIssue, b: AppIssue): boolean {
+  return JSON.stringify(a.message) === JSON.stringify(b.message);
 }
 
 /**
@@ -41,9 +52,7 @@ export function duplicateNameNote(name: string, file: string): AppIssue {
   return {
     severity: "warning",
     code: "scenario_name_duplicate",
-    message:
-      `Another file in the mod lists the same name "${name}": ${file}. ` +
-      "The game shows one size per name.",
+    message: msg("edits.issues.duplicate_name", { name, file }),
     systems: [],
     note: true,
   };
@@ -54,9 +63,7 @@ export function reservedSpawnsNote(systems: number[]): AppIssue {
   return {
     severity: "warning",
     code: "reserved_spawns_missing",
-    message:
-      "Reserved seats need the Reserved Spawns submod, which is not enabled. Subscribe to it " +
-      "and enable it in your playset, or these seats spawn at random.",
+    message: msg("edits.issues.reserved_spawns"),
     systems,
     note: true,
   };
@@ -75,9 +82,11 @@ export function galaxySizeNote(systems: number, largest: GalaxySizeView): AppIss
   return {
     severity: "warning",
     code: "galaxy_size_exceeded",
-    message:
-      `${thousands(systems)} systems is well above ${largest.label}, the game's largest galaxy ` +
-      `(${thousands(largest.num_stars)} stars). Very large galaxies can make the game slow.`,
+    message: msg("edits.issues.galaxy_size", {
+      systems,
+      size: largest.label,
+      stars: largest.num_stars,
+    }),
     systems: [],
     note: true,
   };
@@ -105,7 +114,14 @@ export function initializerLimitNotes(
       {
         severity: "warning",
         code: "initializer_over_limit",
-        message: `${ids.length} systems use ${initializer}, which the game allows ${max === 1 ? "once" : `${max} times`}.`,
+        message: msg(
+          max === 1 ? "edits.issues.initializer_once" : "edits.issues.initializer_times",
+          {
+            systems: msg("counts.system", { n: ids.length }),
+            initializer,
+            max,
+          },
+        ),
         systems: ids,
         note: true,
       },

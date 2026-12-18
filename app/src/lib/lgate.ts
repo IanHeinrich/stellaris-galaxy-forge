@@ -2,28 +2,28 @@ import type { LGate } from "../generated/LGate";
 import type { LGateModTouch } from "../generated/LGateModTouch";
 import type { LGateOutcome } from "../generated/LGateOutcome";
 import type { LGateTouchKind } from "../generated/LGateTouchKind";
+import { msg, t, type MessageKey } from "./i18n";
 
 /** What the game calls each outcome `distar.8000` can roll on day one. */
-export const LGATE_OUTCOME_LABELS: Record<LGateOutcome, string> = {
-  gray_tempest: "Gray Tempest",
-  l_drakes: "L-Drakes",
-  dessanu_consonance: "Dessanu Consonance",
-  empty: "Empty cluster",
+export const LGATE_OUTCOME_LABELS: Record<LGateOutcome, MessageKey> = {
+  gray_tempest: "edits.lgate.outcome_gray_tempest",
+  l_drakes: "edits.lgate.outcome_l_drakes",
+  dessanu_consonance: "edits.lgate.outcome_dessanu_consonance",
+  empty: "edits.lgate.outcome_empty",
 };
 
 /** The outcome's label, plus ", opened" once a gate has been used. */
 export function lgateOutcomeLine(lgate: LGate): string {
   const label = LGATE_OUTCOME_LABELS[lgate.outcome];
-  return lgate.opened ? `${label}, opened` : label;
+  return lgate.opened ? t("edits.lgate.outcome_opened", { label: msg(label) }) : t(label);
 }
 
 /** The outcomes in the order the dropdown offers them. */
 export const LGATE_OUTCOMES = Object.keys(LGATE_OUTCOME_LABELS) as LGateOutcome[];
 
-export const LGATE_OPENED_TITLE = "A gate has opened: the outcome has already spawned";
+export const LGATE_OPENED_TITLE: MessageKey = "edits.lgate.opened_title";
 
-export const LGATE_TEMPEST_NOTE =
-  "Chosen by hand, the Gray Tempest ignores the game rule that keeps disruptive outcomes out.";
+export const LGATE_TEMPEST_NOTE: MessageKey = "edits.lgate.tempest_note";
 
 /** How many mods a `LGateModWarnings` list names before it folds the rest into "and N more". */
 export const LGATE_MOD_WARNING_LIMIT = 3;
@@ -32,15 +32,15 @@ export const LGATE_MOD_WARNING_LIMIT = 3;
 function lgateTouchDescription(kind: LGateTouchKind): string {
   switch (kind.type) {
     case "overrides_roll":
-      return "overrides the day-one roll (distar.8000)";
+      return t("edits.lgate.touch_overrides_roll");
     case "overrides_gate_opening":
-      return "overrides the gate opening (distar.10950)";
+      return t("edits.lgate.touch_overrides_opening");
     case "sets_flag":
-      return `sets ${kind.flag}`;
+      return t("edits.lgate.touch_sets", { flag: kind.flag });
     case "removes_flag":
-      return `removes ${kind.flag}`;
+      return t("edits.lgate.touch_removes", { flag: kind.flag });
     case "reads_flag":
-      return `reads ${kind.flag}`;
+      return t("edits.lgate.touch_reads", { flag: kind.flag });
   }
 }
 
@@ -60,11 +60,15 @@ export function lgateModWarnings(touches: readonly LGateModTouch[]): LGateModWar
   }
   return [...byMod].map(([mod, touches]) => ({
     mod,
-    title: touches.map((t) => `${t.file}: ${lgateTouchDescription(t.what)}`).join("; "),
+    title: touches
+      .map((touch) =>
+        t("edits.lgate.touch_line", { file: touch.file, what: lgateTouchDescription(touch.what) }),
+      )
+      .join("; "),
   }));
 }
 
 /** The line a mod's warning shows: the outcome may not be what the dropdown says. */
 export function lgateModWarningLine(mod: string): string {
-  return `${mod} also changes the L-Gate outcome, so the game may not follow this choice.`;
+  return t("edits.lgate.mod_warning", { mod });
 }

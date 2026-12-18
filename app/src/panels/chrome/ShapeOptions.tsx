@@ -24,6 +24,7 @@ import {
   PLACE_HINT,
   placeLabel,
   SHAPE_OPTIONS,
+  symmetryHint,
   SHAPE_SECTION_HEADINGS,
   SHAPE_SECTIONS,
   type ShapeSection,
@@ -52,15 +53,16 @@ import type {
   ShapeSettings,
   SpacedFill,
 } from "../../lib/shapes/types";
-import { counted } from "../../lib/text";
-import { iconTitle, TOOL_OPTIONS, type Choice } from "../../lib/toolCopy";
+import { messageText, msg, t } from "../../lib/i18n";
+import { iconTitle, TOOL_OPTIONS } from "../../lib/toolCopy";
 import { TOOL_ENTRY } from "../../lib/tools";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
 import { useGeneratorStore, type GeneratorStarClass } from "../../store/generatorStore";
-import { SHAPE_NEEDS_GAME_DATA, shapeRefusal, useShapePreview } from "../../store/shapePreview";
+import { needsStarClasses, shapeRefusal, useShapePreview } from "../../store/shapePreview";
 import { COUNT_RANGE, rememberedFor, SHAPE_SIZE_MIN } from "../../store/toolStore.shape";
 import {
   SPACING_RANGE,
@@ -70,7 +72,7 @@ import {
 } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";
-import { Select } from "../Select";
+import { Select, type SelectChoice } from "../Select";
 import { useGeneratorData } from "../useGeneratorData";
 import { useNamed } from "../useNamed";
 import { choiceOf } from "./symmetryChoices";
@@ -143,16 +145,17 @@ function Choice<T extends string>({
 }
 
 function KindPicker({ shape }: { shape: Shape }) {
+  const t = useT();
   const setShapeKind = useToolStore((s) => s.setShapeKind);
   return (
     <Choice
-      label="Shape"
+      label={t("chrome.shape.kind")}
       value={shape.kind}
       onPick={setShapeKind}
       tiles
       choices={SHAPE_KINDS.map((kind) => ({
         value: kind,
-        name: SHAPE_SPECS[kind].label,
+        name: t(SHAPE_SPECS[kind].label),
         title: iconTitle(SHAPE_SPECS[kind].label, SHAPE_SPECS[kind].hint),
         label: (
           <Glyph className="shape-glyph">
@@ -165,6 +168,7 @@ function KindPicker({ shape }: { shape: Shape }) {
 }
 
 function FillPicker({ settings }: { settings: ShapeSettings }) {
+  const t = useT();
   const setFill = useToolStore((s) => s.setFill);
   const setFillChoice = useToolStore((s) => s.setFillChoice);
   const fills = specOf(settings.shape).fills(settings.shape);
@@ -172,7 +176,7 @@ function FillPicker({ settings }: { settings: ShapeSettings }) {
   return (
     <>
       <Choice
-        label="Fill"
+        label={t("chrome.shape.fill")}
         value={fillChoiceOf(fill)}
         onPick={setFillChoice}
         choices={FILL_CHOICES.filter((c) => fills.includes(fillKindOf(c))).map((c) => ({
@@ -196,18 +200,19 @@ const noText = () => "";
 
 /** Which of the game's galaxy shapes a galaxy lays out, named and described as the game data has them. */
 function GalaxyFormRow({ shape }: { shape: GalaxyShape }) {
+  const t = useT();
   const setGalaxyForm = useToolStore((s) => s.setGalaxyForm);
   const name = useNamed(GALAXY_FORMS);
   const describe = useNamed(Object.values(GALAXY_FORM_DESCRIPTIONS), noText);
   const { label, hint } = SHAPE_OPTIONS.galaxyForm;
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <span title={describe(GALAXY_FORM_DESCRIPTIONS[shape.form]) || undefined}>
         <Select<GalaxyForm>
           value={shape.form}
-          choices={GALAXY_FORMS.map((form) => ({ value: form, label: name(form) }))}
-          label={label}
+          choices={GALAXY_FORMS.map((form) => ({ value: form, text: name(form) }))}
+          label={t(label)}
           onChange={setGalaxyForm}
         />
       </span>
@@ -216,6 +221,7 @@ function GalaxyFormRow({ shape }: { shape: GalaxyShape }) {
 }
 
 function SizeOptions({ shape, rules }: { shape: Shape; rules: PlacementRules }) {
+  const t = useT();
   const { galaxy: frame, reach } = useGalaxyFrames(rules);
   const setShapeSize = useToolStore((s) => s.setShapeSize);
   const size = specOf(shape).size(shape);
@@ -229,15 +235,29 @@ function SizeOptions({ shape, rules }: { shape: Shape; rules: PlacementRules }) 
         range={{ min: SHAPE_SIZE_MIN, max: Math.round(reach.radius) }}
         value={Math.round(size)}
         onChange={setShapeSize}
-        field="Shape size in game units"
+        field={t("chrome.shape.size_units")}
       />
-      <div className="segmented shape-chips" role="group" aria-label="Size presets">
-        <button type="button" title={SHAPE_OPTIONS.small.hint} onClick={() => setShapeSize(small)}>
-          {SHAPE_OPTIONS.small.label}
+      <div
+        className="segmented shape-chips"
+        role="group"
+        aria-label={t("chrome.shape.size_presets")}
+      >
+        <button
+          type="button"
+          title={t(SHAPE_OPTIONS.small.hint)}
+          onClick={() => setShapeSize(small)}
+        >
+          {t(SHAPE_OPTIONS.small.label)}
         </button>
-        <span className="muted">{percent}% of the galaxy</span>
-        <button type="button" title={SHAPE_OPTIONS.whole.hint} onClick={() => setShapeSize(whole)}>
-          {SHAPE_OPTIONS.whole.label}
+        <span className="muted">
+          {t("chrome.shape.percent_of_galaxy", { percent: String(percent) })}
+        </span>
+        <button
+          type="button"
+          title={t(SHAPE_OPTIONS.whole.hint)}
+          onClick={() => setShapeSize(whole)}
+        >
+          {t(SHAPE_OPTIONS.whole.label)}
         </button>
       </div>
     </>
@@ -246,21 +266,29 @@ function SizeOptions({ shape, rules }: { shape: Shape; rules: PlacementRules }) 
 
 /** One of the kind's number fields, as a slider with a field, or a field alone when folded under Exact values. */
 function FieldRow({ shape, field }: { shape: Shape; field: ShapeField<Shape> }) {
+  const t = useT();
   const setShapeField = useToolStore((s) => s.setShapeField);
   const value = readField(shape, field.key);
   const apply = (v: number) =>
     setShapeField(shape.kind, field.key as never, clampTo(v, field.range));
   if (field.exact) {
     return (
-      <label className="tool-option" title={field.hint}>
-        {field.label}
+      <label className="tool-option" title={t(field.hint)}>
+        {t(field.label)}
         <DraftNumber
           min={field.range.min}
           max={field.range.max}
           step={field.step}
           value={value}
           onApply={apply}
-          aria-label={`${field.label} in ${field.unit === "" ? "game units" : field.unit === "°" ? "degrees" : "percent"}`}
+          aria-label={t(
+            field.unit === ""
+              ? "chrome.shape.field_units"
+              : field.unit === "°"
+                ? "chrome.shape.field_degrees"
+                : "chrome.shape.field_percent",
+            { label: t(field.label) },
+          )}
         />
         {field.unit !== "" && <span className="muted">{field.unit}</span>}
       </label>
@@ -274,7 +302,7 @@ function FieldRow({ shape, field }: { shape: Shape; field: ShapeField<Shape> }) 
       step={field.step}
       value={value}
       onChange={apply}
-      field={`${field.label} as a number`}
+      field={t("chrome.shape.as_number", { label: t(field.label) })}
       unit={field.unit}
     />
   );
@@ -296,6 +324,7 @@ function spacingOf(
 }
 
 function CountOrDensity({ settings, rules }: { settings: ShapeSettings; rules: PlacementRules }) {
+  const t = useT();
   const setFill = useToolStore((s) => s.setFill);
   const symmetry = useToolStore((s) => s.symmetry);
   const { shape, fill } = settings;
@@ -303,15 +332,15 @@ function CountOrDensity({ settings, rules }: { settings: ShapeSettings; rules: P
     const range = { min: COUNT_RANGE.min, max: rules.cap };
     const { label, hint } = SHAPE_OPTIONS.systems;
     return (
-      <label className="tool-option" title={hint}>
-        {label}
+      <label className="tool-option" title={t(hint)}>
+        {t(label)}
         <DraftNumber
           min={range.min}
           max={range.max}
           step={1}
           value={fill.count}
           onApply={(n) => setFill({ ...fill, count: clampTo(Math.round(n), range) })}
-          aria-label="Systems along the outline"
+          aria-label={t("chrome.shape.outline_count")}
         />
       </label>
     );
@@ -320,19 +349,19 @@ function CountOrDensity({ settings, rules }: { settings: ShapeSettings; rules: P
   const { label, hint } = SHAPE_OPTIONS.density;
   // Sparse (left) to dense (right), as the brushes' Density and Lane density run.
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <span className="shape-density">
-        <span className="muted">sparse</span>
+        <span className="muted">{t("chrome.tool_options.sparse")}</span>
         <input
           type="range"
           min={0}
           max={sliderOfSpacing(least)}
           value={sliderOfSpacing(used)}
           onChange={(e) => setFill({ ...fill, spacing: spacingOfSlider(Number(e.target.value)) })}
-          aria-label={label}
+          aria-label={t(label)}
         />
-        <span className="muted">dense</span>
+        <span className="muted">{t("chrome.tool_options.dense")}</span>
       </span>
     </label>
   );
@@ -340,6 +369,7 @@ function CountOrDensity({ settings, rules }: { settings: ShapeSettings; rules: P
 
 /** The spacing a scattered or grid fill is laid at, typed in game units. */
 function SpacingField({ settings, rules }: { settings: ShapeSettings; rules: PlacementRules }) {
+  const t = useT();
   const setFill = useToolStore((s) => s.setFill);
   const symmetry = useToolStore((s) => s.symmetry);
   const { shape, fill } = settings;
@@ -347,15 +377,15 @@ function SpacingField({ settings, rules }: { settings: ShapeSettings; rules: Pla
   const { least, used } = spacingOf(shape, fill, symmetry, rules);
   const { label, hint } = SHAPE_OPTIONS.spacing;
   return (
-    <label className="tool-option" title={hint}>
-      {label}
+    <label className="tool-option" title={t(hint)}>
+      {t(label)}
       <DraftNumber
         min={least}
         max={SPACING_RANGE.max}
         step={0.1}
         value={used}
         onApply={(spacing) => setFill({ ...fill, spacing })}
-        aria-label="Spacing between systems in game units"
+        aria-label={t("chrome.shape.spacing_units")}
       />
     </label>
   );
@@ -363,6 +393,7 @@ function SpacingField({ settings, rules }: { settings: ShapeSettings; rules: Pla
 
 /** One of the outline's extras as a slider with a field. */
 function ExtraRow({ extra, extras }: { extra: ExtraKey; extras: ShapeExtras }) {
+  const t = useT();
   const setShapeExtras = useToolStore((s) => s.setShapeExtras);
   const row = EXTRA_ROWS[extra];
   return (
@@ -372,7 +403,7 @@ function ExtraRow({ extra, extras }: { extra: ExtraKey; extras: ShapeExtras }) {
       step={row.step}
       value={extras[extra]}
       onChange={(v) => setShapeExtras({ [extra]: clampTo(v, row.range) })}
-      field={`${row.label} as a number`}
+      field={t("chrome.shape.as_number", { label: t(row.label) })}
       hint={row.hint}
       unit={row.unit}
     />
@@ -431,6 +462,7 @@ function ExactValues({
   rules: PlacementRules;
   arranging: boolean;
 }) {
+  const t = useT();
   const moveShape = useToolStore((s) => s.moveShape);
   const settleShape = useToolStore((s) => s.settleShape);
   const { shape, fill } = settings;
@@ -444,20 +476,20 @@ function ExactValues({
   };
   return (
     <details className="shape-exact">
-      <summary title={SHAPE_OPTIONS.exact.hint}>{SHAPE_OPTIONS.exact.label}</summary>
-      <label className="tool-option" title={SHAPE_OPTIONS.centreAt.hint}>
-        {SHAPE_OPTIONS.centreAt.label}
+      <summary title={t(SHAPE_OPTIONS.exact.hint)}>{t(SHAPE_OPTIONS.exact.label)}</summary>
+      <label className="tool-option" title={t(SHAPE_OPTIONS.centreAt.hint)}>
+        {t(SHAPE_OPTIONS.centreAt.label)}
         <DraftNumber
           step={1}
           value={centre.x}
           onApply={centreAt("x")}
-          aria-label="Centre x in game units"
+          aria-label={t("chrome.shape.centre_x")}
         />
         <DraftNumber
           step={1}
           value={centre.y}
           onApply={centreAt("y")}
-          aria-label="Centre y in game units"
+          aria-label={t("chrome.shape.centre_y")}
         />
       </label>
       {fields.map((f) => (
@@ -478,7 +510,7 @@ const ONE_PREFIX = "one:";
 function starOptions(
   classes: readonly GeneratorStarClass[],
   stars: StarChoice,
-): Array<Choice<string> & { stars: StarChoice }> {
+): Array<SelectChoice<string> & { stars: StarChoice }> {
   const lacked = stars.kind === "one" && !classes.some((c) => c.key === stars.class) ? stars : null;
   const ticked =
     stars.kind === "mix"
@@ -487,22 +519,22 @@ function starOptions(
         ? [stars.class]
         : classes.filter((c) => c.randomOdds > 0).map((c) => c.key);
   return [
-    { value: "random", label: "Random", stars: { kind: "random" } },
+    { value: "random", label: "chrome.shape.stars_random", stars: { kind: "random" } },
     ...classes.map((c) => ({
       value: ONE_PREFIX + c.key,
-      label: c.label,
+      text: c.label,
       stars: { kind: "one", class: c.key } as const,
     })),
     ...(lacked
       ? [
           {
             value: ONE_PREFIX + lacked.class,
-            label: `${lacked.class} (not in the game data)`,
+            text: t("chrome.shape.star_lacking", { class: lacked.class }),
             stars: lacked,
           },
         ]
       : []),
-    { value: "mix", label: "A mix…", stars: { kind: "mix", classes: ticked } },
+    { value: "mix", label: "chrome.shape.stars_mix", stars: { kind: "mix", classes: ticked } },
   ];
 }
 
@@ -511,6 +543,7 @@ function starOptions(
  * ticked classes. Shown once the generator's classes are read.
  */
 function StarsRow({ stars }: { stars: StarChoice }) {
+  const t = useT();
   useGeneratorData();
   const classes = useGeneratorStore((s) => s.starClasses);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
@@ -519,12 +552,12 @@ function StarsRow({ stars }: { stars: StarChoice }) {
   const value = stars.kind === "one" ? ONE_PREFIX + stars.class : stars.kind;
   return (
     <>
-      <label className="tool-option" title={SHAPE_OPTIONS.stars.hint}>
-        {SHAPE_OPTIONS.stars.label}
+      <label className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
+        {t(SHAPE_OPTIONS.stars.label)}
         <Select
           value={value}
           choices={options}
-          label={SHAPE_OPTIONS.stars.label}
+          label={t(SHAPE_OPTIONS.stars.label)}
           onChange={(v) => {
             const picked = options.find((o) => o.value === v);
             if (picked) setShapeStars(picked.stars);
@@ -538,7 +571,7 @@ function StarsRow({ stars }: { stars: StarChoice }) {
             return (
               <CheckOption
                 key={c.key}
-                copy={{ label: c.label, hint: MIX_CLASS_HINT }}
+                copy={{ text: c.label, hint: MIX_CLASS_HINT }}
                 checked={on}
                 disabled={on && stars.classes.length === 1}
                 onChange={(tick) =>
@@ -568,15 +601,16 @@ function PlaceButton({
   arranging: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   const preview = useShapePreview();
   const gameData = useGameDataStore((s) => s.status === "ready");
   const place = useEditorStore((s) => s.placePendingShape);
   const refusal = preview && shapeRefusal(preview, path);
   // With game data loaded, the star classes are only a moment away.
-  const reason = refusal === SHAPE_NEEDS_GAME_DATA && gameData ? null : refusal;
+  const reason = preview && gameData && needsStarClasses(preview, path) ? null : refusal;
   const label =
     preview === null
-      ? "Place"
+      ? t("chrome.shape.place")
       : preview.arranged
         ? arrangeLabel(preview.arranged.count)
         : placeLabel(preview);
@@ -586,7 +620,7 @@ function PlaceButton({
         type="button"
         className="primary"
         disabled={preview === null || preview.points.length === 0 || refusal !== null}
-        title={reason ?? (arranging ? ARRANGE_HINT : PLACE_HINT)}
+        title={reason ?? t(arranging ? ARRANGE_HINT : PLACE_HINT)}
         onClick={() => void place()}
       >
         {label}
@@ -630,14 +664,15 @@ interface SectionProps {
 
 /** One section of the options under its heading; the first heading carries the tool's help link. */
 function Section({ section, children }: { section: ShapeSection; children: ReactNode }) {
+  const t = useT();
   const id = useId();
   const { help, label } = TOOL_ENTRY.shape;
   return (
     <section className="shape-section" aria-labelledby={id}>
       <h3 id={id} className="shape-heading">
-        {SHAPE_SECTION_HEADINGS[section]}
+        {t(SHAPE_SECTION_HEADINGS[section])}
         {section === SHAPE_SECTIONS[0] && help?.onHeading && (
-          <HelpLink place={help.place} topic={label} />
+          <HelpLink place={help.place} topic={t(label)} />
         )}
       </h3>
       {children}
@@ -694,15 +729,16 @@ function FormSection({ section, panel }: SectionProps) {
 
 /** How many systems and which stars, whether they keep clear of existing ones, and a centre system. */
 function SystemsSection({ section, panel }: SectionProps) {
+  const t = useT();
   const setSkipNear = useToolStore((s) => s.setSkipNear);
   const setShapeExtras = useToolStore((s) => s.setShapeExtras);
   const { settings, path, rules, arranging, stars, skipNear } = panel;
   return (
     <Section section={section}>
       {arranging ? (
-        <label className="tool-option" title={SHAPE_OPTIONS.selected.hint}>
-          {SHAPE_OPTIONS.selected.label}
-          <span className="muted">{counted(arranging.ids.length, "system")}</span>
+        <label className="tool-option" title={t(SHAPE_OPTIONS.selected.hint)}>
+          {t(SHAPE_OPTIONS.selected.label)}
+          <span className="muted">{t("counts.system", { n: arranging.ids.length })}</span>
         </label>
       ) : (
         <CountOrDensity settings={settings} rules={rules} />
@@ -724,6 +760,7 @@ function SystemsSection({ section, panel }: SectionProps) {
 
 /** The lanes the shape lays; arranging, first what becomes of the lanes between the selected systems. */
 function LanesSection({ section, panel }: SectionProps) {
+  const t = useT();
   const setArrangeLanes = useToolStore((s) => s.setArrangeLanes);
   const setArrangeAlsoOuter = useToolStore((s) => s.setArrangeAlsoOuter);
   const { settings, arranging } = panel;
@@ -731,10 +768,13 @@ function LanesSection({ section, panel }: SectionProps) {
     <Section section={section}>
       {arranging && (
         <Choice
-          label="Lanes between the selected systems"
+          label={t("chrome.shape.arrange_lanes")}
           value={arranging.lanes}
           onPick={setArrangeLanes}
-          choices={ARRANGE_LANE_CHOICES.map((c) => ({ value: c, ...arrangeLaneRow(c) }))}
+          choices={ARRANGE_LANE_CHOICES.map((c) => {
+            const row = arrangeLaneRow(c);
+            return { value: c, label: t(row.label), title: t(row.title) };
+          })}
         />
       )}
       {(arranging === null || arranging.lanes === "rebuild") && (
@@ -761,12 +801,16 @@ const SECTION_BODIES: Record<ShapeSection, ComponentType<SectionProps>> = {
 
 /** Says the shape is being copied, while the global symmetry is on. */
 function SymmetryNote() {
+  const t = useT();
   const symmetry = useToolStore((s) => s.symmetry);
   if (symmetry.kind === "off") return null;
-  const { label, hint } = SHAPE_OPTIONS.symmetry;
   return (
-    <span className="tool-hint muted" title={hint}>
-      {`${label}: ${choiceOf(symmetry).label}, ${counted(copies(symmetry), "copy", "copies")}`}
+    <span className="tool-hint muted" title={symmetryHint()}>
+      {t("chrome.shape.symmetry_note", {
+        label: t(SHAPE_OPTIONS.symmetry.label),
+        choice: messageText(choiceOf(symmetry).label),
+        copies: msg("counts.copy", { n: copies(symmetry) }),
+      })}
     </span>
   );
 }
@@ -781,6 +825,7 @@ const SHUFFLE_GLYPH =
  * is the selection's and the lanes section is about the selection's own lanes.
  */
 export function ShapeOptions() {
+  const t = useT();
   const pending = useToolStore((s) => s.pendingShape);
   const memory = useToolStore((s) => s.shapeMemory);
   const shuffle = useToolStore((s) => s.shuffleShape);
@@ -814,7 +859,7 @@ export function ShapeOptions() {
                 type="button"
                 className="shape-shuffle"
                 title={iconTitle(SHAPE_OPTIONS.shuffle.label, SHAPE_OPTIONS.shuffle.hint)}
-                aria-label={SHAPE_OPTIONS.shuffle.label}
+                aria-label={t(SHAPE_OPTIONS.shuffle.label)}
                 onClick={() => shuffle()}
               >
                 <Glyph className="shape-glyph">
@@ -822,10 +867,12 @@ export function ShapeOptions() {
                 </Glyph>
               </button>
             )}
-            <span className="muted">{arranging ? "Esc moves nothing" : "Esc drops it"}</span>
+            <span className="muted">
+              {t(arranging ? "chrome.shape.esc_moves_nothing" : "chrome.shape.esc_drops")}
+            </span>
           </PlaceButton>
         ) : (
-          <span className="tool-hint muted">Drag on the map to draw a shape</span>
+          <span className="tool-hint muted">{t("chrome.shape.drag_hint")}</span>
         )}
       </div>
     </div>

@@ -5,7 +5,8 @@
 import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { ResourceAmountView } from "../../generated/ResourceAmountView";
 import { plainGameText } from "../gameText";
-import { counted, keyWords } from "../text";
+import { t, type MessageKey } from "../i18n";
+import { keyWords } from "../text";
 import { formatAmount } from "./resources";
 import { NEUTRAL_RAMP, resourceRamp, shadeIndex, textOn } from "../visual/resourceColors";
 import { barLengths } from "./oddsBars";
@@ -52,8 +53,7 @@ export interface BarRow {
 }
 
 /** What a deposit row's card says under its amounts. */
-export const DEPOSIT_CARD_NOTE =
-  "How likely a deposit rolled here is to give this resource, at each amount.";
+export const DEPOSIT_CARD_NOTE: MessageKey = "details.deposit_bars.card_note";
 
 const signed = (n: number) => (n > 0 ? `+${formatAmount(n)}` : formatAmount(n));
 
@@ -63,7 +63,10 @@ function amountsWords(amounts: readonly number[]): string {
   if (sorted.length === 0) return "";
   const stepped = sorted.every((a, i) => i === 0 || a - sorted[i - 1] === 1);
   if (stepped && sorted.length > 1) {
-    return `${signed(sorted[0])} to ${signed(sorted[sorted.length - 1])}`;
+    return t("details.deposit_bars.amounts_range", {
+      first: signed(sorted[0]),
+      last: signed(sorted[sorted.length - 1]),
+    });
   }
   return sorted.map(signed).join(", ");
 }
@@ -222,8 +225,8 @@ export function depositKinds(
 /** `4 resources`, or `3 kinds` for a pool that gives no resource: what a pool's line counts. */
 export function depositKindsTail(kinds: DepositKinds): string {
   return kinds.resources.length > 0
-    ? counted(kinds.resources.length, "resource")
-    : counted(kinds.blockers.length + kinds.other.length, "kind");
+    ? t("counts.resource", { n: kinds.resources.length })
+    : t("counts.kind", { n: kinds.blockers.length + kinds.other.length });
 }
 
 /**
@@ -239,5 +242,7 @@ export function depositPoolTail(
   }
   const rows = depositBars(picks, views);
   const resources = rows.filter((row) => !row.plain).length;
-  return resources > 0 ? counted(resources, "resource") : counted(rows.length, "kind");
+  return resources > 0
+    ? t("counts.resource", { n: resources })
+    : t("counts.kind", { n: rows.length });
 }

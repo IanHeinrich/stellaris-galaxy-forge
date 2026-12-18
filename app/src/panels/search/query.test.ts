@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { GROUP_LABELS, KIND_ORDER, nextPrefix, parseQuery, prefixLabel } from "./query";
+import { t } from "../../lib/i18n";
+import {
+  GROUP_LABELS,
+  KIND_ORDER,
+  nextPrefix,
+  parseQuery,
+  prefixLabel,
+  sublineKeys,
+} from "./query";
+
+describe("sublineKeys", () => {
+  it("asks for the planet class and what a system matched on", () => {
+    expect(
+      sublineKeys([
+        { planet_class: "pc_arid", matched_on: null },
+        { planet_class: null, matched_on: "pc_gaia" },
+        { planet_class: null, matched_on: null },
+      ]),
+    ).toEqual(["pc_arid", "pc_gaia"]);
+  });
+});
 
 describe("palette query", () => {
   it("reads a kind prefix or none", () => {
@@ -31,7 +51,7 @@ describe("palette query", () => {
   it("lists star types above systems, under their own heading", () => {
     expect(KIND_ORDER[0]).toBe("star_type");
     expect(KIND_ORDER[1]).toBe("system");
-    expect(GROUP_LABELS.star_type).toBe("Star types");
+    expect(t(GROUP_LABELS.star_type)).toBe("Star types");
     expect(prefixLabel(parseQuery("t:red"))).toBe("Star types");
   });
 });

@@ -3,6 +3,7 @@ import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import prettier from "eslint-config-prettier";
+import { noRawText, noRawWords, noStaleText } from "./eslint-rules.js";
 
 /** The layers a shared module may not reach up into; see `src/lib/README.md`. */
 const UPWARDS = [
@@ -13,6 +14,15 @@ const UPWARDS = [
   },
 ];
 
+/** The rules that keep the app's text translatable. */
+const LOCAL = {
+  rules: {
+    "no-raw-text": noRawText,
+    "no-raw-words": noRawWords,
+    "no-stale-text": noStaleText,
+  },
+};
+
 export default tseslint.config(
   { ignores: ["dist/", "src-tauri/", "src/generated/", "node_modules/"] },
   js.configs.recommended,
@@ -22,6 +32,7 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks, "react-refresh": reactRefresh },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      "react-hooks/exhaustive-deps": ["warn", { additionalHooks: "^useTextMemo$" }],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
@@ -80,6 +91,27 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/test/**"],
+    plugins: { local: LOCAL },
+    rules: { "local/no-raw-text": "error" },
+  },
+  {
+    files: ["src/{lib,store,map,panels}/**/*.{ts,tsx}"],
+    ignores: [
+      "src/lib/i18n/**",
+      "src/**/*.test.{ts,tsx}",
+      "src/**/*{f,F}ixture*.{ts,tsx}",
+      "src/**/fixtures/**",
+      "src/**/*Harness.ts",
+      // It plans the bulk edits of bodies, whose op descriptions and skip notes are one text.
+      // Delete this line with OP_DESCRIPTIONS in eslint-rules.js.
+      "src/lib/details/bodiesEdit.ts",
+    ],
+    plugins: { local: LOCAL },
+    rules: { "local/no-raw-words": "error", "local/no-stale-text": "error" },
   },
   prettier,
 );

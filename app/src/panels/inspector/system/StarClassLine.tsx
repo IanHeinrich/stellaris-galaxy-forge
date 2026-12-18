@@ -4,9 +4,11 @@ import { joinStarNames, starMismatch } from "../../../lib/details/starBody";
 import { currentStarBodies } from "../../../lib/details/starClass";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import type { MessageKey } from "../../../lib/i18n";
+import { useT } from "../../../store/languageStore";
 import { useNamed } from "../../useNamed";
 
-export const READING_STARS = "Reading the system's stars…";
+export const READING_STARS: MessageKey = "system.star_list.reading";
 
 /**
  * The line under a save system's head when no star class has the stars its bodies are, as after
@@ -21,6 +23,7 @@ export function StarMismatchNote({
   planets: readonly PlanetSummary[] | undefined;
   label: string;
 }) {
+  const t = useT();
   const starClasses = useGameDataStore((s) => s.starClasses);
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const stale = useDetailsStore((s) => s.stale.has(system.id));
@@ -32,7 +35,7 @@ export function StarMismatchNote({
   if (mismatch === null) return null;
   return (
     <div className="ins-sub muted">
-      {`No star class has these stars (${joinStarNames(mismatch.map(named))}). The map and the game treat the system as ${label}.`}
+      {t("system.star_mismatch", { stars: joinStarNames(mismatch.map(named)), label })}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { SpecialKind } from "../../generated/SpecialKind";
 import { documentCapabilities } from "../../lib/capabilities";
+import { t, type MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
-import { kindLabel } from "../../lib/special";
 import { barShowsLayer, onSceneSwitch } from "../../lib/visual/barMode";
 import { isGalaxyLayer, type LayerId } from "../../lib/visual/layerIds";
 import {
@@ -38,8 +38,22 @@ export function useLayerSwitch(id: LayerId): { on: boolean; toggle: () => void }
   return { on, toggle };
 }
 
+const KINDS_LABELS: Record<SpecialKind, MessageKey> = {
+  leviathan: "chrome.layers.kinds.leviathan",
+  enclave: "chrome.layers.kinds.enclave",
+  marauder: "chrome.layers.kinds.marauder",
+  holy_world: "chrome.layers.kinds.holy_world",
+  fallen_empire: "chrome.layers.kinds.fallen_empire",
+  landmark: "chrome.layers.kinds.landmark",
+  unique: "chrome.layers.kinds.unique",
+  contingency: "chrome.layers.kinds.contingency",
+  horizon_signal: "chrome.layers.kinds.horizon_signal",
+  cutholoid: "chrome.layers.kinds.cutholoid",
+};
+
+/** A kind as a layer row names the whole of it: the plural of its label. */
 export function kindsLabel(kind: SpecialKind): string {
-  return `${kindLabel(kind)}s`;
+  return t(KINDS_LABELS[kind]);
 }
 
 /** The key that flips each master; the scenario is the document itself and has none. */
@@ -50,7 +64,14 @@ export const MASTER_KEYS: Record<Source, string> = {
 };
 
 /** What a master's pill reads: it flips a whole group, not the one layer an icon carries. */
-export const MASTER_PILL = "all";
+export const MASTER_PILL: MessageKey = "chrome.layers.master_pill";
+
+/** What a master toggle is called on hover, by the source it switches. */
+export const MASTER_LAYERS_LABEL: Record<Source, MessageKey> = {
+  scenario: "chrome.layers.master_scenario",
+  initializers: "chrome.layers.master_initializers",
+  scripts: "chrome.layers.master_scripts",
+};
 
 /** What each source tints its frame, label, icons and chips: the scenario's own are untinted. */
 const SOURCE_CLASS: Record<Source, string> = {

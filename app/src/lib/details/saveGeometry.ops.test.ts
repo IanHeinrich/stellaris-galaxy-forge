@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { describe, expect, it } from "vitest";
 import { ORBIT_SYSTEM_AT, orbitSystem, saveBody } from "../../test/builders";
 import {
@@ -117,13 +118,13 @@ describe("the op each intent makes", () => {
   });
 
   it("refuses what the body or its new parent cannot do, saying why", () => {
-    expect(op(move(STAR, 10, 0))).toEqual({ refused: GEOMETRY_REASONS.star });
-    expect(op(reparent(PLANET, LONE))).toEqual({ refused: GEOMETRY_REASONS.hasMoons });
-    expect(op(reparent(LONE, MOON))).toEqual({ refused: GEOMETRY_REASONS.moonHost });
-    expect(op(reparent(LONE, ASTEROID))).toEqual({ refused: GEOMETRY_REASONS.asteroidHost });
-    expect(op(reparent(STAR, null, 10, 0))).toEqual({ refused: GEOMETRY_REASONS.star });
-    expect(op(reparent(LONE, LONE))).toEqual({ refused: GEOMETRY_REASONS.itself });
-    expect(op(reparent(LONE, 99))).toEqual({ refused: GEOMETRY_REASONS.elsewhere });
+    expect(op(move(STAR, 10, 0))).toEqual({ refused: t(GEOMETRY_REASONS.star) });
+    expect(op(reparent(PLANET, LONE))).toEqual({ refused: t(GEOMETRY_REASONS.hasMoons) });
+    expect(op(reparent(LONE, MOON))).toEqual({ refused: t(GEOMETRY_REASONS.moonHost) });
+    expect(op(reparent(LONE, ASTEROID))).toEqual({ refused: t(GEOMETRY_REASONS.asteroidHost) });
+    expect(op(reparent(STAR, null, 10, 0))).toEqual({ refused: t(GEOMETRY_REASONS.star) });
+    expect(op(reparent(LONE, LONE))).toEqual({ refused: t(GEOMETRY_REASONS.itself) });
+    expect(op(reparent(LONE, 99))).toEqual({ refused: t(GEOMETRY_REASONS.elsewhere) });
     expect(op({ kind: "innerRadius", system: SYSTEM, radius: 100 })).toEqual({
       refused: innerTooSmall(170),
     });
@@ -132,7 +133,7 @@ describe("the op each intent makes", () => {
 
   it("refuses to move a moon whose planet is missing", () => {
     const orphan = orbitSystem({ planets: [saveBody(58, "pc_barren", [100, 20], 10, 6, 57)] });
-    expect(op(move(58, 12, 0), frameOf(orphan))).toEqual({ refused: GEOMETRY_REASONS.noOrbit });
+    expect(op(move(58, 12, 0), frameOf(orphan))).toEqual({ refused: t(GEOMETRY_REASONS.noOrbit) });
     expect(op(reparent(58, null, 102, 11), frameOf(orphan))).toMatchObject({
       op: { type: "SetBodyParent", parent: "Centre" },
     });
@@ -141,7 +142,9 @@ describe("the op each intent makes", () => {
 
 describe("refusals before any op", () => {
   it("refuses a range, and takes a range of one value as that value", () => {
-    expect(op(move(LONE, { min: 40, max: 60 }, 90))).toEqual({ refused: GEOMETRY_REASONS.range });
+    expect(op(move(LONE, { min: 40, max: 60 }, 90))).toEqual({
+      refused: t(GEOMETRY_REASONS.range),
+    });
     expect(op(move(LONE, { min: 90, max: 90 }, 90))).toEqual(op(move(LONE, 90, 90)));
     expect(op(move(LONE, { min: 90, max: 90 }, 90))).toMatchObject({
       op: { type: "MoveBody", radius: 90 },
@@ -149,7 +152,7 @@ describe("refusals before any op", () => {
   });
 
   it("refuses a radius or angle that is not a number", () => {
-    const refused = { refused: GEOMETRY_REASONS.notANumber };
+    const refused = { refused: t(GEOMETRY_REASONS.notANumber) };
     expect(op(move(LONE, Number.NaN, 0))).toEqual(refused);
     expect(op(move(LONE, 110, Number.POSITIVE_INFINITY))).toEqual(refused);
     expect(op(reparent(LONE, PLANET, 25, Number.NaN))).toEqual(refused);
@@ -167,7 +170,7 @@ describe("refusals before any op", () => {
     inside.planets[5] = saveBody(ASTEROID, "pc_asteroid", [112, 0], 112, 3);
     expect(
       op({ kind: "setBeltRadius", system: SYSTEM, index: 0, radius: 8 }, frameOf(inside)),
-    ).toEqual({ refused: GEOMETRY_REASONS.asteroidPast });
+    ).toEqual({ refused: t(GEOMETRY_REASONS.asteroidPast) });
     expect(
       op({ kind: "setBeltRadius", system: SYSTEM, index: 0, radius: 9 }, frameOf(inside)),
     ).toMatchObject({ op: { type: "Batch" } });

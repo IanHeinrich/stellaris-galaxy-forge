@@ -10,11 +10,10 @@ import { useGeometryEdit } from "../../useGeometryEdit";
 import type { Bounds } from "../../../../generated/Bounds";
 import { innerRadiusValue, radiusValue } from "../../../../lib/details/scenarioValues";
 import { innerOffsetHint } from "../../../../lib/details/spawnFacts";
-import { needsGameData } from "../../../../lib/text";
+import { useT } from "../../../../store/languageStore";
 import { LockedRow, Section } from "../../parts";
 import { Hinted, StateValue } from "../../states";
 
-const KINDS_NEED_GAME_DATA = needsGameData("change a belt's kind");
 const NO_KINDS: readonly Named[] = [];
 
 function kindName(kind: string, kinds: readonly Named[]): string {
@@ -28,13 +27,14 @@ type Send = (intent: GeometryIntent) => void;
  * also writes an offset, which no game file says how it applies, the range unknown with why.
  */
 function SpawnInnerRadius({ bounds, offset }: { bounds: Bounds; offset: number | null }) {
+  const t = useT();
   const value = <StateValue value={innerRadiusValue(bounds, offset)} />;
   return (
-    <EditRow label="Inner radius">
+    <EditRow label={t("system.belts.inner_radius")}>
       {offset === null ? (
         value
       ) : (
-        <Hinted label="Inner radius" hint={innerOffsetHint(offset)}>
+        <Hinted label={t("system.belts.inner_radius")} hint={innerOffsetHint(offset)}>
           {value}
         </Hinted>
       )}
@@ -58,17 +58,21 @@ function BeltRows({
   kinds: readonly Named[];
   send: Send;
 }) {
+  const t = useT();
   const n = index + 1;
   const kindField =
     kinds.length === 0 ? (
-      <LockedRow label={`Belt ${n}`} reason={KINDS_NEED_GAME_DATA}>
+      <LockedRow
+        label={t("system.belts.belt_n", { n })}
+        reason={t("system.belts.kinds_need_game_data")}
+      >
         <span className="mono">{kind}</span>
       </LockedRow>
     ) : (
-      <EditRow label={`Belt ${n}`}>
+      <EditRow label={t("system.belts.belt_n", { n })}>
         <PickerField
-          label={`Belt ${n} kind`}
-          title="What the belt is made of"
+          label={t("system.belts.kind_label", { n })}
+          title={t("system.belts.kind_title")}
           current={{ key: kind, label: kindName(kind, kinds) }}
           items={kinds.map((k) => ({ key: k.key, label: k.name }))}
           onPick={(beltKind) => send({ kind: "setBeltKind", system, index, beltKind })}
@@ -78,20 +82,20 @@ function BeltRows({
   return (
     <>
       {kindField}
-      <EditRow label="Radius">
+      <EditRow label={t("system.belts.radius")}>
         <span className="sys-belt-radius">
           <TextField
             kind="number"
-            label={`Belt ${n} radius`}
-            title="How far the belt is from the star. Its asteroids move with it."
+            label={t("system.belts.radius_label", { n })}
+            title={t("system.belts.radius_title")}
             value={rounded(radius)}
             onCommit={(to) => send({ kind: "setBeltRadius", system, index, radius: to })}
           />
           <button
             type="button"
             className="link"
-            title="Remove this belt. Its asteroids stay where they are."
-            aria-label={`Remove belt ${n}`}
+            title={t("system.belts.remove_title")}
+            aria-label={t("system.belts.remove_label", { n })}
             onClick={() => send({ kind: "removeBelt", system, index })}
           >
             ×
@@ -107,6 +111,7 @@ function BeltRows({
  * text for the rest. A scenario system's radii are ranges where the game draws them.
  */
 export function BeltSection({ details }: { details: SystemDetails }) {
+  const t = useT();
   const system = details.id;
   const { layout, editing } = useSystemGeometry(system);
   const kinds = useGameDataStore((s) => s.summary?.belt_kinds ?? NO_KINDS);
@@ -122,15 +127,17 @@ export function BeltSection({ details }: { details: SystemDetails }) {
     (intent) =>
       send(intent, at);
   return (
-    <Section id="system.belts" title="Belts" count={belts.length}>
+    <Section id="system.belts" title={t("system.belts.title")} count={belts.length}>
       <div className="edit-grid">
         {inner !== null && (
-          <EditRow label="Inner radius">
+          <EditRow label={t("system.belts.inner_radius")}>
             {editing.innerRadius ? (
               <TextField
                 kind="number"
-                label="Inner radius"
-                title={`The system view draws the hyperlane exits on this circle. It can't go below ${Math.ceil(editing.innerFloor)}.`}
+                label={t("system.belts.inner_radius")}
+                title={t("system.belts.inner_radius_title", {
+                  floor: String(Math.ceil(editing.innerFloor)),
+                })}
                 value={rounded(layout.innerRadius)}
                 onCommit={(radius) => sender("inner")({ kind: "innerRadius", system, radius })}
               />
@@ -161,7 +168,7 @@ export function BeltSection({ details }: { details: SystemDetails }) {
             </Fragment>
           ) : (
             <EditRow key={index} label={kindName(belt.kind, kinds)}>
-              radius{" "}
+              {t("system.belts.radius_word")}{" "}
               {radii?.[index] === undefined ? (
                 rounded(belt.radius)
               ) : (

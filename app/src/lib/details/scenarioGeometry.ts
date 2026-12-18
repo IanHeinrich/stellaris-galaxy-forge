@@ -10,6 +10,7 @@ import {
   mainStarPoint,
   placedAmbientObject,
 } from "./ambientObjects";
+import { t } from "../i18n";
 import { MEGASTRUCTURE_FIXED, megastructureMove } from "./megastructureMoves";
 import {
   GEOMETRY_REASONS,
@@ -38,7 +39,7 @@ function ruinOp(
   frame: GeometryFrame,
 ): GeometryOp {
   const row = frame.details?.megastructures.find((m) => m.id === intent.megastructure);
-  if (!row) return { refused: GEOMETRY_REASONS.megastructureElsewhere };
+  if (!row) return { refused: t(GEOMETRY_REASONS.megastructureElsewhere) };
   const move = megastructureMove(row, frame.megastructureTypes.get(row.kind));
   if (move.place === "fixed") return { refused: move.why };
   return megastructureOp(intent, frame);
@@ -49,13 +50,13 @@ function ambientObjectOp(
   frame: GeometryFrame,
 ): GeometryOp {
   const object = placedAmbientObject(frame.details, intent.ambientObject);
-  if (!object) return { refused: GEOMETRY_REASONS.ambientObjectElsewhere };
+  if (!object) return { refused: t(GEOMETRY_REASONS.ambientObjectElsewhere) };
   const id = editableId(object.origin);
   const star = mainStarPoint(frame.layout, frame.details);
   const at = ambientObjectPoint(object, star);
-  if (id === null || at === null) return { refused: MEGASTRUCTURE_FIXED.file };
+  if (id === null || at === null) return { refused: t(MEGASTRUCTURE_FIXED.file) };
   if (!(Number.isFinite(intent.x) && Number.isFinite(intent.y))) {
-    return { refused: GEOMETRY_REASONS.notANumber };
+    return { refused: t(GEOMETRY_REASONS.notANumber) };
   }
   if (near(at.x, intent.x) && near(at.y, intent.y)) return null;
   const { x, y } = aboutMainStar(intent, star);

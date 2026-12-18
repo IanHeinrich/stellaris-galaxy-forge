@@ -1,10 +1,12 @@
 import * as ipc from "../api/ipc";
 import { followModelPrewarm } from "./modelPrewarm";
+import { t } from "../lib/i18n";
 import { detailNameKeys } from "../lib/details/labels";
 import { placedObjectRows, placedRuinRows, renumberedPlaced } from "../lib/details/placedRows";
 import { SOURCES, groupState, sectionIdsOf, splitsBySource } from "../lib/visual/layerGroups";
 import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayerId } from "../lib/visual/layerIds";
+import { initializerNameKey } from "../lib/visual/specialStyle";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { useEntityStore } from "./entityStore";
@@ -63,6 +65,7 @@ export function bindStores(): void {
   followGameData();
   followMissedIssues();
   followDetails();
+  followSpecial();
   followLocks();
   followPlacedRows();
   followScenarioInitializers();
@@ -239,7 +242,7 @@ export function summaryStep(
   const left =
     selection === before.selection && stack.length === 1 && before.stack[1]?.ref.kind === "bodies";
   if (left) return { kind: "clear" };
-  const label = `${selection.ids.length} selected`;
+  const label = t("inspector.crumbs.n_selected", { n: selection.ids.length });
   if (summary && page.label === label) return null;
   return { kind: "open", entry: { ref: { kind: "bodies", system: selection.system }, label } };
 }
@@ -521,6 +524,16 @@ function followDetails(): void {
     const fresh = [...state.details.values()].filter((d) => previous.details.get(d.id) !== d);
     if (fresh.length === 0) return;
     void useGameDataStore.getState().fetchNames(fresh.flatMap(detailNameKeys));
+  });
+}
+
+// Special systems that land bring the names of their initializers, which the badges and the
+// browser show.
+function followSpecial(): void {
+  useGameDataStore.subscribe((state, previous) => {
+    if (state.special === previous.special || state.special.size === 0) return;
+    const named = [...state.special.values()].filter((s) => s.initializer !== "");
+    void state.fetchNames(named.map((s) => initializerNameKey(s.initializer)));
   });
 }
 

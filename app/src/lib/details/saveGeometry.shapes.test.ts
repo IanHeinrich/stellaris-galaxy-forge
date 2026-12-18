@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { describe, expect, it } from "vitest";
 import { VANILLA_SYSTEM_RADII } from "../../generated/constants";
 import { ORBIT_SYSTEM_AT, orbitClasses, orbitSystem, saveBody } from "../../test/builders";
@@ -15,9 +16,9 @@ describe("an asteroid with a moon of its own", () => {
     const frame = frameOf(withMoon);
     expect(SAVE_GEOMETRY.editing(frame).bodies.get(ASTEROID)?.refusal).toBe("asteroidHost");
     expect(op(reparent(LONE, ASTEROID), frame)).toEqual({
-      refused: GEOMETRY_REASONS.asteroidHost,
+      refused: t(GEOMETRY_REASONS.asteroidHost),
     });
-    expect(op(reparent(ASTEROID, LONE), frame)).toEqual({ refused: GEOMETRY_REASONS.hasMoons });
+    expect(op(reparent(ASTEROID, LONE), frame)).toEqual({ refused: t(GEOMETRY_REASONS.hasMoons) });
   });
 });
 
@@ -38,7 +39,7 @@ describe("a body that orbits a planet without being a moon", () => {
   });
 
   it("refuses a planet and a moon dropped on it, saying why", () => {
-    const refused = { refused: GEOMETRY_REASONS.aboutPlanet };
+    const refused = { refused: t(GEOMETRY_REASONS.aboutPlanet) };
     expect(op(reparent(LONE, HABITAT), frame)).toEqual(refused);
     expect(op(reparent(MOON, HABITAT), frame)).toEqual(refused);
   });
@@ -68,7 +69,7 @@ describe("the stars of a binary system", () => {
     expect(op(reparent(STAR, null, 20, 10), frame)).toMatchObject({
       op: { type: "MoveBody", body: STAR, radius: 20 },
     });
-    expect(op(reparent(COMPANION, LONE), frame)).toEqual({ refused: GEOMETRY_REASONS.starMoon });
+    expect(op(reparent(COMPANION, LONE), frame)).toEqual({ refused: t(GEOMETRY_REASONS.starMoon) });
   });
 
   it("take a planet, with its moons, as a star's planet", () => {
@@ -100,7 +101,7 @@ describe("the stars of a binary system", () => {
       op: { type: "SetBodyParent", parent: { Body: ITS_PLANET } },
     });
     expect(op(reparent(PLANET, ITS_PLANET, 15, 0), frame)).toEqual({
-      refused: GEOMETRY_REASONS.hasMoons,
+      refused: t(GEOMETRY_REASONS.hasMoons),
     });
     expect(op(reparent(ITS_PLANET, null, 200, 0), frame)).toMatchObject({
       op: { type: "SetBodyParent", parent: "Centre" },
@@ -168,11 +169,11 @@ describe("a ring world segment", () => {
     const bare = systemLayout(details, null, unlisted, VANILLA_BODY_SCALES);
     const known: GeometryFrame = { ...frame, layout: bare, planetClasses: unlisted };
     expect(SAVE_GEOMETRY.editing(known).bodies.get(SEGMENT)?.move).toBe(false);
-    expect(op(move(SEGMENT, 190, 90), known)).toEqual({ refused: GEOMETRY_REASONS.ringworld });
+    expect(op(move(SEGMENT, 190, 90), known)).toEqual({ refused: t(GEOMETRY_REASONS.ringworld) });
   });
 
   it("refuses a move, a new parent and a moon, saying why", () => {
-    const refused = { refused: GEOMETRY_REASONS.ringworld };
+    const refused = { refused: t(GEOMETRY_REASONS.ringworld) };
     expect(op(move(SEGMENT, 190, 90), frame)).toEqual(refused);
     expect(op(reparent(SEGMENT, LONE), frame)).toEqual(refused);
     expect(op(reparent(SEGMENT, null, 190, 90), frame)).toEqual(refused);
@@ -202,8 +203,10 @@ describe("a save's wormholes", () => {
       y: 0,
     });
     expect(op(moveTo(30, 100, 90), frame)).toBeNull();
-    expect(op(moveTo(32, 80, 0), frame)).toEqual({ refused: GEOMETRY_REASONS.lockedWormhole });
-    expect(op(moveTo(30, 0, 0), frame)).toEqual({ refused: GEOMETRY_REASONS.wormholeAtCentre });
-    expect(op(moveTo(99, 80, 0), frame)).toEqual({ refused: GEOMETRY_REASONS.wormholeElsewhere });
+    expect(op(moveTo(32, 80, 0), frame)).toEqual({ refused: t(GEOMETRY_REASONS.lockedWormhole) });
+    expect(op(moveTo(30, 0, 0), frame)).toEqual({ refused: t(GEOMETRY_REASONS.wormholeAtCentre) });
+    expect(op(moveTo(99, 80, 0), frame)).toEqual({
+      refused: t(GEOMETRY_REASONS.wormholeElsewhere),
+    });
   });
 });

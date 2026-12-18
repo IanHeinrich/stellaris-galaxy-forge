@@ -5,6 +5,7 @@ import { flagChanges } from "../lib/brush/flagBrush";
 import { addFlagOp, removeFlagOp } from "../lib/gameFlags";
 import { joinIslands as lanesJoining } from "../lib/geometry/joinIslands";
 import type { Pair } from "../lib/geometry/pairs";
+import { msg, t } from "../lib/i18n";
 import { counted } from "../lib/text";
 import { systems, type RunEdit } from "./editorEdits";
 import type { EditorState } from "./editorStore";
@@ -96,7 +97,7 @@ export function brushActions(
         const { points, edges } = laneGraph(galaxy);
         const pairs = lanesJoining(points, edges);
         if (pairs.length === 0) {
-          session.setError(`No hyperlane can join the ${before} islands without crossing another.`);
+          session.setError(t("status.brush.no_join", { islands: String(before) }));
           return null;
         }
         left = before - pairs.length;
@@ -108,7 +109,7 @@ export function brushActions(
       });
       if (joined && left > 1) {
         session.setNotice(
-          `${counted(left, "island")} remain: no more hyperlanes can join them without crossing another.`,
+          t("status.brush.islands_remain", { islands: msg("counts.island", { n: left }) }),
         );
       }
       return joined;

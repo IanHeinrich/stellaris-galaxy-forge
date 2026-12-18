@@ -3,6 +3,7 @@ import type { CapabilityFlag } from "../capabilities";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import { DOCUMENT_KINDS } from "../documentKinds";
+import type { MessageKey } from "../i18n";
 
 export const LAYER_IDS = [
   "nebulae",
@@ -128,9 +129,9 @@ export const LAYER_KEYS: readonly GalaxyLayerId[] = [
 ];
 
 /** The Layers menu, in its groups. */
-export const LAYER_GROUPS: ReadonlyArray<{ label: string; layers: readonly LayerId[] }> = [
+export const LAYER_GROUPS: ReadonlyArray<{ label: MessageKey; layers: readonly LayerId[] }> = [
   {
-    label: "Map",
+    label: "edits.layers.group_map",
     layers: [
       "lanes",
       "systems",
@@ -144,7 +145,7 @@ export const LAYER_GROUPS: ReadonlyArray<{ label: string; layers: readonly Layer
     ],
   },
   {
-    label: "Overlays",
+    label: "edits.layers.group_overlays",
     layers: [
       "owners",
       "claims",
@@ -163,38 +164,38 @@ export const LAYER_GROUPS: ReadonlyArray<{ label: string; layers: readonly Layer
       "lCluster",
     ],
   },
-  { label: "Editing", layers: ["issues"] },
+  { label: "edits.layers.group_editing", layers: ["issues"] },
 ];
 
 /** What the layers panel calls each layer, in the game's own words. */
-export const LAYER_LABELS: Record<LayerId, string> = {
-  nebulae: "Nebulae",
-  lanes: "Hyperlanes",
-  owners: "Empires",
-  bypasses: "Bypasses",
-  waylines: "Waylines",
-  systems: "Systems",
-  classes: "Star classes",
-  heights: "Heights",
-  special: "Points of interest",
-  precursors: "Precursors",
-  precursorRings: "Rings around systems",
-  initializers: "Initializer keys",
-  spawns: "Spawn points",
-  feZones: "Fallen empire zones",
-  marauders: "Marauder clans",
-  mapBorder: "Map border",
-  lCluster: "L-Cluster",
-  issues: "Issue highlights",
-  labels: "Names",
-  details: "System details",
-  orbitRadii: "Orbit radii",
-  megastructures: "Megastructures and starbases",
-  colonies: "Colonies",
-  claims: "Day-one claims",
-  day_one_bypasses: "Day-one bypasses",
-  watchlist: "Pinned searches",
-  highlights: "Highlights",
+export const LAYER_LABELS: Record<LayerId, MessageKey> = {
+  nebulae: "edits.layers.nebulae",
+  lanes: "edits.layers.lanes",
+  owners: "edits.layers.owners",
+  bypasses: "edits.layers.bypasses",
+  waylines: "edits.layers.waylines",
+  systems: "edits.layers.systems",
+  classes: "edits.layers.classes",
+  heights: "edits.layers.heights",
+  special: "edits.layers.special",
+  precursors: "edits.layers.precursors",
+  precursorRings: "edits.layers.precursorRings",
+  initializers: "edits.layers.initializers",
+  spawns: "edits.layers.spawns",
+  feZones: "edits.layers.feZones",
+  marauders: "edits.layers.marauders",
+  mapBorder: "edits.layers.mapBorder",
+  lCluster: "edits.layers.lCluster",
+  issues: "edits.layers.issues",
+  labels: "edits.layers.labels",
+  details: "edits.layers.details",
+  orbitRadii: "edits.layers.orbitRadii",
+  megastructures: "edits.layers.megastructures",
+  colonies: "edits.layers.colonies",
+  claims: "edits.layers.claims",
+  day_one_bypasses: "edits.layers.day_one_bypasses",
+  watchlist: "edits.layers.watchlist",
+  highlights: "edits.layers.highlights",
 };
 
 /**

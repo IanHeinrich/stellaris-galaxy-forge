@@ -3,12 +3,10 @@ import { useSystemNames } from "../../../store/browserRows";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useT } from "../../../store/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
-
-/** Why a lane the galaxy no longer holds cannot be cut, shown on hover. */
-const LANE_GONE = "One of this lane's systems is no longer in the galaxy.";
 
 /** The menu on a hyperlane: cutting it, and resetting a length a move left stale. */
 export function LaneMenu({
@@ -18,6 +16,7 @@ export function LaneMenu({
   target: Extract<ContextTarget, { kind: "lane" }>;
   frame: Frame;
 }) {
+  const t = useT();
   const applyOp = useEditorStore((s) => s.applyOp);
   const applySymmetric = useEditorStore((s) => s.applySymmetric);
   const preventLanes = useEditorStore((s) => s.preventLanes);
@@ -35,22 +34,24 @@ export function LaneMenu({
       <div className="context-menu-header">{label}</div>
       <MenuItem
         disabled={gone}
-        title={gone ? LANE_GONE : undefined}
+        title={gone ? t("overlays.menu.lane_gone") : undefined}
         run={() => applySymmetric({ type: "RemoveLane", a, b })}
       >
-        Cut
+        {t("overlays.menu.cut")}
       </MenuItem>
       {canPrevent && (
         <MenuItem
           disabled={gone}
-          title={gone ? LANE_GONE : undefined}
+          title={gone ? t("overlays.menu.lane_gone") : undefined}
           run={() => preventLanes([[a, b]])}
         >
-          Cut and prevent
+          {t("overlays.menu.cut_and_prevent")}
         </MenuItem>
       )}
       {canReset && (
-        <MenuItem run={() => applyOp({ type: "NormaliseLaneLength", a, b })}>Reset length</MenuItem>
+        <MenuItem run={() => applyOp({ type: "NormaliseLaneLength", a, b })}>
+          {t("overlays.menu.reset_length")}
+        </MenuItem>
       )}
     </MenuFrame>
   );

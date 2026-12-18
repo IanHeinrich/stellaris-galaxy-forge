@@ -30,6 +30,7 @@ import {
   ownSystem,
   setUpDialog,
 } from "./addMegastructureFixture";
+import { t } from "../../lib/i18n";
 
 bindStores();
 
@@ -54,7 +55,7 @@ describe("the Add megastructure dialog on a habitat", () => {
     const html = footer();
     expect(html).toContain(writtenAsHabitat(true));
     expect(html).toContain("It has the habitat skin of the empire that owns the system.");
-    expect(html).toContain(HABITAT_OWNER_NOTE);
+    expect(html).toContain(t(HABITAT_OWNER_NOTE));
   });
 
   it("says the habitat has the default habitat skin in a system no one owns", () => {
@@ -80,7 +81,7 @@ describe("the Add megastructure dialog on a habitat", () => {
     ownSystem(OWNER);
     const html = footer();
     expect(html).toContain(writtenAsHabitat(true));
-    expect(html).toContain(HABITAT_OWNER_NOTE);
+    expect(html).toContain(t(HABITAT_OWNER_NOTE));
     expect(html).not.toContain('aria-disabled="true"');
     expect(html).not.toContain('type="submit" class="primary" disabled=""');
   });
@@ -107,8 +108,8 @@ describe("the Add megastructure dialog on a habitat", () => {
         "A major orbital is added at the planet or star it orbits, owned by the empire that owns the system.",
       );
       expect(html).toContain(habitatOrbitalNote(true, false));
-      expect(html).toContain(HABITAT_ORBITAL_OWNER_NOTE);
-      expect(html).not.toContain(HABITAT_ORBITAL_HOST_TAKEN);
+      expect(html).toContain(t(HABITAT_ORBITAL_OWNER_NOTE));
+      expect(html).not.toContain(t(HABITAT_ORBITAL_HOST_TAKEN));
     });
 
     it("says the orbital has no owner in a system no one owns", () => {
@@ -117,15 +118,15 @@ describe("the Add megastructure dialog on a habitat", () => {
       expect(html).toContain(
         "A major orbital is added at the planet or star it orbits, with no owner.",
       );
-      expect(html).not.toContain(HABITAT_ORBITAL_OWNER_NOTE);
+      expect(html).not.toContain(t(HABITAT_ORBITAL_OWNER_NOTE));
     });
 
     it("says no orbital is added where the shell says the body takes none", () => {
       ownSystem(OWNER);
       const html = footer();
-      expect(html).toContain(HABITAT_ORBITAL_HOST_TAKEN);
+      expect(html).toContain(t(HABITAT_ORBITAL_HOST_TAKEN));
       expect(html).not.toContain("A major orbital is added");
-      expect(html).not.toContain(HABITAT_ORBITAL_OWNER_NOTE);
+      expect(html).not.toContain(t(HABITAT_ORBITAL_OWNER_NOTE));
     });
 
     it("says nothing of an orbital for the base complex", () => {
@@ -138,7 +139,7 @@ describe("the Add megastructure dialog on a habitat", () => {
       ownSystem(OWNER);
       const html = footer();
       expect(html).not.toContain("major orbital");
-      expect(html).not.toContain(HABITAT_ORBITAL_HOST_TAKEN);
+      expect(html).not.toContain(t(HABITAT_ORBITAL_HOST_TAKEN));
     });
   });
 });

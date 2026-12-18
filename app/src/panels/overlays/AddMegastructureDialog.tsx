@@ -35,6 +35,7 @@ import {
 import { documentCapabilities } from "../../lib/capabilities";
 import { templateName } from "../../lib/names";
 import { useSystemNames } from "../../store/browserRows";
+import { useT, useTextMemo } from "../../store/languageStore";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -84,6 +85,7 @@ export function AddMegastructureDialog() {
  * owner, as the game gives it on load.
  */
 function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
+  const t = useT();
   const cancel = useMegastructureAddStore((s) => s.cancel);
   const add = useMegastructureAddStore((s) => s.add);
   const addRing = useMegastructureAddStore((s) => s.addRing);
@@ -111,7 +113,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const bodyName = useSystemBodyNames(system);
   const typeKeys = useMemo(() => [...types.keys()], [types]);
   useNamed(typeKeys);
-  const entries = useMemo(
+  const entries = useTextMemo(
     () => (fits === null ? [] : megastructureEntries(types, names, fits, ringSize)),
     [types, names, fits, ringSize],
   );
@@ -141,14 +143,14 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const planetNote =
     planetChange === null
       ? ""
-      : ` ${keepPlanet ? PLANET_KEPT_NOTE : planetChangeNote(planetText ?? "The planet", planetChange, names)}`;
+      : ` ${keepPlanet ? t(PLANET_KEPT_NOTE) : planetChangeNote(planetText ?? t("overlays.megastructure.the_planet"), planetChange, names)}`;
   const size = found?.chain.kind === "ring" ? found.entry.size : null;
   const nameOf = (body: number) => bodyName(body)?.text ?? `#${body}`;
   const clearBlocked =
     clearingError !== null
       ? clearingUnread(clearingError)
       : clearing === null
-        ? CLEARING_LOADING
+        ? t(CLEARING_LOADING)
         : clearRefusal(clearing, nameOf);
   const clears = ring && ringClear && clearBlocked === null;
   const addable = found !== null && found.stage.refused === null && !(ring && ringClear && !clears);
@@ -182,16 +184,18 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
 
   return (
     <PlaceDialog
-      title={`Add a megastructure in ${systemName}`}
+      title={t("overlays.megastructure.title", { system: systemName })}
       where={where}
-      addLabel={found === null ? "Add" : addLabel(found.stage, found.chain)}
+      addLabel={
+        found === null ? t("overlays.megastructure.add") : addLabel(found.stage, found.chain)
+      }
       addable={addable}
       onCancel={cancel}
       onConfirm={confirm}
     >
       {form.owner && (
         <div className="field">
-          <span>Owner</span>
+          <span>{t("overlays.megastructure.owner")}</span>
           <output>
             {owning.name} <span className="muted">{owning.note}</span>
           </output>
@@ -200,13 +204,13 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
       {fits === null && fitsError === null ? (
         <div className="megastructure-add-loading" role="status" aria-busy="true">
           <span className="spinner" aria-hidden="true" />
-          {READING_FITS}
+          {t(READING_FITS)}
         </div>
       ) : entries.length === 0 ? (
         <div className="field">
-          <span>Type</span>
+          <span>{t("overlays.megastructure.type")}</span>
           <output className="muted">
-            {fitsError !== null ? fitsUnread(fitsError) : NO_MEGASTRUCTURE_FITS}
+            {fitsError !== null ? fitsUnread(fitsError) : t(NO_MEGASTRUCTURE_FITS)}
           </output>
         </div>
       ) : (
@@ -220,7 +224,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
             onConfirm={confirm}
           />
           {found === null ? (
-            <div className="muted">No megastructure matches.</div>
+            <div className="muted">{t("overlays.megastructure.no_match")}</div>
           ) : (
             <div className="megastructure-add-middle">
               <MegastructureStages

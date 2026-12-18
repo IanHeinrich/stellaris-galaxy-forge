@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../../lib/i18n";
 import { DRAG_HINTS, toStarHint } from "../../lib/details/orbitIntent";
 import { polar } from "../../lib/details/orbits";
 import { SAVE_GEOMETRY } from "../../lib/details/saveGeometry";
@@ -181,7 +182,7 @@ describe("a body dragged onto a companion star", () => {
       expect(step?.intent).toMatchObject({ kind: "move", body: ITS_MOON });
       expect(step?.marks.host).toBeNull();
       expect(step?.readout.text).toMatch(/^locked to P9 · /);
-      expect(step?.hint).toBe(`locked to P9 · ${DRAG_HINTS.free}`);
+      expect(step?.hint).toBe(`locked to P9 · ${t(DRAG_HINTS.free)}`);
     };
     model.handle(on("move", { x: -240, y: -12 }), intent);
     aboutItsPlanet(lastStep(intent));
@@ -215,7 +216,7 @@ describe("a body dragged onto a companion star", () => {
     model.handle(on("move", { x: -200, y: 60 }), intent);
     const step = lastStep(intent);
     expect(step?.intent).toMatchObject({ kind: "reparent", body: ITS_PLANET, parent: null });
-    expect(step?.hint).toBe(DRAG_HINTS.toPlanet);
+    expect(step?.hint).toBe(t(DRAG_HINTS.toPlanet));
     expect(step?.readout.text).toMatch(/^planet · orbit \d+ · \d+°$/);
   });
 
@@ -235,6 +236,6 @@ describe("a body dragged onto a companion star", () => {
     });
     expect(step?.marks.host).toBe(STAR);
     expect(step?.readout.text).toBe("orbits P1 · orbit 224 · 180°");
-    expect(step?.hint).toBe(DRAG_HINTS.toPlanet);
+    expect(step?.hint).toBe(t(DRAG_HINTS.toPlanet));
   });
 });

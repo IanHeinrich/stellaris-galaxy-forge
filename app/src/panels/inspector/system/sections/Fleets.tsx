@@ -6,6 +6,7 @@ import { templateName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Icon } from "../../../parts";
 import { DrillRow, FocusButton, MoreButton, Section, Swatch } from "../../parts";
@@ -31,12 +32,16 @@ function FleetIcon({ fleet }: { fleet: FleetSummary }) {
 }
 
 function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
+  const t = useT();
   const owner = useCountryName(fleet.owner);
   const names = useGameDataStore((s) => s.names);
   const opener = useOpenEntity();
   const name = templateName(fleet);
   const detail = fleet.military
-    ? `${fleet.ships} ships · ${fleetPowerClause(fleet)}`
+    ? t("system.fleets.military_detail", {
+        n: fleet.ships,
+        power: fleetPowerClause(fleet),
+      })
     : shipRole(fleet, names);
   return (
     <DrillRow

@@ -5,16 +5,23 @@
  */
 import type { DigSiteChoice } from "../../generated/DigSiteChoice";
 import type { PlanetPageDigSite } from "../../generated/PlanetPageDigSite";
-import { counted } from "../text";
-import { byLabel, pickerSections, searchText, type ChipItem, type PickerSection } from "./picker";
+import { msg, t } from "../i18n";
+import {
+  byLabel,
+  messageChip,
+  pickerSections,
+  searchText,
+  type ChipItem,
+  type PickerSection,
+} from "./picker";
 
 /** A chip above the rows: every row, the types a survey finds, or those only an event creates. */
 export type DigSiteChip = "All" | "Surveys" | "Events";
 
 export const DIG_SITE_CHIPS: readonly ChipItem<DigSiteChip>[] = [
-  { chip: "All", label: "All" },
-  { chip: "Surveys", label: "Found by surveys" },
-  { chip: "Events", label: "Event only" },
+  messageChip("All", "details.dig_site.chip_all"),
+  messageChip("Surveys", "details.dig_site.chip_surveys"),
+  messageChip("Events", "details.dig_site.chip_events"),
 ];
 
 /** One site type the picker offers. */
@@ -32,7 +39,7 @@ export interface DigSitePickRow {
 
 /** How a type is found, as its row says it. */
 function foundBy(choice: DigSiteChoice): string {
-  return choice.rolled ? "found by surveys" : "event only";
+  return t(choice.rolled ? "details.dig_site.found_by_surveys" : "details.dig_site.event_only");
 }
 
 /** The picker's rows, by name: the types it offers. */
@@ -44,7 +51,12 @@ export function digSitePickRows(choices: readonly DigSiteChoice[]): DigSitePickR
         choice,
         key: choice.key,
         label: choice.name,
-        effects: [`${counted(choice.stages, "stage")} · ${foundBy(choice)}`],
+        effects: [
+          t("details.dig_site.effect", {
+            stages: msg("counts.stage", { n: choice.stages }),
+            found: foundBy(choice),
+          }),
+        ],
         usual: false,
         search: searchText([choice.name, choice.key]),
       })),
@@ -74,9 +86,16 @@ export function digSiteSections(
 export function digSiteLine(site: PlanetPageDigSite, stages: number | null): string {
   const finished = stages !== null && site.stages_done >= stages;
   const stage = finished
-    ? "Finished"
-    : `Stage ${site.stages_done + 1}${stages === null ? "" : ` of ${stages}`}`;
-  return [stage, counted(site.clues, "clue"), ...(site.excavating ? ["Excavating"] : [])].join(
-    " · ",
-  );
+    ? t("details.dig_site.finished")
+    : stages === null
+      ? t("details.dig_site.stage", { stage: String(site.stages_done + 1) })
+      : t("details.dig_site.stage_of", {
+          stage: String(site.stages_done + 1),
+          stages: String(stages),
+        });
+  return [
+    stage,
+    t("counts.clue", { n: site.clues }),
+    ...(site.excavating ? [t("details.dig_site.excavating")] : []),
+  ].join(" · ");
 }

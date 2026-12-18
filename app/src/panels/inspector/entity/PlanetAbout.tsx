@@ -6,15 +6,16 @@ import { rangeText } from "./bodyFields";
 import { ANY_ANGLE } from "../../../lib/details/orbits";
 import { listedNameValue } from "../../../lib/details/scenarioValues";
 import { setsOrbitStep, valueSources } from "../../../lib/details/spawnFacts";
-import { counted } from "../../../lib/text";
 import { openSystem } from "../../../store/commands";
 import { useSystemRoll } from "../../../store/detailsStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
+import { useT } from "../../../store/languageStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { useSystemGeometry } from "../../../store/systemGeometry";
 import { DrillLink, LinkRow, Properties, PropertyRow } from "../parts";
+import { richMessage } from "../../richMessage";
 import { openBody } from "./openBody";
 import { AnomalyRow } from "./PlanetAnomaly";
 import { CountryRow } from "./PlanetColony";
@@ -33,17 +34,20 @@ function Orbits({
   parent: number;
   radius: Bounds | null;
 }) {
+  const t = useT();
   const listed = useSystemBodyNames(system)(parent) ?? { text: `#${parent}`, rolled: false };
   const name = listed.text;
   return (
-    <PropertyRow label="Orbits">
+    <PropertyRow label={t("entity.orbit.orbits")}>
       <DrillLink
-        title="Open the page of the body it orbits"
+        title={t("entity.about.open_orbited")}
         onOpen={() => openBody(system, parent, name)}
       >
         <StateValue value={listedNameValue(listed)} />
       </DrillLink>
-      {radius !== null && <span className="muted"> radius {rangeText(radius)}</span>}
+      {radius !== null && (
+        <span className="muted"> {t("entity.about.radius", { range: rangeText(radius) })}</span>
+      )}
     </PropertyRow>
   );
 }
@@ -64,6 +68,7 @@ function Anchor({
   const names = useGameDataStore((s) => s.names);
   const open = useInspectorStore((s) => s.open);
   const setLinkedBody = useSceneStore((s) => s.setLinkedBody);
+  const t = useT();
   const listed = useSystemBodyNames(details.id)(anchor.id) ?? {
     text: bodyName(anchor, names),
     rolled: false,
@@ -71,15 +76,15 @@ function Anchor({
   const name = listed.text;
   return (
     <DrillLink
-      title="Open the page of the body its angle turns from"
+      title={t("entity.about.open_anchor")}
       onHover={(on) => setLinkedBody(on ? anchor.id : null)}
       onOpen={() => {
         setLinkedBody(null);
         open({ ref: { kind: "body", system: details.id, id: anchor.id }, label: name });
       }}
     >
-      <StateValue value={listedNameValue(listed)} />
-      {` (orbit ${Math.round(radius)})`}
+      <StateValue value={listedNameValue(listed)} />{" "}
+      {t("entity.about.anchor_orbit", { radius: String(Math.round(radius)) })}
     </DrillLink>
   );
 }
@@ -94,6 +99,7 @@ function Steps({
   body: PlanetSummary;
   step: Bounds;
 }) {
+  const t = useT();
   const shown = useSceneStore((s) =>
     s.scene.kind === "system" && s.scene.id === details.id ? s.roll : 0,
   );
@@ -116,20 +122,20 @@ function Steps({
   return (
     <>
       <HintedRow
-        label="Orbit step"
+        label={t("entity.about.orbit_step")}
         hint={stepSources.length === 0 ? null : <SetByLines sources={stepSources} />}
       >
         {stepText(step)}
       </HintedRow>
-      <PropertyRow label="Angle step">
+      <PropertyRow label={t("entity.about.angle_step")}>
         <AngleDial step={angleVariable ? null : angle} />
-        {turnText(angle)}
-        {anchor && anchorRadius > 0 && (
-          <>
-            {" from "}
-            <Anchor details={details} anchor={anchor} radius={anchorRadius} />
-          </>
-        )}
+        {anchor && anchorRadius > 0
+          ? richMessage(
+              "entity.about.turn_from",
+              { anchor: <Anchor details={details} anchor={anchor} radius={anchorRadius} /> },
+              { turn: turnText(angle) },
+            )
+          : turnText(angle)}
       </PropertyRow>
     </>
   );
@@ -137,6 +143,7 @@ function Steps({
 
 /** What the page only shows: where the body is, and what a save knows of who found and holds it. */
 export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
+  const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const { details, summary, page, parent } = read;
   const anomaly = read.rows.anomaly;
@@ -145,11 +152,11 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
   const occupied = page !== null && page.controller !== null && page.controller !== page.owner;
   return (
     <>
-      <div className="edit-block-title ins-about">About</div>
+      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
         <LinkRow
-          label="System"
-          title="Open the system's page"
+          label={t("entity.common.system")}
+          title={t("entity.common.open_system_page")}
           onOpen={() => openSystem(details.id)}
         >
           {systemName(details.id)}
@@ -162,16 +169,20 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
           />
         )}
         {read.orbitRow && !orbitEdited && (
-          <PropertyRow label="Orbit radius">{rangeText(orbit)}</PropertyRow>
+          <PropertyRow label={t("entity.orbit.radius")}>{rangeText(orbit)}</PropertyRow>
         )}
         {!orbitEdited && step !== null && <Steps details={details} body={summary} step={step} />}
-        {page?.surveyed_by != null && <CountryRow label="Surveyed by" id={page.surveyed_by} />}
+        {page?.surveyed_by != null && (
+          <CountryRow label={t("entity.about.surveyed_by")} id={page.surveyed_by} />
+        )}
         {anomaly !== null && !offers.anomaly && <AnomalyRow anomaly={anomaly} />}
         {occupied && page.controller !== null && (
-          <CountryRow label="Controller" id={page.controller} />
+          <CountryRow label={t("entity.about.controller")} id={page.controller} />
         )}
         {summary.flags === undefined && page !== null && page.flags > 0 && (
-          <PropertyRow label="Flags">{counted(page.flags, "flag")}</PropertyRow>
+          <PropertyRow label={t("entity.about.flags")}>
+            {t("counts.flag", { n: page.flags })}
+          </PropertyRow>
         )}
       </Properties>
     </>

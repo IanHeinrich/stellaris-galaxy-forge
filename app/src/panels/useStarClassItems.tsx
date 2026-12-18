@@ -11,13 +11,15 @@ import { useGameDataStore } from "../store/gameDataStore";
 import type { IconPickerItem } from "./IconPicker";
 import { useNamed } from "./useNamed";
 import { StarRowIcon } from "./StarIcon";
-import { counted } from "../lib/text";
+import { msg } from "../lib/i18n";
+import { useT } from "../store/languageStore";
 
 /** The key of the row that reveals the internal classes: never a star class key. */
 const REVEAL_INTERNAL_KEY = "__internal_star_classes__";
 
 /** The rows of a star class picker offering `choices`, their names asked for as they are shown. */
 export function useStarClassItems(choices: readonly StarClassView[]): IconPickerItem[] {
+  const t = useT();
   const starClasses = useGameDataStore((s) => s.starClasses);
   const nameKeys = starClassNameKeys(choices);
   const named = useNamed(nameKeys);
@@ -39,8 +41,10 @@ export function useStarClassItems(choices: readonly StarClassView[]): IconPicker
   if (!revealInternal && internalCount > 0) {
     items.push({
       key: REVEAL_INTERNAL_KEY,
-      label: `Show ${counted(internalCount, "internal class", "internal classes")}`,
-      group: INTERNAL,
+      label: t("fields.star_class.show_internal", {
+        classes: msg("counts.internal_class", { n: internalCount }),
+      }),
+      group: t(INTERNAL),
       onSelect: () => setRevealedFor(keys),
     });
   }

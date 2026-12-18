@@ -21,12 +21,13 @@ import type { HeldFlags } from "../../../lib/gameFlags";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { BLOCKER_ICON } from "../../../lib/details/planetPage";
-import { counted } from "../../../lib/text";
+import { t as translate } from "../../../lib/i18n";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import type { FlagSends } from "../../../store/flagStore";
 import { systemLabelOf } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT, useTextMemo } from "../../../store/languageStore";
 import { bodiesEdits, type BodiesEditAdapter } from "../../../store/planetEditAdapter";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import type { BodySelection } from "../../../store/sceneStore";
@@ -50,8 +51,6 @@ import {
   type ListedBody,
   type SelectionListing,
 } from "./useSelectedBodies";
-
-export const READING_BODIES = "Reading the selected bodies…";
 
 /** Which part of the page the last edit was made from, so its line shows there. */
 type Part = "fields" | "deposits" | "modifiers" | "flags";
@@ -78,20 +77,19 @@ function sizeRange(bodies: readonly SelectedBody[]): { min: number; max: number 
 /** The Size field's hover text: a colony among the bodies is warned about its districts. */
 function sizeTitle(bodies: readonly SelectedBody[]): string {
   const colonies = bodies.filter((b) => b.summary.colonised).map((b) => b.name);
-  const title = "Change the size of every selected body.";
   return colonies.length === 0
-    ? title
-    : `${title} Within a month the game demolishes districts over a lowered cap on ${colonies.join(", ")}.`;
+    ? translate("selection.fields.size_hint")
+    : translate("selection.fields.size_hint_colonies", { names: colonies.join(", ") });
 }
 
 /** "Ring · 1 of 4 has one". */
 function ringLabel(has: number, of: number): string {
-  return `Ring · ${has} of ${of} ${has === 1 ? "has" : "have"} one`;
+  return translate("selection.fields.ring_spread", { n: has, of: String(of) });
 }
 
 /** "Orbit line · 1 of 4 keeps one". */
 function keptLabel(has: number, of: number): string {
-  return `Orbit line · ${has} of ${of} ${has === 1 ? "keeps" : "keep"} one`;
+  return translate("selection.fields.kept_spread", { n: has, of: String(of) });
 }
 
 /**
@@ -107,6 +105,7 @@ function FieldsBlock({
   edits: BodiesEditAdapter;
   offers: { size: boolean; class: boolean; ring: boolean; orbitLine: boolean };
 }) {
+  const t = useT();
   const sized = offers.size ? takers(bodies, "size") : [];
   const classed = offers.class ? takers(bodies, "class") : [];
   const ring = offers.ring ? ringSpread(bodies) : { has: 0, of: 0 };
@@ -114,10 +113,10 @@ function FieldsBlock({
   const size = sizeRange(sized);
   if (size === null && classed.length === 0 && ring.of === 0 && kept.of === 0) return null;
   return (
-    <EditBlock title="All selected">
+    <EditBlock title={t("selection.fields.title")}>
       {size !== null && (
         <>
-          <EditRow label="Size">
+          <EditRow label={t("entity.common.size")}>
             <SizeField
               edits={edits}
               size={size}
@@ -147,7 +146,7 @@ function FieldsBlock({
         <>
           <ToggleField
             label={ringLabel(ring.has, ring.of)}
-            title="Draws a ring around each selected planet"
+            title={t("selection.fields.ring_hint")}
             checked={ring.has === ring.of}
             mixed={ring.has > 0 && ring.has < ring.of}
             onChange={(on) => void edits.setRing(on)}
@@ -158,7 +157,7 @@ function FieldsBlock({
       {kept.of > 0 && (
         <ToggleField
           label={keptLabel(kept.has, kept.of)}
-          title="A line at each selected body's orbit that stays when the body changes class or goes"
+          title={t("selection.fields.kept_hint")}
           checked={kept.has === kept.of}
           mixed={kept.has > 0 && kept.has < kept.of}
           onChange={(keep) => void edits.setKeptLine(keep)}
@@ -183,6 +182,7 @@ function SpreadDepositRow({
   setConfirming: (kind: string | null) => void;
 }) {
   const { group, holders } = spread;
+  const t = useT();
   const lacking = bodies.length - holders.length;
   const name = group.view?.name ?? group.kind;
   const warnings = removeDepositWarnings(bodies, group.kind);
@@ -194,8 +194,8 @@ function SpreadDepositRow({
     <SpreadActions
       lacking={lacking}
       holders={holders.length}
-      addTitle={`Add one ${name} to each body without one`}
-      removeTitle={`Remove one ${name} from each body that has one`}
+      addTitle={t("selection.deposits.add_hint", { name })}
+      removeTitle={t("selection.deposits.remove_hint", { name })}
       onAdd={() => void edits.fillDeposit(group.kind)}
       onRemove={warnings.length === 0 ? remove : () => setConfirming(group.kind)}
     />
@@ -232,6 +232,7 @@ function DepositsSection({
   target: PickerTarget;
   note: string | null;
 }) {
+  const t = useT();
   const views = usePlanetDataStore((s) => s.depositTypes);
   const [confirming, setConfirming] = useState<string | null>(null);
   const { features, blockers } = depositSpread(bodies, views);
@@ -247,16 +248,16 @@ function DepositsSection({
     />
   );
   const summary = [
-    counted(features.length, "type"),
-    ...(blockers.length > 0 ? [counted(blockers.length, "blocker")] : []),
+    t("counts.type", { n: features.length }),
+    ...(blockers.length > 0 ? [t("counts.blocker", { n: blockers.length })] : []),
   ].join(" · ");
   return (
-    <Section id="bodies.deposits" title="Deposits" summary={summary}>
+    <Section id="bodies.deposits" title={t("entity.deposits.title")} summary={summary}>
       {features.map(row)}
       <PlanetPicker kind={DEPOSIT_PICKERS.deposits} target={target} extra={extra} />
       <div className="pl-sub-head">
         <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
-        Blockers · {blockers.length}
+        {t("entity.deposits.blockers_heading", { count: String(blockers.length) })}
       </div>
       {blockers.map(row)}
       <PlanetPicker kind={DEPOSIT_PICKERS.blockers} target={target} extra={extra} />
@@ -277,11 +278,12 @@ function ModifiersSection({
   target: PickerTarget;
   note: string | null;
 }) {
+  const t = useT();
   const planets = takers(bodies, "modifiers");
   const rows = modifierSpread(bodies);
   const skipped = skipLine(bodies, "modifiers");
   return (
-    <Section id="bodies.modifiers" title="Modifiers" count={rows.length}>
+    <Section id="bodies.modifiers" title={t("entity.modifiers.title")} count={rows.length}>
       {rows.map(({ row, holders }) => {
         const lacking = planets.length - holders.length;
         const name = row.view?.name ?? row.key;
@@ -289,8 +291,8 @@ function ModifiersSection({
           <SpreadActions
             lacking={lacking}
             holders={holders.length}
-            addTitle={`Add ${name} to each planet without it, for good`}
-            removeTitle={`Remove ${name} from each planet that has it`}
+            addTitle={t("selection.modifiers.add_hint", { name })}
+            removeTitle={t("selection.modifiers.remove_hint", { name })}
             onAdd={() => void edits.fillModifier(row)}
             onRemove={() => void edits.removeModifier(row)}
           />
@@ -359,13 +361,18 @@ export function BodySelectionFields({
   selection: BodySelection;
   read: SystemDetails | undefined;
 }) {
+  const t = useT();
   const listing = useSelectionListing(selection, read);
   const failed = useDetailsStore((s) => s.failed.get(selection.system));
   // Held here: the fields below remount whenever the selection's size changes.
   const [lock] = useState(() => ({ sending: false }));
   const [note, setNote] = useState<Note | null>(null);
   if (listing === null || read === undefined) {
-    return <Empty>{read === undefined && failed !== undefined ? failed : READING_BODIES}</Empty>;
+    return (
+      <Empty>
+        {read === undefined && failed !== undefined ? failed : t("selection.fields.reading")}
+      </Empty>
+    );
   }
   const fields = (answers: readonly BodyAnswer[]) => (
     <SelectedFields
@@ -414,6 +421,7 @@ function SelectedFields({
   note: Note | null;
   setNote(note: Note | null): void;
 }) {
+  const t = useT();
   const answer = useSelectedBodies(listing, answers, read);
   const bodies = answer?.bodies ?? null;
   const stale = useStale(selection);
@@ -422,7 +430,7 @@ function SelectedFields({
   const depositViews = usePlanetDataStore((s) => s.depositTypes);
   const key = `${kind}:${selection.system}:${selection.ids.join("-")}`;
 
-  const adapters = useMemo(() => {
+  const adapters = useTextMemo(() => {
     if (bodies === null) return null;
     const context = {
       kind,
@@ -478,13 +486,15 @@ function SelectedFields({
   );
 
   if (answer === null || bodies === null || adapters === null || targets === null) {
-    return <Empty>{READING_BODIES}</Empty>;
+    return <Empty>{t("selection.fields.reading")}</Empty>;
   }
   const unread =
     answer.unread.length === 0 ? null : (
       <div className="muted ins-hint">
-        Leaves out {answer.unread.join(", ")}, whose {answer.unread.length === 1 ? "page" : "pages"}{" "}
-        couldn't be read.
+        {t("selection.fields.unread", {
+          n: answer.unread.length,
+          names: answer.unread.join(", "),
+        })}
       </div>
     );
   if (answer.bodies.length === 0) return unread;

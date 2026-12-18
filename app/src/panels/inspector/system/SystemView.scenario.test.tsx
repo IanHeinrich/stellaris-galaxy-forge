@@ -1,3 +1,4 @@
+import { t } from "../../../lib/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -328,7 +329,7 @@ describe("a scenario system's source", () => {
     useFileSessionStore.setState({ dirty: true });
     useInspectorStore.setState({ tab: "source" });
 
-    expect(overview()).toContain(`title="${SAVE_TO_OPEN_AT_LINE}">Open file</button>`);
+    expect(overview()).toContain(`title="${t(SAVE_TO_OPEN_AT_LINE)}">Open file</button>`);
   });
 
   it("has no bar on a save's system, whose text has no line", async () => {
@@ -370,7 +371,7 @@ describe("a scenario system's prevented lanes", () => {
     expect(html).toContain('title="Allow a lane between #1 and #3"');
     expect(html).toContain('title="Allow a lane between #1 and #4"');
     expect(html).toContain(">#3<");
-    expect(html).toContain(PREVENT_HINT);
+    expect(html).toContain(t(PREVENT_HINT));
     expect(html).not.toContain("Prevent lane to");
     expect(html.indexOf("Hyperlanes · 4")).toBeLessThan(html.indexOf("Prevented · 2"));
   });
@@ -395,7 +396,7 @@ describe("a scenario system's prevented lanes", () => {
 
     const html = overview();
     expect(sections(html)).toContain("Hyperlanes · 4");
-    expect(html).not.toContain(PREVENT_HINT);
+    expect(html).not.toContain(t(PREVENT_HINT));
   });
 });
 

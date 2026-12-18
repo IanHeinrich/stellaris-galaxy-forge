@@ -23,15 +23,6 @@ export const INSPECTOR_TABS = [
 ] as const;
 export type InspectorTab = (typeof INSPECTOR_TABS)[number];
 
-export const INSPECTOR_TAB_LABELS: Record<InspectorTab, string> = {
-  overview: "Overview",
-  scripts: "Scripts",
-  contents: "Contents",
-  lanes: "Lanes",
-  data: "Data",
-  source: "Source",
-};
-
 /** What the inspector is looking at. The first five come from the map, the rest from a drill-down. */
 export type EntityRef =
   | { kind: "galaxy" }
@@ -68,6 +59,8 @@ export interface Entry {
   from?: DockTab;
 }
 
+// The crumbs leave the galaxy out, so nothing shows this label.
+// eslint-disable-next-line local/no-raw-words
 export const GALAXY_ENTRY: Entry = { ref: { kind: "galaxy" }, label: "Galaxy" };
 
 /** What a change took away, by the pages that showed it. */

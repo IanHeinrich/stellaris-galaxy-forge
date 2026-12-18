@@ -18,8 +18,10 @@ import {
 } from "../../../lib/details/spawnFacts";
 import { capabilityFor } from "../../../lib/entities";
 import { templateName } from "../../../lib/names";
-import { counted, thousands } from "../../../lib/text";
+import { msg } from "../../../lib/i18n";
+import { thousands } from "../../../lib/text";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { Icon } from "../../parts";
 import { useNamed } from "../../useNamed";
@@ -57,12 +59,13 @@ export function RemovalConfirm({
 }: {
   removal: Pick<Removal, "warnings" | "confirming" | "confirm" | "cancel"> | null;
 }) {
+  const t = useT();
   if (removal === null || !removal.confirming) return null;
   return (
     <ConfirmLine
       className="pl-dep-confirm"
       warnings={removal.warnings}
-      confirmLabel="Remove anyway"
+      confirmLabel={t("entity.deposits.remove_anyway")}
       onConfirm={removal.confirm}
       onCancel={removal.cancel}
     />
@@ -91,14 +94,17 @@ function StationLink({ id }: { id: number }) {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
   const { value: view } = useEntityView(addr, ROOT);
   const opener = useOpenEntity();
+  const t = useT();
   const name =
-    view?.name == null ? `station #${id}` : templateName({ name: view.name, name_key: view.label });
+    view?.name == null
+      ? t("entity.deposits.station_fallback", { id: String(id) })
+      : templateName({ name: view.name, name_key: view.label });
   return (
     <span className="l2">
-      Worked by
+      {t("entity.deposits.worked_by")}
       <DrillLink
         requires={capabilityFor("fleet")}
-        title="Open the station's fleet"
+        title={t("entity.deposits.open_station_fleet")}
         onOpen={() => opener.open(addr, name)}
       >
         {name}
@@ -125,19 +131,22 @@ function Yields({ yields }: { yields: readonly ResourceAmountView[] }) {
 }
 
 function Clearing({ view }: { view: DepositTypeView }) {
+  const t = useT();
   const clearing = view.clearing;
   if (clearing === null) return null;
   const techs = clearing.techs.map((t) => t.name).join(", ");
   return (
     <span className="l3">
-      Clears for
+      {t("entity.deposits.clears_for")}
       {clearing.cost.map((c) => (
         <span key={c.resource} className="pl-cost">
           <ResourceIcon amount={c} />
           {thousands(c.amount)}
         </span>
       ))}
-      {clearing.days !== null && ` in ${counted(clearing.days, "day")}`}
+      {clearing.days !== null && (
+        <> {t("entity.deposits.clears_in", { days: msg("counts.day", { n: clearing.days }) })}</>
+      )}
       {techs !== "" && ` · ${techs}`}
     </span>
   );
@@ -145,8 +154,13 @@ function Clearing({ view }: { view: DepositTypeView }) {
 
 function Hides({ swapType }: { swapType: string | null }) {
   const views = usePlanetDataStore((s) => s.depositTypes);
+  const t = useT();
   if (swapType === null) return null;
-  return <span className="l3 pl-hides">Hides {views.get(swapType)?.name ?? swapType}</span>;
+  return (
+    <span className="l3 pl-hides">
+      {t("entity.deposits.hides", { name: views.get(swapType)?.name ?? swapType })}
+    </span>
+  );
 }
 
 function Count({ count }: { count: number }) {
@@ -203,6 +217,7 @@ export function DepositRow({
   removal: Removal | null;
   spread?: Spread;
 }) {
+  const t = useT();
   const view = group.view;
   if (view === undefined) {
     return <PlainDepositRow group={group} removal={removal} spread={spread} />;
@@ -221,12 +236,15 @@ export function DepositRow({
           {effects !== "" && (
             <span className={`l2${view.blocker ? " neg" : ""}`}>
               {effects}
-              {group.count > 1 && " each"}
+              {group.count > 1 && <> {t("entity.deposits.each")}</>}
             </span>
           )}
           {view.side_effects.map((side) => (
             <span key={side.tech.key} className="l3">
-              {side.effects.map((e) => e.text).join(" · ")} with {side.tech.name}
+              {t("entity.deposits.side_effect", {
+                effects: side.effects.map((e) => e.text).join(" · "),
+                tech: side.tech.name,
+              })}
             </span>
           ))}
           <Clearing view={view} />
@@ -251,6 +269,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const editable = offers.deposits;
   const { deposits } = read.rows;
   const { target } = read;
+  const t = useT();
   const ready = useGameDataStore((s) => s.status === "ready");
   const views = usePlanetDataStore((s) => s.depositTypes);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -286,8 +305,8 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
     const warnings = held.warnings;
     const worked = deposits.station !== null && (group.view?.yields.length ?? 0) > 0;
     return {
-      title: worked ? STATION_STAYS : "Remove one deposit of this type",
-      label: `Remove ${group.view?.name ?? group.kind}`,
+      title: worked ? t(STATION_STAYS) : t("entity.deposits.remove_one"),
+      label: t("entity.common.remove_named", { name: group.view?.name ?? group.kind }),
       run: warnings.length === 0 ? remove : () => setConfirming(key),
       warnings,
       confirming: confirming === key && warnings.length > 0,
@@ -304,9 +323,9 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   return (
     <Section
       id="planet.deposits"
-      title="Deposits"
+      title={t("entity.deposits.title")}
       count={deposits.count}
-      summary={blocked > 0 ? counted(blocked, "blocker") : undefined}
+      summary={blocked > 0 ? t("counts.blocker", { n: blocked }) : undefined}
     >
       {totals.length > 0 && <DistrictStrip totals={totals} />}
       {editable &&
@@ -339,7 +358,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
         <>
           <div className="pl-sub-head">
             <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
-            Blockers · {blocked}
+            {t("entity.deposits.blockers_heading", { count: String(blocked) })}
           </div>
           {blockers.map(row)}
           {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}

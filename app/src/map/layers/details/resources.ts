@@ -3,10 +3,11 @@ import {
   formatAmount,
   resourceAbbrev,
   resourceChips,
-  resourceLabel,
+  resourceName,
   type ResourceRow,
   resourceStride,
 } from "../../../lib/details/resources";
+import { t } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import { MAP_FONT } from "../../../lib/visual/style";
 import type { Textures } from "./cell";
@@ -109,9 +110,9 @@ export function resourceIcons(
 ): ResourceReach {
   const placed = rows.map((r) => {
     const texture = tex.texture(r.sprite);
-    const title = names.get(r.resource) ?? resourceLabel(r.resource);
+    const title = resourceName(r.resource, names);
     const amount = formatAmount(r.amount);
-    const tip = { title, lines: [`+${amount} ${title}`] };
+    const tip = { title, lines: [t("map.details.resource_gain", { amount, resource: title })] };
     const cell = resourceCell(0, top);
     let abbrev: PlacedText | null = null;
     if (texture === null) {

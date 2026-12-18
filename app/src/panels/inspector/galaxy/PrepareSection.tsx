@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { PrepareChoice } from "../../../generated/PrepareChoice";
 import type { PreparePreset } from "../../../generated/PreparePreset";
 import type { PrepareRow } from "../../../generated/PrepareRow";
@@ -41,6 +41,7 @@ import {
 } from "../../../lib/prepareCopy";
 import { usePaintLayer } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useT, useTextMemo } from "../../../store/languageStore";
 import {
   cutOffSeats,
   draws,
@@ -77,7 +78,8 @@ const CLEAR_AROUND_ID = "prep-clear-around";
 
 /** Who places what a choice leaves in the new game, as a small chip in that placer's colour. */
 function Tag({ placer }: { placer: Placer }) {
-  return <span className={`prep-tag ${placer}`}>{PLACER_LABELS[placer]}</span>;
+  const t = useT();
+  return <span className={`prep-tag ${placer}`}>{t(PLACER_LABELS[placer])}</span>;
 }
 
 /** A choice's tag, then its sentences. */
@@ -91,12 +93,17 @@ function ChoiceLine({ answers, n }: { answers: Answers; n: number | null }) {
 
 /** The three presets, and Custom while the choices match none of them. */
 function PresetSwitch({ profile }: { profile: ScenarioProfile }) {
+  const t = useT();
   const choices = usePrepareStore((s) => s.choices);
   const setPreset = usePrepareStore((s) => s.setPreset);
   const preset = presetOf(choices, profile);
   return (
     <>
-      <div className="segmented prep-presets" role="group" aria-label="Preset">
+      <div
+        className="segmented prep-presets"
+        role="group"
+        aria-label={t("galaxy.prepare.preset_label")}
+      >
         {PREPARE_PRESET_NAMES.map((name) => (
           <button
             key={name}
@@ -104,12 +111,12 @@ function PresetSwitch({ profile }: { profile: ScenarioProfile }) {
             aria-pressed={preset === name}
             onClick={() => setPreset(name)}
           >
-            {PRESET_LABELS[name]}
+            {t(PRESET_LABELS[name])}
           </button>
         ))}
         {preset === "custom" && (
           <button type="button" aria-pressed disabled>
-            {PRESET_LABELS.custom}
+            {t(PRESET_LABELS.custom)}
           </button>
         )}
       </div>
@@ -130,11 +137,12 @@ function CustomLine({ choices, profile }: { choices: PrepareChoices; profile: Sc
 
 /** What the chosen preset does, and on a plain map that it brings no fallen empires. */
 function PresetAnswers({ preset, profile }: { preset: PreparePreset; profile: ScenarioProfile }) {
+  const t = useT();
   return (
     <div className="prep-preset">
-      <div className="prep-choice-line">{PRESET_ANSWERS[preset]}</div>
+      <div className="prep-choice-line">{t(PRESET_ANSWERS[preset])}</div>
       {preset === "faithful" && profile === "plain" && (
-        <div className="muted">{FAITHFUL_PLAIN}</div>
+        <div className="muted">{t(FAITHFUL_PLAIN)}</div>
       )}
     </div>
   );
@@ -145,6 +153,7 @@ function PresetAnswers({ preset, profile }: { preset: PreparePreset; profile: Sc
  * normal systems. Hovering it rings them and shows its card.
  */
 function ClearAroundSeats() {
+  const t = useT();
   const on = usePrepareStore((s) => s.options.clear_around_seats);
   const kept = usePrepareStore((s) => s.preview?.kept_clear.length ?? null);
   const setClearAroundSeats = usePrepareStore((s) => s.setClearAroundSeats);
@@ -158,7 +167,7 @@ function ClearAroundSeats() {
     >
       <label>
         <input type="checkbox" checked={on} onChange={() => setClearAroundSeats(!on)} />
-        <span>{CLEAR_AROUND_LABEL}</span>
+        <span>{t(CLEAR_AROUND_LABEL)}</span>
         {on && kept !== null && kept > 0 && <span className="muted">{keptClearCount(kept)}</span>}
       </label>
     </div>
@@ -167,15 +176,16 @@ function ClearAroundSeats() {
 
 /** Reroll, while a row takes a choice Forge draws. */
 function Reroll() {
+  const t = useT();
   const shown = usePrepareStore((s) => draws(s.choices));
   const reroll = usePrepareStore((s) => s.reroll);
   if (!shown) return null;
   return (
     <div className="prep-reroll">
       <button type="button" onClick={() => reroll()}>
-        {REROLL_LABEL}
+        {t(REROLL_LABEL)}
       </button>
-      <span className="muted">{REROLL_HINT}</span>
+      <span className="muted">{t(REROLL_HINT)}</span>
     </div>
   );
 }
@@ -199,6 +209,7 @@ function ChoiceRow({
   profile: ScenarioProfile;
   onActive: (row: PrepareRow, choice: PrepareChoice | null) => void;
 }) {
+  const t = useT();
   const choice = usePrepareStore((s) => s.choices[row]);
   const hovered = usePrepareStore((s) => s.hovered === row);
   const count = usePrepareStore((s) =>
@@ -217,11 +228,11 @@ function ChoiceRow({
       onPointerEnter={() => hover(row)}
     >
       <div className="prep-row-name">
-        <span>{copy.label}</span>
+        <span>{t(copy.label)}</span>
         {count !== null && <span className="muted">{rowCount(copy, count)}</span>}
       </div>
       <PickerField
-        label={`${copy.label} choice`}
+        label={t("galaxy.prepare.choice_label", { row: t(copy.label) })}
         current={{ key: choice, label: choiceLabel(copy, choice) }}
         items={offered.map((key) => {
           const offer = copy.answers[key];
@@ -260,32 +271,37 @@ function CardChoice({
   answers: Answers;
   n: number | null;
 }) {
+  const t = useT();
   return (
     <div className={`prep-card-choice${current ? " current" : ""}`}>
       <span className="prep-card-choice-name">
         {label}
-        {current && <span className="muted"> · {CURRENT_MARK}</span>}
+        {current && <span className="muted"> · {t(CURRENT_MARK)}</span>}
       </span>
       <ChoiceLine answers={answers} n={n} />
     </div>
   );
 }
 
-const CLEAR_AROUND_ITEM: CardItem = { label: CLEAR_AROUND_LABEL, effects: [] };
-
 /** The card of the option to keep threats away, beside the dock: both states, the current marked. */
 function ClearAroundCard() {
+  const t = useT();
   const on = usePrepareStore((s) => s.options.clear_around_seats);
   const kept = usePrepareStore((s) => s.preview?.kept_clear.length ?? null);
   return (
     <HoverCard
       key={`clear_around:${on}:${kept}`}
       id={CARD_ID}
-      item={CLEAR_AROUND_ITEM}
+      item={{ label: t(CLEAR_AROUND_LABEL), effects: [] }}
       rowId={CLEAR_AROUND_ID}
     >
-      <CardChoice label={CLEAR_AROUND_STATES.on} current={on} answers={KEPT_CLEAR} n={kept} />
-      <CardChoice label={CLEAR_AROUND_STATES.off} current={!on} answers={NOT_KEPT_CLEAR} n={null} />
+      <CardChoice label={t(CLEAR_AROUND_STATES.on)} current={on} answers={KEPT_CLEAR} n={kept} />
+      <CardChoice
+        label={t(CLEAR_AROUND_STATES.off)}
+        current={!on}
+        answers={NOT_KEPT_CLEAR}
+        n={null}
+      />
     </HoverCard>
   );
 }
@@ -305,13 +321,14 @@ function RowCard({
   profile: ScenarioProfile;
   active: PrepareChoice | null;
 }) {
+  const t = useT();
   const choice = usePrepareStore((s) => s.choices[row]);
   const count = usePrepareStore((s) =>
     s.preview === null ? null : rowSystems(s.preview, row).length,
   );
-  const item = useMemo<CardItem>(
-    () => ({ label: copy.label, category: copy.holds, effects: [] }),
-    [copy],
+  const item = useTextMemo<CardItem>(
+    () => ({ label: t(copy.label), category: t(copy.holds), effects: [] }),
+    [copy, t],
   );
   const reason = rowDisabledReason(row, profile);
   const shown =
@@ -372,6 +389,7 @@ function RowByRow({
   profile: ScenarioProfile;
   onActive: (row: PrepareRow, choice: PrepareChoice | null) => void;
 }) {
+  const t = useT();
   const open = usePrepareStore((s) => s.rowsOpen);
   const setRowsOpen = usePrepareStore((s) => s.setRowsOpen);
   return (
@@ -383,7 +401,7 @@ function RowByRow({
         onClick={() => setRowsOpen(!open)}
       >
         <Twisty open={open} />
-        {ROWS_LABEL}
+        {t(ROWS_LABEL)}
       </button>
       {open && <ChoiceRows copy={copy} profile={profile} onActive={onActive} />}
     </>
@@ -395,6 +413,7 @@ function RowByRow({
  * place of both once the choices change nothing.
  */
 function Footer({ setup }: { setup: boolean }) {
+  const t = useT();
   const changes = usePrepareStore((s) => s.preview?.changes ?? null);
   const current = usePrepareStore((s) => s.current);
   const applying = usePrepareStore((s) => s.applying);
@@ -408,20 +427,23 @@ function Footer({ setup }: { setup: boolean }) {
           {changes === null
             ? ""
             : !current
-              ? COUNTING
+              ? t(COUNTING)
               : changes === 0
-                ? NOTHING_TO_CHANGE
-                : `${changesLine(changes)} ${ONE_STEP}`}
+                ? t(NOTHING_TO_CHANGE)
+                : t("galaxy.prepare.changes_one_step", {
+                    changes: changesLine(changes),
+                    step: t(ONE_STEP),
+                  })}
         </span>
         {closes ? (
           <button type="button" disabled={applying} onClick={() => dismiss()}>
-            {CLOSE_LABEL}
+            {t(CLOSE_LABEL)}
           </button>
         ) : (
           <>
             {setup && (
               <button type="button" className="link" onClick={() => dismiss()}>
-                {NOT_NOW_LABEL}
+                {t(NOT_NOW_LABEL)}
               </button>
             )}
             <button
@@ -429,7 +451,7 @@ function Footer({ setup }: { setup: boolean }) {
               disabled={applying || !current || changes === null || changes === 0}
               onClick={() => void apply()}
             >
-              {APPLY_LABEL}
+              {t(APPLY_LABEL)}
             </button>
           </>
         )}
@@ -444,6 +466,7 @@ function Footer({ setup }: { setup: boolean }) {
  * rows.
  */
 function PrepareBody({ profile, footer }: { profile: ScenarioProfile; footer?: ReactNode }) {
+  const t = useT();
   const error = usePrepareStore((s) => s.error);
   const hovered = usePrepareStore((s) => s.hovered);
   const rowsOpen = usePrepareStore((s) => s.rowsOpen);
@@ -459,11 +482,11 @@ function PrepareBody({ profile, footer }: { profile: ScenarioProfile; footer?: R
   const cardRow = rowsOpen && hovered !== null && hovered !== "clear_around" ? hovered : null;
   return (
     <div className="prep">
-      <div className="muted ins-hint">{PREPARE_INTRO}</div>
+      <div className="muted ins-hint">{t(PREPARE_INTRO)}</div>
       <PresetSwitch profile={profile} />
       <ClearAroundSeats />
       <Reroll />
-      {!gameData && <div className="muted ins-hint">{PREPARE_NEEDS_GAME_DATA}</div>}
+      {!gameData && <div className="muted ins-hint">{t(PREPARE_NEEDS_GAME_DATA)}</div>}
       {gameData && error !== null && <div className="ins-warn">{error}</div>}
       <RowByRow copy={copy} profile={profile} onActive={onActive} />
       {hovered === "clear_around" && <ClearAroundCard />}
@@ -492,6 +515,7 @@ function useProfile(): ScenarioProfile {
  * the setup screen it is the whole page, its rows scrolling over a footer that stays put.
  */
 export function PrepareSection({ setup = false }: { setup?: boolean }) {
+  const t = useT();
   const choices = usePrepareStore((s) => s.choices);
   const pending = usePrepareStore(pendingChanges);
   const applied = usePrepareStore((s) => s.applied);
@@ -500,7 +524,7 @@ export function PrepareSection({ setup = false }: { setup?: boolean }) {
     return (
       <>
         <div className="prep-setup-title">
-          {PREPARE_TITLE} <HelpLink place="prepare" topic={PREPARE_TITLE} />
+          {t(PREPARE_TITLE)} <HelpLink place="prepare" topic={t(PREPARE_TITLE)} />
         </div>
         <PrepareBody profile={profile} />
         <Footer setup />
@@ -511,10 +535,10 @@ export function PrepareSection({ setup = false }: { setup?: boolean }) {
   return (
     <Section
       id={PREPARE_SECTION}
-      title={PREPARE_TITLE}
+      title={t(PREPARE_TITLE)}
       aside={summary}
       startClosed
-      action={<HelpLink place="prepare" topic={PREPARE_TITLE} />}
+      action={<HelpLink place="prepare" topic={t(PREPARE_TITLE)} />}
     >
       <PrepareBody profile={profile} footer={<Footer setup={false} />} />
     </Section>

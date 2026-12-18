@@ -4,7 +4,8 @@ import type { FleetSummary } from "../../generated/FleetSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { type CountryTypes, isFauna } from "../countryKinds";
 import { flagKey } from "../flagKey";
-import { counted, thousands } from "../text";
+import { t } from "../i18n";
+import { thousands } from "../text";
 
 export interface FleetGroup {
   owner: number | null;
@@ -21,13 +22,15 @@ export function fleetDisabled(f: FleetSummary): boolean {
 /** A fleet's power as the game shows it: a skull for a planet killer, "disabled" when every ship is out. */
 export function fleetPower(f: FleetSummary): string {
   if (f.planet_killer) return "☠";
-  if (fleetDisabled(f)) return "disabled";
+  if (fleetDisabled(f)) return t("details.fleets.disabled");
   return formatPower(f.military_power);
 }
 
 /** The power clause of a military row: the skull and "disabled" states stand on their own. */
 export function fleetPowerClause(f: FleetSummary): string {
-  return f.planet_killer || fleetDisabled(f) ? fleetPower(f) : `power ${fleetPower(f)}`;
+  return f.planet_killer || fleetDisabled(f)
+    ? fleetPower(f)
+    : t("details.fleets.power", { power: fleetPower(f) });
 }
 
 /** `8,019` below a million, `1.01m` from there. */
@@ -37,7 +40,7 @@ export function formatPower(n: number): string {
 }
 
 export function fleetLabel(count: number): string {
-  return counted(count, "fleet");
+  return t("counts.fleet", { n: count });
 }
 
 export function militaryFleets(d: SystemDetails): FleetSummary[] {
@@ -55,7 +58,7 @@ export function fleetGroups(d: SystemDetails, countryName: (id: number) => strin
     if (!g) {
       g = {
         owner: f.owner,
-        name: f.owner === null ? "Neutral fleets" : countryName(f.owner),
+        name: f.owner === null ? t("details.fleets.neutral") : countryName(f.owner),
         power: 0,
         fleets: [],
       };

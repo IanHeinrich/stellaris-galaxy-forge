@@ -5,24 +5,22 @@
 import type { ModifierLineView } from "../../generated/ModifierLineView";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
+import { t, type MessageKey } from "../i18n";
 import { isStarBody } from "./starBody";
 
 /** Days for an item that never runs out. */
 export const PERMANENT = -1;
 
 /** The remove button's hover text on a deposit a station works. */
-export const STATION_STAYS =
-  "Remove one. The station working it stays in game and still costs about 1 energy a month.";
+export const STATION_STAYS: MessageKey = "details.planet_edit.station_stays";
 
 /** The Size field's hover text on a colony. */
-export const COLONY_SIZE =
-  "Change the planet's size. Within a month the game demolishes districts over a lowered cap.";
+export const COLONY_SIZE: MessageKey = "details.planet_edit.colony_size";
 
 /** One effect of a deposit type as the picker words it: a lost district as what it blocks. */
 export function effectText(effect: ModifierLineView): string {
   if (effect.key === "planet_max_districts_add" && effect.value < 0) {
-    const n = -effect.value;
-    return `Blocks ${n} ${n === 1 ? "district" : "districts"}`;
+    return t("details.planet_edit.blocks_districts", { n: -effect.value });
   }
   return effect.text;
 }
@@ -39,6 +37,6 @@ export function bodyEditHint(
 ): string | null {
   if (!bodies) return null;
   return isStarBody(planetClass, planetClasses, starClasses)
-    ? "Open this star's page to change its type and size"
-    : "Open this planet's page to rename it or change its modifiers, deposits and anomaly";
+    ? t("details.planet_edit.star_edit_hint")
+    : t("details.planet_edit.planet_edit_hint");
 }

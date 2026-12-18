@@ -3,6 +3,7 @@ import { beltLabel, shownBodyName } from "../../lib/details/labels";
 import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
 import type { MegastructureMove } from "../../lib/details/megastructureMoves";
+import { t } from "../../lib/i18n";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import { requestTextures } from "../../lib/visual/textures";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
@@ -74,33 +75,40 @@ function tipFor(
       const hole = ctx.wormholes.find((w) => w.id === target.id);
       if (!hole) return null;
       const hint = hole.movable
-        ? DRAG_HINTS.movableWormhole
+        ? t(DRAG_HINTS.movableWormhole)
         : hole.natural
           ? null
-          : GEOMETRY_REASONS.lockedWormhole;
+          : t(GEOMETRY_REASONS.lockedWormhole);
       return { title: hole.name, lines: hint === null ? [] : [hint] };
     }
     case "handle": {
       const held = ctx.handles.find((h) => sameHandle(h.ref, target.ref));
       if (!held) return null;
-      const r = `r ${Math.round(held.radius)}`;
+      const radius = String(Math.round(held.radius));
       const kind = held.beltKind;
       return {
-        title: kind === null ? `Inner radius · ${r}` : `Belt · ${beltLabel(kind)} · ${r}`,
+        title:
+          kind === null
+            ? t("map.system.handle_inner", { radius })
+            : t("map.system.handle_belt", { kind: beltLabel(kind), radius }),
         lines: [],
       };
     }
     case "exit": {
       const lane = ctx.exits.find((e) => e.neighbour === target.id);
       if (!lane) return null;
-      return { title: lane.name, lines: [{ label: "Lane length", value: String(lane.length) }] };
+      return {
+        title: lane.name,
+        lines: [{ label: t("map.system.lane_length"), value: String(lane.length) }],
+      };
     }
     case "megastructure":
     case "starbase":
     case "ambient_object": {
       const shown = ctx.structures.find((s) => s.kind === target.kind && s.id === target.id);
       if (!shown) return null;
-      const lines = shown.level === null ? [] : [{ label: "Level", value: shown.level }];
+      const lines =
+        shown.level === null ? [] : [{ label: t("map.system.level"), value: shown.level }];
       const hint = moveHint(shown.move);
       return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
     }
@@ -113,9 +121,9 @@ function moveHint(move: MegastructureMove | null): string | null {
     case undefined:
       return null;
     case "free":
-      return DRAG_HINTS.movableMegastructure;
+      return t(DRAG_HINTS.movableMegastructure);
     case "body":
-      return move.floats ? DRAG_HINTS.movableFloating : DRAG_HINTS.movableToBody;
+      return t(move.floats ? DRAG_HINTS.movableFloating : DRAG_HINTS.movableToBody);
     case "fixed":
       return move.why;
   }

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "../../../../../lib/i18n";
 
 vi.mock("../../../../../api/ipc");
 vi.mock("../../../../../api/events");
@@ -58,7 +59,7 @@ describe("a scenario system's fallen empire links", () => {
     );
     expect(html).toMatch(/Linked to the zone of <button[^>]*>Deneb<\/button>/);
     expect(html.indexOf(">Sirius</button>")).toBeLessThan(html.indexOf(">Deneb</button>"));
-    expect(html).toContain(FE_LINKS_INTRO);
+    expect(html).toContain(t(FE_LINKS_INTRO));
   });
 
   it("is absent for a system linking to nothing, to an id no zone takes, or anchoring a zone itself", async () => {

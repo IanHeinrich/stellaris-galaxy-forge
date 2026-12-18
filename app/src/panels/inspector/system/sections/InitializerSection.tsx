@@ -7,6 +7,7 @@ import { fileName, normalise } from "../../../../lib/paths";
 import { kindLabel } from "../../../../lib/special";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useT } from "../../../../store/languageStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../../initializerEntry";
 import { useApplySymmetricOp } from "../../../useApplyOp";
 import { useNamed } from "../../../useNamed";
@@ -21,21 +22,16 @@ import { InitializerSpawn } from "./scenario/Initializer";
 import { StatedGroups, StatedRows } from "./scenario/InitializerFacts";
 import { useInitializerFile } from "./scenario/useInitializerFile";
 
-const SEAT_INITIALIZER_HINT = "An empire that spawns here brings its own starting system.";
-
-const SEAT_INITIALIZER_CARD =
-  "The empire's system replaces this one. What this initializer spawns around it, like Sol's " +
-  "neighbours, still appears. If no empire lands here, the initializer is used as written.";
-
 /** The initializer's name typed in, for when no game data is loaded to browse. */
 function InitializerField({ system }: { system: SystemNode }) {
+  const t = useT();
   const applyOp = useApplySymmetricOp();
   return (
     <>
       <TextField
         kind="text"
         className="ins-init-field"
-        label="Initializer"
+        label={t("system.initializer.title")}
         value={system.initializer}
         onCommit={(value) =>
           applyOp({
@@ -45,7 +41,7 @@ function InitializerField({ system }: { system: SystemNode }) {
           })
         }
       />
-      <div className="muted ins-hint">{INITIALIZERS_NEED_GAME_DATA}</div>
+      <div className="muted ins-hint">{t(INITIALIZERS_NEED_GAME_DATA)}</div>
     </>
   );
 }
@@ -85,6 +81,7 @@ function useDefinitionLine(system: SystemNode, file: string | null): number | nu
 
 /** What kind of system the initializer makes, its file, and the two ways out to that file. */
 function SubLine({ system, file }: { system: SystemNode; file: string | null }) {
+  const t = useT();
   const line = useDefinitionLine(system, file);
   const special = useGameDataStore((s) => s.special.get(system.id));
   const scripted = useCanEdit("scripts");
@@ -111,7 +108,7 @@ function SubLine({ system, file }: { system: SystemNode; file: string | null }) 
         <span className="ins-init-links">
           <OpenButton target={{ file, line }} />
           <button type="button" className="link" onClick={() => showInFolder(file)}>
-            Show in folder
+            {t("system.initializer.show_in_folder")}
           </button>
         </span>
       )}
@@ -134,6 +131,7 @@ export function InitializerSection({
   spawn?: boolean;
   stated?: SystemSpawn;
 }) {
+  const t = useT();
   const special = useGameDataStore((s) => s.special.get(system.id));
   const ready = useGameDataStore((s) => s.status === "ready");
   const scripted = useCanEdit("scripts");
@@ -149,16 +147,21 @@ export function InitializerSection({
       system.spawn_design !== null);
   const rows = countries.length > 0 || (stated !== undefined && hasStatedRows(stated));
   return (
-    <Section id="system.initializer" title="Initializer" startClosed={!editable}>
+    <Section id="system.initializer" title={t("system.initializer.title")} startClosed={!editable}>
       <div className="ins-init">
         <div className="ins-init-head">
           <span className="mono ins-init-name">
-            {system.initializer || (editable ? "Random (no initializer)" : "—")}
-            {unknown && <span className="ins-unknown"> (not in your game data)</span>}
+            {system.initializer || (editable ? t("system.initializer.random") : "—")}
+            {unknown && (
+              <>
+                {" "}
+                <span className="ins-unknown">{t("system.initializer.unknown")}</span>
+              </>
+            )}
           </span>
           {editable && ready && (
             <button type="button" onClick={() => browseInitializers([system.id])}>
-              {named ? "Change…" : "Choose…"}
+              {named ? t("system.initializer.change") : t("system.initializer.choose")}
             </button>
           )}
         </div>
@@ -166,15 +169,25 @@ export function InitializerSection({
         {editable && !ready && <InitializerField system={system} />}
         {seat && (
           <div className="muted ins-hint">
-            <Hinted label="Spawn point" hint={SEAT_INITIALIZER_CARD}>
-              {SEAT_INITIALIZER_HINT}
+            <Hinted
+              label={t("system.initializer.seat_label")}
+              hint={t("system.initializer.seat_card")}
+            >
+              {t("system.initializer.seat_hint")}
             </Hinted>
           </div>
         )}
         {rows && (
           <Properties>
             {countries.length > 0 && (
-              <CountriesRow label={scripted ? "Creates" : "Countries here"} countries={countries} />
+              <CountriesRow
+                label={
+                  scripted
+                    ? t("system.initializer.creates")
+                    : t("system.initializer.countries_here")
+                }
+                countries={countries}
+              />
             )}
             {stated !== undefined && <StatedRows spawn={stated} />}
           </Properties>
