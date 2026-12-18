@@ -141,7 +141,8 @@ parsers' tests read the real `CHANGELOG.md`.
 4. Run `bash scripts/changelog.sh release $(cat VERSION)`. It collects any
    file still left and renames Unreleased to `## [x.y.z] - YYYY-MM-DD`
    with a fresh Unreleased above it.
-5. Review the diff and open it as a PR.
+5. Bring the translations up to date (see Translations at release below).
+6. Review the diff and open it as a PR.
 
 Merging that PR to `main` runs the checks and the three platform builds
 side by side. Once all of them pass, `release.yml` tags `v<x.y.z>` and
@@ -169,6 +170,45 @@ GitHub Pages must have "GitHub Actions" as its source.
 Once the GitHub Release is out, run `cargo workshop push` with Steam open
 (`workshop/README.md`). It posts the changelog sections since the last
 push as the Workshop change note, with any description or image changes.
+
+## Translations at release
+
+A feature PR adds English text only. The release PR brings every language
+under `app/src/locales/` up to date, because a release stops while any
+language has a missing or stale line. The `prepare-x.y.z` PR runs that
+check, and `release.yml` runs it again before the builds start, which
+also covers a `release-x.y.z` patch. Every PR fails on a broken line (a
+placeholder or plural form that doesn't match), because that is a bug
+whenever it lands.
+
+For each language folder, from the repository's root:
+
+1. `bash scripts/l10n.sh status` lists the missing lines, the stale lines
+   (the English changed since they were translated) and the orphaned
+   lines (the English no longer has them). `apply` deletes the orphaned
+   ones.
+2. `bash scripts/l10n.sh todo <tag> --json` lists what to translate: each
+   key with its English and, for a stale line, the old translation.
+3. `bash scripts/l10n.sh glossary <tag> --install "<Stellaris folder>"`
+   lists the game's own words for the terms those keys use, so the
+   translation says what the player reads in game. Leave out `--install`
+   when `SGF_STELLARIS_DIR` is set. The list is a hint: a common word such
+   as "Open" has several game translations, so pick the one that fits.
+4. Translate the lines into a JSON file of keys and texts, then run
+   `bash scripts/l10n.sh apply <tag> <file>`. It checks every line and
+   writes them into the language's files with their fingerprints.
+   `app/src/locales/README.md` has the rules for placeholders and plurals.
+5. Run `bash scripts/l10n.sh status --check` until it passes, then
+   `npx vitest run src/lib/i18n` in `app/`.
+
+A language translated by machine has `{ "machineTranslated": true }` in
+its `_meta.json`, which `apply --machine` writes.
+
+A player's correction is a PR that changes `text` and leaves `from` alone.
+Check that it touches one language folder, that
+`status --check --broken-only` still passes, and that a game term in the
+line matches `glossary <tag> --all`. If you don't read the language, ask
+in the PR for a second speaker.
 
 ## Signing and the updater
 

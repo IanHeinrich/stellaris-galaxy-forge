@@ -47,6 +47,14 @@ jobs:
         run: bash scripts/test-shard_test.sh
       - name: Version file agrees with the manifests
         run: bash scripts/version.sh check
+      # A broken line is a bug wherever it lands, so every PR passes this one.
+      - name: Translations have no broken lines
+        run: bash scripts/l10n.sh status --check --broken-only
+      # A feature PR adds English only. The release PR carries the translations, and the
+      # Release workflow checks them again before it builds.
+      - name: Translations are complete for a release
+        if: startsWith(github.head_ref, 'prepare-')
+        run: bash scripts/l10n.sh status --check
 
       - name: Rust format
         run: cargo fmt --all -- --check

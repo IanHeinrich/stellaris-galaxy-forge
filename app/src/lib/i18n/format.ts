@@ -25,6 +25,13 @@ export type Lookup = (key: string) => Message | undefined;
 
 const PLACEHOLDER = /\{([A-Za-z0-9_]+)\}/g;
 
+/** The names `message` inserts, in order, each once. */
+export function placeholders(message: Message): string[] {
+  const texts = typeof message === "string" ? [message] : Object.values(message);
+  const names = texts.flatMap((text) => [...text.matchAll(PLACEHOLDER)].map((m) => m[1]));
+  return [...new Set(names)].sort();
+}
+
 const numberFormats = new Map<string, Intl.NumberFormat>();
 const pluralRules = new Map<string, Intl.PluralRules>();
 

@@ -79,5 +79,13 @@ From the repository's root:
 lists each language's missing keys, stale keys (the English changed),
 orphaned keys (the English no longer has them) and broken lines (a
 placeholder or plural form that doesn't match). `--check` fails while any
-language has missing, stale or broken lines, as the release check does.
-A key missing from a translation shows its English in the app.
+language has missing, stale or broken lines, as the release check does;
+`--broken-only` limits it to broken lines, which every pull request checks.
+A key missing from a translation shows its English in the app, and so does
+a stale line whose placeholders no longer match the English.
+
+`bash scripts/l10n.sh todo <tag>` lists the keys a language is missing or
+has gone stale on, with their English. `bash scripts/l10n.sh glossary <tag>`
+lists the game's own words for the terms those keys use, and
+`bash scripts/l10n.sh apply <tag> <file>` writes a JSON file of keys and
+translated texts into the language's files, fingerprints included.
