@@ -15,6 +15,9 @@ export const UPDATE_PROGRESS_EVENT = "sgf://update-progress";
 /** Where an update check would send the user, known without one. */
 export const RELEASES_URL = "https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest";
 
+/** The app's own Steam Workshop page, where a player can rate it. */
+export const WORKSHOP_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137";
+
 /** The user guide's front page, which the Help menu opens and the guide's pages are opened under. */
 export const GUIDE_URL = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
 

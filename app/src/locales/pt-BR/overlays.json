@@ -347,6 +347,14 @@
     "text": "Depois",
     "from": "73b6e48a"
   },
+  "overlays.update.rate_ask": {
+    "text": "Gostando do Galaxy Forge? Uma avaliação ajuda outros jogadores a encontrá-lo.",
+    "from": "f0c1b8b0"
+  },
+  "overlays.update.rate_link": {
+    "text": "Avalie na Steam Workshop ↗",
+    "from": "b702b9f8"
+  },
   "overlays.update.label": {
     "text": "Atualização",
     "from": "c1c1009d"

@@ -80,6 +80,8 @@ installs nothing. Most scenarios are played through the
 When the app starts, it checks for a new release and shows a badge if
 there is one. Click the badge to read the release notes of every version
 since yours, then choose "Install and restart".
+The link under the notes opens the app's Workshop page, where you can
+rate it.
 
 The no-install zip and the `.deb` and `.rpm` packages can't install the
 update. Choose "Open releases page" and download the new version.

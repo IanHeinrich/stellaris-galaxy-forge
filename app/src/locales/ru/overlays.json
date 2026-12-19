@@ -348,6 +348,14 @@
     "text": "Позже",
     "from": "73b6e48a"
   },
+  "overlays.update.rate_ask": {
+    "text": "Нравится Galaxy Forge? Ваша оценка поможет другим игрокам его найти.",
+    "from": "f0c1b8b0"
+  },
+  "overlays.update.rate_link": {
+    "text": "Оценить в Мастерской Steam ↗",
+    "from": "b702b9f8"
+  },
   "overlays.update.label": {
     "text": "Обновление",
     "from": "c1c1009d"

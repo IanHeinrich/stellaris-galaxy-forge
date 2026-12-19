@@ -223,6 +223,15 @@
   overflow-y: auto;
 }
 
+.update-rate {
+  color: var(--fg-muted);
+}
+
+.update-rate button.link {
+  padding: 0 2px;
+  color: var(--accent);
+}
+
 .update-notes {
   flex: 0 1 auto;
   min-height: 0;

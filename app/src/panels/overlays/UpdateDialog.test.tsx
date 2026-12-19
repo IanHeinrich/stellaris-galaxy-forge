@@ -28,6 +28,7 @@ function body(props: Partial<UpdateBodyProps>): ReactElement {
       error={null}
       onInstall={noop}
       onReleases={noop}
+      onRate={noop}
       onSkip={noop}
       onClose={noop}
       {...props}
@@ -45,6 +46,10 @@ describe("an update the app can install itself", () => {
     expect(html).toContain("You are running 0.5.1");
     expect(html).toContain("published");
     expect(html).toContain("Nebulae move with their systems");
+
+    const onRate = vi.fn();
+    buttonIn(body({ onRate }), "Rate it on the Steam Workshop ↗")!.props.onClick();
+    expect(onRate).toHaveBeenCalledTimes(1);
 
     buttonIn(tree, "Install and restart")!.props.onClick();
     expect(onInstall).toHaveBeenCalledTimes(1);

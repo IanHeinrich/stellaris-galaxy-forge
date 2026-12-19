@@ -345,6 +345,14 @@
     "text": "後で",
     "from": "73b6e48a"
   },
+  "overlays.update.rate_ask": {
+    "text": "Galaxy Forgeを気に入っていただけましたか？評価していただくと、ほかのプレイヤーが見つけやすくなります。",
+    "from": "f0c1b8b0"
+  },
+  "overlays.update.rate_link": {
+    "text": "Steamワークショップで評価する ↗",
+    "from": "b702b9f8"
+  },
   "overlays.update.label": {
     "text": "更新",
     "from": "c1c1009d"

@@ -345,6 +345,14 @@
     "text": "나중에",
     "from": "73b6e48a"
   },
+  "overlays.update.rate_ask": {
+    "text": "Galaxy Forge가 마음에 드시나요? 평가를 남기면 다른 플레이어가 찾는 데 도움이 됩니다.",
+    "from": "f0c1b8b0"
+  },
+  "overlays.update.rate_link": {
+    "text": "Steam 창작마당에서 평가하기 ↗",
+    "from": "b702b9f8"
+  },
   "overlays.update.label": {
     "text": "업데이트",
     "from": "c1c1009d"
