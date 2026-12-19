@@ -97,8 +97,8 @@ pub fn stellaris_language(chosen: Option<&Path>, install: Option<&Path>) -> Opti
 }
 
 /// `value` of the `"language"` block inside `"System"`, where 4.x keeps the setting; the
-/// game indents what it nests, and a `language` elsewhere is not the setting. Which of the
-/// two files the in-game language menu writes is not known.
+/// game indents what it nests, and a `language` elsewhere is not the setting. The game opens
+/// a block on a line of its own and the launcher on the key's line.
 fn pdx_settings_language(settings: &str) -> Option<String> {
     let mut path: Vec<&str> = Vec::new();
     let mut pending = None;
