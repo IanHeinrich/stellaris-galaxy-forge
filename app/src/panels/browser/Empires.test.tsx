@@ -99,8 +99,8 @@ describe("a scenario's territory rows", () => {
       html.match(/class="chip src" title="An event gives these systems to this empire/g),
       "scripts source",
     ).toHaveLength(1);
-    expect(html, "initializers chip").toContain(">initializers<");
-    expect(html, "scripts chip").toContain(">scripts<");
+    expect(html, "initializers chip").toContain(">Initializers<");
+    expect(html, "scripts chip").toContain(">Scripts<");
 
     expect(html, "counts").toContain("1 claimed on day one · 1 assumed");
     expect(html, "legend").toContain("Territories are the systems the scripts hand out");

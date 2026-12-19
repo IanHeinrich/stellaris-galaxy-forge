@@ -58,7 +58,7 @@ describe("a scenario system's scripts", () => {
     const row = overview();
     expect(sections(row)).toContain("Scripts · 5");
     expect(row).toContain(t(SCRIPTS_TAB_TITLE));
-    expect(row).toContain(">scripts<");
+    expect(row).toContain(">Scripts<");
     // The rows themselves are the tab's, not the Overview's.
     expect(row).not.toContain("empire_capital_init");
     expect(row).not.toContain(SCRIPTS_LIMITS_HTML);

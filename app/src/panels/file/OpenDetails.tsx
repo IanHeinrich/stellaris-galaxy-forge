@@ -12,6 +12,9 @@ import { displayNameIn, readableKey } from "../../lib/names";
 import {
   countText,
   crisisTypeKey,
+  difficultyKey,
+  recentLine,
+  scalingKey,
   crisisTypeName,
   detailsSave,
   rangeText,
@@ -185,16 +188,14 @@ function GalaxyFacts({ settings }: { settings: GalaxySettings }) {
 function RulesFacts({ settings }: { settings: GalaxySettings }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
-  const { crisis_type: crisisType } = settings;
-  const label = useNamed(
-    [
-      settings.difficulty ?? "",
-      settings.scaling ?? "",
-      crisisType === null ? "" : crisisTypeKey(crisisType),
-    ],
-    readableKey,
-  );
-  const key = (k: string | null) => (k === null ? null : label(k));
+  const { crisis_type: crisisType, difficulty, scaling } = settings;
+  useNamed([
+    difficulty === null ? "" : difficultyKey(difficulty),
+    scaling === null ? "" : scalingKey(scaling),
+    crisisType === null ? "" : crisisTypeKey(crisisType),
+  ]);
+  const named = (raw: string | null, keyOf: (raw: string) => string) =>
+    raw === null ? null : names.get(keyOf(raw)) || readableKey(raw);
   const year = (n: number | null) => (n === null ? null : String(START_YEAR + n));
   const crisis = [
     crisisType === null ? null : crisisTypeName(crisisType, names),
@@ -205,8 +206,8 @@ function RulesFacts({ settings }: { settings: GalaxySettings }) {
   return (
     <Facts
       facts={[
-        ["file.details.fact_difficulty", key(settings.difficulty)],
-        ["file.details.fact_scaling", key(settings.scaling)],
+        ["file.details.fact_difficulty", named(difficulty, difficultyKey)],
+        ["file.details.fact_scaling", named(scaling, scalingKey)],
         ["file.details.fact_crisis", crisis],
         ["file.details.fact_mid_game", year(settings.mid_game_start)],
         ["file.details.fact_end_game", year(settings.end_game_start)],
@@ -462,7 +463,7 @@ function RecentDetails({ doc, missing }: { doc: RecentDoc; missing: boolean }) {
         <div className="od-name">
           <span>{doc.title}</span>
         </div>
-        {doc.subtitle && <div className="od-soft">{doc.subtitle}</div>}
+        {recentLine(doc) && <div className="od-soft">{recentLine(doc)}</div>}
         {doc.kind === "scenario" && <PaintFact path={doc.path} listings={null} />}
       </header>
       {missing && <Warning>{t("file.details.not_found_last_time")}</Warning>}

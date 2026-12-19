@@ -475,7 +475,8 @@ async function openDocument(
         kind: result.kind,
         path: result.path,
         title: result.title,
-        subtitle: recentSubtitle(result.kind, result.meta, result.galaxy.systems.length),
+        subtitle: recentSubtitle(result.kind, result.meta),
+        systems: result.galaxy.systems.length,
       });
     }
     useGalaxyStore.getState().load(result.galaxy);

@@ -315,7 +315,7 @@ pub struct ScriptRow {
     /// Localised, where the name is a key localisation knows.
     pub title: Option<String>,
     pub timing: ScriptTiming,
-    /// `on_game_start`, `from event distar.290`.
+    /// The scripts that fire it by their own names: `on_game_start`, `distar.290`.
     pub fired_by: Option<String>,
     /// Never empty; the script's own definition line leads, then by line.
     pub sites: Vec<ScriptSite>,

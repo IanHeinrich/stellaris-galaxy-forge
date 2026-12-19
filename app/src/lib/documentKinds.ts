@@ -56,7 +56,7 @@ export interface DocumentKindInfo {
   /** What the Galaxy page says under its title for a document without a save's metadata. */
   noMetaLine: string;
   /** A save's empire, date and version; a scenario's system count when one is given. */
-  recentSubtitle(meta: SaveMeta | null, galaxySystems: number | undefined): string;
+  recentSubtitle(meta: SaveMeta | null): string;
 }
 
 /** What a scenario opens with, and what is on when the app starts: the map as the game first
@@ -183,8 +183,7 @@ export const DOCUMENT_KINDS: Readonly<Record<DocumentKind, DocumentKindInfo>> = 
     get noMetaLine() {
       return t("edits.documents.scenario_no_meta");
     },
-    recentSubtitle: (_meta, galaxySystems) =>
-      typeof galaxySystems === "number" ? t("counts.system", { n: galaxySystems }) : "",
+    recentSubtitle: () => "",
   },
 };
 /** What a document of `kind` supports, or what the app assumes while none is open. */

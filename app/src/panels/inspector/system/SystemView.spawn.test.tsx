@@ -326,7 +326,7 @@ describe("the spawn point section", () => {
     expect(html.indexOf("Spawn point")).toBeLessThan(html.indexOf("basic_init_01"));
     expect(html.indexOf("Spawn point")).toBeLessThan(html.indexOf("Change…"));
     expect(html.indexOf("Spawn point")).toBeLessThan(html.indexOf("Hyperlanes"));
-    expect(html).toContain(">scenario<");
+    expect(html).toContain(">Scenario<");
   });
 
   it("leaves the initializer section open while nothing of the initializers draws", async () => {

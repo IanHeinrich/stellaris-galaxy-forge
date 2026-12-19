@@ -11,7 +11,10 @@ export interface RecentDoc {
   path: string;
   title: string;
   openedAt: number;
+  /** A save's empire, date and version; a scenario's is its system count, written when shown. */
   subtitle: string;
+  /** How many systems it had when opened; an entry from before 0.31.0 may have none. */
+  systems?: number;
 }
 
 export interface RecentsState {
@@ -28,12 +31,8 @@ const RECENTS_CAP = 10;
 
 const RECENTS = prefField<unknown[]>(PREF_KEYS.recents, [], Array.isArray);
 
-export function recentSubtitle(
-  kind: DocumentKind,
-  meta: SaveMeta | null,
-  galaxySystems?: number,
-): string {
-  return DOCUMENT_KINDS[kind].recentSubtitle(meta, galaxySystems);
+export function recentSubtitle(kind: DocumentKind, meta: SaveMeta | null): string {
+  return DOCUMENT_KINDS[kind].recentSubtitle(meta);
 }
 
 function isRecentDoc(value: unknown): value is RecentDoc {
@@ -44,7 +43,8 @@ function isRecentDoc(value: unknown): value is RecentDoc {
     typeof v.path === "string" &&
     typeof v.title === "string" &&
     typeof v.openedAt === "number" &&
-    typeof v.subtitle === "string"
+    typeof v.subtitle === "string" &&
+    (v.systems === undefined || typeof v.systems === "number")
   );
 }
 

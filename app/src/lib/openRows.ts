@@ -188,10 +188,15 @@ function saveRow(file: SaveFile): SaveRow {
   };
 }
 
+/** What a recent document's row says under its title, in the language shown now. */
+export function recentLine(doc: RecentDoc): string {
+  return doc.subtitle || (doc.systems === undefined ? "" : t("counts.system", { n: doc.systems }));
+}
+
 function recentSection(state: OpenLists, recents: RecentDoc[], words: string[]): Section {
   const rows: Row[] = [...recents]
     .sort((a, b) => b.openedAt - a.openedAt)
-    .filter((doc) => matches(words, haystack([doc.title, doc.subtitle, fileName(doc.path)])))
+    .filter((doc) => matches(words, haystack([doc.title, recentLine(doc), fileName(doc.path)])))
     .map((doc) => ({
       kind: "recent" as const,
       key: `recent:${doc.path}`,
@@ -605,6 +610,16 @@ export function crisisTypeKey(type: string): string {
 /** What a crisis type is called: the game's name, else the key made readable. */
 export function crisisTypeName(type: string, names: Names): string {
   return names.get(crisisTypeKey(type)) || readableKey(type);
+}
+
+/** The localisation key of a difficulty, as `commodore` is written in a save. */
+export function difficultyKey(difficulty: string): string {
+  return `DIFFICULTY_${difficulty.toUpperCase()}`;
+}
+
+/** The localisation key of a difficulty scaling, as `scaling_off` is written in a save. */
+export function scalingKey(scaling: string): string {
+  return scaling.toUpperCase();
 }
 
 /** `2–4` for a range, the one number when its bounds agree, else its default; null with none. */

@@ -435,6 +435,14 @@
     "text": "Aucun mod",
     "from": "12a2d695"
   },
+  "chrome.game_data.mod_loaded": {
+    "text": "chargé",
+    "from": "2cab953f"
+  },
+  "chrome.game_data.mod_missing": {
+    "text": "introuvable",
+    "from": "ffa63583"
+  },
   "chrome.game_data.filter_mods": {
     "text": {
       "one": "Filtrer {n} mod",

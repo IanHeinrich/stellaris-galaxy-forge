@@ -50,6 +50,8 @@ fn the_registry_leaves_the_named_lines_to_the_view() {
 		fx_research = 0.1
 		fx_research = 0.05
 		fx_unity = 2
+		fx_envoys_add = 1
+		all_technology_research_speed = 0.1
 	}
 	on_build_complete = {
 		fromfrom.planet = {
@@ -69,6 +71,8 @@ fn the_registry_leaves_the_named_lines_to_the_view() {
             "l_english:\n\
              mod_fx_research:0 \"Research Speed\"\n\
              mod_fx_unity:0 \"Unity Output\"\n\
+             MOD_COUNTRY_FX_ENVOYS_ADD:0 \"Envoy Capacity\"\n\
+             MOD_COUNTRY_ALL_TECH_RESEARCH_SPEED:0 \"Research Speed\"\n\
              fx_glow:0 \"Afterglow\"\n\
              d_fx_ore:0 \"Fixture Ore\"\n",
         ),
@@ -85,8 +89,11 @@ fn the_registry_leaves_the_named_lines_to_the_view() {
         effects,
         [
             ("fx_research", "+0.15 Research Speed"),
-            ("fx_unity", "+2 Unity Output")
-        ]
+            ("fx_unity", "+2 Unity Output"),
+            ("fx_envoys_add", "+1 Envoy Capacity"),
+            ("all_technology_research_speed", "+10% Research Speed"),
+        ],
+        "the last two are entries the game keeps under MOD_COUNTRY_"
     );
     let lines: Vec<_> = station
         .construction_summary
@@ -150,7 +157,7 @@ fn a_think_tank_names_what_it_gives_its_owner() {
     let views = gd.megastructure_views();
     assert_eq!(
         texts(&views, "think_tank_3"),
-        ["+15% all technology research speed".to_owned()]
+        ["+15% Research Speed".to_owned()]
     );
 }
 

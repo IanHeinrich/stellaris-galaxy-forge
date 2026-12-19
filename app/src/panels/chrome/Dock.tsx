@@ -110,7 +110,10 @@ function TabStrip({ tab }: { tab: DockTab }) {
   };
   const tabs = dockTabsFor(capabilities);
   const list = useRef<HTMLDivElement>(null);
-  const twoRows = useTwoRows(list, tabs.map((id) => `${id}:${counts[id]}`).join());
+  const twoRows = useTwoRows(
+    list,
+    tabs.map((id) => `${t(DOCK_TAB_REGISTRY[id].short)}:${counts[id]}`).join(),
+  );
   return (
     <div className="dock-tabs">
       <div

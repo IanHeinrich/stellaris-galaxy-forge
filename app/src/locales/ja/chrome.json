@@ -435,6 +435,14 @@
     "text": "MODなし",
     "from": "12a2d695"
   },
+  "chrome.game_data.mod_loaded": {
+    "text": "読み込み済み",
+    "from": "2cab953f"
+  },
+  "chrome.game_data.mod_missing": {
+    "text": "見つかりません",
+    "from": "ffa63583"
+  },
   "chrome.game_data.filter_mods": {
     "text": {
       "other": "MOD{n}個を絞り込み"

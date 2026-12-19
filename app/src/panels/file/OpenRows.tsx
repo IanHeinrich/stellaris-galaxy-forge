@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent, type RefObject } from "react";
 import {
+  recentLine,
   recentTitle,
   type CampaignRow,
   type LatestRow,
@@ -93,7 +94,7 @@ function RecentRowLine({ row, onForget }: { row: RecentRow; onForget: () => void
           {recentTitle(row.doc)}
           {row.doc.kind === "scenario" && <PaintTag path={row.doc.path} listings={scenarios} />}
         </span>
-        <span className="open-sub">{row.doc.subtitle || row.doc.path}</span>
+        <span className="open-sub">{recentLine(row.doc) || row.doc.path}</span>
       </span>
       <span className="open-side">
         {row.missing ? (

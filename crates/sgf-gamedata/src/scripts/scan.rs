@@ -415,11 +415,10 @@ impl<'a> Visit<'a> for Refs {
             write.owner = owner.to_owned();
             self.out.global_writes.push(write);
         }
-        let by = caller(self.dir, owner);
         for event in self.calls.drain(..) {
             self.out.fired.push(RawFired {
                 event,
-                by: by.clone(),
+                by: owner.to_owned(),
             });
         }
     }
@@ -461,16 +460,6 @@ fn raw(verb: &'static str, token: &str, line: u32, frames: &[Option<&str>]) -> O
 
 fn is_event(key: &str) -> bool {
     key == "event" || key.ends_with("_event")
-}
-
-fn caller(dir: Dir, owner: &str) -> String {
-    match dir {
-        Dir::OnActions => owner.to_owned(),
-        Dir::Events => format!("from event {owner}"),
-        Dir::Effects => format!("from effect {owner}"),
-        Dir::Initializers => format!("from initializer {owner}"),
-        Dir::Governments | Dir::InlineScripts | Dir::Other => format!("from {owner}"),
-    }
 }
 
 #[cfg(test)]
@@ -577,7 +566,7 @@ mod tests {
         assert_eq!(scanned.hits[0].line, 4);
         assert_eq!(scanned.fired.len(), 1);
         assert_eq!(scanned.fired[0].event, "fx.2");
-        assert_eq!(scanned.fired[0].by, "from event fx.1");
+        assert_eq!(scanned.fired[0].by, "fx.1");
 
         let on_action = "on_game_start = {\n\tevents = {\n\t\tfx.1 # a comment\n\t}\n}\n";
         let scanned = scan(on_action.as_bytes(), Dir::OnActions);
