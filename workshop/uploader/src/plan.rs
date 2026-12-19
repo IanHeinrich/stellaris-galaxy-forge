@@ -1,5 +1,7 @@
 use crate::changelog::Version;
 use crate::state::UploadedState;
+use crate::steam::LiveText;
+use crate::translations::Translation;
 
 /// A title, description and the state it was uploaded with, either live on
 /// Steam or read from the local files.
@@ -51,6 +53,40 @@ pub fn plan(live: &Page, local: &Page, force: bool) -> Result<Plan, String> {
     })
 }
 
+/// One of Steam's languages, and whether its page goes up.
+pub struct LanguagePlan<'a> {
+    pub language: &'static str,
+    pub page: &'a Translation,
+    pub upload: bool,
+}
+
+/// Steam may answer with the English text for a language that has none yet,
+/// which differs from the translation and so plans its upload.
+pub fn plan_languages(
+    pages: &[Translation],
+    force: bool,
+    mut fetch_live: impl FnMut(&'static str) -> Result<LiveText, String>,
+) -> Result<Vec<LanguagePlan<'_>>, String> {
+    let mut plans = Vec::new();
+    for page in pages {
+        for &language in page.languages {
+            let live = fetch_live(language)
+                .map_err(|e| format!("cannot read the live {language} page: {e}"))?;
+            plans.push(LanguagePlan {
+                language,
+                page,
+                upload: force || !is_live(page, &live),
+            });
+        }
+    }
+    Ok(plans)
+}
+
+pub fn is_live(page: &Translation, live: &LiveText) -> bool {
+    normalise(&page.title) == normalise(&live.title)
+        && normalise(&page.description) == normalise(&live.description)
+}
+
 fn parse_version(text: &str, source: &str) -> Result<Version, String> {
     Version::parse(text).ok_or_else(|| format!("{source} has no x.y.z version: {text:?}"))
 }
@@ -84,9 +120,135 @@ pub fn embedded_images(description: &str) -> Vec<&str> {
     urls
 }
 
+/// The BBCode tags and URLs of a description, in order.
+pub fn markup(description: &str) -> Vec<&str> {
+    let mut found = Vec::new();
+    let mut rest = description;
+    while let Some(start) = ["[", "http://", "https://"]
+        .iter()
+        .filter_map(|opening| rest.find(opening))
+        .min()
+    {
+        rest = &rest[start..];
+        let length = match rest.strip_prefix('[') {
+            Some(tag) => tag
+                .find(['[', ']', '\n'])
+                .filter(|&end| tag[end..].starts_with(']'))
+                .map(|end| end + "[]".len()),
+            // A translation may put its own punctuation straight after a URL.
+            None => rest
+                .find(|c: char| c.is_whitespace() || c == '[' || !c.is_ascii())
+                .or(Some(rest.len())),
+        };
+        if let Some(length) = length {
+            found.push(&rest[..length]);
+        }
+        rest = &rest[length.unwrap_or(1)..];
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn markup_is_the_tags_and_urls_in_order() {
+        let description = "\
+[h2]Überschrift[/h2] [url=https://example.com/a]text[/url]
+[*]Siehe https://example.com/b。[img]https://example.com/c.gif[/img] [unclosed";
+        assert_eq!(
+            markup(description),
+            [
+                "[h2]",
+                "[/h2]",
+                "[url=https://example.com/a]",
+                "[/url]",
+                "[*]",
+                "https://example.com/b",
+                "[img]",
+                "https://example.com/c.gif",
+                "[/img]",
+            ]
+        );
+    }
+
+    fn translation(
+        tag: &'static str,
+        languages: &'static [&'static str],
+        description: &str,
+    ) -> Translation {
+        Translation {
+            tag,
+            languages,
+            title: format!("Title {tag}"),
+            description: description.into(),
+        }
+    }
+
+    fn uploads(
+        pages: &[Translation],
+        force: bool,
+        live: &[(&str, &str, &str)],
+    ) -> Vec<(&'static str, bool)> {
+        plan_languages(pages, force, |language| {
+            let (_, title, description) = live.iter().find(|(l, ..)| *l == language).unwrap();
+            Ok(LiveText {
+                title: title.to_string(),
+                description: description.to_string(),
+            })
+        })
+        .unwrap()
+        .iter()
+        .map(|plan| (plan.language, plan.upload))
+        .collect()
+    }
+
+    #[test]
+    fn a_language_is_uploaded_when_its_live_text_differs() {
+        let pages = [
+            translation("de", &["german"], "Text\n"),
+            translation("es", &["spanish", "latam"], "Texto"),
+            translation("fr", &["french"], "Texte"),
+        ];
+        let live = [
+            ("german", "Title de", "Text  "),
+            ("spanish", "Title es", "Texto"),
+            ("latam", "Title", "English"),
+            ("french", "Title", "Texte"),
+        ];
+        assert_eq!(
+            uploads(&pages, false, &live),
+            [
+                ("german", false),
+                ("spanish", false),
+                ("latam", true),
+                ("french", true)
+            ]
+        );
+    }
+
+    #[test]
+    fn force_uploads_every_language() {
+        let pages = [translation("es", &["spanish", "latam"], "Texto")];
+        let live = [
+            ("spanish", "Title es", "Texto"),
+            ("latam", "Title es", "Texto"),
+        ];
+        assert_eq!(
+            uploads(&pages, true, &live),
+            [("spanish", true), ("latam", true)]
+        );
+    }
+
+    #[test]
+    fn a_language_steam_cannot_read_stops_the_plan() {
+        let pages = [translation("de", &["german"], "Text")];
+        let error = plan_languages(&pages, false, |_| Err("no answer".into()))
+            .err()
+            .unwrap();
+        assert_eq!(error, "cannot read the live german page: no answer");
+    }
 
     #[test]
     fn finds_embedded_images_in_order() {

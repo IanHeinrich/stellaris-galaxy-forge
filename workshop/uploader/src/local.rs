@@ -62,6 +62,10 @@ impl Repo {
         self.workshop().join("content")
     }
 
+    pub fn locales_dir(&self) -> PathBuf {
+        self.workshop().join("locales")
+    }
+
     pub fn previews(&self) -> Result<Vec<PathBuf>, String> {
         Ok(images_in(&self.workshop())?
             .into_iter()
@@ -88,8 +92,8 @@ pub struct LocalFiles {
 
 impl LocalFiles {
     pub fn read(repo: &Repo) -> Result<LocalFiles, String> {
-        let title = read_text(&repo.title_path())?.trim_end().to_string();
-        let description = read_text(&repo.description_path())?.replace("\r\n", "\n");
+        let title = read_title(&repo.title_path())?;
+        let description = read_description(&repo.description_path())?;
         let preview = match repo.previews()?.as_slice() {
             [one] => one.clone(),
             [] => return Err("workshop/ has no preview.png, preview.jpg or preview.gif".into()),
@@ -117,28 +121,38 @@ impl LocalFiles {
     }
 
     pub fn validate(&self) -> Result<(), String> {
-        if self.title.is_empty() {
-            return Err("title.txt is empty".into());
-        }
-        if self.title.contains('\n') {
-            return Err("title.txt has more than one line".into());
-        }
-        let title_bytes = self.title.len();
-        if title_bytes > MAX_TITLE_BYTES {
-            return Err(format!(
-                "title.txt is {title_bytes} bytes in UTF-8, more than Steam's {MAX_TITLE_BYTES}"
-            ));
-        }
-        let bytes = self.description.len();
-        if bytes > MAX_DESCRIPTION_BYTES {
-            return Err(format!(
-                "description.bbcode is {bytes} bytes in UTF-8, more than Steam's {MAX_DESCRIPTION_BYTES}"
-            ));
-        }
+        validate_title("title.txt", &self.title)?;
+        validate_description("description.bbcode", &self.description)?;
         std::iter::once(&self.preview)
             .chain(&self.carousel)
             .try_for_each(|path| validate_image(path))
     }
+}
+
+pub fn validate_title(file: &str, title: &str) -> Result<(), String> {
+    if title.is_empty() {
+        return Err(format!("{file} is empty"));
+    }
+    if title.contains('\n') {
+        return Err(format!("{file} has more than one line"));
+    }
+    let bytes = title.len();
+    if bytes > MAX_TITLE_BYTES {
+        return Err(format!(
+            "{file} is {bytes} bytes in UTF-8, more than Steam's {MAX_TITLE_BYTES}"
+        ));
+    }
+    Ok(())
+}
+
+pub fn validate_description(file: &str, description: &str) -> Result<(), String> {
+    let bytes = description.len();
+    if bytes > MAX_DESCRIPTION_BYTES {
+        return Err(format!(
+            "{file} is {bytes} bytes in UTF-8, more than Steam's {MAX_DESCRIPTION_BYTES}"
+        ));
+    }
+    Ok(())
 }
 
 fn validate_image(path: &Path) -> Result<(), String> {
@@ -190,6 +204,14 @@ fn has_image_extension(path: &Path) -> bool {
 fn sha256_file(path: &Path) -> Result<String, String> {
     let bytes = fs::read(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
     Ok(format!("{:x}", Sha256::digest(&bytes)))
+}
+
+pub fn read_title(path: &Path) -> Result<String, String> {
+    Ok(read_text(path)?.trim_end().to_string())
+}
+
+pub fn read_description(path: &Path) -> Result<String, String> {
+    Ok(read_text(path)?.replace("\r\n", "\n"))
 }
 
 fn read_text(path: &Path) -> Result<String, String> {

@@ -27,6 +27,12 @@ pub struct LiveItem {
     pub previews: Vec<AdditionalPreview>,
 }
 
+/// The item's text in one language.
+pub struct LiveText {
+    pub title: String,
+    pub description: String,
+}
+
 pub struct AdditionalPreview {
     pub index: u32,
     pub url: String,
@@ -35,12 +41,16 @@ pub struct AdditionalPreview {
 
 #[derive(Default)]
 pub struct Update {
+    /// Steam's API code for the language of the title and description.
+    /// `None` is English.
+    pub language: Option<&'static str>,
     pub title: Option<String>,
     pub description: Option<String>,
     pub preview: Option<PathBuf>,
     pub remove_previews: Vec<u32>,
     pub add_previews: Vec<PathBuf>,
-    pub metadata: String,
+    /// The item's upload record. `None` leaves it as it is.
+    pub metadata: Option<String>,
     pub change_note: Option<String>,
     pub content: Option<PathBuf>,
 }
@@ -73,6 +83,15 @@ impl Steam {
     }
 
     pub fn fetch_item(&self, item: u64) -> Result<LiveItem, String> {
+        self.query(item, None)?.item()
+    }
+
+    pub fn fetch_text(&self, item: u64, language: &str) -> Result<LiveText, String> {
+        let (title, description) = self.query(item, Some(language))?.title_and_description()?;
+        Ok(LiveText { title, description })
+    }
+
+    fn query(&self, item: u64, language: Option<&str>) -> Result<Query, String> {
         let mut ids = [item];
         let handle = unsafe {
             sys::SteamAPI_ISteamUGC_CreateQueryUGCDetailsRequest(self.ugc, ids.as_mut_ptr(), 1)
@@ -85,6 +104,12 @@ impl Steam {
             handle,
         };
         query.ask_for_everything()?;
+        if let Some(language) = language {
+            let code = c_string(language)?;
+            check("SetLanguage", unsafe {
+                sys::SteamAPI_ISteamUGC_SetLanguage(self.ugc, handle, code.as_ptr())
+            })?;
+        }
 
         let call = unsafe { sys::SteamAPI_ISteamUGC_SendQueryUGCRequest(self.ugc, handle) };
         let completed = self.wait_for::<sys::SteamUGCQueryCompleted_t>(
@@ -101,7 +126,7 @@ impl Steam {
         if returned == 0 {
             return Err(format!("Steam returned no item {item}"));
         }
-        query.item()
+        Ok(query)
     }
 
     pub fn submit(&self, item: u64, update: &Update) -> Result<Submitted, String> {
@@ -111,6 +136,12 @@ impl Steam {
             return Err("Steam refused to start the item update".into());
         }
         let ugc = self.ugc;
+        if let Some(language) = update.language {
+            let code = c_string(language)?;
+            check("SetItemUpdateLanguage", unsafe {
+                sys::SteamAPI_ISteamUGC_SetItemUpdateLanguage(ugc, handle, code.as_ptr())
+            })?;
+        }
         if let Some(title) = &update.title {
             let text = c_string(title)?;
             check("SetItemTitle", unsafe {
@@ -151,10 +182,12 @@ impl Steam {
                 )
             })?;
         }
-        let metadata = c_string(&update.metadata)?;
-        check("SetItemMetadata", unsafe {
-            sys::SteamAPI_ISteamUGC_SetItemMetadata(ugc, handle, metadata.as_ptr())
-        })?;
+        if let Some(metadata) = &update.metadata {
+            let text = c_string(metadata)?;
+            check("SetItemMetadata", unsafe {
+                sys::SteamAPI_ISteamUGC_SetItemMetadata(ugc, handle, text.as_ptr())
+            })?;
+        }
 
         let change_note = update.change_note.as_deref().map(c_string).transpose()?;
         let note_ptr = change_note
