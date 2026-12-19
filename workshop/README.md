@@ -96,8 +96,9 @@ on with the others and names it at the end, so run `push` again. It reads
 each uploaded page back and warns if the live text differs from the file.
 
 The Spanish page goes to both of Steam's Spanish languages, `spanish` and
-`latam`. To add a language, add its folder name and Steam's code for it to
-the table in `uploader/src/translations.rs`.
+`latam`, and the Brazilian page also goes to `portuguese`. To add a
+language, add its folder name and Steam's code for it to the table in
+`uploader/src/translations.rs`.
 
 `pull`, `init` and `backfill` leave the translations alone.
 

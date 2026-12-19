@@ -13,7 +13,7 @@ const LANGUAGES: [(&str, &[&str]); 9] = [
     ("ja", &["japanese"]),
     ("ko", &["koreana"]),
     ("pl", &["polish"]),
-    ("pt-BR", &["brazilian"]),
+    ("pt-BR", &["brazilian", "portuguese"]),
     ("ru", &["russian"]),
     ("zh-Hans", &["schinese"]),
 ];
