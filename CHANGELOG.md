@@ -8,6 +8,26 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-19
+
+### Added
+
+- Localisation for German, Spanish, French, Polish, Brazilian Portuguese,
+  Russian, Japanese, Korean and Simplified Chinese. Galaxy Forge uses the
+  language Stellaris is set to.
+  - The translations were made by machine, so there may be mistakes. To
+    correct one, or to pick another language, click Language in the Help
+    menu.
+
+### Fixed
+
+- Dig sites show the name the game gives them, such as "Tiyanki Grave
+  Mound".
+- In the Layers menu, an empire with several precursors lists them one
+  under another.
+- The window's close button stays in view when a scenario is open in a
+  narrow window.
+
 ## [0.30.0] - 2026-12-17
 
 ### Added
