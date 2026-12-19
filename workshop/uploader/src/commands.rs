@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -5,9 +6,10 @@ use std::path::{Path, PathBuf};
 use crate::changelog::{self, Version};
 use crate::content::Content;
 use crate::local::{LocalFiles, Repo, image_extension};
-use crate::plan::{self, Page, Plan};
+use crate::plan::{self, LanguagePlan, Page, Plan};
 use crate::state::UploadedState;
 use crate::steam::{LiveItem, Steam, Submitted, Update};
+use crate::translations::Translations;
 
 const LEGAL_AGREEMENT_URL: &str = "https://steamcommunity.com/sharedfiles/workshoplegalagreement";
 const LARGE_EMBEDDED_IMAGE_BYTES: u64 = 5 * 1024 * 1024;
@@ -189,7 +191,7 @@ pub fn init(repo: &Repo, item: u64, force: bool) -> Result<(), String> {
     let metadata = state.to_json();
     println!("metadata: {metadata}");
     let update = Update {
-        metadata,
+        metadata: Some(metadata),
         ..Update::default()
     };
     report(steam.submit(item, &update)?)
@@ -198,7 +200,11 @@ pub fn init(repo: &Repo, item: u64, force: bool) -> Result<(), String> {
 pub fn push(repo: &Repo, item: u64, mode: PushMode, force: bool) -> Result<(), String> {
     let files = LocalFiles::read(repo)?;
     files.validate()?;
-    check_embedded_images(&files.description)?;
+    let translations = Translations::read(repo)?;
+    translations.validate()?;
+    let mut descriptions = vec![files.description.as_str()];
+    descriptions.extend(translations.pages.iter().map(|p| p.description.as_str()));
+    check_embedded_images(&descriptions)?;
     let local_state = files.state(&repo.version()?)?;
 
     let steam = Steam::connect()?;
@@ -234,9 +240,14 @@ pub fn push(repo: &Repo, item: u64, mode: PushMode, force: bool) -> Result<(), S
         ),
         None => (None, None),
     };
+    let languages = plan::plan_languages(&translations.pages, force, |language| {
+        steam.fetch_text(item, language)
+    })?;
     print_decisions(&plan, &live, &files);
+    print_languages(&languages);
 
-    if plan.is_empty() {
+    let uploads: Vec<&LanguagePlan> = languages.iter().filter(|plan| plan.upload).collect();
+    if plan.is_empty() && uploads.is_empty() {
         println!("Nothing to upload");
         return Ok(());
     }
@@ -258,17 +269,70 @@ pub fn push(repo: &Repo, item: u64, mode: PushMode, force: bool) -> Result<(), S
         }
         _ => {}
     }
-    let staged = content
-        .as_ref()
-        .map(|(content, version)| content.stage(*version))
-        .transpose()?;
-    let mut update = update_for(&plan, &live, &files, change_note);
-    update.content = staged.as_ref().map(|staged| staged.dir.clone());
-    if let Some(removal) = carousel_removal(&mut update, metadata) {
-        println!("Removing the live carousel first");
-        report(steam.submit(item, &removal)?)?;
+    if !plan.is_empty() {
+        let staged = content
+            .as_ref()
+            .map(|(content, version)| content.stage(*version))
+            .transpose()?;
+        let mut update = update_for(&plan, &live, &files, change_note);
+        update.content = staged.as_ref().map(|staged| staged.dir.clone());
+        if let Some(removal) = carousel_removal(&mut update, metadata) {
+            println!("Removing the live carousel first");
+            report(steam.submit(item, &removal)?)?;
+        }
+        report(steam.submit(item, &update)?)?;
     }
-    report(steam.submit(item, &update)?)
+    push_languages(&steam, item, &uploads)
+}
+
+fn push_languages(steam: &Steam, item: u64, uploads: &[&LanguagePlan]) -> Result<(), String> {
+    let (uploaded, failed) =
+        submit_languages(uploads, |update| report(steam.submit(item, update)?));
+    for plan in uploaded {
+        let language = plan.language;
+        match steam.fetch_text(item, language) {
+            Ok(live) if plan::is_live(plan.page, &live) => {
+                println!("{language}: the live text matches");
+            }
+            Ok(_) => println!(
+                "warning: {language}: the live text does not match locales/{}",
+                plan.page.tag
+            ),
+            Err(e) => println!("warning: {language}: cannot read the live text back: {e}"),
+        }
+    }
+    if failed.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("not uploaded: {}", failed.join(", ")))
+    }
+}
+
+/// Submits each language in an update of its own, going on past a failure.
+/// Returns the plans that went up and the languages that failed.
+fn submit_languages<'a>(
+    uploads: &[&'a LanguagePlan<'a>],
+    mut submit: impl FnMut(&Update) -> Result<(), String>,
+) -> (Vec<&'a LanguagePlan<'a>>, Vec<&'static str>) {
+    let mut uploaded = Vec::new();
+    let mut failed = Vec::new();
+    for &plan in uploads {
+        println!("{}:", plan.language);
+        let update = Update {
+            language: Some(plan.language),
+            title: Some(plan.page.title.clone()),
+            description: Some(plan.page.description.clone()),
+            ..Update::default()
+        };
+        match submit(&update) {
+            Ok(()) => uploaded.push(plan),
+            Err(e) => {
+                eprintln!("error: {}: {e}", plan.language);
+                failed.push(plan.language);
+            }
+        }
+    }
+    (uploaded, failed)
 }
 
 /// Moves a carousel replacement's removals into an update of their own, to submit
@@ -281,7 +345,7 @@ fn carousel_removal(update: &mut Update, live_metadata: &str) -> Option<Update> 
     }
     Some(Update {
         remove_previews: std::mem::take(&mut update.remove_previews),
-        metadata: live_metadata.to_string(),
+        metadata: Some(live_metadata.to_string()),
         ..Update::default()
     })
 }
@@ -328,7 +392,7 @@ pub fn backfill(repo: &Repo, item: u64, from: Version, mode: PushMode) -> Result
         println!("{version}:");
         let staged = content.stage(*version)?;
         let update = Update {
-            metadata: metadata.clone(),
+            metadata: Some(metadata.clone()),
             change_note: Some(note),
             content: Some(staged.dir.clone()),
             ..Update::default()
@@ -379,7 +443,7 @@ fn update_for(
         title: plan.title.then(|| files.title.clone()),
         description: plan.description.then(|| files.description.clone()),
         preview: plan.preview.then(|| files.preview.clone()),
-        metadata: plan.new_state.to_json(),
+        metadata: Some(plan.new_state.to_json()),
         change_note,
         ..Update::default()
     };
@@ -435,6 +499,17 @@ fn print_decisions(plan: &Plan, live: &LiveItem, files: &LocalFiles) {
     }
 }
 
+fn print_languages(languages: &[LanguagePlan]) {
+    for plan in languages {
+        println!(
+            "{} (locales/{}): {}",
+            plan.language,
+            plan.page.tag,
+            if plan.upload { "upload" } else { "unchanged" }
+        );
+    }
+}
+
 fn report(submitted: Submitted) -> Result<(), String> {
     let ok = submitted.is_ok();
     let outcome = if ok { " (OK)" } else { "" };
@@ -450,8 +525,12 @@ fn report(submitted: Submitted) -> Result<(), String> {
     Ok(())
 }
 
-fn check_embedded_images(description: &str) -> Result<(), String> {
-    for url in plan::embedded_images(description) {
+fn check_embedded_images(descriptions: &[&str]) -> Result<(), String> {
+    let urls: BTreeSet<&str> = descriptions
+        .iter()
+        .flat_map(|description| plan::embedded_images(description))
+        .collect();
+    for url in urls {
         let response = ureq::head(url)
             .call()
             .map_err(|e| format!("embedded image {url} did not load: {e}"))?;
@@ -507,6 +586,7 @@ fn shown(repo: &Repo, path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::translations::Translation;
 
     fn image(bytes: &str, extension: &'static str) -> (Vec<u8>, &'static str) {
         (bytes.as_bytes().to_vec(), extension)
@@ -559,16 +639,16 @@ mod tests {
             description: Some("new".into()),
             remove_previews: vec![1, 0],
             add_previews: vec!["01-hero.gif".into(), "02-galaxy.png".into()],
-            metadata: "new state".into(),
+            metadata: Some("new state".into()),
             ..Update::default()
         };
         let removal = carousel_removal(&mut update, "live state").unwrap();
         assert_eq!(removal.remove_previews, [1, 0]);
         assert!(removal.add_previews.is_empty() && removal.description.is_none());
-        assert_eq!(removal.metadata, "live state");
+        assert_eq!(removal.metadata.as_deref(), Some("live state"));
         assert!(update.remove_previews.is_empty());
         assert_eq!(update.add_previews.len(), 2);
-        assert_eq!(update.metadata, "new state");
+        assert_eq!(update.metadata.as_deref(), Some("new state"));
     }
 
     #[test]
@@ -578,5 +658,36 @@ mod tests {
             ..Update::default()
         };
         assert!(carousel_removal(&mut update, "live state").is_none());
+    }
+
+    #[test]
+    fn a_failed_language_does_not_stop_the_others() {
+        let page = Translation {
+            tag: "es",
+            languages: &["spanish", "latam"],
+            title: "Título".into(),
+            description: "Texto".into(),
+        };
+        let plans = ["spanish", "latam"].map(|language| LanguagePlan {
+            language,
+            page: &page,
+            upload: true,
+        });
+        let mut submitted = Vec::new();
+        let (uploaded, failed) = submit_languages(&[&plans[0], &plans[1]], |update| {
+            assert_eq!(update.title.as_deref(), Some("Título"));
+            assert_eq!(update.description.as_deref(), Some("Texto"));
+            assert!(update.metadata.is_none() && update.change_note.is_none());
+            assert!(update.content.is_none() && update.preview.is_none());
+            assert!(update.add_previews.is_empty() && update.remove_previews.is_empty());
+            submitted.push(update.language);
+            if update.language == Some("spanish") {
+                return Err("the update failed: EResult 2".into());
+            }
+            Ok(())
+        });
+        let uploaded: Vec<_> = uploaded.iter().map(|plan| plan.language).collect();
+        assert_eq!(submitted, [Some("spanish"), Some("latam")]);
+        assert_eq!((uploaded, failed), (vec!["latam"], vec!["spanish"]));
     }
 }

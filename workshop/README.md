@@ -25,6 +25,8 @@ step with it.
   and a label. To add or retake one, put the unframed file in
   `docs/media/source/`, add or edit its line in the script's `PLATES`
   table, and run `py scripts/plates.py <name>`.
+- `locales/`: the translated pages. [Translations](#translations) says how
+  they work.
 - `uploader/`: the tool.
 
 Images uploaded to Steam must be PNG, JPEG or GIF and at most 1 MB. The
@@ -69,6 +71,35 @@ does this when `VERSION` has moved, and `backfill` does it once per
 version. `--dry-run` lists each upload that would carry content.
 
 `--item <id>` picks another item.
+
+## Translations
+
+Steam shows a player the page in their Steam language when the item has
+text for it, and the English page otherwise. Each folder in `locales/` is
+named for a language and holds its `title.txt` and `description.bbcode`.
+
+The translations are made from `locales/source.bbcode`, a shorter English
+page that is never uploaded. Change it when `description.bbcode` gains
+something worth saying in every language, then update every translation to
+match.
+
+A title can be up to 128 bytes of UTF-8 and a description up to 7999. A
+Cyrillic letter takes 2 bytes, and a Chinese, Japanese or Korean
+character takes 3. A translation needs the same BBCode tags and URLs as
+`source.bbcode`, in the same order.
+
+`push` checks all of that before it connects to Steam. It then compares
+each translation with the live page in that language, and lists it as
+`upload` or `unchanged`. The English page goes up first, then each
+language in an update of its own. If one language fails, `push` carries
+on with the others and names it at the end, so run `push` again. It reads
+each uploaded page back and warns if the live text differs from the file.
+
+The Spanish page goes to both of Steam's Spanish languages, `spanish` and
+`latam`. To add a language, add its folder name and Steam's code for it to
+the table in `uploader/src/translations.rs`.
+
+`pull`, `init` and `backfill` leave the translations alone.
 
 ## First use
 

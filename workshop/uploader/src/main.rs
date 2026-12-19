@@ -5,6 +5,7 @@ mod local;
 mod plan;
 mod state;
 mod steam;
+mod translations;
 
 use std::process::ExitCode;
 
@@ -26,7 +27,8 @@ commands:
   init [--force]              record the local images and VERSION as uploaded
                               (--force replaces the item's existing metadata)
   push [--dry-run] [--yes] [--force]
-                              show what changed since the last push, ask, then upload
+                              show what changed since the last push, ask, then upload,
+                              translated pages included
                               (--dry-run only shows; --yes skips the question;
                               --force uploads everything)
   backfill <x.y.z> [--dry-run] [--yes]
