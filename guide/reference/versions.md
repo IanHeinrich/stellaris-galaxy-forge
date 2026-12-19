@@ -21,7 +21,7 @@ editing also works on some older ones.
 | Deleting a system the save already had | saves from 4.6 or later |
 | Scenarios, with their ruins, ambient objects and system modifiers | 4.x |
 
-I haven't tested Ironman saves.
+Ironman saves work too.
 
 ## Edit a save from before 4.0
 

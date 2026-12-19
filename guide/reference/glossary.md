@@ -145,7 +145,7 @@ See [Planet pages](../system/planet-pages.md#change-a-planet-s-look).
 ## Ironman
 
 The game mode where the game keeps one save and writes it itself. The Open
-screen marks Ironman saves "⚿". I haven't tested them. See
+screen marks Ironman saves "⚿". You can edit them like any other save. See
 [Go back to your campaign](../safety/back-to-campaign.md#ironman).
 
 ## Steam Cloud

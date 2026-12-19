@@ -35,9 +35,8 @@ Paint a Galaxy mod.
 
 ## Does it break Ironman or achievements?
 
-I don't know. I haven't tested Ironman saves or achievements. Keep the
-[backup](../safety/saving.md#find-the-backups) until you know the save
-works. See
+You can edit Ironman saves and keep playing them in Ironman mode. I
+haven't tested achievements. See
 [Go back to your campaign](../safety/back-to-campaign.md#ironman).
 
 ## Why do I need the Paint a Galaxy mod?

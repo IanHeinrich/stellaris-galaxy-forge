@@ -22,6 +22,5 @@ I've checked these in game on the versions listed in
 
 ## Ironman
 
-::: warning Ironman
-I haven't tested Ironman saves or achievements.
-:::
+You can edit an Ironman save and keep playing it in Ironman mode. I
+haven't tested achievements.

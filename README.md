@@ -346,8 +346,7 @@ Galaxy Forge works with saves from Stellaris 4.0 through 4.6, the
 current version. Two edits need a newer save: empire border and fill
 colours need 4.5 or later, and deleting a system the save already had
 needs 4.6. Hyperlane editing also works on saves from 3.4 through 3.9.
-Adding systems and planets needs a 4.x save. I haven't tested Ironman
-saves.
+Adding systems and planets needs a 4.x save. Ironman saves work too.
 
 If Stellaris uses Steam Cloud, Steam may restore the cloud copy over an
 edited save. Close Steam or disable Steam Cloud for Stellaris before
