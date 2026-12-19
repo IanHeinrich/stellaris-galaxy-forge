@@ -320,12 +320,12 @@
   "errors.op.wormhole_self": "system {system} cannot be paired with itself",
   "errors.op.zero_planet_size": "a planet size may not be zero",
   "errors.prepare.no_plain_layouts": "no plain layout to draw a plain system from",
-  "errors.prepare.no_seats_to_draw": "This map has no seats, so there are none to draw again. Add a seat, or keep Empire seats.",
+  "errors.prepare.no_seats_to_draw": "This map has no seats, so there are none to draw again. Add a seat, or keep the starting positions.",
   "errors.prepare.random_zones_on_plain": "Only a Paint a Galaxy map has fallen empire zones.",
   "errors.prepare.row_twice": "\"{row}\" is chosen twice",
   "errors.prepare.seats_do_not_fit": {
-    "one": "Only {n} of the {wanted} seats fits on the systems left free, even close together. Let the game decide more rows, or keep Empire seats.",
-    "other": "Only {n} of the {wanted} seats fit on the systems left free, even close together. Let the game decide more rows, or keep Empire seats."
+    "one": "Only {n} of the {wanted} seats fits on the systems left free, even close together. Let the game decide more rows, or keep the starting positions.",
+    "other": "Only {n} of the {wanted} seats fit on the systems left free, even close together. Let the game decide more rows, or keep the starting positions."
   },
   "errors.prepare.several_sols": "A UNE seat goes on one Sol, and this map has {n}: {systems}.",
   "errors.prepare.sol_seat_taken": "System #{system} already holds the Sol seat. Keep Sol, or take that seat off first.",

@@ -193,7 +193,7 @@ describe("the galaxy size note", () => {
         severity: "warning",
         code: "galaxy_size_exceeded",
         message:
-          "1,300 systems is well above Huge, the game's largest galaxy (1,000 stars). " +
+          "1,300 systems are well above Huge, the game's largest galaxy (1,000 stars). " +
           "Very large galaxies can make the game slow.",
         systems: [],
         note: true,
@@ -212,7 +212,7 @@ describe("the galaxy size note", () => {
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [], delta: { systems: added } }));
     await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 1250, x: 0, y: 0 });
     expect(sizeMessages()).toEqual([
-      "1,251 systems is well above Huge, the game's largest galaxy (1,000 stars). " +
+      "1,251 systems are well above Huge, the game's largest galaxy (1,000 stars). " +
         "Very large galaxies can make the game slow.",
     ]);
   });
