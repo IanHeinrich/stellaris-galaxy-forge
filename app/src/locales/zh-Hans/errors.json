@@ -72,7 +72,7 @@
     "from": "e96dad17"
   },
   "errors.app.no_built": {
-    "text": "此文档不支持构建的双星或三星恒星系",
+    "text": "此文档不支持构建的双星或三合星恒星系",
     "from": "71a23cab"
   },
   "errors.app.no_bulk_add": {
@@ -588,7 +588,7 @@
     "from": "2e2e8684"
   },
   "errors.megastructure.ring_world_trinary": {
-    "text": "无法在三星恒星系中放置环形世界。",
+    "text": "无法在三合星恒星系中放置环形世界。",
     "from": "fbec33ed"
   },
   "errors.megastructure.round_satellite": {
