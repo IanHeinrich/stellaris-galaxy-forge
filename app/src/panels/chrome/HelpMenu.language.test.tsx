@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../api/ipc");
 vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
+// Every language has app text, so Russian stands in for one that has none yet.
+vi.mock("../../lib/i18n/catalogue", async (original) => {
+  const real = await original<typeof import("../../lib/i18n/catalogue")>();
+  return { ...real, hasAppText: (tag: string) => tag !== "ru" && real.hasAppText(tag) };
+});
 
 import { useLanguageStore } from "../../store/languageStore";
 import { buttons, menuItem } from "../../test/elements";
