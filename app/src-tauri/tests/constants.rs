@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use sgf_app_lib::commands::{
     DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, LOCALES_URL, PROGRESS_EVENT,
-    RELEASES_URL, UPDATE_PROGRESS_EVENT,
+    RELEASES_URL, UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -46,6 +46,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "Where an update check would send the user, known without one.",
             "RELEASES_URL",
             RELEASES_URL,
+        ),
+        (
+            "The app's own Steam Workshop page, where a player can rate it.",
+            "WORKSHOP_URL",
+            WORKSHOP_URL,
         ),
         (
             "The user guide's front page, which the Help menu opens and the guide's pages are opened under.",

@@ -16,6 +16,8 @@ pub const UPDATE_PROGRESS_EVENT: &str = "sgf://update-progress";
 pub const RELEASES_URL: &str =
     "https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest";
 pub const GUIDE_URL: &str = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
+/// The app's own Steam Workshop page, where a player can rate it.
+pub const WORKSHOP_URL: &str = "https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137";
 
 /// The folder of one language's app text on GitHub, where a player can correct a translation.
 pub const LOCALES_URL: &str =

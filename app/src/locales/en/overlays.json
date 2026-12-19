@@ -88,6 +88,8 @@
   "overlays.update.install": "Install and restart",
   "overlays.update.skip": "Skip this version",
   "overlays.update.later": "Later",
+  "overlays.update.rate_ask": "Enjoying Galaxy Forge? A rating helps other players find it.",
+  "overlays.update.rate_link": "Rate it on the Steam Workshop ↗",
   "overlays.update.label": "Update",
   "overlays.ring_world.cell": "{quadrant} {stage}",
   "overlays.menu.build_stars": "Build one…",

@@ -7,10 +7,16 @@ use std::path::{Path, PathBuf};
 use sgf_gamedata::mod_compatibility::MOD_PREFIXES;
 
 /// The files outside `mod_compatibility/` that may name a mod, each with why.
-const MOD_NAME_SEAMS: &[(&str, &str)] = &[(
-    "crates/sgf-core/src/format/scenario/paint.rs",
-    "the Paint a Galaxy scenario names the mod it needs, and sgf-core cannot read sgf-gamedata",
-)];
+const MOD_NAME_SEAMS: &[(&str, &str)] = &[
+    (
+        "crates/sgf-core/src/format/scenario/paint.rs",
+        "the Paint a Galaxy scenario names the mod it needs, and sgf-core cannot read sgf-gamedata",
+    ),
+    (
+        "app/src-tauri/src/commands/update.rs",
+        "the app's own Workshop page, which the release notes link to, is no mod's content",
+    ),
+];
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

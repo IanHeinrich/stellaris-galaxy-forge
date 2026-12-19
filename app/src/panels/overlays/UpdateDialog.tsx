@@ -17,6 +17,7 @@ export interface UpdateBodyProps {
   error: string | null;
   onInstall(): void;
   onReleases(): void;
+  onRate(): void;
   onSkip(): void;
   onClose(): void;
 }
@@ -123,6 +124,7 @@ export function UpdateBody({
   error,
   onInstall,
   onReleases,
+  onRate,
   onSkip,
   onClose,
 }: UpdateBodyProps) {
@@ -176,6 +178,14 @@ export function UpdateBody({
             })}
       </p>
       {update.notes !== "" && <ReleaseNotes notes={update.notes} running={version} />}
+      {update.notes !== "" && (
+        <p className="update-rate">
+          {t("overlays.update.rate_ask")}{" "}
+          <button type="button" className="link" onClick={onRate}>
+            {t("overlays.update.rate_link")}
+          </button>
+        </p>
+      )}
       {update.install === "manual" && <p>{t("overlays.update.manual")}</p>}
       {installing && <DownloadState progress={progress} />}
       {error !== null && <p className="warn">{error}</p>}
@@ -215,6 +225,7 @@ export function UpdateDialog() {
   const error = useUpdateStore((s) => s.error);
   const install = useUpdateStore((s) => s.install);
   const openReleases = useUpdateStore((s) => s.openReleases);
+  const openWorkshop = useUpdateStore((s) => s.openWorkshop);
   const skip = useUpdateStore((s) => s.skip);
   const dismissDialog = useUpdateStore((s) => s.dismissDialog);
   const shown = useUpdateStore((s) => s.dialog);
@@ -235,6 +246,7 @@ export function UpdateDialog() {
         error={error}
         onInstall={() => void install()}
         onReleases={() => void openReleases()}
+        onRate={() => void openWorkshop()}
         onSkip={skip}
         onClose={dismissDialog}
       />

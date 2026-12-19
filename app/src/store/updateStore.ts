@@ -36,6 +36,8 @@ export interface UpdateState {
   /** Downloads the update and hands over to it; the app does not come back from this. */
   install(): Promise<void>;
   openReleases(): Promise<void>;
+  /** Opens the app's Workshop page, where a player can rate it. */
+  openWorkshop(): Promise<void>;
   setCheckAtStart(on: boolean): void;
 }
 
@@ -46,6 +48,15 @@ export const updateReady = (s: UpdateState) =>
 const SKIPPED = prefField(PREF_KEYS.skippedUpdate, "", isString);
 const NOTICED = prefField(PREF_KEYS.noticedUpdate, "", isString);
 const CHECK_AT_START = prefField(PREF_KEYS.checkAtStart, true, isBoolean);
+
+/** Opens `url` in the user's browser; a refusal shows in the dialog. */
+async function openPage(url: string): Promise<void> {
+  try {
+    await ipc.openUrl(url);
+  } catch (e) {
+    useUpdateStore.setState({ error: ipc.errorMessage(e) });
+  }
+}
 
 export const useUpdateStore = create<UpdateState>((set, get) => ({
   status: "idle",
@@ -136,13 +147,8 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     }
   },
 
-  async openReleases() {
-    try {
-      await ipc.openUrl(get().releasesUrl);
-    } catch (e) {
-      set({ error: ipc.errorMessage(e) });
-    }
-  },
+  openReleases: () => openPage(get().releasesUrl),
+  openWorkshop: () => openPage(ipc.WORKSHOP_URL),
 
   setCheckAtStart(on) {
     CHECK_AT_START.save(on);

@@ -345,6 +345,14 @@
     "text": "稍后",
     "from": "73b6e48a"
   },
+  "overlays.update.rate_ask": {
+    "text": "喜欢Galaxy Forge吗？您的评分能帮助其他玩家发现它。",
+    "from": "f0c1b8b0"
+  },
+  "overlays.update.rate_link": {
+    "text": "在Steam创意工坊上评分 ↗",
+    "from": "b702b9f8"
+  },
   "overlays.update.label": {
     "text": "更新",
     "from": "c1c1009d"
