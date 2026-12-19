@@ -1,7 +1,7 @@
 ---
 title: Roadmap
 description: The features planned for Galaxy Forge, roughly in order, and what version 1.0 means.
-aliases: [roadmap, planned, plans, future, upcoming, coming soon, next version, version 1.0, 1.0, beta, feature request, initializer editor, without paint a galaxy]
+aliases: [roadmap, planned, plans, future, upcoming, coming soon, next version, version 1.0, 1.0, feature request, initializer editor, without paint a galaxy]
 ---
 # Roadmap
 
@@ -36,8 +36,7 @@ change, and none has a date yet.
 ## Version 1.0
 
 Galaxy Forge reaches 1.0 when initializer editing, galaxies without
-Paint a Galaxy and editing a scenario's start are done. Until then it is
-in beta.
+Paint a Galaxy and editing a scenario's start are done.
 
 ## Ask for a feature
 

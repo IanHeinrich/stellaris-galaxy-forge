@@ -336,9 +336,9 @@ restore the original.
 
 ## Limits
 
-Galaxy Forge is still in beta. It edits the galaxy map, the systems and
-planets in it, their megastructures, and empires' names, flags and
-colours. Fleets, pops, leaders and techs can't be changed.
+Galaxy Forge edits the galaxy map, the systems and planets in it, their
+megastructures, and empires' names, flags and colours. Fleets, pops,
+leaders and techs can't be changed.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 
