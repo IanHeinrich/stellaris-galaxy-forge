@@ -48,8 +48,8 @@
   "edits.add_system.too_close": "Too close to {name}: {away} away, the game needs {needed}",
   "edits.add_system.delete_added": "Delete {systems}",
   "edits.add_system.delete_added_skips": {
-    "one": "Delete {systems} (skips {n} already in the save)",
-    "other": "Delete {systems} (skips {n} already in the save)"
+    "one": "Delete {systems} (leaves {n} already in the save)",
+    "other": "Delete {systems} (leaves {n} already in the save)"
   },
   "edits.add_system.left_out.pre_ftl_civilisation": "a pre-FTL civilisation",
   "edits.add_system.left_out.colony": "colonies and pops",

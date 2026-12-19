@@ -199,7 +199,7 @@ export class WaylinesLayer implements MapLayer {
         this.nodeName(s.name),
         t("map.waylines.network_line", {
           network: String(station.network),
-          stations: msg("counts.station", { n: stations }),
+          stations: msg("counts.waystation", { n: stations }),
         }),
       ],
     });

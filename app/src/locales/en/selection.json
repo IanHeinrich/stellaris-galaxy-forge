@@ -22,8 +22,8 @@
   "selection.chips.more_filter": "{count} more, type to filter",
   "selection.chips.more": "{count} more",
   "selection.chips.deselect": {
-    "one": "Deselect {n} matching",
-    "other": "Deselect {n} matching"
+    "one": "Deselect {n} matching system",
+    "other": "Deselect {n} matching systems"
   },
   "selection.lanes.title": "Hyperlanes",
   "selection.lanes.remove": "Remove lanes",

@@ -298,5 +298,9 @@
   "counts.zone": {
     "one": "{n} zone",
     "other": "{n} zones"
+  },
+  "counts.waystation": {
+    "one": "{n} waystation",
+    "other": "{n} waystations"
   }
 }

@@ -42,8 +42,8 @@
   --sev-error: #ef4444;
 
   --font-ui:
-    "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", Inter, system-ui,
-    -apple-system, Helvetica, Arial, sans-serif;
+    "Segoe UI", "Galaxy Forge Han", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", Inter,
+    system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   --text-micro: 9px;
   --text-fine: 10px;
@@ -67,6 +67,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --fg-soft: #a7b2c4;
+}
+
+/* Korean breaks between words, where the browser would break between any two letters. */
+:root:lang(ko) {
+  word-break: keep-all;
 }
 
 * {

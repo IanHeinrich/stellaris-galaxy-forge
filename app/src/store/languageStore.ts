@@ -1,7 +1,7 @@
 import { useMemo, type DependencyList } from "react";
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
-import { showText, shownLocale, t } from "../lib/i18n";
+import { formatLocale, showText, shownLocale, t } from "../lib/i18n";
 import { ENGLISH_TAG, hasAppText, loadCatalogue } from "../lib/i18n/catalogue";
 import {
   chooseLanguage,
@@ -10,6 +10,7 @@ import {
   type ChosenLanguage,
   type LanguagePick,
 } from "../lib/i18n/languages";
+import { setHanFont } from "../lib/visual/hanFont";
 import { PREF_KEYS } from "./prefKeys";
 import { prefField } from "./prefs";
 import { latest } from "./reads";
@@ -70,6 +71,7 @@ async function show(tag: string): Promise<void> {
   }
   if (!textLoads.is(mine)) return;
   showText(tag, catalogue);
+  if (typeof document !== "undefined") document.documentElement.lang = formatLocale();
   useLanguageStore.setState({ text: tag });
 }
 
@@ -80,6 +82,7 @@ export const useLanguageStore = create<LanguageState>((set, get) => {
   function settle(patch: Pick<LanguageState, "pick" | "stellaris">): void {
     const { language, text, automatic } = chosen(patch.pick, patch.stellaris);
     set({ ...patch, language, automatic });
+    void setHanFont(language);
     void show(text);
   }
 
@@ -109,6 +112,7 @@ export const useLanguageStore = create<LanguageState>((set, get) => {
   };
 });
 
+void setHanFont(initial.language);
 void show(initial.text);
 
 /**

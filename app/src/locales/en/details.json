@@ -39,7 +39,7 @@
   "details.bypass.page": "Open the {name}'s page",
   "details.bypass.page_wormhole": "Open the wormhole's page",
   "details.bypass.page_gateway": "Open the gateway's page",
-  "details.bypass.page_l_gate": "Open the l-gate's page",
+  "details.bypass.page_l_gate": "Open the L-Gate's page",
   "details.bypass.gateway_ruined": "Gateway (ruined)",
   "details.bypass.gateway_inactive": "Gateway (inactive)",
   "details.picker.chip_all": "All",

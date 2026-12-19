@@ -34,7 +34,8 @@ export function applyLines(dir, tag, lines, machine) {
   if (machine) save(join(folder, META), { machineTranslated: true });
   const areas = readdirSync(join(dir, ENGLISH)).filter((f) => f.endsWith(".json") && f !== META);
   for (const file of readdirSync(folder)) {
-    if (file !== META && !areas.includes(file)) rmSync(join(folder, file));
+    if (file.endsWith(".json") && file !== META && !areas.includes(file))
+      rmSync(join(folder, file));
   }
   for (const file of areas) {
     const english = readJson(join(dir, ENGLISH, file));

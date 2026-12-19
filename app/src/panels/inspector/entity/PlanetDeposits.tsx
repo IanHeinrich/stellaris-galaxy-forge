@@ -24,6 +24,7 @@ import { thousands } from "../../../lib/text";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
+import { richMessage } from "../../richMessage";
 import { Icon } from "../../parts";
 import { useNamed } from "../../useNamed";
 import { DrillLink, Section } from "../parts";
@@ -132,22 +133,25 @@ function Yields({ yields }: { yields: readonly ResourceAmountView[] }) {
 }
 
 function Clearing({ view }: { view: DepositTypeView }) {
-  const t = useT();
+  useT();
   const clearing = view.clearing;
   if (clearing === null) return null;
   const techs = clearing.techs.map((t) => t.name).join(", ");
+  const cost = clearing.cost.map((c) => (
+    <span key={c.resource} className="pl-cost">
+      <ResourceIcon amount={c} />
+      {thousands(c.amount)}
+    </span>
+  ));
   return (
     <span className="l3">
-      {t("entity.deposits.clears_for")}
-      {clearing.cost.map((c) => (
-        <span key={c.resource} className="pl-cost">
-          <ResourceIcon amount={c} />
-          {thousands(c.amount)}
-        </span>
-      ))}
-      {clearing.days !== null && (
-        <> {t("entity.deposits.clears_in", { days: msg("counts.day", { n: clearing.days }) })}</>
-      )}
+      {clearing.days === null
+        ? richMessage("entity.deposits.clears_for", { cost })
+        : richMessage(
+            "entity.deposits.clears_for_in",
+            { cost },
+            { days: msg("counts.day", { n: clearing.days }) },
+          )}
       {techs !== "" && ` · ${techs}`}
     </span>
   );

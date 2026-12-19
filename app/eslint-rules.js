@@ -62,7 +62,10 @@ const TEXT_NAMES = new Set([
 ]);
 
 /** What holds words no player reads: the font stacks, and what a read is called in the console. */
-const UNREAD = new Set(["FAMILY", "MAP_FONT", "MAP_NAME_FALLBACK", "loggedAs"]);
+const UNREAD = new Set([
+  ...["FAMILY", "HAN_FAMILY", "FACES", "MAP_FONT", "MAP_NAME_FALLBACK"],
+  "loggedAs",
+]);
 
 /** Stands for a template's inserted value while its text is judged. */
 const HOLE = "\u0000";
