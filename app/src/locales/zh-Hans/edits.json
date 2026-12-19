@@ -1772,7 +1772,7 @@
     "from": "55578cb3"
   },
   "edits.multi_star.random_trinary": {
-    "text": "随机三星",
+    "text": "随机三合星",
     "from": "9d3c4215"
   },
   "edits.multi_star.game_pairs": {
@@ -1780,7 +1780,7 @@
     "from": "5bdc552f"
   },
   "edits.multi_star.game_trios": {
-    "text": "游戏中的三星",
+    "text": "游戏中的三合星",
     "from": "bdf45c68"
   },
   "edits.multi_star.share_under": {
@@ -1803,7 +1803,7 @@
   },
   "edits.multi_star.any_trios": {
     "text": {
-      "other": "游戏中{n}个三星中的任意一个"
+      "other": "游戏中{n}个三合星中的任意一个"
     },
     "from": "7dc48591"
   },
@@ -1816,7 +1816,7 @@
     "from": "6e665600"
   },
   "edits.multi_star.shape_name.close_trio": {
-    "text": "近距三星",
+    "text": "近距三合星",
     "from": "c4e10b1d"
   },
   "edits.multi_star.shape_name.distant_companion": {
@@ -1836,7 +1836,7 @@
     "from": "177e5958"
   },
   "edits.multi_star.shape_name_later.close_trio": {
-    "text": "近距三星",
+    "text": "近距三合星",
     "from": "7e3fadbb"
   },
   "edits.multi_star.shape_name_later.distant_companion": {
