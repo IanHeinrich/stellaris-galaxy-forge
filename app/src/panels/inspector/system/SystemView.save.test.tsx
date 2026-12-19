@@ -319,7 +319,7 @@ describe("a wayline network", () => {
 
     const html = overview();
     expect(html).toContain("Wayport");
-    expect(html).toContain("research · Wayline network 2 · 3 stations");
+    expect(html).toContain("research · Wayline network 2 · 3 waystations");
     expect(html).not.toContain("0 modules · 0 buildings");
   });
 

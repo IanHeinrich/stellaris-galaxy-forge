@@ -36,7 +36,7 @@ function waystationLine(
     const stations = waystations.filter((w) => w.network === here.network).length;
     pieces.push(
       t("system.station.wayline_network", { network: String(here.network) }),
-      t("counts.station", { n: stations }),
+      t("counts.waystation", { n: stations }),
     );
   }
   return pieces.length === 0 ? null : pieces.join(" · ");

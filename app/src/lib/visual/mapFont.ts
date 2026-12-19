@@ -3,9 +3,11 @@
  * and registered as a web font, or a light wide system face until it loads or without one.
  */
 
+import { HAN_FAMILY } from "./hanFont";
+
 const FAMILY = "Stellaris Map Names";
 /** Light and wide, the nearest the usual systems come to the game's face. */
-export const MAP_NAME_FALLBACK = "Bahnschrift, 'Segoe UI', Helvetica, Arial, sans-serif";
+export const MAP_NAME_FALLBACK = `Bahnschrift, 'Segoe UI', '${HAN_FAMILY}', Helvetica, Arial, sans-serif`;
 
 let face: FontFace | null = null;
 let generation = 0;

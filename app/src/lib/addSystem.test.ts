@@ -16,8 +16,8 @@ describe("the Delete added systems entry", () => {
       return deleteAddedLabel(among.length, ids.length - among.length);
     };
     expect(label([6, 8])).toBe("Delete 2 added systems");
-    expect(label([0, 6, 3, 8, 7])).toBe("Delete 3 added systems (skips 2 already in the save)");
-    expect(label([7, 0])).toBe("Delete 1 added system (skips 1 already in the save)");
+    expect(label([0, 6, 3, 8, 7])).toBe("Delete 3 added systems (leaves 2 already in the save)");
+    expect(label([7, 0])).toBe("Delete 1 added system (leaves 1 already in the save)");
     expect(label([0, 3])).toBeNull();
   });
 });

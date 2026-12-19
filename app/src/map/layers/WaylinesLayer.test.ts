@@ -186,7 +186,7 @@ describe("the waylines layer", () => {
     plate(badge).emit("pointerover", { global: { x: 4, y: 6 } } as never);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
       title: "Wayport",
-      lines: ["Sol", "Network 1 · 3 stations"],
+      lines: ["Sol", "Network 1 · 3 waystations"],
     });
 
     plate(badge).emit("pointerout", {} as never);

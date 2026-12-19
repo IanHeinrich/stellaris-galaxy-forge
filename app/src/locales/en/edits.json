@@ -48,8 +48,8 @@
   "edits.add_system.too_close": "Too close to {name}: {away} away, the game needs {needed}",
   "edits.add_system.delete_added": "Delete {systems}",
   "edits.add_system.delete_added_skips": {
-    "one": "Delete {systems} (skips {n} already in the save)",
-    "other": "Delete {systems} (skips {n} already in the save)"
+    "one": "Delete {systems} (leaves {n} already in the save)",
+    "other": "Delete {systems} (leaves {n} already in the save)"
   },
   "edits.add_system.left_out.pre_ftl_civilisation": "a pre-FTL civilisation",
   "edits.add_system.left_out.colony": "colonies and pops",
@@ -364,7 +364,7 @@
   "edits.issues.reserved_spawns": "Reserved seats need the Reserved Spawns submod, which is not enabled. Subscribe to it and enable it in your playset, or these seats spawn at random.",
   "edits.issues.galaxy_size": {
     "one": "{n} system is well above {size}, the game's largest galaxy ({stars}). Very large galaxies can make the game slow.",
-    "other": "{n} systems is well above {size}, the game's largest galaxy ({stars}). Very large galaxies can make the game slow."
+    "other": "{n} systems are well above {size}, the game's largest galaxy ({stars}). Very large galaxies can make the game slow."
   },
   "edits.issues.initializer_once": {
     "one": "{n} system uses {initializer}, which the game allows once.",

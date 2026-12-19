@@ -465,7 +465,7 @@ describe("the title of the link to a bypass's page", () => {
 
   it("is one message per kind the app names, so a translation keeps its own case", () => {
     expect(bypassPageTitle("gateway")).toBe("Open the gateway's page");
-    expect(bypassPageTitle("lgate")).toBe("Open the l-gate's page");
+    expect(bypassPageTitle("lgate")).toBe("Open the L-Gate's page");
     expect(bypassPageTitle("mod_bypass")).toBe("Open the mod bypass's page");
     showText("de", new Map([["details.bypass.page_gateway", "Die Seite des Gateways öffnen"]]));
     expect(bypassPageTitle("gateway")).toBe("Die Seite des Gateways öffnen");
