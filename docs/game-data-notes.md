@@ -133,10 +133,16 @@ YAML**.
   only the other files to check their header.
 - The user folder holds the game's language twice: `language="l_english"`
   at the top of `settings.txt`, and `value="l_english"` in the
-  `"language"` block of `"System"` in `pdx_settings.txt`. Both were
-  written at the same moment on 4.6. Which one the in-game language menu
-  writes is not checked yet, so the editor reads `pdx_settings.txt` first
-  and `settings.txt` after it.
+  `"language"` block of `"System"` in `pdx_settings.txt`. The language is
+  picked in the Paradox launcher, which writes only `pdx_settings.txt`, at
+  once. Both its Language setting for the game and its own language menu
+  at the top of the window do so. The game starts in the language
+  `pdx_settings.txt` names and writes both files when it closes, so
+  `settings.txt` is out of date in between. The editor reads
+  `pdx_settings.txt` first and `settings.txt` after it. (Checked on 4.6.2
+  with launcher 2026.15.)
+- The launcher writes `"language"={` on one line, where the game puts the
+  brace on the next.
 
 ## Map art
 

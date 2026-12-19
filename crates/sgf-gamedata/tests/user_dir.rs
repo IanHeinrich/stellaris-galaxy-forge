@@ -252,6 +252,19 @@ fn pdx_settings_wins_over_settings() {
 }
 
 #[test]
+fn a_language_just_picked_in_the_launcher_wins_over_the_games_last_one() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let user = settings_in(dir.path(), "language=\"l_english\"\n");
+    // The launcher opens a block on the key's line and ends the file without a newline.
+    fs::write(
+        user.join("pdx_settings.txt"),
+        "\"Graphics\"={\n\t\"vsync\"={\n\t\tenabled=yes\n\t\tversion=0\n\t}\n}\n\"System\"={\n\t\"language\"={\n\t\tvalue=\"l_spanish\"\n\t\tversion=0\n\t}\n}",
+    )
+    .expect("pdx_settings.txt");
+    assert_eq!(language_of(&user).as_deref(), Some("spanish"));
+}
+
+#[test]
 fn settings_answers_when_pdx_settings_names_no_language() {
     let dir = tempfile::tempdir().expect("temp dir");
     let user = settings_in(dir.path(), "language=\"l_russian\"\n");
