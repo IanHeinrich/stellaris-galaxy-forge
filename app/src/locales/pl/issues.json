@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "Hiperlinia zapisana tylko na jednym końcu",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellaris zapisuje hiperlinię w obu układach, które łączy. Ta ma zapisany tylko jeden koniec.",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "Przetnij hiperlinię i narysuj ją od nowa – wtedy zapiszą się oba końce.",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "Hiperlinia do układu, którego tu nie ma",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "Hiperlinia prowadzi do układu, którego nie ma w pliku, więc mapa nie może jej narysować.",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "Edytor nie może przeciąć tej jednej hiperlinii. Kliknij układ prawym przyciskiem i wybierz „Odizoluj”, co czyści wszystkie jego hiperlinie, a potem narysuj poprawne od nowa.",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "Hiperlinia z układu do niego samego",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "Układ jest połączony sam ze sobą. Mapa nie pokazuje tego połączenia.",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "Otwórz układ i przetnij tę hiperlinię na jego liście „Hiperlinie”.",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "Ta sama hiperlinia zapisana dwa razy",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "Plik wymienia tę hiperlinię dwa razy. Stellaris zapisuje takie duplikaty we własnych zapisach i nic się od nich nie psuje.",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "Nic nie trzeba robić. Usunięcie hiperlinii usuwa obie kopie.",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "Układ bez hiperlinii",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "Nic nie łączy tego układu z resztą galaktyki. Floty dotrą do niego tylko przez tunel czasoprzestrzenny, bramę kosmiczną lub napęd skokowy.",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "Narysuj hiperlinię do sąsiedniego układu albo zostaw, jeśli tak miało być.",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "Układ daleko poza krawędzią galaktyki",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "Układ leży dalej niż półtora promienia galaktyki od środka, czyli dalej, niż edytor umieszcza nowe układy.",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "Zostaw, jeśli tak miało być, albo przeciągnij go bliżej krawędzi galaktyki.",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "Galaktyka rozpadła się na niepołączone części",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "Twoje zmiany rozbiły galaktykę na więcej części, niż miała po otwarciu pliku. Flota z jednej części nie dotrze do pozostałych.",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "Wybierz „Scal wyspy”, aby połączyć części najkrótszymi hiperliniami, które nie przecinają żadnych innych, albo cofnij usunięcie hiperlinii.",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "Lista mgławicy nie zgadza się z mapą",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "Zapis wymienia układy każdej mgławicy osobno od tego, gdzie te układy leżą. Tutaj jedno z drugim się rozjeżdża.",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "Przesuń układ lub zmień promień mgławicy, aż się zgodzą. Samej listy nie można tu edytować.",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "Pozycje przesuwane, zanim odczyta je gra",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "Ten scenariusz przesuwa wszystkie pozycje, zanim gra rozmieści układy. Mapa rysuje pozycje tak, jak zapisuje je plik, więc galaktyka w grze będzie leżeć gdzie indziej.",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "Nic nie trzeba robić. Rozpocznij grę na tej mapie, aby zobaczyć, gdzie wylądują układy.",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "Pozycja zapisana jako zakres",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "Pozycja jest tu zapisana jako zakres, a generator za każdym razem, gdy buduje galaktykę, wybiera punkt w jego obrębie. Mapa rysuje środek.",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "Nic nie trzeba robić. Przesunięcie układu przypina go do jednego punktu.",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "Układ z więcej niż jednym blokiem efektu",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "Skrypt układu ma więcej niż jeden blok efektu. Gra uruchamia tylko ostatni i pomija pozostałe, więc nic z nich się nie dzieje.",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "Otwórz plik w edytorze tekstu i przenieś to, czego potrzebujesz, z wcześniejszych bloków do ostatniego.",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "Pominięte tunele i bramy",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "Eksport nie mógł zapisać w scenariuszu niektórych tuneli czasoprzestrzennych, bram kosmicznych lub bram L z zapisu. Mapa dla Paint a Galaxy zachowuje pary tuneli, chyba że brakuje jednego końca.",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "Pominiętych nie da się przywrócić w dawnej postaci. Na mapie dla Paint a Galaxy możesz powiązać nowe pary tuneli. W innym przypadku o liczbie i miejscu decydują ustawienia galaktyki.",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "Miejsce startowe z układem napisanym dla jednego imperium",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "To miejsce startowe leży w układzie początkowym napisanym dla jednego imperium. Generator nie oferuje tego startu żadnemu innemu imperium, więc miejsce pasuje tylko do tego jednego.",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "Zaznacz układ i wybierz ogólny start przyciskiem „Wybierz…” w sekcji „Inicjalizator” w inspektorze. Eksport do Paint a Galaxy robi to za ciebie.",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "Układ w przestrzeni upadłego imperium",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "Układ stoi wewnątrz okręgu, w którym Paint a Galaxy buduje to upadłe imperium. Mod potrzebuje, by ten okrąg był wolny.",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "Odsuń układ od okręgu albo rozmieść strefy od nowa.",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "Dwie strefy upadłych imperiów nakładają się",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "Okręgi dwóch stref obejmują ten sam obszar, a mod nie zbuduje tam dwóch upadłych imperiów.",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "Przesuń jedną ze stref albo rozmieść strefy od nowa.",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "Strefa upadłego imperium poza krawędzią mapy",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "Środek strefy leży poza płótnem, na którym maluje Paint a Galaxy. Mod nie ma gdzie zbudować upadłego imperium.",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "Przesuń układ strefy dalej do środka albo rozmieść strefy od nowa.",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "Brak stref upadłych imperiów na mapie",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxy buduje upadłe imperia tylko tam, gdzie mapa wyznacza dla nich okrąg. Ta mapa nie wyznacza żadnego, więc gra rozpoczęta na niej nie dostanie żadnego, bez względu na ustawioną liczbę.",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "Kliknij „Rozmieść strefy…”, aby je wyznaczyć.",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "Upadłe imperium bez dojścia",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "Ta strefa przyjmuje ręcznie wybrane połączenia, a żaden układ do niej nie prowadzi. Upadłe imperium nie dostaje hiperlinii, więc zaczyna odcięte od galaktyki.",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "Kliknij „Użyj najbliższych układów”, aby powiązać okoliczne układy.",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "Powiązanie z upadłym imperium, którego nie ma",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "Ten układ ma łączyć się ze strefą upadłego imperium, a żadna strefa nie przyjmuje tego połączenia.",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "Kliknij „Usuń powiązanie”, aby porzucić połączenie.",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "Dwa upadłe imperia mają wspólne połączenie",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "Obie strefy przyjmują to samo połączenie, więc każdy układ z nim powiązany łączy się z oboma upadłymi imperiami.",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "Otwórz jedną ze stref i nadaj jej własne połączenie.",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "Długie powiązanie z upadłym imperium",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "Powiązanie z tą strefą upadłego imperium sięga dalej, niż pozwala własna reguła Paint a Galaxy. Mod i tak poprowadzi hiperlinię.",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "Nic nie trzeba robić. Powiąż bliższy układ, jeśli chcesz krótszej hiperlinii.",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "Ustawienia galaktyki nie zgadzają się z mapą",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "Ustawienia pliku i mapa różnią się co do liczby imperiów, upadłych imperiów lub rozbójników. Ekran nowej gry zaoferuje liczby, których mapa nie pomieści.",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "Kliknij „Zaktualizuj liczby”.",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "Dwa miejsca zarezerwowane dla tego samego imperium",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "Rezerwacja trzyma miejsce dla jednego imperium, które ma jej cechę. Więcej niż jedno miejsce jest tu zarezerwowane dla tego samego imperium, a ono może zacząć tylko w jednym.",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "Otwórz sekcję „Punkt startowy” jednego z miejsc i nadaj mu inną rezerwację.",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "Więcej niż jedno miejsce z wagą dla gracza",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "Zaczynasz w jednym z nich. W którym, zależy od kolejności, w jakiej gra umieszcza imperia.",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "Wyczyść „Z wagą dla swojego imperium” na miejscach, które nie są twoje.",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "Układ w przestrzeni Gromady L",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "Przy generowaniu galaktyki gra rezerwuje fragment przestrzeni dla Gromady L, a ten układ w nim stoi. Mapa rysuje ten fragment jako okrąg.",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "Odsuń układ od okręgu, jeśli chcesz zostawić Gromadę L samą.",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "Inny plik w modzie używa tej nazwy",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "Dwa pliki w modzie są wymienione pod tą samą nazwą. Gra pokazuje jeden rozmiar galaktyki na nazwę, więc jeden z nich nigdy nie trafi na ekran nowej gry.",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "Zmień nazwę u góry inspektora galaktyki albo zmień nazwę drugiego pliku.",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "Zarezerwowane miejsca wymagają innego moda",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "Miejsce zarezerwowane dla jednego imperium działa tylko z modem dodatkowym Reserved Spawns. Nie ma go w twoim zestawie modów, więc te miejsca są zapełniane losowo.",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "Kliknij „Subskrybuj ↗”, a potem włącz mod w swoim zestawie modów.",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "Znacznie więcej układów niż w największej galaktyce",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "Scenariusz ma znacznie więcej układów niż największy rozmiar galaktyki, jaki oferują gra i twoje mody. Tak duża galaktyka może spowalniać grę, zwłaszcza w późnej fazie.",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "Nic nie trzeba robić, jeśli gra działa ci dobrze. W przeciwnym razie usuń część układów.",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "Inicjalizator użyty częściej, niż gra pozwala",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "Gra ogranicza, ile układów może używać tego inicjalizatora. Układy ponad limit mogą nie dostać tego, co on tworzy, albo gra może umieścić go tylko raz.",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "Daj nadmiarowym układom inny inicjalizator.",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "Jeden klan rozbójników z dwoma układami macierzystymi",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "Klan rozbójników ma jeden układ macierzysty, a więcej niż jeden układ tu twierdzi, że należy do tego samego klanu. Klan pojawia się tylko w jednym z nich.",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "Daj pozostałym układ macierzysty innego klanu albo zwykły start.",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "Placówka bez układu macierzystego klanu obok",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "Placówka działa tylko z hiperlinią do układu macierzystego swojego klanu. Ta jej nie ma, więc nic się tam nie pojawia.",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "Narysuj hiperlinię od placówki do układu macierzystego jej klanu.",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "Klanowi rozbójników brakuje placówek",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "Klan rozbójników to układ macierzysty z dwiema placówkami, każda połączona z nim hiperlinią. Temu układowi macierzystemu ich brakuje. Paint a Galaxy dodaje obie do układu macierzystego, który nie ma żadnej. Nic nie dodaje drugiej do układu, który ma jedną.",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "Kliknij „Dodaj placówki”.",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "Klan rozbójników obok miejsca imperium",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "Układ macierzysty tego klanu stoi blisko miejsca startowego imperium. Kto tam zacznie, pierwszy padnie ofiarą najazdów.",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "Nic nie trzeba robić. Odsuń układ macierzysty od miejsca startowego, jeśli wolisz rozłożyć najazdy.",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "Układy blisko miejsca startowego, które wypełni gra",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "Te układy nie mają inicjalizatora, więc gra wypełnia je losowo przy starcie nowej gry. Nic nie trzyma lewiatanów, układów macierzystych rozbójników, bram L ani czerwi próżniowych z dala od stolicy.",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "Daj im inicjalizator albo zastosuj „Przygotowanie do nowej gry” z zaznaczoną opcją „Trzymaj lewiatany, rozbójników i bramy L z dala od pozycji startowych”. Zamienia je w zwykłe układy.",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "Dwa ciała w tym samym miejscu",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "Dwie planety lub księżyce mają tę samą orbitę i ten sam kąt, więc gra rysuje jedno na drugim.",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "Otwórz widok układu i przeciągnij jedno wzdłuż orbity albo wpisz nowy kąt na stronie planety.",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "Tunel lub brama, których gra nie wczyta",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "Wersja edytora sprzed 0.27.4 nadała tej parze tuneli lub bramie identyfikator, którego gra już używa. Gra kończy się awarią przy wczytywaniu zapisu.",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "Parę tuneli napraw przyciskiem „Przenumeruj”, który zapisuje parę ponownie w tych samych miejscach z nowymi identyfikatorami. Bramę kosmiczną lub hiperprzekaźnik usuń i dodaj ponownie. Innych rodzajów edytor nie potrafi jeszcze naprawić.",
+    "from": "b25f3d70"
+  }
+}

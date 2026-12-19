@@ -1,0 +1,1384 @@
+{
+  "entity.kind.system": {
+    "text": "układ",
+    "from": "bbc5e661"
+  },
+  "entity.kind.planet": {
+    "text": "planeta",
+    "from": "cb5815fe"
+  },
+  "entity.kind.colony": {
+    "text": "kolonia",
+    "from": "f7786e1f"
+  },
+  "entity.kind.fleet": {
+    "text": "flota",
+    "from": "5eb2ce29"
+  },
+  "entity.kind.ship": {
+    "text": "statek",
+    "from": "e5d5b971"
+  },
+  "entity.kind.starbase": {
+    "text": "baza gwiezdna",
+    "from": "297448f5"
+  },
+  "entity.kind.megastructure": {
+    "text": "superkonstrukcja",
+    "from": "30620063"
+  },
+  "entity.kind.country": {
+    "text": "państwo",
+    "from": "aff64e4f"
+  },
+  "entity.kind.pop_group": {
+    "text": "grupa populacji",
+    "from": "7aef8a7e"
+  },
+  "entity.kind.sector": {
+    "text": "sektor",
+    "from": "9d5d7fcf"
+  },
+  "entity.kind.deposit": {
+    "text": "złoże",
+    "from": "c3b9fb78"
+  },
+  "entity.kind.wormhole": {
+    "text": "tunel czasoprzestrzenny",
+    "from": "e868c470"
+  },
+  "entity.common.about": {
+    "text": "Informacje",
+    "from": "4efca0d1"
+  },
+  "entity.common.open_system_page": {
+    "text": "Otwórz stronę układu",
+    "from": "00bddc45"
+  },
+  "entity.common.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "entity.ambient.not_in_system": {
+    "text": "Tego obiektu otoczenia nie ma w układzie.",
+    "from": "6ad90035"
+  },
+  "entity.ambient.in_system": {
+    "text": "Obiekt otoczenia: {system}",
+    "from": "3cde3cd7"
+  },
+  "entity.ambient.in_game": {
+    "text": "W grze",
+    "from": "88a30612"
+  },
+  "entity.picker.add": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "entity.picker.add_named": {
+    "text": "Dodaj: {name}",
+    "from": "2cc06c85"
+  },
+  "entity.picker.search_name_placeholder": {
+    "text": "Szukaj nazwy",
+    "from": "121c9cb1"
+  },
+  "entity.anomaly_picker.name": {
+    "text": "Dodaj anomalię",
+    "from": "73463a15"
+  },
+  "entity.anomaly_picker.search_name": {
+    "text": "Szukaj anomalii",
+    "from": "332f215e"
+  },
+  "entity.anomaly_picker.chips_name": {
+    "text": "Poziomy anomalii",
+    "from": "78f7a535"
+  },
+  "entity.anomaly_picker.reading": {
+    "text": "Wczytywanie anomalii…",
+    "from": "b3b6a969"
+  },
+  "entity.anomaly_picker.none_match": {
+    "text": "Żadna anomalia nie pasuje",
+    "from": "479881d0"
+  },
+  "entity.anomaly_picker.opener_label": {
+    "text": "+ Dodaj anomalię…",
+    "from": "52f5980c"
+  },
+  "entity.anomaly_picker.opener_title": {
+    "text": "Dodaje anomalię, którą zbada statek naukowy. Jeśli planeta jest zbadana, anomalia jest widoczna od razu.",
+    "from": "347532f4"
+  },
+  "entity.anomaly_picker.opener_needs_game_data": {
+    "text": "Dodanie anomalii wymaga danych gry",
+    "from": "dc6fd1af"
+  },
+  "entity.dig_site_picker.name": {
+    "text": "Dodaj stanowisko archeologiczne",
+    "from": "cc0b19a3"
+  },
+  "entity.dig_site_picker.search_name": {
+    "text": "Szukaj stanowisk archeologicznych",
+    "from": "ed01fb6b"
+  },
+  "entity.dig_site_picker.chips_name": {
+    "text": "Jak znajduje się stanowisko archeologiczne",
+    "from": "087b3a9d"
+  },
+  "entity.dig_site_picker.reading": {
+    "text": "Wczytywanie stanowisk archeologicznych…",
+    "from": "63e865f6"
+  },
+  "entity.dig_site_picker.none_match": {
+    "text": "Żadne stanowisko archeologiczne nie pasuje",
+    "from": "2dcae0b9"
+  },
+  "entity.dig_site_picker.opener_label": {
+    "text": "+ Dodaj stanowisko archeologiczne…",
+    "from": "4b928a55"
+  },
+  "entity.dig_site_picker.opener_title": {
+    "text": "Dodaje stanowisko archeologiczne. Planeta może mieć jedno.",
+    "from": "5371db69"
+  },
+  "entity.dig_site_picker.opener_needs_game_data": {
+    "text": "Dodanie stanowiska archeologicznego wymaga danych gry",
+    "from": "d77e9a00"
+  },
+  "entity.deposit_picker.add_amount": {
+    "text": "Dodaj: {amount} {name}",
+    "from": "7a7b0ad2"
+  },
+  "entity.deposit_picker.add_anyway": {
+    "text": "Dodaj mimo to",
+    "from": "d0652ad3"
+  },
+  "entity.deposit_picker.blockers_name": {
+    "text": "Dodaj przeszkody",
+    "from": "0fb62fdf"
+  },
+  "entity.deposit_picker.deposits_name": {
+    "text": "Dodaj złoża",
+    "from": "4200f4df"
+  },
+  "entity.deposit_picker.blockers_search_name": {
+    "text": "Szukaj przeszkód",
+    "from": "42606f07"
+  },
+  "entity.deposit_picker.deposits_search_name": {
+    "text": "Szukaj złóż",
+    "from": "957fb49c"
+  },
+  "entity.deposit_picker.blockers_placeholder": {
+    "text": "Szukaj nazwy lub efektu",
+    "from": "5f631ffe"
+  },
+  "entity.deposit_picker.deposits_placeholder": {
+    "text": "Szukaj nazwy, zasobu lub kategorii",
+    "from": "df7a2d45"
+  },
+  "entity.deposit_picker.blockers_chips_name": {
+    "text": "Filtry przeszkód",
+    "from": "b81ddcbf"
+  },
+  "entity.deposit_picker.deposits_chips_name": {
+    "text": "Kategorie złóż",
+    "from": "a9e0b0f5"
+  },
+  "entity.deposit_picker.reading": {
+    "text": "Wczytywanie typów złóż…",
+    "from": "48aa52a8"
+  },
+  "entity.deposit_picker.none_match": {
+    "text": "Żaden typ złoża nie pasuje",
+    "from": "9d6f9e32"
+  },
+  "entity.deposit_picker.blockers_opener_label": {
+    "text": "+ Dodaj przeszkodę…",
+    "from": "c67aaa26"
+  },
+  "entity.deposit_picker.deposits_opener_label": {
+    "text": "+ Dodaj złoże…",
+    "from": "28c7f552"
+  },
+  "entity.deposit_picker.blockers_opener_title": {
+    "text": "Dodaje przeszkody dowolnego typu. Najpierw te, które gra umieszcza na tej planecie.",
+    "from": "1a313600"
+  },
+  "entity.deposit_picker.deposits_opener_title": {
+    "text": "Dodaje złoża dowolnego typu. Najpierw te, które gra umieszcza na tej planecie.",
+    "from": "792a3d1a"
+  },
+  "entity.deposit_picker.opener_needs_game_data": {
+    "text": "Dodanie złoża wymaga danych gry",
+    "from": "306e2af4"
+  },
+  "entity.body_chips.capital": {
+    "text": "stolica",
+    "from": "bd08022e"
+  },
+  "entity.body_chips.pre_ftl": {
+    "text": "przedświetl.",
+    "from": "999f7c53"
+  },
+  "entity.body_chips.start_planet_label": {
+    "text": "Planeta początkowa",
+    "from": "c2b4712a"
+  },
+  "entity.body_chips.start_planet": {
+    "text": "planeta początkowa",
+    "from": "aed9f119"
+  },
+  "entity.body_chips.home_planet_label": {
+    "text": "Świat macierzysty",
+    "from": "ace7ca69"
+  },
+  "entity.body_chips.home_planet": {
+    "text": "świat macierzysty",
+    "from": "03e2bdbc"
+  },
+  "entity.body_fields.random": {
+    "text": "losowo",
+    "from": "a441b15f"
+  },
+  "entity.child.no_entities": {
+    "text": "Otwarty dokument tego nie zawiera, więc nie ma tu nic do odczytania.",
+    "from": "0ea8fce5"
+  },
+  "entity.common.ring": {
+    "text": "Pierścień",
+    "from": "b3f952e8"
+  },
+  "entity.body_page.show_in_system_view": {
+    "text": "Pokaż w widoku układu",
+    "from": "255049c4"
+  },
+  "entity.body_page.colonised": {
+    "text": "skolonizowana",
+    "from": "768f4059"
+  },
+  "entity.body_page.planet": {
+    "text": "Planeta",
+    "from": "b6e39578"
+  },
+  "entity.body_page.rename_hint": {
+    "text": "Zmienia nazwę tej planety i nazwanych od niej księżyców.",
+    "from": "6810fd49"
+  },
+  "entity.body_page.ring_hint": {
+    "text": "Rysuje pierścień wokół tego ciała",
+    "from": "67b72565"
+  },
+  "entity.body_page.reading_system": {
+    "text": "Wczytywanie układu…",
+    "from": "9cbfc4c9"
+  },
+  "entity.body_page.body_gone": {
+    "text": "Tego ciała nie ma już w układzie.",
+    "from": "e436d0d5"
+  },
+  "entity.body_sources.reading_planet": {
+    "text": "Wczytywanie planety…",
+    "from": "05197a1e"
+  },
+  "entity.data.open": {
+    "text": "Otwórz: {name}",
+    "from": "f687d181"
+  },
+  "entity.data.unreadable.system": {
+    "text": "Nie można odczytać tego układu: {error}",
+    "from": "b2e59a0e"
+  },
+  "entity.data.unreadable.planet": {
+    "text": "Nie można odczytać tej planety: {error}",
+    "from": "ba0e0848"
+  },
+  "entity.data.unreadable.colony": {
+    "text": "Nie można odczytać tej kolonii: {error}",
+    "from": "2c2726b2"
+  },
+  "entity.data.unreadable.fleet": {
+    "text": "Nie można odczytać tej floty: {error}",
+    "from": "6d640c6a"
+  },
+  "entity.data.unreadable.ship": {
+    "text": "Nie można odczytać tego statku: {error}",
+    "from": "6ba70ee4"
+  },
+  "entity.data.unreadable.starbase": {
+    "text": "Nie można odczytać tej bazy gwiezdnej: {error}",
+    "from": "44abbc1a"
+  },
+  "entity.data.unreadable.megastructure": {
+    "text": "Nie można odczytać tej superkonstrukcji: {error}",
+    "from": "f75d3281"
+  },
+  "entity.data.unreadable.country": {
+    "text": "Nie można odczytać tego państwa: {error}",
+    "from": "d4683122"
+  },
+  "entity.data.unreadable.pop_group": {
+    "text": "Nie można odczytać tej grupy populacji: {error}",
+    "from": "fa660c8d"
+  },
+  "entity.data.unreadable.sector": {
+    "text": "Nie można odczytać tego sektora: {error}",
+    "from": "5fa08ddd"
+  },
+  "entity.data.unreadable.deposit": {
+    "text": "Nie można odczytać tego złoża: {error}",
+    "from": "7e960b1c"
+  },
+  "entity.data.unreadable.wormhole": {
+    "text": "Nie można odczytać tego tunelu czasoprzestrzennego: {error}",
+    "from": "50708f68"
+  },
+  "entity.data.reading.system": {
+    "text": "Wczytywanie układu…",
+    "from": "9cbfc4c9"
+  },
+  "entity.data.reading.planet": {
+    "text": "Wczytywanie planety…",
+    "from": "05197a1e"
+  },
+  "entity.data.reading.colony": {
+    "text": "Wczytywanie kolonii…",
+    "from": "9dc8fbb5"
+  },
+  "entity.data.reading.fleet": {
+    "text": "Wczytywanie floty…",
+    "from": "5bfcc268"
+  },
+  "entity.data.reading.ship": {
+    "text": "Wczytywanie statku…",
+    "from": "9820d1ae"
+  },
+  "entity.data.reading.starbase": {
+    "text": "Wczytywanie bazy gwiezdnej…",
+    "from": "d5835ab8"
+  },
+  "entity.data.reading.megastructure": {
+    "text": "Wczytywanie superkonstrukcji…",
+    "from": "86cfe414"
+  },
+  "entity.data.reading.country": {
+    "text": "Wczytywanie państwa…",
+    "from": "e34a58ce"
+  },
+  "entity.data.reading.pop_group": {
+    "text": "Wczytywanie grupy populacji…",
+    "from": "c7fb25bb"
+  },
+  "entity.data.reading.sector": {
+    "text": "Wczytywanie sektora…",
+    "from": "ad493dd8"
+  },
+  "entity.data.reading.deposit": {
+    "text": "Wczytywanie złoża…",
+    "from": "484bbf3b"
+  },
+  "entity.data.reading.wormhole": {
+    "text": "Wczytywanie tunelu czasoprzestrzennego…",
+    "from": "612b3e83"
+  },
+  "entity.data.empty": {
+    "text": "Nic tu nie zapisano.",
+    "from": "dd4b8c21"
+  },
+  "entity.data.filter": {
+    "text": {
+      "one": "Filtruj pola ({n})",
+      "few": "Filtruj pola ({n})",
+      "many": "Filtruj pola ({n})",
+      "other": "Filtruj pola ({n})"
+    },
+    "from": "7f4c361a"
+  },
+  "entity.data.derived": {
+    "text": "gra przelicza to na nowo",
+    "from": "693ba22f"
+  },
+  "entity.data.raw": {
+    "text": "surowe",
+    "from": "d7439bee"
+  },
+  "entity.pool_bars.kinds_line": {
+    "text": "{label}: {kinds}",
+    "from": "40e0816b"
+  },
+  "entity.view.rewritten": {
+    "text": "zmiana przepisała ten obiekt",
+    "from": "289c9c15"
+  },
+  "entity.view.open_kind.system": {
+    "text": "Otwórz układ #{id}",
+    "from": "85b1e2c3"
+  },
+  "entity.view.open_kind.planet": {
+    "text": "Otwórz planetę #{id}",
+    "from": "2af163cc"
+  },
+  "entity.view.open_kind.colony": {
+    "text": "Otwórz kolonię #{id}",
+    "from": "0aaa5454"
+  },
+  "entity.view.open_kind.fleet": {
+    "text": "Otwórz flotę #{id}",
+    "from": "5186da3a"
+  },
+  "entity.view.open_kind.ship": {
+    "text": "Otwórz statek #{id}",
+    "from": "de9d2ed5"
+  },
+  "entity.view.open_kind.starbase": {
+    "text": "Otwórz bazę gwiezdną #{id}",
+    "from": "a2f96f73"
+  },
+  "entity.view.open_kind.megastructure": {
+    "text": "Otwórz superkonstrukcję #{id}",
+    "from": "2e4ba323"
+  },
+  "entity.view.open_kind.country": {
+    "text": "Otwórz państwo #{id}",
+    "from": "409fa332"
+  },
+  "entity.view.open_kind.pop_group": {
+    "text": "Otwórz grupę populacji #{id}",
+    "from": "ecada3da"
+  },
+  "entity.view.open_kind.sector": {
+    "text": "Otwórz sektor #{id}",
+    "from": "e05deaa0"
+  },
+  "entity.view.open_kind.deposit": {
+    "text": "Otwórz złoże #{id}",
+    "from": "e313e54a"
+  },
+  "entity.view.open_kind.wormhole": {
+    "text": "Otwórz tunel czasoprzestrzenny #{id}",
+    "from": "47f3ce1a"
+  },
+  "entity.view.no_overview.system": {
+    "text": "Dla układu nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "29a163f5"
+  },
+  "entity.view.no_overview.planet": {
+    "text": "Dla planety nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "bcd3773a"
+  },
+  "entity.view.no_overview.colony": {
+    "text": "Dla kolonii nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "809eb75c"
+  },
+  "entity.view.no_overview.fleet": {
+    "text": "Dla floty nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "39f5ca97"
+  },
+  "entity.view.no_overview.ship": {
+    "text": "Dla statku nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "84d89809"
+  },
+  "entity.view.no_overview.starbase": {
+    "text": "Dla bazy gwiezdnej nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "6637e949"
+  },
+  "entity.view.no_overview.megastructure": {
+    "text": "Dla superkonstrukcji nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "82a8918f"
+  },
+  "entity.view.no_overview.country": {
+    "text": "Dla państwa nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "8c790008"
+  },
+  "entity.view.no_overview.pop_group": {
+    "text": "Dla grupy populacji nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "f9cf4eec"
+  },
+  "entity.view.no_overview.sector": {
+    "text": "Dla sektora nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "d15e1550"
+  },
+  "entity.view.no_overview.deposit": {
+    "text": "Dla złoża nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "4a09cb53"
+  },
+  "entity.view.no_overview.wormhole": {
+    "text": "Dla tunelu czasoprzestrzennego nie ma jeszcze opracowanego przeglądu; karta „Dane” pokazuje wszystkie pola zapisane w pliku.",
+    "from": "3d9dfd6e"
+  },
+  "entity.view.lists_nothing.system": {
+    "text": "Ten układ nie ma własnych pozycji.",
+    "from": "b483f0b2"
+  },
+  "entity.view.lists_nothing.planet": {
+    "text": "Ta planeta nie ma własnych pozycji.",
+    "from": "411753ad"
+  },
+  "entity.view.lists_nothing.colony": {
+    "text": "Ta kolonia nie ma własnych pozycji.",
+    "from": "679be525"
+  },
+  "entity.view.lists_nothing.fleet": {
+    "text": "Ta flota nie ma własnych pozycji.",
+    "from": "8e45b1d6"
+  },
+  "entity.view.lists_nothing.ship": {
+    "text": "Ten statek nie ma własnych pozycji.",
+    "from": "5251f9ed"
+  },
+  "entity.view.lists_nothing.starbase": {
+    "text": "Ta baza gwiezdna nie ma własnych pozycji.",
+    "from": "4b184733"
+  },
+  "entity.view.lists_nothing.megastructure": {
+    "text": "Ta superkonstrukcja nie ma własnych pozycji.",
+    "from": "0b63c030"
+  },
+  "entity.view.lists_nothing.country": {
+    "text": "To państwo nie ma własnych pozycji.",
+    "from": "48577dc4"
+  },
+  "entity.view.lists_nothing.pop_group": {
+    "text": "Ta grupa populacji nie ma własnych pozycji.",
+    "from": "870a0f1f"
+  },
+  "entity.view.lists_nothing.sector": {
+    "text": "Ten sektor nie ma własnych pozycji.",
+    "from": "283c74d9"
+  },
+  "entity.view.lists_nothing.deposit": {
+    "text": "To złoże nie ma własnych pozycji.",
+    "from": "b79f1e72"
+  },
+  "entity.view.lists_nothing.wormhole": {
+    "text": "Ten tunel czasoprzestrzenny nie ma własnych pozycji.",
+    "from": "2f9a3e38"
+  },
+  "entity.view.nothing_to_show": {
+    "text": "Nie ma nic do pokazania: {name}.",
+    "from": "31db7263"
+  },
+  "entity.initializer_source.unreadable": {
+    "text": "Nie można odczytać definicji inicjalizatora {name}: {error}",
+    "from": "a59aa522"
+  },
+  "entity.initializer_source.reading": {
+    "text": "Wczytywanie inicjalizatora {name}…",
+    "from": "ed45d32b"
+  },
+  "entity.position.title": {
+    "text": "Położenie",
+    "from": "6d031af1"
+  },
+  "entity.position.distance_title.main_star": {
+    "text": "Odległość od głównej gwiazdy układu",
+    "from": "5711376f"
+  },
+  "entity.position.distance_title.centre": {
+    "text": "Odległość od środka układu",
+    "from": "727b8973"
+  },
+  "entity.position.distance_title.star": {
+    "text": "Odległość od gwiazdy",
+    "from": "d6bc37c6"
+  },
+  "entity.position.angle_title.main_star": {
+    "text": "Kąt względem głównej gwiazdy układu, w stopniach",
+    "from": "4e108ab3"
+  },
+  "entity.position.angle_title.centre": {
+    "text": "Kąt względem środka układu, w stopniach",
+    "from": "7e9ddd89"
+  },
+  "entity.position.angle_title.star": {
+    "text": "Kąt względem gwiazdy, w stopniach",
+    "from": "77c0d7cc"
+  },
+  "entity.orbit.the_star": {
+    "text": "Gwiazda",
+    "from": "1b4e31c8"
+  },
+  "entity.orbit.orbits_hint": {
+    "text": "Ustawia ciało jako planetę gwiazdy lub księżyc innej planety",
+    "from": "e19d17cd"
+  },
+  "entity.orbit.reading": {
+    "text": "Wczytywanie układu…",
+    "from": "9cbfc4c9"
+  },
+  "entity.orbit.title": {
+    "text": "Orbita",
+    "from": "29ac7e56"
+  },
+  "entity.orbit.radius": {
+    "text": "Promień orbity",
+    "from": "d8f0d89b"
+  },
+  "entity.orbit.radius_hint": {
+    "text": "Odległość od ciała, które okrąża",
+    "from": "1dbd1b13"
+  },
+  "entity.orbit.angle_hint": {
+    "text": "Położenie na orbicie, w stopniach",
+    "from": "fc31f843"
+  },
+  "entity.orbit.measured_from": {
+    "text": "Mierzone od: {name}",
+    "from": "ae8a2bc3"
+  },
+  "entity.orbit_line.title": {
+    "text": "Linia orbity",
+    "from": "33863feb"
+  },
+  "entity.orbit_line.own_line": {
+    "text": "Własna linia",
+    "from": "0110422e"
+  },
+  "entity.orbit_line.has_one": {
+    "text": "Klasa ciała ma linię",
+    "from": "72afd925"
+  },
+  "entity.orbit_line.has_none": {
+    "text": "Klasa ciała nie ma linii",
+    "from": "eedb2aee"
+  },
+  "entity.orbit_line.keep": {
+    "text": "Zachowaj linię na tej orbicie",
+    "from": "f0bee74f"
+  },
+  "entity.orbit_line.keep_hint": {
+    "text": "Linia na tej orbicie, która zostaje, gdy ciało zmieni klasę lub zniknie",
+    "from": "03165fc6"
+  },
+  "entity.orbit_line.shows_only_if": {
+    "text": "Widoczna tylko wtedy, gdy ciało straci własną linię.",
+    "from": "f984c3ff"
+  },
+  "entity.pools.names_and_more": {
+    "text": "{names}, {more}",
+    "from": "57fc71d8"
+  },
+  "entity.pools.all_features": {
+    "text": "Wszystkie cechy planety",
+    "from": "e1e0fac3"
+  },
+  "entity.pools.more": {
+    "text": "+{n} więcej",
+    "from": "405502ba"
+  },
+  "entity.spread.add_to_others": {
+    "text": "Dodaj do pozostałych ({count})",
+    "from": "93d2e021"
+  },
+  "entity.spread.remove_from": {
+    "text": "Usuń z tych ({count})",
+    "from": "1e7b882f"
+  },
+  "entity.size.change": {
+    "text": "Zmień rozmiar ciała",
+    "from": "2658b76e"
+  },
+  "entity.size.none": {
+    "text": "brak",
+    "from": "140bedbf"
+  },
+  "entity.size.no_size": {
+    "text": "Zapis nie podaje rozmiaru tego ciała",
+    "from": "1460c509"
+  },
+  "entity.size.mixed": {
+    "text": "{range} (różne)",
+    "from": "30b3608f"
+  },
+  "entity.source.unreadable.system": {
+    "text": "Nie można odczytać tekstu tego układu: {error}",
+    "from": "9586e977"
+  },
+  "entity.source.unreadable.planet": {
+    "text": "Nie można odczytać tekstu tej planety: {error}",
+    "from": "aba69e6b"
+  },
+  "entity.source.unreadable.colony": {
+    "text": "Nie można odczytać tekstu tej kolonii: {error}",
+    "from": "5e05e84a"
+  },
+  "entity.source.unreadable.fleet": {
+    "text": "Nie można odczytać tekstu tej floty: {error}",
+    "from": "b06c4992"
+  },
+  "entity.source.unreadable.ship": {
+    "text": "Nie można odczytać tekstu tego statku: {error}",
+    "from": "65ad7b0a"
+  },
+  "entity.source.unreadable.starbase": {
+    "text": "Nie można odczytać tekstu tej bazy gwiezdnej: {error}",
+    "from": "73bf905c"
+  },
+  "entity.source.unreadable.megastructure": {
+    "text": "Nie można odczytać tekstu tej superkonstrukcji: {error}",
+    "from": "7efeeb7e"
+  },
+  "entity.source.unreadable.country": {
+    "text": "Nie można odczytać tekstu tego państwa: {error}",
+    "from": "3a490843"
+  },
+  "entity.source.unreadable.pop_group": {
+    "text": "Nie można odczytać tekstu tej grupy populacji: {error}",
+    "from": "b8cb6df8"
+  },
+  "entity.source.unreadable.sector": {
+    "text": "Nie można odczytać tekstu tego sektora: {error}",
+    "from": "f7b2956b"
+  },
+  "entity.source.unreadable.deposit": {
+    "text": "Nie można odczytać tekstu tego złoża: {error}",
+    "from": "61059ead"
+  },
+  "entity.source.unreadable.wormhole": {
+    "text": "Nie można odczytać tekstu tego tunelu czasoprzestrzennego: {error}",
+    "from": "4a506822"
+  },
+  "entity.source.reading.system": {
+    "text": "Wczytywanie tekstu układu…",
+    "from": "637e2f74"
+  },
+  "entity.source.reading.planet": {
+    "text": "Wczytywanie tekstu planety…",
+    "from": "35d4802f"
+  },
+  "entity.source.reading.colony": {
+    "text": "Wczytywanie tekstu kolonii…",
+    "from": "dddff673"
+  },
+  "entity.source.reading.fleet": {
+    "text": "Wczytywanie tekstu floty…",
+    "from": "c14767e3"
+  },
+  "entity.source.reading.ship": {
+    "text": "Wczytywanie tekstu statku…",
+    "from": "e26f98f8"
+  },
+  "entity.source.reading.starbase": {
+    "text": "Wczytywanie tekstu bazy gwiezdnej…",
+    "from": "bf75cabb"
+  },
+  "entity.source.reading.megastructure": {
+    "text": "Wczytywanie tekstu superkonstrukcji…",
+    "from": "2a975296"
+  },
+  "entity.source.reading.country": {
+    "text": "Wczytywanie tekstu państwa…",
+    "from": "584c3c6b"
+  },
+  "entity.source.reading.pop_group": {
+    "text": "Wczytywanie tekstu grupy populacji…",
+    "from": "20535be8"
+  },
+  "entity.source.reading.sector": {
+    "text": "Wczytywanie tekstu sektora…",
+    "from": "43e43edf"
+  },
+  "entity.source.reading.deposit": {
+    "text": "Wczytywanie tekstu złoża…",
+    "from": "5ecdf7a7"
+  },
+  "entity.source.reading.wormhole": {
+    "text": "Wczytywanie tekstu tunelu czasoprzestrzennego…",
+    "from": "a357da62"
+  },
+  "entity.source.truncated.system": {
+    "text": "Pokazano pierwszy mebibajt tego układu.",
+    "from": "c44f3c8c"
+  },
+  "entity.source.truncated.planet": {
+    "text": "Pokazano pierwszy mebibajt tej planety.",
+    "from": "f77f6f9d"
+  },
+  "entity.source.truncated.colony": {
+    "text": "Pokazano pierwszy mebibajt tej kolonii.",
+    "from": "f7bf0466"
+  },
+  "entity.source.truncated.fleet": {
+    "text": "Pokazano pierwszy mebibajt tej floty.",
+    "from": "d2858a65"
+  },
+  "entity.source.truncated.ship": {
+    "text": "Pokazano pierwszy mebibajt tego statku.",
+    "from": "0db22885"
+  },
+  "entity.source.truncated.starbase": {
+    "text": "Pokazano pierwszy mebibajt tej bazy gwiezdnej.",
+    "from": "3ddded1b"
+  },
+  "entity.source.truncated.megastructure": {
+    "text": "Pokazano pierwszy mebibajt tej superkonstrukcji.",
+    "from": "a305fd0b"
+  },
+  "entity.source.truncated.country": {
+    "text": "Pokazano pierwszy mebibajt tego państwa.",
+    "from": "a9229ef1"
+  },
+  "entity.source.truncated.pop_group": {
+    "text": "Pokazano pierwszy mebibajt tej grupy populacji.",
+    "from": "4d6c830a"
+  },
+  "entity.source.truncated.sector": {
+    "text": "Pokazano pierwszy mebibajt tego sektora.",
+    "from": "4747cdf3"
+  },
+  "entity.source.truncated.deposit": {
+    "text": "Pokazano pierwszy mebibajt tego złoża.",
+    "from": "1c32cf5d"
+  },
+  "entity.source.truncated.wormhole": {
+    "text": "Pokazano pierwszy mebibajt tego tunelu czasoprzestrzennego.",
+    "from": "2c8ab1cd"
+  },
+  "entity.star.no_choice": {
+    "text": "Dane gry nie mają innego typu gwiazdy",
+    "from": "87614a0c"
+  },
+  "entity.star.type": {
+    "text": "Typ gwiazdy",
+    "from": "b8e2d4fd"
+  },
+  "entity.star.type_hint": {
+    "text": "Zmienia typ tej gwiazdy. Klasa gwiazdy układu zmienia się razem z nią, gdy jakaś klasa ma takie gwiazdy.",
+    "from": "1444a56d"
+  },
+  "entity.star.title": {
+    "text": "Gwiazda",
+    "from": "e357d396"
+  },
+  "entity.about.open_orbited": {
+    "text": "Otwórz stronę ciała, które okrąża",
+    "from": "55872d81"
+  },
+  "entity.about.radius": {
+    "text": "promień {range}",
+    "from": "3c754c6f"
+  },
+  "entity.about.open_anchor": {
+    "text": "Otwórz stronę ciała, od którego liczony jest kąt",
+    "from": "2974e9d5"
+  },
+  "entity.about.anchor_orbit": {
+    "text": "(orbita {radius})",
+    "from": "9b774023"
+  },
+  "entity.about.orbit_step": {
+    "text": "Krok orbity",
+    "from": "bb5badf4"
+  },
+  "entity.about.angle_step": {
+    "text": "Krok kąta",
+    "from": "07176580"
+  },
+  "entity.about.turn_from": {
+    "text": "{turn} względem: {anchor}",
+    "from": "e6d569cf"
+  },
+  "entity.anomaly.title": {
+    "text": "Anomalia",
+    "from": "79622828"
+  },
+  "entity.anomaly.not_found": {
+    "text": "jeszcze nie znaleziona",
+    "from": "bbda6d5a"
+  },
+  "entity.anomaly.found_by": {
+    "text": "znaleziona przez: {names}",
+    "from": "f81a2027"
+  },
+  "entity.anomaly.remove": {
+    "text": "Usuń tę anomalię",
+    "from": "fc66e3c7"
+  },
+  "entity.class_field.mixed": {
+    "text": "Różne ({count})",
+    "from": "216b443c"
+  },
+  "entity.colony.open_empire": {
+    "text": "Otwórz stronę imperium",
+    "from": "22722f12"
+  },
+  "entity.colony.species_pops": {
+    "text": "{name}: {pops}",
+    "from": "4916eba8"
+  },
+  "entity.colony.species_fallback": {
+    "text": "gatunek #{id}",
+    "from": "57d96eb9"
+  },
+  "entity.colony.title": {
+    "text": "Kolonia",
+    "from": "618bc9d1"
+  },
+  "entity.colony.designation": {
+    "text": "Przeznaczenie",
+    "from": "c17f1963"
+  },
+  "entity.colony.pop_count": {
+    "text": "{pops}",
+    "from": "7f40ec07"
+  },
+  "entity.colony.open_colony": {
+    "text": "Otwórz stronę kolonii",
+    "from": "dd9b4564"
+  },
+  "entity.colony.colony_label": {
+    "text": "Kolonia #{id}",
+    "from": "c13f131c"
+  },
+  "entity.common.remove_named": {
+    "text": "Usuń: {name}",
+    "from": "e6a3c4a1"
+  },
+  "entity.deposits.remove_anyway": {
+    "text": "Usuń mimo to",
+    "from": "ec52bdc0"
+  },
+  "entity.deposits.station_fallback": {
+    "text": "stacja #{id}",
+    "from": "f01cff59"
+  },
+  "entity.deposits.worked_by": {
+    "text": "Eksploatowane przez",
+    "from": "91af87c4"
+  },
+  "entity.deposits.open_station_fleet": {
+    "text": "Otwórz flotę stacji",
+    "from": "3c547fc8"
+  },
+  "entity.deposits.clears_for": {
+    "text": "Usunięcie: {cost}",
+    "from": "f3187063"
+  },
+  "entity.deposits.clears_for_in": {
+    "text": "Usunięcie: {cost} w {days}",
+    "from": "6fd510cf"
+  },
+  "entity.deposits.hides": {
+    "text": "Ukrywa: {name}",
+    "from": "5732281b"
+  },
+  "entity.deposits.each": {
+    "text": "każde",
+    "from": "bec16879"
+  },
+  "entity.deposits.side_effect": {
+    "text": "{effects} (technologia: {tech})",
+    "from": "83560af7"
+  },
+  "entity.deposits.remove_one": {
+    "text": "Usuń jedno złoże tego typu",
+    "from": "cdfc61bc"
+  },
+  "entity.deposits.title": {
+    "text": "Złoża",
+    "from": "1b34932b"
+  },
+  "entity.deposits.blockers_heading": {
+    "text": "Przeszkody · {count}",
+    "from": "dc722d96"
+  },
+  "entity.dig_site.remove_excavating": {
+    "text": "Usuwa to stanowisko archeologiczne. Statek prowadzący tu wykopaliska przerwie je pierwszego dnia gry.",
+    "from": "a0053dd3"
+  },
+  "entity.dig_site.remove": {
+    "text": "Usuń to stanowisko archeologiczne",
+    "from": "723ef76b"
+  },
+  "entity.dig_site.title": {
+    "text": "Stanowisko archeologiczne",
+    "from": "e00ef15a"
+  },
+  "entity.model.label": {
+    "text": "Model",
+    "from": "5e2c614c"
+  },
+  "entity.modifiers.remove_feature": {
+    "text": "Usuń tę cechę planety",
+    "from": "ff1f0c1d"
+  },
+  "entity.modifiers.remove": {
+    "text": "Usuń ten modyfikator",
+    "from": "ada96825"
+  },
+  "entity.modifiers.title": {
+    "text": "Modyfikatory",
+    "from": "072da57f"
+  },
+  "entity.moons.title": {
+    "text": "Księżyce",
+    "from": "31bce7e1"
+  },
+  "entity.system_field.reading_targets": {
+    "text": "Sprawdzanie, dokąd można przenieść tę planetę…",
+    "from": "1b07b485"
+  },
+  "entity.system_field.targets_failed": {
+    "text": "Nie można odczytać, dokąd można przenieść tę planetę",
+    "from": "6f2cc932"
+  },
+  "entity.system_field.no_owner": {
+    "text": "bez właściciela",
+    "from": "d1c28926"
+  },
+  "entity.system_field.find_hint": {
+    "text": "Wpisz, aby znaleźć układ, do którego przenieść planetę",
+    "from": "2c53a4ff"
+  },
+  "entity.system_field.more": {
+    "text": "Wpisz, aby znaleźć więcej…",
+    "from": "3acdcbfb"
+  },
+  "entity.system_field.empty": {
+    "text": "Żaden układ nie pasuje",
+    "from": "4f2da26e"
+  },
+  "entity.modifier_picker.has_it": {
+    "text": "Ma go",
+    "from": "4d885515"
+  },
+  "entity.modifier_picker.planet_has_it": {
+    "text": "Ta planeta już go ma",
+    "from": "7f1afa36"
+  },
+  "entity.modifier_picker.all_have_it": {
+    "text": "Wszystkie go mają",
+    "from": "fd9aea29"
+  },
+  "entity.modifier_picker.all_selected_have_it": {
+    "text": "Każda zaznaczona planeta już go ma",
+    "from": "c3678091"
+  },
+  "entity.modifier_picker.add_to_count": {
+    "text": "Dodaj do pozostałych ({count})",
+    "from": "01d2b1d2"
+  },
+  "entity.modifier_picker.add_to_lacking": {
+    "text": "Dodaj: {name} (planety bez niego)",
+    "from": "8cb82dbb"
+  },
+  "entity.modifier_picker.system_has_it": {
+    "text": "{system} już go ma",
+    "from": "a70ddf7e"
+  },
+  "entity.modifier_picker.name": {
+    "text": "Dodaj modyfikatory",
+    "from": "9a939257"
+  },
+  "entity.modifier_picker.search_name": {
+    "text": "Szukaj modyfikatorów",
+    "from": "9bc57fc4"
+  },
+  "entity.modifier_picker.placeholder": {
+    "text": "Szukaj nazwy lub efektu",
+    "from": "5f631ffe"
+  },
+  "entity.modifier_picker.chips_name": {
+    "text": "Kategorie modyfikatorów",
+    "from": "51b20550"
+  },
+  "entity.modifier_picker.reading": {
+    "text": "Wczytywanie modyfikatorów…",
+    "from": "8733f99a"
+  },
+  "entity.modifier_picker.none_match": {
+    "text": "Żaden modyfikator nie pasuje",
+    "from": "99d89116"
+  },
+  "entity.modifier_picker.opener_label": {
+    "text": "+ Dodaj modyfikator…",
+    "from": "e0a8e0d7"
+  },
+  "entity.modifier_picker.opener_title": {
+    "text": "Dodaje modyfikator na stałe lub na kilka dni. Cecha planety jest dodawana jako cecha.",
+    "from": "b2a1c03e"
+  },
+  "entity.modifier_picker.opener_needs_game_data": {
+    "text": "Dodanie modyfikatora wymaga danych gry",
+    "from": "10fb0f2a"
+  },
+  "entity.modifier_picker.system_name": {
+    "text": "Dodaj modyfikatory układu",
+    "from": "b9ff82fe"
+  },
+  "entity.modifier_picker.system_opener_title": {
+    "text": "Dodaje modyfikator układu na stałe",
+    "from": "a301f54b"
+  },
+  "entity.modifier_duration.label": {
+    "text": "Czas trwania",
+    "from": "d736fa3a"
+  },
+  "entity.modifier_duration.permanent": {
+    "text": "Stały",
+    "from": "455a9549"
+  },
+  "entity.modifier_duration.for_days": {
+    "text": {
+      "one": "Na {days} dzień",
+      "few": "Na {days} dni",
+      "many": "Na {days} dni",
+      "other": "Na {days} dnia"
+    },
+    "from": "df8ebcb6"
+  },
+  "entity.modifier_duration.days_field": {
+    "text": "Dni",
+    "from": "e08c0aa8"
+  },
+  "entity.megastructure.title": {
+    "text": "Superkonstrukcja",
+    "from": "576a40aa"
+  },
+  "entity.megastructure.type_hint": {
+    "text": "Zmienia ją na inny etap jej łańcucha budowy",
+    "from": "52d59e50"
+  },
+  "entity.megastructure.not_in_system": {
+    "text": "Tej superkonstrukcji nie ma w układzie.",
+    "from": "de329fc1"
+  },
+  "entity.megastructure.in_system": {
+    "text": "Superkonstrukcja: {system}",
+    "from": "9e49d0be"
+  },
+  "entity.wormhole.not_in_system": {
+    "text": "Tego tunelu czasoprzestrzennego nie ma w układzie.",
+    "from": "5110b88e"
+  },
+  "entity.wormhole.reading": {
+    "text": "Wczytywanie układu…",
+    "from": "9cbfc4c9"
+  },
+  "entity.wormhole.leads_to": {
+    "text": "Prowadzi do",
+    "from": "a2d6cff7"
+  },
+  "entity.wormhole.open_other_end": {
+    "text": "Otwórz układ na drugim końcu",
+    "from": "f2e70e19"
+  },
+  "entity.spawn.planet_features": {
+    "text": "Cechy planety",
+    "from": "abe652e0"
+  },
+  "entity.spawn.copies": {
+    "text": "Kopie",
+    "from": "c95a7105"
+  },
+  "entity.spawn.shared_script": {
+    "text": "Wspólny skrypt",
+    "from": "14eab4fe"
+  },
+  "entity.spawn.flags": {
+    "text": "Flagi skryptowe",
+    "from": "f38d9950"
+  },
+  "entity.spawn.initializer": {
+    "text": "Inicjalizator",
+    "from": "03592c29"
+  },
+  "entity.country.map_colors_need_4_5": {
+    "text": "Kolory na mapie wymagają zapisu ze Stellaris 4.5",
+    "from": "bac1b079"
+  },
+  "entity.country.independent_map_colour": {
+    "text": "Osobne kolory na mapie",
+    "from": "d1c839b4"
+  },
+  "entity.country.flag_unreadable": {
+    "text": "Zapis nie zawiera pełnej flagi tego imperium",
+    "from": "99fbdae6"
+  },
+  "entity.country.none": {
+    "text": "brak",
+    "from": "140bedbf"
+  },
+  "entity.country.backgrounds": {
+    "text": "Tła",
+    "from": "16a0b5fa"
+  },
+  "entity.country.flag": {
+    "text": "Flaga",
+    "from": "55212797"
+  },
+  "entity.country.emblem": {
+    "text": "Emblemat",
+    "from": "c80a99ef"
+  },
+  "entity.country.emblem_hint": {
+    "text": "Emblemat pośrodku flagi",
+    "from": "dc6409a0"
+  },
+  "entity.country.background": {
+    "text": "Tło",
+    "from": "ea2b8a87"
+  },
+  "entity.country.background_hint": {
+    "text": "Wzór za emblematem",
+    "from": "0df129e3"
+  },
+  "entity.country.primary": {
+    "text": "Podstawowy",
+    "from": "efe10c80"
+  },
+  "entity.country.primary_hint": {
+    "text": "Główny kolor flagi",
+    "from": "f3691a7c"
+  },
+  "entity.country.secondary": {
+    "text": "Drugorzędny",
+    "from": "62f2ccff"
+  },
+  "entity.country.secondary_hint": {
+    "text": "Drugi kolor flagi",
+    "from": "68a1e066"
+  },
+  "entity.country.flag_needs_mod": {
+    "text": "Zapis wymaga moda {mod}, aby pokazać tę flagę.",
+    "from": "38901899"
+  },
+  "entity.country.map_colours": {
+    "text": "Kolory na mapie",
+    "from": "0d95e36e"
+  },
+  "entity.country.independent_hint": {
+    "text": "Włączone: granica i wypełnienie używają kolorów poniżej. Wyłączone: pochodzą z koloru podstawowego i drugorzędnego flagi.",
+    "from": "0a0156bb"
+  },
+  "entity.country.border": {
+    "text": "Granica",
+    "from": "3b4bdff3"
+  },
+  "entity.country.border_hint": {
+    "text": "Kolor granicy imperium na mapie",
+    "from": "9c42a08c"
+  },
+  "entity.country.fill": {
+    "text": "Wypełnienie",
+    "from": "033955d4"
+  },
+  "entity.country.fill_hint": {
+    "text": "Kolor, którym na mapie wypełnione jest terytorium imperium",
+    "from": "99b93be0"
+  },
+  "entity.country.flag_primary": {
+    "text": "kolor podstawowy flagi",
+    "from": "27a5c689"
+  },
+  "entity.country.flag_secondary": {
+    "text": "kolor drugorzędny flagi",
+    "from": "f8123935"
+  },
+  "entity.country.map_uses_flag": {
+    "text": "Mapa używa koloru podstawowego i drugorzędnego flagi.",
+    "from": "6a20c610"
+  },
+  "entity.country.empire": {
+    "text": "Imperium",
+    "from": "bb577d43"
+  },
+  "entity.country.empire_name": {
+    "text": "Nazwa imperium",
+    "from": "2ca3583b"
+  },
+  "entity.country.empire_name_hint": {
+    "text": "Nazwa imperium. Zmiana nazwy imperium gracza zmienia też nazwę zapisu na ekranie wczytywania.",
+    "from": "3114539c"
+  },
+  "entity.country.age": {
+    "text": "Epoka",
+    "from": "39b7370f"
+  },
+  "entity.country.government": {
+    "text": "Rząd",
+    "from": "c71e90d2"
+  },
+  "entity.country.government_locked": {
+    "text": "Ten edytor nie potrafi jeszcze zmienić rządu imperium.",
+    "from": "9d62b450"
+  },
+  "entity.country.on_data_tab": {
+    "text": "na karcie „Dane”",
+    "from": "ed665751"
+  },
+  "entity.country.capital": {
+    "text": "Stolica",
+    "from": "1a1cf792"
+  },
+  "entity.country.select_capital": {
+    "text": "Zaznacz układ stołeczny",
+    "from": "c3237f3a"
+  },
+  "entity.country.systems": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "entity.precursor.take_back": {
+    "text": "Odbierz temu imperium: {name}",
+    "from": "69b4d658"
+  },
+  "entity.precursor.remove": {
+    "text": "Usuń",
+    "from": "c3812fc4"
+  },
+  "entity.precursor.locked": {
+    "text": "zablokowani",
+    "from": "14493f5f"
+  },
+  "entity.precursor.choose": {
+    "text": "Wybierz prekursorów",
+    "from": "6e272e5a"
+  },
+  "entity.precursor.title": {
+    "text": "Prekursorzy",
+    "from": "e03f9e7b"
+  },
+  "entity.precursor.add": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "entity.precursor.add_label": {
+    "text": "Dodaj prekursorów",
+    "from": "00463b94"
+  },
+  "entity.precursor.add_hint": {
+    "text": "Nadaje temu imperium kolejnych prekursorów i ich ciąg wydarzeń",
+    "from": "54f1dc5a"
+  },
+  "entity.precursor.needs_game_data": {
+    "text": "Wczytaj dane gry, aby nadać temu imperium prekursorów",
+    "from": "7899bc5f"
+  },
+  "entity.precursor.all_given": {
+    "text": "To imperium ma już wszystkich prekursorów, którzy mają tu region",
+    "from": "fdefad61"
+  },
+  "entity.precursor.give": {
+    "text": "Nadaj: {name}",
+    "from": "6d8b6ccf"
+  },
+  "entity.precursor.planet_hint": {
+    "text": "Planeta, od której zaczyna się historia prekursorów",
+    "from": "3143bdac"
+  },
+  "entity.precursor.planets_failed": {
+    "text": "{reason}: {message}",
+    "from": "0f632d90"
+  },
+  "entity.precursor.no_planet": {
+    "text": "Żadna planeta w tych układach nie może ich przyjąć",
+    "from": "cd71b87a"
+  },
+  "entity.precursor.try_again": {
+    "text": "Spróbuj ponownie",
+    "from": "d8b8392e"
+  }
+}

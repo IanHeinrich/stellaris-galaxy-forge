@@ -1,0 +1,246 @@
+{
+  "map.bypasses.gateway": {
+    "text": "게이트웨이",
+    "from": "41ed5292"
+  },
+  "map.bypasses.gateway_ruined": {
+    "text": "폐허가 된 게이트웨이",
+    "from": "57ddccfc"
+  },
+  "map.bypasses.l_gate": {
+    "text": "L-게이트",
+    "from": "174a4864"
+  },
+  "map.bypasses.wormhole_alone_note": {
+    "text": "반대쪽 입구는 표시되지 않음",
+    "from": "a479185d"
+  },
+  "map.details.anomaly": {
+    "text": "이상 현상",
+    "from": "79622828"
+  },
+  "map.details.fleet_heading": {
+    "text": "{name} · {fleets}",
+    "from": "9755f505"
+  },
+  "map.details.free_habitable_planets": {
+    "text": "비어 있는 거주 가능 행성",
+    "from": "e2fea968"
+  },
+  "map.details.resource_gain": {
+    "text": "+{amount} {resource}",
+    "from": "82bae05b"
+  },
+  "map.details.unowned": {
+    "text": "소유자 없음",
+    "from": "523e48cd"
+  },
+  "map.drag.belt": {
+    "text": "소행성대 · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.drag.beside": {
+    "text": "r {radius} · {name} 기준 {angle}",
+    "from": "62672e64"
+  },
+  "map.drag.free_readout": {
+    "text": "r {radius} · {angle}",
+    "from": "c8c711b5"
+  },
+  "map.drag.inner_radius": {
+    "text": "안쪽 반경 {radius}",
+    "from": "bf237d0c"
+  },
+  "map.drag.lead_orbits": {
+    "text": "{name} 공전 · {readout}",
+    "from": "1384f2db"
+  },
+  "map.drag.lead_planet": {
+    "text": "행성 · {readout}",
+    "from": "803ae19e"
+  },
+  "map.drag.locked_hint": {
+    "text": "{locked} · {hint}",
+    "from": "ab34b7df"
+  },
+  "map.drag.locked_lead": {
+    "text": "{locked} · {readout}",
+    "from": "f1392c1a"
+  },
+  "map.drag.moon_of": {
+    "text": "{name}의 위성 · 궤도 {radius} · {angle}",
+    "from": "1524b325"
+  },
+  "map.drag.orbit": {
+    "text": "궤도 {orbit} · {angle}",
+    "from": "7b0f6ee0"
+  },
+  "map.drag.orbit_note": {
+    "text": "궤도 {orbit} · {angle} · {note}",
+    "from": "33e6a4ff"
+  },
+  "map.drag.overlaps": {
+    "text": "겹침: {name}",
+    "from": "5126e5ff"
+  },
+  "map.drag.refused.aboutPlanet": {
+    "text": "{name}: 행성을 공전하는 천체",
+    "from": "d8b727ef"
+  },
+  "map.drag.refused.asteroidHost": {
+    "text": "{name}: 소행성",
+    "from": "c264f7a3"
+  },
+  "map.drag.refused.hasMoons": {
+    "text": "{name}: 위성이 있는 행성",
+    "from": "98ae4820"
+  },
+  "map.drag.refused.moonHost": {
+    "text": "{name}: 위성",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.noOrbit": {
+    "text": "{name}: 위성",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.orbitsCentre": {
+    "text": "{name}: 공전 중심이 되는 항성",
+    "from": "8fd0ccaa"
+  },
+  "map.drag.refused.ringworld": {
+    "text": "{name}: 링 월드 구획",
+    "from": "39d0e226"
+  },
+  "map.drag.refused.star": {
+    "text": "{name}: 중심에 있는 항성",
+    "from": "8d675a1c"
+  },
+  "map.drag.refused.starMoon": {
+    "text": "{name}: 항성",
+    "from": "4ab69adc"
+  },
+  "map.drag.shared": {
+    "text": "궤도 {radius} · 공유: {name}",
+    "from": "784a8e52"
+  },
+  "map.drag.structure_to_body": {
+    "text": "{name} · 대상: {body}",
+    "from": "b2ac88d2"
+  },
+  "map.fe_zone.automatic": {
+    "text": "자동",
+    "from": "53e0ff34"
+  },
+  "map.fe_zone.centre_with_kind": {
+    "text": "{title}\n{kind}",
+    "from": "061ba2c1"
+  },
+  "map.fe_zone.note": {
+    "text": "모드가 이곳에 제국의 성계를 만듭니다",
+    "from": "fe0ef1a3"
+  },
+  "map.fe_zone.tip_line": {
+    "text": "{kind} · {system} · {note}",
+    "from": "649557de"
+  },
+  "map.fe_zone.tip_line_automatic": {
+    "text": "{kind} · {system} · {note} · {automatic}",
+    "from": "3e4c0c2e"
+  },
+  "map.fe_zone.title": {
+    "text": "몰락한 제국 영역",
+    "from": "0b46d530"
+  },
+  "map.fe_zone_drag.title": {
+    "text": "{direction} · {distance}",
+    "from": "14873b27"
+  },
+  "map.guides.hide_outcome": {
+    "text": "{outcome} · 숨기기",
+    "from": "d4a716d2"
+  },
+  "map.guides.hide_tooltip": {
+    "text": "결과 다시 숨기기",
+    "from": "19474d1b"
+  },
+  "map.guides.l_cluster": {
+    "text": "L-성단",
+    "from": "6282d43b"
+  },
+  "map.guides.map_border": {
+    "text": "지도 경계",
+    "from": "fdccf487"
+  },
+  "map.guides.reveal_outcome": {
+    "text": "결과 보기",
+    "from": "2980fa43"
+  },
+  "map.guides.reveal_tooltip": {
+    "text": "첫날에 정해진 L-성단의 결과 보기",
+    "from": "cedc1bdf"
+  },
+  "map.issues.severity.error": {
+    "text": "오류",
+    "from": "54a0e8c1"
+  },
+  "map.issues.severity.info": {
+    "text": "정보",
+    "from": "170322a3"
+  },
+  "map.issues.severity.warning": {
+    "text": "경고",
+    "from": "e981ddae"
+  },
+  "map.nebula_drag.readout": {
+    "text": "{systems} (+{joining} −{leaving})",
+    "from": "2945d43e"
+  },
+  "map.precursors.label": {
+    "text": "선구자",
+    "from": "e03f9e7b"
+  },
+  "map.precursors.none": {
+    "text": "선구자 없음",
+    "from": "d6bb3831"
+  },
+  "map.spawns.script_line": {
+    "text": "시작 지점 · Paint a Galaxy {script}",
+    "from": "56b05ccd"
+  },
+  "map.spawns.title": {
+    "text": "시작 지점",
+    "from": "5320b8c6"
+  },
+  "map.spawns.weight_line": {
+    "text": "시작 지점 · 가중치 {weight}",
+    "from": "3ce6b264"
+  },
+  "map.system.handle_belt": {
+    "text": "소행성대 · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.system.handle_inner": {
+    "text": "안쪽 반경 · r {radius}",
+    "from": "9637c7d3"
+  },
+  "map.system.lane_hint": {
+    "text": "{lane} · 길이 {length}",
+    "from": "33b42cc1"
+  },
+  "map.system.lane_length": {
+    "text": "항로 길이",
+    "from": "2eb3e340"
+  },
+  "map.system.level": {
+    "text": "레벨",
+    "from": "1709305c"
+  },
+  "map.system.structure_base_output": {
+    "text": "기본 산출량, 제국 보정 전",
+    "from": "aa2cf4aa"
+  },
+  "map.waylines.network_line": {
+    "text": "중계 항로망 {network} · {stations}",
+    "from": "4bdc6a20"
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "设定",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "让笔刷下的每个恒星系高度相同。",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "点击或拖动，将笔刷下的每个恒星系设为此高度。",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "抬升",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "抬升笔刷下的恒星系，中心处最多。",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "点击或拖动以抬升恒星系，中心处最多。按住Alt则降低。",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "涟漪",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "以点击处为中心，一圈圈抬高和降低恒星系。",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "点击放下一圈涟漪，或按住鼠标键，到想要的位置再松开。圆环会先在地图上预览。按住Alt可互换波峰和波谷。",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "平滑",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "抹平相邻恒星系之间的起伏。",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "拖动以抹平相邻恒星系之间的起伏。",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "拖动以均匀间距。按住不动可持续分散。按住Alt则将恒星系向中心聚拢。",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "点击或拖动，为恒星系添加标记。按住Alt则移除。",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "涟漪",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "做出间隔紧密的高圆环。",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "波浪",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "做出向远处延伸的低波浪。",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "圆丘",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "抬起一座宽阔的圆形山丘。",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "凹坑",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "沉下一个宽阔的圆形洼地。",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "大小",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "设置笔刷的宽度。",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "密度",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "设置涂绘出的恒星系之间的疏密。",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "航道",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "只在新恒星系之间连接航道，或同时连接到周围的恒星系。",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "航道密度",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "设置添加多少航道，从没有环路的少数几条，到连接每个相邻恒星系。",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "像游戏一样生成航道",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "像游戏那样，将恒星系连成小簇，簇间只用单条航道相连，而不是均匀的网状。",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "目标",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "擦除整个恒星系及其航道，或只擦除航道。",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "同时擦除特殊恒星系",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "允许笔刷擦除带有初始化器、出生点或其他特殊用途的恒星系。",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "高度",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "设置笔刷赋予恒星系的高度，0为星系平面。",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "强度",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "设置每次涂抹抬升恒星系多少。",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "强度",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "设置每次涂抹抹平高度的程度。",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "高度",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "设置波峰升起的高度。",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "波间距",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "设置相邻波峰之间的距离。",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "衰减",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "设置涟漪向笔刷边缘消退的快慢。",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "强度",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "设置每次涂抹将恒星系移动多远。",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "同时移动特殊恒星系和母星系",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "允许笔刷同时移动兴趣点和各帝国的母星系。",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "标记",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "选择笔刷添加的恒星系标记，可以是先驱者区域或其他标记。",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "other": "这么大的笔刷每个圆圈最多涂绘{n}个恒星系，因此间距至少为{least}。缩小笔刷可涂绘得更密。"
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "选择",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "涂绘恒星系",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "擦除恒星系",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "绘制形状",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "连接航道",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "切断航道",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "高度笔刷",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "分散恒星系",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "标记笔刷",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "用于Paint a Galaxy模组",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "自定义星系会触发生成器中破坏游戏的错误，此模组可修复它们。要游玩的地图请保持勾选。只有地图属于你自己的模组时才取消勾选。",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "没有该模组，此地图在游戏中会出问题：母星错误、没有掠夺者、没有失落帝国。只有在你清楚自己在做什么时才继续，例如你自己的模组已处理好这些。",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "没有Paint a Galaxy模组，自定义星系会触发破坏游戏的错误。除非地图属于你自己的模组，否则请将它保存到该模组中。",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "为Paint a Galaxy模组编写",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "普通",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "普通场景，不用于Paint a Galaxy",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "你的播放集中未启用Paint a Galaxy模组，因此在启用之前，此地图在游戏中会出问题。",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "此场景是为Paint a Galaxy模组编写的。你的播放集中未启用Paint a Galaxy模组，因此在启用之前，此地图在游戏中会出问题。",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "你正在为Paint a Galaxy模组打开此场景。你的播放集中未启用Paint a Galaxy模组，因此在启用之前，此地图在游戏中会出问题。",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "此场景不是为Paint a Galaxy模组编写的。勾选此框后，你就是为该模组编辑它。",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "不再提醒",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "不用于Paint a Galaxy的场景将照原样打开。可在“帮助”菜单中重新开启提醒。",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "对普通场景发出提醒",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "此场景是为Paint a Galaxy模组设置的",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "未安装Paint a Galaxy模组。请在Steam创意工坊订阅它，然后在播放集中启用。",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "请订阅{link}，然后在播放集中启用。",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "Steam创意工坊上的Paint a Galaxy模组 ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "已安装Paint a Galaxy模组，但未启用。请在启动器的播放集中将其打开。",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "已启用Paint a Galaxy模组 ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ 未安装Paint a Galaxy模组",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ 未启用Paint a Galaxy模组",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "任何帝国都可以在此出生。",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "留给一号玩家：单人游戏中是你，多人游戏中是主机。电脑帝国和其他玩家很少在此出生。要选择他们的出生位置，请使用预留出生位。",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "已加权，一号玩家几乎必定在此出生。",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "只有地球联合国，或带有“Reserved Spawn Sol”特质的帝国才会在此出生。请给它太阳系的初始化器。没有人扮演地球联合国时，Paint a Galaxy会将它放在这个太阳系，作为起源为失落行星的人类帝国（如人类联邦）的母国。",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "已加权，地球联合国必定在此出生，其他帝国都不能。",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "只有物种带有“Reserved Spawn: {trait}”特质的帝国才会在此出生。",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "已加权，带有“Reserved Spawn: {trait}”特质的帝国必定在此出生，其他帝国都不能。",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label}，已加权",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "启用",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "预留{name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "关",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "新恒星系之间",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "新恒星系和附近",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "仅航道",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "+{systems} · +{lanes}",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "−{systems}",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "other": "−{systems} · 保留{n}个特殊"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "−{lanes}",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "+0条航道 · 请提高航道密度",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "+{lanes}",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "−⚑ {systems}",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "+⚑ {systems}",
+    "from": "0a5b3432"
+  }
+}

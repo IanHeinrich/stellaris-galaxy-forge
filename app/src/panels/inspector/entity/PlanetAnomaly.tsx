@@ -14,6 +14,7 @@ import { PickedRow } from "./PickedRow";
 import { ANOMALY_PICKER } from "./AnomalyPicker";
 import { PlanetPicker } from "./PlanetPicker";
 import type { PlanetSectionProps } from "./planetSection";
+import { listed } from "../../../lib/text";
 
 /** Who has found `anomaly`: "found by …", "not found yet", or `null` where its source keeps no finders. */
 function useFinders(anomaly: HeldAnomaly): string | null {
@@ -28,7 +29,7 @@ function useFinders(anomaly: HeldAnomaly): string | null {
   });
   return finders.length === 0
     ? t("entity.anomaly.not_found")
-    : t("entity.anomaly.found_by", { names: finders.join(", ") });
+    : t("entity.anomaly.found_by", { names: listed(finders, "comma") });
 }
 
 /** The anomaly waiting on the planet, by the name the game gives its category, and who found it. */

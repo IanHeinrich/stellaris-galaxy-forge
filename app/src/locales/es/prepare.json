@@ -1,0 +1,654 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "El juego",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "Nadie",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "Dejar como está",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "Sistema inicial al azar",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "Sistemas normales",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "Que lo genere el juego",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "Quitar",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "Nombres al azar",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "Tierra pre-UL",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "Inicio del Gobierno de la ONU",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "Nuevas posiciones al azar",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "Nuevas zonas al azar",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "Conservar todo",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "Conservar la galaxia",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "Conservar la disposición",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "Personalizado",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "Todo se queda como está en este mapa, incluidos los sistemas natales de las antiguas capitales. Los nuevos imperios empiezan en ellos.",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "La galaxia se queda como está, pero cada imperio recibe un sistema inicial al azar en la posición de una antigua capital. Sol y los antiguos sistemas de origen pasan a ser sistemas normales.",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "Solo se conservan las posiciones de las estrellas, las hipervías y las nébulas. Galaxy Forge sortea nuevas posiciones iniciales y, en un mapa de Paint a Galaxy, nuevas zonas de imperio caído. El juego genera al azar todo lo demás, como si fuera una nueva galaxia aleatoria.",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "Preparar para una nueva partida",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "Elige qué toma la nueva partida de este mapa. Pasa el cursor sobre una fila para ver qué hace cada opción.",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "Carga los datos del juego para clasificar en filas los sistemas de este escenario.",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "Preparar para una nueva partida…",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "Aplicar",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "Ahora no",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "Cerrar",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "Se deshace en un solo paso.",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "No hay nada que cambiar.",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "Contando los cambios…",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "Fila por fila",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "Regenerar",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "Sortea de nuevo las posiciones iniciales y las zonas.",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "Mantener leviatanes, merodeadores y Portales-L lejos de las posiciones iniciales",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "Un mapa personalizado no tiene imperios caídos sin Paint a Galaxy, que los genera a partir de zonas.",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "Un mapa personalizado no tiene imperios caídos sin Paint a Galaxy.",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "actual",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "Activado",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "Desactivado",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "one": "Convierte en sistema normal {n} sistema situado a 2 saltos o menos de una posición inicial. En una galaxia aleatoria el juego mantiene estas amenazas fuera de ese espacio; en un mapa personalizado no lo hace, así que lo hace Galaxy Forge.",
+      "many": "Convierte en sistemas normales {n} de sistemas situados a 2 saltos o menos de una posición inicial. En una galaxia aleatoria el juego mantiene estas amenazas fuera de ese espacio; en un mapa personalizado no lo hace, así que lo hace Galaxy Forge.",
+      "other": "Convierte en sistemas normales {n} sistemas situados a 2 saltos o menos de una posición inicial. En una galaxia aleatoria el juego mantiene estas amenazas fuera de ese espacio; en un mapa personalizado no lo hace, así que lo hace Galaxy Forge."
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "Convierte en sistemas normales los sistemas situados a 2 saltos o menos de una posición inicial. En una galaxia aleatoria el juego mantiene estas amenazas fuera de ese espacio; en un mapa personalizado no lo hace, así que lo hace Galaxy Forge.",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "Un leviatán, un clan merodeador o el Portal-L pueden aparecer justo al lado de una posición inicial. En un mapa personalizado el juego no tiene ninguna regla en contra.",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "Al quitar estos pares se aísla del resto del mapa: {systems}.",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "one": "Al quitar estos pares se aísla del resto del mapa: {systems}, incluida una posición inicial.",
+      "many": "Al quitar estos pares se aísla del resto del mapa: {systems}, incluidas {n} de posiciones iniciales.",
+      "other": "Al quitar estos pares se aísla del resto del mapa: {systems}, incluidas {n} posiciones iniciales."
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "Cambia {systems}.",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "one": "Personalizado: {preset} con {n} fila cambiada.",
+      "many": "Personalizado: {preset} con {n} de filas cambiadas.",
+      "other": "Personalizado: {preset} con {n} filas cambiadas."
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · cambia {systems}",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "one": "{preset} · {n} sistema cambiado",
+      "many": "{preset} · {n} de sistemas cambiados",
+      "other": "{preset} · {n} sistemas cambiados"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · sin cambios",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "Nueva posición inicial",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "Nueva zona de imperio caído",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "El mapa muestra la galaxia tal como la dejan estas opciones.",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "one": "{n} posición",
+      "many": "{n} de posiciones",
+      "other": "{n} posiciones"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "one": "{n} clan",
+      "many": "{n} de clanes",
+      "other": "{n} clanes"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "Posiciones iniciales",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "Dónde empiezan los imperios.",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "one": "Los imperios empiezan en esta posición.",
+      "many": "Los imperios empiezan en estas {n} de posiciones.",
+      "other": "Los imperios empiezan en estas {n} posiciones."
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "Los imperios empiezan en estas posiciones.",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "one": "{n} nueva posición inicial, repartida como el juego reparte los imperios en una galaxia aleatoria. Regenerar las sortea de nuevo.",
+      "many": "{n} de nuevas posiciones iniciales, repartidas como el juego reparte los imperios en una galaxia aleatoria. Regenerar las sortea de nuevo.",
+      "other": "{n} nuevas posiciones iniciales, repartidas como el juego reparte los imperios en una galaxia aleatoria. Regenerar las sortea de nuevo."
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "Nuevas posiciones iniciales, repartidas como el juego reparte los imperios en una galaxia aleatoria. Regenerar las sortea de nuevo.",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "No hay posiciones iniciales fijas. El juego coloca cada imperio en un sistema existente al azar, sin separación: los inicios pueden quedar uno junto a otro o en un agujero negro, y puede que algunos imperios de IA no aparezcan.",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "Sistemas iniciales",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "Los sistemas natales de las antiguas capitales: un inicio de imperio al azar, o uno escrito para un imperio concreto, como Deneb.",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "Los sistemas natales que tenían las antiguas capitales, como Deneb.",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "Los imperios empiezan en estos sistemas tal como están ahora. Un imperio cuyo origen o diseño de imperio trae su propio sistema natal construye ese en su lugar.",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "Cada posición inicial recibe uno de los sistemas normales del juego. Un imperio cuyo origen o diseño de imperio trae su propio sistema natal construye ese en su lugar.",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "Cada posición inicial recibe uno de los sistemas iniciales al azar del juego. Un imperio cuyo origen o diseño de imperio trae su propio sistema natal construye ese en su lugar.",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "Sol",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "El sistema Sol, con la Tierra.",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "Sistema normal",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "Sol se queda, con la Tierra. El imperio que empiece ahí lo recibe. Un imperio con inicio en Sol que aparezca en otro lugar construye un segundo Sol.",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "Sol pasa a ser un sistema normal. Los imperios con inicio en Sol construyen el suyo donde aparecen.",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "Sol se queda, con una humanidad pre-UL en la Tierra. Ningún imperio empieza ahí y el juego no añade ningún otro Sol.",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "Solo el Gobierno de la ONU puede empezar en Sol.",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "Sol se regenera como cualquier otro sistema. No hay Sol a menos que un imperio traiga el suyo.",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "Mundos habitables garantizados",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "Los mundos habitables garantizados junto a cada antigua capital.",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "one": "Este mundo se queda junto a las antiguas capitales, con la clase de planeta que tiene ahora.",
+      "many": "Estos {n} de mundos se quedan junto a las antiguas capitales, con la clase de planeta que tienen ahora.",
+      "other": "Estos {n} mundos se quedan junto a las antiguas capitales, con la clase de planeta que tienen ahora."
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "Estos mundos se quedan junto a las antiguas capitales, con la clase de planeta que tienen ahora.",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "Pasan a ser sistemas normales. Las posiciones iniciales no reciben mundos habitables garantizados; el juego no los añade en un mapa personalizado.",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "Se regeneran. Las posiciones iniciales no reciben mundos habitables garantizados; el juego no los añade en un mapa personalizado.",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "one": "Este mundo se queda junto a las antiguas capitales y toma la clase de planeta del nuevo imperio.",
+      "many": "Estos {n} de mundos se quedan junto a las antiguas capitales y toman la clase de planeta del nuevo imperio.",
+      "other": "Estos {n} mundos se quedan junto a las antiguas capitales y toman la clase de planeta del nuevo imperio."
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "Estos mundos se quedan junto a las antiguas capitales y toman la clase de planeta del nuevo imperio.",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "Pasan a ser sistemas normales. Paint a Galaxy añade mundos habitables garantizados, según el ajuste Mundos habitables garantizados de la partida.",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "Se regeneran. Paint a Galaxy añade mundos habitables garantizados, según el ajuste Mundos habitables garantizados de la partida.",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "Sistemas de origen y de evento",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "Sistemas que traía consigo un origen o un evento, como el sistema de procedencia de una Colonia perdida.",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "one": "Este sistema se queda como está. Los orígenes de los nuevos imperios traen sus propios sistemas de todos modos.",
+      "many": "Estos {n} de sistemas se quedan como están. Los orígenes de los nuevos imperios traen sus propios sistemas de todos modos.",
+      "other": "Estos {n} sistemas se quedan como están. Los orígenes de los nuevos imperios traen sus propios sistemas de todos modos."
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "Estos sistemas se quedan como están. Los orígenes de los nuevos imperios traen sus propios sistemas de todos modos.",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "Pasan a ser sistemas normales. Los imperios de Colonia perdida y de Grilletes rotos no tienen sistema de procedencia, porque el juego solo lo genera al azar. Los sistemas de evento, como el Sistema sellado, siguen apareciendo.",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "Se regeneran. Si el juego genera un sistema de procedencia de Colonia perdida, el Exilio Mancomunado aparece como un imperio adicional.",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "Imperios caídos",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "Los sistemas que dejó un imperio caído.",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Dónde genera Paint a Galaxy los imperios caídos.",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "one": "Los imperios caídos aparecen en esta zona; cuántos lo hacen depende del ajuste Imperios caídos de la partida.",
+      "many": "Los imperios caídos aparecen en estas {n} de zonas; cuántos lo hacen depende del ajuste Imperios caídos de la partida.",
+      "other": "Los imperios caídos aparecen en estas {n} zonas; cuántos lo hacen depende del ajuste Imperios caídos de la partida."
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "Los imperios caídos aparecen en estas zonas; cuántos lo hacen depende del ajuste Imperios caídos de la partida.",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "Hasta seis zonas nuevas, dentro de la galaxia y con un máximo de dos en el borde. El ajuste Imperios caídos de la partida determina cuántas se convierten en imperios caídos; el resto se llenan de sistemas normales. Regenerar las sortea de nuevo.",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "No hay imperios caídos. El juego no añade ninguno en un mapa personalizado.",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "Merodeadores",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "Hogares de clanes merodeadores.",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "one": "Este clan aparece donde está ahora, diga lo que diga el ajuste Imperios merodeadores de la partida.",
+      "many": "Estos {n} de clanes aparecen donde están ahora, diga lo que diga el ajuste Imperios merodeadores de la partida.",
+      "other": "Estos {n} clanes aparecen donde están ahora, diga lo que diga el ajuste Imperios merodeadores de la partida."
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "Estos clanes aparecen donde están ahora, diga lo que diga el ajuste Imperios merodeadores de la partida.",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "Pasan a ser sistemas normales. El ajuste Imperios merodeadores de la partida solo coloca clanes en sistemas regenerados, así que si no se regenera ninguno no hay merodeadores.",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "Se regeneran. Los merodeadores aparecen donde el juego los coloque; cuántos aparecen depende del ajuste Imperios merodeadores de la partida.",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "Leviatanes y guardianes",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "Guaridas de leviatanes y sistemas de guardianes.",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "one": "Este sistema aparece donde está ahora.",
+      "many": "Estos {n} de sistemas aparecen donde están ahora.",
+      "other": "Estos {n} sistemas aparecen donde están ahora."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "Estos sistemas aparecen donde están ahora.",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "Pasan a ser sistemas normales. Aun así, los leviatanes pueden aparecer en otro lugar: el juego los genera al azar y ningún ajuste de la galaxia los controla.",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "Se regeneran. Los leviatanes aparecen donde el juego los coloque, como en una galaxia aleatoria.",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "Enclaves",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "Estaciones de enclave: comerciantes, cuidadores, artesanos, caminantes del Velo, chatarreros.",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "one": "Este enclave aparece donde está ahora.",
+      "many": "Estos {n} de enclaves aparecen donde están ahora.",
+      "other": "Estos {n} enclaves aparecen donde están ahora."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "Estos enclaves aparecen donde están ahora.",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "Pasan a ser sistemas normales. Aun así, los enclaves pueden aparecer en otro lugar: el juego los genera al azar y ningún ajuste de la galaxia los controla.",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "Se regeneran. Los enclaves aparecen donde el juego los coloque, como en una galaxia aleatoria.",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "Civilizaciones pre-UL",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "Sistemas con una civilización pre-UL.",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "one": "Este sistema recibe una civilización pre-UL, generada de nuevo, diga lo que diga el ajuste Civilizaciones pre-UL de la partida.",
+      "many": "Cada uno de estos {n} de sistemas recibe una civilización pre-UL, generada de nuevo, diga lo que diga el ajuste Civilizaciones pre-UL de la partida.",
+      "other": "Cada uno de estos {n} sistemas recibe una civilización pre-UL, generada de nuevo, diga lo que diga el ajuste Civilizaciones pre-UL de la partida."
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "Cada uno de estos sistemas recibe una civilización pre-UL, generada de nuevo, diga lo que diga el ajuste Civilizaciones pre-UL de la partida.",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "Pasan a ser sistemas normales, sin civilización pre-UL.",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "Se regeneran. Las civilizaciones pre-UL aparecen según el ajuste Civilizaciones pre-UL de la partida.",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "Sistemas únicos",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "Sistemas únicos en su tipo: el Portal-L, los caravaneros, los sistemas natales de precursores.",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "one": "Este sistema se queda donde está, aunque esté desactivado en los ajustes de galaxia de la partida.",
+      "many": "Estos {n} de sistemas se quedan donde están, aunque estén desactivados en los ajustes de galaxia de la partida.",
+      "other": "Estos {n} sistemas se quedan donde están, aunque estén desactivados en los ajustes de galaxia de la partida."
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "Estos sistemas se quedan donde están, aunque estén desactivados en los ajustes de galaxia de la partida.",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "Pasan a ser sistemas normales. El juego genera sus propios sistemas únicos en otros lugares, según los ajustes de galaxia de la partida.",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "Se regeneran. Los sistemas únicos aparecen donde el juego los coloque, según los ajustes de galaxia de la partida.",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "Sistemas normales",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "Todas las demás estrellas, con los planetas que tienen ahora.",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "one": "Este sistema conserva los planetas que tiene ahora.",
+      "many": "Estos {n} de sistemas conservan los planetas que tienen ahora.",
+      "other": "Estos {n} sistemas conservan los planetas que tienen ahora."
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "Estos sistemas conservan los planetas que tienen ahora.",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "one": "El juego genera planetas nuevos en él. Las posiciones y las hipervías se conservan.",
+      "many": "El juego genera planetas nuevos en los {n} de sistemas. Las posiciones y las hipervías se conservan.",
+      "other": "El juego genera planetas nuevos en los {n} sistemas. Las posiciones y las hipervías se conservan."
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "El juego genera planetas nuevos en todos ellos. Las posiciones y las hipervías se conservan.",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "Pares de agujeros de gusano",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "Los agujeros de gusano que vincula este mapa.",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "one": "Este agujero de gusano se queda. El juego añade además los suyos, cinco pares al azar por cada nivel del ajuste Pares de agujeros de gusano de la partida.",
+      "many": "Estos {n} de agujeros de gusano se quedan. El juego añade además los suyos, cinco pares al azar por cada nivel del ajuste Pares de agujeros de gusano de la partida.",
+      "other": "Estos {n} agujeros de gusano se quedan. El juego añade además los suyos, cinco pares al azar por cada nivel del ajuste Pares de agujeros de gusano de la partida."
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "Estos agujeros de gusano se quedan. El juego añade además los suyos, cinco pares al azar por cada nivel del ajuste Pares de agujeros de gusano de la partida.",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "Estos agujeros de gusano se eliminan. El juego añade los suyos, cinco pares al azar por cada nivel del ajuste Pares de agujeros de gusano de la partida.",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "Nombres de sistemas",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "Los nombres que la partida dio a sus sistemas.",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "Los sistemas conservan sus nombres.",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "El juego da nombre a cada sistema, como en una galaxia aleatoria.",
+    "from": "0aeb83f6"
+  }
+}

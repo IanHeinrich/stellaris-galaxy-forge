@@ -1,0 +1,768 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "윤곽",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "도형의 가장자리에만 성계를 놓습니다.",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "흩뿌리기",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "도형 안을 성계로 무작위로 채웁니다.",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "정사각 격자",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "도형 안을 행과 열로 성계를 놓아 채웁니다.",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "육각 격자",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "도형 안을 벌집 모양으로 성계를 놓아 채웁니다.",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "도형",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "채우기",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "크기와 형태",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "항로",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "크기",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "도형을 크게 하거나 작게 합니다.",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "작게",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "도형의 너비를 은하의 10분의 1로 합니다.",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "은하 전체",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "도형의 너비를 은하만큼 크게 합니다.",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "개수",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "윤곽을 따라 놓을 성계 수를 정합니다.",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "선택됨",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "배열이 도형으로 옮기는 성계입니다.",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "성계 밀도",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "성계가 서로 얼마나 가까이 놓일지 정합니다.",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "간격",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "이웃한 성계 사이의 거리를 게임 단위로 정합니다.",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "가장자리에 성계 배치",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "도형의 가장자리에도 성계를 한 줄 추가합니다.",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "도형을 따라 연결",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "가장자리의 각 성계를 그다음 성계와 잇습니다.",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "중심에 성계",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "도형의 중심에 성계를 하나 추가합니다.",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "중심으로 가는 방사 항로",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "중심 성계를 윤곽의 모든 성계와 잇습니다.",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "기존 성계 위에는 배치 안 함",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "이미 지도에 있는 성계와 너무 가까운 지점은 제외합니다.",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "항성",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "새 성계의 항성 유형을 고릅니다.",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "섞기",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "무작위 배치와 항성을 다시 뽑습니다.",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "정확한 값",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "도형의 위치, 크기, 회전을 숫자로 직접 입력합니다.",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "중심",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "도형의 중심을 이 좌표로 옮깁니다.",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "다른 성계로 가는 항로도 제거",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "선택한 성계에서 지도의 나머지로 이어진 항로도 제거합니다.",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "은하 형태",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "성계를 배치할 게임의 은하 형태를 고릅니다.",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "대칭",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "도형의 모든 성계가 이 방식으로 복사됩니다. 대칭을 끄려면 {key} 키나 도구 아래의 대칭 버튼을 사용하십시오.",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "혼합에서 뽑을 항성 유형을 체크하십시오.",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "지도에 표시된 성계를 추가합니다.",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "선택한 성계를 지도에 표시된 지점으로 옮깁니다.",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "other": "성계 {n}개에서 중단됨: 도형 하나가 추가할 수 있는 최대 수"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "other": "성계 {n}개에서 중단됨: 도형 하나가 저장 게임에 추가할 수 있는 최대 수"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "4분의 1 지점",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "3분의 1 지점",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "중간 지점",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "3분의 2 지점",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "4분의 3 지점",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "끝까지",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}% 지점",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "은하의 {percent}%",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}, {lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "other": "기존 성계와 너무 가까워 {n}개 제외"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "other": "가장자리를 벗어남: {n}개"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "other": "서로 너무 가까워 {n}개 제외"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "other": "대칭 복사본 {n}개가 지점 사이에 놓임: {n}의 배수가 되는 수를 쓰십시오"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "other": "지도의 다른 성계와 겹치는 성계 {n}개"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "{systems} 배치",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "배열은 선택한 성계만 옮기므로 대칭을 끄고 사용합니다.",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "배열하려면 성계를 두 개 이상 선택하십시오.",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "저장 게임에 도형을 배치하려면 게임 데이터를 불러오십시오.",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "체크한 항성 중 뽑을 수 있는 것이 없습니다. 다른 항목을 체크하십시오.",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "other": "배열은 한 번에 성계 {n}개까지 옮깁니다."
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "도형이 {systems}에 비해 너무 작습니다. 더 크게 만드십시오.",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "other": "다른 성계와 너무 가까움: {n}개"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "other": "서로 너무 가까움: {n}개"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "other": "성계 {total}개 중 {n}개만 들어갑니다: {why}. 도형을 옮기거나 크기를 바꾸십시오."
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "유지",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "선택한 성계 사이의 항로를 유지하고, 늘려서 따라가게 합니다.",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "다시 만들기",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "선택한 성계 사이의 항로를 새 항로로 바꿉니다.",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "제거",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "선택한 성계 사이의 항로를 제거합니다.",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "{systems} 배열",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "{lanes} 제거",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "other": "{lanes} 제거(다른 성계로 가는 항로 {n}개)"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "{lanes} 추가",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "항로 유지",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "other": "유지하면 다른 항로와 교차하는 항로 {n}개"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "반경",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "도형이 중심에서 뻗는 거리를 게임 단위로 정합니다.",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "회전",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "도형을 중심을 기준으로 돌립니다.",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "속이 빈 중심",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "반경에 대한 비율로 가운데를 비웁니다.",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "선",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "직선을 따라 성계를 놓습니다.",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "원",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "성계를 원, 호, 타원으로 놓습니다.",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "호",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "원을 열어 이 각도만큼만 남긴 호로 만듭니다.",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "둥근 정도",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "원을 눌러 타원으로 만듭니다.",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "다각형",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "변이 3~12개인 정다각형 모양으로 성계를 놓습니다.",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "변",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "도형의 변 수를 정합니다.",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "직사각형",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "직사각형이나 정사각형 모양으로 성계를 놓습니다.",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "가로",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "직사각형의 가로를 게임 단위로 정합니다.",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "세로",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "직사각형의 세로를 게임 단위로 정합니다.",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "별",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "꼭짓점이 4~12개인 별 모양으로 성계를 놓습니다.",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "꼭짓점",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "별의 꼭짓점 수를 정합니다.",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "안쪽 반경",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "꼭짓점 사이의 골을 안쪽으로 당기면 더 뾰족한 별이 되고, 바깥으로 빼면 더 뭉툭해집니다.",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "소용돌이",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "중심에서 감겨 나가는 팔을 따라 성계를 놓습니다.",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "팔",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "소용돌이의 팔 수를 정합니다.",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "회전수",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "각 팔이 얼마나 감기는지 정합니다.",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "안쪽 반경",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "팔을 더 바깥에서 시작해 소용돌이 가운데를 비웁니다.",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "바깥쪽 반경",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "팔이 중심에서 뻗는 거리를 게임 단위로 정합니다.",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "은하",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "게임의 은하 형태 중 하나처럼 성계를 원하는 크기로 배치합니다.",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "두께",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "윤곽을 성계 여러 개 두께로 그립니다.",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "고리",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "윤곽 안쪽에 더 작은 복사본을 추가합니다.",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "흔들림",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "성계를 조금씩 옮겨 도형이 덜 정확해 보이게 합니다.",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "틈",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "윤곽의 항로를 이 개수만큼 끊어 병목을 만듭니다.",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "선",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "반원",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "반타원",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "4분의 1 원",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "4분의 1 타원",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "호",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "타원 호",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "고리",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "타원 고리",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "도넛",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "타원 도넛",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "원",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "타원",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "부채꼴",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "정사각형",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "직사각형",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "소용돌이",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "은하",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "삼각형",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "속이 빈 삼각형",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "속이 빈 정사각형",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "오각형",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "속이 빈 오각형",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "육각형",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "속이 빈 육각형",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "칠각형",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "속이 빈 칠각형",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "팔각형",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "속이 빈 팔각형",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "구각형",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "속이 빈 구각형",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "십각형",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "속이 빈 십각형",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "11각형",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "속이 빈 11각형",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "십이각형",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "속이 빈 십이각형",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "{sides}각형",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "속이 빈 {sides}각형",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "별",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "속이 빈 별",
+    "from": "d5a8687d"
+  }
+}

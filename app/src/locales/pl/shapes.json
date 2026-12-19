@@ -1,0 +1,807 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "Obrys",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "Umieszcza układy tylko wzdłuż krawędzi kształtu.",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "Rozproszone",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "Wypełnia kształt układami w losowych miejscach.",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "Siatka kwadratowa",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "Wypełnia kształt układami w rzędach i kolumnach.",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "Siatka sześciokątna",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "Wypełnia kształt układami na wzór plastra miodu.",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "Kształt",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "Wypełnienie",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "Rozmiar i forma",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "Hiperlinie",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "Rozmiar",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "Powiększa lub zmniejsza kształt.",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "Mały",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "Nadaje kształtowi szerokość jednej dziesiątej galaktyki.",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "Cała galaktyka",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "Nadaje kształtowi szerokość galaktyki.",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "Ile",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "Ustawia, ile układów leży wzdłuż obrysu.",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "Zaznaczone",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "Układy, które „Rozmieść” przenosi na kształt.",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "Gęstość układów",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "Ustawia, jak blisko siebie leżą układy.",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "Odstęp",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "Ustawia odległość między sąsiednimi układami w jednostkach gry.",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "Układy na krawędzi",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "Dodaje też rząd układów wzdłuż krawędzi kształtu.",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "Wzdłuż kształtu",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "Łączy każdy układ na krawędzi z następnym wzdłuż niej.",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "Układ w środku",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "Dodaje jeden układ w środku kształtu.",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "Szprychy do środka",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "Łączy środkowy układ z każdym układem na obrysie.",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "Nie umieszczaj na istniejących",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "Pomija punkty zbyt blisko układu, który już jest na mapie.",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "Gwiazdy",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "Wybiera klasę gwiazdy nowych układów.",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "Przetasuj",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "Losuje ponownie rozmieszczenie i gwiazdy.",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "Dokładne wartości",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "Pozwala wpisać dokładne liczby dla położenia, rozmiaru i obrotu kształtu.",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "Środek",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "Przenosi środek kształtu na te współrzędne.",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "Usuń też hiperlinie na zewnątrz",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "Usuwa też hiperlinie z zaznaczonych układów do reszty mapy.",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "Kształt galaktyki",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "Wybiera, w którym z kształtów galaktyk z gry rozmieścić układy.",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "Symetria",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "Każdy układ kształtu jest kopiowany w ten sposób. Wyłącz symetrię klawiszem {key} lub przyciskiem „Symetria” pod narzędziami.",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "Zaznacz klasy gwiazd, z których losuje mieszanka.",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "Dodaje układy pokazane na mapie.",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "Przenosi zaznaczone układy do punktów pokazanych na mapie.",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "one": "Zatrzymano przy limicie jednego kształtu: {n} układ",
+      "few": "Zatrzymano przy limicie jednego kształtu: {n} układy",
+      "many": "Zatrzymano przy limicie jednego kształtu: {n} układów",
+      "other": "Zatrzymano przy limicie jednego kształtu: {n} układu"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "one": "Zatrzymano przy limicie jednego kształtu w zapisie: {n} układ",
+      "few": "Zatrzymano przy limicie jednego kształtu w zapisie: {n} układy",
+      "many": "Zatrzymano przy limicie jednego kształtu w zapisie: {n} układów",
+      "other": "Zatrzymano przy limicie jednego kształtu w zapisie: {n} układu"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "jedna czwarta galaktyki",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "jedna trzecia galaktyki",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "połowa galaktyki",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "dwie trzecie galaktyki",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "trzy czwarte galaktyki",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "cała galaktyka",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}% galaktyki",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "{percent}% galaktyki",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}, {lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "one": "pominięto: {n}, za blisko istniejących układów",
+      "few": "pominięto: {n}, za blisko istniejących układów",
+      "many": "pominięto: {n}, za blisko istniejących układów",
+      "other": "pominięto: {n}, za blisko istniejących układów"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "one": "poza krawędzią: {n}",
+      "few": "poza krawędzią: {n}",
+      "many": "poza krawędzią: {n}",
+      "other": "poza krawędzią: {n}"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "one": "pominięto: {n}, za blisko siebie",
+      "few": "pominięto: {n}, za blisko siebie",
+      "many": "pominięto: {n}, za blisko siebie",
+      "other": "pominięto: {n}, za blisko siebie"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "one": "Kopie symetrii wypadają między punktami: użyj liczby podzielnej przez {n}",
+      "few": "Kopie symetrii wypadają między punktami: użyj liczby podzielnej przez {n}",
+      "many": "Kopie symetrii wypadają między punktami: użyj liczby podzielnej przez {n}",
+      "other": "Kopie symetrii wypadają między punktami: użyj liczby podzielnej przez {n}"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "one": "{n} układ nakłada się na inne na mapie",
+      "few": "{n} układy nakładają się na inne na mapie",
+      "many": "{n} układów nakłada się na inne na mapie",
+      "other": "{n} układu nakłada się na inne na mapie"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "Umieść: {systems}",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "„Rozmieść” przenosi tylko zaznaczone układy, więc działa tylko przy wyłączonej symetrii.",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "Zaznacz co najmniej dwa układy do rozmieszczenia.",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "Wczytaj dane gry, aby umieścić kształt w zapisie.",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "Żadnej z zaznaczonych gwiazd nie da się wylosować. Zaznacz inną.",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "one": "„Rozmieść” przenosi naraz najwyżej {n} układ.",
+      "few": "„Rozmieść” przenosi naraz najwyżej {n} układy.",
+      "many": "„Rozmieść” przenosi naraz najwyżej {n} układów.",
+      "other": "„Rozmieść” przenosi naraz najwyżej {n} układu."
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "Kształt jest za mały dla: {systems}. Powiększ go.",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "one": "za blisko innych układów: {n}",
+      "few": "za blisko innych układów: {n}",
+      "many": "za blisko innych układów: {n}",
+      "other": "za blisko innych układów: {n}"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "one": "za blisko siebie: {n}",
+      "few": "za blisko siebie: {n}",
+      "many": "za blisko siebie: {n}",
+      "other": "za blisko siebie: {n}"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "one": "Mieści się tylko {n} z {total} układów: {why}. Przesuń kształt lub zmień jego rozmiar.",
+      "few": "Mieści się tylko {n} z {total} układów: {why}. Przesuń kształt lub zmień jego rozmiar.",
+      "many": "Mieści się tylko {n} z {total} układów: {why}. Przesuń kształt lub zmień jego rozmiar.",
+      "other": "Mieści się tylko {n} z {total} układów: {why}. Przesuń kształt lub zmień jego rozmiar."
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "Zachowaj",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "Zachowuje hiperlinie między zaznaczonymi układami, rozciągnięte do nowych położeń.",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "Odbuduj",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "Zastępuje hiperlinie między zaznaczonymi układami nowymi.",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "Wyczyść",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "Usuwa hiperlinie między zaznaczonymi układami.",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "Rozmieść: {systems}",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "usuwane: {lanes}",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "one": "usuwane: {lanes} ({n} do innego układu)",
+      "few": "usuwane: {lanes} ({n} do innych układów)",
+      "many": "usuwane: {lanes} ({n} do innych układów)",
+      "other": "usuwane: {lanes} ({n} do innych układów)"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "dodawane: {lanes}",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "hiperlinie zachowane",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "one": "{n} zachowana hiperlinia przecięłaby inne",
+      "few": "{n} zachowane hiperlinie przecięłyby inne",
+      "many": "{n} zachowanych hiperlinii przecięłoby inne",
+      "other": "{n} zachowanej hiperlinii przecięłoby inne"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "Promień",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "Ustawia, jak daleko kształt sięga od środka, w jednostkach gry.",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "Obrót",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "Obraca kształt wokół jego środka.",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "Pusty środek",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "Zostawia środek pusty, jako ułamek promienia.",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "Linia",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "Rozmieszcza układy wzdłuż prostej linii.",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "Okrąg",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "Rozmieszcza układy w okręgu, łuku lub owalu.",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "Łuk",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "Otwiera okrąg w łuk o tylu stopniach.",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "Okrągłość",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "Spłaszcza okrąg do owalu.",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "Wielokąt",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "Rozmieszcza układy w kształcie o 3 do 12 równych bokach.",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "Boki",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "Ustawia liczbę boków kształtu.",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "Prostokąt",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "Rozmieszcza układy w prostokącie lub kwadracie.",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "Szerokość",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "Ustawia szerokość prostokąta w jednostkach gry.",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "Wysokość",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "Ustawia wysokość prostokąta w jednostkach gry.",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "Gwiazda",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "Rozmieszcza układy w gwieździe o 4 do 12 ramionach.",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "Ramiona",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "Ustawia liczbę ramion gwiazdy.",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "Promień wewnętrzny",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "Przesuwa wcięcia między ramionami do środka, by gwiazda była ostrzejsza, lub na zewnątrz, by była tępsza.",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "Wir",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "Rozmieszcza układy wzdłuż ramion, które rozwijają się od środka.",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "Ramiona",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "Ustawia liczbę ramion wiru.",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "Zwoje",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "Ustawia, jak daleko zwija się każde ramię.",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "Promień wewnętrzny",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "Rozpoczyna ramiona dalej od środka, by zostawić środek wiru wolny.",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "Promień zewnętrzny",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "Ustawia, jak daleko ramiona sięgają od środka, w jednostkach gry.",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "Galaktyka",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "Rozmieszcza układy jak w jednym z kształtów galaktyk z gry, w dowolnym rozmiarze.",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "Pasmo",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "Rysuje obrys o grubości kilku układów.",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "Pierścienie",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "Dodaje mniejsze kopie obrysu w jego wnętrzu.",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "Drżenie",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "Przesuwa każdy układ odrobinę, by kształt wyglądał mniej dokładnie.",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "Przerwy",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "Przerywa hiperlinie obrysu w tylu miejscach, by powstały wąskie gardła.",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "linia",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "półkole",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "półowal",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "ćwierćkole",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "ćwierćowal",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "łuk",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "łuk owalu",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "pierścień",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "owalny pierścień",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "obwarzanek",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "owalny obwarzanek",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "koło",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "owal",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "klin",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "kwadrat",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "prostokąt",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "wir",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "galaktyka",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "trójkąt",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "pusty trójkąt",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "pusty kwadrat",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "pięciokąt",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "pusty pięciokąt",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "sześciokąt",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "pusty sześciokąt",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "siedmiokąt",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "pusty siedmiokąt",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "ośmiokąt",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "pusty ośmiokąt",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "dziewięciokąt",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "pusty dziewięciokąt",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "dziesięciokąt",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "pusty dziesięciokąt",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "wielokąt o 11 bokach",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "pusty wielokąt o 11 bokach",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "dwunastokąt",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "pusty dwunastokąt",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "wielokąt o {sides} bokach",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "pusty wielokąt o {sides} bokach",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "gwiazda",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "pusta gwiazda",
+    "from": "d5a8687d"
+  }
+}

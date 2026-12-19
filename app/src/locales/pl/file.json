@@ -1,0 +1,871 @@
+{
+  "file.export.category_home": {
+    "text": "Macierzysty",
+    "from": "3a786953"
+  },
+  "file.export.category_fallen_empire": {
+    "text": "Upadłe imperium",
+    "from": "356e4acb"
+  },
+  "file.export.category_marauder": {
+    "text": "Rozbójnicy",
+    "from": "52134427"
+  },
+  "file.export.category_ratling": {
+    "text": "Ketlingi",
+    "from": "a52d798f"
+  },
+  "file.export.category_l_cluster": {
+    "text": "Gromada L",
+    "from": "6282d43b"
+  },
+  "file.export.category_guaranteed_colony": {
+    "text": "Gwarantowana kolonia",
+    "from": "845db847"
+  },
+  "file.export.category_special": {
+    "text": "Specjalny",
+    "from": "997c544f"
+  },
+  "file.export.category_generic": {
+    "text": "Ogólny",
+    "from": "0228c6d4"
+  },
+  "file.export.omitted_home": {
+    "text": {
+      "one": "Pominięto: {n} układ macierzysty. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy macierzyste. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów macierzystych. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu macierzystego. Gra dodaje własne."
+    },
+    "from": "5776825a"
+  },
+  "file.export.omitted_fallen_empire": {
+    "text": {
+      "one": "Pominięto: {n} układ upadłego imperium. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy upadłych imperiów. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów upadłych imperiów. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu upadłego imperium. Gra dodaje własne."
+    },
+    "from": "1e0798d0"
+  },
+  "file.export.omitted_marauder": {
+    "text": {
+      "one": "Pominięto: {n} układ klanu rozbójników. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy klanów rozbójników. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów klanów rozbójników. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu klanu rozbójników. Gra dodaje własne."
+    },
+    "from": "a308edd1"
+  },
+  "file.export.omitted_ratling": {
+    "text": {
+      "one": "Pominięto: {n} układ ketlingów. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy ketlingów. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów ketlingów. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu ketlingów. Gra dodaje własne."
+    },
+    "from": "cd83230c"
+  },
+  "file.export.omitted_l_cluster": {
+    "text": {
+      "one": "Pominięto: {n} układ Gromady L. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy Gromady L. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów Gromady L. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu Gromady L. Gra dodaje własne."
+    },
+    "from": "b4e4836e"
+  },
+  "file.export.omitted_guaranteed_colony": {
+    "text": {
+      "one": "Pominięto: {n} układ z gwarantowaną kolonią. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy z gwarantowaną kolonią. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów z gwarantowaną kolonią. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu z gwarantowaną kolonią. Gra dodaje własne."
+    },
+    "from": "6c674557"
+  },
+  "file.export.omitted_special": {
+    "text": {
+      "one": "Pominięto: {n} układ specjalny. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy specjalne. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów specjalnych. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu specjalnego. Gra dodaje własne."
+    },
+    "from": "5adf0e67"
+  },
+  "file.export.omitted_generic": {
+    "text": {
+      "one": "Pominięto: {n} układ ogólny. Gra dodaje własne.",
+      "few": "Pominięto: {n} układy ogólne. Gra dodaje własne.",
+      "many": "Pominięto: {n} układów ogólnych. Gra dodaje własne.",
+      "other": "Pominięto: {n} układu ogólnego. Gra dodaje własne."
+    },
+    "from": "14ed2b33"
+  },
+  "file.export.seats": {
+    "text": "{seats}.",
+    "from": "6f1e6ca8"
+  },
+  "file.export.seats_sol": {
+    "text": "{seats}. Twoja stolica ({capital}) to miejsce startowe Układu Słonecznego: wystartować tu mogą tylko Narody Zjednoczone Ziemi i tak się stanie.",
+    "from": "31fc4621"
+  },
+  "file.export.seats_first_player": {
+    "text": "{seats}. Twoja stolica ({capital}) to miejsce 1. gracza z wagą: prawie na pewno tu wystartujesz. Aby start był pewny, zarezerwuj to miejsce i nadaj swojemu imperium jego cechę.",
+    "from": "d2dd1ec8"
+  },
+  "file.export.fe_zones": {
+    "text": {
+      "one": "Strefy upadłych imperiów przy dawnych stolicach: {n} ({kinds}).",
+      "few": "Strefy upadłych imperiów przy dawnych stolicach: {n} ({kinds}).",
+      "many": "Strefy upadłych imperiów przy dawnych stolicach: {n} ({kinds}).",
+      "other": "Strefy upadłych imperiów przy dawnych stolicach: {n} ({kinds})."
+    },
+    "from": "f031c21d"
+  },
+  "file.export.fe_left_out": {
+    "text": {
+      "one": "Pominięto układy do odbudowy przez mod: {n}.",
+      "few": "Pominięto układy do odbudowy przez mod: {n}.",
+      "many": "Pominięto układy do odbudowy przez mod: {n}.",
+      "other": "Pominięto układy do odbudowy przez mod: {n}."
+    },
+    "from": "11ede8de"
+  },
+  "file.export.fe_added": {
+    "text": {
+      "one": "Dodano układy odniesienia: {n}.",
+      "few": "Dodano układy odniesienia: {n}.",
+      "many": "Dodano układy odniesienia: {n}.",
+      "other": "Dodano układy odniesienia: {n}."
+    },
+    "from": "b0addc0d"
+  },
+  "file.export.fe_nearby": {
+    "text": {
+      "one": "Umieszczono w pobliżu: {n}; dawne miejsce było zajęte.",
+      "few": "Umieszczono w pobliżu: {n}; dawne miejsce było zajęte.",
+      "many": "Umieszczono w pobliżu: {n}; dawne miejsce było zajęte.",
+      "other": "Umieszczono w pobliżu: {n}; dawne miejsce było zajęte."
+    },
+    "from": "03d51984"
+  },
+  "file.export.fe_no_spot": {
+    "text": "{name}: brak wolnego miejsca w zasięgu.",
+    "from": "a0d6c208"
+  },
+  "file.export.fe_linked": {
+    "text": "Powiązano: {name} ↔ {systems}.",
+    "from": "b0995ff3"
+  },
+  "file.export.counts_from_save": {
+    "text": "Liczby z ustawień zapisu.",
+    "from": "a7eb242b"
+  },
+  "file.export.home_review": {
+    "text": "{initializer} ({system})",
+    "from": "b90bfb16"
+  },
+  "file.export.home_replaced": {
+    "text": "{system}: {initializer} → {start}.",
+    "from": "15e7a00e"
+  },
+  "file.export.seats_label": {
+    "text": "Miejsca startowe",
+    "from": "f3b81325"
+  },
+  "file.export.systems_label": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "file.export.category_count": {
+    "text": "{category}: {systems}",
+    "from": "1811cf17"
+  },
+  "file.export.fallen_label": {
+    "text": "Upadłe imperia",
+    "from": "4ecca002"
+  },
+  "file.export.left_out_label": {
+    "text": "Pominięte",
+    "from": "d9287c9f"
+  },
+  "file.export.counts_label": {
+    "text": "Liczby",
+    "from": "c3ea5bf7"
+  },
+  "file.export.dropped_label": {
+    "text": "Nie przeniesiono",
+    "from": "b9e1ab87"
+  },
+  "file.export.needs_label": {
+    "text": "Wymaga",
+    "from": "5f9bbdd1"
+  },
+  "file.export.home_review_label": {
+    "text": "Inicjalizatory macierzyste do sprawdzenia",
+    "from": "8ed5b222"
+  },
+  "file.export.home_replaced_label": {
+    "text": "Inicjalizatory macierzyste zastąpione",
+    "from": "542e4a84"
+  },
+  "file.export.title": {
+    "text": "Eksport jako scenariusz",
+    "from": "c255e5fe"
+  },
+  "file.export.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "file.export.export": {
+    "text": "Eksportuj",
+    "from": "36648955"
+  },
+  "file.export.seat_start.plain": {
+    "text": "zwykły układ",
+    "from": "8e8c5239"
+  },
+  "file.export.seat_start.paint_a_galaxy": {
+    "text": "ogólny start",
+    "from": "089a83ae"
+  },
+  "file.launch.loading": {
+    "text": "Wczytywanie danych gry · {phase}",
+    "from": "96512c0d"
+  },
+  "file.launch.unavailable": {
+    "text": "Dane gry niedostępne",
+    "from": "cc54dbf2"
+  },
+  "file.launch.off": {
+    "text": "Dane gry są wyłączone",
+    "from": "e7a9a2ce"
+  },
+  "file.launch.load_at_start": {
+    "text": "Wczytuj przy uruchomieniu",
+    "from": "ff06991b"
+  },
+  "file.launch.load_now": {
+    "text": "Wczytaj teraz",
+    "from": "47747207"
+  },
+  "file.launch.starting": {
+    "text": "Uruchamianie…",
+    "from": "bbe5fc3b"
+  },
+  "file.setup.locate_title": {
+    "text": "Wskaż Stellaris",
+    "from": "7095fd0a"
+  },
+  "file.setup.not_found_title": {
+    "text": "Nie znaleziono Stellaris",
+    "from": "650c0e5f"
+  },
+  "file.setup.title": {
+    "text": "Zanim zaczniesz",
+    "from": "74e492d5"
+  },
+  "file.setup.help_topic": {
+    "text": "Dane gry",
+    "from": "770cd997"
+  },
+  "file.setup.load_label": {
+    "text": "Wczytaj dane gry Stellaris",
+    "from": "7a263adc"
+  },
+  "file.setup.explanation": {
+    "text": "Edytor czyta definicje, lokalizację i grafiki z instalacji Stellaris. Dzięki nim układy, planety i imperia mają nazwy, ikony i kolory z gry, mody są rozpoznawane, a układy ze skryptów – klasyfikowane. Nic nie jest kopiowane z instalacji. Zajmuje to kilka sekund przy każdym uruchomieniu.",
+    "from": "2c72b462"
+  },
+  "file.setup.install": {
+    "text": "Instalacja",
+    "from": "569ca49f"
+  },
+  "file.setup.found_automatically": {
+    "text": "zostanie znaleziona automatycznie po przejściu dalej",
+    "from": "7f9482f6"
+  },
+  "file.setup.not_found": {
+    "text": "nie znaleziono",
+    "from": "907ba78b"
+  },
+  "file.setup.locate": {
+    "text": "Wskaż Stellaris…",
+    "from": "5ae9fee7"
+  },
+  "file.setup.change_install": {
+    "text": "Zmień instalację…",
+    "from": "659548c3"
+  },
+  "file.setup.none_found": {
+    "text": "nie znaleziono",
+    "from": "10222398"
+  },
+  "file.setup.no_mods": {
+    "text": "nie znaleziono modów",
+    "from": "97a0a079"
+  },
+  "file.setup.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "file.setup.change_folder": {
+    "text": "Zmień folder…",
+    "from": "74f09adf"
+  },
+  "file.setup.use_default_folder": {
+    "text": "Użyj folderu domyślnego",
+    "from": "bfecf745"
+  },
+  "file.setup.hint": {
+    "text": "Możesz to zmienić później w sekcji „Dane gry” na pasku stanu.",
+    "from": "bab62de9"
+  },
+  "file.setup.continue": {
+    "text": "Kontynuuj",
+    "from": "31fbef16"
+  },
+  "file.new_scenario.size_tiny": {
+    "text": "Mała · 200",
+    "from": "52b94da4"
+  },
+  "file.new_scenario.size_small": {
+    "text": "Niewielka · 300",
+    "from": "f80584e4"
+  },
+  "file.new_scenario.size_medium": {
+    "text": "Średnia · 400",
+    "from": "7c3638a6"
+  },
+  "file.new_scenario.size_large": {
+    "text": "Duża · 450",
+    "from": "14869e9c"
+  },
+  "file.new_scenario.size_huge": {
+    "text": "Olbrzymia · 450",
+    "from": "397fefef"
+  },
+  "file.new_scenario.size_custom": {
+    "text": "Własna",
+    "from": "494ca78f"
+  },
+  "file.new_scenario.blank_title": {
+    "text": "Pusty obszar",
+    "from": "d719689d"
+  },
+  "file.new_scenario.blank_copy": {
+    "text": "Wszystkie układy umieszczasz ręcznie.",
+    "from": "bee22285"
+  },
+  "file.new_scenario.blank_primary": {
+    "text": "Utwórz",
+    "from": "4759498a"
+  },
+  "file.new_scenario.game_title": {
+    "text": "Galaktyka z gry",
+    "from": "9965339b"
+  },
+  "file.new_scenario.game_copy": {
+    "text": "Rozpocznij nową grę w Stellaris w wybranym rozmiarze i kształcie, zapisz ją pierwszego dnia, a potem otwórz ten zapis tutaj. Dostaniesz do edycji rozmieszczenie układów, nazwy i imperia z generatora.",
+    "from": "7e2e3002"
+  },
+  "file.new_scenario.game_primary": {
+    "text": "Otwórz zapis…",
+    "from": "3a5e8361"
+  },
+  "file.new_scenario.game_step_start": {
+    "text": "Rozpocznij nową grę w Stellaris, w dowolnym rozmiarze i kształcie, i zapisz ją pierwszego dnia.",
+    "from": "6dcb1655"
+  },
+  "file.new_scenario.game_step_open": {
+    "text": "Otwórz ten zapis tutaj jako scenariusz.",
+    "from": "226181f4"
+  },
+  "file.new_scenario.how_to_start": {
+    "text": "Jak zacząć",
+    "from": "69f36336"
+  },
+  "file.new_scenario.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "file.new_scenario.title": {
+    "text": "Nowy scenariusz",
+    "from": "dc2c7071"
+  },
+  "file.new_scenario.help_topic": {
+    "text": "Tworzenie scenariusza",
+    "from": "87cf9b2f"
+  },
+  "file.new_scenario.name": {
+    "text": "Nazwa",
+    "from": "dcd1d522"
+  },
+  "file.new_scenario.size": {
+    "text": "Rozmiar",
+    "from": "1af85190"
+  },
+  "file.new_scenario.radius": {
+    "text": "Promień",
+    "from": "6fe0661c"
+  },
+  "file.new_scenario.core_radius": {
+    "text": "Promień jądra",
+    "from": "06ac4453"
+  },
+  "file.new_scenario.radius_note": {
+    "text": "Promień określa tylko rozmiar obszaru, dopóki dodane układy nie nadadzą mu zasięgu. Promień jądra jest zapisywany w pliku i rysowany jako okrąg: gwiazdy trzymaj poza nim.",
+    "from": "85405e7c"
+  },
+  "file.open_mode.heading": {
+    "text": "Otwórz: {name}",
+    "from": "f687d181"
+  },
+  "file.open_mode.heading_scenario": {
+    "text": "Otwórz jako scenariusz: {name}",
+    "from": "85a27e10"
+  },
+  "file.open_mode.as_scenario_note": {
+    "text": "Przenosi galaktykę zapisu do nowego scenariusza statycznej galaktyki. Zapis pozostaje nietknięty.",
+    "from": "0fa4de5b"
+  },
+  "file.open_mode.label": {
+    "text": "Otwórz jako",
+    "from": "34a5075c"
+  },
+  "file.open_mode.label_scenario": {
+    "text": "Otwórz jako scenariusz",
+    "from": "b369b0b7"
+  },
+  "file.open_mode.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "file.open_mode.continue": {
+    "text": "Kontynuuj",
+    "from": "31fbef16"
+  },
+  "file.open_mode.edit_save": {
+    "text": "Edytuj jako zapis",
+    "from": "cd13507a"
+  },
+  "file.open_mode.edit_save_note": {
+    "text": "Edytuje galaktykę w samym zapisie, razem z imperiami, flotami i planetami.",
+    "from": "a82cf916"
+  },
+  "file.open_mode.edit_scenario": {
+    "text": "Edytuj jako scenariusz",
+    "from": "d17e03a0"
+  },
+  "file.open_scenario.label": {
+    "text": "Otwórz scenariusz",
+    "from": "0f060b61"
+  },
+  "file.open_scenario.title": {
+    "text": "Otwórz: {name}",
+    "from": "f687d181"
+  },
+  "file.open_scenario.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "file.open_scenario.continue": {
+    "text": "Kontynuuj",
+    "from": "31fbef16"
+  },
+  "file.paint_choice.help_topic": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "file.open_tabs.label": {
+    "text": "Pokaż",
+    "from": "0df6f1ca"
+  },
+  "file.open_footer.new_scenario": {
+    "text": "Nowy scenariusz…",
+    "from": "aa76c6d4"
+  },
+  "file.open_footer.browse": {
+    "text": "Przeglądaj…",
+    "from": "93c6b664"
+  },
+  "file.open_footer.as_scenario_title": {
+    "text": "Przenosi galaktykę do nowego scenariusza ({key})",
+    "from": "905595ca"
+  },
+  "file.open_footer.as_scenario": {
+    "text": "Otwórz jako scenariusz",
+    "from": "b369b0b7"
+  },
+  "file.open_footer.for_paint_title": {
+    "text": "Edytuje go na potrzeby moda Paint a Galaxy",
+    "from": "d640e9e8"
+  },
+  "file.open_footer.for_paint": {
+    "text": "Otwórz dla Paint a Galaxy",
+    "from": "d544736e"
+  },
+  "file.open_footer.open_title": {
+    "text": "Otwiera go bez zmian ({key} – w przypadku zapisu najpierw pyta)",
+    "from": "9192d8d2"
+  },
+  "file.open_footer.open": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
+  },
+  "file.open_rows.ironman_title": {
+    "text": "Zapis ironman: gra wczytuje go tylko w trybie ironman.",
+    "from": "5864edae"
+  },
+  "file.open_rows.not_found": {
+    "text": "nie znaleziono",
+    "from": "907ba78b"
+  },
+  "file.open_rows.forget_title": {
+    "text": "Usuń z listy",
+    "from": "cfc696f7"
+  },
+  "file.open_rows.forget": {
+    "text": "zapomnij",
+    "from": "babc1bd8"
+  },
+  "file.open_rows.reading": {
+    "text": "wczytywanie…",
+    "from": "6ab8da1b"
+  },
+  "file.open_rows.latest_head": {
+    "text": "Ostatni zapis · zapisano {ago}",
+    "from": "e7204e2b"
+  },
+  "file.open_rows.open": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
+  },
+  "file.open_rows.autosave": {
+    "text": "automatyczny zapis",
+    "from": "5eab565e"
+  },
+  "file.open_rows.not_in_playset_title": {
+    "text": "Zestaw modów nie zawiera tego moda",
+    "from": "7c213132"
+  },
+  "file.open_rows.not_in_playset": {
+    "text": "poza zestawem",
+    "from": "b8889563"
+  },
+  "file.open_rows.overridden_by": {
+    "text": "zastępuje go: {name}",
+    "from": "587fe302"
+  },
+  "file.open_rows.clear_title": {
+    "text": "Opróżnia listę ostatnich",
+    "from": "3f031b9d"
+  },
+  "file.open_rows.clear": {
+    "text": "Wyczyść",
+    "from": "83b12c22"
+  },
+  "file.open_rows.show_all": {
+    "text": {
+      "one": "Pokaż wszystkie ostatnie ({n})",
+      "few": "Pokaż wszystkie ostatnie ({n})",
+      "many": "Pokaż wszystkie ostatnie ({n})",
+      "other": "Pokaż wszystkie ostatnie ({n})"
+    },
+    "from": "79aa99c3"
+  },
+  "file.details.fact_file": {
+    "text": "Plik",
+    "from": "50009ce1"
+  },
+  "file.details.fact_folder": {
+    "text": "Folder",
+    "from": "74ccd433"
+  },
+  "file.details.game_data_is": {
+    "text": "Dane gry: {version}",
+    "from": "afbb18a8"
+  },
+  "file.details.matches_install": {
+    "text": "zgodne z instalacją",
+    "from": "4f0d9335"
+  },
+  "file.details.differs_from_install": {
+    "text": "inne niż w instalacji",
+    "from": "325becff"
+  },
+  "file.details.version_revision": {
+    "text": "{version} · rewizja {revision}",
+    "from": "fe466e75"
+  },
+  "file.details.fact_planets": {
+    "text": "Planety",
+    "from": "c06c7c6b"
+  },
+  "file.details.fact_fleets": {
+    "text": "Floty",
+    "from": "067bf5b3"
+  },
+  "file.details.header_unreadable": {
+    "text": "Nie udało się odczytać nagłówka zapisu.",
+    "from": "f9da1931"
+  },
+  "file.details.fact_galaxy_size": {
+    "text": "Rozmiar",
+    "from": "1af85190"
+  },
+  "file.details.fact_shape": {
+    "text": "Kształt",
+    "from": "e0e49270"
+  },
+  "file.details.fact_ai_empires": {
+    "text": "Imperia SI",
+    "from": "9d635722"
+  },
+  "file.details.fact_advanced": {
+    "text": "Zaawansowana SI",
+    "from": "9f088dbe"
+  },
+  "file.details.fact_fallen": {
+    "text": "Upadłe imperia",
+    "from": "fe4c2e2f"
+  },
+  "file.details.fact_marauders": {
+    "text": "Zbójeckie imperia",
+    "from": "80040d34"
+  },
+  "file.details.fact_nomads": {
+    "text": "Imperia wędrowne",
+    "from": "b71c2ac5"
+  },
+  "file.details.fact_gateways": {
+    "text": "Porzucone bramy kosmiczne",
+    "from": "9e463576"
+  },
+  "file.details.fact_wormholes": {
+    "text": "Pary tuneli czasoprzestrzennych",
+    "from": "75ef046e"
+  },
+  "file.details.fact_hyperlanes": {
+    "text": "Zagęszczenie hiperlinii",
+    "from": "974a254e"
+  },
+  "file.details.fact_habitable": {
+    "text": "Światy do zamieszkania",
+    "from": "384fdc25"
+  },
+  "file.details.fact_primitives": {
+    "text": "Cywilizacje bez napędu nadświetlnego",
+    "from": "70929371"
+  },
+  "file.details.fact_difficulty": {
+    "text": "Poziom trudności",
+    "from": "be44133e"
+  },
+  "file.details.fact_scaling": {
+    "text": "Skalowanie",
+    "from": "f1766cc4"
+  },
+  "file.details.fact_crisis": {
+    "text": "Siła kryzysu",
+    "from": "f838757f"
+  },
+  "file.details.fact_mid_game": {
+    "text": "Środkowa faza",
+    "from": "88df144c"
+  },
+  "file.details.fact_end_game": {
+    "text": "Końcowa faza",
+    "from": "1d2c93a0"
+  },
+  "file.details.fact_ironman": {
+    "text": "Tryb ironman",
+    "from": "3c61fde1"
+  },
+  "file.details.yes": {
+    "text": "Tak",
+    "from": "85a39ab3"
+  },
+  "file.details.no": {
+    "text": "Nie",
+    "from": "1ea442a1"
+  },
+  "file.details.block_galaxy": {
+    "text": "Galaktyka",
+    "from": "9b81c035"
+  },
+  "file.details.block_rules": {
+    "text": "Zasady",
+    "from": "4228aeb0"
+  },
+  "file.details.settings_failed": {
+    "text": "Nie udało się odczytać ustawień galaktyki: {message}",
+    "from": "b8f4d16f"
+  },
+  "file.details.settings_reading": {
+    "text": "Wczytywanie ustawień galaktyki…",
+    "from": "af56c7bb"
+  },
+  "file.details.required_dlc": {
+    "text": "Wymagane DLC · {count}",
+    "from": "e18673a9"
+  },
+  "file.details.dlc_first": {
+    "text": "Pokaż pierwsze: {count}",
+    "from": "f3d7829a"
+  },
+  "file.details.dlc_every": {
+    "text": "Pokaż wszystkie DLC wymagane przez zapis",
+    "from": "8f1a0f82"
+  },
+  "file.details.dlc_fewer": {
+    "text": "mniej",
+    "from": "644dbfd4"
+  },
+  "file.details.dlc_more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "file.details.block_file": {
+    "text": "Plik",
+    "from": "50009ce1"
+  },
+  "file.details.fact_saved": {
+    "text": "Zapisano",
+    "from": "b5c120b3"
+  },
+  "file.details.fact_file_size": {
+    "text": "Rozmiar",
+    "from": "1af85190"
+  },
+  "file.details.date_range": {
+    "text": "{first} – {last}",
+    "from": "9e3d1890"
+  },
+  "file.details.block_campaign": {
+    "text": "Kampania",
+    "from": "268286d2"
+  },
+  "file.details.fact_saves": {
+    "text": "Zapisy",
+    "from": "98971626"
+  },
+  "file.details.fact_dates": {
+    "text": "Daty",
+    "from": "78963905"
+  },
+  "file.details.fact_last_saved": {
+    "text": "Ostatni zapis",
+    "from": "304ad2c0"
+  },
+  "file.details.block_folder": {
+    "text": "Folder",
+    "from": "74ccd433"
+  },
+  "file.details.fact_name": {
+    "text": "Nazwa",
+    "from": "dcd1d522"
+  },
+  "file.details.fact_path": {
+    "text": "Ścieżka",
+    "from": "62fa5a5b"
+  },
+  "file.details.fact_empires": {
+    "text": "Imperia",
+    "from": "589ee874"
+  },
+  "file.details.block_empires": {
+    "text": "Imperia",
+    "from": "589ee874"
+  },
+  "file.details.default": {
+    "text": "Domyślne",
+    "from": "21b111cb"
+  },
+  "file.details.up_to": {
+    "text": "Do",
+    "from": "3e288463"
+  },
+  "file.details.in_playset": {
+    "text": "W zestawie modów",
+    "from": "c65c29aa"
+  },
+  "file.details.not_in_playset": {
+    "text": "Poza zestawem modów",
+    "from": "20f09dc1"
+  },
+  "file.details.scenario_source": {
+    "text": "{source} · {group}",
+    "from": "621b075d"
+  },
+  "file.details.shadowed": {
+    "text": "Gra wczytuje zamiast niego plik o tej nazwie z: {name}.",
+    "from": "4b7a0818"
+  },
+  "file.details.block_scenario": {
+    "text": "Scenariusz",
+    "from": "2fcb5d37"
+  },
+  "file.details.fact_systems": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "file.details.fact_radius": {
+    "text": "Promień",
+    "from": "6fe0661c"
+  },
+  "file.details.fact_core_radius": {
+    "text": "Promień jądra",
+    "from": "06ac4453"
+  },
+  "file.details.fact_shapes": {
+    "text": "Kształty",
+    "from": "75e8028a"
+  },
+  "file.details.fact_nebulas": {
+    "text": "Mgławice",
+    "from": "20fbfcb2"
+  },
+  "file.details.fact_modified": {
+    "text": "Zmodyfikowano",
+    "from": "e8ce5dca"
+  },
+  "file.details.not_found_last_time": {
+    "text": "Przy ostatnim otwarciu nie znaleziono tego pliku.",
+    "from": "36cb1935"
+  },
+  "file.details.fact_kind": {
+    "text": "Rodzaj",
+    "from": "f5387f9b"
+  },
+  "file.details.fact_opened": {
+    "text": "Otwarto",
+    "from": "b19fb8d1"
+  },
+  "file.details.label": {
+    "text": "Szczegóły",
+    "from": "45989de4"
+  },
+  "file.details.nothing_selected": {
+    "text": "Nic nie zaznaczono.",
+    "from": "c140d68d"
+  },
+  "file.open_screen.title": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
+  },
+  "file.open_screen.close": {
+    "text": "Zamknij ({key})",
+    "from": "87600759"
+  },
+  "file.open_screen.filter": {
+    "text": "Filtruj według imperium, kampanii, pliku, scenariusza lub moda",
+    "from": "e4cd8e60"
+  },
+  "file.open_screen.documents": {
+    "text": "Dokumenty do otwarcia",
+    "from": "5a9929fd"
+  }
+}

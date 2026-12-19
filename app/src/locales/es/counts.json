@@ -1,0 +1,610 @@
+{
+  "counts.added_system": {
+    "text": {
+      "one": "{n} sistema añadido",
+      "many": "{n} de sistemas añadidos",
+      "other": "{n} sistemas añadidos"
+    },
+    "from": "5779031d"
+  },
+  "counts.anomaly": {
+    "text": {
+      "one": "{n} anomalía",
+      "many": "{n} de anomalías",
+      "other": "{n} anomalías"
+    },
+    "from": "4e9fd358"
+  },
+  "counts.army": {
+    "text": {
+      "one": "{n} ejército",
+      "many": "{n} de ejércitos",
+      "other": "{n} ejércitos"
+    },
+    "from": "e4943119"
+  },
+  "counts.asteroid": {
+    "text": {
+      "one": "{n} asteroide",
+      "many": "{n} de asteroides",
+      "other": "{n} asteroides"
+    },
+    "from": "39e40306"
+  },
+  "counts.belt": {
+    "text": {
+      "one": "{n} cinturón",
+      "many": "{n} de cinturones",
+      "other": "{n} cinturones"
+    },
+    "from": "c216a5b0"
+  },
+  "counts.blocker": {
+    "text": {
+      "one": "{n} barrera",
+      "many": "{n} de barreras",
+      "other": "{n} barreras"
+    },
+    "from": "d3d93fec"
+  },
+  "counts.body": {
+    "text": {
+      "one": "{n} cuerpo",
+      "many": "{n} de cuerpos",
+      "other": "{n} cuerpos"
+    },
+    "from": "a4c595a3"
+  },
+  "counts.building": {
+    "text": {
+      "one": "{n} edificio",
+      "many": "{n} de edificios",
+      "other": "{n} edificios"
+    },
+    "from": "c407ca30"
+  },
+  "counts.clan_home": {
+    "text": {
+      "one": "{n} hogar de clan",
+      "many": "{n} de hogares de clan",
+      "other": "{n} hogares de clan"
+    },
+    "from": "a9ea46b1"
+  },
+  "counts.class": {
+    "text": {
+      "one": "{n} clase",
+      "many": "{n} de clases",
+      "other": "{n} clases"
+    },
+    "from": "370f0c6b"
+  },
+  "counts.clue": {
+    "text": {
+      "one": "{n} pista",
+      "many": "{n} de pistas",
+      "other": "{n} pistas"
+    },
+    "from": "d7151af1"
+  },
+  "counts.colony": {
+    "text": {
+      "one": "{n} colonia",
+      "many": "{n} de colonias",
+      "other": "{n} colonias"
+    },
+    "from": "ebcf84db"
+  },
+  "counts.component": {
+    "text": {
+      "one": "{n} componente",
+      "many": "{n} de componentes",
+      "other": "{n} componentes"
+    },
+    "from": "cb400d99"
+  },
+  "counts.copy": {
+    "text": {
+      "one": "{n} copia",
+      "many": "{n} de copias",
+      "other": "{n} copias"
+    },
+    "from": "3ecff613"
+  },
+  "counts.counter": {
+    "text": {
+      "one": "{n} contador",
+      "many": "{n} de contadores",
+      "other": "{n} contadores"
+    },
+    "from": "4383d0dd"
+  },
+  "counts.damaged_section": {
+    "text": {
+      "one": "{n} sección dañada",
+      "many": "{n} de secciones dañadas",
+      "other": "{n} secciones dañadas"
+    },
+    "from": "20f06bb9"
+  },
+  "counts.day": {
+    "text": {
+      "one": "{n} día",
+      "many": "{n} de días",
+      "other": "{n} días"
+    },
+    "from": "7b2a4bdc"
+  },
+  "counts.deposit": {
+    "text": {
+      "one": "{n} depósito",
+      "many": "{n} de depósitos",
+      "other": "{n} depósitos"
+    },
+    "from": "c8de7b81"
+  },
+  "counts.dig_site": {
+    "text": {
+      "one": "{n} yacimiento",
+      "many": "{n} de yacimientos",
+      "other": "{n} yacimientos"
+    },
+    "from": "74c11681"
+  },
+  "counts.district": {
+    "text": {
+      "one": "{n} distrito",
+      "many": "{n} de distritos",
+      "other": "{n} distritos"
+    },
+    "from": "543149d3"
+  },
+  "counts.effect": {
+    "text": {
+      "one": "{n} efecto",
+      "many": "{n} de efectos",
+      "other": "{n} efectos"
+    },
+    "from": "85d6b879"
+  },
+  "counts.empire": {
+    "text": {
+      "one": "{n} imperio",
+      "many": "{n} de imperios",
+      "other": "{n} imperios"
+    },
+    "from": "422a9375"
+  },
+  "counts.entry": {
+    "text": {
+      "one": "{n} entrada",
+      "many": "{n} de entradas",
+      "other": "{n} entradas"
+    },
+    "from": "bd65fd27"
+  },
+  "counts.error": {
+    "text": {
+      "one": "{n} error",
+      "many": "{n} de errores",
+      "other": "{n} errores"
+    },
+    "from": "a8092db1"
+  },
+  "counts.fallen_empire": {
+    "text": {
+      "one": "{n} imperio caído",
+      "many": "{n} de imperios caídos",
+      "other": "{n} imperios caídos"
+    },
+    "from": "efe842d7"
+  },
+  "counts.fallen_empire_zone": {
+    "text": {
+      "one": "{n} zona de imperio caído",
+      "many": "{n} de zonas de imperio caído",
+      "other": "{n} zonas de imperio caído"
+    },
+    "from": "ea248c1f"
+  },
+  "counts.finished_section": {
+    "text": {
+      "one": "{n} sección completada",
+      "many": "{n} de secciones completadas",
+      "other": "{n} secciones completadas"
+    },
+    "from": "4017dd58"
+  },
+  "counts.flag": {
+    "text": {
+      "one": "{n} flag",
+      "many": "{n} de flags",
+      "other": "{n} flags"
+    },
+    "from": "8b46e2a1"
+  },
+  "counts.fleet": {
+    "text": {
+      "one": "{n} flota",
+      "many": "{n} de flotas",
+      "other": "{n} flotas"
+    },
+    "from": "e0121e41"
+  },
+  "counts.folder": {
+    "text": {
+      "one": "{n} carpeta",
+      "many": "{n} de carpetas",
+      "other": "{n} carpetas"
+    },
+    "from": "8f145672"
+  },
+  "counts.frame_section": {
+    "text": {
+      "one": "{n} sección de armazón",
+      "many": "{n} de secciones de armazón",
+      "other": "{n} secciones de armazón"
+    },
+    "from": "5f2573e9"
+  },
+  "counts.galaxy": {
+    "text": {
+      "one": "{n} galaxia",
+      "many": "{n} de galaxias",
+      "other": "{n} galaxias"
+    },
+    "from": "37f2796c"
+  },
+  "counts.gateway": {
+    "text": {
+      "one": "{n} portal",
+      "many": "{n} de portales",
+      "other": "{n} portales"
+    },
+    "from": "1adc2860"
+  },
+  "counts.header_key": {
+    "text": {
+      "one": "{n} clave de encabezado",
+      "many": "{n} de claves de encabezado",
+      "other": "{n} claves de encabezado"
+    },
+    "from": "795a9421"
+  },
+  "counts.internal_class": {
+    "text": {
+      "one": "{n} clase interna",
+      "many": "{n} de clases internas",
+      "other": "{n} clases internas"
+    },
+    "from": "6a78119e"
+  },
+  "counts.island": {
+    "text": {
+      "one": "{n} isla",
+      "many": "{n} de islas",
+      "other": "{n} islas"
+    },
+    "from": "a21a9ec4"
+  },
+  "counts.issue": {
+    "text": {
+      "one": "{n} problema",
+      "many": "{n} de problemas",
+      "other": "{n} problemas"
+    },
+    "from": "a6e5c501"
+  },
+  "counts.jump": {
+    "text": {
+      "one": "{n} salto",
+      "many": "{n} de saltos",
+      "other": "{n} saltos"
+    },
+    "from": "7039828e"
+  },
+  "counts.kind": {
+    "text": {
+      "one": "{n} tipo",
+      "many": "{n} de tipos",
+      "other": "{n} tipos"
+    },
+    "from": "2221d537"
+  },
+  "counts.l_gate": {
+    "text": {
+      "one": "{n} Portal-L",
+      "many": "{n} de Portales-L",
+      "other": "{n} Portales-L"
+    },
+    "from": "cdc50d8f"
+  },
+  "counts.lane": {
+    "text": {
+      "one": "{n} hipervía",
+      "many": "{n} de hipervías",
+      "other": "{n} hipervías"
+    },
+    "from": "40dd24bf"
+  },
+  "counts.lane_length": {
+    "text": {
+      "one": "{n} longitud de hipervía",
+      "many": "{n} de longitudes de hipervía",
+      "other": "{n} longitudes de hipervía"
+    },
+    "from": "e749b564"
+  },
+  "counts.line": {
+    "text": {
+      "one": "{n} línea",
+      "many": "{n} de líneas",
+      "other": "{n} líneas"
+    },
+    "from": "49639856"
+  },
+  "counts.marauder_clan": {
+    "text": {
+      "one": "{n} clan merodeador",
+      "many": "{n} de clanes merodeadores",
+      "other": "{n} clanes merodeadores"
+    },
+    "from": "562a1433"
+  },
+  "counts.megastructure": {
+    "text": {
+      "one": "{n} megaestructura",
+      "many": "{n} de megaestructuras",
+      "other": "{n} megaestructuras"
+    },
+    "from": "9a815fcf"
+  },
+  "counts.mod": {
+    "text": {
+      "one": "{n} mod",
+      "many": "{n} de mods",
+      "other": "{n} mods"
+    },
+    "from": "0365daf9"
+  },
+  "counts.modifier": {
+    "text": {
+      "one": "{n} modificador",
+      "many": "{n} de modificadores",
+      "other": "{n} modificadores"
+    },
+    "from": "96abf31c"
+  },
+  "counts.moon": {
+    "text": {
+      "one": "{n} luna",
+      "many": "{n} de lunas",
+      "other": "{n} lunas"
+    },
+    "from": "5551c375"
+  },
+  "counts.nebula": {
+    "text": {
+      "one": "{n} nébula",
+      "many": "{n} de nébulas",
+      "other": "{n} nébulas"
+    },
+    "from": "1cf15e30"
+  },
+  "counts.orbital_ring": {
+    "text": {
+      "one": "{n} anillo orbital",
+      "many": "{n} de anillos orbitales",
+      "other": "{n} anillos orbitales"
+    },
+    "from": "01553729"
+  },
+  "counts.owner": {
+    "text": {
+      "one": "{n} dueño",
+      "many": "{n} de dueños",
+      "other": "{n} dueños"
+    },
+    "from": "03d94e2b"
+  },
+  "counts.planet": {
+    "text": {
+      "one": "{n} planeta",
+      "many": "{n} de planetas",
+      "other": "{n} planetas"
+    },
+    "from": "ad79f94f"
+  },
+  "counts.planet_feature": {
+    "text": {
+      "one": "{n} característica planetaria",
+      "many": "{n} de características planetarias",
+      "other": "{n} características planetarias"
+    },
+    "from": "e89944d1"
+  },
+  "counts.pop": {
+    "text": {
+      "one": "{n} población",
+      "many": "{n} de poblaciones",
+      "other": "{n} poblaciones"
+    },
+    "from": "52aa3d60"
+  },
+  "counts.pop_group": {
+    "text": {
+      "one": "{n} grupo de población",
+      "many": "{n} de grupos de población",
+      "other": "{n} grupos de población"
+    },
+    "from": "1a16676d"
+  },
+  "counts.pre_ftl_country": {
+    "text": {
+      "one": "{n} país pre-UL",
+      "many": "{n} de países pre-UL",
+      "other": "{n} países pre-UL"
+    },
+    "from": "5511b2bf"
+  },
+  "counts.resource": {
+    "text": {
+      "one": "{n} recurso",
+      "many": "{n} de recursos",
+      "other": "{n} recursos"
+    },
+    "from": "307db5c0"
+  },
+  "counts.ring_world": {
+    "text": {
+      "one": "{n} mundo anillo",
+      "many": "{n} de mundos anillo",
+      "other": "{n} mundos anillo"
+    },
+    "from": "8f81b08a"
+  },
+  "counts.ruined_section": {
+    "text": {
+      "one": "{n} sección en ruinas",
+      "many": "{n} de secciones en ruinas",
+      "other": "{n} secciones en ruinas"
+    },
+    "from": "658d357e"
+  },
+  "counts.save": {
+    "text": {
+      "one": "{n} partida",
+      "many": "{n} de partidas",
+      "other": "{n} partidas"
+    },
+    "from": "701435b5"
+  },
+  "counts.seat": {
+    "text": {
+      "one": "{n} plaza",
+      "many": "{n} de plazas",
+      "other": "{n} plazas"
+    },
+    "from": "35315923"
+  },
+  "counts.section": {
+    "text": {
+      "one": "{n} sección",
+      "many": "{n} de secciones",
+      "other": "{n} secciones"
+    },
+    "from": "a4d68bb4"
+  },
+  "counts.shroud_tunnel": {
+    "text": {
+      "one": "{n} túnel del Velo",
+      "many": "{n} de túneles del Velo",
+      "other": "{n} túneles del Velo"
+    },
+    "from": "47acc806"
+  },
+  "counts.stage": {
+    "text": {
+      "one": "{n} etapa",
+      "many": "{n} de etapas",
+      "other": "{n} etapas"
+    },
+    "from": "dd180f28"
+  },
+  "counts.star": {
+    "text": {
+      "one": "{n} estrella",
+      "many": "{n} de estrellas",
+      "other": "{n} estrellas"
+    },
+    "from": "c2f0030e"
+  },
+  "counts.star_class": {
+    "text": {
+      "one": "{n} clase de estrella",
+      "many": "{n} de clases de estrella",
+      "other": "{n} clases de estrella"
+    },
+    "from": "a04593b9"
+  },
+  "counts.starbase": {
+    "text": {
+      "one": "{n} base estelar",
+      "many": "{n} de bases estelares",
+      "other": "{n} bases estelares"
+    },
+    "from": "57dc7a48"
+  },
+  "counts.statement": {
+    "text": {
+      "one": "{n} instrucción",
+      "many": "{n} de instrucciones",
+      "other": "{n} instrucciones"
+    },
+    "from": "00c116dd"
+  },
+  "counts.station": {
+    "text": {
+      "one": "{n} estación espacial",
+      "many": "{n} de estaciones espaciales",
+      "other": "{n} estaciones espaciales"
+    },
+    "from": "86eea581"
+  },
+  "counts.system": {
+    "text": {
+      "one": "{n} sistema",
+      "many": "{n} de sistemas",
+      "other": "{n} sistemas"
+    },
+    "from": "2e3686dc"
+  },
+  "counts.time": {
+    "text": {
+      "one": "{n} vez",
+      "many": "{n} de veces",
+      "other": "{n} veces"
+    },
+    "from": "e07d47fd"
+  },
+  "counts.type": {
+    "text": {
+      "one": "{n} tipo",
+      "many": "{n} de tipos",
+      "other": "{n} tipos"
+    },
+    "from": "eb2d2ead"
+  },
+  "counts.warning": {
+    "text": {
+      "one": "{n} advertencia",
+      "many": "{n} de advertencias",
+      "other": "{n} advertencias"
+    },
+    "from": "00fcaa68"
+  },
+  "counts.wormhole_pair": {
+    "text": {
+      "one": "{n} par de agujeros de gusano",
+      "many": "{n} de pares de agujeros de gusano",
+      "other": "{n} pares de agujeros de gusano"
+    },
+    "from": "bb8ed565"
+  },
+  "counts.zone": {
+    "text": {
+      "one": "{n} zona",
+      "many": "{n} de zonas",
+      "other": "{n} zonas"
+    },
+    "from": "068142f4"
+  },
+  "counts.waystation": {
+    "text": {
+      "one": "{n} estación de paso",
+      "many": "{n} de estaciones de paso",
+      "other": "{n} estaciones de paso"
+    },
+    "from": "30c9eda6"
+  }
+}

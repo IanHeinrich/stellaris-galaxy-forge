@@ -1,0 +1,1094 @@
+{
+  "system.added.arrangement": {
+    "text": "Disposição",
+    "from": "5f33ce3f"
+  },
+  "system.added.arrangement_title": {
+    "text": "Escolha como as estrelas do sistema são dispostas",
+    "from": "96b9fb95"
+  },
+  "system.added.bodies": {
+    "text": "Corpos",
+    "from": "f80ef175"
+  },
+  "system.added.map_icon": {
+    "text": "Ícone no mapa",
+    "from": "f880682a"
+  },
+  "system.added.map_icon_title": {
+    "text": "Escolha a classe estelar que o mapa da galáxia mostra para este sistema",
+    "from": "de79773e"
+  },
+  "system.added.name": {
+    "text": "Nome",
+    "from": "dcd1d522"
+  },
+  "system.added.name_label": {
+    "text": "Nome do sistema",
+    "from": "69186998"
+  },
+  "system.added.name_title": {
+    "text": "Renomeia este sistema; a estrela e os planetas recebem o novo nome",
+    "from": "29d1f23c"
+  },
+  "system.added.one_star": {
+    "text": "Uma estrela",
+    "from": "468ec455"
+  },
+  "system.added.reading_class": {
+    "text": "Lendo em que classe estelar estas estrelas se enquadram…",
+    "from": "7ea57bb6"
+  },
+  "system.added.rebuilds_special": {
+    "text": "Sortear de novo constrói {label} outra vez. Mudar a classe sorteia um sistema comum em torno dessa estrela. O nome, a posição e as hiperestradas permanecem.",
+    "from": "38c5ff99"
+  },
+  "system.added.rebuilds_stars": {
+    "text": "Mudar a disposição, uma estrela ou o ícone no mapa constrói o sistema de novo. O nome, a posição e as hiperestradas permanecem.",
+    "from": "a39eee29"
+  },
+  "system.added.replaces_bodies": {
+    "text": "Mudar a classe ou sortear de novo substitui os corpos. O nome, a posição e as hiperestradas permanecem.",
+    "from": "90b42123"
+  },
+  "system.added.reroll": {
+    "text": "Sortear de novo",
+    "from": "18363dbe"
+  },
+  "system.added.reroll_special_title": {
+    "text": "Constrói {label} de novo com corpos novos",
+    "from": "6b0c9f4a"
+  },
+  "system.added.reroll_title": {
+    "text": "Sorteia corpos novos em torno da mesma classe estelar",
+    "from": "4a5624b5"
+  },
+  "system.added.star_class": {
+    "text": "Classe estelar",
+    "from": "0e96a3d2"
+  },
+  "system.added.star_class_title": {
+    "text": "Escolha uma classe estelar para sortear corpos novos em torno dela",
+    "from": "ea60adc5"
+  },
+  "system.added.star_n": {
+    "text": "Estrela {n}",
+    "from": "19442dfc"
+  },
+  "system.added.stars": {
+    "text": "Estrelas",
+    "from": "4e44daee"
+  },
+  "system.added.unused_slot": {
+    "text": "Esta disposição não tem terceira estrela",
+    "from": "91c79c83"
+  },
+  "system.ambient.at": {
+    "text": "em {body}",
+    "from": "c041be1d"
+  },
+  "system.ambient.open_body": {
+    "text": "Abrir a página do corpo",
+    "from": "848793ca"
+  },
+  "system.ambient.title": {
+    "text": "Objetos ambientes",
+    "from": "e48dd134"
+  },
+  "system.belts.belt_n": {
+    "text": "Cinturão {n}",
+    "from": "018e6de1"
+  },
+  "system.belts.inner_radius": {
+    "text": "Raio interno",
+    "from": "4e529513"
+  },
+  "system.belts.inner_radius_title": {
+    "text": "Na visão do sistema, as saídas de hiperestrada ficam neste círculo. Não pode ficar abaixo de {floor}.",
+    "from": "025bb18d"
+  },
+  "system.belts.kind_label": {
+    "text": "Tipo do cinturão {n}",
+    "from": "27b1aa9e"
+  },
+  "system.belts.kind_title": {
+    "text": "De que o cinturão é feito",
+    "from": "80608a3a"
+  },
+  "system.belts.kinds_need_game_data": {
+    "text": "Carregue os dados do jogo para mudar o tipo de um cinturão.",
+    "from": "d3c0796f"
+  },
+  "system.belts.radius": {
+    "text": "Raio",
+    "from": "6fe0661c"
+  },
+  "system.belts.radius_label": {
+    "text": "Raio do cinturão {n}",
+    "from": "d7d55a97"
+  },
+  "system.belts.radius_title": {
+    "text": "Distância do cinturão até a estrela. Os asteroides dele acompanham.",
+    "from": "c6d91e32"
+  },
+  "system.belts.radius_word": {
+    "text": "raio",
+    "from": "981979a2"
+  },
+  "system.belts.remove_label": {
+    "text": "Remover cinturão {n}",
+    "from": "48fdcf04"
+  },
+  "system.belts.remove_title": {
+    "text": "Remover este cinturão. Os asteroides dele ficam onde estão.",
+    "from": "13fe9367"
+  },
+  "system.belts.title": {
+    "text": "Cinturões",
+    "from": "36223cfa"
+  },
+  "system.bodies.pill_title": {
+    "text": "{resource} {amount}",
+    "from": "030d71ad"
+  },
+  "system.bypasses.assumed": {
+    "text": "por suposição",
+    "from": "ab3200f4"
+  },
+  "system.bypasses.assumed_title": {
+    "text": "O Galaxy Forge não consegue verificar as condições desta extremidade, então presume que ela existe.",
+    "from": "e021c987"
+  },
+  "system.bypasses.natural_wormhole": {
+    "text": "Buraco de minhoca natural",
+    "from": "36472a53"
+  },
+  "system.bypasses.natural_wormhole_page": {
+    "text": "Abrir a página do buraco de minhoca natural",
+    "from": "4748c31e"
+  },
+  "system.bypasses.none": {
+    "text": "Nenhum desvio toca este sistema.",
+    "from": "25590a75"
+  },
+  "system.bypasses.title": {
+    "text": "Desvios",
+    "from": "2797d628"
+  },
+  "system.fe_links.intro": {
+    "text": "No início do jogo, o mod Paint a Galaxy traça uma hiperestrada deste sistema até o sistema mais próximo do império caído que ele constrói em cada zona listada aqui.",
+    "from": "8243d31f"
+  },
+  "system.fe_links.linked_to": {
+    "text": "Vinculado à zona de {zone}",
+    "from": "9027010f"
+  },
+  "system.fe_links.select_zone": {
+    "text": "Selecionar o sistema da zona",
+    "from": "edfbafc1"
+  },
+  "system.fe_links.title": {
+    "text": "Vínculos de império caído",
+    "from": "ff2885c9"
+  },
+  "system.fe_links.unlink": {
+    "text": "Desvincular da zona de {name}",
+    "from": "4c475e74"
+  },
+  "system.fe_zone.add": {
+    "text": "Adicionar zona",
+    "from": "c2195ee9"
+  },
+  "system.fe_zone.automatic_note": {
+    "text": "Automática. O mod pode usar este anel se precisar de mais zonas do que você posicionou. Qualquer alteração a torna sua.",
+    "from": "44042ad8"
+  },
+  "system.fe_zone.card": {
+    "text": "No início do jogo, o mod cria o sistema natal do império caído no centro do anel, os outros sistemas dele ao redor e hiperestradas até sistemas próximos. Nada que já esteja no mapa é usado ou movido, então deixe o anel livre de sistemas seus. Cada zona é medida a partir de um dos seus sistemas, então adicione-a a partir do sistema perto do qual você a quer.",
+    "from": "b6749a33"
+  },
+  "system.fe_zone.connections": {
+    "text": "Conexões",
+    "from": "dc273117"
+  },
+  "system.fe_zone.direction": {
+    "text": "Direção",
+    "from": "9c8a9579"
+  },
+  "system.fe_zone.direction_label": {
+    "text": "Direção da zona",
+    "from": "6252b951"
+  },
+  "system.fe_zone.distance": {
+    "text": "Distância",
+    "from": "b7bdf7a2"
+  },
+  "system.fe_zone.distance_label": {
+    "text": "Distância da zona",
+    "from": "af555afc"
+  },
+  "system.fe_zone.fallback": {
+    "text": "Alternativa",
+    "from": "325e8493"
+  },
+  "system.fe_zone.fallback_hint": {
+    "text": "Se nenhum império caído for posicionado aqui, o mod cria alguns sistemas comuns no anel.",
+    "from": "0c6bbd42"
+  },
+  "system.fe_zone.fallback_label": {
+    "text": "Preencher com sistemas aleatórios se nenhum império caído surgir aqui",
+    "from": "ad677bb9"
+  },
+  "system.fe_zone.kind_hint": {
+    "text": "Aleatório deixa o jogo escolher o império caído. Um tipo específico coloca esse império aqui primeiro, se o jogo gerar um.",
+    "from": "01e6e011"
+  },
+  "system.fe_zone.line": {
+    "text": "Espaço vazio onde o mod Paint a Galaxy cria um império caído no início do jogo.",
+    "from": "e4a3660a"
+  },
+  "system.fe_zone.link_hint": {
+    "text": "Selecione este sistema e clique com o botão direito em um sistema para vinculá-lo.",
+    "from": "54fe01e4"
+  },
+  "system.fe_zone.nearest_note": {
+    "text": "O mod vincula o império caído aos sistemas mais próximos dele.",
+    "from": "73035795"
+  },
+  "system.fe_zone.none": {
+    "text": "Nenhuma",
+    "from": "dc937b59"
+  },
+  "system.fe_zone.none_linked": {
+    "text": "Nenhuma. O mod não traçará hiperestradas até o império caído.",
+    "from": "d7898a43"
+  },
+  "system.fe_zone.placement_hint": {
+    "text": "Onde o anel fica, medido a partir de {anchor}. O mod só pode posicionar um império caído nestas oito direções e distâncias.",
+    "from": "63ccfa8f"
+  },
+  "system.fe_zone.remove": {
+    "text": "Remover zona",
+    "from": "48e34eac"
+  },
+  "system.fe_zone.select_linked": {
+    "text": "Selecionar o sistema vinculado",
+    "from": "72b0da07"
+  },
+  "system.fe_zone.title": {
+    "text": "Zona de império caído",
+    "from": "0b46d530"
+  },
+  "system.fe_zone.type": {
+    "text": "Tipo",
+    "from": "baaddf70"
+  },
+  "system.fe_zone.type_label": {
+    "text": "Tipo de império caído",
+    "from": "040b8a21"
+  },
+  "system.fe_zone.unlink": {
+    "text": "Desvincular {name}",
+    "from": "35e65707"
+  },
+  "system.flags.none": {
+    "text": "Nenhuma flag neste sistema.",
+    "from": "6ed36953"
+  },
+  "system.flags.title": {
+    "text": "Flags",
+    "from": "f38d9950"
+  },
+  "system.fleets.military_detail": {
+    "text": {
+      "one": "{n} nave · {power}",
+      "many": "{n} de naves · {power}",
+      "other": "{n} naves · {power}"
+    },
+    "from": "5aa0f5ec"
+  },
+  "system.head.added": {
+    "text": "+ adicionado nesta sessão",
+    "from": "b087898c"
+  },
+  "system.head.assumed": {
+    "text": "por suposição",
+    "from": "ab3200f4"
+  },
+  "system.head.capital": {
+    "text": "capital",
+    "from": "bd08022e"
+  },
+  "system.head.clear_title": {
+    "text": "Limpar seleção ({shortcut})",
+    "from": "02ede324"
+  },
+  "system.head.day_one": {
+    "text": "dia 1",
+    "from": "e9732851"
+  },
+  "system.head.day_one_claimed": {
+    "text": "dia 1 · {empire}",
+    "from": "ce0751bc"
+  },
+  "system.head.day_one_title": {
+    "text": "Um evento dá este sistema ao império no primeiro dia do jogo.",
+    "from": "8dd76a61"
+  },
+  "system.head.name_label": {
+    "text": "Nome do sistema",
+    "from": "69186998"
+  },
+  "system.head.name_type_title": {
+    "text": "Digite para dar um nome",
+    "from": "6bbdbee6"
+  },
+  "system.head.nebula": {
+    "text": "nebulosa: {name}",
+    "from": "8a41e1cd"
+  },
+  "system.head.nebula_none": {
+    "text": "nebulosa: nenhuma",
+    "from": "5265c776"
+  },
+  "system.head.open_owner_title": {
+    "text": "Abrir a página de {name}",
+    "from": "a635248f"
+  },
+  "system.head.position": {
+    "text": "Posição",
+    "from": "6d031af1"
+  },
+  "system.head.random_name": {
+    "text": "Nome aleatório",
+    "from": "f34ba9fc"
+  },
+  "system.head.random_name_note": {
+    "text": "Sem nome. O Stellaris escolhe um aleatório quando o jogo começa.",
+    "from": "4639b35b"
+  },
+  "system.head.rename_title": {
+    "text": "Renomear este sistema",
+    "from": "017093ba"
+  },
+  "system.head.source_event": {
+    "text": "Um evento dá este sistema a este império no primeiro dia.",
+    "from": "03ddf8d5"
+  },
+  "system.head.source_initializer": {
+    "text": "O inicializador dele dá este sistema a este império quando um novo jogo começa.",
+    "from": "9c15d83f"
+  },
+  "system.height.flat": {
+    "text": "Plano",
+    "from": "9285cedc"
+  },
+  "system.height.flat_title": {
+    "text": "Volta à altura padrão do jogo",
+    "from": "49e56bf4"
+  },
+  "system.height.hint": {
+    "text": "0 é plano. Acima de 0 sobe acima do plano da galáxia, abaixo de 0 afunda.",
+    "from": "32e8bab0"
+  },
+  "system.height.label": {
+    "text": "Altura",
+    "from": "bfe2eca4"
+  },
+  "system.height.slider_label": {
+    "text": "Controle deslizante de altura",
+    "from": "a16057cd"
+  },
+  "system.initializer.change": {
+    "text": "Alterar…",
+    "from": "a6b4705c"
+  },
+  "system.initializer.choose": {
+    "text": "Escolher…",
+    "from": "7ca41615"
+  },
+  "system.initializer.countries_here": {
+    "text": "Países aqui",
+    "from": "34dd60e1"
+  },
+  "system.initializer.creates": {
+    "text": "Cria",
+    "from": "c65cd9c1"
+  },
+  "system.initializer.random": {
+    "text": "Aleatório (sem inicializador)",
+    "from": "47a1d032"
+  },
+  "system.initializer.seat_card": {
+    "text": "O sistema do império substitui este. O que este inicializador gera ao redor, como os vizinhos de Sol, continua aparecendo. Se nenhum império surgir aqui, o inicializador é usado como foi escrito.",
+    "from": "6d298596"
+  },
+  "system.initializer.seat_hint": {
+    "text": "Um império que surge aqui traz o próprio sistema inicial.",
+    "from": "d3ff2bfc"
+  },
+  "system.initializer.seat_label": {
+    "text": "Ponto de surgimento",
+    "from": "5320b8c6"
+  },
+  "system.initializer.show_in_folder": {
+    "text": "Mostrar na pasta",
+    "from": "da478765"
+  },
+  "system.initializer.title": {
+    "text": "Inicializador",
+    "from": "03592c29"
+  },
+  "system.initializer.unknown": {
+    "text": "(não está nos seus dados do jogo)",
+    "from": "066ed96d"
+  },
+  "system.initializer_facts.how_often": {
+    "text": "Frequência de uso",
+    "from": "7710cdf1"
+  },
+  "system.initializer_facts.name_list": {
+    "text": "Lista de nomes",
+    "from": "a6ce6fe2"
+  },
+  "system.initializer_facts.neighbours": {
+    "text": "Vizinhos",
+    "from": "24be7e7c"
+  },
+  "system.initializer_facts.per_galaxy": {
+    "text": "Por galáxia",
+    "from": "57f65604"
+  },
+  "system.initializer_facts.pre_ftl": {
+    "text": "Pré-MRQL",
+    "from": "e9595350"
+  },
+  "system.initializer_facts.scaled_chance": {
+    "text": "Chance escalonada",
+    "from": "89425b63"
+  },
+  "system.initializer_facts.spawn_chance": {
+    "text": "Chance de surgimento",
+    "from": "d7b53e8d"
+  },
+  "system.initializer_facts.used_as": {
+    "text": "Usado como",
+    "from": "d0b2a16c"
+  },
+  "system.initializer_facts.yes": {
+    "text": "Sim",
+    "from": "85a39ab3"
+  },
+  "system.initializer_spawn.filter": {
+    "text": {
+      "one": "Filtrar {n} corpo",
+      "many": "Filtrar {n} de corpos",
+      "other": "Filtrar {n} corpos"
+    },
+    "from": "61e7af28"
+  },
+  "system.initializer_spawn.home_planet": {
+    "text": "planeta natal",
+    "from": "03e2bdbc"
+  },
+  "system.initializer_spawn.moon": {
+    "text": "lua",
+    "from": "9e78b43e"
+  },
+  "system.initializer_spawn.planets": {
+    "text": "Planetas · {n}",
+    "from": "7f8ca85f"
+  },
+  "system.initializer_spawn.ring": {
+    "text": "anel",
+    "from": "16b97458"
+  },
+  "system.initializer_spawn.star": {
+    "text": "estrela",
+    "from": "525eca1d"
+  },
+  "system.kind_hover.line": {
+    "text": "{title} — {behind}",
+    "from": "21d303ca"
+  },
+  "system.kind_hover.no_initializer": {
+    "text": "sem inicializador",
+    "from": "f5ebb338"
+  },
+  "system.kind_hover.with_flags": {
+    "text": "{initializer} · flags: {flags}",
+    "from": "972f72fb"
+  },
+  "system.lanes.allow": {
+    "text": "Permitir",
+    "from": "e213c161"
+  },
+  "system.lanes.allow_title": {
+    "text": "Permitir uma hiperestrada entre #{a} e #{b}",
+    "from": "eddf4049"
+  },
+  "system.lanes.bridge": {
+    "text": "ponte",
+    "from": "17f29b07"
+  },
+  "system.lanes.cut": {
+    "text": "Cortar a hiperestrada até #{id}",
+    "from": "db3c0dcc"
+  },
+  "system.lanes.isolated": {
+    "text": "Isolado: sem hiperestradas.",
+    "from": "0ba3ccef"
+  },
+  "system.lanes.jump": {
+    "text": "Ir para #{id}",
+    "from": "56048140"
+  },
+  "system.lanes.length_differs": {
+    "text": "O comprimento difere de floor(distance)",
+    "from": "fb36a2fd"
+  },
+  "system.lanes.prevent_hint": {
+    "text": "Clique com o botão direito em uma hiperestrada para proibi-la, ou selecione outros sistemas e clique com o botão direito neste.",
+    "from": "05dc42e2"
+  },
+  "system.lanes.prevented": {
+    "text": "Proibidas · {n}",
+    "from": "9c3ec0a1"
+  },
+  "system.lanes.title": {
+    "text": "Hiperestradas",
+    "from": "974a254e"
+  },
+  "system.lanes.wayline": {
+    "text": "linha de rota",
+    "from": "48496329"
+  },
+  "system.lanes.wayline_title": {
+    "text": "Um trecho de uma rede de linhas de rota",
+    "from": "07914868"
+  },
+  "system.lanes.where_more": {
+    "text": "na aba Hiperestradas",
+    "from": "34220529"
+  },
+  "system.marauder.add_bases": {
+    "text": "Adicionar os entrepostos que faltam",
+    "from": "b903228d"
+  },
+  "system.marauder.clan": {
+    "text": "Clã",
+    "from": "bda5ce1b"
+  },
+  "system.marauder.clan_card": {
+    "text": "Um clã é o lar e dois entrepostos, cada um ligado a ele por uma hiperestrada.",
+    "from": "919313db"
+  },
+  "system.marauder.clan_in_use": {
+    "text": "{n} · em uso",
+    "from": "c1a820fd"
+  },
+  "system.marauder.home_is": {
+    "text": "O lar do clã é {home}.",
+    "from": "87a79a93"
+  },
+  "system.marauder.home_line": {
+    "text": "Lar do clã {clan}. O clã surge aqui no início do jogo.",
+    "from": "273aa612"
+  },
+  "system.marauder.label": {
+    "text": "Clã saqueador",
+    "from": "0e98cbb0"
+  },
+  "system.marauder.missing": {
+    "text": "faltando",
+    "from": "ffa63583"
+  },
+  "system.marauder.no_home_beside": {
+    "text": "Nenhum lar de clã ao lado. Nada surge aqui.",
+    "from": "169f315a"
+  },
+  "system.marauder.outpost": {
+    "text": "Entreposto {site}: {base}",
+    "from": "fd0ff438"
+  },
+  "system.marauder.outpost_of": {
+    "text": "Entreposto do clã {clan}.",
+    "from": "ae7649eb"
+  },
+  "system.marauder.remove": {
+    "text": "Remover clã",
+    "from": "3b478270"
+  },
+  "system.marauder.select_home": {
+    "text": "Selecionar o lar",
+    "from": "a9cf4f2a"
+  },
+  "system.marauder.select_outpost": {
+    "text": "Selecionar o entreposto",
+    "from": "daa3cca0"
+  },
+  "system.marauder.title": {
+    "text": "Clã saqueador {clan}",
+    "from": "810b4c71"
+  },
+  "system.megastructures.active": {
+    "text": "ativa",
+    "from": "96879611"
+  },
+  "system.megastructures.around": {
+    "text": "ao redor de {name}",
+    "from": "0b62feb2"
+  },
+  "system.megastructures.inactive": {
+    "text": "inativa",
+    "from": "d1022618"
+  },
+  "system.megastructures.title": {
+    "text": "Megaestruturas",
+    "from": "fe732baa"
+  },
+  "system.megastructures.unowned": {
+    "text": "sem dono",
+    "from": "523e48cd"
+  },
+  "system.modifiers.title": {
+    "text": "Modificadores",
+    "from": "072da57f"
+  },
+  "system.orbit_lines.no_body": {
+    "text": "Nenhum corpo nela",
+    "from": "eca2b3bb"
+  },
+  "system.orbit_lines.no_body_around": {
+    "text": "Nenhum corpo nela ao redor de {name}",
+    "from": "ca5c9bc3"
+  },
+  "system.orbit_lines.orbit": {
+    "text": "Órbita {orbit}",
+    "from": "cd78f488"
+  },
+  "system.orbit_lines.remove_label": {
+    "text": "Remover a linha de órbita na órbita {orbit}",
+    "from": "a2d91c83"
+  },
+  "system.orbit_lines.remove_title": {
+    "text": "Remover esta linha de órbita",
+    "from": "d9d151d4"
+  },
+  "system.orbit_lines.title": {
+    "text": "Linhas de órbita",
+    "from": "07332831"
+  },
+  "system.planets.copies": {
+    "text": "Cópias",
+    "from": "c95a7105"
+  },
+  "system.planets.edit": {
+    "text": "Editar",
+    "from": "464c4ffd"
+  },
+  "system.planets.habitable_unclaimed": {
+    "text": "habitável, não reivindicado",
+    "from": "0ae7cfaa"
+  },
+  "system.planets.moon": {
+    "text": "lua",
+    "from": "9e78b43e"
+  },
+  "system.planets.none": {
+    "text": "Nenhum planeta neste sistema.",
+    "from": "1709a3fc"
+  },
+  "system.planets.orbit": {
+    "text": "órbita {orbit}",
+    "from": "c7f17df6"
+  },
+  "system.planets.pre_ftl": {
+    "text": {
+      "one": "{n} pré-MRQL",
+      "many": "{n} pré-MRQL",
+      "other": "{n} pré-MRQL"
+    },
+    "from": "bc87cb20"
+  },
+  "system.planets.shared_script": {
+    "text": "Script compartilhado",
+    "from": "14eab4fe"
+  },
+  "system.planets.show_in_system_view": {
+    "text": "Mostrar na visão do sistema",
+    "from": "255049c4"
+  },
+  "system.planets.title": {
+    "text": "Planetas",
+    "from": "c06c7c6b"
+  },
+  "system.resources.title": {
+    "text": "Recursos",
+    "from": "e89b30aa"
+  },
+  "system.resources.total": {
+    "text": "Total do sistema",
+    "from": "208403de"
+  },
+  "system.script_actions.show_file": {
+    "text": "Mostrar {file} no Explorador de Arquivos",
+    "from": "6951957a"
+  },
+  "system.script_actions.show_in_explorer": {
+    "text": "Mostrar no Explorador de Arquivos",
+    "from": "44b3e74a"
+  },
+  "system.scripts.failed": {
+    "text": "Não foi possível ler os scripts: {error}",
+    "from": "03081627"
+  },
+  "system.scripts.filter": {
+    "text": {
+      "one": "Filtrar {n} script",
+      "many": "Filtrar {n} de scripts",
+      "other": "Filtrar {n} scripts"
+    },
+    "from": "b9dfe41e"
+  },
+  "system.scripts.fired_by": {
+    "text": "disparado por {name}",
+    "from": "2827b6c3"
+  },
+  "system.scripts.kind_event": {
+    "text": "Eventos",
+    "from": "8d14f6e7"
+  },
+  "system.scripts.kind_initializer": {
+    "text": "Inicializador",
+    "from": "03592c29"
+  },
+  "system.scripts.kind_on_action": {
+    "text": "On actions",
+    "from": "003ca14a"
+  },
+  "system.scripts.kind_scenario_effect": {
+    "text": "Efeito de cenário",
+    "from": "83e669a5"
+  },
+  "system.scripts.kind_scripted_effect": {
+    "text": "Efeitos por script",
+    "from": "2faefcc2"
+  },
+  "system.scripts.kind_spawned_initializer": {
+    "text": "Inicializadores gerados",
+    "from": "1ef772a4"
+  },
+  "system.scripts.limits": {
+    "text": "Estes são os scripts que citam este sistema pelo inicializador, por uma flag de sistema ou por um alvo de evento. Scripts que encontram sistemas por tipo ou por nome não são listados. O Galaxy Forge considera cumprida toda condição de um script.",
+    "from": "1c1a47f5"
+  },
+  "system.scripts.no_match": {
+    "text": "Nenhum script aqui corresponde a isso.",
+    "from": "2502a094"
+  },
+  "system.scripts.none_reach": {
+    "text": "Nenhum script nos dados do jogo carregados chega a este sistema.",
+    "from": "628862dc"
+  },
+  "system.scripts.reading": {
+    "text": "Lendo os scripts que chegam a este sistema…",
+    "from": "95b1a9f5"
+  },
+  "system.scripts.showing_first": {
+    "text": "mostrando os primeiros {n}",
+    "from": "b2b08109"
+  },
+  "system.scripts.showing_of": {
+    "text": "mostrando os primeiros {shown} de {total}",
+    "from": "aba843c4"
+  },
+  "system.scripts.tab_title": {
+    "text": "Todos os scripts que chegam a este sistema, na aba Scripts",
+    "from": "6ef61393"
+  },
+  "system.scripts.timing_day_one": {
+    "text": "dia 1",
+    "from": "e9732851"
+  },
+  "system.scripts.timing_generation": {
+    "text": "na geração",
+    "from": "d2831b80"
+  },
+  "system.scripts.timing_later": {
+    "text": "roda depois",
+    "from": "5db59e36"
+  },
+  "system.scripts.timing_title_day_one": {
+    "text": "Roda no primeiro dia, a partir de um evento de início do jogo",
+    "from": "1eb67c06"
+  },
+  "system.scripts.timing_title_generation": {
+    "text": "Roda enquanto a galáxia é gerada",
+    "from": "ce63612b"
+  },
+  "system.scripts.timing_title_later": {
+    "text": "Roda quando o jogo já está em andamento",
+    "from": "b50f2c16"
+  },
+  "system.scripts.timing_title_unknown": {
+    "text": "Nada nos dados do jogo carregados diz quando isto roda",
+    "from": "38c0c552"
+  },
+  "system.scripts.timing_unknown": {
+    "text": "momento desconhecido",
+    "from": "5033748f"
+  },
+  "system.scripts.via_called": {
+    "text": "chamado pela cadeia",
+    "from": "9b084810"
+  },
+  "system.scripts.via_calls": {
+    "text": "chama {token}",
+    "from": "5607005a"
+  },
+  "system.scripts.via_event_target": {
+    "text": "alvo de evento",
+    "from": "23ed8bb1"
+  },
+  "system.scripts.where_event": {
+    "text": "eventos",
+    "from": "862417b9"
+  },
+  "system.scripts.where_initializer": {
+    "text": "inicializador",
+    "from": "f9d7a792"
+  },
+  "system.scripts.where_on_action": {
+    "text": "on actions",
+    "from": "578812ba"
+  },
+  "system.scripts.where_scenario_effect": {
+    "text": "efeito de cenário",
+    "from": "901a1e8a"
+  },
+  "system.scripts.where_scripted_effect": {
+    "text": "efeitos por script",
+    "from": "ae6bfb34"
+  },
+  "system.scripts.where_spawned_initializer": {
+    "text": "inicializadores gerados",
+    "from": "6f5078e2"
+  },
+  "system.scripts_row.title": {
+    "text": "Scripts · {count}",
+    "from": "9ed55120"
+  },
+  "system.scripts_row.unavailable": {
+    "text": "indisponível",
+    "from": "ba691ba0"
+  },
+  "system.seat.in_use": {
+    "text": "{label} · em uso",
+    "from": "e4b743f2"
+  },
+  "system.seat.kind_label": {
+    "text": "Tipo de surgimento",
+    "from": "efb2dbb6"
+  },
+  "system.seat.local_cluster": {
+    "text": "mod Local Cluster",
+    "from": "bae5e194"
+  },
+  "system.seat.neighbours": {
+    "text": "Para Alpha Centauri e os outros vizinhos ao lado dela, o {mod} é a solução alternativa usual.",
+    "from": "57d40a1f"
+  },
+  "system.seat.reserved_group": {
+    "text": "Reservada para um império",
+    "from": "b11cd972"
+  },
+  "system.seat.reserved_submod": {
+    "text": "submod Reserved Spawns ↗",
+    "from": "e90bb63a"
+  },
+  "system.seat.seat": {
+    "text": "Vaga",
+    "from": "ae4e74c6"
+  },
+  "system.seat.trait_from": {
+    "text": "A característica vem do {submod}.",
+    "from": "e7f991e2"
+  },
+  "system.seat.weighted": {
+    "text": "Com peso para o império da vaga",
+    "from": "311cd282"
+  },
+  "system.seat.weighted_in_use": {
+    "text": "Com peso para o império da vaga · em uso",
+    "from": "42876817"
+  },
+  "system.sites.none": {
+    "text": "Nenhum sítio arqueológico neste sistema.",
+    "from": "09afecec"
+  },
+  "system.sites.on_system": {
+    "text": "no sistema",
+    "from": "5e29be43"
+  },
+  "system.sites.title": {
+    "text": "Sítios arqueológicos",
+    "from": "3601ca8a"
+  },
+  "system.spawn.design": {
+    "text": "projeto",
+    "from": "a77de8a6"
+  },
+  "system.spawn.needs_initializer": {
+    "text": "Escolha um inicializador primeiro. Um ponto de surgimento precisa de um.",
+    "from": "78aad0bb"
+  },
+  "system.spawn.modifiers": {
+    "text": "Modificadores · {n}",
+    "from": "40785404"
+  },
+  "system.spawn.seat_note": {
+    "text": "O mod preenche as vagas por tipo e ignora este peso.",
+    "from": "84a3a5a4"
+  },
+  "system.spawn.title": {
+    "text": "Ponto de surgimento",
+    "from": "5320b8c6"
+  },
+  "system.spawn.use_seat": {
+    "text": "Usar uma vaga do Paint a Galaxy",
+    "from": "6943e32e"
+  },
+  "system.spawn.weight": {
+    "text": "peso",
+    "from": "0844df8f"
+  },
+  "system.spawn.weight_label": {
+    "text": "Peso de surgimento",
+    "from": "f3d222bc"
+  },
+  "system.spawn.weight_refused": {
+    "text": "O peso de surgimento deve ser maior que zero.",
+    "from": "eb1bb9d4"
+  },
+  "system.star_list.rolled": {
+    "text": "por sorteio",
+    "from": "ffccf707"
+  },
+  "system.star_list.title": {
+    "text": "Classe estelar",
+    "from": "0e96a3d2"
+  },
+  "system.star_list.reading": {
+    "text": "Lendo as estrelas do sistema…",
+    "from": "ad32db9f"
+  },
+  "system.star_mismatch": {
+    "text": "Nenhuma classe estelar tem estas estrelas ({stars}). O mapa e o jogo tratam o sistema como {label}.",
+    "from": "c971b2c0"
+  },
+  "system.station.contents": {
+    "text": "{modules} · {buildings}",
+    "from": "958bbd64"
+  },
+  "system.station.hull": {
+    "text": "{hull} / {max} de casco",
+    "from": "fa3c55dc"
+  },
+  "system.station.hull_title": {
+    "text": "Casco da nave da estação",
+    "from": "7ad8b5a0"
+  },
+  "system.station.modules": {
+    "text": {
+      "one": "{n} módulo",
+      "many": "{n} de módulos",
+      "other": "{n} módulos"
+    },
+    "from": "55512a5e"
+  },
+  "system.station.shipyard": {
+    "text": "estaleiro",
+    "from": "4498594b"
+  },
+  "system.station.title": {
+    "text": "Estação",
+    "from": "115ccf96"
+  },
+  "system.station.unowned": {
+    "text": "sem dono",
+    "from": "523e48cd"
+  },
+  "system.station.wayline_network": {
+    "text": "Rede de linhas de rota {network}",
+    "from": "0ce0e200"
+  },
+  "system.tabs.contents_failed": {
+    "text": "Não foi possível ler o conteúdo: {error}",
+    "from": "78e9de96"
+  },
+  "system.tabs.military_fleets": {
+    "text": "Frotas militares",
+    "from": "6b5e9c51"
+  },
+  "system.tabs.nebula": {
+    "text": "Nebulosa",
+    "from": "04b8dcba"
+  },
+  "system.tabs.nebula_name": {
+    "text": "Nome",
+    "from": "dcd1d522"
+  },
+  "system.tabs.nebula_radius": {
+    "text": "Raio",
+    "from": "6fe0661c"
+  },
+  "system.tabs.nebula_systems": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "system.tabs.no_nebula": {
+    "text": "Este sistema não está em uma nebulosa.",
+    "from": "4c3d0b22"
+  },
+  "system.tabs.reading_contents": {
+    "text": "Lendo o conteúdo do sistema…",
+    "from": "9b85e352"
+  },
+  "system.tabs.utility_ships": {
+    "text": "Naves auxiliares",
+    "from": "fbc89b32"
+  },
+  "system.view.loading": {
+    "text": "Carregando #{id}…",
+    "from": "17e289f0"
+  },
+  "system.wormhole.natural_intro": {
+    "text": "Para retirar o par, selecione as duas extremidades e escolha “Desvincular par de buracos de minhoca” no menu do botão direito ou nas ações da seleção.",
+    "from": "b3282f4d"
+  },
+  "system.wormhole.numbered_pair_with": {
+    "text": "Par de buracos de minhoca {pair} com {partner}",
+    "from": "14542100"
+  },
+  "system.wormhole.paint_intro": {
+    "text": "O mod Paint a Galaxy abre um buraco de minhoca entre as duas extremidades de um par no primeiro dia. Selecione este sistema e outro e escolha “Vincular como par de buracos de minhoca” no menu do botão direito ou nas ações da seleção.",
+    "from": "52f40678"
+  },
+  "system.wormhole.pair_with": {
+    "text": "Par de buracos de minhoca com {partner}",
+    "from": "b047f829"
+  },
+  "system.wormhole.partner_missing": {
+    "text": "Par de buracos de minhoca {pair}, sem a outra extremidade",
+    "from": "74eaa849"
+  },
+  "system.wormhole.select_other": {
+    "text": "Selecionar a outra extremidade",
+    "from": "be3e5303"
+  },
+  "system.wormhole.title": {
+    "text": "Par de buracos de minhoca",
+    "from": "4b02103d"
+  }
+}

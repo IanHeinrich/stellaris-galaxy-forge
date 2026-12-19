@@ -1,0 +1,221 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "one": "{n} ausgewählt",
+      "other": "{n} ausgewählt"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "Zurück",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "Zurück ({shortcut})",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "Galaxie",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "Inspektor",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "Öffne einen Spielstand, um ihn zu untersuchen.",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "Übersicht",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "Skripte",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "Inhalt",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "Routen",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "Daten",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "Quelltext",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "Kein Effekt",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "Keine Beschreibung",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "Route #{a}–#{b} wird geladen…",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "Zu #{id}",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "Länge",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "Länge weicht von floor(distance) ab",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "Entfernung",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "Brücke",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "nein",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ Trennen",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "Länge zurücksetzen",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "Turbulent",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "Nebel #{index} wird geladen…",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "Auswahl aufheben ({shortcut})",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "Nebel",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "Name",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "Name des Nebels",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "Radius",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "Angekreuzt: Jedes System in diesem Nebel ist turbulent. Abgewählt: Jedes ist ruhig.",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "In diesem Nebel liegen keine Systeme.",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "Info",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "Zu #{id}",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "Nebel löschen",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "Winkel",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "im Editor geändert",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "noch nicht bearbeitbar",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "System auf der Karte fokussieren",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "{name} auf der Karte fokussieren",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "{count} weitere anzeigen",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "{count} weitere {where} anzeigen",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "das gemeinsame Skript {name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "Von {source}",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}: von {source}",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "Konstruktionsschiff",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "Forschungsschiff",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "Kolonieschiff",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "Transportschiff",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "Keine Schiffe",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}:",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "Fertig",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

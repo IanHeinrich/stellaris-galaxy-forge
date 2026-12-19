@@ -135,9 +135,12 @@ export function spanText({ min, max }: Span): string {
 }
 
 function featureText(features: Feature[]): string {
-  return features
-    .map((f) => (f.every ? f.name : t("edits.add_system.feature_sometimes", { name: f.name })))
-    .join(", ");
+  return listed(
+    features.map((f) =>
+      f.every ? f.name : t("edits.add_system.feature_sometimes", { name: f.name }),
+    ),
+    "comma",
+  );
 }
 
 function starText(names: string[]): string {
@@ -196,10 +199,10 @@ export function pickCard(
     left === "cluster_systems" ? [] : [t(LEFT_OUT_WORDS[left])],
   );
   if (how.kind === "built") {
-    add(t("edits.pick_card.comes_with"), how.extras ? planted.join(", ") : "");
+    add(t("edits.pick_card.comes_with"), how.extras ? listed(planted, "comma") : "");
     add(
       t("edits.pick_card.comes_without"),
-      [...(how.extras ? [] : planted), ...leftOut].join(", "),
+      listed([...(how.extras ? [] : planted), ...leftOut], "comma"),
     );
   }
   if (summary.dlc) add(t("edits.pick_card.dlc"), summary.dlc.name);

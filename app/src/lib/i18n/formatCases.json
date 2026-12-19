@@ -149,6 +149,12 @@
       "args": { "what": { "join": "comma", "items": ["a", "b", "c"] } },
       "expected": "Added a、b、c to Sol"
     },
+    {
+      "locale": "de",
+      "key": "case.added",
+      "args": { "what": { "join": "comma", "items": ["a", "b", "c"] } },
+      "expected": "Added a, b, c to Sol"
+    },
     { "locale": "en", "key": "case.greeting", "expected": "Hello {name}" },
     {
       "locale": "en",

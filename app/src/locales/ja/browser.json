@@ -1,0 +1,416 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "閉じる ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "すべて",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "該当する項目がありません。",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "ほかに{count}件。検索を絞り込んでください。",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name}は星系を持っていません",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "{system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "氏族の本拠地へ移動",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "首都なし：中心に最も近い星系",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "首都星系へ移動",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "{name}を表示",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "{name}を非表示",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "イベントにより、ゲーム初日にこれらの星系が帝国のものになります。",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "初日",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "推定",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "イベントにより、初日にこれらの星系がこの帝国のものになります。",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "ニューゲームの開始時に、イニシャライザーによってこれらの星系がこの帝国に与えられます。",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "{name}のページを開く",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "other": "{name}の星系{n}個を選択して表示"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "領土は、スクリプトが割り当てる星系です。ニューゲームの開始時にイニシャライザーが帝国に星系を与え、初日にはイベントがさらに与えます。没落した帝国は、自分の母星系と、母星系のイニシャライザーが前哨地を置く星系を領有します。領有の条件をGalaxy Forgeで確認できない場合、その領有は「推定」と表示します。スコープ (prev, from, this, root) で設定された所有者は地図に表示されません。",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "読み込んだゲームデータには、このシナリオの星系に所有者を与えるイニシャライザースクリプトがありません。",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "インストール先とMODが定義するイニシャライザースクリプトから領土を読み取るには、ゲームデータを読み込んでください。",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "other": "初日の領有{n}件"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "other": "推定{n}件"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "このセーブデータに帝国はありません。",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\n#{seq}まで元に戻す",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\n#{seq}までやり直し",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "変更",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "まだ変更はありません。",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "自分の編集分",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "元からある問題",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "すべて",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "編集による問題はありません。",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "開いた時点で問題はありませんでした。",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "このファイルに問題はありません。",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "エラー",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "警告",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "情報",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "種類で絞り込み",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "すべての種類",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "数を更新",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "ゾーンを配置…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "サブスクライブ ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "前哨地を追加",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "最寄りの星系を使用",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "リンクを解除",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "島をつなぐ",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "番号を振り直す",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ 保存を一時停止中：{issues}を確認してください",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "このまま保存",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "閉じる",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "この種類の項目はありません。",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "これらの星系を表示",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "{label}を折りたたむ",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "{label}を展開",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "{label} ({kind})へ移動",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "{label}を選択",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "地図上の{label}を非表示",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "地図上の{label}を表示",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "注目地点を検索中……",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "このセーブデータに注目地点はありません。",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "注目地点は、イニシャライザースクリプトと読み込んだゲームデータから取得します。シナリオ自体のテキストは使いません。",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "ピン留めした検索はまだありません。「回収者」「アルファ避難所」「ガイア」などの検索をピン留めすると、該当する星系が、開くすべてのセーブデータで専用の色の丸印で示されます。検索欄の「ピン留め」ボタン ({key}でも可) で、入力中の検索をピン留めできます。",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "{name}へ移動",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "{name}を選択",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "「{query}」の検索で見つかる星系",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "検索をピン留め…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "検索をピン留め",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "other": "ピン留めした検索{n}件"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "すべて消去",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "恒星タイプ",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "惑星",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "艦隊",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "星雲",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "すべて",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key}で{action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "実行",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "移動",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "ピン留めを外す",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "ピン留め",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "選択",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "閉じる",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "ピン留め · 地図上で丸印",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "この検索をピン留め：該当する星系は、どのセーブデータでも丸印のままになります",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "この検索のピン留めを外す",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "ピン留め",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "ピン留め済み",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "未領有",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "最近",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "星系、帝国、惑星、艦隊を検索…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "星系と星雲を検索…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "検索…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "検索",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tabで種類を絞り込み",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "検索 ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "検索を消去",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "検索に失敗しました · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "other": "地図上の{n}個に丸印"
+    },
+    "from": "c9f8118a"
+  }
+}

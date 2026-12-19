@@ -1,0 +1,570 @@
+{
+  "overlays.place.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "場所",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "選択した環境オブジェクト",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "ゲーム内",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "配置元",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "{system}に環境オブジェクトを追加",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "種類",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "環境オブジェクトを絞り込み",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "環境オブジェクト",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "この惑星",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "{system}に巨大構造物を追加",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "所有者",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "種類",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "一致する巨大構造物はありません。",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "巨大構造物を絞り込み",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "巨大構造物",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index}/{count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "{name}の段階",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount} {resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "選択した巨大構造物",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "毎月の生産量",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "帝国への効果",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "追加されるもの",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "ファイルがディスク上で変更されました",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "このファイルは、開いたあとに何か (おそらくStellaris) によって書き込まれました。上書きすると、新しい方のバージョンがバックアップとして隣に残ります。",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "名前を付けて保存…",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "上書き",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "この地図を保存しますか？",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "保存",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "other": "この地図には、プレイに影響する可能性のある問題が{n}件あります。"
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "問題を表示",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "このまま保存",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "没落した帝国のゾーンを配置",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "ゾーンを置く余地がありません",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "{zones}を配置",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "MODは、空いている場所を没落した帝国のゾーンで自動的に埋めます。ここで配置する数を選ぶと、ゾーンを確認して調整できます。手で配置したゾーンはそのまま残ります。もう一度配置すると、自動のゾーンが置き換わります。",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "没落した帝国のゾーン",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "なし",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "配置するゾーン",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "すべて",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "アーカイブを読み込み中",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "銀河を構築中",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "検証中",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "書き込み中",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "仕上げ中",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "読み込み中",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "{name}を読み込み中",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "スクリプトを読み込み中",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "処理中……",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "エディターを検索中……",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "エディター",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "参照…",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "引数",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "開く",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}、{line}行目",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "ダウンロードを開始中……",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "ダウンロード完了 · インストーラーを起動中",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "ダウンロード中…… {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "ダウンロード中…… {got} / {total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "バージョン {version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "ダウンロード中",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "インストーラーの実行中はアプリが閉じ、完了後にもう一度開きます。",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "更新に失敗しました",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "更新を確認できませんでした。",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "リリースページを開く",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "最新です",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "更新を確認中",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version}は最新です。",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "バージョン{version}を利用できます",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "現在のバージョンは{version}です",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "現在のバージョンは{version} · 公開日 {date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "不明なバージョン",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "このコピーは手動で置き換えます。リリースページから新しいバージョンをダウンロードしてください。",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "インストールして再起動",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "このバージョンをスキップ",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "後で",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "更新",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "自分で作成…",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "連星または三重連星",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "ランダム",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "特殊な星系…",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "ここに星系を追加",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "小惑星帯を削除",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "銀河に戻る",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "詳細を表示",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "ロック解除",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "{name}にロック",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "恒星にロック",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "恒星へ移動",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "衛星へ移動",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "惑星へ移動",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "{name}の没落した帝国のゾーン",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "没落した帝国のゾーン",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "没落した帝国のゾーンを削除",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "{name}を選択",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "このレーンの星系の一方が、すでに銀河にありません。",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "切断",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "切断して禁止",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "長さをリセット",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "半径を設定…",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "星雲を削除",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "許可",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "ここに小惑星帯を追加 (半径{radius})",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "星系を削除 ({count})",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "まばら",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "レーンの密度",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "密",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "何もない場所",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "新しい星系の作成元…",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "新しい特殊な星系…",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "ここに新しい星雲",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "没落した帝国のゾーンを追加",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "没落した帝国のゾーンを追加 (基準星系：{anchor})",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "ここにマローダー氏族を追加",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "星系ビューを開く",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "孤立させる",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "選択した星系を{name}に接続 ({count})",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "{name}と入れ替え",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "選択した星系へのハイパーレーンを切断 ({count})",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "選択した星系へのレーンを禁止 ({count})",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "選択した星系へのレーンを許可 ({count})",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "イニシャライザーを設定…",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "other": "イニシャライザーを設定… (星系{n}個)"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "スポーン地点を削除",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "other": "スポーン地点を削除 (星系{n}個)"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "スポーン地点に設定",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "other": "スポーン地点に設定 (星系{n}個)"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "マローダー氏族{clan}を削除",
+    "from": "635965ea"
+  }
+}

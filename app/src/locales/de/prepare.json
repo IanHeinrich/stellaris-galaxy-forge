@@ -1,0 +1,634 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "Das Spiel",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "Niemand",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "Unverändert lassen",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "Zufälliges Startsystem",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "Normale Systeme",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "Das Spiel auswürfeln lassen",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "Entfernen",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "Zufällige Namen",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "Erde ohne ÜL-Technologie",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "Start der Vereinten Nationen der Erde",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "Neue zufällige Positionen",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "Neue zufällige Zonen",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "Alles behalten",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "Galaxie behalten",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "Layout behalten",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "Benutzerdefiniert",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "Auf dieser Karte bleibt alles, wie es ist, auch die Heimatsysteme der alten Hauptwelten. Neue Reiche starten in ihnen.",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "Die Galaxie bleibt, wie sie ist, aber jedes Reich bekommt ein zufälliges Startsystem an der Position einer alten Hauptwelt. Sol und die alten Ursprungssysteme werden zu normalen Systemen.",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "Nur Sternpositionen, Hyperraumrouten und Nebel bleiben erhalten. Galaxy Forge würfelt neue Startpositionen aus, auf einer PaG-Karte auch neue Zonen Gefallener Reiche. Alles andere würfelt das Spiel aus, als wäre dies eine neue zufällige Galaxie.",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "Für neues Spiel vorbereiten",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "Wähle, was das neue Spiel von dieser Karte übernimmt. Fahre mit der Maus über eine Zeile, um zu sehen, was jede Auswahl bewirkt.",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "Lade die Spieldaten, um die Systeme dieses Szenarios in Zeilen einzuordnen.",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "Für neues Spiel vorbereiten…",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "Anwenden",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "Nicht jetzt",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "Ein Schritt zum Rückgängigmachen.",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "Nichts zu ändern.",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "Änderungen werden gezählt…",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "Zeile für Zeile",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "Neu würfeln",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "Würfelt Startpositionen und Zonen neu aus.",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "Leviathane, Marodeure und L-Tore von Startpositionen fernhalten",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "Ohne Paint a Galaxy, das sie aus Zonen starten lässt, bekommt eine benutzerdefinierte Karte keine Gefallenen Reiche.",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "Ohne Paint a Galaxy bekommt eine benutzerdefinierte Karte keine Gefallenen Reiche.",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "aktuell",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "Ein",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "Aus",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "one": "Wandelt {n} System innerhalb von 2 Sprüngen um eine Startposition in ein normales System um. In einer zufälligen Galaxie hält das Spiel diese Bedrohungen aus diesem Raum fern; auf einer benutzerdefinierten Karte tut es das nicht, also übernimmt Galaxy Forge das.",
+      "other": "Wandelt {n} Systeme innerhalb von 2 Sprüngen um eine Startposition in normale Systeme um. In einer zufälligen Galaxie hält das Spiel diese Bedrohungen aus diesem Raum fern; auf einer benutzerdefinierten Karte tut es das nicht, also übernimmt Galaxy Forge das."
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "Wandelt die Systeme innerhalb von 2 Sprüngen um eine Startposition in normale Systeme um. In einer zufälligen Galaxie hält das Spiel diese Bedrohungen aus diesem Raum fern; auf einer benutzerdefinierten Karte tut es das nicht, also übernimmt Galaxy Forge das.",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "Ein Leviathan, ein Marodeur-Klan oder das L-Tor kann direkt neben einer Startposition erscheinen. Auf einer benutzerdefinierten Karte gibt es dagegen keine Regel im Spiel.",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "Das Entfernen dieser Paare schneidet vom Rest der Karte ab: {systems}.",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "one": "Das Entfernen dieser Paare schneidet vom Rest der Karte ab: {systems}, darunter eine Startposition.",
+      "other": "Das Entfernen dieser Paare schneidet vom Rest der Karte ab: {systems}, darunter {n} Startpositionen."
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "Betrifft: {systems}.",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "one": "Benutzerdefiniert: {preset} mit {n} geänderter Zeile.",
+      "other": "Benutzerdefiniert: {preset} mit {n} geänderten Zeilen."
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · betrifft {systems}",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "one": "{preset} · {n} System geändert",
+      "other": "{preset} · {n} Systeme geändert"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · nichts geändert",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "Neue Startposition",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "Neue Zone Gefallener Reiche",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "Die Karte zeigt die Galaxie so, wie diese Auswahl sie hinterlässt.",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "one": "{n} Position",
+      "other": "{n} Positionen"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "one": "{n} Klan",
+      "other": "{n} Klans"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "Startpositionen",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "Wo Reiche starten.",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "one": "Reiche starten an dieser Position.",
+      "other": "Reiche starten an diesen {n} Positionen."
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "Reiche starten an diesen Positionen.",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "one": "{n} neue Startposition, so verteilt, wie das Spiel Reiche in einer zufälligen Galaxie verteilt. „Neu würfeln“ würfelt sie neu aus.",
+      "other": "{n} neue Startpositionen, so verteilt, wie das Spiel Reiche in einer zufälligen Galaxie verteilt. „Neu würfeln“ würfelt sie neu aus."
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "Neue Startpositionen, so verteilt, wie das Spiel Reiche in einer zufälligen Galaxie verteilt. „Neu würfeln“ würfelt sie neu aus.",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "Keine festen Startpositionen. Das Spiel setzt jedes Reich ohne Mindestabstand in ein zufälliges vorhandenes System: Starts können nebeneinander oder in einem Schwarzen Loch liegen, und manche KI-Reiche starten womöglich gar nicht.",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "Startsysteme",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "Die Heimatsysteme der alten Hauptwelten: ein zufälliger Reichsstart oder einer, der für ein bestimmtes Reich geschrieben wurde, etwa Deneb.",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "Die Heimatsysteme, die die alten Hauptwelten hatten, etwa Deneb.",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "Reiche starten in diesen Systemen, wie sie jetzt sind. Ein Reich, dessen Ursprung oder Reichsdesign ein eigenes Heimatsystem mitbringt, baut stattdessen dieses auf.",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "Jede Startposition bekommt eines der normalen Systeme des Spiels. Ein Reich, dessen Ursprung oder Reichsdesign ein eigenes Heimatsystem mitbringt, baut stattdessen dieses auf.",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "Jede Startposition bekommt eines der zufälligen Startsysteme des Spiels. Ein Reich, dessen Ursprung oder Reichsdesign ein eigenes Heimatsystem mitbringt, baut stattdessen dieses auf.",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "Sol",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "Das Sol-System mit der Erde.",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "Normales System",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "Sol bleibt mit der Erde erhalten. Das Reich, das dort startet, bekommt es. Ein Reich, das in Sol an einer anderen Stelle startet, baut ein zweites Sol auf.",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "Sol wird zu einem normalen System. Reiche, die in Sol starten, bauen dort, wo sie landen, ihr eigenes auf.",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "Sol bleibt mit einer Menschheit ohne ÜL-Technologie auf der Erde. Kein Reich startet dort, und das Spiel fügt kein anderes Sol hinzu.",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "Nur die Vereinten Nationen der Erde können in Sol starten.",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "Sol wird wie jedes andere System neu ausgewürfelt. Es gibt kein Sol, es sei denn, ein Reich bringt sein eigenes mit.",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "Garantierte bewohnbare Welten",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "Die garantierten bewohnbaren Welten neben jeder alten Hauptwelt.",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "one": "Diese bleibt neben den alten Hauptwelten, mit der Planetenklasse, die sie jetzt hat.",
+      "other": "Diese {n} bleiben neben den alten Hauptwelten, mit der Planetenklasse, die sie jetzt haben."
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "Diese bleiben neben den alten Hauptwelten, mit der Planetenklasse, die sie jetzt haben.",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "Diese werden zu normalen Systemen. Startpositionen bekommen keine garantierten bewohnbaren Welten; auf einer benutzerdefinierten Karte fügt das Spiel keine hinzu.",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Startpositionen bekommen keine garantierten bewohnbaren Welten; auf einer benutzerdefinierten Karte fügt das Spiel keine hinzu.",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "one": "Diese bleibt neben den alten Hauptwelten und übernimmt die Planetenklasse des neuen Reichs.",
+      "other": "Diese {n} bleiben neben den alten Hauptwelten und übernehmen die Planetenklasse des neuen Reichs."
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "Diese bleiben neben den alten Hauptwelten und übernehmen die Planetenklasse des neuen Reichs.",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "Diese werden zu normalen Systemen. Paint a Galaxy fügt garantierte bewohnbare Welten hinzu, bestimmt durch deine Einstellung „Garantierte bewohnbare Welten“ im Spiel.",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "Diese werden neu ausgewürfelt. Paint a Galaxy fügt garantierte bewohnbare Welten hinzu, bestimmt durch deine Einstellung „Garantierte bewohnbare Welten“ im Spiel.",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "Ursprungs- und Ereignissysteme",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "Systeme, die ein Ursprung oder ein Ereignis mitgebracht hat, etwa das Muttersystem einer Verlorenen Kolonie.",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "one": "Dieses bleibt, wie es ist. Die Ursprünge neuer Reiche bringen ohnehin eigene Systeme mit.",
+      "other": "Diese {n} bleiben, wie sie sind. Die Ursprünge neuer Reiche bringen ohnehin eigene Systeme mit."
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "Diese bleiben, wie sie sind. Die Ursprünge neuer Reiche bringen ohnehin eigene Systeme mit.",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "Diese werden zu normalen Systemen. Reiche mit dem Ursprung Verlorene Kolonie oder Gesprengte Ketten bekommen kein Muttersystem, weil das Spiel es nur beim Auswürfeln erzeugt. Ereignissysteme wie das Versiegelte System erscheinen trotzdem.",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Würfelt das Spiel das Muttersystem einer Verlorenen Kolonie aus, erscheint der Staatenbund der Menschen als zusätzliches Reich.",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "Die Systeme, die ein Gefallenes Reich hinterlassen hat.",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Wo Paint a Galaxy Gefallene Reiche starten lässt.",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "one": "Gefallene Reiche starten in dieser Zone; wie viele, bestimmt deine Einstellung „Gefallene Reiche“ im Spiel.",
+      "other": "Gefallene Reiche starten in diesen {n} Zonen; wie viele, bestimmt deine Einstellung „Gefallene Reiche“ im Spiel."
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "Gefallene Reiche starten in diesen Zonen; wie viele, bestimmt deine Einstellung „Gefallene Reiche“ im Spiel.",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "Bis zu sechs neue Zonen innerhalb der Galaxie, höchstens zwei am Rand. Deine Einstellung „Gefallene Reiche“ im Spiel bestimmt, wie viele davon zu Gefallenen Reichen werden; die übrigen werden mit normalen Systemen gefüllt. „Neu würfeln“ würfelt sie neu aus.",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "Keine Gefallenen Reiche. Auf einer benutzerdefinierten Karte fügt das Spiel keine hinzu.",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "Marodeure",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "Heimatsysteme der Marodeur-Klans.",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "one": "Dieser Klan startet dort, wo er jetzt ist, egal was deine Einstellung „Marodeur-Reiche“ im Spiel sagt.",
+      "other": "Diese {n} Klans starten dort, wo sie jetzt sind, egal was deine Einstellung „Marodeur-Reiche“ im Spiel sagt."
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "Diese Klans starten dort, wo sie jetzt sind, egal was deine Einstellung „Marodeur-Reiche“ im Spiel sagt.",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "Diese werden zu normalen Systemen. Die Einstellung „Marodeur-Reiche“ im Spiel setzt Klans nur in neu ausgewürfelte Systeme; wird nichts neu ausgewürfelt, gibt es keine Marodeure.",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Marodeure starten dort, wo das Spiel sie hinsetzt; wie viele, bestimmt deine Einstellung „Marodeur-Reiche“ im Spiel.",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "Leviathane und Wächter",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "Leviathan-Verstecke und Wächtersysteme.",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "one": "Dieses erscheint dort, wo es jetzt ist.",
+      "other": "Diese {n} erscheinen dort, wo sie jetzt sind."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "Diese erscheinen dort, wo sie jetzt sind.",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "Diese werden zu normalen Systemen. Leviathane können trotzdem anderswo erscheinen; das Spiel würfelt sie zufällig aus, und keine Galaxieeinstellung steuert sie.",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Leviathane erscheinen dort, wo das Spiel sie hinsetzt, wie in einer zufälligen Galaxie.",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "Enklaven",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "Enklavenstationen: Händler, Kuratoren, Künstler, Schleiergänger, Schrottsammler.",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "one": "Diese erscheint dort, wo sie jetzt ist.",
+      "other": "Diese {n} erscheinen dort, wo sie jetzt sind."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "Diese erscheinen dort, wo sie jetzt sind.",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "Diese werden zu normalen Systemen. Enklaven können trotzdem anderswo erscheinen; das Spiel würfelt sie zufällig aus, und keine Galaxieeinstellung steuert sie.",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Enklaven erscheinen dort, wo das Spiel sie hinsetzt, wie in einer zufälligen Galaxie.",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "Zivilisationen ohne ÜL-Technologie",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "Systeme mit einer Zivilisation ohne ÜL-Technologie.",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "one": "Dieses bekommt eine neu ausgewürfelte Zivilisation ohne ÜL-Technologie, egal was deine Einstellung „Zivilisationen ohne ÜL-Technologie“ im Spiel sagt.",
+      "other": "Jedes dieser {n} bekommt eine neu ausgewürfelte Zivilisation ohne ÜL-Technologie, egal was deine Einstellung „Zivilisationen ohne ÜL-Technologie“ im Spiel sagt."
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "Jedes davon bekommt eine neu ausgewürfelte Zivilisation ohne ÜL-Technologie, egal was deine Einstellung „Zivilisationen ohne ÜL-Technologie“ im Spiel sagt.",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "Diese werden zu normalen Systemen, in denen keine solche Zivilisation lebt.",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Zivilisationen ohne ÜL-Technologie erscheinen so, wie es deine Einstellung „Zivilisationen ohne ÜL-Technologie“ im Spiel bestimmt.",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "Einzigartige Systeme",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "Systeme, die es nur einmal gibt: das L-Tor, Reisende, Heimatsysteme der Vorläufer.",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "one": "Dieses bleibt, wo es ist, auch wenn es in deinen Galaxieeinstellungen im Spiel ausgeschaltet ist.",
+      "other": "Diese {n} bleiben, wo sie sind, auch wenn sie in deinen Galaxieeinstellungen im Spiel ausgeschaltet sind."
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "Diese bleiben, wo sie sind, auch wenn sie in deinen Galaxieeinstellungen im Spiel ausgeschaltet sind.",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "Diese werden zu normalen Systemen. Das Spiel würfelt seine eigenen einzigartigen Systeme anderswo aus, bestimmt durch deine Galaxieeinstellungen im Spiel.",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "Diese werden neu ausgewürfelt. Einzigartige Systeme erscheinen dort, wo das Spiel sie hinsetzt, bestimmt durch deine Galaxieeinstellungen im Spiel.",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "Normale Systeme",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "Jeder andere Stern mit den Planeten, die er jetzt hat.",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "one": "Dieses behält die Planeten, die es jetzt hat.",
+      "other": "Diese {n} behalten die Planeten, die sie jetzt haben."
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "Diese behalten die Planeten, die sie jetzt haben.",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "one": "Das Spiel würfelt dafür neue Planeten aus. Positionen und Hyperraumrouten bleiben.",
+      "other": "Das Spiel würfelt für alle {n} neue Planeten aus. Positionen und Hyperraumrouten bleiben."
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "Das Spiel würfelt für alle neue Planeten aus. Positionen und Hyperraumrouten bleiben.",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "Wurmlochpaare",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "Die Wurmlöcher, die diese Karte verbindet.",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "one": "Dieses Wurmloch bleibt. Das Spiel fügt trotzdem eigene hinzu, fünf zufällige Paare je Stufe deiner Einstellung „Wurmlochpaare“ im Spiel.",
+      "other": "Diese {n} Wurmlöcher bleiben. Das Spiel fügt trotzdem eigene hinzu, fünf zufällige Paare je Stufe deiner Einstellung „Wurmlochpaare“ im Spiel."
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "Diese Wurmlöcher bleiben. Das Spiel fügt trotzdem eigene hinzu, fünf zufällige Paare je Stufe deiner Einstellung „Wurmlochpaare“ im Spiel.",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "Diese Wurmlöcher entfallen. Das Spiel fügt trotzdem eigene hinzu, fünf zufällige Paare je Stufe deiner Einstellung „Wurmlochpaare“ im Spiel.",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "Systemnamen",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "Die Namen, die der Spielstand seinen Systemen gab.",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "Systeme behalten ihre Namen.",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "Das Spiel benennt jedes System, wie in einer zufälligen Galaxie.",
+    "from": "0aeb83f6"
+  }
+}

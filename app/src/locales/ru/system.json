@@ -1,0 +1,1099 @@
+{
+  "system.added.arrangement": {
+    "text": "Расположение",
+    "from": "5f33ce3f"
+  },
+  "system.added.arrangement_title": {
+    "text": "Выбирает расположение звезд системы",
+    "from": "96b9fb95"
+  },
+  "system.added.bodies": {
+    "text": "Тела",
+    "from": "f80ef175"
+  },
+  "system.added.map_icon": {
+    "text": "Значок на карте",
+    "from": "f880682a"
+  },
+  "system.added.map_icon_title": {
+    "text": "Выбирает класс звезды, который карта галактики показывает для этой системы",
+    "from": "de79773e"
+  },
+  "system.added.name": {
+    "text": "Название",
+    "from": "dcd1d522"
+  },
+  "system.added.name_label": {
+    "text": "Название системы",
+    "from": "69186998"
+  },
+  "system.added.name_title": {
+    "text": "Переименовывает систему; ее звезда и планеты получают новое название",
+    "from": "29d1f23c"
+  },
+  "system.added.one_star": {
+    "text": "Одна звезда",
+    "from": "468ec455"
+  },
+  "system.added.reading_class": {
+    "text": "Чтение классов, к которым отнесены эти звезды…",
+    "from": "7ea57bb6"
+  },
+  "system.added.rebuilds_special": {
+    "text": "Кнопка «Заново» создает систему еще раз: {label}. Смена класса создает обычную систему вокруг этой звезды. Название, положение и гиперкоридоры сохраняются.",
+    "from": "38c5ff99"
+  },
+  "system.added.rebuilds_stars": {
+    "text": "Смена расположения, звезды или значка на карте создает систему заново. Название, положение и гиперкоридоры сохраняются.",
+    "from": "a39eee29"
+  },
+  "system.added.replaces_bodies": {
+    "text": "Смена класса или повторная генерация заменяет тела. Название, положение и гиперкоридоры сохраняются.",
+    "from": "90b42123"
+  },
+  "system.added.reroll": {
+    "text": "Заново",
+    "from": "18363dbe"
+  },
+  "system.added.reroll_special_title": {
+    "text": "Создает заново с новыми телами: {label}",
+    "from": "6b0c9f4a"
+  },
+  "system.added.reroll_title": {
+    "text": "Генерирует новые тела вокруг звезды того же класса",
+    "from": "4a5624b5"
+  },
+  "system.added.star_class": {
+    "text": "Класс звезды",
+    "from": "0e96a3d2"
+  },
+  "system.added.star_class_title": {
+    "text": "Выбирает класс звезды и генерирует вокруг нее новые тела",
+    "from": "ea60adc5"
+  },
+  "system.added.star_n": {
+    "text": "Звезда {n}",
+    "from": "19442dfc"
+  },
+  "system.added.stars": {
+    "text": "Звезды",
+    "from": "4e44daee"
+  },
+  "system.added.unused_slot": {
+    "text": "В этом расположении нет третьей звезды",
+    "from": "91c79c83"
+  },
+  "system.ambient.at": {
+    "text": "у: {body}",
+    "from": "c041be1d"
+  },
+  "system.ambient.open_body": {
+    "text": "Открыть страницу тела",
+    "from": "848793ca"
+  },
+  "system.ambient.title": {
+    "text": "Объекты окружения",
+    "from": "e48dd134"
+  },
+  "system.belts.belt_n": {
+    "text": "Пояс {n}",
+    "from": "018e6de1"
+  },
+  "system.belts.inner_radius": {
+    "text": "Внутренний радиус",
+    "from": "4e529513"
+  },
+  "system.belts.inner_radius_title": {
+    "text": "На этой окружности вид системы показывает выходы гиперкоридоров. Меньше {floor} быть не может.",
+    "from": "025bb18d"
+  },
+  "system.belts.kind_label": {
+    "text": "Тип пояса {n}",
+    "from": "27b1aa9e"
+  },
+  "system.belts.kind_title": {
+    "text": "Из чего состоит пояс",
+    "from": "80608a3a"
+  },
+  "system.belts.kinds_need_game_data": {
+    "text": "Чтобы изменить тип пояса, загрузите данные игры.",
+    "from": "d3c0796f"
+  },
+  "system.belts.radius": {
+    "text": "Радиус",
+    "from": "6fe0661c"
+  },
+  "system.belts.radius_label": {
+    "text": "Радиус пояса {n}",
+    "from": "d7d55a97"
+  },
+  "system.belts.radius_title": {
+    "text": "Расстояние от пояса до звезды. Его астероиды перемещаются вместе с ним.",
+    "from": "c6d91e32"
+  },
+  "system.belts.radius_word": {
+    "text": "радиус",
+    "from": "981979a2"
+  },
+  "system.belts.remove_label": {
+    "text": "Убрать пояс {n}",
+    "from": "48fdcf04"
+  },
+  "system.belts.remove_title": {
+    "text": "Убирает этот пояс. Его астероиды остаются на местах.",
+    "from": "13fe9367"
+  },
+  "system.belts.title": {
+    "text": "Пояса",
+    "from": "36223cfa"
+  },
+  "system.bodies.pill_title": {
+    "text": "{resource} {amount}",
+    "from": "030d71ad"
+  },
+  "system.bypasses.assumed": {
+    "text": "предполагается",
+    "from": "ab3200f4"
+  },
+  "system.bypasses.assumed_title": {
+    "text": "Galaxy Forge не может проверить условия для этой точки, поэтому считает, что она есть.",
+    "from": "e021c987"
+  },
+  "system.bypasses.natural_wormhole": {
+    "text": "Естественная червоточина",
+    "from": "36472a53"
+  },
+  "system.bypasses.natural_wormhole_page": {
+    "text": "Открыть страницу естественной червоточины",
+    "from": "4748c31e"
+  },
+  "system.bypasses.none": {
+    "text": "Эту систему не затрагивают обходные пути.",
+    "from": "25590a75"
+  },
+  "system.bypasses.title": {
+    "text": "Обходные пути",
+    "from": "2797d628"
+  },
+  "system.fe_links.intro": {
+    "text": "При старте игры мод Paint a Galaxy прокладывает гиперкоридор от этой системы до ближайшей системы угасшей империи, которую он создает в каждой из перечисленных здесь зон.",
+    "from": "8243d31f"
+  },
+  "system.fe_links.linked_to": {
+    "text": "Связано с зоной: {zone}",
+    "from": "9027010f"
+  },
+  "system.fe_links.select_zone": {
+    "text": "Выделить систему зоны",
+    "from": "edfbafc1"
+  },
+  "system.fe_links.title": {
+    "text": "Связи с угасшими империями",
+    "from": "ff2885c9"
+  },
+  "system.fe_links.unlink": {
+    "text": "Отвязать от зоны: {name}",
+    "from": "4c475e74"
+  },
+  "system.fe_zone.add": {
+    "text": "Добавить зону",
+    "from": "c2195ee9"
+  },
+  "system.fe_zone.automatic_note": {
+    "text": "Автоматически. Мод может использовать этот круг, если ему нужно больше зон, чем вы разместили. Любое изменение делает его вашим.",
+    "from": "44042ad8"
+  },
+  "system.fe_zone.card": {
+    "text": "При старте игры мод создает родную систему угасшей империи в центре круга, остальные ее системы вокруг и гиперкоридоры к ближайшим системам. Уже размещенное на карте не используется и не перемещается, поэтому не ставьте свои системы в круг. Каждая зона отсчитывается от одной из ваших систем: добавляйте ее из той системы, рядом с которой она нужна.",
+    "from": "b6749a33"
+  },
+  "system.fe_zone.connections": {
+    "text": "Связи",
+    "from": "dc273117"
+  },
+  "system.fe_zone.direction": {
+    "text": "Направление",
+    "from": "9c8a9579"
+  },
+  "system.fe_zone.direction_label": {
+    "text": "Направление зоны",
+    "from": "6252b951"
+  },
+  "system.fe_zone.distance": {
+    "text": "Расстояние",
+    "from": "b7bdf7a2"
+  },
+  "system.fe_zone.distance_label": {
+    "text": "Расстояние до зоны",
+    "from": "af555afc"
+  },
+  "system.fe_zone.fallback": {
+    "text": "Запасной вариант",
+    "from": "325e8493"
+  },
+  "system.fe_zone.fallback_hint": {
+    "text": "Если угасшая империя здесь не размещена, мод создает в круге несколько обычных систем.",
+    "from": "0c6bbd42"
+  },
+  "system.fe_zone.fallback_label": {
+    "text": "Заполнить случайными системами, если угасшая империя здесь не появится",
+    "from": "ad677bb9"
+  },
+  "system.fe_zone.kind_hint": {
+    "text": "При случайном типе угасшую империю выбирает игра. Конкретный тип ставит сюда именно эту империю, если игра ее создает.",
+    "from": "01e6e011"
+  },
+  "system.fe_zone.line": {
+    "text": "Пустое пространство, где мод Paint a Galaxy создает угасшую империю при старте игры.",
+    "from": "e4a3660a"
+  },
+  "system.fe_zone.link_hint": {
+    "text": "Выделите эту систему, затем щелкните правой кнопкой мыши другую систему, чтобы связать их.",
+    "from": "54fe01e4"
+  },
+  "system.fe_zone.nearest_note": {
+    "text": "Мод связывает угасшую империю с ближайшими системами.",
+    "from": "73035795"
+  },
+  "system.fe_zone.none": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
+  "system.fe_zone.none_linked": {
+    "text": "Нет. Мод не проложит гиперкоридоров к угасшей империи.",
+    "from": "d7898a43"
+  },
+  "system.fe_zone.placement_hint": {
+    "text": "Положение круга, отсчет от: {anchor}. Мод может разместить угасшую империю только в этих восьми направлениях и на этих расстояниях.",
+    "from": "63ccfa8f"
+  },
+  "system.fe_zone.remove": {
+    "text": "Убрать зону",
+    "from": "48e34eac"
+  },
+  "system.fe_zone.select_linked": {
+    "text": "Выделить связанную систему",
+    "from": "72b0da07"
+  },
+  "system.fe_zone.title": {
+    "text": "Зона угасшей империи",
+    "from": "0b46d530"
+  },
+  "system.fe_zone.type": {
+    "text": "Тип",
+    "from": "baaddf70"
+  },
+  "system.fe_zone.type_label": {
+    "text": "Тип угасшей империи",
+    "from": "040b8a21"
+  },
+  "system.fe_zone.unlink": {
+    "text": "Отвязать: {name}",
+    "from": "35e65707"
+  },
+  "system.flags.none": {
+    "text": "У этой системы нет скриптовых флагов.",
+    "from": "6ed36953"
+  },
+  "system.flags.title": {
+    "text": "Скриптовые флаги",
+    "from": "f38d9950"
+  },
+  "system.fleets.military_detail": {
+    "text": {
+      "one": "{n} корабль · {power}",
+      "few": "{n} корабля · {power}",
+      "many": "{n} кораблей · {power}",
+      "other": "{n} корабля · {power}"
+    },
+    "from": "5aa0f5ec"
+  },
+  "system.head.added": {
+    "text": "+ добавлено в этом сеансе",
+    "from": "b087898c"
+  },
+  "system.head.assumed": {
+    "text": "предполагается",
+    "from": "ab3200f4"
+  },
+  "system.head.capital": {
+    "text": "столица",
+    "from": "bd08022e"
+  },
+  "system.head.clear_title": {
+    "text": "Снять выделение ({shortcut})",
+    "from": "02ede324"
+  },
+  "system.head.day_one": {
+    "text": "1-й день",
+    "from": "e9732851"
+  },
+  "system.head.day_one_claimed": {
+    "text": "1-й день · {empire}",
+    "from": "ce0751bc"
+  },
+  "system.head.day_one_title": {
+    "text": "Событие передает эту систему государству в первый день игры.",
+    "from": "8dd76a61"
+  },
+  "system.head.name_label": {
+    "text": "Название системы",
+    "from": "69186998"
+  },
+  "system.head.name_type_title": {
+    "text": "Введите название",
+    "from": "6bbdbee6"
+  },
+  "system.head.nebula": {
+    "text": "туманность: {name}",
+    "from": "8a41e1cd"
+  },
+  "system.head.nebula_none": {
+    "text": "туманность: нет",
+    "from": "5265c776"
+  },
+  "system.head.open_owner_title": {
+    "text": "Открыть страницу: {name}",
+    "from": "a635248f"
+  },
+  "system.head.position": {
+    "text": "Положение",
+    "from": "6d031af1"
+  },
+  "system.head.random_name": {
+    "text": "Случайное название",
+    "from": "f34ba9fc"
+  },
+  "system.head.random_name_note": {
+    "text": "Названия нет. Stellaris выберет случайное при старте игры.",
+    "from": "4639b35b"
+  },
+  "system.head.rename_title": {
+    "text": "Переименовать систему",
+    "from": "017093ba"
+  },
+  "system.head.source_event": {
+    "text": "Событие передает эту систему этому государству в первый день.",
+    "from": "03ddf8d5"
+  },
+  "system.head.source_initializer": {
+    "text": "Инициализатор системы передает ее этому государству при начале новой игры.",
+    "from": "9c15d83f"
+  },
+  "system.height.flat": {
+    "text": "Плоско",
+    "from": "9285cedc"
+  },
+  "system.height.flat_title": {
+    "text": "Вернуть высоту по умолчанию",
+    "from": "49e56bf4"
+  },
+  "system.height.hint": {
+    "text": "0 — плоскость. Больше 0 — выше плоскости галактики, меньше 0 — ниже.",
+    "from": "32e8bab0"
+  },
+  "system.height.label": {
+    "text": "Высота",
+    "from": "bfe2eca4"
+  },
+  "system.height.slider_label": {
+    "text": "Ползунок высоты",
+    "from": "a16057cd"
+  },
+  "system.initializer.change": {
+    "text": "Изменить…",
+    "from": "a6b4705c"
+  },
+  "system.initializer.choose": {
+    "text": "Выбрать…",
+    "from": "7ca41615"
+  },
+  "system.initializer.countries_here": {
+    "text": "Страны здесь",
+    "from": "34dd60e1"
+  },
+  "system.initializer.creates": {
+    "text": "Создает",
+    "from": "c65cd9c1"
+  },
+  "system.initializer.random": {
+    "text": "Случайно (без инициализатора)",
+    "from": "47a1d032"
+  },
+  "system.initializer.seat_card": {
+    "text": "Система государства заменяет эту. То, что этот инициализатор создает вокруг нее, например соседей Солнечной системы, все равно появляется. Если здесь не появится ни одно государство, инициализатор используется как записан.",
+    "from": "6d298596"
+  },
+  "system.initializer.seat_hint": {
+    "text": "Государство, которое появляется здесь, приносит собственную стартовую систему.",
+    "from": "d3ff2bfc"
+  },
+  "system.initializer.seat_label": {
+    "text": "Точка появления",
+    "from": "5320b8c6"
+  },
+  "system.initializer.show_in_folder": {
+    "text": "Показать в папке",
+    "from": "da478765"
+  },
+  "system.initializer.title": {
+    "text": "Инициализатор",
+    "from": "03592c29"
+  },
+  "system.initializer.unknown": {
+    "text": "(нет в ваших данных игры)",
+    "from": "066ed96d"
+  },
+  "system.initializer_facts.how_often": {
+    "text": "Частота",
+    "from": "7710cdf1"
+  },
+  "system.initializer_facts.name_list": {
+    "text": "Список названий",
+    "from": "a6ce6fe2"
+  },
+  "system.initializer_facts.neighbours": {
+    "text": "Соседи",
+    "from": "24be7e7c"
+  },
+  "system.initializer_facts.per_galaxy": {
+    "text": "На галактику",
+    "from": "57f65604"
+  },
+  "system.initializer_facts.pre_ftl": {
+    "text": "Досветовые",
+    "from": "e9595350"
+  },
+  "system.initializer_facts.scaled_chance": {
+    "text": "Масштабируемая вероятность",
+    "from": "89425b63"
+  },
+  "system.initializer_facts.spawn_chance": {
+    "text": "Вероятность появления",
+    "from": "d7b53e8d"
+  },
+  "system.initializer_facts.used_as": {
+    "text": "Назначение",
+    "from": "d0b2a16c"
+  },
+  "system.initializer_facts.yes": {
+    "text": "Да",
+    "from": "85a39ab3"
+  },
+  "system.initializer_spawn.filter": {
+    "text": {
+      "one": "Фильтр: {n} тело",
+      "few": "Фильтр: {n} тела",
+      "many": "Фильтр: {n} тел",
+      "other": "Фильтр: {n} тела"
+    },
+    "from": "61e7af28"
+  },
+  "system.initializer_spawn.home_planet": {
+    "text": "родной мир",
+    "from": "03e2bdbc"
+  },
+  "system.initializer_spawn.moon": {
+    "text": "спутник",
+    "from": "9e78b43e"
+  },
+  "system.initializer_spawn.planets": {
+    "text": "Планеты · {n}",
+    "from": "7f8ca85f"
+  },
+  "system.initializer_spawn.ring": {
+    "text": "кольцо",
+    "from": "16b97458"
+  },
+  "system.initializer_spawn.star": {
+    "text": "звезда",
+    "from": "525eca1d"
+  },
+  "system.kind_hover.line": {
+    "text": "{title} — {behind}",
+    "from": "21d303ca"
+  },
+  "system.kind_hover.no_initializer": {
+    "text": "без инициализатора",
+    "from": "f5ebb338"
+  },
+  "system.kind_hover.with_flags": {
+    "text": "{initializer} · флаги: {flags}",
+    "from": "972f72fb"
+  },
+  "system.lanes.allow": {
+    "text": "Разрешить",
+    "from": "e213c161"
+  },
+  "system.lanes.allow_title": {
+    "text": "Разрешить гиперкоридор между #{a} и #{b}",
+    "from": "eddf4049"
+  },
+  "system.lanes.bridge": {
+    "text": "мост",
+    "from": "17f29b07"
+  },
+  "system.lanes.cut": {
+    "text": "Разорвать гиперкоридор до #{id}",
+    "from": "db3c0dcc"
+  },
+  "system.lanes.isolated": {
+    "text": "Изолирована: гиперкоридоров нет.",
+    "from": "0ba3ccef"
+  },
+  "system.lanes.jump": {
+    "text": "Перейти к #{id}",
+    "from": "56048140"
+  },
+  "system.lanes.length_differs": {
+    "text": "Длина отличается от floor(distance)",
+    "from": "fb36a2fd"
+  },
+  "system.lanes.prevent_hint": {
+    "text": "Щелкните гиперкоридор правой кнопкой мыши, чтобы запретить его, или выделите другие системы и щелкните правой кнопкой эту.",
+    "from": "05dc42e2"
+  },
+  "system.lanes.prevented": {
+    "text": "Запрещено · {n}",
+    "from": "9c3ec0a1"
+  },
+  "system.lanes.title": {
+    "text": "Гиперкоридоры",
+    "from": "974a254e"
+  },
+  "system.lanes.wayline": {
+    "text": "маршрутная линия",
+    "from": "48496329"
+  },
+  "system.lanes.wayline_title": {
+    "text": "Звено сети маршрутных линий",
+    "from": "07914868"
+  },
+  "system.lanes.where_more": {
+    "text": "на вкладке «Гиперкоридоры»",
+    "from": "34220529"
+  },
+  "system.marauder.add_bases": {
+    "text": "Добавить недостающие аванпосты",
+    "from": "b903228d"
+  },
+  "system.marauder.clan": {
+    "text": "Клан",
+    "from": "bda5ce1b"
+  },
+  "system.marauder.clan_card": {
+    "text": "Клан — это родная система и два аванпоста, каждый с гиперкоридором к ней.",
+    "from": "919313db"
+  },
+  "system.marauder.clan_in_use": {
+    "text": "{n} · используется",
+    "from": "c1a820fd"
+  },
+  "system.marauder.home_is": {
+    "text": "Родная система клана: {home}.",
+    "from": "87a79a93"
+  },
+  "system.marauder.home_line": {
+    "text": "Родная система клана {clan}. Клан появляется здесь при старте игры.",
+    "from": "273aa612"
+  },
+  "system.marauder.label": {
+    "text": "Клан мародеров",
+    "from": "0e98cbb0"
+  },
+  "system.marauder.missing": {
+    "text": "нет",
+    "from": "ffa63583"
+  },
+  "system.marauder.no_home_beside": {
+    "text": "Рядом нет родной системы клана. Здесь ничего не появится.",
+    "from": "169f315a"
+  },
+  "system.marauder.outpost": {
+    "text": "Аванпост {site}: {base}",
+    "from": "fd0ff438"
+  },
+  "system.marauder.outpost_of": {
+    "text": "Аванпост клана {clan}.",
+    "from": "ae7649eb"
+  },
+  "system.marauder.remove": {
+    "text": "Убрать клан",
+    "from": "3b478270"
+  },
+  "system.marauder.select_home": {
+    "text": "Выделить родную систему",
+    "from": "a9cf4f2a"
+  },
+  "system.marauder.select_outpost": {
+    "text": "Выделить аванпост",
+    "from": "daa3cca0"
+  },
+  "system.marauder.title": {
+    "text": "Клан мародеров {clan}",
+    "from": "810b4c71"
+  },
+  "system.megastructures.active": {
+    "text": "активно",
+    "from": "96879611"
+  },
+  "system.megastructures.around": {
+    "text": "вокруг: {name}",
+    "from": "0b62feb2"
+  },
+  "system.megastructures.inactive": {
+    "text": "неактивно",
+    "from": "d1022618"
+  },
+  "system.megastructures.title": {
+    "text": "Мегасооружения",
+    "from": "fe732baa"
+  },
+  "system.megastructures.unowned": {
+    "text": "без владельца",
+    "from": "523e48cd"
+  },
+  "system.modifiers.title": {
+    "text": "Модификаторы",
+    "from": "072da57f"
+  },
+  "system.orbit_lines.no_body": {
+    "text": "На ней нет тела",
+    "from": "eca2b3bb"
+  },
+  "system.orbit_lines.no_body_around": {
+    "text": "На ней нет тела вокруг: {name}",
+    "from": "ca5c9bc3"
+  },
+  "system.orbit_lines.orbit": {
+    "text": "Орбита {orbit}",
+    "from": "cd78f488"
+  },
+  "system.orbit_lines.remove_label": {
+    "text": "Убрать линию орбиты {orbit}",
+    "from": "a2d91c83"
+  },
+  "system.orbit_lines.remove_title": {
+    "text": "Убирает эту линию орбиты",
+    "from": "d9d151d4"
+  },
+  "system.orbit_lines.title": {
+    "text": "Линии орбит",
+    "from": "07332831"
+  },
+  "system.planets.copies": {
+    "text": "Копии",
+    "from": "c95a7105"
+  },
+  "system.planets.edit": {
+    "text": "Изменить",
+    "from": "464c4ffd"
+  },
+  "system.planets.habitable_unclaimed": {
+    "text": "пригодна для жизни, не занята",
+    "from": "0ae7cfaa"
+  },
+  "system.planets.moon": {
+    "text": "спутник",
+    "from": "9e78b43e"
+  },
+  "system.planets.none": {
+    "text": "В этой системе нет планет.",
+    "from": "1709a3fc"
+  },
+  "system.planets.orbit": {
+    "text": "орбита {orbit}",
+    "from": "c7f17df6"
+  },
+  "system.planets.pre_ftl": {
+    "text": {
+      "one": "{n} досветовая цивилизация",
+      "few": "{n} досветовые цивилизации",
+      "many": "{n} досветовых цивилизаций",
+      "other": "{n} досветовой цивилизации"
+    },
+    "from": "bc87cb20"
+  },
+  "system.planets.shared_script": {
+    "text": "Общий скрипт",
+    "from": "14eab4fe"
+  },
+  "system.planets.show_in_system_view": {
+    "text": "Показать в виде системы",
+    "from": "255049c4"
+  },
+  "system.planets.title": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "system.resources.title": {
+    "text": "Ресурсы",
+    "from": "e89b30aa"
+  },
+  "system.resources.total": {
+    "text": "Всего в системе",
+    "from": "208403de"
+  },
+  "system.script_actions.show_file": {
+    "text": "Показать в Проводнике: {file}",
+    "from": "6951957a"
+  },
+  "system.script_actions.show_in_explorer": {
+    "text": "Показать в Проводнике",
+    "from": "44b3e74a"
+  },
+  "system.scripts.failed": {
+    "text": "Не удалось прочитать скрипты: {error}",
+    "from": "03081627"
+  },
+  "system.scripts.filter": {
+    "text": {
+      "one": "Фильтр: {n} скрипт",
+      "few": "Фильтр: {n} скрипта",
+      "many": "Фильтр: {n} скриптов",
+      "other": "Фильтр: {n} скрипта"
+    },
+    "from": "b9dfe41e"
+  },
+  "system.scripts.fired_by": {
+    "text": "запускается: {name}",
+    "from": "2827b6c3"
+  },
+  "system.scripts.kind_event": {
+    "text": "События",
+    "from": "8d14f6e7"
+  },
+  "system.scripts.kind_initializer": {
+    "text": "Инициализатор",
+    "from": "03592c29"
+  },
+  "system.scripts.kind_on_action": {
+    "text": "on_action",
+    "from": "003ca14a"
+  },
+  "system.scripts.kind_scenario_effect": {
+    "text": "Эффект сценария",
+    "from": "83e669a5"
+  },
+  "system.scripts.kind_scripted_effect": {
+    "text": "Скриптовые эффекты",
+    "from": "2faefcc2"
+  },
+  "system.scripts.kind_spawned_initializer": {
+    "text": "Создаваемые инициализаторы",
+    "from": "1ef772a4"
+  },
+  "system.scripts.limits": {
+    "text": "Это скрипты, которые называют эту систему по ее инициализатору, флагу системы или цели события. Скрипты, которые находят системы по типу или названию, не перечислены. Galaxy Forge считает, что все условия в скрипте выполнены.",
+    "from": "1c1a47f5"
+  },
+  "system.scripts.no_match": {
+    "text": "Нет подходящих скриптов.",
+    "from": "2502a094"
+  },
+  "system.scripts.none_reach": {
+    "text": "В загруженных данных игры нет скриптов, которые затрагивают эту систему.",
+    "from": "628862dc"
+  },
+  "system.scripts.reading": {
+    "text": "Чтение скриптов, которые затрагивают эту систему…",
+    "from": "95b1a9f5"
+  },
+  "system.scripts.showing_first": {
+    "text": "показаны первые {n}",
+    "from": "b2b08109"
+  },
+  "system.scripts.showing_of": {
+    "text": "показаны первые {shown} из {total}",
+    "from": "aba843c4"
+  },
+  "system.scripts.tab_title": {
+    "text": "Все скрипты, которые затрагивают эту систему, на вкладке «Скрипты»",
+    "from": "6ef61393"
+  },
+  "system.scripts.timing_day_one": {
+    "text": "1-й день",
+    "from": "e9732851"
+  },
+  "system.scripts.timing_generation": {
+    "text": "при генерации",
+    "from": "d2831b80"
+  },
+  "system.scripts.timing_later": {
+    "text": "позже",
+    "from": "5db59e36"
+  },
+  "system.scripts.timing_title_day_one": {
+    "text": "Выполняется в первый день, из события начала игры",
+    "from": "1eb67c06"
+  },
+  "system.scripts.timing_title_generation": {
+    "text": "Выполняется при генерации галактики",
+    "from": "ce63612b"
+  },
+  "system.scripts.timing_title_later": {
+    "text": "Выполняется после начала игры",
+    "from": "b50f2c16"
+  },
+  "system.scripts.timing_title_unknown": {
+    "text": "В загруженных данных игры не сказано, когда это выполняется",
+    "from": "38c0c552"
+  },
+  "system.scripts.timing_unknown": {
+    "text": "время неизвестно",
+    "from": "5033748f"
+  },
+  "system.scripts.via_called": {
+    "text": "вызван цепочкой",
+    "from": "9b084810"
+  },
+  "system.scripts.via_calls": {
+    "text": "вызывает {token}",
+    "from": "5607005a"
+  },
+  "system.scripts.via_event_target": {
+    "text": "цель события",
+    "from": "23ed8bb1"
+  },
+  "system.scripts.where_event": {
+    "text": "события",
+    "from": "862417b9"
+  },
+  "system.scripts.where_initializer": {
+    "text": "инициализатор",
+    "from": "f9d7a792"
+  },
+  "system.scripts.where_on_action": {
+    "text": "on_action",
+    "from": "578812ba"
+  },
+  "system.scripts.where_scenario_effect": {
+    "text": "эффект сценария",
+    "from": "901a1e8a"
+  },
+  "system.scripts.where_scripted_effect": {
+    "text": "скриптовые эффекты",
+    "from": "ae6bfb34"
+  },
+  "system.scripts.where_spawned_initializer": {
+    "text": "создаваемые инициализаторы",
+    "from": "6f5078e2"
+  },
+  "system.scripts_row.title": {
+    "text": "Скрипты · {count}",
+    "from": "9ed55120"
+  },
+  "system.scripts_row.unavailable": {
+    "text": "недоступно",
+    "from": "ba691ba0"
+  },
+  "system.seat.in_use": {
+    "text": "{label} · используется",
+    "from": "e4b743f2"
+  },
+  "system.seat.kind_label": {
+    "text": "Вид появления",
+    "from": "efb2dbb6"
+  },
+  "system.seat.local_cluster": {
+    "text": "мод Local Cluster",
+    "from": "bae5e194"
+  },
+  "system.seat.neighbours": {
+    "text": "Для Альфы Центавра и других соседних с ней систем обычное решение — {mod}.",
+    "from": "57d40a1f"
+  },
+  "system.seat.reserved_group": {
+    "text": "Зарезервировано для одного государства",
+    "from": "b11cd972"
+  },
+  "system.seat.reserved_submod": {
+    "text": "Дополнительный мод Reserved Spawns ↗",
+    "from": "e90bb63a"
+  },
+  "system.seat.seat": {
+    "text": "Стартовое место",
+    "from": "ae4e74c6"
+  },
+  "system.seat.trait_from": {
+    "text": "Признак берется отсюда: {submod}.",
+    "from": "e7f991e2"
+  },
+  "system.seat.weighted": {
+    "text": "С весом для своего государства",
+    "from": "311cd282"
+  },
+  "system.seat.weighted_in_use": {
+    "text": "С весом для своего государства · используется",
+    "from": "42876817"
+  },
+  "system.sites.none": {
+    "text": "В этой системе нет мест раскопок.",
+    "from": "09afecec"
+  },
+  "system.sites.on_system": {
+    "text": "в системе",
+    "from": "5e29be43"
+  },
+  "system.sites.title": {
+    "text": "Места раскопок",
+    "from": "3601ca8a"
+  },
+  "system.spawn.design": {
+    "text": "проект",
+    "from": "a77de8a6"
+  },
+  "system.spawn.needs_initializer": {
+    "text": "Сначала выберите инициализатор. Для точки появления он нужен.",
+    "from": "78aad0bb"
+  },
+  "system.spawn.modifiers": {
+    "text": "Модификаторы · {n}",
+    "from": "40785404"
+  },
+  "system.spawn.seat_note": {
+    "text": "Мод распределяет места по виду и этот вес игнорирует.",
+    "from": "84a3a5a4"
+  },
+  "system.spawn.title": {
+    "text": "Точка появления",
+    "from": "5320b8c6"
+  },
+  "system.spawn.use_seat": {
+    "text": "Использовать место Paint a Galaxy",
+    "from": "6943e32e"
+  },
+  "system.spawn.weight": {
+    "text": "вес",
+    "from": "0844df8f"
+  },
+  "system.spawn.weight_label": {
+    "text": "Вес появления",
+    "from": "f3d222bc"
+  },
+  "system.spawn.weight_refused": {
+    "text": "Вес появления должен быть больше нуля.",
+    "from": "eb1bb9d4"
+  },
+  "system.star_list.rolled": {
+    "text": "выбирается случайно",
+    "from": "ffccf707"
+  },
+  "system.star_list.title": {
+    "text": "Класс звезды",
+    "from": "0e96a3d2"
+  },
+  "system.star_list.reading": {
+    "text": "Чтение звезд системы…",
+    "from": "ad32db9f"
+  },
+  "system.star_mismatch": {
+    "text": "Нет класса звезды для таких звезд ({stars}). Карта и игра считают систему такой: {label}.",
+    "from": "c971b2c0"
+  },
+  "system.station.contents": {
+    "text": "{modules} · {buildings}",
+    "from": "958bbd64"
+  },
+  "system.station.hull": {
+    "text": "корпус {hull} / {max}",
+    "from": "fa3c55dc"
+  },
+  "system.station.hull_title": {
+    "text": "Корпус корабля-станции",
+    "from": "7ad8b5a0"
+  },
+  "system.station.modules": {
+    "text": {
+      "one": "{n} модуль",
+      "few": "{n} модуля",
+      "many": "{n} модулей",
+      "other": "{n} модуля"
+    },
+    "from": "55512a5e"
+  },
+  "system.station.shipyard": {
+    "text": "верфь",
+    "from": "4498594b"
+  },
+  "system.station.title": {
+    "text": "Станция",
+    "from": "115ccf96"
+  },
+  "system.station.unowned": {
+    "text": "без владельца",
+    "from": "523e48cd"
+  },
+  "system.station.wayline_network": {
+    "text": "Сеть маршрутных линий {network}",
+    "from": "0ce0e200"
+  },
+  "system.tabs.contents_failed": {
+    "text": "Не удалось прочитать содержимое: {error}",
+    "from": "78e9de96"
+  },
+  "system.tabs.military_fleets": {
+    "text": "Военные флотилии",
+    "from": "6b5e9c51"
+  },
+  "system.tabs.nebula": {
+    "text": "Туманность",
+    "from": "04b8dcba"
+  },
+  "system.tabs.nebula_name": {
+    "text": "Название",
+    "from": "dcd1d522"
+  },
+  "system.tabs.nebula_radius": {
+    "text": "Радиус",
+    "from": "6fe0661c"
+  },
+  "system.tabs.nebula_systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "system.tabs.no_nebula": {
+    "text": "Эта система не находится в туманности.",
+    "from": "4c3d0b22"
+  },
+  "system.tabs.reading_contents": {
+    "text": "Чтение содержимого системы…",
+    "from": "9b85e352"
+  },
+  "system.tabs.utility_ships": {
+    "text": "Вспомогательные корабли",
+    "from": "fbc89b32"
+  },
+  "system.view.loading": {
+    "text": "Загрузка #{id}…",
+    "from": "17e289f0"
+  },
+  "system.wormhole.natural_intro": {
+    "text": "Чтобы убрать пару, выделите оба конца и выберите «Отвязать пару червоточин» в меню правой кнопки мыши или в действиях выделения.",
+    "from": "b3282f4d"
+  },
+  "system.wormhole.numbered_pair_with": {
+    "text": "Пара червоточин {pair}: {partner}",
+    "from": "14542100"
+  },
+  "system.wormhole.paint_intro": {
+    "text": "Мод Paint a Galaxy открывает червоточину между двумя концами пары в первый день. Выделите эту систему и другую, затем выберите «Связать как пару червоточин» в меню правой кнопки мыши или в действиях выделения.",
+    "from": "52f40678"
+  },
+  "system.wormhole.pair_with": {
+    "text": "Пара червоточин: {partner}",
+    "from": "b047f829"
+  },
+  "system.wormhole.partner_missing": {
+    "text": "Пара червоточин {pair}, второго конца нет",
+    "from": "74eaa849"
+  },
+  "system.wormhole.select_other": {
+    "text": "Выделить другой конец",
+    "from": "be3e5303"
+  },
+  "system.wormhole.title": {
+    "text": "Пара червоточин",
+    "from": "4b02103d"
+  }
+}

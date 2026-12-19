@@ -1,0 +1,1938 @@
+{
+  "edits.editor.open_file": {
+    "text": "Datei öffnen",
+    "from": "4190c0c7"
+  },
+  "edits.editor.save_to_open_at_line": {
+    "text": "Speichere, um diese Zeile zu öffnen",
+    "from": "de767bce"
+  },
+  "edits.editor.chooser_title": {
+    "text": "Öffnen mit",
+    "from": "fe94d583"
+  },
+  "edits.editor.system_default": {
+    "text": "Systemstandard",
+    "from": "b0459211"
+  },
+  "edits.editor.other": {
+    "text": "Andere…",
+    "from": "1e375292"
+  },
+  "edits.editor.remember_choice": {
+    "text": "Auswahl merken",
+    "from": "974bad03"
+  },
+  "edits.editor.steam_replaces": {
+    "text": "Steam ersetzt diese Datei, wenn das Spiel oder die Mod aktualisiert wird. Deine Änderungen daran gehen dann verloren.",
+    "from": "5160181a"
+  },
+  "edits.editor.no_program": {
+    "text": "Noch kein Programm gewählt",
+    "from": "b36a8ad5"
+  },
+  "edits.editor.args_hint": {
+    "text": "{file} ist die Datei und {line} die Zeile. Ohne {file} steht die Datei am Ende.",
+    "from": "a8aa00cd"
+  },
+  "edits.editor.open_in": {
+    "text": "In {editor} öffnen",
+    "from": "f43db443"
+  },
+  "edits.editor.fell_back": {
+    "text": "{editor} wurde nicht gestartet, deshalb wurde die Datei in deinem Standardprogramm geöffnet.",
+    "from": "bb48d8ea"
+  },
+  "edits.editor.both_notes": {
+    "text": "{first} {second}",
+    "from": "79f1c74c"
+  },
+  "edits.editor.fell_back_unnamed": {
+    "text": "Der Editor wurde nicht gestartet, deshalb wurde die Datei in deinem Standardprogramm geöffnet.",
+    "from": "b4b1c342"
+  },
+  "edits.editor.setting_asks": {
+    "text": "Fragt, welcher Editor verwendet wird",
+    "from": "ef2fca8b"
+  },
+  "edits.editor.setting_opens_default": {
+    "text": "Öffnet im Systemstandard",
+    "from": "67820fd4"
+  },
+  "edits.editor.setting_opens_in": {
+    "text": "Öffnet in {editor}",
+    "from": "aadd68b2"
+  },
+  "edits.editor.program_title": {
+    "text": "Editor wählen",
+    "from": "04800d23"
+  },
+  "edits.editor.programs": {
+    "text": "Programme",
+    "from": "b6747064"
+  },
+  "edits.selection.link_every": {
+    "text": "Jedes Paar",
+    "from": "cc1df723"
+  },
+  "edits.selection.link_nearby": {
+    "text": "Nahe",
+    "from": "a994cd47"
+  },
+  "edits.selection.every_pair_limit": {
+    "text": {
+      "one": "„Jedes Paar“ gilt für bis zu {n} System.",
+      "other": "„Jedes Paar“ gilt für bis zu {n} Systeme."
+    },
+    "from": "bc0e94de"
+  },
+  "edits.selection.add_lanes": {
+    "text": "Routen hinzufügen",
+    "from": "45b98f2e"
+  },
+  "edits.selection.add_lanes_counted": {
+    "text": "{lanes} hinzufügen",
+    "from": "d749f427"
+  },
+  "edits.selection.link_every_pair_item": {
+    "text": "Jedes Paar verbinden",
+    "from": "14a2b6c5"
+  },
+  "edits.selection.link_nearby_item": {
+    "text": "Nahe verbinden",
+    "from": "5094b4d6"
+  },
+  "edits.selection.like_the_game": {
+    "text": "Wie im Spiel",
+    "from": "23d689b7"
+  },
+  "edits.selection.cut_between": {
+    "text": "Routen dazwischen trennen",
+    "from": "13204e3c"
+  },
+  "edits.selection.isolate_them": {
+    "text": "Isolieren",
+    "from": "05372a25"
+  },
+  "edits.selection.reset_lengths": {
+    "text": "Routenlängen zurücksetzen",
+    "from": "08366913"
+  },
+  "edits.selection.arrange_in_shape": {
+    "text": "In einer Form anordnen…",
+    "from": "1977bce3"
+  },
+  "edits.selection.arrange_item": {
+    "text": "Anordnen…",
+    "from": "a8515544"
+  },
+  "edits.selection.delete_systems": {
+    "text": "{systems} löschen",
+    "from": "996a5e66"
+  },
+  "edits.selection.rotate_note": {
+    "text": "Oder ziehe den Griff auf der Karte. Mit Shift rastet die Drehung in 15°-Schritten ein.",
+    "from": "b576be61"
+  },
+  "edits.selection.flatten_title": {
+    "text": "Zurück zur Standardhöhe des Spiels",
+    "from": "49e56bf4"
+  },
+  "edits.cloud.title": {
+    "text": "Im Cloud-Ordner von Steam: Steam kann eine bearbeitete Datei mit der Cloud-Kopie überschreiben. Beende Steam oder deaktiviere die Steam Cloud für Stellaris, bevor du spielst.",
+    "from": "7050ff68"
+  },
+  "edits.cloud.save_anyway": {
+    "text": "Diese Datei liegt im Cloud-Ordner von Steam. Steam kann sie mit der Cloud-Kopie überschreiben. Beende Steam oder deaktiviere die Steam Cloud für Stellaris, bevor du spielst. Trotzdem speichern?",
+    "from": "64bd4156"
+  },
+  "edits.add_system.needs_game_data": {
+    "text": "Lade die Spieldaten, um ein System hinzuzufügen.",
+    "from": "6ff1af21"
+  },
+  "edits.add_system.needs_stellaris_4": {
+    "text": "Systeme hinzufügen erfordert einen Stellaris-4-Spielstand",
+    "from": "bcc16515"
+  },
+  "edits.add_system.added_this_session": {
+    "text": "In dieser Sitzung hinzugefügt",
+    "from": "bc43ead5"
+  },
+  "edits.add_system.deletable_until_reopened": {
+    "text": "Du kannst es löschen, bis die Datei erneut geöffnet wird.",
+    "from": "0cb5b066"
+  },
+  "edits.add_system.added_chip": {
+    "text": "Hinzugefügt, seit du die Datei geöffnet hast.",
+    "from": "f3882ad4"
+  },
+  "edits.add_system.added_chip_deletable": {
+    "text": "Hinzugefügt, seit du die Datei geöffnet hast. Du kannst es löschen, bis die Datei erneut geöffnet wird.",
+    "from": "d227102f"
+  },
+  "edits.add_system.too_far": {
+    "text": "Zu weit außerhalb der Galaxie: Systeme lassen sich bis {reach} vom Zentrum platzieren",
+    "from": "56ba5f54"
+  },
+  "edits.add_system.too_close": {
+    "text": "Zu nah an {name}: {away} Abstand, das Spiel verlangt {needed}",
+    "from": "333b6209"
+  },
+  "edits.add_system.delete_added": {
+    "text": "{systems} löschen",
+    "from": "996a5e66"
+  },
+  "edits.add_system.delete_added_skips": {
+    "text": {
+      "one": "{systems} löschen ({n} im Spielstand bleibt)",
+      "other": "{systems} löschen ({n} im Spielstand bleiben)"
+    },
+    "from": "01aa8bf9"
+  },
+  "edits.add_system.left_out.pre_ftl_civilisation": {
+    "text": "Zivilisation ohne ÜL-Technologie",
+    "from": "fb92828e"
+  },
+  "edits.add_system.left_out.colony": {
+    "text": "Kolonien und Bewohner",
+    "from": "849e3e58"
+  },
+  "edits.add_system.left_out.empire": {
+    "text": "Reich",
+    "from": "23dba72e"
+  },
+  "edits.add_system.left_out.fleets": {
+    "text": "Flotten und Wächter",
+    "from": "0b1570e6"
+  },
+  "edits.add_system.left_out.starbase": {
+    "text": "Sternenbasis",
+    "from": "3961d88d"
+  },
+  "edits.add_system.left_out.anomaly": {
+    "text": "Anomalie",
+    "from": "f7c2853d"
+  },
+  "edits.add_system.left_out.dig_site": {
+    "text": "archäologische Stätte",
+    "from": "3022dfe8"
+  },
+  "edits.add_system.left_out.spawned_planets": {
+    "text": "einige Planeten",
+    "from": "7d0943b1"
+  },
+  "edits.add_system.left_out.ambient_objects": {
+    "text": "Trümmer, Wracks und Stürme",
+    "from": "a4b9228e"
+  },
+  "edits.add_system.cluster_systems": {
+    "text": "Die Ereigniskette nutzt auch die anderen Systeme der Systemgruppe.",
+    "from": "5c80e5ec"
+  },
+  "edits.add_system.feature_sometimes": {
+    "text": "{name} (manchmal)",
+    "from": "44d57b6c"
+  },
+  "edits.add_system.one_of_classes": {
+    "text": {
+      "one": "Eine von {n} Klasse",
+      "other": "Eine von {n} Klassen"
+    },
+    "from": "c16ca116"
+  },
+  "edits.pick_card.star": {
+    "text": "Stern",
+    "from": "e357d396"
+  },
+  "edits.pick_card.stars": {
+    "text": "Sterne",
+    "from": "4e44daee"
+  },
+  "edits.pick_card.planets": {
+    "text": "Planeten",
+    "from": "c06c7c6b"
+  },
+  "edits.pick_card.belts": {
+    "text": "Gürtel",
+    "from": "36223cfa"
+  },
+  "edits.pick_card.belts_kinds": {
+    "text": "{span} ({kinds})",
+    "from": "2dfdc309"
+  },
+  "edits.pick_card.notable": {
+    "text": "Besonderes",
+    "from": "b5286edc"
+  },
+  "edits.pick_card.modifiers": {
+    "text": "Modifikatoren",
+    "from": "072da57f"
+  },
+  "edits.pick_card.comes_with": {
+    "text": "Enthält",
+    "from": "2185cf60"
+  },
+  "edits.pick_card.comes_without": {
+    "text": "Enthält nicht",
+    "from": "597854f4"
+  },
+  "edits.pick_card.dlc": {
+    "text": "DLC",
+    "from": "d3387a15"
+  },
+  "edits.pick_card.unique_already": {
+    "text": {
+      "one": "Einmal pro Galaxie. Schon in dieser Galaxie ({here}). Du kannst es trotzdem platzieren.",
+      "other": "Bis zu {n} pro Galaxie. Schon in dieser Galaxie ({here}). Du kannst es trotzdem platzieren."
+    },
+    "from": "8fe55238"
+  },
+  "edits.pick_card.unique_none": {
+    "text": {
+      "one": "Einmal pro Galaxie. Noch nicht in dieser Galaxie.",
+      "other": "Bis zu {n} pro Galaxie. Noch nicht in dieser Galaxie."
+    },
+    "from": "d1d6f3c9"
+  },
+  "edits.pick_card.unique_so_far": {
+    "text": {
+      "one": "Einmal pro Galaxie. Bisher {here}.",
+      "other": "Bis zu {n} pro Galaxie. Bisher {here}."
+    },
+    "from": "cacbe863"
+  },
+  "edits.pick_card.story_kept": {
+    "text": "{name} ist schon in dieser Galaxie, deshalb bleibt die Ereigniskette beim vorhandenen System.",
+    "from": "83cbb999"
+  },
+  "edits.pick_card.missing_dlc": {
+    "text": "Diesem Spielstand fehlt {dlc}, deshalb laufen die Ereignisse nicht.",
+    "from": "b4720d06"
+  },
+  "edits.special.leviathan.label": {
+    "text": "Leviathan",
+    "from": "312d88cf"
+  },
+  "edits.special.leviathan.description": {
+    "text": "Ein Wächter hütet dieses System: ein einzelnes, sehr mächtiges Wesen oder eine Maschine.",
+    "from": "e04c504e"
+  },
+  "edits.special.leviathan.point": {
+    "text": "Leviathane",
+    "from": "27dc0e78"
+  },
+  "edits.special.enclave.label": {
+    "text": "Enklave",
+    "from": "f7cea045"
+  },
+  "edits.special.enclave.description": {
+    "text": "Hier handelt eine Enklavenstation: Händler, Künstler, Kuratoren, Schleiergänger oder Schrottsammler.",
+    "from": "9f55140b"
+  },
+  "edits.special.enclave.point": {
+    "text": "Enklaven",
+    "from": "9012696a"
+  },
+  "edits.special.marauder.label": {
+    "text": "Marodeur",
+    "from": "52134427"
+  },
+  "edits.special.marauder.description": {
+    "text": "Hier lebt ein Marodeur-Klan, der seine Nachbarn überfällt und sich als Söldner verdingt.",
+    "from": "2e4ad599"
+  },
+  "edits.special.holy_world.label": {
+    "text": "Heilige Welt",
+    "from": "7dd64fcc"
+  },
+  "edits.special.holy_world.description": {
+    "text": "Die Heilige Welt eines Gefallenen Reichs, die die Heiligen Wächter beschützen.",
+    "from": "01f5f10a"
+  },
+  "edits.special.holy_world.point": {
+    "text": "Heilige Welten",
+    "from": "62057a26"
+  },
+  "edits.special.fallen_empire.label": {
+    "text": "Gefallenes Reich",
+    "from": "356e4acb"
+  },
+  "edits.special.fallen_empire.description": {
+    "text": "Das System eines Gefallenen Reichs: eine uralte Macht, die ruht, bis sie erwacht.",
+    "from": "9a1f6fd1"
+  },
+  "edits.special.landmark.label": {
+    "text": "Wahrzeichen",
+    "from": "3ba4f61a"
+  },
+  "edits.special.landmark.description": {
+    "text": "Ein galaktisches Wahrzeichen: ein Anblick, um den die Galaxie aufgebaut ist, mit einem eigenen Vorkommen.",
+    "from": "7b891a55"
+  },
+  "edits.special.landmark.point": {
+    "text": "Galaktische Wahrzeichen",
+    "from": "c9fb40d1"
+  },
+  "edits.special.unique.label": {
+    "text": "Einzigartig",
+    "from": "3a727530"
+  },
+  "edits.special.unique.description": {
+    "text": "Ein von Hand geschriebenes System aus dem Spiel oder einer Mod, nicht vom Galaxiegenerator erzeugt.",
+    "from": "bea6e5e6"
+  },
+  "edits.special.unique.point": {
+    "text": "Systeme per Skript",
+    "from": "7c0918f6"
+  },
+  "edits.special.contingency.label": {
+    "text": "Kontingenz-Hub",
+    "from": "7b2da39d"
+  },
+  "edits.special.contingency.description": {
+    "text": "Einer der vier Hubs, mit denen jede Galaxie gebaut wird. Er wird nur genutzt, wenn die Kontingenz die Krise ist.",
+    "from": "63128c5e"
+  },
+  "edits.special.contingency.point": {
+    "text": "Kontingenz-Hubs",
+    "from": "33be0541"
+  },
+  "edits.special.horizon_signal.label": {
+    "text": "Horizontsignal",
+    "from": "d3472e4c"
+  },
+  "edits.special.horizon_signal.description": {
+    "text": "Das Schwarze Loch, von dem die Ereigniskette des Horizontsignals ausgeht.",
+    "from": "5bee9680"
+  },
+  "edits.special.horizon_signal.point": {
+    "text": "Horizontsignal",
+    "from": "d3472e4c"
+  },
+  "edits.special.cutholoid.label": {
+    "text": "Cutholoid",
+    "from": "50391ec4"
+  },
+  "edits.special.cutholoid.description": {
+    "text": "Hier versteckt sich ein Cutholoid in einem Asteroiden.",
+    "from": "86a7bb8d"
+  },
+  "edits.special.cutholoid.point": {
+    "text": "Versteckte Cutholoide",
+    "from": "7f833262"
+  },
+  "edits.special.kind_title": {
+    "text": "{label}: {description}",
+    "from": "4b2aa4f0"
+  },
+  "edits.picks.pinned": {
+    "text": "Angeheftet",
+    "from": "f20c8794"
+  },
+  "edits.picks.recent": {
+    "text": "Zuletzt",
+    "from": "690dbe9d"
+  },
+  "edits.special_picks.clusters": {
+    "text": "Systemgruppen",
+    "from": "92d5e4c5"
+  },
+  "edits.special_picks.unique": {
+    "text": "Einzigartige Systeme",
+    "from": "1404091e"
+  },
+  "edits.special_picks.other": {
+    "text": "Andere Spezialsysteme",
+    "from": "ab3e10fe"
+  },
+  "edits.special_picks.rolling": {
+    "text": "Plätze der Systemgruppe werden ausgewürfelt…",
+    "from": "27495a8a"
+  },
+  "edits.special_picks.member_refused": {
+    "text": "{name}: {why}",
+    "from": "306986b5"
+  },
+  "edits.marauder.all_placed": {
+    "text": "Alle drei Klans sind platziert",
+    "from": "a4345bc1"
+  },
+  "edits.marauder.bases_need_lanes": {
+    "text": "Beide Außenposten brauchen eine Hyperraumroute zum Heimatsystem",
+    "from": "c13f52c5"
+  },
+  "edits.marauder.home_needs_lanes": {
+    "text": "Das Heimatsystem braucht eine Hyperraumroute zu beiden Außenposten",
+    "from": "613f58d7"
+  },
+  "edits.marauder.make_hint": {
+    "text": "Ersetzt die drei Initialisierer, Sternenklasse inbegriffen",
+    "from": "56281e5b"
+  },
+  "edits.marauder.remove_hint": {
+    "text": "Die drei Systeme werden zufällig. Rückgängig stellt sie wieder her",
+    "from": "fce97bfe"
+  },
+  "edits.marauder.in_use": {
+    "text": "Klan {clan} ist in Benutzung",
+    "from": "c4d7f133"
+  },
+  "edits.marauder.add_clan": {
+    "text": "Marodeur-Klan hinzufügen",
+    "from": "562f8482"
+  },
+  "edits.marauder.select_two_more": {
+    "text": "Wähle zwei weitere Systeme für einen Klan",
+    "from": "0921d0fb"
+  },
+  "edits.marauder.select_one_more": {
+    "text": "Wähle ein weiteres System",
+    "from": "7e4ccbd2"
+  },
+  "edits.marauder.select_three": {
+    "text": "Wähle genau drei Systeme",
+    "from": "ef906f27"
+  },
+  "edits.marauder.make_these": {
+    "text": "Zu Marodeur-Klan {clan} machen",
+    "from": "0fed927a"
+  },
+  "edits.flag_picker.group_precursor_regions": {
+    "text": "Vorläufer-Regionen",
+    "from": "86e57413"
+  },
+  "edits.flag_picker.group_spawn_markers": {
+    "text": "Startmarkierungen",
+    "from": "6af9999a"
+  },
+  "edits.flag_picker.group_set_by_event": {
+    "text": "Von einem Ereignis gesetzt",
+    "from": "c8680031"
+  },
+  "edits.flag_picker.group_only_tested": {
+    "text": "Nur abgefragt",
+    "from": "b38ba61b"
+  },
+  "edits.flag_picker.row_precursor_region": {
+    "text": "Vorläufer-Region",
+    "from": "e22cd75d"
+  },
+  "edits.flag_picker.row_spawn_marker": {
+    "text": "Startmarkierung",
+    "from": "2ea3e243"
+  },
+  "edits.flag_picker.mod_menu": {
+    "text": "Mod",
+    "from": "2fe83d13"
+  },
+  "edits.flag_picker.mod_any": {
+    "text": "Beliebig",
+    "from": "2b505597"
+  },
+  "edits.flag_picker.chip_all": {
+    "text": "Alle",
+    "from": "a52ace42"
+  },
+  "edits.flag_picker.base_game": {
+    "text": "Basisspiel",
+    "from": "3c7facba"
+  },
+  "edits.flag_picker.shown_line": {
+    "text": {
+      "one": "{shown} von {n} Flag angezeigt. Suche nach den übrigen.",
+      "other": "{shown} von {n} Flags angezeigt. Suche nach den übrigen."
+    },
+    "from": "257aefe5"
+  },
+  "edits.flag_picker.checking": {
+    "text": "Name wird geprüft…",
+    "from": "9bd5c465"
+  },
+  "edits.flag_picker.has_it": {
+    "text": "Vorhanden",
+    "from": "4d885515"
+  },
+  "edits.flag_picker.has_it_title": {
+    "text": "Hat dieses Flag schon",
+    "from": "585b7cc3"
+  },
+  "edits.flag_picker.verb_add": {
+    "text": "Hinzufügen",
+    "from": "9fd728c6"
+  },
+  "edits.flag_picker.verb_paint": {
+    "text": "Malen",
+    "from": "50d0cceb"
+  },
+  "edits.flag_picker.add_title": {
+    "text": "{name} hinzufügen",
+    "from": "2cc06c85"
+  },
+  "edits.flag_picker.paint_title": {
+    "text": "{name} malen",
+    "from": "bd5300f6"
+  },
+  "edits.flag_card.timed": {
+    "text": "befristet, {days}",
+    "from": "8e2cffab"
+  },
+  "edits.flag_card.timed_left": {
+    "text": {
+      "one": "befristet, noch {n} Tag",
+      "other": "befristet, noch {n} Tage"
+    },
+    "from": "73115a32"
+  },
+  "edits.flag_card.timed_ran_out": {
+    "text": "befristet, abgelaufen",
+    "from": "d8e24a5d"
+  },
+  "edits.flag_card.more_objects": {
+    "text": "{shown} · +{rest} weitere",
+    "from": "0a6a00c2"
+  },
+  "edits.flag_card.setter_option": {
+    "text": "{name} (Option {option})",
+    "from": "23a91e81"
+  },
+  "edits.flag_card.lasts": {
+    "text": "Hält {days}",
+    "from": "74d9e7cd"
+  },
+  "edits.flag_card.lasts_a_while": {
+    "text": "Hält eine Weile",
+    "from": "4d624099"
+  },
+  "edits.flag_card.nothing_sets_it": {
+    "text": "Nichts in deinem Spiel setzt oder prüft es",
+    "from": "00c4ad10"
+  },
+  "edits.flag_card.only_tested": {
+    "text": "Nichts in deinem Spiel setzt es",
+    "from": "5d80f8f7"
+  },
+  "edits.flag_card.made_from": {
+    "text": "Erstellt aus {template}",
+    "from": "41c81b93"
+  },
+  "edits.flag_card.allows": {
+    "text": "Erlaubt",
+    "from": "8b1d52d2"
+  },
+  "edits.flag_card.blocks": {
+    "text": "Blockiert",
+    "from": "1cd5a668"
+  },
+  "edits.flag_card.weights": {
+    "text": "Gewichtet",
+    "from": "147ec154"
+  },
+  "edits.flag_card.set_by": {
+    "text": "Gesetzt von",
+    "from": "bd6cc9a4"
+  },
+  "edits.flag_card.effect_line": {
+    "text": "{what}: {names}",
+    "from": "2722cb48"
+  },
+  "edits.ambient.add_here": {
+    "text": "Umgebungsobjekt hier hinzufügen…",
+    "from": "597f25aa"
+  },
+  "edits.ambient.needs_game_data": {
+    "text": "Lade die Spieldaten, um ein Umgebungsobjekt hinzuzufügen.",
+    "from": "ef81696f"
+  },
+  "edits.ambient.reading": {
+    "text": "Umgebungsobjekte werden gelesen…",
+    "from": "166e1d72"
+  },
+  "edits.ambient.no_types": {
+    "text": "Die Spieldaten enthalten keine Umgebungsobjekte.",
+    "from": "822dfb54"
+  },
+  "edits.ambient.no_matches": {
+    "text": "Kein Umgebungsobjekt passt.",
+    "from": "f93d532b"
+  },
+  "edits.ambient.placed_in_systems": {
+    "text": "In Systemen platziert",
+    "from": "29533fd0"
+  },
+  "edits.ambient.other_objects": {
+    "text": "Andere Objekte",
+    "from": "bcc8da82"
+  },
+  "edits.ambient.delete": {
+    "text": "Umgebungsobjekt löschen",
+    "from": "ed4057ce"
+  },
+  "edits.ambient.visible_by_name": {
+    "text": "Name sichtbar",
+    "from": "2f9629ef"
+  },
+  "edits.ambient.no_name_shown": {
+    "text": "Kein Name angezeigt",
+    "from": "8213a142"
+  },
+  "edits.ambient.selectable": {
+    "text": "Auswählbar",
+    "from": "019af139"
+  },
+  "edits.ambient.not_selectable": {
+    "text": "Nicht auswählbar",
+    "from": "4e68bbca"
+  },
+  "edits.ambient.unread": {
+    "text": "Die Umgebungsobjekte konnten nicht gelesen werden: {why}",
+    "from": "d0dc5c47"
+  },
+  "edits.ring_world.quadrants": {
+    "text": "Quadranten",
+    "from": "420dd53f"
+  },
+  "edits.ring_world.size": {
+    "text": "Größe",
+    "from": "1af85190"
+  },
+  "edits.ring_world.other_size": {
+    "text": "Wähle eine andere Größe.",
+    "from": "b6ba5829"
+  },
+  "edits.ring_world.set_all": {
+    "text": "Alle festlegen",
+    "from": "d9d0b438"
+  },
+  "edits.ring_world.planets": {
+    "text": "Planeten",
+    "from": "c06c7c6b"
+  },
+  "edits.ring_world.keep": {
+    "text": "Behalten",
+    "from": "183f00f4"
+  },
+  "edits.ring_world.clear": {
+    "text": "System räumen",
+    "from": "95a63edd"
+  },
+  "edits.ring_world.written": {
+    "text": "Fertige Sektionen werden ohne Kolonie hinzugefügt.",
+    "from": "c8a7614e"
+  },
+  "edits.ring_world.nothing_to_clear": {
+    "text": "Das System hat keine Planeten oder Gürtel zu räumen.",
+    "from": "1e3a39ab"
+  },
+  "edits.ring_world.clearing_loading": {
+    "text": "Es wird geprüft, was das Räumen löscht…",
+    "from": "df295ab8"
+  },
+  "edits.ring_world.also_colonies": {
+    "text": {
+      "one": "die Kolonie auf {names}",
+      "other": "die Kolonien auf {names}"
+    },
+    "from": "1321ff4f"
+  },
+  "edits.ring_world.also_megastructures": {
+    "text": {
+      "one": "die Megastruktur auf {names}",
+      "other": "die Megastrukturen auf {names}"
+    },
+    "from": "8963749f"
+  },
+  "edits.ring_world.clearing_warning": {
+    "text": "Das Räumen löscht {things}.",
+    "from": "f386b845"
+  },
+  "edits.ring_world.clearing_warning_also": {
+    "text": "Das Räumen löscht {things} und {also}.",
+    "from": "b4bbaf9d"
+  },
+  "edits.ring_world.clear_refused": {
+    "text": "Galaxy Forge kann dieses System nicht räumen: Es würde Himmelskörper löschen, die eine Sternenbasis umkreist: {bodies}.",
+    "from": "16d8b37f"
+  },
+  "edits.ring_world.clearing_unread": {
+    "text": "Es konnte nicht geprüft werden, was das Räumen des Systems löscht: {why}",
+    "from": "94a2e9dd"
+  },
+  "edits.ring_world.stage_finished": {
+    "text": "Fertig",
+    "from": "7804f7a7"
+  },
+  "edits.ring_world.stage_frame": {
+    "text": "Gerüst",
+    "from": "d0b50e06"
+  },
+  "edits.ring_world.stage_ruined": {
+    "text": "Zerstört",
+    "from": "b1f13684"
+  },
+  "edits.ring_world.stage_damaged": {
+    "text": "Beschädigt",
+    "from": "3604e21d"
+  },
+  "edits.ring_world.stage_restored": {
+    "text": "Wiederhergestellt",
+    "from": "5d561a1e"
+  },
+  "edits.host_moons.label": {
+    "text": "Monde",
+    "from": "31bce7e1"
+  },
+  "edits.host_moons.remove_unknown": {
+    "text": "Monde entfernen, wie es das Spiel tut",
+    "from": "031de68b"
+  },
+  "edits.host_moons.remove": {
+    "text": {
+      "one": "Mond entfernen, wie es das Spiel tut",
+      "other": "{n} Monde entfernen, wie es das Spiel tut"
+    },
+    "from": "d814f7b6"
+  },
+  "edits.host_moons.keep": {
+    "text": {
+      "one": "Mond behalten",
+      "other": "Monde behalten"
+    },
+    "from": "387385d1"
+  },
+  "edits.planet_change.label": {
+    "text": "Planet",
+    "from": "b6e39578"
+  },
+  "edits.planet_change.class_size": {
+    "text": "{class}, Größe {size}",
+    "from": "1f2db0c2"
+  },
+  "edits.planet_change.change_to": {
+    "text": "Wie im Spiel zu {what} ändern",
+    "from": "2c4883c3"
+  },
+  "edits.planet_change.change_to_size": {
+    "text": "Wie im Spiel auf Größe {size} ändern",
+    "from": "e2a77dea"
+  },
+  "edits.planet_change.keep_size": {
+    "text": "Größe behalten",
+    "from": "26ccaf35"
+  },
+  "edits.planet_change.keep_class": {
+    "text": "{class} behalten",
+    "from": "0ad5bb7c"
+  },
+  "edits.planet_change.keep_unknown_class": {
+    "text": "Klasse behalten",
+    "from": "26cfaa98"
+  },
+  "edits.planet_change.becomes_size": {
+    "text": "{planet} wird Größe {size}.",
+    "from": "576281c2"
+  },
+  "edits.planet_change.becomes": {
+    "text": "{planet} wechselt die Klasse zu {what}.",
+    "from": "13042664"
+  },
+  "edits.planet_change.kept_note": {
+    "text": "Der Planet behält Klasse und Größe.",
+    "from": "36580e9a"
+  },
+  "edits.add_body.planet_here": {
+    "text": "Planet hier hinzufügen",
+    "from": "776d830d"
+  },
+  "edits.add_body.moon": {
+    "text": "Mond hinzufügen",
+    "from": "6446d5f9"
+  },
+  "edits.add_body.random": {
+    "text": "Zufall",
+    "from": "67bc4844"
+  },
+  "edits.add_body.needs_game_data": {
+    "text": "Lade die Spieldaten, um einen Planeten oder Mond hinzuzufügen.",
+    "from": "588536ba"
+  },
+  "edits.fe_zone.direction_e": {
+    "text": "Osten",
+    "from": "4e2cd851"
+  },
+  "edits.fe_zone.direction_se": {
+    "text": "Südosten",
+    "from": "044e5906"
+  },
+  "edits.fe_zone.direction_s": {
+    "text": "Süden",
+    "from": "0dd2dae4"
+  },
+  "edits.fe_zone.direction_sw": {
+    "text": "Südwesten",
+    "from": "13bd56b6"
+  },
+  "edits.fe_zone.direction_w": {
+    "text": "Westen",
+    "from": "41a6741e"
+  },
+  "edits.fe_zone.direction_nw": {
+    "text": "Nordwesten",
+    "from": "ae17b4d1"
+  },
+  "edits.fe_zone.direction_n": {
+    "text": "Norden",
+    "from": "43f853bb"
+  },
+  "edits.fe_zone.direction_ne": {
+    "text": "Nordosten",
+    "from": "f97c4a48"
+  },
+  "edits.fe_zone.kind_random": {
+    "text": "Zufall",
+    "from": "67bc4844"
+  },
+  "edits.fe_zone.kind_materialist": {
+    "text": "Materialistisch",
+    "from": "3549ef73"
+  },
+  "edits.fe_zone.kind_spiritualist": {
+    "text": "Spiritualistisch",
+    "from": "78feaa01"
+  },
+  "edits.fe_zone.kind_xenophobe": {
+    "text": "Xenophob",
+    "from": "68f29294"
+  },
+  "edits.fe_zone.kind_xenophile": {
+    "text": "Xenophil",
+    "from": "e906d386"
+  },
+  "edits.fe_zone.kind_machine": {
+    "text": "Maschine",
+    "from": "8f1cc42d"
+  },
+  "edits.fe_zone.kind_hive": {
+    "text": "Schwarm",
+    "from": "af48338f"
+  },
+  "edits.fe_zone.off_map": {
+    "text": "Der Ring läge außerhalb der Karte.",
+    "from": "30d75218"
+  },
+  "edits.fe_zone.would_cover": {
+    "text": "Der Ring würde {name} überdecken. Eine Zone Gefallener Reiche muss leerer Raum sein.",
+    "from": "b54e8ca5"
+  },
+  "edits.fe_zone.already_anchors": {
+    "text": "Dieses System verankert bereits eine Zone",
+    "from": "c0b8bd86"
+  },
+  "edits.fe_zone.no_free_direction": {
+    "text": "Kein freier Platz für einen Ring bei Entfernung 40",
+    "from": "1c7b8fd1"
+  },
+  "edits.fe_links.use_nearest": {
+    "text": "Stattdessen nächste Systeme verwenden",
+    "from": "c5512d54"
+  },
+  "edits.fe_links.use_nearest_short": {
+    "text": "Stattdessen nächste",
+    "from": "c450433c"
+  },
+  "edits.fe_links.anchors_no_zone": {
+    "text": "{name} verankert keine Zone Gefallener Reiche",
+    "from": "a28d9ca0"
+  },
+  "edits.fe_links.own_zone": {
+    "text": "{name} kann nicht mit der eigenen Zone verknüpft werden",
+    "from": "8495f8b4"
+  },
+  "edits.fe_links.already_linked": {
+    "text": "{system} ist bereits mit der Zone Gefallener Reiche von {anchor} verknüpft",
+    "from": "2ebac233"
+  },
+  "edits.fe_links.not_linked": {
+    "text": "{system} ist nicht mit der Zone Gefallener Reiche von {anchor} verknüpft",
+    "from": "f6f8091d"
+  },
+  "edits.fe_links.link_to_zone": {
+    "text": "Mit der Zone Gefallener Reiche von {anchor} verknüpfen",
+    "from": "813faaa1"
+  },
+  "edits.fe_links.unlink_from_zone": {
+    "text": "Verknüpfung mit der Zone Gefallener Reiche von {anchor} lösen",
+    "from": "c11a3cdf"
+  },
+  "edits.fe_links.link_selected": {
+    "text": "{system} mit dieser Zone verknüpfen",
+    "from": "3c557db5"
+  },
+  "edits.fe_links.unlink_selected": {
+    "text": "Verknüpfung von {system} mit dieser Zone lösen",
+    "from": "11e66d5e"
+  },
+  "edits.user_dir.label": {
+    "text": "Mods und Spielstände",
+    "from": "d6b266c3"
+  },
+  "edits.user_dir.locate": {
+    "text": "Ordner mit Mods und Spielständen suchen",
+    "from": "c2f61cb5"
+  },
+  "edits.user_dir.refused": {
+    "text": "Dieser Ordner enthält keine Mods, kein Playset und keine Spielstände. Wähle den Stellaris-Ordner, der sie enthält.",
+    "from": "5b787bf5"
+  },
+  "edits.user_dir.note_chosen": {
+    "text": "gewählt",
+    "from": "7be403e3"
+  },
+  "edits.user_dir.note_launcher": {
+    "text": "aus den Einstellungen des Launchers",
+    "from": "b65d4a8e"
+  },
+  "edits.ownership.assumed_claim": {
+    "text": "Galaxy Forge kann die Bedingungen dieses Anspruchs nicht prüfen und nimmt an, dass er gilt.",
+    "from": "cfb17f46"
+  },
+  "edits.ownership.marauder_clan": {
+    "text": "Marodeur-Klan {clan}",
+    "from": "810b4c71"
+  },
+  "edits.watchlist.hide": {
+    "text": "„{query}“ auf der Karte ausblenden",
+    "from": "4d745622"
+  },
+  "edits.watchlist.show": {
+    "text": "„{query}“ auf der Karte einblenden",
+    "from": "ad895401"
+  },
+  "edits.watchlist.unpin": {
+    "text": "„{query}“ lösen",
+    "from": "451d0769"
+  },
+  "edits.system_label.unnamed": {
+    "text": "System ohne Namen #{id}",
+    "from": "3716a792"
+  },
+  "edits.entities.no_reference": {
+    "text": "ohne Verweis",
+    "from": "28dcce55"
+  },
+  "edits.entities.written_empty": {
+    "text": "leer geschrieben",
+    "from": "fac45502"
+  },
+  "edits.lgate.outcome_opened": {
+    "text": "{label}, geöffnet",
+    "from": "23f1cfcc"
+  },
+  "edits.lgate.opened_title": {
+    "text": "Ein Tor hat sich geöffnet: Das Ergebnis ist bereits erschienen",
+    "from": "98de5658"
+  },
+  "edits.lgate.tempest_note": {
+    "text": "Von Hand gewählt, ignoriert der Graue Sturm die Spielregel, die störende Ergebnisse ausschließt.",
+    "from": "a2fd12a7"
+  },
+  "edits.lgate.touch_overrides_roll": {
+    "text": "überschreibt die Auslosung an Tag 1 (distar.8000)",
+    "from": "dfb8f9e5"
+  },
+  "edits.lgate.touch_overrides_opening": {
+    "text": "überschreibt das Öffnen des Tors (distar.10950)",
+    "from": "b53839ad"
+  },
+  "edits.lgate.touch_sets": {
+    "text": "setzt {flag}",
+    "from": "f48eff92"
+  },
+  "edits.lgate.touch_removes": {
+    "text": "entfernt {flag}",
+    "from": "b88298ce"
+  },
+  "edits.lgate.touch_reads": {
+    "text": "liest {flag}",
+    "from": "058b3508"
+  },
+  "edits.lgate.touch_line": {
+    "text": "{file}: {what}",
+    "from": "8c460b6c"
+  },
+  "edits.lgate.mod_warning": {
+    "text": "{mod} ändert ebenfalls das Ergebnis des L-Tors, deshalb folgt das Spiel dieser Wahl möglicherweise nicht.",
+    "from": "343d3c55"
+  },
+  "edits.bypasses.placed_by_initializer": {
+    "text": "Platziert vom Initialisierer {key}",
+    "from": "29d7e8f2"
+  },
+  "edits.bypasses.placed_on_day_one": {
+    "text": "An Tag 1 platziert von {event}",
+    "from": "07ac4876"
+  },
+  "edits.bypasses.random_on_day_one": {
+    "text": {
+      "one": "{things} an Tag 1 zufällig platziert",
+      "other": "{things} an Tag 1 zufällig platziert"
+    },
+    "from": "6a437c6f"
+  },
+  "edits.bypasses.open_endpoints": {
+    "text": {
+      "one": "{n} Wurmlochende, dessen anderes Ende das Spiel wählt",
+      "other": "{n} Wurmlochenden, deren anderes Ende das Spiel wählt"
+    },
+    "from": "4ff8c2ff"
+  },
+  "edits.bodies.why.star": {
+    "text": "{name} ist ein Stern",
+    "from": "4ab69adc"
+  },
+  "edits.bodies.why.moon": {
+    "text": "{name} ist ein Mond ohne Ring",
+    "from": "c5083171"
+  },
+  "edits.bodies.why.asteroid": {
+    "text": "{name} ist ein Asteroid",
+    "from": "c264f7a3"
+  },
+  "edits.bodies.why.ring_world": {
+    "text": "{name} ist ein Ringsegment",
+    "from": "39d0e226"
+  },
+  "edits.bodies.why.fixed_class": {
+    "text": "{name} behält die Klasse",
+    "from": "1abb2013"
+  },
+  "edits.bodies.why.colony_class": {
+    "text": "{name} ist eine Kolonie und behält die Klasse",
+    "from": "900fae08"
+  },
+  "edits.bodies.why.megastructure": {
+    "text": "{name} hat eine Megastruktur",
+    "from": "b3c65cef"
+  },
+  "edits.bodies.why.no_size": {
+    "text": "{name} hat keine Größe",
+    "from": "91db0477"
+  },
+  "edits.bodies.count.star": {
+    "text": {
+      "one": "Stern",
+      "other": "{n} Sterne"
+    },
+    "from": "b08348e8"
+  },
+  "edits.bodies.count.ring_world": {
+    "text": {
+      "one": "{n} Ringsegment",
+      "other": "{n} Ringsegmente"
+    },
+    "from": "510e835b"
+  },
+  "edits.bodies.count.fixed_class": {
+    "text": {
+      "one": "{n} Planet, der seine Klasse behält",
+      "other": "{n} Planeten, die ihre Klasse behalten"
+    },
+    "from": "1eb2eaaf"
+  },
+  "edits.bodies.count.colony_class": {
+    "text": {
+      "one": "{n} Kolonie, die ihre Klasse behält",
+      "other": "{n} Kolonien, die ihre Klasse behalten"
+    },
+    "from": "54d7a100"
+  },
+  "edits.bodies.count.megastructure": {
+    "text": {
+      "one": "{n} Planet mit Megastruktur",
+      "other": "{n} Planeten mit Megastruktur"
+    },
+    "from": "20dfc75c"
+  },
+  "edits.bodies.count.no_size": {
+    "text": {
+      "one": "{n} Himmelskörper ohne Größe",
+      "other": "{n} Himmelskörper ohne Größe"
+    },
+    "from": "dfdcf546"
+  },
+  "edits.bodies.skips": {
+    "text": "Übersprungen: {skipped}.",
+    "from": "5d53534f"
+  },
+  "edits.bodies.done_skipped": {
+    "text": "{done}. Übersprungen: {skipped}.",
+    "from": "c739b5cd"
+  },
+  "edits.bodies.nothing": {
+    "text": "Nichts geändert.",
+    "from": "874ab5c8"
+  },
+  "edits.bodies.nothing_skipped": {
+    "text": "Nichts geändert. Übersprungen: {skipped}.",
+    "from": "db8be80f"
+  },
+  "edits.bodies.already": {
+    "text": {
+      "one": "{names}, schon {value}",
+      "other": "{names}, schon {value}"
+    },
+    "from": "4e8a5e11"
+  },
+  "edits.bodies.class_unknown": {
+    "text": {
+      "one": "{names} (Klasse fehlt in den Spieldaten)",
+      "other": "{names} (Klassen fehlen in den Spieldaten)"
+    },
+    "from": "4168db8c"
+  },
+  "edits.bodies.has_it": {
+    "text": {
+      "one": "{names}, schon vorhanden",
+      "other": "{names}, schon vorhanden"
+    },
+    "from": "31e85e25"
+  },
+  "edits.bodies.on_of": {
+    "text": "bei {count} von {total}",
+    "from": "f30cc33c"
+  },
+  "edits.bodies.on_of_named": {
+    "text": "bei {count} von {total} · {names}",
+    "from": "0b13b228"
+  },
+  "edits.bodies.named_warning": {
+    "text": "{name}: {warning}",
+    "from": "e5ac438f"
+  },
+  "edits.flags.unknown_color": {
+    "text": "unbekannt: {name}",
+    "from": "4b34b05e"
+  },
+  "edits.flags.needs_game_data": {
+    "text": "Lade die Spieldaten, um die Flagge zu ändern.",
+    "from": "93e88d7f"
+  },
+  "edits.flags.palette_needs_game_data": {
+    "text": "Lade die Spieldaten, um aus der Palette des Spiels zu wählen.",
+    "from": "71a82b54"
+  },
+  "edits.flags.palette_stellaris": {
+    "text": "Palette: Stellaris",
+    "from": "0cc2e9ca"
+  },
+  "edits.flags.palette_mod": {
+    "text": "Palette: {source}",
+    "from": "bfd482f0"
+  },
+  "edits.flags.palette_needs_mod": {
+    "text": "Der Spielstand braucht diese Mod, um die Farben anzuzeigen.",
+    "from": "9e09f41d"
+  },
+  "edits.flags.from_mods": {
+    "text": "Aus Mods",
+    "from": "4d476d56"
+  },
+  "edits.issues.duplicate_name": {
+    "text": "Eine andere Datei der Mod führt denselben Namen „{name}“ auf: {file}. Das Spiel zeigt pro Name eine Größe.",
+    "from": "d9819e50"
+  },
+  "edits.issues.reserved_spawns": {
+    "text": "Reservierte Startplätze brauchen die Submod Reserved Spawns, die nicht aktiviert ist. Abonniere sie und aktiviere sie in deinem Playset, sonst werden diese Startplätze zufällig besetzt.",
+    "from": "804eb838"
+  },
+  "edits.issues.galaxy_size": {
+    "text": {
+      "one": "{n} System liegt deutlich über {size}, der größten Galaxie des Spiels ({stars}). Sehr große Galaxien können das Spiel verlangsamen.",
+      "other": "{n} Systeme liegen deutlich über {size}, der größten Galaxie des Spiels ({stars}). Sehr große Galaxien können das Spiel verlangsamen."
+    },
+    "from": "e48d4ad2"
+  },
+  "edits.issues.initializer_once": {
+    "text": {
+      "one": "{n} System verwendet {initializer}; das Spiel erlaubt dies nur einmal.",
+      "other": "{n} Systeme verwenden {initializer}; das Spiel erlaubt dies nur einmal."
+    },
+    "from": "6c3820b1"
+  },
+  "edits.issues.initializer_times": {
+    "text": {
+      "one": "{n} System verwendet {initializer}; das Spiel erlaubt dies {times}.",
+      "other": "{n} Systeme verwenden {initializer}; das Spiel erlaubt dies {times}."
+    },
+    "from": "0a55e8bb"
+  },
+  "edits.documents.changed_on_disk": {
+    "text": "{file} wurde auf der Festplatte geändert.",
+    "from": "8f22824a"
+  },
+  "edits.documents.save_label": {
+    "text": "Spielstand",
+    "from": "1509f561"
+  },
+  "edits.documents.save_filter": {
+    "text": "Stellaris-Spielstand",
+    "from": "6446715e"
+  },
+  "edits.documents.save_changed_on_disk": {
+    "text": "Dieser Spielstand wurde auf der Festplatte geändert. Möglicherweise hat Stellaris ihn überschrieben.",
+    "from": "9e06f910"
+  },
+  "edits.documents.save_no_meta": {
+    "text": "keine Metadaten zum Spielstand",
+    "from": "76479aa0"
+  },
+  "edits.documents.scenario_label": {
+    "text": "Szenario",
+    "from": "2fcb5d37"
+  },
+  "edits.documents.scenario_filter": {
+    "text": "Stellaris-Szenario mit statischer Galaxie",
+    "from": "37739f07"
+  },
+  "edits.documents.scenario_no_meta": {
+    "text": "Szenario mit statischer Galaxie",
+    "from": "46c3949b"
+  },
+  "edits.open.tab_all": {
+    "text": "Alle",
+    "from": "a52ace42"
+  },
+  "edits.open.tab_recent": {
+    "text": "Zuletzt",
+    "from": "690dbe9d"
+  },
+  "edits.open.tab_saves": {
+    "text": "Spielstände",
+    "from": "98971626"
+  },
+  "edits.open.tab_scenarios": {
+    "text": "Szenarien",
+    "from": "72fa5509"
+  },
+  "edits.open.nothing_opened": {
+    "text": "Noch nichts geöffnet.",
+    "from": "a4526710"
+  },
+  "edits.open.saves_error": {
+    "text": "Die Spielstände konnten nicht aufgelistet werden: {why}",
+    "from": "29296a8c"
+  },
+  "edits.open.finding_saves": {
+    "text": "Spielstände werden gesucht…",
+    "from": "7b4d88b5"
+  },
+  "edits.open.no_saves": {
+    "text": "Keine Spielstände gefunden.",
+    "from": "025cc403"
+  },
+  "edits.open.source_user_mod": {
+    "text": "Meine Mods",
+    "from": "ba7b7303"
+  },
+  "edits.open.source_mod": {
+    "text": "Workshop-Mods",
+    "from": "5a2bbe12"
+  },
+  "edits.open.source_install": {
+    "text": "Installation",
+    "from": "569ca49f"
+  },
+  "edits.open.scenario_subtitle": {
+    "text": "{systems} · {mod}",
+    "from": "c26d9ef0"
+  },
+  "edits.open.scenarios_error": {
+    "text": "Die Szenarien konnten nicht aufgelistet werden: {why}",
+    "from": "51f3ce79"
+  },
+  "edits.open.finding_scenarios": {
+    "text": "Szenarien werden gesucht…",
+    "from": "735e87ea"
+  },
+  "edits.open.latest_save": {
+    "text": "Neuester Spielstand",
+    "from": "d5a3fa2b"
+  },
+  "edits.empires.group_empire": {
+    "text": "Reiche",
+    "from": "589ee874"
+  },
+  "edits.empires.group_fallen": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "edits.empires.group_awakened": {
+    "text": "Erwachte Reiche",
+    "from": "ca951956"
+  },
+  "edits.empires.group_marauder": {
+    "text": "Marodeure",
+    "from": "80040d34"
+  },
+  "edits.empires.group_caravaneer": {
+    "text": "Reisende",
+    "from": "7a9e5894"
+  },
+  "edits.empires.group_other": {
+    "text": "Andere",
+    "from": "f97e9da0"
+  },
+  "edits.empires.no_home": {
+    "text": "ohne Heimatsystem",
+    "from": "d72d51f5"
+  },
+  "edits.empires.subline": {
+    "text": "{where} · {systems}",
+    "from": "2445974c"
+  },
+  "edits.empires.no_capital": {
+    "text": "ohne Hauptwelt",
+    "from": "7b476edd"
+  },
+  "edits.planet_move.orbit": {
+    "text": "Orbit {radius} · {angle}°",
+    "from": "99a2b866"
+  },
+  "edits.planet_move.and_more": {
+    "text": "{first} (und {rest} weitere)",
+    "from": "7fbddb63"
+  },
+  "edits.planet_move.paste_hint": {
+    "text": "Rechtsklick auf ein System zum Einfügen",
+    "from": "f526fbb3"
+  },
+  "edits.planet_move.cut_count": {
+    "text": {
+      "one": "{n} Planet ausgeschnitten",
+      "other": "{n} Planeten ausgeschnitten"
+    },
+    "from": "d1795205"
+  },
+  "edits.planet_move.selected_hint": {
+    "text": {
+      "one": "{n} Planet ausgewählt · Ctrl+Klick oder Shift+Klick fügt Planeten hinzu · {key} hebt die Auswahl auf",
+      "other": "{n} Planeten ausgewählt · Ctrl+Klick oder Shift+Klick fügt Planeten hinzu · {key} hebt die Auswahl auf"
+    },
+    "from": "2f2a6dc7"
+  },
+  "edits.planet_move.already_there_one": {
+    "text": "{name} ist bereits in {system}",
+    "from": "ec368e45"
+  },
+  "edits.planet_move.already_there": {
+    "text": "Diese Planeten sind bereits in {system}",
+    "from": "37523196"
+  },
+  "edits.planet_move.cut": {
+    "text": "{what} ausschneiden",
+    "from": "77bc21b5"
+  },
+  "edits.planet_move.copy": {
+    "text": "{what} kopieren",
+    "from": "2c2f9661"
+  },
+  "edits.planet_move.copied": {
+    "text": "{what} kopiert",
+    "from": "68eb7d6c"
+  },
+  "edits.planet_move.copied_as_planet": {
+    "text": "{what} als Planet kopiert",
+    "from": "8e028ae6"
+  },
+  "edits.planet_move.copy_count": {
+    "text": {
+      "one": "{n} Planet kopiert",
+      "other": "{n} Planeten kopiert"
+    },
+    "from": "5decdcb4"
+  },
+  "edits.planet_move.moving": {
+    "text": "{what} aus {from} verschieben",
+    "from": "d5b79c45"
+  },
+  "edits.planet_move.moving_as_planet": {
+    "text": "{what} aus {from} als Planet verschieben",
+    "from": "7ee33f65"
+  },
+  "edits.planet_move.paste": {
+    "text": "{what} hier einfügen",
+    "from": "19ed2f0b"
+  },
+  "edits.planet_move.paste_at": {
+    "text": "{what} hier einfügen ({orbit})",
+    "from": "362ca8e2"
+  },
+  "edits.planet_move.paste_as_planet": {
+    "text": "{what} hier als Planet einfügen",
+    "from": "8a6a679a"
+  },
+  "edits.planet_move.paste_as_planet_at": {
+    "text": "{what} hier als Planet einfügen ({orbit})",
+    "from": "159fb94b"
+  },
+  "edits.planet_move.warning_colony": {
+    "text": "{planet} geht etwa einen Monat nach dem Laden an {country} über",
+    "from": "863ec7d5"
+  },
+  "edits.planet_move.warning_station": {
+    "text": "Die Station von {planet} geht an {country} über",
+    "from": "43c2adc1"
+  },
+  "edits.planet_move.moons_along": {
+    "text": {
+      "one": "{n} Mond wird mitgenommen",
+      "other": "{n} Monde werden mitgenommen"
+    },
+    "from": "3001e519"
+  },
+  "edits.planet_move.leaves": {
+    "text": "{moon} verlässt {planet}",
+    "from": "4e25b23a"
+  },
+  "edits.planet_move.hint_cut": {
+    "text": "Ausgeschnitten. Klicke mit rechts auf ein System, um sie dort einzufügen.",
+    "from": "3ebccfa4"
+  },
+  "edits.planet_move.hint_uncut": {
+    "text": "Auch im Rechtsklickmenü auf der Karte.",
+    "from": "da71dbed"
+  },
+  "edits.precursors.none": {
+    "text": "Keine",
+    "from": "dc937b59"
+  },
+  "edits.precursors.refused_no_intro": {
+    "text": "Kein Ereignis in deinem Spiel startet diesen Vorläufer, deshalb kann Galaxy Forge ihn nicht vergeben.",
+    "from": "a5d6636a"
+  },
+  "edits.precursors.refused_many_intros": {
+    "text": "Mehrere Ereignisse in deinem Spiel starten diesen Vorläufer, deshalb kann Galaxy Forge nicht erkennen, welchem es folgen soll.",
+    "from": "74bef3a6"
+  },
+  "edits.precursors.refused_unwritable": {
+    "text": "Galaxy Forge kann diesen Vorläufer noch nicht vergeben.",
+    "from": "994cec64"
+  },
+  "edits.precursors.progressed_reason": {
+    "text": "Die Ereigniskette des Vorläufers ist seit ihrem ersten Ereignis weitergegangen, deshalb lässt er sich nicht entfernen.",
+    "from": "65a5320b"
+  },
+  "edits.precursors.other_reason": {
+    "text": "Dieser Vorläufer stammt aus dem Ursprung des Reichs oder aus einem Ereignis, das Galaxy Forge nicht rückgängig machen kann, deshalb lässt er sich hier nicht entfernen.",
+    "from": "e9ffd113"
+  },
+  "edits.precursors.empire_fallback": {
+    "text": "Reich #{id}",
+    "from": "b80e7afb"
+  },
+  "edits.precursors.only_one_given": {
+    "text": "Nur ein Reich kann {name} haben, und das ist {holder}.",
+    "from": "a4ea66c6"
+  },
+  "edits.precursors.only_one_reserved": {
+    "text": "Nur ein Reich kann {name} haben; {holder} hat diesen Vorläufer reserviert.",
+    "from": "607ecef1"
+  },
+  "edits.precursors.another_empire": {
+    "text": "ein anderes Reich",
+    "from": "c7b4beac"
+  },
+  "edits.precursors.only_one_unknown": {
+    "text": "Nur ein Reich kann {name} haben, und ein anderes Reich hat diesen Vorläufer.",
+    "from": "fb24cdbc"
+  },
+  "edits.precursors.option_taken": {
+    "text": "{name} – {holder}",
+    "from": "26327fa7"
+  },
+  "edits.precursors.planet_has_dig_site": {
+    "text": "Hat bereits eine archäologische Stätte",
+    "from": "0723db14"
+  },
+  "edits.precursors.planet_has_anomaly": {
+    "text": "Hat bereits eine Anomalie",
+    "from": "ead273b3"
+  },
+  "edits.precursors.planet_kind": {
+    "text": "{name} – {class}",
+    "from": "259cfc06"
+  },
+  "edits.precursors.planet_label": {
+    "text": "{kind}, {jumps}",
+    "from": "39b618ac"
+  },
+  "edits.precursors.place_dig_site": {
+    "text": "Stätte",
+    "from": "0f7e840c"
+  },
+  "edits.precursors.place_anomaly": {
+    "text": "Anomalie",
+    "from": "79622828"
+  },
+  "edits.precursors.place_planet": {
+    "text": "Planet",
+    "from": "b6e39578"
+  },
+  "edits.precursors.hint_dig_site": {
+    "text": "Die Ereigniskette von {name} beginnt an einer archäologischen Stätte. Wähle den Planeten, auf dem sie liegt; der nächste zu deiner Hauptwelt steht zuerst.",
+    "from": "db08e924"
+  },
+  "edits.precursors.hint_anomaly": {
+    "text": "Die Ereigniskette von {name} beginnt mit einer Anomalie. Wähle den Planeten, auf dem sie liegt; der nächste zu deiner Hauptwelt steht zuerst.",
+    "from": "db40c54d"
+  },
+  "edits.precursors.hint_marks": {
+    "text": "Die Ereigniskette von {name} beginnt auf einem Planeten. Wähle den Planeten; der nächste zu deiner Hauptwelt steht zuerst.",
+    "from": "e3b6eb63"
+  },
+  "edits.precursors.reading_planets": {
+    "text": "Planeten werden gelesen",
+    "from": "675afb21"
+  },
+  "edits.precursors.planets_failed": {
+    "text": "Die Planeten konnten nicht gelesen werden",
+    "from": "9d2ced7c"
+  },
+  "edits.precursors.choose_planet": {
+    "text": "Planet wählen",
+    "from": "f9cf20ea"
+  },
+  "edits.precursors.no_planet_takes_it": {
+    "text": "Kein Planet in den Systemen von {name} kommt dafür infrage",
+    "from": "2b5f82e2"
+  },
+  "edits.precursors.every_planet_has_anomaly": {
+    "text": "Jeder Planet in den Systemen von {name} hat bereits eine Anomalie",
+    "from": "dcd5ebce"
+  },
+  "edits.precursors.every_planet_has_dig_site": {
+    "text": "Jeder Planet in den Systemen von {name} hat bereits eine archäologische Stätte",
+    "from": "0ac32bab"
+  },
+  "edits.precursors.choose_planet_first": {
+    "text": "Wähle zuerst einen Planeten",
+    "from": "4e115a21"
+  },
+  "edits.precursors.needs_game_data": {
+    "text": "Lade die Spieldaten, um es zu sehen",
+    "from": "de0f829d"
+  },
+  "edits.precursors.catch_up_other": {
+    "text": "Die Aufholhilfe des Spiels erreicht nur einen von {names}, deshalb kann der andere länger bis zum Abschluss brauchen.",
+    "from": "fb25698c"
+  },
+  "edits.precursors.catch_up_others": {
+    "text": "Die Aufholhilfe des Spiels erreicht nur einen von {names}, deshalb können die anderen länger bis zum Abschluss brauchen.",
+    "from": "33d52b50"
+  },
+  "edits.precursors.search_row_one": {
+    "text": "{empire} – Vorläufer: {held}",
+    "from": "e7596236"
+  },
+  "edits.precursors.search_row_many": {
+    "text": "{empire} – Vorläufer: {held}",
+    "from": "3b8cdb4b"
+  },
+  "edits.precursors.search_row_subline": {
+    "text": "Öffnet den Block „Vorläufer“",
+    "from": "905823e5"
+  },
+  "edits.precursors.search_word": {
+    "text": "Vorläufer",
+    "from": "dc7475da"
+  },
+  "edits.precursors.give_link": {
+    "text": "{precursor} an {empire} vergeben",
+    "from": "8c8c0b70"
+  },
+  "edits.precursors.not_near": {
+    "text": "Keine Systeme für {name} in der Nähe deines Gebiets",
+    "from": "d9e791a5"
+  },
+  "edits.layers.group_map": {
+    "text": "Karte",
+    "from": "be176b00"
+  },
+  "edits.layers.group_overlays": {
+    "text": "Überlagerungen",
+    "from": "975c5697"
+  },
+  "edits.layers.group_editing": {
+    "text": "Bearbeitung",
+    "from": "fab4539d"
+  },
+  "edits.layers.nebulae": {
+    "text": "Nebel",
+    "from": "91e21225"
+  },
+  "edits.layers.lanes": {
+    "text": "Hyperraumrouten",
+    "from": "974a254e"
+  },
+  "edits.layers.owners": {
+    "text": "Reiche",
+    "from": "589ee874"
+  },
+  "edits.layers.bypasses": {
+    "text": "Umgehungen",
+    "from": "2797d628"
+  },
+  "edits.layers.waylines": {
+    "text": "Weglinien",
+    "from": "69f0463b"
+  },
+  "edits.layers.systems": {
+    "text": "Systeme",
+    "from": "d9148b16"
+  },
+  "edits.layers.classes": {
+    "text": "Sternenklassen",
+    "from": "f836fd79"
+  },
+  "edits.layers.heights": {
+    "text": "Höhen",
+    "from": "9e0b6320"
+  },
+  "edits.layers.special": {
+    "text": "Interessante Orte",
+    "from": "c075daf6"
+  },
+  "edits.layers.precursors": {
+    "text": "Vorläufer",
+    "from": "e03f9e7b"
+  },
+  "edits.layers.precursorRings": {
+    "text": "Ringe um Systeme",
+    "from": "5aada3f0"
+  },
+  "edits.layers.initializers": {
+    "text": "Initialisierer-Schlüssel",
+    "from": "9e5777b8"
+  },
+  "edits.layers.spawns": {
+    "text": "Startpunkte",
+    "from": "3a6396c1"
+  },
+  "edits.layers.feZones": {
+    "text": "Zonen Gefallener Reiche",
+    "from": "9fc6488b"
+  },
+  "edits.layers.marauders": {
+    "text": "Marodeur-Klans",
+    "from": "15aa21d2"
+  },
+  "edits.layers.mapBorder": {
+    "text": "Kartenrand",
+    "from": "fdccf487"
+  },
+  "edits.layers.lCluster": {
+    "text": "L-Cluster",
+    "from": "6282d43b"
+  },
+  "edits.layers.issues": {
+    "text": "Problemmarkierungen",
+    "from": "364500dc"
+  },
+  "edits.layers.labels": {
+    "text": "Namen",
+    "from": "c3b29e6e"
+  },
+  "edits.layers.details": {
+    "text": "Systemdetails",
+    "from": "d476f742"
+  },
+  "edits.layers.orbitRadii": {
+    "text": "Orbitradien",
+    "from": "cba2e55c"
+  },
+  "edits.layers.megastructures": {
+    "text": "Megastrukturen und Sternenbasen",
+    "from": "1fb7b363"
+  },
+  "edits.layers.colonies": {
+    "text": "Kolonien",
+    "from": "9bc959b5"
+  },
+  "edits.layers.claims": {
+    "text": "Ansprüche an Tag 1",
+    "from": "56f67c38"
+  },
+  "edits.layers.day_one_bypasses": {
+    "text": "Umgehungen an Tag 1",
+    "from": "b7e3efc1"
+  },
+  "edits.layers.watchlist": {
+    "text": "Angeheftete Suchen",
+    "from": "7b52a6c1"
+  },
+  "edits.layers.highlights": {
+    "text": "Hervorhebungen",
+    "from": "6e517828"
+  },
+  "edits.layers.source_scenario": {
+    "text": "Szenario",
+    "from": "2fcb5d37"
+  },
+  "edits.layers.source_initializers": {
+    "text": "Initialisierer",
+    "from": "cfe0ff28"
+  },
+  "edits.layers.source_scripts": {
+    "text": "Skripte",
+    "from": "8d0e6b4a"
+  },
+  "edits.layers.scripts_need_game_data": {
+    "text": "Lade die Spieldaten, um zu sehen, was die Skripte hinzufügen.",
+    "from": "356a5bab"
+  },
+  "edits.layers.keys_need_game_data": {
+    "text": "Lade die Spieldaten, um zu lesen, was jeder Initialisierer platziert.",
+    "from": "7dc5776d"
+  },
+  "edits.layers.group_layers": {
+    "text": "Ebenen",
+    "from": "0bcd66e6"
+  },
+  "edits.multi_star.random_binary": {
+    "text": "Zufälliger Doppelstern",
+    "from": "55578cb3"
+  },
+  "edits.multi_star.random_trinary": {
+    "text": "Zufälliger Dreifachstern",
+    "from": "9d3c4215"
+  },
+  "edits.multi_star.game_pairs": {
+    "text": "Paare des Spiels",
+    "from": "5bdc552f"
+  },
+  "edits.multi_star.game_trios": {
+    "text": "Dreiergruppen des Spiels",
+    "from": "bdf45c68"
+  },
+  "edits.multi_star.share_under": {
+    "text": "unter 1 von 10",
+    "from": "eb537670"
+  },
+  "edits.multi_star.share": {
+    "text": "{tenths} von 10",
+    "from": "2a2a2da4"
+  },
+  "edits.multi_star.shape_share": {
+    "text": "{shape} {share}",
+    "from": "4049a697"
+  },
+  "edits.multi_star.any_pairs": {
+    "text": {
+      "one": "Beliebig aus {n} Paar des Spiels",
+      "other": "Beliebig aus {n} Paaren des Spiels"
+    },
+    "from": "42e9b851"
+  },
+  "edits.multi_star.any_trios": {
+    "text": {
+      "one": "Beliebig aus {n} Dreiergruppe des Spiels",
+      "other": "Beliebig aus {n} Dreiergruppen des Spiels"
+    },
+    "from": "7dc48591"
+  },
+  "edits.multi_star.shape": {
+    "text": "Form",
+    "from": "e0e49270"
+  },
+  "edits.multi_star.shape_name.close_pair": {
+    "text": "Enges Paar",
+    "from": "6e665600"
+  },
+  "edits.multi_star.shape_name.close_trio": {
+    "text": "Enge Dreiergruppe",
+    "from": "c4e10b1d"
+  },
+  "edits.multi_star.shape_name.distant_companion": {
+    "text": "Ferner Begleiter",
+    "from": "643bdb83"
+  },
+  "edits.multi_star.shape_name.two_distant_companions": {
+    "text": "Zwei ferne Begleiter",
+    "from": "60ae8774"
+  },
+  "edits.multi_star.shape_name.other": {
+    "text": "Andere",
+    "from": "f97e9da0"
+  },
+  "edits.multi_star.shape_name_later.close_pair": {
+    "text": "enges Paar",
+    "from": "177e5958"
+  },
+  "edits.multi_star.shape_name_later.close_trio": {
+    "text": "enge Dreiergruppe",
+    "from": "7e3fadbb"
+  },
+  "edits.multi_star.shape_name_later.distant_companion": {
+    "text": "ferner Begleiter",
+    "from": "c63481eb"
+  },
+  "edits.multi_star.shape_name_later.two_distant_companions": {
+    "text": "zwei ferne Begleiter",
+    "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.other": {
+    "text": "andere",
+    "from": "d9298a10"
+  },
+  "edits.names.nebula": {
+    "text": "Nebel {index}",
+    "from": "7378f2df"
+  },
+  "edits.initializers.random": {
+    "text": "zufällig",
+    "from": "a441b15f"
+  },
+  "edits.initializers.group_other": {
+    "text": "Andere",
+    "from": "f97e9da0"
+  },
+  "edits.initializers.new_system": {
+    "text": "Neues System",
+    "from": "170a73a5"
+  },
+  "edits.initializers.new_system_last": {
+    "text": "Neues System, zuletzt verwendet",
+    "from": "77c8f08c"
+  },
+  "edits.initializers.group_empire": {
+    "text": "Reichsstart",
+    "from": "b524e9d6"
+  },
+  "edits.initializers.group_fallen_empire": {
+    "text": "Gefallenes Reich",
+    "from": "356e4acb"
+  },
+  "edits.initializers.group_marauder": {
+    "text": "Marodeur",
+    "from": "52134427"
+  },
+  "edits.initializers.group_origin": {
+    "text": "Ursprung",
+    "from": "d3e1c5f8"
+  },
+  "edits.initializers.group_leviathan": {
+    "text": "Leviathane",
+    "from": "27dc0e78"
+  },
+  "edits.initializers.group_hostile": {
+    "text": "Feindlich",
+    "from": "b3478c03"
+  },
+  "edits.initializers.group_megastructure": {
+    "text": "Megastrukturen",
+    "from": "fe732baa"
+  },
+  "edits.initializers.group_unique": {
+    "text": "Einzigartig und besonders",
+    "from": "6a324ce2"
+  }
+}

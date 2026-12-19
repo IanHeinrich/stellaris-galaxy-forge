@@ -76,7 +76,7 @@
   "issues.l_cluster_system.fix": "Move the system clear of the circle if you want the L-Cluster left to itself.",
   "issues.scenario_name_duplicate.title": "Another file in the mod uses this name",
   "issues.scenario_name_duplicate.why": "Two files in the mod are listed under the same name. The game shows one galaxy size per name, so one of them never reaches the new game screen.",
-  "issues.scenario_name_duplicate.fix": "Change the name in the galaxy inspector's Scenario header, or rename the other file.",
+  "issues.scenario_name_duplicate.fix": "Change the name at the top of the galaxy inspector, or rename the other file.",
   "issues.reserved_spawns_missing.title": "Reserved seats need another mod",
   "issues.reserved_spawns_missing.why": "A seat reserved for one empire only works with the Reserved Spawns submod. That submod is not in your playset, so these seats are filled at random.",
   "issues.reserved_spawns_missing.fix": "Press Subscribe ↗, then enable the mod in your playset.",

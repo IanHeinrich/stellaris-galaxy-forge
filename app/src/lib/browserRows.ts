@@ -13,7 +13,7 @@ import {
 import { supersededCountry, systemsOf, type Ownership } from "./ownership";
 import { kindLabel, POINT_KINDS, pointLabel, type PointKind } from "./special";
 import { msg, t, type MessageKey } from "./i18n";
-import { titleCase } from "./text";
+import { listed, titleCase } from "./text";
 
 export { issueTitle };
 
@@ -306,7 +306,7 @@ export function issueGroups(issues: AppIssue[], nameOf: (id: number) => string):
       groups.set(issue.code, group);
     }
     group.error = group.error || issue.severity === "error";
-    group.rows.push({ issue, systems: issue.systems.map(nameOf).join(", ") });
+    group.rows.push({ issue, systems: listed(issue.systems.map(nameOf), "comma") });
   }
   for (const group of groups.values()) {
     group.mixed = new Set(group.rows.map((row) => row.issue.severity)).size > 1;

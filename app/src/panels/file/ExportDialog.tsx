@@ -19,6 +19,7 @@ import {
 import "./open.css";
 import { PaintChoice } from "./PaintChoice";
 import { messageText } from "../../lib/i18n";
+import { listed } from "../../lib/text";
 
 /** What the export under `profile` carries over and what it leaves out, one row per fact that applies. */
 export function ExportReportRows({
@@ -39,7 +40,10 @@ export function ExportReportRows({
   const fallen = fallenEmpiresSummary(report);
   const omitted = omittedLines(report);
   const counts = countsSummary(report);
-  const needs = report.sources.map((s) => s.source).join(", ");
+  const needs = listed(
+    report.sources.map((s) => s.source),
+    "comma",
+  );
   const homes = homeInitializerLines(report, nameOf, profile);
   return (
     <dl className="export-report">

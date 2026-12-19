@@ -1,0 +1,426 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "Fermer ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "Fermer",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "Tout",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "Aucun résultat pour cette recherche.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "{count} de plus : affinez la recherche.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name} : aucun système",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "à {system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "Aller au repaire du clan",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "sans capitale : au plus près de son centre",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "Aller au système de la capitale",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "Afficher {name}",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "Masquer {name}",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "Un événement donne ces systèmes à l'empire dès le premier jour de la partie.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "jour 1",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "présumé",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "Un événement donne ces systèmes à cet empire le premier jour.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "Leurs initialiseurs donnent ces systèmes à cet empire au début d'une nouvelle partie.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "Ouvrir la page de l'empire {name}",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "one": "Sélectionner et cadrer {n} système de l'empire {name}",
+      "many": "Sélectionner et cadrer {n} de systèmes de l'empire {name}",
+      "other": "Sélectionner et cadrer {n} systèmes de l'empire {name}"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "Les territoires sont les systèmes que les scripts attribuent. Les initialiseurs les donnent aux empires au début d'une nouvelle partie, et des événements en donnent d'autres dès le premier jour. Un empire déchu tient son système natal et les systèmes où l'initialiseur de ce système natal place des avant-postes. Quand Galaxy Forge ne peut pas vérifier les conditions d'une revendication, celle-ci porte la mention « présumé ». Les propriétaires définis par une portée (prev, from, this, root) ne sont pas affichés.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "Aucun script d'initialiseur des données du jeu chargées ne donne de propriétaire aux systèmes de ce scénario.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "Chargez les données du jeu pour lire les territoires dans les scripts d'initialiseur que définissent l'installation et ses mods.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "one": "{n} revendiqué le premier jour",
+      "many": "{n} revendiqués le premier jour",
+      "other": "{n} revendiqués le premier jour"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "one": "{n} présumé",
+      "many": "{n} présumés",
+      "other": "{n} présumés"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "Aucun empire dans cette sauvegarde.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\nAnnuler jusqu'à #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\nRétablir jusqu'à #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "Modifications",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "Aucune modification pour l'instant.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "Dus à mes modifications",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "Déjà dans la sauvegarde",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "Tout",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "Vos modifications n'ont soulevé aucun problème.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "Le fichier s'est ouvert sans problème.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "Aucun problème dans ce fichier.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "Erreur",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "Avertissement",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "Info",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "Filtrer par type",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "Tous les types",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "Mettre à jour les totaux",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "Placer des zones…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "S'abonner ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "Ajouter les avant-postes",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "Utiliser les systèmes les plus proches",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "Délier",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "Joindre les îlots",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "Renuméroter",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ Enregistrement suspendu : {issues} à vérifier",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "Enregistrer quand même",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "Ignorer",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "Aucun problème de ce type dans la liste.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "Cadrer ces systèmes",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "Réduire {label}",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "Développer {label}",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "Aller à {label} — {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "Sélectionner {label}",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "Masquer {label} sur la carte",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "Afficher {label} sur la carte",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "Recherche des points d'intérêt…",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "Aucun point d'intérêt dans cette sauvegarde.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "Les points d'intérêt sont lus dans les scripts d'initialiseur et les données du jeu chargées, et non dans le texte du scénario.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "Aucune recherche épinglée pour l'instant. Épinglez une recherche comme « récupérateurs », « refuge alpha » ou « gaïa » : ses systèmes sont entourés dans leur propre couleur dans chaque sauvegarde que vous ouvrez. Le bouton Épingler du champ de recherche (ou {key}) épingle ce qu'il contient.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "Aller à {name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "Sélectionner {name}",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "Les systèmes que trouve la recherche « {query} »",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "Épingler une recherche…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "Épingler une recherche",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "one": "{n} recherche épinglée",
+      "many": "{n} de recherches épinglées",
+      "other": "{n} recherches épinglées"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "Tout effacer",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "Types d'étoile",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "Systèmes",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "Empires",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "Planètes",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "Flottes",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "Nébuleuses",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "Tout",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "lancer",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "aller",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "détacher",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "épingler",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "sélectionner",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "fermer",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "Épinglées · entourées sur la carte",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "Épingler cette recherche : ses systèmes restent entourés dans chaque sauvegarde",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "Détacher cette recherche",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "Épingler",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "Épinglée",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "non revendiqué",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "Récentes",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "Rechercher systèmes, empires, planètes, flottes…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "Rechercher systèmes et nébuleuses…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "Rechercher…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "Recherche",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab filtre par type",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "Recherche ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "Effacer la recherche",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "Échec de la recherche · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "one": "{n} entouré sur la carte",
+      "many": "{n} entourés sur la carte",
+      "other": "{n} entourés sur la carte"
+    },
+    "from": "c9f8118a"
+  }
+}

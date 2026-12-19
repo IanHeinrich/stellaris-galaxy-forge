@@ -1,0 +1,291 @@
+{
+  "megastructures.add_here": {
+    "text": "Megastruktur hier hinzufügen…",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "Megastruktur hinzufügen…",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "Lade die Spieldaten, um eine Megastruktur hinzuzufügen.",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "Hier kann keine Megastruktur stehen.",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "Das Spiel würfelt diesen Planeten beim Erzeugen der Galaxie aus, deshalb kann das Szenario nichts darauf platzieren.",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "In einem Szenario nimmt nur der Hauptstern des Systems eine Ruine auf.",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "Es wird geprüft, was hier möglich ist…",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Galaxy Forge war mit der Prüfung, was hier möglich ist, noch nicht fertig, deshalb wurde nichts hinzugefügt. Öffne den Dialog erneut.",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "Es konnte nicht geprüft werden, was hier möglich ist: {why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "Die Megastruktur wird fertig gebaut hinzugefügt, in der gewählten Stufe.",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "Das Habitat wird fertig gebaut als Planet ohne Kolonie hinzugefügt. Es hat das Habitat-Aussehen des Reichs, dem das System gehört.",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "Das Habitat wird fertig gebaut als Planet ohne Kolonie hinzugefügt. Das System gehört niemandem, deshalb hat es das Standard-Aussehen für Habitate.",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "Ein Habitat wird ohne Besitzer hinzugefügt.",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "Sein Riesiges Orbital geht an das Reich, dem das System gehört.",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "Der umkreiste Planet oder Stern hat bereits ein Orbital, deshalb wird kein Riesiges Orbital hinzugefügt.",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "Ein Riesiges Orbital wird am umkreisten Planeten oder Stern hinzugefügt und gehört dem Reich, dem das System gehört.",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "Ein Riesiges Orbital wird am umkreisten Planeten oder Stern hinzugefügt, ohne Besitzer.",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "Ringwelt",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "Ring",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "Baustätte oder ganzer Ring",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "Basisspiel",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "Unbenannte Megastrukturen",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "Fertig",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "Stufe {index} von {count}: {short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "{name} hinzufügen",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "{name} hinzufügen, Stufe {index} von {count}",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "Sie geht an das Reich, dem das System gehört.",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "Kein Besitzer",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "Das System gehört niemandem, deshalb hat die Megastruktur keinen Besitzer.",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "Ein Habitat wird ohne Besitzer hinzugefügt. Sein Riesiges Orbital geht an das Reich, dem das System gehört.",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "Reich #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "Noch kein Modell",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forge kann das Modell dieser Megastruktur noch nicht anzeigen.",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "{name} hinzugefügt.",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "one": "Galaxy Forge konnte nicht erkennen, ob {n} Effekt des Baus hier gilt, und hat ihn weggelassen.",
+      "other": "Galaxy Forge konnte nicht erkennen, ob {n} Effekte des Baus hier gelten, und hat sie weggelassen."
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "one": "Galaxy Forge kann {n} Effekt des Baus noch nicht hinzufügen und hat ihn weggelassen.",
+      "other": "Galaxy Forge kann {n} Effekte des Baus noch nicht hinzufügen und hat sie weggelassen."
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "Modifikator „{name}“ {place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "Vorkommen „{name}“ {place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "Modifikator und Vorkommen „{name}“ {place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "Um {body}",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "Bei {orbit}",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} – {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "Klasse-{letter}-Stern",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "Klasse-{letter}-Riesenstern",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{star} der Klasse {letter}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "Standard",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "Stufe {n}",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}, {state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "Zerstört",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "Dauerhaft zerstört",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "Wiederhergestellt",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "Vernichtet",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "Verfallen",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}, zerstört",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}, dauerhaft zerstört",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}, wiederhergestellt",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}, vernichtet",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}, verfallen",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "nach Sternenklasse",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "one": "{n} Variante",
+      "other": "{n} Varianten"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "Ruinen",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name} ({detail})",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "am System",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "am umkreisten Planeten oder Stern",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "an jedem Planeten im System",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "für das besitzende Reich",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "an einigen Planeten im System",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "am System, wenn es einen Besitzer hat",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "am umkreisten Planeten oder Stern, in einigen Fällen",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place}, befristet",
+    "from": "e09259f4"
+  }
+}

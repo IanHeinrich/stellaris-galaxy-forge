@@ -1,0 +1,134 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "one": "Il reste {n} îlot : aucune hyperligne ne peut plus le relier sans en croiser une autre.",
+      "many": "Il reste {n} d'îlots : aucune hyperligne ne peut plus les relier sans en croiser une autre.",
+      "other": "Il reste {n} îlots : aucune hyperligne ne peut plus les relier sans en croiser une autre."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "one": "Aucune hyperligne ne peut relier {n} îlot sans en croiser une autre.",
+      "many": "Aucune hyperligne ne peut relier {n} d'îlots sans en croiser une autre.",
+      "other": "Aucune hyperligne ne peut relier {n} îlots sans en croiser une autre."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Sauvegarde Steam Cloud",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem} : {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "Impossible de lire {name} : rien n'a été supprimé",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "Impossible de lire {name} : rien n'a été retiré",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "Impossible de lire {moon}, une lune de la planète {name} : rien n'a été supprimé",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "Impossible de lire l'anneau-monde dans {name} : rien n'a été supprimé",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "Annuler",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "Abandonner",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "Abandonner les modifications non enregistrées ?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "Le fichier {file} a été déplacé ou supprimé. « Enregistrer » le réécrit.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "Le fichier {file} a été rechargé après un changement sur le disque.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "Ajoutez d'abord un système. Une zone d'empire déchu appartient à l'un de vos systèmes.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "Les zones d'empire déchu automatiques sont déjà placées comme demandé.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "Ajouté : {name}",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "Ajouté : {name}, sur {holders}",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "one": "Supprimer {name} ? {n} système en sortira.",
+      "many": "Supprimer {name} ? {n} de systèmes en sortiront.",
+      "other": "Supprimer {name} ? {n} systèmes en sortiront."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "Tous les formats pris en charge",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "Un autre document est encore en cours d'ouverture.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Enregistré dans le mod Paint a Galaxy. Dans Stellaris, lancez une nouvelle partie et choisissez la taille « {size} ».",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "une planète",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "Supprimer {systems} ?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "one": "Supprimer {systems} avec {n} hyperligne ?",
+      "many": "Supprimer {systems} avec {n} d'hyperlignes ?",
+      "other": "Supprimer {systems} avec {n} hyperlignes ?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "Supprimer {name} ?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "one": "Supprimer {name} avec {n} hyperligne ?",
+      "many": "Supprimer {name} avec {n} d'hyperlignes ?",
+      "other": "Supprimer {name} avec {n} hyperlignes ?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "Supprimer les systèmes ajoutés",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "Supprimer les systèmes",
+    "from": "f0a0c38b"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "Hipervía escrita solo en un extremo",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellaris escribe una hipervía en los dos sistemas que une. De esta solo está escrito un extremo.",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "Corta la hipervía y vuelve a dibujarla, así se escriben los dos extremos.",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "Hipervía hacia un sistema que no está aquí",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "La hipervía lleva a un sistema que el archivo no contiene, así que el mapa no puede dibujarla.",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "El editor no puede cortar solo esta hipervía. Haz clic derecho en el sistema y elige Aislar, que quita todas sus hipervías, y luego dibuja de nuevo las correctas.",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "Hipervía de un sistema consigo mismo",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "El sistema está unido a sí mismo. El mapa no dibuja nada para esta hipervía.",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "Abre el sistema y corta la hipervía hacia sí mismo desde su lista de hipervías.",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "La misma hipervía escrita dos veces",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "El archivo lista esta hipervía dos veces. Stellaris escribe duplicados como este en sus propias partidas guardadas y no causan ningún daño.",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "No hace falta hacer nada. Al eliminar la hipervía se quitan las dos copias.",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "Sistema sin hipervías",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "Nada conecta este sistema con el resto de la galaxia. Las flotas solo pueden llegar mediante un agujero de gusano, un portal o un motor de salto.",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "Dibuja una hipervía hacia un vecino, o déjalo así si es lo que querías.",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "Sistema muy por fuera del borde de la galaxia",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "El sistema está a más de una vez y media el radio de la galaxia, más lejos de lo que el editor coloca un sistema nuevo.",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "Déjalo así si es lo que querías, o arrástralo hacia el borde de la galaxia.",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "Galaxia dividida en partes sin conexión",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "Tus cambios han partido la galaxia en más partes de las que tenía al abrir el archivo. Una flota de una parte no puede llegar a las demás.",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "Elige Unir islas para unir las partes con las hipervías más cortas que no se crucen con ninguna, o deshaz la eliminación de la hipervía.",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "La lista de sistemas de la nébula no coincide con el mapa",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "La partida guarda los sistemas de cada nébula aparte de dónde están esos sistemas. Aquí las dos cosas no coinciden.",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "Mueve el sistema o cambia el radio de la nébula hasta que coincidan. La lista en sí no se puede editar aquí.",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "Posiciones desplazadas antes de que el juego las lea",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "Este escenario desplaza todas las posiciones antes de que el juego coloque sus sistemas. El mapa dibuja las posiciones tal como las escribe el archivo, así que en el juego la galaxia quedará en otro sitio.",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "No hace falta hacer nada. Empieza una partida en este mapa para ver dónde quedan los sistemas.",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "Posición escrita como rango",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "La posición está escrita como un rango, y el generador elige un punto dentro de él cada vez que construye la galaxia. El mapa dibuja el punto medio.",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "No hace falta hacer nada. Al mover el sistema, queda fijado en un solo punto.",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "Sistema con más de un bloque de efectos",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "El script del sistema tiene más de un bloque de efectos. El juego ejecuta solo el último y omite los demás, así que nada de lo que contienen ocurre.",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "Abre el archivo en tu editor de texto y pasa lo que necesites de los bloques anteriores al último.",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "Agujeros de gusano y portales que se quedaron fuera",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "La exportación no pudo escribir en el escenario algunos agujeros de gusano, portales o Portales-L de la partida. Un mapa para Paint a Galaxy conserva los pares de agujeros de gusano, salvo que se haya dejado fuera un extremo.",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "Los que se quedaron fuera no se pueden recuperar tal como estaban. En un mapa para Paint a Galaxy puedes vincular pares nuevos de agujeros de gusano. Si no, los ajustes de la galaxia deciden cuántos coloca el juego y dónde.",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "Plaza en un inicio escrito para un solo imperio",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "Esta plaza está en un sistema inicial escrito para un imperio concreto. El generador no ofrece ese inicio a ningún otro imperio, así que la plaza solo sirve para el que empezó allí.",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "Selecciona el sistema y elige un inicio genérico con Elegir… en la sección Inicializador del Inspector. La exportación a Paint a Galaxy lo hace por ti.",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "Sistema en el espacio de un imperio caído",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "Un sistema está dentro del anillo donde Paint a Galaxy construye este imperio caído. El mod necesita ese anillo despejado.",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "Aparta el sistema del anillo, o vuelve a colocar las zonas.",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "Dos zonas de imperio caído se solapan",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "Los anillos de dos zonas cubren el mismo espacio, y el mod no puede construir dos imperios caídos ahí.",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "Mueve una de las zonas, o vuelve a colocar las zonas.",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "Zona de imperio caído fuera del borde del mapa",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "El centro de la zona queda fuera del lienzo sobre el que pinta Paint a Galaxy. El mod no tiene dónde construir el imperio caído.",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "Mueve el sistema de la zona más hacia dentro, o vuelve a colocar las zonas.",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "No hay zonas de imperio caído en el mapa",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxy construye imperios caídos solo donde el mapa traza un anillo para ellos. Este mapa no traza ninguno, así que una partida que empiece en él no tendrá imperios caídos, pidas los que pidas.",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "Presiona Colocar zonas… para trazar algunas.",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "Imperio caído sin ninguna entrada",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "Esta zona usa conexiones elegidas a mano y ningún sistema se vincula a ella. El imperio caído no recibe ninguna hipervía, así que empieza aislado de la galaxia.",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "Presiona Usar los sistemas más cercanos para vincular los sistemas de alrededor.",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "Vínculo con un imperio caído que no existe",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "Este sistema está configurado para conectarse a una zona de imperio caído, y ninguna zona reclama esa conexión.",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "Presiona Desvincular para quitar la conexión.",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "Dos imperios caídos comparten una conexión",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "Las dos zonas usan la misma conexión, así que todos los sistemas vinculados a ella se conectan con los dos imperios caídos.",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "Abre una de las zonas y dale una conexión propia.",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "Vínculo largo con un imperio caído",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "El vínculo con esta zona de imperio caído parte de más lejos de lo que permite la propia regla de Paint a Galaxy. El mod traza la hipervía de todos modos.",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "No hace falta hacer nada. Vincula un sistema más cercano si quieres una hipervía más corta.",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "Los ajustes de la galaxia no coinciden con el mapa",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "Los ajustes de este archivo y el mapa no coinciden en cuántos imperios, imperios caídos o merodeadores hay. La pantalla de nueva partida ofrecerá cifras que el mapa no puede acoger.",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "Presiona Actualizar cantidades.",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "Dos plazas reservadas para el mismo imperio",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "Una reserva guarda una plaza para el único imperio que tiene su rasgo. Aquí hay más de una plaza reservada para el mismo imperio, y este solo puede empezar en una.",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "Abre la sección Punto de aparición de una plaza y dale una reserva distinta.",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "Más de una plaza con peso para el jugador",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "Empiezas en una de ellas. Cuál sea depende del orden en que el juego coloca los imperios.",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "Desmarca Con peso para su imperio en las plazas que no sean tuyas.",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "Sistema en el espacio del Clúster-L",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "Al generar la galaxia, el juego reserva una zona del espacio para el Clúster-L, y este sistema está dentro. El mapa dibuja esa zona como un círculo.",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "Aparta el sistema del círculo si quieres dejar el Clúster-L solo.",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "Otro archivo del mod usa este nombre",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "Dos archivos del mod figuran con el mismo nombre. El juego muestra un tamaño de galaxia por nombre, así que uno de ellos nunca llega a la pantalla de nueva partida.",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "Cambia el nombre en la parte superior del Inspector de la galaxia, o cambia el nombre del otro archivo.",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "Las plazas reservadas necesitan otro mod",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "Una plaza reservada para un imperio solo funciona con el submod Reserved Spawns. Ese submod no está en tu lote de juego, así que estas plazas se rellenan al azar.",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "Presiona Suscribirse ↗ y luego habilita el mod en tu lote de juego.",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "Muchos más sistemas que la galaxia más grande",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "El escenario tiene muchos más sistemas que el mayor tamaño de galaxia que ofrecen el juego y tus mods. Una galaxia tan grande puede ralentizar el juego, sobre todo en la fase final.",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "No hace falta hacer nada si el juego te va bien. Si no, quita algunos sistemas.",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "Inicializador usado más veces de las que permite el juego",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "El juego limita cuántos sistemas pueden usar este inicializador. Puede que los sistemas que pasan del límite no reciban lo que genera, o que el juego lo coloque una sola vez.",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "Dale otro inicializador a los sistemas sobrantes.",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "Un clan merodeador con dos hogares",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "Un clan merodeador tiene un solo hogar, y aquí hay más de un sistema que dice ser el del mismo clan. El clan aparece solo en uno de ellos.",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "Dale a los demás el hogar de otro clan, o un inicio normal.",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "Puesto de avanzada sin el hogar de su clan al lado",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "Un puesto de avanzada solo funciona con una hipervía hasta el hogar de su clan. Este no tiene ninguna, así que no aparece nada.",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "Dibuja una hipervía desde el puesto de avanzada hasta el hogar de su clan.",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "Clan merodeador con pocos puestos de avanzada",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "Un clan merodeador es un hogar con dos puestos de avanzada, cada uno unido a él por una hipervía. A este hogar le faltan. Paint a Galaxy añade los dos a un hogar que no tiene ninguno. Nada añade el segundo a un hogar que tiene uno.",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "Haz clic en Añadir los puestos de avanzada.",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "Clan merodeador junto a la plaza de un imperio",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "El hogar de este clan está cerca de la plaza de un imperio. Quien empiece allí recibirá las incursiones primero.",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "No hace falta hacer nada. Aleja el hogar de la plaza si prefieres repartir las incursiones.",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "Sistemas junto a una plaza que se dejan al juego",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "Estos sistemas no tienen inicializador, así que el juego los rellena al azar al empezar una nueva partida. Nada impide que leviatanes, hogares de merodeadores, Portales-L o gusanos del vacío queden cerca de una capital.",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "Dales un inicializador, o aplica Preparar para una nueva partida con Mantener leviatanes, merodeadores y Portales-L lejos de las posiciones iniciales marcado. Los convierte en sistemas normales.",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "Dos cuerpos en el mismo lugar",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "Dos planetas o lunas comparten órbita y ángulo, así que el juego dibuja uno encima del otro.",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "Abre la vista del sistema y arrastra uno a lo largo de su órbita, o escribe un ángulo nuevo en su página.",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "Agujero de gusano o portal que el juego no puede cargar",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "Una versión del editor anterior a la 0.27.4 dio a este par de agujeros de gusano o a este portal un id que el juego ya usa. El juego falla al cargar la partida.",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "Para un par de agujeros de gusano, haz clic en Renumerar, que escribe el par de nuevo en los mismos lugares con ids nuevos. Elimina un portal o hiperrelé y vuelve a añadirlo. El editor aún no puede reparar ningún otro tipo.",
+    "from": "b25f3d70"
+  }
+}

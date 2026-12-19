@@ -1,0 +1,288 @@
+{
+  "megastructures.add_here": {
+    "text": "여기에 거대 구조물 추가...",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "거대 구조물 추가...",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "거대 구조물을 추가하려면 게임 데이터를 불러오십시오.",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "여기에는 거대 구조물을 놓을 수 없습니다.",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "게임이 은하를 만들 때 이 행성을 무작위로 정하므로 시나리오에서는 여기에 아무것도 놓을 수 없습니다.",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "시나리오에서는 성계의 주 항성에만 폐허를 놓을 수 있습니다.",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "놓을 수 있는 항목을 확인하는 중...",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Galaxy Forge가 놓을 수 있는 항목을 아직 다 확인하지 못해 아무것도 추가되지 않았습니다. 대화 상자를 다시 여십시오.",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "놓을 수 있는 항목을 확인하지 못했습니다: {why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "거대 구조물이 선택한 단계까지 지어진 상태로 추가됩니다.",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "거주지는 식민지가 없는 행성으로, 이미 지어진 상태로 추가됩니다. 성계를 소유한 제국의 거주지 외형이 적용됩니다.",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "거주지는 식민지가 없는 행성으로, 이미 지어진 상태로 추가됩니다. 성계에 소유자가 없으므로 기본 거주지 외형이 적용됩니다.",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "거주지는 소유자 없이 추가됩니다.",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "대형 궤도 시설은 성계를 소유한 제국에 귀속됩니다.",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "공전 대상 행성이나 항성에 이미 궤도 시설이 있어 대형 궤도 시설은 추가되지 않습니다.",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "공전 대상 행성이나 항성에 대형 궤도 시설이 추가되며, 성계를 소유한 제국이 소유합니다.",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "공전 대상 행성이나 항성에 대형 궤도 시설이 소유자 없이 추가됩니다.",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "링 월드",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "링",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "현장 또는 전체 링",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "기본 게임",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "이름 없는 거대 구조물",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "완공",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "{count}단계 중 {index}단계: {short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "{name} 추가",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "{name} 추가, {count}단계 중 {index}단계",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "성계를 소유한 제국에 귀속됩니다.",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "소유자 없음",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "성계에 소유자가 없으므로 거대 구조물도 소유자가 없습니다.",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "거주지는 소유자 없이 추가됩니다. 대형 궤도 시설은 성계를 소유한 제국에 귀속됩니다.",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "제국 #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "모델 없음",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forge는 아직 이 거대 구조물의 모델을 표시할 수 없습니다.",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "추가함: {name}",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "other": "건설 시 적용되는 효과 {n}개가 여기에 해당하는지 Galaxy Forge가 판단하지 못해 제외했습니다."
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "other": "건설 시 적용되는 효과 {n}개는 Galaxy Forge가 아직 추가할 수 없어 제외했습니다."
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "{name} 보정치: {place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "{name} 매장지: {place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "{name} 보정치 및 매장지: {place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "{body} 주변에",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "{orbit}에",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} — {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "{letter}형 항성",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "{letter}형 거성",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{letter}형 {star}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "표준",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "{n}단계",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}, {state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "폐허",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "영구 폐허",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "복구됨",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "파괴됨",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "버려짐",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}, 폐허",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}, 영구 폐허",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}, 복구됨",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}, 파괴됨",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}, 버려짐",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "항성 유형별",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "other": "변형 {n}개"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "폐허",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name}({detail})",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "성계에",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "공전 대상 행성이나 항성에",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "성계의 모든 행성에",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "소유 제국에",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "성계의 일부 행성에",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "소유자가 있을 때 성계에",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "경우에 따라 공전 대상 행성이나 항성에",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place}, 기간 한정",
+    "from": "e09259f4"
+  }
+}

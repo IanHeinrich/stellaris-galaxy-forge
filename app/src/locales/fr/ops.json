@@ -1,0 +1,1122 @@
+{
+  "ops.added": {
+    "text": "Ajout : {what}",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "Ajout : objet d'ambiance {kind} dans {system}",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "Ajout d'une anomalie : {anomaly}, {planet}",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "Ajout : {megastructure} à {planet}",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "Ajout : ceinture ({kind}) au rayon {radius} dans {system}",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "Ajout : hyperligne pont {a} <-> {b} (longueur {length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "Ajout : anneau-monde endommagé dans {system}",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "Ajout : {deposit} (#{id}) sur {planet}",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "Ajout : site archéologique {site} (#{id}) sur {planet}",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "Ajout : cible d'événement {name} pour {target}",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "Ajout : zone d'empire déchu dans {system}",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "Ajout : flag {flag} pour {holder}",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "Ajout : en-tête {key} = {value}",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "Ajout : hyperligne {a} <-> {b} (longueur {length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "ajout de {lanes}",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "Ajout : clan de maraudeurs {clan}",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "Ajout : avant-postes du clan de maraudeurs {clan}",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "Ajout : mégastructure #{id} ({kind}) dans {system}",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "Ajout : modificateur {modifier} sur {body}",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "Ajout : {moon} ({planet}) dans {system} ({class}, taille {size}), orbite {radius} à {angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "Ajout : nébuleuse « {name} » en ({x} ; {y}), rayon {radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "Ajout : nébuleuse en ({x} ; {y}), rayon {radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "Ajout : ligne d'orbite (orbite {orbit}) dans {system}",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "Ajout : ligne d'orbite (orbite {orbit}) pour {body}",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "Ajout : {planet} dans {system} ({class}, taille {size}), orbite {radius} à {angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "Ajout : particularité planétaire {feature} ({modifier}) sur {body}",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "Ajout : {planet} (parent : {body}) dans {system}",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "Ajout : {precursor} à {empire}",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "Ajout : {precursor} à {empire}, sur {planet}",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "Ajout : anneau sur {bodies}",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "Ajout : anneau-monde dans {system}",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "Ajout : ossature d'anneau-monde dans {system}",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "Ajout : anneau-monde dans {system}, avec {sections}",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "Ajout : mégastructure {kind} dans {system}",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "Ajout : anneau-monde en ruine dans {system}",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "Ajout : hyperligne {a} <-> {b}",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "Ajout : {system} en ({x} ; {y}), avec {bodies} et {lanes}",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "Ajout : {system} en ({x} ; {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "one": "Ajout : {n} système",
+      "many": "Ajout : {n} de systèmes",
+      "other": "Ajout : {n} systèmes"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "Ajout : {what} à {holders}",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "Ajout : {what}, avec {extras}",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "Ajout : couple de trous de ver entre {a} et {b}",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "Autorisation : {lanes}",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "one": "{edit}, avec {n} site archéologique",
+      "many": "{edit}, avec {n} de sites archéologiques",
+      "other": "{edit}, avec {n} sites archéologiques"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}, avec son passage {bypass}",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "one": "{subject} et {n} lune",
+      "many": "{subject} et ses {n} de lunes",
+      "other": "{subject} et ses {n} lunes"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject} et sa station",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}, avec {lanes}",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}, avec sa ligne d'orbite",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}, avec retrait de son initialiseur",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}, en retirant {what}",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "Disposition : {systems} → {shape}",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}, comme point d'apparition Paint a Galaxy ({seat})",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}, {belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "passage {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "Modification : zone d'empire déchu dans {system}",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "Modification : mégastructure #{id} dans {system}, {old} → {new}",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "Modification : {bodies} → {to}",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit} ; {clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "one": "{n} système entré dans {nebula}",
+      "many": "{n} de systèmes entrés dans {nebula}",
+      "other": "{n} systèmes entrés dans {nebula}"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "ne couvre aucun système",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "abandon des variables que substituait l'ancien nom",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "one": "{systems} est le système natal d'un empire, que le jeu ne rend jamais turbulent",
+      "many": "{systems} sont des systèmes natals d'empires, que le jeu ne rend jamais turbulents",
+      "other": "{systems} sont des systèmes natals d'empires, que le jeu ne rend jamais turbulents"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "one": "{n} système entré",
+      "many": "{n} de systèmes entrés",
+      "other": "{n} systèmes entrés"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "entrée dans {nebula}",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "one": "{n} système sorti",
+      "many": "{n} de systèmes sortis",
+      "other": "{n} systèmes sortis"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "sortie : {nebula}",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "one": "{n} système libéré",
+      "many": "{n} de systèmes libérés",
+      "other": "{n} systèmes libérés"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "retrait : {what}",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "renumérotation : {what}",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "rayon intérieur : {system}, {old} → {new}",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "{system} rejoint {nebula}",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "{system} quitte {nebula}",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "mise à jour : {what}",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "one": "mise à jour de {n} longueur d'hyperligne",
+      "many": "mise à jour de {n} de longueurs d'hyperligne",
+      "other": "mise à jour de {n} longueurs d'hyperligne"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "la ligne relais entre eux prend fin",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "Hauteur effacée : {system}",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "Initialiseur effacé : {system}",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "Apparition Paint a Galaxy effacée : {system}",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "Poids d'apparition effacé : {system}",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "Connexion : {lanes}",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "Coupure : {lanes}",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "Coupure et interdiction : hyperligne {a} <-> {b}",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "Coupure de {cut} et interdiction de {prevented}",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "coupure de {lanes}",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "one": "coupure de {lanes} ({n} vers un autre système)",
+      "many": "coupure de {lanes} ({n} vers d'autres systèmes)",
+      "other": "coupure de {lanes} ({n} vers d'autres systèmes)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "Supprimer {what}",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "{what} ?",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "Suppression : {what}",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "Suppression : mégastructure #{id} ({kind}) dans {system}",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "Suppression : anneau-monde dans {system}",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "Suppression : anneau-monde à l'orbite {orbit} dans {system}",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit}, dans {place}",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "one": "empire {ids}",
+      "many": "empires {ids}",
+      "other": "empires {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "Effacement : {systems}",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "Liaison laissée au mod : zone d'empire déchu dans {system}, avec ses systèmes les plus proches",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "one": "{edit}, pour {n} jour",
+      "many": "{edit}, pour {n} de jours",
+      "other": "{edit}, pour {n} jours"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}, avec découverte par {empires}",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "Regroupement : {systems}",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "Modèle : {body} → {model}",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "Ajout : anneau sur {body}",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "Isolement : {what}",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "Isolement : {system}, retrait de {lanes} ({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "Isolement : {systems} ; retrait de {lanes} ({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "Isolement : {system}, retrait de {lanes} ({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "Jonction : {islands}",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "Jonction d'îlots avec {lanes}",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "Jonction : {a} et {b} en couple de trous de ver {pair}",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "Conservation d'une ligne d'orbite : {bodies}",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{lanes} : {from} → {to}",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}, en omettant {effects} de sa construction",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}, en laissant {fleets} en orbite autour de son étoile",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "Nom laissé au jeu : {system}",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "Liaison : {systems} → zone d'empire déchu dans {system}",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}, avec liaison vers {system}",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}, avec changement de classe en {class}",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}, avec changement de classe en {class} et de taille en {size}",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "Conversion : {body} → lune (parent : {parent})",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "one": "Conversion : {nebula} → calme, {n} système modifié",
+      "many": "Conversion : {nebula} → calme, {n} de systèmes modifiés",
+      "other": "Conversion : {nebula} → calme, {n} systèmes modifiés"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "one": "Conversion : {nebula} → turbulente, {n} système modifié",
+      "many": "Conversion : {nebula} → turbulente, {n} de systèmes modifiés",
+      "other": "Conversion : {nebula} → turbulente, {n} systèmes modifiés"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "Conversion : {body} → planète",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "Conversion : {body} → planète (parent : {parent})",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "Conversion : {body} → planète du centre du système",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}, avec taille {size}",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "Conversion : {system} → point d'apparition Paint a Galaxy ({seat})",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "Marquage : {system}, système natal d'un empire",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "Déplacement : {what}",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "Déplacement : objet d'ambiance {kind} dans {system}, {from} → {to}",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "Déplacement : ceinture dans {system}, rayon {radius} → {to}",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "Déplacement : {body}, {from} → orbite {radius} à {angle}°",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "Déplacement : mégastructure #{id} ({kind}) dans {system}, {from} → {to}",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "Déplacement : mégastructure #{id} ({kind}) dans {system}, retour sur {planet}",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "Déplacement : mégastructure #{id} ({kind}) dans {system}, {from} → {to}, liée à {planet}",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "Déplacement : {planet}, {from} → {to}, comme planète, orbite {orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "Déplacement : {nebula} vers ({x} ; {y}), son rayon couvre maintenant {systems} (avant : {before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "Déplacement : {planet}, {from} → {to}, orbite {orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "one": "Déplacement : {n} planète vers {system}",
+      "many": "Déplacement : {n} de planètes vers {system}",
+      "other": "Déplacement : {n} planètes vers {system}"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "Déplacement : mégastructure {kind} dans {system}, {from} → {to}",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "Déplacement : {system}, ({from_x} ; {from_y}) → ({x} ; {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "Déplacement : trou de ver dans {system}, {from_radius} à {from_angle}° → {radius} à {angle}°",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "Normalisation : {what}",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "Normalisation : longueur de l'hyperligne {a} <-> {b}, {old} → {new} ({entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "rien",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "orbite {radius} à {angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "orbital {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "Peinture : {systems}",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "one": "Collage : {n} planète dans {system}",
+      "many": "Collage : {n} de planètes dans {system}",
+      "other": "Collage : {n} planètes dans {system}"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "Placement : {shape} de {systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "{radius} à {angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "Préparation : {systems} pour une nouvelle partie",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "Interdiction : hyperligne {a} <-> {b}",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "Interdiction : {lanes}",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "Restauration du nom : {body}",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "Recalcul : zones d'empire déchu automatiques",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "Retrait : {what}",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "Retrait : objet d'ambiance {kind} dans {system}",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "Retrait d'une anomalie : {anomaly}, {planet}",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "Retrait : ceinture au rayon {radius} dans {system}",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "Retrait : {body} dans {system}",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "Retrait : colonie #{colony} sur {planet}",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "Retrait : {deposit} (#{id}) sur {planet}",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "Retrait : site archéologique {site} (#{id}) sur {planet}",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "Retrait : {what} ({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "Retrait : cible d'événement {name}",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "Retrait : zone d'empire déchu dans {system}",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "Retrait : flag {flag}, {holder}",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "Retrait : en-tête {key}",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "Retrait : hyperligne {a} <-> {b} ({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "Retrait : mégastructure #{id} ({kind}) dans {system}",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "Retrait : modificateur {modifier}, {body}",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "Retrait : {moon} ({planet}) dans {system}",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "Retrait : nébuleuse « {name} » ({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "Retrait : ligne d'orbite (orbite {orbit}) dans {system}",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "Retrait : ligne d'orbite (orbite {orbit}), {body}",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "Retrait : ligne d'orbite sur {bodies}",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "Retrait : particularité planétaire {feature} ({modifier}), {body}",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "Retrait : {precursor}, {empire}",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "Retrait : {precursor}, {empire}, sur {planet}",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "Retrait : anneau sur {bodies}",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "Retrait : anneau-monde dans {system}",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "Retrait : mégastructure {kind} dans {system}",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "Retrait : hyperligne {a} <-> {b} ({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "Retrait : {what} ({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "Retrait : {what} ({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "Retrait : {what}, {holders}",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "Retrait : {what}, avec {lanes}",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "Retrait : couple de trous de ver entre {a} et {b}",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "Retrait : couple de trous de ver, {a} et {b}",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}, en retirant {what}",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "one": "{edit}, en retirant {n} lune",
+      "many": "{edit}, en retirant {n} de lunes",
+      "other": "{edit}, en retirant {n} lunes"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "Renommage : {old} → {new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "Renommage : nébuleuse {index}, « {old} » → « {new} »",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old} → {new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "Renumérotation : trou de ver entre {a} et {b}",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "Restauration : {what}",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "Restauration : colonie #{colony} sur {planet}",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "Restauration : mégastructure #{id} ({kind})",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "Restauration : anneau-monde dans {system}",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "Restauration : anneau-monde à l'orbite {orbit} dans {system}",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "Nouveau tirage : {system}, avec {bodies}",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "Nouveau tirage : {system} → {became}, avec {bodies}",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "Rotation : {systems}, {angle}°",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "Rotation : {systems} et {nebulae}, {angle}°",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "ouverte",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "1er joueur",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}, place du joueur",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "réservée {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "Sol",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "Modification : {what}",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "Type : ceinture au rayon {radius} dans {system}, {old} → {new}",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "Classe : {body}, {old} → {new}",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "Taille : {body}, {old} → {new}",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "Drapeau : {empire}",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "Connexions d'empire déchu : {systems}",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "Couleurs du drapeau sur la carte : {empire}",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "En-tête : {key} → {value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "one": "En-tête : {key}, {n} valeur",
+      "many": "En-tête : {key}, {n} de valeurs",
+      "other": "En-tête : {key}, {n} valeurs"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "Hauteur : {system} → {new}",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "Hauteur : {system}, {old} → {new}",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "one": "Hauteur : {n} système",
+      "many": "Hauteur : {n} de systèmes",
+      "other": "Hauteur : {n} systèmes"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "Initialiseur : {system} → {initializer}",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "one": "Initialiseur : {n} système",
+      "many": "Initialiseur : {n} de systèmes",
+      "other": "Initialiseur : {n} systèmes"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "Rayon intérieur : {system}, {old} → {new}",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "Longueur : hyperligne {a} <-> {b}, {old} → {new} ({entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "Issue de la Porte-L : {outcome}",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "Couleurs de carte : {empire}, bordure {border}, remplissage {fill}",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "Nuages et modificateurs de nébuleuse : {systems}",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "Rayon : {nebula} → {radius} (avant : {before})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "one": "Place : {n} système",
+      "many": "Place : {n} de systèmes",
+      "other": "Place : {n} systèmes"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "Taille : {bodies} → {size}",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "one": "Script d'apparition : {n} système",
+      "many": "Script d'apparition : {n} de systèmes",
+      "other": "Script d'apparition : {n} systèmes"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "Poids d'apparition : {system} → {weight}",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "one": "Poids d'apparition : {n} système",
+      "many": "Poids d'apparition : {n} de systèmes",
+      "other": "Poids d'apparition : {n} systèmes"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "Classe d'étoile : {system}, {old} → {new}",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "Classe d'étoile : {systems} → {class}",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "Couple de trous de ver : {systems}",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "Répartition : {systems}",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}, à {at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}, avec sa ligne d'orbite",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "Échange : {system} et {with}",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems} ({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "colonie sur {planet}",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "Retrait : modèle {model}, {body}",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "Retrait : anneau, {body}",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "Annulation de « {edit} »",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "Annulation de « {edit} »",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "Marquage retiré : {system}, système natal d'un empire",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "Autorisation : hyperligne {a} <-> {b} ({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "Mise à jour : totaux d'empires",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}, en cours de fouille par une flotte",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}, avec {what}",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}, avec une colonie",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}, avec sa colonie",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}, avec sa lune {what}",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}, avec ses lunes {what}",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}, avec {lanes}",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}, avec sa ligne d'orbite",
+    "from": "7d78468a"
+  }
+}

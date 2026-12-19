@@ -1,0 +1,220 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "other": "已选择{n}个"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "返回",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "返回（{shortcut}）",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "星系",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "检查器",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "打开一个存档即可查看它。",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "概览",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "脚本",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "内容",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "航道",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "数据",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "源文本",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "无效果",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "无描述",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "正在载入航道 #{a}–#{b}……",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "跳转到 #{id}",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "长度",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "长度与floor(distance)不同",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "距离",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "桥接",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "否",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ 切断",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "重置长度",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "湍流",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "正在载入星云 #{index}……",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "取消选择（{shortcut}）",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "星云",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "名称",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "星云名称",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "勾选：这个星云中的每个恒星系都是湍流。取消勾选：每个都是平静。",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "这个星云中没有恒星系。",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "关于",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "跳转到 #{id}",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "删除星云",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "角度",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "已被编辑更改",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "暂时无法编辑",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "在地图上定位该恒星系",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "在地图上定位{name}",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "再显示{count}个",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "再显示{count}个{where}",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "共享脚本{name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "来自{source}",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}：来自{source}",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "工程船",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "科研船",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "殖民船",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "运输舰",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "没有舰船",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}：",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "完成",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

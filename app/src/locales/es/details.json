@@ -1,0 +1,2002 @@
+{
+  "details.bounds.range": {
+    "text": "{min} a {max}",
+    "from": "02e737fe"
+  },
+  "details.turn.any_angle": {
+    "text": "cualquier ángulo",
+    "from": "a7c0a0a9"
+  },
+  "details.planet_line.size": {
+    "text": "tamaño {size}",
+    "from": "84cb2825"
+  },
+  "details.planet_line.pre_ftl": {
+    "text": "pre-UL",
+    "from": "999f7c53"
+  },
+  "details.planet_line.capital": {
+    "text": "capital",
+    "from": "bd08022e"
+  },
+  "details.planet_line.colonised_by": {
+    "text": "colonizado por {owner}",
+    "from": "d0995455"
+  },
+  "details.random_class.unset": {
+    "text": "planeta al azar, de cualquier clase",
+    "from": "eb680845"
+  },
+  "details.random_class.none": {
+    "text": "ningún planeta",
+    "from": "14c821fd"
+  },
+  "details.random_class.random": {
+    "text": "planeta al azar, de cualquier clase",
+    "from": "eb680845"
+  },
+  "details.random_class.random_colonizable": {
+    "text": "planeta habitable al azar",
+    "from": "0d5ce59c"
+  },
+  "details.random_class.random_non_colonizable": {
+    "text": "planeta no habitable al azar",
+    "from": "43b14030"
+  },
+  "details.random_class.random_asteroid": {
+    "text": "asteroide al azar",
+    "from": "60e89ff0"
+  },
+  "details.random_class.random_non_machine": {
+    "text": "planeta al azar, salvo mundos máquina",
+    "from": "cbca42dc"
+  },
+  "details.random_class.random_non_ideal": {
+    "text": "planeta al azar, que no sea de la clase ideal",
+    "from": "3c2fea39"
+  },
+  "details.random_class.random_ruler": {
+    "text": "planeta habitable al azar para un gobernante",
+    "from": "11ec23f4"
+  },
+  "details.random_class.random_pre_ftl": {
+    "text": "mundo pre-UL al azar",
+    "from": "e832e207"
+  },
+  "details.random_class.random_moon": {
+    "text": "luna al azar",
+    "from": "d1e80ae9"
+  },
+  "details.random_class.list": {
+    "text": "al azar entre {list}",
+    "from": "9ac6773a"
+  },
+  "details.megastructure.state.complete": {
+    "text": "completado",
+    "from": "eebbf645"
+  },
+  "details.megastructure.state.under_construction": {
+    "text": "en construcción",
+    "from": "a7ca631b"
+  },
+  "details.megastructure.state.stage": {
+    "text": "etapa {stage}",
+    "from": "2881de65"
+  },
+  "details.megastructure.state.ruined": {
+    "text": "en ruinas",
+    "from": "5674dfc7"
+  },
+  "details.megastructure.state.derelict": {
+    "text": "abandonado",
+    "from": "e27597ad"
+  },
+  "details.megastructure.state.restored": {
+    "text": "restaurado",
+    "from": "eb00bf0a"
+  },
+  "details.megastructure.state.intermediate": {
+    "text": "intermedio",
+    "from": "94e6f02a"
+  },
+  "details.megastructure.with_state": {
+    "text": "{name} ({state})",
+    "from": "89380ca2"
+  },
+  "details.megastructure.placed_at_random": {
+    "text": "{name} · colocación al azar",
+    "from": "590df433"
+  },
+  "details.icon.archaeological_sites": {
+    "text": {
+      "one": "{n} yacimiento arqueológico",
+      "many": "{n} de yacimientos arqueológicos",
+      "other": "{n} yacimientos arqueológicos"
+    },
+    "from": "7e3ca372"
+  },
+  "details.bypass.wormhole": {
+    "text": "Agujero de gusano",
+    "from": "4ee0dd67"
+  },
+  "details.bypass.gateway": {
+    "text": "Portal",
+    "from": "41ed5292"
+  },
+  "details.bypass.l_gate": {
+    "text": "Portal-L",
+    "from": "174a4864"
+  },
+  "details.bypass.wormhole_to": {
+    "text": "{kind} a {partner}",
+    "from": "ce02f8b6"
+  },
+  "details.bypass.plate": {
+    "text": "{system} {kind}",
+    "from": "35a759b8"
+  },
+  "details.bypass.natural_wormhole": {
+    "text": "Agujero de gusano natural",
+    "from": "36472a53"
+  },
+  "details.bypass.page": {
+    "text": "Abrir la página de {name}",
+    "from": "f64d5315"
+  },
+  "details.bypass.page_wormhole": {
+    "text": "Abrir la página del agujero de gusano",
+    "from": "a198697f"
+  },
+  "details.bypass.page_gateway": {
+    "text": "Abrir la página del portal",
+    "from": "d002fba3"
+  },
+  "details.bypass.page_l_gate": {
+    "text": "Abrir la página del Portal-L",
+    "from": "1ad940d7"
+  },
+  "details.bypass.gateway_ruined": {
+    "text": "Portal (en ruinas)",
+    "from": "700b0fad"
+  },
+  "details.bypass.gateway_inactive": {
+    "text": "Portal (inactivo)",
+    "from": "0c3e5775"
+  },
+  "details.picker.chip_all": {
+    "text": "Todo",
+    "from": "a52ace42"
+  },
+  "details.picker.chip_usual": {
+    "text": "Habituales aquí",
+    "from": "af4e17b1"
+  },
+  "details.picker.usual_title": {
+    "text": "Habituales en este planeta",
+    "from": "8140a97a"
+  },
+  "details.picker.everything_else": {
+    "text": "Todo lo demás",
+    "from": "cd6c5f59"
+  },
+  "details.picker.more_effects": {
+    "text": "+{n} más",
+    "from": "405502ba"
+  },
+  "details.anomaly.chip_low": {
+    "text": "Nivel 1–2",
+    "from": "9abc231e"
+  },
+  "details.anomaly.chip_middle": {
+    "text": "Nivel 3–4",
+    "from": "328808cb"
+  },
+  "details.anomaly.chip_high": {
+    "text": "Nivel 5+",
+    "from": "ef234b0b"
+  },
+  "details.anomaly.level": {
+    "text": "Nivel {level}",
+    "from": "a811eec0"
+  },
+  "details.modifier.chip_feature": {
+    "text": "Características",
+    "from": "5697d03d"
+  },
+  "details.modifier.chip_terraforming": {
+    "text": "Terraformación",
+    "from": "d858098c"
+  },
+  "details.modifier.chip_positive": {
+    "text": "Positivos",
+    "from": "14e9f4e3"
+  },
+  "details.modifier.chip_negative": {
+    "text": "Negativos",
+    "from": "9f7bdabb"
+  },
+  "details.modifier.chip_other": {
+    "text": "Otros",
+    "from": "f97e9da0"
+  },
+  "details.modifier.added": {
+    "text": "Se añadió {name}",
+    "from": "ec0b1e3c"
+  },
+  "details.modifier.added_for": {
+    "text": "Se añadió {name} durante {days}",
+    "from": "546313e8"
+  },
+  "details.dig_site.chip_all": {
+    "text": "Todo",
+    "from": "a52ace42"
+  },
+  "details.dig_site.chip_surveys": {
+    "text": "Hallados por sondeo",
+    "from": "de124059"
+  },
+  "details.dig_site.chip_events": {
+    "text": "Solo por evento",
+    "from": "902b274e"
+  },
+  "details.dig_site.found_by_surveys": {
+    "text": "hallazgo por sondeo",
+    "from": "7812437d"
+  },
+  "details.dig_site.event_only": {
+    "text": "solo por evento",
+    "from": "81b98dab"
+  },
+  "details.dig_site.effect": {
+    "text": "{stages} · {found}",
+    "from": "3d08e023"
+  },
+  "details.dig_site.finished": {
+    "text": "Completado",
+    "from": "7804f7a7"
+  },
+  "details.dig_site.stage": {
+    "text": "Etapa {stage}",
+    "from": "a3882d7e"
+  },
+  "details.dig_site.stage_of": {
+    "text": "Etapa {stage} de {stages}",
+    "from": "dd60404c"
+  },
+  "details.dig_site.excavating": {
+    "text": "En excavación",
+    "from": "f59c7d03"
+  },
+  "details.deposit.chip_energy": {
+    "text": "Energía",
+    "from": "f2fcd3f7"
+  },
+  "details.deposit.chip_minerals": {
+    "text": "Minerales",
+    "from": "14c29f95"
+  },
+  "details.deposit.chip_food": {
+    "text": "Alimentos",
+    "from": "e4eb1806"
+  },
+  "details.deposit.chip_research": {
+    "text": "Investigación",
+    "from": "979d6300"
+  },
+  "details.deposit.chip_strategic": {
+    "text": "Estratégicos",
+    "from": "9d23452a"
+  },
+  "details.deposit.chip_features": {
+    "text": "Características",
+    "from": "5697d03d"
+  },
+  "details.deposit.chip_special": {
+    "text": "Especiales",
+    "from": "997c544f"
+  },
+  "details.deposit.and": {
+    "text": "{first} y {second}",
+    "from": "a8c60ace"
+  },
+  "details.deposit.per_month": {
+    "text": "{names} al mes",
+    "from": "caa560c5"
+  },
+  "details.deposit.title_described": {
+    "text": "{gives}. {description}",
+    "from": "a27e6cdd"
+  },
+  "details.deposit.cleared_by": {
+    "text": "Se despeja con",
+    "from": "c77d31b4"
+  },
+  "details.deposit.any_technology": {
+    "text": "Cualquier tecnología",
+    "from": "c0140b2b"
+  },
+  "details.deposit.no_tech": {
+    "text": "No necesita tecnología",
+    "from": "6c632b54"
+  },
+  "details.deposit.uncleared": {
+    "text": "No se puede despejar",
+    "from": "827064e4"
+  },
+  "details.deposit.added": {
+    "text": "Se añadió {name}",
+    "from": "ec0b1e3c"
+  },
+  "details.deposit.added_amount": {
+    "text": "Añadido: {amount} {name}",
+    "from": "cb60131e"
+  },
+  "details.deposit.add": {
+    "text": "Añadir",
+    "from": "9fd728c6"
+  },
+  "details.deposit_warning.terraforming": {
+    "text": "Este planeta está en terraformación. Al terminar, el juego cambia sus depósitos, también los añadidos.",
+    "from": "09edfac6"
+  },
+  "details.deposit_warning.district_name": {
+    "text": "distrito {name}",
+    "from": "34426efa"
+  },
+  "details.deposit_warning.named_count": {
+    "text": {
+      "one": "{n} × {name}",
+      "many": "{n} × {name}",
+      "other": "{n} × {name}"
+    },
+    "from": "5f12f9b5"
+  },
+  "details.deposit_warning.may_demolish": {
+    "text": "El juego puede demoler {what} en el plazo de un mes.",
+    "from": "3faa8ecb"
+  },
+  "details.deposit_warning.demolishes": {
+    "text": "El juego demuele {what} en el plazo de un mes.",
+    "from": "ae83ef4c"
+  },
+  "details.deposit_warning.cost_item": {
+    "text": "{amount} {name}",
+    "from": "d13dd6f6"
+  },
+  "details.deposit_warning.resources": {
+    "text": "recursos",
+    "from": "41d311a6"
+  },
+  "details.deposit_warning.being_cleared": {
+    "text": "Se está despejando {name}. Si lo quitas, se cancela el despeje y no se reembolsa lo ya gastado: {spent}.",
+    "from": "e3dd5fac"
+  },
+  "details.deposit_warning.needs": {
+    "text": "El edificio {building} necesita {name}. El juego lo quita en el plazo de un mes.",
+    "from": "ffac2190"
+  },
+  "details.class.title": {
+    "text": "Cambia la clase de este planeta. Los depósitos, los modificadores y la colonia, si la hay, se conservan.",
+    "from": "5ff6a9ee"
+  },
+  "details.class.titles": {
+    "text": "Cambia la clase de los planetas seleccionados. Los depósitos, los modificadores y las colonias, si las hay, se conservan.",
+    "from": "09348cdd"
+  },
+  "details.class.look_note": {
+    "text": "Al cambiar la clase, el aspecto del planeta se restablece.",
+    "from": "31ab0f1b"
+  },
+  "details.class.looks_note": {
+    "text": "Al cambiar la clase, el aspecto de cada planeta se restablece.",
+    "from": "5e8917e9"
+  },
+  "details.class.needs_game_data": {
+    "text": "Carga los datos del juego para elegir una clase.",
+    "from": "c45b5d18"
+  },
+  "details.class.fixed": {
+    "text": "Este tipo de planeta conserva su clase",
+    "from": "2dfdff90"
+  },
+  "details.class.colony_fixed": {
+    "text": "Una colonia en esta clase la conserva",
+    "from": "f300a5c6"
+  },
+  "details.class.no_shared": {
+    "text": "Ninguna clase sirve para todos los planetas seleccionados",
+    "from": "c001d538"
+  },
+  "details.class.group_habitable": {
+    "text": "Habitables",
+    "from": "384fdc25"
+  },
+  "details.class.group_other": {
+    "text": "Otras",
+    "from": "f97e9da0"
+  },
+  "details.class.is_colonised": {
+    "text": "Hay una colonia en {name}.",
+    "from": "b8d1b1f4"
+  },
+  "details.class.is_moon": {
+    "text": "{name} es una luna.",
+    "from": "412319c4"
+  },
+  "details.resource_abbrev.physics": {
+    "text": "Fís",
+    "from": "f3e5c7ad"
+  },
+  "details.resource_abbrev.society": {
+    "text": "Soc",
+    "from": "5fd744dc"
+  },
+  "details.resource_abbrev.engineering": {
+    "text": "Ing",
+    "from": "67210a3e"
+  },
+  "details.class.fallback_world": {
+    "text": "Mundo {name}",
+    "from": "230b2d53"
+  },
+  "details.class.fewer": {
+    "text": "Menos clases: {reasons}",
+    "from": "faed4ead"
+  },
+  "details.planet_edit.station_stays": {
+    "text": "Quita uno. La estación que lo explota sigue en el juego y sigue costando cerca de 1 de energía al mes.",
+    "from": "65dc795d"
+  },
+  "details.planet_edit.colony_size": {
+    "text": "Cambia el tamaño del planeta. Si baja el límite de distritos, el juego demuele en el plazo de un mes los que lo superen.",
+    "from": "f704d68f"
+  },
+  "details.planet_edit.blocks_districts": {
+    "text": {
+      "one": "Bloquea {n} distrito",
+      "many": "Bloquea {n} de distritos",
+      "other": "Bloquea {n} distritos"
+    },
+    "from": "35b07ee8"
+  },
+  "details.planet_edit.star_edit_hint": {
+    "text": "Abre la página de esta estrella para cambiar su tipo y tamaño",
+    "from": "0945cb10"
+  },
+  "details.planet_edit.planet_edit_hint": {
+    "text": "Abre la página de este planeta para cambiar su nombre, modificadores, depósitos y anomalía",
+    "from": "a4bd4af0"
+  },
+  "details.model.default": {
+    "text": "Predeterminado",
+    "from": "21b111cb"
+  },
+  "details.model.title": {
+    "text": "Cambia el aspecto de este planeta. Si en el juego cambia su clase, por ejemplo con una terraformación, recupera el aspecto de su clase.",
+    "from": "ba6dbb11"
+  },
+  "details.model.needs_game_data": {
+    "text": "Carga los datos del juego para elegir un modelo.",
+    "from": "78d34750"
+  },
+  "details.model.usual_group": {
+    "text": "Habituales para {className}",
+    "from": "7c27c924"
+  },
+  "details.model.other_group": {
+    "text": "Otros modelos",
+    "from": "1b8bc2ba"
+  },
+  "details.removal.delete_planet": {
+    "text": "Eliminar planeta",
+    "from": "811dca3e"
+  },
+  "details.removal.delete_moon": {
+    "text": "Eliminar luna",
+    "from": "392068be"
+  },
+  "details.removal.delete_star": {
+    "text": "Eliminar",
+    "from": "e2d0a549"
+  },
+  "details.removal.remove_colony": {
+    "text": "Quitar colonia",
+    "from": "21905979"
+  },
+  "details.removal.colony_parts": {
+    "text": "{pops}, los ejércitos de defensa y el anillo orbital, si lo hay",
+    "from": "fba1c51e"
+  },
+  "details.removal.colony_parts_built": {
+    "text": "{pops}, {buildings}, los ejércitos de defensa y el anillo orbital, si lo hay",
+    "from": "9c9c0827"
+  },
+  "details.removal.with_moons": {
+    "text": {
+      "one": "{name} y su luna",
+      "many": "{name} y sus {n} de lunas",
+      "other": "{name} y sus {n} lunas"
+    },
+    "from": "f4d82f10"
+  },
+  "details.removal.delete_planet_plain": {
+    "text": "¿Eliminar {what}? El planeta se elimina de la partida.",
+    "from": "0f43690f"
+  },
+  "details.removal.delete_moon_plain": {
+    "text": "¿Eliminar {what}? La luna se elimina de la partida.",
+    "from": "a6f9b04e"
+  },
+  "details.removal.delete_moon_colonies": {
+    "text": {
+      "one": "¿Eliminar {what}? La colonia de 1 de sus lunas también se elimina, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales.",
+      "many": "¿Eliminar {what}? Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales.",
+      "other": "¿Eliminar {what}? Las colonias de {n} de sus lunas también se eliminan, con sus poblaciones, edificios, ejércitos de defensa y anillos orbitales."
+    },
+    "from": "3ddd3acc"
+  },
+  "details.removal.delete_colony": {
+    "text": "¿Eliminar {what}? La colonia también se elimina: {parts}.",
+    "from": "967da2ea"
+  },
+  "details.removal.delete_colony_and_moons": {
+    "text": {
+      "one": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se elimina la colonia de 1 de sus lunas.",
+      "many": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se eliminan las colonias de {n} de sus lunas.",
+      "other": "¿Eliminar {what}? La colonia también se elimina: {parts}. También se eliminan las colonias de {n} de sus lunas."
+    },
+    "from": "e6c8c265"
+  },
+  "details.removal.remove_colony_question": {
+    "text": "¿Quitar la colonia de {name}? Se quita junto con {parts}. El planeta se conserva, sin dueño.",
+    "from": "43f06a48"
+  },
+  "details.removal.delete_ring_world": {
+    "text": "Eliminar mundo anillo",
+    "from": "c1e8bed1"
+  },
+  "details.removal.ring_removed_none": {
+    "text": "Se elimina de la partida.",
+    "from": "a382b638"
+  },
+  "details.removal.ring_removed": {
+    "text": {
+      "one": "Se elimina de la partida {n} planeta de este mundo anillo.",
+      "many": "Se eliminan de la partida {n} de planetas de este mundo anillo.",
+      "other": "Se eliminan de la partida {n} planetas de este mundo anillo."
+    },
+    "from": "49200b52"
+  },
+  "details.removal.ring_question": {
+    "text": "¿Eliminar el mundo anillo de {system}? {removed}",
+    "from": "1502bb5e"
+  },
+  "details.removal.ring_question_settled": {
+    "text": "¿Eliminar el mundo anillo de {system}? {removed} {settled}",
+    "from": "c21384f9"
+  },
+  "details.removal.ring_colony": {
+    "text": "La colonia de {planet} también se elimina: {parts}.",
+    "from": "8703ac30"
+  },
+  "details.removal.ring_colonies": {
+    "text": "Las colonias de {names} también se eliminan, con sus poblaciones, edificios y ejércitos de defensa.",
+    "from": "846927a5"
+  },
+  "details.removal.delete_megastructure": {
+    "text": "Eliminar megaestructura",
+    "from": "e9a32174"
+  },
+  "details.removal.megastructure_save": {
+    "text": "¿Eliminar {name}? Se elimina de la partida.",
+    "from": "f95c02a8"
+  },
+  "details.removal.megastructure_save_in": {
+    "text": "¿Eliminar {name} en {system}? Se elimina de la partida.",
+    "from": "4ef802a5"
+  },
+  "details.removal.megastructure_save_kept": {
+    "text": "¿Eliminar {name}? Se elimina de la partida. Los datos del juego no están cargados, así que los modificadores de su construcción se conservan.",
+    "from": "dac2efa8"
+  },
+  "details.removal.megastructure_save_in_kept": {
+    "text": "¿Eliminar {name} en {system}? Se elimina de la partida. Los datos del juego no están cargados, así que los modificadores de su construcción se conservan.",
+    "from": "09c56ecf"
+  },
+  "details.removal.megastructure_scenario": {
+    "text": "¿Eliminar {name}? Se elimina del escenario.",
+    "from": "39c7afba"
+  },
+  "details.removal.megastructure_scenario_in": {
+    "text": "¿Eliminar {name} en {system}? Se elimina del escenario.",
+    "from": "64f089f2"
+  },
+  "details.removal.delete_system": {
+    "text": "Eliminar sistema",
+    "from": "f9852319"
+  },
+  "details.geometry_reason.star": {
+    "text": "La estrella del centro del sistema se queda donde está",
+    "from": "1012734e"
+  },
+  "details.geometry_reason.orbits_centre": {
+    "text": "Ya orbita la estrella del centro del sistema",
+    "from": "dab66cac"
+  },
+  "details.geometry_reason.star_moon": {
+    "text": "Una estrella no puede convertirse en luna",
+    "from": "79e8e754"
+  },
+  "details.geometry_reason.has_moons": {
+    "text": "Un planeta con lunas no puede convertirse en luna",
+    "from": "86f99169"
+  },
+  "details.geometry_reason.moon_host": {
+    "text": "Una luna no puede tener lunas propias",
+    "from": "3e4a7655"
+  },
+  "details.geometry_reason.asteroid_host": {
+    "text": "Un asteroide no puede tener lunas",
+    "from": "426f5bc6"
+  },
+  "details.geometry_reason.about_planet": {
+    "text": "Un cuerpo que orbita un planeta no puede tener lunas",
+    "from": "3b392ec4"
+  },
+  "details.geometry_reason.ringworld": {
+    "text": "Un segmento de mundo anillo se queda donde está",
+    "from": "6ed17f66"
+  },
+  "details.geometry_reason.no_orbit": {
+    "text": "Falta su planeta, así que no tiene una órbita por la que moverse",
+    "from": "be1961de"
+  },
+  "details.geometry_reason.itself": {
+    "text": "Un cuerpo no puede orbitarse a sí mismo",
+    "from": "e350dd58"
+  },
+  "details.geometry_reason.elsewhere": {
+    "text": "Ese cuerpo no está en este sistema",
+    "from": "d9aeef8d"
+  },
+  "details.geometry_reason.not_a_number": {
+    "text": "Eso no es un número",
+    "from": "0891f36c"
+  },
+  "details.geometry_reason.range": {
+    "text": "La órbita en una partida guardada admite un solo valor, no un rango",
+    "from": "6f054dc6"
+  },
+  "details.geometry_reason.asteroid_past": {
+    "text": "Uno de los asteroides del cinturón quedaría en el centro o más allá",
+    "from": "86d58b93"
+  },
+  "details.geometry_reason.locked_wormhole": {
+    "text": "Solo se puede mover un agujero de gusano natural",
+    "from": "26f40f3f"
+  },
+  "details.geometry_reason.wormhole_elsewhere": {
+    "text": "Ese agujero de gusano no está en este sistema",
+    "from": "c6a06fe4"
+  },
+  "details.geometry_reason.wormhole_at_centre": {
+    "text": "Un agujero de gusano no puede estar en el centro del sistema",
+    "from": "7508c8ce"
+  },
+  "details.geometry_reason.megastructure_elsewhere": {
+    "text": "Esa megaestructura no está en este sistema",
+    "from": "4cdd4a19"
+  },
+  "details.geometry_reason.ambient_object_elsewhere": {
+    "text": "Ese objeto ambiental no está en este sistema",
+    "from": "beb8818c"
+  },
+  "details.drag_hint.free": {
+    "text": "arrastra para mover · Ctrl mantiene la órbita o el ángulo · Shift ajusta a 15° · Esc cancela",
+    "from": "fa0de7a6"
+  },
+  "details.drag_hint.along": {
+    "text": "a lo largo de su órbita · Shift ajusta a 15° · Esc cancela",
+    "from": "68d1172c"
+  },
+  "details.drag_hint.across": {
+    "text": "entre órbitas · Esc cancela",
+    "from": "62da402c"
+  },
+  "details.drag_hint.to_planet": {
+    "text": "suelta para convertirlo en planeta",
+    "from": "bc187970"
+  },
+  "details.drag_hint.belt": {
+    "text": "radio del cinturón · Esc cancela",
+    "from": "e3915fd8"
+  },
+  "details.drag_hint.inner_radius": {
+    "text": "radio interior · Esc cancela",
+    "from": "0573d609"
+  },
+  "details.drag_hint.wormhole": {
+    "text": "arrastra para mover · Shift ajusta a 15° · Esc cancela",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable": {
+    "text": "arrastra para mover · Shift+flechas para desplazar",
+    "from": "e66e98c0"
+  },
+  "details.drag_hint.movable_wormhole": {
+    "text": "arrastra para mover",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.megastructure": {
+    "text": "arrastra para mover · Shift ajusta a 15° · Esc cancela",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.to_body": {
+    "text": "suéltalo sobre un planeta o una estrella resaltados · Esc cancela",
+    "from": "c9531816"
+  },
+  "details.drag_hint.floating": {
+    "text": "arrastra para mover · Ctrl mantiene la distancia o el ángulo · Shift ajusta a 15° · suéltalo sobre un planeta o una estrella resaltados para moverlo allí · Esc cancela",
+    "from": "5b1ab8e5"
+  },
+  "details.drag_hint.ambient_object": {
+    "text": "arrastra para mover · Shift ajusta a 15° · Esc cancela",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable_megastructure": {
+    "text": "arrastra para mover",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.movable_to_body": {
+    "text": "arrastra hasta otro planeta o estrella para mover",
+    "from": "8ff1dff7"
+  },
+  "details.drag_hint.movable_floating": {
+    "text": "arrastra para mover, o hasta otro planeta o estrella",
+    "from": "e475c1d3"
+  },
+  "details.geometry_reason.inner_too_small": {
+    "text": "El radio interior no puede ser menor que {least}",
+    "from": "9e804280"
+  },
+  "details.drag_hint.to_structure": {
+    "text": "suelta para moverlo a {body}",
+    "from": "12915ce8"
+  },
+  "details.drag_hint.to_moon": {
+    "text": "suelta para convertirlo en luna de {host}",
+    "from": "7b4a883c"
+  },
+  "details.drag_hint.to_star": {
+    "text": "suelta para que orbite {star}",
+    "from": "b660a467"
+  },
+  "details.drag_hint.locked_to_star": {
+    "text": "anclado a la estrella",
+    "from": "0039ffef"
+  },
+  "details.drag_hint.locked_to": {
+    "text": "anclado a {parent}",
+    "from": "3e2d3795"
+  },
+  "details.megastructure_fixed.ring_world": {
+    "text": "Una sección de mundo anillo se queda donde está",
+    "from": "b49e9ec5"
+  },
+  "details.megastructure_fixed.bypass": {
+    "text": "Galaxy Forge aún no puede moverla, porque el traslado no se ha probado en el juego",
+    "from": "90c95c18"
+  },
+  "details.megastructure_fixed.starbase": {
+    "text": "Viene con una base estelar, así que se queda donde está",
+    "from": "4ab0a761"
+  },
+  "details.megastructure_fixed.whole": {
+    "text": "Forma parte de una estructura mayor, así que se queda donde está",
+    "from": "07105303"
+  },
+  "details.megastructure_fixed.centre": {
+    "text": "No está unida a un planeta ni a una estrella, así que se queda en el centro del sistema",
+    "from": "fedd2785"
+  },
+  "details.megastructure_fixed.made": {
+    "text": "Al construirla se creó su planeta, así que se queda con ese planeta",
+    "from": "ed8a9a9d"
+  },
+  "details.megastructure_fixed.initializer": {
+    "text": "La coloca el inicializador, así que se queda donde está",
+    "from": "9c8b413d"
+  },
+  "details.megastructure_fixed.file": {
+    "text": "Galaxy Forge no edita la forma en que el archivo la escribe, así que se queda donde está",
+    "from": "d40ee24a"
+  },
+  "details.megastructure_fixed.on_star": {
+    "text": "Está sobre la estrella, así que se queda ahí",
+    "from": "9cca3e20"
+  },
+  "details.megastructure_refusal.elsewhere": {
+    "text": "Ese planeta o estrella no está en este sistema",
+    "from": "d1557072"
+  },
+  "details.megastructure_refusal.star_only": {
+    "text": "{name} solo se puede unir a una estrella",
+    "from": "60f8ed76"
+  },
+  "details.megastructure_refusal.planet_only": {
+    "text": "{name} no se puede unir a una estrella",
+    "from": "fb616b88"
+  },
+  "details.megastructure_move.snap_to": {
+    "text": "Ajustar a {planet}",
+    "from": "aecf6738"
+  },
+  "details.count_range.planet": {
+    "text": {
+      "one": "{bounds} planeta",
+      "many": "{bounds} planetas",
+      "other": "{bounds} planetas"
+    },
+    "from": "d1bdd8a9"
+  },
+  "details.count_range.moon": {
+    "text": {
+      "one": "{bounds} luna",
+      "many": "{bounds} lunas",
+      "other": "{bounds} lunas"
+    },
+    "from": "0925756f"
+  },
+  "details.count_range.asteroid": {
+    "text": {
+      "one": "{bounds} asteroide",
+      "many": "{bounds} asteroides",
+      "other": "{bounds} asteroides"
+    },
+    "from": "0e98a076"
+  },
+  "details.count_range.star": {
+    "text": {
+      "one": "{bounds} estrella",
+      "many": "{bounds} estrellas",
+      "other": "{bounds} estrellas"
+    },
+    "from": "9eb8c922"
+  },
+  "details.spawn.rolled_title": {
+    "text": "Se genera al azar al empezar una nueva partida",
+    "from": "4a94a066"
+  },
+  "details.spawn.planets_from_script": {
+    "text": "planetas de un script",
+    "from": "dd6db295"
+  },
+  "details.spawn.class_fit_both": {
+    "text": "Cuáles de estas clases pueden salir depende de su órbita y de la estrella del sistema.",
+    "from": "35d98a52"
+  },
+  "details.spawn.class_fit_orbit": {
+    "text": "Cuáles de estas clases pueden salir depende de su órbita.",
+    "from": "7d20dcfb"
+  },
+  "details.spawn.class_fit_star": {
+    "text": "Cuáles de estas clases pueden salir depende de la estrella del sistema.",
+    "from": "16ebd5d2"
+  },
+  "details.spawn.list_orbit_hint": {
+    "text": "El juego puede generar al azar cualquier clase de esta lista, incluso una que no encaje con la órbita.",
+    "from": "aeae1314"
+  },
+  "details.spawn.star_list_source": {
+    "text": "De la lista de estrellas del juego {list}.",
+    "from": "e85bf03f"
+  },
+  "details.spawn.class_list_source": {
+    "text": "De la lista de clases del juego {list}.",
+    "from": "20769ba4"
+  },
+  "details.spawn.one_of_star_classes": {
+    "text": "Una de {classes}",
+    "from": "943842df"
+  },
+  "details.spawn.random_star": {
+    "text": "Estrella al azar",
+    "from": "ebfe1426"
+  },
+  "details.spawn.unknown_star": {
+    "text": "Estrella desconocida",
+    "from": "b7aabc5d"
+  },
+  "details.spawn.draw_random": {
+    "text": "clase al azar",
+    "from": "6338e67a"
+  },
+  "details.spawn.draw_random_capital": {
+    "text": "Clase al azar",
+    "from": "798e46e6"
+  },
+  "details.spawn.draw_random_hint": {
+    "text": "Se genera al azar entre las clases que encajan con su órbita.",
+    "from": "10f8e89e"
+  },
+  "details.spawn.draw_habitable": {
+    "text": "clase habitable",
+    "from": "6546caf3"
+  },
+  "details.spawn.draw_habitable_capital": {
+    "text": "Clase habitable",
+    "from": "bf985e4a"
+  },
+  "details.spawn.draw_habitable_hint": {
+    "text": "Se genera al azar entre las clases habitables que encajan con su órbita.",
+    "from": "de341967"
+  },
+  "details.spawn.draw_uninhabitable": {
+    "text": "clase no habitable",
+    "from": "58c29d6d"
+  },
+  "details.spawn.draw_uninhabitable_capital": {
+    "text": "Clase no habitable",
+    "from": "bbd9e569"
+  },
+  "details.spawn.draw_uninhabitable_hint": {
+    "text": "Se genera al azar entre las clases no habitables que encajan con su órbita.",
+    "from": "da824121"
+  },
+  "details.spawn.draw_asteroid": {
+    "text": "clase de asteroide",
+    "from": "cf909b1c"
+  },
+  "details.spawn.draw_asteroid_capital": {
+    "text": "Clase de asteroide",
+    "from": "eb743fb4"
+  },
+  "details.spawn.draw_asteroid_hint": {
+    "text": "Se genera al azar entre las clases de asteroide.",
+    "from": "002c65c2"
+  },
+  "details.spawn.draw_planet_list": {
+    "text": "una de {classes}",
+    "from": "a8903fb4"
+  },
+  "details.spawn.draw_planet_list_capital": {
+    "text": "Una de {classes}",
+    "from": "943842df"
+  },
+  "details.spawn.draw_star_list": {
+    "text": "clase de estrella al azar",
+    "from": "94c9ce44"
+  },
+  "details.spawn.draw_star_list_capital": {
+    "text": "Clase de estrella al azar",
+    "from": "27d2b2d2"
+  },
+  "details.spawn.class_decided": {
+    "text": "Se decide al empezar la partida",
+    "from": "95fc0d7d"
+  },
+  "details.spawn.class_decided_row": {
+    "text": "clase decidida al empezar la partida",
+    "from": "e2f8d069"
+  },
+  "details.spawn.unknown_ideal": {
+    "text": "El inicializador pide la clase que conviene al imperio cercano. En un mapa de escenario, al empezar una nueva partida todavía no hay ningún imperio cerca, así que la clase suele ser al azar.",
+    "from": "a73e89c8"
+  },
+  "details.spawn.unknown_script": {
+    "text": "El inicializador cambia la clase solo si se cumple una condición, y Galaxy Forge no puede saber si se cumplirá.",
+    "from": "b7f03272"
+  },
+  "details.spawn.unknown_undefined": {
+    "text": "Tu juego instalado y tus mods no tienen ninguna clase de planeta llamada {written}.",
+    "from": "886454c9"
+  },
+  "details.spawn.ring_rolled": {
+    "text": "Al azar",
+    "from": "5127c19d"
+  },
+  "details.spawn.class_suited": {
+    "text": "Acorde con su clase",
+    "from": "a4ffdfa0"
+  },
+  "details.spawn.changed_by_effect": {
+    "text": "El inicializador lo cambia al empezar una nueva partida.",
+    "from": "c66b4ef3"
+  },
+  "details.spawn.class_suited_hint.planet": {
+    "text": "El juego los genera al azar para que encajen con la clase que obtenga el planeta.",
+    "from": "3bdb9d4b"
+  },
+  "details.spawn.class_suited_hint.moon": {
+    "text": "El juego los genera al azar para que encajen con la clase que obtenga la luna.",
+    "from": "e9ac170c"
+  },
+  "details.spawn.class_suited_hint.asteroid": {
+    "text": "El juego los genera al azar para que encajen con la clase que obtenga el asteroide.",
+    "from": "8e4f153a"
+  },
+  "details.spawn.class_suited_hint.star": {
+    "text": "El juego los genera al azar para que encajen con la clase que obtenga la estrella.",
+    "from": "293cf418"
+  },
+  "details.spawn.ring_yes": {
+    "text": "Sí",
+    "from": "85a39ab3"
+  },
+  "details.spawn.ring_no": {
+    "text": "No",
+    "from": "1ea442a1"
+  },
+  "details.spawn.ring_chance": {
+    "text": "{chance} de probabilidad",
+    "from": "7ca6802b"
+  },
+  "details.spawn.name_random": {
+    "text": "Al azar",
+    "from": "67bc4844"
+  },
+  "details.spawn.name_random_why": {
+    "text": "El juego le elige un nombre al azar al empezar una nueva partida.",
+    "from": "43d6a082"
+  },
+  "details.spawn.placed.planet": {
+    "text": {
+      "one": "El juego coloca {bounds} planeta como este.",
+      "many": "El juego coloca {bounds} planetas como este.",
+      "other": "El juego coloca {bounds} planetas como este."
+    },
+    "from": "70ffaad7"
+  },
+  "details.spawn.placed.moon": {
+    "text": {
+      "one": "El juego coloca {bounds} luna como esta.",
+      "many": "El juego coloca {bounds} lunas como esta.",
+      "other": "El juego coloca {bounds} lunas como esta."
+    },
+    "from": "a1a9b891"
+  },
+  "details.spawn.placed.asteroid": {
+    "text": {
+      "one": "El juego coloca {bounds} asteroide como este.",
+      "many": "El juego coloca {bounds} asteroides como este.",
+      "other": "El juego coloca {bounds} asteroides como este."
+    },
+    "from": "1e6cb8f0"
+  },
+  "details.spawn.placed.star": {
+    "text": {
+      "one": "El juego coloca {bounds} estrella como esta.",
+      "many": "El juego coloca {bounds} estrellas como esta.",
+      "other": "El juego coloca {bounds} estrellas como esta."
+    },
+    "from": "2378b558"
+  },
+  "details.spawn.placed_moon.moon": {
+    "text": {
+      "one": "El juego coloca {bounds} luna como esta alrededor de cada planeta.",
+      "many": "El juego coloca {bounds} lunas como esta alrededor de cada planeta.",
+      "other": "El juego coloca {bounds} lunas como esta alrededor de cada planeta."
+    },
+    "from": "5f3ae31f"
+  },
+  "details.spawn.placed_moon.asteroid": {
+    "text": {
+      "one": "El juego coloca {bounds} asteroide como este alrededor de cada planeta.",
+      "many": "El juego coloca {bounds} asteroides como este alrededor de cada planeta.",
+      "other": "El juego coloca {bounds} asteroides como este alrededor de cada planeta."
+    },
+    "from": "37aebe8c"
+  },
+  "details.spawn.some_games.planet": {
+    "text": "En unas partidas existe este planeta y en otras no.",
+    "from": "6785ed56"
+  },
+  "details.spawn.some_games.moon": {
+    "text": "En unas partidas existe esta luna y en otras no.",
+    "from": "53b7e44a"
+  },
+  "details.spawn.some_games.asteroid": {
+    "text": "En unas partidas existe este asteroide y en otras no.",
+    "from": "ffcf1ba8"
+  },
+  "details.spawn.some_games.star": {
+    "text": "En unas partidas existe esta estrella y en otras no.",
+    "from": "fc7e1661"
+  },
+  "details.spawn.orbit_may_leave_out.planet": {
+    "text": "En unas partidas existe este planeta y en otras no. En algunas de las órbitas donde puede quedar, no encaja ninguna de las clases que pueden salir.",
+    "from": "22a5883e"
+  },
+  "details.spawn.orbit_may_leave_out.moon": {
+    "text": "En unas partidas existe esta luna y en otras no. En algunas de las órbitas donde puede quedar, no encaja ninguna de las clases que pueden salir.",
+    "from": "5ed2f6b2"
+  },
+  "details.spawn.orbit_may_leave_out.asteroid": {
+    "text": "En unas partidas existe este asteroide y en otras no. En algunas de las órbitas donde puede quedar, no encaja ninguna de las clases que pueden salir.",
+    "from": "37bd5f1e"
+  },
+  "details.spawn.orbit_may_leave_out.star": {
+    "text": "En unas partidas existe esta estrella y en otras no. En algunas de las órbitas donde puede quedar, no encaja ninguna de las clases que pueden salir.",
+    "from": "0b51bec0"
+  },
+  "details.spawn.not_in_every_game": {
+    "text": "No está en todas las partidas",
+    "from": "ce9c70de"
+  },
+  "details.spawn.copy_line.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.º de {bounds} planetas como este"
+    },
+    "from": "b1fae395"
+  },
+  "details.spawn.copy_line.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.ª de {bounds} lunas como esta"
+    },
+    "from": "ef830859"
+  },
+  "details.spawn.copy_line.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.º de {bounds} asteroides como este"
+    },
+    "from": "1e41eae4"
+  },
+  "details.spawn.copy_line.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.ª de {bounds} estrellas como esta"
+    },
+    "from": "78405053"
+  },
+  "details.spawn.copy_line_not_every.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.º de {bounds} planetas como este · no está en todas las partidas"
+    },
+    "from": "5cd34e89"
+  },
+  "details.spawn.copy_line_not_every.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.ª de {bounds} lunas como esta · no está en todas las partidas"
+    },
+    "from": "c2ddd1bf"
+  },
+  "details.spawn.copy_line_not_every.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.º de {bounds} asteroides como este · no está en todas las partidas"
+    },
+    "from": "a38c3e49"
+  },
+  "details.spawn.copy_line_not_every.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}.ª de {bounds} estrellas como esta · no está en todas las partidas"
+    },
+    "from": "853770a6"
+  },
+  "details.spawn.copy_hint_ranged.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º, así que solo existe cuando el juego coloca {copy} o más."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª, así que solo existe cuando el juego coloca {copy} o más."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º, así que solo existe cuando el juego coloca {copy} o más."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª, así que solo existe cuando el juego coloca {copy} o más."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_orbit.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_always.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º, así que todas las partidas lo tienen."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª, así que todas las partidas la tienen."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º, así que todas las partidas lo tienen."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª, así que todas las partidas la tienen."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_some.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Este es el {n}.º. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Esta es la {n}.ª. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.inner_offset_hint": {
+    "text": "El inicializador suma {offset} a esto de una forma que Galaxy Forge no puede calcular, así que el rango no lo incluye.",
+    "from": "ad63b403"
+  },
+  "details.spawn.never_placed": {
+    "text": "nunca se coloca",
+    "from": "332427c6"
+  },
+  "details.spawn.never_parent.planet": {
+    "text": "El juego nunca coloca este planeta, porque nunca coloca el cuerpo que orbita.",
+    "from": "f50625fc"
+  },
+  "details.spawn.never_parent.moon": {
+    "text": "El juego nunca coloca esta luna, porque nunca coloca el cuerpo que orbita.",
+    "from": "7971227b"
+  },
+  "details.spawn.never_parent.asteroid": {
+    "text": "El juego nunca coloca este asteroide, porque nunca coloca el cuerpo que orbita.",
+    "from": "eec5b3a4"
+  },
+  "details.spawn.never_parent.star": {
+    "text": "El juego nunca coloca esta estrella, porque nunca coloca el cuerpo que orbita.",
+    "from": "8b351679"
+  },
+  "details.spawn.never_orbit.planet": {
+    "text": "El juego nunca coloca este planeta. Ninguna de las clases que pueden salir encaja con su órbita.",
+    "from": "80b1cf53"
+  },
+  "details.spawn.never_orbit.moon": {
+    "text": "El juego nunca coloca esta luna. Ninguna de las clases que pueden salir encaja con su órbita.",
+    "from": "db6afb04"
+  },
+  "details.spawn.never_orbit.asteroid": {
+    "text": "El juego nunca coloca este asteroide. Ninguna de las clases que pueden salir encaja con su órbita.",
+    "from": "2428ef32"
+  },
+  "details.spawn.never_orbit.star": {
+    "text": "El juego nunca coloca esta estrella. Ninguna de las clases que pueden salir encaja con su órbita.",
+    "from": "de1f21ef"
+  },
+  "details.spawn.deposits_clear_category": {
+    "text": "El inicializador quita los depósitos de {category} que genera el juego.",
+    "from": "49ad865c"
+  },
+  "details.spawn.deposits_only_these": {
+    "text": "Solo estos. El inicializador quita los depósitos que genera el juego y luego añade estos.",
+    "from": "cd1c958d"
+  },
+  "details.spawn.deposits_none": {
+    "text": "Ninguno. El inicializador quita los depósitos que genera el juego.",
+    "from": "5328da05"
+  },
+  "details.spawn.blockers_cleared": {
+    "text": "El inicializador quita las barreras que genera el juego.",
+    "from": "ebf5d1b4"
+  },
+  "details.spawn.set_all": {
+    "text": "{name} reemplaza todos los depósitos generados al azar.",
+    "from": "03c0be5e"
+  },
+  "details.spawn.set_kind": {
+    "text": "{name} reemplaza los depósitos generados al azar de su tipo.",
+    "from": "116dc89a"
+  },
+  "details.spawn.set_category": {
+    "text": "{name} reemplaza los depósitos de {category} generados al azar.",
+    "from": "965d3a05"
+  },
+  "details.spawn.can_roll": {
+    "text": "Puede salir · {tail}",
+    "from": "75ded0ff"
+  },
+  "details.spawn.can_also_roll": {
+    "text": "También puede salir · {tail}",
+    "from": "27130851"
+  },
+  "details.spawn.features_none_listed.planet": {
+    "text": "El juego no genera otras características planetarias para este planeta.",
+    "from": "1afc6d58"
+  },
+  "details.spawn.features_none_listed.moon": {
+    "text": "El juego no genera otras características planetarias para esta luna.",
+    "from": "f973cb2d"
+  },
+  "details.spawn.features_none_listed.asteroid": {
+    "text": "El juego no genera otras características planetarias para este asteroide.",
+    "from": "76dc0c3c"
+  },
+  "details.spawn.features_none_listed.star": {
+    "text": "El juego no genera otras características planetarias para esta estrella.",
+    "from": "50f5a4fe"
+  },
+  "details.spawn.features_cleared": {
+    "text": "El inicializador quita las características planetarias que genera el juego.",
+    "from": "38190e9c"
+  },
+  "details.spawn.placed_anomaly.planet": {
+    "text": "Lo coloca el inicializador. Se encuentra al sondear el planeta.",
+    "from": "73a2d86c"
+  },
+  "details.spawn.placed_anomaly.moon": {
+    "text": "Lo coloca el inicializador. Se encuentra al sondear la luna.",
+    "from": "aaa9a102"
+  },
+  "details.spawn.placed_anomaly.asteroid": {
+    "text": "Lo coloca el inicializador. Se encuentra al sondear el asteroide.",
+    "from": "d3602352"
+  },
+  "details.spawn.placed_anomaly.star": {
+    "text": "Lo coloca el inicializador. Se encuentra al sondear la estrella.",
+    "from": "588f3b75"
+  },
+  "details.spawn.stopped_blockers_tag": {
+    "text": "Barreras",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.stopped_blockers.planet": {
+    "text": "El juego no genera barreras para este planeta.",
+    "from": "66e95619"
+  },
+  "details.spawn.stopped_blockers.moon": {
+    "text": "El juego no genera barreras para esta luna.",
+    "from": "79b306b5"
+  },
+  "details.spawn.stopped_blockers.asteroid": {
+    "text": "El juego no genera barreras para este asteroide.",
+    "from": "bf72e40a"
+  },
+  "details.spawn.stopped_blockers.star": {
+    "text": "El juego no genera barreras para esta estrella.",
+    "from": "73a66979"
+  },
+  "details.spawn.stopped_features_tag": {
+    "text": "Características planetarias",
+    "from": "abe652e0"
+  },
+  "details.spawn.stopped_features.planet": {
+    "text": "El juego no genera características planetarias para este planeta.",
+    "from": "b4b8d9ca"
+  },
+  "details.spawn.stopped_features.moon": {
+    "text": "El juego no genera características planetarias para esta luna.",
+    "from": "8366a538"
+  },
+  "details.spawn.stopped_features.asteroid": {
+    "text": "El juego no genera características planetarias para este asteroide.",
+    "from": "8120d2a2"
+  },
+  "details.spawn.stopped_features.star": {
+    "text": "El juego no genera características planetarias para esta estrella.",
+    "from": "ddd061bb"
+  },
+  "details.spawn.stopped_anomaly_tag": {
+    "text": "Anomalía",
+    "from": "79622828"
+  },
+  "details.spawn.stopped_anomaly_body.planet": {
+    "text": "No puede aparecer ninguna anomalía en este planeta.",
+    "from": "3dcd6848"
+  },
+  "details.spawn.stopped_anomaly_body.moon": {
+    "text": "No puede aparecer ninguna anomalía en esta luna.",
+    "from": "c2c130b7"
+  },
+  "details.spawn.stopped_anomaly_body.asteroid": {
+    "text": "No puede aparecer ninguna anomalía en este asteroide.",
+    "from": "9288ea7b"
+  },
+  "details.spawn.stopped_anomaly_body.star": {
+    "text": "No puede aparecer ninguna anomalía en esta estrella.",
+    "from": "a560f6f7"
+  },
+  "details.spawn.stopped_anomaly_system": {
+    "text": "No puede aparecer ninguna anomalía en ningún lugar de este sistema.",
+    "from": "cf23549d"
+  },
+  "details.spawn.depends_on_class": {
+    "text": "Depende de la clase que obtenga.",
+    "from": "a83909c0"
+  },
+  "details.spawn.can_roll_title": {
+    "text": "Qué puede salir",
+    "from": "e5a65f2f"
+  },
+  "details.spawn.any_class": {
+    "text": "Cualquiera",
+    "from": "2b505597"
+  },
+  "details.spawn.if_it_rolls": {
+    "text": "Si sale {name}",
+    "from": "13083797"
+  },
+  "details.spawn.class_rolls_failed": {
+    "text": "Galaxy Forge no puede calcular qué sale si la clase es {name}.",
+    "from": "841c98c6"
+  },
+  "details.spawn.blockers_label": {
+    "text": "Barreras",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.other_deposits_label": {
+    "text": "Otros",
+    "from": "f97e9da0"
+  },
+  "details.spawn.stopped_label": {
+    "text": "Suprimido",
+    "from": "1a4f630a"
+  },
+  "details.spawn.script_title": {
+    "text": "Script al empezar la partida",
+    "from": "159ccd57"
+  },
+  "details.spawn.script_hint": {
+    "text": "El juego ejecuta estas líneas una vez, al empezar una nueva partida.",
+    "from": "5006e042"
+  },
+  "details.spawn.neighbour_lookup_warning": {
+    "text": "En un mapa de escenario se ejecutan antes de que existan las hipervías, así que las líneas que buscan un sistema vecino no encuentran ninguno.",
+    "from": "515d2be5"
+  },
+  "details.spawn.other_keys_title": {
+    "text": "Otras líneas del inicializador",
+    "from": "1eb648bf"
+  },
+  "details.spawn.other_keys_hint": {
+    "text": "Galaxy Forge conserva estas líneas tal como están y no las muestra en ningún otro sitio.",
+    "from": "2327f7d7"
+  },
+  "details.spawn.start_planet_title": {
+    "text": "Un imperio que aparezca aquí puede empezar en este planeta.",
+    "from": "33e76451"
+  },
+  "details.spawn.home_planet_title": {
+    "text": "El mundo natal del imperio colocado en este sistema.",
+    "from": "2c9b1861"
+  },
+  "details.spawn.random_settings_title": {
+    "text": "Ajustes de galaxia aleatoria",
+    "from": "4bce4bec"
+  },
+  "details.spawn.random_settings_tail": {
+    "text": "sin efecto aquí",
+    "from": "0f171635"
+  },
+  "details.spawn.random_settings_hint": {
+    "text": "Una galaxia aleatoria los usa para decidir con qué frecuencia añadir este sistema. Este mapa ya lo coloca, así que no se aplican.",
+    "from": "c9be6ee6"
+  },
+  "details.spawn.spawn_chance_hint": {
+    "text": "La probabilidad, sobre 100, de que una galaxia aleatoria use este sistema una vez que lo ha elegido.",
+    "from": "b2b784f6"
+  },
+  "details.spawn.scaled_chance_hint": {
+    "text": "Una probabilidad de aparición que crece con la galaxia: este número por los sistemas de la galaxia, dividido entre 100. Prevalece sobre Probabilidad de aparición.",
+    "from": "157cde42"
+  },
+  "details.spawn.usage_weight": {
+    "text": "Peso {weight}, frente a otros sistemas de su tipo",
+    "from": "8092eb6c"
+  },
+  "details.spawn.usage_odds_conditions": {
+    "text": "Según condiciones",
+    "from": "182b90fb"
+  },
+  "details.spawn.usage_odds_starts": {
+    "text": "Empieza en {base}",
+    "from": "cb4b193c"
+  },
+  "details.spawn.usage_odds_hint_set": {
+    "text": "Las condiciones de abajo lo fijan.",
+    "from": "3b747dd2"
+  },
+  "details.spawn.usage_odds_hint_change": {
+    "text": "Las condiciones de abajo lo modifican.",
+    "from": "7ba09abc"
+  },
+  "details.spawn.usage_misc_system_init": {
+    "text": "un sistema especial alejado de los imperios",
+    "from": "26ddecc6"
+  },
+  "details.spawn.usage_empire_init": {
+    "text": "el sistema natal de un imperio",
+    "from": "e8267bf5"
+  },
+  "details.spawn.usage_fallen_empire_init": {
+    "text": "el sistema natal de un imperio caído",
+    "from": "2dd819cf"
+  },
+  "details.spawn.usage_nomad_init": {
+    "text": "el sistema natal de un imperio nómada",
+    "from": "bf6a730d"
+  },
+  "details.spawn.usage_custom_empire": {
+    "text": "un sistema natal a elegir en el creador de imperios",
+    "from": "d98a0536"
+  },
+  "details.spawn.usage_origin": {
+    "text": "el sistema natal de un origen",
+    "from": "06579c18"
+  },
+  "details.spawn.neighbours_why": {
+    "text": "Un mapa de escenario no añade estos sistemas. Colócalos tú si los quieres.",
+    "from": "8334e7be"
+  },
+  "details.spawn.neighbour_jumps": {
+    "text": {
+      "one": "{bounds} salto",
+      "many": "{bounds} saltos",
+      "other": "{bounds} saltos"
+    },
+    "from": "5177f1ee"
+  },
+  "details.spawn.neighbour_distance": {
+    "text": "distancia {bounds}",
+    "from": "e3cb906d"
+  },
+  "details.spawn.per_galaxy_text": {
+    "text": "Como máximo {max}",
+    "from": "448dd413"
+  },
+  "details.spawn.per_galaxy_hint_one": {
+    "text": "Este sistema es ese, así que una nueva partida no añadirá otro.",
+    "from": "12a7d0a4"
+  },
+  "details.spawn.per_galaxy_hint_many": {
+    "text": "Los sistemas de este mapa cuentan para ese límite.",
+    "from": "20dde770"
+  },
+  "details.spawn.primitive_hint": {
+    "text": "Una galaxia aleatoria añade este sistema con más o menos frecuencia según su ajuste Civilizaciones pre-UL. Este mapa ya lo coloca.",
+    "from": "96f8c316"
+  },
+  "details.spawn.value_size": {
+    "text": "Tamaño",
+    "from": "1af85190"
+  },
+  "details.spawn.value_size_min": {
+    "text": "El tamaño mínimo",
+    "from": "fa2f5ed7"
+  },
+  "details.spawn.value_size_max": {
+    "text": "El tamaño máximo",
+    "from": "8cc8b5c2"
+  },
+  "details.spawn.value_orbit_distance": {
+    "text": "Paso de órbita",
+    "from": "bb5badf4"
+  },
+  "details.spawn.value_orbit_angle": {
+    "text": "Ángulo de órbita",
+    "from": "7dcf9a59"
+  },
+  "details.spawn.value_change_orbit": {
+    "text": "Paso extra",
+    "from": "5ddd47d1"
+  },
+  "details.spawn.value_moon_distance": {
+    "text": "Distancia de la luna",
+    "from": "e8b31f2b"
+  },
+  "details.spawn.value_class": {
+    "text": "Clase",
+    "from": "4f3a9bd0"
+  },
+  "details.spawn.value_planet": {
+    "text": "Planetas",
+    "from": "c06c7c6b"
+  },
+  "details.spawn.value_moon": {
+    "text": "Lunas",
+    "from": "31bce7e1"
+  },
+  "details.spawn.value_count": {
+    "text": "Cantidad",
+    "from": "37bac495"
+  },
+  "details.spawn.value_entity": {
+    "text": "Modelo",
+    "from": "5e2c614c"
+  },
+  "details.spawn.value_has_ring": {
+    "text": "Anillo",
+    "from": "b3f952e8"
+  },
+  "details.spawn.value_spawn_chance": {
+    "text": "Probabilidad de aparición",
+    "from": "d7b53e8d"
+  },
+  "details.spawn.value_scaled_spawn_chance": {
+    "text": "Probabilidad escalada",
+    "from": "89425b63"
+  },
+  "details.spawn.value_usage_odds": {
+    "text": "Frecuencia de uso",
+    "from": "7710cdf1"
+  },
+  "details.spawn.value_max_instances": {
+    "text": "Por galaxia",
+    "from": "57f65604"
+  },
+  "details.spawn.value_neighbor_system": {
+    "text": "Vecinos",
+    "from": "24be7e7c"
+  },
+  "details.spawn.value_other": {
+    "text": "Otros valores",
+    "from": "2d51d447"
+  },
+  "details.spawn.every_body_from": {
+    "text": "Todos los cuerpos de aquí vienen de un script compartido.",
+    "from": "3b1d2c78"
+  },
+  "details.spawn.body_from.planet": {
+    "text": "Este planeta viene de un script compartido.",
+    "from": "b360a2ef"
+  },
+  "details.spawn.body_from.moon": {
+    "text": "Esta luna viene de un script compartido.",
+    "from": "2751da32"
+  },
+  "details.spawn.body_from.asteroid": {
+    "text": "Este asteroide viene de un script compartido.",
+    "from": "4db6c686"
+  },
+  "details.spawn.body_from.star": {
+    "text": "Esta estrella viene de un script compartido.",
+    "from": "11fa59b8"
+  },
+  "details.spawn.shared_script_hint": {
+    "text": "Del script compartido {script}.",
+    "from": "47e811ba"
+  },
+  "details.spawn.shared_value_hint": {
+    "text": "Un valor que los archivos del juego definen una vez y reutilizan.",
+    "from": "2cb741c7"
+  },
+  "details.spawn_name.span": {
+    "text": "{low} a {high}",
+    "from": "71b64639"
+  },
+  "details.spawn_name.rolled_why.planet": {
+    "text": "El juego numera los planetas por orden, así que este se llama {names}, según cuántos se coloquen antes.",
+    "from": "02a79af1"
+  },
+  "details.spawn_name.rolled_why.moon": {
+    "text": "El juego numera las lunas por orden, así que esta se llama {names}, según cuántas se coloquen antes.",
+    "from": "2c453da2"
+  },
+  "details.spawn_name.rolled_why.asteroid": {
+    "text": "El juego numera los asteroides por orden, así que este se llama {names}, según cuántos se coloquen antes.",
+    "from": "2ae67359"
+  },
+  "details.spawn_name.rolled_why.star": {
+    "text": "El juego numera las estrellas por orden, así que esta se llama {names}, según cuántas se coloquen antes.",
+    "from": "e6debf1b"
+  },
+  "details.spawn_name.after_system": {
+    "text": "Lleva el nombre del sistema",
+    "from": "25f99c8a"
+  },
+  "details.spawn_name.system_unnamed_why": {
+    "text": "El juego elige el nombre del sistema al empezar una nueva partida.",
+    "from": "2e65111a"
+  },
+  "details.spawn_name.after_parent.planet": {
+    "text": "Lleva el nombre del planeta que orbita",
+    "from": "e4a9054b"
+  },
+  "details.spawn_name.after_parent.moon": {
+    "text": "Lleva el nombre de la luna que orbita",
+    "from": "804cc3ee"
+  },
+  "details.spawn_name.after_parent.asteroid": {
+    "text": "Lleva el nombre del asteroide que orbita",
+    "from": "ddb3d847"
+  },
+  "details.spawn_name.after_parent.star": {
+    "text": "Lleva el nombre de la estrella que orbita",
+    "from": "32926911"
+  },
+  "details.spawn_name.parent_unnamed_why.planet": {
+    "text": "El nombre de ese planeta no se conoce hasta que empieza una nueva partida.",
+    "from": "a5bbb658"
+  },
+  "details.spawn_name.parent_unnamed_why.moon": {
+    "text": "El nombre de esa luna no se conoce hasta que empieza una nueva partida.",
+    "from": "a22e6c61"
+  },
+  "details.spawn_name.parent_unnamed_why.asteroid": {
+    "text": "El nombre de ese asteroide no se conoce hasta que empieza una nueva partida.",
+    "from": "322abd08"
+  },
+  "details.spawn_name.parent_unnamed_why.star": {
+    "text": "El nombre de esa estrella no se conoce hasta que empieza una nueva partida.",
+    "from": "024ae736"
+  },
+  "details.block.moons_each": {
+    "text": "cada uno con hasta {moons}",
+    "from": "899d0617"
+  },
+  "details.values.from_script": {
+    "text": "de un script",
+    "from": "c897388f"
+  },
+  "details.values.random_planet": {
+    "text": {
+      "one": "Planeta al azar",
+      "many": "Planetas al azar",
+      "other": "Planetas al azar"
+    },
+    "from": "953be4be"
+  },
+  "details.values.plain_planet": {
+    "text": {
+      "one": "Planeta",
+      "many": "Planetas",
+      "other": "Planetas"
+    },
+    "from": "451d90e8"
+  },
+  "details.values.random_moon": {
+    "text": {
+      "one": "Luna al azar",
+      "many": "Lunas al azar",
+      "other": "Lunas al azar"
+    },
+    "from": "d20a84d5"
+  },
+  "details.values.plain_moon": {
+    "text": {
+      "one": "Luna",
+      "many": "Lunas",
+      "other": "Lunas"
+    },
+    "from": "a9271c23"
+  },
+  "details.values.random_asteroid": {
+    "text": {
+      "one": "Asteroide al azar",
+      "many": "Asteroides al azar",
+      "other": "Asteroides al azar"
+    },
+    "from": "aae14b08"
+  },
+  "details.values.plain_asteroid": {
+    "text": {
+      "one": "Asteroide",
+      "many": "Asteroides",
+      "other": "Asteroides"
+    },
+    "from": "a9011881"
+  },
+  "details.values.random_star": {
+    "text": {
+      "one": "Estrella al azar",
+      "many": "Estrellas al azar",
+      "other": "Estrellas al azar"
+    },
+    "from": "70e877b7"
+  },
+  "details.values.plain_star": {
+    "text": {
+      "one": "Estrella",
+      "many": "Estrellas",
+      "other": "Estrellas"
+    },
+    "from": "8f7fb5de"
+  },
+  "details.star.group_stars": {
+    "text": "Estrellas",
+    "from": "4e44daee"
+  },
+  "details.star.group_exotic": {
+    "text": "Exóticas",
+    "from": "a280e8b7"
+  },
+  "details.star.group_internal": {
+    "text": "Internas",
+    "from": "2ea1842b"
+  },
+  "details.star.needs_game_data": {
+    "text": "Carga los datos del juego para cambiar la clase y el tipo de estrella.",
+    "from": "2838ec5c"
+  },
+  "details.star.group_crisis": {
+    "text": "Variantes de crisis",
+    "from": "5e074cc2"
+  },
+  "details.star.group_special": {
+    "text": "Especiales",
+    "from": "997c544f"
+  },
+  "details.star.group_no_star": {
+    "text": "Sin estrella",
+    "from": "783e396a"
+  },
+  "details.star.group_binaries": {
+    "text": "Binarias",
+    "from": "6debbf9f"
+  },
+  "details.star.group_trinaries": {
+    "text": "Trinarias",
+    "from": "4688f304"
+  },
+  "details.star.group_count": {
+    "text": {
+      "one": "{n} estrella",
+      "many": "{n} de estrellas",
+      "other": "{n} estrellas"
+    },
+    "from": "c2f0030e"
+  },
+  "details.star.skip_stars": {
+    "text": "otro número de estrellas",
+    "from": "d5389032"
+  },
+  "details.star.skip_same": {
+    "text": "ya es {label}",
+    "from": "7a8071f2"
+  },
+  "details.star.skip_unread": {
+    "text": "sin detalles leídos",
+    "from": "a1433c9b"
+  },
+  "details.star.skip_reason": {
+    "text": "{reason} ({n})",
+    "from": "65e5c523"
+  },
+  "details.star.skipped": {
+    "text": {
+      "one": "Se omitió {n} sistema: {why}",
+      "many": "Se omitieron {n} de sistemas: {why}",
+      "other": "Se omitieron {n} sistemas: {why}"
+    },
+    "from": "37393a12"
+  },
+  "details.fleets.disabled": {
+    "text": "inutilizada",
+    "from": "17eb3c01"
+  },
+  "details.fleets.power": {
+    "text": "potencia {power}",
+    "from": "1f3a72cd"
+  },
+  "details.fleets.neutral": {
+    "text": "Flotas neutrales",
+    "from": "63448f79"
+  },
+  "details.icons.pre_ftl": {
+    "text": "Civilización pre-UL",
+    "from": "a68f576b"
+  },
+  "details.modifier.permanent": {
+    "text": "permanente",
+    "from": "0dd1b6d5"
+  },
+  "details.modifier.days_left": {
+    "text": {
+      "one": "{n} día restante",
+      "many": "{n} de días restantes",
+      "other": "{n} días restantes"
+    },
+    "from": "a3c46a75"
+  },
+  "details.modifier.lasts": {
+    "text": "dura {days}",
+    "from": "b8048c23"
+  },
+  "details.deposit_bars.card_note": {
+    "text": "Probabilidad de que un depósito generado aquí dé este recurso, para cada cantidad.",
+    "from": "08836457"
+  },
+  "details.deposit_bars.amounts_range": {
+    "text": "{first} a {last}",
+    "from": "fceff56f"
+  },
+  "details.placed.from_initializer": {
+    "text": "Del inicializador",
+    "from": "7aef79ae"
+  },
+  "details.placed.from_file": {
+    "text": "Del archivo",
+    "from": "14518433"
+  },
+  "details.placed.no_megastructures": {
+    "text": "Ninguna. Haz clic derecho en la vista del sistema para añadir una.",
+    "from": "677b2f32"
+  },
+  "details.placed.no_ambient_objects": {
+    "text": "Ninguno. Haz clic derecho en un espacio vacío de la vista del sistema para añadir uno.",
+    "from": "7e5cfe14"
+  },
+  "details.placed.no_system_modifiers": {
+    "text": "Ninguno.",
+    "from": "903ea500"
+  },
+  "details.placed.at_a_random_spot": {
+    "text": "en un punto al azar",
+    "from": "935e0c01"
+  },
+  "details.terraform.lets": {
+    "text": "Permite terraformar este planeta",
+    "from": "4ed6a304"
+  },
+  "details.terraform.needs": {
+    "text": "Hace falta {requires} para terraformar",
+    "from": "b18ccb27"
+  }
+}

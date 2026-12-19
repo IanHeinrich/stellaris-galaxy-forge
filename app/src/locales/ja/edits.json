@@ -1,0 +1,1906 @@
+{
+  "edits.editor.open_file": {
+    "text": "ファイルを開く",
+    "from": "4190c0c7"
+  },
+  "edits.editor.save_to_open_at_line": {
+    "text": "保存するとこの行で開きます",
+    "from": "de767bce"
+  },
+  "edits.editor.chooser_title": {
+    "text": "開くプログラム",
+    "from": "fe94d583"
+  },
+  "edits.editor.system_default": {
+    "text": "システムの既定",
+    "from": "b0459211"
+  },
+  "edits.editor.other": {
+    "text": "その他…",
+    "from": "1e375292"
+  },
+  "edits.editor.remember_choice": {
+    "text": "この選択を記憶する",
+    "from": "974bad03"
+  },
+  "edits.editor.steam_replaces": {
+    "text": "ゲームまたはMODが更新されると、Steamがこのファイルを置き換えるため、変更は失われます。",
+    "from": "5160181a"
+  },
+  "edits.editor.no_program": {
+    "text": "プログラムが未選択です",
+    "from": "b36a8ad5"
+  },
+  "edits.editor.args_hint": {
+    "text": "{file}はファイル、{line}は行です。{file}がない場合、ファイルは最後に渡されます。",
+    "from": "a8aa00cd"
+  },
+  "edits.editor.open_in": {
+    "text": "{editor}で開く",
+    "from": "f43db443"
+  },
+  "edits.editor.fell_back": {
+    "text": "{editor}が起動しなかったため、既定のプログラムでファイルを開きました。",
+    "from": "bb48d8ea"
+  },
+  "edits.editor.both_notes": {
+    "text": "{first}{second}",
+    "from": "79f1c74c"
+  },
+  "edits.editor.fell_back_unnamed": {
+    "text": "エディターが起動しなかったため、既定のプログラムでファイルを開きました。",
+    "from": "b4b1c342"
+  },
+  "edits.editor.setting_asks": {
+    "text": "使用するエディターを毎回確認",
+    "from": "ef2fca8b"
+  },
+  "edits.editor.setting_opens_default": {
+    "text": "システムの既定で開く",
+    "from": "67820fd4"
+  },
+  "edits.editor.setting_opens_in": {
+    "text": "{editor}で開く",
+    "from": "aadd68b2"
+  },
+  "edits.editor.program_title": {
+    "text": "エディターを選択",
+    "from": "04800d23"
+  },
+  "edits.editor.programs": {
+    "text": "プログラム",
+    "from": "b6747064"
+  },
+  "edits.selection.link_every": {
+    "text": "すべての組み合わせ",
+    "from": "cc1df723"
+  },
+  "edits.selection.link_nearby": {
+    "text": "近くの星系",
+    "from": "a994cd47"
+  },
+  "edits.selection.every_pair_limit": {
+    "text": {
+      "other": "すべての組み合わせは星系{n}個までです。"
+    },
+    "from": "bc0e94de"
+  },
+  "edits.selection.add_lanes": {
+    "text": "レーンを追加",
+    "from": "45b98f2e"
+  },
+  "edits.selection.add_lanes_counted": {
+    "text": "{lanes}を追加",
+    "from": "d749f427"
+  },
+  "edits.selection.link_every_pair_item": {
+    "text": "すべての組み合わせをリンク",
+    "from": "14a2b6c5"
+  },
+  "edits.selection.link_nearby_item": {
+    "text": "近くをリンク",
+    "from": "5094b4d6"
+  },
+  "edits.selection.like_the_game": {
+    "text": "ゲームと同じ方式",
+    "from": "23d689b7"
+  },
+  "edits.selection.cut_between": {
+    "text": "星系間のレーンを切断",
+    "from": "13204e3c"
+  },
+  "edits.selection.isolate_them": {
+    "text": "孤立させる",
+    "from": "05372a25"
+  },
+  "edits.selection.reset_lengths": {
+    "text": "レーンの長さをリセット",
+    "from": "08366913"
+  },
+  "edits.selection.arrange_in_shape": {
+    "text": "図形に整列…",
+    "from": "1977bce3"
+  },
+  "edits.selection.arrange_item": {
+    "text": "整列…",
+    "from": "a8515544"
+  },
+  "edits.selection.delete_systems": {
+    "text": "{systems}を削除",
+    "from": "996a5e66"
+  },
+  "edits.selection.rotate_note": {
+    "text": "地図上のハンドルをドラッグしても回転できます。Shiftを押すと15°ごとに固定されます。",
+    "from": "b576be61"
+  },
+  "edits.selection.flatten_title": {
+    "text": "ゲームの既定の高さに戻す",
+    "from": "49e56bf4"
+  },
+  "edits.cloud.title": {
+    "text": "Steamクラウドのフォルダー内：Steamが、編集したファイルをクラウド上のコピーで上書きすることがあります。プレイ前にSteamを終了するか、StellarisのSteamクラウドを無効にしてください。",
+    "from": "7050ff68"
+  },
+  "edits.cloud.save_anyway": {
+    "text": "このファイルはSteamクラウドのフォルダー内にあります。Steamがクラウド上のコピーで上書きすることがあります。プレイ前にSteamを終了するか、StellarisのSteamクラウドを無効にしてください。このまま保存しますか？",
+    "from": "64bd4156"
+  },
+  "edits.add_system.needs_game_data": {
+    "text": "星系を追加するには、ゲームデータの読み込みが必要です。",
+    "from": "6ff1af21"
+  },
+  "edits.add_system.needs_stellaris_4": {
+    "text": "星系の追加にはStellaris 4のセーブデータが必要です",
+    "from": "bcc16515"
+  },
+  "edits.add_system.added_this_session": {
+    "text": "今回追加",
+    "from": "bc43ead5"
+  },
+  "edits.add_system.deletable_until_reopened": {
+    "text": "ファイルを開き直すまでは削除できます。",
+    "from": "0cb5b066"
+  },
+  "edits.add_system.added_chip": {
+    "text": "ファイルを開いてから追加されました。",
+    "from": "f3882ad4"
+  },
+  "edits.add_system.added_chip_deletable": {
+    "text": "ファイルを開いてから追加されました。開き直すまでは削除できます。",
+    "from": "d227102f"
+  },
+  "edits.add_system.too_far": {
+    "text": "銀河の外側に離れすぎています：星系は中心から{reach}の範囲に配置できます",
+    "from": "56ba5f54"
+  },
+  "edits.add_system.too_close": {
+    "text": "{name}に近すぎます：距離は{away}で、ゲームでは{needed}が必要です",
+    "from": "333b6209"
+  },
+  "edits.add_system.delete_added": {
+    "text": "{systems}を削除",
+    "from": "996a5e66"
+  },
+  "edits.add_system.delete_added_skips": {
+    "text": {
+      "other": "{systems}を削除 (セーブデータにすでにある{n}個は残ります)"
+    },
+    "from": "01aa8bf9"
+  },
+  "edits.add_system.left_out.pre_ftl_civilisation": {
+    "text": "前FTL文明",
+    "from": "fb92828e"
+  },
+  "edits.add_system.left_out.colony": {
+    "text": "植民地とPOP",
+    "from": "849e3e58"
+  },
+  "edits.add_system.left_out.empire": {
+    "text": "その帝国",
+    "from": "23dba72e"
+  },
+  "edits.add_system.left_out.fleets": {
+    "text": "艦隊と守護者",
+    "from": "0b1570e6"
+  },
+  "edits.add_system.left_out.starbase": {
+    "text": "星系基地",
+    "from": "3961d88d"
+  },
+  "edits.add_system.left_out.anomaly": {
+    "text": "アノマリー",
+    "from": "f7c2853d"
+  },
+  "edits.add_system.left_out.dig_site": {
+    "text": "考古学調査地点",
+    "from": "3022dfe8"
+  },
+  "edits.add_system.left_out.spawned_planets": {
+    "text": "一部の惑星",
+    "from": "7d0943b1"
+  },
+  "edits.add_system.left_out.ambient_objects": {
+    "text": "デブリ、残骸、宇宙嵐",
+    "from": "a4b9228e"
+  },
+  "edits.add_system.cluster_systems": {
+    "text": "このイベントチェインは、同じクラスターのほかの星系も使用します。",
+    "from": "5c80e5ec"
+  },
+  "edits.add_system.feature_sometimes": {
+    "text": "{name} (出現することがある)",
+    "from": "44d57b6c"
+  },
+  "edits.add_system.one_of_classes": {
+    "text": {
+      "other": "{n}種類のうち1つ"
+    },
+    "from": "c16ca116"
+  },
+  "edits.pick_card.star": {
+    "text": "恒星",
+    "from": "e357d396"
+  },
+  "edits.pick_card.stars": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "edits.pick_card.planets": {
+    "text": "惑星",
+    "from": "c06c7c6b"
+  },
+  "edits.pick_card.belts": {
+    "text": "小惑星帯",
+    "from": "36223cfa"
+  },
+  "edits.pick_card.belts_kinds": {
+    "text": "{span} ({kinds})",
+    "from": "2dfdc309"
+  },
+  "edits.pick_card.notable": {
+    "text": "注目点",
+    "from": "b5286edc"
+  },
+  "edits.pick_card.modifiers": {
+    "text": "補正",
+    "from": "072da57f"
+  },
+  "edits.pick_card.comes_with": {
+    "text": "含まれるもの",
+    "from": "2185cf60"
+  },
+  "edits.pick_card.comes_without": {
+    "text": "含まれないもの",
+    "from": "597854f4"
+  },
+  "edits.pick_card.dlc": {
+    "text": "DLC",
+    "from": "d3387a15"
+  },
+  "edits.pick_card.unique_already": {
+    "text": {
+      "other": "銀河ごとに{n}個まで。この銀河にはすでにあります ({here})。それでも配置できます。"
+    },
+    "from": "8fe55238"
+  },
+  "edits.pick_card.unique_none": {
+    "text": {
+      "other": "銀河ごとに{n}個まで。この銀河にはまだありません。"
+    },
+    "from": "d1d6f3c9"
+  },
+  "edits.pick_card.unique_so_far": {
+    "text": {
+      "other": "銀河ごとに{n}個まで。現在は{here}です。"
+    },
+    "from": "cacbe863"
+  },
+  "edits.pick_card.story_kept": {
+    "text": "{name}はすでにこの銀河にあるため、そのイベントチェインはそちらのまま使われます。",
+    "from": "83cbb999"
+  },
+  "edits.pick_card.missing_dlc": {
+    "text": "このセーブデータには{dlc}がないため、そのイベントは実行されません。",
+    "from": "b4720d06"
+  },
+  "edits.special.leviathan.label": {
+    "text": "リヴァイアサン",
+    "from": "312d88cf"
+  },
+  "edits.special.leviathan.description": {
+    "text": "この星系は守護者が守っています。単独で非常に強力な生物か機械です。",
+    "from": "e04c504e"
+  },
+  "edits.special.leviathan.point": {
+    "text": "リヴァイアサン",
+    "from": "27dc0e78"
+  },
+  "edits.special.enclave.label": {
+    "text": "中立機構",
+    "from": "f7cea045"
+  },
+  "edits.special.enclave.description": {
+    "text": "中立機構のステーションがここで取引しています。交易、工匠、学術、シュラウドウォーカー、回収者のいずれかです。",
+    "from": "9f55140b"
+  },
+  "edits.special.enclave.point": {
+    "text": "中立機構",
+    "from": "9012696a"
+  },
+  "edits.special.marauder.label": {
+    "text": "マローダー",
+    "from": "52134427"
+  },
+  "edits.special.marauder.description": {
+    "text": "マローダー氏族が住み、近隣を襲撃し、傭兵として雇われます。",
+    "from": "2e4ad599"
+  },
+  "edits.special.holy_world.label": {
+    "text": "神聖な惑星",
+    "from": "7dd64fcc"
+  },
+  "edits.special.holy_world.description": {
+    "text": "没落した帝国の神聖な惑星で、聖地の守護者が守っています。",
+    "from": "01f5f10a"
+  },
+  "edits.special.holy_world.point": {
+    "text": "神聖な惑星",
+    "from": "62057a26"
+  },
+  "edits.special.fallen_empire.label": {
+    "text": "没落した帝国",
+    "from": "356e4acb"
+  },
+  "edits.special.fallen_empire.description": {
+    "text": "没落した帝国の星系です。覚醒するまで動かない古代の勢力です。",
+    "from": "9a1f6fd1"
+  },
+  "edits.special.landmark.label": {
+    "text": "銀河の名所",
+    "from": "3ba4f61a"
+  },
+  "edits.special.landmark.description": {
+    "text": "銀河の名所です。銀河の目玉となる景観で、固有の開発特性があります。",
+    "from": "7b891a55"
+  },
+  "edits.special.landmark.point": {
+    "text": "銀河の名所",
+    "from": "c9fb40d1"
+  },
+  "edits.special.unique.label": {
+    "text": "ユニーク",
+    "from": "3a727530"
+  },
+  "edits.special.unique.description": {
+    "text": "ゲームまたはMODが手書きした星系で、銀河ジェネレーターが作ったものではありません。",
+    "from": "bea6e5e6"
+  },
+  "edits.special.unique.point": {
+    "text": "スクリプトの星系",
+    "from": "7c0918f6"
+  },
+  "edits.special.contingency.label": {
+    "text": "コンティンジェンシーのハブ",
+    "from": "7b2da39d"
+  },
+  "edits.special.contingency.description": {
+    "text": "どの銀河にも必ず作られる4か所のハブの1つです。コンティンジェンシーが危機のときだけ使われます。",
+    "from": "63128c5e"
+  },
+  "edits.special.contingency.point": {
+    "text": "コンティンジェンシーのハブ",
+    "from": "33be0541"
+  },
+  "edits.special.horizon_signal.label": {
+    "text": "ホライゾン・シグナル",
+    "from": "d3472e4c"
+  },
+  "edits.special.horizon_signal.description": {
+    "text": "ホライゾン・シグナルのイベントチェインが始まるブラックホールです。",
+    "from": "5bee9680"
+  },
+  "edits.special.horizon_signal.point": {
+    "text": "ホライゾン・シグナル",
+    "from": "d3472e4c"
+  },
+  "edits.special.cutholoid.label": {
+    "text": "カサロイド",
+    "from": "50391ec4"
+  },
+  "edits.special.cutholoid.description": {
+    "text": "ここの小惑星にカサロイドが隠れています。",
+    "from": "86a7bb8d"
+  },
+  "edits.special.cutholoid.point": {
+    "text": "隠れたカサロイド",
+    "from": "7f833262"
+  },
+  "edits.special.kind_title": {
+    "text": "{label}：{description}",
+    "from": "4b2aa4f0"
+  },
+  "edits.picks.pinned": {
+    "text": "ピン留め",
+    "from": "f20c8794"
+  },
+  "edits.picks.recent": {
+    "text": "最近使用",
+    "from": "690dbe9d"
+  },
+  "edits.special_picks.clusters": {
+    "text": "クラスター",
+    "from": "92d5e4c5"
+  },
+  "edits.special_picks.unique": {
+    "text": "ユニークな星系",
+    "from": "1404091e"
+  },
+  "edits.special_picks.other": {
+    "text": "その他の特殊な星系",
+    "from": "ab3e10fe"
+  },
+  "edits.special_picks.rolling": {
+    "text": "クラスターの配置を決定中……",
+    "from": "27495a8a"
+  },
+  "edits.special_picks.member_refused": {
+    "text": "{name}：{why}",
+    "from": "306986b5"
+  },
+  "edits.marauder.all_placed": {
+    "text": "3氏族はすべて配置済みです",
+    "from": "a4345bc1"
+  },
+  "edits.marauder.bases_need_lanes": {
+    "text": "どちらの前哨地も、本拠地へのハイパーレーンが必要です",
+    "from": "c13f52c5"
+  },
+  "edits.marauder.home_needs_lanes": {
+    "text": "本拠地から両方の前哨地へのハイパーレーンが必要です",
+    "from": "613f58d7"
+  },
+  "edits.marauder.make_hint": {
+    "text": "3個のイニシャライザーを、恒星種類を含めて置き換えます",
+    "from": "56281e5b"
+  },
+  "edits.marauder.remove_hint": {
+    "text": "星系3個はランダムになります。元に戻すと、以前の内容に戻ります",
+    "from": "fce97bfe"
+  },
+  "edits.marauder.in_use": {
+    "text": "氏族{clan}は使用中です",
+    "from": "c4d7f133"
+  },
+  "edits.marauder.add_clan": {
+    "text": "マローダー氏族を追加",
+    "from": "562f8482"
+  },
+  "edits.marauder.select_two_more": {
+    "text": "氏族を作るには、あと星系2個を選択してください",
+    "from": "0921d0fb"
+  },
+  "edits.marauder.select_one_more": {
+    "text": "あと星系1個を選択してください",
+    "from": "7e4ccbd2"
+  },
+  "edits.marauder.select_three": {
+    "text": "星系をちょうど3個選択してください",
+    "from": "ef906f27"
+  },
+  "edits.marauder.make_these": {
+    "text": "これらをマローダー氏族{clan}にする",
+    "from": "0fed927a"
+  },
+  "edits.flag_picker.group_precursor_regions": {
+    "text": "先駆種族の領域",
+    "from": "86e57413"
+  },
+  "edits.flag_picker.group_spawn_markers": {
+    "text": "スポーンマーカー",
+    "from": "6af9999a"
+  },
+  "edits.flag_picker.group_set_by_event": {
+    "text": "イベントで設定",
+    "from": "c8680031"
+  },
+  "edits.flag_picker.group_only_tested": {
+    "text": "判定のみ",
+    "from": "b38ba61b"
+  },
+  "edits.flag_picker.row_precursor_region": {
+    "text": "先駆種族の領域",
+    "from": "e22cd75d"
+  },
+  "edits.flag_picker.row_spawn_marker": {
+    "text": "スポーンマーカー",
+    "from": "2ea3e243"
+  },
+  "edits.flag_picker.mod_menu": {
+    "text": "MOD",
+    "from": "2fe83d13"
+  },
+  "edits.flag_picker.mod_any": {
+    "text": "指定なし",
+    "from": "2b505597"
+  },
+  "edits.flag_picker.chip_all": {
+    "text": "すべて",
+    "from": "a52ace42"
+  },
+  "edits.flag_picker.base_game": {
+    "text": "ベースゲーム",
+    "from": "3c7facba"
+  },
+  "edits.flag_picker.shown_line": {
+    "text": {
+      "other": "フラグ{n}個のうち{shown}個を表示中です。残りは検索してください。"
+    },
+    "from": "257aefe5"
+  },
+  "edits.flag_picker.checking": {
+    "text": "名前を確認中……",
+    "from": "9bd5c465"
+  },
+  "edits.flag_picker.has_it": {
+    "text": "設定済み",
+    "from": "4d885515"
+  },
+  "edits.flag_picker.has_it_title": {
+    "text": "すでにこのフラグがあります",
+    "from": "585b7cc3"
+  },
+  "edits.flag_picker.verb_add": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "edits.flag_picker.verb_paint": {
+    "text": "ペイント",
+    "from": "50d0cceb"
+  },
+  "edits.flag_picker.add_title": {
+    "text": "{name}を追加",
+    "from": "2cc06c85"
+  },
+  "edits.flag_picker.paint_title": {
+    "text": "{name}をペイント",
+    "from": "bd5300f6"
+  },
+  "edits.flag_card.timed": {
+    "text": "期限付き、{days}",
+    "from": "8e2cffab"
+  },
+  "edits.flag_card.timed_left": {
+    "text": {
+      "other": "期限付き、残り{n}日"
+    },
+    "from": "73115a32"
+  },
+  "edits.flag_card.timed_ran_out": {
+    "text": "期限付き、期限切れ",
+    "from": "d8e24a5d"
+  },
+  "edits.flag_card.more_objects": {
+    "text": "{shown} · ほか{rest}個",
+    "from": "0a6a00c2"
+  },
+  "edits.flag_card.setter_option": {
+    "text": "{name} (選択肢{option})",
+    "from": "23a91e81"
+  },
+  "edits.flag_card.lasts": {
+    "text": "期間：{days}",
+    "from": "74d9e7cd"
+  },
+  "edits.flag_card.lasts_a_while": {
+    "text": "しばらく持続",
+    "from": "4d624099"
+  },
+  "edits.flag_card.nothing_sets_it": {
+    "text": "ゲーム内にこれを設定または判定するものはありません",
+    "from": "00c4ad10"
+  },
+  "edits.flag_card.only_tested": {
+    "text": "ゲーム内にこれを設定するものはありません",
+    "from": "5d80f8f7"
+  },
+  "edits.flag_card.made_from": {
+    "text": "{template}から作成",
+    "from": "41c81b93"
+  },
+  "edits.flag_card.allows": {
+    "text": "許可",
+    "from": "8b1d52d2"
+  },
+  "edits.flag_card.blocks": {
+    "text": "阻止",
+    "from": "1cd5a668"
+  },
+  "edits.flag_card.weights": {
+    "text": "重みを変更",
+    "from": "147ec154"
+  },
+  "edits.flag_card.set_by": {
+    "text": "設定元",
+    "from": "bd6cc9a4"
+  },
+  "edits.flag_card.effect_line": {
+    "text": "{what}：{names}",
+    "from": "2722cb48"
+  },
+  "edits.ambient.add_here": {
+    "text": "環境オブジェクトをここに追加…",
+    "from": "597f25aa"
+  },
+  "edits.ambient.needs_game_data": {
+    "text": "環境オブジェクトを追加するには、ゲームデータの読み込みが必要です。",
+    "from": "ef81696f"
+  },
+  "edits.ambient.reading": {
+    "text": "環境オブジェクトを読み込み中……",
+    "from": "166e1d72"
+  },
+  "edits.ambient.no_types": {
+    "text": "ゲームデータに環境オブジェクトがありません。",
+    "from": "822dfb54"
+  },
+  "edits.ambient.no_matches": {
+    "text": "一致する環境オブジェクトがありません。",
+    "from": "f93d532b"
+  },
+  "edits.ambient.placed_in_systems": {
+    "text": "星系に配置済み",
+    "from": "29533fd0"
+  },
+  "edits.ambient.other_objects": {
+    "text": "その他のオブジェクト",
+    "from": "bcc8da82"
+  },
+  "edits.ambient.delete": {
+    "text": "環境オブジェクトを削除",
+    "from": "ed4057ce"
+  },
+  "edits.ambient.visible_by_name": {
+    "text": "名前を表示",
+    "from": "2f9629ef"
+  },
+  "edits.ambient.no_name_shown": {
+    "text": "名前を表示しない",
+    "from": "8213a142"
+  },
+  "edits.ambient.selectable": {
+    "text": "選択可能",
+    "from": "019af139"
+  },
+  "edits.ambient.not_selectable": {
+    "text": "選択不可",
+    "from": "4e68bbca"
+  },
+  "edits.ambient.unread": {
+    "text": "環境オブジェクトを読み込めませんでした：{why}",
+    "from": "d0dc5c47"
+  },
+  "edits.ring_world.quadrants": {
+    "text": "象限",
+    "from": "420dd53f"
+  },
+  "edits.ring_world.size": {
+    "text": "サイズ",
+    "from": "1af85190"
+  },
+  "edits.ring_world.other_size": {
+    "text": "別のサイズを選んでください。",
+    "from": "b6ba5829"
+  },
+  "edits.ring_world.set_all": {
+    "text": "すべてに設定",
+    "from": "d9d0b438"
+  },
+  "edits.ring_world.planets": {
+    "text": "惑星",
+    "from": "c06c7c6b"
+  },
+  "edits.ring_world.keep": {
+    "text": "維持",
+    "from": "183f00f4"
+  },
+  "edits.ring_world.clear": {
+    "text": "星系を空にする",
+    "from": "95a63edd"
+  },
+  "edits.ring_world.written": {
+    "text": "完成した区画は、植民地なしで追加されます。",
+    "from": "c8a7614e"
+  },
+  "edits.ring_world.nothing_to_clear": {
+    "text": "星系には、消去する惑星や小惑星帯がありません。",
+    "from": "1e3a39ab"
+  },
+  "edits.ring_world.clearing_loading": {
+    "text": "消去で削除される内容を確認中……",
+    "from": "df295ab8"
+  },
+  "edits.ring_world.also_colonies": {
+    "text": {
+      "other": "{names}の植民地"
+    },
+    "from": "1321ff4f"
+  },
+  "edits.ring_world.also_megastructures": {
+    "text": {
+      "other": "{names}の巨大構造物"
+    },
+    "from": "8963749f"
+  },
+  "edits.ring_world.clearing_warning": {
+    "text": "星系を空にすると、{things}が削除されます。",
+    "from": "f386b845"
+  },
+  "edits.ring_world.clearing_warning_also": {
+    "text": "星系を空にすると、{things}、および{also}が削除されます。",
+    "from": "b4bbaf9d"
+  },
+  "edits.ring_world.clear_refused": {
+    "text": "Galaxy Forgeではこの星系を空にできません：空にすると削除される{bodies}を、星系基地が周回しています。",
+    "from": "16d8b37f"
+  },
+  "edits.ring_world.clearing_unread": {
+    "text": "星系を空にすると何が削除されるかを確認できませんでした：{why}",
+    "from": "94a2e9dd"
+  },
+  "edits.ring_world.stage_finished": {
+    "text": "完成",
+    "from": "7804f7a7"
+  },
+  "edits.ring_world.stage_frame": {
+    "text": "フレーム",
+    "from": "d0b50e06"
+  },
+  "edits.ring_world.stage_ruined": {
+    "text": "荒廃",
+    "from": "b1f13684"
+  },
+  "edits.ring_world.stage_damaged": {
+    "text": "損傷",
+    "from": "3604e21d"
+  },
+  "edits.ring_world.stage_restored": {
+    "text": "修復済み",
+    "from": "5d561a1e"
+  },
+  "edits.host_moons.label": {
+    "text": "衛星",
+    "from": "31bce7e1"
+  },
+  "edits.host_moons.remove_unknown": {
+    "text": "ゲームと同じく、衛星を削除",
+    "from": "031de68b"
+  },
+  "edits.host_moons.remove": {
+    "text": {
+      "other": "ゲームと同じく、衛星{n}個を削除"
+    },
+    "from": "d814f7b6"
+  },
+  "edits.host_moons.keep": {
+    "text": {
+      "other": "衛星を残す"
+    },
+    "from": "387385d1"
+  },
+  "edits.planet_change.label": {
+    "text": "惑星",
+    "from": "b6e39578"
+  },
+  "edits.planet_change.class_size": {
+    "text": "{class}、規模{size}",
+    "from": "1f2db0c2"
+  },
+  "edits.planet_change.change_to": {
+    "text": "ゲームと同じく、{what}に変更",
+    "from": "2c4883c3"
+  },
+  "edits.planet_change.change_to_size": {
+    "text": "ゲームと同じく、規模{size}に変更",
+    "from": "e2a77dea"
+  },
+  "edits.planet_change.keep_size": {
+    "text": "規模を維持",
+    "from": "26ccaf35"
+  },
+  "edits.planet_change.keep_class": {
+    "text": "{class}を維持",
+    "from": "0ad5bb7c"
+  },
+  "edits.planet_change.keep_unknown_class": {
+    "text": "種類を維持",
+    "from": "26cfaa98"
+  },
+  "edits.planet_change.becomes_size": {
+    "text": "{planet}は規模{size}になります。",
+    "from": "576281c2"
+  },
+  "edits.planet_change.becomes": {
+    "text": "{planet}の種類が{what}に変わります。",
+    "from": "13042664"
+  },
+  "edits.planet_change.kept_note": {
+    "text": "惑星の種類と規模はそのままです。",
+    "from": "36580e9a"
+  },
+  "edits.add_body.planet_here": {
+    "text": "惑星をここに追加",
+    "from": "776d830d"
+  },
+  "edits.add_body.moon": {
+    "text": "衛星を追加",
+    "from": "6446d5f9"
+  },
+  "edits.add_body.random": {
+    "text": "ランダム",
+    "from": "67bc4844"
+  },
+  "edits.add_body.needs_game_data": {
+    "text": "惑星または衛星を追加するには、ゲームデータの読み込みが必要です。",
+    "from": "588536ba"
+  },
+  "edits.fe_zone.direction_e": {
+    "text": "東",
+    "from": "4e2cd851"
+  },
+  "edits.fe_zone.direction_se": {
+    "text": "南東",
+    "from": "044e5906"
+  },
+  "edits.fe_zone.direction_s": {
+    "text": "南",
+    "from": "0dd2dae4"
+  },
+  "edits.fe_zone.direction_sw": {
+    "text": "南西",
+    "from": "13bd56b6"
+  },
+  "edits.fe_zone.direction_w": {
+    "text": "西",
+    "from": "41a6741e"
+  },
+  "edits.fe_zone.direction_nw": {
+    "text": "北西",
+    "from": "ae17b4d1"
+  },
+  "edits.fe_zone.direction_n": {
+    "text": "北",
+    "from": "43f853bb"
+  },
+  "edits.fe_zone.direction_ne": {
+    "text": "北東",
+    "from": "f97c4a48"
+  },
+  "edits.fe_zone.kind_random": {
+    "text": "ランダム",
+    "from": "67bc4844"
+  },
+  "edits.fe_zone.kind_materialist": {
+    "text": "物質主義",
+    "from": "3549ef73"
+  },
+  "edits.fe_zone.kind_spiritualist": {
+    "text": "精神主義",
+    "from": "78feaa01"
+  },
+  "edits.fe_zone.kind_xenophobe": {
+    "text": "排他主義",
+    "from": "68f29294"
+  },
+  "edits.fe_zone.kind_xenophile": {
+    "text": "受容主義",
+    "from": "e906d386"
+  },
+  "edits.fe_zone.kind_machine": {
+    "text": "機械知性",
+    "from": "8f1cc42d"
+  },
+  "edits.fe_zone.kind_hive": {
+    "text": "集合意識",
+    "from": "af48338f"
+  },
+  "edits.fe_zone.off_map": {
+    "text": "円が地図の外にはみ出します。",
+    "from": "30d75218"
+  },
+  "edits.fe_zone.would_cover": {
+    "text": "円が{name}に重なります。没落した帝国のゾーンは、何もない場所にしか置けません。",
+    "from": "b54e8ca5"
+  },
+  "edits.fe_zone.already_anchors": {
+    "text": "この星系はすでにゾーンの基準星系です",
+    "from": "c0b8bd86"
+  },
+  "edits.fe_zone.no_free_direction": {
+    "text": "距離40で円を置ける空きがありません",
+    "from": "1c7b8fd1"
+  },
+  "edits.fe_links.use_nearest": {
+    "text": "代わりに最寄りの星系を使用",
+    "from": "c5512d54"
+  },
+  "edits.fe_links.use_nearest_short": {
+    "text": "代わりに最寄りを使用",
+    "from": "c450433c"
+  },
+  "edits.fe_links.anchors_no_zone": {
+    "text": "{name}は没落した帝国のゾーンの基準星系ではありません",
+    "from": "a28d9ca0"
+  },
+  "edits.fe_links.own_zone": {
+    "text": "{name}は自分のゾーンにはリンクできません",
+    "from": "8495f8b4"
+  },
+  "edits.fe_links.already_linked": {
+    "text": "{system}はすでに{anchor}の没落した帝国のゾーンにリンクされています",
+    "from": "2ebac233"
+  },
+  "edits.fe_links.not_linked": {
+    "text": "{system}は{anchor}の没落した帝国のゾーンにリンクされていません",
+    "from": "f6f8091d"
+  },
+  "edits.fe_links.link_to_zone": {
+    "text": "{anchor}の没落した帝国のゾーンにリンク",
+    "from": "813faaa1"
+  },
+  "edits.fe_links.unlink_from_zone": {
+    "text": "{anchor}の没落した帝国のゾーンとのリンクを解除",
+    "from": "c11a3cdf"
+  },
+  "edits.fe_links.link_selected": {
+    "text": "{system}をこのゾーンにリンク",
+    "from": "3c557db5"
+  },
+  "edits.fe_links.unlink_selected": {
+    "text": "{system}とこのゾーンのリンクを解除",
+    "from": "11e66d5e"
+  },
+  "edits.user_dir.label": {
+    "text": "MODとセーブデータ",
+    "from": "d6b266c3"
+  },
+  "edits.user_dir.locate": {
+    "text": "MODとセーブデータのフォルダーを指定",
+    "from": "c2f61cb5"
+  },
+  "edits.user_dir.refused": {
+    "text": "このフォルダーには、MOD、プレイセット、セーブデータがありません。それらを含むStellarisのフォルダーを選んでください。",
+    "from": "5b787bf5"
+  },
+  "edits.user_dir.note_chosen": {
+    "text": "指定済み",
+    "from": "7be403e3"
+  },
+  "edits.user_dir.note_launcher": {
+    "text": "ゲームのランチャー設定より",
+    "from": "b65d4a8e"
+  },
+  "edits.ownership.assumed_claim": {
+    "text": "Galaxy Forgeではこの領有の条件を確認できないため、成立すると推定します。",
+    "from": "cfb17f46"
+  },
+  "edits.ownership.marauder_clan": {
+    "text": "マローダー氏族{clan}",
+    "from": "810b4c71"
+  },
+  "edits.watchlist.hide": {
+    "text": "地図で「{query}」を非表示",
+    "from": "4d745622"
+  },
+  "edits.watchlist.show": {
+    "text": "地図で「{query}」を表示",
+    "from": "ad895401"
+  },
+  "edits.watchlist.unpin": {
+    "text": "「{query}」のピン留めを外す",
+    "from": "451d0769"
+  },
+  "edits.system_label.unnamed": {
+    "text": "名前のない星系 #{id}",
+    "from": "3716a792"
+  },
+  "edits.entities.no_reference": {
+    "text": "参照なし",
+    "from": "28dcce55"
+  },
+  "edits.entities.written_empty": {
+    "text": "空で書き込み済み",
+    "from": "fac45502"
+  },
+  "edits.lgate.outcome_opened": {
+    "text": "{label} (開通済み)",
+    "from": "23f1cfcc"
+  },
+  "edits.lgate.opened_title": {
+    "text": "Lゲートがすでに開通しています：結果はすでに出現しています",
+    "from": "98de5658"
+  },
+  "edits.lgate.tempest_note": {
+    "text": "手動で選んだグレイ・テンペストは、破壊的な結果を除外するゲームのルールを無視します。",
+    "from": "a2fd12a7"
+  },
+  "edits.lgate.touch_overrides_roll": {
+    "text": "初日の抽選 (distar.8000)を上書き",
+    "from": "dfb8f9e5"
+  },
+  "edits.lgate.touch_overrides_opening": {
+    "text": "ゲートの開通 (distar.10950)を上書き",
+    "from": "b53839ad"
+  },
+  "edits.lgate.touch_sets": {
+    "text": "{flag}を設定",
+    "from": "f48eff92"
+  },
+  "edits.lgate.touch_removes": {
+    "text": "{flag}を削除",
+    "from": "b88298ce"
+  },
+  "edits.lgate.touch_reads": {
+    "text": "{flag}を参照",
+    "from": "058b3508"
+  },
+  "edits.lgate.touch_line": {
+    "text": "{file}：{what}",
+    "from": "8c460b6c"
+  },
+  "edits.lgate.mod_warning": {
+    "text": "{mod}もLゲートの結果を変更するため、ゲームがこの選択どおりにならない場合があります。",
+    "from": "343d3c55"
+  },
+  "edits.bypasses.placed_by_initializer": {
+    "text": "イニシャライザー{key}が配置",
+    "from": "29d7e8f2"
+  },
+  "edits.bypasses.placed_on_day_one": {
+    "text": "初日に{event}が配置",
+    "from": "07ac4876"
+  },
+  "edits.bypasses.random_on_day_one": {
+    "text": {
+      "other": "{things}が初日にランダムに配置されます"
+    },
+    "from": "6a437c6f"
+  },
+  "edits.bypasses.open_endpoints": {
+    "text": {
+      "other": "ワームホールの出入口{n}個 (反対側はゲームが決定)"
+    },
+    "from": "4ff8c2ff"
+  },
+  "edits.bodies.why.star": {
+    "text": "{name}は恒星です",
+    "from": "4ab69adc"
+  },
+  "edits.bodies.why.moon": {
+    "text": "{name}は軌道線のない衛星です",
+    "from": "c5083171"
+  },
+  "edits.bodies.why.asteroid": {
+    "text": "{name}は小惑星です",
+    "from": "c264f7a3"
+  },
+  "edits.bodies.why.ring_world": {
+    "text": "{name}はリングワールドの区画です",
+    "from": "39d0e226"
+  },
+  "edits.bodies.why.fixed_class": {
+    "text": "{name}は種類が固定です",
+    "from": "1abb2013"
+  },
+  "edits.bodies.why.colony_class": {
+    "text": "{name}は、種類が固定の植民地です",
+    "from": "900fae08"
+  },
+  "edits.bodies.why.megastructure": {
+    "text": "{name}には巨大構造物があります",
+    "from": "b3c65cef"
+  },
+  "edits.bodies.why.no_size": {
+    "text": "{name}には規模がありません",
+    "from": "91db0477"
+  },
+  "edits.bodies.count.star": {
+    "text": {
+      "other": "恒星{n}個"
+    },
+    "from": "b08348e8"
+  },
+  "edits.bodies.count.ring_world": {
+    "text": {
+      "other": "リングワールドの区画{n}個"
+    },
+    "from": "510e835b"
+  },
+  "edits.bodies.count.fixed_class": {
+    "text": {
+      "other": "種類が固定の惑星{n}個"
+    },
+    "from": "1eb2eaaf"
+  },
+  "edits.bodies.count.colony_class": {
+    "text": {
+      "other": "種類が固定の植民地{n}個"
+    },
+    "from": "54d7a100"
+  },
+  "edits.bodies.count.megastructure": {
+    "text": {
+      "other": "巨大構造物のある惑星{n}個"
+    },
+    "from": "20dfc75c"
+  },
+  "edits.bodies.count.no_size": {
+    "text": {
+      "other": "規模のない天体{n}個"
+    },
+    "from": "dfdcf546"
+  },
+  "edits.bodies.skips": {
+    "text": "{skipped}は対象外です。",
+    "from": "5d53534f"
+  },
+  "edits.bodies.done_skipped": {
+    "text": "{done}。{skipped}は対象外でした。",
+    "from": "c739b5cd"
+  },
+  "edits.bodies.nothing": {
+    "text": "変更はありません。",
+    "from": "874ab5c8"
+  },
+  "edits.bodies.nothing_skipped": {
+    "text": "変更はありません。{skipped}は対象外でした。",
+    "from": "db8be80f"
+  },
+  "edits.bodies.already": {
+    "text": {
+      "other": "{names} (すでに{value})"
+    },
+    "from": "4e8a5e11"
+  },
+  "edits.bodies.class_unknown": {
+    "text": {
+      "other": "{names} (ゲームデータに種類の記載なし)"
+    },
+    "from": "4168db8c"
+  },
+  "edits.bodies.has_it": {
+    "text": {
+      "other": "{names} (すでにあり)"
+    },
+    "from": "31e85e25"
+  },
+  "edits.bodies.on_of": {
+    "text": "{total}個中{count}個",
+    "from": "f30cc33c"
+  },
+  "edits.bodies.on_of_named": {
+    "text": "{total}個中{count}個 · {names}",
+    "from": "0b13b228"
+  },
+  "edits.bodies.named_warning": {
+    "text": "{name}：{warning}",
+    "from": "e5ac438f"
+  },
+  "edits.flags.unknown_color": {
+    "text": "不明：{name}",
+    "from": "4b34b05e"
+  },
+  "edits.flags.needs_game_data": {
+    "text": "国旗を変更するには、ゲームデータの読み込みが必要です。",
+    "from": "93e88d7f"
+  },
+  "edits.flags.palette_needs_game_data": {
+    "text": "ゲームのパレットから選ぶには、ゲームデータの読み込みが必要です。",
+    "from": "71a82b54"
+  },
+  "edits.flags.palette_stellaris": {
+    "text": "パレット：Stellaris",
+    "from": "0cc2e9ca"
+  },
+  "edits.flags.palette_mod": {
+    "text": "パレット：{source}",
+    "from": "bfd482f0"
+  },
+  "edits.flags.palette_needs_mod": {
+    "text": "この色を表示するには、セーブデータにこのMODが必要です。",
+    "from": "9e09f41d"
+  },
+  "edits.flags.from_mods": {
+    "text": "MODから",
+    "from": "4d476d56"
+  },
+  "edits.issues.duplicate_name": {
+    "text": "MODの別のファイルに同じ名前「{name}」があります：{file}。ゲームは名前ごとに1つのサイズしか表示しません。",
+    "from": "d9819e50"
+  },
+  "edits.issues.reserved_spawns": {
+    "text": "予約枠にはReserved Spawns サブMODが必要ですが、有効になっていません。サブスクライブしてプレイセットで有効にしてください。そうしないと、これらの枠はランダムに埋まります。",
+    "from": "804eb838"
+  },
+  "edits.issues.galaxy_size": {
+    "text": {
+      "other": "星系{n}個は、ゲーム最大の銀河である{size} ({stars})を大きく上回っています。非常に大きな銀河ではゲームが重くなることがあります。"
+    },
+    "from": "e48d4ad2"
+  },
+  "edits.issues.initializer_once": {
+    "text": {
+      "other": "星系{n}個が{initializer}を使用していますが、ゲームで使えるのは1回までです。"
+    },
+    "from": "6c3820b1"
+  },
+  "edits.issues.initializer_times": {
+    "text": {
+      "other": "星系{n}個が{initializer}を使用していますが、ゲームで使えるのは{times}までです。"
+    },
+    "from": "0a55e8bb"
+  },
+  "edits.documents.changed_on_disk": {
+    "text": "{file}がディスク上で変更されました。",
+    "from": "8f22824a"
+  },
+  "edits.documents.save_label": {
+    "text": "セーブデータ",
+    "from": "1509f561"
+  },
+  "edits.documents.save_filter": {
+    "text": "Stellarisのセーブデータ",
+    "from": "6446715e"
+  },
+  "edits.documents.save_changed_on_disk": {
+    "text": "このセーブデータはディスク上で変更されました。Stellarisが上書き保存した可能性があります。",
+    "from": "9e06f910"
+  },
+  "edits.documents.save_no_meta": {
+    "text": "セーブのメタデータなし",
+    "from": "76479aa0"
+  },
+  "edits.documents.scenario_label": {
+    "text": "シナリオ",
+    "from": "2fcb5d37"
+  },
+  "edits.documents.scenario_filter": {
+    "text": "Stellarisの静的銀河シナリオ",
+    "from": "37739f07"
+  },
+  "edits.documents.scenario_no_meta": {
+    "text": "静的銀河シナリオ",
+    "from": "46c3949b"
+  },
+  "edits.open.tab_all": {
+    "text": "すべて",
+    "from": "a52ace42"
+  },
+  "edits.open.tab_recent": {
+    "text": "最近",
+    "from": "690dbe9d"
+  },
+  "edits.open.tab_saves": {
+    "text": "セーブデータ",
+    "from": "98971626"
+  },
+  "edits.open.tab_scenarios": {
+    "text": "シナリオ",
+    "from": "72fa5509"
+  },
+  "edits.open.nothing_opened": {
+    "text": "まだ何も開いていません。",
+    "from": "a4526710"
+  },
+  "edits.open.saves_error": {
+    "text": "セーブデータの一覧を取得できませんでした：{why}",
+    "from": "29296a8c"
+  },
+  "edits.open.finding_saves": {
+    "text": "セーブデータを検索中……",
+    "from": "7b4d88b5"
+  },
+  "edits.open.no_saves": {
+    "text": "セーブデータが見つかりません。",
+    "from": "025cc403"
+  },
+  "edits.open.source_user_mod": {
+    "text": "自分のMOD",
+    "from": "ba7b7303"
+  },
+  "edits.open.source_mod": {
+    "text": "ワークショップのMOD",
+    "from": "5a2bbe12"
+  },
+  "edits.open.source_install": {
+    "text": "インストール先",
+    "from": "569ca49f"
+  },
+  "edits.open.scenario_subtitle": {
+    "text": "{systems} · {mod}",
+    "from": "c26d9ef0"
+  },
+  "edits.open.scenarios_error": {
+    "text": "シナリオの一覧を取得できませんでした：{why}",
+    "from": "51f3ce79"
+  },
+  "edits.open.finding_scenarios": {
+    "text": "シナリオを検索中……",
+    "from": "735e87ea"
+  },
+  "edits.open.latest_save": {
+    "text": "最新のセーブデータ",
+    "from": "d5a3fa2b"
+  },
+  "edits.empires.group_empire": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "edits.empires.group_fallen": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "edits.empires.group_awakened": {
+    "text": "覚醒した帝国",
+    "from": "ca951956"
+  },
+  "edits.empires.group_marauder": {
+    "text": "マローダー",
+    "from": "80040d34"
+  },
+  "edits.empires.group_caravaneer": {
+    "text": "キャラバン勢力",
+    "from": "7a9e5894"
+  },
+  "edits.empires.group_other": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "edits.empires.no_home": {
+    "text": "母星系なし",
+    "from": "d72d51f5"
+  },
+  "edits.empires.subline": {
+    "text": "{where} · {systems}",
+    "from": "2445974c"
+  },
+  "edits.empires.no_capital": {
+    "text": "首都なし",
+    "from": "7b476edd"
+  },
+  "edits.planet_move.orbit": {
+    "text": "軌道半径{radius} · {angle}°",
+    "from": "99a2b866"
+  },
+  "edits.planet_move.and_more": {
+    "text": "{first} (ほか{rest}個)",
+    "from": "7fbddb63"
+  },
+  "edits.planet_move.paste_hint": {
+    "text": "星系を右クリックして貼り付け",
+    "from": "f526fbb3"
+  },
+  "edits.planet_move.cut_count": {
+    "text": {
+      "other": "切り取った惑星{n}個"
+    },
+    "from": "d1795205"
+  },
+  "edits.planet_move.selected_hint": {
+    "text": {
+      "other": "惑星{n}個を選択中 · CtrlまたはShift+クリックで惑星を追加 · {key}で選択解除"
+    },
+    "from": "2f2a6dc7"
+  },
+  "edits.planet_move.already_there_one": {
+    "text": "{name}はすでに{system}にあります",
+    "from": "ec368e45"
+  },
+  "edits.planet_move.already_there": {
+    "text": "これらの惑星はすでに{system}にあります",
+    "from": "37523196"
+  },
+  "edits.planet_move.cut": {
+    "text": "{what}を切り取り",
+    "from": "77bc21b5"
+  },
+  "edits.planet_move.copy": {
+    "text": "{what}をコピー",
+    "from": "2c2f9661"
+  },
+  "edits.planet_move.copied": {
+    "text": "{what}をコピーしました",
+    "from": "68eb7d6c"
+  },
+  "edits.planet_move.copied_as_planet": {
+    "text": "{what}を惑星としてコピーしました",
+    "from": "8e028ae6"
+  },
+  "edits.planet_move.copy_count": {
+    "text": {
+      "other": "コピーした惑星{n}個"
+    },
+    "from": "5decdcb4"
+  },
+  "edits.planet_move.moving": {
+    "text": "{from}から{what}を移動中",
+    "from": "d5b79c45"
+  },
+  "edits.planet_move.moving_as_planet": {
+    "text": "{from}から{what}を惑星として移動中",
+    "from": "7ee33f65"
+  },
+  "edits.planet_move.paste": {
+    "text": "{what}をここに貼り付け",
+    "from": "19ed2f0b"
+  },
+  "edits.planet_move.paste_at": {
+    "text": "{what}をここに貼り付け ({orbit})",
+    "from": "362ca8e2"
+  },
+  "edits.planet_move.paste_as_planet": {
+    "text": "{what}を惑星としてここに貼り付け",
+    "from": "8a6a679a"
+  },
+  "edits.planet_move.paste_as_planet_at": {
+    "text": "{what}を惑星としてここに貼り付け ({orbit})",
+    "from": "159fb94b"
+  },
+  "edits.planet_move.warning_colony": {
+    "text": "{planet}は、ロードの約1か月後に所有者が{country}に変わります",
+    "from": "863ec7d5"
+  },
+  "edits.planet_move.warning_station": {
+    "text": "{planet}のステーションは、所有者が{country}に変わります",
+    "from": "43c2adc1"
+  },
+  "edits.planet_move.moons_along": {
+    "text": {
+      "other": "衛星{n}個も一緒に移動します"
+    },
+    "from": "3001e519"
+  },
+  "edits.planet_move.leaves": {
+    "text": "{moon}は{planet}から離れます",
+    "from": "4e25b23a"
+  },
+  "edits.planet_move.hint_cut": {
+    "text": "切り取りました。星系を右クリックすると、そこに貼り付けられます。",
+    "from": "3ebccfa4"
+  },
+  "edits.planet_move.hint_uncut": {
+    "text": "地図の右クリックメニューからも使えます。",
+    "from": "da71dbed"
+  },
+  "edits.precursors.none": {
+    "text": "なし",
+    "from": "dc937b59"
+  },
+  "edits.precursors.refused_no_intro": {
+    "text": "このゲームには、この先駆種族を開始するイベントがないため、Galaxy Forgeでは付与できません。",
+    "from": "a5d6636a"
+  },
+  "edits.precursors.refused_many_intros": {
+    "text": "このゲームには、この先駆種族を開始するイベントが複数あり、Galaxy Forgeではどれに従うか判断できません。",
+    "from": "74bef3a6"
+  },
+  "edits.precursors.refused_unwritable": {
+    "text": "Galaxy Forgeではまだこの先駆種族を付与できません。",
+    "from": "994cec64"
+  },
+  "edits.precursors.progressed_reason": {
+    "text": "最初のイベント以降、先駆種族のチェインが進行しているため、削除できません。",
+    "from": "65a5320b"
+  },
+  "edits.precursors.other_reason": {
+    "text": "この先駆種族は、帝国の起源か、Galaxy Forgeでは取り消せないイベントによるものなので、ここでは削除できません。",
+    "from": "e9ffd113"
+  },
+  "edits.precursors.empire_fallback": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "edits.precursors.only_one_given": {
+    "text": "{name}を持てる帝国は1つだけで、すでに{holder}が持っています。",
+    "from": "a4ea66c6"
+  },
+  "edits.precursors.only_one_reserved": {
+    "text": "{name}を持てる帝国は1つだけで、{holder}が予約しています。",
+    "from": "607ecef1"
+  },
+  "edits.precursors.another_empire": {
+    "text": "別の帝国",
+    "from": "c7b4beac"
+  },
+  "edits.precursors.only_one_unknown": {
+    "text": "{name}を持てる帝国は1つだけで、すでに別の帝国が持っています。",
+    "from": "fb24cdbc"
+  },
+  "edits.precursors.option_taken": {
+    "text": "{name} — {holder}",
+    "from": "26327fa7"
+  },
+  "edits.precursors.planet_has_dig_site": {
+    "text": "すでに考古学調査地点があります",
+    "from": "0723db14"
+  },
+  "edits.precursors.planet_has_anomaly": {
+    "text": "すでにアノマリーがあります",
+    "from": "ead273b3"
+  },
+  "edits.precursors.planet_kind": {
+    "text": "{name} — {class}",
+    "from": "259cfc06"
+  },
+  "edits.precursors.planet_label": {
+    "text": "{kind}、{jumps}",
+    "from": "39b618ac"
+  },
+  "edits.precursors.place_dig_site": {
+    "text": "考古学調査地点",
+    "from": "0f7e840c"
+  },
+  "edits.precursors.place_anomaly": {
+    "text": "アノマリー",
+    "from": "79622828"
+  },
+  "edits.precursors.place_planet": {
+    "text": "惑星",
+    "from": "b6e39578"
+  },
+  "edits.precursors.hint_dig_site": {
+    "text": "{name}の物語は考古学調査地点から始まります。その調査地点がある惑星を選んでください。首都に近い順に並びます。",
+    "from": "db08e924"
+  },
+  "edits.precursors.hint_anomaly": {
+    "text": "{name}の物語はアノマリーから始まります。そのアノマリーがある惑星を選んでください。首都に近い順に並びます。",
+    "from": "db40c54d"
+  },
+  "edits.precursors.hint_marks": {
+    "text": "{name}の物語は惑星から始まります。惑星を選んでください。首都に近い順に並びます。",
+    "from": "e3b6eb63"
+  },
+  "edits.precursors.reading_planets": {
+    "text": "惑星を読み込み中",
+    "from": "675afb21"
+  },
+  "edits.precursors.planets_failed": {
+    "text": "惑星を読み込めませんでした",
+    "from": "9d2ced7c"
+  },
+  "edits.precursors.choose_planet": {
+    "text": "惑星を選択",
+    "from": "f9cf20ea"
+  },
+  "edits.precursors.no_planet_takes_it": {
+    "text": "{name}の星系に、これを置ける惑星がありません",
+    "from": "2b5f82e2"
+  },
+  "edits.precursors.every_planet_has_anomaly": {
+    "text": "{name}の星系のすべての惑星に、すでにアノマリーがあります",
+    "from": "dcd5ebce"
+  },
+  "edits.precursors.every_planet_has_dig_site": {
+    "text": "{name}の星系のすべての惑星に、すでに考古学調査地点があります",
+    "from": "0ac32bab"
+  },
+  "edits.precursors.choose_planet_first": {
+    "text": "先に惑星を選択してください",
+    "from": "4e115a21"
+  },
+  "edits.precursors.needs_game_data": {
+    "text": "表示するには、ゲームデータの読み込みが必要です",
+    "from": "de0f829d"
+  },
+  "edits.precursors.catch_up_other": {
+    "text": "ゲームの追い上げ支援が届くのは{names}のうち一方だけなので、もう一方は完了までに時間がかかることがあります。",
+    "from": "fb25698c"
+  },
+  "edits.precursors.catch_up_others": {
+    "text": "ゲームの追い上げ支援が届くのは{names}のうち1つだけなので、残りは完了までに時間がかかることがあります。",
+    "from": "33d52b50"
+  },
+  "edits.precursors.search_row_one": {
+    "text": "{empire} — 先駆種族：{held}",
+    "from": "e7596236"
+  },
+  "edits.precursors.search_row_many": {
+    "text": "{empire} — 先駆種族：{held}",
+    "from": "3b8cdb4b"
+  },
+  "edits.precursors.search_row_subline": {
+    "text": "「先駆種族」ブロックを開きます",
+    "from": "905823e5"
+  },
+  "edits.precursors.search_word": {
+    "text": "先駆種族",
+    "from": "dc7475da"
+  },
+  "edits.precursors.give_link": {
+    "text": "{empire}に{precursor}を付与",
+    "from": "8c8c0b70"
+  },
+  "edits.precursors.not_near": {
+    "text": "自国の領域の近くに{name}の星系がありません",
+    "from": "d9e791a5"
+  },
+  "edits.layers.group_map": {
+    "text": "地図",
+    "from": "be176b00"
+  },
+  "edits.layers.group_overlays": {
+    "text": "オーバーレイ",
+    "from": "975c5697"
+  },
+  "edits.layers.group_editing": {
+    "text": "編集",
+    "from": "fab4539d"
+  },
+  "edits.layers.nebulae": {
+    "text": "星雲",
+    "from": "91e21225"
+  },
+  "edits.layers.lanes": {
+    "text": "ハイパーレーン",
+    "from": "974a254e"
+  },
+  "edits.layers.owners": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "edits.layers.bypasses": {
+    "text": "バイパス",
+    "from": "2797d628"
+  },
+  "edits.layers.waylines": {
+    "text": "中継ライン",
+    "from": "69f0463b"
+  },
+  "edits.layers.systems": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "edits.layers.classes": {
+    "text": "恒星種類",
+    "from": "f836fd79"
+  },
+  "edits.layers.heights": {
+    "text": "高さ",
+    "from": "9e0b6320"
+  },
+  "edits.layers.special": {
+    "text": "注目地点",
+    "from": "c075daf6"
+  },
+  "edits.layers.precursors": {
+    "text": "先駆種族",
+    "from": "e03f9e7b"
+  },
+  "edits.layers.precursorRings": {
+    "text": "星系の丸印",
+    "from": "5aada3f0"
+  },
+  "edits.layers.initializers": {
+    "text": "イニシャライザーのキー",
+    "from": "9e5777b8"
+  },
+  "edits.layers.spawns": {
+    "text": "スポーン地点",
+    "from": "3a6396c1"
+  },
+  "edits.layers.feZones": {
+    "text": "没落した帝国のゾーン",
+    "from": "9fc6488b"
+  },
+  "edits.layers.marauders": {
+    "text": "マローダー氏族",
+    "from": "15aa21d2"
+  },
+  "edits.layers.mapBorder": {
+    "text": "地図の境界",
+    "from": "fdccf487"
+  },
+  "edits.layers.lCluster": {
+    "text": "Lクラスター",
+    "from": "6282d43b"
+  },
+  "edits.layers.issues": {
+    "text": "問題の強調表示",
+    "from": "364500dc"
+  },
+  "edits.layers.labels": {
+    "text": "名前",
+    "from": "c3b29e6e"
+  },
+  "edits.layers.details": {
+    "text": "星系の詳細",
+    "from": "d476f742"
+  },
+  "edits.layers.orbitRadii": {
+    "text": "軌道半径",
+    "from": "cba2e55c"
+  },
+  "edits.layers.megastructures": {
+    "text": "巨大構造物と星系基地",
+    "from": "1fb7b363"
+  },
+  "edits.layers.colonies": {
+    "text": "植民地",
+    "from": "9bc959b5"
+  },
+  "edits.layers.claims": {
+    "text": "初日の領有",
+    "from": "56f67c38"
+  },
+  "edits.layers.day_one_bypasses": {
+    "text": "初日のバイパス",
+    "from": "b7e3efc1"
+  },
+  "edits.layers.watchlist": {
+    "text": "ピン留めした検索",
+    "from": "7b52a6c1"
+  },
+  "edits.layers.highlights": {
+    "text": "ハイライト",
+    "from": "6e517828"
+  },
+  "edits.layers.source_scenario": {
+    "text": "シナリオ",
+    "from": "2fcb5d37"
+  },
+  "edits.layers.source_initializers": {
+    "text": "イニシャライザー",
+    "from": "cfe0ff28"
+  },
+  "edits.layers.source_scripts": {
+    "text": "スクリプト",
+    "from": "8d0e6b4a"
+  },
+  "edits.layers.scripts_need_game_data": {
+    "text": "スクリプトが追加する内容を表示するには、ゲームデータの読み込みが必要です。",
+    "from": "356a5bab"
+  },
+  "edits.layers.keys_need_game_data": {
+    "text": "各イニシャライザーが配置する内容を読み取るには、ゲームデータの読み込みが必要です。",
+    "from": "7dc5776d"
+  },
+  "edits.layers.group_layers": {
+    "text": "レイヤー",
+    "from": "0bcd66e6"
+  },
+  "edits.multi_star.random_binary": {
+    "text": "ランダムな連星",
+    "from": "55578cb3"
+  },
+  "edits.multi_star.random_trinary": {
+    "text": "ランダムな三重連星",
+    "from": "9d3c4215"
+  },
+  "edits.multi_star.game_pairs": {
+    "text": "ゲームの連星",
+    "from": "5bdc552f"
+  },
+  "edits.multi_star.game_trios": {
+    "text": "ゲームの三重連星",
+    "from": "bdf45c68"
+  },
+  "edits.multi_star.share_under": {
+    "text": "10分の1未満",
+    "from": "eb537670"
+  },
+  "edits.multi_star.share": {
+    "text": "10分の{tenths}",
+    "from": "2a2a2da4"
+  },
+  "edits.multi_star.shape_share": {
+    "text": "{shape} {share}",
+    "from": "4049a697"
+  },
+  "edits.multi_star.any_pairs": {
+    "text": {
+      "other": "ゲームの連星{n}組のいずれか"
+    },
+    "from": "42e9b851"
+  },
+  "edits.multi_star.any_trios": {
+    "text": {
+      "other": "ゲームの三重連星{n}組のいずれか"
+    },
+    "from": "7dc48591"
+  },
+  "edits.multi_star.shape": {
+    "text": "配置",
+    "from": "e0e49270"
+  },
+  "edits.multi_star.shape_name.close_pair": {
+    "text": "近接連星",
+    "from": "6e665600"
+  },
+  "edits.multi_star.shape_name.close_trio": {
+    "text": "近接三重連星",
+    "from": "c4e10b1d"
+  },
+  "edits.multi_star.shape_name.distant_companion": {
+    "text": "遠い伴星",
+    "from": "643bdb83"
+  },
+  "edits.multi_star.shape_name.two_distant_companions": {
+    "text": "遠い伴星2個",
+    "from": "60ae8774"
+  },
+  "edits.multi_star.shape_name.other": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "edits.multi_star.shape_name_later.close_pair": {
+    "text": "近接連星",
+    "from": "177e5958"
+  },
+  "edits.multi_star.shape_name_later.close_trio": {
+    "text": "近接三重連星",
+    "from": "7e3fadbb"
+  },
+  "edits.multi_star.shape_name_later.distant_companion": {
+    "text": "遠い伴星",
+    "from": "c63481eb"
+  },
+  "edits.multi_star.shape_name_later.two_distant_companions": {
+    "text": "遠い伴星2個",
+    "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.other": {
+    "text": "その他",
+    "from": "d9298a10"
+  },
+  "edits.names.nebula": {
+    "text": "星雲{index}",
+    "from": "7378f2df"
+  },
+  "edits.initializers.random": {
+    "text": "ランダム",
+    "from": "a441b15f"
+  },
+  "edits.initializers.group_other": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "edits.initializers.new_system": {
+    "text": "新しい星系",
+    "from": "170a73a5"
+  },
+  "edits.initializers.new_system_last": {
+    "text": "新しい星系 (前回使用)",
+    "from": "77c8f08c"
+  },
+  "edits.initializers.group_empire": {
+    "text": "帝国のスポーン",
+    "from": "b524e9d6"
+  },
+  "edits.initializers.group_fallen_empire": {
+    "text": "没落した帝国",
+    "from": "356e4acb"
+  },
+  "edits.initializers.group_marauder": {
+    "text": "マローダー",
+    "from": "52134427"
+  },
+  "edits.initializers.group_origin": {
+    "text": "起源",
+    "from": "d3e1c5f8"
+  },
+  "edits.initializers.group_leviathan": {
+    "text": "リヴァイアサン",
+    "from": "27dc0e78"
+  },
+  "edits.initializers.group_hostile": {
+    "text": "敵対的",
+    "from": "b3478c03"
+  },
+  "edits.initializers.group_megastructure": {
+    "text": "巨大構造物",
+    "from": "fe732baa"
+  },
+  "edits.initializers.group_unique": {
+    "text": "ユニークな星系・特殊な星系",
+    "from": "6a324ce2"
+  }
+}

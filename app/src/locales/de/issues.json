@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "Hyperraumroute nur an einem Ende geschrieben",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellaris schreibt eine Hyperraumroute in beide Systeme, die sie verbindet. Bei dieser ist nur ein Ende geschrieben.",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "Trenne die Route und zeichne sie neu, dann werden beide Enden geschrieben.",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "Hyperraumroute zu einem System, das nicht vorhanden ist",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "Die Route führt zu einem System, das nicht in der Datei steht, daher kann die Karte sie nicht zeichnen.",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "Der Editor kann diese eine Route nicht trennen. Klicke mit rechts auf das System und wähle „Isolieren“, was alle seine Hyperraumrouten entfernt, und zeichne dann die richtigen neu.",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "Hyperraumroute von einem System zu sich selbst",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "Das System ist mit sich selbst verbunden. Die Karte zeichnet dafür nichts.",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "Öffne das System und trenne die Route zu sich selbst in der Liste „Hyperraumrouten“.",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "Dieselbe Hyperraumroute doppelt geschrieben",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "Die Datei führt diese Hyperraumroute zweimal auf. Stellaris schreibt solche Doppelungen auch in eigene Spielstände, sie schaden nicht.",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "Du musst nichts tun. Das Löschen der Route entfernt beide Kopien.",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "System ohne Hyperraumrouten",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "Nichts verbindet dieses System mit dem Rest der Galaxie. Flotten erreichen es nur durch ein Wurmloch, ein Sternentor oder einen Sprungantrieb.",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "Zeichne eine Hyperraumroute zu einem Nachbarn oder lass es so, wenn es Absicht ist.",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "System weit außerhalb des Galaxierands",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "Das System liegt mehr als das Eineinhalbfache des Galaxieradius vom Zentrum entfernt. So weit draußen fügt der Editor keine neuen Systeme hinzu.",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "Lass es, wenn es Absicht ist, oder ziehe es zum Galaxierand hin.",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "Galaxie in unverbundene Teile zerfallen",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "Deine Änderungen haben die Galaxie in mehr Teile zerlegt, als sie beim Öffnen der Datei hatte. Eine Flotte in einem Teil kann die anderen nicht erreichen.",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "Wähle „Teilnetze verbinden“, um die Teile mit den kürzesten Hyperraumrouten zu verbinden, die keine andere kreuzen, oder mache das Entfernen der Route rückgängig.",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "Systemliste des Nebels passt nicht zur Karte",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "Der Spielstand führt die Systeme jedes Nebels getrennt davon auf, wo diese Systeme liegen. Hier stimmen beide nicht überein.",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "Verschiebe das System oder ändere den Radius des Nebels, bis beide übereinstimmen. Die Liste selbst lässt sich hier nicht bearbeiten.",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "Positionen werden verschoben, bevor das Spiel sie liest",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "Dieses Szenario verschiebt jede Position, bevor das Spiel seine Systeme platziert. Die Karte zeigt die Positionen so, wie die Datei sie schreibt, daher liegt die Galaxie im Spiel woanders.",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "Du musst nichts tun. Starte ein Spiel auf dieser Karte, um zu sehen, wo die Systeme landen.",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "Position als Bereich geschrieben",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "Die Position ist hier als Bereich geschrieben, und der Generator wählt bei jedem Aufbau der Galaxie einen Punkt darin. Die Karte zeigt die Mitte.",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "Du musst nichts tun. Beim Verschieben wird das System auf einen Punkt festgelegt.",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "System mit mehr als einem Effektblock",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "Das Skript des Systems enthält mehr als einen Effektblock. Das Spiel führt nur den letzten aus und überspringt die anderen, daher geschieht in ihnen nichts.",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "Öffne die Datei in deinem Texteditor und verschiebe, was du brauchst, aus den früheren Blöcken in den letzten.",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "Wurmlöcher und Tore zurückgelassen",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "Der Export konnte einige Wurmlöcher, Sternentore oder L-Tore des Spielstands nicht ins Szenario schreiben. Eine Karte für Paint a Galaxy behält Wurmlochpaare, solange kein Ende ausgelassen wurde.",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "Die weggelassenen lassen sich nicht wie zuvor wiederherstellen. Auf einer Karte für Paint a Galaxy kannst du neue Wurmlochpaare verknüpfen. Sonst bestimmen die Galaxieeinstellungen, wie viele das Spiel platziert und wo.",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "Startplatz auf einem Start für ein bestimmtes Reich",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "Dieser Startplatz liegt auf einem Startsystem, das für ein bestimmtes Reich geschrieben wurde. Der Generator bietet diesen Start keinem anderen Reich an, daher passt der Startplatz nur zu dem Reich, das dort begann.",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "Wähle das System aus und lege im Abschnitt „Initialisierer“ des Inspektors mit „Wählen…“ einen allgemeinen Start fest. Der Export für Paint a Galaxy erledigt das für dich.",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "System im Raum eines Gefallenen Reichs",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "Ein System liegt im Ring, in dem Paint a Galaxy dieses Gefallene Reich aufbaut. Die Mod braucht diesen Ring frei.",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "Verschiebe das System aus dem Ring oder platziere die Zonen neu.",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "Zwei Zonen Gefallener Reiche überlappen sich",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "Die Ringe zweier Zonen decken denselben Raum ab, und die Mod kann dort nicht zwei Gefallene Reiche bauen.",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "Verschiebe eine der Zonen oder platziere die Zonen neu.",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "Zone Gefallener Reiche außerhalb der Karte",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "Der Mittelpunkt der Zone liegt außerhalb der Fläche, auf die Paint a Galaxy malt. Die Mod hat keinen Platz, um das Gefallene Reich zu bauen.",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "Verschiebe das System der Zone weiter hinein oder platziere die Zonen neu.",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "Keine Zonen Gefallener Reiche auf der Karte",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxy baut Gefallene Reiche nur dort, wo die Karte einen Ring für sie vorsieht. Diese Karte sieht keinen vor, daher bekommt ein darauf gestartetes Spiel keine, egal wie viele du anforderst.",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "Klicke auf „Zonen platzieren…“, um welche anzulegen.",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "Gefallenes Reich ohne Zugang",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "Diese Zone nutzt von Hand gewählte Verbindungen, und kein System ist mit ihr verknüpft. Das Gefallene Reich bekommt keine Hyperraumroute und startet daher abgeschnitten von der Galaxie.",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "Klicke auf „Nächste Systeme verwenden“, um die Systeme in der Umgebung zu verknüpfen.",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "Verknüpfung zu einem nicht vorhandenen Gefallenen Reich",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "Dieses System soll mit einer Zone Gefallener Reiche verbunden werden, aber keine Zone beansprucht diese Verbindung.",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "Klicke auf „Verknüpfung lösen“, um die Verbindung zu entfernen.",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "Zwei Gefallene Reiche teilen sich eine Verbindung",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "Beide Zonen nutzen dieselbe Verbindung, daher wird jedes damit verknüpfte System mit beiden Gefallenen Reichen verbunden.",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "Öffne eine der Zonen und gib ihr eine eigene Verbindung.",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "Lange Verknüpfung zu einem Gefallenen Reich",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "Die Verknüpfung zu dieser Zone Gefallener Reiche reicht weiter, als es die Regel von Paint a Galaxy erlaubt. Die Mod legt die Hyperraumroute trotzdem an.",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "Du musst nichts tun. Verknüpfe ein näheres System, wenn du eine kürzere Route willst.",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "Galaxieeinstellungen passen nicht zur Karte",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "Die Einstellungen dieser Datei und die Karte widersprechen sich darin, wie viele Reiche, Gefallene Reiche oder Marodeure es gibt. Der Bildschirm für neue Spiele bietet Zahlen an, für die die Karte keine Startplätze hat.",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "Klicke auf „Anzahlen aktualisieren“.",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "Zwei Startplätze für dasselbe Reich reserviert",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "Eine Reservierung hält einen Startplatz für das eine Reich frei, das ihre Eigenschaft trägt. Hier ist mehr als ein Startplatz für dasselbe Reich reserviert, und es kann nur auf einem starten.",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "Öffne bei einem Startplatz den Abschnitt „Startpunkt“ und gib ihm eine andere Reservierung.",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "Mehr als ein Startplatz für den Spieler gewichtet",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "Du startest auf einem davon. Auf welchem, hängt von der Reihenfolge ab, in der das Spiel Reiche platziert.",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "Wähle „Gewichtet für das eigene Reich“ bei den Startplätzen ab, die nicht deine sind.",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "System im Raum des L-Clusters",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "Beim Erzeugen der Galaxie hält das Spiel einen Raumbereich für das L-Cluster frei, und dieses System liegt darin. Die Karte zeichnet den Bereich als Kreis.",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "Verschiebe das System aus dem Kreis, wenn das L-Cluster für sich bleiben soll.",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "Eine andere Datei der Mod verwendet diesen Namen",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "Zwei Dateien der Mod sind unter demselben Namen aufgeführt. Das Spiel zeigt pro Name eine Galaxiegröße an, daher erscheint eine davon nie im Bildschirm für neue Spiele.",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "Ändere den Namen oben im Galaxie-Inspektor oder benenne die andere Datei um.",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "Reservierte Startplätze brauchen eine weitere Mod",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "Ein für ein Reich reservierter Startplatz funktioniert nur mit der Submod Reserved Spawns. Diese Submod ist nicht in deinem Playset, daher werden diese Startplätze zufällig besetzt.",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "Klicke auf „Abonnieren ↗“ und aktiviere die Mod dann in deinem Playset.",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "Weit mehr Systeme als in der größten Galaxie",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "Das Szenario hat deutlich mehr Systeme als die größte Galaxiegröße, die das Spiel und deine Mods anbieten. Eine so große Galaxie kann das Spiel verlangsamen, am meisten spät im Spiel.",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "Du musst nichts tun, wenn das Spiel bei dir gut läuft. Sonst entferne einige Systeme.",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "Initialisierer häufiger verwendet, als das Spiel erlaubt",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "Das Spiel begrenzt, wie viele Systeme diesen Initialisierer verwenden dürfen. Die Systeme über der Grenze bekommen möglicherweise nicht, was er erzeugt, oder das Spiel platziert ihn nur einmal.",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "Gib den überzähligen Systemen einen anderen Initialisierer.",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "Ein Marodeur-Klan mit zwei Heimatsystemen",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "Ein Marodeur-Klan hat ein Heimatsystem, und mehr als ein System hier gibt vor, das desselben Klans zu sein. Der Klan startet nur von einem davon.",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "Gib den anderen das Heimatsystem eines anderen Klans oder einen normalen Start.",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "Außenposten ohne Klan-Heimatsystem in der Nähe",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "Ein Außenposten funktioniert nur mit einer Hyperraumroute zum Heimatsystem seines Klans. Dieser hat keine, daher erscheint dort nichts.",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "Zeichne eine Hyperraumroute vom Außenposten zum Heimatsystem seines Klans.",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "Marodeur-Klan mit zu wenigen Außenposten",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "Ein Marodeur-Klan besteht aus einem Heimatsystem mit zwei Außenposten, die jeweils per Hyperraumroute damit verbunden sind. Dieses Heimatsystem hat weniger. Paint a Galaxy fügt beide zu einem Heimatsystem ohne Außenposten hinzu. Zu einem Heimatsystem mit einem Außenposten fügt nichts den zweiten hinzu.",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "Klicke auf „Außenposten hinzufügen“.",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "Marodeur-Klan neben einem Startplatz",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "Das Heimatsystem dieses Klans liegt nahe an einem Startplatz. Wer dort startet, bekommt die Überfälle zuerst ab.",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "Du musst nichts tun. Verschiebe das Heimatsystem vom Startplatz weg, wenn sich die Überfälle verteilen sollen.",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "Systeme nahe einem Startplatz, die das Spiel füllt",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "Diese Systeme haben keinen Initialisierer, daher füllt das Spiel sie beim Start eines neuen Spiels zufällig. Nichts hält Leviathane, Marodeur-Heimatsysteme, L-Tore oder Leerenwürmer von einer Hauptwelt fern.",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "Gib ihnen einen Initialisierer oder wende „Für neues Spiel vorbereiten…“ an, mit angekreuztem „Leviathane, Marodeure und L-Tore von Startpositionen fernhalten“. Dann werden daraus normale Systeme.",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "Zwei Himmelskörper am selben Ort",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "Zwei Planeten oder Monde teilen sich Orbit und Winkel, daher zeichnet das Spiel einen über den anderen.",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "Öffne die Systemansicht und ziehe einen entlang seines Orbits, oder gib auf seiner Planetenseite einen neuen Winkel ein.",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "Wurmloch oder Sternentor, das das Spiel nicht laden kann",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "Eine Version des Editors vor 0.27.4 hat diesem Wurmlochpaar oder Sternentor eine ID gegeben, die das Spiel bereits verwendet. Das Spiel stürzt beim Laden des Spielstands ab.",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "Klicke bei einem Wurmlochpaar auf „Neu nummerieren“. Dadurch wird das Paar an denselben Orten mit neuen IDs geschrieben. Lösche ein Sternentor oder Hyperrelais und füge es erneut hinzu. Andere Arten kann der Editor noch nicht reparieren.",
+    "from": "b25f3d70"
+  }
+}

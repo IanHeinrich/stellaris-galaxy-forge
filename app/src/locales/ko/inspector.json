@@ -1,0 +1,220 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "other": "{n}개 선택됨"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "뒤로",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "뒤로({shortcut})",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "은하",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "인스펙터",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "살펴보려면 저장 게임을 여십시오.",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "개요",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "스크립트",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "내용",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "항로",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "데이터",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "소스",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "효과 없음",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "설명 없음",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "항로 #{a}–#{b} 불러오는 중...",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "#{id} 성계로 이동",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "길이",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "floor(거리)와 길이가 다름",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "거리",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "브리지",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "아니요",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ 끊기",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "길이 초기화",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "격동",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "성운 #{index} 불러오는 중...",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "선택 해제({shortcut})",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "성운",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "이름",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "성운 이름",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "반경",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "체크: 이 성운의 모든 성계가 격동합니다. 체크 해제: 모두 잔잔합니다.",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "이 성운에는 성계가 없습니다.",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "정보",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "#{id} 성계로 이동",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "성운 삭제",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "각도",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "편집으로 변경됨",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "아직 편집할 수 없음",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "지도의 성계 위치로 이동",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "지도의 {name} 위치로 이동",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "{count}개 더 보기",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "{where} {count}개 더 보기",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "공유 스크립트 {name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "출처: {source}",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}: 출처 {source}",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "건설선",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "과학선",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "개척선",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "수송선",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "함선 없음",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}:",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "완료",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

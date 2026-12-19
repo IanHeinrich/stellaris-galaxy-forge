@@ -1,0 +1,466 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "Fijar",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "Da la misma altura a todos los sistemas bajo el pincel.",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "Haz clic o arrastra para fijar esta altura en todos los sistemas bajo el pincel.",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "Elevar",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "Eleva los sistemas bajo el pincel, más en su centro.",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "Haz clic o arrastra para elevar sistemas, más en el centro. Alt los baja.",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "Ondas",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "Eleva y baja sistemas en anillos alrededor de donde haces clic.",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "Haz clic para soltar una onda, o mantén presionado el botón y suéltalo donde deba caer. Los anillos se previsualizan antes en el mapa. Alt invierte crestas y valles.",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "Suavizar",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "Alisa las irregularidades entre sistemas vecinos.",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "Arrastra para alisar las irregularidades entre vecinos.",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "Arrastra para igualar la separación. Mantén el cursor quieto para seguir separando. Alt agrupa los sistemas hacia el centro.",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "Haz clic o arrastra para añadir el flag a los sistemas. Alt lo quita.",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "Rizos",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "Crea anillos altos y muy juntos.",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "Olas",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "Crea olas bajas que se propagan lejos.",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "Cúpula",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "Eleva una colina ancha y redonda.",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "Cráter",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "Hunde una hondonada ancha y redonda.",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "Tamaño",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "Fija el ancho del pincel.",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "Densidad",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "Fija lo juntos que quedan los sistemas pintados.",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "Hipervías",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "Une los sistemas nuevos con hipervías entre sí, o también con los sistemas de alrededor.",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "Densidad de hipervías",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "Fija cuántas hipervías se añaden, desde unas pocas sin bucles hasta una con cada vecino.",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "Generar hipervías como el juego",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "Conecta los sistemas en grupos pequeños unidos por hipervías únicas, como hace el juego, en vez de una malla uniforme.",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "Objetivo",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "Borra sistemas enteros con sus hipervías, o solo las hipervías.",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "Borrar también sistemas especiales",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "Permite que el pincel borre sistemas con un inicializador, un punto de aparición u otro papel especial.",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "Altura",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "Fija la altura que el pincel da a los sistemas, 0 en el plano de la galaxia.",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "Intensidad",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "Fija cuánto eleva cada pasada los sistemas.",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "Intensidad",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "Fija cuánto iguala cada pasada las alturas.",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "Altura",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "Fija hasta dónde suben las crestas.",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "Separación de ondas",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "Fija la distancia de una cresta a la siguiente.",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "Atenuación",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "Fija con qué rapidez se apagan las ondas hacia el borde del pincel.",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "Intensidad",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "Fija cuánto mueve cada pasada un sistema.",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "Mover también sistemas especiales y natales",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "Permite que el pincel mueva también puntos de interés y sistemas natales de imperios.",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "Flag",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "Elige el flag de sistema que añade el pincel: la región de un precursor u otro.",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "one": "Un pincel de este tamaño pinta como máximo {n} sistema por círculo, así que la separación es de al menos {least}. Reduce el pincel para pintar con más densidad.",
+      "many": "Un pincel de este tamaño pinta como máximo {n} de sistemas por círculo, así que la separación es de al menos {least}. Reduce el pincel para pintar con más densidad.",
+      "other": "Un pincel de este tamaño pinta como máximo {n} sistemas por círculo, así que la separación es de al menos {least}. Reduce el pincel para pintar con más densidad."
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "Seleccionar",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "Pintar sistemas",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "Borrar sistemas",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "Dibujar formas",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "Conectar hipervías",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "Cortar hipervías",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "Pincel de altura",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "Separar sistemas",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "Pincel de flags",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "Para el mod Paint a Galaxy",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "Las galaxias personalizadas topan con errores del generador que rompen la partida y que este mod corrige. Deja esto marcado en cualquier mapa que vayas a jugar. Desmárcalo solo si el mapa es para un mod propio.",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "Sin el mod, este mapa fallará en el juego: mundos natales incorrectos, sin merodeadores, sin imperios caídos. Continúa solo si sabes lo que haces, por ejemplo con un mod propio que se encargue de todo eso.",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "Sin el mod Paint a Galaxy, las galaxias personalizadas topan con errores que rompen la partida. Guarda este mapa en el mod, salvo que pertenezca a un mod propio.",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "Escrito para el mod Paint a Galaxy",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "Simple",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "Un escenario simple, no para Paint a Galaxy",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "El mod Paint a Galaxy no está habilitado en tu lote de juego, así que este mapa fallará en el juego hasta que lo habilites.",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "Este escenario está escrito para el mod Paint a Galaxy. El mod Paint a Galaxy no está habilitado en tu lote de juego, así que este mapa fallará en el juego hasta que lo habilites.",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "Vas a abrir este escenario para el mod Paint a Galaxy. El mod Paint a Galaxy no está habilitado en tu lote de juego, así que este mapa fallará en el juego hasta que lo habilites.",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "Este escenario no está escrito para el mod Paint a Galaxy. Con la casilla marcada, lo editas para el mod.",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "No volver a avisarme",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "Los escenarios que no son para Paint a Galaxy se abrirán tal cual. Vuelve a activar el aviso en el menú Ayuda.",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "Avisar en escenarios simples",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "Este escenario está preparado para el mod Paint a Galaxy",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "El mod Paint a Galaxy no está instalado. Suscríbete en Steam Workshop y habilítalo en tu lote de juego.",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "Suscríbete: {link}. Después habilítalo en tu lote de juego.",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "Mod Paint a Galaxy en Steam Workshop ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "El mod Paint a Galaxy está instalado, pero no habilitado. Habilítalo en tu lote de juego, en el launcher.",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "Mod Paint a Galaxy habilitado ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ Mod Paint a Galaxy no instalado",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ Mod Paint a Galaxy no habilitado",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "Cualquier imperio puede empezar aquí.",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "Guardada para el primer jugador: tú en el modo de un jugador, el anfitrión en multijugador. Los imperios de la IA y los demás jugadores rara vez empiezan aquí. Usa plazas reservadas para elegir dónde empiezan.",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "Con peso para que el primer jugador empiece aquí casi con total seguridad.",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "Aquí solo empieza el Gobierno de la ONU o un imperio con el rasgo “Reserved Spawn Sol”. Dale el inicializador de Sol. Cuando nadie juega con el Gobierno de la ONU, Paint a Galaxy lo coloca en este Sol como imperio de procedencia de una Colonia perdida humana, como el Exilio Mancomunado.",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "Con peso para que el Gobierno de la ONU empiece aquí con total certeza. Ningún otro imperio puede.",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "Aquí solo empieza un imperio cuya especie tiene el rasgo “Reserved Spawn: {trait}”.",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "Con peso para que un imperio con el rasgo “Reserved Spawn: {trait}” empiece aquí con total certeza. Ningún otro imperio puede.",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label}, con peso",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "Habilitada",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "Reservada {name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "Desactivado",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "Entre los nuevos",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "Nuevos y cercanos",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "Solo hipervías",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "+{systems} · +{lanes}",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "−{systems}",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "one": "−{systems} · {n} especial conservado",
+      "many": "−{systems} · {n} especiales conservados",
+      "other": "−{systems} · {n} especiales conservados"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "−{lanes}",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "+0 hipervías · sube la densidad de hipervías",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "+{lanes}",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "−⚑ {systems}",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "+⚑ {systems}",
+    "from": "0a5b3432"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "one": "{n} Teilnetz bleibt: Keine weitere Hyperraumroute kann Teilnetze verbinden, ohne eine andere zu kreuzen.",
+      "other": "{n} Teilnetze bleiben: Keine weitere Hyperraumroute kann Teilnetze verbinden, ohne eine andere zu kreuzen."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "one": "Keine Hyperraumroute kann {n} Teilnetz verbinden, ohne eine andere zu kreuzen.",
+      "other": "Keine Hyperraumroute kann {n} Teilnetze verbinden, ohne eine andere zu kreuzen."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Steam-Cloud-Spielstand",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}: {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "{name} konnte nicht gelesen werden, deshalb wurde nichts gelöscht",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "{name} konnte nicht gelesen werden, deshalb wurde nichts entfernt",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "{moon}, ein Mond von {name}, konnte nicht gelesen werden, deshalb wurde nichts gelöscht",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "Die Ringwelt in {name} konnte nicht gelesen werden, deshalb wurde nichts gelöscht",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "Verwerfen",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "Nicht gespeicherte Änderungen verwerfen?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "{file} wurde verschoben oder gelöscht. Speichern schreibt die Datei neu.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "{file} wurde auf der Festplatte geändert und neu geladen.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "Füge zuerst ein System hinzu. Eine Zone Gefallener Reiche gehört zu einem deiner Systeme.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "Die automatischen Zonen Gefallener Reiche stehen schon wie gewünscht.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "{name} hinzugefügt",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "{name} hinzugefügt: {holders}",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "one": "{name} löschen? {n} System gehört dann nicht mehr dazu.",
+      "other": "{name} löschen? {n} Systeme gehören dann nicht mehr dazu."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "Alle unterstützten",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "Ein anderes Dokument wird noch geöffnet.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "In der Mod Paint a Galaxy gespeichert. Starte in Stellaris ein neues Spiel und wähle die Größe {size}.",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "ein Planet",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "{systems} löschen?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "one": "{systems} samt {n} Route löschen?",
+      "other": "{systems} samt {n} Routen löschen?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "{name} löschen?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "one": "{name} samt {n} Route löschen?",
+      "other": "{name} samt {n} Routen löschen?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "Hinzugefügte Systeme löschen",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "Systeme löschen",
+    "from": "f0a0c38b"
+  }
+}

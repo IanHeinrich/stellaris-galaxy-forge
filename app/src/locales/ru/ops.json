@@ -1,0 +1,1145 @@
+{
+  "ops.added": {
+    "text": "Добавлено: {what}",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "Добавлено: объект окружения {kind} ({system})",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "Добавлено: аномалия {anomaly} ({planet})",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "Добавлено: {megastructure} ({planet})",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "Добавлено: пояс ({kind}), радиус {radius} ({system})",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "Добавлено: гиперкоридор-мост {a} ↔ {b} (длина {length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "Добавлено: поврежденный мир-кольцо ({system})",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "Добавлено: залежь {deposit} #{id} ({planet})",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "Добавлено: место раскопок {site} #{id} ({planet})",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "Добавлено: цель события {name} ({target})",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "Добавлено: зона угасшей империи ({system})",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "Добавлено: скриптовый флаг {flag} ({holder})",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "Добавлено: ключ заголовка {key} = {value}",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "Добавлено: гиперкоридор {a} ↔ {b} (длина {length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "добавлено: {lanes}",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "Добавлено: клан мародеров {clan}",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "Добавлено: аванпосты клана мародеров {clan}",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "Добавлено: мегасооружение #{id} ({kind}; {system})",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "Добавлено: модификатор {modifier} ({body})",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "Добавлено: {moon} ({planet}; {system}; {class}, размер {size}), орбита {radius}, угол {angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "Добавлено: туманность «{name}» ({x}; {y}), радиус {radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "Добавлено: туманность ({x}; {y}), радиус {radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "Добавлено: линия орбиты {orbit} ({system})",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "Добавлено: линия орбиты {orbit} ({body})",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "Добавлено: {planet} ({system}; {class}, размер {size}), орбита {radius}, угол {angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "Добавлено: особенность планеты {feature} ({modifier}; {body})",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "Добавлено: {planet} ({body}; {system})",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "Добавлено: {precursor} ({empire})",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "Добавлено: {precursor} ({empire}; {planet})",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "Добавлено: кольцо ({bodies})",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "Добавлено: мир-кольцо ({system})",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "Добавлено: каркас мира-кольца ({system})",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "Добавлено: мир-кольцо ({system}), {sections}",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "Добавлено: мегасооружение {kind} ({system})",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "Добавлено: разрушенный мир-кольцо ({system})",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "Добавлено: гиперкоридор {a} ↔ {b}",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "Добавлено: {system} ({x}; {y}), {bodies}, {lanes}",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "Добавлено: {system} ({x}; {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "one": "Добавлено: {n} система",
+      "few": "Добавлено: {n} системы",
+      "many": "Добавлено: {n} систем",
+      "other": "Добавлено: {n} системы"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "Добавлено: {what} ({holders})",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "Добавлено: {what}, {extras}",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "Добавлено: пара червоточин ({a} ↔ {b})",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "Разрешено: {lanes}",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "one": "{edit}, {n} место раскопок",
+      "few": "{edit}, {n} места раскопок",
+      "many": "{edit}, {n} мест раскопок",
+      "other": "{edit}, {n} места раскопок"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}, обходной путь {bypass}",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "one": "{subject} и {n} спутник",
+      "few": "{subject} и {n} спутника",
+      "many": "{subject} и {n} спутников",
+      "other": "{subject} и {n} спутника"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject} и станция",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}, {lanes}",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}, линия орбиты",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}; убрано: инициализатор",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}; отменено: {what}",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "Расставлено: {systems}, {shape}",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}; назначено: точка появления Paint a Galaxy ({seat})",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}, {belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "обходной путь {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "Изменено: зона угасшей империи ({system})",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "Изменено: мегасооружение #{id}, тип ({system}; {old} → {new})",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "Изменено: {bodies} (→ {to})",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}; {clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "one": "вошло в туманность: {n} ({nebula})",
+      "few": "вошло в туманность: {n} ({nebula})",
+      "many": "вошло в туманность: {n} ({nebula})",
+      "other": "вошло в туманность: {n} ({nebula})"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "не охватывает ни одной системы",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "сброшено: переменные, которые подставляло прежнее название",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "one": "{systems}: игра никогда не делает бушующими родные системы государств",
+      "few": "{systems}: игра никогда не делает бушующими родные системы государств",
+      "many": "{systems}: игра никогда не делает бушующими родные системы государств",
+      "other": "{systems}: игра никогда не делает бушующими родные системы государств"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "one": "вошло: {n} система",
+      "few": "вошло: {n} системы",
+      "many": "вошло: {n} систем",
+      "other": "вошло: {n} системы"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "вошло в туманность: {nebula}",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "one": "вышло: {n} система",
+      "few": "вышло: {n} системы",
+      "many": "вышло: {n} систем",
+      "other": "вышло: {n} системы"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "вышло из туманности: {nebula}",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "one": "освобождено: {n} система",
+      "few": "освобождено: {n} системы",
+      "many": "освобождено: {n} систем",
+      "other": "освобождено: {n} системы"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "убрано: {what}",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "перенумеровано: {what}",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "изменено: {system}, внутренний радиус ({old} → {new})",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "вошло в туманность: {system} ({nebula})",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "вышло из туманности: {system} ({nebula})",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "обновлено: {what}",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "one": "обновлено: {n} длина гиперкоридора",
+      "few": "обновлено: {n} длины гиперкоридора",
+      "many": "обновлено: {n} длин гиперкоридора",
+      "other": "обновлено: {n} длины гиперкоридора"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "маршрутная линия между ними заканчивается",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "Сброшено: {system}, высота",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "Сброшено: {system}, инициализатор",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "Сброшено: {system}, точка появления Paint a Galaxy",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "Сброшено: {system}, вес появления",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "Соединено: {lanes}",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "Разорвано: {lanes}",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "Разорвано и запрещено: гиперкоридор {a} ↔ {b}",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "Разорвано: {cut}; запрещено: {prevented}",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "разорвано: {lanes}",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "one": "разорвано: {lanes} ({n} к другой системе)",
+      "few": "разорвано: {lanes} ({n} к другим системам)",
+      "many": "разорвано: {lanes} ({n} к другим системам)",
+      "other": "разорвано: {lanes} ({n} к другим системам)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "Удалить: {what}",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "{what}?",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "Удалено: {what}",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "Удалено: мегасооружение #{id} ({kind}; {system})",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "Удалено: мир-кольцо ({system})",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "Удалено: мир-кольцо, орбита {orbit} ({system})",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit} ({place})",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "one": "государство {ids}",
+      "few": "государства {ids}",
+      "many": "государства {ids}",
+      "other": "государства {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "Стерто: {systems}",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "Оставлено: мод свяжет зону угасшей империи ({system}) с ближайшими системами",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "one": "{edit} на {n} день",
+      "few": "{edit} на {n} дня",
+      "many": "{edit} на {n} дней",
+      "other": "{edit} на {n} дня"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}; кем обнаружено: {empires}",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "Собрано: {systems}",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "Добавлено: модель {model} ({body})",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "Добавлено: кольцо ({body})",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "Изолировано: {what}",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "Изолировано: {system}; убрано: {lanes} ({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "Изолировано: {systems}; убрано: {lanes} ({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "Изолировано: {system}; убрано: {lanes} ({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "Объединено: {islands}",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "Объединено: острова ({lanes})",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "Объединено: {a} ↔ {b}, пара червоточин {pair}",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "Сохранено: линия орбиты ({bodies})",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{lanes} ({from} → {to})",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}; пропущено: {effects} (строительство)",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}; оставлено: {fleets} на орбите звезды",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "Изменено: {system}, название выберет игра",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "Связано: {systems} ↔ зона угасшей империи ({system})",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}; связано: {system}",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}; изменено: класс (→ {class})",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}; изменено: класс (→ {class}), размер (→ {size})",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "Назначено: {body}, спутник ({parent})",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "one": "Изменено: {nebula} → спокойная, {n} система",
+      "few": "Изменено: {nebula} → спокойная, {n} системы",
+      "many": "Изменено: {nebula} → спокойная, {n} систем",
+      "other": "Изменено: {nebula} → спокойная, {n} системы"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "one": "Изменено: {nebula} → бушующая, {n} система",
+      "few": "Изменено: {nebula} → бушующая, {n} системы",
+      "many": "Изменено: {nebula} → бушующая, {n} систем",
+      "other": "Изменено: {nebula} → бушующая, {n} системы"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "Назначено: {body}, планета",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "Назначено: {body}, планета ({parent})",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "Назначено: {body}, планета в центре системы",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}; изменено: размер (→ {size})",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "Назначено: {system}, точка появления Paint a Galaxy ({seat})",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "Назначено: {system}, родная система государства",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "Перемещено: {what}",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "Перемещено: объект окружения {kind} ({system}; {from} → {to})",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "Перемещено: пояс ({system}; радиус {radius} → {to})",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "Перемещено: {body} ({from} → орбита {radius}, угол {angle}°)",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "Перемещено: мегасооружение #{id} ({kind}; {system}; {from} → {to})",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "Перемещено: мегасооружение #{id} ({kind}; {system}), обратно → {planet}",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "Перемещено: мегасооружение #{id} ({kind}; {system}; {from} → {to}), привязка {planet}",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "Перемещено: {planet} ({from} → {to}), теперь планета, орбита {orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "Перемещено: {nebula} → ({x}; {y}), в радиусе: {systems} (было {before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "Перемещено: {planet} ({from} → {to}), орбита {orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "one": "Перемещено: {n} планета ({system})",
+      "few": "Перемещено: {n} планеты ({system})",
+      "many": "Перемещено: {n} планет ({system})",
+      "other": "Перемещено: {n} планеты ({system})"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "Перемещено: мегасооружение {kind} ({system}; {from} → {to})",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "Перемещено: {system} ({from_x}; {from_y}) → ({x}; {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "Перемещено: червоточина ({system}; радиус {from_radius}, угол {from_angle}° → радиус {radius}, угол {angle}°)",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "Нормализовано: {what}",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "Нормализовано: длина гиперкоридора {a} ↔ {b} ({old} → {new}; {entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "ничего",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "орбита {radius}, угол {angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "орбитальный объект {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "Нарисовано: {systems}",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "one": "Вставлено: {n} планета ({system})",
+      "few": "Вставлено: {n} планеты ({system})",
+      "many": "Вставлено: {n} планет ({system})",
+      "other": "Вставлено: {n} планеты ({system})"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "Размещено: {shape}, {systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "радиус {radius}, угол {angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "Подготовлено к новой игре: {systems}",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "Запрещено: гиперкоридор {a} ↔ {b}",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "Запрещено: {lanes}",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "Возвращено: название ({body})",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "Пересчитано: автоматические зоны угасших империй",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "Убрано: {what}",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "Убрано: объект окружения {kind} ({system})",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "Убрано: аномалия {anomaly} ({planet})",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "Убрано: пояс, радиус {radius} ({system})",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "Убрано: {body} ({system})",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "Убрано: колония #{colony} ({planet})",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "Убрано: залежь {deposit} #{id} ({planet})",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "Убрано: место раскопок {site} #{id} ({planet})",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "Убрано: {what} ({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "Убрано: цель события {name}",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "Убрано: зона угасшей империи ({system})",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "Убрано: скриптовый флаг {flag} ({holder})",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "Убрано: ключ заголовка {key}",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "Убрано: гиперкоридор {a} ↔ {b} ({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "Убрано: мегасооружение #{id} ({kind}; {system})",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "Убрано: модификатор {modifier} ({body})",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "Убрано: {moon} ({planet}; {system})",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "Убрано: туманность «{name}» ({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "Убрано: линия орбиты {orbit} ({system})",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "Убрано: линия орбиты {orbit} ({body})",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "Убрано: линия орбиты ({bodies})",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "Убрано: особенность планеты {feature} ({modifier}; {body})",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "Убрано: {precursor} ({empire})",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "Убрано: {precursor} ({empire}; {planet})",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "Убрано: кольцо ({bodies})",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "Убрано: мир-кольцо ({system})",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "Убрано: мегасооружение {kind} ({system})",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "Убрано: гиперкоридор {a} ↔ {b} ({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "Убрано: {what} ({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "Убрано: {what} ({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "Убрано: {what} ({holders})",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "Убрано: {what}, {lanes}",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "Убрано: пара червоточин ({a} ↔ {b})",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "Убрано: пара червоточин ({a} ↔ {b})",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}; убрано: {what}",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "one": "{edit}; убрано: {n} спутник",
+      "few": "{edit}; убрано: {n} спутника",
+      "many": "{edit}; убрано: {n} спутников",
+      "other": "{edit}; убрано: {n} спутника"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "Переименовано: {old} → {new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "Переименовано: туманность {index}, «{old}» → «{new}»",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old} → {new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "Перенумеровано: червоточина ({a} ↔ {b})",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "Восстановлено: {what}",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "Восстановлено: колония #{colony} ({planet})",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "Восстановлено: мегасооружение #{id} ({kind})",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "Восстановлено: мир-кольцо ({system})",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "Восстановлено: мир-кольцо, орбита {orbit} ({system})",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "Сгенерировано заново: {system}, {bodies}",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "Сгенерировано заново: {system} → {became}, {bodies}",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "Повернуто: {systems} ({angle}°)",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "Повернуто: {systems}, {nebulae} ({angle}°)",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "включено",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "1-й игрок",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}, место игрока",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "зарезервированное место {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "Солнечная система",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "Изменено: {what}",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "Изменено: пояс, вид ({system}; радиус {radius}; {old} → {new})",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "Изменено: {body}, класс ({old} → {new})",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "Изменено: {body}, размер ({old} → {new})",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "Изменено: {empire}, флаг государства",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "Изменено: {systems}, связи с угасшей империей",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "Изменено: {empire}, цвета флага на карте",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "Изменено: ключ заголовка {key} → {value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "one": "Изменено: {key}, {n} значение",
+      "few": "Изменено: {key}, {n} значения",
+      "many": "Изменено: {key}, {n} значений",
+      "other": "Изменено: {key}, {n} значения"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "Изменено: {system}, высота (→ {new})",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "Изменено: {system}, высота ({old} → {new})",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "one": "Изменено: {n} система, высота",
+      "few": "Изменено: {n} системы, высота",
+      "many": "Изменено: {n} систем, высота",
+      "other": "Изменено: {n} системы, высота"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "Изменено: {system}, инициализатор (→ {initializer})",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "one": "Изменено: {n} система, инициализатор",
+      "few": "Изменено: {n} системы, инициализатор",
+      "many": "Изменено: {n} систем, инициализатор",
+      "other": "Изменено: {n} системы, инициализатор"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "Изменено: {system}, внутренний радиус ({old} → {new})",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "Изменено: длина гиперкоридора {a} ↔ {b} ({old} → {new}; {entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "Изменено: исход L-врат (→ {outcome})",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "Изменено: {empire}, цвета на карте (граница {border}, заливка {fill})",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "Изменено: {systems}, облака туманностей и модификаторы",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "Изменено: {nebula}, радиус ({before} → {radius})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "one": "Изменено: {n} система, стартовое место",
+      "few": "Изменено: {n} системы, стартовое место",
+      "many": "Изменено: {n} систем, стартовое место",
+      "other": "Изменено: {n} системы, стартовое место"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "Изменено: {bodies}, размер (→ {size})",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "one": "Изменено: {n} система, скрипт появления",
+      "few": "Изменено: {n} системы, скрипт появления",
+      "many": "Изменено: {n} систем, скрипт появления",
+      "other": "Изменено: {n} системы, скрипт появления"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "Изменено: {system}, вес появления (→ {weight})",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "one": "Изменено: {n} система, вес появления",
+      "few": "Изменено: {n} системы, вес появления",
+      "many": "Изменено: {n} систем, вес появления",
+      "other": "Изменено: {n} системы, вес появления"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "Изменено: {system}, класс звезды ({old} → {new})",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "Изменено: {systems}, класс звезды (→ {class})",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "Изменено: {systems}, пара червоточин",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "Распределено: {systems}",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}, позиция: {at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}, линия орбиты",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "Переставлено: {system} ↔ {with}",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems} ({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "колония ({planet})",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "Убрано: модель {model} ({body})",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "Убрано: кольцо ({body})",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "Отменено действие «{edit}»",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "Отмена действия «{edit}»",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "Убрано: отметка родной системы государства ({system})",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "Снято: запрет гиперкоридора {a} ↔ {b} ({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "Обновлено: числа государств",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}, где флотилия ведет раскопки",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}, {what}",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}, колония",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}, колония",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}, спутник {what}",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}, спутники {what}",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}, {lanes}",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}, линия орбиты",
+    "from": "7d78468a"
+  }
+}

@@ -1,0 +1,416 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "关闭（{key}）",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "全部",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "没有与搜索匹配的内容。",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "还有{count}个——请缩小搜索范围。",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name}没有任何恒星系",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "位于{system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "前往氏族母星系",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "无首都：取最靠近其中心的恒星系",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "前往首都所在恒星系",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "显示{name}",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "隐藏{name}",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "游戏第一天，一个事件会把这些恒星系交给该帝国。",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "第一天",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "假定",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "第一天，一个事件会把这些恒星系交给这个帝国。",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "开始新游戏时，它们的初始化器会把这些恒星系交给这个帝国。",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "打开{name}的页面",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "other": "选择并缩放至{name}的{n}个恒星系"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "领土是脚本分配出去的恒星系。开始新游戏时，初始化器把恒星系交给各帝国，第一天事件会再交出更多。失落帝国拥有其母星系，以及其母星系的初始化器分给哨站的恒星系。Galaxy Forge无法检查某项宣称的条件时，该宣称会标为“假定”。通过作用域（prev、from、this、root）设定的所有者不会显示。",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "已载入的游戏数据中，没有任何初始化器脚本给这个场景的恒星系指定所有者。",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "载入游戏数据后，才能从安装目录及其模组定义的初始化器脚本中读取领土。",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "other": "第一天已宣称{n}个"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "other": "假定{n}个"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "这个存档中没有帝国。",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\n撤销至 #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\n重做至 #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "更改",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "尚无更改。",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "来自我的编辑",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "存档中原有",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "全部",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "你的编辑没有引发任何问题。",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "文件打开时没有任何问题。",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "这个文件没有任何问题。",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "错误",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "警告",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "信息",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "按种类筛选",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "所有种类",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "更新数量",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "布置区域…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "订阅 ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "添加哨站",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "使用最近的恒星系",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "取消关联",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "连接孤岛",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "重新编号",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ 保存已暂停，有{issues}待检查",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "仍然保存",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "关闭",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "没有列出该种类的内容。",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "定位这些恒星系",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "折叠{label}",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "展开{label}",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "前往{label} — {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "选择{label}",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "在地图上隐藏{label}",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "在地图上显示{label}",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "正在查找兴趣点……",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "这个存档中没有兴趣点。",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "兴趣点读取自初始化器脚本和已载入的游戏数据，而不是场景自身的文本。",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "还没有固定的搜索。固定一个搜索，例如“打捞者”“阿尔法庇护所”或“盖亚”，它找到的恒星系就会在你打开的每个存档中以各自的颜色圈出。搜索框中的“固定”按钮（或{key}）会固定其中的内容。",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "前往{name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "选择{name}",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "搜索“{query}”找到的恒星系",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "固定一个搜索…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "固定一个搜索",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "other": "已固定{n}个搜索"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "全部清除",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "恒星类型",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "行星",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "舰队",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "星云",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "全部",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key}{action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "运行",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "前往",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "取消固定",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "固定",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "选择",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "关闭",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "已固定 · 在地图上圈出",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "固定这个搜索：其恒星系会在每个存档中保持圈出",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "取消固定这个搜索",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "固定",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "已固定",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "无人宣称",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "最近",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "搜索恒星系、帝国、行星、舰队…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "搜索恒星系和星云…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "搜索…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "搜索",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab键按种类筛选",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "搜索（{key}）",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "清除搜索",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "搜索失败 · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "other": "地图上圈出{n}个"
+    },
+    "from": "c9f8118a"
+  }
+}

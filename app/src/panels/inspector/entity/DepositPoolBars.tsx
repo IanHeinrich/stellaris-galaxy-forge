@@ -21,6 +21,7 @@ import { BarTrack, PoolList, PoolRow } from "./OddsBar";
 import { HoverCard } from "../HoverCard";
 import { useHoverCard } from "../useHoverCard";
 import { ResourceIcon } from "./ResourceIcon";
+import { listed } from "../../../lib/text";
 
 /** Whether a row shows its resource's icon; one with none shows its name instead. */
 function hasIcon(row: BarRow): boolean {
@@ -59,7 +60,7 @@ function DepositBarCardLines({ row }: { row: BarRow }) {
               </>
             )}
             {segment.deposits.length > 0 && (
-              <span className="muted pl-pool-deposits">{segment.deposits.join(", ")}</span>
+              <span className="muted pl-pool-deposits">{listed(segment.deposits, "comma")}</span>
             )}
           </span>
         ))}
@@ -175,7 +176,7 @@ function KindsLine({ label, names }: { label: string; names: readonly string[] }
         "entity.pool_bars.kinds_line",
         {
           kinds: (
-            <Hinted label={label} hint={names.join(", ")}>
+            <Hinted label={label} hint={listed(names, "comma")}>
               {t("counts.kind", { n: names.length })}
             </Hinted>
           ),

@@ -1,0 +1,458 @@
+{
+  "counts.added_system": {
+    "text": {
+      "other": "追加した星系{n}個"
+    },
+    "from": "5779031d"
+  },
+  "counts.anomaly": {
+    "text": {
+      "other": "アノマリー{n}件"
+    },
+    "from": "4e9fd358"
+  },
+  "counts.army": {
+    "text": {
+      "other": "地上軍{n}隊"
+    },
+    "from": "e4943119"
+  },
+  "counts.asteroid": {
+    "text": {
+      "other": "小惑星{n}個"
+    },
+    "from": "39e40306"
+  },
+  "counts.belt": {
+    "text": {
+      "other": "小惑星帯{n}個"
+    },
+    "from": "c216a5b0"
+  },
+  "counts.blocker": {
+    "text": {
+      "other": "障害物{n}個"
+    },
+    "from": "d3d93fec"
+  },
+  "counts.body": {
+    "text": {
+      "other": "天体{n}個"
+    },
+    "from": "a4c595a3"
+  },
+  "counts.building": {
+    "text": {
+      "other": "建造物{n}個"
+    },
+    "from": "c407ca30"
+  },
+  "counts.clan_home": {
+    "text": {
+      "other": "氏族の本拠地{n}か所"
+    },
+    "from": "a9ea46b1"
+  },
+  "counts.class": {
+    "text": {
+      "other": "{n}種類"
+    },
+    "from": "370f0c6b"
+  },
+  "counts.clue": {
+    "text": {
+      "other": "手掛かり{n}個"
+    },
+    "from": "d7151af1"
+  },
+  "counts.colony": {
+    "text": {
+      "other": "植民地{n}個"
+    },
+    "from": "ebcf84db"
+  },
+  "counts.component": {
+    "text": {
+      "other": "連結グループ{n}個"
+    },
+    "from": "cb400d99"
+  },
+  "counts.copy": {
+    "text": {
+      "other": "コピー{n}個"
+    },
+    "from": "3ecff613"
+  },
+  "counts.counter": {
+    "text": {
+      "other": "カウンター{n}個"
+    },
+    "from": "4383d0dd"
+  },
+  "counts.damaged_section": {
+    "text": {
+      "other": "損傷した区画{n}個"
+    },
+    "from": "20f06bb9"
+  },
+  "counts.day": {
+    "text": {
+      "other": "{n}日"
+    },
+    "from": "7b2a4bdc"
+  },
+  "counts.deposit": {
+    "text": {
+      "other": "開発特性{n}個"
+    },
+    "from": "c8de7b81"
+  },
+  "counts.dig_site": {
+    "text": {
+      "other": "考古学調査地点{n}か所"
+    },
+    "from": "74c11681"
+  },
+  "counts.district": {
+    "text": {
+      "other": "区域{n}個"
+    },
+    "from": "543149d3"
+  },
+  "counts.effect": {
+    "text": {
+      "other": "効果{n}個"
+    },
+    "from": "85d6b879"
+  },
+  "counts.empire": {
+    "text": {
+      "other": "帝国{n}ヵ国"
+    },
+    "from": "422a9375"
+  },
+  "counts.entry": {
+    "text": {
+      "other": "項目{n}件"
+    },
+    "from": "bd65fd27"
+  },
+  "counts.error": {
+    "text": {
+      "other": "エラー{n}件"
+    },
+    "from": "a8092db1"
+  },
+  "counts.fallen_empire": {
+    "text": {
+      "other": "没落した帝国{n}ヵ国"
+    },
+    "from": "efe842d7"
+  },
+  "counts.fallen_empire_zone": {
+    "text": {
+      "other": "没落した帝国のゾーン{n}個"
+    },
+    "from": "ea248c1f"
+  },
+  "counts.finished_section": {
+    "text": {
+      "other": "完成した区画{n}個"
+    },
+    "from": "4017dd58"
+  },
+  "counts.flag": {
+    "text": {
+      "other": "フラグ{n}個"
+    },
+    "from": "8b46e2a1"
+  },
+  "counts.fleet": {
+    "text": {
+      "other": "艦隊{n}隊"
+    },
+    "from": "e0121e41"
+  },
+  "counts.folder": {
+    "text": {
+      "other": "フォルダー{n}個"
+    },
+    "from": "8f145672"
+  },
+  "counts.frame_section": {
+    "text": {
+      "other": "フレーム区画{n}個"
+    },
+    "from": "5f2573e9"
+  },
+  "counts.galaxy": {
+    "text": {
+      "other": "銀河{n}個"
+    },
+    "from": "37f2796c"
+  },
+  "counts.gateway": {
+    "text": {
+      "other": "ゲートウェイ{n}基"
+    },
+    "from": "1adc2860"
+  },
+  "counts.header_key": {
+    "text": {
+      "other": "ヘッダーキー{n}個"
+    },
+    "from": "795a9421"
+  },
+  "counts.internal_class": {
+    "text": {
+      "other": "内部用の{n}種類"
+    },
+    "from": "6a78119e"
+  },
+  "counts.island": {
+    "text": {
+      "other": "島{n}個"
+    },
+    "from": "a21a9ec4"
+  },
+  "counts.issue": {
+    "text": {
+      "other": "問題{n}件"
+    },
+    "from": "a6e5c501"
+  },
+  "counts.jump": {
+    "text": {
+      "other": "{n}ジャンプ"
+    },
+    "from": "7039828e"
+  },
+  "counts.kind": {
+    "text": {
+      "other": "{n}種類"
+    },
+    "from": "2221d537"
+  },
+  "counts.l_gate": {
+    "text": {
+      "other": "Lゲート{n}基"
+    },
+    "from": "cdc50d8f"
+  },
+  "counts.lane": {
+    "text": {
+      "other": "レーン{n}本"
+    },
+    "from": "40dd24bf"
+  },
+  "counts.lane_length": {
+    "text": {
+      "other": "レーンの長さ{n}件"
+    },
+    "from": "e749b564"
+  },
+  "counts.line": {
+    "text": {
+      "other": "{n}行"
+    },
+    "from": "49639856"
+  },
+  "counts.marauder_clan": {
+    "text": {
+      "other": "マローダー氏族{n}個"
+    },
+    "from": "562a1433"
+  },
+  "counts.megastructure": {
+    "text": {
+      "other": "巨大構造物{n}基"
+    },
+    "from": "9a815fcf"
+  },
+  "counts.mod": {
+    "text": {
+      "other": "MOD{n}個"
+    },
+    "from": "0365daf9"
+  },
+  "counts.modifier": {
+    "text": {
+      "other": "補正{n}個"
+    },
+    "from": "96abf31c"
+  },
+  "counts.moon": {
+    "text": {
+      "other": "衛星{n}個"
+    },
+    "from": "5551c375"
+  },
+  "counts.nebula": {
+    "text": {
+      "other": "星雲{n}個"
+    },
+    "from": "1cf15e30"
+  },
+  "counts.orbital_ring": {
+    "text": {
+      "other": "軌道環状施設{n}基"
+    },
+    "from": "01553729"
+  },
+  "counts.owner": {
+    "text": {
+      "other": "所有者{n}ヵ国"
+    },
+    "from": "03d94e2b"
+  },
+  "counts.planet": {
+    "text": {
+      "other": "惑星{n}個"
+    },
+    "from": "ad79f94f"
+  },
+  "counts.planet_feature": {
+    "text": {
+      "other": "惑星の特徴{n}個"
+    },
+    "from": "e89944d1"
+  },
+  "counts.pop": {
+    "text": {
+      "other": "{n}POP"
+    },
+    "from": "52aa3d60"
+  },
+  "counts.pop_group": {
+    "text": {
+      "other": "POPグループ{n}個"
+    },
+    "from": "1a16676d"
+  },
+  "counts.pre_ftl_country": {
+    "text": {
+      "other": "前FTL国家{n}ヵ国"
+    },
+    "from": "5511b2bf"
+  },
+  "counts.resource": {
+    "text": {
+      "other": "資源{n}種類"
+    },
+    "from": "307db5c0"
+  },
+  "counts.ring_world": {
+    "text": {
+      "other": "リングワールド{n}基"
+    },
+    "from": "8f81b08a"
+  },
+  "counts.ruined_section": {
+    "text": {
+      "other": "荒廃した区画{n}個"
+    },
+    "from": "658d357e"
+  },
+  "counts.save": {
+    "text": {
+      "other": "セーブデータ{n}個"
+    },
+    "from": "701435b5"
+  },
+  "counts.seat": {
+    "text": {
+      "other": "開始枠{n}個"
+    },
+    "from": "35315923"
+  },
+  "counts.section": {
+    "text": {
+      "other": "区画{n}個"
+    },
+    "from": "a4d68bb4"
+  },
+  "counts.shroud_tunnel": {
+    "text": {
+      "other": "シュラウド・トンネル{n}本"
+    },
+    "from": "47acc806"
+  },
+  "counts.stage": {
+    "text": {
+      "other": "{n}段階"
+    },
+    "from": "dd180f28"
+  },
+  "counts.star": {
+    "text": {
+      "other": "恒星{n}個"
+    },
+    "from": "c2f0030e"
+  },
+  "counts.star_class": {
+    "text": {
+      "other": "恒星{n}種類"
+    },
+    "from": "a04593b9"
+  },
+  "counts.starbase": {
+    "text": {
+      "other": "星系基地{n}基"
+    },
+    "from": "57dc7a48"
+  },
+  "counts.statement": {
+    "text": {
+      "other": "ステートメント{n}個"
+    },
+    "from": "00c116dd"
+  },
+  "counts.station": {
+    "text": {
+      "other": "ステーション{n}基"
+    },
+    "from": "86eea581"
+  },
+  "counts.system": {
+    "text": {
+      "other": "星系{n}個"
+    },
+    "from": "2e3686dc"
+  },
+  "counts.time": {
+    "text": {
+      "other": "{n}回"
+    },
+    "from": "e07d47fd"
+  },
+  "counts.type": {
+    "text": {
+      "other": "{n}種類"
+    },
+    "from": "eb2d2ead"
+  },
+  "counts.warning": {
+    "text": {
+      "other": "警告{n}件"
+    },
+    "from": "00fcaa68"
+  },
+  "counts.wormhole_pair": {
+    "text": {
+      "other": "ワームホール{n}組"
+    },
+    "from": "bb8ed565"
+  },
+  "counts.zone": {
+    "text": {
+      "other": "ゾーン{n}個"
+    },
+    "from": "068142f4"
+  },
+  "counts.waystation": {
+    "text": {
+      "other": "中継所{n}か所"
+    },
+    "from": "30c9eda6"
+  }
+}

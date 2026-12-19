@@ -1,0 +1,230 @@
+{
+  "validation.bodies_overlap": {
+    "text": "Los planetas #{lo} y #{hi} del sistema #{system} están en el mismo lugar, en la órbita {radius}, a {angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "El editor aún no puede repararlo.",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "Elimínalo y añádelo de nuevo.",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "El desvío #{id} usa un id que el juego ya usa, así que el juego falla al cargar. {fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "El agujero de gusano entre {a} y {b} usa un id que el juego ya usa, así que el juego falla al cargar.",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "El desvío en {system} usa un id que el juego ya usa, así que el juego falla al cargar. {fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "El portal en {system} usa un id que el juego ya usa, así que el juego falla al cargar. {fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "El hiperrelé en {system} usa un id que el juego ya usa, así que el juego falla al cargar. {fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "El agujero de gusano en {system} usa un id que el juego ya usa, así que el juego falla al cargar. {fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "el escenario tiene un coordinate_transform; las posiciones se muestran sin transformar",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "one": "la galaxia tiene {n} componente, {baseline} al cargar; nuevas separaciones: {systems}",
+      "many": "la galaxia tiene {n} de componentes, {baseline} al cargar; nuevas separaciones: {systems}",
+      "other": "la galaxia tiene {n} componentes, {baseline} al cargar; nuevas separaciones: {systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "one": "{system} tiene {n} bloque de efectos. El juego ejecuta solo el último, así que pasa a él lo que necesites.",
+      "many": "{system} tiene {n} de bloques de efectos. El juego ejecuta solo el último, así que pasa a él lo que necesites.",
+      "other": "{system} tiene {n} bloques de efectos. El juego ejecuta solo el último, así que pasa a él lo que necesites."
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "one": "{what} no se incluyó en el escenario",
+      "many": "{what} no se incluyeron en el escenario",
+      "other": "{what} no se incluyeron en el escenario"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system} se vincula con la conexión de imperio caído {id}, que ninguna zona usa.",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system} está a {distance} de la zona de imperio caído a la que se vincula. El mod traza la hipervía de todos modos.",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor} usa conexiones personalizadas, pero no ancla ninguna zona de imperio caído.",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor} comparte la conexión de imperio caído {id} con {others}. Los sistemas vinculados a ella se conectan con ambos imperios caídos.",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor} usa conexiones personalizadas para su zona de imperio caído, pero ningún sistema se vincula a ella. El mod no trazará hipervías hacia el imperio caído.",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "La zona de imperio caído de {anchor} está bloqueada por {blocker}: el mod necesita el anillo vacío.",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "La zona de imperio caído de {anchor} está bloqueada por {blocker}: el mod necesita el anillo vacío. Vuelve a colocar las zonas para resolverlo.",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "No hay zonas de imperio caído. Coloca algunas para que el juego tenga anillos entre los que elegir.",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "La zona de imperio caído de {anchor} está fuera del mapa.",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "Las zonas de imperio caído de {anchor} y {other} se solapan: el mod no puede llenar ambas.",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "Las zonas de imperio caído de {anchor} y {other} se solapan: el mod no puede llenar ambas. Vuelve a colocar las zonas para resolverlo.",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "El encabezado permite {empires}, pero el archivo tiene {seats}. Actualiza las cantidades de imperios.",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "El encabezado permite {empires}, pero el mapa tiene {zones}. Actualiza las cantidades de imperios.",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "El encabezado permite {marauders}, pero el mapa tiene {homes}. Actualiza las cantidades de imperios.",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "el sistema {system} es una plaza de imperio con {initializer}, no con un inicializador genérico de sistema natal",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "el sistema {system} es una plaza de imperio con {initializer}, y la exportación le dio un inicio genérico",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "el sistema {system} es una plaza de imperio con {initializer}, y la exportación le dio un sistema normal",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "el sistema {system} no tiene hipervías",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "el sistema {system} no tiene hipervías y solo se llega a él por su Portal-L, una vez abiertos los Portales-L",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system} está donde el juego coloca el Clúster-L.",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "el sistema {system} enumera una hipervía a {to}, pero {to} no enumera {system}",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "el sistema {system} enumera una hipervía a {to} más de una vez",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "el sistema {system} tiene una hipervía a {to}, que no existe",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "el sistema {system} tiene una hipervía a sí mismo",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base} es un puesto de avanzada del clan {clan} sin hogar de clan a su lado. Allí no aparece nada.",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "El clan merodeador {clan} tiene dos hogares: {homes}. Solo aparece uno.",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "one": "El clan merodeador {clan} tiene {n} hogar: {homes}. Solo aparece uno.",
+      "many": "El clan merodeador {clan} tiene {n} de hogares: {homes}. Solo aparece uno.",
+      "other": "El clan merodeador {clan} tiene {n} hogares: {homes}. Solo aparece uno."
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "El hogar {home} del clan merodeador {clan} está a {clearance} o menos de la plaza {seat}. Las incursiones atacan primero a ese imperio.",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home} es el hogar del clan merodeador {clan} sin puestos de avanzada a su lado. Un clan es su hogar y dos puestos de avanzada unidos a él por hipervías.",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home} es el hogar del clan merodeador {clan} con un solo puesto de avanzada a su lado. Un clan es su hogar y dos puestos de avanzada unidos a él por hipervías.",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "el sistema {system} ({name}) figura en la nébula {nebula}, pero está a {distance} de su centro, más allá de su radio {radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "el sistema {system} ({name}) está a {distance} del centro de la nébula {nebula} (radio {radius}), pero ninguna nébula lo incluye",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "el sistema {system} está a {distance} del centro, más allá de los {limit} permitidos para un sistema (el radio de la galaxia es {radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "one": "La plaza del jugador está en {n} sistema: el jugador empieza en uno solo.",
+      "many": "La plaza del jugador está en {n} de sistemas: el jugador empieza en uno solo.",
+      "other": "La plaza del jugador está en {n} sistemas: el jugador empieza en uno solo."
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "la posición del sistema {system} era un rango y se fijará al moverlo",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "one": "A {n} salto de hipervía o menos de una plaza, el juego genera al azar {systems}. Nada mantiene a los leviatanes, los hogares de merodeadores ni los Portales-L lejos de una capital.",
+      "many": "A {n} de saltos de hipervía o menos de una plaza, el juego genera al azar {systems}. Nada mantiene a los leviatanes, los hogares de merodeadores ni los Portales-L lejos de una capital.",
+      "other": "A {n} saltos de hipervía o menos de una plaza, el juego genera al azar {systems}. Nada mantiene a los leviatanes, los hogares de merodeadores ni los Portales-L lejos de una capital."
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "one": "La plaza reservada {letter} está en {n} sistema: solo un imperio tiene el rasgo.",
+      "many": "La plaza reservada {letter} está en {n} de sistemas: solo un imperio tiene el rasgo.",
+      "other": "La plaza reservada {letter} está en {n} sistemas: solo un imperio tiene el rasgo."
+    },
+    "from": "f548391a"
+  }
+}

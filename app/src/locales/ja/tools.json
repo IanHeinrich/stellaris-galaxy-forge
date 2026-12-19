@@ -1,0 +1,462 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "指定",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "ブラシの下のすべての星系を同じ高さにします。",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "クリックまたはドラッグで、ブラシの下のすべての星系をこの高さに設定します。",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "上げる",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "ブラシの下の星系を持ち上げます。中心ほど大きく上がります。",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "クリックまたはドラッグで星系を持ち上げます。中心ほど大きく上がります。Altで下げます。",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "波紋",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "クリックした場所を中心に、輪状に星系を上げ下げします。",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "クリックで波紋を落とします。ボタンを押したまま、落としたい場所で離しても構いません。輪は先に地図上でプレビューされます。Altで山と谷が入れ替わります。",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "なめらかに",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "隣り合う星系の凹凸をならします。",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "ドラッグで、隣り合う星系の凹凸をならします。",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "ドラッグで間隔をそろえます。押したまま止めると、広げ続けます。Altで星系を中心に寄せます。",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "クリックまたはドラッグで、星系にフラグを追加します。Altで削除します。",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "波紋",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "高い輪を密に作ります。",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "波",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "遠くまで広がる低い波を作ります。",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "ドーム",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "幅広く丸い丘を1つ盛り上げます。",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "くぼみ",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "幅広く丸いくぼみを1つ作ります。",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "サイズ",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "ブラシの幅を設定します。",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "密度",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "ペイントする星系同士の近さを設定します。",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "レーン",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "新しい星系同士、または周囲の星系ともレーンでつなぎます。",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "レーンの密度",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "追加するレーンの量を、ループのない少数から、すべての隣接星系へつなぐ状態まで設定します。",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "ゲームと同じ方式でレーンを生成",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "均等なメッシュではなく、ゲームと同じく、小さなクラスターを単一のレーンでつなぐ形にします。",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "対象",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "星系をレーンごと消去するか、レーンだけを消去します。",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "特殊な星系も消去",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "イニシャライザー、スポーン地点、その他の特殊な役割を持つ星系も、ブラシで消去できるようにします。",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "高さ",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "ブラシが星系に与える高さを設定します。0は銀河面です。",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "強さ",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "1回の処理で星系を持ち上げる量を設定します。",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "強さ",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "1回の処理で高さをならす量を設定します。",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "高さ",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "山の高さを設定します。",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "波の間隔",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "山から次の山までの距離を設定します。",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "減衰",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "ブラシの縁に向かって波紋が弱まる速さを設定します。",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "強さ",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "1回の処理で星系を動かす量を設定します。",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "特殊な星系と母星系も移動",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "注目地点と帝国の母星系も、ブラシで動かせるようにします。",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "フラグ",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "ブラシが追加する星系フラグを、先駆種族の領域などから選びます。",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "other": "このサイズのブラシでは、円1つにつき星系{n}個までしかペイントできないため、間隔は{least}以上になります。もっと密にするには、ブラシを小さくしてください。"
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "選択",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "星系をペイント",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "星系を消去",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "図形を描く",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "レーンを接続",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "レーンを切断",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "高さブラシ",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "星系を広げる",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "フラグブラシ",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "Paint a Galaxy MOD用",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "カスタム銀河では、ゲームのジェネレーターの致命的なバグが発生しますが、このMODはそれを修正します。プレイする地図では、チェックを入れたままにしてください。自作MOD用の地図の場合だけ外します。",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "MODがないと、この地図はゲーム内で正常に動作しません：母星が正しくない、マローダーがいない、没落した帝国がいない。続けるのは、それらをすべて処理する自作MODなど、理解したうえで使う場合だけにしてください。",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "Paint a Galaxy MODがないと、カスタム銀河ではゲームを壊すバグが起きます。自作MOD用の地図でない限り、この地図はMODに保存してください。",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "Paint a Galaxy MOD用に作成",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "通常",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "通常のシナリオ (Paint a Galaxy用ではありません)",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "Paint a Galaxy MODがプレイセットで有効になっていないため、有効にするまでこの地図はゲーム内で正常に動作しません。",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "このシナリオはPaint a Galaxy MOD用に作られています。Paint a Galaxy MODがプレイセットで有効になっていないため、有効にするまでこの地図はゲーム内で正常に動作しません。",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "このシナリオをPaint a Galaxy MOD用として開こうとしています。Paint a Galaxy MODがプレイセットで有効になっていないため、有効にするまでこの地図はゲーム内で正常に動作しません。",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "このシナリオはPaint a Galaxy MOD用に作られていません。チェックを入れると、MOD用として編集します。",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "今後は警告しない",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "Paint a Galaxy用でないシナリオは、そのまま開きます。警告は「ヘルプ」メニューで再び有効にできます。",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "通常のシナリオで警告する",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "このシナリオはPaint a Galaxy MOD用に設定されています",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "Paint a Galaxy MODがインストールされていません。Steamワークショップでサブスクライブし、プレイセットで有効にしてください。",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "{link}をサブスクライブし、プレイセットで有効にしてください。",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "SteamワークショップのPaint a Galaxy MOD ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "Paint a Galaxy MODはインストールされていますが、有効になっていません。ランチャーのプレイセットで有効にしてください。",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "Paint a Galaxy MODが有効 ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ Paint a Galaxy MODが未インストール",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ Paint a Galaxy MODが無効",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "どの帝国もここから開始できます。",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "1人目のプレイヤー用に確保されています。シングルプレイでは自分、マルチプレイではホストです。AI帝国やほかのプレイヤーが、ここから始まることはほとんどありません。開始位置を決めるには、予約枠を使ってください。",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "1人目のプレイヤーが、ほぼ確実にここから始まるよう重み付けしています。",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "ここから開始するのは、国際地球連合か、「Reserved Spawn Sol」特性を持つ帝国だけです。ソルのイニシャライザーを設定してください。国際地球連合をだれもプレイしない場合、Paint a Galaxyはこのソルに国際地球連合を置き、人類起源独立国のような人類の「消えた移民団」の母体にします。",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "国際地球連合が、確実にここから始まるよう重み付けしています。ほかの帝国はここから開始できません。",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "種族が「Reserved Spawn: {trait}」特性を持つ帝国だけが、ここから開始します。",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "「Reserved Spawn: {trait}」特性を持つ帝国が、確実にここから始まるよう重み付けしています。ほかの帝国はここから開始できません。",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label} (重み付け)",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "有効",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "予約 {name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "オフ",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "新規同士",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "新規と周囲",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "レーンのみ",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "{systems}を追加 · {lanes}を追加",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "{systems}を削除",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "other": "{systems}を削除 · 特殊な星系{n}個は保持"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "{lanes}を削除",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "レーン0本を追加 · レーンの密度を上げてください",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "{lanes}を追加",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "{systems}から⚑を削除",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "{systems}に⚑を追加",
+    "from": "0a5b3432"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "一方の端だけに書かれたハイパーレーン",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellarisは、ハイパーレーンが結ぶ両方の星系に書き込みます。このレーンは片方の端しか書かれていません。",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "レーンを切断して引き直すと、両端が書き込まれます。",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "存在しない星系へのハイパーレーン",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "このレーンは、ファイルにない星系につながっているため、地図には表示できません。",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "エディターでは、このレーン1本だけを切断できません。星系を右クリックして「孤立させる」を選ぶと、その星系のハイパーレーンがすべて消去されます。そのあと、正しいものを引き直してください。",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "自分自身へのハイパーレーン",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "星系が自分自身につながっています。地図には何も表示されません。",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "星系を開き、「ハイパーレーン」の一覧から自分自身へのレーンを切断してください。",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "同じハイパーレーンが2回書かれている",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "ファイルにこのハイパーレーンが2回載っています。Stellarisは自身のセーブデータでもこのような重複を書き込み、害はありません。",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "対処は不要です。レーンを削除すると、両方のコピーが削除されます。",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "ハイパーレーンのない星系",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "この星系を銀河のほかの部分につなぐものがありません。艦隊が到達できるのは、ワームホール、ゲートウェイ、ジャンプドライブ経由のみです。",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "隣の星系へハイパーレーンを引いてください。意図したものなら、そのままで構いません。",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "銀河の端から大きく外れた星系",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "この星系は銀河の半径の1.5倍より外にあり、エディターが新しい星系を追加する範囲よりも遠くにあります。",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "意図したものならそのままにするか、銀河の端に向けてドラッグして戻してください。",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "銀河がつながっていない部分に分かれている",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "編集により、ファイルを開いた時点より多くの部分に銀河が分かれました。1つの部分にいる艦隊は、ほかの部分に到達できません。",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "「島をつなぐ」を選ぶと、ほかのレーンと交差しない最短のハイパーレーンで各部分がつながります。レーンの削除を元に戻す方法もあります。",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "星雲の星系リストが地図と一致していない",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "セーブデータには、各星雲の星系が、星系の実際の位置とは別に記録されています。ここでは両者が食い違っています。",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "両者が一致するまで、星系を動かすか星雲の半径を変更してください。リスト自体はここでは編集できません。",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "ゲームが読み込む前に位置がずれる",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "このシナリオは、ゲームが星系を配置する前にすべての位置をずらします。地図にはファイルに書かれたままの位置が表示されるため、ゲーム内の銀河は別の場所になります。",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "対処は不要です。この地図でゲームを始めると、星系がどこに配置されるかを確認できます。",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "範囲として書かれた位置",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "ここの位置は範囲として書かれており、ジェネレーターは銀河を作るたびにその中の1点を選びます。地図には中間点が表示されます。",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "対処は不要です。星系を動かすと、1点に固定されます。",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "効果ブロックが複数ある星系",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "この星系のスクリプトには効果ブロックが複数あります。ゲームは最後の1つだけを実行し、ほかは実行しないため、それらの内容は何も起こりません。",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "テキストエディターでファイルを開き、前のブロックから必要なものを最後のブロックへ移してください。",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "引き継がれなかったワームホールとゲートウェイ",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "書き出し時に、セーブデータのワームホール、ゲートウェイ、Lゲートの一部をシナリオに書き込めませんでした。Paint a Galaxy用の地図では、片方の端が欠けていない限り、ワームホールのペアが保たれます。",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "除外されたものは元の形に戻せません。Paint a Galaxy用の地図なら、新しいワームホールのペアをリンクできます。それ以外では、銀河の設定によって、ゲームが配置する数と場所が決まります。",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "特定の1帝国向けの開始位置にある開始枠",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "この開始枠は、特定の1つの帝国のために書かれた開始星系にあります。ジェネレーターはその開始位置をほかの帝国に提供しないため、この開始枠に合うのは、そこから開始した帝国だけです。",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "星系を選び、インスペクターの「イニシャライザー」欄で「選択…」を押して、汎用の開始位置を選んでください。Paint a Galaxyの書き出しでは自動で行われます。",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "没落した帝国の領域内にある星系",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "Paint a Galaxyがこの没落した帝国を作る円の内側に、星系があります。MODのために、その円の中を空けておく必要があります。",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "星系を円の外へ移動するか、もう一度ゾーンを配置してください。",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "没落した帝国のゾーンが2つ重なっている",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "2つのゾーンの円が同じ空間を覆っており、MODはそこに没落した帝国を2つ作れません。",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "ゾーンの1つを移動するか、もう一度ゾーンを配置してください。",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "地図の端の外にある没落した帝国のゾーン",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "ゾーンの中心が、Paint a Galaxyが描画するキャンバスの外にあります。MODは没落した帝国を作る場所がありません。",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "ゾーンの星系をもっと内側へ移動するか、もう一度ゾーンを配置してください。",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "地図に没落した帝国のゾーンがない",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxyは、地図に円が置かれた場所にしか没落した帝国を作りません。この地図には円がないため、いくつ指定しても、この地図で始めたゲームには没落した帝国が出現しません。",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "「ゾーンを配置…」を押すと、ゾーンが置かれます。",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "入口のない没落した帝国",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "このゾーンは手動で選んだ接続を使いますが、リンクしている星系がありません。没落した帝国にはハイパーレーンがなく、銀河から切り離された状態で始まります。",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "「最寄りの星系を使用」を押すと、周囲の星系がリンクされます。",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "存在しない没落した帝国へのリンク",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "この星系は没落した帝国のゾーンへ接続するよう設定されていますが、その接続を使うゾーンがありません。",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "「リンクを解除」を押すと、接続が削除されます。",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "没落した帝国2つが同じ接続を共有している",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "2つのゾーンが同じ接続を使うため、それにリンクしたすべての星系が両方の没落した帝国に接続されます。",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "ゾーンの1つを開き、専用の接続を設定してください。",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "没落した帝国への長いリンク",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "この没落した帝国のゾーンへのリンクは、Paint a Galaxy自体の規則が許すより遠くから伸びています。MODはそれでもハイパーレーンを敷きます。",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "対処は不要です。レーンを短くしたい場合は、近い星系をリンクしてください。",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "銀河の設定が地図と一致していない",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "このファイルの設定と地図で、帝国、没落した帝国、マローダーの数が食い違っています。ニューゲーム画面には、地図が収容できない数が表示されます。",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "「数を更新」を押してください。",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "同じ帝国のために予約された開始枠が2つ",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "予約は、その特性を持つ1つの帝国のために開始枠を確保します。ここでは複数の開始枠が同じ帝国のために予約されていますが、その帝国が開始できるのは1か所だけです。",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "開始枠の「スポーン地点」欄を開き、別の予約を設定してください。",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "プレイヤーを優先する開始枠が複数ある",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "プレイヤーはそのうちの1つから開始します。どれになるかは、ゲームが帝国を配置する順序で決まります。",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "自分用でない開始枠で「対象の帝国を優先」のチェックを外してください。",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "Lクラスターの領域内にある星系",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "ゲームは銀河を生成するとき、Lクラスターのために一定の空間を確保しますが、この星系はその中にあります。地図ではその空間が円で表示されます。",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "Lクラスターだけの領域にしたい場合は、星系を円の外へ移動してください。",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "MOD内の別のファイルがこの名前を使っている",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "MOD内の2つのファイルが同じ名前で登録されています。ゲームは名前ごとに銀河サイズを1つ表示するため、どちらか1つはニューゲーム画面に出ません。",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "銀河インスペクターの一番上で名前を変更するか、もう一方のファイルの名前を変更してください。",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "予約された開始枠には別のMODが必要",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "1つの帝国のために予約された開始枠は、Reserved Spawns サブMODでのみ機能します。このサブMODは使用中のプレイセットにないため、これらの開始枠はランダムに埋まります。",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "「サブスクライブ ↗」を押してから、プレイセットでMODを有効にしてください。",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "最大の銀河よりはるかに多い星系",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "このシナリオには、ゲームとMODが提供する最大の銀河サイズより、はるかに多くの星系があります。これほど大きな銀河では、特に終盤にゲームが重くなる場合があります。",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "ゲームが快適に動くなら対処は不要です。そうでなければ、星系をいくつか削除してください。",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "ゲームの上限より多く使われているイニシャライザー",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "ゲームは、このイニシャライザーを使える星系の数を制限しています。上限を超えた星系では、生成されるものが得られないか、ゲームが1回しか配置しない場合があります。",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "余分な星系には別のイニシャライザーを設定してください。",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "本拠地が2つあるマローダー氏族",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "マローダー氏族の本拠地は1つですが、ここでは複数の星系が同じ氏族の本拠地だとしています。氏族が出現するのは、そのうち1つだけです。",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "ほかの星系には、別の氏族の本拠地か通常の開始位置を設定してください。",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "隣に氏族の本拠地がない前哨地",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "前哨地は、氏族の本拠地へのハイパーレーンがあって初めて機能します。この前哨地にはそれがないため、ここには何も出現しません。",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "前哨地から氏族の本拠地へハイパーレーンを引いてください。",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "前哨地が足りないマローダー氏族",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "マローダー氏族は、本拠地1つと、それぞれハイパーレーンでつながる前哨地2つで構成されます。この本拠地は前哨地が足りません。Paint a Galaxyは、前哨地のない本拠地には両方を追加しますが、1つだけある本拠地に2つ目を追加することはありません。",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "「前哨地を追加」をクリックしてください。",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "帝国の開始枠の隣にあるマローダー氏族",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "この氏族の本拠地は、帝国の開始枠の近くにあります。そこから開始する帝国が最初に襲撃を受けます。",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "対処は不要です。襲撃を分散させたい場合は、本拠地を開始枠から離してください。",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "開始枠の近くに、内容をゲームに任せた星系がある",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "これらの星系にはイニシャライザーがないため、ニューゲームの開始時にゲームがランダムに内容を決めます。リヴァイアサン、マローダーの本拠地、Lゲート、ボイドワームが首都から離れる保証はありません。",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "イニシャライザーを設定するか、「ニューゲームの準備」で「リヴァイアサン、マローダー、Lゲートを開始位置から離す」にチェックを入れて適用してください。これらは通常の星系になります。",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "同じ場所にある2つの天体",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "2つの惑星または衛星が同じ軌道と角度にあるため、ゲームでは一方がもう一方の上に表示されます。",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "星系ビューを開いて一方を軌道に沿ってドラッグするか、惑星のページで新しい角度を入力してください。",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "ゲームが読み込めないワームホールまたはゲートウェイ",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "0.27.4より前のバージョンのエディターが、このワームホールのペアまたはゲートウェイに、ゲームがすでに使っているIDを割り当てました。セーブデータの読み込み中にゲームがクラッシュします。",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "ワームホールのペアは、「番号を振り直す」をクリックしてください。同じ場所に新しいIDで書き直されます。ゲートウェイとハイパーリレイは、削除してから追加し直してください。それ以外の種類は、エディターではまだ修復できません。",
+    "from": "b25f3d70"
+  }
+}

@@ -1,0 +1,1944 @@
+{
+  "details.bounds.range": {
+    "text": "{min}~{max}",
+    "from": "02e737fe"
+  },
+  "details.turn.any_angle": {
+    "text": "모든 각도",
+    "from": "a7c0a0a9"
+  },
+  "details.planet_line.size": {
+    "text": "크기 {size}",
+    "from": "84cb2825"
+  },
+  "details.planet_line.pre_ftl": {
+    "text": "초광속 이전",
+    "from": "999f7c53"
+  },
+  "details.planet_line.capital": {
+    "text": "수도",
+    "from": "bd08022e"
+  },
+  "details.planet_line.colonised_by": {
+    "text": "개척: {owner}",
+    "from": "d0995455"
+  },
+  "details.random_class.unset": {
+    "text": "무작위 행성, 모든 유형",
+    "from": "eb680845"
+  },
+  "details.random_class.none": {
+    "text": "행성 없음",
+    "from": "14c821fd"
+  },
+  "details.random_class.random": {
+    "text": "무작위 행성, 모든 유형",
+    "from": "eb680845"
+  },
+  "details.random_class.random_colonizable": {
+    "text": "무작위 거주 가능 행성",
+    "from": "0d5ce59c"
+  },
+  "details.random_class.random_non_colonizable": {
+    "text": "무작위 거주 부적합 행성",
+    "from": "43b14030"
+  },
+  "details.random_class.random_asteroid": {
+    "text": "무작위 소행성",
+    "from": "60e89ff0"
+  },
+  "details.random_class.random_non_machine": {
+    "text": "무작위 행성, 기계 행성 제외",
+    "from": "cbca42dc"
+  },
+  "details.random_class.random_non_ideal": {
+    "text": "무작위 행성, 이상적인 유형 제외",
+    "from": "3c2fea39"
+  },
+  "details.random_class.random_ruler": {
+    "text": "통치자용 무작위 거주 가능 행성",
+    "from": "11ec23f4"
+  },
+  "details.random_class.random_pre_ftl": {
+    "text": "무작위 초광속 이전 행성",
+    "from": "e832e207"
+  },
+  "details.random_class.random_moon": {
+    "text": "무작위 위성",
+    "from": "d1e80ae9"
+  },
+  "details.random_class.list": {
+    "text": "{list} 중 무작위",
+    "from": "9ac6773a"
+  },
+  "details.megastructure.state.complete": {
+    "text": "완공",
+    "from": "eebbf645"
+  },
+  "details.megastructure.state.under_construction": {
+    "text": "건설 중",
+    "from": "a7ca631b"
+  },
+  "details.megastructure.state.stage": {
+    "text": "{stage}단계",
+    "from": "2881de65"
+  },
+  "details.megastructure.state.ruined": {
+    "text": "폐허",
+    "from": "5674dfc7"
+  },
+  "details.megastructure.state.derelict": {
+    "text": "버려짐",
+    "from": "e27597ad"
+  },
+  "details.megastructure.state.restored": {
+    "text": "복구됨",
+    "from": "eb00bf0a"
+  },
+  "details.megastructure.state.intermediate": {
+    "text": "중간 단계",
+    "from": "94e6f02a"
+  },
+  "details.megastructure.with_state": {
+    "text": "{name}({state})",
+    "from": "89380ca2"
+  },
+  "details.megastructure.placed_at_random": {
+    "text": "{name} · 무작위 배치",
+    "from": "590df433"
+  },
+  "details.icon.archaeological_sites": {
+    "text": {
+      "other": "고고학 현장 {n}개"
+    },
+    "from": "7e3ca372"
+  },
+  "details.bypass.wormhole": {
+    "text": "웜홀",
+    "from": "4ee0dd67"
+  },
+  "details.bypass.gateway": {
+    "text": "게이트웨이",
+    "from": "41ed5292"
+  },
+  "details.bypass.l_gate": {
+    "text": "L-게이트",
+    "from": "174a4864"
+  },
+  "details.bypass.wormhole_to": {
+    "text": "{kind} → {partner}",
+    "from": "ce02f8b6"
+  },
+  "details.bypass.plate": {
+    "text": "{system} {kind}",
+    "from": "35a759b8"
+  },
+  "details.bypass.natural_wormhole": {
+    "text": "자연 웜홀",
+    "from": "36472a53"
+  },
+  "details.bypass.page": {
+    "text": "{name} 페이지 열기",
+    "from": "f64d5315"
+  },
+  "details.bypass.page_wormhole": {
+    "text": "웜홀 페이지 열기",
+    "from": "a198697f"
+  },
+  "details.bypass.page_gateway": {
+    "text": "게이트웨이 페이지 열기",
+    "from": "d002fba3"
+  },
+  "details.bypass.page_l_gate": {
+    "text": "L-게이트 페이지 열기",
+    "from": "1ad940d7"
+  },
+  "details.bypass.gateway_ruined": {
+    "text": "게이트웨이(폐허)",
+    "from": "700b0fad"
+  },
+  "details.bypass.gateway_inactive": {
+    "text": "게이트웨이(비활성)",
+    "from": "0c3e5775"
+  },
+  "details.picker.chip_all": {
+    "text": "전체",
+    "from": "a52ace42"
+  },
+  "details.picker.chip_usual": {
+    "text": "흔함",
+    "from": "af4e17b1"
+  },
+  "details.picker.usual_title": {
+    "text": "이 행성에 흔한 항목",
+    "from": "8140a97a"
+  },
+  "details.picker.everything_else": {
+    "text": "그 밖의 항목",
+    "from": "cd6c5f59"
+  },
+  "details.picker.more_effects": {
+    "text": "+{n}개 더",
+    "from": "405502ba"
+  },
+  "details.anomaly.chip_low": {
+    "text": "레벨 1~2",
+    "from": "9abc231e"
+  },
+  "details.anomaly.chip_middle": {
+    "text": "레벨 3~4",
+    "from": "328808cb"
+  },
+  "details.anomaly.chip_high": {
+    "text": "레벨 5 이상",
+    "from": "ef234b0b"
+  },
+  "details.anomaly.level": {
+    "text": "레벨 {level}",
+    "from": "a811eec0"
+  },
+  "details.modifier.chip_feature": {
+    "text": "특징",
+    "from": "5697d03d"
+  },
+  "details.modifier.chip_terraforming": {
+    "text": "테라포밍",
+    "from": "d858098c"
+  },
+  "details.modifier.chip_positive": {
+    "text": "긍정",
+    "from": "14e9f4e3"
+  },
+  "details.modifier.chip_negative": {
+    "text": "부정",
+    "from": "9f7bdabb"
+  },
+  "details.modifier.chip_other": {
+    "text": "기타",
+    "from": "f97e9da0"
+  },
+  "details.modifier.added": {
+    "text": "{name} 추가",
+    "from": "ec0b1e3c"
+  },
+  "details.modifier.added_for": {
+    "text": "{name} 추가, {days}간",
+    "from": "546313e8"
+  },
+  "details.dig_site.chip_all": {
+    "text": "전체",
+    "from": "a52ace42"
+  },
+  "details.dig_site.chip_surveys": {
+    "text": "탐사로 발견",
+    "from": "de124059"
+  },
+  "details.dig_site.chip_events": {
+    "text": "이벤트 전용",
+    "from": "902b274e"
+  },
+  "details.dig_site.found_by_surveys": {
+    "text": "탐사로 발견",
+    "from": "7812437d"
+  },
+  "details.dig_site.event_only": {
+    "text": "이벤트 전용",
+    "from": "81b98dab"
+  },
+  "details.dig_site.effect": {
+    "text": "{stages} · {found}",
+    "from": "3d08e023"
+  },
+  "details.dig_site.finished": {
+    "text": "완료",
+    "from": "7804f7a7"
+  },
+  "details.dig_site.stage": {
+    "text": "{stage}단계",
+    "from": "a3882d7e"
+  },
+  "details.dig_site.stage_of": {
+    "text": "{stages}단계 중 {stage}단계",
+    "from": "dd60404c"
+  },
+  "details.dig_site.excavating": {
+    "text": "발굴 중",
+    "from": "f59c7d03"
+  },
+  "details.deposit.chip_energy": {
+    "text": "에너지",
+    "from": "f2fcd3f7"
+  },
+  "details.deposit.chip_minerals": {
+    "text": "광물",
+    "from": "14c29f95"
+  },
+  "details.deposit.chip_food": {
+    "text": "식량",
+    "from": "e4eb1806"
+  },
+  "details.deposit.chip_research": {
+    "text": "연구",
+    "from": "979d6300"
+  },
+  "details.deposit.chip_strategic": {
+    "text": "전략 자원",
+    "from": "9d23452a"
+  },
+  "details.deposit.chip_features": {
+    "text": "특징",
+    "from": "5697d03d"
+  },
+  "details.deposit.chip_special": {
+    "text": "특수",
+    "from": "997c544f"
+  },
+  "details.deposit.and": {
+    "text": "{first} 및 {second}",
+    "from": "a8c60ace"
+  },
+  "details.deposit.per_month": {
+    "text": "월 {names}",
+    "from": "caa560c5"
+  },
+  "details.deposit.title_described": {
+    "text": "{gives}. {description}",
+    "from": "a27e6cdd"
+  },
+  "details.deposit.cleared_by": {
+    "text": "제거 조건",
+    "from": "c77d31b4"
+  },
+  "details.deposit.any_technology": {
+    "text": "모든 기술",
+    "from": "c0140b2b"
+  },
+  "details.deposit.no_tech": {
+    "text": "기술 불필요",
+    "from": "6c632b54"
+  },
+  "details.deposit.uncleared": {
+    "text": "제거할 수 없음",
+    "from": "827064e4"
+  },
+  "details.deposit.added": {
+    "text": "{name} 추가",
+    "from": "ec0b1e3c"
+  },
+  "details.deposit.added_amount": {
+    "text": "{name} {amount} 추가",
+    "from": "cb60131e"
+  },
+  "details.deposit.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "details.deposit_warning.terraforming": {
+    "text": "이 행성은 테라포밍 중입니다. 테라포밍이 끝나면 게임이 추가한 매장지를 포함해 매장지를 변경합니다.",
+    "from": "09edfac6"
+  },
+  "details.deposit_warning.district_name": {
+    "text": "{name} 지구",
+    "from": "34426efa"
+  },
+  "details.deposit_warning.named_count": {
+    "text": {
+      "other": "{name} {n}개"
+    },
+    "from": "5f12f9b5"
+  },
+  "details.deposit_warning.may_demolish": {
+    "text": "한 달 안에 게임이 철거할 수 있는 대상: {what}",
+    "from": "3faa8ecb"
+  },
+  "details.deposit_warning.demolishes": {
+    "text": "한 달 안에 게임이 철거하는 대상: {what}",
+    "from": "ae83ef4c"
+  },
+  "details.deposit_warning.cost_item": {
+    "text": "{amount} {name}",
+    "from": "d13dd6f6"
+  },
+  "details.deposit_warning.resources": {
+    "text": "자원",
+    "from": "41d311a6"
+  },
+  "details.deposit_warning.being_cleared": {
+    "text": "{name} 제거가 진행 중입니다. 지금 삭제하면 제거가 취소되며, 이미 소비한 비용({spent})은 환불되지 않습니다.",
+    "from": "e3dd5fac"
+  },
+  "details.deposit_warning.needs": {
+    "text": "{building} 건물에는 {name} 매장지가 필요합니다. 게임이 한 달 안에 이 건물을 제거합니다.",
+    "from": "ffac2190"
+  },
+  "details.class.title": {
+    "text": "이 행성의 유형을 변경합니다. 매장지, 보정치, 식민지는 유지됩니다.",
+    "from": "5ff6a9ee"
+  },
+  "details.class.titles": {
+    "text": "선택한 행성의 유형을 변경합니다. 매장지, 보정치, 식민지는 유지됩니다.",
+    "from": "09348cdd"
+  },
+  "details.class.look_note": {
+    "text": "유형을 변경하면 행성의 외형이 초기화됩니다.",
+    "from": "31ab0f1b"
+  },
+  "details.class.looks_note": {
+    "text": "유형을 변경하면 각 행성의 외형이 초기화됩니다.",
+    "from": "5e8917e9"
+  },
+  "details.class.needs_game_data": {
+    "text": "유형을 고르려면 게임 데이터를 불러오십시오.",
+    "from": "c45b5d18"
+  },
+  "details.class.fixed": {
+    "text": "이 종류의 행성은 유형이 고정됨",
+    "from": "2dfdff90"
+  },
+  "details.class.colony_fixed": {
+    "text": "이 유형의 식민지는 유형이 고정됨",
+    "from": "f300a5c6"
+  },
+  "details.class.no_shared": {
+    "text": "선택한 모든 행성에 맞는 유형 없음",
+    "from": "c001d538"
+  },
+  "details.class.group_habitable": {
+    "text": "거주 가능",
+    "from": "384fdc25"
+  },
+  "details.class.group_other": {
+    "text": "기타",
+    "from": "f97e9da0"
+  },
+  "details.class.is_colonised": {
+    "text": "{name} 행성은 개척되었습니다.",
+    "from": "b8d1b1f4"
+  },
+  "details.class.is_moon": {
+    "text": "{name} 천체는 위성입니다.",
+    "from": "412319c4"
+  },
+  "details.resource_abbrev.physics": {
+    "text": "물리",
+    "from": "f3e5c7ad"
+  },
+  "details.resource_abbrev.society": {
+    "text": "사회",
+    "from": "5fd744dc"
+  },
+  "details.resource_abbrev.engineering": {
+    "text": "공학",
+    "from": "67210a3e"
+  },
+  "details.class.fallback_world": {
+    "text": "{name} 행성",
+    "from": "230b2d53"
+  },
+  "details.class.fewer": {
+    "text": "선택할 수 있는 유형이 줄어드는 이유: {reasons}",
+    "from": "faed4ead"
+  },
+  "details.planet_edit.station_stays": {
+    "text": "매장지를 하나 제거합니다. 그 매장지에서 일하던 기지는 게임에 남으며 매달 에너지를 약 1 소모합니다.",
+    "from": "65dc795d"
+  },
+  "details.planet_edit.colony_size": {
+    "text": "행성 크기를 변경합니다. 크기 상한이 낮아지면 한 달 안에 게임이 초과한 지구를 철거합니다.",
+    "from": "f704d68f"
+  },
+  "details.planet_edit.blocks_districts": {
+    "text": {
+      "other": "지구 {n}개 차단"
+    },
+    "from": "35b07ee8"
+  },
+  "details.planet_edit.star_edit_hint": {
+    "text": "이 항성의 페이지를 열어 유형과 크기를 변경합니다",
+    "from": "0945cb10"
+  },
+  "details.planet_edit.planet_edit_hint": {
+    "text": "이 행성의 페이지를 열어 이름, 보정치, 매장지, 이상 현상을 변경합니다",
+    "from": "a4bd4af0"
+  },
+  "details.model.default": {
+    "text": "기본",
+    "from": "21b111cb"
+  },
+  "details.model.title": {
+    "text": "행성의 외형을 변경합니다. 테라포밍처럼 게임에서 유형이 바뀌면 그 유형의 외형으로 돌아갑니다.",
+    "from": "ba6dbb11"
+  },
+  "details.model.needs_game_data": {
+    "text": "모델을 고르려면 게임 데이터를 불러오십시오.",
+    "from": "78d34750"
+  },
+  "details.model.usual_group": {
+    "text": "{className}에 흔한 모델",
+    "from": "7c27c924"
+  },
+  "details.model.other_group": {
+    "text": "기타 모델",
+    "from": "1b8bc2ba"
+  },
+  "details.removal.delete_planet": {
+    "text": "행성 삭제",
+    "from": "811dca3e"
+  },
+  "details.removal.delete_moon": {
+    "text": "위성 삭제",
+    "from": "392068be"
+  },
+  "details.removal.delete_star": {
+    "text": "삭제",
+    "from": "e2d0a549"
+  },
+  "details.removal.remove_colony": {
+    "text": "식민지 제거",
+    "from": "21905979"
+  },
+  "details.removal.colony_parts": {
+    "text": "{pops}, 방위군, 오비탈 링(있는 경우)",
+    "from": "fba1c51e"
+  },
+  "details.removal.colony_parts_built": {
+    "text": "{pops}, {buildings}, 방위군, 오비탈 링(있는 경우)",
+    "from": "9c9c0827"
+  },
+  "details.removal.with_moons": {
+    "text": {
+      "other": "{name} 및 위성 {n}개"
+    },
+    "from": "f4d82f10"
+  },
+  "details.removal.delete_planet_plain": {
+    "text": "{what}(을)를 삭제하시겠습니까? 행성이 저장 게임에서 제거됩니다.",
+    "from": "0f43690f"
+  },
+  "details.removal.delete_moon_plain": {
+    "text": "{what}(을)를 삭제하시겠습니까? 위성이 저장 게임에서 제거됩니다.",
+    "from": "a6f9b04e"
+  },
+  "details.removal.delete_moon_colonies": {
+    "text": {
+      "other": "{what}(을)를 삭제하시겠습니까? 위성 {n}개의 식민지도 팝, 건물, 방위군, 오비탈 링과 함께 삭제됩니다."
+    },
+    "from": "3ddd3acc"
+  },
+  "details.removal.delete_colony": {
+    "text": "{what}(을)를 삭제하시겠습니까? 식민지도 함께 삭제됩니다: {parts}.",
+    "from": "967da2ea"
+  },
+  "details.removal.delete_colony_and_moons": {
+    "text": {
+      "other": "{what}(을)를 삭제하시겠습니까? 식민지도 함께 삭제됩니다: {parts}. 위성 {n}개의 식민지도 함께 삭제됩니다."
+    },
+    "from": "e6c8c265"
+  },
+  "details.removal.remove_colony_question": {
+    "text": "{name} 식민지를 제거하시겠습니까? 함께 제거되는 대상: {parts}. 행성은 소유자 없이 남습니다.",
+    "from": "43f06a48"
+  },
+  "details.removal.delete_ring_world": {
+    "text": "링 월드 삭제",
+    "from": "c1e8bed1"
+  },
+  "details.removal.ring_removed_none": {
+    "text": "저장 게임에서 제거됩니다.",
+    "from": "a382b638"
+  },
+  "details.removal.ring_removed": {
+    "text": {
+      "other": "행성 {n}개가 저장 게임에서 제거됩니다."
+    },
+    "from": "49200b52"
+  },
+  "details.removal.ring_question": {
+    "text": "{system}의 링 월드를 삭제하시겠습니까? {removed}",
+    "from": "1502bb5e"
+  },
+  "details.removal.ring_question_settled": {
+    "text": "{system}의 링 월드를 삭제하시겠습니까? {removed} {settled}",
+    "from": "c21384f9"
+  },
+  "details.removal.ring_colony": {
+    "text": "{planet}의 식민지도 함께 삭제됩니다: {parts}.",
+    "from": "8703ac30"
+  },
+  "details.removal.ring_colonies": {
+    "text": "{names}의 식민지도 팝, 건물, 방위군과 함께 삭제됩니다.",
+    "from": "846927a5"
+  },
+  "details.removal.delete_megastructure": {
+    "text": "거대 구조물 삭제",
+    "from": "e9a32174"
+  },
+  "details.removal.megastructure_save": {
+    "text": "{name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다.",
+    "from": "f95c02a8"
+  },
+  "details.removal.megastructure_save_in": {
+    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다.",
+    "from": "4ef802a5"
+  },
+  "details.removal.megastructure_save_kept": {
+    "text": "{name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다. 게임 데이터를 불러오지 않았으므로 건설로 생긴 보정치는 남습니다.",
+    "from": "dac2efa8"
+  },
+  "details.removal.megastructure_save_in_kept": {
+    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 저장 게임에서 제거됩니다. 게임 데이터를 불러오지 않았으므로 건설로 생긴 보정치는 남습니다.",
+    "from": "09c56ecf"
+  },
+  "details.removal.megastructure_scenario": {
+    "text": "{name}(을)를 삭제하시겠습니까? 시나리오에서 제거됩니다.",
+    "from": "39c7afba"
+  },
+  "details.removal.megastructure_scenario_in": {
+    "text": "{system}의 {name}(을)를 삭제하시겠습니까? 시나리오에서 제거됩니다.",
+    "from": "64f089f2"
+  },
+  "details.removal.delete_system": {
+    "text": "성계 삭제",
+    "from": "f9852319"
+  },
+  "details.geometry_reason.star": {
+    "text": "성계 중심의 항성은 제자리에 있음",
+    "from": "1012734e"
+  },
+  "details.geometry_reason.orbits_centre": {
+    "text": "이미 성계 중심의 항성 궤도에 있음",
+    "from": "dab66cac"
+  },
+  "details.geometry_reason.star_moon": {
+    "text": "항성은 위성이 될 수 없음",
+    "from": "79e8e754"
+  },
+  "details.geometry_reason.has_moons": {
+    "text": "위성이 있는 행성은 위성이 될 수 없음",
+    "from": "86f99169"
+  },
+  "details.geometry_reason.moon_host": {
+    "text": "위성은 자체 위성을 가질 수 없음",
+    "from": "3e4a7655"
+  },
+  "details.geometry_reason.asteroid_host": {
+    "text": "소행성은 위성을 가질 수 없음",
+    "from": "426f5bc6"
+  },
+  "details.geometry_reason.about_planet": {
+    "text": "행성 궤도를 도는 천체는 위성을 가질 수 없음",
+    "from": "3b392ec4"
+  },
+  "details.geometry_reason.ringworld": {
+    "text": "링 월드 구획은 제자리에 있음",
+    "from": "6ed17f66"
+  },
+  "details.geometry_reason.no_orbit": {
+    "text": "행성이 없어 따라 움직일 궤도가 없음",
+    "from": "be1961de"
+  },
+  "details.geometry_reason.itself": {
+    "text": "천체는 자기 자신의 궤도를 돌 수 없음",
+    "from": "e350dd58"
+  },
+  "details.geometry_reason.elsewhere": {
+    "text": "그 천체는 이 성계에 없음",
+    "from": "d9aeef8d"
+  },
+  "details.geometry_reason.not_a_number": {
+    "text": "숫자가 아님",
+    "from": "0891f36c"
+  },
+  "details.geometry_reason.range": {
+    "text": "저장 게임의 궤도는 범위가 아닌 값 하나를 가짐",
+    "from": "6f054dc6"
+  },
+  "details.geometry_reason.asteroid_past": {
+    "text": "소행성대의 소행성 하나가 중심에 닿거나 중심을 지나게 됨",
+    "from": "86d58b93"
+  },
+  "details.geometry_reason.locked_wormhole": {
+    "text": "자연 웜홀만 이동할 수 있음",
+    "from": "26f40f3f"
+  },
+  "details.geometry_reason.wormhole_elsewhere": {
+    "text": "그 웜홀은 이 성계에 없음",
+    "from": "c6a06fe4"
+  },
+  "details.geometry_reason.wormhole_at_centre": {
+    "text": "웜홀은 성계 중심에 둘 수 없음",
+    "from": "7508c8ce"
+  },
+  "details.geometry_reason.megastructure_elsewhere": {
+    "text": "그 거대 구조물은 이 성계에 없음",
+    "from": "4cdd4a19"
+  },
+  "details.geometry_reason.ambient_object_elsewhere": {
+    "text": "그 배경 물체는 이 성계에 없음",
+    "from": "beb8818c"
+  },
+  "details.drag_hint.free": {
+    "text": "드래그하여 이동 · Ctrl: 궤도 또는 각도 고정 · Shift: 15° 단위 · Esc: 취소",
+    "from": "fa0de7a6"
+  },
+  "details.drag_hint.along": {
+    "text": "궤도를 따라 이동 · Shift: 15° 단위 · Esc: 취소",
+    "from": "68d1172c"
+  },
+  "details.drag_hint.across": {
+    "text": "궤도 사이로 이동 · Esc: 취소",
+    "from": "62da402c"
+  },
+  "details.drag_hint.to_planet": {
+    "text": "놓으면 행성으로 변경",
+    "from": "bc187970"
+  },
+  "details.drag_hint.belt": {
+    "text": "소행성대 반경 · Esc: 취소",
+    "from": "e3915fd8"
+  },
+  "details.drag_hint.inner_radius": {
+    "text": "안쪽 반경 · Esc: 취소",
+    "from": "0573d609"
+  },
+  "details.drag_hint.wormhole": {
+    "text": "드래그하여 이동 · Shift: 15° 단위 · Esc: 취소",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable": {
+    "text": "드래그하여 이동 · Shift+방향키: 미세 이동",
+    "from": "e66e98c0"
+  },
+  "details.drag_hint.movable_wormhole": {
+    "text": "드래그하여 이동",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.megastructure": {
+    "text": "드래그하여 이동 · Shift: 15° 단위 · Esc: 취소",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.to_body": {
+    "text": "강조된 행성이나 항성 위에 놓기 · Esc: 취소",
+    "from": "c9531816"
+  },
+  "details.drag_hint.floating": {
+    "text": "드래그하여 이동 · Ctrl: 거리 또는 각도 고정 · Shift: 15° 단위 · 강조된 행성이나 항성 위에 놓으면 그곳으로 이동 · Esc: 취소",
+    "from": "5b1ab8e5"
+  },
+  "details.drag_hint.ambient_object": {
+    "text": "드래그하여 이동 · Shift: 15° 단위 · Esc: 취소",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable_megastructure": {
+    "text": "드래그하여 이동",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.movable_to_body": {
+    "text": "다른 행성이나 항성 위로 드래그하여 이동",
+    "from": "8ff1dff7"
+  },
+  "details.drag_hint.movable_floating": {
+    "text": "드래그하여 이동하거나 다른 행성이나 항성 위로 드래그",
+    "from": "e475c1d3"
+  },
+  "details.geometry_reason.inner_too_small": {
+    "text": "안쪽 반경은 {least} 미만이 될 수 없음",
+    "from": "9e804280"
+  },
+  "details.drag_hint.to_structure": {
+    "text": "놓으면 이동: {body}",
+    "from": "12915ce8"
+  },
+  "details.drag_hint.to_moon": {
+    "text": "놓으면 {host}의 위성이 됨",
+    "from": "7b4a883c"
+  },
+  "details.drag_hint.to_star": {
+    "text": "놓으면 {star}의 궤도로 이동",
+    "from": "b660a467"
+  },
+  "details.drag_hint.locked_to_star": {
+    "text": "항성에 고정됨",
+    "from": "0039ffef"
+  },
+  "details.drag_hint.locked_to": {
+    "text": "고정: {parent}",
+    "from": "3e2d3795"
+  },
+  "details.megastructure_fixed.ring_world": {
+    "text": "링 월드 구획은 제자리에 있음",
+    "from": "b49e9ec5"
+  },
+  "details.megastructure_fixed.bypass": {
+    "text": "게임에서 이동을 테스트하지 않아 Galaxy Forge로는 아직 이동할 수 없음",
+    "from": "90c95c18"
+  },
+  "details.megastructure_fixed.starbase": {
+    "text": "항성 기지가 딸려 있어 제자리에 있음",
+    "from": "4ab0a761"
+  },
+  "details.megastructure_fixed.whole": {
+    "text": "더 큰 구조물의 일부라 제자리에 있음",
+    "from": "07105303"
+  },
+  "details.megastructure_fixed.centre": {
+    "text": "행성이나 항성에 붙어 있지 않아 성계 중심에 있음",
+    "from": "fedd2785"
+  },
+  "details.megastructure_fixed.made": {
+    "text": "건설로 행성이 생성되었으므로 그 행성과 함께 있음",
+    "from": "ed8a9a9d"
+  },
+  "details.megastructure_fixed.initializer": {
+    "text": "이니셜라이저가 배치하므로 제자리에 있음",
+    "from": "9c8b413d"
+  },
+  "details.megastructure_fixed.file": {
+    "text": "파일에 기록된 방식을 Galaxy Forge가 편집하지 않으므로 제자리에 있음",
+    "from": "d40ee24a"
+  },
+  "details.megastructure_fixed.on_star": {
+    "text": "항성 위에 있으므로 그 자리에 있음",
+    "from": "9cca3e20"
+  },
+  "details.megastructure_refusal.elsewhere": {
+    "text": "그 행성이나 항성은 이 성계에 없음",
+    "from": "d1557072"
+  },
+  "details.megastructure_refusal.star_only": {
+    "text": "{name}: 항성에만 붙일 수 있음",
+    "from": "60f8ed76"
+  },
+  "details.megastructure_refusal.planet_only": {
+    "text": "{name}: 항성에 붙일 수 없음",
+    "from": "fb616b88"
+  },
+  "details.megastructure_move.snap_to": {
+    "text": "{planet}에 붙이기",
+    "from": "aecf6738"
+  },
+  "details.count_range.planet": {
+    "text": {
+      "other": "행성 {bounds}개"
+    },
+    "from": "d1bdd8a9"
+  },
+  "details.count_range.moon": {
+    "text": {
+      "other": "위성 {bounds}개"
+    },
+    "from": "0925756f"
+  },
+  "details.count_range.asteroid": {
+    "text": {
+      "other": "소행성 {bounds}개"
+    },
+    "from": "0e98a076"
+  },
+  "details.count_range.star": {
+    "text": {
+      "other": "항성 {bounds}개"
+    },
+    "from": "9eb8c922"
+  },
+  "details.spawn.rolled_title": {
+    "text": "새 게임이 시작될 때 무작위로 정해짐",
+    "from": "4a94a066"
+  },
+  "details.spawn.planets_from_script": {
+    "text": "스크립트로 생성되는 행성",
+    "from": "dd6db295"
+  },
+  "details.spawn.class_fit_both": {
+    "text": "나올 수 있는 유형은 궤도와 성계의 항성에 따라 달라집니다.",
+    "from": "35d98a52"
+  },
+  "details.spawn.class_fit_orbit": {
+    "text": "나올 수 있는 유형은 궤도에 따라 달라집니다.",
+    "from": "7d20dcfb"
+  },
+  "details.spawn.class_fit_star": {
+    "text": "나올 수 있는 유형은 성계의 항성에 따라 달라집니다.",
+    "from": "16ebd5d2"
+  },
+  "details.spawn.list_orbit_hint": {
+    "text": "게임은 이 목록의 어떤 유형이든 뽑을 수 있으며, 궤도에 맞지 않는 유형도 나올 수 있습니다.",
+    "from": "aeae1314"
+  },
+  "details.spawn.star_list_source": {
+    "text": "출처: 게임의 항성 목록 {list}",
+    "from": "e85bf03f"
+  },
+  "details.spawn.class_list_source": {
+    "text": "출처: 게임의 유형 목록 {list}",
+    "from": "20769ba4"
+  },
+  "details.spawn.one_of_star_classes": {
+    "text": "{classes} 중 하나",
+    "from": "943842df"
+  },
+  "details.spawn.random_star": {
+    "text": "무작위 항성",
+    "from": "ebfe1426"
+  },
+  "details.spawn.unknown_star": {
+    "text": "알 수 없는 항성",
+    "from": "b7aabc5d"
+  },
+  "details.spawn.draw_random": {
+    "text": "무작위 유형",
+    "from": "6338e67a"
+  },
+  "details.spawn.draw_random_capital": {
+    "text": "무작위 유형",
+    "from": "798e46e6"
+  },
+  "details.spawn.draw_random_hint": {
+    "text": "궤도에 맞는 유형 중에서 뽑습니다.",
+    "from": "10f8e89e"
+  },
+  "details.spawn.draw_habitable": {
+    "text": "거주 가능 유형",
+    "from": "6546caf3"
+  },
+  "details.spawn.draw_habitable_capital": {
+    "text": "거주 가능 유형",
+    "from": "bf985e4a"
+  },
+  "details.spawn.draw_habitable_hint": {
+    "text": "궤도에 맞는 거주 가능 유형 중에서 뽑습니다.",
+    "from": "de341967"
+  },
+  "details.spawn.draw_uninhabitable": {
+    "text": "거주 부적합 유형",
+    "from": "58c29d6d"
+  },
+  "details.spawn.draw_uninhabitable_capital": {
+    "text": "거주 부적합 유형",
+    "from": "bbd9e569"
+  },
+  "details.spawn.draw_uninhabitable_hint": {
+    "text": "궤도에 맞는 거주 부적합 유형 중에서 뽑습니다.",
+    "from": "da824121"
+  },
+  "details.spawn.draw_asteroid": {
+    "text": "소행성 유형",
+    "from": "cf909b1c"
+  },
+  "details.spawn.draw_asteroid_capital": {
+    "text": "소행성 유형",
+    "from": "eb743fb4"
+  },
+  "details.spawn.draw_asteroid_hint": {
+    "text": "소행성 유형 중에서 뽑습니다.",
+    "from": "002c65c2"
+  },
+  "details.spawn.draw_planet_list": {
+    "text": "{classes} 중 하나",
+    "from": "a8903fb4"
+  },
+  "details.spawn.draw_planet_list_capital": {
+    "text": "{classes} 중 하나",
+    "from": "943842df"
+  },
+  "details.spawn.draw_star_list": {
+    "text": "무작위 항성 유형",
+    "from": "94c9ce44"
+  },
+  "details.spawn.draw_star_list_capital": {
+    "text": "무작위 항성 유형",
+    "from": "27d2b2d2"
+  },
+  "details.spawn.class_decided": {
+    "text": "게임 시작 시 결정",
+    "from": "95fc0d7d"
+  },
+  "details.spawn.class_decided_row": {
+    "text": "게임 시작 시 유형 결정",
+    "from": "e2f8d069"
+  },
+  "details.spawn.unknown_ideal": {
+    "text": "이니셜라이저가 근처 제국에 맞는 유형을 요구합니다. 시나리오 지도에서는 새 게임이 시작될 때 근처에 제국이 아직 없으므로 유형은 대개 무작위입니다.",
+    "from": "a73e89c8"
+  },
+  "details.spawn.unknown_script": {
+    "text": "이니셜라이저는 조건이 충족될 때만 유형을 바꾸며, Galaxy Forge는 조건이 충족될지 알 수 없습니다.",
+    "from": "b7f03272"
+  },
+  "details.spawn.unknown_undefined": {
+    "text": "{written} 행성 유형이 설치된 게임과 모드에 없습니다.",
+    "from": "886454c9"
+  },
+  "details.spawn.ring_rolled": {
+    "text": "무작위",
+    "from": "5127c19d"
+  },
+  "details.spawn.class_suited": {
+    "text": "유형에 맞춤",
+    "from": "a4ffdfa0"
+  },
+  "details.spawn.changed_by_effect": {
+    "text": "새 게임이 시작될 때 이니셜라이저가 이를 변경합니다.",
+    "from": "c66b4ef3"
+  },
+  "details.spawn.class_suited_hint.planet": {
+    "text": "행성의 유형이 정해지면 게임이 그에 맞춰 무작위로 정합니다.",
+    "from": "3bdb9d4b"
+  },
+  "details.spawn.class_suited_hint.moon": {
+    "text": "위성의 유형이 정해지면 게임이 그에 맞춰 무작위로 정합니다.",
+    "from": "e9ac170c"
+  },
+  "details.spawn.class_suited_hint.asteroid": {
+    "text": "소행성의 유형이 정해지면 게임이 그에 맞춰 무작위로 정합니다.",
+    "from": "8e4f153a"
+  },
+  "details.spawn.class_suited_hint.star": {
+    "text": "항성의 유형이 정해지면 게임이 그에 맞춰 무작위로 정합니다.",
+    "from": "293cf418"
+  },
+  "details.spawn.ring_yes": {
+    "text": "예",
+    "from": "85a39ab3"
+  },
+  "details.spawn.ring_no": {
+    "text": "아니요",
+    "from": "1ea442a1"
+  },
+  "details.spawn.ring_chance": {
+    "text": "{chance} 확률",
+    "from": "7ca6802b"
+  },
+  "details.spawn.name_random": {
+    "text": "무작위",
+    "from": "67bc4844"
+  },
+  "details.spawn.name_random_why": {
+    "text": "새 게임이 시작될 때 게임이 이름을 무작위로 정합니다.",
+    "from": "43d6a082"
+  },
+  "details.spawn.placed.planet": {
+    "text": {
+      "other": "이 행성과 같은 행성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "70ffaad7"
+  },
+  "details.spawn.placed.moon": {
+    "text": {
+      "other": "이 위성과 같은 위성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "a1a9b891"
+  },
+  "details.spawn.placed.asteroid": {
+    "text": {
+      "other": "이 소행성과 같은 소행성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "1e6cb8f0"
+  },
+  "details.spawn.placed.star": {
+    "text": {
+      "other": "이 항성과 같은 항성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "2378b558"
+  },
+  "details.spawn.placed_moon.moon": {
+    "text": {
+      "other": "각 행성마다 이 위성과 같은 위성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "5f3ae31f"
+  },
+  "details.spawn.placed_moon.asteroid": {
+    "text": {
+      "other": "각 행성마다 이 소행성과 같은 소행성 {bounds}개를 게임이 배치합니다."
+    },
+    "from": "37aebe8c"
+  },
+  "details.spawn.some_games.planet": {
+    "text": "이 행성은 게임에 따라 있을 수도 있고 없을 수도 있습니다.",
+    "from": "6785ed56"
+  },
+  "details.spawn.some_games.moon": {
+    "text": "이 위성은 게임에 따라 있을 수도 있고 없을 수도 있습니다.",
+    "from": "53b7e44a"
+  },
+  "details.spawn.some_games.asteroid": {
+    "text": "이 소행성은 게임에 따라 있을 수도 있고 없을 수도 있습니다.",
+    "from": "ffcf1ba8"
+  },
+  "details.spawn.some_games.star": {
+    "text": "이 항성은 게임에 따라 있을 수도 있고 없을 수도 있습니다.",
+    "from": "fc7e1661"
+  },
+  "details.spawn.orbit_may_leave_out.planet": {
+    "text": "이 행성은 게임에 따라 있을 수도 있고 없을 수도 있습니다. 나올 수 있는 일부 궤도에서는 뽑을 수 있는 유형이 하나도 맞지 않습니다.",
+    "from": "22a5883e"
+  },
+  "details.spawn.orbit_may_leave_out.moon": {
+    "text": "이 위성은 게임에 따라 있을 수도 있고 없을 수도 있습니다. 나올 수 있는 일부 궤도에서는 뽑을 수 있는 유형이 하나도 맞지 않습니다.",
+    "from": "5ed2f6b2"
+  },
+  "details.spawn.orbit_may_leave_out.asteroid": {
+    "text": "이 소행성은 게임에 따라 있을 수도 있고 없을 수도 있습니다. 나올 수 있는 일부 궤도에서는 뽑을 수 있는 유형이 하나도 맞지 않습니다.",
+    "from": "37bd5f1e"
+  },
+  "details.spawn.orbit_may_leave_out.star": {
+    "text": "이 항성은 게임에 따라 있을 수도 있고 없을 수도 있습니다. 나올 수 있는 일부 궤도에서는 뽑을 수 있는 유형이 하나도 맞지 않습니다.",
+    "from": "0b51bec0"
+  },
+  "details.spawn.not_in_every_game": {
+    "text": "모든 게임에 있지는 않음",
+    "from": "ce9c70de"
+  },
+  "details.spawn.copy_line.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 행성 {bounds}개 중 {n}번째"
+    },
+    "from": "b1fae395"
+  },
+  "details.spawn.copy_line.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 위성 {bounds}개 중 {n}번째"
+    },
+    "from": "ef830859"
+  },
+  "details.spawn.copy_line.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 소행성 {bounds}개 중 {n}번째"
+    },
+    "from": "1e41eae4"
+  },
+  "details.spawn.copy_line.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 항성 {bounds}개 중 {n}번째"
+    },
+    "from": "78405053"
+  },
+  "details.spawn.copy_line_not_every.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 행성 {bounds}개 중 {n}번째 · 모든 게임에 있지는 않음"
+    },
+    "from": "5cd34e89"
+  },
+  "details.spawn.copy_line_not_every.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 위성 {bounds}개 중 {n}번째 · 모든 게임에 있지는 않음"
+    },
+    "from": "c2ddd1bf"
+  },
+  "details.spawn.copy_line_not_every.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 소행성 {bounds}개 중 {n}번째 · 모든 게임에 있지는 않음"
+    },
+    "from": "a38c3e49"
+  },
+  "details.spawn.copy_line_not_every.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "이와 같은 항성 {bounds}개 중 {n}번째 · 모든 게임에 있지는 않음"
+    },
+    "from": "853770a6"
+  },
+  "details.spawn.copy_hint_ranged.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 행성이므로 게임이 {copy}개 이상 배치할 때만 존재합니다."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 위성이므로 게임이 {copy}개 이상 배치할 때만 존재합니다."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 소행성이므로 게임이 {copy}개 이상 배치할 때만 존재합니다."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 항성이므로 게임이 {copy}개 이상 배치할 때만 존재합니다."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_orbit.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 행성입니다. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 위성입니다. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 소행성입니다. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 항성입니다. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_always.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 행성이므로 모든 게임에 존재합니다."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 위성이므로 모든 게임에 존재합니다."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 소행성이므로 모든 게임에 존재합니다."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 항성이므로 모든 게임에 존재합니다."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_some.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 행성입니다. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 위성입니다. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 소행성입니다. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} {n}번째 항성입니다. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.inner_offset_hint": {
+    "text": "이니셜라이저가 이 값에 {offset}만큼 더하지만, Galaxy Forge가 그 값을 계산할 수 없어 범위에는 반영되지 않습니다.",
+    "from": "ad63b403"
+  },
+  "details.spawn.never_placed": {
+    "text": "배치되지 않음",
+    "from": "332427c6"
+  },
+  "details.spawn.never_parent.planet": {
+    "text": "이 행성이 도는 천체를 게임이 배치하지 않으므로, 이 행성도 배치되지 않습니다.",
+    "from": "f50625fc"
+  },
+  "details.spawn.never_parent.moon": {
+    "text": "이 위성이 도는 천체를 게임이 배치하지 않으므로, 이 위성도 배치되지 않습니다.",
+    "from": "7971227b"
+  },
+  "details.spawn.never_parent.asteroid": {
+    "text": "이 소행성이 도는 천체를 게임이 배치하지 않으므로, 이 소행성도 배치되지 않습니다.",
+    "from": "eec5b3a4"
+  },
+  "details.spawn.never_parent.star": {
+    "text": "이 항성이 도는 천체를 게임이 배치하지 않으므로, 이 항성도 배치되지 않습니다.",
+    "from": "8b351679"
+  },
+  "details.spawn.never_orbit.planet": {
+    "text": "게임이 이 행성을 배치하지 않습니다. 나올 수 있는 유형이 모두 이 궤도에 맞지 않습니다.",
+    "from": "80b1cf53"
+  },
+  "details.spawn.never_orbit.moon": {
+    "text": "게임이 이 위성을 배치하지 않습니다. 나올 수 있는 유형이 모두 이 궤도에 맞지 않습니다.",
+    "from": "db6afb04"
+  },
+  "details.spawn.never_orbit.asteroid": {
+    "text": "게임이 이 소행성을 배치하지 않습니다. 나올 수 있는 유형이 모두 이 궤도에 맞지 않습니다.",
+    "from": "2428ef32"
+  },
+  "details.spawn.never_orbit.star": {
+    "text": "게임이 이 항성을 배치하지 않습니다. 나올 수 있는 유형이 모두 이 궤도에 맞지 않습니다.",
+    "from": "de1f21ef"
+  },
+  "details.spawn.deposits_clear_category": {
+    "text": "이니셜라이저가 게임이 뽑은 {category} 매장지를 지웁니다.",
+    "from": "49ad865c"
+  },
+  "details.spawn.deposits_only_these": {
+    "text": "이 매장지만 해당합니다. 이니셜라이저가 게임이 뽑은 매장지를 지운 뒤 이 매장지를 추가합니다.",
+    "from": "cd1c958d"
+  },
+  "details.spawn.deposits_none": {
+    "text": "없음. 이니셜라이저가 게임이 뽑은 매장지를 지웁니다.",
+    "from": "5328da05"
+  },
+  "details.spawn.blockers_cleared": {
+    "text": "이니셜라이저가 게임이 뽑은 차단물을 지웁니다.",
+    "from": "ebf5d1b4"
+  },
+  "details.spawn.set_all": {
+    "text": "{name} 매장지가 게임이 뽑은 모든 매장지를 대체합니다.",
+    "from": "03c0be5e"
+  },
+  "details.spawn.set_kind": {
+    "text": "{name} 매장지가 게임이 뽑은 같은 종류의 매장지를 대체합니다.",
+    "from": "116dc89a"
+  },
+  "details.spawn.set_category": {
+    "text": "{name} 매장지가 게임이 뽑은 {category} 매장지를 대체합니다.",
+    "from": "965d3a05"
+  },
+  "details.spawn.can_roll": {
+    "text": "나올 수 있음 · {tail}",
+    "from": "75ded0ff"
+  },
+  "details.spawn.can_also_roll": {
+    "text": "추가로 나올 수 있음 · {tail}",
+    "from": "27130851"
+  },
+  "details.spawn.features_none_listed.planet": {
+    "text": "게임은 이 행성에 다른 행성 특징을 뽑지 않습니다.",
+    "from": "1afc6d58"
+  },
+  "details.spawn.features_none_listed.moon": {
+    "text": "게임은 이 위성에 다른 행성 특징을 뽑지 않습니다.",
+    "from": "f973cb2d"
+  },
+  "details.spawn.features_none_listed.asteroid": {
+    "text": "게임은 이 소행성에 다른 행성 특징을 뽑지 않습니다.",
+    "from": "76dc0c3c"
+  },
+  "details.spawn.features_none_listed.star": {
+    "text": "게임은 이 항성에 다른 행성 특징을 뽑지 않습니다.",
+    "from": "50f5a4fe"
+  },
+  "details.spawn.features_cleared": {
+    "text": "이니셜라이저가 게임이 뽑은 행성 특징을 지웁니다.",
+    "from": "38190e9c"
+  },
+  "details.spawn.placed_anomaly.planet": {
+    "text": "이니셜라이저가 배치합니다. 이 행성을 탐사하면 발견됩니다.",
+    "from": "73a2d86c"
+  },
+  "details.spawn.placed_anomaly.moon": {
+    "text": "이니셜라이저가 배치합니다. 이 위성을 탐사하면 발견됩니다.",
+    "from": "aaa9a102"
+  },
+  "details.spawn.placed_anomaly.asteroid": {
+    "text": "이니셜라이저가 배치합니다. 이 소행성을 탐사하면 발견됩니다.",
+    "from": "d3602352"
+  },
+  "details.spawn.placed_anomaly.star": {
+    "text": "이니셜라이저가 배치합니다. 이 항성을 탐사하면 발견됩니다.",
+    "from": "588f3b75"
+  },
+  "details.spawn.stopped_blockers_tag": {
+    "text": "차단물",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.stopped_blockers.planet": {
+    "text": "게임은 이 행성에 차단물을 뽑지 않습니다.",
+    "from": "66e95619"
+  },
+  "details.spawn.stopped_blockers.moon": {
+    "text": "게임은 이 위성에 차단물을 뽑지 않습니다.",
+    "from": "79b306b5"
+  },
+  "details.spawn.stopped_blockers.asteroid": {
+    "text": "게임은 이 소행성에 차단물을 뽑지 않습니다.",
+    "from": "bf72e40a"
+  },
+  "details.spawn.stopped_blockers.star": {
+    "text": "게임은 이 항성에 차단물을 뽑지 않습니다.",
+    "from": "73a66979"
+  },
+  "details.spawn.stopped_features_tag": {
+    "text": "행성 특징",
+    "from": "abe652e0"
+  },
+  "details.spawn.stopped_features.planet": {
+    "text": "게임은 이 행성에 행성 특징을 뽑지 않습니다.",
+    "from": "b4b8d9ca"
+  },
+  "details.spawn.stopped_features.moon": {
+    "text": "게임은 이 위성에 행성 특징을 뽑지 않습니다.",
+    "from": "8366a538"
+  },
+  "details.spawn.stopped_features.asteroid": {
+    "text": "게임은 이 소행성에 행성 특징을 뽑지 않습니다.",
+    "from": "8120d2a2"
+  },
+  "details.spawn.stopped_features.star": {
+    "text": "게임은 이 항성에 행성 특징을 뽑지 않습니다.",
+    "from": "ddd061bb"
+  },
+  "details.spawn.stopped_anomaly_tag": {
+    "text": "이상 현상",
+    "from": "79622828"
+  },
+  "details.spawn.stopped_anomaly_body.planet": {
+    "text": "이 행성에는 이상 현상이 나타날 수 없습니다.",
+    "from": "3dcd6848"
+  },
+  "details.spawn.stopped_anomaly_body.moon": {
+    "text": "이 위성에는 이상 현상이 나타날 수 없습니다.",
+    "from": "c2c130b7"
+  },
+  "details.spawn.stopped_anomaly_body.asteroid": {
+    "text": "이 소행성에는 이상 현상이 나타날 수 없습니다.",
+    "from": "9288ea7b"
+  },
+  "details.spawn.stopped_anomaly_body.star": {
+    "text": "이 항성에는 이상 현상이 나타날 수 없습니다.",
+    "from": "a560f6f7"
+  },
+  "details.spawn.stopped_anomaly_system": {
+    "text": "이 성계 어디에도 이상 현상이 나타날 수 없습니다.",
+    "from": "cf23549d"
+  },
+  "details.spawn.depends_on_class": {
+    "text": "정해지는 유형에 따라 달라집니다.",
+    "from": "a83909c0"
+  },
+  "details.spawn.can_roll_title": {
+    "text": "나올 수 있는 항목",
+    "from": "e5a65f2f"
+  },
+  "details.spawn.any_class": {
+    "text": "모두",
+    "from": "2b505597"
+  },
+  "details.spawn.if_it_rolls": {
+    "text": "{name} 유형이 나올 경우",
+    "from": "13083797"
+  },
+  "details.spawn.class_rolls_failed": {
+    "text": "{name} 유형일 때 무엇이 나오는지 Galaxy Forge가 알 수 없습니다.",
+    "from": "841c98c6"
+  },
+  "details.spawn.blockers_label": {
+    "text": "차단물",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.other_deposits_label": {
+    "text": "기타",
+    "from": "f97e9da0"
+  },
+  "details.spawn.stopped_label": {
+    "text": "뽑지 않음",
+    "from": "1a4f630a"
+  },
+  "details.spawn.script_title": {
+    "text": "게임 시작 시 스크립트",
+    "from": "159ccd57"
+  },
+  "details.spawn.script_hint": {
+    "text": "새 게임이 시작될 때 게임이 이 줄들을 한 번 실행합니다.",
+    "from": "5006e042"
+  },
+  "details.spawn.neighbour_lookup_warning": {
+    "text": "시나리오 지도에서는 초공간 항로가 생기기 전에 실행되므로, 이웃 성계를 찾는 줄은 아무것도 찾지 못합니다.",
+    "from": "515d2be5"
+  },
+  "details.spawn.other_keys_title": {
+    "text": "그 밖의 이니셜라이저 줄",
+    "from": "1eb648bf"
+  },
+  "details.spawn.other_keys_hint": {
+    "text": "Galaxy Forge는 이 줄들을 쓰여 있는 그대로 보존하며 다른 곳에는 표시하지 않습니다.",
+    "from": "2327f7d7"
+  },
+  "details.spawn.start_planet_title": {
+    "text": "이곳에서 시작하는 제국은 이 행성에서 시작할 수 있습니다.",
+    "from": "33e76451"
+  },
+  "details.spawn.home_planet_title": {
+    "text": "이 성계에 배치된 제국의 모성입니다.",
+    "from": "2c9b1861"
+  },
+  "details.spawn.random_settings_title": {
+    "text": "무작위 은하 설정",
+    "from": "4bce4bec"
+  },
+  "details.spawn.random_settings_tail": {
+    "text": "여기서는 영향 없음",
+    "from": "0f171635"
+  },
+  "details.spawn.random_settings_hint": {
+    "text": "무작위 은하는 이 값으로 이 성계를 얼마나 자주 추가할지 정합니다. 이 지도는 이미 이 성계를 배치하므로 적용되지 않습니다.",
+    "from": "c9be6ee6"
+  },
+  "details.spawn.spawn_chance_hint": {
+    "text": "무작위 은하가 이 성계를 고른 뒤 실제로 사용할 확률이며, 100 중 몇인지로 나타냅니다.",
+    "from": "b2b784f6"
+  },
+  "details.spawn.scaled_chance_hint": {
+    "text": "은하 크기에 비례해 커지는 생성 확률로, 이 값에 은하의 성계 수를 곱해 100으로 나눕니다. '생성 확률'보다 우선합니다.",
+    "from": "157cde42"
+  },
+  "details.spawn.usage_weight": {
+    "text": "가중치 {weight}, 같은 종류의 다른 성계 대비",
+    "from": "8092eb6c"
+  },
+  "details.spawn.usage_odds_conditions": {
+    "text": "조건으로 결정",
+    "from": "182b90fb"
+  },
+  "details.spawn.usage_odds_starts": {
+    "text": "시작값 {base}",
+    "from": "cb4b193c"
+  },
+  "details.spawn.usage_odds_hint_set": {
+    "text": "아래 조건이 이 값을 정합니다.",
+    "from": "3b747dd2"
+  },
+  "details.spawn.usage_odds_hint_change": {
+    "text": "아래 조건이 이 값을 바꿉니다.",
+    "from": "7ba09abc"
+  },
+  "details.spawn.usage_misc_system_init": {
+    "text": "제국에서 떨어진 특수 성계",
+    "from": "26ddecc6"
+  },
+  "details.spawn.usage_empire_init": {
+    "text": "제국의 모성계",
+    "from": "e8267bf5"
+  },
+  "details.spawn.usage_fallen_empire_init": {
+    "text": "몰락한 제국의 모성계",
+    "from": "2dd819cf"
+  },
+  "details.spawn.usage_nomad_init": {
+    "text": "유랑 제국의 모성계",
+    "from": "bf6a730d"
+  },
+  "details.spawn.usage_custom_empire": {
+    "text": "제국 생성기에서 고를 수 있는 모성계",
+    "from": "d98a0536"
+  },
+  "details.spawn.usage_origin": {
+    "text": "기원의 모성계",
+    "from": "06579c18"
+  },
+  "details.spawn.neighbours_why": {
+    "text": "시나리오 지도는 이 성계들을 추가하지 않습니다. 필요하면 직접 배치하십시오.",
+    "from": "8334e7be"
+  },
+  "details.spawn.neighbour_jumps": {
+    "text": {
+      "other": "도약 {bounds}회"
+    },
+    "from": "5177f1ee"
+  },
+  "details.spawn.neighbour_distance": {
+    "text": "거리 {bounds}",
+    "from": "e3cb906d"
+  },
+  "details.spawn.per_galaxy_text": {
+    "text": "최대 {max}개",
+    "from": "448dd413"
+  },
+  "details.spawn.per_galaxy_hint_one": {
+    "text": "이 성계가 그 하나이므로 새 게임에서 다른 성계가 추가되지 않습니다.",
+    "from": "12a7d0a4"
+  },
+  "details.spawn.per_galaxy_hint_many": {
+    "text": "이 지도의 성계도 이 수에 포함됩니다.",
+    "from": "20dde770"
+  },
+  "details.spawn.primitive_hint": {
+    "text": "무작위 은하는 '초광속 이전 문명' 설정에 따라 이 성계를 더 자주 또는 덜 자주 추가합니다. 이 지도는 이미 이 성계를 배치합니다.",
+    "from": "96f8c316"
+  },
+  "details.spawn.value_size": {
+    "text": "크기",
+    "from": "1af85190"
+  },
+  "details.spawn.value_size_min": {
+    "text": "가장 작은 크기",
+    "from": "fa2f5ed7"
+  },
+  "details.spawn.value_size_max": {
+    "text": "가장 큰 크기",
+    "from": "8cc8b5c2"
+  },
+  "details.spawn.value_orbit_distance": {
+    "text": "궤도 간격",
+    "from": "bb5badf4"
+  },
+  "details.spawn.value_orbit_angle": {
+    "text": "궤도 각도",
+    "from": "7dcf9a59"
+  },
+  "details.spawn.value_change_orbit": {
+    "text": "추가 간격",
+    "from": "5ddd47d1"
+  },
+  "details.spawn.value_moon_distance": {
+    "text": "위성 거리",
+    "from": "e8b31f2b"
+  },
+  "details.spawn.value_class": {
+    "text": "유형",
+    "from": "4f3a9bd0"
+  },
+  "details.spawn.value_planet": {
+    "text": "행성",
+    "from": "c06c7c6b"
+  },
+  "details.spawn.value_moon": {
+    "text": "위성",
+    "from": "31bce7e1"
+  },
+  "details.spawn.value_count": {
+    "text": "수",
+    "from": "37bac495"
+  },
+  "details.spawn.value_entity": {
+    "text": "모델",
+    "from": "5e2c614c"
+  },
+  "details.spawn.value_has_ring": {
+    "text": "고리",
+    "from": "b3f952e8"
+  },
+  "details.spawn.value_spawn_chance": {
+    "text": "생성 확률",
+    "from": "d7b53e8d"
+  },
+  "details.spawn.value_scaled_spawn_chance": {
+    "text": "은하 크기 비례 확률",
+    "from": "89425b63"
+  },
+  "details.spawn.value_usage_odds": {
+    "text": "등장 빈도",
+    "from": "7710cdf1"
+  },
+  "details.spawn.value_max_instances": {
+    "text": "은하당",
+    "from": "57f65604"
+  },
+  "details.spawn.value_neighbor_system": {
+    "text": "이웃 성계",
+    "from": "24be7e7c"
+  },
+  "details.spawn.value_other": {
+    "text": "기타 값",
+    "from": "2d51d447"
+  },
+  "details.spawn.every_body_from": {
+    "text": "이곳의 모든 천체는 공유 스크립트에서 가져온 것입니다.",
+    "from": "3b1d2c78"
+  },
+  "details.spawn.body_from.planet": {
+    "text": "이 행성은 공유 스크립트에서 가져온 것입니다.",
+    "from": "b360a2ef"
+  },
+  "details.spawn.body_from.moon": {
+    "text": "이 위성은 공유 스크립트에서 가져온 것입니다.",
+    "from": "2751da32"
+  },
+  "details.spawn.body_from.asteroid": {
+    "text": "이 소행성은 공유 스크립트에서 가져온 것입니다.",
+    "from": "4db6c686"
+  },
+  "details.spawn.body_from.star": {
+    "text": "이 항성은 공유 스크립트에서 가져온 것입니다.",
+    "from": "11fa59b8"
+  },
+  "details.spawn.shared_script_hint": {
+    "text": "출처: 공유 스크립트 {script}",
+    "from": "47e811ba"
+  },
+  "details.spawn.shared_value_hint": {
+    "text": "게임 파일이 한 번 정의하고 재사용하는 값입니다.",
+    "from": "2cb741c7"
+  },
+  "details.spawn_name.span": {
+    "text": "{low}~{high}",
+    "from": "71b64639"
+  },
+  "details.spawn_name.rolled_why.planet": {
+    "text": "게임이 행성에 순서대로 번호를 매기므로, 앞서 배치되는 수에 따라 이 행성의 이름은 {names} 중 하나입니다.",
+    "from": "02a79af1"
+  },
+  "details.spawn_name.rolled_why.moon": {
+    "text": "게임이 위성에 순서대로 번호를 매기므로, 앞서 배치되는 수에 따라 이 위성의 이름은 {names} 중 하나입니다.",
+    "from": "2c453da2"
+  },
+  "details.spawn_name.rolled_why.asteroid": {
+    "text": "게임이 소행성에 순서대로 번호를 매기므로, 앞서 배치되는 수에 따라 이 소행성의 이름은 {names} 중 하나입니다.",
+    "from": "2ae67359"
+  },
+  "details.spawn_name.rolled_why.star": {
+    "text": "게임이 항성에 순서대로 번호를 매기므로, 앞서 배치되는 수에 따라 이 항성의 이름은 {names} 중 하나입니다.",
+    "from": "e6debf1b"
+  },
+  "details.spawn_name.after_system": {
+    "text": "성계 이름을 따름",
+    "from": "25f99c8a"
+  },
+  "details.spawn_name.system_unnamed_why": {
+    "text": "새 게임이 시작될 때 게임이 성계 이름을 정합니다.",
+    "from": "2e65111a"
+  },
+  "details.spawn_name.after_parent.planet": {
+    "text": "공전하는 행성의 이름을 따름",
+    "from": "e4a9054b"
+  },
+  "details.spawn_name.after_parent.moon": {
+    "text": "공전하는 위성의 이름을 따름",
+    "from": "804cc3ee"
+  },
+  "details.spawn_name.after_parent.asteroid": {
+    "text": "공전하는 소행성의 이름을 따름",
+    "from": "ddb3d847"
+  },
+  "details.spawn_name.after_parent.star": {
+    "text": "공전하는 항성의 이름을 따름",
+    "from": "32926911"
+  },
+  "details.spawn_name.parent_unnamed_why.planet": {
+    "text": "그 행성의 이름은 새 게임이 시작될 때까지 알 수 없습니다.",
+    "from": "a5bbb658"
+  },
+  "details.spawn_name.parent_unnamed_why.moon": {
+    "text": "그 위성의 이름은 새 게임이 시작될 때까지 알 수 없습니다.",
+    "from": "a22e6c61"
+  },
+  "details.spawn_name.parent_unnamed_why.asteroid": {
+    "text": "그 소행성의 이름은 새 게임이 시작될 때까지 알 수 없습니다.",
+    "from": "322abd08"
+  },
+  "details.spawn_name.parent_unnamed_why.star": {
+    "text": "그 항성의 이름은 새 게임이 시작될 때까지 알 수 없습니다.",
+    "from": "024ae736"
+  },
+  "details.block.moons_each": {
+    "text": "각각 최대 {moons}",
+    "from": "899d0617"
+  },
+  "details.values.from_script": {
+    "text": "스크립트에서",
+    "from": "c897388f"
+  },
+  "details.values.random_planet": {
+    "text": {
+      "other": "무작위 행성"
+    },
+    "from": "953be4be"
+  },
+  "details.values.plain_planet": {
+    "text": {
+      "other": "행성"
+    },
+    "from": "451d90e8"
+  },
+  "details.values.random_moon": {
+    "text": {
+      "other": "무작위 위성"
+    },
+    "from": "d20a84d5"
+  },
+  "details.values.plain_moon": {
+    "text": {
+      "other": "위성"
+    },
+    "from": "a9271c23"
+  },
+  "details.values.random_asteroid": {
+    "text": {
+      "other": "무작위 소행성"
+    },
+    "from": "aae14b08"
+  },
+  "details.values.plain_asteroid": {
+    "text": {
+      "other": "소행성"
+    },
+    "from": "a9011881"
+  },
+  "details.values.random_star": {
+    "text": {
+      "other": "무작위 항성"
+    },
+    "from": "70e877b7"
+  },
+  "details.values.plain_star": {
+    "text": {
+      "other": "항성"
+    },
+    "from": "8f7fb5de"
+  },
+  "details.star.group_stars": {
+    "text": "항성",
+    "from": "4e44daee"
+  },
+  "details.star.group_exotic": {
+    "text": "특이 항성",
+    "from": "a280e8b7"
+  },
+  "details.star.group_internal": {
+    "text": "내부 유형",
+    "from": "2ea1842b"
+  },
+  "details.star.needs_game_data": {
+    "text": "항성 유형과 종류를 변경하려면 게임 데이터를 불러오십시오.",
+    "from": "2838ec5c"
+  },
+  "details.star.group_crisis": {
+    "text": "위기 변종",
+    "from": "5e074cc2"
+  },
+  "details.star.group_special": {
+    "text": "특수",
+    "from": "997c544f"
+  },
+  "details.star.group_no_star": {
+    "text": "항성 없음",
+    "from": "783e396a"
+  },
+  "details.star.group_binaries": {
+    "text": "쌍성",
+    "from": "6debbf9f"
+  },
+  "details.star.group_trinaries": {
+    "text": "삼중성",
+    "from": "4688f304"
+  },
+  "details.star.group_count": {
+    "text": {
+      "other": "항성 {n}개"
+    },
+    "from": "c2f0030e"
+  },
+  "details.star.skip_stars": {
+    "text": "항성 수가 다름",
+    "from": "d5389032"
+  },
+  "details.star.skip_same": {
+    "text": "이미 {label}",
+    "from": "7a8071f2"
+  },
+  "details.star.skip_unread": {
+    "text": "읽은 세부 정보 없음",
+    "from": "a1433c9b"
+  },
+  "details.star.skip_reason": {
+    "text": "{reason}({n})",
+    "from": "65e5c523"
+  },
+  "details.star.skipped": {
+    "text": {
+      "other": "성계 {n}개 건너뜀: {why}"
+    },
+    "from": "37393a12"
+  },
+  "details.fleets.disabled": {
+    "text": "무력화됨",
+    "from": "17eb3c01"
+  },
+  "details.fleets.power": {
+    "text": "군사력 {power}",
+    "from": "1f3a72cd"
+  },
+  "details.fleets.neutral": {
+    "text": "중립 함대",
+    "from": "63448f79"
+  },
+  "details.icons.pre_ftl": {
+    "text": "초광속 이전 문명",
+    "from": "a68f576b"
+  },
+  "details.modifier.permanent": {
+    "text": "영구",
+    "from": "0dd1b6d5"
+  },
+  "details.modifier.days_left": {
+    "text": {
+      "other": "{n}일 남음"
+    },
+    "from": "a3c46a75"
+  },
+  "details.modifier.lasts": {
+    "text": "{days}간 지속",
+    "from": "b8048c23"
+  },
+  "details.deposit_bars.card_note": {
+    "text": "여기서 뽑힌 매장지가 각 양에서 이 자원을 줄 확률입니다.",
+    "from": "08836457"
+  },
+  "details.deposit_bars.amounts_range": {
+    "text": "{first}~{last}",
+    "from": "fceff56f"
+  },
+  "details.placed.from_initializer": {
+    "text": "이니셜라이저에서",
+    "from": "7aef79ae"
+  },
+  "details.placed.from_file": {
+    "text": "파일에서",
+    "from": "14518433"
+  },
+  "details.placed.no_megastructures": {
+    "text": "없음. 성계 지도에서 우클릭하여 추가하십시오.",
+    "from": "677b2f32"
+  },
+  "details.placed.no_ambient_objects": {
+    "text": "없음. 성계 지도의 빈 곳을 우클릭하여 추가하십시오.",
+    "from": "7e5cfe14"
+  },
+  "details.placed.no_system_modifiers": {
+    "text": "없음",
+    "from": "903ea500"
+  },
+  "details.placed.at_a_random_spot": {
+    "text": "무작위 위치",
+    "from": "935e0c01"
+  },
+  "details.terraform.lets": {
+    "text": "이 행성을 테라포밍할 수 있게 함",
+    "from": "4ed6a304"
+  },
+  "details.terraform.needs": {
+    "text": "테라포밍에 {requires} 필요",
+    "from": "b18ccb27"
+  }
+}

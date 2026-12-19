@@ -1,0 +1,230 @@
+{
+  "validation.bodies_overlap": {
+    "text": "Les planètes #{lo} et #{hi} du système #{system} sont au même endroit : orbite {radius} à {angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "L'éditeur ne peut pas encore le réparer.",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "Supprimez-le et ajoutez-le de nouveau.",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "Le passage #{id} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement. {fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "Le trou de ver entre {a} et {b} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement.",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "Le passage dans {system} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement. {fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "Le portail dans {system} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement. {fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "L'hyper-relais dans {system} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement. {fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "Le trou de ver dans {system} utilise un identifiant que le jeu utilise déjà : le jeu plante au chargement. {fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "le scénario a un coordinate_transform ; les positions sont affichées sans transformation",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "one": "la galaxie compte {n} composante, contre {baseline} au chargement ; séparation récente : {systems}",
+      "many": "la galaxie compte {n} de composantes, contre {baseline} au chargement ; séparation récente : {systems}",
+      "other": "la galaxie compte {n} composantes, contre {baseline} au chargement ; séparation récente : {systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "one": "{system} a {n} bloc d'effets. Le jeu n'exécute que le dernier : déplacez-y ce dont vous avez besoin.",
+      "many": "{system} a {n} de blocs d'effets. Le jeu n'exécute que le dernier : déplacez-y ce dont vous avez besoin.",
+      "other": "{system} a {n} blocs d'effets. Le jeu n'exécute que le dernier : déplacez-y ce dont vous avez besoin."
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "one": "Non repris dans le scénario : {what}",
+      "many": "Non repris dans le scénario : {what}",
+      "other": "Non repris dans le scénario : {what}"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system} a un lien vers la connexion d'empire déchu {id}, qu'aucune zone ne prend.",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system} se trouve à {distance} de la zone d'empire déchu à laquelle ce système est lié. Le mod trace tout de même l'hyperligne.",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor} prend des connexions personnalisées mais n'ancre aucune zone d'empire déchu.",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor} partage la connexion d'empire déchu {id} avec {others}. Les systèmes qui y sont liés sont reliés aux deux empires déchus.",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor} prend des connexions personnalisées pour sa zone d'empire déchu, mais aucun système n'y est lié. Le mod ne tracera aucune hyperligne vers l'empire déchu.",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "La zone d'empire déchu ancrée à {anchor} est bloquée par {blocker} : le mod a besoin que le cercle soit libre.",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "La zone d'empire déchu ancrée à {anchor} est bloquée par {blocker} : le mod a besoin que le cercle soit libre. Placez de nouveau les zones pour résoudre le problème.",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "Aucune zone d'empire déchu. Placez-en pour que le jeu ait des cercles à choisir.",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "La zone d'empire déchu ancrée à {anchor} est hors de la carte.",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "Les zones d'empire déchu ancrées à {anchor} et à {other} se chevauchent : le mod ne peut pas remplir les deux.",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "Les zones d'empire déchu ancrées à {anchor} et à {other} se chevauchent : le mod ne peut pas remplir les deux. Placez de nouveau les zones pour résoudre le problème.",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "L'en-tête autorise {empires} mais le fichier compte {seats}. Mettez à jour les totaux d'empires.",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "L'en-tête autorise {empires} mais la carte compte {zones}. Mettez à jour les totaux d'empires.",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "L'en-tête autorise {marauders} mais la carte compte {homes}. Mettez à jour les totaux d'empires.",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "le système {system} est une place d'empire avec {initializer}, et non avec un initialiseur de système natal générique",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "le système {system} est une place d'empire avec {initializer}, et l'export lui a donné un départ générique",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "le système {system} est une place d'empire avec {initializer}, et l'export lui a donné un système ordinaire",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "le système {system} n'a aucune hyperligne",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "le système {system} n'a aucune hyperligne et n'est accessible que par sa Porte-L, une fois les Portes-L ouvertes",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system} se trouve là où le jeu place l'amas-L.",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "le système {system} liste une hyperligne vers {to}, mais {to} ne liste pas {system}",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "le système {system} liste plus d'une fois une hyperligne vers {to}",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "le système {system} a une hyperligne vers {to}, qui n'existe pas",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "le système {system} a une hyperligne vers lui-même",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base} est un avant-poste du clan {clan}, sans repaire de clan à côté. Rien n'y apparaît.",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "Le clan de maraudeurs {clan} a deux repaires : {homes}. Un seul apparaît.",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "one": "Le clan de maraudeurs {clan} a {n} repaire : {homes}. Un seul apparaît.",
+      "many": "Le clan de maraudeurs {clan} a {n} de repaires : {homes}. Un seul apparaît.",
+      "other": "Le clan de maraudeurs {clan} a {n} repaires : {homes}. Un seul apparaît."
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "Le repaire {home} du clan de maraudeurs {clan} est à moins de {clearance} de la place {seat}. Les raids touchent d'abord cet empire.",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home} est le repaire du clan de maraudeurs {clan}, sans avant-poste à côté. Un clan est un repaire et deux avant-postes reliés à lui par hyperligne.",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home} est le repaire du clan de maraudeurs {clan}, avec un seul avant-poste à côté. Un clan est un repaire et deux avant-postes reliés à lui par hyperligne.",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "le système {system} ({name}) est listé dans la nébuleuse {nebula} mais se trouve à {distance} de son centre, au-delà de son rayon {radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "le système {system} ({name}) se trouve à {distance} du centre de la nébuleuse {nebula} (rayon {radius}) mais aucune nébuleuse ne le liste",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "le système {system} est à {distance} du centre, au-delà de la limite de {limit} permise pour un système (le rayon de la galaxie est {radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "one": "La place du joueur est sur {n} système : le joueur ne démarre que sur un seul.",
+      "many": "La place du joueur est sur {n} de systèmes : le joueur ne démarre que sur un seul.",
+      "other": "La place du joueur est sur {n} systèmes : le joueur ne démarre que sur un seul."
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "la position du système {system} était une plage et sera fixée au déplacement",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "one": "À {n} saut d'hyperligne ou moins d'une place, le jeu remplit {systems} au hasard. Rien n'éloigne léviathans, repaires de maraudeurs ou Portes-L d'une capitale.",
+      "many": "À {n} de sauts d'hyperligne ou moins d'une place, le jeu remplit {systems} au hasard. Rien n'éloigne léviathans, repaires de maraudeurs ou Portes-L d'une capitale.",
+      "other": "À {n} sauts d'hyperligne ou moins d'une place, le jeu remplit {systems} au hasard. Rien n'éloigne léviathans, repaires de maraudeurs ou Portes-L d'une capitale."
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "one": "Place réservée {letter} sur {n} système : un seul empire détient le trait.",
+      "many": "Place réservée {letter} sur {n} de systèmes : un seul empire détient le trait.",
+      "other": "Place réservée {letter} sur {n} systèmes : un seul empire détient le trait."
+    },
+    "from": "f548391a"
+  }
+}

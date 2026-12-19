@@ -1,0 +1,294 @@
+{
+  "megastructures.add_here": {
+    "text": "Añadir megaestructura aquí…",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "Añadir megaestructura…",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "Carga los datos del juego para añadir una megaestructura.",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "Aquí no cabe ninguna megaestructura.",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "El juego genera al azar este planeta al crear la galaxia, así que el escenario no puede colocar nada en él.",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "En un escenario, solo la estrella principal del sistema admite unas ruinas.",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "Comprobando qué puede ir aquí…",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Galaxy Forge no había terminado de comprobar qué puede ir aquí, así que no se añadió nada. Abre el diálogo otra vez.",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "No se pudo comprobar qué puede ir aquí: {why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "La megaestructura se añade ya construida, en la etapa que elegiste.",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "El hábitat se añade ya construido, como un planeta sin colonia. Tiene el aspecto de hábitat del imperio que es dueño del sistema.",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "El hábitat se añade ya construido, como un planeta sin colonia. Nadie es dueño del sistema, así que tiene el aspecto de hábitat predeterminado.",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "Un hábitat se añade sin dueño.",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "Su orbital mayor pasa al imperio que es dueño del sistema.",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "El planeta o la estrella que orbita ya tiene un orbital, así que no se añade ningún orbital mayor.",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "Se añade un orbital mayor en el planeta o la estrella que orbita, y su dueño es el imperio que es dueño del sistema.",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "Se añade un orbital mayor en el planeta o la estrella que orbita, sin dueño.",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "Mundo anillo",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "Anillo",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "Emplazamiento o anillo completo",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "Juego base",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "Megaestructuras sin nombre",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "Completado",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "Etapa {index} de {count}: {short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "Añadir {name}",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "Añadir {name}, etapa {index} de {count}",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "Pasa al imperio que es dueño del sistema.",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "Sin dueño",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "Nadie es dueño del sistema, así que la megaestructura no tiene dueño.",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "Un hábitat se añade sin dueño. Su orbital mayor pasa al imperio que es dueño del sistema.",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "Imperio #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "Aún sin modelo",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forge aún no puede mostrar el modelo de esta megaestructura.",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "Se añadió {name}.",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "one": "Galaxy Forge no pudo saber si {n} efecto de su construcción se aplica aquí, así que lo omitió.",
+      "many": "Galaxy Forge no pudo saber si {n} de efectos de su construcción se aplican aquí, así que los omitió.",
+      "other": "Galaxy Forge no pudo saber si {n} efectos de su construcción se aplican aquí, así que los omitió."
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "one": "Galaxy Forge aún no puede añadir {n} efecto de su construcción, así que lo omitió.",
+      "many": "Galaxy Forge aún no puede añadir {n} de efectos de su construcción, así que los omitió.",
+      "other": "Galaxy Forge aún no puede añadir {n} efectos de su construcción, así que los omitió."
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "Modificador {name} {place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "Depósito {name} {place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "Modificador y depósito {name} {place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "Alrededor de {body}",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "En {orbit}",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} — {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "Estrella de clase {letter}",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "Estrella gigante de clase {letter}",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{star} de clase {letter}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "Estándar",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "Etapa {n}",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}, {state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "En ruinas",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "Permanentemente en ruinas",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "Restaurado",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "Destruido",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "Abandonado",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}, en ruinas",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}, permanentemente en ruinas",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}, restaurado",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}, destruido",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}, abandonado",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "por clase de estrella",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "one": "{n} variante",
+      "many": "{n} de variantes",
+      "other": "{n} variantes"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "ruinas",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name} ({detail})",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "en el sistema",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "en el planeta o la estrella que orbita",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "en todos los planetas del sistema",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "para el imperio que es dueño del sistema",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "en algunos planetas del sistema",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "en el sistema, cuando tiene dueño",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "en el planeta o la estrella que orbita, en algunos casos",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place}, por tiempo limitado",
+    "from": "e09259f4"
+  }
+}

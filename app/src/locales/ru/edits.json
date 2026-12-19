@@ -1,0 +1,2002 @@
+{
+  "edits.editor.open_file": {
+    "text": "Открыть файл",
+    "from": "4190c0c7"
+  },
+  "edits.editor.save_to_open_at_line": {
+    "text": "Сохраните, чтобы открыть на этой строке",
+    "from": "de767bce"
+  },
+  "edits.editor.chooser_title": {
+    "text": "Открыть с помощью",
+    "from": "fe94d583"
+  },
+  "edits.editor.system_default": {
+    "text": "Программа по умолчанию",
+    "from": "b0459211"
+  },
+  "edits.editor.other": {
+    "text": "Другая…",
+    "from": "1e375292"
+  },
+  "edits.editor.remember_choice": {
+    "text": "Запомнить выбор",
+    "from": "974bad03"
+  },
+  "edits.editor.steam_replaces": {
+    "text": "Steam заменяет этот файл при обновлении игры или мода, поэтому ваши изменения в нем пропадут.",
+    "from": "5160181a"
+  },
+  "edits.editor.no_program": {
+    "text": "Программа пока не выбрана",
+    "from": "b36a8ad5"
+  },
+  "edits.editor.args_hint": {
+    "text": "{file} — файл, {line} — строка. Если {file} не указан, файл идет последним.",
+    "from": "a8aa00cd"
+  },
+  "edits.editor.open_in": {
+    "text": "Открыть в: {editor}",
+    "from": "f43db443"
+  },
+  "edits.editor.fell_back": {
+    "text": "Не удалось запустить программу «{editor}», поэтому файл открыт в программе по умолчанию.",
+    "from": "bb48d8ea"
+  },
+  "edits.editor.both_notes": {
+    "text": "{first} {second}",
+    "from": "79f1c74c"
+  },
+  "edits.editor.fell_back_unnamed": {
+    "text": "Редактор не запустился, поэтому файл открыт в программе по умолчанию.",
+    "from": "b4b1c342"
+  },
+  "edits.editor.setting_asks": {
+    "text": "Спрашивает, какой редактор использовать",
+    "from": "ef2fca8b"
+  },
+  "edits.editor.setting_opens_default": {
+    "text": "Открывает в программе по умолчанию",
+    "from": "67820fd4"
+  },
+  "edits.editor.setting_opens_in": {
+    "text": "Открывает в: {editor}",
+    "from": "aadd68b2"
+  },
+  "edits.editor.program_title": {
+    "text": "Выбор редактора",
+    "from": "04800d23"
+  },
+  "edits.editor.programs": {
+    "text": "Программы",
+    "from": "b6747064"
+  },
+  "edits.selection.link_every": {
+    "text": "Все пары",
+    "from": "cc1df723"
+  },
+  "edits.selection.link_nearby": {
+    "text": "Ближайшие",
+    "from": "a994cd47"
+  },
+  "edits.selection.every_pair_limit": {
+    "text": {
+      "one": "Все пары доступны для выделения не более {n} системы.",
+      "few": "Все пары доступны для выделения не более {n} систем.",
+      "many": "Все пары доступны для выделения не более {n} систем.",
+      "other": "Все пары доступны для выделения не более {n} системы."
+    },
+    "from": "bc0e94de"
+  },
+  "edits.selection.add_lanes": {
+    "text": "Добавить гиперкоридоры",
+    "from": "45b98f2e"
+  },
+  "edits.selection.add_lanes_counted": {
+    "text": "Добавить: {lanes}",
+    "from": "d749f427"
+  },
+  "edits.selection.link_every_pair_item": {
+    "text": "Связать все пары",
+    "from": "14a2b6c5"
+  },
+  "edits.selection.link_nearby_item": {
+    "text": "Связать ближайшие",
+    "from": "5094b4d6"
+  },
+  "edits.selection.like_the_game": {
+    "text": "Как в игре",
+    "from": "23d689b7"
+  },
+  "edits.selection.cut_between": {
+    "text": "Разорвать гиперкоридоры между ними",
+    "from": "13204e3c"
+  },
+  "edits.selection.isolate_them": {
+    "text": "Изолировать",
+    "from": "05372a25"
+  },
+  "edits.selection.reset_lengths": {
+    "text": "Сбросить длины гиперкоридоров",
+    "from": "08366913"
+  },
+  "edits.selection.arrange_in_shape": {
+    "text": "Расставить по фигуре…",
+    "from": "1977bce3"
+  },
+  "edits.selection.arrange_item": {
+    "text": "Расставить…",
+    "from": "a8515544"
+  },
+  "edits.selection.delete_systems": {
+    "text": "Удалить: {systems}",
+    "from": "996a5e66"
+  },
+  "edits.selection.rotate_note": {
+    "text": "Или перетащите маркер на карте. Shift — шаг 15°.",
+    "from": "b576be61"
+  },
+  "edits.selection.flatten_title": {
+    "text": "Вернуть высоту, как в игре",
+    "from": "49e56bf4"
+  },
+  "edits.cloud.title": {
+    "text": "В облачной папке Steam: Steam может заменить измененный файл облачной копией. Закройте Steam или отключите Steam Cloud для Stellaris перед игрой.",
+    "from": "7050ff68"
+  },
+  "edits.cloud.save_anyway": {
+    "text": "Этот файл находится в облачной папке Steam. Steam может заменить его облачной копией. Закройте Steam или отключите Steam Cloud для Stellaris перед игрой. Все равно сохранить?",
+    "from": "64bd4156"
+  },
+  "edits.add_system.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы добавить систему.",
+    "from": "6ff1af21"
+  },
+  "edits.add_system.needs_stellaris_4": {
+    "text": "Для добавления систем нужно сохранение Stellaris 4",
+    "from": "bcc16515"
+  },
+  "edits.add_system.added_this_session": {
+    "text": "Добавлено в этом сеансе",
+    "from": "bc43ead5"
+  },
+  "edits.add_system.deletable_until_reopened": {
+    "text": "Ее можно удалить, пока файл не открыт заново.",
+    "from": "0cb5b066"
+  },
+  "edits.add_system.added_chip": {
+    "text": "Добавлено после открытия этого файла.",
+    "from": "f3882ad4"
+  },
+  "edits.add_system.added_chip_deletable": {
+    "text": "Добавлено после открытия этого файла. Можно удалить, пока файл не открыт заново.",
+    "from": "d227102f"
+  },
+  "edits.add_system.too_far": {
+    "text": "Слишком далеко от галактики: системы можно размещать не дальше {reach} от центра",
+    "from": "56ba5f54"
+  },
+  "edits.add_system.too_close": {
+    "text": "Слишком близко к системе «{name}»: расстояние {away}, а игре нужно {needed}",
+    "from": "333b6209"
+  },
+  "edits.add_system.delete_added": {
+    "text": "Удалить: {systems}",
+    "from": "996a5e66"
+  },
+  "edits.add_system.delete_added_skips": {
+    "text": {
+      "one": "Удалить: {systems} (уже в сохранении, останутся: {n})",
+      "few": "Удалить: {systems} (уже в сохранении, останутся: {n})",
+      "many": "Удалить: {systems} (уже в сохранении, останутся: {n})",
+      "other": "Удалить: {systems} (уже в сохранении, останутся: {n})"
+    },
+    "from": "01aa8bf9"
+  },
+  "edits.add_system.left_out.pre_ftl_civilisation": {
+    "text": "досветовая цивилизация",
+    "from": "fb92828e"
+  },
+  "edits.add_system.left_out.colony": {
+    "text": "колонии и поселения",
+    "from": "849e3e58"
+  },
+  "edits.add_system.left_out.empire": {
+    "text": "государство",
+    "from": "23dba72e"
+  },
+  "edits.add_system.left_out.fleets": {
+    "text": "флотилии и стражи",
+    "from": "0b1570e6"
+  },
+  "edits.add_system.left_out.starbase": {
+    "text": "космическая база",
+    "from": "3961d88d"
+  },
+  "edits.add_system.left_out.anomaly": {
+    "text": "аномалия",
+    "from": "f7c2853d"
+  },
+  "edits.add_system.left_out.dig_site": {
+    "text": "место раскопок",
+    "from": "3022dfe8"
+  },
+  "edits.add_system.left_out.spawned_planets": {
+    "text": "часть планет",
+    "from": "7d0943b1"
+  },
+  "edits.add_system.left_out.ambient_objects": {
+    "text": "обломки, остовы кораблей и бури",
+    "from": "a4b9228e"
+  },
+  "edits.add_system.cluster_systems": {
+    "text": "Ее цепочка событий использует и другие системы ее кластера.",
+    "from": "5c80e5ec"
+  },
+  "edits.add_system.feature_sometimes": {
+    "text": "{name} (иногда)",
+    "from": "44d57b6c"
+  },
+  "edits.add_system.one_of_classes": {
+    "text": {
+      "one": "Один из {n} класса",
+      "few": "Один из {n} классов",
+      "many": "Один из {n} классов",
+      "other": "Один из {n} класса"
+    },
+    "from": "c16ca116"
+  },
+  "edits.pick_card.star": {
+    "text": "Звезда",
+    "from": "e357d396"
+  },
+  "edits.pick_card.stars": {
+    "text": "Звезды",
+    "from": "4e44daee"
+  },
+  "edits.pick_card.planets": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "edits.pick_card.belts": {
+    "text": "Пояса",
+    "from": "36223cfa"
+  },
+  "edits.pick_card.belts_kinds": {
+    "text": "{span} ({kinds})",
+    "from": "2dfdc309"
+  },
+  "edits.pick_card.notable": {
+    "text": "Примечательное",
+    "from": "b5286edc"
+  },
+  "edits.pick_card.modifiers": {
+    "text": "Модификаторы",
+    "from": "072da57f"
+  },
+  "edits.pick_card.comes_with": {
+    "text": "Включает",
+    "from": "2185cf60"
+  },
+  "edits.pick_card.comes_without": {
+    "text": "Не включает",
+    "from": "597854f4"
+  },
+  "edits.pick_card.dlc": {
+    "text": "DLC",
+    "from": "d3387a15"
+  },
+  "edits.pick_card.unique_already": {
+    "text": {
+      "one": "Не более {n} на галактику. Уже в этой галактике: {here}. Ее все равно можно разместить.",
+      "few": "Не более {n} на галактику. Уже в этой галактике: {here}. Ее все равно можно разместить.",
+      "many": "Не более {n} на галактику. Уже в этой галактике: {here}. Ее все равно можно разместить.",
+      "other": "Не более {n} на галактику. Уже в этой галактике: {here}. Ее все равно можно разместить."
+    },
+    "from": "8fe55238"
+  },
+  "edits.pick_card.unique_none": {
+    "text": {
+      "one": "Не более {n} на галактику. В этой галактике пока нет.",
+      "few": "Не более {n} на галактику. В этой галактике пока нет.",
+      "many": "Не более {n} на галактику. В этой галактике пока нет.",
+      "other": "Не более {n} на галактику. В этой галактике пока нет."
+    },
+    "from": "d1d6f3c9"
+  },
+  "edits.pick_card.unique_so_far": {
+    "text": {
+      "one": "Не более {n} на галактику. Пока: {here}.",
+      "few": "Не более {n} на галактику. Пока: {here}.",
+      "many": "Не более {n} на галактику. Пока: {here}.",
+      "other": "Не более {n} на галактику. Пока: {here}."
+    },
+    "from": "cacbe863"
+  },
+  "edits.pick_card.story_kept": {
+    "text": "Система «{name}» уже есть в этой галактике, поэтому цепочка событий остается у той системы.",
+    "from": "83cbb999"
+  },
+  "edits.pick_card.missing_dlc": {
+    "text": "В этом сохранении нет DLC {dlc}, поэтому его события не сработают.",
+    "from": "b4720d06"
+  },
+  "edits.special.leviathan.label": {
+    "text": "Левиафан",
+    "from": "312d88cf"
+  },
+  "edits.special.leviathan.description": {
+    "text": "Систему охраняет страж: одинокое очень мощное существо или машина.",
+    "from": "e04c504e"
+  },
+  "edits.special.leviathan.point": {
+    "text": "Левиафаны",
+    "from": "27dc0e78"
+  },
+  "edits.special.enclave.label": {
+    "text": "Анклав",
+    "from": "f7cea045"
+  },
+  "edits.special.enclave.description": {
+    "text": "Здесь торгует станция анклава: торговцы, мастера, кураторы, идущие-сквозь-Покров или утилизаторы.",
+    "from": "9f55140b"
+  },
+  "edits.special.enclave.point": {
+    "text": "Анклавы",
+    "from": "9012696a"
+  },
+  "edits.special.marauder.label": {
+    "text": "Мародеры",
+    "from": "52134427"
+  },
+  "edits.special.marauder.description": {
+    "text": "Здесь живет клан мародеров: он грабит соседей и нанимается в качестве наемников.",
+    "from": "2e4ad599"
+  },
+  "edits.special.holy_world.label": {
+    "text": "Священный мир",
+    "from": "7dd64fcc"
+  },
+  "edits.special.holy_world.description": {
+    "text": "Священный мир угасшей империи, который защищают Святые стражи.",
+    "from": "01f5f10a"
+  },
+  "edits.special.holy_world.point": {
+    "text": "Священные миры",
+    "from": "62057a26"
+  },
+  "edits.special.fallen_empire.label": {
+    "text": "Угасшая империя",
+    "from": "356e4acb"
+  },
+  "edits.special.fallen_empire.description": {
+    "text": "Система угасшей империи: древняя держава, которая бездействует, пока не пробудится.",
+    "from": "9a1f6fd1"
+  },
+  "edits.special.landmark.label": {
+    "text": "Достопримечательность",
+    "from": "3ba4f61a"
+  },
+  "edits.special.landmark.description": {
+    "text": "Галактическая достопримечательность: зрелище, вокруг которого устроена галактика, со своей залежью.",
+    "from": "7b891a55"
+  },
+  "edits.special.landmark.point": {
+    "text": "Галактические достопримечательности",
+    "from": "c9fb40d1"
+  },
+  "edits.special.unique.label": {
+    "text": "Уникальная",
+    "from": "3a727530"
+  },
+  "edits.special.unique.description": {
+    "text": "Система, написанная вручную в игре или в моде, а не созданная генератором галактики.",
+    "from": "bea6e5e6"
+  },
+  "edits.special.unique.point": {
+    "text": "Скриптовые системы",
+    "from": "7c0918f6"
+  },
+  "edits.special.contingency.label": {
+    "text": "Узел Контингенции",
+    "from": "7b2da39d"
+  },
+  "edits.special.contingency.description": {
+    "text": "Один из четырех узлов, которые есть в каждой галактике. Используется, только если кризис — Контингенция.",
+    "from": "63128c5e"
+  },
+  "edits.special.contingency.point": {
+    "text": "Узлы Контингенции",
+    "from": "33be0541"
+  },
+  "edits.special.horizon_signal.label": {
+    "text": "Сигнал горизонта",
+    "from": "d3472e4c"
+  },
+  "edits.special.horizon_signal.description": {
+    "text": "Черная дыра, с которой начинается цепочка событий «Сигнал горизонта».",
+    "from": "5bee9680"
+  },
+  "edits.special.horizon_signal.point": {
+    "text": "Сигнал горизонта",
+    "from": "d3472e4c"
+  },
+  "edits.special.cutholoid.label": {
+    "text": "Кутхолоид",
+    "from": "50391ec4"
+  },
+  "edits.special.cutholoid.description": {
+    "text": "Здесь в астероиде прячется кутхолоид.",
+    "from": "86a7bb8d"
+  },
+  "edits.special.cutholoid.point": {
+    "text": "Скрытые кутхолоиды",
+    "from": "7f833262"
+  },
+  "edits.special.kind_title": {
+    "text": "{label}: {description}",
+    "from": "4b2aa4f0"
+  },
+  "edits.picks.pinned": {
+    "text": "Закрепленные",
+    "from": "f20c8794"
+  },
+  "edits.picks.recent": {
+    "text": "Недавние",
+    "from": "690dbe9d"
+  },
+  "edits.special_picks.clusters": {
+    "text": "Кластеры",
+    "from": "92d5e4c5"
+  },
+  "edits.special_picks.unique": {
+    "text": "Уникальные системы",
+    "from": "1404091e"
+  },
+  "edits.special_picks.other": {
+    "text": "Другие особые системы",
+    "from": "ab3e10fe"
+  },
+  "edits.special_picks.rolling": {
+    "text": "Выбор мест кластера…",
+    "from": "27495a8a"
+  },
+  "edits.special_picks.member_refused": {
+    "text": "{name}: {why}",
+    "from": "306986b5"
+  },
+  "edits.marauder.all_placed": {
+    "text": "Все три клана размещены",
+    "from": "a4345bc1"
+  },
+  "edits.marauder.bases_need_lanes": {
+    "text": "Обоим аванпостам нужен гиперкоридор к родной системе",
+    "from": "c13f52c5"
+  },
+  "edits.marauder.home_needs_lanes": {
+    "text": "Родной системе нужен гиперкоридор к обоим аванпостам",
+    "from": "613f58d7"
+  },
+  "edits.marauder.make_hint": {
+    "text": "Заменяет три инициализатора, включая класс звезды",
+    "from": "56281e5b"
+  },
+  "edits.marauder.remove_hint": {
+    "text": "Три системы становятся случайными. Отмена вернет прежние",
+    "from": "fce97bfe"
+  },
+  "edits.marauder.in_use": {
+    "text": "Клан {clan} уже используется",
+    "from": "c4d7f133"
+  },
+  "edits.marauder.add_clan": {
+    "text": "Добавить клан мародеров",
+    "from": "562f8482"
+  },
+  "edits.marauder.select_two_more": {
+    "text": "Выделите еще две системы, чтобы создать клан",
+    "from": "0921d0fb"
+  },
+  "edits.marauder.select_one_more": {
+    "text": "Выделите еще одну систему",
+    "from": "7e4ccbd2"
+  },
+  "edits.marauder.select_three": {
+    "text": "Выделите ровно три системы",
+    "from": "ef906f27"
+  },
+  "edits.marauder.make_these": {
+    "text": "Сделать кланом мародеров: {clan}",
+    "from": "0fed927a"
+  },
+  "edits.flag_picker.group_precursor_regions": {
+    "text": "Регионы предтеч",
+    "from": "86e57413"
+  },
+  "edits.flag_picker.group_spawn_markers": {
+    "text": "Метки появления",
+    "from": "6af9999a"
+  },
+  "edits.flag_picker.group_set_by_event": {
+    "text": "Задаются событием",
+    "from": "c8680031"
+  },
+  "edits.flag_picker.group_only_tested": {
+    "text": "Только проверяются",
+    "from": "b38ba61b"
+  },
+  "edits.flag_picker.row_precursor_region": {
+    "text": "Регион предтеч",
+    "from": "e22cd75d"
+  },
+  "edits.flag_picker.row_spawn_marker": {
+    "text": "Метка появления",
+    "from": "2ea3e243"
+  },
+  "edits.flag_picker.mod_menu": {
+    "text": "Мод",
+    "from": "2fe83d13"
+  },
+  "edits.flag_picker.mod_any": {
+    "text": "Любой",
+    "from": "2b505597"
+  },
+  "edits.flag_picker.chip_all": {
+    "text": "Все",
+    "from": "a52ace42"
+  },
+  "edits.flag_picker.base_game": {
+    "text": "базовая игра",
+    "from": "3c7facba"
+  },
+  "edits.flag_picker.shown_line": {
+    "text": {
+      "one": "Показано: {shown} из {n} флага. Остальные найдите поиском.",
+      "few": "Показано: {shown} из {n} флагов. Остальные найдите поиском.",
+      "many": "Показано: {shown} из {n} флагов. Остальные найдите поиском.",
+      "other": "Показано: {shown} из {n} флага. Остальные найдите поиском."
+    },
+    "from": "257aefe5"
+  },
+  "edits.flag_picker.checking": {
+    "text": "Проверка названия…",
+    "from": "9bd5c465"
+  },
+  "edits.flag_picker.has_it": {
+    "text": "Уже есть",
+    "from": "4d885515"
+  },
+  "edits.flag_picker.has_it_title": {
+    "text": "Этот флаг уже есть",
+    "from": "585b7cc3"
+  },
+  "edits.flag_picker.verb_add": {
+    "text": "Добавить",
+    "from": "9fd728c6"
+  },
+  "edits.flag_picker.verb_paint": {
+    "text": "Нанести",
+    "from": "50d0cceb"
+  },
+  "edits.flag_picker.add_title": {
+    "text": "Добавить: {name}",
+    "from": "2cc06c85"
+  },
+  "edits.flag_picker.paint_title": {
+    "text": "Нанести: {name}",
+    "from": "bd5300f6"
+  },
+  "edits.flag_card.timed": {
+    "text": "временный, {days}",
+    "from": "8e2cffab"
+  },
+  "edits.flag_card.timed_left": {
+    "text": {
+      "one": "временный, остался {n} день",
+      "few": "временный, осталось {n} дня",
+      "many": "временный, осталось {n} дней",
+      "other": "временный, осталось {n} дня"
+    },
+    "from": "73115a32"
+  },
+  "edits.flag_card.timed_ran_out": {
+    "text": "временный, срок истек",
+    "from": "d8e24a5d"
+  },
+  "edits.flag_card.more_objects": {
+    "text": "{shown} · еще {rest}",
+    "from": "0a6a00c2"
+  },
+  "edits.flag_card.setter_option": {
+    "text": "{name} (вариант {option})",
+    "from": "23a91e81"
+  },
+  "edits.flag_card.lasts": {
+    "text": "Длится {days}",
+    "from": "74d9e7cd"
+  },
+  "edits.flag_card.lasts_a_while": {
+    "text": "Длится какое-то время",
+    "from": "4d624099"
+  },
+  "edits.flag_card.nothing_sets_it": {
+    "text": "Ничто в вашей игре его не задает и не проверяет",
+    "from": "00c4ad10"
+  },
+  "edits.flag_card.only_tested": {
+    "text": "Ничто в вашей игре его не задает",
+    "from": "5d80f8f7"
+  },
+  "edits.flag_card.made_from": {
+    "text": "Создан по шаблону: {template}",
+    "from": "41c81b93"
+  },
+  "edits.flag_card.allows": {
+    "text": "Разрешает",
+    "from": "8b1d52d2"
+  },
+  "edits.flag_card.blocks": {
+    "text": "Блокирует",
+    "from": "1cd5a668"
+  },
+  "edits.flag_card.weights": {
+    "text": "Влияет на вес",
+    "from": "147ec154"
+  },
+  "edits.flag_card.set_by": {
+    "text": "Задается",
+    "from": "bd6cc9a4"
+  },
+  "edits.flag_card.effect_line": {
+    "text": "{what}: {names}",
+    "from": "2722cb48"
+  },
+  "edits.ambient.add_here": {
+    "text": "Добавить объект окружения здесь…",
+    "from": "597f25aa"
+  },
+  "edits.ambient.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы добавить объект окружения.",
+    "from": "ef81696f"
+  },
+  "edits.ambient.reading": {
+    "text": "Чтение объектов окружения…",
+    "from": "166e1d72"
+  },
+  "edits.ambient.no_types": {
+    "text": "В данных игры нет объектов окружения.",
+    "from": "822dfb54"
+  },
+  "edits.ambient.no_matches": {
+    "text": "Подходящих объектов окружения нет.",
+    "from": "f93d532b"
+  },
+  "edits.ambient.placed_in_systems": {
+    "text": "Размещены в системах",
+    "from": "29533fd0"
+  },
+  "edits.ambient.other_objects": {
+    "text": "Другие объекты",
+    "from": "bcc8da82"
+  },
+  "edits.ambient.delete": {
+    "text": "Удалить объект окружения",
+    "from": "ed4057ce"
+  },
+  "edits.ambient.visible_by_name": {
+    "text": "Название видно",
+    "from": "2f9629ef"
+  },
+  "edits.ambient.no_name_shown": {
+    "text": "Название не показывается",
+    "from": "8213a142"
+  },
+  "edits.ambient.selectable": {
+    "text": "Можно выбрать",
+    "from": "019af139"
+  },
+  "edits.ambient.not_selectable": {
+    "text": "Нельзя выбрать",
+    "from": "4e68bbca"
+  },
+  "edits.ambient.unread": {
+    "text": "Не удалось прочитать объекты окружения: {why}",
+    "from": "d0dc5c47"
+  },
+  "edits.ring_world.quadrants": {
+    "text": "Квадранты",
+    "from": "420dd53f"
+  },
+  "edits.ring_world.size": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "edits.ring_world.other_size": {
+    "text": "Выберите другой размер.",
+    "from": "b6ba5829"
+  },
+  "edits.ring_world.set_all": {
+    "text": "Задать для всех",
+    "from": "d9d0b438"
+  },
+  "edits.ring_world.planets": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "edits.ring_world.keep": {
+    "text": "Оставить",
+    "from": "183f00f4"
+  },
+  "edits.ring_world.clear": {
+    "text": "Очистить систему",
+    "from": "95a63edd"
+  },
+  "edits.ring_world.written": {
+    "text": "Завершенные секции добавляются без колонии.",
+    "from": "c8a7614e"
+  },
+  "edits.ring_world.nothing_to_clear": {
+    "text": "В системе нет планет и поясов, которые можно очистить.",
+    "from": "1e3a39ab"
+  },
+  "edits.ring_world.clearing_loading": {
+    "text": "Проверка того, что удалит очистка…",
+    "from": "df295ab8"
+  },
+  "edits.ring_world.also_colonies": {
+    "text": {
+      "one": "колония ({names})",
+      "few": "колонии ({names})",
+      "many": "колонии ({names})",
+      "other": "колонии ({names})"
+    },
+    "from": "1321ff4f"
+  },
+  "edits.ring_world.also_megastructures": {
+    "text": {
+      "one": "мегасооружение ({names})",
+      "few": "мегасооружения ({names})",
+      "many": "мегасооружения ({names})",
+      "other": "мегасооружения ({names})"
+    },
+    "from": "8963749f"
+  },
+  "edits.ring_world.clearing_warning": {
+    "text": "Очистка удалит: {things}.",
+    "from": "f386b845"
+  },
+  "edits.ring_world.clearing_warning_also": {
+    "text": "Очистка удалит: {things} и {also}.",
+    "from": "b4bbaf9d"
+  },
+  "edits.ring_world.clear_refused": {
+    "text": "Galaxy Forge не может очистить эту систему: космическая база находится на орбите тел, которые были бы удалены ({bodies}).",
+    "from": "16d8b37f"
+  },
+  "edits.ring_world.clearing_unread": {
+    "text": "Не удалось проверить, что удалит очистка системы: {why}",
+    "from": "94a2e9dd"
+  },
+  "edits.ring_world.stage_finished": {
+    "text": "Завершено",
+    "from": "7804f7a7"
+  },
+  "edits.ring_world.stage_frame": {
+    "text": "Каркас",
+    "from": "d0b50e06"
+  },
+  "edits.ring_world.stage_ruined": {
+    "text": "Разрушено",
+    "from": "b1f13684"
+  },
+  "edits.ring_world.stage_damaged": {
+    "text": "Повреждено",
+    "from": "3604e21d"
+  },
+  "edits.ring_world.stage_restored": {
+    "text": "Восстановлено",
+    "from": "5d561a1e"
+  },
+  "edits.host_moons.label": {
+    "text": "Спутники",
+    "from": "31bce7e1"
+  },
+  "edits.host_moons.remove_unknown": {
+    "text": "Убрать спутники, как в игре",
+    "from": "031de68b"
+  },
+  "edits.host_moons.remove": {
+    "text": {
+      "one": "Убрать {n} спутник, как в игре",
+      "few": "Убрать {n} спутника, как в игре",
+      "many": "Убрать {n} спутников, как в игре",
+      "other": "Убрать {n} спутника, как в игре"
+    },
+    "from": "d814f7b6"
+  },
+  "edits.host_moons.keep": {
+    "text": {
+      "one": "Оставить спутник",
+      "few": "Оставить спутники",
+      "many": "Оставить спутники",
+      "other": "Оставить спутники"
+    },
+    "from": "387385d1"
+  },
+  "edits.planet_change.label": {
+    "text": "Планета",
+    "from": "b6e39578"
+  },
+  "edits.planet_change.class_size": {
+    "text": "{class}, размер {size}",
+    "from": "1f2db0c2"
+  },
+  "edits.planet_change.change_to": {
+    "text": "Изменить на: {what}, как в игре",
+    "from": "2c4883c3"
+  },
+  "edits.planet_change.change_to_size": {
+    "text": "Изменить размер на {size}, как в игре",
+    "from": "e2a77dea"
+  },
+  "edits.planet_change.keep_size": {
+    "text": "Оставить размер",
+    "from": "26ccaf35"
+  },
+  "edits.planet_change.keep_class": {
+    "text": "Оставить: {class}",
+    "from": "0ad5bb7c"
+  },
+  "edits.planet_change.keep_unknown_class": {
+    "text": "Оставить класс",
+    "from": "26cfaa98"
+  },
+  "edits.planet_change.becomes_size": {
+    "text": "{planet}: размер станет {size}.",
+    "from": "576281c2"
+  },
+  "edits.planet_change.becomes": {
+    "text": "Класс изменится: {planet} → {what}.",
+    "from": "13042664"
+  },
+  "edits.planet_change.kept_note": {
+    "text": "Планета сохраняет класс и размер.",
+    "from": "36580e9a"
+  },
+  "edits.add_body.planet_here": {
+    "text": "Добавить планету здесь",
+    "from": "776d830d"
+  },
+  "edits.add_body.moon": {
+    "text": "Добавить спутник",
+    "from": "6446d5f9"
+  },
+  "edits.add_body.random": {
+    "text": "Случайная",
+    "from": "67bc4844"
+  },
+  "edits.add_body.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы добавить планету или спутник.",
+    "from": "588536ba"
+  },
+  "edits.fe_zone.direction_e": {
+    "text": "Восток",
+    "from": "4e2cd851"
+  },
+  "edits.fe_zone.direction_se": {
+    "text": "Юго-восток",
+    "from": "044e5906"
+  },
+  "edits.fe_zone.direction_s": {
+    "text": "Юг",
+    "from": "0dd2dae4"
+  },
+  "edits.fe_zone.direction_sw": {
+    "text": "Юго-запад",
+    "from": "13bd56b6"
+  },
+  "edits.fe_zone.direction_w": {
+    "text": "Запад",
+    "from": "41a6741e"
+  },
+  "edits.fe_zone.direction_nw": {
+    "text": "Северо-запад",
+    "from": "ae17b4d1"
+  },
+  "edits.fe_zone.direction_n": {
+    "text": "Север",
+    "from": "43f853bb"
+  },
+  "edits.fe_zone.direction_ne": {
+    "text": "Северо-восток",
+    "from": "f97c4a48"
+  },
+  "edits.fe_zone.kind_random": {
+    "text": "Случайная",
+    "from": "67bc4844"
+  },
+  "edits.fe_zone.kind_materialist": {
+    "text": "Материалисты",
+    "from": "3549ef73"
+  },
+  "edits.fe_zone.kind_spiritualist": {
+    "text": "Спиритуалисты",
+    "from": "78feaa01"
+  },
+  "edits.fe_zone.kind_xenophobe": {
+    "text": "Ксенофобы",
+    "from": "68f29294"
+  },
+  "edits.fe_zone.kind_xenophile": {
+    "text": "Ксенофилы",
+    "from": "e906d386"
+  },
+  "edits.fe_zone.kind_machine": {
+    "text": "Машины",
+    "from": "8f1cc42d"
+  },
+  "edits.fe_zone.kind_hive": {
+    "text": "Рой",
+    "from": "af48338f"
+  },
+  "edits.fe_zone.off_map": {
+    "text": "Круг выйдет за пределы карты.",
+    "from": "30d75218"
+  },
+  "edits.fe_zone.would_cover": {
+    "text": "Круг закроет систему «{name}». Зона угасшей империи должна быть пустым пространством.",
+    "from": "b54e8ca5"
+  },
+  "edits.fe_zone.already_anchors": {
+    "text": "Эта система уже служит основой зоны",
+    "from": "c0b8bd86"
+  },
+  "edits.fe_zone.no_free_direction": {
+    "text": "Нет свободного места для круга на расстоянии 40",
+    "from": "1c7b8fd1"
+  },
+  "edits.fe_links.use_nearest": {
+    "text": "Использовать ближайшие системы",
+    "from": "c5512d54"
+  },
+  "edits.fe_links.use_nearest_short": {
+    "text": "Ближайшие",
+    "from": "c450433c"
+  },
+  "edits.fe_links.anchors_no_zone": {
+    "text": "Система «{name}» не служит основой зоны угасшей империи",
+    "from": "a28d9ca0"
+  },
+  "edits.fe_links.own_zone": {
+    "text": "Система «{name}» не может связываться со своей зоной",
+    "from": "8495f8b4"
+  },
+  "edits.fe_links.already_linked": {
+    "text": "Уже связано с зоной угасшей империи системы «{anchor}»: {system}",
+    "from": "2ebac233"
+  },
+  "edits.fe_links.not_linked": {
+    "text": "Не связано с зоной угасшей империи системы «{anchor}»: {system}",
+    "from": "f6f8091d"
+  },
+  "edits.fe_links.link_to_zone": {
+    "text": "Связать с зоной угасшей империи системы «{anchor}»",
+    "from": "813faaa1"
+  },
+  "edits.fe_links.unlink_from_zone": {
+    "text": "Отвязать от зоны угасшей империи системы «{anchor}»",
+    "from": "c11a3cdf"
+  },
+  "edits.fe_links.link_selected": {
+    "text": "Связать с этой зоной: {system}",
+    "from": "3c557db5"
+  },
+  "edits.fe_links.unlink_selected": {
+    "text": "Отвязать от этой зоны: {system}",
+    "from": "11e66d5e"
+  },
+  "edits.user_dir.label": {
+    "text": "Моды и сохранения",
+    "from": "d6b266c3"
+  },
+  "edits.user_dir.locate": {
+    "text": "Указать папку с модами и сохранениями",
+    "from": "c2f61cb5"
+  },
+  "edits.user_dir.refused": {
+    "text": "В этой папке нет модов, игрового набора и сохранений. Выберите папку Stellaris, в которой они лежат.",
+    "from": "5b787bf5"
+  },
+  "edits.user_dir.note_chosen": {
+    "text": "выбрана",
+    "from": "7be403e3"
+  },
+  "edits.user_dir.note_launcher": {
+    "text": "из настроек программы запуска игры",
+    "from": "b65d4a8e"
+  },
+  "edits.ownership.assumed_claim": {
+    "text": "Galaxy Forge не может проверить условия этого притязания, поэтому считает, что оно действует.",
+    "from": "cfb17f46"
+  },
+  "edits.ownership.marauder_clan": {
+    "text": "Клан мародеров {clan}",
+    "from": "810b4c71"
+  },
+  "edits.watchlist.hide": {
+    "text": "Скрыть «{query}» на карте",
+    "from": "4d745622"
+  },
+  "edits.watchlist.show": {
+    "text": "Показать «{query}» на карте",
+    "from": "ad895401"
+  },
+  "edits.watchlist.unpin": {
+    "text": "Открепить «{query}»",
+    "from": "451d0769"
+  },
+  "edits.system_label.unnamed": {
+    "text": "Система без названия #{id}",
+    "from": "3716a792"
+  },
+  "edits.entities.no_reference": {
+    "text": "нет ссылки",
+    "from": "28dcce55"
+  },
+  "edits.entities.written_empty": {
+    "text": "записано пустым",
+    "from": "fac45502"
+  },
+  "edits.lgate.outcome_opened": {
+    "text": "{label}, врата открыты",
+    "from": "23f1cfcc"
+  },
+  "edits.lgate.opened_title": {
+    "text": "Врата открылись: исход уже появился",
+    "from": "98de5658"
+  },
+  "edits.lgate.tempest_note": {
+    "text": "При ручном выборе Серая буря игнорирует правило игры, которое не допускает разрушительных исходов.",
+    "from": "a2fd12a7"
+  },
+  "edits.lgate.touch_overrides_roll": {
+    "text": "заменяет случайный выбор первого дня (distar.8000)",
+    "from": "dfb8f9e5"
+  },
+  "edits.lgate.touch_overrides_opening": {
+    "text": "заменяет открытие врат (distar.10950)",
+    "from": "b53839ad"
+  },
+  "edits.lgate.touch_sets": {
+    "text": "задает {flag}",
+    "from": "f48eff92"
+  },
+  "edits.lgate.touch_removes": {
+    "text": "убирает {flag}",
+    "from": "b88298ce"
+  },
+  "edits.lgate.touch_reads": {
+    "text": "читает {flag}",
+    "from": "058b3508"
+  },
+  "edits.lgate.touch_line": {
+    "text": "{file}: {what}",
+    "from": "8c460b6c"
+  },
+  "edits.lgate.mod_warning": {
+    "text": "Мод {mod} тоже меняет исход L-врат, поэтому игра может не выполнить этот выбор.",
+    "from": "343d3c55"
+  },
+  "edits.bypasses.placed_by_initializer": {
+    "text": "Размещено инициализатором {key}",
+    "from": "29d7e8f2"
+  },
+  "edits.bypasses.placed_on_day_one": {
+    "text": "Размещено в первый день событием {event}",
+    "from": "07ac4876"
+  },
+  "edits.bypasses.random_on_day_one": {
+    "text": {
+      "one": "Случайное размещение в первый день: {things}",
+      "few": "Случайное размещение в первый день: {things}",
+      "many": "Случайное размещение в первый день: {things}",
+      "other": "Случайное размещение в первый день: {things}"
+    },
+    "from": "6a437c6f"
+  },
+  "edits.bypasses.open_endpoints": {
+    "text": {
+      "one": "{n} вход в червоточину, дальний конец которой выбирает игра",
+      "few": "{n} входа в червоточины, дальние концы которых выбирает игра",
+      "many": "{n} входов в червоточины, дальние концы которых выбирает игра",
+      "other": "{n} входа в червоточины, дальние концы которых выбирает игра"
+    },
+    "from": "4ff8c2ff"
+  },
+  "edits.bodies.why.star": {
+    "text": "{name}: звезда",
+    "from": "4ab69adc"
+  },
+  "edits.bodies.why.moon": {
+    "text": "{name}: спутник без кольца",
+    "from": "c5083171"
+  },
+  "edits.bodies.why.asteroid": {
+    "text": "{name}: астероид",
+    "from": "c264f7a3"
+  },
+  "edits.bodies.why.ring_world": {
+    "text": "{name}: сегмент мира-кольца",
+    "from": "39d0e226"
+  },
+  "edits.bodies.why.fixed_class": {
+    "text": "{name}: класс не меняется",
+    "from": "1abb2013"
+  },
+  "edits.bodies.why.colony_class": {
+    "text": "{name}: колония на планете с неизменным классом",
+    "from": "900fae08"
+  },
+  "edits.bodies.why.megastructure": {
+    "text": "{name}: есть мегасооружение",
+    "from": "b3c65cef"
+  },
+  "edits.bodies.why.no_size": {
+    "text": "{name}: размера нет",
+    "from": "91db0477"
+  },
+  "edits.bodies.count.star": {
+    "text": {
+      "one": "{n} звезда",
+      "few": "{n} звезды",
+      "many": "{n} звезд",
+      "other": "{n} звезды"
+    },
+    "from": "b08348e8"
+  },
+  "edits.bodies.count.ring_world": {
+    "text": {
+      "one": "{n} сегмент мира-кольца",
+      "few": "{n} сегмента мира-кольца",
+      "many": "{n} сегментов мира-кольца",
+      "other": "{n} сегмента мира-кольца"
+    },
+    "from": "510e835b"
+  },
+  "edits.bodies.count.fixed_class": {
+    "text": {
+      "one": "{n} планета с неизменным классом",
+      "few": "{n} планеты с неизменным классом",
+      "many": "{n} планет с неизменным классом",
+      "other": "{n} планеты с неизменным классом"
+    },
+    "from": "1eb2eaaf"
+  },
+  "edits.bodies.count.colony_class": {
+    "text": {
+      "one": "{n} колония на планете с неизменным классом",
+      "few": "{n} колонии на планетах с неизменным классом",
+      "many": "{n} колоний на планетах с неизменным классом",
+      "other": "{n} колонии на планетах с неизменным классом"
+    },
+    "from": "54d7a100"
+  },
+  "edits.bodies.count.megastructure": {
+    "text": {
+      "one": "{n} планета с мегасооружением",
+      "few": "{n} планеты с мегасооружением",
+      "many": "{n} планет с мегасооружением",
+      "other": "{n} планеты с мегасооружением"
+    },
+    "from": "20dfc75c"
+  },
+  "edits.bodies.count.no_size": {
+    "text": {
+      "one": "{n} тело без размера",
+      "few": "{n} тела без размера",
+      "many": "{n} тел без размера",
+      "other": "{n} тела без размера"
+    },
+    "from": "dfdcf546"
+  },
+  "edits.bodies.skips": {
+    "text": "Пропускается: {skipped}.",
+    "from": "5d53534f"
+  },
+  "edits.bodies.done_skipped": {
+    "text": "{done}. Пропущено: {skipped}.",
+    "from": "c739b5cd"
+  },
+  "edits.bodies.nothing": {
+    "text": "Ничего не изменилось.",
+    "from": "874ab5c8"
+  },
+  "edits.bodies.nothing_skipped": {
+    "text": "Ничего не изменилось. Пропущено: {skipped}.",
+    "from": "db8be80f"
+  },
+  "edits.bodies.already": {
+    "text": {
+      "one": "{names} (уже: {value})",
+      "few": "{names} (уже: {value})",
+      "many": "{names} (уже: {value})",
+      "other": "{names} (уже: {value})"
+    },
+    "from": "4e8a5e11"
+  },
+  "edits.bodies.class_unknown": {
+    "text": {
+      "one": "{names} (класса нет в данных игры)",
+      "few": "{names} (классов нет в данных игры)",
+      "many": "{names} (классов нет в данных игры)",
+      "other": "{names} (классов нет в данных игры)"
+    },
+    "from": "4168db8c"
+  },
+  "edits.bodies.has_it": {
+    "text": {
+      "one": "{names} (уже есть)",
+      "few": "{names} (уже есть)",
+      "many": "{names} (уже есть)",
+      "other": "{names} (уже есть)"
+    },
+    "from": "31e85e25"
+  },
+  "edits.bodies.on_of": {
+    "text": "у {count} из {total}",
+    "from": "f30cc33c"
+  },
+  "edits.bodies.on_of_named": {
+    "text": "у {count} из {total} · {names}",
+    "from": "0b13b228"
+  },
+  "edits.bodies.named_warning": {
+    "text": "{name}: {warning}",
+    "from": "e5ac438f"
+  },
+  "edits.flags.unknown_color": {
+    "text": "неизвестно: {name}",
+    "from": "4b34b05e"
+  },
+  "edits.flags.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы изменить флаг.",
+    "from": "93e88d7f"
+  },
+  "edits.flags.palette_needs_game_data": {
+    "text": "Загрузите данные игры, чтобы выбирать из палитры игры.",
+    "from": "71a82b54"
+  },
+  "edits.flags.palette_stellaris": {
+    "text": "Палитра: Stellaris",
+    "from": "0cc2e9ca"
+  },
+  "edits.flags.palette_mod": {
+    "text": "Палитра: {source}",
+    "from": "bfd482f0"
+  },
+  "edits.flags.palette_needs_mod": {
+    "text": "Чтобы показать эти цвета, сохранению нужен этот мод.",
+    "from": "9e09f41d"
+  },
+  "edits.flags.from_mods": {
+    "text": "Из модов",
+    "from": "4d476d56"
+  },
+  "edits.issues.duplicate_name": {
+    "text": "Другой файл мода содержит то же название «{name}»: {file}. Игра показывает один размер на название.",
+    "from": "d9819e50"
+  },
+  "edits.issues.reserved_spawns": {
+    "text": "Для зарезервированных мест нужен дополнительный мод Reserved Spawns, но он не включен. Подпишитесь на него и включите в игровом наборе, иначе появление на этих местах будет случайным.",
+    "from": "804eb838"
+  },
+  "edits.issues.galaxy_size": {
+    "text": {
+      "one": "{n} система — это намного больше, чем {size}, самая большая галактика игры ({stars}). Очень большие галактики могут замедлять игру.",
+      "few": "{n} системы — это намного больше, чем {size}, самая большая галактика игры ({stars}). Очень большие галактики могут замедлять игру.",
+      "many": "{n} систем — это намного больше, чем {size}, самая большая галактика игры ({stars}). Очень большие галактики могут замедлять игру.",
+      "other": "{n} системы — это намного больше, чем {size}, самая большая галактика игры ({stars}). Очень большие галактики могут замедлять игру."
+    },
+    "from": "e48d4ad2"
+  },
+  "edits.issues.initializer_once": {
+    "text": {
+      "one": "{initializer}: {n} система, а игра допускает одну.",
+      "few": "{initializer}: {n} системы, а игра допускает одну.",
+      "many": "{initializer}: {n} систем, а игра допускает одну.",
+      "other": "{initializer}: {n} системы, а игра допускает одну."
+    },
+    "from": "6c3820b1"
+  },
+  "edits.issues.initializer_times": {
+    "text": {
+      "one": "{initializer}: {n} система, а игра допускает: {times}.",
+      "few": "{initializer}: {n} системы, а игра допускает: {times}.",
+      "many": "{initializer}: {n} систем, а игра допускает: {times}.",
+      "other": "{initializer}: {n} системы, а игра допускает: {times}."
+    },
+    "from": "0a55e8bb"
+  },
+  "edits.documents.changed_on_disk": {
+    "text": "Файл {file} изменился на диске.",
+    "from": "8f22824a"
+  },
+  "edits.documents.save_label": {
+    "text": "Сохранение",
+    "from": "1509f561"
+  },
+  "edits.documents.save_filter": {
+    "text": "Сохранение Stellaris",
+    "from": "6446715e"
+  },
+  "edits.documents.save_changed_on_disk": {
+    "text": "Это сохранение изменилось на диске. Возможно, игра Stellaris записала поверх него.",
+    "from": "9e06f910"
+  },
+  "edits.documents.save_no_meta": {
+    "text": "нет метаданных сохранения",
+    "from": "76479aa0"
+  },
+  "edits.documents.scenario_label": {
+    "text": "Сценарий",
+    "from": "2fcb5d37"
+  },
+  "edits.documents.scenario_filter": {
+    "text": "Сценарий статической галактики Stellaris",
+    "from": "37739f07"
+  },
+  "edits.documents.scenario_no_meta": {
+    "text": "сценарий статической галактики",
+    "from": "46c3949b"
+  },
+  "edits.open.tab_all": {
+    "text": "Все",
+    "from": "a52ace42"
+  },
+  "edits.open.tab_recent": {
+    "text": "Недавние",
+    "from": "690dbe9d"
+  },
+  "edits.open.tab_saves": {
+    "text": "Сохранения",
+    "from": "98971626"
+  },
+  "edits.open.tab_scenarios": {
+    "text": "Сценарии",
+    "from": "72fa5509"
+  },
+  "edits.open.nothing_opened": {
+    "text": "Пока ничего не открывалось.",
+    "from": "a4526710"
+  },
+  "edits.open.saves_error": {
+    "text": "Не удалось получить список сохранений: {why}",
+    "from": "29296a8c"
+  },
+  "edits.open.finding_saves": {
+    "text": "Поиск сохранений…",
+    "from": "7b4d88b5"
+  },
+  "edits.open.no_saves": {
+    "text": "Сохранений не найдено.",
+    "from": "025cc403"
+  },
+  "edits.open.source_user_mod": {
+    "text": "Мои моды",
+    "from": "ba7b7303"
+  },
+  "edits.open.source_mod": {
+    "text": "Моды Мастерской",
+    "from": "5a2bbe12"
+  },
+  "edits.open.source_install": {
+    "text": "Установленная игра",
+    "from": "569ca49f"
+  },
+  "edits.open.scenario_subtitle": {
+    "text": "{systems} · {mod}",
+    "from": "c26d9ef0"
+  },
+  "edits.open.scenarios_error": {
+    "text": "Не удалось получить список сценариев: {why}",
+    "from": "51f3ce79"
+  },
+  "edits.open.finding_scenarios": {
+    "text": "Поиск сценариев…",
+    "from": "735e87ea"
+  },
+  "edits.open.latest_save": {
+    "text": "Последнее сохранение",
+    "from": "d5a3fa2b"
+  },
+  "edits.empires.group_empire": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "edits.empires.group_fallen": {
+    "text": "Угасшие империи",
+    "from": "4ecca002"
+  },
+  "edits.empires.group_awakened": {
+    "text": "Пробужденные империи",
+    "from": "ca951956"
+  },
+  "edits.empires.group_marauder": {
+    "text": "Мародеры",
+    "from": "80040d34"
+  },
+  "edits.empires.group_caravaneer": {
+    "text": "Караванщики",
+    "from": "7a9e5894"
+  },
+  "edits.empires.group_other": {
+    "text": "Другие",
+    "from": "f97e9da0"
+  },
+  "edits.empires.no_home": {
+    "text": "нет родной системы",
+    "from": "d72d51f5"
+  },
+  "edits.empires.subline": {
+    "text": "{where} · {systems}",
+    "from": "2445974c"
+  },
+  "edits.empires.no_capital": {
+    "text": "нет столицы",
+    "from": "7b476edd"
+  },
+  "edits.planet_move.orbit": {
+    "text": "орбита {radius} · {angle}°",
+    "from": "99a2b866"
+  },
+  "edits.planet_move.and_more": {
+    "text": "{first} (и еще {rest})",
+    "from": "7fbddb63"
+  },
+  "edits.planet_move.paste_hint": {
+    "text": "Щелкните систему правой кнопкой мыши, чтобы вставить",
+    "from": "f526fbb3"
+  },
+  "edits.planet_move.cut_count": {
+    "text": {
+      "one": "Вырезано: {n} планета",
+      "few": "Вырезано: {n} планеты",
+      "many": "Вырезано: {n} планет",
+      "other": "Вырезано: {n} планеты"
+    },
+    "from": "d1795205"
+  },
+  "edits.planet_move.selected_hint": {
+    "text": {
+      "one": "Выделено: {n} планета · Ctrl или Shift+щелчок — добавить планеты · {key} — снять выделение",
+      "few": "Выделено: {n} планеты · Ctrl или Shift+щелчок — добавить планеты · {key} — снять выделение",
+      "many": "Выделено: {n} планет · Ctrl или Shift+щелчок — добавить планеты · {key} — снять выделение",
+      "other": "Выделено: {n} планеты · Ctrl или Shift+щелчок — добавить планеты · {key} — снять выделение"
+    },
+    "from": "2f2a6dc7"
+  },
+  "edits.planet_move.already_there_one": {
+    "text": "{name} уже там ({system})",
+    "from": "ec368e45"
+  },
+  "edits.planet_move.already_there": {
+    "text": "Эти планеты уже там ({system})",
+    "from": "37523196"
+  },
+  "edits.planet_move.cut": {
+    "text": "Вырезать: {what}",
+    "from": "77bc21b5"
+  },
+  "edits.planet_move.copy": {
+    "text": "Копировать: {what}",
+    "from": "2c2f9661"
+  },
+  "edits.planet_move.copied": {
+    "text": "Скопировано: {what}",
+    "from": "68eb7d6c"
+  },
+  "edits.planet_move.copied_as_planet": {
+    "text": "Скопировано как планета: {what}",
+    "from": "8e028ae6"
+  },
+  "edits.planet_move.copy_count": {
+    "text": {
+      "one": "Скопировано: {n} планета",
+      "few": "Скопировано: {n} планеты",
+      "many": "Скопировано: {n} планет",
+      "other": "Скопировано: {n} планеты"
+    },
+    "from": "5decdcb4"
+  },
+  "edits.planet_move.moving": {
+    "text": "Перемещение: {what} ({from})",
+    "from": "d5b79c45"
+  },
+  "edits.planet_move.moving_as_planet": {
+    "text": "Перемещение как планеты: {what} ({from})",
+    "from": "7ee33f65"
+  },
+  "edits.planet_move.paste": {
+    "text": "Вставить сюда: {what}",
+    "from": "19ed2f0b"
+  },
+  "edits.planet_move.paste_at": {
+    "text": "Вставить сюда: {what} ({orbit})",
+    "from": "362ca8e2"
+  },
+  "edits.planet_move.paste_as_planet": {
+    "text": "Вставить сюда как планету: {what}",
+    "from": "8a6a679a"
+  },
+  "edits.planet_move.paste_as_planet_at": {
+    "text": "Вставить сюда как планету: {what} ({orbit})",
+    "from": "159fb94b"
+  },
+  "edits.planet_move.warning_colony": {
+    "text": "Примерно через месяц после загрузки сменится владелец: {planet} → {country}",
+    "from": "863ec7d5"
+  },
+  "edits.planet_move.warning_station": {
+    "text": "Сменится владелец станции: {planet} → {country}",
+    "from": "43c2adc1"
+  },
+  "edits.planet_move.moons_along": {
+    "text": {
+      "one": "Вместе с планетой: {n} спутник",
+      "few": "Вместе с планетой: {n} спутника",
+      "many": "Вместе с планетой: {n} спутников",
+      "other": "Вместе с планетой: {n} спутника"
+    },
+    "from": "3001e519"
+  },
+  "edits.planet_move.leaves": {
+    "text": "{moon} (покидает: {planet})",
+    "from": "4e25b23a"
+  },
+  "edits.planet_move.hint_cut": {
+    "text": "Вырезано. Щелкните систему правой кнопкой мыши, чтобы вставить планеты туда.",
+    "from": "3ebccfa4"
+  },
+  "edits.planet_move.hint_uncut": {
+    "text": "То же есть в меню правой кнопки мыши на карте.",
+    "from": "da71dbed"
+  },
+  "edits.precursors.none": {
+    "text": "Нет",
+    "from": "dc937b59"
+  },
+  "edits.precursors.refused_no_intro": {
+    "text": "Ни одно событие в вашей игре не запускает этих предтеч, поэтому Galaxy Forge не может их добавить.",
+    "from": "a5d6636a"
+  },
+  "edits.precursors.refused_many_intros": {
+    "text": "Несколько событий в вашей игре запускают этих предтеч, поэтому Galaxy Forge не знает, какому из них следовать.",
+    "from": "74bef3a6"
+  },
+  "edits.precursors.refused_unwritable": {
+    "text": "Galaxy Forge пока не может добавить этих предтеч.",
+    "from": "994cec64"
+  },
+  "edits.precursors.progressed_reason": {
+    "text": "Цепочка предтеч продвинулась дальше первого события, поэтому убрать ее нельзя.",
+    "from": "65a5320b"
+  },
+  "edits.precursors.other_reason": {
+    "text": "Эти предтечи появились из происхождения государства или из события, которое Galaxy Forge не может отменить, поэтому убрать их здесь нельзя.",
+    "from": "e9ffd113"
+  },
+  "edits.precursors.empire_fallback": {
+    "text": "Государство #{id}",
+    "from": "b80e7afb"
+  },
+  "edits.precursors.only_one_given": {
+    "text": "Предтечи {name} бывают только у одного государства. Сейчас они у: {holder}.",
+    "from": "a4ea66c6"
+  },
+  "edits.precursors.only_one_reserved": {
+    "text": "Предтечи {name} бывают только у одного государства. Зарезервировал их: {holder}.",
+    "from": "607ecef1"
+  },
+  "edits.precursors.another_empire": {
+    "text": "другое государство",
+    "from": "c7b4beac"
+  },
+  "edits.precursors.only_one_unknown": {
+    "text": "Предтечи {name} бывают только у одного государства, и они уже у другого.",
+    "from": "fb24cdbc"
+  },
+  "edits.precursors.option_taken": {
+    "text": "{name} — {holder}",
+    "from": "26327fa7"
+  },
+  "edits.precursors.planet_has_dig_site": {
+    "text": "Место раскопок уже есть",
+    "from": "0723db14"
+  },
+  "edits.precursors.planet_has_anomaly": {
+    "text": "Аномалия уже есть",
+    "from": "ead273b3"
+  },
+  "edits.precursors.planet_kind": {
+    "text": "{name} — {class}",
+    "from": "259cfc06"
+  },
+  "edits.precursors.planet_label": {
+    "text": "{kind}, {jumps}",
+    "from": "39b618ac"
+  },
+  "edits.precursors.place_dig_site": {
+    "text": "Место раскопок",
+    "from": "0f7e840c"
+  },
+  "edits.precursors.place_anomaly": {
+    "text": "Аномалия",
+    "from": "79622828"
+  },
+  "edits.precursors.place_planet": {
+    "text": "Планета",
+    "from": "b6e39578"
+  },
+  "edits.precursors.hint_dig_site": {
+    "text": "История предтеч {name} начинается с места раскопок. Выберите планету, на которой оно находится; ближайшие к вашей столице идут первыми.",
+    "from": "db08e924"
+  },
+  "edits.precursors.hint_anomaly": {
+    "text": "История предтеч {name} начинается с аномалии. Выберите планету, на которой она находится; ближайшие к вашей столице идут первыми.",
+    "from": "db40c54d"
+  },
+  "edits.precursors.hint_marks": {
+    "text": "История предтеч {name} начинается на планете. Выберите планету; ближайшие к вашей столице идут первыми.",
+    "from": "e3b6eb63"
+  },
+  "edits.precursors.reading_planets": {
+    "text": "Чтение планет",
+    "from": "675afb21"
+  },
+  "edits.precursors.planets_failed": {
+    "text": "Не удалось прочитать планеты",
+    "from": "9d2ced7c"
+  },
+  "edits.precursors.choose_planet": {
+    "text": "Выберите планету",
+    "from": "f9cf20ea"
+  },
+  "edits.precursors.no_planet_takes_it": {
+    "text": "Ни одна планета в системах предтеч {name} не подходит",
+    "from": "2b5f82e2"
+  },
+  "edits.precursors.every_planet_has_anomaly": {
+    "text": "На каждой планете в системах предтеч {name} уже есть аномалия",
+    "from": "dcd5ebce"
+  },
+  "edits.precursors.every_planet_has_dig_site": {
+    "text": "На каждой планете в системах предтеч {name} уже есть место раскопок",
+    "from": "0ac32bab"
+  },
+  "edits.precursors.choose_planet_first": {
+    "text": "Сначала выберите планету",
+    "from": "4e115a21"
+  },
+  "edits.precursors.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы увидеть",
+    "from": "de0f829d"
+  },
+  "edits.precursors.catch_up_other": {
+    "text": "Помощь отстающим в игре действует только на одну из цепочек ({names}), поэтому вторая может завершиться позже.",
+    "from": "fb25698c"
+  },
+  "edits.precursors.catch_up_others": {
+    "text": "Помощь отстающим в игре действует только на одну из цепочек ({names}), поэтому остальные могут завершиться позже.",
+    "from": "33d52b50"
+  },
+  "edits.precursors.search_row_one": {
+    "text": "{empire} — предтечи: {held}",
+    "from": "e7596236"
+  },
+  "edits.precursors.search_row_many": {
+    "text": "{empire} — предтечи: {held}",
+    "from": "3b8cdb4b"
+  },
+  "edits.precursors.search_row_subline": {
+    "text": "Открывает блок «Предтечи»",
+    "from": "905823e5"
+  },
+  "edits.precursors.search_word": {
+    "text": "предтечи",
+    "from": "dc7475da"
+  },
+  "edits.precursors.give_link": {
+    "text": "Дать предтеч {precursor}: {empire}",
+    "from": "8c8c0b70"
+  },
+  "edits.precursors.not_near": {
+    "text": "Рядом с вашими землями нет систем предтеч {name}",
+    "from": "d9e791a5"
+  },
+  "edits.layers.group_map": {
+    "text": "Карта",
+    "from": "be176b00"
+  },
+  "edits.layers.group_overlays": {
+    "text": "Наложения",
+    "from": "975c5697"
+  },
+  "edits.layers.group_editing": {
+    "text": "Редактирование",
+    "from": "fab4539d"
+  },
+  "edits.layers.nebulae": {
+    "text": "Туманности",
+    "from": "91e21225"
+  },
+  "edits.layers.lanes": {
+    "text": "Гиперкоридоры",
+    "from": "974a254e"
+  },
+  "edits.layers.owners": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "edits.layers.bypasses": {
+    "text": "Обходные пути",
+    "from": "2797d628"
+  },
+  "edits.layers.waylines": {
+    "text": "Маршрутные линии",
+    "from": "69f0463b"
+  },
+  "edits.layers.systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "edits.layers.classes": {
+    "text": "Классы звезд",
+    "from": "f836fd79"
+  },
+  "edits.layers.heights": {
+    "text": "Высоты",
+    "from": "9e0b6320"
+  },
+  "edits.layers.special": {
+    "text": "Точки интереса",
+    "from": "c075daf6"
+  },
+  "edits.layers.precursors": {
+    "text": "Предтечи",
+    "from": "e03f9e7b"
+  },
+  "edits.layers.precursorRings": {
+    "text": "Обводка систем",
+    "from": "5aada3f0"
+  },
+  "edits.layers.initializers": {
+    "text": "Ключи инициализаторов",
+    "from": "9e5777b8"
+  },
+  "edits.layers.spawns": {
+    "text": "Точки появления",
+    "from": "3a6396c1"
+  },
+  "edits.layers.feZones": {
+    "text": "Зоны угасших империй",
+    "from": "9fc6488b"
+  },
+  "edits.layers.marauders": {
+    "text": "Кланы мародеров",
+    "from": "15aa21d2"
+  },
+  "edits.layers.mapBorder": {
+    "text": "Граница карты",
+    "from": "fdccf487"
+  },
+  "edits.layers.lCluster": {
+    "text": "L-скопление",
+    "from": "6282d43b"
+  },
+  "edits.layers.issues": {
+    "text": "Подсветка проблем",
+    "from": "364500dc"
+  },
+  "edits.layers.labels": {
+    "text": "Названия",
+    "from": "c3b29e6e"
+  },
+  "edits.layers.details": {
+    "text": "Подробности систем",
+    "from": "d476f742"
+  },
+  "edits.layers.orbitRadii": {
+    "text": "Радиусы орбит",
+    "from": "cba2e55c"
+  },
+  "edits.layers.megastructures": {
+    "text": "Мегасооружения и космические базы",
+    "from": "1fb7b363"
+  },
+  "edits.layers.colonies": {
+    "text": "Колонии",
+    "from": "9bc959b5"
+  },
+  "edits.layers.claims": {
+    "text": "Притязания первого дня",
+    "from": "56f67c38"
+  },
+  "edits.layers.day_one_bypasses": {
+    "text": "Обходные пути первого дня",
+    "from": "b7e3efc1"
+  },
+  "edits.layers.watchlist": {
+    "text": "Закрепленные поиски",
+    "from": "7b52a6c1"
+  },
+  "edits.layers.highlights": {
+    "text": "Подсветка",
+    "from": "6e517828"
+  },
+  "edits.layers.source_scenario": {
+    "text": "Сценарий",
+    "from": "2fcb5d37"
+  },
+  "edits.layers.source_initializers": {
+    "text": "Инициализаторы",
+    "from": "cfe0ff28"
+  },
+  "edits.layers.source_scripts": {
+    "text": "Скрипты",
+    "from": "8d0e6b4a"
+  },
+  "edits.layers.scripts_need_game_data": {
+    "text": "Загрузите данные игры, чтобы увидеть, что добавляют скрипты.",
+    "from": "356a5bab"
+  },
+  "edits.layers.keys_need_game_data": {
+    "text": "Загрузите данные игры, чтобы узнать, что размещает каждый инициализатор.",
+    "from": "7dc5776d"
+  },
+  "edits.layers.group_layers": {
+    "text": "Слои",
+    "from": "0bcd66e6"
+  },
+  "edits.multi_star.random_binary": {
+    "text": "Случайная двойная",
+    "from": "55578cb3"
+  },
+  "edits.multi_star.random_trinary": {
+    "text": "Случайная тройная",
+    "from": "9d3c4215"
+  },
+  "edits.multi_star.game_pairs": {
+    "text": "Пары из игры",
+    "from": "5bdc552f"
+  },
+  "edits.multi_star.game_trios": {
+    "text": "Тройки из игры",
+    "from": "bdf45c68"
+  },
+  "edits.multi_star.share_under": {
+    "text": "меньше 1 из 10",
+    "from": "eb537670"
+  },
+  "edits.multi_star.share": {
+    "text": "{tenths} из 10",
+    "from": "2a2a2da4"
+  },
+  "edits.multi_star.shape_share": {
+    "text": "{shape} {share}",
+    "from": "4049a697"
+  },
+  "edits.multi_star.any_pairs": {
+    "text": {
+      "one": "Любая из {n} пары игры",
+      "few": "Любая из {n} пар игры",
+      "many": "Любая из {n} пар игры",
+      "other": "Любая из {n} пары игры"
+    },
+    "from": "42e9b851"
+  },
+  "edits.multi_star.any_trios": {
+    "text": {
+      "one": "Любая из {n} тройки игры",
+      "few": "Любая из {n} троек игры",
+      "many": "Любая из {n} троек игры",
+      "other": "Любая из {n} тройки игры"
+    },
+    "from": "7dc48591"
+  },
+  "edits.multi_star.shape": {
+    "text": "Форма",
+    "from": "e0e49270"
+  },
+  "edits.multi_star.shape_name.close_pair": {
+    "text": "Близкая пара",
+    "from": "6e665600"
+  },
+  "edits.multi_star.shape_name.close_trio": {
+    "text": "Близкая тройка",
+    "from": "c4e10b1d"
+  },
+  "edits.multi_star.shape_name.distant_companion": {
+    "text": "Далекий компаньон",
+    "from": "643bdb83"
+  },
+  "edits.multi_star.shape_name.two_distant_companions": {
+    "text": "Два далеких компаньона",
+    "from": "60ae8774"
+  },
+  "edits.multi_star.shape_name.other": {
+    "text": "Другое",
+    "from": "f97e9da0"
+  },
+  "edits.multi_star.shape_name_later.close_pair": {
+    "text": "близкая пара",
+    "from": "177e5958"
+  },
+  "edits.multi_star.shape_name_later.close_trio": {
+    "text": "близкая тройка",
+    "from": "7e3fadbb"
+  },
+  "edits.multi_star.shape_name_later.distant_companion": {
+    "text": "далекий компаньон",
+    "from": "c63481eb"
+  },
+  "edits.multi_star.shape_name_later.two_distant_companions": {
+    "text": "два далеких компаньона",
+    "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.other": {
+    "text": "другое",
+    "from": "d9298a10"
+  },
+  "edits.names.nebula": {
+    "text": "Туманность {index}",
+    "from": "7378f2df"
+  },
+  "edits.initializers.random": {
+    "text": "случайный",
+    "from": "a441b15f"
+  },
+  "edits.initializers.group_other": {
+    "text": "Другие",
+    "from": "f97e9da0"
+  },
+  "edits.initializers.new_system": {
+    "text": "Новая система",
+    "from": "170a73a5"
+  },
+  "edits.initializers.new_system_last": {
+    "text": "Новая система, последняя использованная",
+    "from": "77c8f08c"
+  },
+  "edits.initializers.group_empire": {
+    "text": "Появление государства",
+    "from": "b524e9d6"
+  },
+  "edits.initializers.group_fallen_empire": {
+    "text": "Угасшая империя",
+    "from": "356e4acb"
+  },
+  "edits.initializers.group_marauder": {
+    "text": "Мародеры",
+    "from": "52134427"
+  },
+  "edits.initializers.group_origin": {
+    "text": "Происхождение",
+    "from": "d3e1c5f8"
+  },
+  "edits.initializers.group_leviathan": {
+    "text": "Левиафаны",
+    "from": "27dc0e78"
+  },
+  "edits.initializers.group_hostile": {
+    "text": "Враждебные",
+    "from": "b3478c03"
+  },
+  "edits.initializers.group_megastructure": {
+    "text": "Мегасооружения",
+    "from": "fe732baa"
+  },
+  "edits.initializers.group_unique": {
+    "text": "Уникальные и особые",
+    "from": "6a324ce2"
+  }
+}

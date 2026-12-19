@@ -1,0 +1,246 @@
+{
+  "map.bypasses.gateway": {
+    "text": "Portal",
+    "from": "41ed5292"
+  },
+  "map.bypasses.gateway_ruined": {
+    "text": "Portal en ruinas",
+    "from": "57ddccfc"
+  },
+  "map.bypasses.l_gate": {
+    "text": "Portal-L",
+    "from": "174a4864"
+  },
+  "map.bypasses.wormhole_alone_note": {
+    "text": "No se muestra su otro extremo",
+    "from": "a479185d"
+  },
+  "map.details.anomaly": {
+    "text": "Anomalía",
+    "from": "79622828"
+  },
+  "map.details.fleet_heading": {
+    "text": "{name} · {fleets}",
+    "from": "9755f505"
+  },
+  "map.details.free_habitable_planets": {
+    "text": "Planetas habitables libres",
+    "from": "e2fea968"
+  },
+  "map.details.resource_gain": {
+    "text": "+{amount} {resource}",
+    "from": "82bae05b"
+  },
+  "map.details.unowned": {
+    "text": "sin dueño",
+    "from": "523e48cd"
+  },
+  "map.drag.belt": {
+    "text": "Cinturón · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.drag.beside": {
+    "text": "r {radius} · {angle} alrededor de {name}",
+    "from": "62672e64"
+  },
+  "map.drag.free_readout": {
+    "text": "r {radius} · {angle}",
+    "from": "c8c711b5"
+  },
+  "map.drag.inner_radius": {
+    "text": "Radio interior {radius}",
+    "from": "bf237d0c"
+  },
+  "map.drag.lead_orbits": {
+    "text": "orbita {name} · {readout}",
+    "from": "1384f2db"
+  },
+  "map.drag.lead_planet": {
+    "text": "planeta · {readout}",
+    "from": "803ae19e"
+  },
+  "map.drag.locked_hint": {
+    "text": "{locked} · {hint}",
+    "from": "ab34b7df"
+  },
+  "map.drag.locked_lead": {
+    "text": "{locked} · {readout}",
+    "from": "f1392c1a"
+  },
+  "map.drag.moon_of": {
+    "text": "luna de {name} · órbita {radius} · {angle}",
+    "from": "1524b325"
+  },
+  "map.drag.orbit": {
+    "text": "órbita {orbit} · {angle}",
+    "from": "7b0f6ee0"
+  },
+  "map.drag.orbit_note": {
+    "text": "órbita {orbit} · {angle} · {note}",
+    "from": "33e6a4ff"
+  },
+  "map.drag.overlaps": {
+    "text": "se superpone con {name}",
+    "from": "5126e5ff"
+  },
+  "map.drag.refused.aboutPlanet": {
+    "text": "{name} es un cuerpo que orbita un planeta",
+    "from": "d8b727ef"
+  },
+  "map.drag.refused.asteroidHost": {
+    "text": "{name} es un asteroide",
+    "from": "c264f7a3"
+  },
+  "map.drag.refused.hasMoons": {
+    "text": "{name} es un planeta con lunas",
+    "from": "98ae4820"
+  },
+  "map.drag.refused.moonHost": {
+    "text": "{name} es una luna",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.noOrbit": {
+    "text": "{name} es una luna",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.orbitsCentre": {
+    "text": "{name} es la estrella que orbita",
+    "from": "8fd0ccaa"
+  },
+  "map.drag.refused.ringworld": {
+    "text": "{name} es un segmento de mundo anillo",
+    "from": "39d0e226"
+  },
+  "map.drag.refused.star": {
+    "text": "{name} es la estrella del centro",
+    "from": "8d675a1c"
+  },
+  "map.drag.refused.starMoon": {
+    "text": "{name} es una estrella",
+    "from": "4ab69adc"
+  },
+  "map.drag.shared": {
+    "text": "órbita {radius} · compartida con {name}",
+    "from": "784a8e52"
+  },
+  "map.drag.structure_to_body": {
+    "text": "{name} · a {body}",
+    "from": "b2ac88d2"
+  },
+  "map.fe_zone.automatic": {
+    "text": "automática",
+    "from": "53e0ff34"
+  },
+  "map.fe_zone.centre_with_kind": {
+    "text": "{title}\n{kind}",
+    "from": "061ba2c1"
+  },
+  "map.fe_zone.note": {
+    "text": "el mod crea aquí los sistemas del imperio",
+    "from": "fe0ef1a3"
+  },
+  "map.fe_zone.tip_line": {
+    "text": "{kind} · {system} · {note}",
+    "from": "649557de"
+  },
+  "map.fe_zone.tip_line_automatic": {
+    "text": "{kind} · {system} · {note} · {automatic}",
+    "from": "3e4c0c2e"
+  },
+  "map.fe_zone.title": {
+    "text": "Zona de imperio caído",
+    "from": "0b46d530"
+  },
+  "map.fe_zone_drag.title": {
+    "text": "{direction} · {distance}",
+    "from": "14873b27"
+  },
+  "map.guides.hide_outcome": {
+    "text": "{outcome} · Ocultar",
+    "from": "d4a716d2"
+  },
+  "map.guides.hide_tooltip": {
+    "text": "Vuelve a ocultar el resultado",
+    "from": "19474d1b"
+  },
+  "map.guides.l_cluster": {
+    "text": "Clúster-L",
+    "from": "6282d43b"
+  },
+  "map.guides.map_border": {
+    "text": "Borde del mapa",
+    "from": "fdccf487"
+  },
+  "map.guides.reveal_outcome": {
+    "text": "Revelar resultado",
+    "from": "2980fa43"
+  },
+  "map.guides.reveal_tooltip": {
+    "text": "Revela qué resultado le tocó al Clúster-L el primer día",
+    "from": "cedc1bdf"
+  },
+  "map.issues.severity.error": {
+    "text": "Error",
+    "from": "54a0e8c1"
+  },
+  "map.issues.severity.info": {
+    "text": "Información",
+    "from": "170322a3"
+  },
+  "map.issues.severity.warning": {
+    "text": "Advertencia",
+    "from": "e981ddae"
+  },
+  "map.nebula_drag.readout": {
+    "text": "{systems} (+{joining} −{leaving})",
+    "from": "2945d43e"
+  },
+  "map.precursors.label": {
+    "text": "Precursores",
+    "from": "e03f9e7b"
+  },
+  "map.precursors.none": {
+    "text": "Sin precursor",
+    "from": "d6bb3831"
+  },
+  "map.spawns.script_line": {
+    "text": "Punto de aparición · Paint a Galaxy {script}",
+    "from": "56b05ccd"
+  },
+  "map.spawns.title": {
+    "text": "Punto de aparición",
+    "from": "5320b8c6"
+  },
+  "map.spawns.weight_line": {
+    "text": "Punto de aparición · peso {weight}",
+    "from": "3ce6b264"
+  },
+  "map.system.handle_belt": {
+    "text": "Cinturón · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.system.handle_inner": {
+    "text": "Radio interior · r {radius}",
+    "from": "9637c7d3"
+  },
+  "map.system.lane_hint": {
+    "text": "{lane} · longitud {length}",
+    "from": "33b42cc1"
+  },
+  "map.system.lane_length": {
+    "text": "Longitud de la hipervía",
+    "from": "2eb3e340"
+  },
+  "map.system.level": {
+    "text": "Nivel",
+    "from": "1709305c"
+  },
+  "map.system.structure_base_output": {
+    "text": "Producción base, antes de los modificadores del imperio",
+    "from": "aa2cf4aa"
+  },
+  "map.waylines.network_line": {
+    "text": "Red {network} · {stations}",
+    "from": "4bdc6a20"
+  }
+}

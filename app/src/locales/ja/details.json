@@ -1,0 +1,1944 @@
+{
+  "details.bounds.range": {
+    "text": "{min}～{max}",
+    "from": "02e737fe"
+  },
+  "details.turn.any_angle": {
+    "text": "任意の角度",
+    "from": "a7c0a0a9"
+  },
+  "details.planet_line.size": {
+    "text": "規模{size}",
+    "from": "84cb2825"
+  },
+  "details.planet_line.pre_ftl": {
+    "text": "前FTL",
+    "from": "999f7c53"
+  },
+  "details.planet_line.capital": {
+    "text": "首都",
+    "from": "bd08022e"
+  },
+  "details.planet_line.colonised_by": {
+    "text": "{owner}が入植",
+    "from": "d0995455"
+  },
+  "details.random_class.unset": {
+    "text": "ランダムな惑星 (種類は問わない)",
+    "from": "eb680845"
+  },
+  "details.random_class.none": {
+    "text": "惑星なし",
+    "from": "14c821fd"
+  },
+  "details.random_class.random": {
+    "text": "ランダムな惑星 (種類は問わない)",
+    "from": "eb680845"
+  },
+  "details.random_class.random_colonizable": {
+    "text": "ランダムな居住可能惑星",
+    "from": "0d5ce59c"
+  },
+  "details.random_class.random_non_colonizable": {
+    "text": "ランダムな居住不可能惑星",
+    "from": "43b14030"
+  },
+  "details.random_class.random_asteroid": {
+    "text": "ランダムな小惑星",
+    "from": "60e89ff0"
+  },
+  "details.random_class.random_non_machine": {
+    "text": "ランダムな惑星 (機械の世界を除く)",
+    "from": "cbca42dc"
+  },
+  "details.random_class.random_non_ideal": {
+    "text": "ランダムな惑星 (理想の種類を除く)",
+    "from": "3c2fea39"
+  },
+  "details.random_class.random_ruler": {
+    "text": "ランダムな居住可能惑星 (支配者向け)",
+    "from": "11ec23f4"
+  },
+  "details.random_class.random_pre_ftl": {
+    "text": "ランダムな前FTL文明の惑星",
+    "from": "e832e207"
+  },
+  "details.random_class.random_moon": {
+    "text": "ランダムな衛星",
+    "from": "d1e80ae9"
+  },
+  "details.random_class.list": {
+    "text": "{list}からランダム",
+    "from": "9ac6773a"
+  },
+  "details.megastructure.state.complete": {
+    "text": "完成",
+    "from": "eebbf645"
+  },
+  "details.megastructure.state.under_construction": {
+    "text": "建設中",
+    "from": "a7ca631b"
+  },
+  "details.megastructure.state.stage": {
+    "text": "第{stage}段階",
+    "from": "2881de65"
+  },
+  "details.megastructure.state.ruined": {
+    "text": "荒廃",
+    "from": "5674dfc7"
+  },
+  "details.megastructure.state.derelict": {
+    "text": "遺棄",
+    "from": "e27597ad"
+  },
+  "details.megastructure.state.restored": {
+    "text": "修復済み",
+    "from": "eb00bf0a"
+  },
+  "details.megastructure.state.intermediate": {
+    "text": "中間段階",
+    "from": "94e6f02a"
+  },
+  "details.megastructure.with_state": {
+    "text": "{name} ({state})",
+    "from": "89380ca2"
+  },
+  "details.megastructure.placed_at_random": {
+    "text": "{name} · ランダムに配置",
+    "from": "590df433"
+  },
+  "details.icon.archaeological_sites": {
+    "text": {
+      "other": "考古学調査地点{n}か所"
+    },
+    "from": "7e3ca372"
+  },
+  "details.bypass.wormhole": {
+    "text": "ワームホール",
+    "from": "4ee0dd67"
+  },
+  "details.bypass.gateway": {
+    "text": "ゲートウェイ",
+    "from": "41ed5292"
+  },
+  "details.bypass.l_gate": {
+    "text": "Lゲート",
+    "from": "174a4864"
+  },
+  "details.bypass.wormhole_to": {
+    "text": "{partner}への{kind}",
+    "from": "ce02f8b6"
+  },
+  "details.bypass.plate": {
+    "text": "{system}の{kind}",
+    "from": "35a759b8"
+  },
+  "details.bypass.natural_wormhole": {
+    "text": "天然のワームホール",
+    "from": "36472a53"
+  },
+  "details.bypass.page": {
+    "text": "{name}のページを開く",
+    "from": "f64d5315"
+  },
+  "details.bypass.page_wormhole": {
+    "text": "ワームホールのページを開く",
+    "from": "a198697f"
+  },
+  "details.bypass.page_gateway": {
+    "text": "ゲートウェイのページを開く",
+    "from": "d002fba3"
+  },
+  "details.bypass.page_l_gate": {
+    "text": "Lゲートのページを開く",
+    "from": "1ad940d7"
+  },
+  "details.bypass.gateway_ruined": {
+    "text": "ゲートウェイ (荒廃)",
+    "from": "700b0fad"
+  },
+  "details.bypass.gateway_inactive": {
+    "text": "ゲートウェイ (停止中)",
+    "from": "0c3e5775"
+  },
+  "details.picker.chip_all": {
+    "text": "すべて",
+    "from": "a52ace42"
+  },
+  "details.picker.chip_usual": {
+    "text": "通常",
+    "from": "af4e17b1"
+  },
+  "details.picker.usual_title": {
+    "text": "この惑星によくあるもの",
+    "from": "8140a97a"
+  },
+  "details.picker.everything_else": {
+    "text": "その他すべて",
+    "from": "cd6c5f59"
+  },
+  "details.picker.more_effects": {
+    "text": "ほか{n}件",
+    "from": "405502ba"
+  },
+  "details.anomaly.chip_low": {
+    "text": "レベル1～2",
+    "from": "9abc231e"
+  },
+  "details.anomaly.chip_middle": {
+    "text": "レベル3～4",
+    "from": "328808cb"
+  },
+  "details.anomaly.chip_high": {
+    "text": "レベル5以上",
+    "from": "ef234b0b"
+  },
+  "details.anomaly.level": {
+    "text": "レベル{level}",
+    "from": "a811eec0"
+  },
+  "details.modifier.chip_feature": {
+    "text": "特徴",
+    "from": "5697d03d"
+  },
+  "details.modifier.chip_terraforming": {
+    "text": "テラフォーミング",
+    "from": "d858098c"
+  },
+  "details.modifier.chip_positive": {
+    "text": "プラス",
+    "from": "14e9f4e3"
+  },
+  "details.modifier.chip_negative": {
+    "text": "マイナス",
+    "from": "9f7bdabb"
+  },
+  "details.modifier.chip_other": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "details.modifier.added": {
+    "text": "{name}を追加",
+    "from": "ec0b1e3c"
+  },
+  "details.modifier.added_for": {
+    "text": "{name}を追加 (期間：{days})",
+    "from": "546313e8"
+  },
+  "details.dig_site.chip_all": {
+    "text": "すべて",
+    "from": "a52ace42"
+  },
+  "details.dig_site.chip_surveys": {
+    "text": "資源調査で発見",
+    "from": "de124059"
+  },
+  "details.dig_site.chip_events": {
+    "text": "イベント限定",
+    "from": "902b274e"
+  },
+  "details.dig_site.found_by_surveys": {
+    "text": "資源調査で発見",
+    "from": "7812437d"
+  },
+  "details.dig_site.event_only": {
+    "text": "イベント限定",
+    "from": "81b98dab"
+  },
+  "details.dig_site.effect": {
+    "text": "{stages} · {found}",
+    "from": "3d08e023"
+  },
+  "details.dig_site.finished": {
+    "text": "完了",
+    "from": "7804f7a7"
+  },
+  "details.dig_site.stage": {
+    "text": "ステージ{stage}",
+    "from": "a3882d7e"
+  },
+  "details.dig_site.stage_of": {
+    "text": "ステージ{stage} / {stages}",
+    "from": "dd60404c"
+  },
+  "details.dig_site.excavating": {
+    "text": "発掘中",
+    "from": "f59c7d03"
+  },
+  "details.deposit.chip_energy": {
+    "text": "エネルギー",
+    "from": "f2fcd3f7"
+  },
+  "details.deposit.chip_minerals": {
+    "text": "鉱物",
+    "from": "14c29f95"
+  },
+  "details.deposit.chip_food": {
+    "text": "食料",
+    "from": "e4eb1806"
+  },
+  "details.deposit.chip_research": {
+    "text": "研究",
+    "from": "979d6300"
+  },
+  "details.deposit.chip_strategic": {
+    "text": "戦略資源",
+    "from": "9d23452a"
+  },
+  "details.deposit.chip_features": {
+    "text": "特徴",
+    "from": "5697d03d"
+  },
+  "details.deposit.chip_special": {
+    "text": "特殊",
+    "from": "997c544f"
+  },
+  "details.deposit.and": {
+    "text": "{first}と{second}",
+    "from": "a8c60ace"
+  },
+  "details.deposit.per_month": {
+    "text": "月あたり{names}",
+    "from": "caa560c5"
+  },
+  "details.deposit.title_described": {
+    "text": "{gives}。{description}",
+    "from": "a27e6cdd"
+  },
+  "details.deposit.cleared_by": {
+    "text": "除去条件",
+    "from": "c77d31b4"
+  },
+  "details.deposit.any_technology": {
+    "text": "任意の技術",
+    "from": "c0140b2b"
+  },
+  "details.deposit.no_tech": {
+    "text": "技術不要",
+    "from": "6c632b54"
+  },
+  "details.deposit.uncleared": {
+    "text": "除去できません",
+    "from": "827064e4"
+  },
+  "details.deposit.added": {
+    "text": "{name}を追加",
+    "from": "ec0b1e3c"
+  },
+  "details.deposit.added_amount": {
+    "text": "{name}を追加 ({amount})",
+    "from": "cb60131e"
+  },
+  "details.deposit.add": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "details.deposit_warning.terraforming": {
+    "text": "この惑星はテラフォーミング中です。完了すると、追加した開発特性も含め、ゲームが開発特性を変更します。",
+    "from": "09edfac6"
+  },
+  "details.deposit_warning.district_name": {
+    "text": "{name}区域",
+    "from": "34426efa"
+  },
+  "details.deposit_warning.named_count": {
+    "text": {
+      "other": "{name}{n}個"
+    },
+    "from": "5f12f9b5"
+  },
+  "details.deposit_warning.may_demolish": {
+    "text": "ゲームが1か月以内に{what}を取り壊す場合があります。",
+    "from": "3faa8ecb"
+  },
+  "details.deposit_warning.demolishes": {
+    "text": "ゲームは1か月以内に{what}を取り壊します。",
+    "from": "ae83ef4c"
+  },
+  "details.deposit_warning.cost_item": {
+    "text": "{name}{amount}",
+    "from": "d13dd6f6"
+  },
+  "details.deposit_warning.resources": {
+    "text": "資源",
+    "from": "41d311a6"
+  },
+  "details.deposit_warning.being_cleared": {
+    "text": "{name}は除去中です。削除すると除去が取り消され、すでに使った{spent}は返還されません。",
+    "from": "e3dd5fac"
+  },
+  "details.deposit_warning.needs": {
+    "text": "{building}には{name}が必要です。1か月以内に、ゲームがその建造物を取り除きます。",
+    "from": "ffac2190"
+  },
+  "details.class.title": {
+    "text": "惑星の種類を変更します。開発特性、補正、植民地は維持されます。",
+    "from": "5ff6a9ee"
+  },
+  "details.class.titles": {
+    "text": "選択した惑星の種類を変更します。開発特性、補正、植民地は維持されます。",
+    "from": "09348cdd"
+  },
+  "details.class.look_note": {
+    "text": "種類を変更すると、惑星の外観がリセットされます。",
+    "from": "31ab0f1b"
+  },
+  "details.class.looks_note": {
+    "text": "種類を変更すると、各惑星の外観がリセットされます。",
+    "from": "5e8917e9"
+  },
+  "details.class.needs_game_data": {
+    "text": "種類を選ぶにはゲームデータを読み込んでください。",
+    "from": "c45b5d18"
+  },
+  "details.class.fixed": {
+    "text": "この惑星は種類が固定されています",
+    "from": "2dfdff90"
+  },
+  "details.class.colony_fixed": {
+    "text": "この種類の植民地は種類が固定されています",
+    "from": "f300a5c6"
+  },
+  "details.class.no_shared": {
+    "text": "選択した惑星すべてに合う種類がありません",
+    "from": "c001d538"
+  },
+  "details.class.group_habitable": {
+    "text": "居住可能",
+    "from": "384fdc25"
+  },
+  "details.class.group_other": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "details.class.is_colonised": {
+    "text": "{name}は入植済みです。",
+    "from": "b8d1b1f4"
+  },
+  "details.class.is_moon": {
+    "text": "{name}は衛星です。",
+    "from": "412319c4"
+  },
+  "details.resource_abbrev.physics": {
+    "text": "物理",
+    "from": "f3e5c7ad"
+  },
+  "details.resource_abbrev.society": {
+    "text": "社会",
+    "from": "5fd744dc"
+  },
+  "details.resource_abbrev.engineering": {
+    "text": "工学",
+    "from": "67210a3e"
+  },
+  "details.class.fallback_world": {
+    "text": "{name}の惑星",
+    "from": "230b2d53"
+  },
+  "details.class.fewer": {
+    "text": "選べる種類が減る理由：{reasons}",
+    "from": "faed4ead"
+  },
+  "details.planet_edit.station_stays": {
+    "text": "1個削除します。それを利用していたステーションはゲーム内に残り、毎月エネルギーを約1消費し続けます。",
+    "from": "65dc795d"
+  },
+  "details.planet_edit.colony_size": {
+    "text": "惑星の規模を変更します。上限を下げると、1か月以内に超過した区域がゲームによって取り壊されます。",
+    "from": "f704d68f"
+  },
+  "details.planet_edit.blocks_districts": {
+    "text": {
+      "other": "区域{n}個を塞ぐ"
+    },
+    "from": "35b07ee8"
+  },
+  "details.planet_edit.star_edit_hint": {
+    "text": "この恒星のページを開いて、タイプとサイズを変更",
+    "from": "0945cb10"
+  },
+  "details.planet_edit.planet_edit_hint": {
+    "text": "この惑星のページを開いて、名前、補正、開発特性、アノマリーを変更",
+    "from": "a4bd4af0"
+  },
+  "details.model.default": {
+    "text": "既定",
+    "from": "21b111cb"
+  },
+  "details.model.title": {
+    "text": "惑星の外観を変更します。ゲーム内でテラフォーミングなどにより種類が変わると、その種類の外観に戻ります。",
+    "from": "ba6dbb11"
+  },
+  "details.model.needs_game_data": {
+    "text": "モデルを選ぶにはゲームデータを読み込んでください。",
+    "from": "78d34750"
+  },
+  "details.model.usual_group": {
+    "text": "{className}に多いもの",
+    "from": "7c27c924"
+  },
+  "details.model.other_group": {
+    "text": "その他のモデル",
+    "from": "1b8bc2ba"
+  },
+  "details.removal.delete_planet": {
+    "text": "惑星を削除",
+    "from": "811dca3e"
+  },
+  "details.removal.delete_moon": {
+    "text": "衛星を削除",
+    "from": "392068be"
+  },
+  "details.removal.delete_star": {
+    "text": "削除",
+    "from": "e2d0a549"
+  },
+  "details.removal.remove_colony": {
+    "text": "植民地を削除",
+    "from": "21905979"
+  },
+  "details.removal.colony_parts": {
+    "text": "{pops}、防衛軍、あれば軌道環状施設",
+    "from": "fba1c51e"
+  },
+  "details.removal.colony_parts_built": {
+    "text": "{pops}、{buildings}、防衛軍、あれば軌道環状施設",
+    "from": "9c9c0827"
+  },
+  "details.removal.with_moons": {
+    "text": {
+      "other": "{name}と衛星{n}個"
+    },
+    "from": "f4d82f10"
+  },
+  "details.removal.delete_planet_plain": {
+    "text": "{what}を削除しますか？惑星はセーブデータから取り除かれます。",
+    "from": "0f43690f"
+  },
+  "details.removal.delete_moon_plain": {
+    "text": "{what}を削除しますか？衛星はセーブデータから取り除かれます。",
+    "from": "a6f9b04e"
+  },
+  "details.removal.delete_moon_colonies": {
+    "text": {
+      "other": "{what}を削除しますか？衛星{n}個にある植民地も、POP、建造物、防衛軍、あれば軌道環状施設とともに削除されます。"
+    },
+    "from": "3ddd3acc"
+  },
+  "details.removal.delete_colony": {
+    "text": "{what}を削除しますか？植民地も一緒に削除されます：{parts}。",
+    "from": "967da2ea"
+  },
+  "details.removal.delete_colony_and_moons": {
+    "text": {
+      "other": "{what}を削除しますか？植民地も一緒に削除されます：{parts}。衛星{n}個にある植民地も削除されます。"
+    },
+    "from": "e6c8c265"
+  },
+  "details.removal.remove_colony_question": {
+    "text": "{name}の植民地を削除しますか？{parts}も一緒に削除されます。惑星は所有者のない状態で残ります。",
+    "from": "43f06a48"
+  },
+  "details.removal.delete_ring_world": {
+    "text": "リングワールドを削除",
+    "from": "c1e8bed1"
+  },
+  "details.removal.ring_removed_none": {
+    "text": "セーブデータから取り除かれます。",
+    "from": "a382b638"
+  },
+  "details.removal.ring_removed": {
+    "text": {
+      "other": "リングワールド上の惑星{n}個がセーブデータから取り除かれます。"
+    },
+    "from": "49200b52"
+  },
+  "details.removal.ring_question": {
+    "text": "{system}のリングワールドを削除しますか？{removed}",
+    "from": "1502bb5e"
+  },
+  "details.removal.ring_question_settled": {
+    "text": "{system}のリングワールドを削除しますか？{removed}{settled}",
+    "from": "c21384f9"
+  },
+  "details.removal.ring_colony": {
+    "text": "{planet}の植民地も一緒に削除されます：{parts}。",
+    "from": "8703ac30"
+  },
+  "details.removal.ring_colonies": {
+    "text": "{names}の植民地も、POP、建造物、防衛軍とともに削除されます。",
+    "from": "846927a5"
+  },
+  "details.removal.delete_megastructure": {
+    "text": "巨大構造物を削除",
+    "from": "e9a32174"
+  },
+  "details.removal.megastructure_save": {
+    "text": "{name}を削除しますか？セーブデータから取り除かれます。",
+    "from": "f95c02a8"
+  },
+  "details.removal.megastructure_save_in": {
+    "text": "{system}の{name}を削除しますか？セーブデータから取り除かれます。",
+    "from": "4ef802a5"
+  },
+  "details.removal.megastructure_save_kept": {
+    "text": "{name}を削除しますか？セーブデータから取り除かれます。ゲームデータが読み込まれていないため、建設時の補正は残ります。",
+    "from": "dac2efa8"
+  },
+  "details.removal.megastructure_save_in_kept": {
+    "text": "{system}の{name}を削除しますか？セーブデータから取り除かれます。ゲームデータが読み込まれていないため、建設時の補正は残ります。",
+    "from": "09c56ecf"
+  },
+  "details.removal.megastructure_scenario": {
+    "text": "{name}を削除しますか？シナリオから取り除かれます。",
+    "from": "39c7afba"
+  },
+  "details.removal.megastructure_scenario_in": {
+    "text": "{system}の{name}を削除しますか？シナリオから取り除かれます。",
+    "from": "64f089f2"
+  },
+  "details.removal.delete_system": {
+    "text": "星系を削除",
+    "from": "f9852319"
+  },
+  "details.geometry_reason.star": {
+    "text": "星系の中心にある恒星は動かせません",
+    "from": "1012734e"
+  },
+  "details.geometry_reason.orbits_centre": {
+    "text": "すでに星系の中心の恒星を周回しています",
+    "from": "dab66cac"
+  },
+  "details.geometry_reason.star_moon": {
+    "text": "恒星を衛星にすることはできません",
+    "from": "79e8e754"
+  },
+  "details.geometry_reason.has_moons": {
+    "text": "衛星を持つ惑星は衛星にできません",
+    "from": "86f99169"
+  },
+  "details.geometry_reason.moon_host": {
+    "text": "衛星に衛星は持たせられません",
+    "from": "3e4a7655"
+  },
+  "details.geometry_reason.asteroid_host": {
+    "text": "小惑星に衛星は持たせられません",
+    "from": "426f5bc6"
+  },
+  "details.geometry_reason.about_planet": {
+    "text": "惑星を周回する天体に衛星は持たせられません",
+    "from": "3b392ec4"
+  },
+  "details.geometry_reason.ringworld": {
+    "text": "リングワールドの区画は動かせません",
+    "from": "6ed17f66"
+  },
+  "details.geometry_reason.no_orbit": {
+    "text": "惑星がないため、移動できる軌道がありません",
+    "from": "be1961de"
+  },
+  "details.geometry_reason.itself": {
+    "text": "天体は自分自身を周回できません",
+    "from": "e350dd58"
+  },
+  "details.geometry_reason.elsewhere": {
+    "text": "その天体はこの星系にありません",
+    "from": "d9aeef8d"
+  },
+  "details.geometry_reason.not_a_number": {
+    "text": "数値ではありません",
+    "from": "0891f36c"
+  },
+  "details.geometry_reason.range": {
+    "text": "セーブデータの軌道は範囲ではなく1つの値で指定します",
+    "from": "6f054dc6"
+  },
+  "details.geometry_reason.asteroid_past": {
+    "text": "小惑星帯の小惑星の1つが、中心か、中心を越えた位置に来てしまいます",
+    "from": "86d58b93"
+  },
+  "details.geometry_reason.locked_wormhole": {
+    "text": "移動できるのは天然のワームホールだけです",
+    "from": "26f40f3f"
+  },
+  "details.geometry_reason.wormhole_elsewhere": {
+    "text": "そのワームホールはこの星系にありません",
+    "from": "c6a06fe4"
+  },
+  "details.geometry_reason.wormhole_at_centre": {
+    "text": "ワームホールは星系の中心に置けません",
+    "from": "7508c8ce"
+  },
+  "details.geometry_reason.megastructure_elsewhere": {
+    "text": "その巨大構造物はこの星系にありません",
+    "from": "4cdd4a19"
+  },
+  "details.geometry_reason.ambient_object_elsewhere": {
+    "text": "その環境オブジェクトはこの星系にありません",
+    "from": "beb8818c"
+  },
+  "details.drag_hint.free": {
+    "text": "ドラッグで移動 · Ctrlで軌道または角度を固定 · Shiftで15°ごとにスナップ · Escでキャンセル",
+    "from": "fa0de7a6"
+  },
+  "details.drag_hint.along": {
+    "text": "軌道に沿って移動 · Shiftで15°ごとにスナップ · Escでキャンセル",
+    "from": "68d1172c"
+  },
+  "details.drag_hint.across": {
+    "text": "軌道をまたいで移動 · Escでキャンセル",
+    "from": "62da402c"
+  },
+  "details.drag_hint.to_planet": {
+    "text": "離すと惑星になります",
+    "from": "bc187970"
+  },
+  "details.drag_hint.belt": {
+    "text": "小惑星帯の半径 · Escでキャンセル",
+    "from": "e3915fd8"
+  },
+  "details.drag_hint.inner_radius": {
+    "text": "内側半径 · Escでキャンセル",
+    "from": "0573d609"
+  },
+  "details.drag_hint.wormhole": {
+    "text": "ドラッグで移動 · Shiftで15°ごとにスナップ · Escでキャンセル",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable": {
+    "text": "ドラッグで移動 · Shift+矢印キーで微調整",
+    "from": "e66e98c0"
+  },
+  "details.drag_hint.movable_wormhole": {
+    "text": "ドラッグで移動",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.megastructure": {
+    "text": "ドラッグで移動 · Shiftで15°ごとにスナップ · Escでキャンセル",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.to_body": {
+    "text": "強調表示された惑星か恒星にドロップ · Escでキャンセル",
+    "from": "c9531816"
+  },
+  "details.drag_hint.floating": {
+    "text": "ドラッグで移動 · Ctrlで距離または角度を固定 · Shiftで15°ごとにスナップ · 強調表示された惑星か恒星にドロップして移動 · Escでキャンセル",
+    "from": "5b1ab8e5"
+  },
+  "details.drag_hint.ambient_object": {
+    "text": "ドラッグで移動 · Shiftで15°ごとにスナップ · Escでキャンセル",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable_megastructure": {
+    "text": "ドラッグで移動",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.movable_to_body": {
+    "text": "別の惑星か恒星にドラッグして移動",
+    "from": "8ff1dff7"
+  },
+  "details.drag_hint.movable_floating": {
+    "text": "ドラッグで移動、または別の惑星か恒星にドラッグ",
+    "from": "e475c1d3"
+  },
+  "details.geometry_reason.inner_too_small": {
+    "text": "内側半径は{least}未満にできません",
+    "from": "9e804280"
+  },
+  "details.drag_hint.to_structure": {
+    "text": "離すと{body}へ移動します",
+    "from": "12915ce8"
+  },
+  "details.drag_hint.to_moon": {
+    "text": "離すと{host}の衛星になります",
+    "from": "7b4a883c"
+  },
+  "details.drag_hint.to_star": {
+    "text": "離すと{star}を周回します",
+    "from": "b660a467"
+  },
+  "details.drag_hint.locked_to_star": {
+    "text": "恒星に固定",
+    "from": "0039ffef"
+  },
+  "details.drag_hint.locked_to": {
+    "text": "{parent}に固定",
+    "from": "3e2d3795"
+  },
+  "details.megastructure_fixed.ring_world": {
+    "text": "リングワールドの区画は動かせません",
+    "from": "b49e9ec5"
+  },
+  "details.megastructure_fixed.bypass": {
+    "text": "ゲーム内での移動を確認していないため、Galaxy Forgeではまだ移動できません",
+    "from": "90c95c18"
+  },
+  "details.megastructure_fixed.starbase": {
+    "text": "星系基地が付いているため、動かせません",
+    "from": "4ab0a761"
+  },
+  "details.megastructure_fixed.whole": {
+    "text": "大きな構造物の一部なので、動かせません",
+    "from": "07105303"
+  },
+  "details.megastructure_fixed.centre": {
+    "text": "惑星にも恒星にも付いていないため、星系の中心から動かせません",
+    "from": "fedd2785"
+  },
+  "details.megastructure_fixed.made": {
+    "text": "建設で生まれた惑星に付随するため、その惑星から動かせません",
+    "from": "ed8a9a9d"
+  },
+  "details.megastructure_fixed.initializer": {
+    "text": "イニシャライザーが配置しているため、動かせません",
+    "from": "9c8b413d"
+  },
+  "details.megastructure_fixed.file": {
+    "text": "ファイルの書き込み形式をGalaxy Forgeでは編集できないため、動かせません",
+    "from": "d40ee24a"
+  },
+  "details.megastructure_fixed.on_star": {
+    "text": "恒星の上にあるため、そこから動かせません",
+    "from": "9cca3e20"
+  },
+  "details.megastructure_refusal.elsewhere": {
+    "text": "その惑星か恒星はこの星系にありません",
+    "from": "d1557072"
+  },
+  "details.megastructure_refusal.star_only": {
+    "text": "{name}は恒星にしか取り付けられません",
+    "from": "60f8ed76"
+  },
+  "details.megastructure_refusal.planet_only": {
+    "text": "{name}は恒星に取り付けられません",
+    "from": "fb616b88"
+  },
+  "details.megastructure_move.snap_to": {
+    "text": "{planet}にスナップ",
+    "from": "aecf6738"
+  },
+  "details.count_range.planet": {
+    "text": {
+      "other": "惑星{bounds}個"
+    },
+    "from": "d1bdd8a9"
+  },
+  "details.count_range.moon": {
+    "text": {
+      "other": "衛星{bounds}個"
+    },
+    "from": "0925756f"
+  },
+  "details.count_range.asteroid": {
+    "text": {
+      "other": "小惑星{bounds}個"
+    },
+    "from": "0e98a076"
+  },
+  "details.count_range.star": {
+    "text": {
+      "other": "恒星{bounds}個"
+    },
+    "from": "9eb8c922"
+  },
+  "details.spawn.rolled_title": {
+    "text": "ニューゲームの開始時に決定",
+    "from": "4a94a066"
+  },
+  "details.spawn.planets_from_script": {
+    "text": "スクリプトによる惑星",
+    "from": "dd6db295"
+  },
+  "details.spawn.class_fit_both": {
+    "text": "このうちどれになりうるかは、軌道と星系の恒星で決まります。",
+    "from": "35d98a52"
+  },
+  "details.spawn.class_fit_orbit": {
+    "text": "このうちどれになりうるかは、軌道で決まります。",
+    "from": "7d20dcfb"
+  },
+  "details.spawn.class_fit_star": {
+    "text": "このうちどれになりうるかは、星系の恒星で決まります。",
+    "from": "16ebd5d2"
+  },
+  "details.spawn.list_orbit_hint": {
+    "text": "このリストのどの種類になる可能性もあります。軌道に合わない種類も例外ではありません。",
+    "from": "aeae1314"
+  },
+  "details.spawn.star_list_source": {
+    "text": "ゲームの恒星リスト{list}から選ばれます。",
+    "from": "e85bf03f"
+  },
+  "details.spawn.class_list_source": {
+    "text": "ゲームの種類リスト{list}から選ばれます。",
+    "from": "20769ba4"
+  },
+  "details.spawn.one_of_star_classes": {
+    "text": "{classes}のいずれか",
+    "from": "943842df"
+  },
+  "details.spawn.random_star": {
+    "text": "ランダムな恒星",
+    "from": "ebfe1426"
+  },
+  "details.spawn.unknown_star": {
+    "text": "不明な恒星",
+    "from": "b7aabc5d"
+  },
+  "details.spawn.draw_random": {
+    "text": "ランダムな種類",
+    "from": "6338e67a"
+  },
+  "details.spawn.draw_random_capital": {
+    "text": "ランダムな種類",
+    "from": "798e46e6"
+  },
+  "details.spawn.draw_random_hint": {
+    "text": "軌道に合う種類からランダムに決定されます。",
+    "from": "10f8e89e"
+  },
+  "details.spawn.draw_habitable": {
+    "text": "居住可能な種類",
+    "from": "6546caf3"
+  },
+  "details.spawn.draw_habitable_capital": {
+    "text": "居住可能な種類",
+    "from": "bf985e4a"
+  },
+  "details.spawn.draw_habitable_hint": {
+    "text": "軌道に合う居住可能な種類からランダムに決定されます。",
+    "from": "de341967"
+  },
+  "details.spawn.draw_uninhabitable": {
+    "text": "居住不可能な種類",
+    "from": "58c29d6d"
+  },
+  "details.spawn.draw_uninhabitable_capital": {
+    "text": "居住不可能な種類",
+    "from": "bbd9e569"
+  },
+  "details.spawn.draw_uninhabitable_hint": {
+    "text": "軌道に合う居住不可能な種類からランダムに決定されます。",
+    "from": "da824121"
+  },
+  "details.spawn.draw_asteroid": {
+    "text": "小惑星の種類",
+    "from": "cf909b1c"
+  },
+  "details.spawn.draw_asteroid_capital": {
+    "text": "小惑星の種類",
+    "from": "eb743fb4"
+  },
+  "details.spawn.draw_asteroid_hint": {
+    "text": "小惑星の種類からランダムに決定されます。",
+    "from": "002c65c2"
+  },
+  "details.spawn.draw_planet_list": {
+    "text": "{classes}のいずれか",
+    "from": "a8903fb4"
+  },
+  "details.spawn.draw_planet_list_capital": {
+    "text": "{classes}のいずれか",
+    "from": "943842df"
+  },
+  "details.spawn.draw_star_list": {
+    "text": "ランダムな恒星種類",
+    "from": "94c9ce44"
+  },
+  "details.spawn.draw_star_list_capital": {
+    "text": "ランダムな恒星種類",
+    "from": "27d2b2d2"
+  },
+  "details.spawn.class_decided": {
+    "text": "ゲーム開始時に決定",
+    "from": "95fc0d7d"
+  },
+  "details.spawn.class_decided_row": {
+    "text": "ゲーム開始時に種類を決定",
+    "from": "e2f8d069"
+  },
+  "details.spawn.unknown_ideal": {
+    "text": "イニシャライザーは、近くの帝国に合う種類を指定しています。シナリオの地図では、ニューゲームの開始時にまだ近くに帝国がいないため、種類は通常ランダムになります。",
+    "from": "a73e89c8"
+  },
+  "details.spawn.unknown_script": {
+    "text": "イニシャライザーは条件を満たしたときだけ種類を変更します。満たすかどうかはGalaxy Forgeでは判断できません。",
+    "from": "b7f03272"
+  },
+  "details.spawn.unknown_undefined": {
+    "text": "インストールされているゲームとMODに、{written}という惑星種類はありません。",
+    "from": "886454c9"
+  },
+  "details.spawn.ring_rolled": {
+    "text": "ランダムに決定",
+    "from": "5127c19d"
+  },
+  "details.spawn.class_suited": {
+    "text": "種類に合わせる",
+    "from": "a4ffdfa0"
+  },
+  "details.spawn.changed_by_effect": {
+    "text": "イニシャライザーが、ニューゲームの開始時にこれを変更します。",
+    "from": "c66b4ef3"
+  },
+  "details.spawn.class_suited_hint.planet": {
+    "text": "ゲームは、惑星の種類に合わせてこれらをランダムに決定します。",
+    "from": "3bdb9d4b"
+  },
+  "details.spawn.class_suited_hint.moon": {
+    "text": "ゲームは、衛星の種類に合わせてこれらをランダムに決定します。",
+    "from": "e9ac170c"
+  },
+  "details.spawn.class_suited_hint.asteroid": {
+    "text": "ゲームは、小惑星の種類に合わせてこれらをランダムに決定します。",
+    "from": "8e4f153a"
+  },
+  "details.spawn.class_suited_hint.star": {
+    "text": "ゲームは、恒星の種類に合わせてこれらをランダムに決定します。",
+    "from": "293cf418"
+  },
+  "details.spawn.ring_yes": {
+    "text": "はい",
+    "from": "85a39ab3"
+  },
+  "details.spawn.ring_no": {
+    "text": "いいえ",
+    "from": "1ea442a1"
+  },
+  "details.spawn.ring_chance": {
+    "text": "確率{chance}",
+    "from": "7ca6802b"
+  },
+  "details.spawn.name_random": {
+    "text": "ランダム",
+    "from": "67bc4844"
+  },
+  "details.spawn.name_random_why": {
+    "text": "ニューゲームの開始時に、ゲームが名前をランダムに決めます。",
+    "from": "43d6a082"
+  },
+  "details.spawn.placed.planet": {
+    "text": {
+      "other": "ゲームは、これと同じ惑星{bounds}個を配置します。"
+    },
+    "from": "70ffaad7"
+  },
+  "details.spawn.placed.moon": {
+    "text": {
+      "other": "ゲームは、これと同じ衛星{bounds}個を配置します。"
+    },
+    "from": "a1a9b891"
+  },
+  "details.spawn.placed.asteroid": {
+    "text": {
+      "other": "ゲームは、これと同じ小惑星{bounds}個を配置します。"
+    },
+    "from": "1e6cb8f0"
+  },
+  "details.spawn.placed.star": {
+    "text": {
+      "other": "ゲームは、これと同じ恒星{bounds}個を配置します。"
+    },
+    "from": "2378b558"
+  },
+  "details.spawn.placed_moon.moon": {
+    "text": {
+      "other": "各惑星の周りに、ゲームはこれと同じ衛星{bounds}個を配置します。"
+    },
+    "from": "5f3ae31f"
+  },
+  "details.spawn.placed_moon.asteroid": {
+    "text": {
+      "other": "各惑星の周りに、ゲームはこれと同じ小惑星{bounds}個を配置します。"
+    },
+    "from": "37aebe8c"
+  },
+  "details.spawn.some_games.planet": {
+    "text": "この惑星は、出現するプレイと出現しないプレイがあります。",
+    "from": "6785ed56"
+  },
+  "details.spawn.some_games.moon": {
+    "text": "この衛星は、出現するプレイと出現しないプレイがあります。",
+    "from": "53b7e44a"
+  },
+  "details.spawn.some_games.asteroid": {
+    "text": "この小惑星は、出現するプレイと出現しないプレイがあります。",
+    "from": "ffcf1ba8"
+  },
+  "details.spawn.some_games.star": {
+    "text": "この恒星は、出現するプレイと出現しないプレイがあります。",
+    "from": "fc7e1661"
+  },
+  "details.spawn.orbit_may_leave_out.planet": {
+    "text": "この惑星は、出現するプレイと出現しないプレイがあります。配置されうる軌道の一部では、決定されうるどの種類も軌道に合いません。",
+    "from": "22a5883e"
+  },
+  "details.spawn.orbit_may_leave_out.moon": {
+    "text": "この衛星は、出現するプレイと出現しないプレイがあります。配置されうる軌道の一部では、決定されうるどの種類も軌道に合いません。",
+    "from": "5ed2f6b2"
+  },
+  "details.spawn.orbit_may_leave_out.asteroid": {
+    "text": "この小惑星は、出現するプレイと出現しないプレイがあります。配置されうる軌道の一部では、決定されうるどの種類も軌道に合いません。",
+    "from": "37bd5f1e"
+  },
+  "details.spawn.orbit_may_leave_out.star": {
+    "text": "この恒星は、出現するプレイと出現しないプレイがあります。配置されうる軌道の一部では、決定されうるどの種類も軌道に合いません。",
+    "from": "0b51bec0"
+  },
+  "details.spawn.not_in_every_game": {
+    "text": "出現しないプレイあり",
+    "from": "ce9c70de"
+  },
+  "details.spawn.copy_line.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の惑星の{n}番目"
+    },
+    "from": "b1fae395"
+  },
+  "details.spawn.copy_line.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の衛星の{n}番目"
+    },
+    "from": "ef830859"
+  },
+  "details.spawn.copy_line.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の小惑星の{n}番目"
+    },
+    "from": "1e41eae4"
+  },
+  "details.spawn.copy_line.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の恒星の{n}番目"
+    },
+    "from": "78405053"
+  },
+  "details.spawn.copy_line_not_every.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の惑星の{n}番目 · 出現しないプレイあり"
+    },
+    "from": "5cd34e89"
+  },
+  "details.spawn.copy_line_not_every.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の衛星の{n}番目 · 出現しないプレイあり"
+    },
+    "from": "c2ddd1bf"
+  },
+  "details.spawn.copy_line_not_every.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の小惑星の{n}番目 · 出現しないプレイあり"
+    },
+    "from": "a38c3e49"
+  },
+  "details.spawn.copy_line_not_every.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{bounds}個ある同種の恒星の{n}番目 · 出現しないプレイあり"
+    },
+    "from": "853770a6"
+  },
+  "details.spawn.copy_hint_ranged.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、ゲームが{copy}個以上配置したときにだけ存在します。"
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、ゲームが{copy}個以上配置したときにだけ存在します。"
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、ゲームが{copy}個以上配置したときにだけ存在します。"
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、ゲームが{copy}個以上配置したときにだけ存在します。"
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_orbit.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_always.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、どのプレイにも存在します。"
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、どのプレイにも存在します。"
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、どのプレイにも存在します。"
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目なので、どのプレイにも存在します。"
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_some.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed}これは{n}番目です。{some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.inner_offset_hint": {
+    "text": "イニシャライザーはこれに{offset}を加えますが、Galaxy Forgeでは計算できないため、範囲には含まれていません。",
+    "from": "ad63b403"
+  },
+  "details.spawn.never_placed": {
+    "text": "配置されない",
+    "from": "332427c6"
+  },
+  "details.spawn.never_parent.planet": {
+    "text": "ゲームは、この惑星が周回する天体を配置しないため、この惑星も配置しません。",
+    "from": "f50625fc"
+  },
+  "details.spawn.never_parent.moon": {
+    "text": "ゲームは、この衛星が周回する天体を配置しないため、この衛星も配置しません。",
+    "from": "7971227b"
+  },
+  "details.spawn.never_parent.asteroid": {
+    "text": "ゲームは、この小惑星が周回する天体を配置しないため、この小惑星も配置しません。",
+    "from": "eec5b3a4"
+  },
+  "details.spawn.never_parent.star": {
+    "text": "ゲームは、この恒星が周回する天体を配置しないため、この恒星も配置しません。",
+    "from": "8b351679"
+  },
+  "details.spawn.never_orbit.planet": {
+    "text": "ゲームはこの惑星を配置しません。決定されうるどの種類も軌道に合わないためです。",
+    "from": "80b1cf53"
+  },
+  "details.spawn.never_orbit.moon": {
+    "text": "ゲームはこの衛星を配置しません。決定されうるどの種類も軌道に合わないためです。",
+    "from": "db6afb04"
+  },
+  "details.spawn.never_orbit.asteroid": {
+    "text": "ゲームはこの小惑星を配置しません。決定されうるどの種類も軌道に合わないためです。",
+    "from": "2428ef32"
+  },
+  "details.spawn.never_orbit.star": {
+    "text": "ゲームはこの恒星を配置しません。決定されうるどの種類も軌道に合わないためです。",
+    "from": "de1f21ef"
+  },
+  "details.spawn.deposits_clear_category": {
+    "text": "イニシャライザーは、ゲームが決定した{category}の開発特性を消去します。",
+    "from": "49ad865c"
+  },
+  "details.spawn.deposits_only_these": {
+    "text": "これらのみ。イニシャライザーは、ゲームが決定した開発特性を消去してから、これらを追加します。",
+    "from": "cd1c958d"
+  },
+  "details.spawn.deposits_none": {
+    "text": "なし。イニシャライザーは、ゲームが決定した開発特性を消去します。",
+    "from": "5328da05"
+  },
+  "details.spawn.blockers_cleared": {
+    "text": "イニシャライザーは、ゲームが決定した障害物を除去します。",
+    "from": "ebf5d1b4"
+  },
+  "details.spawn.set_all": {
+    "text": "{name}は、ゲームが決定した開発特性をすべて置き換えます。",
+    "from": "03c0be5e"
+  },
+  "details.spawn.set_kind": {
+    "text": "{name}は、ゲームが決定した同種の開発特性を置き換えます。",
+    "from": "116dc89a"
+  },
+  "details.spawn.set_category": {
+    "text": "{name}は、ゲームが決定した{category}の開発特性を置き換えます。",
+    "from": "965d3a05"
+  },
+  "details.spawn.can_roll": {
+    "text": "出現の可能性あり · {tail}",
+    "from": "75ded0ff"
+  },
+  "details.spawn.can_also_roll": {
+    "text": "ほかにも出現の可能性あり · {tail}",
+    "from": "27130851"
+  },
+  "details.spawn.features_none_listed.planet": {
+    "text": "この惑星に、これ以外の惑星の特徴は出現しません。",
+    "from": "1afc6d58"
+  },
+  "details.spawn.features_none_listed.moon": {
+    "text": "この衛星に、これ以外の惑星の特徴は出現しません。",
+    "from": "f973cb2d"
+  },
+  "details.spawn.features_none_listed.asteroid": {
+    "text": "この小惑星に、これ以外の惑星の特徴は出現しません。",
+    "from": "76dc0c3c"
+  },
+  "details.spawn.features_none_listed.star": {
+    "text": "この恒星に、これ以外の惑星の特徴は出現しません。",
+    "from": "50f5a4fe"
+  },
+  "details.spawn.features_cleared": {
+    "text": "イニシャライザーは、ゲームが決定した惑星の特徴を消去します。",
+    "from": "38190e9c"
+  },
+  "details.spawn.placed_anomaly.planet": {
+    "text": "イニシャライザーが配置します。この惑星を資源調査すると見つかります。",
+    "from": "73a2d86c"
+  },
+  "details.spawn.placed_anomaly.moon": {
+    "text": "イニシャライザーが配置します。この衛星を資源調査すると見つかります。",
+    "from": "aaa9a102"
+  },
+  "details.spawn.placed_anomaly.asteroid": {
+    "text": "イニシャライザーが配置します。この小惑星を資源調査すると見つかります。",
+    "from": "d3602352"
+  },
+  "details.spawn.placed_anomaly.star": {
+    "text": "イニシャライザーが配置します。この恒星を資源調査すると見つかります。",
+    "from": "588f3b75"
+  },
+  "details.spawn.stopped_blockers_tag": {
+    "text": "障害物",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.stopped_blockers.planet": {
+    "text": "この惑星に障害物は出現しません。",
+    "from": "66e95619"
+  },
+  "details.spawn.stopped_blockers.moon": {
+    "text": "この衛星に障害物は出現しません。",
+    "from": "79b306b5"
+  },
+  "details.spawn.stopped_blockers.asteroid": {
+    "text": "この小惑星に障害物は出現しません。",
+    "from": "bf72e40a"
+  },
+  "details.spawn.stopped_blockers.star": {
+    "text": "この恒星に障害物は出現しません。",
+    "from": "73a66979"
+  },
+  "details.spawn.stopped_features_tag": {
+    "text": "惑星の特徴",
+    "from": "abe652e0"
+  },
+  "details.spawn.stopped_features.planet": {
+    "text": "この惑星に惑星の特徴は出現しません。",
+    "from": "b4b8d9ca"
+  },
+  "details.spawn.stopped_features.moon": {
+    "text": "この衛星に惑星の特徴は出現しません。",
+    "from": "8366a538"
+  },
+  "details.spawn.stopped_features.asteroid": {
+    "text": "この小惑星に惑星の特徴は出現しません。",
+    "from": "8120d2a2"
+  },
+  "details.spawn.stopped_features.star": {
+    "text": "この恒星に惑星の特徴は出現しません。",
+    "from": "ddd061bb"
+  },
+  "details.spawn.stopped_anomaly_tag": {
+    "text": "アノマリー",
+    "from": "79622828"
+  },
+  "details.spawn.stopped_anomaly_body.planet": {
+    "text": "この惑星にアノマリーは出現しません。",
+    "from": "3dcd6848"
+  },
+  "details.spawn.stopped_anomaly_body.moon": {
+    "text": "この衛星にアノマリーは出現しません。",
+    "from": "c2c130b7"
+  },
+  "details.spawn.stopped_anomaly_body.asteroid": {
+    "text": "この小惑星にアノマリーは出現しません。",
+    "from": "9288ea7b"
+  },
+  "details.spawn.stopped_anomaly_body.star": {
+    "text": "この恒星にアノマリーは出現しません。",
+    "from": "a560f6f7"
+  },
+  "details.spawn.stopped_anomaly_system": {
+    "text": "この星系にはアノマリーが一切出現しません。",
+    "from": "cf23549d"
+  },
+  "details.spawn.depends_on_class": {
+    "text": "決定された種類によって変わります。",
+    "from": "a83909c0"
+  },
+  "details.spawn.can_roll_title": {
+    "text": "出現の可能性があるもの",
+    "from": "e5a65f2f"
+  },
+  "details.spawn.any_class": {
+    "text": "任意",
+    "from": "2b505597"
+  },
+  "details.spawn.if_it_rolls": {
+    "text": "{name}に決定された場合",
+    "from": "13083797"
+  },
+  "details.spawn.class_rolls_failed": {
+    "text": "{name}として何に決定されるかは、Galaxy Forgeでは判断できません。",
+    "from": "841c98c6"
+  },
+  "details.spawn.blockers_label": {
+    "text": "障害物",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.other_deposits_label": {
+    "text": "その他",
+    "from": "f97e9da0"
+  },
+  "details.spawn.stopped_label": {
+    "text": "出現しないもの",
+    "from": "1a4f630a"
+  },
+  "details.spawn.script_title": {
+    "text": "ゲーム開始時のスクリプト",
+    "from": "159ccd57"
+  },
+  "details.spawn.script_hint": {
+    "text": "ゲームは、ニューゲームの開始時にこれらの行を1回実行します。",
+    "from": "5006e042"
+  },
+  "details.spawn.neighbour_lookup_warning": {
+    "text": "シナリオの地図では、ハイパーレーンができる前に実行されるため、隣接する星系を探す行は何も見つけられません。",
+    "from": "515d2be5"
+  },
+  "details.spawn.other_keys_title": {
+    "text": "その他のイニシャライザーの行",
+    "from": "1eb648bf"
+  },
+  "details.spawn.other_keys_hint": {
+    "text": "Galaxy Forgeはこれらの行を書かれたまま保持し、ほかの場所には表示しません。",
+    "from": "2327f7d7"
+  },
+  "details.spawn.start_planet_title": {
+    "text": "ここにスポーンする帝国は、この惑星から開始できます。",
+    "from": "33e76451"
+  },
+  "details.spawn.home_planet_title": {
+    "text": "この星系に配置される帝国の母星です。",
+    "from": "2c9b1861"
+  },
+  "details.spawn.random_settings_title": {
+    "text": "ランダム銀河の設定",
+    "from": "4bce4bec"
+  },
+  "details.spawn.random_settings_tail": {
+    "text": "ここでは無効",
+    "from": "0f171635"
+  },
+  "details.spawn.random_settings_hint": {
+    "text": "ランダム銀河は、これらを使ってこの星系を追加する頻度を決めます。この地図ではすでに配置済みのため、適用されません。",
+    "from": "c9be6ee6"
+  },
+  "details.spawn.spawn_chance_hint": {
+    "text": "ランダム銀河がこの星系を選んだときに、実際に使う確率です (%)。",
+    "from": "b2b784f6"
+  },
+  "details.spawn.scaled_chance_hint": {
+    "text": "銀河の大きさに応じて増える出現確率です。この数値に銀河の星系数を掛けて100で割った値になり、「出現確率」より優先されます。",
+    "from": "157cde42"
+  },
+  "details.spawn.usage_weight": {
+    "text": "重み{weight} (同種のほかの星系に対して)",
+    "from": "8092eb6c"
+  },
+  "details.spawn.usage_odds_conditions": {
+    "text": "条件で決定",
+    "from": "182b90fb"
+  },
+  "details.spawn.usage_odds_starts": {
+    "text": "初期値{base}",
+    "from": "cb4b193c"
+  },
+  "details.spawn.usage_odds_hint_set": {
+    "text": "下の条件で決まります。",
+    "from": "3b747dd2"
+  },
+  "details.spawn.usage_odds_hint_change": {
+    "text": "下の条件で変わります。",
+    "from": "7ba09abc"
+  },
+  "details.spawn.usage_misc_system_init": {
+    "text": "帝国から離れた特殊な星系",
+    "from": "26ddecc6"
+  },
+  "details.spawn.usage_empire_init": {
+    "text": "帝国の母星系",
+    "from": "e8267bf5"
+  },
+  "details.spawn.usage_fallen_empire_init": {
+    "text": "没落した帝国の母星系",
+    "from": "2dd819cf"
+  },
+  "details.spawn.usage_nomad_init": {
+    "text": "放浪帝国の母星系",
+    "from": "bf6a730d"
+  },
+  "details.spawn.usage_custom_empire": {
+    "text": "帝国設計画面で選べる母星系",
+    "from": "d98a0536"
+  },
+  "details.spawn.usage_origin": {
+    "text": "起源の母星系",
+    "from": "06579c18"
+  },
+  "details.spawn.neighbours_why": {
+    "text": "シナリオの地図は、これらの星系を追加しません。必要な場合は自分で配置してください。",
+    "from": "8334e7be"
+  },
+  "details.spawn.neighbour_jumps": {
+    "text": {
+      "other": "{bounds}ジャンプ"
+    },
+    "from": "5177f1ee"
+  },
+  "details.spawn.neighbour_distance": {
+    "text": "距離{bounds}",
+    "from": "e3cb906d"
+  },
+  "details.spawn.per_galaxy_text": {
+    "text": "最大{max}",
+    "from": "448dd413"
+  },
+  "details.spawn.per_galaxy_hint_one": {
+    "text": "この星系がそれにあたるため、ニューゲームでは別のものは追加されません。",
+    "from": "12a7d0a4"
+  },
+  "details.spawn.per_galaxy_hint_many": {
+    "text": "この地図の星系もその数に含まれます。",
+    "from": "20dde770"
+  },
+  "details.spawn.primitive_hint": {
+    "text": "ランダム銀河は、「前FTL文明」の設定に応じて、この星系を追加する頻度が変わります。この地図ではすでに配置済みです。",
+    "from": "96f8c316"
+  },
+  "details.spawn.value_size": {
+    "text": "規模",
+    "from": "1af85190"
+  },
+  "details.spawn.value_size_min": {
+    "text": "最小規模",
+    "from": "fa2f5ed7"
+  },
+  "details.spawn.value_size_max": {
+    "text": "最大規模",
+    "from": "8cc8b5c2"
+  },
+  "details.spawn.value_orbit_distance": {
+    "text": "軌道の間隔",
+    "from": "bb5badf4"
+  },
+  "details.spawn.value_orbit_angle": {
+    "text": "軌道の角度",
+    "from": "7dcf9a59"
+  },
+  "details.spawn.value_change_orbit": {
+    "text": "追加の間隔",
+    "from": "5ddd47d1"
+  },
+  "details.spawn.value_moon_distance": {
+    "text": "衛星の距離",
+    "from": "e8b31f2b"
+  },
+  "details.spawn.value_class": {
+    "text": "種類",
+    "from": "4f3a9bd0"
+  },
+  "details.spawn.value_planet": {
+    "text": "惑星",
+    "from": "c06c7c6b"
+  },
+  "details.spawn.value_moon": {
+    "text": "衛星",
+    "from": "31bce7e1"
+  },
+  "details.spawn.value_count": {
+    "text": "数",
+    "from": "37bac495"
+  },
+  "details.spawn.value_entity": {
+    "text": "モデル",
+    "from": "5e2c614c"
+  },
+  "details.spawn.value_has_ring": {
+    "text": "環",
+    "from": "b3f952e8"
+  },
+  "details.spawn.value_spawn_chance": {
+    "text": "出現確率",
+    "from": "d7b53e8d"
+  },
+  "details.spawn.value_scaled_spawn_chance": {
+    "text": "比例確率",
+    "from": "89425b63"
+  },
+  "details.spawn.value_usage_odds": {
+    "text": "出現頻度",
+    "from": "7710cdf1"
+  },
+  "details.spawn.value_max_instances": {
+    "text": "銀河ごと",
+    "from": "57f65604"
+  },
+  "details.spawn.value_neighbor_system": {
+    "text": "隣接星系",
+    "from": "24be7e7c"
+  },
+  "details.spawn.value_other": {
+    "text": "その他の値",
+    "from": "2d51d447"
+  },
+  "details.spawn.every_body_from": {
+    "text": "ここにあるすべての天体は共有スクリプトに由来します。",
+    "from": "3b1d2c78"
+  },
+  "details.spawn.body_from.planet": {
+    "text": "この惑星は共有スクリプトに由来します。",
+    "from": "b360a2ef"
+  },
+  "details.spawn.body_from.moon": {
+    "text": "この衛星は共有スクリプトに由来します。",
+    "from": "2751da32"
+  },
+  "details.spawn.body_from.asteroid": {
+    "text": "この小惑星は共有スクリプトに由来します。",
+    "from": "4db6c686"
+  },
+  "details.spawn.body_from.star": {
+    "text": "この恒星は共有スクリプトに由来します。",
+    "from": "11fa59b8"
+  },
+  "details.spawn.shared_script_hint": {
+    "text": "共有スクリプト{script}から。",
+    "from": "47e811ba"
+  },
+  "details.spawn.shared_value_hint": {
+    "text": "ゲームのファイルで1回定義され、使い回される値です。",
+    "from": "2cb741c7"
+  },
+  "details.spawn_name.span": {
+    "text": "{low}～{high}",
+    "from": "71b64639"
+  },
+  "details.spawn_name.rolled_why.planet": {
+    "text": "ゲームは惑星に順に番号を振るため、手前に配置された数によって、これは{names}のいずれかになります。",
+    "from": "02a79af1"
+  },
+  "details.spawn_name.rolled_why.moon": {
+    "text": "ゲームは衛星に順に番号を振るため、手前に配置された数によって、これは{names}のいずれかになります。",
+    "from": "2c453da2"
+  },
+  "details.spawn_name.rolled_why.asteroid": {
+    "text": "ゲームは小惑星に順に番号を振るため、手前に配置された数によって、これは{names}のいずれかになります。",
+    "from": "2ae67359"
+  },
+  "details.spawn_name.rolled_why.star": {
+    "text": "ゲームは恒星に順に番号を振るため、手前に配置された数によって、これは{names}のいずれかになります。",
+    "from": "e6debf1b"
+  },
+  "details.spawn_name.after_system": {
+    "text": "星系にちなんで命名",
+    "from": "25f99c8a"
+  },
+  "details.spawn_name.system_unnamed_why": {
+    "text": "ニューゲームの開始時に、ゲームが星系の名前を決めます。",
+    "from": "2e65111a"
+  },
+  "details.spawn_name.after_parent.planet": {
+    "text": "周回する惑星にちなんで命名",
+    "from": "e4a9054b"
+  },
+  "details.spawn_name.after_parent.moon": {
+    "text": "周回する衛星にちなんで命名",
+    "from": "804cc3ee"
+  },
+  "details.spawn_name.after_parent.asteroid": {
+    "text": "周回する小惑星にちなんで命名",
+    "from": "ddb3d847"
+  },
+  "details.spawn_name.after_parent.star": {
+    "text": "周回する恒星にちなんで命名",
+    "from": "32926911"
+  },
+  "details.spawn_name.parent_unnamed_why.planet": {
+    "text": "その惑星の名前は、ニューゲームが始まるまでわかりません。",
+    "from": "a5bbb658"
+  },
+  "details.spawn_name.parent_unnamed_why.moon": {
+    "text": "その衛星の名前は、ニューゲームが始まるまでわかりません。",
+    "from": "a22e6c61"
+  },
+  "details.spawn_name.parent_unnamed_why.asteroid": {
+    "text": "その小惑星の名前は、ニューゲームが始まるまでわかりません。",
+    "from": "322abd08"
+  },
+  "details.spawn_name.parent_unnamed_why.star": {
+    "text": "その恒星の名前は、ニューゲームが始まるまでわかりません。",
+    "from": "024ae736"
+  },
+  "details.block.moons_each": {
+    "text": "それぞれ最大{moons}",
+    "from": "899d0617"
+  },
+  "details.values.from_script": {
+    "text": "スクリプトから",
+    "from": "c897388f"
+  },
+  "details.values.random_planet": {
+    "text": {
+      "other": "ランダムな惑星"
+    },
+    "from": "953be4be"
+  },
+  "details.values.plain_planet": {
+    "text": {
+      "other": "惑星"
+    },
+    "from": "451d90e8"
+  },
+  "details.values.random_moon": {
+    "text": {
+      "other": "ランダムな衛星"
+    },
+    "from": "d20a84d5"
+  },
+  "details.values.plain_moon": {
+    "text": {
+      "other": "衛星"
+    },
+    "from": "a9271c23"
+  },
+  "details.values.random_asteroid": {
+    "text": {
+      "other": "ランダムな小惑星"
+    },
+    "from": "aae14b08"
+  },
+  "details.values.plain_asteroid": {
+    "text": {
+      "other": "小惑星"
+    },
+    "from": "a9011881"
+  },
+  "details.values.random_star": {
+    "text": {
+      "other": "ランダムな恒星"
+    },
+    "from": "70e877b7"
+  },
+  "details.values.plain_star": {
+    "text": {
+      "other": "恒星"
+    },
+    "from": "8f7fb5de"
+  },
+  "details.star.group_stars": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "details.star.group_exotic": {
+    "text": "エキゾチック",
+    "from": "a280e8b7"
+  },
+  "details.star.group_internal": {
+    "text": "内部用",
+    "from": "2ea1842b"
+  },
+  "details.star.needs_game_data": {
+    "text": "恒星種類とタイプを変更するにはゲームデータを読み込んでください。",
+    "from": "2838ec5c"
+  },
+  "details.star.group_crisis": {
+    "text": "危機の派生型",
+    "from": "5e074cc2"
+  },
+  "details.star.group_special": {
+    "text": "特殊",
+    "from": "997c544f"
+  },
+  "details.star.group_no_star": {
+    "text": "恒星なし",
+    "from": "783e396a"
+  },
+  "details.star.group_binaries": {
+    "text": "連星",
+    "from": "6debbf9f"
+  },
+  "details.star.group_trinaries": {
+    "text": "三重連星",
+    "from": "4688f304"
+  },
+  "details.star.group_count": {
+    "text": {
+      "other": "恒星{n}個"
+    },
+    "from": "c2f0030e"
+  },
+  "details.star.skip_stars": {
+    "text": "恒星の数が異なる",
+    "from": "d5389032"
+  },
+  "details.star.skip_same": {
+    "text": "すでに{label}",
+    "from": "7a8071f2"
+  },
+  "details.star.skip_unread": {
+    "text": "詳細を読み込んでいない",
+    "from": "a1433c9b"
+  },
+  "details.star.skip_reason": {
+    "text": "{reason} ({n})",
+    "from": "65e5c523"
+  },
+  "details.star.skipped": {
+    "text": {
+      "other": "星系{n}個をスキップ：{why}"
+    },
+    "from": "37393a12"
+  },
+  "details.fleets.disabled": {
+    "text": "行動不能",
+    "from": "17eb3c01"
+  },
+  "details.fleets.power": {
+    "text": "軍事力{power}",
+    "from": "1f3a72cd"
+  },
+  "details.fleets.neutral": {
+    "text": "中立の艦隊",
+    "from": "63448f79"
+  },
+  "details.icons.pre_ftl": {
+    "text": "前FTL文明",
+    "from": "a68f576b"
+  },
+  "details.modifier.permanent": {
+    "text": "永続",
+    "from": "0dd1b6d5"
+  },
+  "details.modifier.days_left": {
+    "text": {
+      "other": "残り{n}日"
+    },
+    "from": "a3c46a75"
+  },
+  "details.modifier.lasts": {
+    "text": "期間：{days}",
+    "from": "b8048c23"
+  },
+  "details.deposit_bars.card_note": {
+    "text": "ここで決定される開発特性が、各量でこの資源をもたらす確率です。",
+    "from": "08836457"
+  },
+  "details.deposit_bars.amounts_range": {
+    "text": "{first}～{last}",
+    "from": "fceff56f"
+  },
+  "details.placed.from_initializer": {
+    "text": "イニシャライザー由来",
+    "from": "7aef79ae"
+  },
+  "details.placed.from_file": {
+    "text": "ファイル由来",
+    "from": "14518433"
+  },
+  "details.placed.no_megastructures": {
+    "text": "なし。星系ビューで右クリックして追加できます。",
+    "from": "677b2f32"
+  },
+  "details.placed.no_ambient_objects": {
+    "text": "なし。星系ビューで何もない場所を右クリックして追加できます。",
+    "from": "7e5cfe14"
+  },
+  "details.placed.no_system_modifiers": {
+    "text": "なし。",
+    "from": "903ea500"
+  },
+  "details.placed.at_a_random_spot": {
+    "text": "ランダムな位置",
+    "from": "935e0c01"
+  },
+  "details.terraform.lets": {
+    "text": "この惑星をテラフォーミングできるようにします",
+    "from": "4ed6a304"
+  },
+  "details.terraform.needs": {
+    "text": "テラフォーミングには{requires}が必要です",
+    "from": "b18ccb27"
+  }
+}

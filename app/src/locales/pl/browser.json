@@ -1,0 +1,431 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "Zamknij ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "Zamknij",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "Wszystko",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "Nic nie pasuje do tego wyszukiwania.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "Jeszcze {count} – zawęź wyszukiwanie.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name}: brak układów",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "układ: {system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "Przejdź do układu macierzystego klanu",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "brak stolicy: najbliższy układ względem środka",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "Przejdź do układu stołecznego",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "Pokaż: {name}",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "Ukryj: {name}",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "Wydarzenie przekazuje te układy imperium pierwszego dnia gry.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "dzień 1",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "domniemane",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "Wydarzenie przekazuje te układy temu imperium pierwszego dnia.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "Ich inicjalizatory przekazują te układy temu imperium na początku nowej gry.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "Otwórz stronę: {name}",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "one": "Zaznacz i pokaż {n} układ: {name}",
+      "few": "Zaznacz i pokaż {n} układy: {name}",
+      "many": "Zaznacz i pokaż {n} układów: {name}",
+      "other": "Zaznacz i pokaż {n} układu: {name}"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "Terytoria to układy, które rozdzielają skrypty. Inicjalizatory przydzielają je imperiom na początku nowej gry, a wydarzenia dodają kolejne pierwszego dnia. Upadłe imperium zajmuje swój układ macierzysty oraz układy, w których inicjalizator tego układu umieszcza jego placówki. Gdy Galaxy Forge nie może sprawdzić warunków roszczenia, oznacza je jako domniemane. Właściciele ustawieni przez zakres (prev, from, this, root) nie są rysowani.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "Żaden skrypt inicjalizatora we wczytanych danych gry nie przydziela właściciela układom tego scenariusza.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "Wczytaj dane gry, aby odczytać terytoria ze skryptów inicjalizatorów zdefiniowanych przez instalację i jej mody.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "one": "{n} układ zajęty pierwszego dnia",
+      "few": "{n} układy zajęte pierwszego dnia",
+      "many": "{n} układów zajętych pierwszego dnia",
+      "other": "{n} układu zajętego pierwszego dnia"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "one": "{n} domniemany",
+      "few": "{n} domniemane",
+      "many": "{n} domniemanych",
+      "other": "{n} domniemanego"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "Brak imperiów w tym zapisie.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\nCofnij do kroku #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\nPonów do kroku #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "Zmiany",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "Brak zmian.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "Z moich zmian",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "Już w zapisie",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "Wszystko",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "Twoje zmiany nie wywołały żadnych problemów.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "Plik otwarto bez żadnych problemów.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "Z tym plikiem wszystko w porządku.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "Błąd",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "Ostrzeżenie",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "Informacja",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "Filtruj według rodzaju",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "Każdy rodzaj",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "Zaktualizuj liczby",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "Rozmieść strefy…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "Subskrybuj ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "Dodaj placówki",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "Użyj najbliższych układów",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "Usuń powiązanie",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "Scal wyspy",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "Przenumeruj",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ Zapis wstrzymano, do sprawdzenia: {issues}",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "Zapisz mimo to",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "Zamknij",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "Nie ma nic tego rodzaju.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "Pokaż te układy",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "Zwiń: {label}",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "Rozwiń: {label}",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "Przejdź do: {label} – {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "Zaznacz: {label}",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "Ukryj na mapie: {label}",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "Pokaż na mapie: {label}",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "Szukanie interesujących punktów…",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "Brak interesujących punktów w tym zapisie.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "Interesujące punkty są odczytywane ze skryptów inicjalizatorów i wczytanych danych gry, a nie z tekstu samego scenariusza.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "Brak przypiętych wyszukiwań. Przypnij wyszukiwanie, na przykład „złomiarze”, „schronienie Alfa” lub „świat gajański”, a jego układy będą obwiedzione własnym kolorem w każdym otwieranym zapisie. Przycisk „Przypnij” w polu wyszukiwania (lub {key}) przypina wpisany tekst.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "Przejdź do: {name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "Zaznacz: {name}",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "Układy znalezione po wyszukaniu „{query}”",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "Przypnij wyszukiwanie…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "Przypnij wyszukiwanie",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "one": "Przypięto {n} wyszukiwanie",
+      "few": "Przypięto {n} wyszukiwania",
+      "many": "Przypięto {n} wyszukiwań",
+      "other": "Przypięto {n} wyszukiwania"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "Wyczyść wszystko",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "Typy gwiazd",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "Imperia",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "Planety",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "Floty",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "Mgławice",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "Wszystko",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} – {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "uruchamia",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "przechodzi",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "odpina",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "przypina",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "zaznacza",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "zamyka",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "Przypięte · obwiedzione na mapie",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "Przypina to wyszukiwanie: jego układy pozostają obwiedzione w każdym zapisie",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "Odpina to wyszukiwanie",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "Przypnij",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "Przypięte",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "bez właściciela",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "Ostatnie",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "Szukaj układów, imperiów, planet, flot…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "Szukaj układów i mgławic…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "Szukaj…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "Szukaj",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab filtruje według rodzaju",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "Szukaj ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "Wyczyść wyszukiwanie",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "Wyszukiwanie nie powiodło się · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "one": "{n} układ obwiedziony na mapie",
+      "few": "{n} układy obwiedzione na mapie",
+      "many": "{n} układów obwiedzionych na mapie",
+      "other": "{n} układu obwiedzionego na mapie"
+    },
+    "from": "c9f8118a"
+  }
+}

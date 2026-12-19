@@ -20,7 +20,7 @@ import {
 import { capabilityFor } from "../../../lib/entities";
 import { templateName } from "../../../lib/names";
 import { msg } from "../../../lib/i18n";
-import { thousands } from "../../../lib/text";
+import { listed, thousands } from "../../../lib/text";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
@@ -136,7 +136,10 @@ function Clearing({ view }: { view: DepositTypeView }) {
   useT();
   const clearing = view.clearing;
   if (clearing === null) return null;
-  const techs = clearing.techs.map((t) => t.name).join(", ");
+  const techs = listed(
+    clearing.techs.map((t) => t.name),
+    "comma",
+  );
   const cost = clearing.cost.map((c) => (
     <span key={c.resource} className="pl-cost">
       <ResourceIcon amount={c} />

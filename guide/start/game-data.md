@@ -78,7 +78,12 @@ To pick another language, open the Help menu and click the Language
 row. Game data loads again in the new language. The first row in the
 list, such as "Same as Stellaris", goes back to the automatic choice.
 
-The app's own menus and messages are still in English.
+Menus and messages follow the same language. Galaxy Forge is written in
+English and translated by machine into the other nine languages Stellaris
+has, so some lines will read oddly. To correct one, pick that language
+and click "Correct the translation on GitHub" under the list.
+
+The user guide is in English.
 
 ## Keep up with mod updates
 

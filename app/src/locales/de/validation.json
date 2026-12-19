@@ -1,0 +1,223 @@
+{
+  "validation.bodies_overlap": {
+    "text": "Planeten #{lo} und #{hi} in System #{system} stehen am selben Ort, Orbit {radius} bei {angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "Der Editor kann das noch nicht reparieren.",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "Löschen und erneut hinzufügen.",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "Umgehung #{id} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab. {fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "Das Wurmloch zwischen {a} und {b} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab.",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "Die Umgehung in {system} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab. {fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "Das Sternentor in {system} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab. {fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "Das Hyperrelais in {system} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab. {fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "Das Wurmloch in {system} verwendet eine ID, die das Spiel schon verwendet, daher stürzt das Spiel beim Laden ab. {fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "Das Szenario hat eine coordinate_transform; Positionen werden ohne Transformation angezeigt",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "one": "Galaxie hat {n} Teilnetz, beim Laden {baseline}; neu getrennt: {systems}",
+      "other": "Galaxie hat {n} Teilnetze, beim Laden {baseline}; neu getrennt: {systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "one": "{system} hat {n} Effektblock. Das Spiel führt nur den letzten aus, verschiebe also, was du brauchst, dorthin.",
+      "other": "{system} hat {n} Effektblöcke. Das Spiel führt nur den letzten aus, verschiebe also, was du brauchst, dorthin."
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "one": "Nicht ins Szenario übernommen: {what}",
+      "other": "Nicht ins Szenario übernommen: {what}"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system} ist mit der Gefallenen-Reich-Verbindung {id} verknüpft, die keine Zone nutzt.",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system} liegt {distance} von der verknüpften Zone Gefallener Reiche entfernt. Die Mod legt die Hyperraumroute trotzdem an.",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor} nutzt eigene Verbindungen, verankert aber keine Zone Gefallener Reiche.",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor} teilt sich die Gefallenen-Reich-Verbindung {id} mit {others}. Die damit verknüpften Systeme werden mit beiden Gefallenen Reichen verbunden.",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor} nutzt eigene Verbindungen für die zugehörige Zone Gefallener Reiche, aber kein System ist damit verknüpft. Die Mod legt keine Hyperraumrouten zum Gefallenen Reich an.",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "Zone Gefallener Reiche von {anchor} wird durch {blocker} blockiert: Die Mod braucht einen leeren Ring.",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "Zone Gefallener Reiche von {anchor} wird durch {blocker} blockiert: Die Mod braucht einen leeren Ring. Platziere die Zonen neu, um das zu beheben.",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "Keine Zonen Gefallener Reiche. Platziere welche, damit das Spiel Ringe zur Auswahl hat.",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "Zone Gefallener Reiche von {anchor} liegt außerhalb der Karte.",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "Zonen Gefallener Reiche von {anchor} und {other} überlappen sich: Die Mod kann nicht beide füllen.",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "Zonen Gefallener Reiche von {anchor} und {other} überlappen sich: Die Mod kann nicht beide füllen. Platziere die Zonen neu, um das zu beheben.",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "Die Kopfdaten erlauben {empires}, die Datei hat aber {seats}. Aktualisiere die Anzahlen.",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "Die Kopfdaten erlauben {empires}, die Karte hat aber {zones}. Aktualisiere die Anzahlen.",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "Die Kopfdaten erlauben {marauders}, die Karte hat aber {homes}. Aktualisiere die Anzahlen.",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "System {system} ist ein Startplatz mit {initializer} statt mit einem allgemeinen Heimat-Initialisierer",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "System {system} ist ein Startplatz mit {initializer}, und der Export hat ihm einen allgemeinen Start gegeben",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "System {system} ist ein Startplatz mit {initializer}, und der Export hat ihm ein normales System gegeben",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "System {system} hat keine Hyperraumrouten",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "System {system} hat keine Hyperraumrouten und ist nur über sein L-Tor erreichbar, sobald die L-Tore offen sind",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system} liegt dort, wo das Spiel das L-Cluster platziert.",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "System {system} führt eine Route zu {to} auf, aber {to} führt {system} nicht auf",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "System {system} führt eine Route zu {to} mehrfach auf",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "System {system} hat eine Route zu {to}; dieses Ziel existiert nicht",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "System {system} hat eine Route zu sich selbst",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base} ist ein Außenposten des Klans {clan} ohne Klan-Heimatsystem in der Nähe. Dort erscheint nichts.",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "Marodeur-Klan {clan} hat zwei Heimatsysteme: {homes}. Der Klan startet nur von einem.",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "one": "Marodeur-Klan {clan} hat {n} Heimatsystem: {homes}. Der Klan startet nur von einem.",
+      "other": "Marodeur-Klan {clan} hat {n} Heimatsysteme: {homes}. Der Klan startet nur von einem."
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "Das Heimatsystem {home} des Marodeur-Klans {clan} liegt höchstens {clearance} vom Startplatz {seat} entfernt. Überfälle treffen dieses Reich zuerst.",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home} ist das Heimatsystem des Marodeur-Klans {clan} ohne Außenposten in der Nähe. Ein Klan besteht aus seinem Heimatsystem und zwei per Hyperraumroute damit verbundenen Außenposten.",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home} ist das Heimatsystem des Marodeur-Klans {clan} mit einem Außenposten in der Nähe. Ein Klan besteht aus seinem Heimatsystem und zwei per Hyperraumroute damit verbundenen Außenposten.",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "System {system} ({name}) ist in Nebel {nebula} aufgeführt, liegt aber {distance} von der Mitte des Nebels entfernt, jenseits des Radius {radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "System {system} ({name}) liegt {distance} von der Mitte von Nebel {nebula} (Radius {radius}) entfernt, wird aber von keinem Nebel aufgeführt",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "System {system} liegt {distance} von der Mitte entfernt, jenseits der {limit}, die ein System haben darf (der Galaxieradius beträgt {radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "one": "Der Startplatz des Spielers liegt auf {n} System: Der Spieler startet nur auf einem.",
+      "other": "Der Startplatz des Spielers liegt auf {n} Systemen: Der Spieler startet nur auf einem."
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "Position von System {system} war ein Bereich und wird beim Verschieben festgelegt",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "one": "Bis zu {n} Sprung von einem Startplatz entfernt füllt das Spiel {systems} zufällig. Nichts hält Leviathane, Marodeur-Heimatsysteme oder L-Tore von einer Hauptwelt fern.",
+      "other": "Bis zu {n} Sprünge von einem Startplatz entfernt füllt das Spiel {systems} zufällig. Nichts hält Leviathane, Marodeur-Heimatsysteme oder L-Tore von einer Hauptwelt fern."
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "one": "Reserviert {letter} liegt auf {n} System: Nur ein Reich trägt die Eigenschaft.",
+      "other": "Reserviert {letter} liegt auf {n} Systemen: Nur ein Reich trägt die Eigenschaft."
+    },
+    "from": "f548391a"
+  }
+}

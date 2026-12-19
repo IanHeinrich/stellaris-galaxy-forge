@@ -1,0 +1,1378 @@
+{
+  "entity.kind.system": {
+    "text": "성계",
+    "from": "bbc5e661"
+  },
+  "entity.kind.planet": {
+    "text": "행성",
+    "from": "cb5815fe"
+  },
+  "entity.kind.colony": {
+    "text": "식민지",
+    "from": "f7786e1f"
+  },
+  "entity.kind.fleet": {
+    "text": "함대",
+    "from": "5eb2ce29"
+  },
+  "entity.kind.ship": {
+    "text": "함선",
+    "from": "e5d5b971"
+  },
+  "entity.kind.starbase": {
+    "text": "항성 기지",
+    "from": "297448f5"
+  },
+  "entity.kind.megastructure": {
+    "text": "거대 구조물",
+    "from": "30620063"
+  },
+  "entity.kind.country": {
+    "text": "국가",
+    "from": "aff64e4f"
+  },
+  "entity.kind.pop_group": {
+    "text": "팝 그룹",
+    "from": "7aef8a7e"
+  },
+  "entity.kind.sector": {
+    "text": "구역",
+    "from": "9d5d7fcf"
+  },
+  "entity.kind.deposit": {
+    "text": "매장지",
+    "from": "c3b9fb78"
+  },
+  "entity.kind.wormhole": {
+    "text": "웜홀",
+    "from": "e868c470"
+  },
+  "entity.common.about": {
+    "text": "정보",
+    "from": "4efca0d1"
+  },
+  "entity.common.open_system_page": {
+    "text": "성계 페이지 열기",
+    "from": "00bddc45"
+  },
+  "entity.common.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "entity.ambient.not_in_system": {
+    "text": "이 배경 물체는 성계에 없습니다.",
+    "from": "6ad90035"
+  },
+  "entity.ambient.in_system": {
+    "text": "{system}의 배경 물체",
+    "from": "3cde3cd7"
+  },
+  "entity.ambient.in_game": {
+    "text": "게임 내",
+    "from": "88a30612"
+  },
+  "entity.picker.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "entity.picker.add_named": {
+    "text": "{name} 추가",
+    "from": "2cc06c85"
+  },
+  "entity.picker.search_name_placeholder": {
+    "text": "이름 검색",
+    "from": "121c9cb1"
+  },
+  "entity.anomaly_picker.name": {
+    "text": "이상 현상 추가",
+    "from": "73463a15"
+  },
+  "entity.anomaly_picker.search_name": {
+    "text": "이상 현상 검색",
+    "from": "332f215e"
+  },
+  "entity.anomaly_picker.chips_name": {
+    "text": "이상 현상 레벨",
+    "from": "78f7a535"
+  },
+  "entity.anomaly_picker.reading": {
+    "text": "이상 현상을 읽는 중...",
+    "from": "b3b6a969"
+  },
+  "entity.anomaly_picker.none_match": {
+    "text": "일치하는 이상 현상 없음",
+    "from": "479881d0"
+  },
+  "entity.anomaly_picker.opener_label": {
+    "text": "+ 이상 현상 추가...",
+    "from": "52f5980c"
+  },
+  "entity.anomaly_picker.opener_title": {
+    "text": "과학선이 조사할 이상 현상을 추가합니다. 행성을 이미 탐사했다면 바로 표시됩니다.",
+    "from": "347532f4"
+  },
+  "entity.anomaly_picker.opener_needs_game_data": {
+    "text": "이상 현상을 추가하려면 게임 데이터가 필요합니다",
+    "from": "dc6fd1af"
+  },
+  "entity.dig_site_picker.name": {
+    "text": "고고학 현장 추가",
+    "from": "cc0b19a3"
+  },
+  "entity.dig_site_picker.search_name": {
+    "text": "고고학 현장 검색",
+    "from": "ed01fb6b"
+  },
+  "entity.dig_site_picker.chips_name": {
+    "text": "고고학 현장을 찾는 방법",
+    "from": "087b3a9d"
+  },
+  "entity.dig_site_picker.reading": {
+    "text": "고고학 현장을 읽는 중...",
+    "from": "63e865f6"
+  },
+  "entity.dig_site_picker.none_match": {
+    "text": "일치하는 고고학 현장 없음",
+    "from": "2dcae0b9"
+  },
+  "entity.dig_site_picker.opener_label": {
+    "text": "+ 고고학 현장 추가...",
+    "from": "4b928a55"
+  },
+  "entity.dig_site_picker.opener_title": {
+    "text": "고고학 현장을 추가합니다. 행성에는 하나만 둘 수 있습니다.",
+    "from": "5371db69"
+  },
+  "entity.dig_site_picker.opener_needs_game_data": {
+    "text": "고고학 현장을 추가하려면 게임 데이터가 필요합니다",
+    "from": "d77e9a00"
+  },
+  "entity.deposit_picker.add_amount": {
+    "text": "{name} {amount} 추가",
+    "from": "7a7b0ad2"
+  },
+  "entity.deposit_picker.add_anyway": {
+    "text": "그래도 추가",
+    "from": "d0652ad3"
+  },
+  "entity.deposit_picker.blockers_name": {
+    "text": "차단물 추가",
+    "from": "0fb62fdf"
+  },
+  "entity.deposit_picker.deposits_name": {
+    "text": "매장지 추가",
+    "from": "4200f4df"
+  },
+  "entity.deposit_picker.blockers_search_name": {
+    "text": "차단물 검색",
+    "from": "42606f07"
+  },
+  "entity.deposit_picker.deposits_search_name": {
+    "text": "매장지 검색",
+    "from": "957fb49c"
+  },
+  "entity.deposit_picker.blockers_placeholder": {
+    "text": "이름 또는 효과 검색",
+    "from": "5f631ffe"
+  },
+  "entity.deposit_picker.deposits_placeholder": {
+    "text": "이름, 자원 또는 분류 검색",
+    "from": "df7a2d45"
+  },
+  "entity.deposit_picker.blockers_chips_name": {
+    "text": "차단물 필터",
+    "from": "b81ddcbf"
+  },
+  "entity.deposit_picker.deposits_chips_name": {
+    "text": "매장지 분류",
+    "from": "a9e0b0f5"
+  },
+  "entity.deposit_picker.reading": {
+    "text": "매장지 종류를 읽는 중...",
+    "from": "48aa52a8"
+  },
+  "entity.deposit_picker.none_match": {
+    "text": "일치하는 매장지 종류 없음",
+    "from": "9d6f9e32"
+  },
+  "entity.deposit_picker.blockers_opener_label": {
+    "text": "+ 차단물 추가...",
+    "from": "c67aaa26"
+  },
+  "entity.deposit_picker.deposits_opener_label": {
+    "text": "+ 매장지 추가...",
+    "from": "28c7f552"
+  },
+  "entity.deposit_picker.blockers_opener_title": {
+    "text": "종류에 상관없이 차단물을 추가합니다. 게임이 이 행성에 배치하는 차단물이 맨 앞에 표시됩니다.",
+    "from": "1a313600"
+  },
+  "entity.deposit_picker.deposits_opener_title": {
+    "text": "종류에 상관없이 매장지를 추가합니다. 게임이 이 행성에 배치하는 매장지가 맨 앞에 표시됩니다.",
+    "from": "792a3d1a"
+  },
+  "entity.deposit_picker.opener_needs_game_data": {
+    "text": "매장지를 추가하려면 게임 데이터가 필요합니다",
+    "from": "306e2af4"
+  },
+  "entity.body_chips.capital": {
+    "text": "수도",
+    "from": "bd08022e"
+  },
+  "entity.body_chips.pre_ftl": {
+    "text": "초광속 이전",
+    "from": "999f7c53"
+  },
+  "entity.body_chips.start_planet_label": {
+    "text": "시작 행성",
+    "from": "c2b4712a"
+  },
+  "entity.body_chips.start_planet": {
+    "text": "시작 행성",
+    "from": "aed9f119"
+  },
+  "entity.body_chips.home_planet_label": {
+    "text": "모성",
+    "from": "ace7ca69"
+  },
+  "entity.body_chips.home_planet": {
+    "text": "모성",
+    "from": "03e2bdbc"
+  },
+  "entity.body_fields.random": {
+    "text": "무작위",
+    "from": "a441b15f"
+  },
+  "entity.child.no_entities": {
+    "text": "열려 있는 문서에 이 항목이 없어 읽을 내용이 없습니다.",
+    "from": "0ea8fce5"
+  },
+  "entity.common.ring": {
+    "text": "고리",
+    "from": "b3f952e8"
+  },
+  "entity.body_page.show_in_system_view": {
+    "text": "성계 지도에서 보기",
+    "from": "255049c4"
+  },
+  "entity.body_page.colonised": {
+    "text": "개척됨",
+    "from": "768f4059"
+  },
+  "entity.body_page.planet": {
+    "text": "행성",
+    "from": "b6e39578"
+  },
+  "entity.body_page.rename_hint": {
+    "text": "이 행성의 이름을 변경합니다. 이 행성의 이름을 딴 위성도 함께 바뀝니다.",
+    "from": "6810fd49"
+  },
+  "entity.body_page.ring_hint": {
+    "text": "이 천체 둘레에 고리를 표시합니다",
+    "from": "67b72565"
+  },
+  "entity.body_page.reading_system": {
+    "text": "성계를 읽는 중...",
+    "from": "9cbfc4c9"
+  },
+  "entity.body_page.body_gone": {
+    "text": "이 천체는 더 이상 성계에 없습니다.",
+    "from": "e436d0d5"
+  },
+  "entity.body_sources.reading_planet": {
+    "text": "행성을 읽는 중...",
+    "from": "05197a1e"
+  },
+  "entity.data.open": {
+    "text": "{name} 열기",
+    "from": "f687d181"
+  },
+  "entity.data.unreadable.system": {
+    "text": "이 성계를 읽을 수 없습니다: {error}",
+    "from": "b2e59a0e"
+  },
+  "entity.data.unreadable.planet": {
+    "text": "이 행성을 읽을 수 없습니다: {error}",
+    "from": "ba0e0848"
+  },
+  "entity.data.unreadable.colony": {
+    "text": "이 식민지를 읽을 수 없습니다: {error}",
+    "from": "2c2726b2"
+  },
+  "entity.data.unreadable.fleet": {
+    "text": "이 함대를 읽을 수 없습니다: {error}",
+    "from": "6d640c6a"
+  },
+  "entity.data.unreadable.ship": {
+    "text": "이 함선을 읽을 수 없습니다: {error}",
+    "from": "6ba70ee4"
+  },
+  "entity.data.unreadable.starbase": {
+    "text": "이 항성 기지를 읽을 수 없습니다: {error}",
+    "from": "44abbc1a"
+  },
+  "entity.data.unreadable.megastructure": {
+    "text": "이 거대 구조물을 읽을 수 없습니다: {error}",
+    "from": "f75d3281"
+  },
+  "entity.data.unreadable.country": {
+    "text": "이 국가를 읽을 수 없습니다: {error}",
+    "from": "d4683122"
+  },
+  "entity.data.unreadable.pop_group": {
+    "text": "이 팝 그룹을 읽을 수 없습니다: {error}",
+    "from": "fa660c8d"
+  },
+  "entity.data.unreadable.sector": {
+    "text": "이 구역을 읽을 수 없습니다: {error}",
+    "from": "5fa08ddd"
+  },
+  "entity.data.unreadable.deposit": {
+    "text": "이 매장지를 읽을 수 없습니다: {error}",
+    "from": "7e960b1c"
+  },
+  "entity.data.unreadable.wormhole": {
+    "text": "이 웜홀을 읽을 수 없습니다: {error}",
+    "from": "50708f68"
+  },
+  "entity.data.reading.system": {
+    "text": "성계를 읽는 중...",
+    "from": "9cbfc4c9"
+  },
+  "entity.data.reading.planet": {
+    "text": "행성을 읽는 중...",
+    "from": "05197a1e"
+  },
+  "entity.data.reading.colony": {
+    "text": "식민지를 읽는 중...",
+    "from": "9dc8fbb5"
+  },
+  "entity.data.reading.fleet": {
+    "text": "함대를 읽는 중...",
+    "from": "5bfcc268"
+  },
+  "entity.data.reading.ship": {
+    "text": "함선을 읽는 중...",
+    "from": "9820d1ae"
+  },
+  "entity.data.reading.starbase": {
+    "text": "항성 기지를 읽는 중...",
+    "from": "d5835ab8"
+  },
+  "entity.data.reading.megastructure": {
+    "text": "거대 구조물을 읽는 중...",
+    "from": "86cfe414"
+  },
+  "entity.data.reading.country": {
+    "text": "국가를 읽는 중...",
+    "from": "e34a58ce"
+  },
+  "entity.data.reading.pop_group": {
+    "text": "팝 그룹을 읽는 중...",
+    "from": "c7fb25bb"
+  },
+  "entity.data.reading.sector": {
+    "text": "구역을 읽는 중...",
+    "from": "ad493dd8"
+  },
+  "entity.data.reading.deposit": {
+    "text": "매장지를 읽는 중...",
+    "from": "484bbf3b"
+  },
+  "entity.data.reading.wormhole": {
+    "text": "웜홀을 읽는 중...",
+    "from": "612b3e83"
+  },
+  "entity.data.empty": {
+    "text": "기록된 내용이 없습니다.",
+    "from": "dd4b8c21"
+  },
+  "entity.data.filter": {
+    "text": {
+      "other": "필드 {n}개 필터"
+    },
+    "from": "7f4c361a"
+  },
+  "entity.data.derived": {
+    "text": "게임이 다시 계산함",
+    "from": "693ba22f"
+  },
+  "entity.data.raw": {
+    "text": "원본 값",
+    "from": "d7439bee"
+  },
+  "entity.pool_bars.kinds_line": {
+    "text": "{label}: {kinds}",
+    "from": "40e0816b"
+  },
+  "entity.view.rewritten": {
+    "text": "편집으로 이 엔티티를 다시 작성함",
+    "from": "289c9c15"
+  },
+  "entity.view.open_kind.system": {
+    "text": "성계 #{id} 열기",
+    "from": "85b1e2c3"
+  },
+  "entity.view.open_kind.planet": {
+    "text": "행성 #{id} 열기",
+    "from": "2af163cc"
+  },
+  "entity.view.open_kind.colony": {
+    "text": "식민지 #{id} 열기",
+    "from": "0aaa5454"
+  },
+  "entity.view.open_kind.fleet": {
+    "text": "함대 #{id} 열기",
+    "from": "5186da3a"
+  },
+  "entity.view.open_kind.ship": {
+    "text": "함선 #{id} 열기",
+    "from": "de9d2ed5"
+  },
+  "entity.view.open_kind.starbase": {
+    "text": "항성 기지 #{id} 열기",
+    "from": "a2f96f73"
+  },
+  "entity.view.open_kind.megastructure": {
+    "text": "거대 구조물 #{id} 열기",
+    "from": "2e4ba323"
+  },
+  "entity.view.open_kind.country": {
+    "text": "국가 #{id} 열기",
+    "from": "409fa332"
+  },
+  "entity.view.open_kind.pop_group": {
+    "text": "팝 그룹 #{id} 열기",
+    "from": "ecada3da"
+  },
+  "entity.view.open_kind.sector": {
+    "text": "구역 #{id} 열기",
+    "from": "e05deaa0"
+  },
+  "entity.view.open_kind.deposit": {
+    "text": "매장지 #{id} 열기",
+    "from": "e313e54a"
+  },
+  "entity.view.open_kind.wormhole": {
+    "text": "웜홀 #{id} 열기",
+    "from": "47f3ce1a"
+  },
+  "entity.view.no_overview.system": {
+    "text": "성계 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "29a163f5"
+  },
+  "entity.view.no_overview.planet": {
+    "text": "행성 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "bcd3773a"
+  },
+  "entity.view.no_overview.colony": {
+    "text": "식민지 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "809eb75c"
+  },
+  "entity.view.no_overview.fleet": {
+    "text": "함대 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "39f5ca97"
+  },
+  "entity.view.no_overview.ship": {
+    "text": "함선 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "84d89809"
+  },
+  "entity.view.no_overview.starbase": {
+    "text": "항성 기지 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "6637e949"
+  },
+  "entity.view.no_overview.megastructure": {
+    "text": "거대 구조물 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "82a8918f"
+  },
+  "entity.view.no_overview.country": {
+    "text": "국가 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "8c790008"
+  },
+  "entity.view.no_overview.pop_group": {
+    "text": "팝 그룹 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "f9cf4eec"
+  },
+  "entity.view.no_overview.sector": {
+    "text": "구역 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "d15e1550"
+  },
+  "entity.view.no_overview.deposit": {
+    "text": "매장지 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "4a09cb53"
+  },
+  "entity.view.no_overview.wormhole": {
+    "text": "웜홀 전용 개요는 아직 없습니다. 데이터 탭에서 저장 게임이 기록한 모든 필드를 볼 수 있습니다.",
+    "from": "3d9dfd6e"
+  },
+  "entity.view.lists_nothing.system": {
+    "text": "이 성계에는 자체 목록이 없습니다.",
+    "from": "b483f0b2"
+  },
+  "entity.view.lists_nothing.planet": {
+    "text": "이 행성에는 자체 목록이 없습니다.",
+    "from": "411753ad"
+  },
+  "entity.view.lists_nothing.colony": {
+    "text": "이 식민지에는 자체 목록이 없습니다.",
+    "from": "679be525"
+  },
+  "entity.view.lists_nothing.fleet": {
+    "text": "이 함대에는 자체 목록이 없습니다.",
+    "from": "8e45b1d6"
+  },
+  "entity.view.lists_nothing.ship": {
+    "text": "이 함선에는 자체 목록이 없습니다.",
+    "from": "5251f9ed"
+  },
+  "entity.view.lists_nothing.starbase": {
+    "text": "이 항성 기지에는 자체 목록이 없습니다.",
+    "from": "4b184733"
+  },
+  "entity.view.lists_nothing.megastructure": {
+    "text": "이 거대 구조물에는 자체 목록이 없습니다.",
+    "from": "0b63c030"
+  },
+  "entity.view.lists_nothing.country": {
+    "text": "이 국가에는 자체 목록이 없습니다.",
+    "from": "48577dc4"
+  },
+  "entity.view.lists_nothing.pop_group": {
+    "text": "이 팝 그룹에는 자체 목록이 없습니다.",
+    "from": "870a0f1f"
+  },
+  "entity.view.lists_nothing.sector": {
+    "text": "이 구역에는 자체 목록이 없습니다.",
+    "from": "283c74d9"
+  },
+  "entity.view.lists_nothing.deposit": {
+    "text": "이 매장지에는 자체 목록이 없습니다.",
+    "from": "b79f1e72"
+  },
+  "entity.view.lists_nothing.wormhole": {
+    "text": "이 웜홀에는 자체 목록이 없습니다.",
+    "from": "2f9a3e38"
+  },
+  "entity.view.nothing_to_show": {
+    "text": "{name}에 표시할 내용이 없습니다.",
+    "from": "31db7263"
+  },
+  "entity.initializer_source.unreadable": {
+    "text": "이니셜라이저 {name}의 정의를 읽을 수 없습니다: {error}",
+    "from": "a59aa522"
+  },
+  "entity.initializer_source.reading": {
+    "text": "이니셜라이저 {name} 읽는 중...",
+    "from": "ed45d32b"
+  },
+  "entity.position.title": {
+    "text": "위치",
+    "from": "6d031af1"
+  },
+  "entity.position.distance_title.main_star": {
+    "text": "성계의 주 항성에서 떨어진 거리",
+    "from": "5711376f"
+  },
+  "entity.position.distance_title.centre": {
+    "text": "성계 중심에서 떨어진 거리",
+    "from": "727b8973"
+  },
+  "entity.position.distance_title.star": {
+    "text": "항성에서 떨어진 거리",
+    "from": "d6bc37c6"
+  },
+  "entity.position.angle_title.main_star": {
+    "text": "성계의 주 항성을 기준으로 한 위치 각도(도)",
+    "from": "4e108ab3"
+  },
+  "entity.position.angle_title.centre": {
+    "text": "성계 중심을 기준으로 한 위치 각도(도)",
+    "from": "7e9ddd89"
+  },
+  "entity.position.angle_title.star": {
+    "text": "항성을 기준으로 한 위치 각도(도)",
+    "from": "77c0d7cc"
+  },
+  "entity.orbit.the_star": {
+    "text": "항성",
+    "from": "1b4e31c8"
+  },
+  "entity.orbit.orbits_hint": {
+    "text": "항성의 행성 또는 다른 행성의 위성으로 만듭니다",
+    "from": "e19d17cd"
+  },
+  "entity.orbit.reading": {
+    "text": "성계를 읽는 중...",
+    "from": "9cbfc4c9"
+  },
+  "entity.orbit.title": {
+    "text": "궤도",
+    "from": "29ac7e56"
+  },
+  "entity.orbit.radius": {
+    "text": "궤도 반경",
+    "from": "d8f0d89b"
+  },
+  "entity.orbit.radius_hint": {
+    "text": "공전하는 대상에서 떨어진 거리",
+    "from": "1dbd1b13"
+  },
+  "entity.orbit.angle_hint": {
+    "text": "궤도에서의 위치 각도(도)",
+    "from": "fc31f843"
+  },
+  "entity.orbit.measured_from": {
+    "text": "{name} 기준",
+    "from": "ae8a2bc3"
+  },
+  "entity.orbit_line.title": {
+    "text": "궤도선",
+    "from": "33863feb"
+  },
+  "entity.orbit_line.own_line": {
+    "text": "고유 궤도선",
+    "from": "0110422e"
+  },
+  "entity.orbit_line.has_one": {
+    "text": "이 유형에는 궤도선이 있음",
+    "from": "72afd925"
+  },
+  "entity.orbit_line.has_none": {
+    "text": "이 유형에는 궤도선이 없음",
+    "from": "eedb2aee"
+  },
+  "entity.orbit_line.keep": {
+    "text": "이 궤도의 궤도선 유지",
+    "from": "f0bee74f"
+  },
+  "entity.orbit_line.keep_hint": {
+    "text": "천체의 유형이 바뀌거나 천체가 없어져도 남는 이 궤도의 선",
+    "from": "03165fc6"
+  },
+  "entity.orbit_line.shows_only_if": {
+    "text": "천체가 고유 궤도선을 잃을 때만 표시됩니다.",
+    "from": "f984c3ff"
+  },
+  "entity.pools.names_and_more": {
+    "text": "{names}, {more}",
+    "from": "57fc71d8"
+  },
+  "entity.pools.all_features": {
+    "text": "모든 행성 특징",
+    "from": "e1e0fac3"
+  },
+  "entity.pools.more": {
+    "text": "+{n}개 더",
+    "from": "405502ba"
+  },
+  "entity.spread.add_to_others": {
+    "text": "나머지 {count}개에 추가",
+    "from": "93d2e021"
+  },
+  "entity.spread.remove_from": {
+    "text": "{count}개에서 제거",
+    "from": "1e7b882f"
+  },
+  "entity.size.change": {
+    "text": "천체 크기 변경",
+    "from": "2658b76e"
+  },
+  "entity.size.none": {
+    "text": "없음",
+    "from": "140bedbf"
+  },
+  "entity.size.no_size": {
+    "text": "저장 게임에 이 천체의 크기가 없습니다",
+    "from": "1460c509"
+  },
+  "entity.size.mixed": {
+    "text": "{range}(혼합)",
+    "from": "30b3608f"
+  },
+  "entity.source.unreadable.system": {
+    "text": "이 성계의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "9586e977"
+  },
+  "entity.source.unreadable.planet": {
+    "text": "이 행성의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "aba69e6b"
+  },
+  "entity.source.unreadable.colony": {
+    "text": "이 식민지의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "5e05e84a"
+  },
+  "entity.source.unreadable.fleet": {
+    "text": "이 함대의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "b06c4992"
+  },
+  "entity.source.unreadable.ship": {
+    "text": "이 함선의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "65ad7b0a"
+  },
+  "entity.source.unreadable.starbase": {
+    "text": "이 항성 기지의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "73bf905c"
+  },
+  "entity.source.unreadable.megastructure": {
+    "text": "이 거대 구조물의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "7efeeb7e"
+  },
+  "entity.source.unreadable.country": {
+    "text": "이 국가의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "3a490843"
+  },
+  "entity.source.unreadable.pop_group": {
+    "text": "이 팝 그룹의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "b8cb6df8"
+  },
+  "entity.source.unreadable.sector": {
+    "text": "이 구역의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "f7b2956b"
+  },
+  "entity.source.unreadable.deposit": {
+    "text": "이 매장지의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "61059ead"
+  },
+  "entity.source.unreadable.wormhole": {
+    "text": "이 웜홀의 텍스트를 읽을 수 없습니다: {error}",
+    "from": "4a506822"
+  },
+  "entity.source.reading.system": {
+    "text": "성계의 텍스트를 읽는 중...",
+    "from": "637e2f74"
+  },
+  "entity.source.reading.planet": {
+    "text": "행성의 텍스트를 읽는 중...",
+    "from": "35d4802f"
+  },
+  "entity.source.reading.colony": {
+    "text": "식민지의 텍스트를 읽는 중...",
+    "from": "dddff673"
+  },
+  "entity.source.reading.fleet": {
+    "text": "함대의 텍스트를 읽는 중...",
+    "from": "c14767e3"
+  },
+  "entity.source.reading.ship": {
+    "text": "함선의 텍스트를 읽는 중...",
+    "from": "e26f98f8"
+  },
+  "entity.source.reading.starbase": {
+    "text": "항성 기지의 텍스트를 읽는 중...",
+    "from": "bf75cabb"
+  },
+  "entity.source.reading.megastructure": {
+    "text": "거대 구조물의 텍스트를 읽는 중...",
+    "from": "2a975296"
+  },
+  "entity.source.reading.country": {
+    "text": "국가의 텍스트를 읽는 중...",
+    "from": "584c3c6b"
+  },
+  "entity.source.reading.pop_group": {
+    "text": "팝 그룹의 텍스트를 읽는 중...",
+    "from": "20535be8"
+  },
+  "entity.source.reading.sector": {
+    "text": "구역의 텍스트를 읽는 중...",
+    "from": "43e43edf"
+  },
+  "entity.source.reading.deposit": {
+    "text": "매장지의 텍스트를 읽는 중...",
+    "from": "5ecdf7a7"
+  },
+  "entity.source.reading.wormhole": {
+    "text": "웜홀의 텍스트를 읽는 중...",
+    "from": "a357da62"
+  },
+  "entity.source.truncated.system": {
+    "text": "이 성계의 처음 1MiB를 표시합니다.",
+    "from": "c44f3c8c"
+  },
+  "entity.source.truncated.planet": {
+    "text": "이 행성의 처음 1MiB를 표시합니다.",
+    "from": "f77f6f9d"
+  },
+  "entity.source.truncated.colony": {
+    "text": "이 식민지의 처음 1MiB를 표시합니다.",
+    "from": "f7bf0466"
+  },
+  "entity.source.truncated.fleet": {
+    "text": "이 함대의 처음 1MiB를 표시합니다.",
+    "from": "d2858a65"
+  },
+  "entity.source.truncated.ship": {
+    "text": "이 함선의 처음 1MiB를 표시합니다.",
+    "from": "0db22885"
+  },
+  "entity.source.truncated.starbase": {
+    "text": "이 항성 기지의 처음 1MiB를 표시합니다.",
+    "from": "3ddded1b"
+  },
+  "entity.source.truncated.megastructure": {
+    "text": "이 거대 구조물의 처음 1MiB를 표시합니다.",
+    "from": "a305fd0b"
+  },
+  "entity.source.truncated.country": {
+    "text": "이 국가의 처음 1MiB를 표시합니다.",
+    "from": "a9229ef1"
+  },
+  "entity.source.truncated.pop_group": {
+    "text": "이 팝 그룹의 처음 1MiB를 표시합니다.",
+    "from": "4d6c830a"
+  },
+  "entity.source.truncated.sector": {
+    "text": "이 구역의 처음 1MiB를 표시합니다.",
+    "from": "4747cdf3"
+  },
+  "entity.source.truncated.deposit": {
+    "text": "이 매장지의 처음 1MiB를 표시합니다.",
+    "from": "1c32cf5d"
+  },
+  "entity.source.truncated.wormhole": {
+    "text": "이 웜홀의 처음 1MiB를 표시합니다.",
+    "from": "2c8ab1cd"
+  },
+  "entity.star.no_choice": {
+    "text": "게임 데이터에 다른 항성 종류가 없습니다",
+    "from": "87614a0c"
+  },
+  "entity.star.type": {
+    "text": "항성 종류",
+    "from": "b8e2d4fd"
+  },
+  "entity.star.type_hint": {
+    "text": "이 항성의 종류를 변경합니다. 해당 항성 구성의 유형이 있으면 성계의 항성 유형도 함께 바뀝니다.",
+    "from": "1444a56d"
+  },
+  "entity.star.title": {
+    "text": "항성",
+    "from": "e357d396"
+  },
+  "entity.about.open_orbited": {
+    "text": "공전 대상의 페이지 열기",
+    "from": "55872d81"
+  },
+  "entity.about.radius": {
+    "text": "반경 {range}",
+    "from": "3c754c6f"
+  },
+  "entity.about.open_anchor": {
+    "text": "각도의 기준이 되는 천체의 페이지 열기",
+    "from": "2974e9d5"
+  },
+  "entity.about.anchor_orbit": {
+    "text": "(궤도 {radius})",
+    "from": "9b774023"
+  },
+  "entity.about.orbit_step": {
+    "text": "궤도 간격",
+    "from": "bb5badf4"
+  },
+  "entity.about.angle_step": {
+    "text": "각도 간격",
+    "from": "07176580"
+  },
+  "entity.about.turn_from": {
+    "text": "{anchor} 기준 {turn}",
+    "from": "e6d569cf"
+  },
+  "entity.anomaly.title": {
+    "text": "이상 현상",
+    "from": "79622828"
+  },
+  "entity.anomaly.not_found": {
+    "text": "아직 발견되지 않음",
+    "from": "bbda6d5a"
+  },
+  "entity.anomaly.found_by": {
+    "text": "발견: {names}",
+    "from": "f81a2027"
+  },
+  "entity.anomaly.remove": {
+    "text": "이 이상 현상 제거",
+    "from": "fc66e3c7"
+  },
+  "entity.class_field.mixed": {
+    "text": "혼합({count})",
+    "from": "216b443c"
+  },
+  "entity.colony.open_empire": {
+    "text": "제국 페이지 열기",
+    "from": "22722f12"
+  },
+  "entity.colony.species_pops": {
+    "text": "{name} {pops}",
+    "from": "4916eba8"
+  },
+  "entity.colony.species_fallback": {
+    "text": "종족 #{id}",
+    "from": "57d96eb9"
+  },
+  "entity.colony.title": {
+    "text": "식민지",
+    "from": "618bc9d1"
+  },
+  "entity.colony.designation": {
+    "text": "식민지 특화",
+    "from": "c17f1963"
+  },
+  "entity.colony.pop_count": {
+    "text": "{pops}",
+    "from": "7f40ec07"
+  },
+  "entity.colony.open_colony": {
+    "text": "식민지 페이지 열기",
+    "from": "dd9b4564"
+  },
+  "entity.colony.colony_label": {
+    "text": "식민지 #{id}",
+    "from": "c13f131c"
+  },
+  "entity.common.remove_named": {
+    "text": "{name} 제거",
+    "from": "e6a3c4a1"
+  },
+  "entity.deposits.remove_anyway": {
+    "text": "그래도 제거",
+    "from": "ec52bdc0"
+  },
+  "entity.deposits.station_fallback": {
+    "text": "기지 #{id}",
+    "from": "f01cff59"
+  },
+  "entity.deposits.worked_by": {
+    "text": "운영 기지",
+    "from": "91af87c4"
+  },
+  "entity.deposits.open_station_fleet": {
+    "text": "기지의 함대 열기",
+    "from": "3c547fc8"
+  },
+  "entity.deposits.clears_for": {
+    "text": "제거 비용 {cost}",
+    "from": "f3187063"
+  },
+  "entity.deposits.clears_for_in": {
+    "text": "제거 비용 {cost}, 소요 {days}",
+    "from": "6fd510cf"
+  },
+  "entity.deposits.hides": {
+    "text": "{name} 가림",
+    "from": "5732281b"
+  },
+  "entity.deposits.each": {
+    "text": "개당",
+    "from": "bec16879"
+  },
+  "entity.deposits.side_effect": {
+    "text": "{tech} 보유 시 {effects}",
+    "from": "83560af7"
+  },
+  "entity.deposits.remove_one": {
+    "text": "이 종류의 매장지 하나 제거",
+    "from": "cdfc61bc"
+  },
+  "entity.deposits.title": {
+    "text": "매장지",
+    "from": "1b34932b"
+  },
+  "entity.deposits.blockers_heading": {
+    "text": "차단물 · {count}",
+    "from": "dc722d96"
+  },
+  "entity.dig_site.remove_excavating": {
+    "text": "이 고고학 현장을 제거합니다. 발굴 중인 함선은 게임 첫날에 작업을 멈춥니다.",
+    "from": "a0053dd3"
+  },
+  "entity.dig_site.remove": {
+    "text": "이 고고학 현장 제거",
+    "from": "723ef76b"
+  },
+  "entity.dig_site.title": {
+    "text": "고고학 현장",
+    "from": "e00ef15a"
+  },
+  "entity.model.label": {
+    "text": "모델",
+    "from": "5e2c614c"
+  },
+  "entity.modifiers.remove_feature": {
+    "text": "이 행성 특징 제거",
+    "from": "ff1f0c1d"
+  },
+  "entity.modifiers.remove": {
+    "text": "이 보정치 제거",
+    "from": "ada96825"
+  },
+  "entity.modifiers.title": {
+    "text": "보정치",
+    "from": "072da57f"
+  },
+  "entity.moons.title": {
+    "text": "위성",
+    "from": "31bce7e1"
+  },
+  "entity.system_field.reading_targets": {
+    "text": "이 행성이 이동할 수 있는 곳을 읽는 중...",
+    "from": "1b07b485"
+  },
+  "entity.system_field.targets_failed": {
+    "text": "이 행성이 이동할 수 있는 곳을 읽지 못했습니다",
+    "from": "6f2cc932"
+  },
+  "entity.system_field.no_owner": {
+    "text": "소유자 없음",
+    "from": "d1c28926"
+  },
+  "entity.system_field.find_hint": {
+    "text": "이 행성을 옮길 성계를 입력하여 찾기",
+    "from": "2c53a4ff"
+  },
+  "entity.system_field.more": {
+    "text": "입력하여 더 찾기...",
+    "from": "3acdcbfb"
+  },
+  "entity.system_field.empty": {
+    "text": "일치하는 성계 없음",
+    "from": "4f2da26e"
+  },
+  "entity.modifier_picker.has_it": {
+    "text": "보유 중",
+    "from": "4d885515"
+  },
+  "entity.modifier_picker.planet_has_it": {
+    "text": "이 행성에 이미 있음",
+    "from": "7f1afa36"
+  },
+  "entity.modifier_picker.all_have_it": {
+    "text": "모두 보유 중",
+    "from": "fd9aea29"
+  },
+  "entity.modifier_picker.all_selected_have_it": {
+    "text": "선택한 행성 모두에 이미 있음",
+    "from": "c3678091"
+  },
+  "entity.modifier_picker.add_to_count": {
+    "text": "{count}개에 추가",
+    "from": "01d2b1d2"
+  },
+  "entity.modifier_picker.add_to_lacking": {
+    "text": "해당 보정치가 없는 행성에 {name} 추가",
+    "from": "8cb82dbb"
+  },
+  "entity.modifier_picker.system_has_it": {
+    "text": "{system}: 이미 있음",
+    "from": "a70ddf7e"
+  },
+  "entity.modifier_picker.name": {
+    "text": "보정치 추가",
+    "from": "9a939257"
+  },
+  "entity.modifier_picker.search_name": {
+    "text": "보정치 검색",
+    "from": "9bc57fc4"
+  },
+  "entity.modifier_picker.placeholder": {
+    "text": "이름 또는 효과 검색",
+    "from": "5f631ffe"
+  },
+  "entity.modifier_picker.chips_name": {
+    "text": "보정치 분류",
+    "from": "51b20550"
+  },
+  "entity.modifier_picker.reading": {
+    "text": "보정치를 읽는 중...",
+    "from": "8733f99a"
+  },
+  "entity.modifier_picker.none_match": {
+    "text": "일치하는 보정치 없음",
+    "from": "99d89116"
+  },
+  "entity.modifier_picker.opener_label": {
+    "text": "+ 보정치 추가...",
+    "from": "e0a8e0d7"
+  },
+  "entity.modifier_picker.opener_title": {
+    "text": "보정치를 영구적으로 또는 며칠 동안 추가합니다. 행성 특징은 특징으로 추가됩니다.",
+    "from": "b2a1c03e"
+  },
+  "entity.modifier_picker.opener_needs_game_data": {
+    "text": "보정치를 추가하려면 게임 데이터가 필요합니다",
+    "from": "10fb0f2a"
+  },
+  "entity.modifier_picker.system_name": {
+    "text": "성계 보정치 추가",
+    "from": "b9ff82fe"
+  },
+  "entity.modifier_picker.system_opener_title": {
+    "text": "성계에 보정치를 영구적으로 추가합니다",
+    "from": "a301f54b"
+  },
+  "entity.modifier_duration.label": {
+    "text": "지속 기간",
+    "from": "d736fa3a"
+  },
+  "entity.modifier_duration.permanent": {
+    "text": "영구",
+    "from": "455a9549"
+  },
+  "entity.modifier_duration.for_days": {
+    "text": {
+      "other": "{days}일간"
+    },
+    "from": "df8ebcb6"
+  },
+  "entity.modifier_duration.days_field": {
+    "text": "일수",
+    "from": "e08c0aa8"
+  },
+  "entity.megastructure.title": {
+    "text": "거대 구조물",
+    "from": "576a40aa"
+  },
+  "entity.megastructure.type_hint": {
+    "text": "건설 단계 중 다른 단계로 변경합니다",
+    "from": "52d59e50"
+  },
+  "entity.megastructure.not_in_system": {
+    "text": "이 거대 구조물은 성계에 없습니다.",
+    "from": "de329fc1"
+  },
+  "entity.megastructure.in_system": {
+    "text": "{system}의 거대 구조물",
+    "from": "9e49d0be"
+  },
+  "entity.wormhole.not_in_system": {
+    "text": "이 웜홀은 성계에 없습니다.",
+    "from": "5110b88e"
+  },
+  "entity.wormhole.reading": {
+    "text": "성계를 읽는 중...",
+    "from": "9cbfc4c9"
+  },
+  "entity.wormhole.leads_to": {
+    "text": "연결 대상",
+    "from": "a2d6cff7"
+  },
+  "entity.wormhole.open_other_end": {
+    "text": "반대쪽 입구의 성계 열기",
+    "from": "f2e70e19"
+  },
+  "entity.spawn.planet_features": {
+    "text": "행성 특징",
+    "from": "abe652e0"
+  },
+  "entity.spawn.copies": {
+    "text": "사본",
+    "from": "c95a7105"
+  },
+  "entity.spawn.shared_script": {
+    "text": "공유 스크립트",
+    "from": "14eab4fe"
+  },
+  "entity.spawn.flags": {
+    "text": "플래그",
+    "from": "f38d9950"
+  },
+  "entity.spawn.initializer": {
+    "text": "이니셜라이저",
+    "from": "03592c29"
+  },
+  "entity.country.map_colors_need_4_5": {
+    "text": "지도 색상은 Stellaris 4.5 저장 게임에서만 쓸 수 있습니다",
+    "from": "bac1b079"
+  },
+  "entity.country.independent_map_colour": {
+    "text": "독립 지도 색상",
+    "from": "d1c839b4"
+  },
+  "entity.country.flag_unreadable": {
+    "text": "저장 게임에 이 제국의 완전한 깃발 정보가 없습니다",
+    "from": "99fbdae6"
+  },
+  "entity.country.none": {
+    "text": "없음",
+    "from": "140bedbf"
+  },
+  "entity.country.backgrounds": {
+    "text": "배경",
+    "from": "16a0b5fa"
+  },
+  "entity.country.flag": {
+    "text": "깃발",
+    "from": "55212797"
+  },
+  "entity.country.emblem": {
+    "text": "문양",
+    "from": "c80a99ef"
+  },
+  "entity.country.emblem_hint": {
+    "text": "깃발 가운데의 문양",
+    "from": "dc6409a0"
+  },
+  "entity.country.background": {
+    "text": "배경",
+    "from": "ea2b8a87"
+  },
+  "entity.country.background_hint": {
+    "text": "문양 뒤의 무늬",
+    "from": "0df129e3"
+  },
+  "entity.country.primary": {
+    "text": "1차 색상",
+    "from": "efe10c80"
+  },
+  "entity.country.primary_hint": {
+    "text": "깃발의 주 색상",
+    "from": "f3691a7c"
+  },
+  "entity.country.secondary": {
+    "text": "2차 색상",
+    "from": "62f2ccff"
+  },
+  "entity.country.secondary_hint": {
+    "text": "깃발의 두 번째 색상",
+    "from": "68a1e066"
+  },
+  "entity.country.flag_needs_mod": {
+    "text": "이 깃발을 표시하려면 저장 게임에 다음이 필요합니다: {mod}",
+    "from": "38901899"
+  },
+  "entity.country.map_colours": {
+    "text": "지도 색상",
+    "from": "0d95e36e"
+  },
+  "entity.country.independent_hint": {
+    "text": "켬: 테두리와 채우기가 아래 색상을 사용합니다. 끔: 깃발의 1차 색상과 2차 색상을 따릅니다.",
+    "from": "0a0156bb"
+  },
+  "entity.country.border": {
+    "text": "테두리",
+    "from": "3b4bdff3"
+  },
+  "entity.country.border_hint": {
+    "text": "지도에 표시되는 제국 테두리의 색상",
+    "from": "9c42a08c"
+  },
+  "entity.country.fill": {
+    "text": "채우기",
+    "from": "033955d4"
+  },
+  "entity.country.fill_hint": {
+    "text": "지도에서 제국 영토를 채우는 색상",
+    "from": "99b93be0"
+  },
+  "entity.country.flag_primary": {
+    "text": "깃발 1차 색상",
+    "from": "27a5c689"
+  },
+  "entity.country.flag_secondary": {
+    "text": "깃발 2차 색상",
+    "from": "f8123935"
+  },
+  "entity.country.map_uses_flag": {
+    "text": "지도는 깃발의 1차 색상과 2차 색상을 사용합니다.",
+    "from": "6a20c610"
+  },
+  "entity.country.empire": {
+    "text": "제국",
+    "from": "bb577d43"
+  },
+  "entity.country.empire_name": {
+    "text": "제국 이름",
+    "from": "2ca3583b"
+  },
+  "entity.country.empire_name_hint": {
+    "text": "제국의 이름입니다. 플레이어 제국의 이름을 바꾸면 불러오기 화면의 저장 게임 이름도 바뀝니다.",
+    "from": "3114539c"
+  },
+  "entity.country.age": {
+    "text": "시대",
+    "from": "39b7370f"
+  },
+  "entity.country.government": {
+    "text": "정부",
+    "from": "c71e90d2"
+  },
+  "entity.country.government_locked": {
+    "text": "이 편집기는 아직 제국의 정부를 변경할 수 없습니다.",
+    "from": "9d62b450"
+  },
+  "entity.country.on_data_tab": {
+    "text": "데이터 탭에서",
+    "from": "ed665751"
+  },
+  "entity.country.capital": {
+    "text": "수도",
+    "from": "1a1cf792"
+  },
+  "entity.country.select_capital": {
+    "text": "수도 성계 선택",
+    "from": "c3237f3a"
+  },
+  "entity.country.systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "entity.precursor.take_back": {
+    "text": "이 제국에서 {name} 회수",
+    "from": "69b4d658"
+  },
+  "entity.precursor.remove": {
+    "text": "제거",
+    "from": "c3812fc4"
+  },
+  "entity.precursor.locked": {
+    "text": "잠김",
+    "from": "14493f5f"
+  },
+  "entity.precursor.choose": {
+    "text": "선구자 선택",
+    "from": "6e272e5a"
+  },
+  "entity.precursor.title": {
+    "text": "선구자",
+    "from": "e03f9e7b"
+  },
+  "entity.precursor.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "entity.precursor.add_label": {
+    "text": "선구자 추가",
+    "from": "00463b94"
+  },
+  "entity.precursor.add_hint": {
+    "text": "이 제국이 따라갈 다른 선구자의 이벤트 연쇄를 부여합니다",
+    "from": "54f1dc5a"
+  },
+  "entity.precursor.needs_game_data": {
+    "text": "이 제국에 선구자를 부여하려면 게임 데이터를 불러오십시오",
+    "from": "7899bc5f"
+  },
+  "entity.precursor.all_given": {
+    "text": "여기에 지역이 있는 선구자는 모두 이미 이 제국의 것입니다",
+    "from": "fdefad61"
+  },
+  "entity.precursor.give": {
+    "text": "{name} 부여",
+    "from": "6d8b6ccf"
+  },
+  "entity.precursor.planet_hint": {
+    "text": "선구자 이야기가 시작되는 행성",
+    "from": "3143bdac"
+  },
+  "entity.precursor.planets_failed": {
+    "text": "{reason}: {message}",
+    "from": "0f632d90"
+  },
+  "entity.precursor.no_planet": {
+    "text": "해당 성계에 선구자를 받을 수 있는 행성이 없습니다",
+    "from": "cd71b87a"
+  },
+  "entity.precursor.try_again": {
+    "text": "다시 시도",
+    "from": "d8b8392e"
+  }
+}

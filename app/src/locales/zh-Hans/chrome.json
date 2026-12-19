@@ -1,0 +1,968 @@
+{
+  "chrome.top_bar.menus": {
+    "text": "菜单",
+    "from": "93534e3e"
+  },
+  "chrome.top_bar.saving_title": {
+    "text": "正在写入存档",
+    "from": "fbd94100"
+  },
+  "chrome.top_bar.saving": {
+    "text": "正在保存…… {percent}%",
+    "from": "74be45d8"
+  },
+  "chrome.top_bar.unsaved": {
+    "text": "未保存的更改",
+    "from": "a710c2b9"
+  },
+  "chrome.menu.file": {
+    "text": "文件",
+    "from": "50009ce1"
+  },
+  "chrome.menu.edit": {
+    "text": "编辑",
+    "from": "464c4ffd"
+  },
+  "chrome.menu.view": {
+    "text": "查看",
+    "from": "dcc839a4"
+  },
+  "chrome.menu.help": {
+    "text": "帮助",
+    "from": "b79cac92"
+  },
+  "chrome.file.recent": {
+    "text": "打开最近的文件",
+    "from": "b61339b2"
+  },
+  "chrome.file.recent_detail": {
+    "text": "{kind} · {when}",
+    "from": "46f2d4d4"
+  },
+  "chrome.file.new_scenario": {
+    "text": "新建场景…",
+    "from": "aa76c6d4"
+  },
+  "chrome.file.open": {
+    "text": "打开…",
+    "from": "1f1d592b"
+  },
+  "chrome.file.reload": {
+    "text": "从磁盘重新载入",
+    "from": "d4288839"
+  },
+  "chrome.file.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "chrome.file.save_as": {
+    "text": "另存为…",
+    "from": "06359c03"
+  },
+  "chrome.file.save_into_paint_mod": {
+    "text": "保存到Paint a Galaxy模组…",
+    "from": "831f56ca"
+  },
+  "chrome.file.subscribe_first": {
+    "text": "请先在Steam创意工坊订阅Paint a Galaxy模组",
+    "from": "e8ae2a0a"
+  },
+  "chrome.file.export_scenario": {
+    "text": "导出为场景…",
+    "from": "2f310a3f"
+  },
+  "chrome.file.open_save_as_scenario": {
+    "text": "将存档作为场景打开…",
+    "from": "01496049"
+  },
+  "chrome.file.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "chrome.edit.undo": {
+    "text": "撤销",
+    "from": "a8283ade"
+  },
+  "chrome.edit.undo_named": {
+    "text": "撤销：{edit}",
+    "from": "2f0cbb98"
+  },
+  "chrome.edit.redo": {
+    "text": "重做",
+    "from": "74273989"
+  },
+  "chrome.edit.redo_named": {
+    "text": "重做：{edit}",
+    "from": "3fa82ac8"
+  },
+  "chrome.edit.select_all": {
+    "text": "全选",
+    "from": "1fc9a387"
+  },
+  "chrome.edit.delete": {
+    "text": "删除",
+    "from": "e2d0a549"
+  },
+  "chrome.view.fit_all": {
+    "text": "缩放至全部",
+    "from": "d30cd78b"
+  },
+  "chrome.view.fit_selection": {
+    "text": "缩放至所选",
+    "from": "abfeded9"
+  },
+  "chrome.view.back_to_galaxy": {
+    "text": "返回星系",
+    "from": "c992ff57"
+  },
+  "chrome.view.roll_again": {
+    "text": "重新随机",
+    "from": "fe223c92"
+  },
+  "chrome.view.roll_again_title": {
+    "text": "为该恒星系的初始化器重新随机一次",
+    "from": "85984587"
+  },
+  "chrome.view.open_system_view": {
+    "text": "打开恒星系地图",
+    "from": "694d134e"
+  },
+  "chrome.view.show_dock": {
+    "text": "显示侧边栏",
+    "from": "757c1a25"
+  },
+  "chrome.view.hide_dock": {
+    "text": "隐藏侧边栏",
+    "from": "234913fc"
+  },
+  "chrome.view.reset_layers": {
+    "text": "将图层恢复默认",
+    "from": "f6f6a817"
+  },
+  "chrome.help.app": {
+    "text": "Stellaris Galaxy Forge",
+    "from": "9ffc880d"
+  },
+  "chrome.help.version_unknown": {
+    "text": "版本未知",
+    "from": "ff5a99fe"
+  },
+  "chrome.help.guide": {
+    "text": "用户指南",
+    "from": "86a2a9ba"
+  },
+  "chrome.help.check_updates": {
+    "text": "检查更新…",
+    "from": "52d6f7d3"
+  },
+  "chrome.help.check_at_start": {
+    "text": "启动时检查更新",
+    "from": "105c71ca"
+  },
+  "chrome.help.releases": {
+    "text": "发布页面",
+    "from": "b71bfdcb"
+  },
+  "chrome.help.paint": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "chrome.help.scripts": {
+    "text": "脚本文件",
+    "from": "e3ec6cb6"
+  },
+  "chrome.help.change_editor": {
+    "text": "更换编辑器…",
+    "from": "6f2a5928"
+  },
+  "chrome.help.forget_editor": {
+    "text": "忘记编辑器",
+    "from": "a93ae8b9"
+  },
+  "chrome.language.title": {
+    "text": "语言",
+    "from": "a4fe6526"
+  },
+  "chrome.language.same_as_stellaris": {
+    "text": "与Stellaris相同（{language}）",
+    "from": "7c7e25d7"
+  },
+  "chrome.language.same_as_system": {
+    "text": "与系统相同（{language}）",
+    "from": "dae0d71c"
+  },
+  "chrome.language.automatic": {
+    "text": "自动（{language}）",
+    "from": "748578b8"
+  },
+  "chrome.language.english_app_text": {
+    "text": "游戏中的名称以{language}显示。菜单和消息仍为英文。",
+    "from": "052ed07b"
+  },
+  "chrome.language.corrections_welcome": {
+    "text": "该语言为机器翻译，欢迎指正。",
+    "from": "e3671ebb"
+  },
+  "chrome.language.files": {
+    "text": "在GitHub上修正翻译",
+    "from": "6e51eb11"
+  },
+  "chrome.language.pseudo": {
+    "text": "伪语言（仅供开发）",
+    "from": "74f7bcae"
+  },
+  "chrome.cut_bar.copy_line": {
+    "text": "{what} · 右键点击恒星系即可粘贴 · 按{key}清除",
+    "from": "093d5e9f"
+  },
+  "chrome.cut_bar.cut_line": {
+    "text": "{what} · 右键点击恒星系即可粘贴 · 按{key}取消",
+    "from": "9feb4d03"
+  },
+  "chrome.disk_change.drops_edits": {
+    "text": "{what}重新载入会丢弃你未保存的更改及其撤销历史。",
+    "from": "8924e681"
+  },
+  "chrome.disk_change.reload": {
+    "text": "重新载入",
+    "from": "bdc090ec"
+  },
+  "chrome.disk_change.keep_changes": {
+    "text": "保留我的更改",
+    "from": "fbba5c3b"
+  },
+  "chrome.disk_change.not_now": {
+    "text": "暂不",
+    "from": "a0e63d7c"
+  },
+  "chrome.paint_notice.not_for_me": {
+    "text": "不需要",
+    "from": "d81123b5"
+  },
+  "chrome.prepare_legend.label": {
+    "text": "地图显示的内容",
+    "from": "dbd1bae5"
+  },
+  "chrome.update_badge.label": {
+    "text": "更新{version}",
+    "from": "b6685337"
+  },
+  "chrome.scene.label": {
+    "text": "视图",
+    "from": "477e5af2"
+  },
+  "chrome.scene.galaxy": {
+    "text": "星系",
+    "from": "9b81c035"
+  },
+  "chrome.tilt.hint": {
+    "text": "倾斜地图，查看各恒星系的高度。双击恢复平面视角。",
+    "from": "1f4fb033"
+  },
+  "chrome.tilt.label": {
+    "text": "倾斜",
+    "from": "9498a187"
+  },
+  "chrome.tilt.game_title": {
+    "text": "Stellaris的默认镜头角度",
+    "from": "0013301d"
+  },
+  "chrome.tilt.game_label": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "chrome.window.minimise": {
+    "text": "最小化",
+    "from": "20f082e9"
+  },
+  "chrome.window.maximise": {
+    "text": "最大化",
+    "from": "1c9fcada"
+  },
+  "chrome.window.restore": {
+    "text": "还原",
+    "from": "a76e13b9"
+  },
+  "chrome.window.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "chrome.flag_brush.regions": {
+    "text": "先驱者区域",
+    "from": "86e57413"
+  },
+  "chrome.flag_brush.none_chosen": {
+    "text": "未选择",
+    "from": "0bc06261"
+  },
+  "chrome.dock.inspector": {
+    "text": "检查器",
+    "from": "da188e3b"
+  },
+  "chrome.dock.empires": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "chrome.dock.poi": {
+    "text": "兴趣点",
+    "from": "c075daf6"
+  },
+  "chrome.dock.poi_short": {
+    "text": "兴趣点",
+    "from": "97bb4dfa"
+  },
+  "chrome.dock.watchlist": {
+    "text": "固定的搜索",
+    "from": "7b52a6c1"
+  },
+  "chrome.dock.watchlist_short": {
+    "text": "已固定",
+    "from": "f20c8794"
+  },
+  "chrome.dock.issues": {
+    "text": "问题",
+    "from": "666067dd"
+  },
+  "chrome.dock.changes": {
+    "text": "更改",
+    "from": "bbd4b6a8"
+  },
+  "chrome.dock.resize": {
+    "text": "调整侧边栏大小",
+    "from": "deddaf31"
+  },
+  "chrome.dock.label": {
+    "text": "侧边栏",
+    "from": "49c1e208"
+  },
+  "chrome.dock.collapse": {
+    "text": "收起侧边栏",
+    "from": "2d2f6f43"
+  },
+  "chrome.dock.collapse_titled": {
+    "text": "收起侧边栏（{key}）",
+    "from": "437cfd01"
+  },
+  "chrome.dock.show": {
+    "text": "显示侧边栏",
+    "from": "9df20569"
+  },
+  "chrome.dock.show_titled": {
+    "text": "显示侧边栏（{key}）",
+    "from": "36afaa1a"
+  },
+  "chrome.symmetry.title": {
+    "text": "对称",
+    "from": "cc14de69"
+  },
+  "chrome.symmetry.off": {
+    "text": "关",
+    "from": "ca7981b4"
+  },
+  "chrome.symmetry.off_inline": {
+    "text": "关",
+    "from": "b4dc66dd"
+  },
+  "chrome.symmetry.mirror_y": {
+    "text": "左右镜像",
+    "from": "0cd7989a"
+  },
+  "chrome.symmetry.mirror_y_inline": {
+    "text": "左右镜像",
+    "from": "b77ae20b"
+  },
+  "chrome.symmetry.mirror_y_short": {
+    "text": "↔",
+    "from": "5daa46f8"
+  },
+  "chrome.symmetry.mirror_x": {
+    "text": "上下镜像",
+    "from": "73bb4e3e"
+  },
+  "chrome.symmetry.mirror_x_inline": {
+    "text": "上下镜像",
+    "from": "77bcc50b"
+  },
+  "chrome.symmetry.mirror_x_short": {
+    "text": "↕",
+    "from": "1e2c61a3"
+  },
+  "chrome.symmetry.rotation": {
+    "text": "{n}重旋转",
+    "from": "5a819ba4"
+  },
+  "chrome.symmetry.rotation_short": {
+    "text": "{n}",
+    "from": "51e8f92f"
+  },
+  "chrome.symmetry.mirror": {
+    "text": "镜像",
+    "from": "90fade6f"
+  },
+  "chrome.symmetry.rotate": {
+    "text": "旋转",
+    "from": "c3613b17"
+  },
+  "chrome.symmetry.on_titled": {
+    "text": "对称：{choice}（{key}关闭）",
+    "from": "54888b8e"
+  },
+  "chrome.symmetry.off_titled": {
+    "text": "对称已关闭（{key}开启{choice}）",
+    "from": "5c4e8666"
+  },
+  "chrome.game_data.title": {
+    "text": "游戏数据",
+    "from": "770cd997"
+  },
+  "chrome.game_data.summary_title": {
+    "text": "{install} · {mods}",
+    "from": "5cc79bba"
+  },
+  "chrome.game_data.diagnostics": {
+    "text": "诊断信息 · {count}",
+    "from": "08c7fb5d"
+  },
+  "chrome.game_data.more": {
+    "text": "另有{count}项",
+    "from": "5f4f590a"
+  },
+  "chrome.game_data.mods": {
+    "text": "模组 · {count}",
+    "from": "0f53c930"
+  },
+  "chrome.game_data.no_mods": {
+    "text": "无模组",
+    "from": "12a2d695"
+  },
+  "chrome.game_data.filter_mods": {
+    "text": {
+      "other": "筛选{n}个模组"
+    },
+    "from": "1164ac0a"
+  },
+  "chrome.game_data.pill_loading": {
+    "text": "游戏数据：{phase}",
+    "from": "68c9e9f1"
+  },
+  "chrome.game_data.pill_ready": {
+    "text": "游戏数据{version} · {mods}",
+    "from": "6c488d3d"
+  },
+  "chrome.game_data.pill_error": {
+    "text": "游戏数据不可用",
+    "from": "cc54dbf2"
+  },
+  "chrome.game_data.pill_off": {
+    "text": "游戏数据已关闭",
+    "from": "8284126e"
+  },
+  "chrome.game_data.reload_off": {
+    "text": "自动重新载入已关闭",
+    "from": "6bfa816b"
+  },
+  "chrome.game_data.watching": {
+    "text": "正在监视{folders}",
+    "from": "e8c4b8fb"
+  },
+  "chrome.game_data.locate_title": {
+    "text": "指定Stellaris位置",
+    "from": "7095fd0a"
+  },
+  "chrome.game_data.install": {
+    "text": "安装目录",
+    "from": "569ca49f"
+  },
+  "chrome.game_data.none_found_yet": {
+    "text": "尚未找到",
+    "from": "bc5b6c93"
+  },
+  "chrome.game_data.none_found": {
+    "text": "未找到",
+    "from": "10222398"
+  },
+  "chrome.game_data.no_mods_found": {
+    "text": "未找到模组",
+    "from": "b0da8677"
+  },
+  "chrome.game_data.load_at_start": {
+    "text": "启动时载入",
+    "from": "ff06991b"
+  },
+  "chrome.game_data.reload_paused": {
+    "text": "自动重新载入已暂停",
+    "from": "0a209689"
+  },
+  "chrome.game_data.resume": {
+    "text": "继续",
+    "from": "d640c742"
+  },
+  "chrome.game_data.reload": {
+    "text": "重新载入",
+    "from": "bdc090ec"
+  },
+  "chrome.game_data.load_now": {
+    "text": "立即载入",
+    "from": "47747207"
+  },
+  "chrome.game_data.unload": {
+    "text": "卸载",
+    "from": "6b88fe53"
+  },
+  "chrome.game_data.locate": {
+    "text": "指定Stellaris位置…",
+    "from": "5ae9fee7"
+  },
+  "chrome.game_data.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "chrome.game_data.use_default_folder": {
+    "text": "使用默认文件夹",
+    "from": "bfecf745"
+  },
+  "chrome.legend.label": {
+    "text": "初始化器键图例",
+    "from": "9878eda5"
+  },
+  "chrome.legend.filter": {
+    "text": {
+      "other": "筛选{n}个初始化器"
+    },
+    "from": "fa21f461"
+  },
+  "chrome.legend.show_all": {
+    "text": "全部显示",
+    "from": "2150d8df"
+  },
+  "chrome.legend.hide_all": {
+    "text": "全部隐藏",
+    "from": "6bad68f0"
+  },
+  "chrome.layers.menu": {
+    "text": "图层",
+    "from": "0bcd66e6"
+  },
+  "chrome.shortcut.titled": {
+    "text": "{label}（{key}）",
+    "from": "e20f6b97"
+  },
+  "chrome.layers.master_pill": {
+    "text": "全部",
+    "from": "5ef5ef03"
+  },
+  "chrome.layers.master_scenario": {
+    "text": "图层栏中的全部场景图层",
+    "from": "8ef940e3"
+  },
+  "chrome.layers.master_initializers": {
+    "text": "图层栏中的全部初始化器图层",
+    "from": "4be43b0c"
+  },
+  "chrome.layers.master_scripts": {
+    "text": "图层栏中的全部脚本图层",
+    "from": "f0831bb6"
+  },
+  "chrome.layers.no_precursor": {
+    "text": "无先驱者",
+    "from": "d6bb3831"
+  },
+  "chrome.layers.hide_region": {
+    "text": "隐藏{name}",
+    "from": "9d8adcdc"
+  },
+  "chrome.layers.show_region": {
+    "text": "显示{name}",
+    "from": "94cf7a93"
+  },
+  "chrome.layers.show_every_region": {
+    "text": "显示所有区域",
+    "from": "ffaa9aff"
+  },
+  "chrome.layers.show_only_region": {
+    "text": "只显示{name}的区域",
+    "from": "71d96b25"
+  },
+  "chrome.layers.open_precursors": {
+    "text": "打开{empire}的“先驱者”区块",
+    "from": "a7668d7a"
+  },
+  "chrome.layers.your_precursors": {
+    "text": "你的先驱者",
+    "from": "40c36b07"
+  },
+  "chrome.layers.your_precursor": {
+    "text": "你的先驱者",
+    "from": "8830ab59"
+  },
+  "chrome.layers.reset": {
+    "text": "恢复默认",
+    "from": "e240e635"
+  },
+  "chrome.layers.kinds.leviathan": {
+    "text": "利维坦",
+    "from": "27dc0e78"
+  },
+  "chrome.layers.kinds.enclave": {
+    "text": "太空城邦",
+    "from": "9012696a"
+  },
+  "chrome.layers.kinds.marauder": {
+    "text": "掠夺者",
+    "from": "80040d34"
+  },
+  "chrome.layers.kinds.holy_world": {
+    "text": "圣地",
+    "from": "62057a26"
+  },
+  "chrome.layers.kinds.fallen_empire": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "chrome.layers.kinds.landmark": {
+    "text": "地标",
+    "from": "2ae8aced"
+  },
+  "chrome.layers.kinds.unique": {
+    "text": "独特恒星系",
+    "from": "d25b4f9d"
+  },
+  "chrome.layers.kinds.contingency": {
+    "text": "肃正协议净化中心",
+    "from": "33be0541"
+  },
+  "chrome.layers.kinds.horizon_signal": {
+    "text": "视界信号",
+    "from": "570cd011"
+  },
+  "chrome.layers.kinds.cutholoid": {
+    "text": "岩居兽",
+    "from": "606669b9"
+  },
+  "chrome.rail.map_tools": {
+    "text": "地图工具",
+    "from": "9d10b200"
+  },
+  "chrome.rail.tools": {
+    "text": "工具",
+    "from": "ea93d6a2"
+  },
+  "chrome.rail.history": {
+    "text": "历史记录",
+    "from": "0e769600"
+  },
+  "chrome.tool_options.label": {
+    "text": "笔刷选项",
+    "from": "188996cd"
+  },
+  "chrome.tool_options.brush_size": {
+    "text": "笔刷大小",
+    "from": "da6f847e"
+  },
+  "chrome.tool_options.brush_size_units": {
+    "text": "笔刷大小（游戏单位）",
+    "from": "608c00a2"
+  },
+  "chrome.tool_options.sparse": {
+    "text": "稀疏",
+    "from": "d7af78c1"
+  },
+  "chrome.tool_options.dense": {
+    "text": "密集",
+    "from": "d6a98598"
+  },
+  "chrome.tool_options.density": {
+    "text": "密度",
+    "from": "77a283d6"
+  },
+  "chrome.tool_options.spacing_units": {
+    "text": "涂绘的恒星系的间距（游戏单位）",
+    "from": "2d29ce5b"
+  },
+  "chrome.tool_options.spacing_title": {
+    "text": "涂绘的恒星系之间的距离，单位为游戏单位",
+    "from": "8239a143"
+  },
+  "chrome.tool_options.limited": {
+    "text": "受笔刷大小限制",
+    "from": "106a9850"
+  },
+  "chrome.tool_options.height_mode": {
+    "text": "高度笔刷模式",
+    "from": "43409c8a"
+  },
+  "chrome.tool_options.ripple_profile": {
+    "text": "涟漪高度，从中心到笔刷边缘",
+    "from": "5c8dab9a"
+  },
+  "chrome.tool_options.ripple_presets": {
+    "text": "涟漪预设",
+    "from": "86db6d5b"
+  },
+  "chrome.tool_options.height_field": {
+    "text": "要设置的高度，0为游戏的默认平面",
+    "from": "2512f6a5"
+  },
+  "chrome.status.kind_scenario": {
+    "text": "静态星系场景",
+    "from": "46c3949b"
+  },
+  "chrome.status.idle_hint": {
+    "text": "按住中键拖动平移 · 滚轮缩放 · WASD/方向键 · {fit}缩放至全部 · {fitSelection}缩放至所选 · {search}搜索",
+    "from": "9ea11f73"
+  },
+  "chrome.status.leave_hint": {
+    "text": "{key}返回星系",
+    "from": "4fcaac36"
+  },
+  "chrome.status.backup": {
+    "text": "备份：{path}",
+    "from": "390fd347"
+  },
+  "chrome.status.not_carried_over": {
+    "text": "未转换的内容：{what}",
+    "from": "cbf20910"
+  },
+  "chrome.status.fallen_empire_zones": {
+    "text": {
+      "other": "失落帝国区域：自动{n}个"
+    },
+    "from": "406d92bb"
+  },
+  "chrome.status.counts": {
+    "text": "{systems} · {lanes} · {components}",
+    "from": "fe618fe2"
+  },
+  "chrome.status.issues_title": {
+    "text": "自打开此存档以来：{errors}，{warnings}",
+    "from": "c7303170"
+  },
+  "chrome.status.issue_badge": {
+    "text": "⚠ {issues}",
+    "from": "a5ddf260"
+  },
+  "chrome.status.hot_file": {
+    "text": "{file}更改过于频繁，已暂停重新载入",
+    "from": "1f3d0f68"
+  },
+  "chrome.status.hot_file_counted": {
+    "text": {
+      "other": "{file}在一分钟内更改了{n}次，已暂停重新载入"
+    },
+    "from": "d1033525"
+  },
+  "chrome.status.reload_paused": {
+    "text": "⟳ 自动重新载入已暂停",
+    "from": "0c6b8a8b"
+  },
+  "chrome.status.reload_off": {
+    "text": "⟳ 自动重新载入已关闭",
+    "from": "49722635"
+  },
+  "chrome.status.reload_incomplete": {
+    "text": "⟳ 自动重新载入不完整",
+    "from": "a8be3f54"
+  },
+  "chrome.status.disk_badge_title": {
+    "text": "保存时会询问是否覆盖另一个版本。",
+    "from": "a4e6207b"
+  },
+  "chrome.status.disk_badge": {
+    "text": "磁盘上已更改",
+    "from": "e2905212"
+  },
+  "chrome.status.scene_selected": {
+    "text": "{name} · {bodies} · {belts}",
+    "from": "48eedb7d"
+  },
+  "chrome.status.nebula_selected": {
+    "text": "已选择{name} · {systems}",
+    "from": "6cc15af2"
+  },
+  "chrome.status.lane_selected": {
+    "text": "已选择{a} — {b}",
+    "from": "c6f733b9"
+  },
+  "chrome.status.selected": {
+    "text": "已选择{what}",
+    "from": "2f0efd44"
+  },
+  "chrome.status.held_rings": {
+    "text": {
+      "other": "{label} · 圈出{n}个"
+    },
+    "from": "fe49abed"
+  },
+  "chrome.status.clear_rings": {
+    "text": "清除圆圈",
+    "from": "10d960ea"
+  },
+  "chrome.status.clear_rings_titled": {
+    "text": "清除圆圈（{key}）",
+    "from": "d704da56"
+  },
+  "chrome.status.body_readout": {
+    "text": "{name} · 轨道半径{orbit} · 角度{angle}°",
+    "from": "6f3b12ec"
+  },
+  "chrome.status.reading_system": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "chrome.status.body_movable": {
+    "text": "{body} · {hint}",
+    "from": "3cb99a07"
+  },
+  "chrome.status.connecting": {
+    "text": "在恒星系上松开即可连接",
+    "from": "e62d2324"
+  },
+  "chrome.status.arrange_hint": {
+    "text": "Enter排列 · Esc不移动 · 拖动手柄调整",
+    "from": "2ee0b1d9"
+  },
+  "chrome.status.shape_hint": {
+    "text": "Enter放置 · Esc放弃 · 拖动手柄调整",
+    "from": "e0132f10"
+  },
+  "chrome.status.hover_hint": {
+    "text": "拖动移动 · 拖动圆圈连接 · Shift+点击添加",
+    "from": "3be639c5"
+  },
+  "chrome.status.lane_gesture_hint": {
+    "text": "点击查看",
+    "from": "523ac1e4"
+  },
+  "chrome.status.nebula_hint": {
+    "text": "拖动中心移动 · 拖动圆圈调整大小 · {key}移除",
+    "from": "483eb723"
+  },
+  "chrome.status.lane_hint": {
+    "text": "{key}切断 · 右键点击查看更多",
+    "from": "d7479db1"
+  },
+  "chrome.status.opening": {
+    "text": "正在打开……",
+    "from": "c926c2c5"
+  },
+  "chrome.status.no_save": {
+    "text": "未打开存档",
+    "from": "1f9f07fb"
+  },
+  "chrome.status.cloud": {
+    "text": "☁ Steam云",
+    "from": "377716ff"
+  },
+  "chrome.status.cloud_topic": {
+    "text": "Steam云",
+    "from": "ff67f1e7"
+  },
+  "chrome.status.saved": {
+    "text": "保存于{time}",
+    "from": "430aca4f"
+  },
+  "chrome.status.exported": {
+    "text": "导出于{time}",
+    "from": "0d01c8a8"
+  },
+  "chrome.status.meta": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "chrome.paint_badge.listed_as": {
+    "text": "{title}\n在游戏中显示为{name}",
+    "from": "1143c830"
+  },
+  "chrome.paint_badge.warn": {
+    "text": "⚠ {badge}",
+    "from": "c565aef0"
+  },
+  "chrome.shape.kind": {
+    "text": "形状",
+    "from": "e0e49270"
+  },
+  "chrome.shape.fill": {
+    "text": "填充",
+    "from": "033955d4"
+  },
+  "chrome.shape.size_units": {
+    "text": "形状大小（游戏单位）",
+    "from": "8517a7e3"
+  },
+  "chrome.shape.size_presets": {
+    "text": "大小预设",
+    "from": "86ef03f3"
+  },
+  "chrome.shape.percent_of_galaxy": {
+    "text": "占星系的{percent}%",
+    "from": "b2f08355"
+  },
+  "chrome.shape.field_units": {
+    "text": "{label}（游戏单位）",
+    "from": "d32f1c94"
+  },
+  "chrome.shape.field_degrees": {
+    "text": "{label}（度）",
+    "from": "1ba4d91a"
+  },
+  "chrome.shape.field_percent": {
+    "text": "{label}（百分比）",
+    "from": "ff939055"
+  },
+  "chrome.shape.as_number": {
+    "text": "{label}（数值）",
+    "from": "5ea4da5c"
+  },
+  "chrome.shape.outline_count": {
+    "text": "轮廓上的恒星系数量",
+    "from": "2259c1da"
+  },
+  "chrome.shape.spacing_units": {
+    "text": "恒星系之间的间距（游戏单位）",
+    "from": "17abf187"
+  },
+  "chrome.shape.centre_x": {
+    "text": "中心x（游戏单位）",
+    "from": "2a7a07f6"
+  },
+  "chrome.shape.centre_y": {
+    "text": "中心y（游戏单位）",
+    "from": "6106e3c9"
+  },
+  "chrome.shape.stars_random": {
+    "text": "随机",
+    "from": "67bc4844"
+  },
+  "chrome.shape.stars_mix": {
+    "text": "混合…",
+    "from": "5fed73c7"
+  },
+  "chrome.shape.star_lacking": {
+    "text": "{class}（游戏数据中没有）",
+    "from": "bca82623"
+  },
+  "chrome.shape.place": {
+    "text": "放置",
+    "from": "e9463dcc"
+  },
+  "chrome.shape.arrange_lanes": {
+    "text": "所选恒星系之间的航道",
+    "from": "521e1726"
+  },
+  "chrome.shape.symmetry_note": {
+    "text": "{label}：{choice}，{copies}",
+    "from": "14e655c9"
+  },
+  "chrome.shape.esc_moves_nothing": {
+    "text": "Esc不移动",
+    "from": "b5b25dca"
+  },
+  "chrome.shape.esc_drops": {
+    "text": "Esc放弃",
+    "from": "2be3b883"
+  },
+  "chrome.shape.drag_hint": {
+    "text": "在地图上拖动以绘制形状",
+    "from": "d1075069"
+  }
+}

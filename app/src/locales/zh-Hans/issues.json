@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "超空间航道只写了一端",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellaris会把超空间航道同时写入它连接的两个恒星系。这一条只写入了一端。",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "切断这条航道并重新绘制，这样会写入两端。",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "通往不存在的恒星系的超空间航道",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "这条航道通向文件中没有的恒星系，因此地图无法显示它。",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "编辑器无法单独切断这一条航道。右键点击该恒星系并选择“孤立”，这会清除它的所有超空间航道，然后重新绘制正确的航道。",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "恒星系通向自身的超空间航道",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "该恒星系与自身相连。地图上不会显示这条航道。",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "打开该恒星系，在其“航道”列表中切断通向自身的航道。",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "同一条超空间航道写了两次",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "文件把这条超空间航道列出了两次。Stellaris在自己的存档中也会写入这样的重复项，它们无害。",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "无需处理。删除这条航道会同时移除两份。",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "没有超空间航道的恒星系",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "没有任何东西把此恒星系与星系其余部分相连。舰队只能通过虫洞、星门或跳跃引擎到达这里。",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "向相邻恒星系绘制一条超空间航道；如果是有意为之，则保持原样。",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "远在星系边缘之外的恒星系",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "该恒星系距中心超过星系半径的1.5倍，比编辑器添加新恒星系的范围还要远。",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "如果是有意为之，则保持原样；否则把它向星系边缘拖近。",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "星系分裂成互不相连的几部分",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "你的编辑使星系分成的部分比文件打开时更多。一部分中的舰队无法到达其他部分。",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "选择“连接孤岛”，用不与其他航道交叉的最短超空间航道连接各部分，或撤销对航道的移除。",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "星云的恒星系列表与地图不符",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "存档把每个星云的恒星系单独列出，与这些恒星系的实际位置分开记录。此处两者不一致。",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "移动该恒星系或更改星云半径，直到两者一致。此处无法编辑列表本身。",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "位置在游戏读取前被偏移",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "此场景会在游戏放置恒星系前偏移所有位置。地图按文件所写的位置显示，因此游戏中的星系会处于别处。",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "无需处理。开始一局使用此地图的游戏，即可看到各恒星系落在哪里。",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "位置写成了范围",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "这里的位置写成范围，生成器每次生成星系时会在其中随机取一点。地图显示的是中间位置。",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "无需处理。移动该恒星系会把它固定在一点。",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "有多个效果块的恒星系",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "该恒星系的脚本有多个效果块。游戏只运行最后一个，跳过其余的，因此其中的内容都不会生效。",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "在文本编辑器中打开文件，把需要的内容从前面的块移到最后一个块中。",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "虫洞和星门未能保留",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "导出时无法把存档中的部分虫洞、星门或L-星门写入场景。Paint a Galaxy的地图会保留虫洞对，除非其中一端被省略。",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "被丢弃的无法按原样恢复。在Paint a Galaxy的地图上，你可以关联新的虫洞对。否则由星系设置决定游戏放置多少个以及放在哪里。",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "出生位所在的起始点只为一个帝国编写",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "此出生位所在的起始恒星系是为某个指名帝国编写的。生成器不会把该起始点提供给其他帝国，因此这个出生位只适合当初从这里开始的那个帝国。",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "选择该恒星系，在检查器的“初始化器”部分点击“选择…”，挑一个通用起点。导出为Paint a Galaxy时会自动完成这一步。",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "失落帝国的空间内有恒星系",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "有恒星系位于Paint a Galaxy用来生成此失落帝国的圆环内。模组需要该圆环内没有恒星系。",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "把恒星系移出圆环，或重新布置区域。",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "两个失落帝国区域重叠",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "两个区域的圆环覆盖了同一片空间，模组无法在那里生成两个失落帝国。",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "移动其中一个区域，或重新布置区域。",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "失落帝国区域超出地图边缘",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "该区域的中心落在Paint a Galaxy绘制所用的画布之外。模组无处生成失落帝国。",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "把该区域的恒星系向内移，或重新布置区域。",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "地图上没有失落帝国区域",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxy只会在地图为失落帝国留出圆环的位置生成它们。这张地图没有留出圆环，因此无论你要求多少个，开始的游戏里都不会有。",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "点击“布置区域…”来设置一些。",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "无路可入的失落帝国",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "此区域采用手动选择的连接，而没有任何恒星系与它相连。该失落帝国没有超空间航道，开局时与星系隔绝。",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "点击“使用最近的恒星系”，连接它周围的恒星系。",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "通向不存在的失落帝国的连接",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "此恒星系被设为连接一个失落帝国区域，但没有区域认领这个连接。",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "点击“取消关联”移除该连接。",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "两个失落帝国共用一个连接",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "两个区域都采用同一个连接，因此与之相连的每个恒星系都会同时连接到两个失落帝国。",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "打开其中一个区域，给它设置专属的连接。",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "通向失落帝国的长连接",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "通向此失落帝国区域的连接来自比Paint a Galaxy自身规则所允许的更远处。模组仍会铺设这条超空间航道。",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "无需处理。想要更短的航道，可连接更近的恒星系。",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "星系设置与地图不符",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "此文件的设置与地图对帝国、失落帝国或掠夺者的数量不一致。新游戏界面会提供地图容纳不下的数量。",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "点击“更新数量”。",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "两个出生位为同一帝国预留",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "预留会为带有其特质的那一个帝国保留一个出生位。这里有多个出生位为同一帝国预留，而它只能从其中一个开始。",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "打开出生位的“出生点”部分，换一个预留。",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "不止一个出生位为玩家加权",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "你从其中一个开始。具体是哪一个，取决于游戏放置帝国的顺序。",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "在不属于你的出生位上取消勾选“为其帝国加权”。",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "L-星团空间内的恒星系",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "游戏生成星系时会为L-星团留出一片空间，而此恒星系位于其中。地图把这片空间画成一个圆。",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "如果想让L-星团独享这片空间，请把恒星系移出圆外。",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "模组中另一个文件使用了此名称",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "模组中有两个文件列在同一名称下。游戏每个名称只显示一种星系尺寸，因此其中一个不会出现在新游戏界面。",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "在星系检查器顶部更改名称，或重命名另一个文件。",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "预留出生位需要另一个模组",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "为某个帝国预留的出生位只有搭配Reserved Spawns子模组才有效。你的播放集中没有该子模组，因此这些出生位会随机填充。",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "点击“订阅 ↗”，然后在播放集中启用该模组。",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "恒星系数量远超最大星系",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "场景的恒星系数量远多于游戏和你的模组提供的最大星系尺寸。星系这么大可能让游戏变慢，尤其是后期。",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "如果游戏对你运行良好，无需处理。否则请移除一些恒星系。",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "初始化器的使用次数超出游戏允许",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "游戏限制了可使用此初始化器的恒星系数量。超出限制的恒星系可能得不到它生成的内容，或者游戏只会放置一次。",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "给多出的恒星系换用另一个初始化器。",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "同一掠夺者氏族有两个母星系",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "一个掠夺者氏族只有一个母星系，而这里不止一个恒星系自称是同一氏族的母星系。该氏族只会从其中一个出生。",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "给其他恒星系换成别的氏族的母星系，或普通起点。",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "旁边没有氏族母星系的哨站",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "哨站必须有超空间航道通向其氏族的母星系才有效。这个哨站没有，因此那里不会生成任何东西。",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "从哨站向其氏族的母星系绘制一条超空间航道。",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "掠夺者氏族缺少哨站",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "一个掠夺者氏族由一个母星系和两个哨站组成，每个哨站都通过超空间航道与母星系相连。这个母星系的哨站不足两个。Paint a Galaxy会为没有哨站的母星系添加两个，但不会为只有一个哨站的补上第二个。",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "点击“添加哨站”。",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "掠夺者氏族紧邻帝国出生位",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "这个氏族的母星系离一个帝国出生位很近。在那里开局的一方会最先遭到袭击。",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "无需处理。想让袭击分散些，可把母星系移离该出生位。",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "出生位附近有留给游戏填充的恒星系",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "这些恒星系没有初始化器，因此新游戏开始时游戏会随机填充它们。没有任何机制能让利维坦、掠夺者母星系、L-星门或虚空虫远离首都。",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "给它们指定初始化器，或在勾选“让利维坦、掠夺者和L-星门远离起始位置”的情况下应用“准备新游戏”。这会把它们变成普通恒星系。",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "两个天体在同一位置",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "两颗行星或卫星的轨道和角度相同，因此在游戏中其中一个会盖住另一个。",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "打开恒星系地图，沿轨道拖动其中一个，或在其行星页面输入新的角度。",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "游戏无法载入的虫洞或星门",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "0.27.4之前版本的编辑器给这对虫洞或这座星门分配了游戏已在使用的ID。游戏载入该存档时会崩溃。",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "对虫洞对，点击“重新编号”，它会在原位置用新ID重新写入这一对。星门或超空间中继器请删除后重新添加。编辑器暂时无法修复其他类型。",
+    "from": "b25f3d70"
+  }
+}

@@ -1,0 +1,582 @@
+{
+  "overlays.place.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "Где",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "Выбранный объект окружения",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "В игре",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "Размещает",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "Добавление объекта окружения: {system}",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "Добавить",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "Тип",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "Фильтр объектов окружения",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "Объекты окружения",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "Планета",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "Добавление мегасооружения: {system}",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "Добавить",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "Владелец",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "Тип",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "Подходящих мегасооружений нет.",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "Фильтр мегасооружений",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "Мегасооружения",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index} из {count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "{name}: стадии",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount} {resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "Выбранное мегасооружение",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "Производит в месяц",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "Эффекты для государства",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "Также добавляет",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "Файл изменился на диске",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "Что-то (скорее всего Stellaris) записало этот файл после того, как вы его открыли. При перезаписи более новая версия сохраняется рядом как резервная копия.",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "Сохранить как…",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "Перезаписать",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "Сохранить эту карту?",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "Сохранение",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "one": "На этой карте {n} проблема, которая может изменить ход игры.",
+      "few": "На этой карте {n} проблемы, которые могут изменить ход игры.",
+      "many": "На этой карте {n} проблем, которые могут изменить ход игры.",
+      "other": "На этой карте {n} проблемы, которые могут изменить ход игры."
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "Показать проблемы",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "Все равно сохранить",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "Размещение зон угасших империй",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "Для зоны нет места",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "Разместить: {zones}",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "Мод сам заполняет пустое место зонами угасших империй. Выберите здесь, сколько зон разместить, чтобы увидеть их и подправить. Зоны, которые вы поставили вручную, остаются. Повторное размещение заменяет автоматические зоны.",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "Зоны угасших империй",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "нет",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "Сколько зон разместить",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "все",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count} из {total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "Чтение архива",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "Построение галактики",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "Проверка",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "Запись",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "Завершение",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "Открытие",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "Открытие: {name}",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "Чтение скриптов",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "Выполнение…",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "Поиск редакторов…",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "Редакторы",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "Обзор…",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "Аргументы",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "Сохранить",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "Открыть",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}, строка {line}",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "Начало загрузки…",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "Загружено · запуск установщика",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "Загрузка… {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "Загрузка… {got} из {total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "Версия {version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "Загрузка",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "Приложение закроется на время работы установщика и откроется снова после него.",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "Не удалось обновить",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "Не удалось проверить наличие обновлений.",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "Открыть страницу выпусков",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "Обновлений нет",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "Проверка обновлений",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version}: установлена последняя версия.",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "Доступна версия {version}",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "Используется: {version}",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "Используется: {version} · опубликовано {date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "неизвестная версия",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "Эта копия обновляется вручную: скачайте новую версию на странице выпусков.",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "Установить и перезапустить",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "Пропустить эту версию",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "Позже",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "Обновление",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "Собрать…",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "Двойная или тройная",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "Случайная",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "Особая…",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "Добавить систему здесь",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "Убрать пояс",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "Назад к галактике",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "Показать в инспекторе",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "Отвязать",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "Привязать к: {name}",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "Привязать к звезде",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "Перейти к звезде",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "Перейти к спутнику",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "Перейти к планете",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "Зона угасшей империи: {name}",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "Зона угасшей империи",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "Убрать зону угасшей империи",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "Выделить: {name}",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "Одной из систем этого гиперкоридора больше нет в галактике.",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "Разорвать",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "Разорвать и запретить",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "Сбросить длину",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "Задать радиус…",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "Удалить туманность",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "Разрешить",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "Добавить пояс здесь (r {radius})",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "Удалить системы ({count})",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "редко",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "Плотность гиперкоридоров",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "плотно",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "Пустое место",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "Новая система из…",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "Новая особая система…",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "Новая туманность здесь",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "Добавить зону угасшей империи",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "Добавить зону угасшей империи (опорная система: {anchor})",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "Добавить клан мародеров здесь",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "Открыть вид системы",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "Изолировать",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "Соединить выделенные с: {name} ({count})",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "Поменять местами с: {name}",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "Разорвать гиперкоридоры к выделенным ({count})",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "Запретить гиперкоридоры к выделенным ({count})",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "Разрешить гиперкоридоры к выделенным ({count})",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "Задать инициализатор…",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "one": "Задать инициализатор… (систем: {n})",
+      "few": "Задать инициализатор… (систем: {n})",
+      "many": "Задать инициализатор… (систем: {n})",
+      "other": "Задать инициализатор… (систем: {n})"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "Убрать точку появления",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "one": "Убрать точку появления (систем: {n})",
+      "few": "Убрать точку появления (систем: {n})",
+      "many": "Убрать точку появления (систем: {n})",
+      "other": "Убрать точку появления (систем: {n})"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "Назначить точкой появления",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "one": "Назначить точкой появления (систем: {n})",
+      "few": "Назначить точкой появления (систем: {n})",
+      "many": "Назначить точкой появления (систем: {n})",
+      "other": "Назначить точкой появления (систем: {n})"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "Убрать клан мародеров: {clan}",
+    "from": "635965ea"
+  }
+}

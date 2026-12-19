@@ -158,10 +158,10 @@ would offer numbers the map cannot seat.
 
 ### Another file in the mod uses this name
 
-Change the name in the galaxy Inspector's Scenario header, or rename the
-other file. Two files in the mod are listed under the same name. The
-game shows one galaxy size per name, so one of them never reaches the
-new game screen.
+Change the name at the top of the galaxy Inspector, or rename the other
+file. Two files in the mod are listed under the same name. The game shows
+one galaxy size per name, so one of them never reaches the new game
+screen.
 
 ### Far more systems than the largest galaxy
 

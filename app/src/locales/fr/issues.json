@@ -1,0 +1,434 @@
+{
+  "issues.lane_asymmetric.title": {
+    "text": "Hyperligne écrite à une seule extrémité",
+    "from": "f1ba0eff"
+  },
+  "issues.lane_asymmetric.why": {
+    "text": "Stellaris écrit une hyperligne dans les deux systèmes qu'elle relie. Une seule extrémité de celle-ci est écrite.",
+    "from": "f2f81a17"
+  },
+  "issues.lane_asymmetric.fix": {
+    "text": "Coupez l'hyperligne et tracez-la de nouveau : les deux extrémités sont alors écrites.",
+    "from": "7affc8f6"
+  },
+  "issues.lane_endpoint_missing.title": {
+    "text": "Hyperligne vers un système absent",
+    "from": "a1c5a5ee"
+  },
+  "issues.lane_endpoint_missing.why": {
+    "text": "L'hyperligne mène à un système que le fichier ne contient pas, donc la carte ne peut pas l'afficher.",
+    "from": "6dc345aa"
+  },
+  "issues.lane_endpoint_missing.fix": {
+    "text": "L'éditeur ne peut pas couper cette seule hyperligne. Faites un clic droit sur le système et choisissez « Isoler », qui supprime toutes ses hyperlignes, puis tracez de nouveau les bonnes.",
+    "from": "5d0828fb"
+  },
+  "issues.lane_self.title": {
+    "text": "Hyperligne d'un système vers lui-même",
+    "from": "ac0c02a4"
+  },
+  "issues.lane_self.why": {
+    "text": "Le système est relié à lui-même. La carte n'affiche rien pour cette hyperligne.",
+    "from": "6a87686e"
+  },
+  "issues.lane_self.fix": {
+    "text": "Ouvrez le système et coupez l'hyperligne vers lui-même dans sa liste « Hyperlignes ».",
+    "from": "2eae1a30"
+  },
+  "issues.lane_duplicate.title": {
+    "text": "La même hyperligne écrite deux fois",
+    "from": "d4d8cea2"
+  },
+  "issues.lane_duplicate.why": {
+    "text": "Le fichier liste cette hyperligne deux fois. Stellaris écrit de tels doublons dans ses propres sauvegardes, et ils sont sans conséquence.",
+    "from": "e4385147"
+  },
+  "issues.lane_duplicate.fix": {
+    "text": "Rien à faire. Supprimer l'hyperligne retire les deux copies.",
+    "from": "e36d7088"
+  },
+  "issues.system_isolated.title": {
+    "text": "Système sans hyperligne",
+    "from": "1e6b7d48"
+  },
+  "issues.system_isolated.why": {
+    "text": "Rien ne relie ce système au reste de la galaxie. Les flottes ne peuvent l'atteindre que par un trou de ver, un portail ou un propulseur de bond.",
+    "from": "e3e16003"
+  },
+  "issues.system_isolated.fix": {
+    "text": "Tracez une hyperligne vers un voisin, ou laissez le système tel quel si c'est voulu.",
+    "from": "ca16cdfe"
+  },
+  "issues.out_of_bounds.title": {
+    "text": "Système bien au-delà du bord de la galaxie",
+    "from": "e5a5de8a"
+  },
+  "issues.out_of_bounds.why": {
+    "text": "Le système se trouve à plus de 1,5 fois le rayon de la galaxie, plus loin que l'éditeur n'ajoute un nouveau système.",
+    "from": "08a0bb9c"
+  },
+  "issues.out_of_bounds.fix": {
+    "text": "Laissez-le si c'est voulu, ou faites-le glisser vers le bord de la galaxie.",
+    "from": "fe8e861d"
+  },
+  "issues.disconnected.title": {
+    "text": "Galaxie coupée en morceaux non connectés",
+    "from": "ca37ff27"
+  },
+  "issues.disconnected.why": {
+    "text": "Vos modifications ont séparé la galaxie en plus de morceaux qu'à l'ouverture du fichier. Une flotte d'un morceau ne peut pas atteindre les autres.",
+    "from": "22d8d43f"
+  },
+  "issues.disconnected.fix": {
+    "text": "Choisissez « Joindre les îlots » pour relier les morceaux par les hyperlignes les plus courtes qui n'en croisent aucune, ou annulez la suppression d'hyperligne.",
+    "from": "e33e56f0"
+  },
+  "issues.nebula_membership.title": {
+    "text": "La liste des systèmes de la nébuleuse ne correspond pas à la carte",
+    "from": "5753916d"
+  },
+  "issues.nebula_membership.why": {
+    "text": "La sauvegarde liste les systèmes de chaque nébuleuse séparément de leur emplacement. Ici, les deux divergent.",
+    "from": "e37afed3"
+  },
+  "issues.nebula_membership.fix": {
+    "text": "Déplacez le système ou changez le rayon de la nébuleuse jusqu'à ce que les deux concordent. La liste elle-même ne peut pas être modifiée ici.",
+    "from": "27a0cd59"
+  },
+  "issues.coordinate_transform.title": {
+    "text": "Positions décalées avant la lecture par le jeu",
+    "from": "6c6902a5"
+  },
+  "issues.coordinate_transform.why": {
+    "text": "Ce scénario décale toutes les positions avant que le jeu place ses systèmes. La carte affiche les positions telles que le fichier les écrit : la galaxie en jeu sera donc ailleurs.",
+    "from": "40a2744e"
+  },
+  "issues.coordinate_transform.fix": {
+    "text": "Rien à faire. Lancez une partie sur cette carte pour voir où les systèmes se placent.",
+    "from": "cb969e08"
+  },
+  "issues.position_range.title": {
+    "text": "Position écrite sous forme de plage",
+    "from": "8e9e64ac"
+  },
+  "issues.position_range.why": {
+    "text": "La position est écrite sous forme de plage, et le générateur choisit un point à l'intérieur à chaque génération de la galaxie. La carte affiche le milieu.",
+    "from": "877c332b"
+  },
+  "issues.position_range.fix": {
+    "text": "Rien à faire. Déplacer le système le fixe en un point.",
+    "from": "8978a4fc"
+  },
+  "issues.duplicate_system_effect.title": {
+    "text": "Système avec plusieurs blocs d'effets",
+    "from": "0757b545"
+  },
+  "issues.duplicate_system_effect.why": {
+    "text": "Le script du système a plus d'un bloc d'effets. Le jeu n'exécute que le dernier et ignore les autres : rien de ce qu'ils contiennent n'a lieu.",
+    "from": "281fed09"
+  },
+  "issues.duplicate_system_effect.fix": {
+    "text": "Ouvrez le fichier dans votre éditeur de texte et déplacez ce dont vous avez besoin des blocs précédents vers le dernier.",
+    "from": "6d8615e5"
+  },
+  "issues.export_dropped.title": {
+    "text": "Trous de ver et portails laissés de côté",
+    "from": "aff04d07"
+  },
+  "issues.export_dropped.why": {
+    "text": "L'export n'a pas pu écrire certains trous de ver, portails ou Portes-L de la sauvegarde dans le scénario. Une carte pour Paint a Galaxy conserve les couples de trous de ver, sauf si une extrémité a été omise.",
+    "from": "0f20e36e"
+  },
+  "issues.export_dropped.fix": {
+    "text": "Les éléments abandonnés ne peuvent pas être remis tels quels. Sur une carte pour Paint a Galaxy, vous pouvez lier de nouveaux couples de trous de ver. Sinon, les réglages de la galaxie décident du nombre que le jeu place et de leur emplacement.",
+    "from": "69ca4bd4"
+  },
+  "issues.home_initializer.title": {
+    "text": "Place sur un départ écrit pour un seul empire",
+    "from": "fd218fe8"
+  },
+  "issues.home_initializer.why": {
+    "text": "Cette place se trouve sur un système de départ écrit pour un empire précis. Le générateur ne propose ce départ à aucun autre empire : la place ne convient donc qu'à celui qui y a commencé.",
+    "from": "08f8f6e5"
+  },
+  "issues.home_initializer.fix": {
+    "text": "Sélectionnez le système et choisissez un départ générique avec « Choisir… » dans la section Initialiseur de l'inspecteur. L'export Paint a Galaxy le fait pour vous.",
+    "from": "52a50bac"
+  },
+  "issues.fe_zone_blocked.title": {
+    "text": "Système dans l'espace d'un empire déchu",
+    "from": "0e3057e3"
+  },
+  "issues.fe_zone_blocked.why": {
+    "text": "Un système se trouve dans le cercle où Paint a Galaxy construit cet empire déchu. Le mod a besoin que ce cercle soit libre.",
+    "from": "902d91fa"
+  },
+  "issues.fe_zone_blocked.fix": {
+    "text": "Écartez le système du cercle, ou placez de nouveau les zones.",
+    "from": "f1717803"
+  },
+  "issues.fe_zone_overlap.title": {
+    "text": "Deux zones d'empire déchu se chevauchent",
+    "from": "47a5b357"
+  },
+  "issues.fe_zone_overlap.why": {
+    "text": "Les cercles de deux zones couvrent le même espace, et le mod ne peut pas y construire deux empires déchus.",
+    "from": "8ae1d7ca"
+  },
+  "issues.fe_zone_overlap.fix": {
+    "text": "Déplacez l'une des zones, ou placez de nouveau les zones.",
+    "from": "7e47c9cc"
+  },
+  "issues.fe_zone_off_map.title": {
+    "text": "Zone d'empire déchu hors de la carte",
+    "from": "3f65e53b"
+  },
+  "issues.fe_zone_off_map.why": {
+    "text": "Le centre de la zone se trouve hors de la toile où peint Paint a Galaxy. Le mod n'a nulle part où construire l'empire déchu.",
+    "from": "50efe0f8"
+  },
+  "issues.fe_zone_off_map.fix": {
+    "text": "Rapprochez le système de la zone du centre, ou placez de nouveau les zones.",
+    "from": "fddd8022"
+  },
+  "issues.fe_zone_no_automatic.title": {
+    "text": "Aucune zone d'empire déchu sur la carte",
+    "from": "74860bb8"
+  },
+  "issues.fe_zone_no_automatic.why": {
+    "text": "Paint a Galaxy ne construit des empires déchus que là où la carte pose un cercle pour eux. Cette carte n'en pose aucun : une partie lancée dessus n'en obtient donc aucun, quel que soit le nombre demandé.",
+    "from": "85a6f45f"
+  },
+  "issues.fe_zone_no_automatic.fix": {
+    "text": "Cliquez sur « Placer des zones… » pour en poser.",
+    "from": "9f47b441"
+  },
+  "issues.fe_link_isolated.title": {
+    "text": "Empire déchu sans accès",
+    "from": "c0f0f704"
+  },
+  "issues.fe_link_isolated.why": {
+    "text": "Cette zone prend des connexions choisies à la main et aucun système n'y est lié. L'empire déchu n'obtient aucune hyperligne : il démarre donc coupé de la galaxie.",
+    "from": "b4da9398"
+  },
+  "issues.fe_link_isolated.fix": {
+    "text": "Cliquez sur « Utiliser les systèmes les plus proches » pour lier les systèmes alentour.",
+    "from": "8c374e22"
+  },
+  "issues.fe_link_dangling.title": {
+    "text": "Lien vers un empire déchu inexistant",
+    "from": "ef7732e4"
+  },
+  "issues.fe_link_dangling.why": {
+    "text": "Ce système doit se connecter à une zone d'empire déchu, et aucune zone ne revendique cette connexion.",
+    "from": "71c8b3f3"
+  },
+  "issues.fe_link_dangling.fix": {
+    "text": "Cliquez sur « Délier » pour supprimer la connexion.",
+    "from": "37bc3c8f"
+  },
+  "issues.fe_link_shared.title": {
+    "text": "Deux empires déchus partagent une connexion",
+    "from": "02c969a6"
+  },
+  "issues.fe_link_shared.why": {
+    "text": "Les deux zones prennent la même connexion : tous les systèmes qui y sont liés sont donc reliés aux deux empires déchus.",
+    "from": "346ac4f0"
+  },
+  "issues.fe_link_shared.fix": {
+    "text": "Ouvrez l'une des zones et donnez-lui une connexion qui lui est propre.",
+    "from": "28c823d3"
+  },
+  "issues.fe_link_far.title": {
+    "text": "Long lien vers un empire déchu",
+    "from": "00c1f895"
+  },
+  "issues.fe_link_far.why": {
+    "text": "Le lien vers cette zone d'empire déchu part de plus loin que ne le permet la règle de Paint a Galaxy. Le mod trace tout de même l'hyperligne.",
+    "from": "747ee9d3"
+  },
+  "issues.fe_link_far.fix": {
+    "text": "Rien à faire. Liez un système plus proche si vous voulez une hyperligne plus courte.",
+    "from": "dc8d00ad"
+  },
+  "issues.header_empire_count.title": {
+    "text": "Les réglages de la galaxie ne correspondent pas à la carte",
+    "from": "f5b38dfc"
+  },
+  "issues.header_empire_count.why": {
+    "text": "Les réglages de ce fichier et la carte ne s'accordent pas sur le nombre d'empires, d'empires déchus ou de maraudeurs. L'écran de nouvelle partie proposera des nombres que la carte ne peut pas accueillir.",
+    "from": "29025369"
+  },
+  "issues.header_empire_count.fix": {
+    "text": "Cliquez sur « Mettre à jour les totaux ».",
+    "from": "45bf13a1"
+  },
+  "issues.seat_letter_duplicate.title": {
+    "text": "Deux places réservées au même empire",
+    "from": "caa93cad"
+  },
+  "issues.seat_letter_duplicate.why": {
+    "text": "Une réservation garde une place pour l'unique empire qui porte son trait. Plusieurs places ici sont réservées au même empire, qui ne peut démarrer que sur une seule.",
+    "from": "3242c4f9"
+  },
+  "issues.seat_letter_duplicate.fix": {
+    "text": "Ouvrez la section « Point d'apparition » d'une place et donnez-lui une autre réservation.",
+    "from": "77cf7721"
+  },
+  "issues.player_seat_duplicate.title": {
+    "text": "Plusieurs places pondérées pour le joueur",
+    "from": "17cba92f"
+  },
+  "issues.player_seat_duplicate.why": {
+    "text": "Vous démarrez sur l'une d'elles. Laquelle dépend de l'ordre dans lequel le jeu place les empires.",
+    "from": "a933ff60"
+  },
+  "issues.player_seat_duplicate.fix": {
+    "text": "Décochez « Pondérée pour son empire » sur les places qui ne sont pas les vôtres.",
+    "from": "50c88f2c"
+  },
+  "issues.l_cluster_system.title": {
+    "text": "Système dans l'espace de l'amas-L",
+    "from": "9038c802"
+  },
+  "issues.l_cluster_system.why": {
+    "text": "Quand il génère la galaxie, le jeu réserve une zone d'espace pour l'amas-L, et ce système s'y trouve. La carte affiche cette zone sous forme de cercle.",
+    "from": "a4992fcf"
+  },
+  "issues.l_cluster_system.fix": {
+    "text": "Écartez le système du cercle si vous voulez que l'amas-L ait cet espace pour lui seul.",
+    "from": "40402022"
+  },
+  "issues.scenario_name_duplicate.title": {
+    "text": "Un autre fichier du mod utilise ce nom",
+    "from": "b80669ae"
+  },
+  "issues.scenario_name_duplicate.why": {
+    "text": "Deux fichiers du mod sont listés sous le même nom. Le jeu affiche une taille de galaxie par nom : l'un d'eux n'atteint donc jamais l'écran de nouvelle partie.",
+    "from": "8abd560c"
+  },
+  "issues.scenario_name_duplicate.fix": {
+    "text": "Changez le nom en haut de l'inspecteur de la galaxie, ou renommez l'autre fichier.",
+    "from": "0171dbe9"
+  },
+  "issues.reserved_spawns_missing.title": {
+    "text": "Les places réservées nécessitent un autre mod",
+    "from": "9471a0dd"
+  },
+  "issues.reserved_spawns_missing.why": {
+    "text": "Une place réservée à un empire ne fonctionne qu'avec le sous-mod Reserved Spawns. Ce sous-mod n'est pas dans votre playset : ces places sont donc remplies au hasard.",
+    "from": "ff93c886"
+  },
+  "issues.reserved_spawns_missing.fix": {
+    "text": "Cliquez sur « S'abonner ↗ », puis activez le mod dans votre playset.",
+    "from": "f569add5"
+  },
+  "issues.galaxy_size_exceeded.title": {
+    "text": "Bien plus de systèmes que la plus grande galaxie",
+    "from": "6501a54d"
+  },
+  "issues.galaxy_size_exceeded.why": {
+    "text": "Le scénario compte bien plus de systèmes que la plus grande taille de galaxie proposée par le jeu et vos mods. Une galaxie aussi grande peut ralentir le jeu, surtout en fin de partie.",
+    "from": "ffcd631f"
+  },
+  "issues.galaxy_size_exceeded.fix": {
+    "text": "Rien à faire si le jeu tourne bien chez vous. Sinon, supprimez des systèmes.",
+    "from": "8a339e70"
+  },
+  "issues.initializer_over_limit.title": {
+    "text": "Initialiseur utilisé plus souvent que le jeu ne le permet",
+    "from": "aa57912a"
+  },
+  "issues.initializer_over_limit.why": {
+    "text": "Le jeu limite le nombre de systèmes pouvant utiliser cet initialiseur. Les systèmes au-delà de la limite risquent de ne pas obtenir ce qu'il produit, ou le jeu risque de ne le placer qu'une fois.",
+    "from": "c042134b"
+  },
+  "issues.initializer_over_limit.fix": {
+    "text": "Donnez un autre initialiseur aux systèmes en trop.",
+    "from": "02411f20"
+  },
+  "issues.marauder_home_duplicate.title": {
+    "text": "Un clan de maraudeurs avec deux repaires",
+    "from": "793f2703"
+  },
+  "issues.marauder_home_duplicate.why": {
+    "text": "Un clan de maraudeurs a un seul repaire, et plusieurs systèmes ici se disent celui du même clan. Le clan n'apparaît que dans l'un d'eux.",
+    "from": "de892c00"
+  },
+  "issues.marauder_home_duplicate.fix": {
+    "text": "Donnez aux autres le repaire d'un autre clan, ou un départ ordinaire.",
+    "from": "7b9c09aa"
+  },
+  "issues.marauder_base_orphan.title": {
+    "text": "Avant-poste sans repaire de clan à côté",
+    "from": "a2b0d517"
+  },
+  "issues.marauder_base_orphan.why": {
+    "text": "Un avant-poste ne fonctionne qu'avec une hyperligne vers le repaire de son clan. Celui-ci n'en a aucune : rien n'y apparaît.",
+    "from": "912f30ae"
+  },
+  "issues.marauder_base_orphan.fix": {
+    "text": "Tracez une hyperligne de l'avant-poste vers le repaire de son clan.",
+    "from": "3a6f2c36"
+  },
+  "issues.marauder_bases_missing.title": {
+    "text": "Clan de maraudeurs avec trop peu d'avant-postes",
+    "from": "6813d554"
+  },
+  "issues.marauder_bases_missing.why": {
+    "text": "Un clan de maraudeurs est un repaire avec deux avant-postes, chacun relié à lui par une hyperligne. Ce repaire en a moins. Paint a Galaxy ajoute les deux à un repaire qui n'en a aucun. Rien n'ajoute le second à un repaire qui en a un.",
+    "from": "24b7de8a"
+  },
+  "issues.marauder_bases_missing.fix": {
+    "text": "Cliquez sur « Ajouter les avant-postes ».",
+    "from": "81a987c9"
+  },
+  "issues.marauder_near_seat.title": {
+    "text": "Clan de maraudeurs à côté d'une place d'empire",
+    "from": "9ac24534"
+  },
+  "issues.marauder_near_seat.why": {
+    "text": "Le repaire de ce clan se trouve près d'une place d'empire. Celui qui y démarre subit les raids en premier.",
+    "from": "d3ad5a19"
+  },
+  "issues.marauder_near_seat.fix": {
+    "text": "Rien à faire. Éloignez le repaire de la place si vous préférez répartir les raids.",
+    "from": "ad94be0f"
+  },
+  "issues.rolled_near_seat.title": {
+    "text": "Systèmes près d'une place, laissés au jeu",
+    "from": "b6acc342"
+  },
+  "issues.rolled_near_seat.why": {
+    "text": "Ces systèmes n'ont pas d'initialiseur : le jeu les remplit au hasard au début d'une nouvelle partie. Rien n'éloigne léviathans, repaires de maraudeurs, Portes-L ou vers du vide d'une capitale.",
+    "from": "2bf4e38d"
+  },
+  "issues.rolled_near_seat.fix": {
+    "text": "Donnez-leur un initialiseur, ou appliquez « Préparer une nouvelle partie » en cochant « Éloigner les léviathans, les maraudeurs et les Portes-L des positions de départ ». Cela en fait des systèmes normaux.",
+    "from": "490b0635"
+  },
+  "issues.bodies_overlap.title": {
+    "text": "Deux corps au même endroit",
+    "from": "20cdbe1e"
+  },
+  "issues.bodies_overlap.why": {
+    "text": "Deux planètes ou lunes partagent une orbite et un angle : le jeu en affiche donc une sur l'autre.",
+    "from": "3adae1d8"
+  },
+  "issues.bodies_overlap.fix": {
+    "text": "Ouvrez la vue système et faites glisser l'un des corps le long de son orbite, ou saisissez un nouvel angle sur sa page de planète.",
+    "from": "7cb641ce"
+  },
+  "issues.bypass_slot_shared.title": {
+    "text": "Trou de ver ou portail que le jeu ne peut pas charger",
+    "from": "993bd9e3"
+  },
+  "issues.bypass_slot_shared.why": {
+    "text": "Une version de l'éditeur antérieure à la 0.27.4 a donné à ce couple de trous de ver ou à ce portail un identifiant que le jeu utilise déjà. Le jeu plante au chargement de la sauvegarde.",
+    "from": "4824bb9f"
+  },
+  "issues.bypass_slot_shared.fix": {
+    "text": "Pour un couple de trous de ver, cliquez sur « Renuméroter » : il est réécrit aux mêmes endroits avec de nouveaux identifiants. Supprimez un portail ou un hyper-relais et ajoutez-le de nouveau. L'éditeur ne peut pas encore réparer les autres sortes.",
+    "from": "b25f3d70"
+  }
+}

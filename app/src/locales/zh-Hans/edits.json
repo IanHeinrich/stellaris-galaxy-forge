@@ -1,0 +1,1906 @@
+{
+  "edits.editor.open_file": {
+    "text": "打开文件",
+    "from": "4190c0c7"
+  },
+  "edits.editor.save_to_open_at_line": {
+    "text": "保存后可在此行打开",
+    "from": "de767bce"
+  },
+  "edits.editor.chooser_title": {
+    "text": "打开方式",
+    "from": "fe94d583"
+  },
+  "edits.editor.system_default": {
+    "text": "系统默认",
+    "from": "b0459211"
+  },
+  "edits.editor.other": {
+    "text": "其他…",
+    "from": "1e375292"
+  },
+  "edits.editor.remember_choice": {
+    "text": "记住我的选择",
+    "from": "974bad03"
+  },
+  "edits.editor.steam_replaces": {
+    "text": "游戏或模组更新时，Steam会替换此文件，你对它的更改将丢失。",
+    "from": "5160181a"
+  },
+  "edits.editor.no_program": {
+    "text": "尚未选择程序",
+    "from": "b36a8ad5"
+  },
+  "edits.editor.args_hint": {
+    "text": "{file}是文件，{line}是行号。未写{file}时，文件放在最后。",
+    "from": "a8aa00cd"
+  },
+  "edits.editor.open_in": {
+    "text": "用{editor}打开",
+    "from": "f43db443"
+  },
+  "edits.editor.fell_back": {
+    "text": "{editor}未能启动，已改用默认程序打开文件。",
+    "from": "bb48d8ea"
+  },
+  "edits.editor.both_notes": {
+    "text": "{first}{second}",
+    "from": "79f1c74c"
+  },
+  "edits.editor.fell_back_unnamed": {
+    "text": "编辑器未能启动，已改用默认程序打开文件。",
+    "from": "b4b1c342"
+  },
+  "edits.editor.setting_asks": {
+    "text": "每次询问使用哪个编辑器",
+    "from": "ef2fca8b"
+  },
+  "edits.editor.setting_opens_default": {
+    "text": "用系统默认程序打开",
+    "from": "67820fd4"
+  },
+  "edits.editor.setting_opens_in": {
+    "text": "用{editor}打开",
+    "from": "aadd68b2"
+  },
+  "edits.editor.program_title": {
+    "text": "选择编辑器",
+    "from": "04800d23"
+  },
+  "edits.editor.programs": {
+    "text": "程序",
+    "from": "b6747064"
+  },
+  "edits.selection.link_every": {
+    "text": "每一对",
+    "from": "cc1df723"
+  },
+  "edits.selection.link_nearby": {
+    "text": "附近",
+    "from": "a994cd47"
+  },
+  "edits.selection.every_pair_limit": {
+    "text": {
+      "other": "“每一对”最多适用于{n}个恒星系。"
+    },
+    "from": "bc0e94de"
+  },
+  "edits.selection.add_lanes": {
+    "text": "添加航道",
+    "from": "45b98f2e"
+  },
+  "edits.selection.add_lanes_counted": {
+    "text": "添加{lanes}",
+    "from": "d749f427"
+  },
+  "edits.selection.link_every_pair_item": {
+    "text": "连接每一对",
+    "from": "14a2b6c5"
+  },
+  "edits.selection.link_nearby_item": {
+    "text": "连接附近的恒星系",
+    "from": "5094b4d6"
+  },
+  "edits.selection.like_the_game": {
+    "text": "与游戏一致",
+    "from": "23d689b7"
+  },
+  "edits.selection.cut_between": {
+    "text": "切断它们之间的航道",
+    "from": "13204e3c"
+  },
+  "edits.selection.isolate_them": {
+    "text": "孤立它们",
+    "from": "05372a25"
+  },
+  "edits.selection.reset_lengths": {
+    "text": "重置航道长度",
+    "from": "08366913"
+  },
+  "edits.selection.arrange_in_shape": {
+    "text": "排列成形状…",
+    "from": "1977bce3"
+  },
+  "edits.selection.arrange_item": {
+    "text": "排列…",
+    "from": "a8515544"
+  },
+  "edits.selection.delete_systems": {
+    "text": "删除{systems}",
+    "from": "996a5e66"
+  },
+  "edits.selection.rotate_note": {
+    "text": "也可以在地图上拖动手柄。按住Shift以15°为单位吸附。",
+    "from": "b576be61"
+  },
+  "edits.selection.flatten_title": {
+    "text": "恢复游戏的默认高度",
+    "from": "49e56bf4"
+  },
+  "edits.cloud.title": {
+    "text": "位于Steam云文件夹：Steam可能用云端副本覆盖已编辑的文件。游玩前请关闭Steam，或为Stellaris关闭Steam云。",
+    "from": "7050ff68"
+  },
+  "edits.cloud.save_anyway": {
+    "text": "此文件位于Steam云文件夹，Steam可能用云端副本覆盖它。游玩前请关闭Steam，或为Stellaris关闭Steam云。仍要保存吗？",
+    "from": "64bd4156"
+  },
+  "edits.add_system.needs_game_data": {
+    "text": "载入游戏数据后才能添加恒星系。",
+    "from": "6ff1af21"
+  },
+  "edits.add_system.needs_stellaris_4": {
+    "text": "添加恒星系需要Stellaris 4存档",
+    "from": "bcc16515"
+  },
+  "edits.add_system.added_this_session": {
+    "text": "本次新增",
+    "from": "bc43ead5"
+  },
+  "edits.add_system.deletable_until_reopened": {
+    "text": "重新打开文件前，你可以删除它。",
+    "from": "0cb5b066"
+  },
+  "edits.add_system.added_chip": {
+    "text": "打开文件后新增的。",
+    "from": "f3882ad4"
+  },
+  "edits.add_system.added_chip_deletable": {
+    "text": "打开文件后新增的。重新打开文件前，你可以删除它。",
+    "from": "d227102f"
+  },
+  "edits.add_system.too_far": {
+    "text": "超出星系太远：恒星系最远可放在距中心{reach}处",
+    "from": "56ba5f54"
+  },
+  "edits.add_system.too_close": {
+    "text": "离{name}太近：相距{away}，游戏要求至少{needed}",
+    "from": "333b6209"
+  },
+  "edits.add_system.delete_added": {
+    "text": "删除{systems}",
+    "from": "996a5e66"
+  },
+  "edits.add_system.delete_added_skips": {
+    "text": {
+      "other": "删除{systems}（保留{n}个已在存档中的）"
+    },
+    "from": "01aa8bf9"
+  },
+  "edits.add_system.left_out.pre_ftl_civilisation": {
+    "text": "前超光速文明",
+    "from": "fb92828e"
+  },
+  "edits.add_system.left_out.colony": {
+    "text": "殖民地和人口",
+    "from": "849e3e58"
+  },
+  "edits.add_system.left_out.empire": {
+    "text": "所属帝国",
+    "from": "23dba72e"
+  },
+  "edits.add_system.left_out.fleets": {
+    "text": "舰队和守护者",
+    "from": "0b1570e6"
+  },
+  "edits.add_system.left_out.starbase": {
+    "text": "恒星基地",
+    "from": "3961d88d"
+  },
+  "edits.add_system.left_out.anomaly": {
+    "text": "异常现象",
+    "from": "f7c2853d"
+  },
+  "edits.add_system.left_out.dig_site": {
+    "text": "考古遗址",
+    "from": "3022dfe8"
+  },
+  "edits.add_system.left_out.spawned_planets": {
+    "text": "部分行星",
+    "from": "7d0943b1"
+  },
+  "edits.add_system.left_out.ambient_objects": {
+    "text": "碎片、残骸和风暴",
+    "from": "a4b9228e"
+  },
+  "edits.add_system.cluster_systems": {
+    "text": "它的事件链还会用到所在星团的其他恒星系。",
+    "from": "5c80e5ec"
+  },
+  "edits.add_system.feature_sometimes": {
+    "text": "{name}（有时）",
+    "from": "44d57b6c"
+  },
+  "edits.add_system.one_of_classes": {
+    "text": {
+      "other": "{n}个类别之一"
+    },
+    "from": "c16ca116"
+  },
+  "edits.pick_card.star": {
+    "text": "恒星",
+    "from": "e357d396"
+  },
+  "edits.pick_card.stars": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "edits.pick_card.planets": {
+    "text": "行星",
+    "from": "c06c7c6b"
+  },
+  "edits.pick_card.belts": {
+    "text": "小行星带",
+    "from": "36223cfa"
+  },
+  "edits.pick_card.belts_kinds": {
+    "text": "{span}（{kinds}）",
+    "from": "2dfdc309"
+  },
+  "edits.pick_card.notable": {
+    "text": "值得注意",
+    "from": "b5286edc"
+  },
+  "edits.pick_card.modifiers": {
+    "text": "修正",
+    "from": "072da57f"
+  },
+  "edits.pick_card.comes_with": {
+    "text": "包含",
+    "from": "2185cf60"
+  },
+  "edits.pick_card.comes_without": {
+    "text": "不含",
+    "from": "597854f4"
+  },
+  "edits.pick_card.dlc": {
+    "text": "DLC",
+    "from": "d3387a15"
+  },
+  "edits.pick_card.unique_already": {
+    "text": {
+      "other": "每个星系最多{n}个。此星系中已有（{here}）。仍可放置。"
+    },
+    "from": "8fe55238"
+  },
+  "edits.pick_card.unique_none": {
+    "text": {
+      "other": "每个星系最多{n}个。此星系中暂无。"
+    },
+    "from": "d1d6f3c9"
+  },
+  "edits.pick_card.unique_so_far": {
+    "text": {
+      "other": "每个星系最多{n}个。目前{here}。"
+    },
+    "from": "cacbe863"
+  },
+  "edits.pick_card.story_kept": {
+    "text": "此星系中已有{name}，因此事件链仍属于已有的那一个。",
+    "from": "83cbb999"
+  },
+  "edits.pick_card.missing_dlc": {
+    "text": "此存档没有{dlc}，因此它的事件不会运行。",
+    "from": "b4720d06"
+  },
+  "edits.special.leviathan.label": {
+    "text": "利维坦",
+    "from": "312d88cf"
+  },
+  "edits.special.leviathan.description": {
+    "text": "守护者镇守此恒星系：一个孤独而极其强大的生物或机器。",
+    "from": "e04c504e"
+  },
+  "edits.special.leviathan.point": {
+    "text": "利维坦",
+    "from": "27dc0e78"
+  },
+  "edits.special.enclave.label": {
+    "text": "太空城邦",
+    "from": "f7cea045"
+  },
+  "edits.special.enclave.description": {
+    "text": "一座太空城邦在此开展贸易：商人、艺术家、策展人、虚境行者或打捞者。",
+    "from": "9f55140b"
+  },
+  "edits.special.enclave.point": {
+    "text": "太空城邦",
+    "from": "9012696a"
+  },
+  "edits.special.marauder.label": {
+    "text": "掠夺者",
+    "from": "52134427"
+  },
+  "edits.special.marauder.description": {
+    "text": "一个掠夺者氏族住在这里，劫掠邻国，也受雇充当雇佣兵。",
+    "from": "2e4ad599"
+  },
+  "edits.special.holy_world.label": {
+    "text": "圣地",
+    "from": "7dd64fcc"
+  },
+  "edits.special.holy_world.description": {
+    "text": "失落帝国的圣地，由神圣守护者看守。",
+    "from": "01f5f10a"
+  },
+  "edits.special.holy_world.point": {
+    "text": "圣地",
+    "from": "62057a26"
+  },
+  "edits.special.fallen_empire.label": {
+    "text": "失落帝国",
+    "from": "356e4acb"
+  },
+  "edits.special.fallen_empire.description": {
+    "text": "失落帝国的恒星系：一个古老的强权，在觉醒之前按兵不动。",
+    "from": "9a1f6fd1"
+  },
+  "edits.special.landmark.label": {
+    "text": "地标",
+    "from": "3ba4f61a"
+  },
+  "edits.special.landmark.description": {
+    "text": "星系地标：整个星系围绕它而建的奇观，自带一处资源贮藏。",
+    "from": "7b891a55"
+  },
+  "edits.special.landmark.point": {
+    "text": "星系地标",
+    "from": "c9fb40d1"
+  },
+  "edits.special.unique.label": {
+    "text": "独特",
+    "from": "3a727530"
+  },
+  "edits.special.unique.description": {
+    "text": "游戏或模组手写的恒星系，不是由星系生成器生成的。",
+    "from": "bea6e5e6"
+  },
+  "edits.special.unique.point": {
+    "text": "脚本恒星系",
+    "from": "7c0918f6"
+  },
+  "edits.special.contingency.label": {
+    "text": "肃正协议净化中心",
+    "from": "7b2da39d"
+  },
+  "edits.special.contingency.description": {
+    "text": "每个星系都会生成的四个中心之一。只有以肃正协议为危机时才会用到。",
+    "from": "63128c5e"
+  },
+  "edits.special.contingency.point": {
+    "text": "肃正协议净化中心",
+    "from": "33be0541"
+  },
+  "edits.special.horizon_signal.label": {
+    "text": "视界信号",
+    "from": "d3472e4c"
+  },
+  "edits.special.horizon_signal.description": {
+    "text": "视界信号事件链的起点黑洞。",
+    "from": "5bee9680"
+  },
+  "edits.special.horizon_signal.point": {
+    "text": "视界信号",
+    "from": "d3472e4c"
+  },
+  "edits.special.cutholoid.label": {
+    "text": "岩居兽",
+    "from": "50391ec4"
+  },
+  "edits.special.cutholoid.description": {
+    "text": "一只岩居兽藏在这里的小行星中。",
+    "from": "86a7bb8d"
+  },
+  "edits.special.cutholoid.point": {
+    "text": "藏匿的岩居兽",
+    "from": "7f833262"
+  },
+  "edits.special.kind_title": {
+    "text": "{label}：{description}",
+    "from": "4b2aa4f0"
+  },
+  "edits.picks.pinned": {
+    "text": "已固定",
+    "from": "f20c8794"
+  },
+  "edits.picks.recent": {
+    "text": "最近",
+    "from": "690dbe9d"
+  },
+  "edits.special_picks.clusters": {
+    "text": "星团",
+    "from": "92d5e4c5"
+  },
+  "edits.special_picks.unique": {
+    "text": "独特恒星系",
+    "from": "1404091e"
+  },
+  "edits.special_picks.other": {
+    "text": "其他特殊恒星系",
+    "from": "ab3e10fe"
+  },
+  "edits.special_picks.rolling": {
+    "text": "正在随机生成星团的各个位置……",
+    "from": "27495a8a"
+  },
+  "edits.special_picks.member_refused": {
+    "text": "{name}：{why}",
+    "from": "306986b5"
+  },
+  "edits.marauder.all_placed": {
+    "text": "三个氏族均已放置",
+    "from": "a4345bc1"
+  },
+  "edits.marauder.bases_need_lanes": {
+    "text": "两个哨站都需要一条通往母星系的超空间航道",
+    "from": "c13f52c5"
+  },
+  "edits.marauder.home_needs_lanes": {
+    "text": "母星系需要超空间航道通往两个哨站",
+    "from": "613f58d7"
+  },
+  "edits.marauder.make_hint": {
+    "text": "替换这三个初始化器，包括恒星类别",
+    "from": "56281e5b"
+  },
+  "edits.marauder.remove_hint": {
+    "text": "这三个恒星系变为随机。撤销可恢复原样",
+    "from": "fce97bfe"
+  },
+  "edits.marauder.in_use": {
+    "text": "氏族{clan}已被使用",
+    "from": "c4d7f133"
+  },
+  "edits.marauder.add_clan": {
+    "text": "添加掠夺者氏族",
+    "from": "562f8482"
+  },
+  "edits.marauder.select_two_more": {
+    "text": "再选择两个恒星系以组成氏族",
+    "from": "0921d0fb"
+  },
+  "edits.marauder.select_one_more": {
+    "text": "再选择一个恒星系",
+    "from": "7e4ccbd2"
+  },
+  "edits.marauder.select_three": {
+    "text": "请恰好选择三个恒星系",
+    "from": "ef906f27"
+  },
+  "edits.marauder.make_these": {
+    "text": "设为掠夺者氏族{clan}",
+    "from": "0fed927a"
+  },
+  "edits.flag_picker.group_precursor_regions": {
+    "text": "先驱者区域",
+    "from": "86e57413"
+  },
+  "edits.flag_picker.group_spawn_markers": {
+    "text": "出生标记",
+    "from": "6af9999a"
+  },
+  "edits.flag_picker.group_set_by_event": {
+    "text": "由事件设置",
+    "from": "c8680031"
+  },
+  "edits.flag_picker.group_only_tested": {
+    "text": "仅被检测",
+    "from": "b38ba61b"
+  },
+  "edits.flag_picker.row_precursor_region": {
+    "text": "先驱者区域",
+    "from": "e22cd75d"
+  },
+  "edits.flag_picker.row_spawn_marker": {
+    "text": "出生标记",
+    "from": "2ea3e243"
+  },
+  "edits.flag_picker.mod_menu": {
+    "text": "模组",
+    "from": "2fe83d13"
+  },
+  "edits.flag_picker.mod_any": {
+    "text": "任意",
+    "from": "2b505597"
+  },
+  "edits.flag_picker.chip_all": {
+    "text": "全部",
+    "from": "a52ace42"
+  },
+  "edits.flag_picker.base_game": {
+    "text": "基础游戏",
+    "from": "3c7facba"
+  },
+  "edits.flag_picker.shown_line": {
+    "text": {
+      "other": "显示{n}个标记中的{shown}个。搜索可找到其余的。"
+    },
+    "from": "257aefe5"
+  },
+  "edits.flag_picker.checking": {
+    "text": "正在检查名称……",
+    "from": "9bd5c465"
+  },
+  "edits.flag_picker.has_it": {
+    "text": "已有",
+    "from": "4d885515"
+  },
+  "edits.flag_picker.has_it_title": {
+    "text": "已有此标记",
+    "from": "585b7cc3"
+  },
+  "edits.flag_picker.verb_add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "edits.flag_picker.verb_paint": {
+    "text": "涂绘",
+    "from": "50d0cceb"
+  },
+  "edits.flag_picker.add_title": {
+    "text": "添加{name}",
+    "from": "2cc06c85"
+  },
+  "edits.flag_picker.paint_title": {
+    "text": "涂绘{name}",
+    "from": "bd5300f6"
+  },
+  "edits.flag_card.timed": {
+    "text": "限时，{days}",
+    "from": "8e2cffab"
+  },
+  "edits.flag_card.timed_left": {
+    "text": {
+      "other": "限时，剩余{n}天"
+    },
+    "from": "73115a32"
+  },
+  "edits.flag_card.timed_ran_out": {
+    "text": "限时，已到期",
+    "from": "d8e24a5d"
+  },
+  "edits.flag_card.more_objects": {
+    "text": "{shown} · 另有{rest}个",
+    "from": "0a6a00c2"
+  },
+  "edits.flag_card.setter_option": {
+    "text": "{name}（选项{option}）",
+    "from": "23a91e81"
+  },
+  "edits.flag_card.lasts": {
+    "text": "持续{days}",
+    "from": "74d9e7cd"
+  },
+  "edits.flag_card.lasts_a_while": {
+    "text": "持续一段时间",
+    "from": "4d624099"
+  },
+  "edits.flag_card.nothing_sets_it": {
+    "text": "你的游戏中没有任何内容设置或检测它",
+    "from": "00c4ad10"
+  },
+  "edits.flag_card.only_tested": {
+    "text": "你的游戏中没有任何内容设置它",
+    "from": "5d80f8f7"
+  },
+  "edits.flag_card.made_from": {
+    "text": "来自{template}",
+    "from": "41c81b93"
+  },
+  "edits.flag_card.allows": {
+    "text": "允许",
+    "from": "8b1d52d2"
+  },
+  "edits.flag_card.blocks": {
+    "text": "阻止",
+    "from": "1cd5a668"
+  },
+  "edits.flag_card.weights": {
+    "text": "影响权重",
+    "from": "147ec154"
+  },
+  "edits.flag_card.set_by": {
+    "text": "设置者",
+    "from": "bd6cc9a4"
+  },
+  "edits.flag_card.effect_line": {
+    "text": "{what}：{names}",
+    "from": "2722cb48"
+  },
+  "edits.ambient.add_here": {
+    "text": "在此添加环境物体…",
+    "from": "597f25aa"
+  },
+  "edits.ambient.needs_game_data": {
+    "text": "载入游戏数据后才能添加环境物体。",
+    "from": "ef81696f"
+  },
+  "edits.ambient.reading": {
+    "text": "正在读取环境物体……",
+    "from": "166e1d72"
+  },
+  "edits.ambient.no_types": {
+    "text": "游戏数据中没有环境物体。",
+    "from": "822dfb54"
+  },
+  "edits.ambient.no_matches": {
+    "text": "没有匹配的环境物体。",
+    "from": "f93d532b"
+  },
+  "edits.ambient.placed_in_systems": {
+    "text": "已放置在恒星系中",
+    "from": "29533fd0"
+  },
+  "edits.ambient.other_objects": {
+    "text": "其他物体",
+    "from": "bcc8da82"
+  },
+  "edits.ambient.delete": {
+    "text": "删除环境物体",
+    "from": "ed4057ce"
+  },
+  "edits.ambient.visible_by_name": {
+    "text": "显示名称",
+    "from": "2f9629ef"
+  },
+  "edits.ambient.no_name_shown": {
+    "text": "不显示名称",
+    "from": "8213a142"
+  },
+  "edits.ambient.selectable": {
+    "text": "可选中",
+    "from": "019af139"
+  },
+  "edits.ambient.not_selectable": {
+    "text": "不可选中",
+    "from": "4e68bbca"
+  },
+  "edits.ambient.unread": {
+    "text": "无法读取环境物体：{why}",
+    "from": "d0dc5c47"
+  },
+  "edits.ring_world.quadrants": {
+    "text": "象限",
+    "from": "420dd53f"
+  },
+  "edits.ring_world.size": {
+    "text": "规模",
+    "from": "1af85190"
+  },
+  "edits.ring_world.other_size": {
+    "text": "请选择其他规模。",
+    "from": "b6ba5829"
+  },
+  "edits.ring_world.set_all": {
+    "text": "全部设置",
+    "from": "d9d0b438"
+  },
+  "edits.ring_world.planets": {
+    "text": "行星",
+    "from": "c06c7c6b"
+  },
+  "edits.ring_world.keep": {
+    "text": "保留",
+    "from": "183f00f4"
+  },
+  "edits.ring_world.clear": {
+    "text": "清空恒星系",
+    "from": "95a63edd"
+  },
+  "edits.ring_world.written": {
+    "text": "完工区段会添加，但没有殖民地。",
+    "from": "c8a7614e"
+  },
+  "edits.ring_world.nothing_to_clear": {
+    "text": "此恒星系没有可清空的行星或小行星带。",
+    "from": "1e3a39ab"
+  },
+  "edits.ring_world.clearing_loading": {
+    "text": "正在检查清空会删除什么……",
+    "from": "df295ab8"
+  },
+  "edits.ring_world.also_colonies": {
+    "text": {
+      "other": "{names}上的殖民地"
+    },
+    "from": "1321ff4f"
+  },
+  "edits.ring_world.also_megastructures": {
+    "text": {
+      "other": "{names}上的巨型结构"
+    },
+    "from": "8963749f"
+  },
+  "edits.ring_world.clearing_warning": {
+    "text": "清空会删除{things}。",
+    "from": "f386b845"
+  },
+  "edits.ring_world.clearing_warning_also": {
+    "text": "清空会删除{things}，以及{also}。",
+    "from": "b4bbaf9d"
+  },
+  "edits.ring_world.clear_refused": {
+    "text": "Galaxy Forge无法清空此恒星系：有恒星基地围绕{bodies}运行，而清空会删除所环绕的天体。",
+    "from": "16d8b37f"
+  },
+  "edits.ring_world.clearing_unread": {
+    "text": "无法检查清空此恒星系会删除什么：{why}",
+    "from": "94a2e9dd"
+  },
+  "edits.ring_world.stage_finished": {
+    "text": "完工",
+    "from": "7804f7a7"
+  },
+  "edits.ring_world.stage_frame": {
+    "text": "框架",
+    "from": "d0b50e06"
+  },
+  "edits.ring_world.stage_ruined": {
+    "text": "废弃",
+    "from": "b1f13684"
+  },
+  "edits.ring_world.stage_damaged": {
+    "text": "受损",
+    "from": "3604e21d"
+  },
+  "edits.ring_world.stage_restored": {
+    "text": "已修复",
+    "from": "5d561a1e"
+  },
+  "edits.host_moons.label": {
+    "text": "卫星",
+    "from": "31bce7e1"
+  },
+  "edits.host_moons.remove_unknown": {
+    "text": "像游戏一样移除它的卫星",
+    "from": "031de68b"
+  },
+  "edits.host_moons.remove": {
+    "text": {
+      "other": "像游戏一样移除它的{n}颗卫星"
+    },
+    "from": "d814f7b6"
+  },
+  "edits.host_moons.keep": {
+    "text": {
+      "other": "保留它的卫星"
+    },
+    "from": "387385d1"
+  },
+  "edits.planet_change.label": {
+    "text": "行星",
+    "from": "b6e39578"
+  },
+  "edits.planet_change.class_size": {
+    "text": "{class}，规模{size}",
+    "from": "1f2db0c2"
+  },
+  "edits.planet_change.change_to": {
+    "text": "像游戏一样改为{what}",
+    "from": "2c4883c3"
+  },
+  "edits.planet_change.change_to_size": {
+    "text": "像游戏一样改为规模{size}",
+    "from": "e2a77dea"
+  },
+  "edits.planet_change.keep_size": {
+    "text": "保留其规模",
+    "from": "26ccaf35"
+  },
+  "edits.planet_change.keep_class": {
+    "text": "保留{class}",
+    "from": "0ad5bb7c"
+  },
+  "edits.planet_change.keep_unknown_class": {
+    "text": "保留其类型",
+    "from": "26cfaa98"
+  },
+  "edits.planet_change.becomes_size": {
+    "text": "{planet}的规模变为{size}。",
+    "from": "576281c2"
+  },
+  "edits.planet_change.becomes": {
+    "text": "{planet}的类型将变为{what}。",
+    "from": "13042664"
+  },
+  "edits.planet_change.kept_note": {
+    "text": "行星保留其类型和规模。",
+    "from": "36580e9a"
+  },
+  "edits.add_body.planet_here": {
+    "text": "在此添加行星",
+    "from": "776d830d"
+  },
+  "edits.add_body.moon": {
+    "text": "添加卫星",
+    "from": "6446d5f9"
+  },
+  "edits.add_body.random": {
+    "text": "随机",
+    "from": "67bc4844"
+  },
+  "edits.add_body.needs_game_data": {
+    "text": "载入游戏数据后才能添加行星或卫星。",
+    "from": "588536ba"
+  },
+  "edits.fe_zone.direction_e": {
+    "text": "东",
+    "from": "4e2cd851"
+  },
+  "edits.fe_zone.direction_se": {
+    "text": "东南",
+    "from": "044e5906"
+  },
+  "edits.fe_zone.direction_s": {
+    "text": "南",
+    "from": "0dd2dae4"
+  },
+  "edits.fe_zone.direction_sw": {
+    "text": "西南",
+    "from": "13bd56b6"
+  },
+  "edits.fe_zone.direction_w": {
+    "text": "西",
+    "from": "41a6741e"
+  },
+  "edits.fe_zone.direction_nw": {
+    "text": "西北",
+    "from": "ae17b4d1"
+  },
+  "edits.fe_zone.direction_n": {
+    "text": "北",
+    "from": "43f853bb"
+  },
+  "edits.fe_zone.direction_ne": {
+    "text": "东北",
+    "from": "f97c4a48"
+  },
+  "edits.fe_zone.kind_random": {
+    "text": "随机",
+    "from": "67bc4844"
+  },
+  "edits.fe_zone.kind_materialist": {
+    "text": "唯物主义",
+    "from": "3549ef73"
+  },
+  "edits.fe_zone.kind_spiritualist": {
+    "text": "唯心主义",
+    "from": "78feaa01"
+  },
+  "edits.fe_zone.kind_xenophobe": {
+    "text": "排外主义",
+    "from": "68f29294"
+  },
+  "edits.fe_zone.kind_xenophile": {
+    "text": "亲外主义",
+    "from": "e906d386"
+  },
+  "edits.fe_zone.kind_machine": {
+    "text": "机械智能",
+    "from": "8f1cc42d"
+  },
+  "edits.fe_zone.kind_hive": {
+    "text": "蜂巢思维",
+    "from": "af48338f"
+  },
+  "edits.fe_zone.off_map": {
+    "text": "圆环会超出地图。",
+    "from": "30d75218"
+  },
+  "edits.fe_zone.would_cover": {
+    "text": "圆环会覆盖{name}。失落帝国区域必须是空白空间。",
+    "from": "b54e8ca5"
+  },
+  "edits.fe_zone.already_anchors": {
+    "text": "此恒星系已锚定一个区域",
+    "from": "c0b8bd86"
+  },
+  "edits.fe_zone.no_free_direction": {
+    "text": "距离40处没有可放置圆环的空地",
+    "from": "1c7b8fd1"
+  },
+  "edits.fe_links.use_nearest": {
+    "text": "改用最近的恒星系",
+    "from": "c5512d54"
+  },
+  "edits.fe_links.use_nearest_short": {
+    "text": "改用最近的",
+    "from": "c450433c"
+  },
+  "edits.fe_links.anchors_no_zone": {
+    "text": "{name}没有锚定失落帝国区域",
+    "from": "a28d9ca0"
+  },
+  "edits.fe_links.own_zone": {
+    "text": "{name}不能关联到自己的区域",
+    "from": "8495f8b4"
+  },
+  "edits.fe_links.already_linked": {
+    "text": "{system}已关联到{anchor}的失落帝国区域",
+    "from": "2ebac233"
+  },
+  "edits.fe_links.not_linked": {
+    "text": "{system}未关联到{anchor}的失落帝国区域",
+    "from": "f6f8091d"
+  },
+  "edits.fe_links.link_to_zone": {
+    "text": "关联到{anchor}的失落帝国区域",
+    "from": "813faaa1"
+  },
+  "edits.fe_links.unlink_from_zone": {
+    "text": "取消关联{anchor}的失落帝国区域",
+    "from": "c11a3cdf"
+  },
+  "edits.fe_links.link_selected": {
+    "text": "将{system}关联到此区域",
+    "from": "3c557db5"
+  },
+  "edits.fe_links.unlink_selected": {
+    "text": "取消{system}与此区域的关联",
+    "from": "11e66d5e"
+  },
+  "edits.user_dir.label": {
+    "text": "模组和存档",
+    "from": "d6b266c3"
+  },
+  "edits.user_dir.locate": {
+    "text": "指定模组和存档文件夹",
+    "from": "c2f61cb5"
+  },
+  "edits.user_dir.refused": {
+    "text": "该文件夹中没有模组、播放集或存档。请选择存放它们的Stellaris文件夹。",
+    "from": "5b787bf5"
+  },
+  "edits.user_dir.note_chosen": {
+    "text": "已指定",
+    "from": "7be403e3"
+  },
+  "edits.user_dir.note_launcher": {
+    "text": "来自游戏启动器设置",
+    "from": "b65d4a8e"
+  },
+  "edits.ownership.assumed_claim": {
+    "text": "Galaxy Forge无法检查此宣称的条件，因此默认宣称成立。",
+    "from": "cfb17f46"
+  },
+  "edits.ownership.marauder_clan": {
+    "text": "掠夺者氏族{clan}",
+    "from": "810b4c71"
+  },
+  "edits.watchlist.hide": {
+    "text": "在地图上隐藏“{query}”",
+    "from": "4d745622"
+  },
+  "edits.watchlist.show": {
+    "text": "在地图上显示“{query}”",
+    "from": "ad895401"
+  },
+  "edits.watchlist.unpin": {
+    "text": "取消固定“{query}”",
+    "from": "451d0769"
+  },
+  "edits.system_label.unnamed": {
+    "text": "未命名恒星系 #{id}",
+    "from": "3716a792"
+  },
+  "edits.entities.no_reference": {
+    "text": "无引用",
+    "from": "28dcce55"
+  },
+  "edits.entities.written_empty": {
+    "text": "写为空",
+    "from": "fac45502"
+  },
+  "edits.lgate.outcome_opened": {
+    "text": "{label}，已开启",
+    "from": "23f1cfcc"
+  },
+  "edits.lgate.opened_title": {
+    "text": "已有L-星门开启：结局已经生成",
+    "from": "98de5658"
+  },
+  "edits.lgate.tempest_note": {
+    "text": "手动选择时，灰蛊风暴会无视游戏中排除破坏性结局的规则。",
+    "from": "a2fd12a7"
+  },
+  "edits.lgate.touch_overrides_roll": {
+    "text": "覆盖第一天的随机结果（distar.8000）",
+    "from": "dfb8f9e5"
+  },
+  "edits.lgate.touch_overrides_opening": {
+    "text": "覆盖星门开启（distar.10950）",
+    "from": "b53839ad"
+  },
+  "edits.lgate.touch_sets": {
+    "text": "设置{flag}",
+    "from": "f48eff92"
+  },
+  "edits.lgate.touch_removes": {
+    "text": "移除{flag}",
+    "from": "b88298ce"
+  },
+  "edits.lgate.touch_reads": {
+    "text": "读取{flag}",
+    "from": "058b3508"
+  },
+  "edits.lgate.touch_line": {
+    "text": "{file}：{what}",
+    "from": "8c460b6c"
+  },
+  "edits.lgate.mod_warning": {
+    "text": "{mod}也会更改L-星门结局，因此游戏可能不会遵循此选择。",
+    "from": "343d3c55"
+  },
+  "edits.bypasses.placed_by_initializer": {
+    "text": "由初始化器{key}放置",
+    "from": "29d7e8f2"
+  },
+  "edits.bypasses.placed_on_day_one": {
+    "text": "由{event}在第一天放置",
+    "from": "07ac4876"
+  },
+  "edits.bypasses.random_on_day_one": {
+    "text": {
+      "other": "{things}将在第一天随机放置"
+    },
+    "from": "6a437c6f"
+  },
+  "edits.bypasses.open_endpoints": {
+    "text": {
+      "other": "{n}个虫洞端口，其另一端由游戏选取"
+    },
+    "from": "4ff8c2ff"
+  },
+  "edits.bodies.why.star": {
+    "text": "{name}是恒星",
+    "from": "4ab69adc"
+  },
+  "edits.bodies.why.moon": {
+    "text": "{name}是没有环的卫星",
+    "from": "c5083171"
+  },
+  "edits.bodies.why.asteroid": {
+    "text": "{name}是小行星",
+    "from": "c264f7a3"
+  },
+  "edits.bodies.why.ring_world": {
+    "text": "{name}是环形世界区段",
+    "from": "39d0e226"
+  },
+  "edits.bodies.why.fixed_class": {
+    "text": "{name}保留其类型",
+    "from": "1abb2013"
+  },
+  "edits.bodies.why.colony_class": {
+    "text": "{name}是殖民地，其类型保持不变",
+    "from": "900fae08"
+  },
+  "edits.bodies.why.megastructure": {
+    "text": "{name}上有巨型结构",
+    "from": "b3c65cef"
+  },
+  "edits.bodies.why.no_size": {
+    "text": "{name}没有规模",
+    "from": "91db0477"
+  },
+  "edits.bodies.count.star": {
+    "text": {
+      "other": "{n}颗恒星"
+    },
+    "from": "b08348e8"
+  },
+  "edits.bodies.count.ring_world": {
+    "text": {
+      "other": "{n}个环形世界区段"
+    },
+    "from": "510e835b"
+  },
+  "edits.bodies.count.fixed_class": {
+    "text": {
+      "other": "{n}颗保留类型的行星"
+    },
+    "from": "1eb2eaaf"
+  },
+  "edits.bodies.count.colony_class": {
+    "text": {
+      "other": "{n}个保留类型的殖民地"
+    },
+    "from": "54d7a100"
+  },
+  "edits.bodies.count.megastructure": {
+    "text": {
+      "other": "{n}颗有巨型结构的行星"
+    },
+    "from": "20dfc75c"
+  },
+  "edits.bodies.count.no_size": {
+    "text": {
+      "other": "{n}个没有规模的天体"
+    },
+    "from": "dfdcf546"
+  },
+  "edits.bodies.skips": {
+    "text": "跳过{skipped}。",
+    "from": "5d53534f"
+  },
+  "edits.bodies.done_skipped": {
+    "text": "{done}。跳过{skipped}。",
+    "from": "c739b5cd"
+  },
+  "edits.bodies.nothing": {
+    "text": "没有更改。",
+    "from": "874ab5c8"
+  },
+  "edits.bodies.nothing_skipped": {
+    "text": "没有更改。跳过{skipped}。",
+    "from": "db8be80f"
+  },
+  "edits.bodies.already": {
+    "text": {
+      "other": "{names}，已经是{value}"
+    },
+    "from": "4e8a5e11"
+  },
+  "edits.bodies.class_unknown": {
+    "text": {
+      "other": "{names}，游戏数据中没有列出其类型"
+    },
+    "from": "4168db8c"
+  },
+  "edits.bodies.has_it": {
+    "text": {
+      "other": "{names}，已有此项"
+    },
+    "from": "31e85e25"
+  },
+  "edits.bodies.on_of": {
+    "text": "{total}个中有{count}个",
+    "from": "f30cc33c"
+  },
+  "edits.bodies.on_of_named": {
+    "text": "{total}个中有{count}个 · {names}",
+    "from": "0b13b228"
+  },
+  "edits.bodies.named_warning": {
+    "text": "{name}：{warning}",
+    "from": "e5ac438f"
+  },
+  "edits.flags.unknown_color": {
+    "text": "未知：{name}",
+    "from": "4b34b05e"
+  },
+  "edits.flags.needs_game_data": {
+    "text": "载入游戏数据后才能更改旗帜。",
+    "from": "93e88d7f"
+  },
+  "edits.flags.palette_needs_game_data": {
+    "text": "载入游戏数据后才能从游戏调色板中选择。",
+    "from": "71a82b54"
+  },
+  "edits.flags.palette_stellaris": {
+    "text": "调色板：Stellaris",
+    "from": "0cc2e9ca"
+  },
+  "edits.flags.palette_mod": {
+    "text": "调色板：{source}",
+    "from": "bfd482f0"
+  },
+  "edits.flags.palette_needs_mod": {
+    "text": "存档需要此模组才能显示这些颜色。",
+    "from": "9e09f41d"
+  },
+  "edits.flags.from_mods": {
+    "text": "来自模组",
+    "from": "4d476d56"
+  },
+  "edits.issues.duplicate_name": {
+    "text": "模组中的另一个文件也列出了同名的“{name}”：{file}。游戏对每个名称只显示一种星系尺寸。",
+    "from": "d9819e50"
+  },
+  "edits.issues.reserved_spawns": {
+    "text": "预留出生位需要Reserved Spawns子模组，但它未启用。请订阅并在播放集中启用它，否则这些出生位会随机填充。",
+    "from": "804eb838"
+  },
+  "edits.issues.galaxy_size": {
+    "text": {
+      "other": "{n}个恒星系远超游戏最大的星系尺寸{size}（{stars}）。过大的星系可能使游戏变慢。"
+    },
+    "from": "e48d4ad2"
+  },
+  "edits.issues.initializer_once": {
+    "text": {
+      "other": "{n}个恒星系使用了{initializer}，游戏只允许使用一次。"
+    },
+    "from": "6c3820b1"
+  },
+  "edits.issues.initializer_times": {
+    "text": {
+      "other": "{n}个恒星系使用了{initializer}，游戏允许使用{times}。"
+    },
+    "from": "0a55e8bb"
+  },
+  "edits.documents.changed_on_disk": {
+    "text": "磁盘上的{file}已更改。",
+    "from": "8f22824a"
+  },
+  "edits.documents.save_label": {
+    "text": "存档",
+    "from": "1509f561"
+  },
+  "edits.documents.save_filter": {
+    "text": "Stellaris存档",
+    "from": "6446715e"
+  },
+  "edits.documents.save_changed_on_disk": {
+    "text": "磁盘上的此存档已更改。可能是Stellaris覆盖了它。",
+    "from": "9e06f910"
+  },
+  "edits.documents.save_no_meta": {
+    "text": "无存档元数据",
+    "from": "76479aa0"
+  },
+  "edits.documents.scenario_label": {
+    "text": "场景",
+    "from": "2fcb5d37"
+  },
+  "edits.documents.scenario_filter": {
+    "text": "Stellaris静态星系场景",
+    "from": "37739f07"
+  },
+  "edits.documents.scenario_no_meta": {
+    "text": "静态星系场景",
+    "from": "46c3949b"
+  },
+  "edits.open.tab_all": {
+    "text": "全部",
+    "from": "a52ace42"
+  },
+  "edits.open.tab_recent": {
+    "text": "最近",
+    "from": "690dbe9d"
+  },
+  "edits.open.tab_saves": {
+    "text": "存档",
+    "from": "98971626"
+  },
+  "edits.open.tab_scenarios": {
+    "text": "场景",
+    "from": "72fa5509"
+  },
+  "edits.open.nothing_opened": {
+    "text": "尚未打开任何文件。",
+    "from": "a4526710"
+  },
+  "edits.open.saves_error": {
+    "text": "无法列出存档：{why}",
+    "from": "29296a8c"
+  },
+  "edits.open.finding_saves": {
+    "text": "正在查找存档……",
+    "from": "7b4d88b5"
+  },
+  "edits.open.no_saves": {
+    "text": "未找到存档。",
+    "from": "025cc403"
+  },
+  "edits.open.source_user_mod": {
+    "text": "我的模组",
+    "from": "ba7b7303"
+  },
+  "edits.open.source_mod": {
+    "text": "创意工坊模组",
+    "from": "5a2bbe12"
+  },
+  "edits.open.source_install": {
+    "text": "游戏安装目录",
+    "from": "569ca49f"
+  },
+  "edits.open.scenario_subtitle": {
+    "text": "{systems} · {mod}",
+    "from": "c26d9ef0"
+  },
+  "edits.open.scenarios_error": {
+    "text": "无法列出场景：{why}",
+    "from": "51f3ce79"
+  },
+  "edits.open.finding_scenarios": {
+    "text": "正在查找场景……",
+    "from": "735e87ea"
+  },
+  "edits.open.latest_save": {
+    "text": "最新存档",
+    "from": "d5a3fa2b"
+  },
+  "edits.empires.group_empire": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "edits.empires.group_fallen": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "edits.empires.group_awakened": {
+    "text": "觉醒帝国",
+    "from": "ca951956"
+  },
+  "edits.empires.group_marauder": {
+    "text": "掠夺者",
+    "from": "80040d34"
+  },
+  "edits.empires.group_caravaneer": {
+    "text": "行商",
+    "from": "7a9e5894"
+  },
+  "edits.empires.group_other": {
+    "text": "其他",
+    "from": "f97e9da0"
+  },
+  "edits.empires.no_home": {
+    "text": "无母星系",
+    "from": "d72d51f5"
+  },
+  "edits.empires.subline": {
+    "text": "{where} · {systems}",
+    "from": "2445974c"
+  },
+  "edits.empires.no_capital": {
+    "text": "无首都",
+    "from": "7b476edd"
+  },
+  "edits.planet_move.orbit": {
+    "text": "轨道半径{radius} · {angle}°",
+    "from": "99a2b866"
+  },
+  "edits.planet_move.and_more": {
+    "text": "{first}（及另外{rest}个）",
+    "from": "7fbddb63"
+  },
+  "edits.planet_move.paste_hint": {
+    "text": "右键点击恒星系以粘贴",
+    "from": "f526fbb3"
+  },
+  "edits.planet_move.cut_count": {
+    "text": {
+      "other": "已剪切{n}颗行星"
+    },
+    "from": "d1795205"
+  },
+  "edits.planet_move.selected_hint": {
+    "text": {
+      "other": "已选择{n}颗行星 · Ctrl或Shift+点击可添加行星 · 按{key}清除"
+    },
+    "from": "2f2a6dc7"
+  },
+  "edits.planet_move.already_there_one": {
+    "text": "{name}已在{system}",
+    "from": "ec368e45"
+  },
+  "edits.planet_move.already_there": {
+    "text": "这些行星已在{system}",
+    "from": "37523196"
+  },
+  "edits.planet_move.cut": {
+    "text": "剪切{what}",
+    "from": "77bc21b5"
+  },
+  "edits.planet_move.copy": {
+    "text": "复制{what}",
+    "from": "2c2f9661"
+  },
+  "edits.planet_move.copied": {
+    "text": "已复制{what}",
+    "from": "68eb7d6c"
+  },
+  "edits.planet_move.copied_as_planet": {
+    "text": "已将{what}复制为行星",
+    "from": "8e028ae6"
+  },
+  "edits.planet_move.copy_count": {
+    "text": {
+      "other": "已复制{n}颗行星"
+    },
+    "from": "5decdcb4"
+  },
+  "edits.planet_move.moving": {
+    "text": "正在移动{from}的{what}",
+    "from": "d5b79c45"
+  },
+  "edits.planet_move.moving_as_planet": {
+    "text": "正在将{from}的{what}作为行星移动",
+    "from": "7ee33f65"
+  },
+  "edits.planet_move.paste": {
+    "text": "粘贴{what}到此处",
+    "from": "19ed2f0b"
+  },
+  "edits.planet_move.paste_at": {
+    "text": "粘贴{what}到此处（{orbit}）",
+    "from": "362ca8e2"
+  },
+  "edits.planet_move.paste_as_planet": {
+    "text": "将{what}作为行星粘贴到此处",
+    "from": "8a6a679a"
+  },
+  "edits.planet_move.paste_as_planet_at": {
+    "text": "将{what}作为行星粘贴到此处（{orbit}）",
+    "from": "159fb94b"
+  },
+  "edits.planet_move.warning_colony": {
+    "text": "载入约一个月后，{planet}的所有者将变为{country}",
+    "from": "863ec7d5"
+  },
+  "edits.planet_move.warning_station": {
+    "text": "{planet}的空间站所有者将变为{country}",
+    "from": "43c2adc1"
+  },
+  "edits.planet_move.moons_along": {
+    "text": {
+      "other": "{n}颗卫星一同移动"
+    },
+    "from": "3001e519"
+  },
+  "edits.planet_move.leaves": {
+    "text": "{moon}离开{planet}",
+    "from": "4e25b23a"
+  },
+  "edits.planet_move.hint_cut": {
+    "text": "已剪切。右键点击恒星系，即可粘贴到那里。",
+    "from": "3ebccfa4"
+  },
+  "edits.planet_move.hint_uncut": {
+    "text": "地图上的右键菜单中也有。",
+    "from": "da71dbed"
+  },
+  "edits.precursors.none": {
+    "text": "无",
+    "from": "dc937b59"
+  },
+  "edits.precursors.refused_no_intro": {
+    "text": "你的游戏中没有事件会开启此先驱者，因此Galaxy Forge无法赋予它。",
+    "from": "a5d6636a"
+  },
+  "edits.precursors.refused_many_intros": {
+    "text": "你的游戏中有多个事件会开启此先驱者，因此Galaxy Forge无法判断该跟随哪一个。",
+    "from": "74bef3a6"
+  },
+  "edits.precursors.refused_unwritable": {
+    "text": "Galaxy Forge暂时无法赋予此先驱者。",
+    "from": "994cec64"
+  },
+  "edits.precursors.progressed_reason": {
+    "text": "此先驱者的事件链在首个事件之后已继续推进，因此无法移除。",
+    "from": "65a5320b"
+  },
+  "edits.precursors.other_reason": {
+    "text": "此先驱者来自帝国的起源或Galaxy Forge无法撤销的事件，因此无法在此移除。",
+    "from": "e9ffd113"
+  },
+  "edits.precursors.empire_fallback": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "edits.precursors.only_one_given": {
+    "text": "{name}只能由一个帝国拥有，目前由{holder}拥有。",
+    "from": "a4ea66c6"
+  },
+  "edits.precursors.only_one_reserved": {
+    "text": "{name}只能由一个帝国拥有，{holder}已预留。",
+    "from": "607ecef1"
+  },
+  "edits.precursors.another_empire": {
+    "text": "另一个帝国",
+    "from": "c7b4beac"
+  },
+  "edits.precursors.only_one_unknown": {
+    "text": "{name}只能由一个帝国拥有，目前由另一个帝国拥有。",
+    "from": "fb24cdbc"
+  },
+  "edits.precursors.option_taken": {
+    "text": "{name} — {holder}",
+    "from": "26327fa7"
+  },
+  "edits.precursors.planet_has_dig_site": {
+    "text": "已有考古遗址",
+    "from": "0723db14"
+  },
+  "edits.precursors.planet_has_anomaly": {
+    "text": "已有异常现象",
+    "from": "ead273b3"
+  },
+  "edits.precursors.planet_kind": {
+    "text": "{name} — {class}",
+    "from": "259cfc06"
+  },
+  "edits.precursors.planet_label": {
+    "text": "{kind}，{jumps}",
+    "from": "39b618ac"
+  },
+  "edits.precursors.place_dig_site": {
+    "text": "考古遗址",
+    "from": "0f7e840c"
+  },
+  "edits.precursors.place_anomaly": {
+    "text": "异常现象",
+    "from": "79622828"
+  },
+  "edits.precursors.place_planet": {
+    "text": "行星",
+    "from": "b6e39578"
+  },
+  "edits.precursors.hint_dig_site": {
+    "text": "{name}的故事从一处考古遗址开始。请选择它所在的行星，离你的首都最近的排在最前。",
+    "from": "db08e924"
+  },
+  "edits.precursors.hint_anomaly": {
+    "text": "{name}的故事从一处异常现象开始。请选择它所在的行星，离你的首都最近的排在最前。",
+    "from": "db40c54d"
+  },
+  "edits.precursors.hint_marks": {
+    "text": "{name}的故事从一颗行星开始。请选择行星，离你的首都最近的排在最前。",
+    "from": "e3b6eb63"
+  },
+  "edits.precursors.reading_planets": {
+    "text": "正在读取行星",
+    "from": "675afb21"
+  },
+  "edits.precursors.planets_failed": {
+    "text": "无法读取行星",
+    "from": "9d2ced7c"
+  },
+  "edits.precursors.choose_planet": {
+    "text": "选择行星",
+    "from": "f9cf20ea"
+  },
+  "edits.precursors.no_planet_takes_it": {
+    "text": "{name}的恒星系中没有可承载它的行星",
+    "from": "2b5f82e2"
+  },
+  "edits.precursors.every_planet_has_anomaly": {
+    "text": "{name}的恒星系中每颗行星都已有异常现象",
+    "from": "dcd5ebce"
+  },
+  "edits.precursors.every_planet_has_dig_site": {
+    "text": "{name}的恒星系中每颗行星都已有考古遗址",
+    "from": "0ac32bab"
+  },
+  "edits.precursors.choose_planet_first": {
+    "text": "请先选择行星",
+    "from": "4e115a21"
+  },
+  "edits.precursors.needs_game_data": {
+    "text": "载入游戏数据后才能查看",
+    "from": "de0f829d"
+  },
+  "edits.precursors.catch_up_other": {
+    "text": "游戏的追赶机制只会帮助{names}中的一个，另一个可能需要更久才能完成。",
+    "from": "fb25698c"
+  },
+  "edits.precursors.catch_up_others": {
+    "text": "游戏的追赶机制只会帮助{names}中的一个，其他的可能需要更久才能完成。",
+    "from": "33d52b50"
+  },
+  "edits.precursors.search_row_one": {
+    "text": "{empire} — 先驱者：{held}",
+    "from": "e7596236"
+  },
+  "edits.precursors.search_row_many": {
+    "text": "{empire} — 先驱者：{held}",
+    "from": "3b8cdb4b"
+  },
+  "edits.precursors.search_row_subline": {
+    "text": "打开“先驱者”区块",
+    "from": "905823e5"
+  },
+  "edits.precursors.search_word": {
+    "text": "先驱者",
+    "from": "dc7475da"
+  },
+  "edits.precursors.give_link": {
+    "text": "将{precursor}赋予{empire}",
+    "from": "8c8c0b70"
+  },
+  "edits.precursors.not_near": {
+    "text": "你的领地附近没有{name}恒星系",
+    "from": "d9e791a5"
+  },
+  "edits.layers.group_map": {
+    "text": "地图",
+    "from": "be176b00"
+  },
+  "edits.layers.group_overlays": {
+    "text": "叠加层",
+    "from": "975c5697"
+  },
+  "edits.layers.group_editing": {
+    "text": "编辑",
+    "from": "fab4539d"
+  },
+  "edits.layers.nebulae": {
+    "text": "星云",
+    "from": "91e21225"
+  },
+  "edits.layers.lanes": {
+    "text": "超空间航道",
+    "from": "974a254e"
+  },
+  "edits.layers.owners": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "edits.layers.bypasses": {
+    "text": "旁道",
+    "from": "2797d628"
+  },
+  "edits.layers.waylines": {
+    "text": "驿道",
+    "from": "69f0463b"
+  },
+  "edits.layers.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "edits.layers.classes": {
+    "text": "恒星类别",
+    "from": "f836fd79"
+  },
+  "edits.layers.heights": {
+    "text": "高度",
+    "from": "9e0b6320"
+  },
+  "edits.layers.special": {
+    "text": "兴趣点",
+    "from": "c075daf6"
+  },
+  "edits.layers.precursors": {
+    "text": "先驱者",
+    "from": "e03f9e7b"
+  },
+  "edits.layers.precursorRings": {
+    "text": "恒星系周围的圆圈",
+    "from": "5aada3f0"
+  },
+  "edits.layers.initializers": {
+    "text": "初始化器键",
+    "from": "9e5777b8"
+  },
+  "edits.layers.spawns": {
+    "text": "出生点",
+    "from": "3a6396c1"
+  },
+  "edits.layers.feZones": {
+    "text": "失落帝国区域",
+    "from": "9fc6488b"
+  },
+  "edits.layers.marauders": {
+    "text": "掠夺者氏族",
+    "from": "15aa21d2"
+  },
+  "edits.layers.mapBorder": {
+    "text": "地图边界",
+    "from": "fdccf487"
+  },
+  "edits.layers.lCluster": {
+    "text": "L-星团",
+    "from": "6282d43b"
+  },
+  "edits.layers.issues": {
+    "text": "问题高亮",
+    "from": "364500dc"
+  },
+  "edits.layers.labels": {
+    "text": "名称",
+    "from": "c3b29e6e"
+  },
+  "edits.layers.details": {
+    "text": "恒星系详情",
+    "from": "d476f742"
+  },
+  "edits.layers.orbitRadii": {
+    "text": "轨道半径",
+    "from": "cba2e55c"
+  },
+  "edits.layers.megastructures": {
+    "text": "巨型结构和恒星基地",
+    "from": "1fb7b363"
+  },
+  "edits.layers.colonies": {
+    "text": "殖民地",
+    "from": "9bc959b5"
+  },
+  "edits.layers.claims": {
+    "text": "第一天的宣称",
+    "from": "56f67c38"
+  },
+  "edits.layers.day_one_bypasses": {
+    "text": "第一天的旁道",
+    "from": "b7e3efc1"
+  },
+  "edits.layers.watchlist": {
+    "text": "固定的搜索",
+    "from": "7b52a6c1"
+  },
+  "edits.layers.highlights": {
+    "text": "高亮",
+    "from": "6e517828"
+  },
+  "edits.layers.source_scenario": {
+    "text": "场景",
+    "from": "2fcb5d37"
+  },
+  "edits.layers.source_initializers": {
+    "text": "初始化器",
+    "from": "cfe0ff28"
+  },
+  "edits.layers.source_scripts": {
+    "text": "脚本",
+    "from": "8d0e6b4a"
+  },
+  "edits.layers.scripts_need_game_data": {
+    "text": "载入游戏数据后才能查看脚本添加了什么。",
+    "from": "356a5bab"
+  },
+  "edits.layers.keys_need_game_data": {
+    "text": "载入游戏数据后才能读取各初始化器放置的内容。",
+    "from": "7dc5776d"
+  },
+  "edits.layers.group_layers": {
+    "text": "图层",
+    "from": "0bcd66e6"
+  },
+  "edits.multi_star.random_binary": {
+    "text": "随机双星",
+    "from": "55578cb3"
+  },
+  "edits.multi_star.random_trinary": {
+    "text": "随机三星",
+    "from": "9d3c4215"
+  },
+  "edits.multi_star.game_pairs": {
+    "text": "游戏中的双星",
+    "from": "5bdc552f"
+  },
+  "edits.multi_star.game_trios": {
+    "text": "游戏中的三星",
+    "from": "bdf45c68"
+  },
+  "edits.multi_star.share_under": {
+    "text": "不到1成",
+    "from": "eb537670"
+  },
+  "edits.multi_star.share": {
+    "text": "{tenths}成",
+    "from": "2a2a2da4"
+  },
+  "edits.multi_star.shape_share": {
+    "text": "{shape} {share}",
+    "from": "4049a697"
+  },
+  "edits.multi_star.any_pairs": {
+    "text": {
+      "other": "游戏中{n}个双星中的任意一个"
+    },
+    "from": "42e9b851"
+  },
+  "edits.multi_star.any_trios": {
+    "text": {
+      "other": "游戏中{n}个三星中的任意一个"
+    },
+    "from": "7dc48591"
+  },
+  "edits.multi_star.shape": {
+    "text": "形态",
+    "from": "e0e49270"
+  },
+  "edits.multi_star.shape_name.close_pair": {
+    "text": "近距双星",
+    "from": "6e665600"
+  },
+  "edits.multi_star.shape_name.close_trio": {
+    "text": "近距三星",
+    "from": "c4e10b1d"
+  },
+  "edits.multi_star.shape_name.distant_companion": {
+    "text": "远距伴星",
+    "from": "643bdb83"
+  },
+  "edits.multi_star.shape_name.two_distant_companions": {
+    "text": "两颗远距伴星",
+    "from": "60ae8774"
+  },
+  "edits.multi_star.shape_name.other": {
+    "text": "其他",
+    "from": "f97e9da0"
+  },
+  "edits.multi_star.shape_name_later.close_pair": {
+    "text": "近距双星",
+    "from": "177e5958"
+  },
+  "edits.multi_star.shape_name_later.close_trio": {
+    "text": "近距三星",
+    "from": "7e3fadbb"
+  },
+  "edits.multi_star.shape_name_later.distant_companion": {
+    "text": "远距伴星",
+    "from": "c63481eb"
+  },
+  "edits.multi_star.shape_name_later.two_distant_companions": {
+    "text": "两颗远距伴星",
+    "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.other": {
+    "text": "其他",
+    "from": "d9298a10"
+  },
+  "edits.names.nebula": {
+    "text": "星云{index}",
+    "from": "7378f2df"
+  },
+  "edits.initializers.random": {
+    "text": "随机",
+    "from": "a441b15f"
+  },
+  "edits.initializers.group_other": {
+    "text": "其他",
+    "from": "f97e9da0"
+  },
+  "edits.initializers.new_system": {
+    "text": "新恒星系",
+    "from": "170a73a5"
+  },
+  "edits.initializers.new_system_last": {
+    "text": "新恒星系，上次使用",
+    "from": "77c8f08c"
+  },
+  "edits.initializers.group_empire": {
+    "text": "帝国出生",
+    "from": "b524e9d6"
+  },
+  "edits.initializers.group_fallen_empire": {
+    "text": "失落帝国",
+    "from": "356e4acb"
+  },
+  "edits.initializers.group_marauder": {
+    "text": "掠夺者",
+    "from": "52134427"
+  },
+  "edits.initializers.group_origin": {
+    "text": "起源",
+    "from": "d3e1c5f8"
+  },
+  "edits.initializers.group_leviathan": {
+    "text": "利维坦",
+    "from": "27dc0e78"
+  },
+  "edits.initializers.group_hostile": {
+    "text": "敌对",
+    "from": "b3478c03"
+  },
+  "edits.initializers.group_megastructure": {
+    "text": "巨型结构",
+    "from": "fe732baa"
+  },
+  "edits.initializers.group_unique": {
+    "text": "独特与特殊",
+    "from": "6a324ce2"
+  }
+}

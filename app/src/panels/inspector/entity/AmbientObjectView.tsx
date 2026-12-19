@@ -19,6 +19,7 @@ import { Empty, LinkRow, Properties, PropertyRow } from "../parts";
 import { useGeometryEdit } from "../useGeometryEdit";
 import { RemovalAction } from "./PlanetRemoval";
 import { PositionBlock } from "./PositionBlock";
+import { listed } from "../../../lib/text";
 
 /**
  * The Position block of ambient object `id` of `system`, measured from the system's main star as
@@ -88,7 +89,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
       <Properties>
         {view !== undefined && (
           <PropertyRow label={t("entity.ambient.in_game")}>
-            {inGameLines(view).join(", ")}
+            {listed(inGameLines(view), "comma")}
           </PropertyRow>
         )}
         <LinkRow

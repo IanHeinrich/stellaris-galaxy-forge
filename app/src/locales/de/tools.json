@@ -1,0 +1,464 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "Festlegen",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "Gibt jedem System unter dem Pinsel dieselbe Höhe.",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "Klicke oder ziehe, um jedes System unter dem Pinsel auf diese Höhe zu setzen.",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "Anheben",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "Hebt die Systeme unter dem Pinsel an, in der Mitte am stärksten.",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "Klicke oder ziehe, um Systeme anzuheben, in der Mitte am stärksten. Alt senkt ab.",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "Wellen",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "Hebt und senkt Systeme in Ringen um die Stelle, auf die du klickst.",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "Klicke, um eine Welle zu setzen, oder halte die Maustaste gedrückt und lass dort los, wo sie landen soll. Die Ringe erscheinen zuerst als Vorschau auf der Karte. Alt vertauscht Wellenberge und -täler.",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "Glätten",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "Gleicht Unebenheiten zwischen benachbarten Systemen aus.",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "Ziehe, um Unebenheiten zwischen Nachbarn auszugleichen.",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "Ziehe, um die Abstände auszugleichen. Halte still, um weiter zu verteilen. Alt zieht Systeme zur Mitte zusammen.",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "Klicke oder ziehe, um Systemen das Flag hinzuzufügen. Alt entfernt es.",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "Ringwellen",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "Erzeugt hohe Ringe dicht beieinander.",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "Wogen",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "Erzeugt niedrige Wellen, die weit hinausrollen.",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "Kuppel",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "Hebt einen breiten, runden Hügel an.",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "Krater",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "Senkt eine breite, runde Mulde ab.",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "Größe",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "Legt fest, wie breit der Pinsel ist.",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "Dichte",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "Legt fest, wie dicht die gemalten Systeme beieinander liegen.",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "Routen",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "Verbindet die neuen Systeme untereinander mit Routen, oder auch mit den Systemen ringsum.",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "Routendichte",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "Legt fest, wie viele Routen hinzukommen, von wenigen ohne Schleifen bis zu einer zu jedem Nachbarn.",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "Routen wie im Spiel erzeugen",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "Verbindet Systeme wie das Spiel in kleinen Gruppen, die durch einzelne Routen verknüpft sind, statt in einem gleichmäßigen Netz.",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "Ziel",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "Radiert ganze Systeme samt Routen oder nur die Routen.",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "Auch Spezialsysteme radieren",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "Erlaubt dem Pinsel, Systeme mit Initialisierer, Startpunkt oder anderer besonderer Rolle zu radieren.",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "Höhe",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "Legt die Höhe fest, die der Pinsel Systemen gibt, 0 auf der Galaxieebene.",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "Stärke",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "Legt fest, wie weit jeder Durchgang die Systeme anhebt.",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "Stärke",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "Legt fest, wie weit jeder Durchgang die Höhen ausgleicht.",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "Höhe",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "Legt fest, wie hoch die Wellenberge reichen.",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "Wellenabstand",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "Legt den Abstand von einem Wellenberg zum nächsten fest.",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "Abklingen",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "Legt fest, wie schnell die Wellen zum Rand des Pinsels hin abklingen.",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "Stärke",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "Legt fest, wie weit jeder Durchgang ein System verschiebt.",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "Auch Spezial- und Heimatsysteme verschieben",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "Erlaubt dem Pinsel, auch interessante Orte und Heimatsysteme von Reichen zu verschieben.",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "Flag",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "Wählt das System-Flag, das der Pinsel hinzufügt: die Region eines Vorläufers oder ein anderes.",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "one": "Ein Pinsel dieser Größe malt höchstens {n} System pro Kreis, deshalb beträgt der Abstand mindestens {least}. Verkleinere den Pinsel, um dichter zu malen.",
+      "other": "Ein Pinsel dieser Größe malt höchstens {n} Systeme pro Kreis, deshalb beträgt der Abstand mindestens {least}. Verkleinere den Pinsel, um dichter zu malen."
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "Auswählen",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "Systeme malen",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "Systeme radieren",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "Formen zeichnen",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "Routen verbinden",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "Routen trennen",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "Höhenpinsel",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "Systeme verteilen",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "Flag-Pinsel",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "Für die Mod Paint a Galaxy",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "Benutzerdefinierte Galaxien stoßen im Generator auf spielbrechende Fehler, die diese Mod behebt. Lass das Häkchen für jede Karte gesetzt, die du spielen willst. Entferne es nur, wenn die Karte für eine eigene Mod gedacht ist.",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "Ohne die Mod geht diese Karte im Spiel kaputt: falsche Heimatwelten, keine Marodeure, keine Gefallenen Reiche. Mache nur weiter, wenn du weißt, was du tust, etwa bei einer eigenen Mod, die all das abdeckt.",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "Benutzerdefinierte Galaxien stoßen ohne die Mod Paint a Galaxy auf spielbrechende Fehler. Speichere diese Karte in der Mod, außer sie gehört zu einer eigenen Mod.",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "Für die Mod Paint a Galaxy geschrieben",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "Einfach",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "Ein einfaches Szenario, nicht für Paint a Galaxy",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "Die Mod Paint a Galaxy ist in deinem Playset nicht aktiviert, deshalb geht diese Karte im Spiel kaputt, bis sie aktiviert ist.",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "Dieses Szenario ist für die Mod Paint a Galaxy geschrieben. Die Mod Paint a Galaxy ist in deinem Playset nicht aktiviert, deshalb geht diese Karte im Spiel kaputt, bis sie aktiviert ist.",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "Du öffnest dieses Szenario für die Mod Paint a Galaxy. Die Mod Paint a Galaxy ist in deinem Playset nicht aktiviert, deshalb geht diese Karte im Spiel kaputt, bis sie aktiviert ist.",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "Dieses Szenario ist nicht für die Mod Paint a Galaxy geschrieben. Mit gesetztem Häkchen bearbeitest du es für die Mod.",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "Nicht mehr warnen",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "Szenarien, die nicht für Paint a Galaxy sind, werden unverändert geöffnet. Du kannst die Warnung im Menü „Hilfe“ wieder einschalten.",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "Bei einfachen Szenarien warnen",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "Dieses Szenario ist für die Mod Paint a Galaxy eingerichtet",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "Die Mod Paint a Galaxy ist nicht installiert. Abonniere sie im Steam Workshop und aktiviere sie dann in deinem Playset.",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "Abonniere die {link} und aktiviere sie dann in deinem Playset.",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "Mod Paint a Galaxy im Steam Workshop ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "Die Mod Paint a Galaxy ist installiert, aber nicht aktiviert. Aktiviere sie im Launcher in deinem Playset.",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "Mod Paint a Galaxy aktiviert ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ Mod Paint a Galaxy nicht installiert",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ Mod Paint a Galaxy nicht aktiviert",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "Jedes Reich kann hier starten.",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "Für den ersten Spieler freigehalten: im Einzelspielermodus für dich, im Mehrspielermodus für den Host. KI-Reiche und andere Spieler starten hier selten. Mit reservierten Startplätzen legst du fest, wo sie starten.",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "Gewichtet, sodass der erste Spieler so gut wie sicher hier startet.",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "Nur die Vereinten Nationen der Erde oder ein Reich mit der Eigenschaft „Reserved Spawn Sol“ startet hier. Gib ihm den Initialisierer von Sol. Spielt niemand die Vereinten Nationen der Erde, platziert Paint a Galaxy sie in diesem Sol als Mutterreich einer menschlichen Verlorenen Kolonie, etwa des Staatenbunds der Menschen.",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "Gewichtet, sodass die Vereinten Nationen der Erde sicher hier starten. Kein anderes Reich kann das.",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "Nur ein Reich, dessen Spezies die Eigenschaft „Reserved Spawn: {trait}“ hat, startet hier.",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "Gewichtet, sodass ein Reich mit der Eigenschaft „Reserved Spawn: {trait}“ sicher hier startet. Kein anderes Reich kann das.",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label}, gewichtet",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "Aktiviert",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "Reserviert {name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "Aus",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "Unter neuen",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "Neue und nahe",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "Systeme",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "Nur Routen",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "+{systems} · +{lanes}",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "−{systems}",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "one": "−{systems} · {n} Spezialsystem bleibt",
+      "other": "−{systems} · {n} Spezialsysteme bleiben"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "−{lanes}",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "+0 Routen · Routendichte erhöhen",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "+{lanes}",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "−⚑ {systems}",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "+⚑ {systems}",
+    "from": "0a5b3432"
+  }
+}

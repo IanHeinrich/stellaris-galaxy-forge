@@ -1,0 +1,431 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "Закрыть ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "Все",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "Ничего не найдено.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "Еще {count} — уточните поиск.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name}: систем нет",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "в системе «{system}»",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "Перейти к родной системе клана",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "нет столицы: ближайшая к центру",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "Перейти к столичной системе",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "Показать: {name}",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "Скрыть: {name}",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "Событие передает эти системы государству в первый день игры.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "1-й день",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "предполагается",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "Событие передает эти системы этому государству в первый день.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "Инициализаторы систем передают их этому государству при начале новой игры.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "Открыть страницу: {name}",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "one": "Выделить и показать системы государства «{name}»: {n}",
+      "few": "Выделить и показать системы государства «{name}»: {n}",
+      "many": "Выделить и показать системы государства «{name}»: {n}",
+      "other": "Выделить и показать системы государства «{name}»: {n}"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "Территории — это системы, которые раздают скрипты. Инициализаторы передают их государствам при начале новой игры, а события добавляют еще в первый день. Угасшая империя владеет родной системой и системами, которым инициализатор ее родной системы дает аванпосты. Если Galaxy Forge не может проверить условия притязания, оно помечается как предполагаемое. Владельцы, заданные через область (prev, from, this, root), не показываются.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "Ни один скрипт инициализатора в загруженных данных игры не назначает владельца ни одной системе этого сценария.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "Чтобы прочитать территории из скриптов инициализаторов установленной игры и ее модов, загрузите данные игры.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "one": "Заявлено в первый день: {n}",
+      "few": "Заявлено в первый день: {n}",
+      "many": "Заявлено в первый день: {n}",
+      "other": "Заявлено в первый день: {n}"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "one": "Предполагается: {n}",
+      "few": "Предполагается: {n}",
+      "many": "Предполагается: {n}",
+      "other": "Предполагается: {n}"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "В этом сохранении нет государств.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\nОтменить до #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\nВернуть до #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "Изменения",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "Изменений пока нет.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "Мои правки",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "Уже в сохранении",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "Всё",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "Ваши правки не вызвали проблем.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "Файл открылся без проблем.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "С этим файлом всё в порядке.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "Ошибка",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "Предупреждение",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "Сведения",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "Фильтр по виду",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "Все виды",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "Обновить числа",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "Разместить зоны…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "Подписаться ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "Добавить аванпосты",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "Взять ближайшие",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "Отвязать",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "Объединить острова",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "Перенумеровать",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ Сохранение приостановлено, нужно проверить: {issues}",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "Все равно сохранить",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "Закрыть",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "Проблем такого вида нет.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "Показать эти системы",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "Свернуть: {label}",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "Развернуть: {label}",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "Перейти: {label} — {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "Выделить: {label}",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "Скрыть на карте: {label}",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "Показать на карте: {label}",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "Поиск точек интереса…",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "В этом сохранении нет точек интереса.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "Точки интереса берутся из скриптов инициализаторов и загруженных данных игры, а не из текста самого сценария.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "Закрепленных поисков пока нет. Закрепите поиск, например «утилизатор», «убежище альфа» или «идеальный мир», и его системы будут обведены собственным цветом в каждом открываемом сохранении. Кнопка «Закрепить» в поле поиска (или {key}) закрепляет то, что в нем введено.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "Перейти: {name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "Выделить: {name}",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "Системы, которые находит поиск «{query}»",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "Закрепить поиск…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "Закрепить поиск",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "one": "{n} закрепленный поиск",
+      "few": "{n} закрепленных поиска",
+      "many": "{n} закрепленных поисков",
+      "other": "{n} закрепленного поиска"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "Очистить все",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "Типы звезд",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "Флотилии",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "Туманности",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "Всё",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} — {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "выполнить",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "перейти",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "открепить",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "закрепить",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "выделить",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "закрыть",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "Закреплено · обведено на карте",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "Закрепляет этот поиск: его системы остаются обведенными в каждом сохранении",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "Открепляет этот поиск",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "Закрепить",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "Закреплено",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "без владельца",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "Недавние",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "Поиск систем, государств, планет, флотилий…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "Поиск систем и туманностей…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "Поиск…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "Поиск",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab — фильтр по виду",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "Поиск ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "Очистить поиск",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "Не удалось выполнить поиск · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "one": "обведено на карте: {n}",
+      "few": "обведено на карте: {n}",
+      "many": "обведено на карте: {n}",
+      "other": "обведено на карте: {n}"
+    },
+    "from": "c9f8118a"
+  }
+}

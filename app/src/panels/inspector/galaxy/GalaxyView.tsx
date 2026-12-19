@@ -40,6 +40,7 @@ import {
 import { TextField } from "../../EditField";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
 import "./galaxy.css";
+import { listed } from "../../../lib/text";
 
 /** One header statement as the file writes it: its key, its raw text, and the way to drop it. */
 function HeaderRow({ field }: { field: HeaderField }) {
@@ -124,7 +125,7 @@ function seatSummaryLine({ seats, preferred, reserved, sol, safeAi }: SeatSummar
   const parts = [text("galaxy.seats.seats", { n: seats })];
   if (preferred > 0) parts.push(text("galaxy.seats.first_player", { n: preferred }));
   if (reserved.length > 0)
-    parts.push(text("galaxy.seats.reserved", { names: reserved.join(", ") }));
+    parts.push(text("galaxy.seats.reserved", { names: listed(reserved, "comma") }));
   if (sol) parts.push(text("ops.seat.sol"));
   if (safeAi > 0) parts.push(text("galaxy.seats.safe_ai", { n: safeAi }));
   return parts.join(" · ");

@@ -30,6 +30,7 @@ import { StarDiagram } from "../StarDiagram";
 import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import "./specialPicker.css";
+import { listed } from "../../lib/text";
 
 const DIAGRAM_PX = 160;
 const DIAGRAM_STAR_PX = 32;
@@ -205,7 +206,12 @@ function Detail({
         {roll?.kind === "rolled" && (
           <div className="browse-fact">
             <span className="k">{t("fields.special_picker.systems")}</span>
-            <span>{roll.roll.members.map((m) => memberName(m, how)).join(", ")}</span>
+            <span>
+              {listed(
+                roll.roll.members.map((m) => memberName(m, how)),
+                "comma",
+              )}
+            </span>
           </div>
         )}
       </div>

@@ -1,0 +1,337 @@
+{
+  "selection.view.title": {
+    "text": {
+      "one": "Zaznaczono {n} układ",
+      "few": "Zaznaczono {n} układy",
+      "many": "Zaznaczono {n} układów",
+      "other": "Zaznaczono {n} układu"
+    },
+    "from": "7cb2e788"
+  },
+  "selection.view.clear_shortcut": {
+    "text": "Odznacz ({shortcut})",
+    "from": "02ede324"
+  },
+  "selection.view.clear": {
+    "text": "Odznacz ×",
+    "from": "908a189a"
+  },
+  "selection.view.summary": {
+    "text": {
+      "one": "między nimi: {lanes} · {owners} · odizolowane: {n}",
+      "few": "między nimi: {lanes} · {owners} · odizolowane: {n}",
+      "many": "między nimi: {lanes} · {owners} · odizolowane: {n}",
+      "other": "między nimi: {lanes} · {owners} · odizolowane: {n}"
+    },
+    "from": "be76a894"
+  },
+  "selection.view.gone": {
+    "text": "niektórych zaznaczonych układów nie ma już w galaktyce",
+    "from": "27b301ce"
+  },
+  "selection.set_all.title": {
+    "text": "Ustaw dla wszystkich ({count})",
+    "from": "a5829a5c"
+  },
+  "selection.set_all.stars": {
+    "text": "Gwiazdy",
+    "from": "4e44daee"
+  },
+  "selection.set_all.scripts": {
+    "text": "Skrypty",
+    "from": "8d0e6b4a"
+  },
+  "selection.set_all.initializer": {
+    "text": "Inicjalizator",
+    "from": "03592c29"
+  },
+  "selection.set_all.choose": {
+    "text": "Wybierz…",
+    "from": "7ca41615"
+  },
+  "selection.set_all.initializer_hint": {
+    "text": "Nadaje każdemu zaznaczonemu układowi jeden inicjalizator",
+    "from": "de4a0e4f"
+  },
+  "selection.chips.title": {
+    "text": "Układy · {count}",
+    "from": "4037619c"
+  },
+  "selection.chips.filter": {
+    "text": "Filtruj zaznaczenie według nazwy lub #id",
+    "from": "321624e5"
+  },
+  "selection.chips.remove": {
+    "text": "Usuń z zaznaczenia: {name}",
+    "from": "12e7272e"
+  },
+  "selection.chips.more_filter": {
+    "text": "jeszcze {count}, wpisz, aby filtrować",
+    "from": "12c44f69"
+  },
+  "selection.chips.more": {
+    "text": "jeszcze {count}",
+    "from": "5f4f590a"
+  },
+  "selection.chips.deselect": {
+    "text": {
+      "one": "Odznacz pasujące układy ({n})",
+      "few": "Odznacz pasujące układy ({n})",
+      "many": "Odznacz pasujące układy ({n})",
+      "other": "Odznacz pasujące układy ({n})"
+    },
+    "from": "8f2214d0"
+  },
+  "selection.lanes.title": {
+    "text": "Hiperlinie",
+    "from": "974a254e"
+  },
+  "selection.lanes.remove": {
+    "text": "Usuń hiperlinie",
+    "from": "2ca6d9f7"
+  },
+  "selection.lanes.lengths": {
+    "text": "Długości",
+    "from": "61af5be9"
+  },
+  "selection.lanes.add": {
+    "text": "Dodaj hiperlinie",
+    "from": "45b98f2e"
+  },
+  "selection.lanes.link": {
+    "text": "Połącz",
+    "from": "a6a32dbc"
+  },
+  "selection.lanes.density": {
+    "text": "Gęstość",
+    "from": "77a283d6"
+  },
+  "selection.lanes.sparse": {
+    "text": "rzadko",
+    "from": "d7af78c1"
+  },
+  "selection.lanes.dense": {
+    "text": "gęsto",
+    "from": "d6a98598"
+  },
+  "selection.lanes.lane_density": {
+    "text": "Gęstość hiperlinii",
+    "from": "edd8f952"
+  },
+  "selection.lanes.wormholes": {
+    "text": "Tunele czasoprzestrzenne",
+    "from": "75ef046e"
+  },
+  "selection.position.title": {
+    "text": "Położenie",
+    "from": "6d031af1"
+  },
+  "selection.position.swap": {
+    "text": "Zamień miejscami",
+    "from": "6ec282d4"
+  },
+  "selection.position.rotate": {
+    "text": "Obróć",
+    "from": "c3613b17"
+  },
+  "selection.position.degrees": {
+    "text": "Stopnie",
+    "from": "4b7e7364"
+  },
+  "selection.position.degrees_hint": {
+    "text": "Zgodnie z ruchem wskazówek zegara; wartość ujemna obraca w drugą stronę. Naciśnij Enter, aby obrócić.",
+    "from": "dce34fce"
+  },
+  "selection.position.rotate_button": {
+    "text": "Obróć",
+    "from": "c3613b17"
+  },
+  "selection.position.quick_turns": {
+    "text": "Szybkie obroty",
+    "from": "a61a5c29"
+  },
+  "selection.position.turn_left": {
+    "text": "90° w lewo",
+    "from": "3fa977ff"
+  },
+  "selection.position.turn_right": {
+    "text": "90° w prawo",
+    "from": "fa5f7ad2"
+  },
+  "selection.position.turn_half": {
+    "text": "180°",
+    "from": "ed9d69cd"
+  },
+  "selection.position.nebulae_too": {
+    "text": "Także mgławice",
+    "from": "7597f28e"
+  },
+  "selection.position.nebulae_hint": {
+    "text": "Obraca też mgławice, których środek leży wewnątrz zaznaczenia",
+    "from": "a736f589"
+  },
+  "selection.position.pivot": {
+    "text": "Punkt obrotu",
+    "from": "86d46933"
+  },
+  "selection.position.pivot_moved": {
+    "text": "przesunięty ·",
+    "from": "cdd69477"
+  },
+  "selection.position.centre_hint": {
+    "text": "Znów obracaj wokół środka zaznaczenia",
+    "from": "335fc61d"
+  },
+  "selection.position.centre": {
+    "text": "Środek",
+    "from": "45c19322"
+  },
+  "selection.position.shape": {
+    "text": "Kształt",
+    "from": "e0e49270"
+  },
+  "selection.star_class.choose": {
+    "text": "Wybierz…",
+    "from": "7ca41615"
+  },
+  "selection.star_class.label": {
+    "text": "Klasa gwiazdy",
+    "from": "0e96a3d2"
+  },
+  "selection.star_class.limit": {
+    "text": {
+      "one": "Ograniczenie: {n} układ",
+      "few": "Ograniczenie: {n} układy",
+      "many": "Ograniczenie: {n} układów",
+      "other": "Ograniczenie: {n} układu"
+    },
+    "from": "c5d38b19"
+  },
+  "selection.star_class.hint": {
+    "text": "Zmienia klasę gwiazdy zaznaczonych układów o takiej samej liczbie gwiazd",
+    "from": "0b96d642"
+  },
+  "selection.star_class.loading": {
+    "text": "Wczytywanie…",
+    "from": "ba3bbbe1"
+  },
+  "selection.star_class.reading": {
+    "text": "Wczytywanie gwiazd układów…",
+    "from": "ea9121ac"
+  },
+  "selection.star_class.none_fits": {
+    "text": "Żadna klasa gwiazdy nie pasuje do tych układów",
+    "from": "2080b3bf"
+  },
+  "selection.bodies.moon_of": {
+    "text": "księżyc: {name}",
+    "from": "067c05ca"
+  },
+  "selection.bodies.colony_of": {
+    "text": "kolonia: {owner}",
+    "from": "8a71596c"
+  },
+  "selection.bodies.open_planet": {
+    "text": "Otwórz stronę planety",
+    "from": "ca4b5239"
+  },
+  "selection.bodies.remove": {
+    "text": "Usuń z zaznaczenia: {name}",
+    "from": "12e7272e"
+  },
+  "selection.bodies.none": {
+    "text": "Nie zaznaczono żadnych ciał.",
+    "from": "356c4c60"
+  },
+  "selection.bodies.planets": {
+    "text": "Planety",
+    "from": "c06c7c6b"
+  },
+  "selection.bodies.show_all": {
+    "text": "Pokaż wszystkie: {count}",
+    "from": "a6c3860c"
+  },
+  "selection.bodies.show_fewer": {
+    "text": "Pokaż mniej",
+    "from": "255beb65"
+  },
+  "selection.bodies.and_more": {
+    "text": "i jeszcze {count}",
+    "from": "1a261270"
+  },
+  "selection.bodies.actions": {
+    "text": "Działania",
+    "from": "ff8059dc"
+  },
+  "selection.bodies.cancel_move": {
+    "text": "Anuluj przeniesienie",
+    "from": "34813111"
+  },
+  "selection.fields.size_hint": {
+    "text": "Zmienia rozmiar każdego zaznaczonego ciała.",
+    "from": "a02ce27d"
+  },
+  "selection.fields.size_hint_colonies": {
+    "text": "Zmienia rozmiar każdego zaznaczonego ciała. W ciągu miesiąca gra wyburza dzielnice ponad obniżonym limitem: {names}.",
+    "from": "3929b86d"
+  },
+  "selection.fields.ring_spread": {
+    "text": {
+      "one": "Pierścień · ma go: {n} z {of}",
+      "few": "Pierścień · ma go: {n} z {of}",
+      "many": "Pierścień · ma go: {n} z {of}",
+      "other": "Pierścień · ma go: {n} z {of}"
+    },
+    "from": "9c8e0e7c"
+  },
+  "selection.fields.kept_spread": {
+    "text": {
+      "one": "Linia orbity · zachowuje ją: {n} z {of}",
+      "few": "Linia orbity · zachowuje ją: {n} z {of}",
+      "many": "Linia orbity · zachowuje ją: {n} z {of}",
+      "other": "Linia orbity · zachowuje ją: {n} z {of}"
+    },
+    "from": "d13fd1f2"
+  },
+  "selection.fields.title": {
+    "text": "Wszystkie zaznaczone",
+    "from": "b339f58d"
+  },
+  "selection.fields.ring_hint": {
+    "text": "Rysuje pierścień wokół każdej zaznaczonej planety",
+    "from": "da818fe2"
+  },
+  "selection.fields.kept_hint": {
+    "text": "Linia na orbicie każdego zaznaczonego ciała, która zostaje, gdy ciało zmieni klasę lub zniknie",
+    "from": "be008560"
+  },
+  "selection.fields.reading": {
+    "text": "Wczytywanie zaznaczonych ciał…",
+    "from": "c0d67299"
+  },
+  "selection.fields.unread": {
+    "text": {
+      "one": "Pomija: {names} (nie udało się odczytać strony).",
+      "few": "Pomija: {names} (nie udało się odczytać stron).",
+      "many": "Pomija: {names} (nie udało się odczytać stron).",
+      "other": "Pomija: {names} (nie udało się odczytać stron)."
+    },
+    "from": "be7f1fe3"
+  },
+  "selection.deposits.add_hint": {
+    "text": "Dodaje {name} (jedno) każdemu ciału bez niego",
+    "from": "fc0c2495"
+  },
+  "selection.deposits.remove_hint": {
+    "text": "Usuwa {name} (jedno) z każdego ciała, które go ma",
+    "from": "9cb563fc"
+  },
+  "selection.modifiers.add_hint": {
+    "text": "Dodaje modyfikator {name} na stałe każdej planecie bez niego",
+    "from": "ee3fc426"
+  },
+  "selection.modifiers.remove_hint": {
+    "text": "Usuwa modyfikator {name} z każdej planety, która go ma",
+    "from": "26603c33"
+  }
+}

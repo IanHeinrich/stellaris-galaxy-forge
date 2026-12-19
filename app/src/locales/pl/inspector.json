@@ -1,0 +1,223 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "one": "Zaznaczono: {n}",
+      "few": "Zaznaczono: {n}",
+      "many": "Zaznaczono: {n}",
+      "other": "Zaznaczono: {n}"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "Wstecz",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "Wstecz ({shortcut})",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "Galaktyka",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "Inspektor",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "Otwórz zapis, aby go obejrzeć.",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "Przegląd",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "Skrypty",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "Zawartość",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "Hiperlinie",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "Dane",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "Źródło",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "Brak efektu",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "Brak opisu",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "Wczytywanie hiperlinii #{a}–#{b}…",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "Przejdź do #{id}",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "Długość",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "Długość różni się od floor(distance)",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "Odległość",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "Most",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "nie",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ Przetnij",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "Resetuj długość",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "Niespokojna",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "Wczytywanie mgławicy #{index}…",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "Odznacz ({shortcut})",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "Mgławica",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "Nazwa",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "Nazwa mgławicy",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "Promień",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "Zaznaczone: każdy układ w tej mgławicy jest niespokojny. Niezaznaczone: każdy jest spokojny.",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "W tej mgławicy nie ma układów.",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "Informacje",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "Przejdź do #{id}",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "Usuń mgławicę",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "Kąt",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "zmienione przez edycję",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "nie można jeszcze edytować",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "Pokaż układ na mapie",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "Pokaż na mapie: {name}",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "pokaż jeszcze {count}",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "pokaż jeszcze {count} ({where})",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "wspólny skrypt {name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "Źródło: {source}",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}, źródło: {source}",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "Statek konstrukcyjny",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "Statek naukowy",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "Statek kolonizacyjny",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "Statek transportowy",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "Brak statków",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}:",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "Gotowe",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

@@ -1,0 +1,674 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "Gra",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "Nikt",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "Zachowaj bez zmian",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "Losowy układ początkowy",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "Zwykłe układy",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "Niech gra losuje",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "Usuń",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "Losowe nazwy",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "Przedświetlna Ziemia",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "Start Narodów Zjednoczonych Ziemi",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "Nowe losowe pozycje",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "Nowe losowe strefy",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "Zachowaj wszystko",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "Zachowaj galaktykę",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "Zachowaj układ mapy",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "Własne",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "Wszystko zostaje tak, jak na tej mapie, razem z układami macierzystymi dawnych stolic. Nowe imperia zaczynają w nich grę.",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "Galaktyka zostaje bez zmian, ale każde imperium dostaje losowy układ początkowy na pozycji dawnej stolicy. Układ Słoneczny i dawne układy pochodzenia stają się zwykłymi układami.",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "Zostają tylko pozycje gwiazd, hiperlinie i mgławice. Galaxy Forge losuje nowe pozycje startowe, a na mapie Paint a Galaxy także nowe strefy upadłych imperiów. Resztę losuje gra, jak w nowej losowej galaktyce.",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "Przygotowanie do nowej gry",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "Wybierz, co nowa gra weźmie z tej mapy. Najedź kursorem na wiersz, aby zobaczyć, co robi każdy wybór.",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "Wczytaj dane gry, aby posortować układy tego scenariusza na wiersze.",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "Przygotuj do nowej gry…",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "Zastosuj",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "Nie teraz",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "Zamknij",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "Jeden krok do cofnięcia.",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "Nic do zmiany.",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "Liczenie zmian…",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "Wiersz po wierszu",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "Losuj ponownie",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "Losuje pozycje startowe i strefy jeszcze raz.",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "Trzymaj lewiatany, rozbójników i bramy L z dala od pozycji startowych",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "Mapa własna nie ma upadłych imperiów bez moda Paint a Galaxy, który tworzy je ze stref.",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "Mapa własna nie ma upadłych imperiów bez moda Paint a Galaxy.",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "bieżące",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "Włączone",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "Wyłączone",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "one": "Układy w odległości do 2 skoków od pozycji startowej zmieniają się w zwykłe: {n}. W losowej galaktyce gra trzyma te zagrożenia z dala od tej przestrzeni; na mapie własnej tego nie robi, więc robi to Galaxy Forge.",
+      "few": "Układy w odległości do 2 skoków od pozycji startowej zmieniają się w zwykłe: {n}. W losowej galaktyce gra trzyma te zagrożenia z dala od tej przestrzeni; na mapie własnej tego nie robi, więc robi to Galaxy Forge.",
+      "many": "Układy w odległości do 2 skoków od pozycji startowej zmieniają się w zwykłe: {n}. W losowej galaktyce gra trzyma te zagrożenia z dala od tej przestrzeni; na mapie własnej tego nie robi, więc robi to Galaxy Forge.",
+      "other": "Układy w odległości do 2 skoków od pozycji startowej zmieniają się w zwykłe: {n}. W losowej galaktyce gra trzyma te zagrożenia z dala od tej przestrzeni; na mapie własnej tego nie robi, więc robi to Galaxy Forge."
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "Układy w odległości do 2 skoków od pozycji startowej zmieniają się w zwykłe. W losowej galaktyce gra trzyma te zagrożenia z dala od tej przestrzeni; na mapie własnej tego nie robi, więc robi to Galaxy Forge.",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "Lewiatan, klan rozbójników lub brama L może pojawić się tuż obok pozycji startowej. Na mapie własnej gra nie ma na to żadnej reguły.",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "Usunięcie tych par odcina od reszty mapy: {systems}.",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "one": "Usunięcie tych par odcina od reszty mapy: {systems}, w tym pozycję startową.",
+      "few": "Usunięcie tych par odcina od reszty mapy: {systems}, w tym pozycje startowe: {n}.",
+      "many": "Usunięcie tych par odcina od reszty mapy: {systems}, w tym pozycje startowe: {n}.",
+      "other": "Usunięcie tych par odcina od reszty mapy: {systems}, w tym pozycje startowe: {n}."
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "Zmienia: {systems}.",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "one": "Własne: {preset}, zmienione wiersze: {n}.",
+      "few": "Własne: {preset}, zmienione wiersze: {n}.",
+      "many": "Własne: {preset}, zmienione wiersze: {n}.",
+      "other": "Własne: {preset}, zmienione wiersze: {n}."
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · zmienia: {systems}",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "one": "{preset} · zmienione układy: {n}",
+      "few": "{preset} · zmienione układy: {n}",
+      "many": "{preset} · zmienione układy: {n}",
+      "other": "{preset} · zmienione układy: {n}"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · bez zmian",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "Nowa pozycja startowa",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "Nowa strefa upadłego imperium",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "Mapa pokazuje galaktykę taką, jaką zostawiają te wybory.",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "one": "{n} pozycja",
+      "few": "{n} pozycje",
+      "many": "{n} pozycji",
+      "other": "{n} pozycji"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "one": "{n} klan",
+      "few": "{n} klany",
+      "many": "{n} klanów",
+      "other": "{n} klanu"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "Pozycje startowe",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "Miejsca, w których zaczynają imperia.",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "one": "Imperia zaczynają na tej pozycji.",
+      "few": "Imperia zaczynają na tych {n} pozycjach.",
+      "many": "Imperia zaczynają na tych {n} pozycjach.",
+      "other": "Imperia zaczynają na tych {n} pozycjach."
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "Imperia zaczynają na tych pozycjach.",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "one": "{n} nowa pozycja startowa, rozłożona tak, jak gra rozkłada imperia w losowej galaktyce. „Losuj ponownie” losuje ją od nowa.",
+      "few": "{n} nowe pozycje startowe, rozłożone tak, jak gra rozkłada imperia w losowej galaktyce. „Losuj ponownie” losuje je od nowa.",
+      "many": "{n} nowych pozycji startowych, rozłożonych tak, jak gra rozkłada imperia w losowej galaktyce. „Losuj ponownie” losuje je od nowa.",
+      "other": "{n} nowej pozycji startowej, rozłożonej tak, jak gra rozkłada imperia w losowej galaktyce. „Losuj ponownie” losuje je od nowa."
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "Nowe pozycje startowe, rozłożone tak, jak gra rozkłada imperia w losowej galaktyce. „Losuj ponownie” losuje je od nowa.",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "Brak stałych pozycji startowych. Gra wrzuca każde imperium do losowego istniejącego układu bez zachowania odstępów: starty mogą być obok siebie lub w czarnej dziurze, a część imperiów SI może się w ogóle nie pojawić.",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "Układy początkowe",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "Układy macierzyste dawnych stolic: losowy start imperium albo układ napisany dla jednego imperium, na przykład Deneb.",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "Układy macierzyste, które miały dawne stolice, na przykład Deneb.",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "Imperia zaczynają w tych układach w obecnej postaci. Imperium, którego pochodzenie lub projekt imperium wnosi własny układ macierzysty, buduje zamiast tego ten układ.",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "Każda pozycja startowa dostaje jeden ze zwykłych układów gry. Imperium, którego pochodzenie lub projekt imperium wnosi własny układ macierzysty, buduje zamiast tego ten układ.",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "Każda pozycja startowa dostaje jeden z losowych układów początkowych gry. Imperium, którego pochodzenie lub projekt imperium wnosi własny układ macierzysty, buduje zamiast tego ten układ.",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "Układ Słoneczny",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "Układ Słoneczny wraz z Ziemią.",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "Zwykły układ",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "Układ Słoneczny zostaje, z Ziemią. Dostaje go imperium, które tam zaczyna. Imperium, które zaczyna w Układzie Słonecznym gdzie indziej, buduje drugi Układ Słoneczny.",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "Układ Słoneczny staje się zwykłym układem. Imperia, które zaczynają w Układzie Słonecznym, budują własny tam, gdzie wylądują.",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "Układ Słoneczny zostaje, z przedświetlną ludzkością na Ziemi. Żadne imperium tam nie zaczyna, a gra nie dodaje innego Układu Słonecznego.",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "Tylko Narody Zjednoczone Ziemi mogą zacząć w Układzie Słonecznym.",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "Układ Słoneczny jest losowany jak każdy inny układ. Nie ma Układu Słonecznego, chyba że imperium przyniesie własny.",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "Gwarantowane światy zdatne do zamieszkania",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "Gwarantowane światy zdatne do zamieszkania obok każdej dawnej stolicy.",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "one": "Ten zostaje obok dawnych stolic, z obecną klasą planety.",
+      "few": "Te {n} układy zostają obok dawnych stolic, z obecną klasą planety.",
+      "many": "Tych {n} układów zostaje obok dawnych stolic, z obecną klasą planety.",
+      "other": "Te {n} układu zostaje obok dawnych stolic, z obecną klasą planety."
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "Zostają obok dawnych stolic, z obecną klasą planety.",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "Stają się zwykłymi układami. Pozycje startowe nie dostają gwarantowanych światów zdatnych do zamieszkania; na mapie własnej gra żadnych nie dodaje.",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "Są losowane ponownie. Pozycje startowe nie dostają gwarantowanych światów zdatnych do zamieszkania; na mapie własnej gra żadnych nie dodaje.",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "one": "Ten zostaje obok dawnych stolic i przyjmuje klasę planety nowego imperium.",
+      "few": "Te {n} układy zostają obok dawnych stolic i przyjmują klasę planety nowego imperium.",
+      "many": "Tych {n} układów zostaje obok dawnych stolic i przyjmuje klasę planety nowego imperium.",
+      "other": "Te {n} układu zostaje obok dawnych stolic i przyjmuje klasę planety nowego imperium."
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "Zostają obok dawnych stolic i przyjmują klasę planety nowego imperium.",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "Stają się zwykłymi układami. Paint a Galaxy dodaje gwarantowane światy zdatne do zamieszkania, według ustawienia „Gwarantowane światy zdatne do zamieszkania” w grze.",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "Są losowane ponownie. Paint a Galaxy dodaje gwarantowane światy zdatne do zamieszkania, według ustawienia „Gwarantowane światy zdatne do zamieszkania” w grze.",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "Układy pochodzenia i wydarzeń",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "Układy, które przyniosło ze sobą pochodzenie lub wydarzenie, na przykład układ, z którego wywodzi się Utracona kolonia.",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "one": "Ten zostaje bez zmian. Pochodzenia nowych imperiów i tak wnoszą własne układy.",
+      "few": "Te {n} układy zostają bez zmian. Pochodzenia nowych imperiów i tak wnoszą własne układy.",
+      "many": "Tych {n} układów zostaje bez zmian. Pochodzenia nowych imperiów i tak wnoszą własne układy.",
+      "other": "Te {n} układu zostaje bez zmian. Pochodzenia nowych imperiów i tak wnoszą własne układy."
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "Zostają bez zmian. Pochodzenia nowych imperiów i tak wnoszą własne układy.",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "Stają się zwykłymi układami. Imperia o pochodzeniu „Utracona kolonia” lub „Zerwane kajdany” nie dostają układu, z którego się wywodzą, bo gra tworzy go tylko przez losowanie. Układy wydarzeń, na przykład zapieczętowany układ, nadal się pojawiają.",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "Są losowane ponownie. Jeśli gra wylosuje układ, z którego wywodzi się Utracona kolonia, pojawia się dodatkowe imperium: Wspólnota Ludzi.",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "Upadłe imperia",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "Układy, które zostawiło upadłe imperium.",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Miejsca, w których Paint a Galaxy tworzy upadłe imperia.",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "one": "Upadłe imperia pojawiają się w tej strefie; ich liczbę określa ustawienie „Upadłe imperia” w grze.",
+      "few": "Upadłe imperia pojawiają się w tych {n} strefach; ich liczbę określa ustawienie „Upadłe imperia” w grze.",
+      "many": "Upadłe imperia pojawiają się w tych {n} strefach; ich liczbę określa ustawienie „Upadłe imperia” w grze.",
+      "other": "Upadłe imperia pojawiają się w tych {n} strefach; ich liczbę określa ustawienie „Upadłe imperia” w grze."
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "Upadłe imperia pojawiają się w tych strefach; ich liczbę określa ustawienie „Upadłe imperia” w grze.",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "Do sześciu nowych stref wewnątrz galaktyki, najwyżej dwie na jej brzegu. Ustawienie „Upadłe imperia” w grze określa, ile z nich stanie się upadłymi imperiami; reszta wypełnia się zwykłymi układami. „Losuj ponownie” losuje je od nowa.",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "Brak upadłych imperiów. Na mapie własnej gra żadnych nie dodaje.",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "Rozbójnicy",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "Układy macierzyste klanów rozbójników.",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "one": "Ten klan pojawia się tam, gdzie jest teraz, niezależnie od ustawienia „Zbójeckie imperia” w grze.",
+      "few": "Te {n} klany pojawiają się tam, gdzie są teraz, niezależnie od ustawienia „Zbójeckie imperia” w grze.",
+      "many": "Tych {n} klanów pojawia się tam, gdzie są teraz, niezależnie od ustawienia „Zbójeckie imperia” w grze.",
+      "other": "Te {n} klanu pojawia się tam, gdzie są teraz, niezależnie od ustawienia „Zbójeckie imperia” w grze."
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "Te klany pojawiają się tam, gdzie są teraz, niezależnie od ustawienia „Zbójeckie imperia” w grze.",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "Stają się zwykłymi układami. Ustawienie „Zbójeckie imperia” w grze umieszcza klany tylko w układach losowanych ponownie, więc gdy nic nie jest losowane, nie ma rozbójników.",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "Są losowane ponownie. Rozbójnicy pojawiają się tam, gdzie umieści ich gra; ich liczbę określa ustawienie „Zbójeckie imperia” w grze.",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "Lewiatany i strażnicy",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "Legowiska lewiatanów i układy strażników.",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "one": "Ten pojawia się tam, gdzie jest teraz.",
+      "few": "Te {n} układy pojawiają się tam, gdzie są teraz.",
+      "many": "Tych {n} układów pojawia się tam, gdzie jest teraz.",
+      "other": "Te {n} układu pojawia się tam, gdzie jest teraz."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "Pojawiają się tam, gdzie są teraz.",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "Stają się zwykłymi układami. Lewiatany mogą nadal pojawić się gdzie indziej; gra losuje ich miejsca, a żadne ustawienie galaktyki tego nie kontroluje.",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "Są losowane ponownie. Lewiatany pojawiają się tam, gdzie umieści je gra, jak w losowej galaktyce.",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "Enklawy",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "Stacje enklaw: kupcy, kuratorzy, artyści, woaliści, złomiarze.",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "one": "Ten pojawia się tam, gdzie jest teraz.",
+      "few": "Te {n} układy pojawiają się tam, gdzie są teraz.",
+      "many": "Tych {n} układów pojawia się tam, gdzie jest teraz.",
+      "other": "Te {n} układu pojawia się tam, gdzie jest teraz."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "Pojawiają się tam, gdzie są teraz.",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "Stają się zwykłymi układami. Enklawy mogą nadal pojawić się gdzie indziej; gra losuje ich miejsca, a żadne ustawienie galaktyki tego nie kontroluje.",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "Są losowane ponownie. Enklawy pojawiają się tam, gdzie umieści je gra, jak w losowej galaktyce.",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "Cywilizacje przedświetlne",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "Układy z cywilizacją przedświetlną.",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "one": "Ten dostaje cywilizację przedświetlną, wylosowaną od nowa, niezależnie od ustawienia „Cywilizacje bez napędu nadświetlnego” w grze.",
+      "few": "Te {n} układy dostają po cywilizacji przedświetlnej, wylosowanej od nowa, niezależnie od ustawienia „Cywilizacje bez napędu nadświetlnego” w grze.",
+      "many": "Tych {n} układów dostaje po cywilizacji przedświetlnej, wylosowanej od nowa, niezależnie od ustawienia „Cywilizacje bez napędu nadświetlnego” w grze.",
+      "other": "Te {n} układu dostaje po cywilizacji przedświetlnej, wylosowanej od nowa, niezależnie od ustawienia „Cywilizacje bez napędu nadświetlnego” w grze."
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "Każdy z nich dostaje cywilizację przedświetlną, wylosowaną od nowa, niezależnie od ustawienia „Cywilizacje bez napędu nadświetlnego” w grze.",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "Stają się zwykłymi układami bez cywilizacji przedświetlnej.",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "Są losowane ponownie. Cywilizacje przedświetlne pojawiają się zgodnie z ustawieniem „Cywilizacje bez napędu nadświetlnego” w grze.",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "Układy unikatowe",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "Układy jedyne w swoim rodzaju: brama L, karawany, układy macierzyste prekursorów.",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "one": "Ten zostaje tam, gdzie jest, nawet jeśli wyłączono go w ustawieniach galaktyki w grze.",
+      "few": "Te {n} układy zostają na swoim miejscu, nawet jeśli wyłączono je w ustawieniach galaktyki w grze.",
+      "many": "Tych {n} układów zostaje na swoim miejscu, nawet jeśli wyłączono je w ustawieniach galaktyki w grze.",
+      "other": "Te {n} układu zostaje na swoim miejscu, nawet jeśli wyłączono je w ustawieniach galaktyki w grze."
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "Zostają tam, gdzie są, nawet jeśli wyłączono je w ustawieniach galaktyki w grze.",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "Stają się zwykłymi układami. Gra losuje własne unikatowe układy gdzie indziej, według ustawień galaktyki w grze.",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "Są losowane ponownie. Unikatowe układy pojawiają się tam, gdzie umieści je gra, według ustawień galaktyki w grze.",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "Zwykłe układy",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "Każda inna gwiazda, z planetami, które ma teraz.",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "one": "Ten zachowuje obecne planety.",
+      "few": "Te {n} układy zachowują obecne planety.",
+      "many": "Tych {n} układów zachowuje obecne planety.",
+      "other": "Te {n} układu zachowuje obecne planety."
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "Zachowują obecne planety.",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "one": "Gra losuje w nim nowe planety. Pozycje i hiperlinie zostają.",
+      "few": "Gra losuje nowe planety we wszystkich {n} układach. Pozycje i hiperlinie zostają.",
+      "many": "Gra losuje nowe planety we wszystkich {n} układach. Pozycje i hiperlinie zostają.",
+      "other": "Gra losuje nowe planety we wszystkich {n} układach. Pozycje i hiperlinie zostają."
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "Gra losuje nowe planety we wszystkich. Pozycje i hiperlinie zostają.",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "Pary tuneli",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "Tunele czasoprzestrzenne, które łączy ta mapa.",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "one": "Ten tunel zostaje. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze.",
+      "few": "Te {n} tunele zostają. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze.",
+      "many": "Tych {n} tuneli zostaje. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze.",
+      "other": "Te {n} tunelu zostaje. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze."
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "Te tunele zostają. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze.",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "Te tunele znikają. Gra i tak dodaje własne, po pięć losowych par na każdy stopień ustawienia „Pary tuneli czasoprzestrzennych” w grze.",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "Nazwy układów",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "Nazwy, które zapis nadał układom.",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "Układy zachowują nazwy.",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "Gra nadaje nazwy wszystkim układom, jak w losowej galaktyce.",
+    "from": "0aeb83f6"
+  }
+}

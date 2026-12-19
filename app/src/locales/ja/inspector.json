@@ -1,0 +1,220 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "other": "{n}個を選択中"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "戻る",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "戻る ({shortcut})",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "銀河",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "インスペクター",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "調べるには、セーブデータを開いてください。",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "概要",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "スクリプト",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "内容",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "レーン",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "データ",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "ソース",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "効果なし",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "説明なし",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "レーン #{a}–#{b}を読み込み中……",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "#{id}へ移動",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "長さ",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "長さがfloor(距離)と異なります",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "距離",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "橋渡し",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "いいえ",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ 切断",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "長さをリセット",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "荒れ狂う",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "星雲 #{index}を読み込み中……",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "選択解除 ({shortcut})",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "星雲",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "名前",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "星雲の名前",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "チェックあり：この星雲内のすべての星系が荒れ狂います。チェックなし：すべて穏やかです。",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "この星雲に星系はありません。",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "詳細",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "#{id}へ移動",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "星雲を削除",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "角度",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "編集により変更",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "まだ編集できません",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "地図でこの星系を表示",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "地図で{name}を表示",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "さらに{count}個を表示",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "{where}さらに{count}個を表示",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "共有スクリプト{name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "{source}から",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}：{source}から",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "建設船",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "調査船",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "コロニー船",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "輸送艦",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "艦船なし",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}：",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "完了",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

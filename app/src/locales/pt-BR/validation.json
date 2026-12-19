@@ -1,0 +1,230 @@
+{
+  "validation.bodies_overlap": {
+    "text": "Os planetas #{lo} e #{hi} do sistema #{system} ficam no mesmo lugar, na órbita {radius}, a {angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "O editor ainda não consegue repará-lo.",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "Exclua-o e adicione-o de novo.",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "O desvio #{id} usa um id que o jogo já usa, então o jogo trava ao carregar. {fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "O buraco de minhoca entre {a} e {b} usa um id que o jogo já usa, então o jogo trava ao carregar.",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "O desvio em {system} usa um id que o jogo já usa, então o jogo trava ao carregar. {fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "O portal em {system} usa um id que o jogo já usa, então o jogo trava ao carregar. {fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "O hipervetor em {system} usa um id que o jogo já usa, então o jogo trava ao carregar. {fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "O buraco de minhoca em {system} usa um id que o jogo já usa, então o jogo trava ao carregar. {fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "o cenário tem um coordinate_transform; as posições são mostradas sem transformação",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "one": "a galáxia tem {n} componente, {baseline} ao carregar; separados agora: {systems}",
+      "many": "a galáxia tem {n} de componentes, {baseline} ao carregar; separados agora: {systems}",
+      "other": "a galáxia tem {n} componentes, {baseline} ao carregar; separados agora: {systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "one": "{system} tem {n} bloco de efeitos. O jogo executa só o último, então mova para ele o que você precisa.",
+      "many": "{system} tem {n} de blocos de efeitos. O jogo executa só o último, então mova para ele o que você precisa.",
+      "other": "{system} tem {n} blocos de efeitos. O jogo executa só o último, então mova para ele o que você precisa."
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "one": "Fora do cenário: {what}",
+      "many": "Fora do cenário: {what}",
+      "other": "Fora do cenário: {what}"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system} se vincula à conexão {id} de império caído, que nenhuma zona usa.",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system} está a {distance} da zona de império caído à qual se vincula. O mod traça a hiperestrada mesmo assim.",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor} usa conexões personalizadas, mas não é âncora de nenhuma zona de império caído.",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor} compartilha a conexão {id} de império caído com {others}. Os sistemas vinculados a ela se conectam aos dois impérios caídos.",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor} usa conexões personalizadas para a zona de império caído que ancora, mas nenhum sistema se vincula a ela. O mod não traçará hiperestradas até o império caído.",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "A zona de império caído de {anchor} está obstruída por {blocker}: o mod precisa do anel vazio.",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "A zona de império caído de {anchor} está obstruída por {blocker}: o mod precisa do anel vazio. Encaixe as zonas de novo para resolver.",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "Nenhuma zona de império caído. Encaixe algumas para o jogo ter anéis entre os quais escolher.",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "A zona de império caído de {anchor} está fora do mapa.",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "As zonas de império caído de {anchor} e {other} se sobrepõem: o mod não consegue preencher as duas.",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "As zonas de império caído de {anchor} e {other} se sobrepõem: o mod não consegue preencher as duas. Encaixe as zonas de novo para resolver.",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "O cabeçalho permite {empires}, mas o arquivo tem {seats}. Atualize as contagens de impérios.",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "O cabeçalho permite {empires}, mas o mapa tem {zones}. Atualize as contagens de impérios.",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "O cabeçalho permite {marauders}, mas o mapa tem {homes}. Atualize as contagens de impérios.",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "sistema {system} é uma vaga de império com {initializer}, não com um inicializador genérico de sistema natal",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "sistema {system} é uma vaga de império com {initializer}, e a exportação deu a ele um início genérico",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "sistema {system} é uma vaga de império com {initializer}, e a exportação deu a ele um sistema comum",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "sistema {system} sem hiperestradas",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "sistema {system} sem hiperestradas, alcançado só pelo Portão-L, depois que os Portões-L forem abertos",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system} fica onde o jogo posiciona o Aglomerado-L.",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "o sistema {system} lista uma hiperestrada para {to}, mas {to} não lista {system}",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "o sistema {system} lista uma hiperestrada para {to} mais de uma vez",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "o sistema {system} tem uma hiperestrada para {to}, que não existe",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "o sistema {system} tem uma hiperestrada para si mesmo",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base} é um entreposto do clã {clan} sem o lar do clã ao lado. Nada surge ali.",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "O clã saqueador {clan} tem dois lares: {homes}. Só um surge.",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "one": "O clã saqueador {clan} tem {n} lar: {homes}. Só um surge.",
+      "many": "O clã saqueador {clan} tem {n} de lares: {homes}. Só um surge.",
+      "other": "O clã saqueador {clan} tem {n} lares: {homes}. Só um surge."
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "O lar {home} do clã saqueador {clan} está a até {clearance} da vaga {seat}. Os ataques atingem esse império primeiro.",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home} é o lar do clã saqueador {clan} sem entrepostos ao lado. Um clã é o lar e dois entrepostos ligados a ele por hiperestradas.",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home} é o lar do clã saqueador {clan} com um entreposto ao lado. Um clã é o lar e dois entrepostos ligados a ele por hiperestradas.",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "o sistema {system} ({name}) está listado na nebulosa {nebula}, mas fica a {distance} do centro dela, além do raio {radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "o sistema {system} ({name}) fica a {distance} do centro da nebulosa {nebula} (raio {radius}), mas nenhuma nebulosa o lista",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "o sistema {system} está a {distance} do centro, além do limite de {limit} em que um sistema pode ficar (o raio da galáxia é {radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "one": "A vaga do jogador está em {n} sistema: o jogador começa em apenas um.",
+      "many": "A vaga do jogador está em {n} de sistemas: o jogador começa em apenas um.",
+      "other": "A vaga do jogador está em {n} sistemas: o jogador começa em apenas um."
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "a posição do sistema {system} era um intervalo e será fixada ao mover",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "one": "A até {n} salto de hiperestrada de uma vaga, o jogo preenche {systems} ao acaso. Nada impede que leviatãs, lares saqueadores ou Portões-L fiquem perto de uma capital.",
+      "many": "A até {n} de saltos de hiperestrada de uma vaga, o jogo preenche {systems} ao acaso. Nada impede que leviatãs, lares saqueadores ou Portões-L fiquem perto de uma capital.",
+      "other": "A até {n} saltos de hiperestrada de uma vaga, o jogo preenche {systems} ao acaso. Nada impede que leviatãs, lares saqueadores ou Portões-L fiquem perto de uma capital."
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "one": "Reserva {letter} em {n} sistema: só um império tem a característica.",
+      "many": "Reserva {letter} em {n} de sistemas: só um império tem a característica.",
+      "other": "Reserva {letter} em {n} sistemas: só um império tem a característica."
+    },
+    "from": "f548391a"
+  }
+}

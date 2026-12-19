@@ -1,0 +1,246 @@
+{
+  "map.bypasses.gateway": {
+    "text": "ゲートウェイ",
+    "from": "41ed5292"
+  },
+  "map.bypasses.gateway_ruined": {
+    "text": "荒廃したゲートウェイ",
+    "from": "57ddccfc"
+  },
+  "map.bypasses.l_gate": {
+    "text": "Lゲート",
+    "from": "174a4864"
+  },
+  "map.bypasses.wormhole_alone_note": {
+    "text": "反対側は表示されません",
+    "from": "a479185d"
+  },
+  "map.details.anomaly": {
+    "text": "アノマリー",
+    "from": "79622828"
+  },
+  "map.details.fleet_heading": {
+    "text": "{name} · {fleets}",
+    "from": "9755f505"
+  },
+  "map.details.free_habitable_planets": {
+    "text": "空いている居住可能惑星",
+    "from": "e2fea968"
+  },
+  "map.details.resource_gain": {
+    "text": "{resource} +{amount}",
+    "from": "82bae05b"
+  },
+  "map.details.unowned": {
+    "text": "未領有",
+    "from": "523e48cd"
+  },
+  "map.drag.belt": {
+    "text": "小惑星帯 · {kind} · 半径{radius}",
+    "from": "1ba91362"
+  },
+  "map.drag.beside": {
+    "text": "{name}の周り · 半径{radius} · {angle}",
+    "from": "62672e64"
+  },
+  "map.drag.free_readout": {
+    "text": "半径{radius} · {angle}",
+    "from": "c8c711b5"
+  },
+  "map.drag.inner_radius": {
+    "text": "内側半径{radius}",
+    "from": "bf237d0c"
+  },
+  "map.drag.lead_orbits": {
+    "text": "{name}を周回 · {readout}",
+    "from": "1384f2db"
+  },
+  "map.drag.lead_planet": {
+    "text": "惑星 · {readout}",
+    "from": "803ae19e"
+  },
+  "map.drag.locked_hint": {
+    "text": "{locked} · {hint}",
+    "from": "ab34b7df"
+  },
+  "map.drag.locked_lead": {
+    "text": "{locked} · {readout}",
+    "from": "f1392c1a"
+  },
+  "map.drag.moon_of": {
+    "text": "{name}の衛星 · 軌道半径{radius} · {angle}",
+    "from": "1524b325"
+  },
+  "map.drag.orbit": {
+    "text": "軌道半径{orbit} · {angle}",
+    "from": "7b0f6ee0"
+  },
+  "map.drag.orbit_note": {
+    "text": "軌道半径{orbit} · {angle} · {note}",
+    "from": "33e6a4ff"
+  },
+  "map.drag.overlaps": {
+    "text": "{name}と重なっています",
+    "from": "5126e5ff"
+  },
+  "map.drag.refused.aboutPlanet": {
+    "text": "{name}は惑星を周回する天体です",
+    "from": "d8b727ef"
+  },
+  "map.drag.refused.asteroidHost": {
+    "text": "{name}は小惑星です",
+    "from": "c264f7a3"
+  },
+  "map.drag.refused.hasMoons": {
+    "text": "{name}は衛星のある惑星です",
+    "from": "98ae4820"
+  },
+  "map.drag.refused.moonHost": {
+    "text": "{name}は衛星です",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.noOrbit": {
+    "text": "{name}は衛星です",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.orbitsCentre": {
+    "text": "{name}は周回先の恒星です",
+    "from": "8fd0ccaa"
+  },
+  "map.drag.refused.ringworld": {
+    "text": "{name}はリングワールドの区画です",
+    "from": "39d0e226"
+  },
+  "map.drag.refused.star": {
+    "text": "{name}は中心の恒星です",
+    "from": "8d675a1c"
+  },
+  "map.drag.refused.starMoon": {
+    "text": "{name}は恒星です",
+    "from": "4ab69adc"
+  },
+  "map.drag.shared": {
+    "text": "軌道半径{radius} · {name}と共有",
+    "from": "784a8e52"
+  },
+  "map.drag.structure_to_body": {
+    "text": "{name} · {body}へ",
+    "from": "b2ac88d2"
+  },
+  "map.fe_zone.automatic": {
+    "text": "自動",
+    "from": "53e0ff34"
+  },
+  "map.fe_zone.centre_with_kind": {
+    "text": "{title}\n{kind}",
+    "from": "061ba2c1"
+  },
+  "map.fe_zone.note": {
+    "text": "このMODがここに帝国の星系を作成します",
+    "from": "fe0ef1a3"
+  },
+  "map.fe_zone.tip_line": {
+    "text": "{kind} · {system} · {note}",
+    "from": "649557de"
+  },
+  "map.fe_zone.tip_line_automatic": {
+    "text": "{kind} · {system} · {note} · {automatic}",
+    "from": "3e4c0c2e"
+  },
+  "map.fe_zone.title": {
+    "text": "没落した帝国のゾーン",
+    "from": "0b46d530"
+  },
+  "map.fe_zone_drag.title": {
+    "text": "{direction} · {distance}",
+    "from": "14873b27"
+  },
+  "map.guides.hide_outcome": {
+    "text": "{outcome} · 非表示",
+    "from": "d4a716d2"
+  },
+  "map.guides.hide_tooltip": {
+    "text": "結果を再び非表示にします",
+    "from": "19474d1b"
+  },
+  "map.guides.l_cluster": {
+    "text": "Lクラスター",
+    "from": "6282d43b"
+  },
+  "map.guides.map_border": {
+    "text": "地図の境界",
+    "from": "fdccf487"
+  },
+  "map.guides.reveal_outcome": {
+    "text": "結果を表示",
+    "from": "2980fa43"
+  },
+  "map.guides.reveal_tooltip": {
+    "text": "初日に決まったLクラスターの結果を表示します",
+    "from": "cedc1bdf"
+  },
+  "map.issues.severity.error": {
+    "text": "エラー",
+    "from": "54a0e8c1"
+  },
+  "map.issues.severity.info": {
+    "text": "情報",
+    "from": "170322a3"
+  },
+  "map.issues.severity.warning": {
+    "text": "警告",
+    "from": "e981ddae"
+  },
+  "map.nebula_drag.readout": {
+    "text": "{systems} (+{joining} −{leaving})",
+    "from": "2945d43e"
+  },
+  "map.precursors.label": {
+    "text": "先駆種族",
+    "from": "e03f9e7b"
+  },
+  "map.precursors.none": {
+    "text": "先駆種族なし",
+    "from": "d6bb3831"
+  },
+  "map.spawns.script_line": {
+    "text": "スポーン地点 · Paint a Galaxy {script}",
+    "from": "56b05ccd"
+  },
+  "map.spawns.title": {
+    "text": "スポーン地点",
+    "from": "5320b8c6"
+  },
+  "map.spawns.weight_line": {
+    "text": "スポーン地点 · 重み{weight}",
+    "from": "3ce6b264"
+  },
+  "map.system.handle_belt": {
+    "text": "小惑星帯 · {kind} · 半径{radius}",
+    "from": "1ba91362"
+  },
+  "map.system.handle_inner": {
+    "text": "内側半径 · {radius}",
+    "from": "9637c7d3"
+  },
+  "map.system.lane_hint": {
+    "text": "{lane} · 長さ{length}",
+    "from": "33b42cc1"
+  },
+  "map.system.lane_length": {
+    "text": "レーンの長さ",
+    "from": "2eb3e340"
+  },
+  "map.system.level": {
+    "text": "レベル",
+    "from": "1709305c"
+  },
+  "map.system.structure_base_output": {
+    "text": "帝国の補正を含まない基本産出量",
+    "from": "aa2cf4aa"
+  },
+  "map.waylines.network_line": {
+    "text": "ネットワーク{network} · {stations}",
+    "from": "4bdc6a20"
+  }
+}

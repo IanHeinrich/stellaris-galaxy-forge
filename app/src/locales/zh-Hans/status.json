@@ -1,0 +1,124 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "other": "仍有{n}个孤岛：再连接超空间航道会与其他航道交叉。"
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "other": "{n}个孤岛无法再用超空间航道连接，否则会与其他航道交叉。"
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Steam云存档",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}：{why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "无法读取{name}，因此未删除任何内容",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "无法读取{name}，因此未移除任何内容",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "无法读取{name}的卫星{moon}，因此未删除任何内容",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "无法读取{name}中的环形世界，因此未删除任何内容",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "放弃",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "放弃未保存的更改？",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "{file}已被移动或删除。保存会重新写入它。",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "{file}在磁盘上更改后已重新载入。",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "请先添加恒星系。失落帝国区域属于你的某个恒星系。",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "自动失落帝国区域已符合要求。",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "已添加{name}",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "已将{name}添加到{holders}",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "other": "删除{name}？{n}个恒星系将离开它。"
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "所有支持的类型",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "另一个文档仍在打开中。",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "已保存到Paint a Galaxy模组中。请在Stellaris中开始新游戏，并选择星系尺寸{size}。",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "一颗行星",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "删除{systems}？",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "other": "删除{systems}及其{n}条航道？"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "删除{name}？",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "other": "删除{name}及其{n}条航道？"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "删除新增的恒星系",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "删除恒星系",
+    "from": "f0a0c38b"
+  }
+}
