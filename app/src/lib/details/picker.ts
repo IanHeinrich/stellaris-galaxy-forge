@@ -10,6 +10,7 @@ import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
 import { t, wordingText, type MessageKey, type Wording } from "../i18n";
 import { EDGE_PX, type Rect } from "../menuAim";
+import { listed } from "../text";
 
 /** The chips every picker starts with: every row, and the rows usual for the planet. */
 export type CommonChip = "All" | "Usual";
@@ -92,7 +93,7 @@ export const ROW_EFFECTS = 2;
 export function effectSummary(effects: readonly string[]): { shown: string; more: string | null } {
   const rest = effects.length - ROW_EFFECTS;
   return {
-    shown: effects.slice(0, ROW_EFFECTS).join(", "),
+    shown: listed(effects.slice(0, ROW_EFFECTS), "comma"),
     more: rest > 0 ? t("details.picker.more_effects", { n: String(rest) }) : null,
   };
 }

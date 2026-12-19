@@ -1,0 +1,246 @@
+{
+  "map.bypasses.gateway": {
+    "text": "Sternentor",
+    "from": "41ed5292"
+  },
+  "map.bypasses.gateway_ruined": {
+    "text": "Zerstörtes Sternentor",
+    "from": "57ddccfc"
+  },
+  "map.bypasses.l_gate": {
+    "text": "L-Tor",
+    "from": "174a4864"
+  },
+  "map.bypasses.wormhole_alone_note": {
+    "text": "Das andere Ende wird nicht angezeigt",
+    "from": "a479185d"
+  },
+  "map.details.anomaly": {
+    "text": "Anomalie",
+    "from": "79622828"
+  },
+  "map.details.fleet_heading": {
+    "text": "{name} · {fleets}",
+    "from": "9755f505"
+  },
+  "map.details.free_habitable_planets": {
+    "text": "Freie bewohnbare Planeten",
+    "from": "e2fea968"
+  },
+  "map.details.resource_gain": {
+    "text": "+{amount} {resource}",
+    "from": "82bae05b"
+  },
+  "map.details.unowned": {
+    "text": "ohne Besitzer",
+    "from": "523e48cd"
+  },
+  "map.drag.belt": {
+    "text": "Gürtel · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.drag.beside": {
+    "text": "r {radius} · {angle} um {name}",
+    "from": "62672e64"
+  },
+  "map.drag.free_readout": {
+    "text": "r {radius} · {angle}",
+    "from": "c8c711b5"
+  },
+  "map.drag.inner_radius": {
+    "text": "Innerer Radius {radius}",
+    "from": "bf237d0c"
+  },
+  "map.drag.lead_orbits": {
+    "text": "umkreist {name} · {readout}",
+    "from": "1384f2db"
+  },
+  "map.drag.lead_planet": {
+    "text": "Planet · {readout}",
+    "from": "803ae19e"
+  },
+  "map.drag.locked_hint": {
+    "text": "{locked} · {hint}",
+    "from": "ab34b7df"
+  },
+  "map.drag.locked_lead": {
+    "text": "{locked} · {readout}",
+    "from": "f1392c1a"
+  },
+  "map.drag.moon_of": {
+    "text": "Mond von {name} · Orbit {radius} · {angle}",
+    "from": "1524b325"
+  },
+  "map.drag.orbit": {
+    "text": "Orbit {orbit} · {angle}",
+    "from": "7b0f6ee0"
+  },
+  "map.drag.orbit_note": {
+    "text": "Orbit {orbit} · {angle} · {note}",
+    "from": "33e6a4ff"
+  },
+  "map.drag.overlaps": {
+    "text": "überlappt {name}",
+    "from": "5126e5ff"
+  },
+  "map.drag.refused.aboutPlanet": {
+    "text": "{name} ist ein Himmelskörper, der einen Planeten umkreist",
+    "from": "d8b727ef"
+  },
+  "map.drag.refused.asteroidHost": {
+    "text": "{name} ist ein Asteroid",
+    "from": "c264f7a3"
+  },
+  "map.drag.refused.hasMoons": {
+    "text": "{name} ist ein Planet mit Monden",
+    "from": "98ae4820"
+  },
+  "map.drag.refused.moonHost": {
+    "text": "{name} ist ein Mond",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.noOrbit": {
+    "text": "{name} ist ein Mond",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.orbitsCentre": {
+    "text": "{name} ist der umkreiste Stern",
+    "from": "8fd0ccaa"
+  },
+  "map.drag.refused.ringworld": {
+    "text": "{name} ist ein Ringsegment",
+    "from": "39d0e226"
+  },
+  "map.drag.refused.star": {
+    "text": "{name} ist der Stern im Zentrum",
+    "from": "8d675a1c"
+  },
+  "map.drag.refused.starMoon": {
+    "text": "{name} ist ein Stern",
+    "from": "4ab69adc"
+  },
+  "map.drag.shared": {
+    "text": "Orbit {radius} · geteilt mit {name}",
+    "from": "784a8e52"
+  },
+  "map.drag.structure_to_body": {
+    "text": "{name} · zu {body}",
+    "from": "b2ac88d2"
+  },
+  "map.fe_zone.automatic": {
+    "text": "automatisch",
+    "from": "53e0ff34"
+  },
+  "map.fe_zone.centre_with_kind": {
+    "text": "{title}\n{kind}",
+    "from": "061ba2c1"
+  },
+  "map.fe_zone.note": {
+    "text": "die Mod erzeugt hier die Systeme des Reichs",
+    "from": "fe0ef1a3"
+  },
+  "map.fe_zone.tip_line": {
+    "text": "{kind} · {system} · {note}",
+    "from": "649557de"
+  },
+  "map.fe_zone.tip_line_automatic": {
+    "text": "{kind} · {system} · {note} · {automatic}",
+    "from": "3e4c0c2e"
+  },
+  "map.fe_zone.title": {
+    "text": "Zone Gefallener Reiche",
+    "from": "0b46d530"
+  },
+  "map.fe_zone_drag.title": {
+    "text": "{direction} · {distance}",
+    "from": "14873b27"
+  },
+  "map.guides.hide_outcome": {
+    "text": "{outcome} · Ausblenden",
+    "from": "d4a716d2"
+  },
+  "map.guides.hide_tooltip": {
+    "text": "Das Ergebnis wieder ausblenden",
+    "from": "19474d1b"
+  },
+  "map.guides.l_cluster": {
+    "text": "L-Cluster",
+    "from": "6282d43b"
+  },
+  "map.guides.map_border": {
+    "text": "Kartenrand",
+    "from": "fdccf487"
+  },
+  "map.guides.reveal_outcome": {
+    "text": "Ergebnis anzeigen",
+    "from": "2980fa43"
+  },
+  "map.guides.reveal_tooltip": {
+    "text": "Zeigt, welches Ergebnis an Tag 1 für das L-Cluster ausgewürfelt wurde",
+    "from": "cedc1bdf"
+  },
+  "map.issues.severity.error": {
+    "text": "Fehler",
+    "from": "54a0e8c1"
+  },
+  "map.issues.severity.info": {
+    "text": "Info",
+    "from": "170322a3"
+  },
+  "map.issues.severity.warning": {
+    "text": "Warnung",
+    "from": "e981ddae"
+  },
+  "map.nebula_drag.readout": {
+    "text": "{systems} (+{joining} −{leaving})",
+    "from": "2945d43e"
+  },
+  "map.precursors.label": {
+    "text": "Vorläufer",
+    "from": "e03f9e7b"
+  },
+  "map.precursors.none": {
+    "text": "Kein Vorläufer",
+    "from": "d6bb3831"
+  },
+  "map.spawns.script_line": {
+    "text": "Startpunkt · Paint a Galaxy {script}",
+    "from": "56b05ccd"
+  },
+  "map.spawns.title": {
+    "text": "Startpunkt",
+    "from": "5320b8c6"
+  },
+  "map.spawns.weight_line": {
+    "text": "Startpunkt · Gewichtung {weight}",
+    "from": "3ce6b264"
+  },
+  "map.system.handle_belt": {
+    "text": "Gürtel · {kind} · r {radius}",
+    "from": "1ba91362"
+  },
+  "map.system.handle_inner": {
+    "text": "Innerer Radius · r {radius}",
+    "from": "9637c7d3"
+  },
+  "map.system.lane_hint": {
+    "text": "{lane} · Länge {length}",
+    "from": "33b42cc1"
+  },
+  "map.system.lane_length": {
+    "text": "Routenlänge",
+    "from": "2eb3e340"
+  },
+  "map.system.level": {
+    "text": "Stufe",
+    "from": "1709305c"
+  },
+  "map.system.structure_base_output": {
+    "text": "Grundertrag, vor den Modifikatoren des Reichs",
+    "from": "aa2cf4aa"
+  },
+  "map.waylines.network_line": {
+    "text": "Netzwerk {network} · {stations}",
+    "from": "4bdc6a20"
+  }
+}

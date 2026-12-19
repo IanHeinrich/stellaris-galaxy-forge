@@ -1,0 +1,216 @@
+{
+  "validation.bodies_overlap": {
+    "text": "恒星系 #{system}的行星 #{lo}和 #{hi}位置重合，轨道半径{radius}，角度{angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "编辑器暂时无法修复。",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "请删除后重新添加。",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "旁道 #{id}使用了游戏已在使用的ID，游戏载入时会崩溃。{fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "{a}和{b}之间的虫洞使用了游戏已在使用的ID，游戏载入时会崩溃。",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "{system}的旁道使用了游戏已在使用的ID，游戏载入时会崩溃。{fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "{system}的星门使用了游戏已在使用的ID，游戏载入时会崩溃。{fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "{system}的超空间中继器使用了游戏已在使用的ID，游戏载入时会崩溃。{fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "{system}的虫洞使用了游戏已在使用的ID，游戏载入时会崩溃。{fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "场景含有coordinate_transform，显示的位置未经变换",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "other": "星系有{n}个连通区域，载入时为{baseline}个；新分离出的有：{systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "other": "{system}有{n}个效果块。游戏只运行最后一个，请把需要的内容移到其中。"
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "other": "{what}未带入场景"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system}关联到失落帝国连接{id}，但没有区域使用它。",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system}距离它所关联的失落帝国区域{distance}。模组仍会铺设超空间航道。",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor}使用自定义连接，却没有锚定任何失落帝国区域。",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor}与{others}共用失落帝国连接{id}。关联到它的恒星系会同时连接到两个失落帝国。",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor}的失落帝国区域使用自定义连接，但没有恒星系关联到它。模组不会向该失落帝国铺设超空间航道。",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "{anchor}的失落帝国区域被{blocker}阻挡：模组要求圆环内没有恒星系。",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "{anchor}的失落帝国区域被{blocker}阻挡：模组要求圆环内没有恒星系。重新布置区域即可解决。",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "没有失落帝国区域。请布置一些，让游戏有圆环可选。",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "{anchor}的失落帝国区域超出地图。",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "{anchor}和{other}的失落帝国区域重叠：模组无法同时填充两者。",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "{anchor}和{other}的失落帝国区域重叠：模组无法同时填充两者。重新布置区域即可解决。",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "文件头允许{empires}，但文件中有{seats}。请更新数量。",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "文件头允许{empires}，但地图上有{zones}。请更新数量。",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "文件头允许{marauders}，但地图上有{homes}。请更新数量。",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "恒星系{system}是使用{initializer}的帝国出生位，而没有使用通用的母星系初始化器",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "恒星系{system}是使用{initializer}的帝国出生位，导出时被改为通用的起始恒星系",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "恒星系{system}是使用{initializer}的帝国出生位，导出时被改为普通恒星系",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "恒星系{system}没有超空间航道",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "恒星系{system}没有超空间航道，只有在L-星门开启后才能通过其L-星门到达",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system}位于游戏放置L-星团的位置。",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "恒星系{system}列出了通往{to}的航道，但{to}没有列出{system}",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "恒星系{system}多次列出通往{to}的航道",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "恒星系{system}有一条通往{to}的航道，但{to}不存在",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "恒星系{system}有一条通往自身的航道",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base}是氏族{clan}的哨站，但旁边没有氏族母星系。那里不会生成任何内容。",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "掠夺者氏族{clan}有两个母星系：{homes}。只会生成一个。",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "other": "掠夺者氏族{clan}有{n}个母星系：{homes}。只会生成一个。"
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "掠夺者氏族{clan}的母星系{home}与出生位{seat}相距不到{clearance}。该帝国会最先遭到袭击。",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home}是掠夺者氏族{clan}的母星系，旁边没有哨站。一个氏族由母星系和两个与之相连的哨站组成。",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home}是掠夺者氏族{clan}的母星系，旁边只有一个哨站。一个氏族由母星系和两个与之相连的哨站组成。",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "恒星系{system}（{name}）列在星云{nebula}中，但距其中心{distance}，超出半径{radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "恒星系{system}（{name}）距星云{nebula}的中心{distance}（半径{radius}），但没有星云列出它",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "恒星系{system}距中心{distance}，超出恒星系可放置的范围{limit}（星系半径为{radius}）",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "other": "玩家出生位在{n}个恒星系上：玩家只会从一个恒星系开始。"
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "恒星系{system}的位置原为范围值，移动时会固定下来",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "other": "距出生位{n}跳以内，游戏会随机填充{systems}。没有任何规则能让利维坦、掠夺者母星系或L-星门远离首都。"
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "other": "预留{letter}位于{n}个恒星系上：只有一个帝国持有该特质。"
+    },
+    "from": "f548391a"
+  }
+}

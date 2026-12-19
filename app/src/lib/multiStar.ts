@@ -8,6 +8,7 @@ import type { StarType } from "../generated/StarType";
 import { spanText, type CardLine } from "./addSystem";
 import { starCount } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
+import { listed } from "./text";
 
 /** The star counts the builder and the random rolls offer. */
 export const STAR_COUNTS = [2, 3] as const;
@@ -120,12 +121,13 @@ export function shapeName(shape: Shape): string {
 export function shapeShares(arrangements: readonly Arrangement[]): string {
   const shares = new Map<Shape, number>();
   for (const a of arrangements) shares.set(a.shape, (shares.get(a.shape) ?? 0) + a.share);
-  return [...shares]
-    .map(([shape, share], i) => {
+  return listed(
+    [...shares].map(([shape, share], i) => {
       const said = t(i === 0 ? SHAPE_NAMES[shape].first : SHAPE_NAMES[shape].later);
       return t("edits.multi_star.shape_share", { shape: said, share: shareText(share) });
-    })
-    .join(", ");
+    }),
+    "comma",
+  );
 }
 
 /** The card of a random binary or trinary: which stars it draws from, and how they are arranged. */

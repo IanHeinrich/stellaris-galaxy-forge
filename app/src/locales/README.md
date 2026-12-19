@@ -39,6 +39,11 @@ A folder may hold `_meta.json`. `{ "machineTranslated": true }` marks the
 language as translated by machine, and the app's language list says so,
 with a link here for corrections.
 
+`TERMS.md` in each folder is that language's word list and style: what the
+game calls each thing, how the app addresses the player, and how to word
+a line around a name or a count. Follow it in a correction, or change it
+and every line that uses the term.
+
 ## Placeholders
 
 `{name}` is replaced by a name, a number or another sentence when the app

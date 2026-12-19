@@ -16,6 +16,7 @@ import { richMessage } from "../../richMessage";
 import { DependsOnClass, Hinted, Rolled, StateValue } from "../states";
 import { OddsList } from "./OddsBar";
 import { useFeatureNamer } from "./useFeatureNamer";
+import { listed } from "../../../lib/text";
 
 /** The most feature names listed where none of their odds are known; the rest show as a count. */
 const MOST_FEATURE_NAMES = 8;
@@ -42,14 +43,14 @@ export function FeaturePool({ picks, picked }: { picks: readonly PoolPick[]; pic
                 "entity.pools.names_and_more",
                 {
                   more: (
-                    <Hinted label={t("entity.pools.all_features")} hint={names.join(", ")}>
+                    <Hinted label={t("entity.pools.all_features")} hint={listed(names, "comma")}>
                       {t("entity.pools.more", { n: cut })}
                     </Hinted>
                   ),
                 },
-                { names: names.slice(0, MOST_FEATURE_NAMES).join(", ") },
+                { names: listed(names.slice(0, MOST_FEATURE_NAMES), "comma") },
               )
-            : names.join(", ")}
+            : listed(names, "comma")}
         </div>
       </>
     );

@@ -51,6 +51,7 @@ import {
   type ListedBody,
   type SelectionListing,
 } from "./useSelectedBodies";
+import { listed } from "../../../lib/text";
 
 /** Which part of the page the last edit was made from, so its line shows there. */
 type Part = "fields" | "deposits" | "modifiers" | "flags";
@@ -79,7 +80,7 @@ function sizeTitle(bodies: readonly SelectedBody[]): string {
   const colonies = bodies.filter((b) => b.summary.colonised).map((b) => b.name);
   return colonies.length === 0
     ? translate("selection.fields.size_hint")
-    : translate("selection.fields.size_hint_colonies", { names: colonies.join(", ") });
+    : translate("selection.fields.size_hint_colonies", { names: listed(colonies, "comma") });
 }
 
 /** "Ring · 1 of 4 has one". */
@@ -493,7 +494,7 @@ function SelectedFields({
       <div className="muted ins-hint">
         {t("selection.fields.unread", {
           n: answer.unread.length,
-          names: answer.unread.join(", "),
+          names: listed(answer.unread, "comma"),
         })}
       </div>
     );

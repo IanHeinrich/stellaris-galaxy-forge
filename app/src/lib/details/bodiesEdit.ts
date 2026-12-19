@@ -378,7 +378,13 @@ export function spreadLine(holders: readonly SelectedBody[], of: number): string
   const spread = { count: holders.length, total: of };
   return holders.length === of
     ? t("edits.bodies.on_of", spread)
-    : t("edits.bodies.on_of_named", { ...spread, names: holders.map((b) => b.name).join(", ") });
+    : t("edits.bodies.on_of_named", {
+        ...spread,
+        names: listed(
+          holders.map((b) => b.name),
+          "comma",
+        ),
+      });
 }
 
 /** A deposit, named `name`, on every body: a body that has one gets another. */

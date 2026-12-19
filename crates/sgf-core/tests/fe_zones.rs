@@ -111,7 +111,7 @@ fn a_system_moved_into_a_ring_is_reported_against_its_anchor() {
     assert_eq!(blocked.len(), 1, "{:?}", result.issues);
     assert_eq!(
         blocked[0].message,
-        "Fallen empire zone from Old Seat is blocked by Ingress: the mod needs the ring empty. Recompute automatic zones to clear it."
+        "Fallen empire zone from Old Seat is blocked by Ingress: the mod needs the ring empty. Fit the zones again to clear it."
     );
 }
 
@@ -128,7 +128,7 @@ fn two_rings_that_share_space_are_reported_once_lower_anchor_first() {
     assert_eq!(overlap.len(), 1, "{:?}", result.issues);
     assert_eq!(
         overlap[0].message,
-        "Fallen empire zones from Old Seat and Void overlap: the mod cannot fill both. Recompute automatic zones to clear it."
+        "Fallen empire zones from Old Seat and Void overlap: the mod cannot fill both. Fit the zones again to clear it."
     );
     assert_eq!(overlap[0].systems, [9, 10]);
     assert!(coded(&result.issues, IssueCode::FeZoneBlocked).is_empty());

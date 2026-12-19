@@ -256,7 +256,10 @@ export function heldKeys(held: HeldPrecursors): string[] {
 export function heldName(held: HeldPrecursors, names: ReadonlyMap<string, string>): string {
   if (held === null) return t("edits.precursors.needs_game_data");
   if (held.length === 0) return t(NO_PRECURSOR_LABEL);
-  return held.map((one) => names.get(one.precursor) ?? one.precursor).join(", ");
+  return listed(
+    held.map((one) => names.get(one.precursor) ?? one.precursor),
+    "comma",
+  );
 }
 
 /** The options the Add precursor picker lists for an empire: those it doesn't hold. */

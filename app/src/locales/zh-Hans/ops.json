@@ -1,0 +1,1076 @@
+{
+  "ops.added": {
+    "text": "添加{what}",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "在{system}添加环境物体{kind}",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "为{planet}添加异常现象{anomaly}",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "在{planet}添加{megastructure}",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "在{system}添加小行星带（{kind}），半径{radius}",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "添加桥接航道{a} <-> {b}（长度{length}）",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "在{system}添加受损的环形世界",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "为{planet}添加{deposit}（#{id}）",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "为{planet}添加考古遗址{site}（#{id}）",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "为{target}添加事件目标{name}",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "为{system}添加失落帝国区域",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "为{holder}添加标记{flag}",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "添加文件头{key} = {value}",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "添加航道{a} <-> {b}（长度{length}）",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "添加{lanes}",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "添加掠夺者氏族{clan}",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "为掠夺者氏族{clan}添加哨站",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "在{system}添加巨型结构 #{id}（{kind}）",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "为{body}添加修正{modifier}",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "为{planet}添加{moon}，位于{system}（{class}，规模{size}），轨道半径{radius}，角度{angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "在({x}, {y})添加星云“{name}”，半径{radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "在({x}, {y})添加星云，半径{radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "为{system}添加轨道线，轨道半径{orbit}",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "为{body}添加轨道线，轨道半径{orbit}",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "在{system}添加{planet}（{class}，规模{size}），轨道半径{radius}，角度{angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "为{body}添加行星特征{feature}（{modifier}）",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "在{system}添加环绕{body}的{planet}",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "为{empire}添加{precursor}",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "为{empire}添加{precursor}，位于{planet}",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "为{bodies}添加行星环",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "在{system}添加环形世界",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "在{system}添加环形世界框架",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "在{system}添加环形世界，含{sections}",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "在{system}添加巨型结构{kind}",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "在{system}添加废弃的环形世界",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "添加航道{a} <-> {b}",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "在({x}, {y})添加{system}，含{bodies}和{lanes}",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "在({x}, {y})添加{system}",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "other": "添加{n}个恒星系"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "为{holders}添加{what}",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "添加{what}，含{extras}",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "在{a}和{b}之间添加虫洞对",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "允许{lanes}",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "other": "{edit}，连同{n}处考古遗址"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}，连同其旁道{bypass}",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "other": "{subject}及其{n}颗卫星"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject}及其空间站",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}，含{lanes}",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}，连同其轨道线",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}，并移除其初始化器",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}，并收回{what}",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "将{systems}排成{shape}",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}，设为Paint a Galaxy出生点（{seat}）",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}、{belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "旁道{bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "更改{system}的失落帝国区域",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "将{system}中的巨型结构 #{id}（{old}）改为{new}",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "将{bodies}改为{to}",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}；{clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "other": "{n}个恒星系加入{nebula}"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "未覆盖任何恒星系",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "移除旧名称所代入的变量",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "other": "{systems}是帝国的母星系，游戏不会将其设为湍流"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "other": "{n}个恒星系加入"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "加入{nebula}",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "other": "{n}个恒星系离开"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "离开{nebula}",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "other": "释放{n}个恒星系"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "移除{what}",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "重新编号{what}",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "将{system}的内半径从{old}改为{new}",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "{system}加入{nebula}",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "{system}离开{nebula}",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "更新{what}",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "other": "更新{n}个航道长度"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "两者之间的驿道终止",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "清除{system}的高度",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "清除{system}的初始化器",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "清除{system}的Paint a Galaxy出生点",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "清除{system}的出生权重",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "连接{lanes}",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "切断{lanes}",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "切断并禁止航道{a} <-> {b}",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "切断{cut}并禁止{prevented}",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "切断{lanes}",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "other": "切断{lanes}（其中{n}条通往其他恒星系）"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "删除{what}",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "{what}？",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "删除{what}",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "删除{system}中的巨型结构 #{id}（{kind}）",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "删除{system}中的环形世界",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "删除{system}中轨道半径{orbit}的环形世界",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit}（{place}）",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "other": "帝国{ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "擦除{systems}",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "交由模组将{system}的失落帝国区域关联到最近的恒星系",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "other": "{edit}，持续{n}天"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}，由{empires}发现",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "聚拢{systems}",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "为{body}设置模型{model}",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "为{body}添加行星环",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "孤立{what}",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "孤立{system}：移除{lanes}（{statements}）",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "孤立{systems}；移除{lanes}（{statements}）",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "孤立{system}：移除{lanes}（{entries}）",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "连接{islands}",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "用{lanes}连接孤岛",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "将{a}和{b}合为虫洞对{pair}",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "保留{bodies}轨道上的线",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{lanes}，从{from}到{to}",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}，省略建造它的{effects}",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}，并保留环绕其恒星的{fleets}",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "交由游戏为{system}命名",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "将{systems}关联到{system}的失落帝国区域",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}，关联到{system}",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}，并将其类型改为{class}",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}，并将其类型改为{class}、规模改为{size}",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "将{body}设为{parent}的卫星",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "other": "将{nebula}设为平静：{n}个恒星系已更改"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "other": "将{nebula}设为湍流：{n}个恒星系已更改"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "将{body}设为行星",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "将{body}设为{parent}的行星",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "将{body}设为恒星系中心的行星",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}，并将其规模设为{size}",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "将{system}设为Paint a Galaxy出生点（{seat}）",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "将{system}标记为帝国母星系",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "移动{what}",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "将{system}中的环境物体{kind}从{from}移至{to}",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "将{system}中半径{radius}的小行星带移至{to}",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "将{body}从{from}移至轨道半径{radius}，角度{angle}°",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "将{system}中的巨型结构 #{id}（{kind}）从{from}移至{to}",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "将{system}中的巨型结构 #{id}（{kind}）移回{planet}",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "将{system}中的巨型结构 #{id}（{kind}）从{from}移至{to}，并绑定到{planet}",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "将{planet}从{from}作为行星移至{to}，轨道半径{orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "将{nebula}移至({x}, {y})；其半径现覆盖{systems}（原为{before}）",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "将{planet}从{from}移至{to}，轨道半径{orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "other": "将{n}颗行星移至{system}"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "将{system}中的巨型结构{kind}从{from}移至{to}",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "将{system}从({from_x}, {from_y})移至({x}, {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "将{system}中的虫洞从半径{from_radius}、角度{from_angle}°移至半径{radius}、角度{angle}°",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "规范化{what}",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "将航道{a} <-> {b}的长度从{old}规范为{new}（{entries}）",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "无",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "轨道半径{radius}，角度{angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "轨道站{orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "涂绘{systems}",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "other": "将{n}颗行星粘贴到{system}"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "放置{shape}，共{systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "半径{radius}，角度{angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "为新游戏准备{systems}",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "禁止航道{a} <-> {b}",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "禁止{lanes}",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "恢复{body}的名称",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "重新计算自动的失落帝国区域",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "移除{what}",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "从{system}移除环境物体{kind}",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "从{planet}移除异常现象{anomaly}",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "从{system}移除半径{radius}的小行星带",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "从{system}移除{body}",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "从{planet}移除殖民地 #{colony}",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "从{planet}移除{deposit}（#{id}）",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "从{planet}移除考古遗址{site}（#{id}）",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "移除{what}（{entries}）",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "移除事件目标{name}",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "从{system}移除失落帝国区域",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "从{holder}移除标记{flag}",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "移除文件头{key}",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "移除航道{a} <-> {b}（{entries}）",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "从{system}移除巨型结构 #{id}（{kind}）",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "从{body}移除修正{modifier}",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "从{system}移除{planet}的{moon}",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "移除星云“{name}”（{detail}）",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "从{system}移除轨道半径{orbit}的轨道线",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "移除{body}周围轨道半径{orbit}的轨道线",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "移除{bodies}的轨道线",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "从{body}移除行星特征{feature}（{modifier}）",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "从{empire}移除{precursor}",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "从{empire}移除{precursor}，位于{planet}",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "移除{bodies}的行星环",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "从{system}移除环形世界",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "从{system}移除巨型结构{kind}",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "移除航道{a} <-> {b}（{statements}）",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "移除{what}（{statements}）",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "移除{what}（{lanes}）",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "从{holders}移除{what}",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "移除{what}和{lanes}",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "移除{a}和{b}之间的虫洞对",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "从{a}和{b}移除虫洞对",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}，同时移除{what}",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "other": "{edit}，同时移除其{n}颗卫星"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "将{old}重命名为{new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "将星云{index}从“{old}”重命名为“{new}”",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old}改为{new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "重新编号{a}和{b}之间的虫洞",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "恢复{what}",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "恢复{planet}上的殖民地 #{colony}",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "恢复巨型结构 #{id}（{kind}）",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "恢复{system}中的环形世界",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "恢复{system}中轨道半径{orbit}的环形世界",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "重新随机生成{system}，含{bodies}",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "重新随机生成{system}为{became}，含{bodies}",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "将{systems}旋转{angle}°",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "将{systems}和{nebulae}旋转{angle}°",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "启用",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "一号玩家",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}，玩家的出生位",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "预留{name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "太阳系",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "设置{what}",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "将{system}中半径{radius}的小行星带从{old}改为{new}",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "将{body}的类型从{old}改为{new}",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "将{body}的规模从{old}改为{new}",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "设置{empire}的旗帜",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "设置{systems}的失落帝国连接",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "将{empire}设为在地图上使用旗帜颜色",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "将文件头{key}设为{value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "other": "将{key}设为{n}个值"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "将{system}的高度设为{new}",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "将{system}的高度从{old}改为{new}",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "other": "设置{n}个恒星系的高度"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "将{system}的初始化器设为{initializer}",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "other": "设置{n}个恒星系的初始化器"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "将{system}的内半径从{old}改为{new}",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "将航道{a} <-> {b}的长度从{old}改为{new}（{entries}）",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "将L-星门结局设为{outcome}",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "将{empire}的地图颜色设为{border}和{fill}",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "设置{systems}的星云云团和修正",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "将{nebula}的半径设为{radius}（原为{before}）",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "other": "设置{n}个恒星系的出生位"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "将{bodies}的规模设为{size}",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "other": "设置{n}个恒星系的出生脚本"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "将{system}的出生权重设为{weight}",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "other": "设置{n}个恒星系的出生权重"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "将{system}的恒星类别从{old}改为{new}",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "将{systems}的恒星类别设为{class}",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "设置{systems}的虫洞对",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "分散{systems}",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}，位于{at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}（连同其轨道线）",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "交换{system}和{with}",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems}（{ids}）",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "{planet}上的殖民地",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "从{body}移除模型{model}",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "移除{body}的行星环",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "已撤销：{edit}",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "撤销“{edit}”",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "取消{system}的帝国母星系标记",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "允许航道{a} <-> {b}（{statements}）",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "更新帝国数量",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}，舰队正在发掘该处",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}，连同{what}",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}，连同一个殖民地",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}，连同其殖民地",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}，连同其卫星{what}",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}，连同其卫星{what}",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}，含{lanes}",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}，连同其轨道线",
+    "from": "7d78468a"
+  }
+}

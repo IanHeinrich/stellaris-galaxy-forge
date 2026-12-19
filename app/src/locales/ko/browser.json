@@ -1,0 +1,416 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "닫기({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "전체",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "검색과 일치하는 항목이 없습니다.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "{count}개 더 있음. 검색어를 좁히십시오.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name}: 보유한 성계 없음",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "{system}에",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "씨족 본거지로 이동",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "수도 없음: 중심에서 가장 가까운 성계",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "수도 성계로 이동",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "{name} 표시",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "{name} 숨기기",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "게임 첫날 이벤트가 이 성계를 제국에게 넘겨줍니다.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "1일 차",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "추정",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "첫날 이벤트가 이 성계를 이 제국에게 넘겨줍니다.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "새 게임이 시작될 때 이니셜라이저가 이 성계를 이 제국에게 넘겨줍니다.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "{name}의 페이지 열기",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "other": "{name}의 성계 {n}개 선택 후 맞춤"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "영토는 스크립트가 지정하는 성계입니다. 새 게임이 시작될 때 이니셜라이저가 성계를 제국에게 넘겨주고, 첫날에는 이벤트가 성계를 더 넘겨줍니다. 몰락한 제국은 모성계와, 모성계의 이니셜라이저가 전초 기지를 지정한 성계를 보유합니다. Galaxy Forge가 소유권의 조건을 확인할 수 없으면 그 소유권에는 '추정' 표시가 붙습니다. 스코프(prev, from, this, root)로 정한 소유자는 지도에 표시되지 않습니다.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "불러온 게임 데이터의 이니셜라이저 스크립트 중 이 시나리오의 성계에 소유자를 지정하는 것이 없습니다.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "설치 폴더와 모드가 정의한 이니셜라이저 스크립트에서 영토를 읽으려면 게임 데이터를 불러오십시오.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "other": "첫날 소유 {n}개"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "other": "추정 {n}개"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "이 저장 게임에 제국이 없습니다.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\n#{seq}까지 실행 취소",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\n#{seq}까지 다시 실행",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "변경 내역",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "아직 변경 내역이 없습니다.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "내 편집",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "저장 게임에 이미 있음",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "전체",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "편집으로 생긴 문제가 없습니다.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "파일을 열 때 문제가 없었습니다.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "이 파일에는 문제가 없습니다.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "오류",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "경고",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "정보",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "종류별 필터",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "모든 종류",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "개수 갱신",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "영역 맞추기...",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "구독 ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "전초 기지 추가",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "가까운 성계 사용",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "연결 해제",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "분리된 그룹 잇기",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "번호 다시 매기기",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ 저장 일시 중지됨, 확인 필요: {issues}",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "그래도 저장",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "닫기",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "해당 종류의 항목이 없습니다.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "이 성계로 이동",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "{label} 접기",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "{label} 펼치기",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "{label} 위치로 이동 — {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "{label} 선택",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "지도에서 {label} 숨기기",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "지도에 {label} 표시",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "관심 지점을 찾는 중...",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "이 저장 게임에 관심 지점이 없습니다.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "관심 지점은 시나리오 자체의 텍스트가 아니라 이니셜라이저 스크립트와 불러온 게임 데이터에서 읽습니다.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "아직 고정한 검색이 없습니다. \"인양단\", \"알파 피난처\", \"가이아\" 같은 검색을 고정하면 어떤 저장 게임을 열어도 해당 성계가 고유한 색의 원으로 표시됩니다. 검색창의 '고정' 버튼(또는 {key})을 누르면 입력한 검색이 고정됩니다.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "{name} 위치로 이동",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "{name} 선택",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "\"{query}\" 검색으로 찾은 성계",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "검색 고정...",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "검색 고정",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "other": "고정한 검색 {n}개"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "모두 지우기",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "항성 종류",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "제국",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "행성",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "함대",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "성운",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "전체",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "실행",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "이동",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "고정 해제",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "고정",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "선택",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "닫기",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "고정 · 지도에 원으로 표시",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "이 검색 고정: 해당 성계가 모든 저장 게임에서 원으로 표시됩니다",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "이 검색 고정 해제",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "고정",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "고정됨",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "소유자 없음",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "최근",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "성계, 제국, 행성, 함대 검색...",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "성계와 성운 검색...",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "검색...",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "검색",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab 키로 종류별 필터",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "검색({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "검색 지우기",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "검색 실패 · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "other": "지도에 원으로 표시 {n}개"
+    },
+    "from": "c9f8118a"
+  }
+}

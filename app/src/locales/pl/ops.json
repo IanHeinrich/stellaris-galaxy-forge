@@ -1,0 +1,1145 @@
+{
+  "ops.added": {
+    "text": "Dodano: {what}",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "Dodano: obiekt otoczenia {kind} ({system})",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "Dodano: anomalia {anomaly} ({planet})",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "Dodano: {megastructure} ({planet})",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "Dodano: pas asteroid ({kind}), promień {radius} ({system})",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "Dodano: hiperlinia mostowa {a} ↔ {b} (długość {length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "Dodano: uszkodzony świat pierścieniowy ({system})",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "Dodano: złoże {deposit} #{id} ({planet})",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "Dodano: stanowisko archeologiczne {site} #{id} ({planet})",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "Dodano: cel wydarzenia {name} ({target})",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "Dodano: strefa upadłego imperium ({system})",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "Dodano: flaga {flag} ({holder})",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "Dodano: nagłówek {key} = {value}",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "Dodano: hiperlinia {a} ↔ {b} (długość {length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "dodano: {lanes}",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "Dodano: klan rozbójników {clan}",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "Dodano: placówki klanu ({clan})",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "Dodano: superkonstrukcja #{id} ({kind}; {system})",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "Dodano: modyfikator {modifier} ({body})",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "Dodano: {moon} ({planet}; {system}; {class}, rozmiar {size}), orbita {radius}, kąt {angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "Dodano: mgławica «{name}» ({x}, {y}), promień {radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "Dodano: mgławica ({x}, {y}), promień {radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "Dodano: linia orbity, orbita {orbit} ({system})",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "Dodano: linia orbity, orbita {orbit} (wokół: {body})",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "Dodano: {planet} ({system}; {class}, rozmiar {size}), orbita {radius}, kąt {angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "Dodano: cecha planety {feature} ({body}; {modifier})",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "Dodano: {planet} (wokół: {body}; {system})",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "Dodano: prekursorzy {precursor} ({empire})",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "Dodano: prekursorzy {precursor} ({empire}; {planet})",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "Dodano: pierścień ({bodies})",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "Dodano: świat pierścieniowy ({system})",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "Dodano: szkielet świata pierścieniowego ({system})",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "Dodano: świat pierścieniowy ({system}), {sections}",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "Dodano: superkonstrukcja {kind} ({system})",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "Dodano: zniszczony świat pierścieniowy ({system})",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "Dodano: hiperlinia {a} ↔ {b}",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "Dodano: {system} ({x}, {y}), {bodies}, {lanes}",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "Dodano: {system} ({x}, {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "one": "Dodano: {n} układ",
+      "few": "Dodano: {n} układy",
+      "many": "Dodano: {n} układów",
+      "other": "Dodano: {n} układu"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "Dodano: {what} ({holders})",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "Dodano: {what}, {extras}",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "Dodano: para tuneli czasoprzestrzennych {a} ↔ {b}",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "Zezwolono: {lanes}",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "one": "{edit}, stanowisko archeologiczne",
+      "few": "{edit}, {n} stanowiska archeologiczne",
+      "many": "{edit}, {n} stanowisk archeologicznych",
+      "other": "{edit}, {n} stanowiska archeologicznego"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}, przejście {bypass}",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "one": "{subject} i księżyc",
+      "few": "{subject} i {n} księżyce",
+      "many": "{subject} i {n} księżyców",
+      "other": "{subject} i {n} księżyca"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject} i stacja",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}, {lanes}",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}, linia orbity",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}; usunięto: inicjalizator",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}; cofnięto: {what}",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "Rozmieszczono: {systems} ({shape})",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}; wyznaczono punkt startowy Paint a Galaxy ({seat})",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}, {belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "przejście {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "Zmieniono: strefa upadłego imperium ({system})",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "Zmieniono typ superkonstrukcji: #{id} ({system}; {old} → {new})",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "Zmieniono klasę: {bodies} (→ {to})",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}; {clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "one": "do mgławicy {nebula} dołączono: {n} układ",
+      "few": "do mgławicy {nebula} dołączono: {n} układy",
+      "many": "do mgławicy {nebula} dołączono: {n} układów",
+      "other": "do mgławicy {nebula} dołączono: {n} układu"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "nie obejmuje żadnych układów",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "usunięto: zmienne podstawiane przez dawną nazwę",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "one": "{systems} to układ macierzysty imperium, którego gra nigdy nie czyni niespokojnym",
+      "few": "{systems} to układy macierzyste imperiów, których gra nigdy nie czyni niespokojnymi",
+      "many": "{systems} to układy macierzyste imperiów, których gra nigdy nie czyni niespokojnymi",
+      "other": "{systems} to układy macierzyste imperiów, których gra nigdy nie czyni niespokojnymi"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "one": "do mgławicy dołączono: {n} układ",
+      "few": "do mgławicy dołączono: {n} układy",
+      "many": "do mgławicy dołączono: {n} układów",
+      "other": "do mgławicy dołączono: {n} układu"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "dołączono do mgławicy {nebula}",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "one": "z mgławicy wyłączono: {n} układ",
+      "few": "z mgławicy wyłączono: {n} układy",
+      "many": "z mgławicy wyłączono: {n} układów",
+      "other": "z mgławicy wyłączono: {n} układu"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "wyłączono z mgławicy {nebula}",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "one": "uwolniono: {n} układ",
+      "few": "uwolniono: {n} układy",
+      "many": "uwolniono: {n} układów",
+      "other": "uwolniono: {n} układu"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "usunięto: {what}",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "przenumerowano: {what}",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "zmieniono promień wewnętrzny: {system} ({old} → {new})",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "do mgławicy {nebula} dołączono: {system}",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "z mgławicy {nebula} wyłączono: {system}",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "zaktualizowano: {what}",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "one": "zaktualizowano: {n} długość hiperlinii",
+      "few": "zaktualizowano: {n} długości hiperlinii",
+      "many": "zaktualizowano: {n} długości hiperlinii",
+      "other": "zaktualizowano: {n} długości hiperlinii"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "szlak pośredni między nimi się kończy",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "Wyczyszczono wysokość: {system}",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "Wyczyszczono inicjalizator: {system}",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "Wyczyszczono punkt startowy Paint a Galaxy: {system}",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "Wyczyszczono wagę startową: {system}",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "Połączono: {lanes}",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "Przecięto: {lanes}",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "Przecięto i zabroniono: hiperlinia {a} ↔ {b}",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "Przecięto: {cut}; zabroniono: {prevented}",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "przecięto: {lanes}",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "one": "przecięto: {lanes} ({n} do innego układu)",
+      "few": "przecięto: {lanes} ({n} do innych układów)",
+      "many": "przecięto: {lanes} ({n} do innych układów)",
+      "other": "przecięto: {lanes} ({n} do innych układów)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "Usunąć: {what}",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "{what}?",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "Usunięto: {what}",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "Usunięto: superkonstrukcja #{id} ({kind}; {system})",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "Usunięto: świat pierścieniowy ({system})",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "Usunięto: świat pierścieniowy ({system}; orbita {orbit})",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit} ({place})",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "one": "imperium {ids}",
+      "few": "imperia {ids}",
+      "many": "imperia {ids}",
+      "other": "imperia {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "Wymazano: {systems}",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "Zostawiono modowi: powiązanie strefy upadłego imperium z najbliższymi układami ({system})",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "one": "{edit} na {n} dzień",
+      "few": "{edit} na {n} dni",
+      "many": "{edit} na {n} dni",
+      "other": "{edit} na {n} dnia"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}; odkrywcy: {empires}",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "Skupiono: {systems}",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "Dodano: model {model} ({body})",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "Dodano: pierścień ({body})",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "Odizolowano: {what}",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "Odizolowano: {system}; usunięto: {lanes} ({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "Odizolowano: {systems}; usunięto: {lanes} ({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "Odizolowano: {system}; usunięto: {lanes} ({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "Scalono: {islands}",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "Scalono wyspy: {lanes}",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "Połączono: {a} ↔ {b} (para tuneli {pair})",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "Zachowano: linia orbity ({bodies})",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{lanes} ({from} → {to})",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}; pominięto z budowy: {effects}",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}; pozostawiono: {fleets} (na orbicie gwiazdy)",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "Pozostawiono: {system} (nazwę nada gra)",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "Powiązano: {systems} ↔ strefa upadłego imperium ({system})",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}; powiązano: {system}",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}; zmieniono klasę: {class}",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}; zmieniono klasę i rozmiar: {class}, {size}",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "Wyznaczono księżyc: {body} (wokół: {parent})",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "one": "Zmieniono na spokojną: {nebula} ({n} układ)",
+      "few": "Zmieniono na spokojną: {nebula} ({n} układy)",
+      "many": "Zmieniono na spokojną: {nebula} ({n} układów)",
+      "other": "Zmieniono na spokojną: {nebula} ({n} układu)"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "one": "Zmieniono na niespokojną: {nebula} ({n} układ)",
+      "few": "Zmieniono na niespokojną: {nebula} ({n} układy)",
+      "many": "Zmieniono na niespokojną: {nebula} ({n} układów)",
+      "other": "Zmieniono na niespokojną: {nebula} ({n} układu)"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "Zmieniono w planetę: {body}",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "Zmieniono w planetę: {body} (wokół: {parent})",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "Zmieniono w planetę: {body} (wokół centrum układu)",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}; zmieniono rozmiar: {size}",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "Wyznaczono punkt startowy Paint a Galaxy: {system} ({seat})",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "Wyznaczono układ macierzysty imperium: {system}",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "Przesunięto: {what}",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "Przesunięto: obiekt otoczenia {kind} ({system}; {from} → {to})",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "Przesunięto: pas asteroid o promieniu {radius} ({system}; → {to})",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "Przesunięto: {body} ({from} → orbita {radius}, kąt {angle}°)",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "Przesunięto: superkonstrukcja #{id} ({kind}; {system}; {from} → {to})",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "Przesunięto z powrotem: superkonstrukcja #{id} ({kind}; {system}; → {planet})",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "Przesunięto: superkonstrukcja #{id} ({kind}; {system}; {from} → {to}; powiązanie: {planet})",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "Przeniesiono: {planet} ({from} → {to}), jako planeta, orbita {orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "Przesunięto: {nebula} → ({x}, {y}); promień obejmuje teraz: {systems} (było: {before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "Przeniesiono: {planet} ({from} → {to}), orbita {orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "one": "Przeniesiono: {n} planeta (→ {system})",
+      "few": "Przeniesiono: {n} planety (→ {system})",
+      "many": "Przeniesiono: {n} planet (→ {system})",
+      "other": "Przeniesiono: {n} planety (→ {system})"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "Przesunięto: superkonstrukcja {kind} ({system}; {from} → {to})",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "Przesunięto: {system}, ({from_x}, {from_y}) → ({x}, {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "Przesunięto: tunel czasoprzestrzenny ({system}; {from_radius}, kąt {from_angle}° → {radius}, kąt {angle}°)",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "Znormalizowano: {what}",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "Znormalizowano długość: hiperlinia {a} ↔ {b} ({old} → {new}; {entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "nic",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "orbita {radius}, kąt {angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "orbital {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "Namalowano: {systems}",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "one": "Wklejono: {n} planeta ({system})",
+      "few": "Wklejono: {n} planety ({system})",
+      "many": "Wklejono: {n} planet ({system})",
+      "other": "Wklejono: {n} planety ({system})"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "Umieszczono: {shape}, {systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "{radius}, kąt {angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "Przygotowano do nowej gry: {systems}",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "Zabroniono: hiperlinia {a} ↔ {b}",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "Zabroniono: {lanes}",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "Przywrócono nazwę: {body}",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "Przeliczono automatyczne strefy upadłych imperiów",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "Usunięto: {what}",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "Usunięto: obiekt otoczenia {kind} ({system})",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "Usunięto: anomalia {anomaly} ({planet})",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "Usunięto: pas asteroid o promieniu {radius} ({system})",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "Usunięto: {body} ({system})",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "Usunięto: kolonia #{colony} ({planet})",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "Usunięto: złoże {deposit} #{id} ({planet})",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "Usunięto: stanowisko archeologiczne {site} #{id} ({planet})",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "Usunięto: {what} ({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "Usunięto: cel wydarzenia {name}",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "Usunięto: strefa upadłego imperium ({system})",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "Usunięto: flaga {flag} ({holder})",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "Usunięto: nagłówek {key}",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "Usunięto: hiperlinia {a} ↔ {b} ({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "Usunięto: superkonstrukcja #{id} ({kind}; {system})",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "Usunięto: modyfikator {modifier} ({body})",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "Usunięto: {moon} ({planet}; {system})",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "Usunięto: mgławica «{name}» ({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "Usunięto: linia orbity, orbita {orbit} ({system})",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "Usunięto: linia orbity, orbita {orbit} (wokół: {body})",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "Usunięto: linia orbity ({bodies})",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "Usunięto: cecha planety {feature} ({body}; {modifier})",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "Usunięto: prekursorzy {precursor} ({empire})",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "Usunięto: prekursorzy {precursor} ({empire}; {planet})",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "Usunięto: pierścień ({bodies})",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "Usunięto: świat pierścieniowy ({system})",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "Usunięto: superkonstrukcja {kind} ({system})",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "Usunięto: hiperlinia {a} ↔ {b} ({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "Usunięto: {what} ({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "Usunięto: {what} ({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "Usunięto: {what} ({holders})",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "Usunięto: {what}, {lanes}",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "Usunięto: para tuneli czasoprzestrzennych {a} ↔ {b}",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "Usunięto: para tuneli czasoprzestrzennych {a} ↔ {b}",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}; usunięto: {what}",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "one": "{edit}; usunięto: księżyc",
+      "few": "{edit}; usunięto: {n} księżyce",
+      "many": "{edit}; usunięto: {n} księżyców",
+      "other": "{edit}; usunięto: {n} księżyca"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "Zmieniono nazwę: {old} → {new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "Zmieniono nazwę: mgławica {index} («{old}» → «{new}»)",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old} → {new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "Przenumerowano: tunel czasoprzestrzenny {a} ↔ {b}",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "Przywrócono: {what}",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "Przywrócono: kolonia #{colony} ({planet})",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "Przywrócono: superkonstrukcja #{id} ({kind})",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "Przywrócono: świat pierścieniowy ({system})",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "Przywrócono: świat pierścieniowy ({system}; orbita {orbit})",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "Wylosowano ponownie: {system}, {bodies}",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "Wylosowano ponownie: {system} ({became}), {bodies}",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "Obrócono o {angle}°: {systems}",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "Obrócono o {angle}°: {systems} i {nebulae}",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "włączone",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "1. gracz",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}, miejsce gracza",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "zarezerwowane {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "Układ Słoneczny",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "Zmieniono: {what}",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "Zmieniono typ: pas asteroid o promieniu {radius} ({system}; {old} → {new})",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "Zmieniono klasę: {body} ({old} → {new})",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "Zmieniono rozmiar: {body} ({old} → {new})",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "Zmieniono flagę imperium: {empire}",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "Zmieniono połączenia upadłych imperiów: {systems}",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "Zmieniono kolory na mapie: {empire} (kolory flagi)",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "Zmieniono nagłówek: {key} → {value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "one": "Zmieniono: {key} ({n} wartość)",
+      "few": "Zmieniono: {key} ({n} wartości)",
+      "many": "Zmieniono: {key} ({n} wartości)",
+      "other": "Zmieniono: {key} ({n} wartości)"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "Zmieniono wysokość: {system} (→ {new})",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "Zmieniono wysokość: {system} ({old} → {new})",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "one": "Zmieniono wysokość: {n} układ",
+      "few": "Zmieniono wysokość: {n} układy",
+      "many": "Zmieniono wysokość: {n} układów",
+      "other": "Zmieniono wysokość: {n} układu"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "Zmieniono inicjalizator: {system} (→ {initializer})",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "one": "Zmieniono inicjalizator: {n} układ",
+      "few": "Zmieniono inicjalizator: {n} układy",
+      "many": "Zmieniono inicjalizator: {n} układów",
+      "other": "Zmieniono inicjalizator: {n} układu"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "Zmieniono promień wewnętrzny: {system} ({old} → {new})",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "Zmieniono długość: hiperlinia {a} ↔ {b} ({old} → {new}; {entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "Zmieniono wynik bramy L: {outcome}",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "Zmieniono kolory na mapie: {empire} (granica {border}, wypełnienie {fill})",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "Zmieniono chmury mgławic i modyfikatory: {systems}",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "Zmieniono promień: {nebula} ({before} → {radius})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "one": "Zmieniono miejsce startowe: {n} układ",
+      "few": "Zmieniono miejsce startowe: {n} układy",
+      "many": "Zmieniono miejsce startowe: {n} układów",
+      "other": "Zmieniono miejsce startowe: {n} układu"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "Zmieniono rozmiar: {bodies} (→ {size})",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "one": "Zmieniono skrypt pojawiania się: {n} układ",
+      "few": "Zmieniono skrypt pojawiania się: {n} układy",
+      "many": "Zmieniono skrypt pojawiania się: {n} układów",
+      "other": "Zmieniono skrypt pojawiania się: {n} układu"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "Zmieniono wagę startową: {system} (→ {weight})",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "one": "Zmieniono wagę startową: {n} układ",
+      "few": "Zmieniono wagę startową: {n} układy",
+      "many": "Zmieniono wagę startową: {n} układów",
+      "other": "Zmieniono wagę startową: {n} układu"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "Zmieniono klasę gwiazdy: {system} ({old} → {new})",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "Zmieniono klasę gwiazdy: {systems} (→ {class})",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "Zmieniono parę tuneli czasoprzestrzennych: {systems}",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "Rozsunięto: {systems}",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}; położenie: {at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}, linia orbity",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "Zamieniono miejscami: {system} ↔ {with}",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems} ({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "kolonia ({planet})",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "Usunięto: model {model} ({body})",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "Usunięto: pierścień ({body})",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "Cofnięto „{edit}”",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "Cofnięcie „{edit}”",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "Usunięto oznaczenie układu macierzystego imperium: {system}",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "Zniesiono zakaz: hiperlinia {a} ↔ {b} ({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "Zaktualizowano liczby imperiów",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}; wykopaliska prowadzi flota",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}, {what}",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}, kolonia",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}, kolonia",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}, księżyc {what}",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}, księżyce {what}",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}, {lanes}",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}, linia orbity",
+    "from": "7d78468a"
+  }
+}

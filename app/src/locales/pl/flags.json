@@ -1,0 +1,192 @@
+{
+  "flags.block.none": {
+    "text": "Brak flag.",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "Flagi skryptowe",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "Flagi skryptowe · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "one": "Filtruj flagi ({n})",
+      "few": "Filtruj flagi ({n})",
+      "many": "Filtruj flagi ({n})",
+      "other": "Filtruj flagi ({n})"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "Dodaj flagę: {name}",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "Dodaj „{name}”",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "Grupy flag",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "Dodaj flagę",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "Żadna flaga nie pasuje do wyszukiwania.",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "Dodaj flagę…",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "Wczytaj dane gry, aby dodawać flagi",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "Dodaj flagę",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "Maluj flagą: {name}",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "Wybierz flagę do malowania",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "Maluj: „{name}”",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "Inna flaga…",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "Wczytaj dane gry, aby wybrać inne flagi",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "Wybierz dowolną flagę układu do malowania",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "Szukaj lub wpisz nową flagę",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "Wczytywanie flag…",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "Szukaj flag",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "Otwiera blok „Prekursorzy” imperium z wybranymi tymi prekursorami",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {have} z {total}",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "Zaznacz region: {name}",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "Zaznacza każdy układ w regionie: {name}",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "Regiony prekursorów",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "Czy te układy należą do regionu: {name}",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "Czy ten układ należy do regionu: {name}",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "Usuń: {name}",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "Usuń tę flagę",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "Zaznacz układy z flagą: {name}",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "Zaznacz układy z tą flagą",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "Zaznacz",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "Zaznacza każdy układ z tą flagą",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "Pokaż wszystkie: {n}",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "Pokaż mniej",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "Dodaj flagę {name} każdej planecie bez niej",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "Dodaj flagę {name} każdemu imperium bez niej",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "Dodaj flagę {name} każdej galaktyce bez niej",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "Dodaj flagę {name} każdemu układowi bez niej",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "one": "ma ją: {n} z {total}",
+      "few": "ma ją: {n} z {total}",
+      "many": "ma ją: {n} z {total}",
+      "other": "ma ją: {n} z {total}"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "Usuń flagę {name} z każdej planety, która ją ma",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "Usuń flagę {name} z każdego imperium, które ją ma",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "Usuń flagę {name} z każdej galaktyki, która ją ma",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "Usuń flagę {name} z każdego układu, który ją ma",
+    "from": "d655ce2a"
+  }
+}

@@ -1,0 +1,2118 @@
+{
+  "errors.action.add_habitat": {
+    "text": "добавить орбитальное поселение",
+    "from": "0133fd0a"
+  },
+  "errors.action.add_megastructure": {
+    "text": "добавить мегасооружение",
+    "from": "dd32de6b"
+  },
+  "errors.action.add_moon": {
+    "text": "добавить спутник",
+    "from": "a43236a8"
+  },
+  "errors.action.add_planet": {
+    "text": "добавить планету",
+    "from": "1f4c1224"
+  },
+  "errors.action.add_ring_world": {
+    "text": "добавить мир-кольцо",
+    "from": "9b6ed9d0"
+  },
+  "errors.action.add_system": {
+    "text": "добавить систему",
+    "from": "79fb2c5f"
+  },
+  "errors.action.change_planet_class": {
+    "text": "изменить класс планеты",
+    "from": "5a3d83ba"
+  },
+  "errors.action.give_precursor": {
+    "text": "добавить государству предтеч",
+    "from": "92f3c282"
+  },
+  "errors.action.list_precursor_planets": {
+    "text": "показать планеты, на которых могут быть предтечи",
+    "from": "8af79e91"
+  },
+  "errors.action.open_script": {
+    "text": "открыть скрипт",
+    "from": "d01ecc5b"
+  },
+  "errors.action.prepare": {
+    "text": "подготовить сценарий к новой игре",
+    "from": "5c69929a"
+  },
+  "errors.action.show_art": {
+    "text": "показать графику игры",
+    "from": "6a198b57"
+  },
+  "errors.action.show_initializer": {
+    "text": "показать определение инициализатора",
+    "from": "9e0c9c7a"
+  },
+  "errors.action.show_rolls": {
+    "text": "показать, что игра выбирает случайно для тела",
+    "from": "63ba565a"
+  },
+  "errors.action.take_precursor": {
+    "text": "убрать у государства предтеч",
+    "from": "b9367624"
+  },
+  "errors.app.no_added": {
+    "text": "в этом документе нет систем, добавленных за этот сеанс",
+    "from": "1f96b40f"
+  },
+  "errors.app.no_added_bodies": {
+    "text": "в этот документ нельзя добавить планету",
+    "from": "9fe84003"
+  },
+  "errors.app.no_ambient_objects": {
+    "text": "в этот документ нельзя добавить объект окружения",
+    "from": "e96dad17"
+  },
+  "errors.app.no_built": {
+    "text": "в этот документ нельзя добавить двойные и тройные системы",
+    "from": "71a23cab"
+  },
+  "errors.app.no_bulk_add": {
+    "text": "в этот документ нельзя добавить несколько систем сразу",
+    "from": "2cd9f7d2"
+  },
+  "errors.app.no_counts": {
+    "text": "числа государств есть только у сценария",
+    "from": "5d9f554b"
+  },
+  "errors.app.no_export": {
+    "text": "этот документ нельзя экспортировать как сценарий",
+    "from": "503f1bb0"
+  },
+  "errors.app.no_file": {
+    "text": "у документа нет файла, который можно прочитать заново",
+    "from": "1dbd7bf3"
+  },
+  "errors.app.no_habitats": {
+    "text": "в этот документ нельзя добавить орбитальное поселение",
+    "from": "94841335"
+  },
+  "errors.app.no_initializer": {
+    "text": "В данных игры нет инициализатора {name}",
+    "from": "556c6118"
+  },
+  "errors.app.no_megastructures": {
+    "text": "в этот документ нельзя добавить мегасооружение",
+    "from": "cd987976"
+  },
+  "errors.app.no_program_picked": {
+    "text": "Сначала выберите программу для «Другая…»",
+    "from": "6d2b49c8"
+  },
+  "errors.app.no_ring_worlds": {
+    "text": "в этот документ нельзя добавить мир-кольцо",
+    "from": "1e641167"
+  },
+  "errors.app.no_rolls": {
+    "text": "в этот документ нельзя добавить случайно созданную систему",
+    "from": "5b3f9d02"
+  },
+  "errors.app.no_settings_folder": {
+    "text": "У приложения нет папки настроек",
+    "from": "206ceb9e"
+  },
+  "errors.app.no_special": {
+    "text": "в этот документ нельзя добавить особые системы",
+    "from": "8a32a54f"
+  },
+  "errors.app.no_update": {
+    "text": "проверка обновлений не выполнялась",
+    "from": "4c056ab2"
+  },
+  "errors.app.no_zones": {
+    "text": "зоны угасших империй есть только у сценария",
+    "from": "6a3c88a6"
+  },
+  "errors.app.none_added": {
+    "text": "ни одна из этих систем не была добавлена за этот сеанс",
+    "from": "4104e335"
+  },
+  "errors.app.not_a_game_file": {
+    "text": "{path} не входит в загруженные данные игры или открытый сценарий",
+    "from": "3b860bcc"
+  },
+  "errors.app.not_a_script": {
+    "text": "{path} не является файлом скрипта",
+    "from": "2b5e9113"
+  },
+  "errors.app.not_our_link": {
+    "text": "{url}: такие ссылки приложение не открывает",
+    "from": "d9a8d08b"
+  },
+  "errors.app.not_prepared": {
+    "text": "этот документ не подготовлен к новой игре",
+    "from": "dc2c7bdd"
+  },
+  "errors.app.not_rolled": {
+    "text": "тела этого документа не выбираются случайно",
+    "from": "745e3219"
+  },
+  "errors.app.unsaved_changes": {
+    "text": "в документе есть несохраненные изменения",
+    "from": "573f2274"
+  },
+  "errors.archive.galaxy": {
+    "text": "{path}: блок `galaxy`: {error}",
+    "from": "17c23031"
+  },
+  "errors.archive.io": {
+    "text": "{path}: {detail}",
+    "from": "b48bb6dc"
+  },
+  "errors.archive.meta": {
+    "text": "meta: {error}",
+    "from": "0817d2be"
+  },
+  "errors.archive.meta_field": {
+    "text": "meta: `{field}` отсутствует или не является скаляром",
+    "from": "7faa3f5b"
+  },
+  "errors.archive.missing_member": {
+    "text": "{path}: в архиве нет элемента `{member}`",
+    "from": "0af98e13"
+  },
+  "errors.archive.stranded": {
+    "text": "{path}: не удалось записать новое сохранение ({detail}); оригинал лежит здесь: {backup}",
+    "from": "b7820a39"
+  },
+  "errors.archive.zip": {
+    "text": "{path}: {detail}",
+    "from": "b48bb6dc"
+  },
+  "errors.at.flags": {
+    "text": "глобальные флаги",
+    "from": "3fc31b69"
+  },
+  "errors.at.header": {
+    "text": "заголовок сценария",
+    "from": "7450529a"
+  },
+  "errors.at.meta": {
+    "text": "метаданные сохранения",
+    "from": "227bab08"
+  },
+  "errors.at.nebula": {
+    "text": "туманность {id}",
+    "from": "3fd3ad88"
+  },
+  "errors.at.record": {
+    "text": "запись сохранения",
+    "from": "5b6bd703"
+  },
+  "errors.at_byte": {
+    "text": "{reason}, байт {offset}",
+    "from": "bd4578da"
+  },
+  "errors.check.batch": {
+    "text": "пакет нельзя проверить целиком: проверьте операции по отдельности",
+    "from": "7ebdfa49"
+  },
+  "errors.check.follow_up": {
+    "text": "{op}: проверить нельзя, потому что второй шаг требует, чтобы первый был уже применен",
+    "from": "fbe95b1e"
+  },
+  "errors.class_rolls.no_body": {
+    "text": "тела {body} не существует",
+    "from": "85f6385d"
+  },
+  "errors.class_rolls.no_initializer": {
+    "text": "инициализатора {initializer} не существует",
+    "from": "19b862ae"
+  },
+  "errors.class_rolls.not_rolled": {
+    "text": "тело {body} не может иметь класс {class}",
+    "from": "58ef8f04"
+  },
+  "errors.class_rolls.unknown": {
+    "text": "чем может стать тело {body}, до начала игры узнать нельзя",
+    "from": "1fcdfaf6"
+  },
+  "errors.document.changed_on_disk": {
+    "text": "файл {path} изменился на диске после открытия или последнего сохранения",
+    "from": "71718ced"
+  },
+  "errors.document.no_path": {
+    "text": "документ еще не сохранялся, поэтому пути для сохранения нет",
+    "from": "e4bdc036"
+  },
+  "errors.document.scan": {
+    "text": "gamestate: {error}",
+    "from": "a245fe09"
+  },
+  "errors.doing.add_habitat": {
+    "text": "добавление орбитального поселения",
+    "from": "7536d66c"
+  },
+  "errors.doing.add_megastructure": {
+    "text": "добавление мегасооружения",
+    "from": "e95fd289"
+  },
+  "errors.doing.add_ring_world": {
+    "text": "добавление мира-кольца",
+    "from": "fea43ab4"
+  },
+  "errors.doing.add_system": {
+    "text": "добавление системы",
+    "from": "9715057b"
+  },
+  "errors.doing.add_systems": {
+    "text": "добавление систем",
+    "from": "e8b853f3"
+  },
+  "errors.doing.bridge_lane": {
+    "text": "гиперкоридор-мост",
+    "from": "96706834"
+  },
+  "errors.doing.change_megastructure_type": {
+    "text": "изменение типа мегасооружения",
+    "from": "da09ebbc"
+  },
+  "errors.doing.clear_for_ring_world": {
+    "text": "расчистка системы для мира-кольца",
+    "from": "81a2f329"
+  },
+  "errors.doing.copy_planets": {
+    "text": "копирование планет",
+    "from": "d5936b59"
+  },
+  "errors.doing.list_megastructure_types": {
+    "text": "перечень типов, в которые может превратиться мегасооружение",
+    "from": "4b9a3374"
+  },
+  "errors.doing.move_planets": {
+    "text": "перемещение планет",
+    "from": "6be3e1d7"
+  },
+  "errors.doing.paste_planets": {
+    "text": "вставка планет",
+    "from": "8987cb70"
+  },
+  "errors.doing.place_systems": {
+    "text": "размещение систем",
+    "from": "c4f0ddd9"
+  },
+  "errors.doing.precursor_marks": {
+    "text": "метки предтеч",
+    "from": "19cf8191"
+  },
+  "errors.doing.read_body_megastructures": {
+    "text": "чтение мегасооружений на теле",
+    "from": "615a20f1"
+  },
+  "errors.doing.read_event_targets": {
+    "text": "чтение целей событий",
+    "from": "87afd1ec"
+  },
+  "errors.doing.read_megastructure_type": {
+    "text": "чтение типа мегасооружения",
+    "from": "f4a2fd7e"
+  },
+  "errors.doing.renumber_wormhole": {
+    "text": "перенумерация червоточины",
+    "from": "00be0144"
+  },
+  "errors.entity.no_path": {
+    "text": "{addr}: по пути {path} нет узла",
+    "from": "4d96229d"
+  },
+  "errors.entity.parse": {
+    "text": "{addr}: {error}",
+    "from": "7963e612"
+  },
+  "errors.for_save.no_names": {
+    "text": "в сохранении и установленной игре не осталось неиспользованных названий звезд",
+    "from": "2a5bb5a4"
+  },
+  "errors.for_save.same_for_new": {
+    "text": "новую систему нельзя сгенерировать в таком виде; это можно сделать только с добавленной системой, которую генерируют заново",
+    "from": "7de2b043"
+  },
+  "errors.for_save.unknown_cluster": {
+    "text": "в меню «Особая…» нет кластера {cluster}",
+    "from": "e66b90bf"
+  },
+  "errors.generate.no_arrangement": {
+    "text": {
+      "one": "в установленной игре нет простого инициализатора (назначение: {usage}), который размещает {n} звезду",
+      "few": "в установленной игре нет простого инициализатора (назначение: {usage}), который размещает {n} звезды",
+      "many": "в установленной игре нет простого инициализатора (назначение: {usage}), который размещает {n} звезд",
+      "other": "в установленной игре нет простого инициализатора (назначение: {usage}), который размещает {n} звезды"
+    },
+    "from": "27050bfe"
+  },
+  "errors.generate.no_class_for": {
+    "text": {
+      "one": "в установленной игре нет класса звезды для систем, где звезд: {n}",
+      "few": "в установленной игре нет класса звезды для систем, где звезд: {n}",
+      "many": "в установленной игре нет класса звезды для систем, где звезд: {n}",
+      "other": "в установленной игре нет класса звезды для систем, где звезд: {n}"
+    },
+    "from": "0ff4659b"
+  },
+  "errors.generate.no_initializer": {
+    "text": "в установленной игре нет простого инициализатора (назначение: {usage}), из которого можно сгенерировать систему",
+    "from": "c7a73b4a"
+  },
+  "errors.generate.no_layout_for": {
+    "text": "ни один инициализатор установленной игры (назначение: {usage}) не создает систему со звездой класса {class}",
+    "from": "d01e5090"
+  },
+  "errors.generate.no_planet_class": {
+    "text": "ни один класс планеты не появляется на орбите {orbit}",
+    "from": "1bf18d7a"
+  },
+  "errors.generate.no_size": {
+    "text": "у класса {class} нет размеров, из которых можно выбирать",
+    "from": "b4221914"
+  },
+  "errors.generate.no_star": {
+    "text": "ни один класс звезды из {list} не может появиться",
+    "from": "45a7d16a"
+  },
+  "errors.generate.no_star_body": {
+    "text": "для звезды {class} не указан класс планеты",
+    "from": "553f15e0"
+  },
+  "errors.generate.no_stars": {
+    "text": "звезда не выбрана",
+    "from": "a2c2e173"
+  },
+  "errors.generate.not_a_star": {
+    "text": "{class} не является звездой",
+    "from": "6c3bb926"
+  },
+  "errors.generate.not_fileable": {
+    "text": "{class}: к такому классу звезды систему отнести нельзя",
+    "from": "89d62968"
+  },
+  "errors.generate.not_plain": {
+    "text": "{layout}: это не простая схема, по которой можно расставить звезды",
+    "from": "dab68ec2"
+  },
+  "errors.generate.star_count": {
+    "text": {
+      "one": "{layout} размещает {n} звезду, а не {stars}",
+      "few": "{layout} размещает {n} звезды, а не {stars}",
+      "many": "{layout} размещает {n} звезд, а не {stars}",
+      "other": "{layout} размещает {n} звезды, а не {stars}"
+    },
+    "from": "349b4281"
+  },
+  "errors.generate.unknown_layout": {
+    "text": "в установленной игре нет инициализатора системы {layout}",
+    "from": "df8229d3"
+  },
+  "errors.generate.unknown_planet_class": {
+    "text": "{class} не является классом планеты",
+    "from": "57becf94"
+  },
+  "errors.generate.unknown_star": {
+    "text": "{star} не является ни списком звезд, ни классом звезды",
+    "from": "e75be747"
+  },
+  "errors.generate.unsupported": {
+    "text": "{layout} нельзя сгенерировать: {why}",
+    "from": "d1f40a0c"
+  },
+  "errors.intro.many": {
+    "text": {
+      "one": "{n} событие изучения запускает предтеч {precursor}: {events}",
+      "few": "{n} события изучения запускают предтеч {precursor}: {events}",
+      "many": "{n} событий изучения запускают предтеч {precursor}: {events}",
+      "other": "{n} события изучения запускают предтеч {precursor}: {events}"
+    },
+    "from": "811a95c8"
+  },
+  "errors.intro.none": {
+    "text": "ни одно событие изучения в игровом наборе не запускает предтеч {precursor}",
+    "from": "fbc49e29"
+  },
+  "errors.intro.unknown": {
+    "text": "{event}, вступление предтеч {precursor}, делает то, что Galaxy Forge записать не может: {effects}",
+    "from": "a8595484"
+  },
+  "errors.layout.belt": {
+    "text": "есть пояс без типа или радиуса",
+    "from": "a907112a"
+  },
+  "errors.layout.body": {
+    "text": "есть тело класса {class}",
+    "from": "4b9da2ae"
+  },
+  "errors.layout.bypass": {
+    "text": "создает обходной путь",
+    "from": "bc436397"
+  },
+  "errors.layout.colonised": {
+    "text": "есть колонизированная планета",
+    "from": "c43cfd90"
+  },
+  "errors.layout.effect": {
+    "text": "скрипт выполняет {effect} там, где это нельзя записать",
+    "from": "cdd88c78"
+  },
+  "errors.layout.event_only": {
+    "text": "размещается только событием",
+    "from": "9b544a2b"
+  },
+  "errors.layout.guardian": {
+    "text": "это система стража",
+    "from": "eba6efc0"
+  },
+  "errors.layout.linked": {
+    "text": "размещает рядом другие системы",
+    "from": "a58ecb93"
+  },
+  "errors.layout.megastructure": {
+    "text": "создает мегасооружение",
+    "from": "2c095ce3"
+  },
+  "errors.layout.moons": {
+    "text": "есть спутник или астероид со спутниками",
+    "from": "9c3d65c0"
+  },
+  "errors.layout.naming": {
+    "text": "спутники тела нумеруются по правилу {policy}",
+    "from": "5cd443d2"
+  },
+  "errors.layout.no_star": {
+    "text": "не указан класс звезды",
+    "from": "84514f16"
+  },
+  "errors.layout.pre_ftl": {
+    "text": "есть досветовая цивилизация",
+    "from": "637ba088"
+  },
+  "errors.layout.star_count": {
+    "text": {
+      "one": "размещает {n} звезду, тогда как в классе звезды их {stars}",
+      "few": "размещает {n} звезды, тогда как в классе звезды их {stars}",
+      "many": "размещает {n} звезд, тогда как в классе звезды их {stars}",
+      "other": "размещает {n} звезды, тогда как в классе звезды их {stars}"
+    },
+    "from": "3c4b70f5"
+  },
+  "errors.layout.star_mismatch": {
+    "text": "звезда класса {class} не соответствует заданному классу звезды",
+    "from": "6512c15a"
+  },
+  "errors.layout.starbase": {
+    "text": "создает космическую базу",
+    "from": "036ab8d3"
+  },
+  "errors.layout.usage": {
+    "text": "назначение другое, нужно: {usage}",
+    "from": "15439e82"
+  },
+  "errors.megastructure.becomes_starbase": {
+    "text": "{name}: Galaxy Forge пока не может это добавить, потому что при строительстве создается космическая база.",
+    "from": "f5e700eb"
+  },
+  "errors.megastructure.body_has_megastructure": {
+    "text": "Здесь уже есть мегасооружение.",
+    "from": "8457f74f"
+  },
+  "errors.megastructure.body_has_orbital": {
+    "text": "Здесь уже есть орбитальный объект.",
+    "from": "60d4e849"
+  },
+  "errors.megastructure.bypass_present": {
+    "text": "В системе уже есть: {name}.",
+    "from": "aecfe056"
+  },
+  "errors.megastructure.bypass_untested": {
+    "text": "{name}: Galaxy Forge пока не может это добавить, потому что добавление не проверено в игре.",
+    "from": "4949145c"
+  },
+  "errors.megastructure.changes_body": {
+    "text": "Galaxy Forge пока не может это добавить, потому что не знает, как строительство изменит планету.",
+    "from": "602d550f"
+  },
+  "errors.megastructure.fixed_class": {
+    "text": "Galaxy Forge пока не может это добавить, потому что не умеет менять класс планеты на {class}.",
+    "from": "61406f47"
+  },
+  "errors.megastructure.goes_in_space": {
+    "text": "{name}: размещается в пустом пространстве, а не на планете или звезде.",
+    "from": "d92a9afb"
+  },
+  "errors.megastructure.goes_on_a_body": {
+    "text": "{name}: размещается на планете или звезде, а не в пустом пространстве.",
+    "from": "78fb1c4b"
+  },
+  "errors.megastructure.moon_has_megastructure": {
+    "text": "{name}: здесь есть мегасооружение.",
+    "from": "8a05ab15"
+  },
+  "errors.megastructure.moon_kept": {
+    "text": "{name}: убрать нельзя, потому что {reason}.",
+    "from": "800a6b33"
+  },
+  "errors.megastructure.moon_unnamed": {
+    "text": "Спутник #{id}",
+    "from": "199691b0"
+  },
+  "errors.megastructure.no_habitat": {
+    "text": "{name}: после завершения не становится орбитальным поселением.",
+    "from": "795e3bd9"
+  },
+  "errors.megastructure.no_ring_world": {
+    "text": "{name}: Galaxy Forge пока не может это добавить, потому что {reason}.",
+    "from": "bd92ce58"
+  },
+  "errors.megastructure.no_type": {
+    "text": "в установленной игре и модах не определен тип мегасооружения {kind}",
+    "from": "729413f0"
+  },
+  "errors.megastructure.not_in_scenario": {
+    "text": "{name}: в сценарии здесь размещать нельзя.",
+    "from": "9cebefc8"
+  },
+  "errors.megastructure.on_the_star": {
+    "text": "{name}: размещается на звезде. Чтобы добавить, щелкните звезду правой кнопкой мыши.",
+    "from": "53e8524c"
+  },
+  "errors.megastructure.ring_overlap": {
+    "text": "Это кольцо пересечется с миром-кольцом на орбите {orbit}.",
+    "from": "56aebca5"
+  },
+  "errors.megastructure.ring_world_binary": {
+    "text": "Нельзя разместить мир-кольцо в двойной системе.",
+    "from": "6d1b78ab"
+  },
+  "errors.megastructure.ring_world_no_star": {
+    "text": "Нельзя разместить мир-кольцо в системе без звезды.",
+    "from": "c679d914"
+  },
+  "errors.megastructure.ring_world_stage": {
+    "text": "{name}: стадия мира-кольца. Добавьте мир-кольцо, чтобы построить кольцо целиком.",
+    "from": "0a55920f"
+  },
+  "errors.megastructure.ring_world_stars": {
+    "text": {
+      "one": "Нельзя разместить мир-кольцо в системе, где звезд: {n}.",
+      "few": "Нельзя разместить мир-кольцо в системе, где звезд: {n}.",
+      "many": "Нельзя разместить мир-кольцо в системе, где звезд: {n}.",
+      "other": "Нельзя разместить мир-кольцо в системе, где звезд: {n}."
+    },
+    "from": "2e2e8684"
+  },
+  "errors.megastructure.ring_world_trinary": {
+    "text": "Нельзя разместить мир-кольцо в тройной системе.",
+    "from": "fbec33ed"
+  },
+  "errors.megastructure.round_satellite": {
+    "text": "Galaxy Forge не может добавить это вокруг объекта, который вращается вокруг планеты, например спутника.",
+    "from": "58613600"
+  },
+  "errors.megastructure.whole_structure": {
+    "text": "Galaxy Forge пока не может это добавить, потому что при строительстве создаются и другие планеты или секции.",
+    "from": "e7d269d4"
+  },
+  "errors.no_game_data": {
+    "text": "загрузите данные игры, чтобы {action}",
+    "from": "69ce8e95"
+  },
+  "errors.no_install": {
+    "text": "установленная игра Stellaris не найдена; искали здесь: {searched}",
+    "from": "ce14a816"
+  },
+  "errors.no_planet_class": {
+    "text": "в установленной игре нет класса планеты {class}",
+    "from": "1bda3f2b"
+  },
+  "errors.no_session": {
+    "text": "сохранение не открыто",
+    "from": "dbe8cee2"
+  },
+  "errors.not_found": {
+    "text": "{what}: не найдено",
+    "from": "693a222a"
+  },
+  "errors.op.already_in_system": {
+    "text": "планета {body} уже входит в систему {system}",
+    "from": "40e81bc3"
+  },
+  "errors.op.already_normal": {
+    "text": "у всех гиперкоридоров уже длина, которую записывает игра",
+    "from": "c636641b"
+  },
+  "errors.op.ambient_slot_taken": {
+    "text": "объект окружения {object} нельзя записать обратно: его место занято",
+    "from": "dd554e47"
+  },
+  "errors.op.anomaly_absent": {
+    "text": "у планеты {body} нет аномалии",
+    "from": "d5163e14"
+  },
+  "errors.op.anomaly_present": {
+    "text": "у планеты {body} уже есть аномалия {anomaly}",
+    "from": "4f7fc7f1"
+  },
+  "errors.op.asteroid_not_allowed": {
+    "text": "{what}: не может быть астероидом",
+    "from": "884249c2"
+  },
+  "errors.op.at_centre": {
+    "text": "планета {body} находится в центре системы",
+    "from": "6a8388e2"
+  },
+  "errors.op.body_has_moons": {
+    "text": "у планеты {body} есть спутники: сначала уберите их",
+    "from": "6208669e"
+  },
+  "errors.op.capped_mismatch.capped": {
+    "text": "система {system}, добавленная после открытия файла, использует инициализатор {initializer} с параметром capped = true: у системы с тем же инициализатором значение должно совпадать",
+    "from": "fd08a2d4"
+  },
+  "errors.op.capped_mismatch.uncapped": {
+    "text": "система {system}, добавленная после открытия файла, использует инициализатор {initializer} с параметром capped = false: у системы с тем же инициализатором значение должно совпадать",
+    "from": "c86ad3d7"
+  },
+  "errors.op.colony_kept": {
+    "text": "колонию на планете {body} убрать нельзя: {reason}",
+    "from": "cf10065f"
+  },
+  "errors.op.colony_planet_class": {
+    "text": "на планете {body} колония, а колонии нельзя менять на класс {class} или с него",
+    "from": "ea17c2a4"
+  },
+  "errors.op.deposit_not_on_planet": {
+    "text": "залежь {deposit} не принадлежит планете",
+    "from": "e6338753"
+  },
+  "errors.op.dig_site_not_on_planet": {
+    "text": "место раскопок {site} находится не на планете",
+    "from": "ff99a1b9"
+  },
+  "errors.op.dig_site_present": {
+    "text": "на планете {body} уже есть место раскопок {site}",
+    "from": "6356c634"
+  },
+  "errors.op.duplicate_lane": {
+    "text": "гиперкоридор {a} ↔ {b} указан больше одного раза",
+    "from": "9b38011e"
+  },
+  "errors.op.duplicate_planet": {
+    "text": "планета {body} указана больше одного раза",
+    "from": "8079aeaf"
+  },
+  "errors.op.duplicate_system": {
+    "text": "система {system} указана больше одного раза",
+    "from": "63a1b950"
+  },
+  "errors.op.empty_batch": {
+    "text": "пустой пакет",
+    "from": "946b0fa9"
+  },
+  "errors.op.empty_text": {
+    "text": "{what}: пустой текст",
+    "from": "06457400"
+  },
+  "errors.op.enabled_seat_player": {
+    "text": "у включенного места нет признака, по которому оно достается игроку; выберите место 1-го игрока, место Солнечной системы или зарезервированное место",
+    "from": "4917a335"
+  },
+  "errors.op.entity_mismatch": {
+    "text": "{entity}: текст не является одной записью с этим id",
+    "from": "1bf87639"
+  },
+  "errors.op.fe_link_id_out_of_range": {
+    "text": "id связи угасшей империи {id} выходит за предел {most}, который читает мод",
+    "from": "ec826714"
+  },
+  "errors.op.fe_link_ids_exhausted": {
+    "text": "все id связей угасших империй заняты",
+    "from": "6b5187d5"
+  },
+  "errors.op.fe_link_no_zone": {
+    "text": "система {system} не является опорной для зоны угасшей империи",
+    "from": "62ea0761"
+  },
+  "errors.op.fe_link_self": {
+    "text": "система {system} не может связываться со своей зоной угасшей империи",
+    "from": "1ec9b5e3"
+  },
+  "errors.op.fe_zone_blocked": {
+    "text": "Зона угасшей империи ({anchor}) заблокирована: {blocker}. Моду нужно, чтобы круг был пустым.",
+    "from": "d1ab4439"
+  },
+  "errors.op.fe_zone_off_map": {
+    "text": "Зона угасшей империи ({anchor}) выходит за пределы карты",
+    "from": "6f4577f1"
+  },
+  "errors.op.fixed_name_not_allowed": {
+    "text": "{what}: не может иметь фиксированное название",
+    "from": "d914907f"
+  },
+  "errors.op.fixed_name_not_allowed.star": {
+    "text": "тело звезды берет название звезды, поэтому фиксированного названия у него быть не может",
+    "from": "0ae5cef0"
+  },
+  "errors.op.fixed_planet_class": {
+    "text": "планеты не меняют класс на {class} и не меняют его с этого класса",
+    "from": "259775b3"
+  },
+  "errors.op.has_moons": {
+    "text": "у планеты {body} есть спутники, поэтому она не может стать спутником",
+    "from": "9b212d69"
+  },
+  "errors.op.has_natural_wormhole": {
+    "text": "в системе {system} уже есть естественная червоточина с типом обхода «{kind}», а в системе может быть только одна",
+    "from": "264d0380"
+  },
+  "errors.op.holds_body": {
+    "text": "в системе {system} есть планета {body} из сохранения; сначала переместите ее",
+    "from": "068c7db2"
+  },
+  "errors.op.holds_wormhole": {
+    "text": "в системе {system} есть червоточина: сначала уберите пару червоточин",
+    "from": "f3d04e8f"
+  },
+  "errors.op.inner_radius_too_small": {
+    "text": "внутренний радиус не может быть меньше {least}: до этого значения доходят тела и пояса системы",
+    "from": "f055a3da"
+  },
+  "errors.op.invalid_cloud_type": {
+    "text": "{kind} не является типом облака туманности",
+    "from": "1caef6b6"
+  },
+  "errors.op.invalid_length": {
+    "text": "длина {length} недопустима: {reason}",
+    "from": "51cd04f1"
+  },
+  "errors.op.invalid_radius": {
+    "text": "радиус {radius} недопустим: {reason}",
+    "from": "23080570"
+  },
+  "errors.op.invalid_seat_name": {
+    "text": "зарезервированное место называется буквой от a до z или греческой буквой от alpha до omega, а не {name}",
+    "from": "e97d632e"
+  },
+  "errors.op.invalid_text": {
+    "text": "{text} нельзя записать как {what}",
+    "from": "f5b8908d"
+  },
+  "errors.op.invalid_weight": {
+    "text": "вес появления {weight} недопустим: {reason}",
+    "from": "e836f1a4"
+  },
+  "errors.op.inverse_only": {
+    "text": "{op}: только обратная операция, ее записывает отмена",
+    "from": "f32a98fc"
+  },
+  "errors.op.l_gate_opened": {
+    "text": "врата открылись: исход уже появился",
+    "from": "a3060761"
+  },
+  "errors.op.lane_ends_disagree": {
+    "text": "у гиперкоридора {a} ↔ {b} на концах разная длина",
+    "from": "94f0de28"
+  },
+  "errors.op.lane_exists": {
+    "text": "системы {a} и {b} уже соединены гиперкоридором",
+    "from": "8fb2c748"
+  },
+  "errors.op.listed_twice": {
+    "text": "{text} указан дважды как {what}",
+    "from": "50ed3b50"
+  },
+  "errors.op.megastructure_class": {
+    "text": "у планеты {body} есть мегасооружение, поэтому ее класс не меняется",
+    "from": "a4b331b6"
+  },
+  "errors.op.megastructure_kept.delete": {
+    "text": "мегасооружение {megastructure} нельзя удалить: {reason}",
+    "from": "14b22e67"
+  },
+  "errors.op.megastructure_kept.move": {
+    "text": "мегасооружение {megastructure} нельзя переместить: {reason}",
+    "from": "1bc5bea0"
+  },
+  "errors.op.megastructure_kept.set_type": {
+    "text": "мегасооружение {megastructure} нельзя изменить: {reason}",
+    "from": "1232b6d6"
+  },
+  "errors.op.megastructure_planet": {
+    "text": "у планеты {body} есть мегасооружение, поэтому ее нельзя ни переместить, ни скопировать",
+    "from": "af1a700f"
+  },
+  "errors.op.megastructure_refused.habitat": {
+    "text": "орбитальное поселение здесь добавить нельзя: {reason}",
+    "from": "57be05b0"
+  },
+  "errors.op.megastructure_refused.planet": {
+    "text": "планету здесь добавить нельзя: {reason}",
+    "from": "bb2c630c"
+  },
+  "errors.op.megastructure_refused.ring_world": {
+    "text": "мир-кольцо здесь добавить нельзя: {reason}",
+    "from": "b43346e0"
+  },
+  "errors.op.megastructure_refused.type": {
+    "text": "{kind} здесь добавить нельзя: {reason}",
+    "from": "c6d30fb4"
+  },
+  "errors.op.missing_key": {
+    "text": "в сохранении нет `{key}`",
+    "from": "4edc51c1"
+  },
+  "errors.op.modifier_absent": {
+    "text": "у планеты {body} нет модификатора {modifier}",
+    "from": "ccadd663"
+  },
+  "errors.op.modifier_copies": {
+    "text": {
+      "one": "{n} копия модификатора: операция добавляет или восстанавливает от 1 до {max}",
+      "few": "{n} копии модификатора: операция добавляет или восстанавливает от 1 до {max}",
+      "many": "{n} копий модификатора: операция добавляет или восстанавливает от 1 до {max}",
+      "other": "{n} копии модификатора: операция добавляет или восстанавливает от 1 до {max}"
+    },
+    "from": "a6ce4305"
+  },
+  "errors.op.modifier_days": {
+    "text": "модификатор не может действовать 0 дней или дольше, чем вмещает сохранение: -1 оставляет его навсегда",
+    "from": "1de72db4"
+  },
+  "errors.op.modifier_present": {
+    "text": "у планеты {body} уже есть модификатор {modifier}",
+    "from": "8b63bdfa"
+  },
+  "errors.op.moons_not_allowed": {
+    "text": "{what}: не может иметь спутников",
+    "from": "89bcff84"
+  },
+  "errors.op.nested_batch": {
+    "text": "пакет не может содержать другой пакет",
+    "from": "a1e2d694"
+  },
+  "errors.op.no_bodies": {
+    "text": "в системе {system} нет тел, поэтому планета не может к ней присоединиться",
+    "from": "faa9cb8d"
+  },
+  "errors.op.no_colony": {
+    "text": "на планете {body} нет колонии",
+    "from": "5261217d"
+  },
+  "errors.op.no_entries": {
+    "text": "записи не указаны",
+    "from": "d3a45c87"
+  },
+  "errors.op.no_flags": {
+    "text": "в документе нет глобальных флагов",
+    "from": "d3de40bc"
+  },
+  "errors.op.no_l_gate": {
+    "text": "в галактике нет L-врат",
+    "from": "c7282294"
+  },
+  "errors.op.no_map_colors": {
+    "text": "у государства {country} нет цветов карты: для цветов карты нужно сохранение Stellaris 4.5",
+    "from": "04d4f06a"
+  },
+  "errors.op.no_planets": {
+    "text": "нет планет для перемещения",
+    "from": "df0ad42a"
+  },
+  "errors.op.no_precursor_region": {
+    "text": "ни одна система галактики не имеет флага {flag}, поэтому у этих предтеч здесь нет региона",
+    "from": "6ed6883e"
+  },
+  "errors.op.no_spec_body": {
+    "text": "{system}: нет объекта ({body}), который размещает инициализатор",
+    "from": "76a63e16"
+  },
+  "errors.op.no_star_bodies": {
+    "text": "тела звезд не указаны",
+    "from": "bc7abb4b"
+  },
+  "errors.op.no_such_lane": {
+    "text": "системы {a} и {b} не соединены гиперкоридором",
+    "from": "f19c5c73"
+  },
+  "errors.op.not_a_body": {
+    "text": "планета {body} не входит в систему {system}",
+    "from": "c81db206"
+  },
+  "errors.op.not_a_wormhole": {
+    "text": "у естественной червоточины {wormhole} тип обхода «{kind}»: переместить можно только червоточину",
+    "from": "05eba2ad"
+  },
+  "errors.op.not_a_wormhole_pair": {
+    "text": "системы {a} и {b} не являются двумя концами червоточины",
+    "from": "a7f2587d"
+  },
+  "errors.op.not_added.megastructure": {
+    "text": "мегасооружение {id} было в сохранении при открытии: убрать или изменить можно только мегасооружение, добавленное после этого",
+    "from": "c2890a78"
+  },
+  "errors.op.not_added.planet": {
+    "text": "планета {id} была в сохранении при открытии: убрать или изменить можно только планету, добавленную после этого",
+    "from": "9491d148"
+  },
+  "errors.op.not_added.system": {
+    "text": "система {id} была в сохранении при открытии: убрать или изменить можно только систему, добавленную после этого",
+    "from": "f4b78087"
+  },
+  "errors.op.not_finite": {
+    "text": "значение не является конечным числом",
+    "from": "c184ab6d"
+  },
+  "errors.op.not_prevented": {
+    "text": "гиперкоридор {a} ↔ {b} не запрещен",
+    "from": "bc37b579"
+  },
+  "errors.op.null_system_id": {
+    "text": "{id} — пустой id, его не может иметь ни одна система",
+    "from": "dd55ab88"
+  },
+  "errors.op.on_body": {
+    "text": "планета {body}: {error}",
+    "from": "1247d4ba"
+  },
+  "errors.op.outside_galaxy": {
+    "text": "({x}; {y}) слишком далеко за пределами галактики: системы можно размещать не дальше {limit} от центра, а радиус галактики — {radius}",
+    "from": "812af22e"
+  },
+  "errors.op.parent_missing": {
+    "text": "планета {body} — спутник планеты {parent}, которой нет в сохранении: сначала превратите спутник в планету",
+    "from": "9239d015"
+  },
+  "errors.op.parse": {
+    "text": "{at}: {reason}, байт {offset}",
+    "from": "e679c971"
+  },
+  "errors.op.planet_class_mismatch": {
+    "text": "у планеты {body} класс {class}, а не {from}",
+    "from": "50027b8d"
+  },
+  "errors.op.planet_kept": {
+    "text": "планету {body} удалить нельзя: {reason}",
+    "from": "d35dc858"
+  },
+  "errors.op.planet_model_index": {
+    "text": {
+      "one": "у {class} {n} модель, поэтому планета {body} не может получить модель {entity}",
+      "few": "у {class} {n} модели, поэтому планета {body} не может получить модель {entity}",
+      "many": "у {class} {n} моделей, поэтому планета {body} не может получить модель {entity}",
+      "other": "у {class} {n} модели, поэтому планета {body} не может получить модель {entity}"
+    },
+    "from": "802bce90"
+  },
+  "errors.op.planet_occupied": {
+    "text": "планета {body} принадлежит государству {owner}, но управляется государством {controller}",
+    "from": "2284a0a2"
+  },
+  "errors.op.precursor_needs_planet": {
+    "text": "вступление предтеч {precursor} размещает старт на планете, поэтому планета обязательна",
+    "from": "d68a8892"
+  },
+  "errors.op.precursor_places_nothing": {
+    "text": "вступление предтеч {precursor} ничего не размещает на планете, поэтому планета не нужна",
+    "from": "3165b90e"
+  },
+  "errors.op.precursor_progressed": {
+    "text": "{name}: цепочка предтеч продвинулась ({progress}), поэтому предтечи остаются",
+    "from": "d9cc90cd"
+  },
+  "errors.op.precursor_taken.given": {
+    "text": "предтечи {precursor} уже заняты ({empire}), а в галактике их может иметь только одно государство",
+    "from": "61e08fa1"
+  },
+  "errors.op.precursor_taken.reserved": {
+    "text": "предтечи {precursor} уже зарезервированы ({empire}), а в галактике их может иметь только одно государство",
+    "from": "3703394f"
+  },
+  "errors.op.precursor_taken.unknown": {
+    "text": "предтечи {precursor} уже заняты, а в галактике их может иметь только одно государство",
+    "from": "94a5dcf7"
+  },
+  "errors.op.prevent_exists": {
+    "text": "гиперкоридор {a} ↔ {b} уже запрещен",
+    "from": "f2dcff74"
+  },
+  "errors.op.prevent_linked": {
+    "text": "между {a} и {b} уже проходит гиперкоридор: уберите его, прежде чем запрещать пару",
+    "from": "7db206a6"
+  },
+  "errors.op.random_value_out_of_range": {
+    "text": "случайное значение {value} выходит за предел {most}, из которого выбирается место Paint a Galaxy",
+    "from": "e06d1819"
+  },
+  "errors.op.ring_not_allowed": {
+    "text": "{what}: не может иметь кольцо",
+    "from": "3d0577c8"
+  },
+  "errors.op.ring_segment": {
+    "text": "планета {body} — часть мира-кольца, поэтому ее нельзя ни переместить, ни скопировать отдельно",
+    "from": "cef97689"
+  },
+  "errors.op.scripted_spawn": {
+    "text": "вес появления системы {system} задан скриптом; вместо этого измените вид появления",
+    "from": "4a96a693"
+  },
+  "errors.op.self_lane": {
+    "text": "у системы {system} не может быть гиперкоридора к самой себе",
+    "from": "fe87411e"
+  },
+  "errors.op.star_refused.class": {
+    "text": "{name} — звезда; тип звезды меняется на ее странице",
+    "from": "7f7b909c"
+  },
+  "errors.op.star_refused.copy": {
+    "text": "{name} — звезда: копировать можно только планету или спутник",
+    "from": "29a1daa9"
+  },
+  "errors.op.star_refused.delete": {
+    "text": "{name} — звезда: удалить можно только планету или спутник",
+    "from": "3a97477d"
+  },
+  "errors.op.star_refused.dig_site": {
+    "text": "{name} — звезда: места раскопок на ней быть не может",
+    "from": "fb17a9ba"
+  },
+  "errors.op.star_refused.model": {
+    "text": "{name} — звезда: модели планеты у нее быть не может",
+    "from": "29522ee6"
+  },
+  "errors.op.star_refused.modifier": {
+    "text": "{name} — звезда системы: модификаторы планет к ней не применяются",
+    "from": "335c1c29"
+  },
+  "errors.op.star_refused.move": {
+    "text": "{name} — звезда: в другую систему можно переместить только планету",
+    "from": "9b83092c"
+  },
+  "errors.op.star_refused.rename": {
+    "text": "{name} — звезда: переименовать можно только планету или спутник",
+    "from": "9e4ebaf0"
+  },
+  "errors.op.system_exists": {
+    "text": "система {system} уже существует",
+    "from": "92a2c556"
+  },
+  "errors.op.system_ids_not_dense": {
+    "text": {
+      "one": "в этом сохранении {n} система, и их id идут не подряд от 0 до {last}, поэтому новой системе негде взять id",
+      "few": "в этом сохранении {n} системы, и их id идут не подряд от 0 до {last}, поэтому новой системе негде взять id",
+      "many": "в этом сохранении {n} систем, и их id идут не подряд от 0 до {last}, поэтому новой системе негде взять id",
+      "other": "в этом сохранении {n} системы, и их id идут не подряд от 0 до {last}, поэтому новой системе негде взять id"
+    },
+    "from": "74623d23"
+  },
+  "errors.op.system_kept": {
+    "text": "систему {system} удалить нельзя: {reason}",
+    "from": "437f5e6f"
+  },
+  "errors.op.too_close": {
+    "text": "до системы {system} расстояние {distance}; между новой системой и другими должно быть не меньше 10",
+    "from": "a88d0251"
+  },
+  "errors.op.too_many_systems": {
+    "text": {
+      "one": "{n} система — больше, чем {cap}, которые за одно добавление записываются в сохранение",
+      "few": "{n} системы — больше, чем {cap}, которые за одно добавление записываются в сохранение",
+      "many": "{n} систем — больше, чем {cap}, которые за одно добавление записываются в сохранение",
+      "other": "{n} системы — больше, чем {cap}, которые за одно добавление записываются в сохранение"
+    },
+    "from": "4abe28e4"
+  },
+  "errors.op.unknown_ambient_object": {
+    "text": "объекта окружения {object} не существует",
+    "from": "5776fc63"
+  },
+  "errors.op.unknown_belt": {
+    "text": "в системе {system} нет пояса {index}",
+    "from": "bdce6856"
+  },
+  "errors.op.unknown_country": {
+    "text": "государства {country} не существует",
+    "from": "2c67a537"
+  },
+  "errors.op.unknown_deposit": {
+    "text": "залежи {deposit} не существует",
+    "from": "a2fd0b85"
+  },
+  "errors.op.unknown_dig_site": {
+    "text": "места раскопок {site} не существует",
+    "from": "1a9a3686"
+  },
+  "errors.op.unknown_entity": {
+    "text": "{entity}: не существует",
+    "from": "f9f681d9"
+  },
+  "errors.op.unknown_event_target": {
+    "text": "в сохранении нет цели события {target}",
+    "from": "fede31cc"
+  },
+  "errors.op.unknown_nebula": {
+    "text": "туманности {nebula} не существует",
+    "from": "8c2c566f"
+  },
+  "errors.op.unknown_planet": {
+    "text": "планеты {body} не существует",
+    "from": "58f35351"
+  },
+  "errors.op.unknown_system": {
+    "text": "системы {system} не существует",
+    "from": "9eb48c71"
+  },
+  "errors.op.unknown_version": {
+    "text": "версия сохранения {version} не соответствует ни одной основной версии, поэтому эту правку выполнить нельзя",
+    "from": "caf7ae20"
+  },
+  "errors.op.unknown_wormhole": {
+    "text": "естественной червоточины {wormhole} не существует",
+    "from": "8c4846e0"
+  },
+  "errors.op.unsupported.save": {
+    "text": "для сохранения не поддерживается: {op}",
+    "from": "b8184208"
+  },
+  "errors.op.unsupported.scenario": {
+    "text": "для сценария не поддерживается: {op}",
+    "from": "6cf447ae"
+  },
+  "errors.op.version_before": {
+    "text": "для этой правки нужно сохранение Stellaris версии {needed} или новее, а не {version}",
+    "from": "29b65890"
+  },
+  "errors.op.version_too_old": {
+    "text": "для этой правки нужно сохранение Stellaris версии 4.0 или новее, а не {version}",
+    "from": "ebc337dd"
+  },
+  "errors.op.weight_and_script": {
+    "text": "у системы может быть вес появления или скрипт появления, но не оба сразу",
+    "from": "ec44157c"
+  },
+  "errors.op.wormhole_end_missing": {
+    "text": "червоточина в системе {system} связана с системой {partner}, у которой нет для нее естественной червоточины",
+    "from": "6eaf526a"
+  },
+  "errors.op.wormhole_pair_in_use": {
+    "text": "пара червоточин {pair} уже используется",
+    "from": "2740d586"
+  },
+  "errors.op.wormhole_self": {
+    "text": "систему {system} нельзя объединить в пару с ней самой",
+    "from": "95cf79c8"
+  },
+  "errors.op.zero_planet_size": {
+    "text": "размер планеты не может быть нулевым",
+    "from": "b0ea96d6"
+  },
+  "errors.prepare.no_plain_layouts": {
+    "text": "нет простой схемы, из которой можно выбрать обычную систему",
+    "from": "7e2e7b23"
+  },
+  "errors.prepare.no_seats_to_draw": {
+    "text": "На этой карте нет мест, которые можно выбрать заново. Добавьте место или оставьте стартовые позиции.",
+    "from": "f22f0b28"
+  },
+  "errors.prepare.random_zones_on_plain": {
+    "text": "Зоны угасших империй есть только на карте Paint a Galaxy.",
+    "from": "5b6adae6"
+  },
+  "errors.prepare.row_twice": {
+    "text": "«{row}» выбрано дважды",
+    "from": "7aa56135"
+  },
+  "errors.prepare.seats_do_not_fit": {
+    "text": {
+      "one": "На оставшихся свободных системах помещается только {n} из {wanted} мест, даже вплотную. Отдайте на выбор игры больше строк или оставьте стартовые позиции.",
+      "few": "На оставшихся свободных системах помещается только {n} из {wanted} мест, даже вплотную. Отдайте на выбор игры больше строк или оставьте стартовые позиции.",
+      "many": "На оставшихся свободных системах помещается только {n} из {wanted} мест, даже вплотную. Отдайте на выбор игры больше строк или оставьте стартовые позиции.",
+      "other": "На оставшихся свободных системах помещается только {n} из {wanted} мест, даже вплотную. Отдайте на выбор игры больше строк или оставьте стартовые позиции."
+    },
+    "from": "10986e8a"
+  },
+  "errors.prepare.several_sols": {
+    "text": "Место Объединенных Наций Земли можно назначить только одной Солнечной системе, а на этой карте таких систем: {n} ({systems}).",
+    "from": "b76b2cdc"
+  },
+  "errors.prepare.sol_seat_taken": {
+    "text": "В системе #{system} уже есть место Солнечной системы. Оставьте Солнечную систему или сначала уберите это место.",
+    "from": "91edd384"
+  },
+  "errors.prepare.une_seat_on_plain": {
+    "text": "Место Объединенных Наций Земли есть только на карте Paint a Galaxy.",
+    "from": "517700a1"
+  },
+  "errors.prepare.unoffered": {
+    "text": "у строки «{row}» нет варианта «{choice}»",
+    "from": "054e2abd"
+  },
+  "errors.projection.entity": {
+    "text": "{section} {id}: {error}",
+    "from": "d4899739"
+  },
+  "errors.projection.section": {
+    "text": "{section}: {error}",
+    "from": "159fe27d"
+  },
+  "errors.reason.add_untested": {
+    "text": "добавление не проверено в игре",
+    "from": "4b41dd94"
+  },
+  "errors.reason.anomaly_gone": {
+    "text": "аномалии {anomaly} больше нет",
+    "from": "f9ee7a27"
+  },
+  "errors.reason.anomaly_gone_from": {
+    "text": "аномалии {anomaly} больше нет ({planet})",
+    "from": "fe999b42"
+  },
+  "errors.reason.army_aboard": {
+    "text": "одна из армий находится на корабле",
+    "from": "7d875770"
+  },
+  "errors.reason.chain_begun": {
+    "text": "цепочка {chain} уже началась",
+    "from": "b7b5fff1"
+  },
+  "errors.reason.chain_completed": {
+    "text": "цепочка {chain} завершена",
+    "from": "74572443"
+  },
+  "errors.reason.chain_counter": {
+    "text": "счетчик {counter} цепочки {chain} больше 0",
+    "from": "6f81617a"
+  },
+  "errors.reason.colony_missing": {
+    "text": "колонии #{colony} нет в сохранении",
+    "from": "796e72e2"
+  },
+  "errors.reason.delete_untested": {
+    "text": "удаление не проверено в игре",
+    "from": "69300c79"
+  },
+  "errors.reason.dig_site_dug": {
+    "text": "место раскопок {site} ({planet}) уже раскопано",
+    "from": "c8e4b230"
+  },
+  "errors.reason.dig_site_gone": {
+    "text": "места раскопок {site} больше нет",
+    "from": "c139d5fa"
+  },
+  "errors.reason.dig_site_gone_from": {
+    "text": "места раскопок {site} больше нет ({planet})",
+    "from": "46a54a4b"
+  },
+  "errors.reason.empty_quadrant": {
+    "text": "квадрант без планет",
+    "from": "8f8b8e23"
+  },
+  "errors.reason.flags_unknown_source": {
+    "text": "есть еще мегасооружение {other} ({body}), а без данных игры Galaxy Forge не может определить, какому из них принадлежат флаги",
+    "from": "cf1ac6f5"
+  },
+  "errors.reason.flags_unknown_target": {
+    "text": "уже есть мегасооружение {other} ({body}), а без данных игры Galaxy Forge не может определить, какому из них принадлежат флаги",
+    "from": "cde6d625"
+  },
+  "errors.reason.furnace_only": {
+    "text": "скрывает {hidden} без флага Дуговой печи, а Дуговая печь строится только на таких звездах: {star}",
+    "from": "478160f2"
+  },
+  "errors.reason.holds_added_megastructure": {
+    "text": "содержит мегасооружение, добавленное после открытия файла: сначала уберите его",
+    "from": "ff4451af"
+  },
+  "errors.reason.holds_added_wormhole": {
+    "text": "содержит червоточину, добавленную после открытия файла: сначала уберите червоточину",
+    "from": "a4bb5bd1"
+  },
+  "errors.reason.holds_capital": {
+    "text": "содержит столицу государства",
+    "from": "3b0da64e"
+  },
+  "errors.reason.holds_megastructure": {
+    "text": "содержит мегасооружение: сначала удалите мегасооружение",
+    "from": "df2ed018"
+  },
+  "errors.reason.holds_progress_flag": {
+    "text": "есть флаг {flag}",
+    "from": "9339b16c"
+  },
+  "errors.reason.in_no_system": {
+    "text": "не входит ни в одну систему",
+    "from": "9bca4831"
+  },
+  "errors.reason.length_too_long": {
+    "text": "длина должна быть не больше {most}",
+    "from": "e6424313"
+  },
+  "errors.reason.moon_round_moon": {
+    "text": "{body} — спутник, а у спутника не может быть спутников",
+    "from": "f105cea5"
+  },
+  "errors.reason.moon_round_star": {
+    "text": "{body} — звезда: спутнику нужна планета, вокруг которой он вращается",
+    "from": "7756d899"
+  },
+  "errors.reason.move_untested": {
+    "text": "перемещение не проверено в игре",
+    "from": "6d677d20"
+  },
+  "errors.reason.nebula_radius": {
+    "text": "радиус туманности должен быть больше нуля",
+    "from": "87d32d1d"
+  },
+  "errors.reason.nebula_radius_too_large": {
+    "text": "радиус туманности не может превышать {most}",
+    "from": "725fd143"
+  },
+  "errors.reason.negative_length": {
+    "text": "длина должна быть не меньше 0",
+    "from": "3ea01eb3"
+  },
+  "errors.reason.negative_weight": {
+    "text": "вес появления не может быть отрицательным",
+    "from": "0ee1b5b4"
+  },
+  "errors.reason.no_dead_megastructure_table": {
+    "text": "в сохранении нет таблицы dead_mega_structure, чтобы записать это в нее",
+    "from": "5713184b"
+  },
+  "errors.reason.no_owner": {
+    "text": "у планеты нет владельца",
+    "from": "7294fddc"
+  },
+  "errors.reason.no_quadrants": {
+    "text": "нет квадрантов",
+    "from": "fde01718"
+  },
+  "errors.reason.not_a_megastructure_flag": {
+    "text": "{flag} не флаг планеты, который оставляет мегасооружение",
+    "from": "5899be05"
+  },
+  "errors.reason.not_a_stage": {
+    "text": "{kind} не является стадией цепочки строительства {of} или связанной с ней цепочки",
+    "from": "f21e31fc"
+  },
+  "errors.reason.orbits_a_moon": {
+    "text": "планета {parent} — спутник, а у спутника не может быть спутников",
+    "from": "2a34c6e4"
+  },
+  "errors.reason.orbits_centre": {
+    "text": "планета {parent} находится в центре системы: чтобы планета {body} вращалась вокруг нее, уберите у планеты {body} родителя",
+    "from": "016d86d1"
+  },
+  "errors.reason.orbits_itself": {
+    "text": "планета {body} не может вращаться вокруг себя",
+    "from": "f968ee44"
+  },
+  "errors.reason.orbits_own_moon": {
+    "text": "планета {parent} — спутник планеты {body}, поэтому не может быть ее родителем",
+    "from": "1941760f"
+  },
+  "errors.reason.orbits_primary": {
+    "text": "планета {parent} — главное тело системы: чтобы сделать планету {body} планетой, уберите у нее родителя",
+    "from": "00e26ed6"
+  },
+  "errors.reason.planet_has_modifier": {
+    "text": "у планеты {body} уже есть модификатор {modifier}",
+    "from": "acaefaf5"
+  },
+  "errors.reason.precursor_reserved": {
+    "text": "уже зарезервировано: {empire}",
+    "from": "ca34b31c"
+  },
+  "errors.reason.primary_orbits_nothing": {
+    "text": "планета {body} — главное тело системы, а оно не вращается вокруг других тел",
+    "from": "6cbf468b"
+  },
+  "errors.reason.radius_positive": {
+    "text": "{what}: значение должно быть больше нуля",
+    "from": "12ece1e2"
+  },
+  "errors.reason.raised_by_zero": {
+    "text": "переменная {variable} увеличивается на 0",
+    "from": "b4ee10dd"
+  },
+  "errors.reason.ring_radius": {
+    "text": "радиус кольца — число больше 0",
+    "from": "7fdc8505"
+  },
+  "errors.reason.ring_row_changes_whole": {
+    "text": "входит в мир-кольцо, секции которого меняются вместе",
+    "from": "c6331141"
+  },
+  "errors.reason.ring_row_goes_whole": {
+    "text": "входит в мир-кольцо: вместо этого удалите мир-кольцо целиком",
+    "from": "97b9b5c3"
+  },
+  "errors.reason.ring_row_stays": {
+    "text": "входит в мир-кольцо, которое остается на месте",
+    "from": "450503ff"
+  },
+  "errors.reason.ruin_bypass": {
+    "text": "руины сценария не создают обходной путь",
+    "from": "2ac398c9"
+  },
+  "errors.reason.ruin_construction": {
+    "text": "руины сценария не запускают строительство",
+    "from": "1fadfa48"
+  },
+  "errors.reason.ruin_culture": {
+    "text": "руины сценария не задают культуру",
+    "from": "baad6ad2"
+  },
+  "errors.reason.ruin_flag": {
+    "text": "руины сценария не задают флаг планеты",
+    "from": "69a16dd1"
+  },
+  "errors.reason.ruin_name": {
+    "text": "руины сценария не получают названия",
+    "from": "23040ac8"
+  },
+  "errors.reason.ruin_no_construction": {
+    "text": "руины сценария не запускают строительство, которое можно отменить",
+    "from": "092a2fc3"
+  },
+  "errors.reason.ruin_owner": {
+    "text": "у руин сценария нет владельца",
+    "from": "c332ad38"
+  },
+  "errors.reason.ruin_place": {
+    "text": "сценарий размещает руины на главной звезде системы или в отдельной точке",
+    "from": "a93dc71b"
+  },
+  "errors.reason.ruin_planet": {
+    "text": "руины сценария не создают планету",
+    "from": "5b3b1900"
+  },
+  "errors.reason.ruin_stays_free": {
+    "text": "руины в отдельной точке переносятся в другую точку",
+    "from": "6573dea8"
+  },
+  "errors.reason.ruin_stays_on_star": {
+    "text": "руины на звезде остаются на ней",
+    "from": "1b675757"
+  },
+  "errors.reason.ruins_full": {
+    "text": {
+      "one": "{system}: {n} руина — больше редактор не обрабатывает",
+      "few": "{system}: {n} руины — больше редактор не обрабатывает",
+      "many": "{system}: {n} руин — больше редактор не обрабатывает",
+      "other": "{system}: {n} руины — больше редактор не обрабатывает"
+    },
+    "from": "10f780b7"
+  },
+  "errors.reason.ruins_unaddressed": {
+    "text": "редактор обрабатывает руины только систем с id меньше {below}",
+    "from": "9b878de5"
+  },
+  "errors.reason.segment_goes_whole": {
+    "text": "это секция мира-кольца: вместо этого удалите мир-кольцо целиком",
+    "from": "371a19ab"
+  },
+  "errors.reason.segment_keeps_colony": {
+    "text": "убирать колонию с секции мира-кольца пока не проверено в игре",
+    "from": "b41a9945"
+  },
+  "errors.reason.shape_kept": {
+    "text": "записано в форме, которую редактор не создает, поэтому остается как есть",
+    "from": "bc6ed3d0"
+  },
+  "errors.reason.spawns_round_nothing": {
+    "text": "создает планету вокруг тела, у которого стоит, но не стоит ни у какого",
+    "from": "93b310c7"
+  },
+  "errors.reason.star_of": {
+    "text": "звезда ({system})",
+    "from": "5ea2f2d9"
+  },
+  "errors.reason.star_only": {
+    "text": "строится только вокруг звезды, а {body} ею не является",
+    "from": "55c32eb4"
+  },
+  "errors.reason.star_round_star": {
+    "text": "звезда не может вращаться вокруг звезды или планеты звезды",
+    "from": "9148b751"
+  },
+  "errors.reason.starbase_in_the_way": {
+    "text": "расчистка ({system}) удалила бы планету {body}, вокруг которой вращается космическая база; добавьте кольцо, оставив планеты на месте",
+    "from": "35f0baa3"
+  },
+  "errors.reason.starbase_orbits": {
+    "text": "на орбите находится космическая база",
+    "from": "947b3032"
+  },
+  "errors.reason.starting_system": {
+    "text": "это стартовая система государства",
+    "from": "93605c1e"
+  },
+  "errors.reason.stays_at_a_body": {
+    "text": "место постройки — {body}, поэтому остается у планеты или звезды",
+    "from": "bc2f279c"
+  },
+  "errors.reason.stays_in_space": {
+    "text": "находится в пустом пространстве и не может быть на планете или звезде",
+    "from": "69cb81a5"
+  },
+  "errors.reason.stays_with_its_planet": {
+    "text": "при строительстве появилась планета ({body}), поэтому остается при ней",
+    "from": "c2658671"
+  },
+  "errors.reason.system_has_modifier": {
+    "text": "у системы уже есть модификатор {modifier}",
+    "from": "d40f136c"
+  },
+  "errors.reason.type_undefined": {
+    "text": "в данных игры нет определения {kind}, поэтому Galaxy Forge не знает, во что оно может превратиться",
+    "from": "f9ad289c"
+  },
+  "errors.reason.types_need_game_data": {
+    "text": "без данных игры Galaxy Forge не знает, во что оно может превратиться",
+    "from": "3514b169"
+  },
+  "errors.reason.untested": {
+    "text": "{reason}, и это не проверено в игре",
+    "from": "32faf5ad"
+  },
+  "errors.reason.variable_needs_owner": {
+    "text": "для подсчета переменной {variable} нужен владелец",
+    "from": "01e7a6bb"
+  },
+  "errors.refusal.bypass_present": {
+    "text": "{place}: здесь уже есть {kind}",
+    "from": "4514409f"
+  },
+  "errors.refusal.holds_megastructure": {
+    "text": "{planet}: уже есть мегасооружение {row}",
+    "from": "e3f0a16b"
+  },
+  "errors.refusal.holds_orbital": {
+    "text": "{planet}: уже есть орбитальный объект",
+    "from": "e1f370fe"
+  },
+  "errors.refusal.many_stars": {
+    "text": {
+      "one": "{place}: {n} звезда, а мир-кольцо можно построить только вокруг одной звезды",
+      "few": "{place}: {n} звезды, а мир-кольцо можно построить только вокруг одной звезды",
+      "many": "{place}: {n} звезд, а мир-кольцо можно построить только вокруг одной звезды",
+      "other": "{place}: {n} звезды, а мир-кольцо можно построить только вокруг одной звезды"
+    },
+    "from": "8d22bedc"
+  },
+  "errors.refusal.megastructure_built": {
+    "text": "{planet}: здесь уже строили мегасооружение, и игра все еще его учитывает",
+    "from": "79219364"
+  },
+  "errors.refusal.no_star": {
+    "text": "{place}: нет звезды, вокруг которой можно построить мир-кольцо",
+    "from": "2a69dd83"
+  },
+  "errors.refusal.ring_row": {
+    "text": "{place}: мегасооружение {megastructure} ({kind}) входит в мир-кольцо на орбите {orbit}",
+    "from": "148e82c0"
+  },
+  "errors.refusal.ring_segment": {
+    "text": "{place}: {name} — сегмент мира-кольца на орбите {orbit}",
+    "from": "d23cac80"
+  },
+  "errors.refusal.round_satellite": {
+    "text": "{planet}: вращается вокруг планеты ({orbits}), а вокруг такого тела Galaxy Forge не может поместить планету",
+    "from": "088dd59a"
+  },
+  "errors.ring_world.empty_quadrant": {
+    "text": "квадрант {quadrant} на стадии {stage} не оставляет ни одной строки и ни одной планеты",
+    "from": "5da9f895"
+  },
+  "errors.ring_world.model_unfollowed": {
+    "text": "модель {class} зависит от того, что Galaxy Forge не может отследить: {lines}",
+    "from": "8c0e1372"
+  },
+  "errors.ring_world.name_filled_in": {
+    "text": "название {class} ({name}) подставляется при строительстве",
+    "from": "862b20a6"
+  },
+  "errors.ring_world.no_chain": {
+    "text": {
+      "one": "ни одна стадия цепочки не создает мир-кольцо из {n} квадранта",
+      "few": "ни одна стадия цепочки не создает мир-кольцо из {n} квадрантов",
+      "many": "ни одна стадия цепочки не создает мир-кольцо из {n} квадрантов",
+      "other": "ни одна стадия цепочки не создает мир-кольцо из {n} квадранта"
+    },
+    "from": "a094b3a6"
+  },
+  "errors.ring_world.no_ruined_type": {
+    "text": "в цепочке нет разрушенного типа вместо строки {kind}",
+    "from": "52d42777"
+  },
+  "errors.ring_world.orbits_a_body": {
+    "text": "{class} вращается вокруг тела, а не вокруг центра системы",
+    "from": "f1f84366"
+  },
+  "errors.ring_world.own_row": {
+    "text": "собственная строка {kind} остается на месте, а Galaxy Forge не записывает такое вместе с кольцом",
+    "from": "d99046b1"
+  },
+  "errors.ring_world.planet_flag_id": {
+    "text": "{class} получает флаг {flag} с id, который Galaxy Forge не записывает",
+    "from": "bf55c65c"
+  },
+  "errors.ring_world.rolled_size": {
+    "text": "игра выбирает размер {class} случайно",
+    "from": "4516e4ac"
+  },
+  "errors.ring_world.ruin_leaves_row": {
+    "text": "set_ruined_megastructure в игре оставляет строку {kind} как есть",
+    "from": "266f8424"
+  },
+  "errors.ring_world.star_flag_id": {
+    "text": "звезде присваивается флаг {flag} с id, который Galaxy Forge не записывает",
+    "from": "4987a77d"
+  },
+  "errors.scenario.dynamic": {
+    "text": "`setup_scenario` — сценарий динамической формы, который редактор открыть не может; поддерживаются только файлы `static_galaxy_scenario`",
+    "from": "8513787c"
+  },
+  "errors.scenario.invalid_name": {
+    "text": "название сценария {name} не может быть пустым или содержать кавычку, обратную косую черту или перевод строки",
+    "from": "507e460e"
+  },
+  "errors.scenario.missing_id": {
+    "text": "у системы в байте {offset} нет id",
+    "from": "f330b7ae"
+  },
+  "errors.scenario.not_a_block": {
+    "text": "`static_galaxy_scenario` не является блоком",
+    "from": "ff94e414"
+  },
+  "errors.scenario.not_a_scenario": {
+    "text": "в файле нет блока `static_galaxy_scenario`",
+    "from": "b36ec7ae"
+  },
+  "errors.scenario.not_one_statement": {
+    "text": {
+      "one": "в файле {n} инструкция верхнего уровня; файл сценария содержит один блок `static_galaxy_scenario`",
+      "few": "в файле {n} инструкции верхнего уровня; файл сценария содержит один блок `static_galaxy_scenario`",
+      "many": "в файле {n} инструкций верхнего уровня; файл сценария содержит один блок `static_galaxy_scenario`",
+      "other": "в файле {n} инструкции верхнего уровня; файл сценария содержит один блок `static_galaxy_scenario`"
+    },
+    "from": "5ba0cc92"
+  },
+  "errors.scenario.system_id": {
+    "text": "id системы `{text}` в байте {offset} не является числом",
+    "from": "eec3388a"
+  },
+  "errors.spec.companion": {
+    "text": "звезда {index}",
+    "from": "2ba0e176"
+  },
+  "errors.spec.moon": {
+    "text": "спутник {index} планеты {planet}",
+    "from": "340f03a2"
+  },
+  "errors.spec.planet": {
+    "text": "планета {index}",
+    "from": "05a11d6b"
+  },
+  "errors.spec.satellite": {
+    "text": "планета {index} ({star})",
+    "from": "7c79509d"
+  },
+  "errors.spec.satellite_moon": {
+    "text": "спутник {index} планеты {planet} ({star})",
+    "from": "33b0e56a"
+  },
+  "errors.spec.star": {
+    "text": "звезда",
+    "from": "525eca1d"
+  },
+  "errors.unchanged.ambient_object_shape": {
+    "text": "объект окружения #{id} записан в форме, которую редактор не создает, поэтому остается как есть",
+    "from": "1260abc4"
+  },
+  "errors.unchanged.ambient_object_there": {
+    "text": "объект окружения {kind} уже находится здесь ({system})",
+    "from": "1d34aa2f"
+  },
+  "errors.unchanged.ambient_objects_full": {
+    "text": "{system}: объектов окружения {most}, это максимум, который обрабатывает редактор",
+    "from": "de2dbea6"
+  },
+  "errors.unchanged.ambient_objects_unaddressed": {
+    "text": "{system}: объекты окружения не обрабатываются, редактор обрабатывает их только в системах с id меньше {below}",
+    "from": "7b7205ce"
+  },
+  "errors.unchanged.belt": {
+    "text": "пояс {index} системы {system} уже в таком состоянии",
+    "from": "d9ab5747"
+  },
+  "errors.unchanged.body_stands_there": {
+    "text": "{body} уже находится здесь",
+    "from": "8e02f2b9"
+  },
+  "errors.unchanged.empire_flag": {
+    "text": "флаг государства {country} уже задан так",
+    "from": "1cfe5de6"
+  },
+  "errors.unchanged.empire_name": {
+    "text": "у государства {country} уже такое название",
+    "from": "411a6acb"
+  },
+  "errors.unchanged.event_target_not_added": {
+    "text": "цель события {name} была в файле при открытии, а убрать можно только добавленную",
+    "from": "bb896e0e"
+  },
+  "errors.unchanged.event_target_saved": {
+    "text": "цель события {name} уже сохранена",
+    "from": "c10408fe"
+  },
+  "errors.unchanged.flag_not_on": {
+    "text": "{holder}: флага {flag} нет",
+    "from": "daa3204f"
+  },
+  "errors.unchanged.flag_on": {
+    "text": "{holder}: флаг {flag} уже есть",
+    "from": "d9cec054"
+  },
+  "errors.unchanged.home_system": {
+    "text": "{system} уже является родной системой государства",
+    "from": "6aa18d25"
+  },
+  "errors.unchanged.inner_radius": {
+    "text": "у системы {system} уже такой внутренний радиус",
+    "from": "293bafa9"
+  },
+  "errors.unchanged.l_gate_outcome": {
+    "text": "исход L-врат уже таков: {outcome}",
+    "from": "8fca9edd"
+  },
+  "errors.unchanged.map_colours": {
+    "text": "цвета карты государства {country} уже заданы так",
+    "from": "3c47f3c4"
+  },
+  "errors.unchanged.megastructure_stands_at": {
+    "text": "мегасооружение {id} уже находится здесь: {body}",
+    "from": "5f5fe877"
+  },
+  "errors.unchanged.megastructure_stands_there": {
+    "text": "мегасооружение {id} уже стоит здесь",
+    "from": "baf82d65"
+  },
+  "errors.unchanged.megastructure_type": {
+    "text": "мегасооружение {id} уже имеет тип {kind}",
+    "from": "7f734b16"
+  },
+  "errors.unchanged.nebula_calm": {
+    "text": "в туманности {nebula} все системы уже спокойные",
+    "from": "2234cdf8"
+  },
+  "errors.unchanged.nebula_turbulent": {
+    "text": "в туманности {nebula} все системы уже бушующие",
+    "from": "6c338838"
+  },
+  "errors.unchanged.no_orbit_line": {
+    "text": "{system}: линии орбиты {line} нет",
+    "from": "e5ac5856"
+  },
+  "errors.unchanged.no_planet_model": {
+    "text": "{body}: собственной модели нет",
+    "from": "53538cf4"
+  },
+  "errors.unchanged.no_planet_ring": {
+    "text": "{body}: кольца нет",
+    "from": "7f730dda"
+  },
+  "errors.unchanged.no_ring_world": {
+    "text": "в системе {system} нет мира-кольца",
+    "from": "627e7fff"
+  },
+  "errors.unchanged.no_ring_world_at": {
+    "text": "в системе {system} нет мира-кольца на орбите {orbit}",
+    "from": "f78b144f"
+  },
+  "errors.unchanged.not_home_system": {
+    "text": "{system} не является родной системой ни одного государства",
+    "from": "6c584535"
+  },
+  "errors.unchanged.orbit_line_at": {
+    "text": "{centre}: на орбите {orbit} уже есть линия",
+    "from": "3f73d4cd"
+  },
+  "errors.unchanged.orbit_line_in_table": {
+    "text": "линия орбиты {id} уже есть в таблице",
+    "from": "59c402d7"
+  },
+  "errors.unchanged.orbit_line_no_slot": {
+    "text": "для линии орбиты {id} в таблице нет места, чтобы записать ее обратно",
+    "from": "6a3fc2c7"
+  },
+  "errors.unchanged.parent": {
+    "text": "у планеты {body} уже такой родитель",
+    "from": "d0c4062a"
+  },
+  "errors.unchanged.planet_class": {
+    "text": "{body}: класс уже {class}",
+    "from": "39aec42e"
+  },
+  "errors.unchanged.planet_model": {
+    "text": "{body}: модель уже {model}",
+    "from": "c0424679"
+  },
+  "errors.unchanged.planet_name": {
+    "text": "{body} уже называется {name}",
+    "from": "307b7ee5"
+  },
+  "errors.unchanged.planet_ring": {
+    "text": "{body}: кольцо уже есть",
+    "from": "afc974d9"
+  },
+  "errors.unchanged.planet_size": {
+    "text": "{body}: размер уже {size}",
+    "from": "e0045327"
+  },
+  "errors.unchanged.precursor_held.chain": {
+    "text": "{empire}: предтечи {precursor} уже есть, идет цепочка событий {chain}",
+    "from": "99e1e140"
+  },
+  "errors.unchanged.precursor_held.completed_chain": {
+    "text": "{empire}: предтечи {precursor} уже есть, цепочка событий {chain} завершена",
+    "from": "b165d4b2"
+  },
+  "errors.unchanged.precursor_held.flag": {
+    "text": "{empire}: предтечи {precursor} уже есть, установлен флаг {flag}",
+    "from": "4ceca5d0"
+  },
+  "errors.unchanged.precursor_not_held": {
+    "text": "{empire}: предтеч {precursor} нет",
+    "from": "aa385d78"
+  },
+  "errors.unchanged.rotation": {
+    "text": {
+      "one": "поворот на {degrees}° вокруг ({x}; {y}) оставляет на месте {n} систему",
+      "few": "поворот на {degrees}° вокруг ({x}; {y}) оставляет на месте {n} системы",
+      "many": "поворот на {degrees}° вокруг ({x}; {y}) оставляет на месте {n} систем",
+      "other": "поворот на {degrees}° вокруг ({x}; {y}) оставляет на месте {n} системы"
+    },
+    "from": "4432ceae"
+  },
+  "errors.unchanged.ruin_on_star": {
+    "text": "мегасооружение {kind} уже стоит на звезде ({system})",
+    "from": "70534a92"
+  },
+  "errors.unchanged.ruin_there": {
+    "text": "мегасооружение {kind} уже стоит здесь ({system})",
+    "from": "a9a599ef"
+  },
+  "errors.unchanged.star_class": {
+    "text": "система {system} уже имеет класс {class} с такими телами звезд",
+    "from": "28ddbee0"
+  },
+  "errors.unchanged.system_modifier_absent": {
+    "text": "{system}: модификатор {modifier} не добавлен",
+    "from": "0ce8202e"
+  },
+  "errors.unchanged.system_modifier_added": {
+    "text": "{system}: модификатор {modifier} уже добавлен",
+    "from": "b05f4b96"
+  },
+  "errors.unchanged.system_modifier_shape": {
+    "text": "{system}: модификатор {modifier} записан в форме, которую редактор не создает, поэтому остается как есть",
+    "from": "ec35f51e"
+  },
+  "errors.unchanged.system_name": {
+    "text": "система {system} уже называется {name}",
+    "from": "1499376a"
+  },
+  "errors.unchanged.wormhole_ids": {
+    "text": "у червоточины ({a} ↔ {b}) уже свои id, в игре они больше ничем не заняты",
+    "from": "333d59a0"
+  },
+  "errors.unchanged.wormhole_stands_there": {
+    "text": "червоточина {wormhole} уже стоит здесь",
+    "from": "c866f14b"
+  },
+  "errors.what.ambient_object_type": {
+    "text": "тип объекта окружения",
+    "from": "22f2a091"
+  },
+  "errors.what.anomaly_category": {
+    "text": "категория аномалии",
+    "from": "2ae504f2"
+  },
+  "errors.what.asteroid": {
+    "text": "астероид",
+    "from": "1d4a1a3f"
+  },
+  "errors.what.belt_inner_radius": {
+    "text": "внутренний радиус пояса",
+    "from": "a5b726bf"
+  },
+  "errors.what.belt_type": {
+    "text": "тип пояса",
+    "from": "8fd5d05b"
+  },
+  "errors.what.body_orbit": {
+    "text": "орбита тела",
+    "from": "78574909"
+  },
+  "errors.what.colour_name": {
+    "text": "название цвета",
+    "from": "d7c7adcd"
+  },
+  "errors.what.deposit_type": {
+    "text": "тип залежи",
+    "from": "14ef64c3"
+  },
+  "errors.what.dig_site_type": {
+    "text": "тип места раскопок",
+    "from": "47ed23d0"
+  },
+  "errors.what.entity_name": {
+    "text": "название сущности",
+    "from": "20c0dd08"
+  },
+  "errors.what.event_chain": {
+    "text": "цепочка событий",
+    "from": "eab0b512"
+  },
+  "errors.what.event_target_name": {
+    "text": "название цели события",
+    "from": "0726f8dc"
+  },
+  "errors.what.flag": {
+    "text": "флаг",
+    "from": "fd3bcf48"
+  },
+  "errors.what.flag_category": {
+    "text": "категория флага",
+    "from": "6b981d49"
+  },
+  "errors.what.flag_file": {
+    "text": "файл флага",
+    "from": "ea41cd56"
+  },
+  "errors.what.flag_value": {
+    "text": "значение флага",
+    "from": "90bab418"
+  },
+  "errors.what.graphical_culture": {
+    "text": "графическая культура",
+    "from": "90c3cb9a"
+  },
+  "errors.what.header_key": {
+    "text": "ключ заголовка",
+    "from": "a2fb29e9"
+  },
+  "errors.what.initializer": {
+    "text": "инициализатор",
+    "from": "58255518"
+  },
+  "errors.what.megastructure_type": {
+    "text": "тип мегасооружения",
+    "from": "a33892c6"
+  },
+  "errors.what.model": {
+    "text": "модель",
+    "from": "97ff8a35"
+  },
+  "errors.what.modifier": {
+    "text": "модификатор",
+    "from": "83d20a17"
+  },
+  "errors.what.moon": {
+    "text": "спутник",
+    "from": "fdb130dd"
+  },
+  "errors.what.name": {
+    "text": "название",
+    "from": "36e96c62"
+  },
+  "errors.what.name_block": {
+    "text": "блок названия",
+    "from": "0faed8c4"
+  },
+  "errors.what.name_key": {
+    "text": "ключ названия",
+    "from": "b9505c14"
+  },
+  "errors.what.name_value": {
+    "text": "значение названия",
+    "from": "bd3b5f08"
+  },
+  "errors.what.name_variable": {
+    "text": "переменная названия",
+    "from": "b4200c46"
+  },
+  "errors.what.orbit_line_orbit": {
+    "text": "орбита линии орбиты",
+    "from": "65dd87ae"
+  },
+  "errors.what.planet_class": {
+    "text": "класс планеты",
+    "from": "c9811e04"
+  },
+  "errors.what.planet_feature": {
+    "text": "особенность планеты",
+    "from": "e161d415"
+  },
+  "errors.what.planet_flag": {
+    "text": "флаг планеты",
+    "from": "4ec1876c"
+  },
+  "errors.what.planet_model": {
+    "text": "модель планеты",
+    "from": "b5962e2c"
+  },
+  "errors.what.pool_asteroid": {
+    "text": "астероид с названием из пула",
+    "from": "86dad904"
+  },
+  "errors.what.precursor": {
+    "text": "предтечи",
+    "from": "d3a6c39d"
+  },
+  "errors.what.star_class": {
+    "text": "класс звезды",
+    "from": "46cc9cf1"
+  },
+  "errors.what.star_flag": {
+    "text": "флаг системы",
+    "from": "a3cb8cd0"
+  },
+  "errors.what.system_flag": {
+    "text": "флаг системы",
+    "from": "c29a6975"
+  },
+  "errors.what.system_inner_radius": {
+    "text": "внутренний радиус системы",
+    "from": "ffe1b9b0"
+  },
+  "errors.what.the_star": {
+    "text": "звезда",
+    "from": "7f698006"
+  },
+  "errors.what.variable": {
+    "text": "переменная",
+    "from": "b0e24e0d"
+  },
+  "errors.what.wormhole_distance": {
+    "text": "расстояние червоточины от звезды",
+    "from": "9ba1c49c"
+  },
+  "errors.what_found.body": {
+    "text": "тело {body}",
+    "from": "bd6aa556"
+  },
+  "errors.what_found.initializer": {
+    "text": "инициализатор {initializer}",
+    "from": "c4473d49"
+  },
+  "errors.what_found.table_entry": {
+    "text": "запись {id} таблицы {table}",
+    "from": "1ea41178"
+  }
+}

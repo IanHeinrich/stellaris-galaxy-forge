@@ -1,0 +1,570 @@
+{
+  "overlays.place.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "位置",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "所选环境物体",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "游戏中",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "放置者",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "在{system}添加环境物体",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "类型",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "筛选环境物体",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "环境物体",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "该行星",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "在{system}添加巨型结构",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "所有者",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "类型",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "没有匹配的巨型结构。",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "筛选巨型结构",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "巨型结构",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index}/{count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "{name}的阶段",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount}{resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "所选巨型结构",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "每月产出",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "帝国效果",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "还会添加",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "文件在磁盘上已更改",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "在你打开此文件之后，有程序（很可能是Stellaris）写入过它。覆盖时，较新的版本会作为备份保存在旁边。",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "另存为…",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "覆盖",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "保存此地图？",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "保存",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "other": "此地图有{n}个问题，可能影响实际游戏。"
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "查看问题",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "仍然保存",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "布置失落帝国区域",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "没有空间放置区域",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "布置{zones}",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "模组会自行用失落帝国区域填满空白处。在这里选择布置多少个，便于你查看和调整。你手动放置的区域会保留。再次布置会替换自动生成的区域。",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "失落帝国区域",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "无",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "要布置的区域数",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "全部",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "正在读取存档文件",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "正在构建星系",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "正在检查",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "正在写入",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "即将完成",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "正在打开",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "正在打开{name}",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "正在读取脚本",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "处理中……",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "正在查找编辑器……",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "编辑器",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "浏览…",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "参数",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "打开",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}，第{line}行",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "正在开始下载……",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "下载完成 · 正在启动安装程序",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "正在下载…… {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "正在下载…… {got}/{total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "版本{version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "正在下载",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "安装程序运行时应用会关闭，完成后再重新打开。",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "更新失败",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "无法检查更新。",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "打开发布页面",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "已是最新",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "正在检查更新",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version}已是最新版本。",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "版本{version}可用",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "你正在运行{version}",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "你正在运行{version} · 发布于{date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "未知版本",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "此副本需手动替换：请从发布页面下载新版本。",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "安装并重启",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "跳过此版本",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "稍后",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "更新",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "自行构建…",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "双星或三星",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "随机",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "特殊…",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "在此添加恒星系",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "移除小行星带",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "返回星系",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "检查",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "解锁",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "锁定到{name}",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "锁定到恒星",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "转到恒星",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "转到卫星",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "转到行星",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "{name}的失落帝国区域",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "失落帝国区域",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "移除失落帝国区域",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "选择{name}",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "此航道的某个恒星系已不在星系中。",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "切断",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "切断并禁止",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "重置长度",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "设置半径…",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "删除星云",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "允许",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "在此添加小行星带（半径{radius}）",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "删除恒星系（{count}）",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "稀疏",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "航道密度",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "密集",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "空白区域",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "新建恒星系，来源…",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "新建特殊恒星系…",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "在此新建星云",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "添加失落帝国区域",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "添加失落帝国区域，锚定于{anchor}",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "在此添加掠夺者氏族",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "打开恒星系地图",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "孤立",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "将所选连接到{name}（{count}）",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "与{name}交换",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "切断与所选之间的超空间航道（{count}）",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "禁止与所选之间的航道（{count}）",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "允许与所选之间的航道（{count}）",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "设置初始化器…",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "other": "设置初始化器…（{n}个恒星系）"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "移除出生点",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "other": "移除出生点（{n}个恒星系）"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "设为出生点",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "other": "设为出生点（{n}个恒星系）"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "移除掠夺者氏族{clan}",
+    "from": "635965ea"
+  }
+}

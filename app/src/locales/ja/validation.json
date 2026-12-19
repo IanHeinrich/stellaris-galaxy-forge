@@ -1,0 +1,216 @@
+{
+  "validation.bodies_overlap": {
+    "text": "星系 #{system}の惑星 #{lo}と#{hi}が同じ場所にあります (軌道半径{radius}、角度{angle}°)",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "エディターではまだ修復できません。",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "削除してから追加し直してください。",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "バイパス #{id}は、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。{fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "{a}と{b}の間のワームホールは、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "{system}のバイパスは、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。{fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "{system}のゲートウェイは、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。{fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "{system}のハイパーリレイは、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。{fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "{system}のワームホールは、ゲームがすでに使っているIDを使っているため、読み込み時にゲームがクラッシュします。{fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "シナリオにcoordinate_transformがあります。位置は変換前の値で表示されます",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "other": "銀河は連結グループ{n}個に分かれています (読み込み時は{baseline}個)。新たに分離した星系：{systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "other": "{system}に効果ブロックが{n}個あります。ゲームは最後の1つだけを実行するため、必要なものをそこへ移してください。"
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "other": "{what}はシナリオに引き継がれませんでした"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system}は、どのゾーンも使っていない没落した帝国の接続{id}にリンクしています。",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "{system}は、リンク先の没落した帝国のゾーンから{distance}離れています。MODはそれでもハイパーレーンを敷きます。",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor}はカスタム接続を使いますが、没落した帝国のゾーンの基準になっていません。",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor}は、没落した帝国の接続{id}を{others}と共有しています。それにリンクした星系は、両方の没落した帝国に接続されます。",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor}は没落した帝国のゾーンにカスタム接続を使いますが、リンクしている星系がありません。MODは没落した帝国へのハイパーレーンを敷きません。",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "{anchor}の没落した帝国のゾーンが{blocker}に妨げられています：MODのために、円の中を空けておく必要があります。",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "{anchor}の没落した帝国のゾーンが{blocker}に妨げられています：MODのために、円の中を空けておく必要があります。もう一度ゾーンを配置すると解消します。",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "没落した帝国のゾーンがありません。ゲームが選べる円を用意するため、ゾーンを配置してください。",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "{anchor}の没落した帝国のゾーンが地図の外にあります。",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "{anchor}と{other}の没落した帝国のゾーンが重なっています：MODは両方に没落した帝国を作れません。",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "{anchor}と{other}の没落した帝国のゾーンが重なっています：MODは両方に没落した帝国を作れません。もう一度ゾーンを配置すると解消します。",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "ヘッダーの指定は{empires}ですが、ファイルにあるのは{seats}です。帝国の数を更新してください。",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "ヘッダーの指定は{empires}ですが、地図にあるのは{zones}です。帝国の数を更新してください。",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "ヘッダーの指定は{marauders}ですが、地図にあるのは{homes}です。帝国の数を更新してください。",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "星系 {system}は{initializer}を使う帝国の開始枠で、汎用の母星系イニシャライザーを使っていません",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "星系 {system}は{initializer}を使う帝国の開始枠でしたが、書き出しで汎用の開始位置に置き換えられました",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "星系 {system}は{initializer}を使う帝国の開始枠でしたが、書き出しで通常の星系に置き換えられました",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "星系 {system}にハイパーレーンがありません",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "星系 {system}にハイパーレーンはなく、Lゲートが開通したあとは、そのLゲート経由でのみ到達できます",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system}は、ゲームがLクラスターを配置する場所にあります。",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "星系 {system}は{to}へのレーンを登録していますが、{to}は{system}を登録していません",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "星系 {system}は{to}へのレーンを複数回登録しています",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "星系 {system}に、存在しない{to}へのレーンがあります",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "星系 {system}に自分自身へのレーンがあります",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base}はマローダー氏族{clan}の前哨地ですが、隣に氏族の本拠地がありません。ここには何も出現しません。",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "マローダー氏族{clan}の本拠地が2か所あります：{homes}。出現するのは1か所だけです。",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "other": "マローダー氏族{clan}の本拠地が{n}か所あります：{homes}。出現するのは1か所だけです。"
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "マローダー氏族{clan}の本拠地{home}は、開始枠{seat}から{clearance}以内にあります。その帝国が最初に襲撃を受けます。",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home}はマローダー氏族{clan}の本拠地ですが、隣に前哨地がありません。氏族は、本拠地と、ハイパーレーンでつながる前哨地2つで構成されます。",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home}はマローダー氏族{clan}の本拠地ですが、隣にある前哨地は1つだけです。氏族は、本拠地と、ハイパーレーンでつながる前哨地2つで構成されます。",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "星系 {system} ({name})は星雲 {nebula}のリストにありますが、中心から{distance}離れており、半径{radius}の外にあります",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "星系 {system} ({name})は星雲 {nebula} (半径{radius})の中心から{distance}離れていますが、どの星雲のリストにもありません",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "星系 {system}は中心から{distance}離れており、星系を置ける上限{limit}を超えています (銀河の半径は{radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "other": "プレイヤーの開始枠が星系{n}個にあります：プレイヤーが開始できるのは1つだけです。"
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "星系 {system}の位置は範囲で、移動すると固定されます",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "other": "開始枠からハイパーレーン{n}ジャンプ以内にある{systems}は、ゲームがランダムに内容を決めます。リヴァイアサン、マローダーの本拠地、Lゲートが首都から離れる保証はありません。"
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "other": "予約 {letter}が星系{n}個にあります：その特性を持つ帝国は1つだけです。"
+    },
+    "from": "f548391a"
+  }
+}

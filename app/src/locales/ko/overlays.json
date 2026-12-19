@@ -1,0 +1,570 @@
+{
+  "overlays.place.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "위치",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "선택한 배경 물체",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "게임 내",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "배치 주체",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "{system}에 배경 물체 추가",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "유형",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "배경 물체 필터",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "배경 물체",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "행성",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "{system}에 거대 구조물 추가",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "소유자",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "유형",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "일치하는 거대 구조물이 없습니다.",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "거대 구조물 필터",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "거대 구조물",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index}/{count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "{name} 단계",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount} {resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "선택한 거대 구조물",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "매달 생산",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "제국 효과",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "추가로 더해지는 것",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "디스크에서 파일이 변경되었습니다",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "다른 프로그램(아마 Stellaris)이 파일을 연 뒤에 이 파일을 변경했습니다. 덮어쓰면 그 최신 버전은 같은 폴더에 백업으로 남습니다.",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "다른 이름으로 저장...",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "덮어쓰기",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "이 지도를 저장하시겠습니까?",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "저장",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "other": "이 지도에는 게임 플레이에 영향을 줄 수 있는 문제가 {n}개 있습니다."
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "문제 보기",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "그래도 저장",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "몰락한 제국 영역 맞추기",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "영역을 둘 공간 없음",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "{zones} 맞추기",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "모드는 빈 공간을 몰락한 제국 영역으로 스스로 채웁니다. 여기서 맞출 개수를 골라 직접 확인하고 조정하십시오. 직접 배치한 영역은 그대로 남습니다. 다시 맞추면 자동 영역이 교체됩니다.",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "몰락한 제국 영역",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "없음",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "맞출 영역",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "모두",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count}/{total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "아카이브 읽는 중",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "은하 구성 중",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "검사 중",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "기록 중",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "마무리 중",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "여는 중",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "{name} 여는 중",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "스크립트 읽는 중",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "작업 중...",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "편집기 찾는 중...",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "편집기",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "찾아보기...",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "인수",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "저장",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "열기",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}, {line}번째 줄",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "다운로드를 시작하는 중...",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "다운로드 완료 · 설치 프로그램 시작 중",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "다운로드 중... {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "다운로드 중... {got} / {total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "버전 {version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "다운로드 중",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "설치 프로그램이 실행되는 동안 앱이 종료되며, 설치가 끝나면 다시 열립니다.",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "업데이트 실패",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "업데이트를 확인할 수 없습니다.",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "릴리스 페이지 열기",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "최신 버전",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "업데이트 확인 중",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version}: 최신 버전입니다.",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "버전 {version} 사용 가능",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "현재 버전: {version}",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "현재 버전: {version} · 배포일 {date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "알 수 없는 버전",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "이 사본은 직접 교체해야 합니다. 릴리스 페이지에서 새 버전을 다운로드하십시오.",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "설치 후 다시 시작",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "이 버전 건너뛰기",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "나중에",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "업데이트",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "직접 만들기...",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "쌍성 또는 삼중성",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "무작위",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "특수 성계...",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "여기에 성계 추가",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "소행성대 제거",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "은하로 돌아가기",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "살펴보기",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "고정 해제",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "{name}에 고정",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "항성에 고정",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "항성으로 이동",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "위성으로 이동",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "행성으로 이동",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "{name}의 몰락한 제국 영역",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "몰락한 제국 영역",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "몰락한 제국 영역 제거",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "{name} 선택",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "이 항로의 성계 중 하나가 더 이상 은하에 없습니다.",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "끊기",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "끊고 금지",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "길이 초기화",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "반경 설정...",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "성운 삭제",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "허용",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "여기에 소행성대 추가(반경 {radius})",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "성계 삭제({count})",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "낮음",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "항로 밀도",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "높음",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "빈 공간",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "이니셜라이저로 새 성계...",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "새 특수 성계...",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "여기에 새 성운",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "몰락한 제국 영역 추가",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "몰락한 제국 영역 추가, 기준 성계: {anchor}",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "여기에 약탈자 씨족 추가",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "성계 지도 열기",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "고립",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "선택 항목을 {name}에 연결({count})",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "맞바꾸기: {name}",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "선택 항목과의 초공간 항로 끊기({count})",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "선택 항목과의 항로 금지({count})",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "선택 항목과의 항로 허용({count})",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "이니셜라이저 설정...",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "other": "이니셜라이저 설정...(성계 {n}개)"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "시작 지점 제거",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "other": "시작 지점 제거(성계 {n}개)"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "시작 지점으로 설정",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "other": "시작 지점으로 설정(성계 {n}개)"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "약탈자 씨족 {clan} 제거",
+    "from": "635965ea"
+  }
+}

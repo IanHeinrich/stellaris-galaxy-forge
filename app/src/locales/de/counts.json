@@ -1,0 +1,534 @@
+{
+  "counts.added_system": {
+    "text": {
+      "one": "{n} hinzugefügtes System",
+      "other": "{n} hinzugefügte Systeme"
+    },
+    "from": "5779031d"
+  },
+  "counts.anomaly": {
+    "text": {
+      "one": "{n} Anomalie",
+      "other": "{n} Anomalien"
+    },
+    "from": "4e9fd358"
+  },
+  "counts.army": {
+    "text": {
+      "one": "{n} Armee",
+      "other": "{n} Armeen"
+    },
+    "from": "e4943119"
+  },
+  "counts.asteroid": {
+    "text": {
+      "one": "{n} Asteroid",
+      "other": "{n} Asteroiden"
+    },
+    "from": "39e40306"
+  },
+  "counts.belt": {
+    "text": {
+      "one": "{n} Gürtel",
+      "other": "{n} Gürtel"
+    },
+    "from": "c216a5b0"
+  },
+  "counts.blocker": {
+    "text": {
+      "one": "{n} Blocker",
+      "other": "{n} Blocker"
+    },
+    "from": "d3d93fec"
+  },
+  "counts.body": {
+    "text": {
+      "one": "{n} Himmelskörper",
+      "other": "{n} Himmelskörper"
+    },
+    "from": "a4c595a3"
+  },
+  "counts.building": {
+    "text": {
+      "one": "{n} Gebäude",
+      "other": "{n} Gebäude"
+    },
+    "from": "c407ca30"
+  },
+  "counts.clan_home": {
+    "text": {
+      "one": "{n} Klan-Heimatsystem",
+      "other": "{n} Klan-Heimatsysteme"
+    },
+    "from": "a9ea46b1"
+  },
+  "counts.class": {
+    "text": {
+      "one": "{n} Klasse",
+      "other": "{n} Klassen"
+    },
+    "from": "370f0c6b"
+  },
+  "counts.clue": {
+    "text": {
+      "one": "{n} Hinweis",
+      "other": "{n} Hinweise"
+    },
+    "from": "d7151af1"
+  },
+  "counts.colony": {
+    "text": {
+      "one": "{n} Kolonie",
+      "other": "{n} Kolonien"
+    },
+    "from": "ebcf84db"
+  },
+  "counts.component": {
+    "text": {
+      "one": "{n} Teilnetz",
+      "other": "{n} Teilnetze"
+    },
+    "from": "cb400d99"
+  },
+  "counts.copy": {
+    "text": {
+      "one": "{n} Kopie",
+      "other": "{n} Kopien"
+    },
+    "from": "3ecff613"
+  },
+  "counts.counter": {
+    "text": {
+      "one": "{n} Zähler",
+      "other": "{n} Zähler"
+    },
+    "from": "4383d0dd"
+  },
+  "counts.damaged_section": {
+    "text": {
+      "one": "{n} beschädigte Sektion",
+      "other": "{n} beschädigte Sektionen"
+    },
+    "from": "20f06bb9"
+  },
+  "counts.day": {
+    "text": {
+      "one": "{n} Tag",
+      "other": "{n} Tage"
+    },
+    "from": "7b2a4bdc"
+  },
+  "counts.deposit": {
+    "text": {
+      "one": "{n} Vorkommen",
+      "other": "{n} Vorkommen"
+    },
+    "from": "c8de7b81"
+  },
+  "counts.dig_site": {
+    "text": {
+      "one": "{n} archäologische Stätte",
+      "other": "{n} archäologische Stätten"
+    },
+    "from": "74c11681"
+  },
+  "counts.district": {
+    "text": {
+      "one": "{n} Distrikt",
+      "other": "{n} Distrikte"
+    },
+    "from": "543149d3"
+  },
+  "counts.effect": {
+    "text": {
+      "one": "{n} Effekt",
+      "other": "{n} Effekte"
+    },
+    "from": "85d6b879"
+  },
+  "counts.empire": {
+    "text": {
+      "one": "{n} Reich",
+      "other": "{n} Reiche"
+    },
+    "from": "422a9375"
+  },
+  "counts.entry": {
+    "text": {
+      "one": "{n} Eintrag",
+      "other": "{n} Einträge"
+    },
+    "from": "bd65fd27"
+  },
+  "counts.error": {
+    "text": {
+      "one": "{n} Fehler",
+      "other": "{n} Fehler"
+    },
+    "from": "a8092db1"
+  },
+  "counts.fallen_empire": {
+    "text": {
+      "one": "{n} Gefallenes Reich",
+      "other": "{n} Gefallene Reiche"
+    },
+    "from": "efe842d7"
+  },
+  "counts.fallen_empire_zone": {
+    "text": {
+      "one": "{n} Zone Gefallener Reiche",
+      "other": "{n} Zonen Gefallener Reiche"
+    },
+    "from": "ea248c1f"
+  },
+  "counts.finished_section": {
+    "text": {
+      "one": "{n} fertige Sektion",
+      "other": "{n} fertige Sektionen"
+    },
+    "from": "4017dd58"
+  },
+  "counts.flag": {
+    "text": {
+      "one": "{n} Flag",
+      "other": "{n} Flags"
+    },
+    "from": "8b46e2a1"
+  },
+  "counts.fleet": {
+    "text": {
+      "one": "{n} Flotte",
+      "other": "{n} Flotten"
+    },
+    "from": "e0121e41"
+  },
+  "counts.folder": {
+    "text": {
+      "one": "{n} Ordner",
+      "other": "{n} Ordner"
+    },
+    "from": "8f145672"
+  },
+  "counts.frame_section": {
+    "text": {
+      "one": "{n} Gerüstsektion",
+      "other": "{n} Gerüstsektionen"
+    },
+    "from": "5f2573e9"
+  },
+  "counts.galaxy": {
+    "text": {
+      "one": "{n} Galaxie",
+      "other": "{n} Galaxien"
+    },
+    "from": "37f2796c"
+  },
+  "counts.gateway": {
+    "text": {
+      "one": "{n} Sternentor",
+      "other": "{n} Sternentore"
+    },
+    "from": "1adc2860"
+  },
+  "counts.header_key": {
+    "text": {
+      "one": "{n} Schlüssel in den Kopfdaten",
+      "other": "{n} Schlüssel in den Kopfdaten"
+    },
+    "from": "795a9421"
+  },
+  "counts.internal_class": {
+    "text": {
+      "one": "{n} interne Klasse",
+      "other": "{n} interne Klassen"
+    },
+    "from": "6a78119e"
+  },
+  "counts.island": {
+    "text": {
+      "one": "{n} Teilnetz",
+      "other": "{n} Teilnetze"
+    },
+    "from": "a21a9ec4"
+  },
+  "counts.issue": {
+    "text": {
+      "one": "{n} Problem",
+      "other": "{n} Probleme"
+    },
+    "from": "a6e5c501"
+  },
+  "counts.jump": {
+    "text": {
+      "one": "{n} Sprung",
+      "other": "{n} Sprünge"
+    },
+    "from": "7039828e"
+  },
+  "counts.kind": {
+    "text": {
+      "one": "{n} Art",
+      "other": "{n} Arten"
+    },
+    "from": "2221d537"
+  },
+  "counts.l_gate": {
+    "text": {
+      "one": "{n} L-Tor",
+      "other": "{n} L-Tore"
+    },
+    "from": "cdc50d8f"
+  },
+  "counts.lane": {
+    "text": {
+      "one": "{n} Route",
+      "other": "{n} Routen"
+    },
+    "from": "40dd24bf"
+  },
+  "counts.lane_length": {
+    "text": {
+      "one": "{n} Routenlänge",
+      "other": "{n} Routenlängen"
+    },
+    "from": "e749b564"
+  },
+  "counts.line": {
+    "text": {
+      "one": "{n} Zeile",
+      "other": "{n} Zeilen"
+    },
+    "from": "49639856"
+  },
+  "counts.marauder_clan": {
+    "text": {
+      "one": "{n} Marodeur-Klan",
+      "other": "{n} Marodeur-Klans"
+    },
+    "from": "562a1433"
+  },
+  "counts.megastructure": {
+    "text": {
+      "one": "{n} Megastruktur",
+      "other": "{n} Megastrukturen"
+    },
+    "from": "9a815fcf"
+  },
+  "counts.mod": {
+    "text": {
+      "one": "{n} Mod",
+      "other": "{n} Mods"
+    },
+    "from": "0365daf9"
+  },
+  "counts.modifier": {
+    "text": {
+      "one": "{n} Modifikator",
+      "other": "{n} Modifikatoren"
+    },
+    "from": "96abf31c"
+  },
+  "counts.moon": {
+    "text": {
+      "one": "{n} Mond",
+      "other": "{n} Monde"
+    },
+    "from": "5551c375"
+  },
+  "counts.nebula": {
+    "text": {
+      "one": "{n} Nebel",
+      "other": "{n} Nebel"
+    },
+    "from": "1cf15e30"
+  },
+  "counts.orbital_ring": {
+    "text": {
+      "one": "{n} Orbitalring",
+      "other": "{n} Orbitalringe"
+    },
+    "from": "01553729"
+  },
+  "counts.owner": {
+    "text": {
+      "one": "{n} Besitzer",
+      "other": "{n} Besitzer"
+    },
+    "from": "03d94e2b"
+  },
+  "counts.planet": {
+    "text": {
+      "one": "{n} Planet",
+      "other": "{n} Planeten"
+    },
+    "from": "ad79f94f"
+  },
+  "counts.planet_feature": {
+    "text": {
+      "one": "{n} Planetenmerkmal",
+      "other": "{n} Planetenmerkmale"
+    },
+    "from": "e89944d1"
+  },
+  "counts.pop": {
+    "text": {
+      "one": "{n} Bewohner",
+      "other": "{n} Bewohner"
+    },
+    "from": "52aa3d60"
+  },
+  "counts.pop_group": {
+    "text": {
+      "one": "{n} Bewohnergruppe",
+      "other": "{n} Bewohnergruppen"
+    },
+    "from": "1a16676d"
+  },
+  "counts.pre_ftl_country": {
+    "text": {
+      "one": "{n} Land ohne ÜL-Technologie",
+      "other": "{n} Länder ohne ÜL-Technologie"
+    },
+    "from": "5511b2bf"
+  },
+  "counts.resource": {
+    "text": {
+      "one": "{n} Ressource",
+      "other": "{n} Ressourcen"
+    },
+    "from": "307db5c0"
+  },
+  "counts.ring_world": {
+    "text": {
+      "one": "{n} Ringwelt",
+      "other": "{n} Ringwelten"
+    },
+    "from": "8f81b08a"
+  },
+  "counts.ruined_section": {
+    "text": {
+      "one": "{n} zerstörte Sektion",
+      "other": "{n} zerstörte Sektionen"
+    },
+    "from": "658d357e"
+  },
+  "counts.save": {
+    "text": {
+      "one": "{n} Spielstand",
+      "other": "{n} Spielstände"
+    },
+    "from": "701435b5"
+  },
+  "counts.seat": {
+    "text": {
+      "one": "{n} Startplatz",
+      "other": "{n} Startplätze"
+    },
+    "from": "35315923"
+  },
+  "counts.section": {
+    "text": {
+      "one": "{n} Sektion",
+      "other": "{n} Sektionen"
+    },
+    "from": "a4d68bb4"
+  },
+  "counts.shroud_tunnel": {
+    "text": {
+      "one": "{n} Schleiertunnel",
+      "other": "{n} Schleiertunnel"
+    },
+    "from": "47acc806"
+  },
+  "counts.stage": {
+    "text": {
+      "one": "{n} Stufe",
+      "other": "{n} Stufen"
+    },
+    "from": "dd180f28"
+  },
+  "counts.star": {
+    "text": {
+      "one": "{n} Stern",
+      "other": "{n} Sterne"
+    },
+    "from": "c2f0030e"
+  },
+  "counts.star_class": {
+    "text": {
+      "one": "{n} Sternenklasse",
+      "other": "{n} Sternenklassen"
+    },
+    "from": "a04593b9"
+  },
+  "counts.starbase": {
+    "text": {
+      "one": "{n} Sternenbasis",
+      "other": "{n} Sternenbasen"
+    },
+    "from": "57dc7a48"
+  },
+  "counts.statement": {
+    "text": {
+      "one": "{n} Anweisung",
+      "other": "{n} Anweisungen"
+    },
+    "from": "00c116dd"
+  },
+  "counts.station": {
+    "text": {
+      "one": "{n} Station",
+      "other": "{n} Stationen"
+    },
+    "from": "86eea581"
+  },
+  "counts.system": {
+    "text": {
+      "one": "{n} System",
+      "other": "{n} Systeme"
+    },
+    "from": "2e3686dc"
+  },
+  "counts.time": {
+    "text": {
+      "one": "{n} Mal",
+      "other": "{n} Mal"
+    },
+    "from": "e07d47fd"
+  },
+  "counts.type": {
+    "text": {
+      "one": "{n} Typ",
+      "other": "{n} Typen"
+    },
+    "from": "eb2d2ead"
+  },
+  "counts.warning": {
+    "text": {
+      "one": "{n} Warnung",
+      "other": "{n} Warnungen"
+    },
+    "from": "00fcaa68"
+  },
+  "counts.wormhole_pair": {
+    "text": {
+      "one": "{n} Wurmlochpaar",
+      "other": "{n} Wurmlochpaare"
+    },
+    "from": "bb8ed565"
+  },
+  "counts.zone": {
+    "text": {
+      "one": "{n} Zone",
+      "other": "{n} Zonen"
+    },
+    "from": "068142f4"
+  },
+  "counts.waystation": {
+    "text": {
+      "one": "{n} Wegstation",
+      "other": "{n} Wegstationen"
+    },
+    "from": "30c9eda6"
+  }
+}

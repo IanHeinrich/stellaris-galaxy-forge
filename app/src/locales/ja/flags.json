@@ -1,0 +1,186 @@
+{
+  "flags.block.none": {
+    "text": "フラグはありません。",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "フラグ",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "フラグ · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "other": "フラグ{n}個を絞り込み"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "フラグ{name}を追加",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "「{name}」を追加",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "フラグのグループ",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "フラグを追加",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "該当するフラグはありません。",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "フラグを追加…",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "フラグを追加するには、ゲームデータを読み込んでください",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "フラグを追加",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "フラグ{name}をペイント",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "ペイントするフラグを選択",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "「{name}」をペイント",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "ほかのフラグ…",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "ほかのフラグを選ぶには、ゲームデータを読み込んでください",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "ペイントする星系フラグを一覧から選択",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "検索、または新しいフラグを入力",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "フラグを読み込み中……",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "フラグを検索",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "この先駆種族を選んだ状態で、帝国の「先駆種族」ブロックを開きます",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {total}個中{have}個",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "{name}の領域を選択",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "{name}の領域にあるすべての星系を選択",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "先駆種族の領域",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "これらの星系が{name}の領域に含まれるかどうか",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "この星系が{name}の領域に含まれるかどうか",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "{name}を削除",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "このフラグを削除",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "{name}のある星系を選択",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "このフラグのある星系を選択",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "選択",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "このフラグのあるすべての星系を選択",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "{n}個すべてを表示",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "表示を減らす",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "{name}を持たない惑星すべてに追加",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "{name}を持たない帝国すべてに追加",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "{name}を持たない銀河すべてに追加",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "{name}を持たない星系すべてに追加",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "other": "{total}個中{n}個にあり"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "{name}を持つ惑星すべてから削除",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "{name}を持つ帝国すべてから削除",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "{name}を持つ銀河すべてから削除",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "{name}を持つ星系すべてから削除",
+    "from": "d655ce2a"
+  }
+}

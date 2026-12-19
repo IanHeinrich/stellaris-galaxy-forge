@@ -9,6 +9,7 @@ import type { FlagRow } from "../generated/FlagRow";
 import { messageChip, type ChipItem, type ChipMenu, type PickerSection } from "./details/picker";
 import { NOTHING_SETS_IT } from "./gameFlags";
 import { t, type MessageKey } from "./i18n";
+import { listed } from "./text";
 
 /** A chip above the rows: every flag, one group, or one mod's. */
 export type FlagChip = "All" | Exclude<FlagGroup["kind"], "mod"> | `mod:${string}`;
@@ -120,7 +121,7 @@ function rowLine(row: FlagRow, group: FlagGroupKind | undefined): string {
   return [
     group === undefined ? null : t(GROUP_ROW_WORDS[group]),
     row.label === row.name ? null : row.label,
-    row.sources.map(sourceName).join(", "),
+    listed(row.sources.map(sourceName), "comma"),
   ]
     .filter((part) => part !== null && part !== "")
     .join(" · ");

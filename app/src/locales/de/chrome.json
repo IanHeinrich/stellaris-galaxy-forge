@@ -1,0 +1,973 @@
+{
+  "chrome.top_bar.menus": {
+    "text": "Menüs",
+    "from": "93534e3e"
+  },
+  "chrome.top_bar.saving_title": {
+    "text": "Spielstand wird geschrieben",
+    "from": "fbd94100"
+  },
+  "chrome.top_bar.saving": {
+    "text": "Wird gespeichert… {percent} %",
+    "from": "74be45d8"
+  },
+  "chrome.top_bar.unsaved": {
+    "text": "Nicht gespeicherte Änderungen",
+    "from": "a710c2b9"
+  },
+  "chrome.menu.file": {
+    "text": "Datei",
+    "from": "50009ce1"
+  },
+  "chrome.menu.edit": {
+    "text": "Bearbeiten",
+    "from": "464c4ffd"
+  },
+  "chrome.menu.view": {
+    "text": "Ansicht",
+    "from": "dcc839a4"
+  },
+  "chrome.menu.help": {
+    "text": "Hilfe",
+    "from": "b79cac92"
+  },
+  "chrome.file.recent": {
+    "text": "Zuletzt geöffnet",
+    "from": "b61339b2"
+  },
+  "chrome.file.recent_detail": {
+    "text": "{kind} · {when}",
+    "from": "46f2d4d4"
+  },
+  "chrome.file.new_scenario": {
+    "text": "Neues Szenario…",
+    "from": "aa76c6d4"
+  },
+  "chrome.file.open": {
+    "text": "Öffnen…",
+    "from": "1f1d592b"
+  },
+  "chrome.file.reload": {
+    "text": "Von Festplatte neu laden",
+    "from": "d4288839"
+  },
+  "chrome.file.save": {
+    "text": "Speichern",
+    "from": "1509f561"
+  },
+  "chrome.file.save_as": {
+    "text": "Speichern unter…",
+    "from": "06359c03"
+  },
+  "chrome.file.save_into_paint_mod": {
+    "text": "In die Mod Paint a Galaxy speichern…",
+    "from": "831f56ca"
+  },
+  "chrome.file.subscribe_first": {
+    "text": "Abonniere zuerst die Mod Paint a Galaxy im Steam Workshop",
+    "from": "e8ae2a0a"
+  },
+  "chrome.file.export_scenario": {
+    "text": "Als Szenario exportieren…",
+    "from": "2f310a3f"
+  },
+  "chrome.file.open_save_as_scenario": {
+    "text": "Spielstand als Szenario öffnen…",
+    "from": "01496049"
+  },
+  "chrome.file.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "chrome.edit.undo": {
+    "text": "Rückgängig",
+    "from": "a8283ade"
+  },
+  "chrome.edit.undo_named": {
+    "text": "Rückgängig: {edit}",
+    "from": "2f0cbb98"
+  },
+  "chrome.edit.redo": {
+    "text": "Wiederholen",
+    "from": "74273989"
+  },
+  "chrome.edit.redo_named": {
+    "text": "Wiederholen: {edit}",
+    "from": "3fa82ac8"
+  },
+  "chrome.edit.select_all": {
+    "text": "Alle auswählen",
+    "from": "1fc9a387"
+  },
+  "chrome.edit.delete": {
+    "text": "Löschen",
+    "from": "e2d0a549"
+  },
+  "chrome.view.fit_all": {
+    "text": "Alles einpassen",
+    "from": "d30cd78b"
+  },
+  "chrome.view.fit_selection": {
+    "text": "Auswahl einpassen",
+    "from": "abfeded9"
+  },
+  "chrome.view.back_to_galaxy": {
+    "text": "Zurück zur Galaxie",
+    "from": "c992ff57"
+  },
+  "chrome.view.roll_again": {
+    "text": "Neu würfeln",
+    "from": "fe223c92"
+  },
+  "chrome.view.roll_again_title": {
+    "text": "Den Initialisierer des Systems erneut auswürfeln",
+    "from": "85984587"
+  },
+  "chrome.view.open_system_view": {
+    "text": "Systemansicht öffnen",
+    "from": "694d134e"
+  },
+  "chrome.view.show_dock": {
+    "text": "Seitenleiste einblenden",
+    "from": "757c1a25"
+  },
+  "chrome.view.hide_dock": {
+    "text": "Seitenleiste ausblenden",
+    "from": "234913fc"
+  },
+  "chrome.view.reset_layers": {
+    "text": "Ebenen auf Standard zurücksetzen",
+    "from": "f6f6a817"
+  },
+  "chrome.help.app": {
+    "text": "Stellaris Galaxy Forge",
+    "from": "9ffc880d"
+  },
+  "chrome.help.version_unknown": {
+    "text": "Version unbekannt",
+    "from": "ff5a99fe"
+  },
+  "chrome.help.guide": {
+    "text": "Benutzerhandbuch",
+    "from": "86a2a9ba"
+  },
+  "chrome.help.check_updates": {
+    "text": "Nach Updates suchen…",
+    "from": "52d6f7d3"
+  },
+  "chrome.help.check_at_start": {
+    "text": "Beim Start nach Updates suchen",
+    "from": "105c71ca"
+  },
+  "chrome.help.releases": {
+    "text": "Seite mit den Versionen",
+    "from": "b71bfdcb"
+  },
+  "chrome.help.paint": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "chrome.help.scripts": {
+    "text": "Skriptdateien",
+    "from": "e3ec6cb6"
+  },
+  "chrome.help.change_editor": {
+    "text": "Texteditor ändern…",
+    "from": "6f2a5928"
+  },
+  "chrome.help.forget_editor": {
+    "text": "Texteditor vergessen",
+    "from": "a93ae8b9"
+  },
+  "chrome.language.title": {
+    "text": "Sprache",
+    "from": "a4fe6526"
+  },
+  "chrome.language.same_as_stellaris": {
+    "text": "Wie Stellaris ({language})",
+    "from": "7c7e25d7"
+  },
+  "chrome.language.same_as_system": {
+    "text": "Wie das System ({language})",
+    "from": "dae0d71c"
+  },
+  "chrome.language.automatic": {
+    "text": "Automatisch ({language})",
+    "from": "748578b8"
+  },
+  "chrome.language.english_app_text": {
+    "text": "Namen aus dem Spiel erscheinen in dieser Sprache: {language}. Menüs und Meldungen bleiben Englisch.",
+    "from": "052ed07b"
+  },
+  "chrome.language.corrections_welcome": {
+    "text": "Diese Sprache wurde maschinell übersetzt. Korrekturen sind willkommen.",
+    "from": "e3671ebb"
+  },
+  "chrome.language.files": {
+    "text": "Übersetzung auf GitHub korrigieren",
+    "from": "6e51eb11"
+  },
+  "chrome.language.pseudo": {
+    "text": "Pseudo (nur für die Entwicklung)",
+    "from": "74f7bcae"
+  },
+  "chrome.cut_bar.copy_line": {
+    "text": "{what} · Rechtsklick auf ein System zum Einfügen · {key} verwirft",
+    "from": "093d5e9f"
+  },
+  "chrome.cut_bar.cut_line": {
+    "text": "{what} · Rechtsklick auf ein System zum Einfügen · {key} bricht ab",
+    "from": "9feb4d03"
+  },
+  "chrome.disk_change.drops_edits": {
+    "text": "{what} Beim Neuladen gehen deine nicht gespeicherten Änderungen samt Verlauf verloren.",
+    "from": "8924e681"
+  },
+  "chrome.disk_change.reload": {
+    "text": "Neu laden",
+    "from": "bdc090ec"
+  },
+  "chrome.disk_change.keep_changes": {
+    "text": "Meine Änderungen behalten",
+    "from": "fbba5c3b"
+  },
+  "chrome.disk_change.not_now": {
+    "text": "Nicht jetzt",
+    "from": "a0e63d7c"
+  },
+  "chrome.paint_notice.not_for_me": {
+    "text": "Nicht für mich",
+    "from": "d81123b5"
+  },
+  "chrome.prepare_legend.label": {
+    "text": "Was die Karte zeigt",
+    "from": "dbd1bae5"
+  },
+  "chrome.update_badge.label": {
+    "text": "Update {version}",
+    "from": "b6685337"
+  },
+  "chrome.scene.label": {
+    "text": "Szene",
+    "from": "477e5af2"
+  },
+  "chrome.scene.galaxy": {
+    "text": "Galaxie",
+    "from": "9b81c035"
+  },
+  "chrome.tilt.hint": {
+    "text": "Neige die Karte, um zu sehen, wie hoch jedes System liegt. Doppelklick legt sie flach.",
+    "from": "1f4fb033"
+  },
+  "chrome.tilt.label": {
+    "text": "Neigung",
+    "from": "9498a187"
+  },
+  "chrome.tilt.game_title": {
+    "text": "Standardkamerawinkel von Stellaris",
+    "from": "0013301d"
+  },
+  "chrome.tilt.game_label": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "chrome.window.minimise": {
+    "text": "Minimieren",
+    "from": "20f082e9"
+  },
+  "chrome.window.maximise": {
+    "text": "Maximieren",
+    "from": "1c9fcada"
+  },
+  "chrome.window.restore": {
+    "text": "Wiederherstellen",
+    "from": "a76e13b9"
+  },
+  "chrome.window.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "chrome.flag_brush.regions": {
+    "text": "Vorläufer-Regionen",
+    "from": "86e57413"
+  },
+  "chrome.flag_brush.none_chosen": {
+    "text": "keine gewählt",
+    "from": "0bc06261"
+  },
+  "chrome.dock.inspector": {
+    "text": "Inspektor",
+    "from": "da188e3b"
+  },
+  "chrome.dock.empires": {
+    "text": "Reiche",
+    "from": "589ee874"
+  },
+  "chrome.dock.poi": {
+    "text": "Interessante Orte",
+    "from": "c075daf6"
+  },
+  "chrome.dock.poi_short": {
+    "text": "Orte",
+    "from": "97bb4dfa"
+  },
+  "chrome.dock.watchlist": {
+    "text": "Angeheftete Suchen",
+    "from": "7b52a6c1"
+  },
+  "chrome.dock.watchlist_short": {
+    "text": "Angeheftet",
+    "from": "f20c8794"
+  },
+  "chrome.dock.issues": {
+    "text": "Probleme",
+    "from": "666067dd"
+  },
+  "chrome.dock.changes": {
+    "text": "Änderungen",
+    "from": "bbd4b6a8"
+  },
+  "chrome.dock.resize": {
+    "text": "Größe der Seitenleiste ändern",
+    "from": "deddaf31"
+  },
+  "chrome.dock.label": {
+    "text": "Seitenleiste",
+    "from": "49c1e208"
+  },
+  "chrome.dock.collapse": {
+    "text": "Seitenleiste einklappen",
+    "from": "2d2f6f43"
+  },
+  "chrome.dock.collapse_titled": {
+    "text": "Seitenleiste einklappen ({key})",
+    "from": "437cfd01"
+  },
+  "chrome.dock.show": {
+    "text": "Seitenleiste einblenden",
+    "from": "9df20569"
+  },
+  "chrome.dock.show_titled": {
+    "text": "Seitenleiste einblenden ({key})",
+    "from": "36afaa1a"
+  },
+  "chrome.symmetry.title": {
+    "text": "Symmetrie",
+    "from": "cc14de69"
+  },
+  "chrome.symmetry.off": {
+    "text": "Aus",
+    "from": "ca7981b4"
+  },
+  "chrome.symmetry.off_inline": {
+    "text": "aus",
+    "from": "b4dc66dd"
+  },
+  "chrome.symmetry.mirror_y": {
+    "text": "Links–rechts spiegeln",
+    "from": "0cd7989a"
+  },
+  "chrome.symmetry.mirror_y_inline": {
+    "text": "links–rechts spiegeln",
+    "from": "b77ae20b"
+  },
+  "chrome.symmetry.mirror_y_short": {
+    "text": "↔",
+    "from": "5daa46f8"
+  },
+  "chrome.symmetry.mirror_x": {
+    "text": "Oben–unten spiegeln",
+    "from": "73bb4e3e"
+  },
+  "chrome.symmetry.mirror_x_inline": {
+    "text": "oben–unten spiegeln",
+    "from": "77bcc50b"
+  },
+  "chrome.symmetry.mirror_x_short": {
+    "text": "↕",
+    "from": "1e2c61a3"
+  },
+  "chrome.symmetry.rotation": {
+    "text": "{n}-zählige Drehung",
+    "from": "5a819ba4"
+  },
+  "chrome.symmetry.rotation_short": {
+    "text": "{n}",
+    "from": "51e8f92f"
+  },
+  "chrome.symmetry.mirror": {
+    "text": "Spiegeln",
+    "from": "90fade6f"
+  },
+  "chrome.symmetry.rotate": {
+    "text": "Drehen",
+    "from": "c3613b17"
+  },
+  "chrome.symmetry.on_titled": {
+    "text": "Symmetrie: {choice} ({key} schaltet sie aus)",
+    "from": "54888b8e"
+  },
+  "chrome.symmetry.off_titled": {
+    "text": "Symmetrie aus ({key} schaltet {choice} ein)",
+    "from": "5c4e8666"
+  },
+  "chrome.game_data.title": {
+    "text": "Spieldaten",
+    "from": "770cd997"
+  },
+  "chrome.game_data.summary_title": {
+    "text": "{install} · {mods}",
+    "from": "5cc79bba"
+  },
+  "chrome.game_data.diagnostics": {
+    "text": "Diagnose · {count}",
+    "from": "08c7fb5d"
+  },
+  "chrome.game_data.more": {
+    "text": "{count} weitere",
+    "from": "5f4f590a"
+  },
+  "chrome.game_data.mods": {
+    "text": "Mods · {count}",
+    "from": "0f53c930"
+  },
+  "chrome.game_data.no_mods": {
+    "text": "Keine Mods",
+    "from": "12a2d695"
+  },
+  "chrome.game_data.filter_mods": {
+    "text": {
+      "one": "{n} Mod filtern",
+      "other": "{n} Mods filtern"
+    },
+    "from": "1164ac0a"
+  },
+  "chrome.game_data.pill_loading": {
+    "text": "Spieldaten: {phase}",
+    "from": "68c9e9f1"
+  },
+  "chrome.game_data.pill_ready": {
+    "text": "Spieldaten {version} · {mods}",
+    "from": "6c488d3d"
+  },
+  "chrome.game_data.pill_error": {
+    "text": "Spieldaten nicht verfügbar",
+    "from": "cc54dbf2"
+  },
+  "chrome.game_data.pill_off": {
+    "text": "Spieldaten aus",
+    "from": "8284126e"
+  },
+  "chrome.game_data.reload_off": {
+    "text": "Automatisches Neuladen aus",
+    "from": "6bfa816b"
+  },
+  "chrome.game_data.watching": {
+    "text": "Überwacht: {folders}",
+    "from": "e8c4b8fb"
+  },
+  "chrome.game_data.locate_title": {
+    "text": "Stellaris suchen",
+    "from": "7095fd0a"
+  },
+  "chrome.game_data.install": {
+    "text": "Installation",
+    "from": "569ca49f"
+  },
+  "chrome.game_data.none_found_yet": {
+    "text": "noch keine gefunden",
+    "from": "bc5b6c93"
+  },
+  "chrome.game_data.none_found": {
+    "text": "keine gefunden",
+    "from": "10222398"
+  },
+  "chrome.game_data.no_mods_found": {
+    "text": "Keine Mods gefunden",
+    "from": "b0da8677"
+  },
+  "chrome.game_data.load_at_start": {
+    "text": "Beim Start laden",
+    "from": "ff06991b"
+  },
+  "chrome.game_data.reload_paused": {
+    "text": "Automatisches Neuladen pausiert",
+    "from": "0a209689"
+  },
+  "chrome.game_data.resume": {
+    "text": "Fortsetzen",
+    "from": "d640c742"
+  },
+  "chrome.game_data.reload": {
+    "text": "Neu laden",
+    "from": "bdc090ec"
+  },
+  "chrome.game_data.load_now": {
+    "text": "Jetzt laden",
+    "from": "47747207"
+  },
+  "chrome.game_data.unload": {
+    "text": "Entladen",
+    "from": "6b88fe53"
+  },
+  "chrome.game_data.locate": {
+    "text": "Stellaris suchen…",
+    "from": "5ae9fee7"
+  },
+  "chrome.game_data.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "chrome.game_data.use_default_folder": {
+    "text": "Standardordner verwenden",
+    "from": "bfecf745"
+  },
+  "chrome.legend.label": {
+    "text": "Legende der Initialisierer-Schlüssel",
+    "from": "9878eda5"
+  },
+  "chrome.legend.filter": {
+    "text": {
+      "one": "{n} Initialisierer filtern",
+      "other": "{n} Initialisierer filtern"
+    },
+    "from": "fa21f461"
+  },
+  "chrome.legend.show_all": {
+    "text": "Alle einblenden",
+    "from": "2150d8df"
+  },
+  "chrome.legend.hide_all": {
+    "text": "Alle ausblenden",
+    "from": "6bad68f0"
+  },
+  "chrome.layers.menu": {
+    "text": "Ebenen",
+    "from": "0bcd66e6"
+  },
+  "chrome.shortcut.titled": {
+    "text": "{label} ({key})",
+    "from": "e20f6b97"
+  },
+  "chrome.layers.master_pill": {
+    "text": "alle",
+    "from": "5ef5ef03"
+  },
+  "chrome.layers.master_scenario": {
+    "text": "Alle Szenario-Ebenen in der Leiste",
+    "from": "8ef940e3"
+  },
+  "chrome.layers.master_initializers": {
+    "text": "Alle Initialisierer-Ebenen in der Leiste",
+    "from": "4be43b0c"
+  },
+  "chrome.layers.master_scripts": {
+    "text": "Alle Skript-Ebenen in der Leiste",
+    "from": "f0831bb6"
+  },
+  "chrome.layers.no_precursor": {
+    "text": "Kein Vorläufer",
+    "from": "d6bb3831"
+  },
+  "chrome.layers.hide_region": {
+    "text": "{name} ausblenden",
+    "from": "9d8adcdc"
+  },
+  "chrome.layers.show_region": {
+    "text": "{name} einblenden",
+    "from": "94cf7a93"
+  },
+  "chrome.layers.show_every_region": {
+    "text": "Alle Regionen einblenden",
+    "from": "ffaa9aff"
+  },
+  "chrome.layers.show_only_region": {
+    "text": "Nur die Region von {name} einblenden",
+    "from": "71d96b25"
+  },
+  "chrome.layers.open_precursors": {
+    "text": "Block „Vorläufer“ von {empire} öffnen",
+    "from": "a7668d7a"
+  },
+  "chrome.layers.your_precursors": {
+    "text": "Deine Vorläufer",
+    "from": "40c36b07"
+  },
+  "chrome.layers.your_precursor": {
+    "text": "Dein Vorläufer",
+    "from": "8830ab59"
+  },
+  "chrome.layers.reset": {
+    "text": "Auf Standard zurücksetzen",
+    "from": "e240e635"
+  },
+  "chrome.layers.kinds.leviathan": {
+    "text": "Leviathane",
+    "from": "27dc0e78"
+  },
+  "chrome.layers.kinds.enclave": {
+    "text": "Enklaven",
+    "from": "9012696a"
+  },
+  "chrome.layers.kinds.marauder": {
+    "text": "Marodeure",
+    "from": "80040d34"
+  },
+  "chrome.layers.kinds.holy_world": {
+    "text": "Heilige Welten",
+    "from": "62057a26"
+  },
+  "chrome.layers.kinds.fallen_empire": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "chrome.layers.kinds.landmark": {
+    "text": "Wahrzeichen",
+    "from": "2ae8aced"
+  },
+  "chrome.layers.kinds.unique": {
+    "text": "Einzigartige",
+    "from": "d25b4f9d"
+  },
+  "chrome.layers.kinds.contingency": {
+    "text": "Kontingenz-Hubs",
+    "from": "33be0541"
+  },
+  "chrome.layers.kinds.horizon_signal": {
+    "text": "Horizontsignale",
+    "from": "570cd011"
+  },
+  "chrome.layers.kinds.cutholoid": {
+    "text": "Cutholoide",
+    "from": "606669b9"
+  },
+  "chrome.rail.map_tools": {
+    "text": "Kartenwerkzeuge",
+    "from": "9d10b200"
+  },
+  "chrome.rail.tools": {
+    "text": "Werkzeuge",
+    "from": "ea93d6a2"
+  },
+  "chrome.rail.history": {
+    "text": "Verlauf",
+    "from": "0e769600"
+  },
+  "chrome.tool_options.label": {
+    "text": "Pinseloptionen",
+    "from": "188996cd"
+  },
+  "chrome.tool_options.brush_size": {
+    "text": "Pinselgröße",
+    "from": "da6f847e"
+  },
+  "chrome.tool_options.brush_size_units": {
+    "text": "Pinselgröße in Spieleinheiten",
+    "from": "608c00a2"
+  },
+  "chrome.tool_options.sparse": {
+    "text": "dünn",
+    "from": "d7af78c1"
+  },
+  "chrome.tool_options.dense": {
+    "text": "dicht",
+    "from": "d6a98598"
+  },
+  "chrome.tool_options.density": {
+    "text": "Dichte",
+    "from": "77a283d6"
+  },
+  "chrome.tool_options.spacing_units": {
+    "text": "Abstand zwischen gemalten Systemen in Spieleinheiten",
+    "from": "2d29ce5b"
+  },
+  "chrome.tool_options.spacing_title": {
+    "text": "Entfernung zwischen gemalten Systemen in Spieleinheiten",
+    "from": "8239a143"
+  },
+  "chrome.tool_options.limited": {
+    "text": "durch Pinselgröße begrenzt",
+    "from": "106a9850"
+  },
+  "chrome.tool_options.height_mode": {
+    "text": "Modus des Höhenpinsels",
+    "from": "43409c8a"
+  },
+  "chrome.tool_options.ripple_profile": {
+    "text": "Wellenhöhe von der Mitte bis zum Pinselrand",
+    "from": "5c8dab9a"
+  },
+  "chrome.tool_options.ripple_presets": {
+    "text": "Wellenvorlagen",
+    "from": "86db6d5b"
+  },
+  "chrome.tool_options.height_field": {
+    "text": "Zu setzende Höhe, 0 auf der Standardebene des Spiels",
+    "from": "2512f6a5"
+  },
+  "chrome.status.kind_scenario": {
+    "text": "Szenario mit statischer Galaxie",
+    "from": "46c3949b"
+  },
+  "chrome.status.idle_hint": {
+    "text": "mit mittlerer Maustaste ziehen zum Schwenken · Mausrad zum Zoomen · WASD/Pfeiltasten · {fit} zum Einpassen · {fitSelection} passt die Auswahl ein · {search} zum Suchen",
+    "from": "9ea11f73"
+  },
+  "chrome.status.leave_hint": {
+    "text": "{key} zurück zur Galaxie",
+    "from": "4fcaac36"
+  },
+  "chrome.status.backup": {
+    "text": "Sicherung: {path}",
+    "from": "390fd347"
+  },
+  "chrome.status.not_carried_over": {
+    "text": "Nicht übernommen: {what}",
+    "from": "cbf20910"
+  },
+  "chrome.status.fallen_empire_zones": {
+    "text": {
+      "one": "Zone Gefallener Reiche: {n} automatisch",
+      "other": "Zonen Gefallener Reiche: {n} automatisch"
+    },
+    "from": "406d92bb"
+  },
+  "chrome.status.counts": {
+    "text": "{systems} · {lanes} · {components}",
+    "from": "fe618fe2"
+  },
+  "chrome.status.issues_title": {
+    "text": "Seit dem Öffnen dieses Spielstands: {errors}, {warnings}",
+    "from": "c7303170"
+  },
+  "chrome.status.issue_badge": {
+    "text": "⚠ {issues}",
+    "from": "a5ddf260"
+  },
+  "chrome.status.hot_file": {
+    "text": "{file} hat sich zu oft geändert; Neuladen pausiert",
+    "from": "1f3d0f68"
+  },
+  "chrome.status.hot_file_counted": {
+    "text": {
+      "one": "{file} hat sich {n} Mal in einer Minute geändert; Neuladen pausiert",
+      "other": "{file} hat sich {n} Mal in einer Minute geändert; Neuladen pausiert"
+    },
+    "from": "d1033525"
+  },
+  "chrome.status.reload_paused": {
+    "text": "⟳ Automatisches Neuladen pausiert",
+    "from": "0c6b8a8b"
+  },
+  "chrome.status.reload_off": {
+    "text": "⟳ Automatisches Neuladen aus",
+    "from": "49722635"
+  },
+  "chrome.status.reload_incomplete": {
+    "text": "⟳ Automatisches Neuladen unvollständig",
+    "from": "a8be3f54"
+  },
+  "chrome.status.disk_badge_title": {
+    "text": "Beim Speichern wirst du gefragt, ob die andere Version überschrieben werden soll.",
+    "from": "a4e6207b"
+  },
+  "chrome.status.disk_badge": {
+    "text": "Auf Festplatte geändert",
+    "from": "e2905212"
+  },
+  "chrome.status.scene_selected": {
+    "text": "{name} · {bodies} · {belts}",
+    "from": "48eedb7d"
+  },
+  "chrome.status.nebula_selected": {
+    "text": "{name} ausgewählt · {systems}",
+    "from": "6cc15af2"
+  },
+  "chrome.status.lane_selected": {
+    "text": "{a} – {b} ausgewählt",
+    "from": "c6f733b9"
+  },
+  "chrome.status.selected": {
+    "text": "{what} ausgewählt",
+    "from": "2f0efd44"
+  },
+  "chrome.status.held_rings": {
+    "text": {
+      "one": "{label} · {n} eingekreist",
+      "other": "{label} · {n} eingekreist"
+    },
+    "from": "fe49abed"
+  },
+  "chrome.status.clear_rings": {
+    "text": "Kreise entfernen",
+    "from": "10d960ea"
+  },
+  "chrome.status.clear_rings_titled": {
+    "text": "Kreise entfernen ({key})",
+    "from": "d704da56"
+  },
+  "chrome.status.body_readout": {
+    "text": "{name} · Orbit {orbit} · Winkel {angle}°",
+    "from": "6f3b12ec"
+  },
+  "chrome.status.reading_system": {
+    "text": "System wird gelesen…",
+    "from": "9cbfc4c9"
+  },
+  "chrome.status.body_movable": {
+    "text": "{body} · {hint}",
+    "from": "3cb99a07"
+  },
+  "chrome.status.connecting": {
+    "text": "auf einem System loslassen zum Verbinden",
+    "from": "e62d2324"
+  },
+  "chrome.status.arrange_hint": {
+    "text": "Enter ordnet an · Esc verschiebt nichts · Anfasser ziehen zum Anpassen",
+    "from": "2ee0b1d9"
+  },
+  "chrome.status.shape_hint": {
+    "text": "Enter platziert · Esc verwirft · Anfasser ziehen zum Anpassen",
+    "from": "e0132f10"
+  },
+  "chrome.status.hover_hint": {
+    "text": "ziehen zum Verschieben · Ring ziehen zum Verbinden · Shift+Klick zum Hinzufügen",
+    "from": "3be639c5"
+  },
+  "chrome.status.lane_gesture_hint": {
+    "text": "klicken zum Inspizieren",
+    "from": "523ac1e4"
+  },
+  "chrome.status.nebula_hint": {
+    "text": "Mitte ziehen zum Verschieben · Ring ziehen zur Größenänderung · {key} zum Entfernen",
+    "from": "483eb723"
+  },
+  "chrome.status.lane_hint": {
+    "text": "{key} zum Trennen · Rechtsklick für mehr",
+    "from": "d7479db1"
+  },
+  "chrome.status.opening": {
+    "text": "Wird geöffnet…",
+    "from": "c926c2c5"
+  },
+  "chrome.status.no_save": {
+    "text": "Kein Spielstand geöffnet",
+    "from": "1f9f07fb"
+  },
+  "chrome.status.cloud": {
+    "text": "☁ Steam Cloud",
+    "from": "377716ff"
+  },
+  "chrome.status.cloud_topic": {
+    "text": "Steam Cloud",
+    "from": "ff67f1e7"
+  },
+  "chrome.status.saved": {
+    "text": "Gespeichert {time}",
+    "from": "430aca4f"
+  },
+  "chrome.status.exported": {
+    "text": "Exportiert {time}",
+    "from": "0d01c8a8"
+  },
+  "chrome.status.meta": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "chrome.paint_badge.listed_as": {
+    "text": "{title}\nIm Spiel gelistet als {name}",
+    "from": "1143c830"
+  },
+  "chrome.paint_badge.warn": {
+    "text": "⚠ {badge}",
+    "from": "c565aef0"
+  },
+  "chrome.shape.kind": {
+    "text": "Form",
+    "from": "e0e49270"
+  },
+  "chrome.shape.fill": {
+    "text": "Füllung",
+    "from": "033955d4"
+  },
+  "chrome.shape.size_units": {
+    "text": "Formgröße in Spieleinheiten",
+    "from": "8517a7e3"
+  },
+  "chrome.shape.size_presets": {
+    "text": "Größenvorlagen",
+    "from": "86ef03f3"
+  },
+  "chrome.shape.percent_of_galaxy": {
+    "text": "{percent} % der Galaxie",
+    "from": "b2f08355"
+  },
+  "chrome.shape.field_units": {
+    "text": "{label} in Spieleinheiten",
+    "from": "d32f1c94"
+  },
+  "chrome.shape.field_degrees": {
+    "text": "{label} in Grad",
+    "from": "1ba4d91a"
+  },
+  "chrome.shape.field_percent": {
+    "text": "{label} in Prozent",
+    "from": "ff939055"
+  },
+  "chrome.shape.as_number": {
+    "text": "{label} als Zahl",
+    "from": "5ea4da5c"
+  },
+  "chrome.shape.outline_count": {
+    "text": "Systeme entlang des Umrisses",
+    "from": "2259c1da"
+  },
+  "chrome.shape.spacing_units": {
+    "text": "Abstand zwischen Systemen in Spieleinheiten",
+    "from": "17abf187"
+  },
+  "chrome.shape.centre_x": {
+    "text": "Mittelpunkt x in Spieleinheiten",
+    "from": "2a7a07f6"
+  },
+  "chrome.shape.centre_y": {
+    "text": "Mittelpunkt y in Spieleinheiten",
+    "from": "6106e3c9"
+  },
+  "chrome.shape.stars_random": {
+    "text": "Zufall",
+    "from": "67bc4844"
+  },
+  "chrome.shape.stars_mix": {
+    "text": "Mischung…",
+    "from": "5fed73c7"
+  },
+  "chrome.shape.star_lacking": {
+    "text": "{class} (nicht in den Spieldaten)",
+    "from": "bca82623"
+  },
+  "chrome.shape.place": {
+    "text": "Platzieren",
+    "from": "e9463dcc"
+  },
+  "chrome.shape.arrange_lanes": {
+    "text": "Routen zwischen den ausgewählten Systemen",
+    "from": "521e1726"
+  },
+  "chrome.shape.symmetry_note": {
+    "text": "{label}: {choice}, {copies}",
+    "from": "14e655c9"
+  },
+  "chrome.shape.esc_moves_nothing": {
+    "text": "Esc verschiebt nichts",
+    "from": "b5b25dca"
+  },
+  "chrome.shape.esc_drops": {
+    "text": "Esc verwirft",
+    "from": "2be3b883"
+  },
+  "chrome.shape.drag_hint": {
+    "text": "Auf der Karte ziehen, um eine Form zu zeichnen",
+    "from": "d1075069"
+  }
+}

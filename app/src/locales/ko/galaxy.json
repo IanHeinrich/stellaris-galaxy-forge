@@ -1,0 +1,398 @@
+{
+  "galaxy.counts.bypasses": {
+    "text": "우회로",
+    "from": "2797d628"
+  },
+  "galaxy.counts.components": {
+    "text": "연결 그룹",
+    "from": "a150ce22"
+  },
+  "galaxy.counts.core_radius": {
+    "text": "중심부 반경",
+    "from": "06ac4453"
+  },
+  "galaxy.counts.core_radius_title": {
+    "text": "시나리오 텍스트에 적힌 대로의 중심부 위치",
+    "from": "1d2e4c81"
+  },
+  "galaxy.counts.empires": {
+    "text": "제국",
+    "from": "589ee874"
+  },
+  "galaxy.counts.hyperlanes": {
+    "text": "초공간 항로",
+    "from": "974a254e"
+  },
+  "galaxy.counts.join": {
+    "text": "잇기",
+    "from": "fd30fe68"
+  },
+  "galaxy.counts.join_title": {
+    "text": "분리된 그룹을 다른 항로와 교차하지 않는 가장 짧은 초공간 항로로 모두 잇습니다",
+    "from": "bdba1101"
+  },
+  "galaxy.counts.kaleidoscope": {
+    "text": "만화경",
+    "from": "fc2a9b86"
+  },
+  "galaxy.counts.nebulae": {
+    "text": "성운",
+    "from": "91e21225"
+  },
+  "galaxy.counts.radius": {
+    "text": "반경",
+    "from": "6fe0661c"
+  },
+  "galaxy.counts.systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "galaxy.counts.title": {
+    "text": "은하",
+    "from": "9b81c035"
+  },
+  "galaxy.file.cloud_warning": {
+    "text": "이 저장 게임은 Steam 클라우드에 있습니다. Steam이 클라우드 사본으로 덮어쓸 수 있습니다.",
+    "from": "6c98890e"
+  },
+  "galaxy.file.not_saved": {
+    "text": "아직 저장하지 않음",
+    "from": "8c1f90fd"
+  },
+  "galaxy.file.path": {
+    "text": "경로",
+    "from": "62fa5a5b"
+  },
+  "galaxy.file.title": {
+    "text": "파일",
+    "from": "50009ce1"
+  },
+  "galaxy.header.add": {
+    "text": "추가",
+    "from": "9fd728c6"
+  },
+  "galaxy.header.duplicate_key_title": {
+    "text": "중복된 키: 첫 번째 구문이 편집됩니다",
+    "from": "5c83da31"
+  },
+  "galaxy.header.key_taken": {
+    "text": "이미 헤더에 있는 키입니다. 위의 행을 편집하십시오.",
+    "from": "b795e9ee"
+  },
+  "galaxy.header.name_hint": {
+    "text": "게임은 은하 크기 목록에 이 지도를 이 이름으로 표시합니다.",
+    "from": "99bd7f33"
+  },
+  "galaxy.header.new_key_label": {
+    "text": "새 키",
+    "from": "eda5496b"
+  },
+  "galaxy.header.new_key_placeholder": {
+    "text": "키",
+    "from": "2c70e12b"
+  },
+  "galaxy.header.new_value_label": {
+    "text": "새 값",
+    "from": "7ca9b97d"
+  },
+  "galaxy.header.new_value_placeholder": {
+    "text": "값",
+    "from": "cd42404d"
+  },
+  "galaxy.header.note_colonizable_planet_odds": {
+    "text": "게임이 정하는 성계의 거주 가능 행성 수에 곱해집니다. '거주 가능 행성' 슬라이더에는 반영되지 않습니다.",
+    "from": "bb75a57c"
+  },
+  "galaxy.header.note_core_radius": {
+    "text": "은하 형태의 빈 중심부입니다. 고정 위치에서는 모드가 읽지 않는 한 아무 변화도 없습니다.",
+    "from": "1fe2fada"
+  },
+  "galaxy.header.note_crisis_strength": {
+    "text": "'위기 강도' 슬라이더의 시작 값입니다.",
+    "from": "c6851139"
+  },
+  "galaxy.header.note_extra_crisis_strength": {
+    "text": "'위기 강도' 슬라이더가 추가로 제공하는 단계입니다.",
+    "from": "26682697"
+  },
+  "galaxy.header.note_primitive_odds": {
+    "text": "초광속 이전 문명의 확률을 정하려는 값입니다. Stellaris 4.5에서는 효과가 확인되지 않았습니다.",
+    "from": "170ec269"
+  },
+  "galaxy.header.note_random_hyperlanes": {
+    "text": "no: 게임이 이 지도의 초공간 항로만 사용합니다. yes: 게임이 직접 생성합니다.",
+    "from": "b77119eb"
+  },
+  "galaxy.header.remove_label": {
+    "text": "{key} 제거",
+    "from": "20b11835"
+  },
+  "galaxy.header.title": {
+    "text": "시나리오 헤더",
+    "from": "f27f0321"
+  },
+  "galaxy.header.value_label": {
+    "text": "{key} 값",
+    "from": "18cd9d31"
+  },
+  "galaxy.lgate.hide": {
+    "text": "숨기기",
+    "from": "ac20a57b"
+  },
+  "galaxy.lgate.more": {
+    "text": "외 {n}개",
+    "from": "827ab950"
+  },
+  "galaxy.lgate.outcome": {
+    "text": "결과",
+    "from": "4e80abb5"
+  },
+  "galaxy.lgate.outcome_label": {
+    "text": "L-게이트 결과",
+    "from": "4052cdaf"
+  },
+  "galaxy.lgate.reveal": {
+    "text": "공개",
+    "from": "36b830bd"
+  },
+  "galaxy.lgate.title": {
+    "text": "L-게이트",
+    "from": "174a4864"
+  },
+  "galaxy.name.label": {
+    "text": "이름",
+    "from": "dcd1d522"
+  },
+  "galaxy.next.fit": {
+    "text": "은하 전체 맞춤(Home)",
+    "from": "0c952b79"
+  },
+  "galaxy.next.hint": {
+    "text": "성계를 클릭하여 살펴보고, 성계를 드래그하여 옮기고, 성계의 테두리에서 드래그하여 초공간 항로를 연결하십시오.",
+    "from": "32050b32"
+  },
+  "galaxy.next.title": {
+    "text": "다음 할 일",
+    "from": "1ff57a29"
+  },
+  "galaxy.prepare.changes_one_step": {
+    "text": "{changes} {step}",
+    "from": "980928eb"
+  },
+  "galaxy.prepare.choice_label": {
+    "text": "{row} 선택",
+    "from": "d0e2bbd9"
+  },
+  "galaxy.prepare.preset_label": {
+    "text": "프리셋",
+    "from": "7252e7ce"
+  },
+  "galaxy.seats.first_player": {
+    "text": "1번 플레이어 {n}",
+    "from": "129fcdaa"
+  },
+  "galaxy.seats.reserved": {
+    "text": "예약 {names}",
+    "from": "c0919836"
+  },
+  "galaxy.seats.safe_ai": {
+    "text": "안전한 AI 제국 {n}",
+    "from": "de40ca44"
+  },
+  "galaxy.seats.seats": {
+    "text": "자리 {n}",
+    "from": "5e529cf4"
+  },
+  "galaxy.settings.crisis": {
+    "text": "위기",
+    "from": "f838757f"
+  },
+  "galaxy.settings.cutholoid_scaling": {
+    "text": "쿠톨로이드 비례",
+    "from": "208c9ce1"
+  },
+  "galaxy.settings.end_game_year": {
+    "text": "종반 연도",
+    "from": "d5ec5a99"
+  },
+  "galaxy.settings.fallen_empire_strength": {
+    "text": "몰락한 제국 강도",
+    "from": "2dee25fd"
+  },
+  "galaxy.settings.kaleidoscope_title": {
+    "text": "첫날에 만화경이 뽑혔습니다. 중반이 시작되면 나타납니다.",
+    "from": "0f1e6063"
+  },
+  "galaxy.settings.kaleidoscope_value": {
+    "text": "나타날 예정",
+    "from": "093f0241"
+  },
+  "galaxy.settings.mid_game_year": {
+    "text": "중반 연도",
+    "from": "651d700b"
+  },
+  "galaxy.settings.storm_cap": {
+    "text": "우주 폭풍 상한(초반 · 중반 · 후반)",
+    "from": "50e2f36c"
+  },
+  "galaxy.settings.storm_chance": {
+    "text": "우주 폭풍 확률(초반 · 중반 · 후반)",
+    "from": "05b95972"
+  },
+  "galaxy.settings.storm_cooldown": {
+    "text": "우주 폭풍 재발생 대기",
+    "from": "51b11b42"
+  },
+  "galaxy.settings.storm_devastation": {
+    "text": "우주 폭풍 황폐도",
+    "from": "72a66cc3"
+  },
+  "galaxy.settings.victory_year": {
+    "text": "승리 연도",
+    "from": "25c8fc31"
+  },
+  "galaxy.settings.voidworm_scaling": {
+    "text": "공허충 비례",
+    "from": "b90ba791"
+  },
+  "galaxy.setup.clear_key_title": {
+    "text": "비우면 키가 제거됩니다",
+    "from": "f4edf4dd"
+  },
+  "galaxy.setup.clear_range_title": {
+    "text": "비우면 범위 전체가 제거됩니다",
+    "from": "a82a93b5"
+  },
+  "galaxy.setup.default_label": {
+    "text": "{label} 기본값",
+    "from": "2f0ddfdf"
+  },
+  "galaxy.setup.fit_zones": {
+    "text": "몰락한 제국 영역 맞추기...",
+    "from": "90e3df25"
+  },
+  "galaxy.setup.fit_zones_title": {
+    "text": "모드의 자동 영역을 원하는 만큼 지도 전체에 고르게 배치합니다.",
+    "from": "ad090305"
+  },
+  "galaxy.setup.head_default": {
+    "text": "기본값",
+    "from": "21b111cb"
+  },
+  "galaxy.setup.head_max": {
+    "text": "최대",
+    "from": "a1a5936d"
+  },
+  "galaxy.setup.head_min": {
+    "text": "최소",
+    "from": "dea79332"
+  },
+  "galaxy.setup.hint_default_outside": {
+    "text": "{label} · 기본값 {value}: {min}~{max} 범위 밖",
+    "from": "7e37ed7a"
+  },
+  "galaxy.setup.hint_max_below_min": {
+    "text": "{label} · 최대값이 최소값보다 작음",
+    "from": "8cdf96bc"
+  },
+  "galaxy.setup.max_label": {
+    "text": "{label} 최대",
+    "from": "847ab15b"
+  },
+  "galaxy.setup.min_label": {
+    "text": "{label} 최소",
+    "from": "e96b190c"
+  },
+  "galaxy.setup.raw_cell_title": {
+    "text": "아래 '시나리오 헤더'에서 이 키를 편집하십시오",
+    "from": "6630f990"
+  },
+  "galaxy.setup.row_advanced_starts": {
+    "text": "진보된 AI 제국",
+    "from": "18b27c38"
+  },
+  "galaxy.setup.row_ai_empires": {
+    "text": "AI 제국",
+    "from": "9d635722"
+  },
+  "galaxy.setup.row_fallen_empires": {
+    "text": "몰락한 제국",
+    "from": "4ecca002"
+  },
+  "galaxy.setup.row_gateways": {
+    "text": "게이트웨이",
+    "from": "9e463576"
+  },
+  "galaxy.setup.row_hyperlane_density": {
+    "text": "초공간 항로 밀도",
+    "from": "d61ea48c"
+  },
+  "galaxy.setup.row_marauder_empires": {
+    "text": "약탈자 제국",
+    "from": "87ca3183"
+  },
+  "galaxy.setup.row_nomad_empires": {
+    "text": "유랑 제국",
+    "from": "811eae0d"
+  },
+  "galaxy.setup.row_wormhole_pairs": {
+    "text": "웜홀 쌍",
+    "from": "a86bdb4e"
+  },
+  "galaxy.setup.scripts_line": {
+    "text": "스크립트에서 추가: {line}",
+    "from": "b4e56acb"
+  },
+  "galaxy.setup.scripts_line_title": {
+    "text": "불러온 게임 데이터의 첫날 이벤트가 임의의 위치에 추가하는 것입니다. 스크립트에서 읽은 값이므로 여기서 편집할 수 없습니다.",
+    "from": "2ed22f71"
+  },
+  "galaxy.setup.title": {
+    "text": "게임 설정",
+    "from": "b3e9380b"
+  },
+  "galaxy.setup.update_counts": {
+    "text": "개수 갱신",
+    "from": "187e9447"
+  },
+  "galaxy.setup.update_counts_title": {
+    "text": "지도의 자리와 몰락한 제국 영역에 맞춰 개수를 설정합니다.",
+    "from": "78b9dd2a"
+  },
+  "galaxy.shapes.label": {
+    "text": "지원하는 형태",
+    "from": "8e66dbac"
+  },
+  "galaxy.shapes.load_hint": {
+    "text": "모든 형태를 보려면 게임 데이터를 불러오십시오.",
+    "from": "6fa82a89"
+  },
+  "galaxy.shapes.none_ticked": {
+    "text": "체크한 형태가 없습니다. Paint a Galaxy 모드는 하나 이상을 요구합니다.",
+    "from": "8c467262"
+  },
+  "galaxy.shapes.shape_label": {
+    "text": "{name} 형태",
+    "from": "4d9912af"
+  },
+  "galaxy.shapes.title": {
+    "text": "헤더에 적힌 형태입니다. 새 게임 화면은 고정 은하 지도를 은하 크기 목록에 표시하고 형태는 고를 수 없게 하므로, 여기서 바꿔도 달라지는 것이 없습니다. 타원형이 안전한 선택이며, Paint a Galaxy 모드는 기본 게임의 형태를 요구합니다.",
+    "from": "ef13eb7b"
+  },
+  "galaxy.shapes.unknown": {
+    "text": "(불러온 게임 데이터에 없음)",
+    "from": "b9e73c8f"
+  },
+  "galaxy.view.default_title": {
+    "text": "은하",
+    "from": "9b81c035"
+  },
+  "galaxy.view.meta_line": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "galaxy.view.open_a_save": {
+    "text": "은하를 보려면 저장 게임을 여십시오.",
+    "from": "5a39fcff"
+  }
+}

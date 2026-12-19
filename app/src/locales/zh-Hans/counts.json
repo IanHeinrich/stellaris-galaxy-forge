@@ -1,0 +1,458 @@
+{
+  "counts.added_system": {
+    "text": {
+      "other": "{n}个新增恒星系"
+    },
+    "from": "5779031d"
+  },
+  "counts.anomaly": {
+    "text": {
+      "other": "{n}处异常现象"
+    },
+    "from": "4e9fd358"
+  },
+  "counts.army": {
+    "text": {
+      "other": "{n}支陆军"
+    },
+    "from": "e4943119"
+  },
+  "counts.asteroid": {
+    "text": {
+      "other": "{n}颗小行星"
+    },
+    "from": "39e40306"
+  },
+  "counts.belt": {
+    "text": {
+      "other": "{n}条小行星带"
+    },
+    "from": "c216a5b0"
+  },
+  "counts.blocker": {
+    "text": {
+      "other": "{n}个地块障碍"
+    },
+    "from": "d3d93fec"
+  },
+  "counts.body": {
+    "text": {
+      "other": "{n}个天体"
+    },
+    "from": "a4c595a3"
+  },
+  "counts.building": {
+    "text": {
+      "other": "{n}座建筑"
+    },
+    "from": "c407ca30"
+  },
+  "counts.clan_home": {
+    "text": {
+      "other": "{n}个氏族母星系"
+    },
+    "from": "a9ea46b1"
+  },
+  "counts.class": {
+    "text": {
+      "other": "{n}个类别"
+    },
+    "from": "370f0c6b"
+  },
+  "counts.clue": {
+    "text": {
+      "other": "{n}条线索"
+    },
+    "from": "d7151af1"
+  },
+  "counts.colony": {
+    "text": {
+      "other": "{n}个殖民地"
+    },
+    "from": "ebcf84db"
+  },
+  "counts.component": {
+    "text": {
+      "other": "{n}个连通区域"
+    },
+    "from": "cb400d99"
+  },
+  "counts.copy": {
+    "text": {
+      "other": "{n}个副本"
+    },
+    "from": "3ecff613"
+  },
+  "counts.counter": {
+    "text": {
+      "other": "{n}个计数器"
+    },
+    "from": "4383d0dd"
+  },
+  "counts.damaged_section": {
+    "text": {
+      "other": "{n}个受损区段"
+    },
+    "from": "20f06bb9"
+  },
+  "counts.day": {
+    "text": {
+      "other": "{n}天"
+    },
+    "from": "7b2a4bdc"
+  },
+  "counts.deposit": {
+    "text": {
+      "other": "{n}处资源贮藏"
+    },
+    "from": "c8de7b81"
+  },
+  "counts.dig_site": {
+    "text": {
+      "other": "{n}处考古遗址"
+    },
+    "from": "74c11681"
+  },
+  "counts.district": {
+    "text": {
+      "other": "{n}个区划"
+    },
+    "from": "543149d3"
+  },
+  "counts.effect": {
+    "text": {
+      "other": "{n}个效果"
+    },
+    "from": "85d6b879"
+  },
+  "counts.empire": {
+    "text": {
+      "other": "{n}个帝国"
+    },
+    "from": "422a9375"
+  },
+  "counts.entry": {
+    "text": {
+      "other": "{n}个条目"
+    },
+    "from": "bd65fd27"
+  },
+  "counts.error": {
+    "text": {
+      "other": "{n}个错误"
+    },
+    "from": "a8092db1"
+  },
+  "counts.fallen_empire": {
+    "text": {
+      "other": "{n}个失落帝国"
+    },
+    "from": "efe842d7"
+  },
+  "counts.fallen_empire_zone": {
+    "text": {
+      "other": "{n}个失落帝国区域"
+    },
+    "from": "ea248c1f"
+  },
+  "counts.finished_section": {
+    "text": {
+      "other": "{n}个完工区段"
+    },
+    "from": "4017dd58"
+  },
+  "counts.flag": {
+    "text": {
+      "other": "{n}个标记"
+    },
+    "from": "8b46e2a1"
+  },
+  "counts.fleet": {
+    "text": {
+      "other": "{n}支舰队"
+    },
+    "from": "e0121e41"
+  },
+  "counts.folder": {
+    "text": {
+      "other": "{n}个文件夹"
+    },
+    "from": "8f145672"
+  },
+  "counts.frame_section": {
+    "text": {
+      "other": "{n}个框架区段"
+    },
+    "from": "5f2573e9"
+  },
+  "counts.galaxy": {
+    "text": {
+      "other": "{n}个星系"
+    },
+    "from": "37f2796c"
+  },
+  "counts.gateway": {
+    "text": {
+      "other": "{n}个星门"
+    },
+    "from": "1adc2860"
+  },
+  "counts.header_key": {
+    "text": {
+      "other": "{n}个文件头键"
+    },
+    "from": "795a9421"
+  },
+  "counts.internal_class": {
+    "text": {
+      "other": "{n}个内部类别"
+    },
+    "from": "6a78119e"
+  },
+  "counts.island": {
+    "text": {
+      "other": "{n}个孤岛"
+    },
+    "from": "a21a9ec4"
+  },
+  "counts.issue": {
+    "text": {
+      "other": "{n}个问题"
+    },
+    "from": "a6e5c501"
+  },
+  "counts.jump": {
+    "text": {
+      "other": "{n}跳"
+    },
+    "from": "7039828e"
+  },
+  "counts.kind": {
+    "text": {
+      "other": "{n}个种类"
+    },
+    "from": "2221d537"
+  },
+  "counts.l_gate": {
+    "text": {
+      "other": "{n}个L-星门"
+    },
+    "from": "cdc50d8f"
+  },
+  "counts.lane": {
+    "text": {
+      "other": "{n}条航道"
+    },
+    "from": "40dd24bf"
+  },
+  "counts.lane_length": {
+    "text": {
+      "other": "{n}个航道长度"
+    },
+    "from": "e749b564"
+  },
+  "counts.line": {
+    "text": {
+      "other": "{n}行"
+    },
+    "from": "49639856"
+  },
+  "counts.marauder_clan": {
+    "text": {
+      "other": "{n}个掠夺者氏族"
+    },
+    "from": "562a1433"
+  },
+  "counts.megastructure": {
+    "text": {
+      "other": "{n}个巨型结构"
+    },
+    "from": "9a815fcf"
+  },
+  "counts.mod": {
+    "text": {
+      "other": "{n}个模组"
+    },
+    "from": "0365daf9"
+  },
+  "counts.modifier": {
+    "text": {
+      "other": "{n}个修正"
+    },
+    "from": "96abf31c"
+  },
+  "counts.moon": {
+    "text": {
+      "other": "{n}颗卫星"
+    },
+    "from": "5551c375"
+  },
+  "counts.nebula": {
+    "text": {
+      "other": "{n}片星云"
+    },
+    "from": "1cf15e30"
+  },
+  "counts.orbital_ring": {
+    "text": {
+      "other": "{n}座星环基地"
+    },
+    "from": "01553729"
+  },
+  "counts.owner": {
+    "text": {
+      "other": "{n}个所有者"
+    },
+    "from": "03d94e2b"
+  },
+  "counts.planet": {
+    "text": {
+      "other": "{n}颗行星"
+    },
+    "from": "ad79f94f"
+  },
+  "counts.planet_feature": {
+    "text": {
+      "other": "{n}个行星特征"
+    },
+    "from": "e89944d1"
+  },
+  "counts.pop": {
+    "text": {
+      "other": "{n}个人口"
+    },
+    "from": "52aa3d60"
+  },
+  "counts.pop_group": {
+    "text": {
+      "other": "{n}个人口组"
+    },
+    "from": "1a16676d"
+  },
+  "counts.pre_ftl_country": {
+    "text": {
+      "other": "{n}个前超光速国家"
+    },
+    "from": "5511b2bf"
+  },
+  "counts.resource": {
+    "text": {
+      "other": "{n}种资源"
+    },
+    "from": "307db5c0"
+  },
+  "counts.ring_world": {
+    "text": {
+      "other": "{n}个环形世界"
+    },
+    "from": "8f81b08a"
+  },
+  "counts.ruined_section": {
+    "text": {
+      "other": "{n}个废弃区段"
+    },
+    "from": "658d357e"
+  },
+  "counts.save": {
+    "text": {
+      "other": "{n}个存档"
+    },
+    "from": "701435b5"
+  },
+  "counts.seat": {
+    "text": {
+      "other": "{n}个出生位"
+    },
+    "from": "35315923"
+  },
+  "counts.section": {
+    "text": {
+      "other": "{n}个区段"
+    },
+    "from": "a4d68bb4"
+  },
+  "counts.shroud_tunnel": {
+    "text": {
+      "other": "{n}条虚境隧道"
+    },
+    "from": "47acc806"
+  },
+  "counts.stage": {
+    "text": {
+      "other": "{n}个阶段"
+    },
+    "from": "dd180f28"
+  },
+  "counts.star": {
+    "text": {
+      "other": "{n}颗恒星"
+    },
+    "from": "c2f0030e"
+  },
+  "counts.star_class": {
+    "text": {
+      "other": "{n}个恒星类别"
+    },
+    "from": "a04593b9"
+  },
+  "counts.starbase": {
+    "text": {
+      "other": "{n}座恒星基地"
+    },
+    "from": "57dc7a48"
+  },
+  "counts.statement": {
+    "text": {
+      "other": "{n}条语句"
+    },
+    "from": "00c116dd"
+  },
+  "counts.station": {
+    "text": {
+      "other": "{n}座空间站"
+    },
+    "from": "86eea581"
+  },
+  "counts.system": {
+    "text": {
+      "other": "{n}个恒星系"
+    },
+    "from": "2e3686dc"
+  },
+  "counts.time": {
+    "text": {
+      "other": "{n}次"
+    },
+    "from": "e07d47fd"
+  },
+  "counts.type": {
+    "text": {
+      "other": "{n}种类型"
+    },
+    "from": "eb2d2ead"
+  },
+  "counts.warning": {
+    "text": {
+      "other": "{n}个警告"
+    },
+    "from": "00fcaa68"
+  },
+  "counts.wormhole_pair": {
+    "text": {
+      "other": "{n}对虫洞"
+    },
+    "from": "bb8ed565"
+  },
+  "counts.zone": {
+    "text": {
+      "other": "{n}个区域"
+    },
+    "from": "068142f4"
+  },
+  "counts.waystation": {
+    "text": {
+      "other": "{n}座驿站"
+    },
+    "from": "30c9eda6"
+  }
+}

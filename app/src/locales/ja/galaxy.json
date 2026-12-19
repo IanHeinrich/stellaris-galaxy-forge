@@ -1,0 +1,398 @@
+{
+  "galaxy.counts.bypasses": {
+    "text": "バイパス",
+    "from": "2797d628"
+  },
+  "galaxy.counts.components": {
+    "text": "連結グループ",
+    "from": "a150ce22"
+  },
+  "galaxy.counts.core_radius": {
+    "text": "中心部の半径",
+    "from": "06ac4453"
+  },
+  "galaxy.counts.core_radius_title": {
+    "text": "シナリオの記述どおりの、銀河の中心部の位置",
+    "from": "1d2e4c81"
+  },
+  "galaxy.counts.empires": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "galaxy.counts.hyperlanes": {
+    "text": "ハイパーレーン",
+    "from": "974a254e"
+  },
+  "galaxy.counts.join": {
+    "text": "つなぐ",
+    "from": "fd30fe68"
+  },
+  "galaxy.counts.join_title": {
+    "text": "別々のクラスターを、ほかのレーンと交差しない最短のハイパーレーンですべてつなぎます",
+    "from": "bdba1101"
+  },
+  "galaxy.counts.kaleidoscope": {
+    "text": "カレイドスコープ",
+    "from": "fc2a9b86"
+  },
+  "galaxy.counts.nebulae": {
+    "text": "星雲",
+    "from": "91e21225"
+  },
+  "galaxy.counts.radius": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "galaxy.counts.systems": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "galaxy.counts.title": {
+    "text": "銀河",
+    "from": "9b81c035"
+  },
+  "galaxy.file.cloud_warning": {
+    "text": "このセーブデータはSteamクラウドにあります。Steamがクラウド上のコピーで上書きすることがあります。",
+    "from": "6c98890e"
+  },
+  "galaxy.file.not_saved": {
+    "text": "未保存",
+    "from": "8c1f90fd"
+  },
+  "galaxy.file.path": {
+    "text": "パス",
+    "from": "62fa5a5b"
+  },
+  "galaxy.file.title": {
+    "text": "ファイル",
+    "from": "50009ce1"
+  },
+  "galaxy.header.add": {
+    "text": "追加",
+    "from": "9fd728c6"
+  },
+  "galaxy.header.duplicate_key_title": {
+    "text": "キーが重複しています：編集されるのは最初のステートメントです",
+    "from": "5c83da31"
+  },
+  "galaxy.header.key_taken": {
+    "text": "そのキーはすでにヘッダーにあります。上の行を編集してください。",
+    "from": "b795e9ee"
+  },
+  "galaxy.header.name_hint": {
+    "text": "ゲームはこの名前で、この地図を銀河サイズの選択肢として一覧に表示します。",
+    "from": "99bd7f33"
+  },
+  "galaxy.header.new_key_label": {
+    "text": "新しいキー",
+    "from": "eda5496b"
+  },
+  "galaxy.header.new_key_placeholder": {
+    "text": "キー",
+    "from": "2c70e12b"
+  },
+  "galaxy.header.new_value_label": {
+    "text": "新しい値",
+    "from": "7ca9b97d"
+  },
+  "galaxy.header.new_value_placeholder": {
+    "text": "値",
+    "from": "cd42404d"
+  },
+  "galaxy.header.note_colonizable_planet_odds": {
+    "text": "ゲームが決める星系の居住可能惑星の数に、この値を掛けます。「居住可能な惑星」スライダーには反映されません。",
+    "from": "bb75a57c"
+  },
+  "galaxy.header.note_core_radius": {
+    "text": "銀河の形状の、何もない中心部です。位置が固定されている場合は、MODが読み取らない限り何も変わりません。",
+    "from": "1fe2fada"
+  },
+  "galaxy.header.note_crisis_strength": {
+    "text": "「危機のレベル」スライダーの初期値です。",
+    "from": "c6851139"
+  },
+  "galaxy.header.note_extra_crisis_strength": {
+    "text": "「危機のレベル」スライダーに追加される段階です。",
+    "from": "26682697"
+  },
+  "galaxy.header.note_primitive_odds": {
+    "text": "前FTL文明の出現率を設定するためのものです。Stellaris 4.5では効果を確認できていません。",
+    "from": "170ec269"
+  },
+  "galaxy.header.note_random_hyperlanes": {
+    "text": "no：ゲームはこの地図のハイパーレーンだけを使います。yes：ゲームが独自に生成します。",
+    "from": "b77119eb"
+  },
+  "galaxy.header.remove_label": {
+    "text": "{key}を削除",
+    "from": "20b11835"
+  },
+  "galaxy.header.title": {
+    "text": "シナリオのヘッダー",
+    "from": "f27f0321"
+  },
+  "galaxy.header.value_label": {
+    "text": "{key}の値",
+    "from": "18cd9d31"
+  },
+  "galaxy.lgate.hide": {
+    "text": "非表示",
+    "from": "ac20a57b"
+  },
+  "galaxy.lgate.more": {
+    "text": "ほか{n}件",
+    "from": "827ab950"
+  },
+  "galaxy.lgate.outcome": {
+    "text": "結果",
+    "from": "4e80abb5"
+  },
+  "galaxy.lgate.outcome_label": {
+    "text": "Lゲートの結果",
+    "from": "4052cdaf"
+  },
+  "galaxy.lgate.reveal": {
+    "text": "表示",
+    "from": "36b830bd"
+  },
+  "galaxy.lgate.title": {
+    "text": "Lゲート",
+    "from": "174a4864"
+  },
+  "galaxy.name.label": {
+    "text": "名前",
+    "from": "dcd1d522"
+  },
+  "galaxy.next.fit": {
+    "text": "全体を表示 (Home)",
+    "from": "0c952b79"
+  },
+  "galaxy.next.hint": {
+    "text": "星系をクリックすると詳細を表示、ドラッグすると移動します。星系の円周からドラッグすると、ハイパーレーンを引けます。",
+    "from": "32050b32"
+  },
+  "galaxy.next.title": {
+    "text": "次の操作",
+    "from": "1ff57a29"
+  },
+  "galaxy.prepare.changes_one_step": {
+    "text": "{changes}{step}",
+    "from": "980928eb"
+  },
+  "galaxy.prepare.choice_label": {
+    "text": "{row}の選択",
+    "from": "d0e2bbd9"
+  },
+  "galaxy.prepare.preset_label": {
+    "text": "プリセット",
+    "from": "7252e7ce"
+  },
+  "galaxy.seats.first_player": {
+    "text": "1人目のプレイヤー枠{n}個",
+    "from": "129fcdaa"
+  },
+  "galaxy.seats.reserved": {
+    "text": "予約 {names}",
+    "from": "c0919836"
+  },
+  "galaxy.seats.safe_ai": {
+    "text": "安全なAI帝国{n}ヵ国",
+    "from": "de40ca44"
+  },
+  "galaxy.seats.seats": {
+    "text": "開始枠{n}個",
+    "from": "5e529cf4"
+  },
+  "galaxy.settings.crisis": {
+    "text": "危機",
+    "from": "f838757f"
+  },
+  "galaxy.settings.cutholoid_scaling": {
+    "text": "カサロイドの成長率",
+    "from": "208c9ce1"
+  },
+  "galaxy.settings.end_game_year": {
+    "text": "エンドゲーム開始年",
+    "from": "d5ec5a99"
+  },
+  "galaxy.settings.fallen_empire_strength": {
+    "text": "没落した帝国の強さ",
+    "from": "2dee25fd"
+  },
+  "galaxy.settings.kaleidoscope_title": {
+    "text": "カレイドスコープの出現は初日に決まっています。開始はミッドゲームに入ってからです。",
+    "from": "0f1e6063"
+  },
+  "galaxy.settings.kaleidoscope_value": {
+    "text": "出現予定",
+    "from": "093f0241"
+  },
+  "galaxy.settings.mid_game_year": {
+    "text": "ミッドゲーム開始年",
+    "from": "651d700b"
+  },
+  "galaxy.settings.storm_cap": {
+    "text": "宇宙嵐の上限 (序盤 · 中盤 · 終盤)",
+    "from": "50e2f36c"
+  },
+  "galaxy.settings.storm_chance": {
+    "text": "宇宙嵐の発生確率 (序盤 · 中盤 · 終盤)",
+    "from": "05b95972"
+  },
+  "galaxy.settings.storm_cooldown": {
+    "text": "宇宙嵐のクールダウン",
+    "from": "51b11b42"
+  },
+  "galaxy.settings.storm_devastation": {
+    "text": "宇宙嵐の被害",
+    "from": "72a66cc3"
+  },
+  "galaxy.settings.victory_year": {
+    "text": "勝利年",
+    "from": "25c8fc31"
+  },
+  "galaxy.settings.voidworm_scaling": {
+    "text": "ボイドワームの成長率",
+    "from": "b90ba791"
+  },
+  "galaxy.setup.clear_key_title": {
+    "text": "空欄にするとキーを削除します",
+    "from": "f4edf4dd"
+  },
+  "galaxy.setup.clear_range_title": {
+    "text": "空欄にすると範囲全体を削除します",
+    "from": "a82a93b5"
+  },
+  "galaxy.setup.default_label": {
+    "text": "{label}の既定値",
+    "from": "2f0ddfdf"
+  },
+  "galaxy.setup.fit_zones": {
+    "text": "没落した帝国のゾーンを配置…",
+    "from": "90e3df25"
+  },
+  "galaxy.setup.fit_zones_title": {
+    "text": "MODの自動ゾーンを、指定した数だけ地図全体に散らして配置します。",
+    "from": "ad090305"
+  },
+  "galaxy.setup.head_default": {
+    "text": "既定値",
+    "from": "21b111cb"
+  },
+  "galaxy.setup.head_max": {
+    "text": "最大",
+    "from": "a1a5936d"
+  },
+  "galaxy.setup.head_min": {
+    "text": "最小",
+    "from": "dea79332"
+  },
+  "galaxy.setup.hint_default_outside": {
+    "text": "{label} · 既定値{value}が{min}～{max}の範囲外です",
+    "from": "7e37ed7a"
+  },
+  "galaxy.setup.hint_max_below_min": {
+    "text": "{label} · 最大が最小を下回っています",
+    "from": "8cdf96bc"
+  },
+  "galaxy.setup.max_label": {
+    "text": "{label}の最大",
+    "from": "847ab15b"
+  },
+  "galaxy.setup.min_label": {
+    "text": "{label}の最小",
+    "from": "e96b190c"
+  },
+  "galaxy.setup.raw_cell_title": {
+    "text": "下の「シナリオのヘッダー」でこのキーを編集します",
+    "from": "6630f990"
+  },
+  "galaxy.setup.row_advanced_starts": {
+    "text": "発展した開始状態のAI",
+    "from": "18b27c38"
+  },
+  "galaxy.setup.row_ai_empires": {
+    "text": "AI帝国",
+    "from": "9d635722"
+  },
+  "galaxy.setup.row_fallen_empires": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "galaxy.setup.row_gateways": {
+    "text": "放棄されたゲートウェイ",
+    "from": "9e463576"
+  },
+  "galaxy.setup.row_hyperlane_density": {
+    "text": "ハイパーレーン密度",
+    "from": "d61ea48c"
+  },
+  "galaxy.setup.row_marauder_empires": {
+    "text": "マローダー帝国",
+    "from": "87ca3183"
+  },
+  "galaxy.setup.row_nomad_empires": {
+    "text": "放浪帝国",
+    "from": "811eae0d"
+  },
+  "galaxy.setup.row_wormhole_pairs": {
+    "text": "ワームホールのペア",
+    "from": "a86bdb4e"
+  },
+  "galaxy.setup.scripts_line": {
+    "text": "スクリプトによる追加分：{line}",
+    "from": "b4e56acb"
+  },
+  "galaxy.setup.scripts_line_title": {
+    "text": "読み込んだゲームデータの初日イベントが、任意の場所に追加するものです。スクリプトから読み取った値で、ここでは編集できません。",
+    "from": "2ed22f71"
+  },
+  "galaxy.setup.title": {
+    "text": "ゲーム設定",
+    "from": "b3e9380b"
+  },
+  "galaxy.setup.update_counts": {
+    "text": "数を更新",
+    "from": "187e9447"
+  },
+  "galaxy.setup.update_counts_title": {
+    "text": "地図上の開始枠と没落した帝国のゾーンから、数を設定します。",
+    "from": "78b9dd2a"
+  },
+  "galaxy.shapes.label": {
+    "text": "対応する形状",
+    "from": "8e66dbac"
+  },
+  "galaxy.shapes.load_hint": {
+    "text": "すべての形状を表示するには、ゲームデータを読み込んでください。",
+    "from": "6fa82a89"
+  },
+  "galaxy.shapes.none_ticked": {
+    "text": "形状にチェックが入っていません。Paint a Galaxy MODは1つ以上を要求します。",
+    "from": "8c467262"
+  },
+  "galaxy.shapes.shape_label": {
+    "text": "{name}の形状",
+    "from": "4d9912af"
+  },
+  "galaxy.shapes.title": {
+    "text": "ヘッダーが指定する形状です。ニューゲーム画面は静的な地図を銀河サイズとして一覧に表示し、形状の選択肢は出さないため、ここを変更してもそこでは何も変わりません。安全なのは楕円銀河です。Paint a Galaxy MODはバニラの形状を要求します。",
+    "from": "ef13eb7b"
+  },
+  "galaxy.shapes.unknown": {
+    "text": "(読み込んだゲームデータにありません)",
+    "from": "b9e73c8f"
+  },
+  "galaxy.view.default_title": {
+    "text": "銀河",
+    "from": "9b81c035"
+  },
+  "galaxy.view.meta_line": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "galaxy.view.open_a_save": {
+    "text": "銀河を見るには、セーブデータを開いてください。",
+    "from": "5a39fcff"
+  }
+}

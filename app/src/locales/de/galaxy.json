@@ -1,0 +1,398 @@
+{
+  "galaxy.counts.bypasses": {
+    "text": "Umgehungen",
+    "from": "2797d628"
+  },
+  "galaxy.counts.components": {
+    "text": "Teilnetze",
+    "from": "a150ce22"
+  },
+  "galaxy.counts.core_radius": {
+    "text": "Kernradius",
+    "from": "06ac4453"
+  },
+  "galaxy.counts.core_radius_title": {
+    "text": "Wo der Kern des Szenarios liegt, wie sein Text ihn angibt",
+    "from": "1d2e4c81"
+  },
+  "galaxy.counts.empires": {
+    "text": "Reiche",
+    "from": "589ee874"
+  },
+  "galaxy.counts.hyperlanes": {
+    "text": "Hyperraumrouten",
+    "from": "974a254e"
+  },
+  "galaxy.counts.join": {
+    "text": "Verbinden",
+    "from": "fd30fe68"
+  },
+  "galaxy.counts.join_title": {
+    "text": "Verbindet jedes getrennte Teilnetz mit den kürzesten Hyperraumrouten, die keine andere kreuzen",
+    "from": "bdba1101"
+  },
+  "galaxy.counts.kaleidoscope": {
+    "text": "Kaleidoskop",
+    "from": "fc2a9b86"
+  },
+  "galaxy.counts.nebulae": {
+    "text": "Nebel",
+    "from": "91e21225"
+  },
+  "galaxy.counts.radius": {
+    "text": "Radius",
+    "from": "6fe0661c"
+  },
+  "galaxy.counts.systems": {
+    "text": "Systeme",
+    "from": "d9148b16"
+  },
+  "galaxy.counts.title": {
+    "text": "Galaxie",
+    "from": "9b81c035"
+  },
+  "galaxy.file.cloud_warning": {
+    "text": "Dieser Spielstand liegt in der Steam Cloud; Steam kann ihn mit seiner Cloud-Kopie überschreiben.",
+    "from": "6c98890e"
+  },
+  "galaxy.file.not_saved": {
+    "text": "noch nicht gespeichert",
+    "from": "8c1f90fd"
+  },
+  "galaxy.file.path": {
+    "text": "Pfad",
+    "from": "62fa5a5b"
+  },
+  "galaxy.file.title": {
+    "text": "Datei",
+    "from": "50009ce1"
+  },
+  "galaxy.header.add": {
+    "text": "Hinzufügen",
+    "from": "9fd728c6"
+  },
+  "galaxy.header.duplicate_key_title": {
+    "text": "Doppelter Schlüssel: Die erste Anweisung wird bearbeitet",
+    "from": "5c83da31"
+  },
+  "galaxy.header.key_taken": {
+    "text": "Dieser Schlüssel steht schon in den Kopfdaten; bearbeite stattdessen die Zeile darüber.",
+    "from": "b795e9ee"
+  },
+  "galaxy.header.name_hint": {
+    "text": "Das Spiel listet diese Karte unter diesem Namen als Galaxiegröße.",
+    "from": "99bd7f33"
+  },
+  "galaxy.header.new_key_label": {
+    "text": "Neuer Schlüssel",
+    "from": "eda5496b"
+  },
+  "galaxy.header.new_key_placeholder": {
+    "text": "Schlüssel",
+    "from": "2c70e12b"
+  },
+  "galaxy.header.new_value_label": {
+    "text": "Neuer Wert",
+    "from": "7ca9b97d"
+  },
+  "galaxy.header.new_value_placeholder": {
+    "text": "Wert",
+    "from": "cd42404d"
+  },
+  "galaxy.header.note_colonizable_planet_odds": {
+    "text": "Multipliziert die bewohnbaren Welten in Systemen, die das Spiel auswürfelt. Der Regler „Bewohnbare Welten“ zeigt das nicht an.",
+    "from": "bb75a57c"
+  },
+  "galaxy.header.note_core_radius": {
+    "text": "Der leere Kern des Galaxietyps. Ändert bei festen Positionen nichts, außer eine Mod liest ihn.",
+    "from": "1fe2fada"
+  },
+  "galaxy.header.note_crisis_strength": {
+    "text": "Wo der Regler „Krisenstärke“ startet.",
+    "from": "c6851139"
+  },
+  "galaxy.header.note_extra_crisis_strength": {
+    "text": "Zusätzliche Stufen, die der Regler „Krisenstärke“ anbietet.",
+    "from": "26682697"
+  },
+  "galaxy.header.note_primitive_odds": {
+    "text": "Soll die Wahrscheinlichkeit für Zivilisationen ohne ÜL-Technologie festlegen. In Stellaris 4.5 ist keine Wirkung zu sehen.",
+    "from": "170ec269"
+  },
+  "galaxy.header.note_random_hyperlanes": {
+    "text": "no: Das Spiel nutzt nur die Hyperraumrouten dieser Karte. yes: Es erzeugt eigene.",
+    "from": "b77119eb"
+  },
+  "galaxy.header.remove_label": {
+    "text": "{key} entfernen",
+    "from": "20b11835"
+  },
+  "galaxy.header.title": {
+    "text": "Szenario-Kopfdaten",
+    "from": "f27f0321"
+  },
+  "galaxy.header.value_label": {
+    "text": "Wert von {key}",
+    "from": "18cd9d31"
+  },
+  "galaxy.lgate.hide": {
+    "text": "Ausblenden",
+    "from": "ac20a57b"
+  },
+  "galaxy.lgate.more": {
+    "text": "und {n} weitere",
+    "from": "827ab950"
+  },
+  "galaxy.lgate.outcome": {
+    "text": "Ergebnis",
+    "from": "4e80abb5"
+  },
+  "galaxy.lgate.outcome_label": {
+    "text": "Ergebnis des L-Tors",
+    "from": "4052cdaf"
+  },
+  "galaxy.lgate.reveal": {
+    "text": "Aufdecken",
+    "from": "36b830bd"
+  },
+  "galaxy.lgate.title": {
+    "text": "L-Tor",
+    "from": "174a4864"
+  },
+  "galaxy.name.label": {
+    "text": "Name",
+    "from": "dcd1d522"
+  },
+  "galaxy.next.fit": {
+    "text": "Galaxie einpassen (Home)",
+    "from": "0c952b79"
+  },
+  "galaxy.next.hint": {
+    "text": "Klicke auf ein System, um es zu untersuchen, ziehe ein System, um es zu verschieben, oder ziehe vom Ring eines Systems, um eine Hyperraumroute zu legen.",
+    "from": "32050b32"
+  },
+  "galaxy.next.title": {
+    "text": "Als Nächstes",
+    "from": "1ff57a29"
+  },
+  "galaxy.prepare.changes_one_step": {
+    "text": "{changes} {step}",
+    "from": "980928eb"
+  },
+  "galaxy.prepare.choice_label": {
+    "text": "Auswahl für {row}",
+    "from": "d0e2bbd9"
+  },
+  "galaxy.prepare.preset_label": {
+    "text": "Voreinstellung",
+    "from": "7252e7ce"
+  },
+  "galaxy.seats.first_player": {
+    "text": "1. Spieler {n}",
+    "from": "129fcdaa"
+  },
+  "galaxy.seats.reserved": {
+    "text": "reserviert {names}",
+    "from": "c0919836"
+  },
+  "galaxy.seats.safe_ai": {
+    "text": "sichere KI-Reiche {n}",
+    "from": "de40ca44"
+  },
+  "galaxy.seats.seats": {
+    "text": "Startplätze {n}",
+    "from": "5e529cf4"
+  },
+  "galaxy.settings.crisis": {
+    "text": "Krise",
+    "from": "f838757f"
+  },
+  "galaxy.settings.cutholoid_scaling": {
+    "text": "Cutholoid-Skalierung",
+    "from": "208c9ce1"
+  },
+  "galaxy.settings.end_game_year": {
+    "text": "Anfangsjahr des Endgames",
+    "from": "d5ec5a99"
+  },
+  "galaxy.settings.fallen_empire_strength": {
+    "text": "Stärke der Gefallenen Reiche",
+    "from": "2dee25fd"
+  },
+  "galaxy.settings.kaleidoscope_title": {
+    "text": "An Tag 1 wurde das Kaleidoskop ausgewürfelt. Es beginnt, sobald das Midgame anbricht.",
+    "from": "0f1e6063"
+  },
+  "galaxy.settings.kaleidoscope_value": {
+    "text": "erscheint",
+    "from": "093f0241"
+  },
+  "galaxy.settings.mid_game_year": {
+    "text": "Anfangsjahr des Midgames",
+    "from": "651d700b"
+  },
+  "galaxy.settings.storm_cap": {
+    "text": "Obergrenze Kosmischer Stürme (früh · mittel · spät)",
+    "from": "50e2f36c"
+  },
+  "galaxy.settings.storm_chance": {
+    "text": "Wahrscheinlichkeit Kosmischer Stürme (früh · mittel · spät)",
+    "from": "05b95972"
+  },
+  "galaxy.settings.storm_cooldown": {
+    "text": "Abklingzeit Kosmischer Stürme",
+    "from": "51b11b42"
+  },
+  "galaxy.settings.storm_devastation": {
+    "text": "Verwüstung durch Kosmische Stürme",
+    "from": "72a66cc3"
+  },
+  "galaxy.settings.victory_year": {
+    "text": "Siegesjahr",
+    "from": "25c8fc31"
+  },
+  "galaxy.settings.voidworm_scaling": {
+    "text": "Leerenwurm-Skalierung",
+    "from": "b90ba791"
+  },
+  "galaxy.setup.clear_key_title": {
+    "text": "Leeren, um den Schlüssel zu entfernen",
+    "from": "f4edf4dd"
+  },
+  "galaxy.setup.clear_range_title": {
+    "text": "Leeren, um den ganzen Bereich zu entfernen",
+    "from": "a82a93b5"
+  },
+  "galaxy.setup.default_label": {
+    "text": "{label} Standard",
+    "from": "2f0ddfdf"
+  },
+  "galaxy.setup.fit_zones": {
+    "text": "Zonen Gefallener Reiche platzieren…",
+    "from": "90e3df25"
+  },
+  "galaxy.setup.fit_zones_title": {
+    "text": "Platziert die automatischen Zonen der Mod, so viele du wählst, verteilt über die Karte.",
+    "from": "ad090305"
+  },
+  "galaxy.setup.head_default": {
+    "text": "Standard",
+    "from": "21b111cb"
+  },
+  "galaxy.setup.head_max": {
+    "text": "Max.",
+    "from": "a1a5936d"
+  },
+  "galaxy.setup.head_min": {
+    "text": "Min.",
+    "from": "dea79332"
+  },
+  "galaxy.setup.hint_default_outside": {
+    "text": "{label} · Standard {value} liegt außerhalb von {min}–{max}",
+    "from": "7e37ed7a"
+  },
+  "galaxy.setup.hint_max_below_min": {
+    "text": "{label} · Max. liegt unter Min.",
+    "from": "8cdf96bc"
+  },
+  "galaxy.setup.max_label": {
+    "text": "{label} max.",
+    "from": "847ab15b"
+  },
+  "galaxy.setup.min_label": {
+    "text": "{label} min.",
+    "from": "e96b190c"
+  },
+  "galaxy.setup.raw_cell_title": {
+    "text": "Diesen Schlüssel unten unter „Szenario-Kopfdaten“ bearbeiten",
+    "from": "6630f990"
+  },
+  "galaxy.setup.row_advanced_starts": {
+    "text": "KIs mit Startvorteilen",
+    "from": "18b27c38"
+  },
+  "galaxy.setup.row_ai_empires": {
+    "text": "KI-Reiche",
+    "from": "9d635722"
+  },
+  "galaxy.setup.row_fallen_empires": {
+    "text": "Gefallene Reiche",
+    "from": "4ecca002"
+  },
+  "galaxy.setup.row_gateways": {
+    "text": "Verlassene Sternentore",
+    "from": "9e463576"
+  },
+  "galaxy.setup.row_hyperlane_density": {
+    "text": "Hyperraumroutendichte",
+    "from": "d61ea48c"
+  },
+  "galaxy.setup.row_marauder_empires": {
+    "text": "Marodeur-Reiche",
+    "from": "87ca3183"
+  },
+  "galaxy.setup.row_nomad_empires": {
+    "text": "Nomadenreiche",
+    "from": "811eae0d"
+  },
+  "galaxy.setup.row_wormhole_pairs": {
+    "text": "Wurmlochpaare",
+    "from": "a86bdb4e"
+  },
+  "galaxy.setup.scripts_line": {
+    "text": "Auch aus Skripten: {line}",
+    "from": "b4e56acb"
+  },
+  "galaxy.setup.scripts_line_title": {
+    "text": "Was die Tag-1-Ereignisse der geladenen Spieldaten überall hinzufügen, wo sie wollen. Aus den Skripten gelesen, hier nicht bearbeitbar.",
+    "from": "2ed22f71"
+  },
+  "galaxy.setup.title": {
+    "text": "Spieleinstellungen",
+    "from": "b3e9380b"
+  },
+  "galaxy.setup.update_counts": {
+    "text": "Anzahlen aktualisieren",
+    "from": "187e9447"
+  },
+  "galaxy.setup.update_counts_title": {
+    "text": "Setzt die Anzahlen anhand der Startplätze und Zonen Gefallener Reiche auf der Karte.",
+    "from": "78b9dd2a"
+  },
+  "galaxy.shapes.label": {
+    "text": "Unterstützte Galaxietypen",
+    "from": "8e66dbac"
+  },
+  "galaxy.shapes.load_hint": {
+    "text": "Lade die Spieldaten, um alle Galaxietypen zu sehen.",
+    "from": "6fa82a89"
+  },
+  "galaxy.shapes.none_ticked": {
+    "text": "Kein Galaxietyp angekreuzt. Die Mod Paint a Galaxy verlangt mindestens einen.",
+    "from": "8c467262"
+  },
+  "galaxy.shapes.shape_label": {
+    "text": "Galaxietyp {name}",
+    "from": "4d9912af"
+  },
+  "galaxy.shapes.title": {
+    "text": "Die Galaxietypen, die die Kopfdaten nennen. Der Bildschirm für neue Spiele listet eine statische Karte als Galaxiegröße und bietet dann keinen Typ an, daher ändert das dort nichts. Elliptisch ist die sichere Wahl, und die Mod Paint a Galaxy verlangt einen Vanilla-Typ.",
+    "from": "ef13eb7b"
+  },
+  "galaxy.shapes.unknown": {
+    "text": "(nicht in den geladenen Spieldaten)",
+    "from": "b9e73c8f"
+  },
+  "galaxy.view.default_title": {
+    "text": "Galaxie",
+    "from": "9b81c035"
+  },
+  "galaxy.view.meta_line": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "galaxy.view.open_a_save": {
+    "text": "Öffne einen Spielstand, um seine Galaxie anzusehen.",
+    "from": "5a39fcff"
+  }
+}

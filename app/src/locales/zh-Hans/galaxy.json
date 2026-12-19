@@ -1,0 +1,398 @@
+{
+  "galaxy.counts.bypasses": {
+    "text": "旁道",
+    "from": "2797d628"
+  },
+  "galaxy.counts.components": {
+    "text": "连通区域",
+    "from": "a150ce22"
+  },
+  "galaxy.counts.core_radius": {
+    "text": "核心半径",
+    "from": "06ac4453"
+  },
+  "galaxy.counts.core_radius_title": {
+    "text": "场景核心所在的位置，按其文本所写",
+    "from": "1d2e4c81"
+  },
+  "galaxy.counts.empires": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "galaxy.counts.hyperlanes": {
+    "text": "超空间航道",
+    "from": "974a254e"
+  },
+  "galaxy.counts.join": {
+    "text": "连接",
+    "from": "fd30fe68"
+  },
+  "galaxy.counts.join_title": {
+    "text": "用不与其他航道交叉的最短超空间航道，连接每个彼此分离的部分",
+    "from": "bdba1101"
+  },
+  "galaxy.counts.kaleidoscope": {
+    "text": "万华镜",
+    "from": "fc2a9b86"
+  },
+  "galaxy.counts.nebulae": {
+    "text": "星云",
+    "from": "91e21225"
+  },
+  "galaxy.counts.radius": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "galaxy.counts.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "galaxy.counts.title": {
+    "text": "星系",
+    "from": "9b81c035"
+  },
+  "galaxy.file.cloud_warning": {
+    "text": "这个存档位于Steam云中；Steam可能会用云端副本覆盖它。",
+    "from": "6c98890e"
+  },
+  "galaxy.file.not_saved": {
+    "text": "尚未保存",
+    "from": "8c1f90fd"
+  },
+  "galaxy.file.path": {
+    "text": "路径",
+    "from": "62fa5a5b"
+  },
+  "galaxy.file.title": {
+    "text": "文件",
+    "from": "50009ce1"
+  },
+  "galaxy.header.add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "galaxy.header.duplicate_key_title": {
+    "text": "键重复：编辑的是第一条语句",
+    "from": "5c83da31"
+  },
+  "galaxy.header.key_taken": {
+    "text": "文件头中已有这个键；请改为编辑上面的那一行。",
+    "from": "b795e9ee"
+  },
+  "galaxy.header.name_hint": {
+    "text": "游戏会以这个名称，把这张地图列为一种星系尺寸。",
+    "from": "99bd7f33"
+  },
+  "galaxy.header.new_key_label": {
+    "text": "新键",
+    "from": "eda5496b"
+  },
+  "galaxy.header.new_key_placeholder": {
+    "text": "键",
+    "from": "2c70e12b"
+  },
+  "galaxy.header.new_value_label": {
+    "text": "新值",
+    "from": "7ca9b97d"
+  },
+  "galaxy.header.new_value_placeholder": {
+    "text": "值",
+    "from": "cd42404d"
+  },
+  "galaxy.header.note_colonizable_planet_odds": {
+    "text": "游戏随机生成恒星系时，宜居星球的数量会乘以此值。“宜居星球”滑块不会反映它。",
+    "from": "bb75a57c"
+  },
+  "galaxy.header.note_core_radius": {
+    "text": "星系形状中空的核心。除非有模组读取它，否则对固定位置没有任何影响。",
+    "from": "1fe2fada"
+  },
+  "galaxy.header.note_crisis_strength": {
+    "text": "“危机强度”滑块的起始位置。",
+    "from": "c6851139"
+  },
+  "galaxy.header.note_extra_crisis_strength": {
+    "text": "“危机强度”滑块额外提供的档位。",
+    "from": "26682697"
+  },
+  "galaxy.header.note_primitive_odds": {
+    "text": "本意是设置前超光速文明的出现几率。在Stellaris 4.5中未见效果。",
+    "from": "170ec269"
+  },
+  "galaxy.header.note_random_hyperlanes": {
+    "text": "no：游戏只使用这张地图的超空间航道。yes：游戏自行生成航道。",
+    "from": "b77119eb"
+  },
+  "galaxy.header.remove_label": {
+    "text": "移除{key}",
+    "from": "20b11835"
+  },
+  "galaxy.header.title": {
+    "text": "场景文件头",
+    "from": "f27f0321"
+  },
+  "galaxy.header.value_label": {
+    "text": "{key}的值",
+    "from": "18cd9d31"
+  },
+  "galaxy.lgate.hide": {
+    "text": "隐藏",
+    "from": "ac20a57b"
+  },
+  "galaxy.lgate.more": {
+    "text": "另有{n}个",
+    "from": "827ab950"
+  },
+  "galaxy.lgate.outcome": {
+    "text": "结局",
+    "from": "4e80abb5"
+  },
+  "galaxy.lgate.outcome_label": {
+    "text": "L-星门结局",
+    "from": "4052cdaf"
+  },
+  "galaxy.lgate.reveal": {
+    "text": "显示",
+    "from": "36b830bd"
+  },
+  "galaxy.lgate.title": {
+    "text": "L-星门",
+    "from": "174a4864"
+  },
+  "galaxy.name.label": {
+    "text": "名称",
+    "from": "dcd1d522"
+  },
+  "galaxy.next.fit": {
+    "text": "缩放至整个星系（Home）",
+    "from": "0c952b79"
+  },
+  "galaxy.next.hint": {
+    "text": "点击恒星系可查看它，拖动恒星系可移动它，从恒星系的圆圈向外拖动可铺设超空间航道。",
+    "from": "32050b32"
+  },
+  "galaxy.next.title": {
+    "text": "下一步",
+    "from": "1ff57a29"
+  },
+  "galaxy.prepare.changes_one_step": {
+    "text": "{changes}{step}",
+    "from": "980928eb"
+  },
+  "galaxy.prepare.choice_label": {
+    "text": "{row}的选择",
+    "from": "d0e2bbd9"
+  },
+  "galaxy.prepare.preset_label": {
+    "text": "预设",
+    "from": "7252e7ce"
+  },
+  "galaxy.seats.first_player": {
+    "text": "一号玩家{n}",
+    "from": "129fcdaa"
+  },
+  "galaxy.seats.reserved": {
+    "text": "预留{names}",
+    "from": "c0919836"
+  },
+  "galaxy.seats.safe_ai": {
+    "text": "安全的电脑帝国{n}",
+    "from": "de40ca44"
+  },
+  "galaxy.seats.seats": {
+    "text": "出生位{n}",
+    "from": "5e529cf4"
+  },
+  "galaxy.settings.crisis": {
+    "text": "危机",
+    "from": "f838757f"
+  },
+  "galaxy.settings.cutholoid_scaling": {
+    "text": "岩居兽递增",
+    "from": "208c9ce1"
+  },
+  "galaxy.settings.end_game_year": {
+    "text": "末期年份",
+    "from": "d5ec5a99"
+  },
+  "galaxy.settings.fallen_empire_strength": {
+    "text": "失落帝国强度",
+    "from": "2dee25fd"
+  },
+  "galaxy.settings.kaleidoscope_title": {
+    "text": "第一天随机选中了万华镜。它会在中期开始后启动。",
+    "from": "0f1e6063"
+  },
+  "galaxy.settings.kaleidoscope_value": {
+    "text": "将会出现",
+    "from": "093f0241"
+  },
+  "galaxy.settings.mid_game_year": {
+    "text": "中期年份",
+    "from": "651d700b"
+  },
+  "galaxy.settings.storm_cap": {
+    "text": "宇宙风暴上限（早期 · 中期 · 后期）",
+    "from": "50e2f36c"
+  },
+  "galaxy.settings.storm_chance": {
+    "text": "宇宙风暴几率（早期 · 中期 · 后期）",
+    "from": "05b95972"
+  },
+  "galaxy.settings.storm_cooldown": {
+    "text": "宇宙风暴冷却",
+    "from": "51b11b42"
+  },
+  "galaxy.settings.storm_devastation": {
+    "text": "宇宙风暴破坏力",
+    "from": "72a66cc3"
+  },
+  "galaxy.settings.victory_year": {
+    "text": "胜利年份",
+    "from": "25c8fc31"
+  },
+  "galaxy.settings.voidworm_scaling": {
+    "text": "虚空虫递增",
+    "from": "b90ba791"
+  },
+  "galaxy.setup.clear_key_title": {
+    "text": "清空即可删去该键",
+    "from": "f4edf4dd"
+  },
+  "galaxy.setup.clear_range_title": {
+    "text": "清空即可删去整个范围",
+    "from": "a82a93b5"
+  },
+  "galaxy.setup.default_label": {
+    "text": "{label}默认值",
+    "from": "2f0ddfdf"
+  },
+  "galaxy.setup.fit_zones": {
+    "text": "布置失落帝国区域…",
+    "from": "90e3df25"
+  },
+  "galaxy.setup.fit_zones_title": {
+    "text": "放置模组的自动区域，数量由你选择，分布在整张地图上。",
+    "from": "ad090305"
+  },
+  "galaxy.setup.head_default": {
+    "text": "默认",
+    "from": "21b111cb"
+  },
+  "galaxy.setup.head_max": {
+    "text": "最大",
+    "from": "a1a5936d"
+  },
+  "galaxy.setup.head_min": {
+    "text": "最小",
+    "from": "dea79332"
+  },
+  "galaxy.setup.hint_default_outside": {
+    "text": "{label} · 默认值{value}不在{min}–{max}范围内",
+    "from": "7e37ed7a"
+  },
+  "galaxy.setup.hint_max_below_min": {
+    "text": "{label} · 最大值小于最小值",
+    "from": "8cdf96bc"
+  },
+  "galaxy.setup.max_label": {
+    "text": "{label}最大值",
+    "from": "847ab15b"
+  },
+  "galaxy.setup.min_label": {
+    "text": "{label}最小值",
+    "from": "e96b190c"
+  },
+  "galaxy.setup.raw_cell_title": {
+    "text": "请在下方的“场景文件头”中编辑这个键",
+    "from": "6630f990"
+  },
+  "galaxy.setup.row_advanced_starts": {
+    "text": "高级电脑帝国",
+    "from": "18b27c38"
+  },
+  "galaxy.setup.row_ai_empires": {
+    "text": "电脑帝国",
+    "from": "9d635722"
+  },
+  "galaxy.setup.row_fallen_empires": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "galaxy.setup.row_gateways": {
+    "text": "星门",
+    "from": "9e463576"
+  },
+  "galaxy.setup.row_hyperlane_density": {
+    "text": "超空间航道密度",
+    "from": "d61ea48c"
+  },
+  "galaxy.setup.row_marauder_empires": {
+    "text": "掠夺者帝国",
+    "from": "87ca3183"
+  },
+  "galaxy.setup.row_nomad_empires": {
+    "text": "游牧帝国",
+    "from": "811eae0d"
+  },
+  "galaxy.setup.row_wormhole_pairs": {
+    "text": "虫洞对",
+    "from": "a86bdb4e"
+  },
+  "galaxy.setup.scripts_line": {
+    "text": "脚本另会添加：{line}",
+    "from": "b4e56acb"
+  },
+  "galaxy.setup.scripts_line_title": {
+    "text": "已载入的游戏数据中，第一天的事件会在任意位置添加的内容。读取自脚本，不能在这里编辑。",
+    "from": "2ed22f71"
+  },
+  "galaxy.setup.title": {
+    "text": "游戏设置",
+    "from": "b3e9380b"
+  },
+  "galaxy.setup.update_counts": {
+    "text": "更新数量",
+    "from": "187e9447"
+  },
+  "galaxy.setup.update_counts_title": {
+    "text": "按地图上的出生位和失落帝国区域设置数量。",
+    "from": "78b9dd2a"
+  },
+  "galaxy.shapes.label": {
+    "text": "支持的形状",
+    "from": "8e66dbac"
+  },
+  "galaxy.shapes.load_hint": {
+    "text": "载入游戏数据后可查看所有形状。",
+    "from": "6fa82a89"
+  },
+  "galaxy.shapes.none_ticked": {
+    "text": "没有勾选任何形状。Paint a Galaxy模组至少需要一个。",
+    "from": "8c467262"
+  },
+  "galaxy.shapes.shape_label": {
+    "text": "{name}形状",
+    "from": "4d9912af"
+  },
+  "galaxy.shapes.title": {
+    "text": "文件头列出的形状。新游戏界面会把静态地图列为一种星系尺寸，且不提供形状选项，因此这里的设置在那里不起作用。椭圆型最稳妥，Paint a Galaxy模组要求使用原版形状。",
+    "from": "ef13eb7b"
+  },
+  "galaxy.shapes.unknown": {
+    "text": "（不在已载入的游戏数据中）",
+    "from": "b9e73c8f"
+  },
+  "galaxy.view.default_title": {
+    "text": "星系",
+    "from": "9b81c035"
+  },
+  "galaxy.view.meta_line": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "galaxy.view.open_a_save": {
+    "text": "打开一个存档即可查看其星系。",
+    "from": "5a39fcff"
+  }
+}

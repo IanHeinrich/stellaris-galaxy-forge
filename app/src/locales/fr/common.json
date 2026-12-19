@@ -1,0 +1,38 @@
+{
+  "common.time.just_now": {
+    "text": "à l'instant",
+    "from": "7ddb44d8"
+  },
+  "common.game_data_phase.discover": {
+    "text": "recherche de Stellaris",
+    "from": "57c1dd4e"
+  },
+  "common.game_data_phase.definitions": {
+    "text": "lecture des définitions",
+    "from": "f79aede8"
+  },
+  "common.game_data_phase.localisation": {
+    "text": "lecture de la localisation",
+    "from": "69604531"
+  },
+  "common.game_data_phase.done": {
+    "text": "terminé",
+    "from": "a4c3ed04"
+  },
+  "common.game_data_phase.with_percent": {
+    "text": "{phase} · {percent} %",
+    "from": "45a02718"
+  },
+  "common.size.kilobytes": {
+    "text": "{size} Ko",
+    "from": "9d5d72c6"
+  },
+  "common.size.megabytes": {
+    "text": "{size} Mo",
+    "from": "55aa0a33"
+  },
+  "common.percent": {
+    "text": "{percent} %",
+    "from": "02a35530"
+  }
+}

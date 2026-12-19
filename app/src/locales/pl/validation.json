@@ -1,0 +1,237 @@
+{
+  "validation.bodies_overlap": {
+    "text": "Planety #{lo} i #{hi} układu #{system} stoją w tym samym miejscu, orbita {radius}, kąt {angle}°",
+    "from": "64c6f54a"
+  },
+  "validation.bypass_fix.none": {
+    "text": "Edytor nie potrafi jeszcze tego naprawić.",
+    "from": "4ab0a07c"
+  },
+  "validation.bypass_fix.readd": {
+    "text": "Usuń i dodaj ponownie.",
+    "from": "3ef642db"
+  },
+  "validation.bypass_id_shared": {
+    "text": "Przejście #{id} używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu. {fix}",
+    "from": "54b33527"
+  },
+  "validation.bypass_pair_shared": {
+    "text": "Tunel ({a} ↔ {b}) używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu.",
+    "from": "bbc2fb22"
+  },
+  "validation.bypass_shared.bypass": {
+    "text": "Przejście ({system}) używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu. {fix}",
+    "from": "6b38c38d"
+  },
+  "validation.bypass_shared.gateway": {
+    "text": "Brama kosmiczna ({system}) używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu. {fix}",
+    "from": "f4ed8732"
+  },
+  "validation.bypass_shared.relay": {
+    "text": "Hiperprzekaźnik ({system}) używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu. {fix}",
+    "from": "278de319"
+  },
+  "validation.bypass_shared.wormhole": {
+    "text": "Tunel czasoprzestrzenny ({system}) używa identyfikatora, którego gra już używa, więc gra kończy się awarią przy wczytywaniu. {fix}",
+    "from": "758d460d"
+  },
+  "validation.coordinate_transform": {
+    "text": "scenariusz ma coordinate_transform; pozycje pokazano bez przekształcenia",
+    "from": "e1dba90d"
+  },
+  "validation.disconnected": {
+    "text": {
+      "one": "galaktyka ma {n} spójną część, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "few": "galaktyka ma {n} spójne części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "many": "galaktyka ma {n} spójnych części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}",
+      "other": "galaktyka ma {n} spójnej części, przy wczytaniu: {baseline}; nowo oddzielone: {systems}"
+    },
+    "from": "13bbded4"
+  },
+  "validation.duplicate_system_effect": {
+    "text": {
+      "one": "{system} ma {n} blok efektu. Gra uruchamia tylko ostatni, więc przenieś do niego to, czego potrzebujesz.",
+      "few": "{system} ma {n} bloki efektu. Gra uruchamia tylko ostatni, więc przenieś do niego to, czego potrzebujesz.",
+      "many": "{system} ma {n} bloków efektu. Gra uruchamia tylko ostatni, więc przenieś do niego to, czego potrzebujesz.",
+      "other": "{system} ma {n} bloku efektu. Gra uruchamia tylko ostatni, więc przenieś do niego to, czego potrzebujesz."
+    },
+    "from": "369ff15b"
+  },
+  "validation.export_dropped": {
+    "text": {
+      "one": "Nie przeniesiono do scenariusza: {what}",
+      "few": "Nie przeniesiono do scenariusza: {what}",
+      "many": "Nie przeniesiono do scenariusza: {what}",
+      "other": "Nie przeniesiono do scenariusza: {what}"
+    },
+    "from": "3faca86e"
+  },
+  "validation.fe_link_dangling": {
+    "text": "{system} prowadzi do połączenia upadłego imperium {id}, którego żadna strefa nie przyjmuje.",
+    "from": "c922f913"
+  },
+  "validation.fe_link_far": {
+    "text": "Odległość od strefy upadłego imperium, z którą powiązano {system}: {distance}. Mod i tak poprowadzi hiperlinię.",
+    "from": "7d2aa219"
+  },
+  "validation.fe_link_no_zone": {
+    "text": "{anchor} przyjmuje własne połączenia, ale nie jest układem odniesienia żadnej strefy upadłego imperium.",
+    "from": "3af2d861"
+  },
+  "validation.fe_link_shared": {
+    "text": "{anchor} dzieli połączenie upadłego imperium {id} z innymi: {others}. Układy z nim powiązane łączą się z oboma upadłymi imperiami.",
+    "from": "b9aba987"
+  },
+  "validation.fe_link_unlinked": {
+    "text": "{anchor} przyjmuje własne połączenia dla swojej strefy upadłego imperium, ale żaden układ do niej nie prowadzi. Mod nie poprowadzi do upadłego imperium żadnych hiperlinii.",
+    "from": "7258486e"
+  },
+  "validation.fe_zone_blocked": {
+    "text": "Strefę upadłego imperium ({anchor}) blokuje {blocker}. Mod potrzebuje pustego okręgu.",
+    "from": "90927656"
+  },
+  "validation.fe_zone_blocked_automatic": {
+    "text": "Strefę upadłego imperium ({anchor}) blokuje {blocker}. Mod potrzebuje pustego okręgu. Rozmieść strefy od nowa, aby to usunąć.",
+    "from": "f985d563"
+  },
+  "validation.fe_zone_no_automatic": {
+    "text": "Brak stref upadłych imperiów. Rozmieść je, aby gra miała z czego wybierać okręgi.",
+    "from": "b2d2673f"
+  },
+  "validation.fe_zone_off_map": {
+    "text": "Strefa upadłego imperium ({anchor}) leży poza mapą.",
+    "from": "9fa2b43e"
+  },
+  "validation.fe_zone_overlap": {
+    "text": "Strefy upadłych imperiów ({anchor} i {other}) nakładają się: mod nie zapełni obu.",
+    "from": "de6b17cd"
+  },
+  "validation.fe_zone_overlap_automatic": {
+    "text": "Strefy upadłych imperiów ({anchor} i {other}) nakładają się: mod nie zapełni obu. Rozmieść strefy od nowa, aby to usunąć.",
+    "from": "d3c7c8b3"
+  },
+  "validation.header_empires": {
+    "text": "Nagłówek dopuszcza: {empires}, a plik ma: {seats}. Zaktualizuj liczby imperiów.",
+    "from": "07156bcb"
+  },
+  "validation.header_fallen_empires": {
+    "text": "Nagłówek dopuszcza: {empires}, a mapa ma: {zones}. Zaktualizuj liczby imperiów.",
+    "from": "a2a7fcd0"
+  },
+  "validation.header_marauders": {
+    "text": "Nagłówek dopuszcza: {marauders}, a mapa ma: {homes}. Zaktualizuj liczby imperiów.",
+    "from": "b85202cb"
+  },
+  "validation.home_initializer": {
+    "text": "układ {system} to miejsce startowe imperium z inicjalizatorem {initializer}, a nie z ogólnym inicjalizatorem układu macierzystego",
+    "from": "4f1035a1"
+  },
+  "validation.home_replaced_generic": {
+    "text": "układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport nadał mu ogólny start",
+    "from": "8cdf0288"
+  },
+  "validation.home_replaced_plain": {
+    "text": "układ {system} to miejsce startowe imperium (inicjalizator: {initializer}), a eksport zamienił go w zwykły układ",
+    "from": "3c4a0c2f"
+  },
+  "validation.isolated": {
+    "text": "układ {system} nie ma hiperlinii",
+    "from": "7b35473d"
+  },
+  "validation.isolated_l_gate": {
+    "text": "układ {system} nie ma hiperlinii i można do niego dotrzeć tylko przez bramę L, gdy bramy L są otwarte",
+    "from": "616b6791"
+  },
+  "validation.l_cluster_system": {
+    "text": "{system} leży tam, gdzie gra umieszcza Gromadę L.",
+    "from": "9edaa2a5"
+  },
+  "validation.lane_asymmetric": {
+    "text": "układ {system} wymienia hiperlinię do układu {to}, ale układ {to} nie wymienia układu {system}",
+    "from": "27bf8309"
+  },
+  "validation.lane_duplicate": {
+    "text": "układ {system} wymienia hiperlinię do układu {to} więcej niż raz",
+    "from": "6361b2ce"
+  },
+  "validation.lane_endpoint_missing": {
+    "text": "układ {system} ma hiperlinię do układu {to}, który nie istnieje",
+    "from": "b3eaa0c4"
+  },
+  "validation.lane_self": {
+    "text": "układ {system} ma hiperlinię do samego siebie",
+    "from": "ce79cd33"
+  },
+  "validation.marauder_base_orphan": {
+    "text": "{base} to placówka klanu {clan}, przy której nie ma układu macierzystego klanu. Nic się tam nie pojawia.",
+    "from": "3637fed0"
+  },
+  "validation.marauder_home_twice": {
+    "text": "Klan rozbójników {clan} ma dwa układy macierzyste: {homes}. Pojawia się tylko w jednym.",
+    "from": "25aa05fd"
+  },
+  "validation.marauder_homes": {
+    "text": {
+      "one": "Klan rozbójników {clan} ma {n} układ macierzysty: {homes}. Pojawia się tylko w jednym.",
+      "few": "Klan rozbójników {clan} ma {n} układy macierzyste: {homes}. Pojawia się tylko w jednym.",
+      "many": "Klan rozbójników {clan} ma {n} układów macierzystych: {homes}. Pojawia się tylko w jednym.",
+      "other": "Klan rozbójników {clan} ma {n} układu macierzystego: {homes}. Pojawia się tylko w jednym."
+    },
+    "from": "97b9b7cc"
+  },
+  "validation.marauder_near_seat": {
+    "text": "Układ macierzysty {home} klanu rozbójników {clan} leży bliżej niż {clearance} od miejsca startowego {seat}. Najazdy uderzą najpierw w to imperium.",
+    "from": "b6b5d7c1"
+  },
+  "validation.marauder_no_bases": {
+    "text": "{home} to układ macierzysty klanu rozbójników {clan} bez placówek obok. Klan to układ macierzysty i dwie placówki połączone z nim hiperliniami.",
+    "from": "ae2626a1"
+  },
+  "validation.marauder_one_base": {
+    "text": "{home} to układ macierzysty klanu rozbójników {clan} z jedną placówką obok. Klan to układ macierzysty i dwie placówki połączone z nim hiperliniami.",
+    "from": "cf7b4e2f"
+  },
+  "validation.nebula_outside": {
+    "text": "układ {system} ({name}) jest wymieniony w mgławicy {nebula}, ale leży w odległości {distance} od jej środka, poza jej promieniem {radius}",
+    "from": "c2522fbb"
+  },
+  "validation.nebula_unlisted": {
+    "text": "układ {system} ({name}) leży w odległości {distance} od środka mgławicy {nebula} (promień {radius}), ale żadna mgławica go nie wymienia",
+    "from": "60f05666"
+  },
+  "validation.out_of_bounds": {
+    "text": "układ {system} leży w odległości {distance} od środka, poza dopuszczalnymi {limit} (promień galaktyki to {radius})",
+    "from": "b0a6cdbf"
+  },
+  "validation.player_seat_duplicate": {
+    "text": {
+      "one": "Miejsce startowe gracza jest w {n} układzie: gracz zaczyna tylko w jednym.",
+      "few": "Miejsce startowe gracza jest w {n} układach: gracz zaczyna tylko w jednym.",
+      "many": "Miejsce startowe gracza jest w {n} układach: gracz zaczyna tylko w jednym.",
+      "other": "Miejsce startowe gracza jest w {n} układach: gracz zaczyna tylko w jednym."
+    },
+    "from": "9bfe3f28"
+  },
+  "validation.position_range": {
+    "text": "pozycja układu {system} była zakresem i zostanie ustalona przy przesunięciu",
+    "from": "ca6c41ef"
+  },
+  "validation.rolled_near_seat": {
+    "text": {
+      "one": "W odległości do {n} skoku hiperlinii od miejsca startowego gra wypełnia losowo: {systems}. Nic nie trzyma lewiatanów, układów macierzystych rozbójników ani bram L z dala od stolicy.",
+      "few": "W odległości do {n} skoków hiperlinii od miejsca startowego gra wypełnia losowo: {systems}. Nic nie trzyma lewiatanów, układów macierzystych rozbójników ani bram L z dala od stolicy.",
+      "many": "W odległości do {n} skoków hiperlinii od miejsca startowego gra wypełnia losowo: {systems}. Nic nie trzyma lewiatanów, układów macierzystych rozbójników ani bram L z dala od stolicy.",
+      "other": "W odległości do {n} skoku hiperlinii od miejsca startowego gra wypełnia losowo: {systems}. Nic nie trzyma lewiatanów, układów macierzystych rozbójników ani bram L z dala od stolicy."
+    },
+    "from": "db404b46"
+  },
+  "validation.seat_letter_duplicate": {
+    "text": {
+      "one": "Rezerwacja {letter} jest w {n} układzie: cechę ma tylko jedno imperium.",
+      "few": "Rezerwacja {letter} jest w {n} układach: cechę ma tylko jedno imperium.",
+      "many": "Rezerwacja {letter} jest w {n} układach: cechę ma tylko jedno imperium.",
+      "other": "Rezerwacja {letter} jest w {n} układach: cechę ma tylko jedno imperium."
+    },
+    "from": "f548391a"
+  }
+}

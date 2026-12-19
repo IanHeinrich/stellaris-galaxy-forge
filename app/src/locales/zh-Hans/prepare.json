@@ -1,0 +1,614 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "游戏",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "无",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "保持原样",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "随机起始恒星系",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "普通恒星系",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "由游戏随机生成",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "移除",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "随机名称",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "前超光速地球",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "地球联合国出生位",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "新的随机位置",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "新的随机区域",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "全部保留",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "保留星系",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "保留布局",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "自定义",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "这张地图上的一切保持原样，包括旧首都的母星系。新帝国会在其中开局。",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "星系保持原样，但每个帝国都会在旧首都的位置上得到一个随机起始恒星系。太阳系和旧起源恒星系变为普通恒星系。",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "只保留恒星位置、超空间航道和星云。Galaxy Forge会重新选取起始位置，在Paint a Galaxy地图上还会重新选取失落帝国区域。其余一切由游戏随机生成，就像新的随机星系一样。",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "准备新游戏",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "选择新游戏从这张地图上保留什么。把鼠标悬停在某一行上，可查看各选项的作用。",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "载入游戏数据后，才能把此场景的恒星系归入各行。",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "准备新游戏…",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "应用",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "暂不",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "关闭",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "可一步撤销。",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "没有要更改的内容。",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "正在统计更改……",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "逐行设置",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "重新随机",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "重新随机选取起始位置和区域。",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "让利维坦、掠夺者和L-星门远离起始位置",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "没有Paint a Galaxy的自定义地图不会有失落帝国，因为失落帝国由它按区域生成。",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "没有Paint a Galaxy的自定义地图不会有失落帝国。",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "当前",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "开",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "关",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "other": "将距起始位置2跳以内的{n}个恒星系变为普通恒星系。在随机星系中，游戏会让这些威胁远离该范围；自定义地图上则不会，所以由Galaxy Forge代劳。"
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "将距起始位置2跳以内的恒星系变为普通恒星系。在随机星系中，游戏会让这些威胁远离该范围；自定义地图上则不会，所以由Galaxy Forge代劳。",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "利维坦、掠夺者氏族或L-星门可能直接出现在起始位置旁边。自定义地图上，游戏没有规则禁止这种情况。",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "移除这些虫洞对会使{systems}与其余部分断开。",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "other": "移除这些虫洞对会使{systems}与其余部分断开，其中包括{n}个起始位置。"
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "更改{systems}。",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "other": "自定义：{preset}，更改了{n}行。"
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · 将更改{systems}",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "other": "{preset} · 更改了{n}个恒星系"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · 未更改",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "新的起始位置",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "新的失落帝国区域",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "地图显示这些选择之后的星系。",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "other": "{n}个位置"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "other": "{n}个氏族"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "起始位置",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "帝国开局的位置。",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "other": "帝国从这{n}个位置开局。"
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "帝国从这些位置开局。",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "other": "{n}个新的起始位置，分布方式与游戏在随机星系中安排帝国时一致。重新随机会再次选取。"
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "新的起始位置，分布方式与游戏在随机星系中安排帝国时一致。重新随机会再次选取。",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "没有固定的起始位置。游戏会把每个帝国放进随机的现有恒星系，且不留间距：起始位置可能彼此相邻，也可能在黑洞里，部分电脑帝国甚至可能不会出生。",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "起始恒星系",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "旧首都的母星系：随机的帝国起始恒星系，或专为某个帝国编写的，如天津四。",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "旧首都原有的母星系，如天津四。",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "帝国按这些恒星系现在的样子开局。起源或帝国设计自带母星系的帝国，会改为生成自己的母星系。",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "每个起始位置会得到游戏的一个普通恒星系。起源或帝国设计自带母星系的帝国，会改为生成自己的母星系。",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "每个起始位置会得到游戏的一个随机起始恒星系。起源或帝国设计自带母星系的帝国，会改为生成自己的母星系。",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "太阳系",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "太阳系及其中的地球。",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "普通恒星系",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "太阳系连同地球保留。无论哪个帝国在此开局，都会得到它。在别处以太阳系开局的帝国会另建一个太阳系。",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "太阳系变为普通恒星系。以太阳系开局的帝国会在其落脚处自建一个。",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "太阳系保留，地球上是前超光速的人类。没有帝国在此开局，游戏也不会另加太阳系。",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "只有地球联合国能在太阳系开局。",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "太阳系会像其他恒星系一样被重新随机。除非有帝国自带，否则不会有太阳系。",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "确保宜居星球",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "每个旧首都旁确保出现的宜居星球。",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "other": "这{n}个仍在旧首都旁，行星类型保持现状。"
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "这些仍在旧首都旁，行星类型保持现状。",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "这些变为普通恒星系。起始位置不再有确保宜居星球；自定义地图上游戏不会添加。",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "这些会被重新随机。起始位置不再有确保宜居星球；自定义地图上游戏不会添加。",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "other": "这{n}个仍在旧首都旁，并采用新帝国的行星类型。"
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "这些仍在旧首都旁，并采用新帝国的行星类型。",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "这些变为普通恒星系。Paint a Galaxy会添加确保宜居星球，数量由你游戏内的“确保宜居星球”设置决定。",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "这些会被重新随机。Paint a Galaxy会添加确保宜居星球，数量由你游戏内的“确保宜居星球”设置决定。",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "起源与事件恒星系",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "起源或事件带来的恒星系，如失落行星帝国的母国恒星系。",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "other": "这{n}个保持原样。新帝国的起源本来就会带来自己的恒星系。"
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "这些保持原样。新帝国的起源本来就会带来自己的恒星系。",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "这些变为普通恒星系。失落行星和粉碎的枷锁帝国不会有母国恒星系，因为游戏只会随机生成它。封闭恒星系等事件恒星系仍会出现。",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "这些会被重新随机。如果游戏随机出失落行星帝国的母国恒星系，人类联邦会作为额外帝国出现。",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "失落帝国",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "失落帝国留下的恒星系。",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Paint a Galaxy生成失落帝国的位置。",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "other": "失落帝国会在这{n}个区域中生成；数量由你游戏内的“失落帝国”设置决定。"
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "失落帝国会在这些区域中生成；数量由你游戏内的“失落帝国”设置决定。",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "最多六个新区域，位于星系内，其中至多两个在边缘。你游戏内的“失落帝国”设置决定其中多少个会成为失落帝国，其余用普通恒星系填充。重新随机会再次选取。",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "没有失落帝国。自定义地图上游戏不会添加。",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "掠夺者",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "掠夺者氏族母星系。",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "other": "这{n}个氏族在现有位置生成，无论你游戏内的“掠夺者帝国”设置如何。"
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "这些氏族在现有位置生成，无论你游戏内的“掠夺者帝国”设置如何。",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "这些变为普通恒星系。游戏内的“掠夺者帝国”设置只会把氏族放进重新随机的恒星系，所以没有重新随机的恒星系就不会有掠夺者。",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "这些会被重新随机。掠夺者会在游戏安排的位置生成；数量由你游戏内的“掠夺者帝国”设置决定。",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "利维坦和守护者",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "利维坦巢穴和守护者恒星系。",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "other": "这{n}个在现有位置生成。"
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "这些在现有位置生成。",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "这些变为普通恒星系。利维坦仍可能在别处生成；游戏会随机生成它们，没有星系设置能控制。",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "这些会被重新随机。利维坦会在游戏安排的位置生成，与随机星系相同。",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "太空城邦",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "太空城邦空间站：商人、策展人、艺术家、虚境行者、打捞者。",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "other": "这{n}个在现有位置生成。"
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "这些在现有位置生成。",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "这些变为普通恒星系。太空城邦仍可能在别处生成；游戏会随机生成它们，没有星系设置能控制。",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "这些会被重新随机。太空城邦会在游戏安排的位置生成，与随机星系相同。",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "前超光速文明",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "有前超光速文明的恒星系。",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "other": "这{n}个各会得到一个重新随机的前超光速文明，无论你游戏内的“前超光速文明”设置如何。"
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "这些各会得到一个重新随机的前超光速文明，无论你游戏内的“前超光速文明”设置如何。",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "这些变为没有前超光速文明的普通恒星系。",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "这些会被重新随机。前超光速文明按你游戏内的“前超光速文明”设置出现。",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "独特恒星系",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "独一无二的恒星系：L-星门、行商、先驱者母星系。",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "other": "这{n}个留在原位，即使在你游戏内的星系设置中已关闭。"
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "这些留在原位，即使在你游戏内的星系设置中已关闭。",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "这些变为普通恒星系。游戏会在别处随机生成自己的独特恒星系，由你游戏内的星系设置决定。",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "这些会被重新随机。独特恒星系会出现在游戏安排的位置，由你游戏内的星系设置决定。",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "普通恒星系",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "其余所有恒星系，保留其现有的行星。",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "other": "这{n}个保留其现有的行星。"
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "这些保留其现有的行星。",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "other": "游戏会为全部{n}个恒星系重新随机行星。位置和超空间航道保持不变。"
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "游戏会为所有这些恒星系重新随机行星。位置和超空间航道保持不变。",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "虫洞对",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "这张地图连接的虫洞。",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "other": "这{n}个虫洞保留。游戏仍会另外添加自己的虫洞：你游戏内“虫洞对”设置每提高一档，就多五对随机虫洞。"
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "这些虫洞保留。游戏仍会另外添加自己的虫洞：你游戏内“虫洞对”设置每提高一档，就多五对随机虫洞。",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "这些虫洞会被移除。游戏仍会添加自己的虫洞：你游戏内“虫洞对”设置每提高一档，就多五对随机虫洞。",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "恒星系名称",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "存档给恒星系起的名称。",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "恒星系保留其名称。",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "游戏会为每个恒星系命名，与随机星系相同。",
+    "from": "0aeb83f6"
+  }
+}

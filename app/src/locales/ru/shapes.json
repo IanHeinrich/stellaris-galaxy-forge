@@ -1,0 +1,807 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "Контур",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "Размещает системы только по краю фигуры.",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "Вразброс",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "Заполняет фигуру системами случайным образом.",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "Квадратная сетка",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "Заполняет фигуру системами по строкам и столбцам.",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "Шестиугольная сетка",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "Заполняет фигуру системами в виде сот.",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "Фигура",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "Заполнение",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "Размер и форма",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "Гиперкоридоры",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "Увеличивает или уменьшает фигуру.",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "Малая",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "Делает фигуру в десять раз уже галактики.",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "Вся галактика",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "Делает фигуру такой же широкой, как галактика.",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "Сколько",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "Задает, сколько систем стоит вдоль контура.",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "Выделено",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "Системы, которые «Расставить» переносит на фигуру.",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "Плотность систем",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "Задает, как близко друг к другу стоят системы.",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "Интервал",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "Задает расстояние между соседними системами в игровых единицах.",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "Обвести край системами",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "Добавляет ряд систем и вдоль края фигуры.",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "Идти по фигуре",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "Соединяет каждую систему на краю со следующей за ней.",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "Система в центре",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "Добавляет одну систему в центре фигуры.",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "Спицы к центру",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "Соединяет центральную систему с каждой системой контура.",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "Не ставить поверх существующих систем",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "Пропускает точки, слишком близкие к системе, которая уже есть на карте.",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "Звезды",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "Выбирает класс звезды новых систем.",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "Перемешать",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "Заново выбирает случайную раскладку и звезды.",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "Точные значения",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "Позволяет ввести точные числа для положения, размера и поворота фигуры.",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "Центр",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "Переносит центр фигуры в эти координаты.",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "Убрать и гиперкоридоры к другим системам",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "Убирает также гиперкоридоры от выделенных систем к остальной карте.",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "Форма галактики",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "Выбирает одну из форм галактик игры, по которой расставляются системы.",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "Симметрия",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "Каждая система фигуры копируется таким образом. Отключить симметрию можно клавишей {key} или кнопкой «Симметрия» под инструментами.",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "Отметьте классы звезд, из которых выбирает смесь.",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "Добавляет системы, показанные на карте.",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "Переносит выделенные системы в точки, показанные на карте.",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "one": "Достигнут предел: одна фигура добавляет не более {n} системы",
+      "few": "Достигнут предел: одна фигура добавляет не более {n} систем",
+      "many": "Достигнут предел: одна фигура добавляет не более {n} систем",
+      "other": "Достигнут предел: одна фигура добавляет не более {n} системы"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "one": "Достигнут предел: одна фигура добавляет в сохранение не более {n} системы",
+      "few": "Достигнут предел: одна фигура добавляет в сохранение не более {n} систем",
+      "many": "Достигнут предел: одна фигура добавляет в сохранение не более {n} систем",
+      "other": "Достигнут предел: одна фигура добавляет в сохранение не более {n} системы"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "четверть ширины",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "треть ширины",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "половина ширины",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "две трети ширины",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "три четверти ширины",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "вся ширина",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}% ширины",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "{percent}% галактики",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}, {lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "one": "Пропущено: {n}, слишком близко к существующим системам",
+      "few": "Пропущено: {n}, слишком близко к существующим системам",
+      "many": "Пропущено: {n}, слишком близко к существующим системам",
+      "other": "Пропущено: {n}, слишком близко к существующим системам"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "one": "За краем: {n}",
+      "few": "За краем: {n}",
+      "many": "За краем: {n}",
+      "other": "За краем: {n}"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "one": "Пропущено: {n}, слишком близко друг к другу",
+      "few": "Пропущено: {n}, слишком близко друг к другу",
+      "many": "Пропущено: {n}, слишком близко друг к другу",
+      "other": "Пропущено: {n}, слишком близко друг к другу"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "one": "Копии симметрии (их {n}) попадают между точками: возьмите число, которое делится на {n}",
+      "few": "Копии симметрии (их {n}) попадают между точками: возьмите число, которое делится на {n}",
+      "many": "Копии симметрии (их {n}) попадают между точками: возьмите число, которое делится на {n}",
+      "other": "Копии симметрии (их {n}) попадают между точками: возьмите число, которое делится на {n}"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "one": "{n} система накладывается на другие на карте",
+      "few": "{n} системы накладываются на другие на карте",
+      "many": "{n} систем накладываются на другие на карте",
+      "other": "{n} системы накладываются на другие на карте"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "Разместить: {systems}",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "«Расставить» двигает только выделенные системы, поэтому работает только при выключенной симметрии.",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "Выделите хотя бы две системы, чтобы расставить.",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы разместить фигуру в сохранении.",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "Ни один из отмеченных классов звезд выбрать нельзя. Отметьте другой.",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "one": "«Расставить» перемещает за раз не более {n} системы.",
+      "few": "«Расставить» перемещает за раз не более {n} систем.",
+      "many": "«Расставить» перемещает за раз не более {n} систем.",
+      "other": "«Расставить» перемещает за раз не более {n} системы."
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "Фигура слишком мала, чтобы вместить: {systems}. Увеличьте ее.",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "one": "Слишком близко к другим системам: {n}",
+      "few": "Слишком близко к другим системам: {n}",
+      "many": "Слишком близко к другим системам: {n}",
+      "other": "Слишком близко к другим системам: {n}"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "one": "Слишком близко друг к другу: {n}",
+      "few": "Слишком близко друг к другу: {n}",
+      "many": "Слишком близко друг к другу: {n}",
+      "other": "Слишком близко друг к другу: {n}"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "one": "Помещается систем: {n} из {total} ({why}). Сдвиньте фигуру или измените ее размер.",
+      "few": "Помещается систем: {n} из {total} ({why}). Сдвиньте фигуру или измените ее размер.",
+      "many": "Помещается систем: {n} из {total} ({why}). Сдвиньте фигуру или измените ее размер.",
+      "other": "Помещается систем: {n} из {total} ({why}). Сдвиньте фигуру или измените ее размер."
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "Оставить",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "Оставляет гиперкоридоры между выделенными системами, растянутые по новым местам.",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "Пересоздать",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "Заменяет гиперкоридоры между выделенными системами новыми.",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "Убрать",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "Убирает гиперкоридоры между выделенными системами.",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "Расставить: {systems}",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "разорвано: {lanes}",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "one": "разорвано: {lanes} (в другую систему: {n})",
+      "few": "разорвано: {lanes} (в другие системы: {n})",
+      "many": "разорвано: {lanes} (в другие системы: {n})",
+      "other": "разорвано: {lanes} (в другие системы: {n})"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "добавлено: {lanes}",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "гиперкоридоры сохранены",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "one": "{n} сохраненный гиперкоридор пересечет другие",
+      "few": "{n} сохраненных гиперкоридора пересекут другие",
+      "many": "{n} сохраненных гиперкоридоров пересекут другие",
+      "other": "{n} сохраненного гиперкоридора пересечет другие"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "Радиус",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "Задает, как далеко фигура простирается от центра, в игровых единицах.",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "Поворот",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "Поворачивает фигуру вокруг центра.",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "Полый центр",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "Оставляет середину пустой; задается долей радиуса.",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "Линия",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "Размещает системы вдоль прямой линии.",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "Круг",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "Размещает системы по кругу, дуге или овалу.",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "Дуга",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "Размыкает круг в дугу с указанным числом градусов.",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "Округлость",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "Сплющивает круг в овал.",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "Многоугольник",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "Размещает системы по фигуре с 3–12 равными сторонами.",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "Стороны",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "Задает число сторон фигуры.",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "Прямоугольник",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "Размещает системы по прямоугольнику или квадрату.",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "Ширина",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "Задает ширину прямоугольника в игровых единицах.",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "Высота",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "Задает высоту прямоугольника в игровых единицах.",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "Звезда",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "Размещает системы по звезде с 4–12 лучами.",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "Лучи",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "Задает число лучей звезды.",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "Внутренний радиус",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "Сдвигает впадины между лучами внутрь для более острой звезды или наружу для более тупой.",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "Вихрь",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "Размещает системы вдоль рукавов, которые закручиваются от центра.",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "Рукава",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "Задает число рукавов вихря.",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "Витки",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "Задает, на сколько оборотов закручивается каждый рукав.",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "Внутренний радиус",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "Начинает рукава дальше от центра, чтобы середина вихря осталась открытой.",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "Внешний радиус",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "Задает, как далеко рукава простираются от центра, в игровых единицах.",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "Галактика",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "Размещает системы по образцу одной из форм галактик игры, любого размера.",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "Полоса",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "Рисует контур толщиной в несколько систем.",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "Кольца",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "Добавляет внутри контура его уменьшенные копии.",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "Дрожание",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "Слегка смещает каждую систему, чтобы фигура выглядела менее точной.",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "Разрывы",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "Разрывает гиперкоридоры контура в таком числе мест, создавая узкие проходы.",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "линия",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "половина диска",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "половина овала",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "четверть диска",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "четверть овала",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "дуга",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "овальная дуга",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "кольцо",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "овальное кольцо",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "бублик",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "овальный бублик",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "диск",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "овал",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "сектор",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "квадрат",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "прямоугольник",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "вихрь",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "галактика",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "треугольник",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "полый треугольник",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "полый квадрат",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "пятиугольник",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "полый пятиугольник",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "шестиугольник",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "полый шестиугольник",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "семиугольник",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "полый семиугольник",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "восьмиугольник",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "полый восьмиугольник",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "девятиугольник",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "полый девятиугольник",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "десятиугольник",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "полый десятиугольник",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "11-угольник",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "полый 11-угольник",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "двенадцатиугольник",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "полый двенадцатиугольник",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "{sides}-угольник",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "полый {sides}-угольник",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "звезда",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "полая звезда",
+    "from": "d5a8687d"
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "megastructures.add_here": {
+    "text": "巨大構造物をここに追加…",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "巨大構造物を追加…",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "巨大構造物を追加するには、ゲームデータの読み込みが必要です。",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "ここに置ける巨大構造物はありません。",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "この惑星はゲームが銀河を作るときにランダムに決まるため、シナリオでは何も置けません。",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "シナリオで廃墟を置けるのは、星系の主星だけです。",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "ここに置けるものを確認中……",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Galaxy Forgeが、ここに置けるものの確認を終える前だったため、何も追加されませんでした。ダイアログをもう一度開いてください。",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "ここに置けるものを確認できませんでした：{why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "巨大構造物は、選んだ段階で完成済みの状態で追加されます。",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "軌道上居住地は、植民地のない惑星として完成済みの状態で追加されます。星系を所有する帝国の居住地スキンになります。",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "軌道上居住地は、植民地のない惑星として完成済みの状態で追加されます。星系の所有者がいないため、既定の居住地スキンになります。",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "軌道上居住地は所有者なしで追加されます。",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "大軌道は、星系を所有する帝国のものになります。",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "周回先の惑星または恒星にはすでに軌道施設があるため、大軌道は追加されません。",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "周回先の惑星または恒星に大軌道を追加し、星系を所有する帝国のものにします。",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "周回先の惑星または恒星に大軌道を、所有者なしで追加します。",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "リングワールド",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "リング",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "建設拠点、またはリング全体",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "ベースゲーム",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "名前のない巨大構造物",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "完成",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "第{index}段階 (全{count}段階)：{short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "{name}を追加",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "{name}を追加、第{index}段階 (全{count}段階)",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "星系を所有する帝国のものになります。",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "所有者なし",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "星系の所有者がいないため、巨大構造物にも所有者はいません。",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "軌道上居住地は所有者なしで追加されます。大軌道は、星系を所有する帝国のものになります。",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "モデルなし",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forgeではまだこの巨大構造物のモデルを表示できません。",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "{name}を追加しました。",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "other": "建設時の効果{n}個がここで適用されるか判断できなかったため、除外しました。"
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "other": "建設時の効果{n}個はまだ追加できないため、除外しました。"
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "{name}の補正を{place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "{name}の開発特性を{place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "{name}の補正と開発特性を{place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "{body}の周囲",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "{orbit}の位置",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} — {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "{letter}型恒星",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "{letter}型巨星",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{letter}型{star}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "標準",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "第{n}段階",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}、{state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "荒廃",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "永久に荒廃",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "修復済み",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "破壊",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "遺棄",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}、荒廃",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}、永久に荒廃",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}、修復済み",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}、破壊",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}、遺棄",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "恒星種類別",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "other": "バリエーション{n}個"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "廃墟",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name} ({detail})",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "星系に付与",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "周回先の惑星または恒星に付与",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "星系内のすべての惑星に付与",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "所有する帝国に付与",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "星系内の一部の惑星に付与",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "所有者がいる場合、星系に付与",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "場合により、周回先の惑星または恒星に付与",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place} (一定期間のみ)",
+    "from": "e09259f4"
+  }
+}

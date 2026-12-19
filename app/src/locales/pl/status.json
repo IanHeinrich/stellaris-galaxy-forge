@@ -1,0 +1,139 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "one": "Została {n} wyspa: żadna kolejna hiperlinia nie połączy jej bez przecięcia innej.",
+      "few": "Zostały {n} wyspy: żadna kolejna hiperlinia nie połączy ich bez przecięcia innej.",
+      "many": "Zostało {n} wysp: żadna kolejna hiperlinia nie połączy ich bez przecięcia innej.",
+      "other": "Zostało {n} wyspy: żadna kolejna hiperlinia nie połączy ich bez przecięcia innej."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "one": "Żadna hiperlinia nie połączy {n} wyspy bez przecięcia innej.",
+      "few": "Żadna hiperlinia nie połączy {n} wysp bez przecięcia innej.",
+      "many": "Żadna hiperlinia nie połączy {n} wysp bez przecięcia innej.",
+      "other": "Żadna hiperlinia nie połączy {n} wyspy bez przecięcia innej."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Zapis w Chmurze Steam",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}: {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "Nie udało się wczytać: {name}, więc nic nie usunięto",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "Nie udało się wczytać: {name}, więc nic nie usunięto",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "Nie udało się wczytać: {moon} (księżyc: {name}), więc nic nie usunięto",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "Nie udało się wczytać świata pierścieniowego w układzie: {name}, więc nic nie usunięto",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "Odrzuć",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "Odrzucić niezapisane zmiany?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "Przeniesiono lub usunięto plik: {file}. Polecenie „Zapisz” zapisze go na nowo.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "Wczytano ponownie plik po zmianie na dysku: {file}.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "Najpierw dodaj układ. Strefa upadłego imperium należy do jednego z twoich układów.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "Automatyczne strefy upadłych imperiów są już rozmieszczone tak, jak wybrano.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "Dodano: {name}",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "Dodano: {name} ({holders})",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "one": "Usunąć mgławicę {name}? Opuści ją {n} układ.",
+      "few": "Usunąć mgławicę {name}? Opuszczą ją {n} układy.",
+      "many": "Usunąć mgławicę {name}? Opuści ją {n} układów.",
+      "other": "Usunąć mgławicę {name}? Opuści ją {n} układu."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "Wszystkie obsługiwane",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "Inny dokument jest jeszcze otwierany.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Zapisano w modzie Paint a Galaxy. W Stellaris zacznij nową grę i wybierz rozmiar {size}.",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "planeta",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "Usunąć: {systems}?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "one": "Usunąć: {systems} oraz {n} hiperlinię?",
+      "few": "Usunąć: {systems} oraz {n} hiperlinie?",
+      "many": "Usunąć: {systems} oraz {n} hiperlinii?",
+      "other": "Usunąć: {systems} oraz {n} hiperlinii?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "Usunąć układ {name}?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "one": "Usunąć układ {name} oraz {n} hiperlinię?",
+      "few": "Usunąć układ {name} oraz {n} hiperlinie?",
+      "many": "Usunąć układ {name} oraz {n} hiperlinii?",
+      "other": "Usunąć układ {name} oraz {n} hiperlinii?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "Usuń dodane układy",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "Usuń układy",
+    "from": "f0a0c38b"
+  }
+}

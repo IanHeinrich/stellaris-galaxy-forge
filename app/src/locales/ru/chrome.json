@@ -1,0 +1,983 @@
+{
+  "chrome.top_bar.menus": {
+    "text": "Меню",
+    "from": "93534e3e"
+  },
+  "chrome.top_bar.saving_title": {
+    "text": "Запись сохранения",
+    "from": "fbd94100"
+  },
+  "chrome.top_bar.saving": {
+    "text": "Сохранение… {percent}%",
+    "from": "74be45d8"
+  },
+  "chrome.top_bar.unsaved": {
+    "text": "Есть несохраненные изменения",
+    "from": "a710c2b9"
+  },
+  "chrome.menu.file": {
+    "text": "Файл",
+    "from": "50009ce1"
+  },
+  "chrome.menu.edit": {
+    "text": "Правка",
+    "from": "464c4ffd"
+  },
+  "chrome.menu.view": {
+    "text": "Вид",
+    "from": "dcc839a4"
+  },
+  "chrome.menu.help": {
+    "text": "Справка",
+    "from": "b79cac92"
+  },
+  "chrome.file.recent": {
+    "text": "Недавние",
+    "from": "b61339b2"
+  },
+  "chrome.file.recent_detail": {
+    "text": "{kind} · {when}",
+    "from": "46f2d4d4"
+  },
+  "chrome.file.new_scenario": {
+    "text": "Новый сценарий…",
+    "from": "aa76c6d4"
+  },
+  "chrome.file.open": {
+    "text": "Открыть…",
+    "from": "1f1d592b"
+  },
+  "chrome.file.reload": {
+    "text": "Перезагрузить с диска",
+    "from": "d4288839"
+  },
+  "chrome.file.save": {
+    "text": "Сохранить",
+    "from": "1509f561"
+  },
+  "chrome.file.save_as": {
+    "text": "Сохранить как…",
+    "from": "06359c03"
+  },
+  "chrome.file.save_into_paint_mod": {
+    "text": "Сохранить в мод Paint a Galaxy…",
+    "from": "831f56ca"
+  },
+  "chrome.file.subscribe_first": {
+    "text": "Сначала подпишитесь на мод Paint a Galaxy в Мастерской Steam",
+    "from": "e8ae2a0a"
+  },
+  "chrome.file.export_scenario": {
+    "text": "Экспортировать как сценарий…",
+    "from": "2f310a3f"
+  },
+  "chrome.file.open_save_as_scenario": {
+    "text": "Открыть сохранение как сценарий…",
+    "from": "01496049"
+  },
+  "chrome.file.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "chrome.edit.undo": {
+    "text": "Отменить",
+    "from": "a8283ade"
+  },
+  "chrome.edit.undo_named": {
+    "text": "Отменить «{edit}»",
+    "from": "2f0cbb98"
+  },
+  "chrome.edit.redo": {
+    "text": "Вернуть",
+    "from": "74273989"
+  },
+  "chrome.edit.redo_named": {
+    "text": "Вернуть «{edit}»",
+    "from": "3fa82ac8"
+  },
+  "chrome.edit.select_all": {
+    "text": "Выделить все",
+    "from": "1fc9a387"
+  },
+  "chrome.edit.delete": {
+    "text": "Удалить",
+    "from": "e2d0a549"
+  },
+  "chrome.view.fit_all": {
+    "text": "Показать всё",
+    "from": "d30cd78b"
+  },
+  "chrome.view.fit_selection": {
+    "text": "Показать выделенное",
+    "from": "abfeded9"
+  },
+  "chrome.view.back_to_galaxy": {
+    "text": "Назад к галактике",
+    "from": "c992ff57"
+  },
+  "chrome.view.roll_again": {
+    "text": "Сгенерировать заново",
+    "from": "fe223c92"
+  },
+  "chrome.view.roll_again_title": {
+    "text": "Еще раз случайно выбрать содержимое по инициализатору системы",
+    "from": "85984587"
+  },
+  "chrome.view.open_system_view": {
+    "text": "Открыть вид системы",
+    "from": "694d134e"
+  },
+  "chrome.view.show_dock": {
+    "text": "Показать боковую панель",
+    "from": "757c1a25"
+  },
+  "chrome.view.hide_dock": {
+    "text": "Скрыть боковую панель",
+    "from": "234913fc"
+  },
+  "chrome.view.reset_layers": {
+    "text": "Сбросить слои по умолчанию",
+    "from": "f6f6a817"
+  },
+  "chrome.help.app": {
+    "text": "Stellaris Galaxy Forge",
+    "from": "9ffc880d"
+  },
+  "chrome.help.version_unknown": {
+    "text": "версия неизвестна",
+    "from": "ff5a99fe"
+  },
+  "chrome.help.guide": {
+    "text": "Руководство",
+    "from": "86a2a9ba"
+  },
+  "chrome.help.check_updates": {
+    "text": "Проверить обновления…",
+    "from": "52d6f7d3"
+  },
+  "chrome.help.check_at_start": {
+    "text": "Проверять обновления при запуске",
+    "from": "105c71ca"
+  },
+  "chrome.help.releases": {
+    "text": "Страница выпусков",
+    "from": "b71bfdcb"
+  },
+  "chrome.help.paint": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "chrome.help.scripts": {
+    "text": "Файлы скриптов",
+    "from": "e3ec6cb6"
+  },
+  "chrome.help.change_editor": {
+    "text": "Сменить редактор…",
+    "from": "6f2a5928"
+  },
+  "chrome.help.forget_editor": {
+    "text": "Забыть редактор",
+    "from": "a93ae8b9"
+  },
+  "chrome.language.title": {
+    "text": "Язык",
+    "from": "a4fe6526"
+  },
+  "chrome.language.same_as_stellaris": {
+    "text": "Как в Stellaris ({language})",
+    "from": "7c7e25d7"
+  },
+  "chrome.language.same_as_system": {
+    "text": "Как в системе ({language})",
+    "from": "dae0d71c"
+  },
+  "chrome.language.automatic": {
+    "text": "Автоматически ({language})",
+    "from": "748578b8"
+  },
+  "chrome.language.english_app_text": {
+    "text": "Названия из игры показываются на языке: {language}. Меню и сообщения остаются на английском.",
+    "from": "052ed07b"
+  },
+  "chrome.language.corrections_welcome": {
+    "text": "Перевод на этот язык машинный. Исправления приветствуются.",
+    "from": "e3671ebb"
+  },
+  "chrome.language.files": {
+    "text": "Исправить перевод на GitHub",
+    "from": "6e51eb11"
+  },
+  "chrome.language.pseudo": {
+    "text": "Псевдоязык (только для разработки)",
+    "from": "74f7bcae"
+  },
+  "chrome.cut_bar.copy_line": {
+    "text": "{what} · ПКМ по системе — вставить · {key} — сбросить",
+    "from": "093d5e9f"
+  },
+  "chrome.cut_bar.cut_line": {
+    "text": "{what} · ПКМ по системе — вставить · {key} — отменить",
+    "from": "9feb4d03"
+  },
+  "chrome.disk_change.drops_edits": {
+    "text": "{what} Перезагрузка отбросит несохраненные изменения и историю их отмены.",
+    "from": "8924e681"
+  },
+  "chrome.disk_change.reload": {
+    "text": "Перезагрузить",
+    "from": "bdc090ec"
+  },
+  "chrome.disk_change.keep_changes": {
+    "text": "Оставить мои изменения",
+    "from": "fbba5c3b"
+  },
+  "chrome.disk_change.not_now": {
+    "text": "Не сейчас",
+    "from": "a0e63d7c"
+  },
+  "chrome.paint_notice.not_for_me": {
+    "text": "Не для меня",
+    "from": "d81123b5"
+  },
+  "chrome.prepare_legend.label": {
+    "text": "Что показывает карта",
+    "from": "dbd1bae5"
+  },
+  "chrome.update_badge.label": {
+    "text": "Обновление {version}",
+    "from": "b6685337"
+  },
+  "chrome.scene.label": {
+    "text": "Сцена",
+    "from": "477e5af2"
+  },
+  "chrome.scene.galaxy": {
+    "text": "Галактика",
+    "from": "9b81c035"
+  },
+  "chrome.tilt.hint": {
+    "text": "Наклоните карту, чтобы увидеть высоту каждой системы. Дважды щелкните, чтобы выровнять ее.",
+    "from": "1f4fb033"
+  },
+  "chrome.tilt.label": {
+    "text": "Наклон",
+    "from": "9498a187"
+  },
+  "chrome.tilt.game_title": {
+    "text": "Угол камеры в Stellaris по умолчанию",
+    "from": "0013301d"
+  },
+  "chrome.tilt.game_label": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "chrome.window.minimise": {
+    "text": "Свернуть",
+    "from": "20f082e9"
+  },
+  "chrome.window.maximise": {
+    "text": "Развернуть",
+    "from": "1c9fcada"
+  },
+  "chrome.window.restore": {
+    "text": "Восстановить",
+    "from": "a76e13b9"
+  },
+  "chrome.window.close": {
+    "text": "Закрыть",
+    "from": "7d9eb7ac"
+  },
+  "chrome.flag_brush.regions": {
+    "text": "Регионы предтеч",
+    "from": "86e57413"
+  },
+  "chrome.flag_brush.none_chosen": {
+    "text": "не выбрано",
+    "from": "0bc06261"
+  },
+  "chrome.dock.inspector": {
+    "text": "Инспектор",
+    "from": "da188e3b"
+  },
+  "chrome.dock.empires": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "chrome.dock.poi": {
+    "text": "Точки интереса",
+    "from": "c075daf6"
+  },
+  "chrome.dock.poi_short": {
+    "text": "Интерес",
+    "from": "97bb4dfa"
+  },
+  "chrome.dock.watchlist": {
+    "text": "Закрепленные поиски",
+    "from": "7b52a6c1"
+  },
+  "chrome.dock.watchlist_short": {
+    "text": "Закрепленные",
+    "from": "f20c8794"
+  },
+  "chrome.dock.issues": {
+    "text": "Проблемы",
+    "from": "666067dd"
+  },
+  "chrome.dock.changes": {
+    "text": "Изменения",
+    "from": "bbd4b6a8"
+  },
+  "chrome.dock.resize": {
+    "text": "Изменить размер боковой панели",
+    "from": "deddaf31"
+  },
+  "chrome.dock.label": {
+    "text": "Боковая панель",
+    "from": "49c1e208"
+  },
+  "chrome.dock.collapse": {
+    "text": "Свернуть боковую панель",
+    "from": "2d2f6f43"
+  },
+  "chrome.dock.collapse_titled": {
+    "text": "Свернуть боковую панель ({key})",
+    "from": "437cfd01"
+  },
+  "chrome.dock.show": {
+    "text": "Показать боковую панель",
+    "from": "9df20569"
+  },
+  "chrome.dock.show_titled": {
+    "text": "Показать боковую панель ({key})",
+    "from": "36afaa1a"
+  },
+  "chrome.symmetry.title": {
+    "text": "Симметрия",
+    "from": "cc14de69"
+  },
+  "chrome.symmetry.off": {
+    "text": "Нет",
+    "from": "ca7981b4"
+  },
+  "chrome.symmetry.off_inline": {
+    "text": "нет",
+    "from": "b4dc66dd"
+  },
+  "chrome.symmetry.mirror_y": {
+    "text": "Отражение влево–вправо",
+    "from": "0cd7989a"
+  },
+  "chrome.symmetry.mirror_y_inline": {
+    "text": "отражение влево–вправо",
+    "from": "b77ae20b"
+  },
+  "chrome.symmetry.mirror_y_short": {
+    "text": "↔",
+    "from": "5daa46f8"
+  },
+  "chrome.symmetry.mirror_x": {
+    "text": "Отражение вверх–вниз",
+    "from": "73bb4e3e"
+  },
+  "chrome.symmetry.mirror_x_inline": {
+    "text": "отражение вверх–вниз",
+    "from": "77bcc50b"
+  },
+  "chrome.symmetry.mirror_x_short": {
+    "text": "↕",
+    "from": "1e2c61a3"
+  },
+  "chrome.symmetry.rotation": {
+    "text": "Поворотная симметрия ×{n}",
+    "from": "5a819ba4"
+  },
+  "chrome.symmetry.rotation_short": {
+    "text": "{n}",
+    "from": "51e8f92f"
+  },
+  "chrome.symmetry.mirror": {
+    "text": "Отражение",
+    "from": "90fade6f"
+  },
+  "chrome.symmetry.rotate": {
+    "text": "Поворот",
+    "from": "c3613b17"
+  },
+  "chrome.symmetry.on_titled": {
+    "text": "Симметрия: {choice} ({key} — выключить)",
+    "from": "54888b8e"
+  },
+  "chrome.symmetry.off_titled": {
+    "text": "Симметрия выключена ({key} — включить: {choice})",
+    "from": "5c4e8666"
+  },
+  "chrome.game_data.title": {
+    "text": "Данные игры",
+    "from": "770cd997"
+  },
+  "chrome.game_data.summary_title": {
+    "text": "{install} · {mods}",
+    "from": "5cc79bba"
+  },
+  "chrome.game_data.diagnostics": {
+    "text": "Диагностика · {count}",
+    "from": "08c7fb5d"
+  },
+  "chrome.game_data.more": {
+    "text": "Еще {count}",
+    "from": "5f4f590a"
+  },
+  "chrome.game_data.mods": {
+    "text": "Моды · {count}",
+    "from": "0f53c930"
+  },
+  "chrome.game_data.no_mods": {
+    "text": "Нет модов",
+    "from": "12a2d695"
+  },
+  "chrome.game_data.filter_mods": {
+    "text": {
+      "one": "Фильтр: {n} мод",
+      "few": "Фильтр: {n} мода",
+      "many": "Фильтр: {n} модов",
+      "other": "Фильтр: {n} мода"
+    },
+    "from": "1164ac0a"
+  },
+  "chrome.game_data.pill_loading": {
+    "text": "Данные игры: {phase}",
+    "from": "68c9e9f1"
+  },
+  "chrome.game_data.pill_ready": {
+    "text": "Данные игры {version} · {mods}",
+    "from": "6c488d3d"
+  },
+  "chrome.game_data.pill_error": {
+    "text": "Данные игры недоступны",
+    "from": "cc54dbf2"
+  },
+  "chrome.game_data.pill_off": {
+    "text": "Данные игры выключены",
+    "from": "8284126e"
+  },
+  "chrome.game_data.reload_off": {
+    "text": "Автоперезагрузка выключена",
+    "from": "6bfa816b"
+  },
+  "chrome.game_data.watching": {
+    "text": "Отслеживание: {folders}",
+    "from": "e8c4b8fb"
+  },
+  "chrome.game_data.locate_title": {
+    "text": "Найти Stellaris",
+    "from": "7095fd0a"
+  },
+  "chrome.game_data.install": {
+    "text": "Игра",
+    "from": "569ca49f"
+  },
+  "chrome.game_data.none_found_yet": {
+    "text": "пока не найдено",
+    "from": "bc5b6c93"
+  },
+  "chrome.game_data.none_found": {
+    "text": "не найдено",
+    "from": "10222398"
+  },
+  "chrome.game_data.no_mods_found": {
+    "text": "Моды не найдены",
+    "from": "b0da8677"
+  },
+  "chrome.game_data.load_at_start": {
+    "text": "Загружать при запуске",
+    "from": "ff06991b"
+  },
+  "chrome.game_data.reload_paused": {
+    "text": "Автоперезагрузка приостановлена",
+    "from": "0a209689"
+  },
+  "chrome.game_data.resume": {
+    "text": "Возобновить",
+    "from": "d640c742"
+  },
+  "chrome.game_data.reload": {
+    "text": "Перезагрузить",
+    "from": "bdc090ec"
+  },
+  "chrome.game_data.load_now": {
+    "text": "Загрузить сейчас",
+    "from": "47747207"
+  },
+  "chrome.game_data.unload": {
+    "text": "Выгрузить",
+    "from": "6b88fe53"
+  },
+  "chrome.game_data.locate": {
+    "text": "Найти Stellaris…",
+    "from": "5ae9fee7"
+  },
+  "chrome.game_data.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "chrome.game_data.use_default_folder": {
+    "text": "Использовать папку по умолчанию",
+    "from": "bfecf745"
+  },
+  "chrome.legend.label": {
+    "text": "Легенда ключей инициализаторов",
+    "from": "9878eda5"
+  },
+  "chrome.legend.filter": {
+    "text": {
+      "one": "Фильтр: {n} инициализатор",
+      "few": "Фильтр: {n} инициализатора",
+      "many": "Фильтр: {n} инициализаторов",
+      "other": "Фильтр: {n} инициализатора"
+    },
+    "from": "fa21f461"
+  },
+  "chrome.legend.show_all": {
+    "text": "Показать все",
+    "from": "2150d8df"
+  },
+  "chrome.legend.hide_all": {
+    "text": "Скрыть все",
+    "from": "6bad68f0"
+  },
+  "chrome.layers.menu": {
+    "text": "Слои",
+    "from": "0bcd66e6"
+  },
+  "chrome.shortcut.titled": {
+    "text": "{label} ({key})",
+    "from": "e20f6b97"
+  },
+  "chrome.layers.master_pill": {
+    "text": "все",
+    "from": "5ef5ef03"
+  },
+  "chrome.layers.master_scenario": {
+    "text": "Все слои сценария на панели",
+    "from": "8ef940e3"
+  },
+  "chrome.layers.master_initializers": {
+    "text": "Все слои инициализаторов на панели",
+    "from": "4be43b0c"
+  },
+  "chrome.layers.master_scripts": {
+    "text": "Все слои скриптов на панели",
+    "from": "f0831bb6"
+  },
+  "chrome.layers.no_precursor": {
+    "text": "Нет предтеч",
+    "from": "d6bb3831"
+  },
+  "chrome.layers.hide_region": {
+    "text": "Скрыть: {name}",
+    "from": "9d8adcdc"
+  },
+  "chrome.layers.show_region": {
+    "text": "Показать: {name}",
+    "from": "94cf7a93"
+  },
+  "chrome.layers.show_every_region": {
+    "text": "Показать все регионы",
+    "from": "ffaa9aff"
+  },
+  "chrome.layers.show_only_region": {
+    "text": "Показать только регион: {name}",
+    "from": "71d96b25"
+  },
+  "chrome.layers.open_precursors": {
+    "text": "Открыть блок предтеч: {empire}",
+    "from": "a7668d7a"
+  },
+  "chrome.layers.your_precursors": {
+    "text": "Ваши предтечи",
+    "from": "40c36b07"
+  },
+  "chrome.layers.your_precursor": {
+    "text": "Ваши предтечи",
+    "from": "8830ab59"
+  },
+  "chrome.layers.reset": {
+    "text": "Сбросить по умолчанию",
+    "from": "e240e635"
+  },
+  "chrome.layers.kinds.leviathan": {
+    "text": "Левиафаны",
+    "from": "27dc0e78"
+  },
+  "chrome.layers.kinds.enclave": {
+    "text": "Анклавы",
+    "from": "9012696a"
+  },
+  "chrome.layers.kinds.marauder": {
+    "text": "Мародеры",
+    "from": "80040d34"
+  },
+  "chrome.layers.kinds.holy_world": {
+    "text": "Священные миры",
+    "from": "62057a26"
+  },
+  "chrome.layers.kinds.fallen_empire": {
+    "text": "Угасшие империи",
+    "from": "4ecca002"
+  },
+  "chrome.layers.kinds.landmark": {
+    "text": "Достопримечательности",
+    "from": "2ae8aced"
+  },
+  "chrome.layers.kinds.unique": {
+    "text": "Уникальные",
+    "from": "d25b4f9d"
+  },
+  "chrome.layers.kinds.contingency": {
+    "text": "Узлы Контингенции",
+    "from": "33be0541"
+  },
+  "chrome.layers.kinds.horizon_signal": {
+    "text": "Сигналы горизонта",
+    "from": "570cd011"
+  },
+  "chrome.layers.kinds.cutholoid": {
+    "text": "Кутхолоиды",
+    "from": "606669b9"
+  },
+  "chrome.rail.map_tools": {
+    "text": "Инструменты карты",
+    "from": "9d10b200"
+  },
+  "chrome.rail.tools": {
+    "text": "Инструменты",
+    "from": "ea93d6a2"
+  },
+  "chrome.rail.history": {
+    "text": "История",
+    "from": "0e769600"
+  },
+  "chrome.tool_options.label": {
+    "text": "Параметры кисти",
+    "from": "188996cd"
+  },
+  "chrome.tool_options.brush_size": {
+    "text": "Размер кисти",
+    "from": "da6f847e"
+  },
+  "chrome.tool_options.brush_size_units": {
+    "text": "Размер кисти в игровых единицах",
+    "from": "608c00a2"
+  },
+  "chrome.tool_options.sparse": {
+    "text": "редко",
+    "from": "d7af78c1"
+  },
+  "chrome.tool_options.dense": {
+    "text": "плотно",
+    "from": "d6a98598"
+  },
+  "chrome.tool_options.density": {
+    "text": "Плотность",
+    "from": "77a283d6"
+  },
+  "chrome.tool_options.spacing_units": {
+    "text": "Расстояние между рисуемыми системами в игровых единицах",
+    "from": "2d29ce5b"
+  },
+  "chrome.tool_options.spacing_title": {
+    "text": "Расстояние между рисуемыми системами в игровых единицах",
+    "from": "8239a143"
+  },
+  "chrome.tool_options.limited": {
+    "text": "ограничено размером кисти",
+    "from": "106a9850"
+  },
+  "chrome.tool_options.height_mode": {
+    "text": "Режим кисти высоты",
+    "from": "43409c8a"
+  },
+  "chrome.tool_options.ripple_profile": {
+    "text": "Высота ряби от центра до края кисти",
+    "from": "5c8dab9a"
+  },
+  "chrome.tool_options.ripple_presets": {
+    "text": "Шаблоны ряби",
+    "from": "86db6d5b"
+  },
+  "chrome.tool_options.height_field": {
+    "text": "Задаваемая высота; 0 — плоскость игры по умолчанию",
+    "from": "2512f6a5"
+  },
+  "chrome.status.kind_scenario": {
+    "text": "сценарий статической галактики",
+    "from": "46c3949b"
+  },
+  "chrome.status.idle_hint": {
+    "text": "перетаскивание средней кнопкой, WASD/стрелки — сдвиг · колесо — масштаб · {fit} — показать всё · {fitSelection} — показать выделенное · {search} — поиск",
+    "from": "9ea11f73"
+  },
+  "chrome.status.leave_hint": {
+    "text": "{key} — назад к галактике",
+    "from": "4fcaac36"
+  },
+  "chrome.status.backup": {
+    "text": "Резервная копия: {path}",
+    "from": "390fd347"
+  },
+  "chrome.status.not_carried_over": {
+    "text": "Не перенесено: {what}",
+    "from": "cbf20910"
+  },
+  "chrome.status.fallen_empire_zones": {
+    "text": {
+      "one": "Автоматические зоны угасших империй: {n}",
+      "few": "Автоматические зоны угасших империй: {n}",
+      "many": "Автоматические зоны угасших империй: {n}",
+      "other": "Автоматические зоны угасших империй: {n}"
+    },
+    "from": "406d92bb"
+  },
+  "chrome.status.counts": {
+    "text": "{systems} · {lanes} · {components}",
+    "from": "fe618fe2"
+  },
+  "chrome.status.issues_title": {
+    "text": "С момента открытия сохранения: {errors}, {warnings}",
+    "from": "c7303170"
+  },
+  "chrome.status.issue_badge": {
+    "text": "⚠ {issues}",
+    "from": "a5ddf260"
+  },
+  "chrome.status.hot_file": {
+    "text": "{file}: слишком частые изменения; перезагрузка приостановлена",
+    "from": "1f3d0f68"
+  },
+  "chrome.status.hot_file_counted": {
+    "text": {
+      "one": "{file}: изменений за минуту — {n}; перезагрузка приостановлена",
+      "few": "{file}: изменений за минуту — {n}; перезагрузка приостановлена",
+      "many": "{file}: изменений за минуту — {n}; перезагрузка приостановлена",
+      "other": "{file}: изменений за минуту — {n}; перезагрузка приостановлена"
+    },
+    "from": "d1033525"
+  },
+  "chrome.status.reload_paused": {
+    "text": "⟳ Автоперезагрузка приостановлена",
+    "from": "0c6b8a8b"
+  },
+  "chrome.status.reload_off": {
+    "text": "⟳ Автоперезагрузка выключена",
+    "from": "49722635"
+  },
+  "chrome.status.reload_incomplete": {
+    "text": "⟳ Автоперезагрузка неполная",
+    "from": "a8be3f54"
+  },
+  "chrome.status.disk_badge_title": {
+    "text": "При сохранении будет задан вопрос, перезаписывать ли другую версию.",
+    "from": "a4e6207b"
+  },
+  "chrome.status.disk_badge": {
+    "text": "Изменено на диске",
+    "from": "e2905212"
+  },
+  "chrome.status.scene_selected": {
+    "text": "{name} · {bodies} · {belts}",
+    "from": "48eedb7d"
+  },
+  "chrome.status.nebula_selected": {
+    "text": "Выделено: {name} · {systems}",
+    "from": "6cc15af2"
+  },
+  "chrome.status.lane_selected": {
+    "text": "Выделено: {a} — {b}",
+    "from": "c6f733b9"
+  },
+  "chrome.status.selected": {
+    "text": "Выделено: {what}",
+    "from": "2f0efd44"
+  },
+  "chrome.status.held_rings": {
+    "text": {
+      "one": "{label} · обведено на карте: {n}",
+      "few": "{label} · обведено на карте: {n}",
+      "many": "{label} · обведено на карте: {n}",
+      "other": "{label} · обведено на карте: {n}"
+    },
+    "from": "fe49abed"
+  },
+  "chrome.status.clear_rings": {
+    "text": "Убрать обводку",
+    "from": "10d960ea"
+  },
+  "chrome.status.clear_rings_titled": {
+    "text": "Убрать обводку ({key})",
+    "from": "d704da56"
+  },
+  "chrome.status.body_readout": {
+    "text": "{name} · орбита {orbit} · угол {angle}°",
+    "from": "6f3b12ec"
+  },
+  "chrome.status.reading_system": {
+    "text": "Чтение системы…",
+    "from": "9cbfc4c9"
+  },
+  "chrome.status.body_movable": {
+    "text": "{body} · {hint}",
+    "from": "3cb99a07"
+  },
+  "chrome.status.connecting": {
+    "text": "отпустите над системой, чтобы соединить",
+    "from": "e62d2324"
+  },
+  "chrome.status.arrange_hint": {
+    "text": "Enter — расставить · Esc — ничего не двигать · перетащите маркер, чтобы настроить",
+    "from": "2ee0b1d9"
+  },
+  "chrome.status.shape_hint": {
+    "text": "Enter — разместить · Esc — отбросить · перетащите маркер, чтобы настроить",
+    "from": "e0132f10"
+  },
+  "chrome.status.hover_hint": {
+    "text": "перетащить — переместить · перетащить ободок — соединить · Shift+щелчок — добавить",
+    "from": "3be639c5"
+  },
+  "chrome.status.lane_gesture_hint": {
+    "text": "щелчок — открыть в инспекторе",
+    "from": "523ac1e4"
+  },
+  "chrome.status.nebula_hint": {
+    "text": "перетащите центр, чтобы переместить · перетащите ободок, чтобы изменить размер · {key} — убрать",
+    "from": "483eb723"
+  },
+  "chrome.status.lane_hint": {
+    "text": "{key} — разорвать · ПКМ — другие действия",
+    "from": "d7479db1"
+  },
+  "chrome.status.opening": {
+    "text": "Открытие…",
+    "from": "c926c2c5"
+  },
+  "chrome.status.no_save": {
+    "text": "Сохранение не открыто",
+    "from": "1f9f07fb"
+  },
+  "chrome.status.cloud": {
+    "text": "☁ Steam Cloud",
+    "from": "377716ff"
+  },
+  "chrome.status.cloud_topic": {
+    "text": "Steam Cloud",
+    "from": "ff67f1e7"
+  },
+  "chrome.status.saved": {
+    "text": "Сохранено {time}",
+    "from": "430aca4f"
+  },
+  "chrome.status.exported": {
+    "text": "Экспортировано {time}",
+    "from": "0d01c8a8"
+  },
+  "chrome.status.meta": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "chrome.paint_badge.listed_as": {
+    "text": "{title}\nВ игре отображается как {name}",
+    "from": "1143c830"
+  },
+  "chrome.paint_badge.warn": {
+    "text": "⚠ {badge}",
+    "from": "c565aef0"
+  },
+  "chrome.shape.kind": {
+    "text": "Фигура",
+    "from": "e0e49270"
+  },
+  "chrome.shape.fill": {
+    "text": "Заполнение",
+    "from": "033955d4"
+  },
+  "chrome.shape.size_units": {
+    "text": "Размер фигуры в игровых единицах",
+    "from": "8517a7e3"
+  },
+  "chrome.shape.size_presets": {
+    "text": "Шаблоны размера",
+    "from": "86ef03f3"
+  },
+  "chrome.shape.percent_of_galaxy": {
+    "text": "{percent}% галактики",
+    "from": "b2f08355"
+  },
+  "chrome.shape.field_units": {
+    "text": "{label} в игровых единицах",
+    "from": "d32f1c94"
+  },
+  "chrome.shape.field_degrees": {
+    "text": "{label} в градусах",
+    "from": "1ba4d91a"
+  },
+  "chrome.shape.field_percent": {
+    "text": "{label} в процентах",
+    "from": "ff939055"
+  },
+  "chrome.shape.as_number": {
+    "text": "{label} числом",
+    "from": "5ea4da5c"
+  },
+  "chrome.shape.outline_count": {
+    "text": "Систем вдоль контура",
+    "from": "2259c1da"
+  },
+  "chrome.shape.spacing_units": {
+    "text": "Расстояние между системами в игровых единицах",
+    "from": "17abf187"
+  },
+  "chrome.shape.centre_x": {
+    "text": "Центр по x в игровых единицах",
+    "from": "2a7a07f6"
+  },
+  "chrome.shape.centre_y": {
+    "text": "Центр по y в игровых единицах",
+    "from": "6106e3c9"
+  },
+  "chrome.shape.stars_random": {
+    "text": "Случайные",
+    "from": "67bc4844"
+  },
+  "chrome.shape.stars_mix": {
+    "text": "Смесь…",
+    "from": "5fed73c7"
+  },
+  "chrome.shape.star_lacking": {
+    "text": "{class} (нет в данных игры)",
+    "from": "bca82623"
+  },
+  "chrome.shape.place": {
+    "text": "Разместить",
+    "from": "e9463dcc"
+  },
+  "chrome.shape.arrange_lanes": {
+    "text": "Гиперкоридоры между выделенными системами",
+    "from": "521e1726"
+  },
+  "chrome.shape.symmetry_note": {
+    "text": "{label}: {choice}, {copies}",
+    "from": "14e655c9"
+  },
+  "chrome.shape.esc_moves_nothing": {
+    "text": "Esc — ничего не двигать",
+    "from": "b5b25dca"
+  },
+  "chrome.shape.esc_drops": {
+    "text": "Esc — отбросить",
+    "from": "2be3b883"
+  },
+  "chrome.shape.drag_hint": {
+    "text": "Перетащите по карте, чтобы нарисовать фигуру",
+    "from": "d1075069"
+  }
+}

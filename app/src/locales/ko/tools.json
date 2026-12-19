@@ -1,0 +1,462 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "설정",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "브러시 아래의 모든 성계에 같은 높이를 줍니다.",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "클릭하거나 드래그하여 브러시 아래의 모든 성계를 이 높이로 설정합니다.",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "높이기",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "브러시 아래의 성계를 들어 올립니다. 중심이 가장 많이 올라갑니다.",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "클릭하거나 드래그하여 성계를 들어 올립니다. 중심이 가장 많이 올라갑니다. Alt를 누르면 낮춥니다.",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "물결",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "클릭한 곳을 중심으로 성계를 고리 모양으로 올리고 낮춥니다.",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "클릭하여 물결을 만들거나, 버튼을 누른 채 물결을 놓을 곳에서 떼십시오. 고리는 먼저 지도에 미리 표시됩니다. Alt를 누르면 마루와 골이 바뀝니다.",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "다듬기",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "이웃한 성계 사이의 울퉁불퉁함을 고릅니다.",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "드래그하여 이웃한 성계 사이의 울퉁불퉁함을 고릅니다.",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "드래그하여 간격을 고르게 합니다. 누른 채 가만히 있으면 계속 벌립니다. Alt를 누르면 성계를 중심으로 모읍니다.",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "클릭하거나 드래그하여 성계에 플래그를 추가합니다. Alt를 누르면 제거합니다.",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "잔물결",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "높은 고리를 촘촘하게 만듭니다.",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "파도",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "멀리까지 퍼지는 낮은 물결을 만듭니다.",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "돔",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "넓고 둥근 언덕 하나를 만듭니다.",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "분화구",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "넓고 둥근 웅덩이 하나를 만듭니다.",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "크기",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "브러시의 너비를 정합니다.",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "밀도",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "칠한 성계가 서로 얼마나 가까이 놓일지 정합니다.",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "항로",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "새 성계끼리만 항로로 잇거나, 주변 성계와도 잇습니다.",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "항로 밀도",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "추가할 항로 수를 정합니다. 순환이 없는 적은 수부터 모든 이웃을 잇는 수까지 고를 수 있습니다.",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "게임처럼 항로 생성",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "고른 망 대신, 게임처럼 성계를 작은 무리로 묶고 무리 사이를 항로 하나로 잇습니다.",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "대상",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "성계를 항로째 지우거나 항로만 지웁니다.",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "특수 성계도 지우기",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "이니셜라이저, 시작 지점 등 특수한 역할이 있는 성계도 브러시로 지웁니다.",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "높이",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "브러시가 성계에 주는 높이를 정합니다. 0은 은하 평면입니다.",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "세기",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "한 번 지나갈 때 성계를 얼마나 들어 올릴지 정합니다.",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "세기",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "한 번 지나갈 때 높이를 얼마나 고를지 정합니다.",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "높이",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "마루가 솟는 높이를 정합니다.",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "물결 간격",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "마루에서 다음 마루까지의 거리를 정합니다.",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "감쇠",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "브러시 가장자리 쪽으로 물결이 얼마나 빨리 잦아드는지 정합니다.",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "세기",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "한 번 지나갈 때 성계를 얼마나 옮길지 정합니다.",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "특수 성계와 모성계도 이동",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "브러시가 관심 지점과 제국의 모성계도 옮깁니다.",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "플래그",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "브러시가 추가할 성계 플래그를 선택합니다. 선구자 지역이나 다른 플래그를 고를 수 있습니다.",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "other": "이 크기의 브러시는 원 하나에 성계를 최대 {n}개 칠하므로 간격은 최소 {least}입니다. 더 촘촘하게 칠하려면 브러시를 줄이십시오."
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "선택",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "성계 칠하기",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "성계 지우기",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "도형 그리기",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "항로 연결",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "항로 끊기",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "높이 브러시",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "성계 벌리기",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "플래그 브러시",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "Paint a Galaxy 모드용",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "사용자 지정 은하에서는 은하 생성기의 치명적인 버그가 발생하는데, 이 모드가 이를 고칩니다. 플레이할 지도라면 체크한 채로 두십시오. 직접 만든 모드용 지도일 때만 체크를 해제하십시오.",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "모드가 없으면 이 지도는 게임에서 오류가 생깁니다. 모성이 잘못되고, 약탈자와 몰락한 제국이 없습니다. 이 모든 것을 처리하는 직접 만든 모드처럼 이유가 분명할 때만 계속하십시오.",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "Paint a Galaxy 모드가 없으면 사용자 지정 은하에서 치명적인 버그가 발생합니다. 직접 만든 모드용 지도가 아니라면 이 지도를 모드에 저장하십시오.",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "Paint a Galaxy 모드용으로 작성됨",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "일반",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "Paint a Galaxy용이 아닌 일반 시나리오",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "플레이 세트에서 Paint a Galaxy 모드가 활성화되어 있지 않아, 활성화하기 전까지는 이 지도가 게임에서 오류를 일으킵니다.",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "이 시나리오는 Paint a Galaxy 모드용으로 작성되었습니다. 플레이 세트에서 Paint a Galaxy 모드가 활성화되어 있지 않아, 활성화하기 전까지는 이 지도가 게임에서 오류를 일으킵니다.",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "Paint a Galaxy 모드용으로 이 시나리오를 열고 있습니다. 플레이 세트에서 Paint a Galaxy 모드가 활성화되어 있지 않아, 활성화하기 전까지는 이 지도가 게임에서 오류를 일으킵니다.",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "이 시나리오는 Paint a Galaxy 모드용으로 작성되지 않았습니다. 체크하면 모드용으로 편집합니다.",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "다시 경고하지 않기",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "Paint a Galaxy용이 아닌 시나리오는 그대로 열립니다. 도움말 메뉴에서 경고를 다시 켤 수 있습니다.",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "일반 시나리오에서 경고",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "이 시나리오는 Paint a Galaxy 모드용으로 설정되어 있습니다",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "Paint a Galaxy 모드가 설치되어 있지 않습니다. Steam 창작마당에서 구독한 뒤 플레이 세트에서 활성화하십시오.",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "구독한 뒤 플레이 세트에서 활성화하십시오: {link}",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "Steam 창작마당의 Paint a Galaxy 모드 ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "Paint a Galaxy 모드가 설치되어 있지만 활성화되지 않았습니다. 런처의 플레이 세트에서 켜십시오.",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "Paint a Galaxy 모드 활성화됨 ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ Paint a Galaxy 모드 설치 안 됨",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ Paint a Galaxy 모드 활성화 안 됨",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "어떤 제국이든 이곳에서 시작할 수 있습니다.",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "1번 플레이어를 위해 비워 둡니다. 싱글 플레이에서는 플레이어, 멀티플레이에서는 호스트입니다. AI 제국과 다른 플레이어는 거의 이곳에서 시작하지 않습니다. 시작 위치를 정하려면 예약 자리를 사용하십시오.",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "1번 플레이어가 거의 확실히 이곳에서 시작하도록 가중치가 적용됩니다.",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "지구 국제 연합이나 \"Reserved Spawn Sol\" 특성이 있는 제국만 이곳에서 시작합니다. 태양계 이니셜라이저를 지정하십시오. 지구 국제 연합을 플레이하는 사람이 없으면 Paint a Galaxy가 이 태양계에 지구 국제 연합을 배치하며, 인류 연방처럼 인류로 이루어진 잃어버린 식민지 제국의 본국이 됩니다.",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "지구 국제 연합이 반드시 이곳에서 시작하도록 가중치가 적용됩니다. 다른 제국은 시작할 수 없습니다.",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "종족에게 \"Reserved Spawn: {trait}\" 특성이 있는 제국만 이곳에서 시작합니다.",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "\"Reserved Spawn: {trait}\" 특성이 있는 제국이 반드시 이곳에서 시작하도록 가중치가 적용됩니다. 다른 제국은 시작할 수 없습니다.",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label}, 가중치 적용",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "공용",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "예약 {name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "끔",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "새 성계끼리",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "새 성계와 주변",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "항로만",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "+{systems} · +{lanes}",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "−{systems}",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "other": "−{systems} · 특수 성계 {n}개 유지"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "−{lanes}",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "항로 +0 · 항로 밀도를 높이십시오",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "+{lanes}",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "−⚑ {systems}",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "+⚑ {systems}",
+    "from": "0a5b3432"
+  }
+}

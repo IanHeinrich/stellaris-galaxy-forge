@@ -1,0 +1,978 @@
+{
+  "chrome.top_bar.menus": {
+    "text": "Menus",
+    "from": "93534e3e"
+  },
+  "chrome.top_bar.saving_title": {
+    "text": "Gravando o jogo salvo",
+    "from": "fbd94100"
+  },
+  "chrome.top_bar.saving": {
+    "text": "Salvando… {percent}%",
+    "from": "74be45d8"
+  },
+  "chrome.top_bar.unsaved": {
+    "text": "Alterações não salvas",
+    "from": "a710c2b9"
+  },
+  "chrome.menu.file": {
+    "text": "Arquivo",
+    "from": "50009ce1"
+  },
+  "chrome.menu.edit": {
+    "text": "Editar",
+    "from": "464c4ffd"
+  },
+  "chrome.menu.view": {
+    "text": "Exibir",
+    "from": "dcc839a4"
+  },
+  "chrome.menu.help": {
+    "text": "Ajuda",
+    "from": "b79cac92"
+  },
+  "chrome.file.recent": {
+    "text": "Abrir recente",
+    "from": "b61339b2"
+  },
+  "chrome.file.recent_detail": {
+    "text": "{kind} · {when}",
+    "from": "46f2d4d4"
+  },
+  "chrome.file.new_scenario": {
+    "text": "Novo cenário…",
+    "from": "aa76c6d4"
+  },
+  "chrome.file.open": {
+    "text": "Abrir…",
+    "from": "1f1d592b"
+  },
+  "chrome.file.reload": {
+    "text": "Recarregar do disco",
+    "from": "d4288839"
+  },
+  "chrome.file.save": {
+    "text": "Salvar",
+    "from": "1509f561"
+  },
+  "chrome.file.save_as": {
+    "text": "Salvar como…",
+    "from": "06359c03"
+  },
+  "chrome.file.save_into_paint_mod": {
+    "text": "Salvar no mod Paint a Galaxy…",
+    "from": "831f56ca"
+  },
+  "chrome.file.subscribe_first": {
+    "text": "Inscreva-se antes no mod Paint a Galaxy na Steam Workshop",
+    "from": "e8ae2a0a"
+  },
+  "chrome.file.export_scenario": {
+    "text": "Exportar como cenário…",
+    "from": "2f310a3f"
+  },
+  "chrome.file.open_save_as_scenario": {
+    "text": "Abrir jogo salvo como cenário…",
+    "from": "01496049"
+  },
+  "chrome.file.close": {
+    "text": "Fechar",
+    "from": "7d9eb7ac"
+  },
+  "chrome.edit.undo": {
+    "text": "Desfazer",
+    "from": "a8283ade"
+  },
+  "chrome.edit.undo_named": {
+    "text": "Desfazer: {edit}",
+    "from": "2f0cbb98"
+  },
+  "chrome.edit.redo": {
+    "text": "Refazer",
+    "from": "74273989"
+  },
+  "chrome.edit.redo_named": {
+    "text": "Refazer: {edit}",
+    "from": "3fa82ac8"
+  },
+  "chrome.edit.select_all": {
+    "text": "Selecionar tudo",
+    "from": "1fc9a387"
+  },
+  "chrome.edit.delete": {
+    "text": "Excluir",
+    "from": "e2d0a549"
+  },
+  "chrome.view.fit_all": {
+    "text": "Enquadrar tudo",
+    "from": "d30cd78b"
+  },
+  "chrome.view.fit_selection": {
+    "text": "Enquadrar seleção",
+    "from": "abfeded9"
+  },
+  "chrome.view.back_to_galaxy": {
+    "text": "Voltar à galáxia",
+    "from": "c992ff57"
+  },
+  "chrome.view.roll_again": {
+    "text": "Sortear de novo",
+    "from": "fe223c92"
+  },
+  "chrome.view.roll_again_title": {
+    "text": "Fazer outro sorteio do inicializador do sistema",
+    "from": "85984587"
+  },
+  "chrome.view.open_system_view": {
+    "text": "Abrir visão do sistema",
+    "from": "694d134e"
+  },
+  "chrome.view.show_dock": {
+    "text": "Mostrar painel lateral",
+    "from": "757c1a25"
+  },
+  "chrome.view.hide_dock": {
+    "text": "Ocultar painel lateral",
+    "from": "234913fc"
+  },
+  "chrome.view.reset_layers": {
+    "text": "Redefinir camadas para o padrão",
+    "from": "f6f6a817"
+  },
+  "chrome.help.app": {
+    "text": "Stellaris Galaxy Forge",
+    "from": "9ffc880d"
+  },
+  "chrome.help.version_unknown": {
+    "text": "versão desconhecida",
+    "from": "ff5a99fe"
+  },
+  "chrome.help.guide": {
+    "text": "Guia do usuário",
+    "from": "86a2a9ba"
+  },
+  "chrome.help.check_updates": {
+    "text": "Verificar atualizações…",
+    "from": "52d6f7d3"
+  },
+  "chrome.help.check_at_start": {
+    "text": "Verificar atualizações ao iniciar",
+    "from": "105c71ca"
+  },
+  "chrome.help.releases": {
+    "text": "Página de versões",
+    "from": "b71bfdcb"
+  },
+  "chrome.help.paint": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "chrome.help.scripts": {
+    "text": "Arquivos de script",
+    "from": "e3ec6cb6"
+  },
+  "chrome.help.change_editor": {
+    "text": "Mudar editor…",
+    "from": "6f2a5928"
+  },
+  "chrome.help.forget_editor": {
+    "text": "Esquecer editor",
+    "from": "a93ae8b9"
+  },
+  "chrome.language.title": {
+    "text": "Idioma",
+    "from": "a4fe6526"
+  },
+  "chrome.language.same_as_stellaris": {
+    "text": "Igual ao Stellaris ({language})",
+    "from": "7c7e25d7"
+  },
+  "chrome.language.same_as_system": {
+    "text": "Igual ao sistema ({language})",
+    "from": "dae0d71c"
+  },
+  "chrome.language.automatic": {
+    "text": "Automático ({language})",
+    "from": "748578b8"
+  },
+  "chrome.language.english_app_text": {
+    "text": "Os nomes do jogo aparecem em {language}. Menus e mensagens ficam em inglês.",
+    "from": "052ed07b"
+  },
+  "chrome.language.corrections_welcome": {
+    "text": "Este idioma foi traduzido por máquina. Correções são bem-vindas.",
+    "from": "e3671ebb"
+  },
+  "chrome.language.files": {
+    "text": "Corrigir a tradução no GitHub",
+    "from": "6e51eb11"
+  },
+  "chrome.language.pseudo": {
+    "text": "Pseudo (só para desenvolvimento)",
+    "from": "74f7bcae"
+  },
+  "chrome.cut_bar.copy_line": {
+    "text": "{what} · botão direito em um sistema para colar · {key} limpa",
+    "from": "093d5e9f"
+  },
+  "chrome.cut_bar.cut_line": {
+    "text": "{what} · botão direito em um sistema para colar · {key} cancela",
+    "from": "9feb4d03"
+  },
+  "chrome.disk_change.drops_edits": {
+    "text": "{what} Recarregar descarta suas alterações não salvas e o histórico de desfazer delas.",
+    "from": "8924e681"
+  },
+  "chrome.disk_change.reload": {
+    "text": "Recarregar",
+    "from": "bdc090ec"
+  },
+  "chrome.disk_change.keep_changes": {
+    "text": "Manter minhas alterações",
+    "from": "fbba5c3b"
+  },
+  "chrome.disk_change.not_now": {
+    "text": "Agora não",
+    "from": "a0e63d7c"
+  },
+  "chrome.paint_notice.not_for_me": {
+    "text": "Não é para mim",
+    "from": "d81123b5"
+  },
+  "chrome.prepare_legend.label": {
+    "text": "O que o mapa mostra",
+    "from": "dbd1bae5"
+  },
+  "chrome.update_badge.label": {
+    "text": "Atualização {version}",
+    "from": "b6685337"
+  },
+  "chrome.scene.label": {
+    "text": "Cena",
+    "from": "477e5af2"
+  },
+  "chrome.scene.galaxy": {
+    "text": "Galáxia",
+    "from": "9b81c035"
+  },
+  "chrome.tilt.hint": {
+    "text": "Incline o mapa para ver a altura de cada sistema. Clique duas vezes para deixá-lo plano.",
+    "from": "1f4fb033"
+  },
+  "chrome.tilt.label": {
+    "text": "Inclinação",
+    "from": "9498a187"
+  },
+  "chrome.tilt.game_title": {
+    "text": "Ângulo de câmera padrão do Stellaris",
+    "from": "0013301d"
+  },
+  "chrome.tilt.game_label": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "chrome.window.minimise": {
+    "text": "Minimizar",
+    "from": "20f082e9"
+  },
+  "chrome.window.maximise": {
+    "text": "Maximizar",
+    "from": "1c9fcada"
+  },
+  "chrome.window.restore": {
+    "text": "Restaurar",
+    "from": "a76e13b9"
+  },
+  "chrome.window.close": {
+    "text": "Fechar",
+    "from": "7d9eb7ac"
+  },
+  "chrome.flag_brush.regions": {
+    "text": "Regiões de precursor",
+    "from": "86e57413"
+  },
+  "chrome.flag_brush.none_chosen": {
+    "text": "nenhuma escolhida",
+    "from": "0bc06261"
+  },
+  "chrome.dock.inspector": {
+    "text": "Inspetor",
+    "from": "da188e3b"
+  },
+  "chrome.dock.empires": {
+    "text": "Impérios",
+    "from": "589ee874"
+  },
+  "chrome.dock.poi": {
+    "text": "Pontos de interesse",
+    "from": "c075daf6"
+  },
+  "chrome.dock.poi_short": {
+    "text": "PDI",
+    "from": "97bb4dfa"
+  },
+  "chrome.dock.watchlist": {
+    "text": "Pesquisas fixadas",
+    "from": "7b52a6c1"
+  },
+  "chrome.dock.watchlist_short": {
+    "text": "Fixadas",
+    "from": "f20c8794"
+  },
+  "chrome.dock.issues": {
+    "text": "Problemas",
+    "from": "666067dd"
+  },
+  "chrome.dock.changes": {
+    "text": "Alterações",
+    "from": "bbd4b6a8"
+  },
+  "chrome.dock.resize": {
+    "text": "Redimensionar o painel lateral",
+    "from": "deddaf31"
+  },
+  "chrome.dock.label": {
+    "text": "Painel lateral",
+    "from": "49c1e208"
+  },
+  "chrome.dock.collapse": {
+    "text": "Recolher o painel lateral",
+    "from": "2d2f6f43"
+  },
+  "chrome.dock.collapse_titled": {
+    "text": "Recolher o painel lateral ({key})",
+    "from": "437cfd01"
+  },
+  "chrome.dock.show": {
+    "text": "Mostrar o painel lateral",
+    "from": "9df20569"
+  },
+  "chrome.dock.show_titled": {
+    "text": "Mostrar o painel lateral ({key})",
+    "from": "36afaa1a"
+  },
+  "chrome.symmetry.title": {
+    "text": "Simetria",
+    "from": "cc14de69"
+  },
+  "chrome.symmetry.off": {
+    "text": "Desligada",
+    "from": "ca7981b4"
+  },
+  "chrome.symmetry.off_inline": {
+    "text": "desligada",
+    "from": "b4dc66dd"
+  },
+  "chrome.symmetry.mirror_y": {
+    "text": "Espelhar esquerda–direita",
+    "from": "0cd7989a"
+  },
+  "chrome.symmetry.mirror_y_inline": {
+    "text": "espelhar esquerda–direita",
+    "from": "b77ae20b"
+  },
+  "chrome.symmetry.mirror_y_short": {
+    "text": "↔",
+    "from": "5daa46f8"
+  },
+  "chrome.symmetry.mirror_x": {
+    "text": "Espelhar em cima–embaixo",
+    "from": "73bb4e3e"
+  },
+  "chrome.symmetry.mirror_x_inline": {
+    "text": "espelhar em cima–embaixo",
+    "from": "77bcc50b"
+  },
+  "chrome.symmetry.mirror_x_short": {
+    "text": "↕",
+    "from": "1e2c61a3"
+  },
+  "chrome.symmetry.rotation": {
+    "text": "Rotação de ordem {n}",
+    "from": "5a819ba4"
+  },
+  "chrome.symmetry.rotation_short": {
+    "text": "{n}",
+    "from": "51e8f92f"
+  },
+  "chrome.symmetry.mirror": {
+    "text": "Espelhar",
+    "from": "90fade6f"
+  },
+  "chrome.symmetry.rotate": {
+    "text": "Girar",
+    "from": "c3613b17"
+  },
+  "chrome.symmetry.on_titled": {
+    "text": "Simetria: {choice} ({key} desliga)",
+    "from": "54888b8e"
+  },
+  "chrome.symmetry.off_titled": {
+    "text": "Simetria desligada ({key} ativa: {choice})",
+    "from": "5c4e8666"
+  },
+  "chrome.game_data.title": {
+    "text": "Dados do jogo",
+    "from": "770cd997"
+  },
+  "chrome.game_data.summary_title": {
+    "text": "{install} · {mods}",
+    "from": "5cc79bba"
+  },
+  "chrome.game_data.diagnostics": {
+    "text": "Diagnósticos · {count}",
+    "from": "08c7fb5d"
+  },
+  "chrome.game_data.more": {
+    "text": "mais {count}",
+    "from": "5f4f590a"
+  },
+  "chrome.game_data.mods": {
+    "text": "Mods · {count}",
+    "from": "0f53c930"
+  },
+  "chrome.game_data.no_mods": {
+    "text": "Nenhum mod",
+    "from": "12a2d695"
+  },
+  "chrome.game_data.filter_mods": {
+    "text": {
+      "one": "Filtrar {n} mod",
+      "many": "Filtrar {n} de mods",
+      "other": "Filtrar {n} mods"
+    },
+    "from": "1164ac0a"
+  },
+  "chrome.game_data.pill_loading": {
+    "text": "Dados do jogo {phase}",
+    "from": "68c9e9f1"
+  },
+  "chrome.game_data.pill_ready": {
+    "text": "Dados do jogo {version} · {mods}",
+    "from": "6c488d3d"
+  },
+  "chrome.game_data.pill_error": {
+    "text": "Dados do jogo indisponíveis",
+    "from": "cc54dbf2"
+  },
+  "chrome.game_data.pill_off": {
+    "text": "Dados do jogo desativados",
+    "from": "8284126e"
+  },
+  "chrome.game_data.reload_off": {
+    "text": "Recarga automática desativada",
+    "from": "6bfa816b"
+  },
+  "chrome.game_data.watching": {
+    "text": "Monitorando {folders}",
+    "from": "e8c4b8fb"
+  },
+  "chrome.game_data.locate_title": {
+    "text": "Localizar o Stellaris",
+    "from": "7095fd0a"
+  },
+  "chrome.game_data.install": {
+    "text": "Instalação",
+    "from": "569ca49f"
+  },
+  "chrome.game_data.none_found_yet": {
+    "text": "nenhuma encontrada ainda",
+    "from": "bc5b6c93"
+  },
+  "chrome.game_data.none_found": {
+    "text": "nenhuma encontrada",
+    "from": "10222398"
+  },
+  "chrome.game_data.no_mods_found": {
+    "text": "Nenhum mod encontrado",
+    "from": "b0da8677"
+  },
+  "chrome.game_data.load_at_start": {
+    "text": "Carregar ao iniciar",
+    "from": "ff06991b"
+  },
+  "chrome.game_data.reload_paused": {
+    "text": "Recarga automática pausada",
+    "from": "0a209689"
+  },
+  "chrome.game_data.resume": {
+    "text": "Retomar",
+    "from": "d640c742"
+  },
+  "chrome.game_data.reload": {
+    "text": "Recarregar",
+    "from": "bdc090ec"
+  },
+  "chrome.game_data.load_now": {
+    "text": "Carregar agora",
+    "from": "47747207"
+  },
+  "chrome.game_data.unload": {
+    "text": "Descarregar",
+    "from": "6b88fe53"
+  },
+  "chrome.game_data.locate": {
+    "text": "Localizar o Stellaris…",
+    "from": "5ae9fee7"
+  },
+  "chrome.game_data.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "chrome.game_data.use_default_folder": {
+    "text": "Usar a pasta padrão",
+    "from": "bfecf745"
+  },
+  "chrome.legend.label": {
+    "text": "Legenda das chaves de inicializador",
+    "from": "9878eda5"
+  },
+  "chrome.legend.filter": {
+    "text": {
+      "one": "Filtrar {n} inicializador",
+      "many": "Filtrar {n} de inicializadores",
+      "other": "Filtrar {n} inicializadores"
+    },
+    "from": "fa21f461"
+  },
+  "chrome.legend.show_all": {
+    "text": "Mostrar tudo",
+    "from": "2150d8df"
+  },
+  "chrome.legend.hide_all": {
+    "text": "Ocultar tudo",
+    "from": "6bad68f0"
+  },
+  "chrome.layers.menu": {
+    "text": "Camadas",
+    "from": "0bcd66e6"
+  },
+  "chrome.shortcut.titled": {
+    "text": "{label} ({key})",
+    "from": "e20f6b97"
+  },
+  "chrome.layers.master_pill": {
+    "text": "tudo",
+    "from": "5ef5ef03"
+  },
+  "chrome.layers.master_scenario": {
+    "text": "Todas as camadas de cenário na barra",
+    "from": "8ef940e3"
+  },
+  "chrome.layers.master_initializers": {
+    "text": "Todas as camadas de inicializadores na barra",
+    "from": "4be43b0c"
+  },
+  "chrome.layers.master_scripts": {
+    "text": "Todas as camadas de scripts na barra",
+    "from": "f0831bb6"
+  },
+  "chrome.layers.no_precursor": {
+    "text": "Sem precursor",
+    "from": "d6bb3831"
+  },
+  "chrome.layers.hide_region": {
+    "text": "Ocultar {name}",
+    "from": "9d8adcdc"
+  },
+  "chrome.layers.show_region": {
+    "text": "Mostrar {name}",
+    "from": "94cf7a93"
+  },
+  "chrome.layers.show_every_region": {
+    "text": "Mostrar todas as regiões",
+    "from": "ffaa9aff"
+  },
+  "chrome.layers.show_only_region": {
+    "text": "Mostrar só a região de {name}",
+    "from": "71d96b25"
+  },
+  "chrome.layers.open_precursors": {
+    "text": "Abrir a seção Precursores de {empire}",
+    "from": "a7668d7a"
+  },
+  "chrome.layers.your_precursors": {
+    "text": "Seus precursores",
+    "from": "40c36b07"
+  },
+  "chrome.layers.your_precursor": {
+    "text": "Seu precursor",
+    "from": "8830ab59"
+  },
+  "chrome.layers.reset": {
+    "text": "Redefinir para o padrão",
+    "from": "e240e635"
+  },
+  "chrome.layers.kinds.leviathan": {
+    "text": "Leviatãs",
+    "from": "27dc0e78"
+  },
+  "chrome.layers.kinds.enclave": {
+    "text": "Enclaves",
+    "from": "9012696a"
+  },
+  "chrome.layers.kinds.marauder": {
+    "text": "Saqueadores",
+    "from": "80040d34"
+  },
+  "chrome.layers.kinds.holy_world": {
+    "text": "Mundos sagrados",
+    "from": "62057a26"
+  },
+  "chrome.layers.kinds.fallen_empire": {
+    "text": "Impérios caídos",
+    "from": "4ecca002"
+  },
+  "chrome.layers.kinds.landmark": {
+    "text": "Marcos",
+    "from": "2ae8aced"
+  },
+  "chrome.layers.kinds.unique": {
+    "text": "Únicos",
+    "from": "d25b4f9d"
+  },
+  "chrome.layers.kinds.contingency": {
+    "text": "Hubs da Contingência",
+    "from": "33be0541"
+  },
+  "chrome.layers.kinds.horizon_signal": {
+    "text": "Sinais do Horizonte",
+    "from": "570cd011"
+  },
+  "chrome.layers.kinds.cutholoid": {
+    "text": "Cutholoides",
+    "from": "606669b9"
+  },
+  "chrome.rail.map_tools": {
+    "text": "Ferramentas do mapa",
+    "from": "9d10b200"
+  },
+  "chrome.rail.tools": {
+    "text": "Ferramentas",
+    "from": "ea93d6a2"
+  },
+  "chrome.rail.history": {
+    "text": "Histórico",
+    "from": "0e769600"
+  },
+  "chrome.tool_options.label": {
+    "text": "Opções do pincel",
+    "from": "188996cd"
+  },
+  "chrome.tool_options.brush_size": {
+    "text": "Tamanho do pincel",
+    "from": "da6f847e"
+  },
+  "chrome.tool_options.brush_size_units": {
+    "text": "Tamanho do pincel em unidades do jogo",
+    "from": "608c00a2"
+  },
+  "chrome.tool_options.sparse": {
+    "text": "esparsa",
+    "from": "d7af78c1"
+  },
+  "chrome.tool_options.dense": {
+    "text": "densa",
+    "from": "d6a98598"
+  },
+  "chrome.tool_options.density": {
+    "text": "Densidade",
+    "from": "77a283d6"
+  },
+  "chrome.tool_options.spacing_units": {
+    "text": "Espaçamento entre sistemas pintados em unidades do jogo",
+    "from": "2d29ce5b"
+  },
+  "chrome.tool_options.spacing_title": {
+    "text": "Distância entre sistemas pintados, em unidades do jogo",
+    "from": "8239a143"
+  },
+  "chrome.tool_options.limited": {
+    "text": "limitado pelo tamanho do pincel",
+    "from": "106a9850"
+  },
+  "chrome.tool_options.height_mode": {
+    "text": "Modo do pincel de altura",
+    "from": "43409c8a"
+  },
+  "chrome.tool_options.ripple_profile": {
+    "text": "Altura da ondulação do centro até a borda do pincel",
+    "from": "5c8dab9a"
+  },
+  "chrome.tool_options.ripple_presets": {
+    "text": "Predefinições de ondulação",
+    "from": "86db6d5b"
+  },
+  "chrome.tool_options.height_field": {
+    "text": "Altura a definir, 0 no plano padrão do jogo",
+    "from": "2512f6a5"
+  },
+  "chrome.status.kind_scenario": {
+    "text": "cenário de galáxia estática",
+    "from": "46c3949b"
+  },
+  "chrome.status.idle_hint": {
+    "text": "arraste com o botão do meio para mover o mapa · roda para ampliar ou reduzir · WASD/setas · {fit} enquadra tudo · {fitSelection} enquadra a seleção · {search} pesquisa",
+    "from": "9ea11f73"
+  },
+  "chrome.status.leave_hint": {
+    "text": "{key} volta à galáxia",
+    "from": "4fcaac36"
+  },
+  "chrome.status.backup": {
+    "text": "Backup: {path}",
+    "from": "390fd347"
+  },
+  "chrome.status.not_carried_over": {
+    "text": "Não transferido: {what}",
+    "from": "cbf20910"
+  },
+  "chrome.status.fallen_empire_zones": {
+    "text": {
+      "one": "Zonas de império caído: {n} automática",
+      "many": "Zonas de império caído: {n} automáticas",
+      "other": "Zonas de império caído: {n} automáticas"
+    },
+    "from": "406d92bb"
+  },
+  "chrome.status.counts": {
+    "text": "{systems} · {lanes} · {components}",
+    "from": "fe618fe2"
+  },
+  "chrome.status.issues_title": {
+    "text": "Desde que este jogo salvo foi aberto: {errors}, {warnings}",
+    "from": "c7303170"
+  },
+  "chrome.status.issue_badge": {
+    "text": "⚠ {issues}",
+    "from": "a5ddf260"
+  },
+  "chrome.status.hot_file": {
+    "text": "{file} mudou com frequência demais; recargas pausadas",
+    "from": "1f3d0f68"
+  },
+  "chrome.status.hot_file_counted": {
+    "text": {
+      "one": "{file} mudou {n} vez em um minuto; recargas pausadas",
+      "many": "{file} mudou {n} de vezes em um minuto; recargas pausadas",
+      "other": "{file} mudou {n} vezes em um minuto; recargas pausadas"
+    },
+    "from": "d1033525"
+  },
+  "chrome.status.reload_paused": {
+    "text": "⟳ Recarga automática pausada",
+    "from": "0c6b8a8b"
+  },
+  "chrome.status.reload_off": {
+    "text": "⟳ Recarga automática desativada",
+    "from": "49722635"
+  },
+  "chrome.status.reload_incomplete": {
+    "text": "⟳ Recarga automática incompleta",
+    "from": "a8be3f54"
+  },
+  "chrome.status.disk_badge_title": {
+    "text": "Ao salvar, o editor pergunta se deve substituir a outra versão.",
+    "from": "a4e6207b"
+  },
+  "chrome.status.disk_badge": {
+    "text": "Alterado no disco",
+    "from": "e2905212"
+  },
+  "chrome.status.scene_selected": {
+    "text": "{name} · {bodies} · {belts}",
+    "from": "48eedb7d"
+  },
+  "chrome.status.nebula_selected": {
+    "text": "Seleção: {name} · {systems}",
+    "from": "6cc15af2"
+  },
+  "chrome.status.lane_selected": {
+    "text": "Seleção: {a} — {b}",
+    "from": "c6f733b9"
+  },
+  "chrome.status.selected": {
+    "text": "Seleção: {what}",
+    "from": "2f0efd44"
+  },
+  "chrome.status.held_rings": {
+    "text": {
+      "one": "{label} · {n} com anel",
+      "many": "{label} · {n} com anel",
+      "other": "{label} · {n} com anel"
+    },
+    "from": "fe49abed"
+  },
+  "chrome.status.clear_rings": {
+    "text": "Limpar os anéis",
+    "from": "10d960ea"
+  },
+  "chrome.status.clear_rings_titled": {
+    "text": "Limpar os anéis ({key})",
+    "from": "d704da56"
+  },
+  "chrome.status.body_readout": {
+    "text": "{name} · órbita {orbit} · ângulo {angle}°",
+    "from": "6f3b12ec"
+  },
+  "chrome.status.reading_system": {
+    "text": "Lendo o sistema…",
+    "from": "9cbfc4c9"
+  },
+  "chrome.status.body_movable": {
+    "text": "{body} · {hint}",
+    "from": "3cb99a07"
+  },
+  "chrome.status.connecting": {
+    "text": "solte em um sistema para conectar",
+    "from": "e62d2324"
+  },
+  "chrome.status.arrange_hint": {
+    "text": "Enter organiza · Esc não move nada · arraste uma alça para ajustar",
+    "from": "2ee0b1d9"
+  },
+  "chrome.status.shape_hint": {
+    "text": "Enter posiciona · Esc descarta · arraste uma alça para ajustar",
+    "from": "e0132f10"
+  },
+  "chrome.status.hover_hint": {
+    "text": "arraste para mover · arraste o anel para conectar · Shift+clique para adicionar",
+    "from": "3be639c5"
+  },
+  "chrome.status.lane_gesture_hint": {
+    "text": "clique para inspecionar",
+    "from": "523ac1e4"
+  },
+  "chrome.status.nebula_hint": {
+    "text": "arraste o centro para mover · arraste o anel para redimensionar · {key} para remover",
+    "from": "483eb723"
+  },
+  "chrome.status.lane_hint": {
+    "text": "{key} para cortar · botão direito para mais",
+    "from": "d7479db1"
+  },
+  "chrome.status.opening": {
+    "text": "Abrindo…",
+    "from": "c926c2c5"
+  },
+  "chrome.status.no_save": {
+    "text": "Nenhum jogo salvo aberto",
+    "from": "1f9f07fb"
+  },
+  "chrome.status.cloud": {
+    "text": "☁ Steam Cloud",
+    "from": "377716ff"
+  },
+  "chrome.status.cloud_topic": {
+    "text": "Steam Cloud",
+    "from": "ff67f1e7"
+  },
+  "chrome.status.saved": {
+    "text": "Salvo {time}",
+    "from": "430aca4f"
+  },
+  "chrome.status.exported": {
+    "text": "Exportado {time}",
+    "from": "0d01c8a8"
+  },
+  "chrome.status.meta": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "chrome.paint_badge.listed_as": {
+    "text": "{title}\nAparece no jogo como {name}",
+    "from": "1143c830"
+  },
+  "chrome.paint_badge.warn": {
+    "text": "⚠ {badge}",
+    "from": "c565aef0"
+  },
+  "chrome.shape.kind": {
+    "text": "Forma",
+    "from": "e0e49270"
+  },
+  "chrome.shape.fill": {
+    "text": "Preenchimento",
+    "from": "033955d4"
+  },
+  "chrome.shape.size_units": {
+    "text": "Tamanho da forma em unidades do jogo",
+    "from": "8517a7e3"
+  },
+  "chrome.shape.size_presets": {
+    "text": "Predefinições de tamanho",
+    "from": "86ef03f3"
+  },
+  "chrome.shape.percent_of_galaxy": {
+    "text": "{percent}% da galáxia",
+    "from": "b2f08355"
+  },
+  "chrome.shape.field_units": {
+    "text": "{label} em unidades do jogo",
+    "from": "d32f1c94"
+  },
+  "chrome.shape.field_degrees": {
+    "text": "{label} em graus",
+    "from": "1ba4d91a"
+  },
+  "chrome.shape.field_percent": {
+    "text": "{label} em porcentagem",
+    "from": "ff939055"
+  },
+  "chrome.shape.as_number": {
+    "text": "{label} como número",
+    "from": "5ea4da5c"
+  },
+  "chrome.shape.outline_count": {
+    "text": "Sistemas ao longo do contorno",
+    "from": "2259c1da"
+  },
+  "chrome.shape.spacing_units": {
+    "text": "Espaçamento entre sistemas em unidades do jogo",
+    "from": "17abf187"
+  },
+  "chrome.shape.centre_x": {
+    "text": "Centro x em unidades do jogo",
+    "from": "2a7a07f6"
+  },
+  "chrome.shape.centre_y": {
+    "text": "Centro y em unidades do jogo",
+    "from": "6106e3c9"
+  },
+  "chrome.shape.stars_random": {
+    "text": "Ao acaso",
+    "from": "67bc4844"
+  },
+  "chrome.shape.stars_mix": {
+    "text": "Uma mistura…",
+    "from": "5fed73c7"
+  },
+  "chrome.shape.star_lacking": {
+    "text": "{class} (não está nos dados do jogo)",
+    "from": "bca82623"
+  },
+  "chrome.shape.place": {
+    "text": "Posicionar",
+    "from": "e9463dcc"
+  },
+  "chrome.shape.arrange_lanes": {
+    "text": "Hiperestradas entre os sistemas selecionados",
+    "from": "521e1726"
+  },
+  "chrome.shape.symmetry_note": {
+    "text": "{label}: {choice}, {copies}",
+    "from": "14e655c9"
+  },
+  "chrome.shape.esc_moves_nothing": {
+    "text": "Esc não move nada",
+    "from": "b5b25dca"
+  },
+  "chrome.shape.esc_drops": {
+    "text": "Esc descarta",
+    "from": "2be3b883"
+  },
+  "chrome.shape.drag_hint": {
+    "text": "Arraste no mapa para desenhar uma forma",
+    "from": "d1075069"
+  }
+}

@@ -24,7 +24,7 @@ import {
 import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
 import { fileName, folderOf } from "../../lib/paths";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
-import { formatSize, formatWhen } from "../../lib/text";
+import { formatSize, formatWhen, listed } from "../../lib/text";
 import { versionNumber } from "../../lib/version";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
@@ -419,7 +419,7 @@ function ScenarioDetails({ listing, group }: { listing: ScenarioListing; group: 
             ["file.details.fact_systems", t("counts.system", { n: listing.systems })],
             ["file.details.fact_radius", countText(summary.radius)],
             ["file.details.fact_core_radius", countText(summary.core_radius)],
-            ["file.details.fact_shapes", summary.supports_shape.map(label).join(", ")],
+            ["file.details.fact_shapes", listed(summary.supports_shape.map(label), "comma")],
           ]}
         />
       </Block>

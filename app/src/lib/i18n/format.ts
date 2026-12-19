@@ -60,12 +60,6 @@ const pluralRules = new Map<string, Intl.PluralRules>();
 const ordinalRules = new Map<string, Intl.PluralRules>();
 const listFormats = new Map<string, Intl.ListFormat>();
 
-const LIST_OPTIONS: Record<ListJoin, Intl.ListFormatOptions> = {
-  and: { type: "conjunction", style: "long" },
-  or: { type: "disjunction", style: "long" },
-  comma: { type: "conjunction", style: "narrow" },
-};
-
 function cached<T>(cache: Map<string, T>, locale: string, make: () => T): T {
   let made = cache.get(locale);
   if (made === undefined) {
@@ -81,11 +75,20 @@ export function formatNumber(n: number, locale: string): string {
   return format.format(Math.abs(n) < 0.0005 ? 0 : n);
 }
 
-/** `["a", "b", "c"]` → `a, b and c` in `locale`, English without a comma before its "and". */
+/**
+ * `["a", "b", "c"]` → `a, b and c` in `locale`, English without a comma before its "and". A comma
+ * list takes only the separator, since German and others put an "and" in every list they format.
+ */
 export function formatList(items: readonly string[], join: ListJoin, locale: string): string {
   const tag = locale === "en" ? "en-GB" : locale;
-  const make = () => new Intl.ListFormat(tag, LIST_OPTIONS[join]);
-  return cached(listFormats, `${tag} ${join}`, make).format(items);
+  const type = join === "or" ? "disjunction" : "conjunction";
+  const format = cached(
+    listFormats,
+    `${tag} ${type}`,
+    () => new Intl.ListFormat(tag, { type, style: "long" }),
+  );
+  if (join !== "comma") return format.format(items);
+  return items.join(format.formatToParts(["a", "b", "c"])[1].value);
 }
 
 /** The CLDR category `n` falls in for `locale`. */

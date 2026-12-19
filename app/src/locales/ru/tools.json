@@ -1,0 +1,468 @@
+{
+  "tools.height_mode.set.label": {
+    "text": "Задать",
+    "from": "b6f6f3ad"
+  },
+  "tools.height_mode.set.title": {
+    "text": "Задает всем системам под кистью одну высоту.",
+    "from": "bfa83ca1"
+  },
+  "tools.height_mode.set.hint": {
+    "text": "Щелкните или проведите кистью, чтобы задать эту высоту всем системам под ней.",
+    "from": "35476b7d"
+  },
+  "tools.height_mode.raise.label": {
+    "text": "Поднять",
+    "from": "0fd3685a"
+  },
+  "tools.height_mode.raise.title": {
+    "text": "Поднимает системы под кистью, сильнее всего в центре.",
+    "from": "be17cecd"
+  },
+  "tools.height_mode.raise.hint": {
+    "text": "Щелкните или проведите кистью, чтобы поднять системы, сильнее всего в центре. Alt — опускать.",
+    "from": "f6f38ae2"
+  },
+  "tools.height_mode.ripple.label": {
+    "text": "Рябь",
+    "from": "f0e9810e"
+  },
+  "tools.height_mode.ripple.title": {
+    "text": "Поднимает и опускает системы кольцами вокруг места щелчка.",
+    "from": "0150f6c8"
+  },
+  "tools.height_mode.ripple.hint": {
+    "text": "Щелкните, чтобы создать рябь, или зажмите кнопку и отпустите там, где она должна лечь. Кольца сначала показываются на карте. Alt — поменять гребни и впадины местами.",
+    "from": "a6abf5b8"
+  },
+  "tools.height_mode.smooth.label": {
+    "text": "Сгладить",
+    "from": "da519387"
+  },
+  "tools.height_mode.smooth.title": {
+    "text": "Выравнивает неровности между соседними системами.",
+    "from": "7a5bef56"
+  },
+  "tools.height_mode.smooth.hint": {
+    "text": "Проведите кистью, чтобы выровнять неровности между соседями.",
+    "from": "686477c4"
+  },
+  "tools.spread.hint": {
+    "text": "Проведите кистью, чтобы выровнять расстояния. Удерживайте кисть на месте, чтобы продолжить распределение. Alt — собирать системы к центру.",
+    "from": "694845ce"
+  },
+  "tools.flag_brush.hint": {
+    "text": "Щелкните или проведите кистью, чтобы добавить флаг системам. Alt — убрать его.",
+    "from": "b04fe80d"
+  },
+  "tools.ripple_preset.ripples.label": {
+    "text": "Круги",
+    "from": "6f0d79ac"
+  },
+  "tools.ripple_preset.ripples.title": {
+    "text": "Создает высокие кольца, расположенные близко друг к другу.",
+    "from": "2443152c"
+  },
+  "tools.ripple_preset.waves.label": {
+    "text": "Волны",
+    "from": "ad5b8321"
+  },
+  "tools.ripple_preset.waves.title": {
+    "text": "Создает низкие волны, которые уходят далеко.",
+    "from": "5eaca4fe"
+  },
+  "tools.ripple_preset.dome.label": {
+    "text": "Купол",
+    "from": "8baccb27"
+  },
+  "tools.ripple_preset.dome.title": {
+    "text": "Поднимает один широкий округлый холм.",
+    "from": "bf5c8323"
+  },
+  "tools.ripple_preset.crater.label": {
+    "text": "Кратер",
+    "from": "197d87e8"
+  },
+  "tools.ripple_preset.crater.title": {
+    "text": "Вдавливает одну широкую округлую впадину.",
+    "from": "cb0fd0b9"
+  },
+  "tools.option.size.label": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "tools.option.size.hint": {
+    "text": "Задает ширину кисти.",
+    "from": "d351cd74"
+  },
+  "tools.option.density.label": {
+    "text": "Плотность",
+    "from": "77a283d6"
+  },
+  "tools.option.density.hint": {
+    "text": "Задает, как близко друг к другу стоят нарисованные системы.",
+    "from": "8f545e2d"
+  },
+  "tools.option.lanes.label": {
+    "text": "Гиперкоридоры",
+    "from": "7d9d22f9"
+  },
+  "tools.option.lanes.hint": {
+    "text": "Соединяет новые системы гиперкоридорами между собой или еще и с окружающими системами.",
+    "from": "0fc291e1"
+  },
+  "tools.option.lane_density.label": {
+    "text": "Плотность гиперкоридоров",
+    "from": "edd8f952"
+  },
+  "tools.option.lane_density.hint": {
+    "text": "Задает, сколько гиперкоридоров добавляется: от нескольких без петель до одного к каждому соседу.",
+    "from": "96f5c3ea"
+  },
+  "tools.option.lane_islands.label": {
+    "text": "Строить гиперкоридоры как в игре",
+    "from": "ebec2064"
+  },
+  "tools.option.lane_islands.hint": {
+    "text": "Связывает системы небольшими группами, соединенными одиночными гиперкоридорами, как в игре, а не ровной сеткой.",
+    "from": "7e65739b"
+  },
+  "tools.option.erase_target.label": {
+    "text": "Цель",
+    "from": "978354db"
+  },
+  "tools.option.erase_target.hint": {
+    "text": "Стирает системы целиком вместе с гиперкоридорами или только гиперкоридоры.",
+    "from": "1f7d4714"
+  },
+  "tools.option.erase_specials.label": {
+    "text": "Стирать и особые системы",
+    "from": "77a55b8f"
+  },
+  "tools.option.erase_specials.hint": {
+    "text": "Позволяет кисти стирать системы с инициализатором, точкой появления или другой особой ролью.",
+    "from": "52978137"
+  },
+  "tools.option.height.label": {
+    "text": "Высота",
+    "from": "bfe2eca4"
+  },
+  "tools.option.height.hint": {
+    "text": "Задает высоту, которую кисть дает системам; 0 — плоскость галактики.",
+    "from": "a7d3ca90"
+  },
+  "tools.option.raise.label": {
+    "text": "Сила",
+    "from": "63ee3a1b"
+  },
+  "tools.option.raise.hint": {
+    "text": "Задает, на сколько каждый проход поднимает системы.",
+    "from": "4366ee12"
+  },
+  "tools.option.smooth.label": {
+    "text": "Сила",
+    "from": "63ee3a1b"
+  },
+  "tools.option.smooth.hint": {
+    "text": "Задает, насколько каждый проход выравнивает высоты.",
+    "from": "7d8ba92c"
+  },
+  "tools.option.ripple_height.label": {
+    "text": "Высота",
+    "from": "bfe2eca4"
+  },
+  "tools.option.ripple_height.hint": {
+    "text": "Задает высоту гребней.",
+    "from": "6d94a06c"
+  },
+  "tools.option.wave_spacing.label": {
+    "text": "Шаг волн",
+    "from": "2e1b774a"
+  },
+  "tools.option.wave_spacing.hint": {
+    "text": "Задает расстояние от одного гребня до следующего.",
+    "from": "b7333bd8"
+  },
+  "tools.option.fade.label": {
+    "text": "Затухание",
+    "from": "2193021e"
+  },
+  "tools.option.fade.hint": {
+    "text": "Задает, как быстро рябь затухает к краю кисти.",
+    "from": "f2bb49ff"
+  },
+  "tools.option.spread.label": {
+    "text": "Сила",
+    "from": "63ee3a1b"
+  },
+  "tools.option.spread.hint": {
+    "text": "Задает, на сколько каждый проход сдвигает систему.",
+    "from": "d5b52ad5"
+  },
+  "tools.option.spread_specials.label": {
+    "text": "Двигать особые и родные системы",
+    "from": "854c8a4f"
+  },
+  "tools.option.spread_specials.hint": {
+    "text": "Позволяет кисти двигать точки интереса и родные системы государств.",
+    "from": "161f1883"
+  },
+  "tools.option.flag.label": {
+    "text": "Скриптовый флаг",
+    "from": "55212797"
+  },
+  "tools.option.flag.hint": {
+    "text": "Выбирает скриптовый флаг, который кисть добавляет системам: регион предтеч или любой другой.",
+    "from": "fdf4e903"
+  },
+  "tools.paint.density_limit": {
+    "text": {
+      "one": "Кисть такого размера рисует не более {n} системы на круг, поэтому расстояние не меньше {least}. Уменьшите кисть, чтобы рисовать плотнее.",
+      "few": "Кисть такого размера рисует не более {n} систем на круг, поэтому расстояние не меньше {least}. Уменьшите кисть, чтобы рисовать плотнее.",
+      "many": "Кисть такого размера рисует не более {n} систем на круг, поэтому расстояние не меньше {least}. Уменьшите кисть, чтобы рисовать плотнее.",
+      "other": "Кисть такого размера рисует не более {n} системы на круг, поэтому расстояние не меньше {least}. Уменьшите кисть, чтобы рисовать плотнее."
+    },
+    "from": "6718d7b4"
+  },
+  "tools.tool.select": {
+    "text": "Выделение",
+    "from": "2a78025d"
+  },
+  "tools.tool.paint": {
+    "text": "Рисовать системы",
+    "from": "17187adb"
+  },
+  "tools.tool.erase": {
+    "text": "Стирать системы",
+    "from": "bdd8ec5a"
+  },
+  "tools.tool.shape": {
+    "text": "Рисовать фигуры",
+    "from": "96ab8431"
+  },
+  "tools.tool.connect": {
+    "text": "Соединять гиперкоридоры",
+    "from": "5ea4853d"
+  },
+  "tools.tool.cut": {
+    "text": "Разрывать гиперкоридоры",
+    "from": "9bb1fbfd"
+  },
+  "tools.tool.height": {
+    "text": "Кисть высоты",
+    "from": "6f8e8d57"
+  },
+  "tools.tool.spread": {
+    "text": "Распределять системы",
+    "from": "f7ecc8ec"
+  },
+  "tools.tool.flag": {
+    "text": "Кисть флагов",
+    "from": "0125f371"
+  },
+  "tools.paint_mod.check": {
+    "text": "Для мода Paint a Galaxy",
+    "from": "239af89b"
+  },
+  "tools.paint_mod.choice_why": {
+    "text": "В пользовательских галактиках генератор игры дает критические ошибки, которые исправляет этот мод. Оставьте флажок для любой карты, в которую будете играть. Снимайте его, только если карта предназначена для вашего собственного мода.",
+    "from": "ab24463f"
+  },
+  "tools.paint_mod.unticked": {
+    "text": "Без мода эта карта сломается в игре: неверные родные миры, нет мародеров, нет угасших империй. Продолжайте, только если понимаете, что делаете, например если у вас собственный мод, который всё это учитывает.",
+    "from": "2956d642"
+  },
+  "tools.paint_mod.notice_why": {
+    "text": "В пользовательских галактиках без мода Paint a Galaxy возникают критические ошибки. Сохраните эту карту в мод, если она не принадлежит вашему собственному моду.",
+    "from": "eb95e6a7"
+  },
+  "tools.paint_mod.scenario_for_paint.tag": {
+    "text": "PaG",
+    "from": "2118ae2e"
+  },
+  "tools.paint_mod.scenario_for_paint.line": {
+    "text": "Написан для мода Paint a Galaxy",
+    "from": "f720aecf"
+  },
+  "tools.paint_mod.scenario_plain.tag": {
+    "text": "Обычный",
+    "from": "8b854ade"
+  },
+  "tools.paint_mod.scenario_plain.line": {
+    "text": "Обычный сценарий, не для Paint a Galaxy",
+    "from": "26c7d8ab"
+  },
+  "tools.paint_mod.off_breaks": {
+    "text": "Мод Paint a Galaxy не включен в вашем игровом наборе, поэтому эта карта сломается в игре, пока вы его не включите.",
+    "from": "d829acc2"
+  },
+  "tools.paint_mod.open_mod_off": {
+    "text": "Этот сценарий написан для мода Paint a Galaxy. Мод Paint a Galaxy не включен в вашем игровом наборе, поэтому эта карта сломается в игре, пока вы его не включите.",
+    "from": "563072ad"
+  },
+  "tools.paint_mod.open_for_mod_off": {
+    "text": "Вы открываете этот сценарий для мода Paint a Galaxy. Мод Paint a Galaxy не включен в вашем игровом наборе, поэтому эта карта сломается в игре, пока вы его не включите.",
+    "from": "d8c51346"
+  },
+  "tools.paint_mod.open_not_for": {
+    "text": "Этот сценарий не написан для мода Paint a Galaxy. Если флажок отмечен, вы редактируете его для мода.",
+    "from": "86ba5700"
+  },
+  "tools.paint_mod.never_warn": {
+    "text": "Больше не предупреждать",
+    "from": "cc8f3fff"
+  },
+  "tools.paint_mod.never_warn_why": {
+    "text": "Сценарии не для Paint a Galaxy будут открываться как есть. Предупреждение можно снова включить в меню «Справка».",
+    "from": "9110c30e"
+  },
+  "tools.paint_mod.warn_not_for": {
+    "text": "Предупреждать об обычных сценариях",
+    "from": "9a30cb9c"
+  },
+  "tools.paint_mod.profile_title": {
+    "text": "Этот сценарий настроен для мода Paint a Galaxy",
+    "from": "891428cf"
+  },
+  "tools.paint_mod.not_installed": {
+    "text": "Мод Paint a Galaxy не установлен. Подпишитесь на него в Мастерской Steam, затем включите в игровом наборе.",
+    "from": "8033b25f"
+  },
+  "tools.paint_mod.not_installed_line": {
+    "text": "Подпишитесь: {link}. Затем включите его в игровом наборе.",
+    "from": "c86fa1ce"
+  },
+  "tools.paint_mod.not_installed_link": {
+    "text": "Мод Paint a Galaxy в Мастерской Steam ↗",
+    "from": "c11017c4"
+  },
+  "tools.paint_mod.not_enabled": {
+    "text": "Мод Paint a Galaxy установлен, но не включен. Включите его в игровом наборе в программе запуска.",
+    "from": "d6da9c8b"
+  },
+  "tools.paint_mod.enabled": {
+    "text": "Мод Paint a Galaxy включен ✓",
+    "from": "91ac05d5"
+  },
+  "tools.paint_mod.badge_missing": {
+    "text": "⚠ Мод Paint a Galaxy не установлен",
+    "from": "113e26fb"
+  },
+  "tools.paint_mod.badge_disabled": {
+    "text": "⚠ Мод Paint a Galaxy не включен",
+    "from": "feb10b32"
+  },
+  "tools.paint_mod.badge_enabled": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "tools.seat.enabled_description": {
+    "text": "Здесь может начать любое государство.",
+    "from": "95ef3ac0"
+  },
+  "tools.seat.preferred_description": {
+    "text": "Оставлено для первого игрока: вас в одиночной игре, хоста в сетевой. Государства ИИ и другие игроки появляются здесь редко. Чтобы выбрать, где они начнут, используйте зарезервированные места.",
+    "from": "ef5590c1"
+  },
+  "tools.seat.preferred_weighted": {
+    "text": "Вес подобран так, что первый игрок почти наверняка начнет здесь.",
+    "from": "a7cf1d89"
+  },
+  "tools.seat.sol_description": {
+    "text": "Здесь начинают только Объединенные Нации Земли или государство с признаком «Reserved Spawn Sol». Дайте этой системе инициализатор Солнечной системы. Когда за Объединенные Нации Земли никто не играет, Paint a Galaxy ставит их в эту Солнечную систему как материнское государство человеческой Потерянной колонии, например Человеческого Содружества.",
+    "from": "cec94a5a"
+  },
+  "tools.seat.sol_weighted": {
+    "text": "Вес подобран так, что Объединенные Нации Земли начнут здесь наверняка. Другие государства здесь начать не могут.",
+    "from": "12148825"
+  },
+  "tools.seat.reserved_description": {
+    "text": "Здесь начинает только государство, у расы которого есть признак «Reserved Spawn: {trait}».",
+    "from": "75298c3d"
+  },
+  "tools.seat.reserved_weighted": {
+    "text": "Вес подобран так, что государство с признаком «Reserved Spawn: {trait}» начнет здесь наверняка. Другие государства здесь начать не могут.",
+    "from": "37b7dd69"
+  },
+  "tools.seat.weighted_label": {
+    "text": "{label}, с весом",
+    "from": "6a80c162"
+  },
+  "tools.seat.enabled_option": {
+    "text": "Включено",
+    "from": "92c1cdfd"
+  },
+  "tools.seat.reserved_option": {
+    "text": "Зарезервировано: {name}",
+    "from": "d361ca5e"
+  },
+  "tools.lane_mode.off": {
+    "text": "Выключено",
+    "from": "ca7981b4"
+  },
+  "tools.lane_mode.new": {
+    "text": "Между новыми",
+    "from": "3d21e47e"
+  },
+  "tools.lane_mode.nearby": {
+    "text": "Новые и соседние",
+    "from": "5d163682"
+  },
+  "tools.erase_target.systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "tools.erase_target.lanes": {
+    "text": "Только гиперкоридоры",
+    "from": "6cecee63"
+  },
+  "tools.stroke.paint": {
+    "text": "+{systems} · +{lanes}",
+    "from": "902da1ad"
+  },
+  "tools.stroke.erase": {
+    "text": "−{systems}",
+    "from": "ae0316fa"
+  },
+  "tools.stroke.erase_kept": {
+    "text": {
+      "one": "−{systems} · сохранено особых: {n}",
+      "few": "−{systems} · сохранено особых: {n}",
+      "many": "−{systems} · сохранено особых: {n}",
+      "other": "−{systems} · сохранено особых: {n}"
+    },
+    "from": "be695774"
+  },
+  "tools.stroke.cut": {
+    "text": "−{lanes}",
+    "from": "dedfdc2c"
+  },
+  "tools.stroke.connect_sparse": {
+    "text": "+0 гиперкоридоров · увеличьте плотность",
+    "from": "45e6f315"
+  },
+  "tools.stroke.connect": {
+    "text": "+{lanes}",
+    "from": "a6f927a5"
+  },
+  "tools.stroke.height": {
+    "text": "↕ {systems}",
+    "from": "6e165eb1"
+  },
+  "tools.stroke.gather": {
+    "text": "→← {systems}",
+    "from": "9851d504"
+  },
+  "tools.stroke.spread": {
+    "text": "↔ {systems}",
+    "from": "fdd3abfd"
+  },
+  "tools.stroke.flag_remove": {
+    "text": "−⚑ {systems}",
+    "from": "8855f41c"
+  },
+  "tools.stroke.flag_add": {
+    "text": "+⚑ {systems}",
+    "from": "0a5b3432"
+  }
+}

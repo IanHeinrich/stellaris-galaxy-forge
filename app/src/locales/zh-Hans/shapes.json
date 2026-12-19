@@ -1,0 +1,768 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "轮廓",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "只沿形状边缘放置恒星系。",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "散布",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "用随机分布的恒星系填满形状。",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "方形网格",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "按行和列用恒星系填满形状。",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "六边形网格",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "按蜂窝状用恒星系填满形状。",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "形状",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "填充",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "大小和形态",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "航道",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "大小",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "放大或缩小形状。",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "小",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "使形状的宽度为星系的十分之一。",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "整个星系",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "使形状与星系一样宽。",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "数量",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "设置沿轮廓放置多少个恒星系。",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "已选择",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "“排列”会将这些恒星系移到形状上。",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "恒星系密度",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "设置恒星系之间的疏密。",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "间距",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "设置相邻恒星系之间的距离，以游戏单位计。",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "沿边缘排列恒星系",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "同时沿形状边缘加上一排恒星系。",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "沿形状连接",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "将边缘上的每个恒星系与其下一个相连。",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "中心放一个恒星系",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "在形状中心添加一个恒星系。",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "向中心的辐条",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "将中心恒星系与轮廓上的每个恒星系相连。",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "不放在现有恒星系上",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "省略离地图上已有恒星系太近的点。",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "选择新恒星系的恒星类别。",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "重新随机",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "重新随机生成布局和恒星。",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "精确数值",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "输入形状位置、大小和旋转的精确数值。",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "中心",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "将形状中心移到这些坐标。",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "同时移除通往其他恒星系的航道",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "同时移除所选恒星系通往地图其余部分的航道。",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "星系形状",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "选择按游戏中的哪种星系形状来布置恒星系。",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "对称",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "形状中的每个恒星系都会这样复制。按{key}或点击工具下方的“对称”按钮可关闭对称。",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "勾选混合时随机选取的恒星类别。",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "添加地图上显示的恒星系。",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "将所选恒星系移到地图上显示的点。",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "other": "已停在{n}个恒星系，这是一个形状最多可添加的数量"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "other": "已停在{n}个恒星系，这是一个形状最多可添加到存档的数量"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "四分之一宽",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "三分之一宽",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "一半宽",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "三分之二宽",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "四分之三宽",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "全宽",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}%宽",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "星系的{percent}%",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}，{lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "other": "省略{n}个，离现有恒星系太近"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "other": "{n}个超出边缘"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "other": "省略{n}个，彼此太近"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "other": "对称的{n}个副本落在各点之间：请使用能被{n}整除的数量"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "other": "{n}个恒星系在地图上与其他恒星系重叠"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "放置{systems}",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "“排列”只移动所选恒星系，因此只有关闭对称时才能使用。",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "请选择两个或更多恒星系来排列。",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "载入游戏数据后才能在存档中放置形状。",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "已勾选的恒星都无法随机选取。请勾选其他恒星。",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "other": "“排列”一次最多移动{n}个恒星系。"
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "形状太小，容纳不下{systems}。请放大。",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "other": "{n}个离其他恒星系太近"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "other": "{n}个彼此太近"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "other": "{total}个恒星系中只能容纳{n}个：{why}。请移动形状或调整其大小。"
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "保留",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "保留所选恒星系之间的航道，并随之拉伸。",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "重建",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "用新航道替换所选恒星系之间的航道。",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "清除",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "移除所选恒星系之间的航道。",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "排列{systems}",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "移除{lanes}",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "other": "移除{lanes}（其中{n}条通往其他恒星系）"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "添加{lanes}",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "保留航道",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "other": "{n}条保留的航道会与其他航道交叉"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "设置形状从中心向外延伸多远，以游戏单位计。",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "旋转",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "围绕中心旋转形状。",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "空心",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "将中间留空，按半径的比例。",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "直线",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "将恒星系沿直线排列。",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "圆",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "将恒星系排成圆、圆弧或椭圆。",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "圆弧",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "将圆打开成这个角度的圆弧。",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "圆度",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "将圆压成椭圆。",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "多边形",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "将恒星系排成3到12条等边的形状。",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "边数",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "设置形状有几条边。",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "矩形",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "将恒星系排成矩形或正方形。",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "宽度",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "设置矩形的宽度，以游戏单位计。",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "高度",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "设置矩形的高度，以游戏单位计。",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "星形",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "将恒星系排成4到12个角的星形。",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "角数",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "设置星形有几个角。",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "内半径",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "设置角之间凹处的深浅：向内收则星形更尖，向外放则更钝。",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "旋涡",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "将恒星系沿从中心向外盘绕的旋臂排列。",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "旋臂",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "设置旋涡有几条旋臂。",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "圈数",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "设置每条旋臂盘绕多远。",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "内半径",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "让旋臂从更远处开始，使旋涡中间留空。",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "外半径",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "设置旋臂从中心向外延伸多远，以游戏单位计。",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "星系",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "按游戏中的某种星系形状，以任意大小布置恒星系。",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "带宽",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "将轮廓画成几个恒星系的厚度。",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "圆环",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "在轮廓内添加更小的副本。",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "抖动",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "将每个恒星系稍微挪动一点，让形状不那么规整。",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "缺口",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "在这么多处切断轮廓的航道，形成关隘。",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "直线",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "半圆盘",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "半椭圆",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "四分之一圆盘",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "四分之一椭圆",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "圆弧",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "椭圆弧",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "圆环",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "椭圆环",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "环形",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "椭圆环形",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "圆盘",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "椭圆",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "扇形",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "正方形",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "矩形",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "旋涡",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "星系",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "三角形",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "空心三角形",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "空心正方形",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "五边形",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "空心五边形",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "六边形",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "空心六边形",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "七边形",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "空心七边形",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "八边形",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "空心八边形",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "九边形",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "空心九边形",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "十边形",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "空心十边形",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "十一边形",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "空心十一边形",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "十二边形",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "空心十二边形",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "{sides}边形",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "空心{sides}边形",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "星形",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "空心星形",
+    "from": "d5a8687d"
+  }
+}

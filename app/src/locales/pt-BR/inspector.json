@@ -1,0 +1,222 @@
+{
+  "inspector.crumbs.n_selected": {
+    "text": {
+      "one": "{n} selecionado",
+      "many": "{n} selecionados",
+      "other": "{n} selecionados"
+    },
+    "from": "a4851d2c"
+  },
+  "inspector.crumbs.back": {
+    "text": "Voltar",
+    "from": "76900f1b"
+  },
+  "inspector.crumbs.back_shortcut": {
+    "text": "Voltar ({shortcut})",
+    "from": "fc51b996"
+  },
+  "inspector.crumbs.galaxy": {
+    "text": "Galáxia",
+    "from": "9b81c035"
+  },
+  "inspector.tabs.label": {
+    "text": "Inspetor",
+    "from": "da188e3b"
+  },
+  "inspector.empty.open_a_save": {
+    "text": "Abra um jogo salvo para inspecioná-lo.",
+    "from": "216efabf"
+  },
+  "inspector.tabs.overview": {
+    "text": "Visão geral",
+    "from": "d4b1ea57"
+  },
+  "inspector.tabs.scripts": {
+    "text": "Scripts",
+    "from": "8d0e6b4a"
+  },
+  "inspector.tabs.contents": {
+    "text": "Conteúdo",
+    "from": "437aea62"
+  },
+  "inspector.tabs.lanes": {
+    "text": "Hiperestradas",
+    "from": "7d9d22f9"
+  },
+  "inspector.tabs.data": {
+    "text": "Dados",
+    "from": "cec3a9b8"
+  },
+  "inspector.tabs.source": {
+    "text": "Texto",
+    "from": "0e570ca6"
+  },
+  "inspector.card.no_effect": {
+    "text": "Sem efeito",
+    "from": "75c47aa8"
+  },
+  "inspector.card.no_description": {
+    "text": "Sem descrição",
+    "from": "bcd8cc53"
+  },
+  "inspector.lane.loading": {
+    "text": "Carregando hiperestrada #{a}–#{b}…",
+    "from": "73250111"
+  },
+  "inspector.lane.jump_to": {
+    "text": "Ir para #{id}",
+    "from": "56048140"
+  },
+  "inspector.lane.length": {
+    "text": "Comprimento",
+    "from": "adc95605"
+  },
+  "inspector.lane.length_differs": {
+    "text": "O comprimento difere de floor(distance)",
+    "from": "fb36a2fd"
+  },
+  "inspector.lane.distance": {
+    "text": "Distância",
+    "from": "b7bdf7a2"
+  },
+  "inspector.lane.bridge": {
+    "text": "Ponte",
+    "from": "3892e103"
+  },
+  "inspector.lane.no": {
+    "text": "não",
+    "from": "9390298f"
+  },
+  "inspector.lane.cut": {
+    "text": "✂ Cortar",
+    "from": "c808837d"
+  },
+  "inspector.lane.reset_length": {
+    "text": "Redefinir comprimento",
+    "from": "05669b56"
+  },
+  "inspector.nebula.turbulent": {
+    "text": "Turbulenta",
+    "from": "434f9e62"
+  },
+  "inspector.nebula.loading": {
+    "text": "Carregando nebulosa #{index}…",
+    "from": "36725bbc"
+  },
+  "inspector.nebula.clear": {
+    "text": "Limpar seleção ({shortcut})",
+    "from": "02ede324"
+  },
+  "inspector.nebula.title": {
+    "text": "Nebulosa",
+    "from": "04b8dcba"
+  },
+  "inspector.nebula.name": {
+    "text": "Nome",
+    "from": "dcd1d522"
+  },
+  "inspector.nebula.name_field": {
+    "text": "Nome da nebulosa",
+    "from": "47b78b9e"
+  },
+  "inspector.nebula.radius": {
+    "text": "Raio",
+    "from": "6fe0661c"
+  },
+  "inspector.nebula.turbulent_hint": {
+    "text": "Marcada: todos os sistemas desta nebulosa são turbulentos. Desmarcada: todos são calmos.",
+    "from": "96c302bb"
+  },
+  "inspector.nebula.no_systems": {
+    "text": "Não há sistemas nesta nebulosa.",
+    "from": "cbab022f"
+  },
+  "inspector.nebula.about": {
+    "text": "Sobre",
+    "from": "4efca0d1"
+  },
+  "inspector.nebula.jump_to": {
+    "text": "Ir para #{id}",
+    "from": "56048140"
+  },
+  "inspector.nebula.delete": {
+    "text": "Excluir nebulosa",
+    "from": "a8212bfb"
+  },
+  "inspector.radius_angle.angle": {
+    "text": "Ângulo",
+    "from": "1968034b"
+  },
+  "inspector.parts.changed_by_edit": {
+    "text": "alterado por uma edição",
+    "from": "669dc968"
+  },
+  "inspector.parts.cant_edit_yet": {
+    "text": "ainda não é editável",
+    "from": "98ce196d"
+  },
+  "inspector.parts.focus_system": {
+    "text": "Focar no sistema no mapa",
+    "from": "9134ed39"
+  },
+  "inspector.parts.focus_named": {
+    "text": "Focar em {name} no mapa",
+    "from": "b9add3a9"
+  },
+  "inspector.parts.show_more": {
+    "text": "mostrar mais {count}",
+    "from": "0bc13c71"
+  },
+  "inspector.parts.show_more_where": {
+    "text": "mostrar mais {count} {where}",
+    "from": "7ff444e1"
+  },
+  "inspector.states.shared_script": {
+    "text": "o script compartilhado {name}",
+    "from": "e267fa82"
+  },
+  "inspector.states.from": {
+    "text": "De {source}",
+    "from": "f8cd93f7"
+  },
+  "inspector.states.lead_from": {
+    "text": "{lead}: de {source}",
+    "from": "794c3223"
+  },
+  "inspector.rows.role_constructor": {
+    "text": "Nave de construção",
+    "from": "fa15ecef"
+  },
+  "inspector.rows.role_science": {
+    "text": "Nave científica",
+    "from": "4f42b65d"
+  },
+  "inspector.rows.role_colonizer": {
+    "text": "Nave colonial",
+    "from": "074242e3"
+  },
+  "inspector.rows.role_transport": {
+    "text": "Nave de transporte",
+    "from": "92280963"
+  },
+  "inspector.rows.no_ships": {
+    "text": "Sem naves",
+    "from": "e89451b5"
+  },
+  "inspector.rows.ship_size_chip": {
+    "text": "{count} × {name}",
+    "from": "666e9a08"
+  },
+  "inspector.picker.chip_menu": {
+    "text": "{label}:",
+    "from": "bbada715"
+  },
+  "inspector.picker.done": {
+    "text": "Concluído",
+    "from": "11a6767d"
+  },
+  "inspector.picker.section_heading": {
+    "text": "{title} · {count}",
+    "from": "edbf694d"
+  }
+}

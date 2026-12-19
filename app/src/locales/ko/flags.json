@@ -1,0 +1,186 @@
+{
+  "flags.block.none": {
+    "text": "플래그가 없습니다.",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "플래그",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "플래그 · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "other": "플래그 {n}개 필터"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "플래그 {name} 추가",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "\"{name}\" 추가",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "플래그 그룹",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "플래그 추가",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "검색과 일치하는 플래그가 없습니다.",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "플래그 추가...",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "플래그를 추가하려면 게임 데이터를 불러오십시오",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "플래그 추가",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "플래그 {name} 칠하기",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "칠할 플래그 선택",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "\"{name}\" 칠하기",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "다른 플래그...",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "다른 플래그를 고르려면 게임 데이터를 불러오십시오",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "칠할 성계 플래그를 아무거나 선택합니다",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "검색하거나 새 플래그 입력",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "플래그를 읽는 중...",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "플래그 검색",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "제국의 선구자 블록을 이 선구자를 선택한 상태로 엽니다",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {total}개 중 {have}개",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "{name} 지역 선택",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "{name} 지역의 모든 성계 선택",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "선구자 지역",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "이 성계가 {name} 지역에 속하는지 여부",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "이 성계가 {name} 지역에 속하는지 여부",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "{name} 제거",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "이 플래그 제거",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "{name} 플래그가 있는 성계 선택",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "이 플래그가 있는 성계 선택",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "선택",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "이 플래그가 있는 모든 성계 선택",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "{n}개 모두 표시",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "일부만 표시",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "{name} 플래그가 없는 모든 행성에 추가",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "{name} 플래그가 없는 모든 제국에 추가",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "{name} 플래그가 없는 모든 은하에 추가",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "{name} 플래그가 없는 모든 성계에 추가",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "other": "{total}개 중 {n}개에 있음"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "{name} 플래그가 있는 모든 행성에서 제거",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "{name} 플래그가 있는 모든 제국에서 제거",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "{name} 플래그가 있는 모든 은하에서 제거",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "{name} 플래그가 있는 모든 성계에서 제거",
+    "from": "d655ce2a"
+  }
+}

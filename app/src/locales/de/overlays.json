@@ -1,0 +1,574 @@
+{
+  "overlays.place.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "Wo",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "Ausgewähltes Umgebungsobjekt",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "Im Spiel",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "Platziert von",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "Umgebungsobjekt in {system} hinzufügen",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "Hinzufügen",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "Typ",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "Umgebungsobjekte filtern",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "Umgebungsobjekte",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "Der Planet",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "Megastruktur in {system} hinzufügen",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "Hinzufügen",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "Besitzer",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "Typ",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "Keine Megastruktur passt.",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "Megastrukturen filtern",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "Megastrukturen",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index} von {count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "Stufen von {name}",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount} {resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "Ausgewählte Megastruktur",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "Produziert jeden Monat",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "Effekte auf das Reich",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "Fügt außerdem hinzu",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "Die Datei hat sich auf der Festplatte geändert",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "Etwas (wahrscheinlich Stellaris) hat diese Datei geschrieben, nachdem du sie geöffnet hast. Beim Überschreiben bleibt die neuere Version als Sicherung daneben erhalten.",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "Speichern unter…",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "Überschreiben",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "Diese Karte speichern?",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "Speichern",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "one": "Diese Karte hat {n} Problem, das den Spielverlauf verändern kann.",
+      "other": "Diese Karte hat {n} Probleme, die den Spielverlauf verändern können."
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "Probleme anzeigen",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "Trotzdem speichern",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "Zonen Gefallener Reiche platzieren",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "Kein Platz für eine Zone",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "{zones} platzieren",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "Die Mod füllt leeren Raum von selbst mit Zonen Gefallener Reiche. Wähle hier, wie viele platziert werden, damit du sie sehen und anpassen kannst. Von Hand platzierte Zonen bleiben erhalten. Erneutes Platzieren ersetzt die automatischen.",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "Zonen Gefallener Reiche",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "keine",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "Zu platzierende Zonen",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "alle",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count} von {total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "Archiv wird gelesen",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "Galaxie wird aufgebaut",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "Wird geprüft",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "Wird geschrieben",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "Wird abgeschlossen",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent} %",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "Wird geöffnet",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "{name} wird geöffnet",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "Skripte werden gelesen",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "Wird bearbeitet…",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "Texteditoren werden gesucht…",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "Texteditoren",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "Durchsuchen…",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "Argumente",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "Speichern",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "Öffnen",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "Abbrechen",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}, Zeile {line}",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "Download wird gestartet…",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "Heruntergeladen · Installationsprogramm startet",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "Wird heruntergeladen… {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "Wird heruntergeladen… {got} von {total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "Version {version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "Wird heruntergeladen",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "Die App wird während der Installation geschlossen und danach wieder geöffnet.",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "Update fehlgeschlagen",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "Die Suche nach Updates ist fehlgeschlagen.",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "Versionsseite öffnen",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "Aktuell",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "Es wird nach Updates gesucht",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version} ist aktuell.",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "Version {version} ist verfügbar",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "Du verwendest {version}",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "Du verwendest {version} · veröffentlicht {date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "eine unbekannte Version",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "Diese Kopie wird von Hand ersetzt: Lade die neue Version von der Versionsseite herunter.",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "Installieren und neu starten",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "Diese Version überspringen",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "Später",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "Update",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "Selbst bauen…",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "Doppel- oder Dreifachstern",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "Zufall",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "Spezial…",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "System hier hinzufügen",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "Gürtel entfernen",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "Zurück zur Galaxie",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "Inspizieren",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "Lösen",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "An {name} binden",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "An den Stern binden",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "Zum Stern",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "Zum Mond",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "Zum Planeten",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "Zone Gefallener Reiche von {name}",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "Zone Gefallener Reiche",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "Zone Gefallener Reiche entfernen",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "{name} auswählen",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "Eines der Systeme dieser Route ist nicht mehr in der Galaxie.",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "Trennen",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "Trennen und sperren",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "Länge zurücksetzen",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "Radius festlegen…",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "Nebel löschen",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "Freigeben",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "Gürtel hier hinzufügen (r {radius})",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "Systeme löschen ({count})",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "dünn",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "Routendichte",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "dicht",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "Leerer Raum",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "Neues System aus…",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "Neues Spezialsystem…",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "Neuer Nebel hier",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "Zone Gefallener Reiche hinzufügen",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "Zone Gefallener Reiche hinzufügen, verankert an {anchor}",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "Marodeur-Klan hier hinzufügen",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "Systemansicht öffnen",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "Isolieren",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "Ausgewählte mit {name} verbinden ({count})",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "Mit {name} tauschen",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "Routen zu Ausgewählten trennen ({count})",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "Routen zu Ausgewählten sperren ({count})",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "Routen zu Ausgewählten freigeben ({count})",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "Initialisierer festlegen…",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "one": "Initialisierer festlegen… ({n} System)",
+      "other": "Initialisierer festlegen… ({n} Systeme)"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "Startpunkt entfernen",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "one": "Startpunkt entfernen ({n} System)",
+      "other": "Startpunkt entfernen ({n} Systeme)"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "Als Startpunkt festlegen",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "one": "Als Startpunkt festlegen ({n} System)",
+      "other": "Als Startpunkt festlegen ({n} Systeme)"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "Marodeur-Klan {clan} entfernen",
+    "from": "635965ea"
+  }
+}

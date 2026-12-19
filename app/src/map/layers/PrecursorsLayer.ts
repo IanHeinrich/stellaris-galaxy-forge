@@ -33,6 +33,7 @@ import {
   strokeUnit,
   type Stroked,
 } from "./regionPainter";
+import { listed } from "../../lib/text";
 
 /**
  * A region's band and the line along its edge, in screen pixels. They are narrower than an
@@ -436,7 +437,10 @@ export class PrecursorsLayer implements MapLayer {
       return;
     }
     const keys = precursors.bySystem.get(system.id) ?? [];
-    const value = keys.map((key) => names.get(key) ?? key).join(", ");
+    const value = listed(
+      keys.map((key) => names.get(key) ?? key),
+      "comma",
+    );
     const at = this.drawn.at(system);
     const { x, y } = this.cam.worldToScreen(at.x, at.y);
     this.tip.show({

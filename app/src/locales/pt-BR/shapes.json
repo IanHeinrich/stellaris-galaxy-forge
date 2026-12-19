@@ -1,0 +1,794 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "Contorno",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "Posiciona sistemas só ao longo da borda da forma.",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "Espalhado",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "Preenche a forma com sistemas ao acaso.",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "Grade quadrada",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "Preenche a forma com sistemas em linhas e colunas.",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "Grade hexagonal",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "Preenche a forma com sistemas em padrão de favo de mel.",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "Forma",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "Preenchimento",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "Tamanho e forma",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "Hiperestradas",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "Tamanho",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "Deixa a forma maior ou menor.",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "Pequena",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "Deixa a forma com um décimo da largura da galáxia.",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "Galáxia inteira",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "Deixa a forma com a largura da galáxia.",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "Quantidade",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "Define quantos sistemas ficam ao longo do contorno.",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "Selecionados",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "Os sistemas que Organizar move para a forma.",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "Densidade de sistemas",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "Define a proximidade entre os sistemas.",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "Espaçamento",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "Define a distância entre sistemas vizinhos, em unidades do jogo.",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "Margear a borda com sistemas",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "Adiciona também uma fileira de sistemas ao longo da borda da forma.",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "Seguir a forma",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "Une cada sistema da borda ao seguinte.",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "Um sistema no centro",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "Adiciona um sistema no centro da forma.",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "Linhas até o centro",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "Une o sistema do centro a todos os sistemas do contorno.",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "Não posicionar sobre sistemas existentes",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "Deixa de fora pontos próximos demais de um sistema que já está no mapa.",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "Estrelas",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "Escolhe a classe estelar dos novos sistemas.",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "Embaralhar",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "Sorteia de novo o layout aleatório e as estrelas.",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "Valores exatos",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "Digite números exatos para a posição, o tamanho e a rotação da forma.",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "Centro",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "Move o centro da forma para estas coordenadas.",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "Remover também hiperestradas para outros sistemas",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "Remove também as hiperestradas dos sistemas selecionados para o resto do mapa.",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "Formato da galáxia",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "Escolhe em qual dos formatos de galáxia do jogo os sistemas são dispostos.",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "Simetria",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "Todo sistema da forma é copiado dessa maneira. Desative a simetria com {key} ou com o botão Simetria sob as ferramentas.",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "Marque as classes estelares entre as quais a mistura sorteia.",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "Adiciona os sistemas mostrados no mapa.",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "Move os sistemas selecionados para os pontos mostrados no mapa.",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "one": "Parou em {n} sistema, o máximo que uma forma adiciona",
+      "many": "Parou em {n} de sistemas, o máximo que uma forma adiciona",
+      "other": "Parou em {n} sistemas, o máximo que uma forma adiciona"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "one": "Parou em {n} sistema, o máximo que uma forma adiciona a um jogo salvo",
+      "many": "Parou em {n} de sistemas, o máximo que uma forma adiciona a um jogo salvo",
+      "other": "Parou em {n} sistemas, o máximo que uma forma adiciona a um jogo salvo"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "um quarto da largura",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "um terço da largura",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "metade da largura",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "dois terços da largura",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "três quartos da largura",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "a largura toda",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}% da largura",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "{percent}% da galáxia",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}, {lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "one": "{n} omitido, perto demais de sistemas existentes",
+      "many": "{n} omitidos, perto demais de sistemas existentes",
+      "other": "{n} omitidos, perto demais de sistemas existentes"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "one": "{n} além da borda",
+      "many": "{n} além da borda",
+      "other": "{n} além da borda"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "one": "{n} omitido, perto demais um do outro",
+      "many": "{n} omitidos, perto demais uns dos outros",
+      "other": "{n} omitidos, perto demais uns dos outros"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "one": "{n} cópia da simetria cai entre os pontos: use uma quantidade divisível por {n}",
+      "many": "{n} de cópias da simetria caem entre os pontos: use uma quantidade divisível por {n}",
+      "other": "{n} cópias da simetria caem entre os pontos: use uma quantidade divisível por {n}"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "one": "{n} sistema se sobrepõe a outros no mapa",
+      "many": "{n} de sistemas se sobrepõem a outros no mapa",
+      "other": "{n} sistemas se sobrepõem a outros no mapa"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "Posicionar {systems}",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "Organizar move só os sistemas selecionados, então só funciona com a simetria desativada.",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "Selecione dois ou mais sistemas para organizar.",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "Carregue os dados do jogo para posicionar uma forma em um jogo salvo.",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "Nenhuma das estrelas marcadas pode ser sorteada. Marque outra.",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "one": "Organizar move no máximo {n} sistema por vez.",
+      "many": "Organizar move no máximo {n} de sistemas por vez.",
+      "other": "Organizar move no máximo {n} sistemas por vez."
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "A forma é pequena demais para {systems}. Aumente-a.",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "one": "{n} perto demais de outros sistemas",
+      "many": "{n} perto demais de outros sistemas",
+      "other": "{n} perto demais de outros sistemas"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "one": "{n} perto demais de outro",
+      "many": "{n} perto demais uns dos outros",
+      "other": "{n} perto demais uns dos outros"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "one": "Só {n} de {total} sistemas cabe: {why}. Mova a forma ou mude o tamanho dela.",
+      "many": "Só {n} de {total} sistemas cabem: {why}. Mova a forma ou mude o tamanho dela.",
+      "other": "Só {n} de {total} sistemas cabem: {why}. Mova a forma ou mude o tamanho dela."
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "Manter",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "Mantém as hiperestradas entre os sistemas selecionados, esticadas para acompanhar.",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "Refazer",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "Substitui as hiperestradas entre os sistemas selecionados por novas.",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "Remover",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "Remove as hiperestradas entre os sistemas selecionados.",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "Organizar {systems}",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "remove {lanes}",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "one": "remove {lanes} ({n} para outro sistema)",
+      "many": "remove {lanes} ({n} para outros sistemas)",
+      "other": "remove {lanes} ({n} para outros sistemas)"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "adiciona {lanes}",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "hiperestradas mantidas",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "one": "{n} hiperestrada mantida cruzaria outras",
+      "many": "{n} de hiperestradas mantidas cruzariam outras",
+      "other": "{n} hiperestradas mantidas cruzariam outras"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "Raio",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "Define até onde a forma se estende a partir do centro, em unidades do jogo.",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "Rotação",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "Gira a forma em torno do centro.",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "Centro vazado",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "Deixa o meio vazio, como uma proporção do raio.",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "Linha",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "Posiciona sistemas ao longo de uma linha reta.",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "Círculo",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "Posiciona sistemas em um círculo, um arco ou uma elipse.",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "Arco",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "Abre o círculo em um arco com esta quantidade de graus.",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "Arredondamento",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "Achata o círculo em uma elipse.",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "Polígono",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "Posiciona sistemas em uma forma com 3 a 12 lados iguais.",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "Lados",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "Define quantos lados a forma tem.",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "Retângulo",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "Posiciona sistemas em um retângulo ou um quadrado.",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "Largura",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "Define a largura do retângulo, em unidades do jogo.",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "Altura",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "Define a altura do retângulo, em unidades do jogo.",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "Estrela",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "Posiciona sistemas em uma estrela com 4 a 12 pontas.",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "Pontas",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "Define quantas pontas a estrela tem.",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "Raio interno",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "Puxa as reentrâncias entre as pontas para dentro, para uma estrela mais pontuda, ou para fora, para uma mais arredondada.",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "Redemoinho",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "Posiciona sistemas ao longo de braços que se enrolam a partir do centro.",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "Braços",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "Define quantos braços o redemoinho tem.",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "Voltas",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "Define quantas voltas cada braço dá.",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "Raio interno",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "Começa os braços mais longe do centro para deixar o meio do redemoinho aberto.",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "Raio externo",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "Define até onde os braços se estendem a partir do centro, em unidades do jogo.",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "Galáxia",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "Posiciona sistemas como em um dos formatos de galáxia do jogo, em qualquer tamanho.",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "Faixa",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "Desenha o contorno com vários sistemas de espessura.",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "Anéis",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "Adiciona cópias menores do contorno dentro dele.",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "Irregularidade",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "Desloca cada sistema um pouco para a forma parecer menos exata.",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "Lacunas",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "Quebra as hiperestradas do contorno nesta quantidade de lugares para criar gargalos.",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "linha",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "meio disco",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "meia elipse",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "quarto de disco",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "quarto de elipse",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "arco",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "arco elíptico",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "anel",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "anel elíptico",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "rosca",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "rosca elíptica",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "disco",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "elipse",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "cunha",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "quadrado",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "retângulo",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "redemoinho",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "galáxia",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "triângulo",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "triângulo vazado",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "quadrado vazado",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "pentágono",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "pentágono vazado",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "hexágono",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "hexágono vazado",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "heptágono",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "heptágono vazado",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "octógono",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "octógono vazado",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "eneágono",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "eneágono vazado",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "decágono",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "decágono vazado",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "polígono de 11 lados",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "polígono vazado de 11 lados",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "dodecágono",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "dodecágono vazado",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "polígono de {sides} lados",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "polígono vazado de {sides} lados",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "estrela",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "estrela vazada",
+    "from": "d5a8687d"
+  }
+}

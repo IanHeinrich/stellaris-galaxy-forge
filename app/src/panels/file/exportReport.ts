@@ -4,6 +4,7 @@ import type { ScenarioProfile } from "../../generated/ScenarioProfile";
 import { SEAT_START } from "../../generated/constants";
 import { feKindLabel } from "../../lib/feZone";
 import { msg, t, type MessageKey } from "../../lib/i18n";
+import { listed } from "../../lib/text";
 
 export const CATEGORY_LABELS: Record<Category, MessageKey> = {
   home: "file.export.category_home",
@@ -49,7 +50,10 @@ export function seatsSummary(report: ExportReport, nameOf: NameOf): string {
 export function fallenEmpiresSummary(report: ExportReport): string | null {
   const empires = report.fallen_empires;
   if (empires.length === 0) return null;
-  const kinds = empires.map((fe) => feKindLabel(fe.kind)).join(", ");
+  const kinds = listed(
+    empires.map((fe) => feKindLabel(fe.kind)),
+    "comma",
+  );
   const leftOut = empires.reduce((sum, fe) => sum + fe.systems_left_out, 0);
   const added = empires.filter((fe) => fe.anchor !== null && fe.exact).length;
   const nearby = empires.filter((fe) => fe.anchor !== null && !fe.exact).length;
@@ -91,12 +95,14 @@ export function homeInitializerLines(
   nameOf: NameOf,
   profile: ScenarioProfile,
 ): { review: string; replaced: string[] } {
-  const review = report.home_initializers
-    .filter((h) => !h.replaced)
-    .map((h) =>
-      t("file.export.home_review", { initializer: h.initializer, system: nameOf(h.system) }),
-    )
-    .join(", ");
+  const review = listed(
+    report.home_initializers
+      .filter((h) => !h.replaced)
+      .map((h) =>
+        t("file.export.home_review", { initializer: h.initializer, system: nameOf(h.system) }),
+      ),
+    "comma",
+  );
   const replaced = report.home_initializers
     .filter((h) => h.replaced)
     .map((h) =>

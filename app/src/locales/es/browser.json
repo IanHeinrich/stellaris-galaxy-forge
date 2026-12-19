@@ -1,0 +1,426 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "Cerrar ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "Cerrar",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "Todo",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "Nada coincide con esa búsqueda.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "{count} más; afina la búsqueda.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name} no tiene sistemas",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "en {system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "Ir al hogar del clan",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "sin capital: el más cercano a su centro",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "Ir al sistema de la capital",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "Mostrar {name}",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "Ocultar {name}",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "Un evento entrega estos sistemas al imperio el primer día de la partida.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "día 1",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "supuesto",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "Un evento entrega estos sistemas a este imperio el primer día.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "Sus inicializadores entregan estos sistemas a este imperio cuando empieza una nueva partida.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "Abrir la página de {name}",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "one": "Seleccionar y encuadrar {n} sistema de {name}",
+      "many": "Seleccionar y encuadrar {n} de sistemas de {name}",
+      "other": "Seleccionar y encuadrar {n} sistemas de {name}"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "Los territorios son los sistemas que reparten los scripts. Los inicializadores los dan a los imperios al empezar una nueva partida, y los eventos dan más el primer día. Un imperio caído tiene su sistema natal y los sistemas a los que el inicializador de este da puestos de avanzada. Cuando Galaxy Forge no puede comprobar las condiciones de una reclamación, esta se marca como supuesta. Los dueños asignados mediante un ámbito (prev, from, this, root) no se muestran.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "Ningún script de inicializador de los datos del juego cargados da dueño a ninguno de los sistemas de este escenario.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "Carga los datos del juego para leer los territorios de los scripts de inicializador que definen la instalación y sus mods.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "one": "Reclamados el día 1: {n}",
+      "many": "Reclamados el día 1: {n}",
+      "other": "Reclamados el día 1: {n}"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "one": "{n} por suposición",
+      "many": "{n} por suposición",
+      "other": "{n} por suposición"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "No hay imperios en esta partida.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\nDeshacer hasta #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\nRehacer hasta #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "Cambios",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "Aún no hay cambios.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "De mis cambios",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "Ya en la partida",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "Todo",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "Tus cambios no causaron ningún problema.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "El archivo se abrió sin ningún problema.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "Este archivo no tiene ningún problema.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "Error",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "Advertencia",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "Información",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "Filtrar por tipo",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "Todos los tipos",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "Actualizar cantidades",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "Colocar zonas…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "Suscribirse ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "Añadir los puestos de avanzada",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "Usar los sistemas más cercanos",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "Desvincular",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "Unir islas",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "Renumerar",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ Guardado en pausa: {issues} por revisar",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "Guardar de todos modos",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "Ocultar",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "No hay nada de ese tipo.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "Centrar estos sistemas",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "Contraer {label}",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "Expandir {label}",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "Ir a {label} — {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "Seleccionar {label}",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "Ocultar {label} en el mapa",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "Mostrar {label} en el mapa",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "Buscando puntos de interés…",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "No hay puntos de interés en esta partida.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "Los puntos de interés se leen de los scripts de inicializador y de los datos del juego cargados, no del texto del propio escenario.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "Aún no hay búsquedas fijadas. Fija una búsqueda como “chatarrero”, “refugio alfa” o “gaia” y sus sistemas aparecerán rodeados con su propio color en cada partida que abras. El botón Fijar del campo de búsqueda (o {key}) fija lo que contiene.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "Ir a {name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "Seleccionar {name}",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "Los sistemas que encuentra una búsqueda de “{query}”",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "Fijar una búsqueda…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "Fijar una búsqueda",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "one": "{n} búsqueda fijada",
+      "many": "{n} de búsquedas fijadas",
+      "other": "{n} búsquedas fijadas"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "Borrar todo",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "Tipos de estrella",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "Imperios",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "Planetas",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "Flotas",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "Nébulas",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "Todo",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "ejecutar",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "ir",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "dejar de fijar",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "fijar",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "seleccionar",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "cerrar",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "Fijadas · rodeadas en el mapa",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "Fija esta búsqueda: sus sistemas siguen rodeados en cada partida",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "Deja de fijar esta búsqueda",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "Fijar",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "Fijada",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "sin dueño",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "Recientes",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "Buscar sistemas, imperios, planetas, flotas…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "Buscar sistemas y nébulas…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "Buscar…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "Buscar",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab filtra por tipo",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "Buscar ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "Borrar la búsqueda",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "Falló la búsqueda · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "one": "Rodeados en el mapa: {n}",
+      "many": "Rodeados en el mapa: {n}",
+      "other": "Rodeados en el mapa: {n}"
+    },
+    "from": "c9f8118a"
+  }
+}

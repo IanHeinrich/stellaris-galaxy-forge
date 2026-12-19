@@ -1,0 +1,134 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "one": "Resta {n} ilha: nenhuma outra hiperestrada pode uni-la sem cruzar outra.",
+      "many": "Restam {n} de ilhas: nenhuma outra hiperestrada pode uni-las sem cruzar outra.",
+      "other": "Restam {n} ilhas: nenhuma outra hiperestrada pode uni-las sem cruzar outra."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "one": "Nenhuma hiperestrada pode unir {n} ilha sem cruzar outra.",
+      "many": "Nenhuma hiperestrada pode unir {n} de ilhas sem cruzar outra.",
+      "other": "Nenhuma hiperestrada pode unir {n} ilhas sem cruzar outra."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Jogo salvo na Steam Cloud",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}: {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "Não foi possível ler {name}, então nada foi excluído",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "Não foi possível ler {name}, então nada foi removido",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "Não foi possível ler {moon}, uma lua de {name}, então nada foi excluído",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "Não foi possível ler o mundo-anel em {name}, então nada foi excluído",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "Cancelar",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "Descartar",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "Descartar as alterações não salvas?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "O arquivo {file} foi movido ou excluído. Salvar grava o arquivo de novo.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "O arquivo {file} foi recarregado depois de mudar no disco.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "Adicione um sistema primeiro. Uma zona de império caído pertence a um dos seus sistemas.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "As zonas automáticas de império caído já estão como pedido.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "Adicionado: {name}",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "Adicionado a {holders}: {name}",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "one": "Excluir {name}? {n} sistema sairá dela.",
+      "many": "Excluir {name}? {n} de sistemas sairão dela.",
+      "other": "Excluir {name}? {n} sistemas sairão dela."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "Todos os compatíveis",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "Outro documento ainda está sendo aberto.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Salvo no mod Paint a Galaxy. No Stellaris, inicie um novo jogo e escolha o tamanho {size}.",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "planeta",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "Excluir {systems}?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "one": "Excluir {systems} e {n} hiperestrada conectada?",
+      "many": "Excluir {systems} e {n} de hiperestradas conectadas?",
+      "other": "Excluir {systems} e {n} hiperestradas conectadas?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "Excluir {name}?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "one": "Excluir {name} e {n} hiperestrada conectada?",
+      "many": "Excluir {name} e {n} de hiperestradas conectadas?",
+      "other": "Excluir {name} e {n} hiperestradas conectadas?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "Excluir sistemas adicionados",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "Excluir sistemas",
+    "from": "f0a0c38b"
+  }
+}

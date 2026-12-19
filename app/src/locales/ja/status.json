@@ -1,0 +1,124 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "other": "島{n}個が残っています：ほかのレーンと交差せずにつなげるハイパーレーンは、もうありません。"
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "other": "ほかのレーンと交差せずに、島{n}個をつなげるハイパーレーンはありません。"
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Steamクラウドのセーブデータ",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}：{why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "{name}を読み込めなかったため、何も削除されませんでした",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "{name}を読み込めなかったため、何も削除されませんでした",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "{name}の衛星{moon}を読み込めなかったため、何も削除されませんでした",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "{name}のリングワールドを読み込めなかったため、何も削除されませんでした",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "キャンセル",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "破棄",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "未保存の変更を破棄しますか？",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "{file}が移動または削除されました。保存すると再び書き込まれます。",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "{file}がディスク上で変更されたため、再読み込みしました。",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "先に星系を追加してください。没落した帝国のゾーンは、地図上のいずれかの星系に属します。",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "自動の没落した帝国のゾーンは、すでに指定どおりです。",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "{name}を追加しました",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "{holders}に{name}を追加しました",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "other": "{name}を削除しますか？星系{n}個が離脱します。"
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "対応するすべての形式",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "別のドキュメントをまだ開いています。",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Paint a Galaxy MODに保存しました。Stellarisでニューゲームを始め、サイズに{size}を選んでください。",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "惑星",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "{systems}を削除しますか？",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "other": "{systems}とそのレーン{n}本を削除しますか？"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "{name}を削除しますか？",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "other": "{name}とそのレーン{n}本を削除しますか？"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "追加した星系を削除",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "星系を削除",
+    "from": "f0a0c38b"
+  }
+}

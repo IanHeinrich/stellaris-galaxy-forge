@@ -1,0 +1,288 @@
+{
+  "megastructures.add_here": {
+    "text": "在此添加巨型结构…",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "添加巨型结构…",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "载入游戏数据后才能添加巨型结构。",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "此处无法放置任何巨型结构。",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "游戏在生成星系时才会随机生成这颗行星，因此场景无法在其上放置任何东西。",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "在场景中，只有恒星系的主恒星能放置废墟。",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "正在检查此处可放置什么……",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Galaxy Forge尚未检查完此处可放置什么，因此没有添加任何内容。请重新打开对话框。",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "无法检查此处可放置什么：{why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "巨型结构会以建成状态添加，处于你选择的阶段。",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "居住站会以建成状态添加，作为没有殖民地的行星。它使用拥有该恒星系的帝国的居住站外观。",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "居住站会以建成状态添加，作为没有殖民地的行星。该恒星系无主，因此使用默认的居住站外观。",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "添加的居住站没有所有者。",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "其大型轨道站归拥有该恒星系的帝国所有。",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "它所环绕的行星或恒星已有轨道站，因此不会添加大型轨道站。",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "会在它所环绕的行星或恒星处添加一座大型轨道站，归拥有该恒星系的帝国所有。",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "会在它所环绕的行星或恒星处添加一座大型轨道站，没有所有者。",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "环形世界",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "环",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "基址或整个环",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "基础游戏",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "未命名的巨型结构",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "完工",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "阶段{index}/{count}：{short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "添加{name}",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "添加{name}，阶段{index}/{count}",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "归拥有该恒星系的帝国所有。",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "无所有者",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "该恒星系无主，因此巨型结构没有所有者。",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "添加的居住站没有所有者。其大型轨道站归拥有该恒星系的帝国所有。",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "帝国 #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "暂无模型",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forge暂时无法显示此巨型结构的模型。",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "已添加{name}。",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "other": "Galaxy Forge无法判断建造它的{n}项效果是否适用于此处，因此已省略。"
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "other": "Galaxy Forge暂时无法添加建造它的{n}项效果，因此已省略。"
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "{name}修正，{place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "{name}资源贮藏，{place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "{name}修正和资源贮藏，{place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "环绕{body}",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "位于{orbit}",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} — {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "{letter}类恒星",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "{letter}类巨星",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{letter}类{star}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "标准",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "阶段{n}",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}，{state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "废弃",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "永久废弃",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "已修复",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "被毁",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "遗弃",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}，废弃",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}，永久废弃",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}，已修复",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}，被毁",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}，遗弃",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "按恒星类别",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "other": "{n}种变体"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "废墟",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name}（{detail}）",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "位于恒星系",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "位于它所环绕的行星或恒星",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "位于恒星系中的每颗行星",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "归拥有它的帝国",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "位于恒星系中的部分行星",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "有所有者时位于恒星系",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "视情况位于它所环绕的行星或恒星",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place}，限时",
+    "from": "e09259f4"
+  }
+}

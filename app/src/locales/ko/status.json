@@ -1,0 +1,124 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "other": "분리된 그룹 {n}개가 남음: 다른 항로와 교차하지 않고는 더 이상 초공간 항로로 이을 수 없습니다."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "other": "분리된 그룹 {n}개는 다른 항로와 교차하지 않고는 초공간 항로로 이을 수 없습니다."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Steam 클라우드 저장 게임",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}: {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "{name} 읽기 실패, 삭제한 항목 없음",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "{name} 읽기 실패, 제거한 항목 없음",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "{name}의 위성 {moon} 읽기 실패, 삭제한 항목 없음",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "{name}의 링 월드 읽기 실패, 삭제한 항목 없음",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "취소",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "버리기",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "저장하지 않은 변경 사항을 버리시겠습니까?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "{file} 파일이 이동되었거나 삭제되었습니다. 저장하면 다시 만듭니다.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "디스크에서 변경된 {file} 파일을 다시 불러왔습니다.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "먼저 성계를 추가하십시오. 몰락한 제국 영역은 성계 중 하나를 기준으로 합니다.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "자동 몰락한 제국 영역이 이미 요청대로 배치되어 있습니다.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "{name} 추가함",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "{holders}에 {name} 추가함",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "other": "{name}(을)를 삭제하시겠습니까? 성계 {n}개가 이 성운에서 빠집니다."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "지원되는 모든 파일",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "다른 문서를 여는 중입니다.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Paint a Galaxy 모드에 저장했습니다. Stellaris에서 새 게임을 시작하고 은하 크기를 선택하십시오: {size}",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "이름 없는 행성",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "{systems}를 삭제하시겠습니까?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "other": "{systems} 및 항로 {n}개를 삭제하시겠습니까?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "{name}(을)를 삭제하시겠습니까?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "other": "{name} 및 항로 {n}개를 삭제하시겠습니까?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "추가한 성계 삭제",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "성계 삭제",
+    "from": "f0a0c38b"
+  }
+}

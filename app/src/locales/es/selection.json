@@ -1,0 +1,330 @@
+{
+  "selection.view.title": {
+    "text": {
+      "one": "{n} sistema seleccionado",
+      "many": "{n} de sistemas seleccionados",
+      "other": "{n} sistemas seleccionados"
+    },
+    "from": "7cb2e788"
+  },
+  "selection.view.clear_shortcut": {
+    "text": "Quitar la selección ({shortcut})",
+    "from": "02ede324"
+  },
+  "selection.view.clear": {
+    "text": "Quitar ×",
+    "from": "908a189a"
+  },
+  "selection.view.summary": {
+    "text": {
+      "one": "{lanes} entre ellos · {owners} · {n} aislado",
+      "many": "{lanes} entre ellos · {owners} · {n} aislados",
+      "other": "{lanes} entre ellos · {owners} · {n} aislados"
+    },
+    "from": "be76a894"
+  },
+  "selection.view.gone": {
+    "text": "algunos sistemas seleccionados ya no están en la galaxia",
+    "from": "27b301ce"
+  },
+  "selection.set_all.title": {
+    "text": "Aplicar a los {count}",
+    "from": "a5829a5c"
+  },
+  "selection.set_all.stars": {
+    "text": "Estrellas",
+    "from": "4e44daee"
+  },
+  "selection.set_all.scripts": {
+    "text": "Scripts",
+    "from": "8d0e6b4a"
+  },
+  "selection.set_all.initializer": {
+    "text": "Inicializador",
+    "from": "03592c29"
+  },
+  "selection.set_all.choose": {
+    "text": "Elegir…",
+    "from": "7ca41615"
+  },
+  "selection.set_all.initializer_hint": {
+    "text": "Asigna un mismo inicializador a todos los sistemas seleccionados",
+    "from": "de4a0e4f"
+  },
+  "selection.chips.title": {
+    "text": "Sistemas · {count}",
+    "from": "4037619c"
+  },
+  "selection.chips.filter": {
+    "text": "Filtra la selección por nombre o #id",
+    "from": "321624e5"
+  },
+  "selection.chips.remove": {
+    "text": "Quitar {name} de la selección",
+    "from": "12e7272e"
+  },
+  "selection.chips.more_filter": {
+    "text": "{count} más; escribe para filtrar",
+    "from": "12c44f69"
+  },
+  "selection.chips.more": {
+    "text": "{count} más",
+    "from": "5f4f590a"
+  },
+  "selection.chips.deselect": {
+    "text": {
+      "one": "Deseleccionar {n} sistema coincidente",
+      "many": "Deseleccionar {n} de sistemas coincidentes",
+      "other": "Deseleccionar {n} sistemas coincidentes"
+    },
+    "from": "8f2214d0"
+  },
+  "selection.lanes.title": {
+    "text": "Hipervías",
+    "from": "974a254e"
+  },
+  "selection.lanes.remove": {
+    "text": "Quitar hipervías",
+    "from": "2ca6d9f7"
+  },
+  "selection.lanes.lengths": {
+    "text": "Longitudes",
+    "from": "61af5be9"
+  },
+  "selection.lanes.add": {
+    "text": "Añadir hipervías",
+    "from": "45b98f2e"
+  },
+  "selection.lanes.link": {
+    "text": "Conectar",
+    "from": "a6a32dbc"
+  },
+  "selection.lanes.density": {
+    "text": "Densidad",
+    "from": "77a283d6"
+  },
+  "selection.lanes.sparse": {
+    "text": "escasa",
+    "from": "d7af78c1"
+  },
+  "selection.lanes.dense": {
+    "text": "densa",
+    "from": "d6a98598"
+  },
+  "selection.lanes.lane_density": {
+    "text": "Densidad de hipervías",
+    "from": "edd8f952"
+  },
+  "selection.lanes.wormholes": {
+    "text": "Agujeros de gusano",
+    "from": "75ef046e"
+  },
+  "selection.position.title": {
+    "text": "Posición",
+    "from": "6d031af1"
+  },
+  "selection.position.swap": {
+    "text": "Intercambiar",
+    "from": "6ec282d4"
+  },
+  "selection.position.rotate": {
+    "text": "Girar",
+    "from": "c3613b17"
+  },
+  "selection.position.degrees": {
+    "text": "Grados",
+    "from": "4b7e7364"
+  },
+  "selection.position.degrees_hint": {
+    "text": "En sentido horario; un valor negativo gira al otro lado. Presiona Enter para girar.",
+    "from": "dce34fce"
+  },
+  "selection.position.rotate_button": {
+    "text": "Girar",
+    "from": "c3613b17"
+  },
+  "selection.position.quick_turns": {
+    "text": "Giros rápidos",
+    "from": "a61a5c29"
+  },
+  "selection.position.turn_left": {
+    "text": "90° a la izquierda",
+    "from": "3fa977ff"
+  },
+  "selection.position.turn_right": {
+    "text": "90° a la derecha",
+    "from": "fa5f7ad2"
+  },
+  "selection.position.turn_half": {
+    "text": "180°",
+    "from": "ed9d69cd"
+  },
+  "selection.position.nebulae_too": {
+    "text": "También las nébulas",
+    "from": "7597f28e"
+  },
+  "selection.position.nebulae_hint": {
+    "text": "Gira también las nébulas centradas dentro de la selección",
+    "from": "a736f589"
+  },
+  "selection.position.pivot": {
+    "text": "Pivote",
+    "from": "86d46933"
+  },
+  "selection.position.pivot_moved": {
+    "text": "movido ·",
+    "from": "cdd69477"
+  },
+  "selection.position.centre_hint": {
+    "text": "Vuelve a poner el pivote en el centro de la selección",
+    "from": "335fc61d"
+  },
+  "selection.position.centre": {
+    "text": "Centro",
+    "from": "45c19322"
+  },
+  "selection.position.shape": {
+    "text": "Forma",
+    "from": "e0e49270"
+  },
+  "selection.star_class.choose": {
+    "text": "Elegir…",
+    "from": "7ca41615"
+  },
+  "selection.star_class.label": {
+    "text": "Clase de estrella",
+    "from": "0e96a3d2"
+  },
+  "selection.star_class.limit": {
+    "text": {
+      "one": "Limitado a {n} sistema",
+      "many": "Limitado a {n} de sistemas",
+      "other": "Limitado a {n} sistemas"
+    },
+    "from": "c5d38b19"
+  },
+  "selection.star_class.hint": {
+    "text": "Cambia la clase de estrella de los sistemas seleccionados que tengan el mismo número de estrellas",
+    "from": "0b96d642"
+  },
+  "selection.star_class.loading": {
+    "text": "Cargando…",
+    "from": "ba3bbbe1"
+  },
+  "selection.star_class.reading": {
+    "text": "Leyendo las estrellas de los sistemas…",
+    "from": "ea9121ac"
+  },
+  "selection.star_class.none_fits": {
+    "text": "Ninguna clase de estrella sirve para estos sistemas",
+    "from": "2080b3bf"
+  },
+  "selection.bodies.moon_of": {
+    "text": "luna de {name}",
+    "from": "067c05ca"
+  },
+  "selection.bodies.colony_of": {
+    "text": "colonia de {owner}",
+    "from": "8a71596c"
+  },
+  "selection.bodies.open_planet": {
+    "text": "Abrir la página del planeta",
+    "from": "ca4b5239"
+  },
+  "selection.bodies.remove": {
+    "text": "Quitar {name} de la selección",
+    "from": "12e7272e"
+  },
+  "selection.bodies.none": {
+    "text": "No hay cuerpos seleccionados.",
+    "from": "356c4c60"
+  },
+  "selection.bodies.planets": {
+    "text": "Planetas",
+    "from": "c06c7c6b"
+  },
+  "selection.bodies.show_all": {
+    "text": "Mostrar los {count}",
+    "from": "a6c3860c"
+  },
+  "selection.bodies.show_fewer": {
+    "text": "Mostrar menos",
+    "from": "255beb65"
+  },
+  "selection.bodies.and_more": {
+    "text": "y {count} más",
+    "from": "1a261270"
+  },
+  "selection.bodies.actions": {
+    "text": "Acciones",
+    "from": "ff8059dc"
+  },
+  "selection.bodies.cancel_move": {
+    "text": "Cancelar traslado",
+    "from": "34813111"
+  },
+  "selection.fields.size_hint": {
+    "text": "Cambia el tamaño de todos los cuerpos seleccionados.",
+    "from": "a02ce27d"
+  },
+  "selection.fields.size_hint_colonies": {
+    "text": "Cambia el tamaño de todos los cuerpos seleccionados. Si baja el límite de distritos, el juego demuele en el plazo de un mes los que lo superen en {names}.",
+    "from": "3929b86d"
+  },
+  "selection.fields.ring_spread": {
+    "text": {
+      "one": "Anillo · {n} de {of} tiene uno",
+      "many": "Anillo · {n} de {of} tienen uno",
+      "other": "Anillo · {n} de {of} tienen uno"
+    },
+    "from": "9c8e0e7c"
+  },
+  "selection.fields.kept_spread": {
+    "text": {
+      "one": "Línea de órbita · {n} de {of} conserva una",
+      "many": "Línea de órbita · {n} de {of} conservan una",
+      "other": "Línea de órbita · {n} de {of} conservan una"
+    },
+    "from": "d13fd1f2"
+  },
+  "selection.fields.title": {
+    "text": "Todo lo seleccionado",
+    "from": "b339f58d"
+  },
+  "selection.fields.ring_hint": {
+    "text": "Muestra un anillo alrededor de cada planeta seleccionado",
+    "from": "da818fe2"
+  },
+  "selection.fields.kept_hint": {
+    "text": "Una línea en la órbita de cada cuerpo seleccionado que permanece cuando el cuerpo cambia de clase o desaparece",
+    "from": "be008560"
+  },
+  "selection.fields.reading": {
+    "text": "Leyendo los cuerpos seleccionados…",
+    "from": "c0d67299"
+  },
+  "selection.fields.unread": {
+    "text": {
+      "one": "Omite {names}, cuya página no se pudo leer.",
+      "many": "Omite {names}, cuyas páginas no se pudieron leer.",
+      "other": "Omite {names}, cuyas páginas no se pudieron leer."
+    },
+    "from": "be7f1fe3"
+  },
+  "selection.deposits.add_hint": {
+    "text": "Añade un depósito {name} a cada cuerpo que no tenga uno",
+    "from": "fc0c2495"
+  },
+  "selection.deposits.remove_hint": {
+    "text": "Quita un depósito {name} de cada cuerpo que tenga uno",
+    "from": "9cb563fc"
+  },
+  "selection.modifiers.add_hint": {
+    "text": "Añade {name} de forma permanente a cada planeta que no lo tenga",
+    "from": "ee3fc426"
+  },
+  "selection.modifiers.remove_hint": {
+    "text": "Quita {name} de cada planeta que lo tenga",
+    "from": "26603c33"
+  }
+}

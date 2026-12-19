@@ -1,0 +1,246 @@
+{
+  "map.bypasses.gateway": {
+    "text": "星门",
+    "from": "41ed5292"
+  },
+  "map.bypasses.gateway_ruined": {
+    "text": "废弃星门",
+    "from": "57ddccfc"
+  },
+  "map.bypasses.l_gate": {
+    "text": "L-星门",
+    "from": "174a4864"
+  },
+  "map.bypasses.wormhole_alone_note": {
+    "text": "未显示其另一端",
+    "from": "a479185d"
+  },
+  "map.details.anomaly": {
+    "text": "异常现象",
+    "from": "79622828"
+  },
+  "map.details.fleet_heading": {
+    "text": "{name} · {fleets}",
+    "from": "9755f505"
+  },
+  "map.details.free_habitable_planets": {
+    "text": "未占用的宜居行星",
+    "from": "e2fea968"
+  },
+  "map.details.resource_gain": {
+    "text": "+{amount} {resource}",
+    "from": "82bae05b"
+  },
+  "map.details.unowned": {
+    "text": "无主",
+    "from": "523e48cd"
+  },
+  "map.drag.belt": {
+    "text": "小行星带 · {kind} · 半径{radius}",
+    "from": "1ba91362"
+  },
+  "map.drag.beside": {
+    "text": "半径{radius} · {angle}，围绕{name}",
+    "from": "62672e64"
+  },
+  "map.drag.free_readout": {
+    "text": "半径{radius} · {angle}",
+    "from": "c8c711b5"
+  },
+  "map.drag.inner_radius": {
+    "text": "内半径{radius}",
+    "from": "bf237d0c"
+  },
+  "map.drag.lead_orbits": {
+    "text": "环绕{name} · {readout}",
+    "from": "1384f2db"
+  },
+  "map.drag.lead_planet": {
+    "text": "行星 · {readout}",
+    "from": "803ae19e"
+  },
+  "map.drag.locked_hint": {
+    "text": "{locked} · {hint}",
+    "from": "ab34b7df"
+  },
+  "map.drag.locked_lead": {
+    "text": "{locked} · {readout}",
+    "from": "f1392c1a"
+  },
+  "map.drag.moon_of": {
+    "text": "{name}的卫星 · 轨道半径{radius} · {angle}",
+    "from": "1524b325"
+  },
+  "map.drag.orbit": {
+    "text": "轨道半径{orbit} · {angle}",
+    "from": "7b0f6ee0"
+  },
+  "map.drag.orbit_note": {
+    "text": "轨道半径{orbit} · {angle} · {note}",
+    "from": "33e6a4ff"
+  },
+  "map.drag.overlaps": {
+    "text": "与{name}重叠",
+    "from": "5126e5ff"
+  },
+  "map.drag.refused.aboutPlanet": {
+    "text": "{name}是环绕行星的天体",
+    "from": "d8b727ef"
+  },
+  "map.drag.refused.asteroidHost": {
+    "text": "{name}是小行星",
+    "from": "c264f7a3"
+  },
+  "map.drag.refused.hasMoons": {
+    "text": "{name}是有卫星的行星",
+    "from": "98ae4820"
+  },
+  "map.drag.refused.moonHost": {
+    "text": "{name}是卫星",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.noOrbit": {
+    "text": "{name}是卫星",
+    "from": "d5f44888"
+  },
+  "map.drag.refused.orbitsCentre": {
+    "text": "{name}是它所环绕的恒星",
+    "from": "8fd0ccaa"
+  },
+  "map.drag.refused.ringworld": {
+    "text": "{name}是环形世界区段",
+    "from": "39d0e226"
+  },
+  "map.drag.refused.star": {
+    "text": "{name}是中心的恒星",
+    "from": "8d675a1c"
+  },
+  "map.drag.refused.starMoon": {
+    "text": "{name}是恒星",
+    "from": "4ab69adc"
+  },
+  "map.drag.shared": {
+    "text": "轨道半径{radius} · 与{name}相同",
+    "from": "784a8e52"
+  },
+  "map.drag.structure_to_body": {
+    "text": "{name} · 至{body}",
+    "from": "b2ac88d2"
+  },
+  "map.fe_zone.automatic": {
+    "text": "自动",
+    "from": "53e0ff34"
+  },
+  "map.fe_zone.centre_with_kind": {
+    "text": "{title}\n{kind}",
+    "from": "061ba2c1"
+  },
+  "map.fe_zone.note": {
+    "text": "模组会在此创建该帝国的恒星系",
+    "from": "fe0ef1a3"
+  },
+  "map.fe_zone.tip_line": {
+    "text": "{kind} · {system} · {note}",
+    "from": "649557de"
+  },
+  "map.fe_zone.tip_line_automatic": {
+    "text": "{kind} · {system} · {note} · {automatic}",
+    "from": "3e4c0c2e"
+  },
+  "map.fe_zone.title": {
+    "text": "失落帝国区域",
+    "from": "0b46d530"
+  },
+  "map.fe_zone_drag.title": {
+    "text": "{direction} · {distance}",
+    "from": "14873b27"
+  },
+  "map.guides.hide_outcome": {
+    "text": "{outcome} · 隐藏",
+    "from": "d4a716d2"
+  },
+  "map.guides.hide_tooltip": {
+    "text": "重新隐藏结局",
+    "from": "19474d1b"
+  },
+  "map.guides.l_cluster": {
+    "text": "L-星团",
+    "from": "6282d43b"
+  },
+  "map.guides.map_border": {
+    "text": "地图边界",
+    "from": "fdccf487"
+  },
+  "map.guides.reveal_outcome": {
+    "text": "显示结局",
+    "from": "2980fa43"
+  },
+  "map.guides.reveal_tooltip": {
+    "text": "显示L-星团在第一天随机出的结局",
+    "from": "cedc1bdf"
+  },
+  "map.issues.severity.error": {
+    "text": "错误",
+    "from": "54a0e8c1"
+  },
+  "map.issues.severity.info": {
+    "text": "信息",
+    "from": "170322a3"
+  },
+  "map.issues.severity.warning": {
+    "text": "警告",
+    "from": "e981ddae"
+  },
+  "map.nebula_drag.readout": {
+    "text": "{systems}（+{joining} −{leaving}）",
+    "from": "2945d43e"
+  },
+  "map.precursors.label": {
+    "text": "先驱者",
+    "from": "e03f9e7b"
+  },
+  "map.precursors.none": {
+    "text": "无先驱者",
+    "from": "d6bb3831"
+  },
+  "map.spawns.script_line": {
+    "text": "出生点 · Paint a Galaxy {script}",
+    "from": "56b05ccd"
+  },
+  "map.spawns.title": {
+    "text": "出生点",
+    "from": "5320b8c6"
+  },
+  "map.spawns.weight_line": {
+    "text": "出生点 · 权重{weight}",
+    "from": "3ce6b264"
+  },
+  "map.system.handle_belt": {
+    "text": "小行星带 · {kind} · 半径{radius}",
+    "from": "1ba91362"
+  },
+  "map.system.handle_inner": {
+    "text": "内半径 · 半径{radius}",
+    "from": "9637c7d3"
+  },
+  "map.system.lane_hint": {
+    "text": "{lane} · 长度{length}",
+    "from": "33b42cc1"
+  },
+  "map.system.lane_length": {
+    "text": "航道长度",
+    "from": "2eb3e340"
+  },
+  "map.system.level": {
+    "text": "等级",
+    "from": "1709305c"
+  },
+  "map.system.structure_base_output": {
+    "text": "基础产出，未计入帝国修正",
+    "from": "aa2cf4aa"
+  },
+  "map.waylines.network_line": {
+    "text": "网络{network} · {stations}",
+    "from": "4bdc6a20"
+  }
+}

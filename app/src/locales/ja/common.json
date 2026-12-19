@@ -1,0 +1,38 @@
+{
+  "common.time.just_now": {
+    "text": "たった今",
+    "from": "7ddb44d8"
+  },
+  "common.game_data_phase.discover": {
+    "text": "Stellarisを検索中",
+    "from": "57c1dd4e"
+  },
+  "common.game_data_phase.definitions": {
+    "text": "定義を読み込み中",
+    "from": "f79aede8"
+  },
+  "common.game_data_phase.localisation": {
+    "text": "ローカライズを読み込み中",
+    "from": "69604531"
+  },
+  "common.game_data_phase.done": {
+    "text": "完了",
+    "from": "a4c3ed04"
+  },
+  "common.game_data_phase.with_percent": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "common.size.kilobytes": {
+    "text": "{size} KB",
+    "from": "9d5d72c6"
+  },
+  "common.size.megabytes": {
+    "text": "{size} MB",
+    "from": "55aa0a33"
+  },
+  "common.percent": {
+    "text": "{percent}%",
+    "from": "02a35530"
+  }
+}

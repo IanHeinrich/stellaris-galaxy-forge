@@ -1,0 +1,1084 @@
+{
+  "system.added.arrangement": {
+    "text": "항성 배치",
+    "from": "5f33ce3f"
+  },
+  "system.added.arrangement_title": {
+    "text": "성계의 항성 배치 방식을 고릅니다",
+    "from": "96b9fb95"
+  },
+  "system.added.bodies": {
+    "text": "천체",
+    "from": "f80ef175"
+  },
+  "system.added.map_icon": {
+    "text": "지도 아이콘",
+    "from": "f880682a"
+  },
+  "system.added.map_icon_title": {
+    "text": "은하 지도에서 이 성계에 표시할 항성 유형을 고릅니다",
+    "from": "de79773e"
+  },
+  "system.added.name": {
+    "text": "이름",
+    "from": "dcd1d522"
+  },
+  "system.added.name_label": {
+    "text": "성계 이름",
+    "from": "69186998"
+  },
+  "system.added.name_title": {
+    "text": "이 성계의 이름을 변경합니다. 항성과 행성도 새 이름을 따릅니다",
+    "from": "29d1f23c"
+  },
+  "system.added.one_star": {
+    "text": "항성 1개",
+    "from": "468ec455"
+  },
+  "system.added.reading_class": {
+    "text": "이 항성들이 분류되는 항성 유형을 읽는 중...",
+    "from": "7ea57bb6"
+  },
+  "system.added.rebuilds_special": {
+    "text": "다시 뽑기를 하면 {label} 배치를 다시 만듭니다. 유형을 바꾸면 그 항성 주위에 일반 성계가 만들어집니다. 이름, 위치, 항로는 유지됩니다.",
+    "from": "38c5ff99"
+  },
+  "system.added.rebuilds_stars": {
+    "text": "항성 배치, 항성, 지도 아이콘을 바꾸면 성계를 다시 만듭니다. 이름, 위치, 항로는 유지됩니다.",
+    "from": "a39eee29"
+  },
+  "system.added.replaces_bodies": {
+    "text": "유형을 바꾸거나 다시 뽑으면 천체가 교체됩니다. 이름, 위치, 항로는 유지됩니다.",
+    "from": "90b42123"
+  },
+  "system.added.reroll": {
+    "text": "다시 뽑기",
+    "from": "18363dbe"
+  },
+  "system.added.reroll_special_title": {
+    "text": "새 천체로 {label} 배치 다시 만들기",
+    "from": "6b0c9f4a"
+  },
+  "system.added.reroll_title": {
+    "text": "같은 항성 유형 주위에 새 천체 뽑기",
+    "from": "4a5624b5"
+  },
+  "system.added.star_class": {
+    "text": "항성 유형",
+    "from": "0e96a3d2"
+  },
+  "system.added.star_class_title": {
+    "text": "항성 유형을 골라 그 주위에 새 천체를 뽑습니다",
+    "from": "ea60adc5"
+  },
+  "system.added.star_n": {
+    "text": "항성 {n}",
+    "from": "19442dfc"
+  },
+  "system.added.stars": {
+    "text": "항성",
+    "from": "4e44daee"
+  },
+  "system.added.unused_slot": {
+    "text": "이 항성 배치에는 세 번째 항성이 없습니다",
+    "from": "91c79c83"
+  },
+  "system.ambient.at": {
+    "text": "{body}에",
+    "from": "c041be1d"
+  },
+  "system.ambient.open_body": {
+    "text": "천체 페이지 열기",
+    "from": "848793ca"
+  },
+  "system.ambient.title": {
+    "text": "배경 물체",
+    "from": "e48dd134"
+  },
+  "system.belts.belt_n": {
+    "text": "소행성대 {n}",
+    "from": "018e6de1"
+  },
+  "system.belts.inner_radius": {
+    "text": "안쪽 반경",
+    "from": "4e529513"
+  },
+  "system.belts.inner_radius_title": {
+    "text": "성계 지도는 초공간 항로의 출구를 이 원 위에 표시합니다. {floor} 아래로는 내릴 수 없습니다.",
+    "from": "025bb18d"
+  },
+  "system.belts.kind_label": {
+    "text": "소행성대 {n} 종류",
+    "from": "27b1aa9e"
+  },
+  "system.belts.kind_title": {
+    "text": "소행성대를 이루는 물질",
+    "from": "80608a3a"
+  },
+  "system.belts.kinds_need_game_data": {
+    "text": "소행성대 종류를 바꾸려면 게임 데이터를 불러오십시오.",
+    "from": "d3c0796f"
+  },
+  "system.belts.radius": {
+    "text": "반경",
+    "from": "6fe0661c"
+  },
+  "system.belts.radius_label": {
+    "text": "소행성대 {n} 반경",
+    "from": "d7d55a97"
+  },
+  "system.belts.radius_title": {
+    "text": "항성에서 소행성대까지의 거리입니다. 소행성도 함께 이동합니다.",
+    "from": "c6d91e32"
+  },
+  "system.belts.radius_word": {
+    "text": "반경",
+    "from": "981979a2"
+  },
+  "system.belts.remove_label": {
+    "text": "소행성대 {n} 제거",
+    "from": "48fdcf04"
+  },
+  "system.belts.remove_title": {
+    "text": "이 소행성대를 제거합니다. 소행성은 그 자리에 남습니다.",
+    "from": "13fe9367"
+  },
+  "system.belts.title": {
+    "text": "소행성대",
+    "from": "36223cfa"
+  },
+  "system.bodies.pill_title": {
+    "text": "{resource} {amount}",
+    "from": "030d71ad"
+  },
+  "system.bypasses.assumed": {
+    "text": "추정",
+    "from": "ab3200f4"
+  },
+  "system.bypasses.assumed_title": {
+    "text": "Galaxy Forge가 이 끝점의 조건을 확인할 수 없어 끝점이 있다고 추정합니다.",
+    "from": "e021c987"
+  },
+  "system.bypasses.natural_wormhole": {
+    "text": "자연 웜홀",
+    "from": "36472a53"
+  },
+  "system.bypasses.natural_wormhole_page": {
+    "text": "자연 웜홀 페이지 열기",
+    "from": "4748c31e"
+  },
+  "system.bypasses.none": {
+    "text": "이 성계에 연결된 우회로가 없습니다.",
+    "from": "25590a75"
+  },
+  "system.bypasses.title": {
+    "text": "우회로",
+    "from": "2797d628"
+  },
+  "system.fe_links.intro": {
+    "text": "게임이 시작되면 Paint a Galaxy 모드가 이 성계에서, 여기 나열된 각 영역에 만드는 몰락한 제국의 가장 가까운 성계까지 초공간 항로를 놓습니다.",
+    "from": "8243d31f"
+  },
+  "system.fe_links.linked_to": {
+    "text": "{zone}의 영역에 연결됨",
+    "from": "9027010f"
+  },
+  "system.fe_links.select_zone": {
+    "text": "영역의 성계 선택",
+    "from": "edfbafc1"
+  },
+  "system.fe_links.title": {
+    "text": "몰락한 제국 연결",
+    "from": "ff2885c9"
+  },
+  "system.fe_links.unlink": {
+    "text": "{name}의 영역과 연결 해제",
+    "from": "4c475e74"
+  },
+  "system.fe_zone.add": {
+    "text": "영역 추가",
+    "from": "c2195ee9"
+  },
+  "system.fe_zone.automatic_note": {
+    "text": "자동 영역입니다. 배치한 영역보다 더 많은 영역이 필요하면 모드가 이 고리를 사용할 수 있습니다. 변경하면 사용자 지정 영역이 됩니다.",
+    "from": "44042ad8"
+  },
+  "system.fe_zone.card": {
+    "text": "게임이 시작되면 모드가 고리 중심에 몰락한 제국의 모성계를, 그 주위에 나머지 성계를 만들고, 가까운 성계로 초공간 항로를 연결합니다. 지도에 이미 있는 것은 사용하거나 옮기지 않으므로 고리 안을 성계 없이 비워 두십시오. 영역은 각각 성계 하나를 기준으로 측정하므로, 가까이 두려는 성계에서 추가하십시오.",
+    "from": "b6749a33"
+  },
+  "system.fe_zone.connections": {
+    "text": "연결",
+    "from": "dc273117"
+  },
+  "system.fe_zone.direction": {
+    "text": "방향",
+    "from": "9c8a9579"
+  },
+  "system.fe_zone.direction_label": {
+    "text": "영역 방향",
+    "from": "6252b951"
+  },
+  "system.fe_zone.distance": {
+    "text": "거리",
+    "from": "b7bdf7a2"
+  },
+  "system.fe_zone.distance_label": {
+    "text": "영역 거리",
+    "from": "af555afc"
+  },
+  "system.fe_zone.fallback": {
+    "text": "대체",
+    "from": "325e8493"
+  },
+  "system.fe_zone.fallback_hint": {
+    "text": "여기에 몰락한 제국이 배치되지 않으면 모드가 고리 안에 일반 성계 몇 개를 대신 만듭니다.",
+    "from": "0c6bbd42"
+  },
+  "system.fe_zone.fallback_label": {
+    "text": "여기에 몰락한 제국이 생성되지 않으면 무작위 성계로 채우기",
+    "from": "ad677bb9"
+  },
+  "system.fe_zone.kind_hint": {
+    "text": "무작위는 게임이 몰락한 제국을 고르게 합니다. 종류를 지정하면 게임이 몰락한 제국을 생성할 경우 그 제국을 먼저 이곳에 놓습니다.",
+    "from": "01e6e011"
+  },
+  "system.fe_zone.line": {
+    "text": "게임이 시작될 때 Paint a Galaxy 모드가 몰락한 제국을 만드는 빈 공간입니다.",
+    "from": "e4a3660a"
+  },
+  "system.fe_zone.link_hint": {
+    "text": "이 성계를 선택한 뒤 다른 성계를 우클릭하여 연결하십시오.",
+    "from": "54fe01e4"
+  },
+  "system.fe_zone.nearest_note": {
+    "text": "모드가 몰락한 제국을 가장 가까운 성계에 연결합니다.",
+    "from": "73035795"
+  },
+  "system.fe_zone.none": {
+    "text": "없음",
+    "from": "dc937b59"
+  },
+  "system.fe_zone.none_linked": {
+    "text": "없음. 모드가 몰락한 제국으로 가는 초공간 항로를 놓지 않습니다.",
+    "from": "d7898a43"
+  },
+  "system.fe_zone.placement_hint": {
+    "text": "고리의 위치로, {anchor}에서 측정합니다. 모드는 이 여덟 방향과 거리에만 몰락한 제국을 배치할 수 있습니다.",
+    "from": "63ccfa8f"
+  },
+  "system.fe_zone.remove": {
+    "text": "영역 제거",
+    "from": "48e34eac"
+  },
+  "system.fe_zone.select_linked": {
+    "text": "연결된 성계 선택",
+    "from": "72b0da07"
+  },
+  "system.fe_zone.title": {
+    "text": "몰락한 제국 영역",
+    "from": "0b46d530"
+  },
+  "system.fe_zone.type": {
+    "text": "종류",
+    "from": "baaddf70"
+  },
+  "system.fe_zone.type_label": {
+    "text": "몰락한 제국 종류",
+    "from": "040b8a21"
+  },
+  "system.fe_zone.unlink": {
+    "text": "{name} 연결 해제",
+    "from": "35e65707"
+  },
+  "system.flags.none": {
+    "text": "이 성계에 플래그가 없습니다.",
+    "from": "6ed36953"
+  },
+  "system.flags.title": {
+    "text": "플래그",
+    "from": "f38d9950"
+  },
+  "system.fleets.military_detail": {
+    "text": {
+      "other": "함선 {n}척 · {power}"
+    },
+    "from": "5aa0f5ec"
+  },
+  "system.head.added": {
+    "text": "+ 이번 세션에 추가됨",
+    "from": "b087898c"
+  },
+  "system.head.assumed": {
+    "text": "추정",
+    "from": "ab3200f4"
+  },
+  "system.head.capital": {
+    "text": "수도",
+    "from": "bd08022e"
+  },
+  "system.head.clear_title": {
+    "text": "선택 해제({shortcut})",
+    "from": "02ede324"
+  },
+  "system.head.day_one": {
+    "text": "1일 차",
+    "from": "e9732851"
+  },
+  "system.head.day_one_claimed": {
+    "text": "1일 차 · {empire}",
+    "from": "ce0751bc"
+  },
+  "system.head.day_one_title": {
+    "text": "게임 첫날 이벤트가 이 성계를 제국에게 넘겨줍니다.",
+    "from": "8dd76a61"
+  },
+  "system.head.name_label": {
+    "text": "성계 이름",
+    "from": "69186998"
+  },
+  "system.head.name_type_title": {
+    "text": "입력하여 이름 짓기",
+    "from": "6bbdbee6"
+  },
+  "system.head.nebula": {
+    "text": "성운: {name}",
+    "from": "8a41e1cd"
+  },
+  "system.head.nebula_none": {
+    "text": "성운: 없음",
+    "from": "5265c776"
+  },
+  "system.head.open_owner_title": {
+    "text": "{name}의 페이지 열기",
+    "from": "a635248f"
+  },
+  "system.head.position": {
+    "text": "위치",
+    "from": "6d031af1"
+  },
+  "system.head.random_name": {
+    "text": "무작위 이름",
+    "from": "f34ba9fc"
+  },
+  "system.head.random_name_note": {
+    "text": "이름 없음. 게임이 시작될 때 Stellaris가 무작위로 정합니다.",
+    "from": "4639b35b"
+  },
+  "system.head.rename_title": {
+    "text": "이 성계의 이름 변경",
+    "from": "017093ba"
+  },
+  "system.head.source_event": {
+    "text": "첫날 이벤트가 이 성계를 이 제국에게 넘겨줍니다.",
+    "from": "03ddf8d5"
+  },
+  "system.head.source_initializer": {
+    "text": "새 게임이 시작될 때 이니셜라이저가 이 성계를 이 제국에게 넘겨줍니다.",
+    "from": "9c15d83f"
+  },
+  "system.height.flat": {
+    "text": "평평함",
+    "from": "9285cedc"
+  },
+  "system.height.flat_title": {
+    "text": "게임의 기본 높이로 되돌리기",
+    "from": "49e56bf4"
+  },
+  "system.height.hint": {
+    "text": "0은 평평합니다. 0보다 크면 은하 평면 위로 올라가고, 0보다 작으면 아래로 내려갑니다.",
+    "from": "32e8bab0"
+  },
+  "system.height.label": {
+    "text": "높이",
+    "from": "bfe2eca4"
+  },
+  "system.height.slider_label": {
+    "text": "높이 슬라이더",
+    "from": "a16057cd"
+  },
+  "system.initializer.change": {
+    "text": "변경...",
+    "from": "a6b4705c"
+  },
+  "system.initializer.choose": {
+    "text": "선택...",
+    "from": "7ca41615"
+  },
+  "system.initializer.countries_here": {
+    "text": "이곳의 국가",
+    "from": "34dd60e1"
+  },
+  "system.initializer.creates": {
+    "text": "생성하는 것",
+    "from": "c65cd9c1"
+  },
+  "system.initializer.random": {
+    "text": "무작위(이니셜라이저 없음)",
+    "from": "47a1d032"
+  },
+  "system.initializer.seat_card": {
+    "text": "제국의 성계가 이 성계를 대체합니다. 이 이니셜라이저가 주변에 생성하는 것(태양계의 이웃 등)은 그대로 나타납니다. 이곳에서 시작하는 제국이 없으면 이니셜라이저가 적힌 그대로 사용됩니다.",
+    "from": "6d298596"
+  },
+  "system.initializer.seat_hint": {
+    "text": "이곳에서 시작하는 제국은 자신의 시작 성계를 가져옵니다.",
+    "from": "d3ff2bfc"
+  },
+  "system.initializer.seat_label": {
+    "text": "시작 지점",
+    "from": "5320b8c6"
+  },
+  "system.initializer.show_in_folder": {
+    "text": "폴더에서 보기",
+    "from": "da478765"
+  },
+  "system.initializer.title": {
+    "text": "이니셜라이저",
+    "from": "03592c29"
+  },
+  "system.initializer.unknown": {
+    "text": "(게임 데이터에 없음)",
+    "from": "066ed96d"
+  },
+  "system.initializer_facts.how_often": {
+    "text": "등장 빈도",
+    "from": "7710cdf1"
+  },
+  "system.initializer_facts.name_list": {
+    "text": "이름 목록",
+    "from": "a6ce6fe2"
+  },
+  "system.initializer_facts.neighbours": {
+    "text": "이웃",
+    "from": "24be7e7c"
+  },
+  "system.initializer_facts.per_galaxy": {
+    "text": "은하당",
+    "from": "57f65604"
+  },
+  "system.initializer_facts.pre_ftl": {
+    "text": "초광속 이전",
+    "from": "e9595350"
+  },
+  "system.initializer_facts.scaled_chance": {
+    "text": "은하 크기 비례 확률",
+    "from": "89425b63"
+  },
+  "system.initializer_facts.spawn_chance": {
+    "text": "생성 확률",
+    "from": "d7b53e8d"
+  },
+  "system.initializer_facts.used_as": {
+    "text": "용도",
+    "from": "d0b2a16c"
+  },
+  "system.initializer_facts.yes": {
+    "text": "예",
+    "from": "85a39ab3"
+  },
+  "system.initializer_spawn.filter": {
+    "text": {
+      "other": "천체 {n}개 필터"
+    },
+    "from": "61e7af28"
+  },
+  "system.initializer_spawn.home_planet": {
+    "text": "모성",
+    "from": "03e2bdbc"
+  },
+  "system.initializer_spawn.moon": {
+    "text": "위성",
+    "from": "9e78b43e"
+  },
+  "system.initializer_spawn.planets": {
+    "text": "행성 · {n}",
+    "from": "7f8ca85f"
+  },
+  "system.initializer_spawn.ring": {
+    "text": "고리",
+    "from": "16b97458"
+  },
+  "system.initializer_spawn.star": {
+    "text": "항성",
+    "from": "525eca1d"
+  },
+  "system.kind_hover.line": {
+    "text": "{title} — {behind}",
+    "from": "21d303ca"
+  },
+  "system.kind_hover.no_initializer": {
+    "text": "이니셜라이저 없음",
+    "from": "f5ebb338"
+  },
+  "system.kind_hover.with_flags": {
+    "text": "{initializer} · 플래그: {flags}",
+    "from": "972f72fb"
+  },
+  "system.lanes.allow": {
+    "text": "허용",
+    "from": "e213c161"
+  },
+  "system.lanes.allow_title": {
+    "text": "#{a}–#{b} 항로 허용",
+    "from": "eddf4049"
+  },
+  "system.lanes.bridge": {
+    "text": "브리지",
+    "from": "17f29b07"
+  },
+  "system.lanes.cut": {
+    "text": "#{id} 항로 끊기",
+    "from": "db3c0dcc"
+  },
+  "system.lanes.isolated": {
+    "text": "고립됨: 초공간 항로가 없습니다.",
+    "from": "0ba3ccef"
+  },
+  "system.lanes.jump": {
+    "text": "#{id} 성계로 이동",
+    "from": "56048140"
+  },
+  "system.lanes.length_differs": {
+    "text": "floor(거리)와 길이가 다름",
+    "from": "fb36a2fd"
+  },
+  "system.lanes.prevent_hint": {
+    "text": "항로를 우클릭하여 금지하거나, 다른 성계를 선택한 뒤 이 성계를 우클릭하십시오.",
+    "from": "05dc42e2"
+  },
+  "system.lanes.prevented": {
+    "text": "금지 · {n}",
+    "from": "9c3ec0a1"
+  },
+  "system.lanes.title": {
+    "text": "초공간 항로",
+    "from": "974a254e"
+  },
+  "system.lanes.wayline": {
+    "text": "중계 항로",
+    "from": "48496329"
+  },
+  "system.lanes.wayline_title": {
+    "text": "중계 항로망의 한 구간",
+    "from": "07914868"
+  },
+  "system.lanes.where_more": {
+    "text": "항로 탭에서",
+    "from": "34220529"
+  },
+  "system.marauder.add_bases": {
+    "text": "빠진 전초 기지 추가",
+    "from": "b903228d"
+  },
+  "system.marauder.clan": {
+    "text": "씨족",
+    "from": "bda5ce1b"
+  },
+  "system.marauder.clan_card": {
+    "text": "씨족은 본거지 하나와, 각각 본거지에 초공간 항로로 이어진 전초 기지 두 곳으로 이루어집니다.",
+    "from": "919313db"
+  },
+  "system.marauder.clan_in_use": {
+    "text": "{n} · 사용 중",
+    "from": "c1a820fd"
+  },
+  "system.marauder.home_is": {
+    "text": "씨족 본거지: {home}",
+    "from": "87a79a93"
+  },
+  "system.marauder.home_line": {
+    "text": "씨족 {clan}의 본거지입니다. 게임이 시작되면 씨족이 이곳에 생성됩니다.",
+    "from": "273aa612"
+  },
+  "system.marauder.label": {
+    "text": "약탈자 씨족",
+    "from": "0e98cbb0"
+  },
+  "system.marauder.missing": {
+    "text": "없음",
+    "from": "ffa63583"
+  },
+  "system.marauder.no_home_beside": {
+    "text": "옆에 씨족 본거지가 없습니다. 이곳에는 아무것도 생성되지 않습니다.",
+    "from": "169f315a"
+  },
+  "system.marauder.outpost": {
+    "text": "전초 기지 {site}: {base}",
+    "from": "fd0ff438"
+  },
+  "system.marauder.outpost_of": {
+    "text": "씨족 {clan}의 전초 기지입니다.",
+    "from": "ae7649eb"
+  },
+  "system.marauder.remove": {
+    "text": "씨족 제거",
+    "from": "3b478270"
+  },
+  "system.marauder.select_home": {
+    "text": "본거지 선택",
+    "from": "a9cf4f2a"
+  },
+  "system.marauder.select_outpost": {
+    "text": "전초 기지 선택",
+    "from": "daa3cca0"
+  },
+  "system.marauder.title": {
+    "text": "약탈자 씨족 {clan}",
+    "from": "810b4c71"
+  },
+  "system.megastructures.active": {
+    "text": "가동 중",
+    "from": "96879611"
+  },
+  "system.megastructures.around": {
+    "text": "{name} 주위",
+    "from": "0b62feb2"
+  },
+  "system.megastructures.inactive": {
+    "text": "비가동",
+    "from": "d1022618"
+  },
+  "system.megastructures.title": {
+    "text": "거대 구조물",
+    "from": "fe732baa"
+  },
+  "system.megastructures.unowned": {
+    "text": "소유자 없음",
+    "from": "523e48cd"
+  },
+  "system.modifiers.title": {
+    "text": "보정치",
+    "from": "072da57f"
+  },
+  "system.orbit_lines.no_body": {
+    "text": "천체 없음",
+    "from": "eca2b3bb"
+  },
+  "system.orbit_lines.no_body_around": {
+    "text": "{name} 주위에 천체 없음",
+    "from": "ca5c9bc3"
+  },
+  "system.orbit_lines.orbit": {
+    "text": "궤도 {orbit}",
+    "from": "cd78f488"
+  },
+  "system.orbit_lines.remove_label": {
+    "text": "궤도 {orbit}의 궤도선 제거",
+    "from": "a2d91c83"
+  },
+  "system.orbit_lines.remove_title": {
+    "text": "이 궤도선 제거",
+    "from": "d9d151d4"
+  },
+  "system.orbit_lines.title": {
+    "text": "궤도선",
+    "from": "07332831"
+  },
+  "system.planets.copies": {
+    "text": "사본",
+    "from": "c95a7105"
+  },
+  "system.planets.edit": {
+    "text": "편집",
+    "from": "464c4ffd"
+  },
+  "system.planets.habitable_unclaimed": {
+    "text": "거주 가능, 미개척",
+    "from": "0ae7cfaa"
+  },
+  "system.planets.moon": {
+    "text": "위성",
+    "from": "9e78b43e"
+  },
+  "system.planets.none": {
+    "text": "이 성계에 행성이 없습니다.",
+    "from": "1709a3fc"
+  },
+  "system.planets.orbit": {
+    "text": "궤도 {orbit}",
+    "from": "c7f17df6"
+  },
+  "system.planets.pre_ftl": {
+    "text": {
+      "other": "초광속 이전 {n}개"
+    },
+    "from": "bc87cb20"
+  },
+  "system.planets.shared_script": {
+    "text": "공유 스크립트",
+    "from": "14eab4fe"
+  },
+  "system.planets.show_in_system_view": {
+    "text": "성계 지도에서 보기",
+    "from": "255049c4"
+  },
+  "system.planets.title": {
+    "text": "행성",
+    "from": "c06c7c6b"
+  },
+  "system.resources.title": {
+    "text": "자원",
+    "from": "e89b30aa"
+  },
+  "system.resources.total": {
+    "text": "성계 합계",
+    "from": "208403de"
+  },
+  "system.script_actions.show_file": {
+    "text": "탐색기에서 {file} 보기",
+    "from": "6951957a"
+  },
+  "system.script_actions.show_in_explorer": {
+    "text": "탐색기에서 보기",
+    "from": "44b3e74a"
+  },
+  "system.scripts.failed": {
+    "text": "스크립트를 읽을 수 없습니다: {error}",
+    "from": "03081627"
+  },
+  "system.scripts.filter": {
+    "text": {
+      "other": "스크립트 {n}개 필터"
+    },
+    "from": "b9dfe41e"
+  },
+  "system.scripts.fired_by": {
+    "text": "실행 주체: {name}",
+    "from": "2827b6c3"
+  },
+  "system.scripts.kind_event": {
+    "text": "이벤트",
+    "from": "8d14f6e7"
+  },
+  "system.scripts.kind_initializer": {
+    "text": "이니셜라이저",
+    "from": "03592c29"
+  },
+  "system.scripts.kind_on_action": {
+    "text": "on_action",
+    "from": "003ca14a"
+  },
+  "system.scripts.kind_scenario_effect": {
+    "text": "시나리오 효과",
+    "from": "83e669a5"
+  },
+  "system.scripts.kind_scripted_effect": {
+    "text": "스크립트 효과",
+    "from": "2faefcc2"
+  },
+  "system.scripts.kind_spawned_initializer": {
+    "text": "생성된 이니셜라이저",
+    "from": "1ef772a4"
+  },
+  "system.scripts.limits": {
+    "text": "이니셜라이저, 성계 플래그, 이벤트 대상으로 이 성계를 직접 지정하는 스크립트만 표시합니다. 유형이나 이름으로 성계를 찾는 스크립트는 나열되지 않습니다. Galaxy Forge는 스크립트의 모든 조건이 충족된 것으로 간주합니다.",
+    "from": "1c1a47f5"
+  },
+  "system.scripts.no_match": {
+    "text": "일치하는 스크립트가 없습니다.",
+    "from": "2502a094"
+  },
+  "system.scripts.none_reach": {
+    "text": "불러온 게임 데이터에 이 성계에 영향을 주는 스크립트가 없습니다.",
+    "from": "628862dc"
+  },
+  "system.scripts.reading": {
+    "text": "이 성계에 영향을 주는 스크립트를 읽는 중...",
+    "from": "95b1a9f5"
+  },
+  "system.scripts.showing_first": {
+    "text": "처음 {n}개 표시",
+    "from": "b2b08109"
+  },
+  "system.scripts.showing_of": {
+    "text": "전체 {total}개 중 처음 {shown}개 표시",
+    "from": "aba843c4"
+  },
+  "system.scripts.tab_title": {
+    "text": "이 성계에 영향을 주는 모든 스크립트(스크립트 탭)",
+    "from": "6ef61393"
+  },
+  "system.scripts.timing_day_one": {
+    "text": "1일 차",
+    "from": "e9732851"
+  },
+  "system.scripts.timing_generation": {
+    "text": "생성 시",
+    "from": "d2831b80"
+  },
+  "system.scripts.timing_later": {
+    "text": "나중에 실행",
+    "from": "5db59e36"
+  },
+  "system.scripts.timing_title_day_one": {
+    "text": "게임 시작 이벤트로 첫날에 실행됩니다",
+    "from": "1eb67c06"
+  },
+  "system.scripts.timing_title_generation": {
+    "text": "은하를 생성하는 동안 실행됩니다",
+    "from": "ce63612b"
+  },
+  "system.scripts.timing_title_later": {
+    "text": "게임이 진행된 뒤 실행됩니다",
+    "from": "b50f2c16"
+  },
+  "system.scripts.timing_title_unknown": {
+    "text": "불러온 게임 데이터에 실행 시점이 나와 있지 않습니다",
+    "from": "38c0c552"
+  },
+  "system.scripts.timing_unknown": {
+    "text": "시점 알 수 없음",
+    "from": "5033748f"
+  },
+  "system.scripts.via_called": {
+    "text": "연쇄에서 호출됨",
+    "from": "9b084810"
+  },
+  "system.scripts.via_calls": {
+    "text": "{token} 호출",
+    "from": "5607005a"
+  },
+  "system.scripts.via_event_target": {
+    "text": "이벤트 대상",
+    "from": "23ed8bb1"
+  },
+  "system.scripts.where_event": {
+    "text": "이벤트",
+    "from": "862417b9"
+  },
+  "system.scripts.where_initializer": {
+    "text": "이니셜라이저",
+    "from": "f9d7a792"
+  },
+  "system.scripts.where_on_action": {
+    "text": "on_action",
+    "from": "578812ba"
+  },
+  "system.scripts.where_scenario_effect": {
+    "text": "시나리오 효과",
+    "from": "901a1e8a"
+  },
+  "system.scripts.where_scripted_effect": {
+    "text": "스크립트 효과",
+    "from": "ae6bfb34"
+  },
+  "system.scripts.where_spawned_initializer": {
+    "text": "생성된 이니셜라이저",
+    "from": "6f5078e2"
+  },
+  "system.scripts_row.title": {
+    "text": "스크립트 · {count}",
+    "from": "9ed55120"
+  },
+  "system.scripts_row.unavailable": {
+    "text": "사용 불가",
+    "from": "ba691ba0"
+  },
+  "system.seat.in_use": {
+    "text": "{label} · 사용 중",
+    "from": "e4b743f2"
+  },
+  "system.seat.kind_label": {
+    "text": "시작 종류",
+    "from": "efb2dbb6"
+  },
+  "system.seat.local_cluster": {
+    "text": "Local Cluster 모드",
+    "from": "bae5e194"
+  },
+  "system.seat.neighbours": {
+    "text": "알파 센타우리와 그 옆의 다른 이웃에는 보통 {mod}를 우회책으로 씁니다.",
+    "from": "57d40a1f"
+  },
+  "system.seat.reserved_group": {
+    "text": "한 제국에 예약됨",
+    "from": "b11cd972"
+  },
+  "system.seat.reserved_submod": {
+    "text": "Reserved Spawns 하위 모드 ↗",
+    "from": "e90bb63a"
+  },
+  "system.seat.seat": {
+    "text": "자리",
+    "from": "ae4e74c6"
+  },
+  "system.seat.trait_from": {
+    "text": "특성 출처: {submod}",
+    "from": "e7f991e2"
+  },
+  "system.seat.weighted": {
+    "text": "해당 제국에 가중치 적용",
+    "from": "311cd282"
+  },
+  "system.seat.weighted_in_use": {
+    "text": "해당 제국에 가중치 적용 · 사용 중",
+    "from": "42876817"
+  },
+  "system.sites.none": {
+    "text": "이 성계에 고고학 현장이 없습니다.",
+    "from": "09afecec"
+  },
+  "system.sites.on_system": {
+    "text": "성계에",
+    "from": "5e29be43"
+  },
+  "system.sites.title": {
+    "text": "고고학 현장",
+    "from": "3601ca8a"
+  },
+  "system.spawn.design": {
+    "text": "디자인",
+    "from": "a77de8a6"
+  },
+  "system.spawn.needs_initializer": {
+    "text": "먼저 이니셜라이저를 선택하십시오. 시작 지점에는 이니셜라이저가 필요합니다.",
+    "from": "78aad0bb"
+  },
+  "system.spawn.modifiers": {
+    "text": "보정치 · {n}",
+    "from": "40785404"
+  },
+  "system.spawn.seat_note": {
+    "text": "모드는 종류에 따라 자리를 채우며 이 가중치를 무시합니다.",
+    "from": "84a3a5a4"
+  },
+  "system.spawn.title": {
+    "text": "시작 지점",
+    "from": "5320b8c6"
+  },
+  "system.spawn.use_seat": {
+    "text": "Paint a Galaxy 자리 사용",
+    "from": "6943e32e"
+  },
+  "system.spawn.weight": {
+    "text": "가중치",
+    "from": "0844df8f"
+  },
+  "system.spawn.weight_label": {
+    "text": "시작 가중치",
+    "from": "f3d222bc"
+  },
+  "system.spawn.weight_refused": {
+    "text": "시작 가중치는 0보다 커야 합니다.",
+    "from": "eb1bb9d4"
+  },
+  "system.star_list.rolled": {
+    "text": "무작위로 정해짐",
+    "from": "ffccf707"
+  },
+  "system.star_list.title": {
+    "text": "항성 유형",
+    "from": "0e96a3d2"
+  },
+  "system.star_list.reading": {
+    "text": "성계의 항성을 읽는 중...",
+    "from": "ad32db9f"
+  },
+  "system.star_mismatch": {
+    "text": "이 항성 구성({stars})에 해당하는 항성 유형이 없습니다. 지도와 게임은 이 성계를 다음으로 취급합니다: {label}",
+    "from": "c971b2c0"
+  },
+  "system.station.contents": {
+    "text": "{modules} · {buildings}",
+    "from": "958bbd64"
+  },
+  "system.station.hull": {
+    "text": "선체 {hull} / {max}",
+    "from": "fa3c55dc"
+  },
+  "system.station.hull_title": {
+    "text": "기지 함선의 선체",
+    "from": "7ad8b5a0"
+  },
+  "system.station.modules": {
+    "text": {
+      "other": "모듈 {n}개"
+    },
+    "from": "55512a5e"
+  },
+  "system.station.shipyard": {
+    "text": "조선소",
+    "from": "4498594b"
+  },
+  "system.station.title": {
+    "text": "기지",
+    "from": "115ccf96"
+  },
+  "system.station.unowned": {
+    "text": "소유자 없음",
+    "from": "523e48cd"
+  },
+  "system.station.wayline_network": {
+    "text": "중계 항로망 {network}",
+    "from": "0ce0e200"
+  },
+  "system.tabs.contents_failed": {
+    "text": "내용을 읽을 수 없습니다: {error}",
+    "from": "78e9de96"
+  },
+  "system.tabs.military_fleets": {
+    "text": "군사 함대",
+    "from": "6b5e9c51"
+  },
+  "system.tabs.nebula": {
+    "text": "성운",
+    "from": "04b8dcba"
+  },
+  "system.tabs.nebula_name": {
+    "text": "이름",
+    "from": "dcd1d522"
+  },
+  "system.tabs.nebula_radius": {
+    "text": "반경",
+    "from": "6fe0661c"
+  },
+  "system.tabs.nebula_systems": {
+    "text": "성계",
+    "from": "d9148b16"
+  },
+  "system.tabs.no_nebula": {
+    "text": "이 성계는 성운에 속해 있지 않습니다.",
+    "from": "4c3d0b22"
+  },
+  "system.tabs.reading_contents": {
+    "text": "성계의 내용을 읽는 중...",
+    "from": "9b85e352"
+  },
+  "system.tabs.utility_ships": {
+    "text": "비전투 함선",
+    "from": "fbc89b32"
+  },
+  "system.view.loading": {
+    "text": "#{id} 불러오는 중...",
+    "from": "17e289f0"
+  },
+  "system.wormhole.natural_intro": {
+    "text": "쌍을 없애려면 양쪽 입구를 모두 선택한 뒤 우클릭 메뉴 또는 선택 항목의 작업에서 '웜홀 쌍 연결 해제'를 선택하십시오.",
+    "from": "b3282f4d"
+  },
+  "system.wormhole.numbered_pair_with": {
+    "text": "웜홀 쌍 {pair}, 상대: {partner}",
+    "from": "14542100"
+  },
+  "system.wormhole.paint_intro": {
+    "text": "첫날에 Paint a Galaxy 모드가 한 쌍의 양쪽 입구 사이에 웜홀을 엽니다. 이 성계와 다른 성계를 선택한 뒤 우클릭 메뉴 또는 선택 항목의 작업에서 '웜홀 쌍으로 연결'을 선택하십시오.",
+    "from": "52f40678"
+  },
+  "system.wormhole.pair_with": {
+    "text": "웜홀 쌍, 상대: {partner}",
+    "from": "b047f829"
+  },
+  "system.wormhole.partner_missing": {
+    "text": "웜홀 쌍 {pair}, 상대 없음",
+    "from": "74eaa849"
+  },
+  "system.wormhole.select_other": {
+    "text": "반대쪽 입구 선택",
+    "from": "be3e5303"
+  },
+  "system.wormhole.title": {
+    "text": "웜홀 쌍",
+    "from": "4b02103d"
+  }
+}

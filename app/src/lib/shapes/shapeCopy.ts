@@ -335,7 +335,7 @@ function arrangeStatus(
       ? t("shapes.status.lanes_in", { lanes: msg("counts.lane", { n: added.length }) })
       : null,
   ].filter((p): p is string => p !== null);
-  const lanes = parts.length > 0 ? parts.join(", ") : t("shapes.status.lanes_kept");
+  const lanes = parts.length > 0 ? listed(parts, "comma") : t("shapes.status.lanes_kept");
   const summary = t("shapes.status.arrange_summary", {
     shape: t(specOf(pending.shape).label),
     arrange: arrangeLabel(count),

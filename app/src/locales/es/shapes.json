@@ -1,0 +1,794 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "Contorno",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "Coloca los sistemas solo a lo largo del borde de la forma.",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "Dispersos",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "Rellena la forma con sistemas al azar.",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "Cuadrícula",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "Rellena la forma con sistemas en filas y columnas.",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "Cuadrícula hexagonal",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "Rellena la forma con sistemas en un patrón de panal.",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "Forma",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "Relleno",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "Tamaño y aspecto",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "Sistemas",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "Hipervías",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "Tamaño",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "Hace la forma más grande o más pequeña.",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "Pequeña",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "Hace la forma una décima parte de ancha que la galaxia.",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "Toda la galaxia",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "Hace la forma tan ancha como la galaxia.",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "Cuántos",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "Fija cuántos sistemas van a lo largo del contorno.",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "Seleccionados",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "Los sistemas que Distribuir mueve a la forma.",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "Densidad de sistemas",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "Fija lo juntos que están los sistemas.",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "Espaciado",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "Fija la distancia entre sistemas vecinos, en unidades del juego.",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "Bordear con sistemas",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "Añade también una fila de sistemas a lo largo del borde de la forma.",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "Seguir la forma",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "Une cada sistema del borde con el siguiente.",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "Un sistema en el centro",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "Añade un sistema en el centro de la forma.",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "Líneas al centro",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "Une el sistema central con todos los del contorno.",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "No colocar sobre sistemas existentes",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "Omite los puntos demasiado cerca de un sistema que ya está en el mapa.",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "Estrellas",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "Elige la clase de estrella de los sistemas nuevos.",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "Mezclar",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "Vuelve a generar al azar la disposición y las estrellas.",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "Valores exactos",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "Escribe números exactos para la posición, el tamaño y la rotación de la forma.",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "Centro",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "Mueve el centro de la forma a estas coordenadas.",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "Quitar también hipervías a otros sistemas",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "Quita también las hipervías de los sistemas seleccionados al resto del mapa.",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "Forma de la galaxia",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "Elige con cuál de las formas de galaxia del juego se disponen los sistemas.",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "Simetría",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "Cada sistema de la forma se copia así. Desactiva la simetría con {key} o con el botón Simetría de las herramientas.",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "Marca las clases de estrella entre las que se elige al azar.",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "Añade los sistemas que se ven en el mapa.",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "Mueve los sistemas seleccionados a los puntos que se ven en el mapa.",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "one": "Se detuvo en {n} sistema, el máximo que añade una forma",
+      "many": "Se detuvo en {n} de sistemas, el máximo que añade una forma",
+      "other": "Se detuvo en {n} sistemas, el máximo que añade una forma"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "one": "Se detuvo en {n} sistema, el máximo que una forma añade a una partida",
+      "many": "Se detuvo en {n} de sistemas, el máximo que una forma añade a una partida",
+      "other": "Se detuvo en {n} sistemas, el máximo que una forma añade a una partida"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "un cuarto del ancho",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "un tercio del ancho",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "la mitad del ancho",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "dos tercios del ancho",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "tres cuartos del ancho",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "todo el ancho",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "{percent}% del ancho",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "{percent}% de la galaxia",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}, {lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "one": "{n} omitido, demasiado cerca de sistemas existentes",
+      "many": "{n} de omitidos, demasiado cerca de sistemas existentes",
+      "other": "{n} omitidos, demasiado cerca de sistemas existentes"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "one": "{n} más allá del borde",
+      "many": "{n} más allá del borde",
+      "other": "{n} más allá del borde"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "one": "{n} omitido, demasiado cerca entre sí",
+      "many": "{n} omitidos, demasiado cerca entre sí",
+      "other": "{n} omitidos, demasiado cerca entre sí"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "one": "{n} copia de la simetría cae entre los puntos: usa una cantidad de sistemas divisible entre {n}",
+      "many": "{n} de copias de la simetría caen entre los puntos: usa una cantidad de sistemas divisible entre {n}",
+      "other": "{n} copias de la simetría caen entre los puntos: usa una cantidad de sistemas divisible entre {n}"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "one": "{n} sistema se solapa con otros en el mapa",
+      "many": "{n} de sistemas se solapan con otros en el mapa",
+      "other": "{n} sistemas se solapan con otros en el mapa"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "Colocar {systems}",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "Distribuir mueve solo los sistemas seleccionados, así que solo funciona con la simetría desactivada.",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "Selecciona dos o más sistemas para distribuir.",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "Carga los datos del juego para colocar una forma en una partida.",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "Ninguna de las estrellas marcadas puede salir al azar. Marca otra.",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "one": "Distribuir mueve como máximo {n} sistema a la vez.",
+      "many": "Distribuir mueve como máximo {n} de sistemas a la vez.",
+      "other": "Distribuir mueve como máximo {n} sistemas a la vez."
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "La forma es demasiado pequeña para {systems}. Hazla más grande.",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "one": "{n} demasiado cerca de otros sistemas",
+      "many": "{n} demasiado cerca de otros sistemas",
+      "other": "{n} demasiado cerca de otros sistemas"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "one": "{n} demasiado cerca entre sí",
+      "many": "{n} demasiado cerca entre sí",
+      "other": "{n} demasiado cerca entre sí"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "one": "Solo cabe {n} de {total} sistemas: {why}. Mueve la forma o cambia su tamaño.",
+      "many": "Solo caben {n} de {total} sistemas: {why}. Mueve la forma o cambia su tamaño.",
+      "other": "Solo caben {n} de {total} sistemas: {why}. Mueve la forma o cambia su tamaño."
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "Conservar",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "Conserva las hipervías entre los sistemas seleccionados, estiradas para seguirlos.",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "Rehacer",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "Sustituye las hipervías entre los sistemas seleccionados por otras nuevas.",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "Quitar",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "Quita las hipervías entre los sistemas seleccionados.",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "Distribuir {systems}",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "quita {lanes}",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "one": "quita {lanes} ({n} a otro sistema)",
+      "many": "quita {lanes} ({n} a otros sistemas)",
+      "other": "quita {lanes} ({n} a otros sistemas)"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "añade {lanes}",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "hipervías conservadas",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "one": "{n} hipervía conservada cruzaría otras",
+      "many": "{n} de hipervías conservadas cruzarían otras",
+      "other": "{n} hipervías conservadas cruzarían otras"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "Radio",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "Fija hasta dónde llega la forma desde su centro, en unidades del juego.",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "Rotación",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "Gira la forma alrededor de su centro.",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "Centro hueco",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "Deja vacío el medio, como proporción del radio.",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "Línea",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "Coloca sistemas a lo largo de una línea recta.",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "Círculo",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "Coloca sistemas en un círculo, un arco o un óvalo.",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "Arco",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "Abre el círculo en un arco de esta cantidad de grados.",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "Redondez",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "Aplasta el círculo hasta formar un óvalo.",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "Polígono",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "Coloca sistemas en una forma de 3 a 12 lados iguales.",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "Lados",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "Fija cuántos lados tiene la forma.",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "Rectángulo",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "Coloca sistemas en un rectángulo o un cuadrado.",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "Ancho",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "Fija el ancho del rectángulo, en unidades del juego.",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "Alto",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "Fija el alto del rectángulo, en unidades del juego.",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "Estrella",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "Coloca sistemas en una estrella de 4 a 12 puntas.",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "Puntas",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "Fija cuántas puntas tiene la estrella.",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "Radio interior",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "Acerca los entrantes entre las puntas para una estrella más afilada, o aléjalos para una más roma.",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "Remolino",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "Coloca sistemas a lo largo de brazos que se enroscan desde el centro.",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "Brazos",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "Fija cuántos brazos tiene el remolino.",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "Vueltas",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "Fija cuánto se enrosca cada brazo.",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "Radio interior",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "Empieza los brazos más lejos para dejar abierto el medio del remolino.",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "Radio exterior",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "Fija hasta dónde llegan los brazos desde el centro, en unidades del juego.",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "Galaxia",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "Coloca sistemas como una de las formas de galaxia del juego, a cualquier tamaño.",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "Banda",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "Dibuja el contorno con varios sistemas de grosor.",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "Anillos",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "Añade copias más pequeñas del contorno en su interior.",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "Irregularidad",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "Desplaza un poco cada sistema para que la forma parezca menos exacta.",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "Huecos",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "Rompe las hipervías del contorno en este número de puntos para crear cuellos de botella.",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "una línea",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "un semidisco",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "un semióvalo",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "un cuarto de disco",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "un cuarto de óvalo",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "un arco",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "un arco ovalado",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "un anillo",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "un anillo ovalado",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "una rosquilla",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "una rosquilla ovalada",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "un disco",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "un óvalo",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "una cuña",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "un cuadrado",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "un rectángulo",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "un remolino",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "una galaxia",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "un triángulo",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "un triángulo hueco",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "un cuadrado hueco",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "un pentágono",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "un pentágono hueco",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "un hexágono",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "un hexágono hueco",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "un heptágono",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "un heptágono hueco",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "un octógono",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "un octógono hueco",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "un eneágono",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "un eneágono hueco",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "un decágono",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "un decágono hueco",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "un polígono de 11 lados",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "un polígono hueco de 11 lados",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "un dodecágono",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "un dodecágono hueco",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "un polígono de {sides} lados",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "un polígono hueco de {sides} lados",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "una estrella",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "una estrella hueca",
+    "from": "d5a8687d"
+  }
+}

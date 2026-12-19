@@ -1,0 +1,1076 @@
+{
+  "ops.added": {
+    "text": "{what}を追加",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "{system}に環境オブジェクト {kind}を追加",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "{planet}にアノマリー {anomaly}を追加",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "{planet}に{megastructure}を追加",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "{system}に小惑星帯 ({kind})を追加、軌道半径{radius}",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "橋渡しレーン {a} <-> {b} を追加 (長さ{length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "{system}に損傷したリングワールドを追加",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "{planet}に{deposit} (#{id})を追加",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "{planet}に考古学調査地点 {site} (#{id})を追加",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "{target}用のイベントターゲット {name}を追加",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "{system}に没落した帝国のゾーンを追加",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "{holder}にフラグ {flag}を追加",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "ヘッダー {key} = {value}を追加",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "レーン {a} <-> {b} を追加 (長さ{length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "{lanes}を追加",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "マローダー氏族{clan}を追加",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "マローダー氏族{clan}の前哨地を追加",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "{system}に巨大構造物 #{id} ({kind})を追加",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "{body}に補正 {modifier}を追加",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "{system}の{planet}に{moon}を追加 ({class}、規模{size})、軌道半径{radius}、角度{angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "星雲「{name}」を追加 ({x}, {y})、半径{radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "星雲を追加 ({x}, {y})、半径{radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "{system}に軌道半径{orbit}の軌道線を追加",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "{body}の周囲に軌道半径{orbit}の軌道線を追加",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "{system}に{planet}を追加 ({class}、規模{size})、軌道半径{radius}、角度{angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "{body}に惑星の特徴 {feature} ({modifier})を追加",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "{system}の{body}の周囲に{planet}を追加",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "{empire}に{precursor}を追加",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "{empire}に{precursor}を追加 ({planet}上)",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "{bodies}に環を追加",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "{system}にリングワールドを追加",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "{system}にリングワールドのフレーム区画を追加",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "{system}に{sections}を含むリングワールドを追加",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "{system}に巨大構造物 {kind}を追加",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "{system}に荒廃したリングワールドを追加",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "レーン {a} <-> {b} を追加",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "{system}を追加 ({x}, {y})、{bodies}と{lanes}を含む",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "{system}を追加 ({x}, {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "other": "星系{n}個を追加"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "{holders}に{what}を追加",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "{what}を追加、{extras}を含む",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "{a}と{b}の間にワームホールのペアを追加",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "{lanes}を許可",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "other": "{edit}、考古学調査地点{n}か所を含む"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}、バイパス {bypass}を含む",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "other": "{subject}と衛星{n}個"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject}とそのステーション",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}、{lanes}を含む",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}、軌道線を含む",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}、イニシャライザーを削除",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}、{what}を取り消し",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "{systems}を{shape}の形に整列",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}、Paint a Galaxyのスポーン ({seat})に設定",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}、{belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "バイパス {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "{system}の没落した帝国のゾーンを変更",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "{system}の巨大構造物 #{id} ({old})を{new}に変更",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "{bodies}を{to}に変更",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}；{clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "other": "星系{n}個が{nebula}に加入"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "星系を含まない",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "旧名が代入していた変数を削除",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "other": "{systems}は帝国の母星系で、ゲームでは荒れ狂う状態になりません"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "other": "星系{n}個が加入"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "{nebula}に加入",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "other": "星系{n}個が離脱"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "{nebula}から離脱",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "other": "星系{n}個を解放"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "{what}を削除",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "{what}の番号を振り直し",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "{system}の内側半径を{old}から{new}に変更",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "{system}が{nebula}に加入",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "{system}が{nebula}から離脱",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "{what}を更新",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "other": "レーンの長さ{n}件を更新"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "両者をつなぐ中継ラインが終了",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "{system}の高さを消去",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "{system}のイニシャライザーを消去",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "{system}のPaint a Galaxyスポーンを消去",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "{system}のスポーンの重みを消去",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "{lanes}を接続",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "{lanes}を切断",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "レーン {a} <-> {b} を切断して禁止",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "{cut}を切断、{prevented}を禁止",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "{lanes}を切断",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "other": "{lanes}を切断 (ほかの星系へ{n}本)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "{what}を削除",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "「{what}」を実行しますか？",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "{what}を削除",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "{system}の巨大構造物 #{id} ({kind})を削除",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "{system}のリングワールドを削除",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "{system}の軌道半径{orbit}のリングワールドを削除",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit} ({place})",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "other": "帝国 {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "{systems}を消去",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "{system}の没落した帝国のゾーンと最寄りの星系とのリンクはMODに一任",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "other": "{edit} ({n}日間)"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}、{empires}が発見",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "{systems}を集約",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "{body}にモデル {model}を設定",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "{body}に環を追加",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "{what}を孤立化",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "{system}を孤立化：{lanes}を削除 ({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "{systems}を孤立化；{lanes}を削除 ({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "{system}を孤立化：{lanes}を削除 ({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "{islands}を接続",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "{lanes}で島を接続",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "{a}と{b}をワームホールのペア{pair}として接続",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "{bodies}の軌道上の線を維持",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{from}から{to}への{lanes}",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}、建設の{effects}を除外",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}、{fleets}は恒星の周回を維持",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "{system}の名前付けをゲームに一任",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "{systems}を{system}の没落した帝国のゾーンにリンク",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}、{system}にリンク",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}、種類を{class}に変更",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}、種類を{class}、規模を{size}に変更",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "{body}を{parent}の衛星に変更",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "other": "{nebula}を穏やかに変更：星系{n}個を変更"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "other": "{nebula}を荒れ狂う状態に変更：星系{n}個を変更"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "{body}を惑星に変更",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "{body}を{parent}の惑星に変更",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "{body}を星系の中心の惑星に変更",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}、規模を{size}に変更",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "{system}をPaint a Galaxyのスポーン ({seat})に設定",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "{system}を帝国の母星系に指定",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "{what}を移動",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "{system}の環境オブジェクト {kind}を{from}から{to}へ移動",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "{system}の軌道半径{radius}の小惑星帯を{to}へ移動",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "{body}を{from}から軌道半径{radius}、角度{angle}°へ移動",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "{system}の巨大構造物 #{id} ({kind})を{from}から{to}へ移動",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "{system}の巨大構造物 #{id} ({kind})を{planet}へ戻す",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "{system}の巨大構造物 #{id} ({kind})を{from}から{to}へ移動、{planet}に紐づけ",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "{planet}を{from}から{to}へ惑星として移動、軌道半径{orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "{nebula}を ({x}, {y})へ移動、半径内の星系は{systems} (移動前は{before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "{planet}を{from}から{to}へ移動、軌道半径{orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "other": "惑星{n}個を{system}へ移動"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "{system}の巨大構造物 {kind}を{from}から{to}へ移動",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "{system}を ({from_x}, {from_y})から ({x}, {y})へ移動",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "{system}のワームホールを、軌道半径{from_radius}・角度{from_angle}°から軌道半径{radius}・角度{angle}°へ移動",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "{what}を正規化",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "レーン {a} <-> {b} の長さを{old}から{new}に正規化 ({entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "なし",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "軌道半径{radius}、角度{angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "軌道施設 {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "{systems}をペイント",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "other": "惑星{n}個を{system}に貼り付け"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "{systems}を{shape}の形に配置",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "{radius}、角度{angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "{systems}をニューゲーム用に準備",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "レーン {a} <-> {b} を禁止",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "{lanes}を禁止",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "{body}の名前を元に戻す",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "自動の没落した帝国のゾーンを再計算",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "{what}を削除",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "{system}から環境オブジェクト {kind}を削除",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "{planet}からアノマリー {anomaly}を削除",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "{system}から軌道半径{radius}の小惑星帯を削除",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "{system}から{body}を削除",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "{planet}から植民地 #{colony}を削除",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "{planet}から{deposit} (#{id})を削除",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "{planet}から考古学調査地点 {site} (#{id})を削除",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "{what}を削除 ({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "イベントターゲット {name}を削除",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "{system}から没落した帝国のゾーンを削除",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "{holder}からフラグ {flag}を削除",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "ヘッダー {key}を削除",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "レーン {a} <-> {b} を削除 ({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "{system}から巨大構造物 #{id} ({kind})を削除",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "{body}から補正 {modifier}を削除",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "{system}の{planet}から{moon}を削除",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "星雲「{name}」を削除 ({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "{system}から軌道半径{orbit}の軌道線を削除",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "{body}の周囲の軌道半径{orbit}の軌道線を削除",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "{bodies}の軌道線を削除",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "{body}から惑星の特徴 {feature} ({modifier})を削除",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "{empire}から{precursor}を削除",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "{empire}から{precursor}を削除 ({planet}上)",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "{bodies}から環を削除",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "{system}からリングワールドを削除",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "{system}から巨大構造物 {kind}を削除",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "レーン {a} <-> {b} を削除 ({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "{what}を削除 ({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "{what}を削除 ({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "{holders}から{what}を削除",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "{what}と{lanes}を削除",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "{a}と{b}の間のワームホールのペアを削除",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "{a}と{b}からワームホールのペアを削除",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}、{what}を削除",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "other": "{edit}、衛星{n}個を削除"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "{old}の名前を{new}に変更",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "星雲 {index}の名前を「{old}」から「{new}」に変更",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old}から{new}へ",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "{a}と{b}の間のワームホールの番号を振り直し",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "{what}を復元",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "{planet}の植民地 #{colony}を復元",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "巨大構造物 #{id} ({kind})を復元",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "{system}のリングワールドを復元",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "{system}の軌道半径{orbit}のリングワールドを復元",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "{system}を再抽選、{bodies}を含む",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "{system}を{became}として再抽選、{bodies}を含む",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "{systems}を{angle}°回転",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "{systems}と{nebulae}を{angle}°回転",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "有効",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "1人目のプレイヤー",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}、プレイヤーの枠",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "予約 {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "ソル",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "{what}を設定",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "{system}の軌道半径{radius}の小惑星帯を{old}から{new}に変更",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "{body}の種類を{old}から{new}に変更",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "{body}の規模を{old}から{new}に変更",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "{empire}の国旗を設定",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "{systems}の没落した帝国の接続を設定",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "{empire}が地図で国旗の色を使うよう設定",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "ヘッダー {key}を{value}に設定",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "other": "{key}を{n}個の値に設定"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "{system}の高さを{new}に設定",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "{system}の高さを{old}から{new}に変更",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "other": "星系{n}個の高さを設定"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "{system}のイニシャライザーを{initializer}に設定",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "other": "星系{n}個のイニシャライザーを設定"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "{system}の内側半径を{old}から{new}に変更",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "レーン {a} <-> {b} の長さを{old}から{new}に変更 ({entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "Lゲートの結果を{outcome}に設定",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "{empire}の地図の色を{border}と{fill}に設定",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "{systems}の星雲の雲と補正を設定",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "{nebula}の半径を{radius}に変更 (変更前は{before})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "other": "星系{n}個の開始枠を設定"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "{bodies}の規模を{size}に設定",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "other": "星系{n}個のスクリプトによるスポーンを設定"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "{system}のスポーンの重みを{weight}に設定",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "other": "星系{n}個のスポーンの重みを設定"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "{system}の恒星種類を{old}から{new}に変更",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "{systems}の恒星種類を{class}に設定",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "{systems}のワームホールのペアを設定",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "{systems}を分散",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}、{at}に配置",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}と軌道線",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "{system}と{with}を入れ替え",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems} ({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "{planet}の植民地",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "{body}のモデル {model}を解除",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "{body}の環を削除",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "元に戻した操作：{edit}",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "「{edit}」の取り消し",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "{system}の帝国の母星系の指定を解除",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "レーン {a} <-> {b} の禁止を解除 ({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "帝国数を更新",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}、艦隊が発掘中",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}、{what}を含む",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}、植民地を含む",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}、植民地を含む",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}、衛星 {what}を含む",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}、衛星 {what}を含む",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}、{lanes}を含む",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}、軌道線を含む",
+    "from": "7d78468a"
+  }
+}

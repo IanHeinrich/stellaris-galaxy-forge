@@ -1,0 +1,1378 @@
+{
+  "entity.kind.system": {
+    "text": "恒星系",
+    "from": "bbc5e661"
+  },
+  "entity.kind.planet": {
+    "text": "行星",
+    "from": "cb5815fe"
+  },
+  "entity.kind.colony": {
+    "text": "殖民地",
+    "from": "f7786e1f"
+  },
+  "entity.kind.fleet": {
+    "text": "舰队",
+    "from": "5eb2ce29"
+  },
+  "entity.kind.ship": {
+    "text": "舰船",
+    "from": "e5d5b971"
+  },
+  "entity.kind.starbase": {
+    "text": "恒星基地",
+    "from": "297448f5"
+  },
+  "entity.kind.megastructure": {
+    "text": "巨型结构",
+    "from": "30620063"
+  },
+  "entity.kind.country": {
+    "text": "国家",
+    "from": "aff64e4f"
+  },
+  "entity.kind.pop_group": {
+    "text": "人口组",
+    "from": "7aef8a7e"
+  },
+  "entity.kind.sector": {
+    "text": "星域",
+    "from": "9d5d7fcf"
+  },
+  "entity.kind.deposit": {
+    "text": "资源贮藏",
+    "from": "c3b9fb78"
+  },
+  "entity.kind.wormhole": {
+    "text": "虫洞",
+    "from": "e868c470"
+  },
+  "entity.common.about": {
+    "text": "关于",
+    "from": "4efca0d1"
+  },
+  "entity.common.open_system_page": {
+    "text": "打开该恒星系的页面",
+    "from": "00bddc45"
+  },
+  "entity.common.cancel": {
+    "text": "取消",
+    "from": "19766ed6"
+  },
+  "entity.ambient.not_in_system": {
+    "text": "这个环境物体不在该恒星系中。",
+    "from": "6ad90035"
+  },
+  "entity.ambient.in_system": {
+    "text": "{system}中的环境物体",
+    "from": "3cde3cd7"
+  },
+  "entity.ambient.in_game": {
+    "text": "游戏中",
+    "from": "88a30612"
+  },
+  "entity.picker.add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "entity.picker.add_named": {
+    "text": "添加{name}",
+    "from": "2cc06c85"
+  },
+  "entity.picker.search_name_placeholder": {
+    "text": "搜索名称",
+    "from": "121c9cb1"
+  },
+  "entity.anomaly_picker.name": {
+    "text": "添加异常现象",
+    "from": "73463a15"
+  },
+  "entity.anomaly_picker.search_name": {
+    "text": "搜索异常现象",
+    "from": "332f215e"
+  },
+  "entity.anomaly_picker.chips_name": {
+    "text": "异常现象等级",
+    "from": "78f7a535"
+  },
+  "entity.anomaly_picker.reading": {
+    "text": "正在读取异常现象……",
+    "from": "b3b6a969"
+  },
+  "entity.anomaly_picker.none_match": {
+    "text": "没有匹配的异常现象",
+    "from": "479881d0"
+  },
+  "entity.anomaly_picker.opener_label": {
+    "text": "+ 添加异常现象…",
+    "from": "52f5980c"
+  },
+  "entity.anomaly_picker.opener_title": {
+    "text": "添加一个异常现象，供科研船研究。如果你已调查过该行星，它会立即显示。",
+    "from": "347532f4"
+  },
+  "entity.anomaly_picker.opener_needs_game_data": {
+    "text": "添加异常现象需要游戏数据",
+    "from": "dc6fd1af"
+  },
+  "entity.dig_site_picker.name": {
+    "text": "添加考古遗址",
+    "from": "cc0b19a3"
+  },
+  "entity.dig_site_picker.search_name": {
+    "text": "搜索考古遗址",
+    "from": "ed01fb6b"
+  },
+  "entity.dig_site_picker.chips_name": {
+    "text": "考古遗址的发现方式",
+    "from": "087b3a9d"
+  },
+  "entity.dig_site_picker.reading": {
+    "text": "正在读取考古遗址……",
+    "from": "63e865f6"
+  },
+  "entity.dig_site_picker.none_match": {
+    "text": "没有匹配的考古遗址",
+    "from": "2dcae0b9"
+  },
+  "entity.dig_site_picker.opener_label": {
+    "text": "+ 添加考古遗址…",
+    "from": "4b928a55"
+  },
+  "entity.dig_site_picker.opener_title": {
+    "text": "添加一处考古遗址。一颗行星只能有一处。",
+    "from": "5371db69"
+  },
+  "entity.dig_site_picker.opener_needs_game_data": {
+    "text": "添加考古遗址需要游戏数据",
+    "from": "d77e9a00"
+  },
+  "entity.deposit_picker.add_amount": {
+    "text": "添加{amount}{name}",
+    "from": "7a7b0ad2"
+  },
+  "entity.deposit_picker.add_anyway": {
+    "text": "仍然添加",
+    "from": "d0652ad3"
+  },
+  "entity.deposit_picker.blockers_name": {
+    "text": "添加地块障碍",
+    "from": "0fb62fdf"
+  },
+  "entity.deposit_picker.deposits_name": {
+    "text": "添加资源贮藏",
+    "from": "4200f4df"
+  },
+  "entity.deposit_picker.blockers_search_name": {
+    "text": "搜索地块障碍",
+    "from": "42606f07"
+  },
+  "entity.deposit_picker.deposits_search_name": {
+    "text": "搜索资源贮藏",
+    "from": "957fb49c"
+  },
+  "entity.deposit_picker.blockers_placeholder": {
+    "text": "搜索名称或效果",
+    "from": "5f631ffe"
+  },
+  "entity.deposit_picker.deposits_placeholder": {
+    "text": "搜索名称、资源或类别",
+    "from": "df7a2d45"
+  },
+  "entity.deposit_picker.blockers_chips_name": {
+    "text": "地块障碍筛选",
+    "from": "b81ddcbf"
+  },
+  "entity.deposit_picker.deposits_chips_name": {
+    "text": "资源贮藏类别",
+    "from": "a9e0b0f5"
+  },
+  "entity.deposit_picker.reading": {
+    "text": "正在读取资源贮藏类型……",
+    "from": "48aa52a8"
+  },
+  "entity.deposit_picker.none_match": {
+    "text": "没有匹配的资源贮藏类型",
+    "from": "9d6f9e32"
+  },
+  "entity.deposit_picker.blockers_opener_label": {
+    "text": "+ 添加地块障碍…",
+    "from": "c67aaa26"
+  },
+  "entity.deposit_picker.deposits_opener_label": {
+    "text": "+ 添加资源贮藏…",
+    "from": "28c7f552"
+  },
+  "entity.deposit_picker.blockers_opener_title": {
+    "text": "添加任意类型的地块障碍。游戏会放置在这颗行星上的排在前面。",
+    "from": "1a313600"
+  },
+  "entity.deposit_picker.deposits_opener_title": {
+    "text": "添加任意类型的资源贮藏。游戏会放置在这颗行星上的排在前面。",
+    "from": "792a3d1a"
+  },
+  "entity.deposit_picker.opener_needs_game_data": {
+    "text": "添加资源贮藏需要游戏数据",
+    "from": "306e2af4"
+  },
+  "entity.body_chips.capital": {
+    "text": "首都",
+    "from": "bd08022e"
+  },
+  "entity.body_chips.pre_ftl": {
+    "text": "前超光速",
+    "from": "999f7c53"
+  },
+  "entity.body_chips.start_planet_label": {
+    "text": "起始行星",
+    "from": "c2b4712a"
+  },
+  "entity.body_chips.start_planet": {
+    "text": "起始行星",
+    "from": "aed9f119"
+  },
+  "entity.body_chips.home_planet_label": {
+    "text": "母星",
+    "from": "ace7ca69"
+  },
+  "entity.body_chips.home_planet": {
+    "text": "母星",
+    "from": "03e2bdbc"
+  },
+  "entity.body_fields.random": {
+    "text": "随机",
+    "from": "a441b15f"
+  },
+  "entity.child.no_entities": {
+    "text": "当前打开的文件中没有这项内容，因此这里没有可读取的数据。",
+    "from": "0ea8fce5"
+  },
+  "entity.common.ring": {
+    "text": "行星环",
+    "from": "b3f952e8"
+  },
+  "entity.body_page.show_in_system_view": {
+    "text": "在恒星系地图中显示",
+    "from": "255049c4"
+  },
+  "entity.body_page.colonised": {
+    "text": "已殖民",
+    "from": "768f4059"
+  },
+  "entity.body_page.planet": {
+    "text": "行星",
+    "from": "b6e39578"
+  },
+  "entity.body_page.rename_hint": {
+    "text": "重命名这颗行星。以它命名的卫星会随之改名。",
+    "from": "6810fd49"
+  },
+  "entity.body_page.ring_hint": {
+    "text": "在这个天体周围画一圈行星环",
+    "from": "67b72565"
+  },
+  "entity.body_page.reading_system": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "entity.body_page.body_gone": {
+    "text": "这个天体已不在该恒星系中。",
+    "from": "e436d0d5"
+  },
+  "entity.body_sources.reading_planet": {
+    "text": "正在读取行星……",
+    "from": "05197a1e"
+  },
+  "entity.data.open": {
+    "text": "打开{name}",
+    "from": "f687d181"
+  },
+  "entity.data.unreadable.system": {
+    "text": "无法读取这个恒星系：{error}",
+    "from": "b2e59a0e"
+  },
+  "entity.data.unreadable.planet": {
+    "text": "无法读取这颗行星：{error}",
+    "from": "ba0e0848"
+  },
+  "entity.data.unreadable.colony": {
+    "text": "无法读取这个殖民地：{error}",
+    "from": "2c2726b2"
+  },
+  "entity.data.unreadable.fleet": {
+    "text": "无法读取这支舰队：{error}",
+    "from": "6d640c6a"
+  },
+  "entity.data.unreadable.ship": {
+    "text": "无法读取这艘舰船：{error}",
+    "from": "6ba70ee4"
+  },
+  "entity.data.unreadable.starbase": {
+    "text": "无法读取这座恒星基地：{error}",
+    "from": "44abbc1a"
+  },
+  "entity.data.unreadable.megastructure": {
+    "text": "无法读取这个巨型结构：{error}",
+    "from": "f75d3281"
+  },
+  "entity.data.unreadable.country": {
+    "text": "无法读取这个国家：{error}",
+    "from": "d4683122"
+  },
+  "entity.data.unreadable.pop_group": {
+    "text": "无法读取这个人口组：{error}",
+    "from": "fa660c8d"
+  },
+  "entity.data.unreadable.sector": {
+    "text": "无法读取这个星域：{error}",
+    "from": "5fa08ddd"
+  },
+  "entity.data.unreadable.deposit": {
+    "text": "无法读取这处资源贮藏：{error}",
+    "from": "7e960b1c"
+  },
+  "entity.data.unreadable.wormhole": {
+    "text": "无法读取这个虫洞：{error}",
+    "from": "50708f68"
+  },
+  "entity.data.reading.system": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "entity.data.reading.planet": {
+    "text": "正在读取行星……",
+    "from": "05197a1e"
+  },
+  "entity.data.reading.colony": {
+    "text": "正在读取殖民地……",
+    "from": "9dc8fbb5"
+  },
+  "entity.data.reading.fleet": {
+    "text": "正在读取舰队……",
+    "from": "5bfcc268"
+  },
+  "entity.data.reading.ship": {
+    "text": "正在读取舰船……",
+    "from": "9820d1ae"
+  },
+  "entity.data.reading.starbase": {
+    "text": "正在读取恒星基地……",
+    "from": "d5835ab8"
+  },
+  "entity.data.reading.megastructure": {
+    "text": "正在读取巨型结构……",
+    "from": "86cfe414"
+  },
+  "entity.data.reading.country": {
+    "text": "正在读取国家……",
+    "from": "e34a58ce"
+  },
+  "entity.data.reading.pop_group": {
+    "text": "正在读取人口组……",
+    "from": "c7fb25bb"
+  },
+  "entity.data.reading.sector": {
+    "text": "正在读取星域……",
+    "from": "ad493dd8"
+  },
+  "entity.data.reading.deposit": {
+    "text": "正在读取资源贮藏……",
+    "from": "484bbf3b"
+  },
+  "entity.data.reading.wormhole": {
+    "text": "正在读取虫洞……",
+    "from": "612b3e83"
+  },
+  "entity.data.empty": {
+    "text": "这里没有写入任何内容。",
+    "from": "dd4b8c21"
+  },
+  "entity.data.filter": {
+    "text": {
+      "other": "筛选{n}个字段"
+    },
+    "from": "7f4c361a"
+  },
+  "entity.data.derived": {
+    "text": "游戏会重新计算此项",
+    "from": "693ba22f"
+  },
+  "entity.data.raw": {
+    "text": "原始",
+    "from": "d7439bee"
+  },
+  "entity.pool_bars.kinds_line": {
+    "text": "{label}：{kinds}",
+    "from": "40e0816b"
+  },
+  "entity.view.rewritten": {
+    "text": "一次编辑重写了这个实体",
+    "from": "289c9c15"
+  },
+  "entity.view.open_kind.system": {
+    "text": "打开恒星系 #{id}",
+    "from": "85b1e2c3"
+  },
+  "entity.view.open_kind.planet": {
+    "text": "打开行星 #{id}",
+    "from": "2af163cc"
+  },
+  "entity.view.open_kind.colony": {
+    "text": "打开殖民地 #{id}",
+    "from": "0aaa5454"
+  },
+  "entity.view.open_kind.fleet": {
+    "text": "打开舰队 #{id}",
+    "from": "5186da3a"
+  },
+  "entity.view.open_kind.ship": {
+    "text": "打开舰船 #{id}",
+    "from": "de9d2ed5"
+  },
+  "entity.view.open_kind.starbase": {
+    "text": "打开恒星基地 #{id}",
+    "from": "a2f96f73"
+  },
+  "entity.view.open_kind.megastructure": {
+    "text": "打开巨型结构 #{id}",
+    "from": "2e4ba323"
+  },
+  "entity.view.open_kind.country": {
+    "text": "打开国家 #{id}",
+    "from": "409fa332"
+  },
+  "entity.view.open_kind.pop_group": {
+    "text": "打开人口组 #{id}",
+    "from": "ecada3da"
+  },
+  "entity.view.open_kind.sector": {
+    "text": "打开星域 #{id}",
+    "from": "e05deaa0"
+  },
+  "entity.view.open_kind.deposit": {
+    "text": "打开资源贮藏 #{id}",
+    "from": "e313e54a"
+  },
+  "entity.view.open_kind.wormhole": {
+    "text": "打开虫洞 #{id}",
+    "from": "47f3ce1a"
+  },
+  "entity.view.no_overview.system": {
+    "text": "恒星系暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "29a163f5"
+  },
+  "entity.view.no_overview.planet": {
+    "text": "行星暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "bcd3773a"
+  },
+  "entity.view.no_overview.colony": {
+    "text": "殖民地暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "809eb75c"
+  },
+  "entity.view.no_overview.fleet": {
+    "text": "舰队暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "39f5ca97"
+  },
+  "entity.view.no_overview.ship": {
+    "text": "舰船暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "84d89809"
+  },
+  "entity.view.no_overview.starbase": {
+    "text": "恒星基地暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "6637e949"
+  },
+  "entity.view.no_overview.megastructure": {
+    "text": "巨型结构暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "82a8918f"
+  },
+  "entity.view.no_overview.country": {
+    "text": "国家暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "8c790008"
+  },
+  "entity.view.no_overview.pop_group": {
+    "text": "人口组暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "f9cf4eec"
+  },
+  "entity.view.no_overview.sector": {
+    "text": "星域暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "d15e1550"
+  },
+  "entity.view.no_overview.deposit": {
+    "text": "资源贮藏暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "4a09cb53"
+  },
+  "entity.view.no_overview.wormhole": {
+    "text": "虫洞暂无精选概览；可在“数据”页查看存档写入的每个字段。",
+    "from": "3d9dfd6e"
+  },
+  "entity.view.lists_nothing.system": {
+    "text": "这个恒星系没有列出任何内容。",
+    "from": "b483f0b2"
+  },
+  "entity.view.lists_nothing.planet": {
+    "text": "这颗行星没有列出任何内容。",
+    "from": "411753ad"
+  },
+  "entity.view.lists_nothing.colony": {
+    "text": "这个殖民地没有列出任何内容。",
+    "from": "679be525"
+  },
+  "entity.view.lists_nothing.fleet": {
+    "text": "这支舰队没有列出任何内容。",
+    "from": "8e45b1d6"
+  },
+  "entity.view.lists_nothing.ship": {
+    "text": "这艘舰船没有列出任何内容。",
+    "from": "5251f9ed"
+  },
+  "entity.view.lists_nothing.starbase": {
+    "text": "这座恒星基地没有列出任何内容。",
+    "from": "4b184733"
+  },
+  "entity.view.lists_nothing.megastructure": {
+    "text": "这个巨型结构没有列出任何内容。",
+    "from": "0b63c030"
+  },
+  "entity.view.lists_nothing.country": {
+    "text": "这个国家没有列出任何内容。",
+    "from": "48577dc4"
+  },
+  "entity.view.lists_nothing.pop_group": {
+    "text": "这个人口组没有列出任何内容。",
+    "from": "870a0f1f"
+  },
+  "entity.view.lists_nothing.sector": {
+    "text": "这个星域没有列出任何内容。",
+    "from": "283c74d9"
+  },
+  "entity.view.lists_nothing.deposit": {
+    "text": "这处资源贮藏没有列出任何内容。",
+    "from": "b79f1e72"
+  },
+  "entity.view.lists_nothing.wormhole": {
+    "text": "这个虫洞没有列出任何内容。",
+    "from": "2f9a3e38"
+  },
+  "entity.view.nothing_to_show": {
+    "text": "{name}没有可显示的内容。",
+    "from": "31db7263"
+  },
+  "entity.initializer_source.unreadable": {
+    "text": "无法读取初始化器{name}的定义：{error}",
+    "from": "a59aa522"
+  },
+  "entity.initializer_source.reading": {
+    "text": "正在读取初始化器{name}……",
+    "from": "ed45d32b"
+  },
+  "entity.position.title": {
+    "text": "位置",
+    "from": "6d031af1"
+  },
+  "entity.position.distance_title.main_star": {
+    "text": "与该恒星系主恒星的距离",
+    "from": "5711376f"
+  },
+  "entity.position.distance_title.centre": {
+    "text": "与该恒星系中心的距离",
+    "from": "727b8973"
+  },
+  "entity.position.distance_title.star": {
+    "text": "与该恒星的距离",
+    "from": "d6bc37c6"
+  },
+  "entity.position.angle_title.main_star": {
+    "text": "相对该恒星系主恒星的方位，单位为度",
+    "from": "4e108ab3"
+  },
+  "entity.position.angle_title.centre": {
+    "text": "相对该恒星系中心的方位，单位为度",
+    "from": "7e9ddd89"
+  },
+  "entity.position.angle_title.star": {
+    "text": "相对该恒星的方位，单位为度",
+    "from": "77c0d7cc"
+  },
+  "entity.orbit.the_star": {
+    "text": "该恒星",
+    "from": "1b4e31c8"
+  },
+  "entity.orbit.orbits_hint": {
+    "text": "使其成为某颗恒星的行星，或另一颗行星的卫星",
+    "from": "e19d17cd"
+  },
+  "entity.orbit.reading": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "entity.orbit.title": {
+    "text": "轨道",
+    "from": "29ac7e56"
+  },
+  "entity.orbit.radius": {
+    "text": "轨道半径",
+    "from": "d8f0d89b"
+  },
+  "entity.orbit.radius_hint": {
+    "text": "与所环绕天体的距离",
+    "from": "1dbd1b13"
+  },
+  "entity.orbit.angle_hint": {
+    "text": "在轨道上的位置，单位为度",
+    "from": "fc31f843"
+  },
+  "entity.orbit.measured_from": {
+    "text": "以{name}为基准",
+    "from": "ae8a2bc3"
+  },
+  "entity.orbit_line.title": {
+    "text": "轨道线",
+    "from": "33863feb"
+  },
+  "entity.orbit_line.own_line": {
+    "text": "自带轨道线",
+    "from": "0110422e"
+  },
+  "entity.orbit_line.has_one": {
+    "text": "其类型自带轨道线",
+    "from": "72afd925"
+  },
+  "entity.orbit_line.has_none": {
+    "text": "其类型没有轨道线",
+    "from": "eedb2aee"
+  },
+  "entity.orbit_line.keep": {
+    "text": "在此轨道保留一条轨道线",
+    "from": "f0bee74f"
+  },
+  "entity.orbit_line.keep_hint": {
+    "text": "此轨道上的一条线，天体更换类型或离开后仍会保留",
+    "from": "03165fc6"
+  },
+  "entity.orbit_line.shows_only_if": {
+    "text": "仅当天体失去自带轨道线时才显示。",
+    "from": "f984c3ff"
+  },
+  "entity.pools.names_and_more": {
+    "text": "{names}，{more}",
+    "from": "57fc71d8"
+  },
+  "entity.pools.all_features": {
+    "text": "所有行星特征",
+    "from": "e1e0fac3"
+  },
+  "entity.pools.more": {
+    "text": "另有{n}个",
+    "from": "405502ba"
+  },
+  "entity.spread.add_to_others": {
+    "text": "添加到其余{count}个",
+    "from": "93d2e021"
+  },
+  "entity.spread.remove_from": {
+    "text": "从{count}个中移除",
+    "from": "1e7b882f"
+  },
+  "entity.size.change": {
+    "text": "更改天体的规模",
+    "from": "2658b76e"
+  },
+  "entity.size.none": {
+    "text": "无",
+    "from": "140bedbf"
+  },
+  "entity.size.no_size": {
+    "text": "存档未给这个天体指定规模",
+    "from": "1460c509"
+  },
+  "entity.size.mixed": {
+    "text": "{range}（不一）",
+    "from": "30b3608f"
+  },
+  "entity.source.unreadable.system": {
+    "text": "无法读取这个恒星系的文本：{error}",
+    "from": "9586e977"
+  },
+  "entity.source.unreadable.planet": {
+    "text": "无法读取这颗行星的文本：{error}",
+    "from": "aba69e6b"
+  },
+  "entity.source.unreadable.colony": {
+    "text": "无法读取这个殖民地的文本：{error}",
+    "from": "5e05e84a"
+  },
+  "entity.source.unreadable.fleet": {
+    "text": "无法读取这支舰队的文本：{error}",
+    "from": "b06c4992"
+  },
+  "entity.source.unreadable.ship": {
+    "text": "无法读取这艘舰船的文本：{error}",
+    "from": "65ad7b0a"
+  },
+  "entity.source.unreadable.starbase": {
+    "text": "无法读取这座恒星基地的文本：{error}",
+    "from": "73bf905c"
+  },
+  "entity.source.unreadable.megastructure": {
+    "text": "无法读取这个巨型结构的文本：{error}",
+    "from": "7efeeb7e"
+  },
+  "entity.source.unreadable.country": {
+    "text": "无法读取这个国家的文本：{error}",
+    "from": "3a490843"
+  },
+  "entity.source.unreadable.pop_group": {
+    "text": "无法读取这个人口组的文本：{error}",
+    "from": "b8cb6df8"
+  },
+  "entity.source.unreadable.sector": {
+    "text": "无法读取这个星域的文本：{error}",
+    "from": "f7b2956b"
+  },
+  "entity.source.unreadable.deposit": {
+    "text": "无法读取这处资源贮藏的文本：{error}",
+    "from": "61059ead"
+  },
+  "entity.source.unreadable.wormhole": {
+    "text": "无法读取这个虫洞的文本：{error}",
+    "from": "4a506822"
+  },
+  "entity.source.reading.system": {
+    "text": "正在读取恒星系的文本……",
+    "from": "637e2f74"
+  },
+  "entity.source.reading.planet": {
+    "text": "正在读取行星的文本……",
+    "from": "35d4802f"
+  },
+  "entity.source.reading.colony": {
+    "text": "正在读取殖民地的文本……",
+    "from": "dddff673"
+  },
+  "entity.source.reading.fleet": {
+    "text": "正在读取舰队的文本……",
+    "from": "c14767e3"
+  },
+  "entity.source.reading.ship": {
+    "text": "正在读取舰船的文本……",
+    "from": "e26f98f8"
+  },
+  "entity.source.reading.starbase": {
+    "text": "正在读取恒星基地的文本……",
+    "from": "bf75cabb"
+  },
+  "entity.source.reading.megastructure": {
+    "text": "正在读取巨型结构的文本……",
+    "from": "2a975296"
+  },
+  "entity.source.reading.country": {
+    "text": "正在读取国家的文本……",
+    "from": "584c3c6b"
+  },
+  "entity.source.reading.pop_group": {
+    "text": "正在读取人口组的文本……",
+    "from": "20535be8"
+  },
+  "entity.source.reading.sector": {
+    "text": "正在读取星域的文本……",
+    "from": "43e43edf"
+  },
+  "entity.source.reading.deposit": {
+    "text": "正在读取资源贮藏的文本……",
+    "from": "5ecdf7a7"
+  },
+  "entity.source.reading.wormhole": {
+    "text": "正在读取虫洞的文本……",
+    "from": "a357da62"
+  },
+  "entity.source.truncated.system": {
+    "text": "仅显示这个恒星系的前1 MiB。",
+    "from": "c44f3c8c"
+  },
+  "entity.source.truncated.planet": {
+    "text": "仅显示这颗行星的前1 MiB。",
+    "from": "f77f6f9d"
+  },
+  "entity.source.truncated.colony": {
+    "text": "仅显示这个殖民地的前1 MiB。",
+    "from": "f7bf0466"
+  },
+  "entity.source.truncated.fleet": {
+    "text": "仅显示这支舰队的前1 MiB。",
+    "from": "d2858a65"
+  },
+  "entity.source.truncated.ship": {
+    "text": "仅显示这艘舰船的前1 MiB。",
+    "from": "0db22885"
+  },
+  "entity.source.truncated.starbase": {
+    "text": "仅显示这座恒星基地的前1 MiB。",
+    "from": "3ddded1b"
+  },
+  "entity.source.truncated.megastructure": {
+    "text": "仅显示这个巨型结构的前1 MiB。",
+    "from": "a305fd0b"
+  },
+  "entity.source.truncated.country": {
+    "text": "仅显示这个国家的前1 MiB。",
+    "from": "a9229ef1"
+  },
+  "entity.source.truncated.pop_group": {
+    "text": "仅显示这个人口组的前1 MiB。",
+    "from": "4d6c830a"
+  },
+  "entity.source.truncated.sector": {
+    "text": "仅显示这个星域的前1 MiB。",
+    "from": "4747cdf3"
+  },
+  "entity.source.truncated.deposit": {
+    "text": "仅显示这处资源贮藏的前1 MiB。",
+    "from": "1c32cf5d"
+  },
+  "entity.source.truncated.wormhole": {
+    "text": "仅显示这个虫洞的前1 MiB。",
+    "from": "2c8ab1cd"
+  },
+  "entity.star.no_choice": {
+    "text": "游戏数据中没有其他恒星类型",
+    "from": "87614a0c"
+  },
+  "entity.star.type": {
+    "text": "恒星类型",
+    "from": "b8e2d4fd"
+  },
+  "entity.star.type_hint": {
+    "text": "更改这颗恒星的类型。若有恒星类别包含这些恒星，该恒星系的恒星类别会随之改变。",
+    "from": "1444a56d"
+  },
+  "entity.star.title": {
+    "text": "恒星",
+    "from": "e357d396"
+  },
+  "entity.about.open_orbited": {
+    "text": "打开所环绕天体的页面",
+    "from": "55872d81"
+  },
+  "entity.about.radius": {
+    "text": "半径{range}",
+    "from": "3c754c6f"
+  },
+  "entity.about.open_anchor": {
+    "text": "打开其角度所基于天体的页面",
+    "from": "2974e9d5"
+  },
+  "entity.about.anchor_orbit": {
+    "text": "（轨道半径{radius}）",
+    "from": "9b774023"
+  },
+  "entity.about.orbit_step": {
+    "text": "轨道间隔",
+    "from": "bb5badf4"
+  },
+  "entity.about.angle_step": {
+    "text": "角度间隔",
+    "from": "07176580"
+  },
+  "entity.about.turn_from": {
+    "text": "自{anchor}起{turn}",
+    "from": "e6d569cf"
+  },
+  "entity.anomaly.title": {
+    "text": "异常现象",
+    "from": "79622828"
+  },
+  "entity.anomaly.not_found": {
+    "text": "尚未发现",
+    "from": "bbda6d5a"
+  },
+  "entity.anomaly.found_by": {
+    "text": "由{names}发现",
+    "from": "f81a2027"
+  },
+  "entity.anomaly.remove": {
+    "text": "移除这个异常现象",
+    "from": "fc66e3c7"
+  },
+  "entity.class_field.mixed": {
+    "text": "不一（{count}）",
+    "from": "216b443c"
+  },
+  "entity.colony.open_empire": {
+    "text": "打开该帝国的页面",
+    "from": "22722f12"
+  },
+  "entity.colony.species_pops": {
+    "text": "{name} {pops}",
+    "from": "4916eba8"
+  },
+  "entity.colony.species_fallback": {
+    "text": "物种 #{id}",
+    "from": "57d96eb9"
+  },
+  "entity.colony.title": {
+    "text": "殖民地",
+    "from": "618bc9d1"
+  },
+  "entity.colony.designation": {
+    "text": "殖民地规划",
+    "from": "c17f1963"
+  },
+  "entity.colony.pop_count": {
+    "text": "{pops}",
+    "from": "7f40ec07"
+  },
+  "entity.colony.open_colony": {
+    "text": "打开该殖民地的页面",
+    "from": "dd9b4564"
+  },
+  "entity.colony.colony_label": {
+    "text": "殖民地 #{id}",
+    "from": "c13f131c"
+  },
+  "entity.common.remove_named": {
+    "text": "移除{name}",
+    "from": "e6a3c4a1"
+  },
+  "entity.deposits.remove_anyway": {
+    "text": "仍然移除",
+    "from": "ec52bdc0"
+  },
+  "entity.deposits.station_fallback": {
+    "text": "空间站 #{id}",
+    "from": "f01cff59"
+  },
+  "entity.deposits.worked_by": {
+    "text": "开采者",
+    "from": "91af87c4"
+  },
+  "entity.deposits.open_station_fleet": {
+    "text": "打开该空间站的舰队",
+    "from": "3c547fc8"
+  },
+  "entity.deposits.clears_for": {
+    "text": "清理需{cost}",
+    "from": "f3187063"
+  },
+  "entity.deposits.clears_for_in": {
+    "text": "清理需{cost}，历时{days}",
+    "from": "6fd510cf"
+  },
+  "entity.deposits.hides": {
+    "text": "遮蔽{name}",
+    "from": "5732281b"
+  },
+  "entity.deposits.each": {
+    "text": "每处",
+    "from": "bec16879"
+  },
+  "entity.deposits.side_effect": {
+    "text": "{effects}（需{tech}）",
+    "from": "83560af7"
+  },
+  "entity.deposits.remove_one": {
+    "text": "移除一处此类型的资源贮藏",
+    "from": "cdfc61bc"
+  },
+  "entity.deposits.title": {
+    "text": "资源贮藏",
+    "from": "1b34932b"
+  },
+  "entity.deposits.blockers_heading": {
+    "text": "地块障碍 · {count}",
+    "from": "dc722d96"
+  },
+  "entity.dig_site.remove_excavating": {
+    "text": "移除这处考古遗址。正在发掘它的舰船会在游戏第一天停止发掘。",
+    "from": "a0053dd3"
+  },
+  "entity.dig_site.remove": {
+    "text": "移除这处考古遗址",
+    "from": "723ef76b"
+  },
+  "entity.dig_site.title": {
+    "text": "考古遗址",
+    "from": "e00ef15a"
+  },
+  "entity.model.label": {
+    "text": "模型",
+    "from": "5e2c614c"
+  },
+  "entity.modifiers.remove_feature": {
+    "text": "移除这个行星特征",
+    "from": "ff1f0c1d"
+  },
+  "entity.modifiers.remove": {
+    "text": "移除这个修正",
+    "from": "ada96825"
+  },
+  "entity.modifiers.title": {
+    "text": "修正",
+    "from": "072da57f"
+  },
+  "entity.moons.title": {
+    "text": "卫星",
+    "from": "31bce7e1"
+  },
+  "entity.system_field.reading_targets": {
+    "text": "正在读取这颗行星可移往的位置……",
+    "from": "1b07b485"
+  },
+  "entity.system_field.targets_failed": {
+    "text": "无法读取这颗行星可移往的位置",
+    "from": "6f2cc932"
+  },
+  "entity.system_field.no_owner": {
+    "text": "无主",
+    "from": "d1c28926"
+  },
+  "entity.system_field.find_hint": {
+    "text": "输入名称，查找要将这颗行星移往的恒星系",
+    "from": "2c53a4ff"
+  },
+  "entity.system_field.more": {
+    "text": "输入以查找更多…",
+    "from": "3acdcbfb"
+  },
+  "entity.system_field.empty": {
+    "text": "没有匹配的恒星系",
+    "from": "4f2da26e"
+  },
+  "entity.modifier_picker.has_it": {
+    "text": "已有",
+    "from": "4d885515"
+  },
+  "entity.modifier_picker.planet_has_it": {
+    "text": "这颗行星已有此项",
+    "from": "7f1afa36"
+  },
+  "entity.modifier_picker.all_have_it": {
+    "text": "全都已有",
+    "from": "fd9aea29"
+  },
+  "entity.modifier_picker.all_selected_have_it": {
+    "text": "所选行星都已有此项",
+    "from": "c3678091"
+  },
+  "entity.modifier_picker.add_to_count": {
+    "text": "添加到{count}个",
+    "from": "01d2b1d2"
+  },
+  "entity.modifier_picker.add_to_lacking": {
+    "text": "将{name}添加到没有它的行星",
+    "from": "8cb82dbb"
+  },
+  "entity.modifier_picker.system_has_it": {
+    "text": "{system}已有此项",
+    "from": "a70ddf7e"
+  },
+  "entity.modifier_picker.name": {
+    "text": "添加修正",
+    "from": "9a939257"
+  },
+  "entity.modifier_picker.search_name": {
+    "text": "搜索修正",
+    "from": "9bc57fc4"
+  },
+  "entity.modifier_picker.placeholder": {
+    "text": "搜索名称或效果",
+    "from": "5f631ffe"
+  },
+  "entity.modifier_picker.chips_name": {
+    "text": "修正类别",
+    "from": "51b20550"
+  },
+  "entity.modifier_picker.reading": {
+    "text": "正在读取修正……",
+    "from": "8733f99a"
+  },
+  "entity.modifier_picker.none_match": {
+    "text": "没有匹配的修正",
+    "from": "99d89116"
+  },
+  "entity.modifier_picker.opener_label": {
+    "text": "+ 添加修正…",
+    "from": "e0a8e0d7"
+  },
+  "entity.modifier_picker.opener_title": {
+    "text": "添加一个修正，可永久生效，也可持续若干天。行星特征会作为特征添加。",
+    "from": "b2a1c03e"
+  },
+  "entity.modifier_picker.opener_needs_game_data": {
+    "text": "添加修正需要游戏数据",
+    "from": "10fb0f2a"
+  },
+  "entity.modifier_picker.system_name": {
+    "text": "添加恒星系修正",
+    "from": "b9ff82fe"
+  },
+  "entity.modifier_picker.system_opener_title": {
+    "text": "为该恒星系永久添加一个修正",
+    "from": "a301f54b"
+  },
+  "entity.modifier_duration.label": {
+    "text": "持续时间",
+    "from": "d736fa3a"
+  },
+  "entity.modifier_duration.permanent": {
+    "text": "永久",
+    "from": "455a9549"
+  },
+  "entity.modifier_duration.for_days": {
+    "text": {
+      "other": "持续{days}天"
+    },
+    "from": "df8ebcb6"
+  },
+  "entity.modifier_duration.days_field": {
+    "text": "天数",
+    "from": "e08c0aa8"
+  },
+  "entity.megastructure.title": {
+    "text": "巨型结构",
+    "from": "576a40aa"
+  },
+  "entity.megastructure.type_hint": {
+    "text": "改为其建造链中的另一个阶段",
+    "from": "52d59e50"
+  },
+  "entity.megastructure.not_in_system": {
+    "text": "这个巨型结构不在该恒星系中。",
+    "from": "de329fc1"
+  },
+  "entity.megastructure.in_system": {
+    "text": "{system}中的巨型结构",
+    "from": "9e49d0be"
+  },
+  "entity.wormhole.not_in_system": {
+    "text": "这个虫洞不在该恒星系中。",
+    "from": "5110b88e"
+  },
+  "entity.wormhole.reading": {
+    "text": "正在读取恒星系……",
+    "from": "9cbfc4c9"
+  },
+  "entity.wormhole.leads_to": {
+    "text": "通往",
+    "from": "a2d6cff7"
+  },
+  "entity.wormhole.open_other_end": {
+    "text": "打开另一端的恒星系",
+    "from": "f2e70e19"
+  },
+  "entity.spawn.planet_features": {
+    "text": "行星特征",
+    "from": "abe652e0"
+  },
+  "entity.spawn.copies": {
+    "text": "副本",
+    "from": "c95a7105"
+  },
+  "entity.spawn.shared_script": {
+    "text": "共享脚本",
+    "from": "14eab4fe"
+  },
+  "entity.spawn.flags": {
+    "text": "标记",
+    "from": "f38d9950"
+  },
+  "entity.spawn.initializer": {
+    "text": "初始化器",
+    "from": "03592c29"
+  },
+  "entity.country.map_colors_need_4_5": {
+    "text": "地图颜色需要Stellaris 4.5存档",
+    "from": "bac1b079"
+  },
+  "entity.country.independent_map_colour": {
+    "text": "独立地图颜色",
+    "from": "d1c839b4"
+  },
+  "entity.country.flag_unreadable": {
+    "text": "存档中没有这个帝国的完整旗帜",
+    "from": "99fbdae6"
+  },
+  "entity.country.none": {
+    "text": "无",
+    "from": "140bedbf"
+  },
+  "entity.country.backgrounds": {
+    "text": "背景",
+    "from": "16a0b5fa"
+  },
+  "entity.country.flag": {
+    "text": "旗帜",
+    "from": "55212797"
+  },
+  "entity.country.emblem": {
+    "text": "徽记",
+    "from": "c80a99ef"
+  },
+  "entity.country.emblem_hint": {
+    "text": "旗帜中央的徽记",
+    "from": "dc6409a0"
+  },
+  "entity.country.background": {
+    "text": "背景",
+    "from": "ea2b8a87"
+  },
+  "entity.country.background_hint": {
+    "text": "徽记后方的图案",
+    "from": "0df129e3"
+  },
+  "entity.country.primary": {
+    "text": "主色",
+    "from": "efe10c80"
+  },
+  "entity.country.primary_hint": {
+    "text": "旗帜的主色",
+    "from": "f3691a7c"
+  },
+  "entity.country.secondary": {
+    "text": "次色",
+    "from": "62f2ccff"
+  },
+  "entity.country.secondary_hint": {
+    "text": "旗帜的次色",
+    "from": "68a1e066"
+  },
+  "entity.country.flag_needs_mod": {
+    "text": "存档需要{mod}才能显示这面旗帜。",
+    "from": "38901899"
+  },
+  "entity.country.map_colours": {
+    "text": "地图颜色",
+    "from": "0d95e36e"
+  },
+  "entity.country.independent_hint": {
+    "text": "开启：边境和填充使用下方的颜色。关闭：使用旗帜的主色和次色。",
+    "from": "0a0156bb"
+  },
+  "entity.country.border": {
+    "text": "边境",
+    "from": "3b4bdff3"
+  },
+  "entity.country.border_hint": {
+    "text": "地图上帝国边境的颜色",
+    "from": "9c42a08c"
+  },
+  "entity.country.fill": {
+    "text": "填充",
+    "from": "033955d4"
+  },
+  "entity.country.fill_hint": {
+    "text": "地图上帝国领土的填充颜色",
+    "from": "99b93be0"
+  },
+  "entity.country.flag_primary": {
+    "text": "旗帜主色",
+    "from": "27a5c689"
+  },
+  "entity.country.flag_secondary": {
+    "text": "旗帜次色",
+    "from": "f8123935"
+  },
+  "entity.country.map_uses_flag": {
+    "text": "地图使用旗帜的主色和次色。",
+    "from": "6a20c610"
+  },
+  "entity.country.empire": {
+    "text": "帝国",
+    "from": "bb577d43"
+  },
+  "entity.country.empire_name": {
+    "text": "帝国名称",
+    "from": "2ca3583b"
+  },
+  "entity.country.empire_name_hint": {
+    "text": "帝国的名称。重命名玩家帝国时，载入界面中的存档名也会随之改变。",
+    "from": "3114539c"
+  },
+  "entity.country.age": {
+    "text": "时代",
+    "from": "39b7370f"
+  },
+  "entity.country.government": {
+    "text": "政府",
+    "from": "c71e90d2"
+  },
+  "entity.country.government_locked": {
+    "text": "本编辑器暂时无法更改帝国的政府。",
+    "from": "9d62b450"
+  },
+  "entity.country.on_data_tab": {
+    "text": "在“数据”页",
+    "from": "ed665751"
+  },
+  "entity.country.capital": {
+    "text": "首都",
+    "from": "1a1cf792"
+  },
+  "entity.country.select_capital": {
+    "text": "选择首都所在恒星系",
+    "from": "c3237f3a"
+  },
+  "entity.country.systems": {
+    "text": "恒星系",
+    "from": "d9148b16"
+  },
+  "entity.precursor.take_back": {
+    "text": "从这个帝国收回{name}",
+    "from": "69b4d658"
+  },
+  "entity.precursor.remove": {
+    "text": "移除",
+    "from": "c3812fc4"
+  },
+  "entity.precursor.locked": {
+    "text": "已锁定",
+    "from": "14493f5f"
+  },
+  "entity.precursor.choose": {
+    "text": "选择先驱者",
+    "from": "6e272e5a"
+  },
+  "entity.precursor.title": {
+    "text": "先驱者",
+    "from": "e03f9e7b"
+  },
+  "entity.precursor.add": {
+    "text": "添加",
+    "from": "9fd728c6"
+  },
+  "entity.precursor.add_label": {
+    "text": "添加先驱者",
+    "from": "00463b94"
+  },
+  "entity.precursor.add_hint": {
+    "text": "再让这个帝国沿另一位先驱者的事件链推进",
+    "from": "54f1dc5a"
+  },
+  "entity.precursor.needs_game_data": {
+    "text": "载入游戏数据后才能给这个帝国添加先驱者",
+    "from": "7899bc5f"
+  },
+  "entity.precursor.all_given": {
+    "text": "这里有区域的先驱者都已属于这个帝国",
+    "from": "fdefad61"
+  },
+  "entity.precursor.give": {
+    "text": "赋予{name}",
+    "from": "6d8b6ccf"
+  },
+  "entity.precursor.planet_hint": {
+    "text": "先驱者的故事开始的行星",
+    "from": "3143bdac"
+  },
+  "entity.precursor.planets_failed": {
+    "text": "{reason}：{message}",
+    "from": "0f632d90"
+  },
+  "entity.precursor.no_planet": {
+    "text": "其恒星系中没有可承载它的行星",
+    "from": "cd71b87a"
+  },
+  "entity.precursor.try_again": {
+    "text": "重试",
+    "from": "d8b8392e"
+  }
+}

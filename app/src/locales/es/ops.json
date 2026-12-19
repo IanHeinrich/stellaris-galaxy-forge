@@ -1,0 +1,1122 @@
+{
+  "ops.added": {
+    "text": "Adición de {what}",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "Adición del objeto ambiental {kind} en {system}",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "Adición de la anomalía {anomaly} a {planet}",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "Adición de {megastructure} en {planet}",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "Adición de un cinturón ({kind}) con radio {radius} a {system}",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "Adición de la hipervía puente {a} <-> {b} (longitud {length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "Adición de un mundo anillo dañado alrededor de {system}",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "Adición de {deposit} (#{id}) a {planet}",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "Adición del yacimiento {site} (#{id}) a {planet}",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "Adición del objetivo de evento {name} para {target}",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "Adición de una zona de imperio caído a {system}",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "Adición del flag {flag} a {holder}",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "Adición del encabezado {key} = {value}",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "Adición de la hipervía {a} <-> {b} (longitud {length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "adición de {lanes}",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "Adición del clan merodeador {clan}",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "Adición de puestos de avanzada para el clan merodeador {clan}",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "Adición de la megaestructura #{id} ({kind}) en {system}",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "Adición del modificador {modifier} a {body}",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "Adición de {moon} de {planet} en {system} ({class}, tamaño {size}) en la órbita {radius}, a {angle}°",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "Adición de la nébula “{name}” en ({x}, {y}) con radio {radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "Adición de una nébula en ({x}, {y}) con radio {radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "Adición de una línea de órbita en la órbita {orbit} de {system}",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "Adición de una línea de órbita en la órbita {orbit} alrededor de {body}",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "Adición de {planet} a {system} ({class}, tamaño {size}) en la órbita {radius}, a {angle}°",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "Adición de la característica planetaria {feature} ({modifier}) a {body}",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "Adición de {planet} alrededor de {body} en {system}",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "Adición de {precursor} a {empire}",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "Adición de {precursor} a {empire}, en {planet}",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "Adición de un anillo a {bodies}",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "Adición de un mundo anillo alrededor de {system}",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "Adición de un armazón de mundo anillo alrededor de {system}",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "Adición de un mundo anillo alrededor de {system} con {sections}",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "Adición de la megaestructura {kind} en {system}",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "Adición de un mundo anillo en ruinas alrededor de {system}",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "Adición de la hipervía {a} <-> {b}",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "Adición de {system} en ({x}, {y}) con {bodies} y {lanes}",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "Adición de {system} en ({x}, {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "one": "Adición de {n} sistema",
+      "many": "Adición de {n} de sistemas",
+      "other": "Adición de {n} sistemas"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "Adición de {what} a {holders}",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "Adición de {what} con {extras}",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "Adición de un par de agujeros de gusano entre {a} y {b}",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "Desbloqueo de {lanes}",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "one": "{edit}, con un yacimiento",
+      "many": "{edit}, con {n} de yacimientos",
+      "other": "{edit}, con {n} yacimientos"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit} y su desvío {bypass}",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "one": "{subject} y su luna",
+      "many": "{subject} y sus {n} de lunas",
+      "other": "{subject} y sus {n} lunas"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject} y su estación",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit} y {lanes}",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit} y su línea de órbita",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit} y eliminación de su inicializador",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}, con retirada de {what}",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "Distribución de {systems} en {shape}",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit} como punto de aparición de Paint a Galaxy ({seat})",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}, {belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "desvío {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "Cambio de la zona de imperio caído de {system}",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "Cambio de tipo de la megaestructura #{id} en {system}: {old} → {new}",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "Conversión de {bodies} en {to}",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}; {clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "one": "entrada de {n} en {nebula}",
+      "many": "entrada de {n} en {nebula}",
+      "other": "entrada de {n} en {nebula}"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "no abarca ningún sistema",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "descarte de las variables que sustituía el nombre anterior",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "one": "{systems}: sistema natal de un imperio, que el juego nunca vuelve turbulento",
+      "many": "{systems}: sistemas natales de imperios, que el juego nunca vuelve turbulentos",
+      "other": "{systems}: sistemas natales de imperios, que el juego nunca vuelve turbulentos"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "one": "entrada de {n} sistema",
+      "many": "entrada de {n} de sistemas",
+      "other": "entrada de {n} sistemas"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "entrada en {nebula}",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "one": "salida de {n} sistema",
+      "many": "salida de {n} de sistemas",
+      "other": "salida de {n} sistemas"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "salida de {nebula}",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "one": "liberación de {n} sistema",
+      "many": "liberación de {n} de sistemas",
+      "other": "liberación de {n} sistemas"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "eliminación de {what}",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "renumeración de {what}",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "cambio del radio interior de {system}: {old} → {new}",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "entrada de {system} en {nebula}",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "salida de {system} de {nebula}",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "actualización de {what}",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "one": "actualización de {n} longitud de hipervía",
+      "many": "actualización de {n} de longitudes de hipervía",
+      "other": "actualización de {n} longitudes de hipervía"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "la línea de paso entre ellos termina",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "Borrado de la altura de {system}",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "Borrado del inicializador de {system}",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "Borrado de la aparición de Paint a Galaxy de {system}",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "Borrado del peso de aparición de {system}",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "Conexión de {lanes}",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "Corte de {lanes}",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "Corte y bloqueo de la hipervía {a} <-> {b}",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "Corte de {cut} y bloqueo de {prevented}",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "corte de {lanes}",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "one": "corte de {lanes} ({n} a otro sistema)",
+      "many": "corte de {lanes} ({n} a otros sistemas)",
+      "other": "corte de {lanes} ({n} a otros sistemas)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "Eliminar {what}",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "¿{what}?",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "Eliminación de {what}",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "Eliminación de la megaestructura #{id} ({kind}) en {system}",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "Eliminación del mundo anillo en {system}",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "Eliminación del mundo anillo en la órbita {orbit} de {system}",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit} en {place}",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "one": "imperio {ids}",
+      "many": "imperios {ids}",
+      "other": "imperios {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "Borrado de {systems}",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "Vinculación de la zona de imperio caído de {system} con sus sistemas más cercanos, a cargo del mod",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "one": "{edit} durante {n} día",
+      "many": "{edit} durante {n} de días",
+      "other": "{edit} durante {n} días"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}, hallazgo de {empires}",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "Agrupación de {systems}",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "Asignación del modelo {model} a {body}",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "Adición de un anillo a {body}",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "Aislamiento de {what}",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "Aislamiento de {system}: eliminación de {lanes} ({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "Aislamiento de {systems}; eliminación de {lanes} ({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "Aislamiento de {system}: eliminación de {lanes} ({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "Unión de {islands}",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "Unión de islas con {lanes}",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "Unión de {a} y {b} como par de agujeros de gusano {pair}",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "Conservación de una línea en la órbita de {bodies}",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{lanes} de {from} a {to}",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}, con omisión de {effects} de su construcción",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}; {fleets} en órbita de su estrella",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "Nombre de {system} dejado al juego",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "Vinculación de {systems} con la zona de imperio caído de {system}",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}, con vinculación a {system}",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}, con cambio de clase a {class}",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}, con cambio de clase a {class} y de tamaño a {size}",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "Conversión de {body} en luna de {parent}",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "one": "Cambio de {nebula} a nébula en calma: {n} sistema afectado",
+      "many": "Cambio de {nebula} a nébula en calma: {n} de sistemas afectados",
+      "other": "Cambio de {nebula} a nébula en calma: {n} sistemas afectados"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "one": "Cambio de {nebula} a nébula turbulenta: {n} sistema afectado",
+      "many": "Cambio de {nebula} a nébula turbulenta: {n} de sistemas afectados",
+      "other": "Cambio de {nebula} a nébula turbulenta: {n} sistemas afectados"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "Conversión de {body} en planeta",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "Conversión de {body} en planeta de {parent}",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "Conversión de {body} en planeta del centro del sistema",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}, con cambio de tamaño a {size}",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "Conversión de {system} en punto de aparición de Paint a Galaxy ({seat})",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "Marcado de {system} como sistema natal de un imperio",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "Traslado de {what}",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "Traslado del objeto ambiental {kind} en {system} de {from} a {to}",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "Traslado del cinturón con radio {radius} en {system} a {to}",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "Traslado de {body} de {from} a la órbita {radius}, a {angle}°",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "Traslado de la megaestructura #{id} ({kind}) en {system} de {from} a {to}",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "Traslado de la megaestructura #{id} ({kind}) en {system} de vuelta a {planet}",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "Traslado de la megaestructura #{id} ({kind}) en {system} de {from} a {to}, anclada a {planet}",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "Traslado de {planet} de {from} a {to} como planeta, en la órbita {orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "Traslado de {nebula} a ({x}, {y}); su radio abarca ahora {systems} (antes {before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "Traslado de {planet} de {from} a {to}, en la órbita {orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "one": "Traslado de {n} planeta a {system}",
+      "many": "Traslado de {n} de planetas a {system}",
+      "other": "Traslado de {n} planetas a {system}"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "Traslado de la megaestructura {kind} en {system} de {from} a {to}",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "Traslado de {system} de ({from_x}, {from_y}) a ({x}, {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "Traslado del agujero de gusano en {system} del radio {from_radius} a {from_angle}° al radio {radius} a {angle}°",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "Normalización de {what}",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "Normalización de la longitud de la hipervía {a} <-> {b}: {old} → {new} ({entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "nada",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "órbita {radius}, a {angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "orbital {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "Pintado de {systems}",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "one": "Pegado de {n} planeta en {system}",
+      "many": "Pegado de {n} de planetas en {system}",
+      "other": "Pegado de {n} planetas en {system}"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "Colocación de {shape} de {systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "{radius}, {angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "Preparación de {systems} para una nueva partida",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "Bloqueo de la hipervía {a} <-> {b}",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "Bloqueo de {lanes}",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "Restauración del nombre de {body}",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "Actualización de las zonas de imperio caído automáticas",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "Eliminación de {what}",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "Eliminación del objeto ambiental {kind} en {system}",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "Eliminación de la anomalía {anomaly} en {planet}",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "Eliminación del cinturón con radio {radius} en {system}",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "Eliminación de {body} en {system}",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "Eliminación de la colonia #{colony} en {planet}",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "Eliminación de {deposit} (#{id}) en {planet}",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "Eliminación del yacimiento {site} (#{id}) en {planet}",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "Eliminación de {what} ({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "Eliminación del objetivo de evento {name}",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "Eliminación de la zona de imperio caído en {system}",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "Eliminación del flag {flag} en {holder}",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "Eliminación del encabezado {key}",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "Eliminación de la hipervía {a} <-> {b} ({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "Eliminación de la megaestructura #{id} ({kind}) en {system}",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "Eliminación del modificador {modifier} en {body}",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "Eliminación de {moon} de {planet} en {system}",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "Eliminación de la nébula “{name}” ({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "Eliminación de la línea de la órbita {orbit} en {system}",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "Eliminación de la línea de la órbita {orbit} alrededor de {body}",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "Eliminación de la línea de órbita de {bodies}",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "Eliminación de la característica planetaria {feature} ({modifier}) en {body}",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "Eliminación de {precursor} en {empire}",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "Eliminación de {precursor} en {empire}, en {planet}",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "Eliminación del anillo de {bodies}",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "Eliminación del mundo anillo en {system}",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "Eliminación de la megaestructura {kind} en {system}",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "Eliminación de la hipervía {a} <-> {b} ({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "Eliminación de {what} ({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "Eliminación de {what} ({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "Eliminación de {what} en {holders}",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "Eliminación de {what} y {lanes}",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "Eliminación del par de agujeros de gusano entre {a} y {b}",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "Eliminación del par de agujeros de gusano en {a} y {b}",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}, con eliminación de {what}",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "one": "{edit}, con eliminación de su luna",
+      "many": "{edit}, con eliminación de sus {n} de lunas",
+      "other": "{edit}, con eliminación de sus {n} lunas"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "Cambio de nombre: {old} → {new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "Cambio de nombre de la nébula {index}: “{old}” → “{new}”",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old} → {new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "Renumeración del agujero de gusano entre {a} y {b}",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "Restauración de {what}",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "Restauración de la colonia #{colony} en {planet}",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "Restauración de la megaestructura #{id} ({kind})",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "Restauración del mundo anillo en {system}",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "Restauración del mundo anillo en la órbita {orbit} de {system}",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "Regeneración de {system}, con {bodies}",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "Regeneración de {system} como {became}, con {bodies}",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "Giro de {systems}: {angle}°",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "Giro de {systems} y {nebulae}: {angle}°",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "habilitada",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "Primer jugador",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}, plaza del jugador",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "reservada {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "Sol",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "Cambio de {what}",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "Cambio del tipo del cinturón con radio {radius} en {system}: {old} → {new}",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "Cambio de la clase de {body}: {old} → {new}",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "Cambio del tamaño de {body}: {old} → {new}",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "Cambio de la bandera de {empire}",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "Cambio de las conexiones de imperio caído de {systems}",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "Uso de los colores de la bandera de {empire} en el mapa",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "Cambio del encabezado {key} a {value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "one": "Cambio de {key} a {n} valor",
+      "many": "Cambio de {key} a {n} de valores",
+      "other": "Cambio de {key} a {n} valores"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "Cambio de la altura de {system} a {new}",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "Cambio de la altura de {system}: {old} → {new}",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "one": "Cambio de la altura de {n} sistema",
+      "many": "Cambio de la altura de {n} de sistemas",
+      "other": "Cambio de la altura de {n} sistemas"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "Cambio del inicializador de {system} a {initializer}",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "one": "Cambio del inicializador de {n} sistema",
+      "many": "Cambio del inicializador de {n} de sistemas",
+      "other": "Cambio del inicializador de {n} sistemas"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "Cambio del radio interior de {system}: {old} → {new}",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "Cambio de la longitud de la hipervía {a} <-> {b}: {old} → {new} ({entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "Cambio del resultado del Portal-L a {outcome}",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "Cambio de los colores del mapa de {empire} a {border} y {fill}",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "Cambio de las nubes y los modificadores de nébula de {systems}",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "Cambio del radio de {nebula} a {radius} (antes {before})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "one": "Cambio de la plaza de {n} sistema",
+      "many": "Cambio de la plaza de {n} de sistemas",
+      "other": "Cambio de la plaza de {n} sistemas"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "Cambio del tamaño de {bodies} a {size}",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "one": "Cambio de la aparición por script de {n} sistema",
+      "many": "Cambio de la aparición por script de {n} de sistemas",
+      "other": "Cambio de la aparición por script de {n} sistemas"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "Cambio del peso de aparición de {system} a {weight}",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "one": "Cambio del peso de aparición de {n} sistema",
+      "many": "Cambio del peso de aparición de {n} de sistemas",
+      "other": "Cambio del peso de aparición de {n} sistemas"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "Cambio de la clase de estrella de {system}: {old} → {new}",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "Cambio de la clase de estrella de {systems} a {class}",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "Cambio del par de agujeros de gusano de {systems}",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "Separación de {systems}",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}, en {at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject}, con su línea de órbita",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "Intercambio de {system} y {with}",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems} ({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "la colonia de {planet}",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "Retirada del modelo {model} de {body}",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "Retirada del anillo de {body}",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "Se deshizo: {edit}",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "Reversión de “{edit}”",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "Desmarcado de {system} como sistema natal de un imperio",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "Desbloqueo de la hipervía {a} <-> {b} ({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "Actualización de las cantidades de imperios",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}, que una flota está excavando",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}, con {what}",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}, con una colonia",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}, con su colonia",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}, con su luna {what}",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}, con sus lunas {what}",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit} con {lanes}",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}, con su línea de órbita",
+    "from": "7d78468a"
+  }
+}

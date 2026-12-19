@@ -1,0 +1,614 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "게임",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "없음",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "그대로 유지",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "무작위 시작 성계",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "일반 성계",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "게임에 맡기기",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "제거",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "무작위 이름",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "초광속 이전 지구",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "지구 국제 연합 시작",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "새 무작위 위치",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "새 무작위 영역",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "모두 유지",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "은하 유지",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "배치 유지",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "사용자 지정",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "이 지도의 모든 것이 그대로 유지되며, 옛 수도의 모성계도 포함됩니다. 새 제국은 그곳에서 시작합니다.",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "은하는 그대로 유지되지만, 모든 제국이 옛 수도 위치의 무작위 시작 성계에서 시작합니다. 태양계와 옛 기원 성계는 일반 성계가 됩니다.",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "항성 위치, 초공간 항로, 성운만 유지됩니다. Galaxy Forge는 새 시작 위치를 뽑고, Paint a Galaxy 지도에서는 새 몰락한 제국 영역도 뽑습니다. 나머지는 새 무작위 은하처럼 게임이 정합니다.",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "새 게임 준비",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "새 게임이 이 지도에서 무엇을 가져갈지 고르십시오. 행에 마우스를 올리면 각 선택의 효과가 표시됩니다.",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "이 시나리오의 성계를 행으로 분류하려면 게임 데이터를 불러오십시오.",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "새 게임 준비...",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "적용",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "나중에",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "닫기",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "한 번에 실행 취소할 수 있습니다.",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "바꿀 것이 없습니다.",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "변경 사항을 세는 중...",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "행별 설정",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "다시 뽑기",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "시작 위치와 영역을 다시 뽑습니다.",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "레비아탄, 약탈자, L-게이트를 시작 위치에서 멀리 두기",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "사용자 지정 지도에는 Paint a Galaxy 없이 몰락한 제국이 생기지 않습니다. 몰락한 제국은 영역에서 생성됩니다.",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "사용자 지정 지도에는 Paint a Galaxy 없이 몰락한 제국이 생기지 않습니다.",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "현재",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "켜짐",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "꺼짐",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "other": "시작 위치에서 도약 2회 이내에 있는 성계 {n}개를 일반 성계로 바꿉니다. 무작위 은하에서는 게임이 이런 위협을 그 범위에서 떼어 놓지만, 사용자 지정 지도에서는 그렇지 않으므로 Galaxy Forge가 대신합니다."
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "시작 위치에서 도약 2회 이내에 있는 성계를 일반 성계로 바꿉니다. 무작위 은하에서는 게임이 이런 위협을 그 범위에서 떼어 놓지만, 사용자 지정 지도에서는 그렇지 않으므로 Galaxy Forge가 대신합니다.",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "레비아탄, 약탈자 씨족, L-게이트가 시작 위치 바로 옆에 생성될 수 있습니다. 사용자 지정 지도에서는 이를 막는 규칙이 게임에 없습니다.",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "이 쌍을 제거하면 나머지 지도와 끊어집니다: {systems}",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "other": "이 쌍을 제거하면 나머지 지도와 끊어집니다: {systems}(시작 위치 {n}개 포함)"
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "변경 대상: {systems}.",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "other": "사용자 지정: {preset}에서 행 {n}개 변경됨"
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · 변경 대상: {systems}",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "other": "{preset} · 성계 {n}개 변경"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · 변경 없음",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "새 시작 위치",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "새 몰락한 제국 영역",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "지도에는 이 선택을 적용한 뒤의 은하가 표시됩니다.",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "other": "위치 {n}개"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "other": "씨족 {n}개"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "시작 위치",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "제국이 시작하는 곳",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "other": "제국이 이 위치 {n}개에서 시작합니다."
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "제국이 이 위치에서 시작합니다.",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "other": "새 시작 위치 {n}개. 무작위 은하에서 게임이 제국을 배치하는 방식대로 흩어 놓습니다. '다시 뽑기'를 누르면 다시 뽑습니다."
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "새 시작 위치. 무작위 은하에서 게임이 제국을 배치하는 방식대로 흩어 놓습니다. '다시 뽑기'를 누르면 다시 뽑습니다.",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "고정된 시작 위치가 없습니다. 게임이 각 제국을 간격 없이 기존 성계 중 무작위로 놓으므로, 시작 위치가 서로 붙거나 블랙홀에 놓일 수 있고 일부 AI 제국은 아예 생성되지 않을 수도 있습니다.",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "시작 성계",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "옛 수도의 모성계: 무작위 제국 시작 성계, 또는 데네브처럼 특정 제국을 위해 작성된 성계",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "데네브처럼 옛 수도가 가졌던 모성계",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "제국은 이 성계에서 지금 그대로 시작합니다. 기원이나 제국 디자인이 자체 모성계를 가져오는 제국은 대신 그 모성계를 만듭니다.",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "각 시작 위치에 게임의 일반 성계가 하나씩 배정됩니다. 기원이나 제국 디자인이 자체 모성계를 가져오는 제국은 대신 그 모성계를 만듭니다.",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "각 시작 위치에 게임의 무작위 시작 성계가 하나씩 배정됩니다. 기원이나 제국 디자인이 자체 모성계를 가져오는 제국은 대신 그 모성계를 만듭니다.",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "태양계",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "지구가 있는 태양계",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "일반 성계",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "태양계가 지구와 함께 유지됩니다. 그곳에서 시작하는 제국이 지구를 차지합니다. 다른 곳에서 태양계를 가지고 시작하는 제국은 두 번째 태양계를 만듭니다.",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "태양계가 일반 성계가 됩니다. 태양계에서 시작하는 제국은 자신이 놓인 곳에 직접 만듭니다.",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "태양계가 유지되며 지구에는 초광속 이전 인류가 있습니다. 어떤 제국도 그곳에서 시작하지 않으며, 게임은 다른 태양계를 추가하지 않습니다.",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "지구 국제 연합만 태양계에서 시작할 수 있습니다.",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "태양계도 다른 성계처럼 다시 뽑힙니다. 제국이 직접 가져오지 않으면 태양계는 없습니다.",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "거주 가능 행성 보장",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "각 옛 수도 옆에 있는 보장된 거주 가능 행성",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 지금의 행성 유형 그대로 옛 수도 옆에 유지됩니다."
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "이 성계는 지금의 행성 유형 그대로 옛 수도 옆에 유지됩니다.",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 시작 위치에 보장된 거주 가능 행성이 생기지 않으며, 사용자 지정 지도에서 게임은 이를 추가하지 않습니다.",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 시작 위치에 보장된 거주 가능 행성이 생기지 않으며, 사용자 지정 지도에서 게임은 이를 추가하지 않습니다.",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "other": "이 성계 {n}개는 옛 수도 옆에 유지되며 새 제국의 행성 유형을 따릅니다."
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "이 성계는 옛 수도 옆에 유지되며 새 제국의 행성 유형을 따릅니다.",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "이 성계는 일반 성계가 됩니다. Paint a Galaxy가 보장된 거주 가능 행성을 추가하며, 그 수는 게임의 '거주 가능 행성 보장' 설정으로 정해집니다.",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "이 성계는 다시 뽑힙니다. Paint a Galaxy가 보장된 거주 가능 행성을 추가하며, 그 수는 게임의 '거주 가능 행성 보장' 설정으로 정해집니다.",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "기원 및 이벤트 성계",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "기원이나 이벤트가 함께 가져온 성계, 예를 들어 잃어버린 식민지의 본국 성계",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 그대로 유지됩니다. 새 제국의 기원은 어차피 자체 성계를 가져옵니다."
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "이 성계는 그대로 유지됩니다. 새 제국의 기원은 어차피 자체 성계를 가져옵니다.",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 잃어버린 식민지와 부서진 족쇄 제국은 본국 성계를 얻지 못하는데, 게임이 이를 무작위로만 뽑기 때문입니다. 봉인된 성계 같은 이벤트 성계는 그대로 나타납니다.",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 게임이 잃어버린 식민지의 본국 성계를 뽑으면 인류 연방이 추가 제국으로 나타납니다.",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "몰락한 제국",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "몰락한 제국이 남긴 성계",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Paint a Galaxy가 몰락한 제국을 생성하는 곳",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "other": "몰락한 제국이 이 영역 {n}개에 생성됩니다. 몇 개가 생성될지는 게임의 '몰락한 제국' 설정으로 정해집니다."
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "몰락한 제국이 이 영역에 생성됩니다. 몇 개가 생성될지는 게임의 '몰락한 제국' 설정으로 정해집니다.",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "새 영역을 최대 6개 뽑으며, 은하 안쪽에 두고 가장자리에는 최대 2개까지 둡니다. 이 중 몇 개가 몰락한 제국이 될지는 게임의 '몰락한 제국' 설정으로 정해지고, 나머지는 일반 성계로 채워집니다. '다시 뽑기'를 누르면 다시 뽑습니다.",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "몰락한 제국이 없습니다. 사용자 지정 지도에서 게임은 이를 추가하지 않습니다.",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "약탈자",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "약탈자 씨족 본거지",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "other": "이 씨족 {n}개는 게임의 '약탈자 제국' 설정과 상관없이 지금 있는 곳에 생성됩니다."
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "이 씨족은 게임의 '약탈자 제국' 설정과 상관없이 지금 있는 곳에 생성됩니다.",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 게임의 '약탈자 제국' 설정은 다시 뽑은 성계에만 씨족을 두므로, 다시 뽑는 성계가 없으면 약탈자도 없습니다.",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 약탈자는 게임이 정하는 곳에 생성되며, 그 수는 게임의 '약탈자 제국' 설정으로 정해집니다.",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "레비아탄과 수호자",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "레비아탄 서식지와 수호자 성계",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 지금 있는 곳에 생성됩니다."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "이 성계는 지금 있는 곳에 생성됩니다.",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 레비아탄은 다른 곳에 생성될 수 있으며, 게임이 무작위로 뽑고 어떤 은하 설정으로도 조절되지 않습니다.",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 레비아탄은 무작위 은하에서처럼 게임이 정하는 곳에 생성됩니다.",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "엔클레이브",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "엔클레이브 기지: 무역상, 큐레이터, 예술가, 장막을 걷는 자, 인양단",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 지금 있는 곳에 생성됩니다."
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "이 성계는 지금 있는 곳에 생성됩니다.",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 엔클레이브는 다른 곳에 생성될 수 있으며, 게임이 무작위로 뽑고 어떤 은하 설정으로도 조절되지 않습니다.",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 엔클레이브는 무작위 은하에서처럼 게임이 정하는 곳에 생성됩니다.",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "초광속 이전 문명",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "초광속 이전 문명이 있는 성계",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "other": "이 성계 {n}개 각각에 초광속 이전 문명이 새로 뽑혀 생기며, 게임의 '초광속 이전 문명' 설정과는 상관없습니다."
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "이 성계 각각에 초광속 이전 문명이 새로 뽑혀 생기며, 게임의 '초광속 이전 문명' 설정과는 상관없습니다.",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "이 성계는 초광속 이전 문명이 없는 일반 성계가 됩니다.",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 초광속 이전 문명은 게임의 '초광속 이전 문명' 설정에 따라 나타납니다.",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "고유 성계",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "하나뿐인 성계: L-게이트, 대상단, 선구자 모성계",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 게임의 은하 설정에서 꺼져 있어도 지금 있는 곳에 유지됩니다."
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "이 성계는 게임의 은하 설정에서 꺼져 있어도 지금 있는 곳에 유지됩니다.",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "이 성계는 일반 성계가 됩니다. 게임은 은하 설정에 따라 다른 곳에 자체 고유 성계를 뽑습니다.",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "이 성계는 다시 뽑힙니다. 고유 성계는 게임이 정하는 곳에 나타나며, 그 여부는 게임의 은하 설정으로 정해집니다.",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "일반 성계",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "그 밖의 모든 항성과 현재 행성",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "other": "이 성계 {n}개는 지금의 행성을 그대로 유지합니다."
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "이 성계는 지금의 행성을 그대로 유지합니다.",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "other": "게임이 성계 {n}개 모두에 새 행성을 뽑습니다. 위치와 초공간 항로는 유지됩니다."
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "게임이 모든 성계에 새 행성을 뽑습니다. 위치와 초공간 항로는 유지됩니다.",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "웜홀 쌍",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "이 지도가 연결한 웜홀",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "other": "이 웜홀 {n}개는 유지됩니다. 게임은 여기에 더해 게임의 '웜홀 쌍' 설정 한 단계마다 무작위 쌍 5개를 따로 추가합니다."
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "이 웜홀은 유지됩니다. 게임은 여기에 더해 게임의 '웜홀 쌍' 설정 한 단계마다 무작위 쌍 5개를 따로 추가합니다.",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "이 웜홀은 사라집니다. 게임은 게임의 '웜홀 쌍' 설정 한 단계마다 무작위 쌍 5개를 따로 추가합니다.",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "성계 이름",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "저장 게임이 성계에 붙인 이름",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "성계가 이름을 유지합니다.",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "무작위 은하처럼 게임이 모든 성계에 이름을 붙입니다.",
+    "from": "0aeb83f6"
+  }
+}

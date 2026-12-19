@@ -1,6 +1,7 @@
 import type { ReferenceVia } from "../../../../../generated/ReferenceVia";
 import type { ScriptRow } from "../../../../../generated/ScriptRow";
 import type { ScriptRowKind } from "../../../../../generated/ScriptRowKind";
+import { listed } from "../../../../../lib/text";
 
 /** The order the section groups its rows in: what runs first, then what the chain reaches. */
 export const KIND_ORDER: readonly ScriptRowKind[] = [
@@ -35,7 +36,7 @@ export function rowKey(row: ScriptRow): string {
 export function summaryLine(row: ScriptRow): string {
   const vias = [...new Set(row.vias)].map((via) => VIA_KEY[via]);
   const { layer } = row.sites[0].location;
-  return vias.length === 0 ? layer : `${vias.join(", ")} · ${layer}`;
+  return vias.length === 0 ? layer : `${listed(vias, "comma")} · ${layer}`;
 }
 
 /** One kind's rows, and how many of them the cap holds back. */

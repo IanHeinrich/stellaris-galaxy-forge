@@ -1,0 +1,558 @@
+{
+  "core.body.habitat": {
+    "text": "居住站 #{id}",
+    "from": "90208781"
+  },
+  "core.body.habitat_named": {
+    "text": "居住站{name} #{id}",
+    "from": "3eb01666"
+  },
+  "core.body.moon": {
+    "text": "卫星 #{id}",
+    "from": "07fc5f54"
+  },
+  "core.body.moon_named": {
+    "text": "卫星{name} #{id}",
+    "from": "61e3a122"
+  },
+  "core.body.planet_named": {
+    "text": "行星{name} #{id}",
+    "from": "d9b2c424"
+  },
+  "core.body.star": {
+    "text": "恒星 #{id}",
+    "from": "14cc7512"
+  },
+  "core.body.star_named": {
+    "text": "恒星{name} #{id}",
+    "from": "940edbfe"
+  },
+  "core.cluster.junk_ratlings.added": {
+    "text": "添加废品鼠人：{systems}和{lanes}",
+    "from": "bebb8249"
+  },
+  "core.cluster.junk_ratlings.home_label": {
+    "text": "废品鼠人母星系",
+    "from": "31e9a7cf"
+  },
+  "core.cluster.junk_ratlings.label": {
+    "text": "废品鼠人",
+    "from": "9d18b510"
+  },
+  "core.cluster.junk_ratlings.story_kept": {
+    "text": "此星系中已有废品鼠人，因此事件链仍属于已有的那一组。",
+    "from": "668ed040"
+  },
+  "core.cluster.legendary_leader.added": {
+    "text": "添加传奇领袖的地点：{systems}和{lanes}",
+    "from": "d3fe836f"
+  },
+  "core.cluster.legendary_leader.home_label": {
+    "text": "传奇领袖坠毁地",
+    "from": "33cd37dd"
+  },
+  "core.cluster.legendary_leader.label": {
+    "text": "传奇领袖",
+    "from": "13107425"
+  },
+  "core.cluster.legendary_leader.story_kept": {
+    "text": "此星系中已有传奇领袖的地点，因此事件链仍属于已有的那一组。",
+    "from": "9f9a2e84"
+  },
+  "core.cluster.sol_neighbours.added": {
+    "text": "添加太阳系及其相邻恒星系：{systems}和{lanes}",
+    "from": "91d3f5fb"
+  },
+  "core.cluster.sol_neighbours.label": {
+    "text": "太阳系及其相邻恒星系",
+    "from": "34dfef73"
+  },
+  "core.cluster.sol_neighbours.story_kept": {
+    "text": "此星系中已有太阳系及其相邻恒星系，因此事件链仍属于已有的那一组。",
+    "from": "a10b8450"
+  },
+  "core.diagnostic.game_data_path_ignored": {
+    "text": "{file}：{ignored}，因此读取默认的用户文件夹",
+    "from": "ea532252"
+  },
+  "core.diagnostic.mod_missing": {
+    "text": "{name}（{id}）：找不到目录",
+    "from": "c1a5ad1c"
+  },
+  "core.diagnostic.no_playset": {
+    "text": "在{dir}中找不到播放集或模组",
+    "from": "ecc19e12"
+  },
+  "core.diagnostic.override": {
+    "text": "{key}：{to}覆盖{from}",
+    "from": "48ae7769"
+  },
+  "core.diagnostic.parse_error": {
+    "text": "{file}：{reason}，位于字节{offset}",
+    "from": "7ab48495"
+  },
+  "core.diagnostic.rebuild_failed": {
+    "text": "{kind}：{reason}",
+    "from": "753482a9"
+  },
+  "core.diagnostic.reread_empty": {
+    "text": "重新读取未发现任何内容，继续使用已载入的定义",
+    "from": "da25e412"
+  },
+  "core.diagnostic.unreadable": {
+    "text": "{file}：{reason}",
+    "from": "b06ae701"
+  },
+  "core.document.save": {
+    "text": "存档",
+    "from": "157dca92"
+  },
+  "core.document.scenario": {
+    "text": "场景",
+    "from": "ee26f413"
+  },
+  "core.empire_id": {
+    "text": "帝国 #{id}",
+    "from": "21611298"
+  },
+  "core.entity.colony": {
+    "text": "殖民地{id}",
+    "from": "2f95dbfe"
+  },
+  "core.entity.country": {
+    "text": "国家{id}",
+    "from": "f7d87598"
+  },
+  "core.entity.deposit": {
+    "text": "资源贮藏{id}",
+    "from": "9e518379"
+  },
+  "core.entity.fleet": {
+    "text": "舰队{id}",
+    "from": "e85a1c6a"
+  },
+  "core.entity.megastructure": {
+    "text": "巨型结构{id}",
+    "from": "e6061de4"
+  },
+  "core.entity.planet": {
+    "text": "行星{id}",
+    "from": "bc264a7b"
+  },
+  "core.entity.pop_group": {
+    "text": "人口组{id}",
+    "from": "bf5f3a25"
+  },
+  "core.entity.sector": {
+    "text": "星域{id}",
+    "from": "713fcff6"
+  },
+  "core.entity.ship": {
+    "text": "舰船{id}",
+    "from": "21383c6d"
+  },
+  "core.entity.starbase": {
+    "text": "恒星基地{id}",
+    "from": "587c0c79"
+  },
+  "core.entity.system": {
+    "text": "恒星系{id}",
+    "from": "2ba68204"
+  },
+  "core.entity.wormhole": {
+    "text": "虫洞{id}",
+    "from": "5b1ced73"
+  },
+  "core.entity_hash.colony": {
+    "text": "殖民地 #{id}",
+    "from": "bf19c759"
+  },
+  "core.entity_hash.country": {
+    "text": "国家 #{id}",
+    "from": "d5a24b1b"
+  },
+  "core.entity_hash.deposit": {
+    "text": "资源贮藏 #{id}",
+    "from": "05169b82"
+  },
+  "core.entity_hash.fleet": {
+    "text": "舰队 #{id}",
+    "from": "491d6d1f"
+  },
+  "core.entity_hash.megastructure": {
+    "text": "巨型结构 #{id}",
+    "from": "eae6f29f"
+  },
+  "core.entity_hash.planet": {
+    "text": "行星 #{id}",
+    "from": "0b90a84f"
+  },
+  "core.entity_hash.pop_group": {
+    "text": "人口组 #{id}",
+    "from": "bcaf738e"
+  },
+  "core.entity_hash.sector": {
+    "text": "星域 #{id}",
+    "from": "655784e8"
+  },
+  "core.entity_hash.ship": {
+    "text": "舰船 #{id}",
+    "from": "8f7acb0c"
+  },
+  "core.entity_hash.starbase": {
+    "text": "恒星基地 #{id}",
+    "from": "307abbd1"
+  },
+  "core.entity_hash.system": {
+    "text": "恒星系 #{id}",
+    "from": "9d72b6d7"
+  },
+  "core.entity_hash.wormhole": {
+    "text": "虫洞 #{id}",
+    "from": "dfe37fb5"
+  },
+  "core.field.ambient_objects": {
+    "text": "环境物体",
+    "from": "e48dd134"
+  },
+  "core.field.angle": {
+    "text": "角度",
+    "from": "1968034b"
+  },
+  "core.field.build_queue": {
+    "text": "建造队列",
+    "from": "78cfd947"
+  },
+  "core.field.buildings": {
+    "text": "建筑",
+    "from": "4e0445c4"
+  },
+  "core.field.bypass": {
+    "text": "旁道",
+    "from": "bf26c2ac"
+  },
+  "core.field.class": {
+    "text": "类型",
+    "from": "4f3a9bd0"
+  },
+  "core.field.colonised": {
+    "text": "已殖民",
+    "from": "272249d0"
+  },
+  "core.field.colony": {
+    "text": "殖民地",
+    "from": "618bc9d1"
+  },
+  "core.field.combat": {
+    "text": "战斗",
+    "from": "49fcf2c7"
+  },
+  "core.field.construction": {
+    "text": "建造",
+    "from": "9dc7e90e"
+  },
+  "core.field.controller": {
+    "text": "控制方",
+    "from": "31df66dc"
+  },
+  "core.field.deposits": {
+    "text": "资源贮藏",
+    "from": "1b34932b"
+  },
+  "core.field.design": {
+    "text": "设计",
+    "from": "0072e6b9"
+  },
+  "core.field.disabled_ships": {
+    "text": "瘫痪的舰船",
+    "from": "176267da"
+  },
+  "core.field.dismantle_progress": {
+    "text": "拆解进度",
+    "from": "005c5292"
+  },
+  "core.field.dismantled_on": {
+    "text": "拆解日期",
+    "from": "f1844812"
+  },
+  "core.field.distance": {
+    "text": "距离",
+    "from": "b7bdf7a2"
+  },
+  "core.field.entity": {
+    "text": "实体",
+    "from": "2ed3bb60"
+  },
+  "core.field.flags": {
+    "text": "标记",
+    "from": "f38d9950"
+  },
+  "core.field.fleets_present": {
+    "text": "在场舰队",
+    "from": "45d401de"
+  },
+  "core.field.ground_support": {
+    "text": "地面支援",
+    "from": "666ff5fc"
+  },
+  "core.field.hit_points": {
+    "text": "生命值",
+    "from": "1a2529c2"
+  },
+  "core.field.hull": {
+    "text": "船体",
+    "from": "d79fefde"
+  },
+  "core.field.hyperlanes": {
+    "text": "超空间航道",
+    "from": "974a254e"
+  },
+  "core.field.index": {
+    "text": "索引",
+    "from": "39c3be11"
+  },
+  "core.field.initialised_from": {
+    "text": "初始化自",
+    "from": "eb15a105"
+  },
+  "core.field.initializer": {
+    "text": "初始化器",
+    "from": "03592c29"
+  },
+  "core.field.inner_radius": {
+    "text": "内半径",
+    "from": "4e529513"
+  },
+  "core.field.last_bombardment": {
+    "text": "上次轰炸",
+    "from": "9cf317d6"
+  },
+  "core.field.level": {
+    "text": "等级",
+    "from": "1709305c"
+  },
+  "core.field.linked_to": {
+    "text": "关联到",
+    "from": "38c72375"
+  },
+  "core.field.megastructures": {
+    "text": "巨型结构",
+    "from": "fe732baa"
+  },
+  "core.field.military_power": {
+    "text": "战斗力",
+    "from": "038c3b47"
+  },
+  "core.field.missing_from": {
+    "text": "失踪于",
+    "from": "4f143eb5"
+  },
+  "core.field.missing_in_action_from": {
+    "text": "任务中失踪于",
+    "from": "4b76e6db"
+  },
+  "core.field.modules": {
+    "text": "模块",
+    "from": "76c86c4c"
+  },
+  "core.field.moon_of": {
+    "text": "所属行星",
+    "from": "a748b6dd"
+  },
+  "core.field.movement": {
+    "text": "移动",
+    "from": "49ba63e8"
+  },
+  "core.field.name": {
+    "text": "名称",
+    "from": "dcd1d522"
+  },
+  "core.field.orbit": {
+    "text": "轨道",
+    "from": "29ac7e56"
+  },
+  "core.field.orbital_station": {
+    "text": "轨道空间站",
+    "from": "46c373fc"
+  },
+  "core.field.orbitals": {
+    "text": "轨道站",
+    "from": "27d2be72"
+  },
+  "core.field.orbits": {
+    "text": "所环绕天体",
+    "from": "abdeda33"
+  },
+  "core.field.order": {
+    "text": "指令",
+    "from": "6be09082"
+  },
+  "core.field.outer_radius": {
+    "text": "外半径",
+    "from": "aff740bb"
+  },
+  "core.field.owner": {
+    "text": "所有者",
+    "from": "4b1b8aa3"
+  },
+  "core.field.planets": {
+    "text": "行星",
+    "from": "c06c7c6b"
+  },
+  "core.field.pops": {
+    "text": "人口",
+    "from": "b0973755"
+  },
+  "core.field.position": {
+    "text": "位置",
+    "from": "6d031af1"
+  },
+  "core.field.primary_body": {
+    "text": "主天体",
+    "from": "cec9110d"
+  },
+  "core.field.sector": {
+    "text": "星域",
+    "from": "31a231c0"
+  },
+  "core.field.ship_class": {
+    "text": "舰船类型",
+    "from": "17316ed5"
+  },
+  "core.field.ships": {
+    "text": "舰船",
+    "from": "cf7c1e56"
+  },
+  "core.field.shipyard": {
+    "text": "船坞",
+    "from": "bc7bc46e"
+  },
+  "core.field.shipyard_queue": {
+    "text": "船坞队列",
+    "from": "b1d06241"
+  },
+  "core.field.size": {
+    "text": "规模",
+    "from": "1af85190"
+  },
+  "core.field.stance": {
+    "text": "姿态",
+    "from": "f30eedd9"
+  },
+  "core.field.star_class": {
+    "text": "恒星类别",
+    "from": "0e96a3d2"
+  },
+  "core.field.starbases": {
+    "text": "恒星基地",
+    "from": "19d07af0"
+  },
+  "core.field.station": {
+    "text": "空间站",
+    "from": "115ccf96"
+  },
+  "core.field.storm": {
+    "text": "风暴",
+    "from": "5870f9bf"
+  },
+  "core.field.surveyed_by": {
+    "text": "调查方",
+    "from": "34738500"
+  },
+  "core.field.system": {
+    "text": "恒星系",
+    "from": "6725e7bb"
+  },
+  "core.field.timed_modifier": {
+    "text": "限时修正",
+    "from": "e51682e2"
+  },
+  "core.field.type": {
+    "text": "类型",
+    "from": "baaddf70"
+  },
+  "core.game_data_path.missing": {
+    "text": "gameDataPath “{value}”没有指向任何文件夹（{path}）",
+    "from": "6beb2a9d"
+  },
+  "core.game_data_path.relative": {
+    "text": "gameDataPath “{value}”不是完整路径",
+    "from": "c5f2ce29"
+  },
+  "core.game_data_path.unknown_token": {
+    "text": "gameDataPath “{value}”以未知的记号开头",
+    "from": "fcb664fa"
+  },
+  "core.l_gate.dessanu_consonance": {
+    "text": "德萨努协和国",
+    "from": "add85fba"
+  },
+  "core.l_gate.empty": {
+    "text": "空星团",
+    "from": "65dc0e28"
+  },
+  "core.l_gate.gray_tempest": {
+    "text": "灰蛊风暴",
+    "from": "8cf18370"
+  },
+  "core.l_gate.l_drakes": {
+    "text": "L-星龙",
+    "from": "b95552fb"
+  },
+  "core.name_and_id": {
+    "text": "{name} #{id}",
+    "from": "f7579a8d"
+  },
+  "core.sentence": {
+    "text": "{text}。",
+    "from": "5914aa88"
+  },
+  "core.text": {
+    "text": "{text}",
+    "from": "ada0db1b"
+  },
+  "core.the_galaxy": {
+    "text": "星系",
+    "from": "da5e1d79"
+  },
+  "core.the_precursor": {
+    "text": "{name}先驱者",
+    "from": "bfecc281"
+  },
+  "core.value.yes": {
+    "text": "是",
+    "from": "8a798890"
+  },
+  "core.watch.could_not_watch": {
+    "text": "无法监视{folders}",
+    "from": "117b757b"
+  },
+  "core.watch.folder_error": {
+    "text": "{folder}：{detail}",
+    "from": "18cd8bdf"
+  },
+  "core.watch.missed": {
+    "text": "文件监视器可能漏掉了一些更改：{detail}",
+    "from": "7637b2ec"
+  },
+  "core.watch.no_folder": {
+    "text": "已载入的游戏数据没有指定要监视的文件夹",
+    "from": "2fd1283b"
+  },
+  "core.watch.no_such_folder": {
+    "text": "{folder}：没有这个文件夹",
+    "from": "4f0d5d7e"
+  },
+  "core.watch.not_started": {
+    "text": "无法启动文件监视器",
+    "from": "6aba0be9"
+  },
+  "core.watch.reread_failed": {
+    "text": "重新读取已更改的文件失败：{detail}",
+    "from": "0a0c2358"
+  },
+  "core.watch.reread_kept": {
+    "text": "重新读取{kinds}未发现任何内容，继续使用已载入的定义",
+    "from": "31d9e99e"
+  }
+}

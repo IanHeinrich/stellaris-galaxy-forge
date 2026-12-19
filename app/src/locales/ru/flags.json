@@ -1,0 +1,192 @@
+{
+  "flags.block.none": {
+    "text": "Флагов нет.",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "Скриптовые флаги",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "Скриптовые флаги · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "one": "Фильтр: {n} флаг",
+      "few": "Фильтр: {n} флага",
+      "many": "Фильтр: {n} флагов",
+      "other": "Фильтр: {n} флага"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "Добавить флаг {name}",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "Добавить «{name}»",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "Группы флагов",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "Добавить флаг",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "Поиск ничего не нашел.",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "Добавить флаг…",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "Чтобы добавить флаги, загрузите данные игры",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "Добавить флаг",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "Нанести флаг {name}",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "Выберите флаг для нанесения",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "Нанести «{name}»",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "Другой флаг…",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "Чтобы выбрать другие флаги, загрузите данные игры",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "Выберите любой флаг системы для нанесения",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "Поиск или новый флаг",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "Чтение флагов…",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "Поиск флагов",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "Открывает блок «Предтечи» этого государства с выбранными предтечами",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {have} из {total}",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "Выделить регион предтеч: {name}",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "Выделяет все системы в регионе предтеч: {name}",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "Регионы предтеч",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "Входят ли эти системы в регион предтеч: {name}",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "Входит ли эта система в регион предтеч: {name}",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "Убрать: {name}",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "Убрать этот флаг",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "Выделить системы с флагом {name}",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "Выделить системы с этим флагом",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "Выделить",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "Выделяет все системы с этим флагом",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "Показать все ({n})",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "Свернуть список",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "Добавить {name} каждой планете без него",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "Добавить {name} каждому государству без него",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "Добавить {name} каждой галактике без него",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "Добавить {name} каждой системе без него",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "one": "есть у {n} из {total}",
+      "few": "есть у {n} из {total}",
+      "many": "есть у {n} из {total}",
+      "other": "есть у {n} из {total}"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "Убрать {name} у каждой планеты, где он есть",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "Убрать {name} у каждого государства, где он есть",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "Убрать {name} у каждой галактики, где он есть",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "Убрать {name} у каждой системы, где он есть",
+    "from": "d655ce2a"
+  }
+}

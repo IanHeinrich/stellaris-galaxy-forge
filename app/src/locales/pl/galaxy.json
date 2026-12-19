@@ -1,0 +1,398 @@
+{
+  "galaxy.counts.bypasses": {
+    "text": "Przejścia",
+    "from": "2797d628"
+  },
+  "galaxy.counts.components": {
+    "text": "Spójne części",
+    "from": "a150ce22"
+  },
+  "galaxy.counts.core_radius": {
+    "text": "Promień jądra",
+    "from": "06ac4453"
+  },
+  "galaxy.counts.core_radius_title": {
+    "text": "Gdzie leży jądro scenariusza, według jego tekstu",
+    "from": "1d2e4c81"
+  },
+  "galaxy.counts.empires": {
+    "text": "Imperia",
+    "from": "589ee874"
+  },
+  "galaxy.counts.hyperlanes": {
+    "text": "Hiperlinie",
+    "from": "974a254e"
+  },
+  "galaxy.counts.join": {
+    "text": "Scal",
+    "from": "fd30fe68"
+  },
+  "galaxy.counts.join_title": {
+    "text": "Łączy wszystkie oddzielne części najkrótszymi hiperliniami, które nie przecinają żadnych innych",
+    "from": "bdba1101"
+  },
+  "galaxy.counts.kaleidoscope": {
+    "text": "Kalejdoskop",
+    "from": "fc2a9b86"
+  },
+  "galaxy.counts.nebulae": {
+    "text": "Mgławice",
+    "from": "91e21225"
+  },
+  "galaxy.counts.radius": {
+    "text": "Promień",
+    "from": "6fe0661c"
+  },
+  "galaxy.counts.systems": {
+    "text": "Układy",
+    "from": "d9148b16"
+  },
+  "galaxy.counts.title": {
+    "text": "Galaktyka",
+    "from": "9b81c035"
+  },
+  "galaxy.file.cloud_warning": {
+    "text": "Ten zapis leży w Chmurze Steam; Steam może go nadpisać swoją kopią z chmury.",
+    "from": "6c98890e"
+  },
+  "galaxy.file.not_saved": {
+    "text": "jeszcze nie zapisano",
+    "from": "8c1f90fd"
+  },
+  "galaxy.file.path": {
+    "text": "Ścieżka",
+    "from": "62fa5a5b"
+  },
+  "galaxy.file.title": {
+    "text": "Plik",
+    "from": "50009ce1"
+  },
+  "galaxy.header.add": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "galaxy.header.duplicate_key_title": {
+    "text": "Zduplikowany klucz: edytowana jest pierwsza instrukcja",
+    "from": "5c83da31"
+  },
+  "galaxy.header.key_taken": {
+    "text": "Ten klucz jest już w nagłówku; edytuj wiersz powyżej.",
+    "from": "b795e9ee"
+  },
+  "galaxy.header.name_hint": {
+    "text": "Gra wyświetla tę mapę pod tą nazwą jako rozmiar galaktyki.",
+    "from": "99bd7f33"
+  },
+  "galaxy.header.new_key_label": {
+    "text": "Nowy klucz",
+    "from": "eda5496b"
+  },
+  "galaxy.header.new_key_placeholder": {
+    "text": "klucz",
+    "from": "2c70e12b"
+  },
+  "galaxy.header.new_value_label": {
+    "text": "Nowa wartość",
+    "from": "7ca9b97d"
+  },
+  "galaxy.header.new_value_placeholder": {
+    "text": "wartość",
+    "from": "cd42404d"
+  },
+  "galaxy.header.note_colonizable_planet_odds": {
+    "text": "Mnoży liczbę światów do zamieszkania w układach losowanych przez grę. Suwak „Światy do zamieszkania” tego nie pokazuje.",
+    "from": "bb75a57c"
+  },
+  "galaxy.header.note_core_radius": {
+    "text": "Puste jądro kształtu galaktyki. Przy stałych pozycjach niczego nie zmienia, chyba że odczytuje je jakiś mod.",
+    "from": "1fe2fada"
+  },
+  "galaxy.header.note_crisis_strength": {
+    "text": "Miejsce, od którego zaczyna się suwak „Siła kryzysu”.",
+    "from": "c6851139"
+  },
+  "galaxy.header.note_extra_crisis_strength": {
+    "text": "Dodatkowe stopnie, które oferuje suwak „Siła kryzysu”.",
+    "from": "26682697"
+  },
+  "galaxy.header.note_primitive_odds": {
+    "text": "Miał ustawiać szansę na cywilizacje bez napędu nadświetlnego. W Stellaris 4.5 nie widać żadnego efektu.",
+    "from": "170ec269"
+  },
+  "galaxy.header.note_random_hyperlanes": {
+    "text": "no: gra używa tylko hiperlinii z tej mapy. yes: gra losuje własne.",
+    "from": "b77119eb"
+  },
+  "galaxy.header.remove_label": {
+    "text": "Usuń: {key}",
+    "from": "20b11835"
+  },
+  "galaxy.header.title": {
+    "text": "Nagłówek scenariusza",
+    "from": "f27f0321"
+  },
+  "galaxy.header.value_label": {
+    "text": "Wartość: {key}",
+    "from": "18cd9d31"
+  },
+  "galaxy.lgate.hide": {
+    "text": "Ukryj",
+    "from": "ac20a57b"
+  },
+  "galaxy.lgate.more": {
+    "text": "i jeszcze {n}",
+    "from": "827ab950"
+  },
+  "galaxy.lgate.outcome": {
+    "text": "Wynik",
+    "from": "4e80abb5"
+  },
+  "galaxy.lgate.outcome_label": {
+    "text": "Wynik bramy L",
+    "from": "4052cdaf"
+  },
+  "galaxy.lgate.reveal": {
+    "text": "Pokaż",
+    "from": "36b830bd"
+  },
+  "galaxy.lgate.title": {
+    "text": "Brama L",
+    "from": "174a4864"
+  },
+  "galaxy.name.label": {
+    "text": "Nazwa",
+    "from": "dcd1d522"
+  },
+  "galaxy.next.fit": {
+    "text": "Pokaż całość (Home)",
+    "from": "0c952b79"
+  },
+  "galaxy.next.hint": {
+    "text": "Kliknij układ, aby go obejrzeć, przeciągnij układ, aby go przesunąć, albo przeciągnij od obwódki układu, aby poprowadzić hiperlinię.",
+    "from": "32050b32"
+  },
+  "galaxy.next.title": {
+    "text": "Co dalej",
+    "from": "1ff57a29"
+  },
+  "galaxy.prepare.changes_one_step": {
+    "text": "{changes} {step}",
+    "from": "980928eb"
+  },
+  "galaxy.prepare.choice_label": {
+    "text": "{row}: wybór",
+    "from": "d0e2bbd9"
+  },
+  "galaxy.prepare.preset_label": {
+    "text": "Ustawienie wstępne",
+    "from": "7252e7ce"
+  },
+  "galaxy.seats.first_player": {
+    "text": "miejsca 1. gracza: {n}",
+    "from": "129fcdaa"
+  },
+  "galaxy.seats.reserved": {
+    "text": "zarezerwowane: {names}",
+    "from": "c0919836"
+  },
+  "galaxy.seats.safe_ai": {
+    "text": "bezpieczne imperia SI: {n}",
+    "from": "de40ca44"
+  },
+  "galaxy.seats.seats": {
+    "text": "Miejsca startowe: {n}",
+    "from": "5e529cf4"
+  },
+  "galaxy.settings.crisis": {
+    "text": "Kryzys",
+    "from": "f838757f"
+  },
+  "galaxy.settings.cutholoid_scaling": {
+    "text": "Skalowanie kutoloidów",
+    "from": "208c9ce1"
+  },
+  "galaxy.settings.end_game_year": {
+    "text": "Rok końcowej fazy gry",
+    "from": "d5ec5a99"
+  },
+  "galaxy.settings.fallen_empire_strength": {
+    "text": "Siła upadłych imperiów",
+    "from": "2dee25fd"
+  },
+  "galaxy.settings.kaleidoscope_title": {
+    "text": "Pierwszego dnia wylosowano Kalejdoskop. Rozpocznie się wraz ze środkową fazą gry.",
+    "from": "0f1e6063"
+  },
+  "galaxy.settings.kaleidoscope_value": {
+    "text": "pojawi się",
+    "from": "093f0241"
+  },
+  "galaxy.settings.mid_game_year": {
+    "text": "Rok środkowej fazy gry",
+    "from": "651d700b"
+  },
+  "galaxy.settings.storm_cap": {
+    "text": "Limit burz kosmicznych (wczesna · środkowa · późna)",
+    "from": "50e2f36c"
+  },
+  "galaxy.settings.storm_chance": {
+    "text": "Szansa na burzę kosmiczną (wczesna · środkowa · późna)",
+    "from": "05b95972"
+  },
+  "galaxy.settings.storm_cooldown": {
+    "text": "Czas odnowienia burz kosmicznych",
+    "from": "51b11b42"
+  },
+  "galaxy.settings.storm_devastation": {
+    "text": "Zniszczenia burz kosmicznych",
+    "from": "72a66cc3"
+  },
+  "galaxy.settings.victory_year": {
+    "text": "Rok zwycięstwa",
+    "from": "25c8fc31"
+  },
+  "galaxy.settings.voidworm_scaling": {
+    "text": "Skalowanie czerwi próżniowych",
+    "from": "b90ba791"
+  },
+  "galaxy.setup.clear_key_title": {
+    "text": "Wyczyść pole, aby usunąć klucz",
+    "from": "f4edf4dd"
+  },
+  "galaxy.setup.clear_range_title": {
+    "text": "Wyczyść pole, aby usunąć cały zakres",
+    "from": "a82a93b5"
+  },
+  "galaxy.setup.default_label": {
+    "text": "{label}: domyślne",
+    "from": "2f0ddfdf"
+  },
+  "galaxy.setup.fit_zones": {
+    "text": "Rozmieść strefy upadłych imperiów…",
+    "from": "90e3df25"
+  },
+  "galaxy.setup.fit_zones_title": {
+    "text": "Umieszcza automatyczne strefy moda, w wybranej liczbie, rozłożone na mapie.",
+    "from": "ad090305"
+  },
+  "galaxy.setup.head_default": {
+    "text": "Domyślne",
+    "from": "21b111cb"
+  },
+  "galaxy.setup.head_max": {
+    "text": "Maks.",
+    "from": "a1a5936d"
+  },
+  "galaxy.setup.head_min": {
+    "text": "Min.",
+    "from": "dea79332"
+  },
+  "galaxy.setup.hint_default_outside": {
+    "text": "{label} · domyślne {value} jest poza zakresem {min}–{max}",
+    "from": "7e37ed7a"
+  },
+  "galaxy.setup.hint_max_below_min": {
+    "text": "{label} · maks. jest poniżej min.",
+    "from": "8cdf96bc"
+  },
+  "galaxy.setup.max_label": {
+    "text": "{label}: maks.",
+    "from": "847ab15b"
+  },
+  "galaxy.setup.min_label": {
+    "text": "{label}: min.",
+    "from": "e96b190c"
+  },
+  "galaxy.setup.raw_cell_title": {
+    "text": "Edytuj ten klucz w sekcji „Nagłówek scenariusza” poniżej",
+    "from": "6630f990"
+  },
+  "galaxy.setup.row_advanced_starts": {
+    "text": "Zaawansowana SI",
+    "from": "18b27c38"
+  },
+  "galaxy.setup.row_ai_empires": {
+    "text": "Imperia SI",
+    "from": "9d635722"
+  },
+  "galaxy.setup.row_fallen_empires": {
+    "text": "Upadłe imperia",
+    "from": "4ecca002"
+  },
+  "galaxy.setup.row_gateways": {
+    "text": "Porzucone bramy kosmiczne",
+    "from": "9e463576"
+  },
+  "galaxy.setup.row_hyperlane_density": {
+    "text": "Zagęszczenie hiperlinii",
+    "from": "d61ea48c"
+  },
+  "galaxy.setup.row_marauder_empires": {
+    "text": "Zbójeckie imperia",
+    "from": "87ca3183"
+  },
+  "galaxy.setup.row_nomad_empires": {
+    "text": "Imperia wędrowne",
+    "from": "811eae0d"
+  },
+  "galaxy.setup.row_wormhole_pairs": {
+    "text": "Pary tuneli czasoprzestrzennych",
+    "from": "a86bdb4e"
+  },
+  "galaxy.setup.scripts_line": {
+    "text": "Także ze skryptów: {line}",
+    "from": "b4e56acb"
+  },
+  "galaxy.setup.scripts_line_title": {
+    "text": "To, co wydarzenia pierwszego dnia z wczytanych danych gry dodają, gdziekolwiek zechcą. Odczytywane ze skryptów, nie można tego tu edytować.",
+    "from": "2ed22f71"
+  },
+  "galaxy.setup.title": {
+    "text": "Ustawienia gry",
+    "from": "b3e9380b"
+  },
+  "galaxy.setup.update_counts": {
+    "text": "Zaktualizuj liczby",
+    "from": "187e9447"
+  },
+  "galaxy.setup.update_counts_title": {
+    "text": "Ustawia liczby według miejsc startowych i stref upadłych imperiów na mapie.",
+    "from": "78b9dd2a"
+  },
+  "galaxy.shapes.label": {
+    "text": "Obsługiwane kształty",
+    "from": "8e66dbac"
+  },
+  "galaxy.shapes.load_hint": {
+    "text": "Wczytaj dane gry, aby zobaczyć wszystkie kształty.",
+    "from": "6fa82a89"
+  },
+  "galaxy.shapes.none_ticked": {
+    "text": "Nie zaznaczono żadnego kształtu. Mod Paint a Galaxy wymaga co najmniej jednego.",
+    "from": "8c467262"
+  },
+  "galaxy.shapes.shape_label": {
+    "text": "Kształt: {name}",
+    "from": "4d9912af"
+  },
+  "galaxy.shapes.title": {
+    "text": "Kształty wymienione w nagłówku. Ekran nowej gry pokazuje statyczną mapę jako rozmiar galaktyki i nie oferuje wtedy żadnego kształtu, więc to ustawienie niczego tam nie zmienia. „Eliptyczna” to bezpieczny wybór, a mod Paint a Galaxy wymaga kształtu z podstawowej gry.",
+    "from": "ef13eb7b"
+  },
+  "galaxy.shapes.unknown": {
+    "text": "(brak we wczytanych danych gry)",
+    "from": "b9e73c8f"
+  },
+  "galaxy.view.default_title": {
+    "text": "Galaktyka",
+    "from": "9b81c035"
+  },
+  "galaxy.view.meta_line": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "galaxy.view.open_a_save": {
+    "text": "Otwórz zapis, aby obejrzeć jego galaktykę.",
+    "from": "5a39fcff"
+  }
+}

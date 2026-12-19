@@ -6,7 +6,7 @@ import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { ResourceAmountView } from "../../generated/ResourceAmountView";
 import { plainGameText } from "../gameText";
 import { t, type MessageKey } from "../i18n";
-import { keyWords } from "../text";
+import { keyWords, listed } from "../text";
 import { formatAmount } from "./resources";
 import { NEUTRAL_RAMP, resourceRamp, shadeIndex, textOn } from "../visual/resourceColors";
 import { barLengths } from "./oddsBars";
@@ -68,7 +68,7 @@ function amountsWords(amounts: readonly number[]): string {
       last: signed(sorted[sorted.length - 1]),
     });
   }
-  return sorted.map(signed).join(", ");
+  return listed(sorted.map(signed), "comma");
 }
 
 /**

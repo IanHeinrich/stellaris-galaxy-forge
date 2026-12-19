@@ -1,0 +1,871 @@
+{
+  "file.export.category_home": {
+    "text": "Родные",
+    "from": "3a786953"
+  },
+  "file.export.category_fallen_empire": {
+    "text": "Угасшие империи",
+    "from": "356e4acb"
+  },
+  "file.export.category_marauder": {
+    "text": "Мародеры",
+    "from": "52134427"
+  },
+  "file.export.category_ratling": {
+    "text": "Кетлинги",
+    "from": "a52d798f"
+  },
+  "file.export.category_l_cluster": {
+    "text": "L-скопление",
+    "from": "6282d43b"
+  },
+  "file.export.category_guaranteed_colony": {
+    "text": "Гарантированные колонии",
+    "from": "845db847"
+  },
+  "file.export.category_special": {
+    "text": "Особые",
+    "from": "997c544f"
+  },
+  "file.export.category_generic": {
+    "text": "Обычные",
+    "from": "0228c6d4"
+  },
+  "file.export.omitted_home": {
+    "text": {
+      "one": "Пропущено: {n} родная система; игра добавляет такие сама.",
+      "few": "Пропущено: {n} родные системы; игра добавляет такие сама.",
+      "many": "Пропущено: {n} родных систем; игра добавляет такие сама.",
+      "other": "Пропущено: {n} родной системы; игра добавляет такие сама."
+    },
+    "from": "5776825a"
+  },
+  "file.export.omitted_fallen_empire": {
+    "text": {
+      "one": "Пропущено: {n} система угасшей империи; игра добавляет такие сама.",
+      "few": "Пропущено: {n} системы угасшей империи; игра добавляет такие сама.",
+      "many": "Пропущено: {n} систем угасшей империи; игра добавляет такие сама.",
+      "other": "Пропущено: {n} системы угасшей империи; игра добавляет такие сама."
+    },
+    "from": "1e0798d0"
+  },
+  "file.export.omitted_marauder": {
+    "text": {
+      "one": "Пропущено: {n} система мародеров; игра добавляет такие сама.",
+      "few": "Пропущено: {n} системы мародеров; игра добавляет такие сама.",
+      "many": "Пропущено: {n} систем мародеров; игра добавляет такие сама.",
+      "other": "Пропущено: {n} системы мародеров; игра добавляет такие сама."
+    },
+    "from": "a308edd1"
+  },
+  "file.export.omitted_ratling": {
+    "text": {
+      "one": "Пропущено: {n} система кетлингов; игра добавляет такие сама.",
+      "few": "Пропущено: {n} системы кетлингов; игра добавляет такие сама.",
+      "many": "Пропущено: {n} систем кетлингов; игра добавляет такие сама.",
+      "other": "Пропущено: {n} системы кетлингов; игра добавляет такие сама."
+    },
+    "from": "cd83230c"
+  },
+  "file.export.omitted_l_cluster": {
+    "text": {
+      "one": "Пропущено: {n} система L-скопления; игра добавляет такие сама.",
+      "few": "Пропущено: {n} системы L-скопления; игра добавляет такие сама.",
+      "many": "Пропущено: {n} систем L-скопления; игра добавляет такие сама.",
+      "other": "Пропущено: {n} системы L-скопления; игра добавляет такие сама."
+    },
+    "from": "b4e4836e"
+  },
+  "file.export.omitted_guaranteed_colony": {
+    "text": {
+      "one": "Пропущено: {n} система гарантированной колонии; игра добавляет такие сама.",
+      "few": "Пропущено: {n} системы гарантированной колонии; игра добавляет такие сама.",
+      "many": "Пропущено: {n} систем гарантированной колонии; игра добавляет такие сама.",
+      "other": "Пропущено: {n} системы гарантированной колонии; игра добавляет такие сама."
+    },
+    "from": "6c674557"
+  },
+  "file.export.omitted_special": {
+    "text": {
+      "one": "Пропущено: {n} особая система; игра добавляет такие сама.",
+      "few": "Пропущено: {n} особые системы; игра добавляет такие сама.",
+      "many": "Пропущено: {n} особых систем; игра добавляет такие сама.",
+      "other": "Пропущено: {n} особой системы; игра добавляет такие сама."
+    },
+    "from": "5adf0e67"
+  },
+  "file.export.omitted_generic": {
+    "text": {
+      "one": "Пропущено: {n} обычная система; игра добавляет такие сама.",
+      "few": "Пропущено: {n} обычные системы; игра добавляет такие сама.",
+      "many": "Пропущено: {n} обычных систем; игра добавляет такие сама.",
+      "other": "Пропущено: {n} обычной системы; игра добавляет такие сама."
+    },
+    "from": "14ed2b33"
+  },
+  "file.export.seats": {
+    "text": "{seats}.",
+    "from": "6f1e6ca8"
+  },
+  "file.export.seats_sol": {
+    "text": "{seats}. Ваша столица, {capital}, — стартовое место Солнечной системы: начать там могут только Объединенные Нации Земли, и они начнут.",
+    "from": "31fc4621"
+  },
+  "file.export.seats_first_player": {
+    "text": "{seats}. Ваша столица, {capital}, — стартовое место 1-го игрока с весом: вы почти наверняка начнете там. Чтобы начать там точно, зарезервируйте место и дайте государству соответствующий признак.",
+    "from": "d2dd1ec8"
+  },
+  "file.export.fe_zones": {
+    "text": {
+      "one": "{n} зона угасшей империи у старой столицы: {kinds}.",
+      "few": "{n} зоны угасших империй у старых столиц: {kinds}.",
+      "many": "{n} зон угасших империй у старых столиц: {kinds}.",
+      "other": "{n} зоны угасших империй у старых столиц: {kinds}."
+    },
+    "from": "f031c21d"
+  },
+  "file.export.fe_left_out": {
+    "text": {
+      "one": "Пропущено: {n} система — мод построит ее заново.",
+      "few": "Пропущено: {n} системы — мод построит их заново.",
+      "many": "Пропущено: {n} систем — мод построит их заново.",
+      "other": "Пропущено: {n} системы — мод построит их заново."
+    },
+    "from": "11ede8de"
+  },
+  "file.export.fe_added": {
+    "text": {
+      "one": "Добавлено: {n} опорная система.",
+      "few": "Добавлено: {n} опорные системы.",
+      "many": "Добавлено: {n} опорных систем.",
+      "other": "Добавлено: {n} опорной системы."
+    },
+    "from": "b0addc0d"
+  },
+  "file.export.fe_nearby": {
+    "text": {
+      "one": "Размещено рядом: {n}; прежнее место было занято.",
+      "few": "Размещено рядом: {n}; прежнее место было занято.",
+      "many": "Размещено рядом: {n}; прежнее место было занято.",
+      "other": "Размещено рядом: {n}; прежнее место было занято."
+    },
+    "from": "03d51984"
+  },
+  "file.export.fe_no_spot": {
+    "text": "{name}: рядом нет свободного места.",
+    "from": "a0d6c208"
+  },
+  "file.export.fe_linked": {
+    "text": "{name}: связано — {systems}.",
+    "from": "b0995ff3"
+  },
+  "file.export.counts_from_save": {
+    "text": "Количество взято из настроек сохранения.",
+    "from": "a7eb242b"
+  },
+  "file.export.home_review": {
+    "text": "{initializer} ({system})",
+    "from": "b90bfb16"
+  },
+  "file.export.home_replaced": {
+    "text": "{system}: заменено «{initializer}», теперь — {start}.",
+    "from": "15e7a00e"
+  },
+  "file.export.seats_label": {
+    "text": "Стартовые места",
+    "from": "f3b81325"
+  },
+  "file.export.systems_label": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "file.export.category_count": {
+    "text": "{category}: {systems}",
+    "from": "1811cf17"
+  },
+  "file.export.fallen_label": {
+    "text": "Угасшие империи",
+    "from": "4ecca002"
+  },
+  "file.export.left_out_label": {
+    "text": "Пропущено",
+    "from": "d9287c9f"
+  },
+  "file.export.counts_label": {
+    "text": "Количество",
+    "from": "c3ea5bf7"
+  },
+  "file.export.dropped_label": {
+    "text": "Не перенесено",
+    "from": "b9e1ab87"
+  },
+  "file.export.needs_label": {
+    "text": "Требуется",
+    "from": "5f9bbdd1"
+  },
+  "file.export.home_review_label": {
+    "text": "Инициализаторы родных систем для проверки",
+    "from": "8ed5b222"
+  },
+  "file.export.home_replaced_label": {
+    "text": "Заменены инициализаторы родных систем",
+    "from": "542e4a84"
+  },
+  "file.export.title": {
+    "text": "Экспорт как сценарий",
+    "from": "c255e5fe"
+  },
+  "file.export.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "file.export.export": {
+    "text": "Экспортировать",
+    "from": "36648955"
+  },
+  "file.export.seat_start.plain": {
+    "text": "обычная система",
+    "from": "8e8c5239"
+  },
+  "file.export.seat_start.paint_a_galaxy": {
+    "text": "типовая стартовая система",
+    "from": "089a83ae"
+  },
+  "file.launch.loading": {
+    "text": "Загрузка данных игры · {phase}",
+    "from": "96512c0d"
+  },
+  "file.launch.unavailable": {
+    "text": "Данные игры недоступны",
+    "from": "cc54dbf2"
+  },
+  "file.launch.off": {
+    "text": "Данные игры выключены",
+    "from": "e7a9a2ce"
+  },
+  "file.launch.load_at_start": {
+    "text": "Загружать при запуске",
+    "from": "ff06991b"
+  },
+  "file.launch.load_now": {
+    "text": "Загрузить сейчас",
+    "from": "47747207"
+  },
+  "file.launch.starting": {
+    "text": "Запуск…",
+    "from": "bbe5fc3b"
+  },
+  "file.setup.locate_title": {
+    "text": "Найти Stellaris",
+    "from": "7095fd0a"
+  },
+  "file.setup.not_found_title": {
+    "text": "Stellaris не найден",
+    "from": "650c0e5f"
+  },
+  "file.setup.title": {
+    "text": "Прежде чем начать",
+    "from": "74e492d5"
+  },
+  "file.setup.help_topic": {
+    "text": "Данные игры",
+    "from": "770cd997"
+  },
+  "file.setup.load_label": {
+    "text": "Загружать данные игры Stellaris",
+    "from": "7a263adc"
+  },
+  "file.setup.explanation": {
+    "text": "Редактор читает определения, локализацию и графику из установленной игры Stellaris. Благодаря этому системы, планеты и государства показываются с игровыми названиями, значками и цветами, распознаются моды, а скриптовые системы получают тип. Из папки с игрой ничего не копируется. Загрузка занимает несколько секунд при каждом запуске.",
+    "from": "2c72b462"
+  },
+  "file.setup.install": {
+    "text": "Игра",
+    "from": "569ca49f"
+  },
+  "file.setup.found_automatically": {
+    "text": "будет найдена автоматически после нажатия «Продолжить»",
+    "from": "7f9482f6"
+  },
+  "file.setup.not_found": {
+    "text": "не найдена",
+    "from": "907ba78b"
+  },
+  "file.setup.locate": {
+    "text": "Найти Stellaris…",
+    "from": "5ae9fee7"
+  },
+  "file.setup.change_install": {
+    "text": "Сменить папку игры…",
+    "from": "659548c3"
+  },
+  "file.setup.none_found": {
+    "text": "не найдено",
+    "from": "10222398"
+  },
+  "file.setup.no_mods": {
+    "text": "моды не найдены",
+    "from": "97a0a079"
+  },
+  "file.setup.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "file.setup.change_folder": {
+    "text": "Сменить папку…",
+    "from": "74f09adf"
+  },
+  "file.setup.use_default_folder": {
+    "text": "Использовать папку по умолчанию",
+    "from": "bfecf745"
+  },
+  "file.setup.hint": {
+    "text": "Это можно изменить позже в разделе «Данные игры» в строке состояния.",
+    "from": "bab62de9"
+  },
+  "file.setup.continue": {
+    "text": "Продолжить",
+    "from": "31fbef16"
+  },
+  "file.new_scenario.size_tiny": {
+    "text": "Крошечная · 200",
+    "from": "52b94da4"
+  },
+  "file.new_scenario.size_small": {
+    "text": "Маленькая · 300",
+    "from": "f80584e4"
+  },
+  "file.new_scenario.size_medium": {
+    "text": "Средняя · 400",
+    "from": "7c3638a6"
+  },
+  "file.new_scenario.size_large": {
+    "text": "Большая · 450",
+    "from": "14869e9c"
+  },
+  "file.new_scenario.size_huge": {
+    "text": "Огромная · 450",
+    "from": "397fefef"
+  },
+  "file.new_scenario.size_custom": {
+    "text": "Свой размер",
+    "from": "494ca78f"
+  },
+  "file.new_scenario.blank_title": {
+    "text": "Чистый холст",
+    "from": "d719689d"
+  },
+  "file.new_scenario.blank_copy": {
+    "text": "Размещайте все системы сами.",
+    "from": "bee22285"
+  },
+  "file.new_scenario.blank_primary": {
+    "text": "Создать",
+    "from": "4759498a"
+  },
+  "file.new_scenario.game_title": {
+    "text": "Галактика из игры",
+    "from": "9965339b"
+  },
+  "file.new_scenario.game_copy": {
+    "text": "Начните новую игру в Stellaris с нужным размером и формой, сохраните ее в первый день, а затем откройте это сохранение здесь. Вы получите схему, названия и государства, созданные генератором, и сможете их редактировать.",
+    "from": "7e2e3002"
+  },
+  "file.new_scenario.game_primary": {
+    "text": "Открыть сохранение…",
+    "from": "3a5e8361"
+  },
+  "file.new_scenario.game_step_start": {
+    "text": "Начните новую игру в Stellaris с любым размером и формой и сохраните ее в первый день.",
+    "from": "6dcb1655"
+  },
+  "file.new_scenario.game_step_open": {
+    "text": "Откройте это сохранение здесь как сценарий.",
+    "from": "226181f4"
+  },
+  "file.new_scenario.how_to_start": {
+    "text": "Как начать",
+    "from": "69f36336"
+  },
+  "file.new_scenario.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "file.new_scenario.title": {
+    "text": "Новый сценарий",
+    "from": "dc2c7071"
+  },
+  "file.new_scenario.help_topic": {
+    "text": "Создание сценария",
+    "from": "87cf9b2f"
+  },
+  "file.new_scenario.name": {
+    "text": "Название",
+    "from": "dcd1d522"
+  },
+  "file.new_scenario.size": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "file.new_scenario.radius": {
+    "text": "Радиус",
+    "from": "6fe0661c"
+  },
+  "file.new_scenario.core_radius": {
+    "text": "Радиус ядра",
+    "from": "06ac4453"
+  },
+  "file.new_scenario.radius_note": {
+    "text": "Пока вы не добавите системы, радиус лишь задает размер холста. Радиус ядра записывается в файл и рисуется окружностью: звезды должны лежать за ее пределами.",
+    "from": "85405e7c"
+  },
+  "file.open_mode.heading": {
+    "text": "Открытие: {name}",
+    "from": "f687d181"
+  },
+  "file.open_mode.heading_scenario": {
+    "text": "Открытие как сценария: {name}",
+    "from": "85a27e10"
+  },
+  "file.open_mode.as_scenario_note": {
+    "text": "Перенести галактику из сохранения в новый сценарий статической галактики. Само сохранение не меняется.",
+    "from": "0fa4de5b"
+  },
+  "file.open_mode.label": {
+    "text": "Открыть как",
+    "from": "34a5075c"
+  },
+  "file.open_mode.label_scenario": {
+    "text": "Открыть как сценарий",
+    "from": "b369b0b7"
+  },
+  "file.open_mode.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "file.open_mode.continue": {
+    "text": "Продолжить",
+    "from": "31fbef16"
+  },
+  "file.open_mode.edit_save": {
+    "text": "Редактировать как сохранение",
+    "from": "cd13507a"
+  },
+  "file.open_mode.edit_save_note": {
+    "text": "Редактировать галактику прямо в сохранении, вместе с государствами, флотилиями и планетами.",
+    "from": "a82cf916"
+  },
+  "file.open_mode.edit_scenario": {
+    "text": "Редактировать как сценарий",
+    "from": "d17e03a0"
+  },
+  "file.open_scenario.label": {
+    "text": "Открыть сценарий",
+    "from": "0f060b61"
+  },
+  "file.open_scenario.title": {
+    "text": "Открытие: {name}",
+    "from": "f687d181"
+  },
+  "file.open_scenario.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "file.open_scenario.continue": {
+    "text": "Продолжить",
+    "from": "31fbef16"
+  },
+  "file.paint_choice.help_topic": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "file.open_tabs.label": {
+    "text": "Показать",
+    "from": "0df6f1ca"
+  },
+  "file.open_footer.new_scenario": {
+    "text": "Новый сценарий…",
+    "from": "aa76c6d4"
+  },
+  "file.open_footer.browse": {
+    "text": "Обзор…",
+    "from": "93c6b664"
+  },
+  "file.open_footer.as_scenario_title": {
+    "text": "Перенести галактику в новый сценарий ({key})",
+    "from": "905595ca"
+  },
+  "file.open_footer.as_scenario": {
+    "text": "Открыть как сценарий",
+    "from": "b369b0b7"
+  },
+  "file.open_footer.for_paint_title": {
+    "text": "Редактировать для мода Paint a Galaxy",
+    "from": "d640e9e8"
+  },
+  "file.open_footer.for_paint": {
+    "text": "Открыть для Paint a Galaxy",
+    "from": "d544736e"
+  },
+  "file.open_footer.open_title": {
+    "text": "Открыть как есть (для сохранения {key} сначала задаст вопрос)",
+    "from": "9192d8d2"
+  },
+  "file.open_footer.open": {
+    "text": "Открыть",
+    "from": "ed077f3d"
+  },
+  "file.open_rows.ironman_title": {
+    "text": "Сохранение в режиме «Стальная воля»: игра загружает его только в этом режиме.",
+    "from": "5864edae"
+  },
+  "file.open_rows.not_found": {
+    "text": "не найдено",
+    "from": "907ba78b"
+  },
+  "file.open_rows.forget_title": {
+    "text": "Убрать из списка",
+    "from": "cfc696f7"
+  },
+  "file.open_rows.forget": {
+    "text": "забыть",
+    "from": "babc1bd8"
+  },
+  "file.open_rows.reading": {
+    "text": "чтение…",
+    "from": "6ab8da1b"
+  },
+  "file.open_rows.latest_head": {
+    "text": "Последнее сохранение · {ago}",
+    "from": "e7204e2b"
+  },
+  "file.open_rows.open": {
+    "text": "Открыть",
+    "from": "ed077f3d"
+  },
+  "file.open_rows.autosave": {
+    "text": "автосохранение",
+    "from": "5eab565e"
+  },
+  "file.open_rows.not_in_playset_title": {
+    "text": "Этого мода нет в игровом наборе",
+    "from": "7c213132"
+  },
+  "file.open_rows.not_in_playset": {
+    "text": "нет в игровом наборе",
+    "from": "b8889563"
+  },
+  "file.open_rows.overridden_by": {
+    "text": "переопределен: {name}",
+    "from": "587fe302"
+  },
+  "file.open_rows.clear_title": {
+    "text": "Очистить список недавних",
+    "from": "3f031b9d"
+  },
+  "file.open_rows.clear": {
+    "text": "Очистить",
+    "from": "83b12c22"
+  },
+  "file.open_rows.show_all": {
+    "text": {
+      "one": "Показать все недавние ({n})",
+      "few": "Показать все недавние ({n})",
+      "many": "Показать все недавние ({n})",
+      "other": "Показать все недавние ({n})"
+    },
+    "from": "79aa99c3"
+  },
+  "file.details.fact_file": {
+    "text": "Файл",
+    "from": "50009ce1"
+  },
+  "file.details.fact_folder": {
+    "text": "Папка",
+    "from": "74ccd433"
+  },
+  "file.details.game_data_is": {
+    "text": "Данные игры: {version}",
+    "from": "afbb18a8"
+  },
+  "file.details.matches_install": {
+    "text": "совпадают с установленной игрой",
+    "from": "4f0d9335"
+  },
+  "file.details.differs_from_install": {
+    "text": "отличаются от установленной игры",
+    "from": "325becff"
+  },
+  "file.details.version_revision": {
+    "text": "{version} · ревизия {revision}",
+    "from": "fe466e75"
+  },
+  "file.details.fact_planets": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "file.details.fact_fleets": {
+    "text": "Флотилии",
+    "from": "067bf5b3"
+  },
+  "file.details.header_unreadable": {
+    "text": "Не удалось прочитать заголовок сохранения.",
+    "from": "f9da1931"
+  },
+  "file.details.fact_galaxy_size": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "file.details.fact_shape": {
+    "text": "Форма",
+    "from": "e0e49270"
+  },
+  "file.details.fact_ai_empires": {
+    "text": "ИИ-государства",
+    "from": "9d635722"
+  },
+  "file.details.fact_advanced": {
+    "text": "Развитый ИИ",
+    "from": "9f088dbe"
+  },
+  "file.details.fact_fallen": {
+    "text": "Угасшие",
+    "from": "fe4c2e2f"
+  },
+  "file.details.fact_marauders": {
+    "text": "Мародеры",
+    "from": "80040d34"
+  },
+  "file.details.fact_nomads": {
+    "text": "Кочевники",
+    "from": "b71c2ac5"
+  },
+  "file.details.fact_gateways": {
+    "text": "Врата",
+    "from": "9e463576"
+  },
+  "file.details.fact_wormholes": {
+    "text": "Червоточины",
+    "from": "75ef046e"
+  },
+  "file.details.fact_hyperlanes": {
+    "text": "Гиперкоридоры",
+    "from": "974a254e"
+  },
+  "file.details.fact_habitable": {
+    "text": "Пригодные миры",
+    "from": "384fdc25"
+  },
+  "file.details.fact_primitives": {
+    "text": "Досветовые",
+    "from": "70929371"
+  },
+  "file.details.fact_difficulty": {
+    "text": "Сложность",
+    "from": "be44133e"
+  },
+  "file.details.fact_scaling": {
+    "text": "Нарастание",
+    "from": "f1766cc4"
+  },
+  "file.details.fact_crisis": {
+    "text": "Кризис",
+    "from": "f838757f"
+  },
+  "file.details.fact_mid_game": {
+    "text": "Середина игры",
+    "from": "88df144c"
+  },
+  "file.details.fact_end_game": {
+    "text": "Финал игры",
+    "from": "1d2c93a0"
+  },
+  "file.details.fact_ironman": {
+    "text": "Стальная воля",
+    "from": "3c61fde1"
+  },
+  "file.details.yes": {
+    "text": "Да",
+    "from": "85a39ab3"
+  },
+  "file.details.no": {
+    "text": "Нет",
+    "from": "1ea442a1"
+  },
+  "file.details.block_galaxy": {
+    "text": "Галактика",
+    "from": "9b81c035"
+  },
+  "file.details.block_rules": {
+    "text": "Правила",
+    "from": "4228aeb0"
+  },
+  "file.details.settings_failed": {
+    "text": "Не удалось прочитать настройки галактики: {message}",
+    "from": "b8f4d16f"
+  },
+  "file.details.settings_reading": {
+    "text": "Чтение настроек галактики…",
+    "from": "af56c7bb"
+  },
+  "file.details.required_dlc": {
+    "text": "Нужные DLC · {count}",
+    "from": "e18673a9"
+  },
+  "file.details.dlc_first": {
+    "text": "Показать первые {count}",
+    "from": "f3d7829a"
+  },
+  "file.details.dlc_every": {
+    "text": "Показать все DLC, нужные сохранению",
+    "from": "8f1a0f82"
+  },
+  "file.details.dlc_fewer": {
+    "text": "свернуть",
+    "from": "644dbfd4"
+  },
+  "file.details.dlc_more": {
+    "text": "+{count}",
+    "from": "ecadd87f"
+  },
+  "file.details.block_file": {
+    "text": "Файл",
+    "from": "50009ce1"
+  },
+  "file.details.fact_saved": {
+    "text": "Сохранено",
+    "from": "b5c120b3"
+  },
+  "file.details.fact_file_size": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "file.details.date_range": {
+    "text": "{first}–{last}",
+    "from": "9e3d1890"
+  },
+  "file.details.block_campaign": {
+    "text": "Кампания",
+    "from": "268286d2"
+  },
+  "file.details.fact_saves": {
+    "text": "Сохранения",
+    "from": "98971626"
+  },
+  "file.details.fact_dates": {
+    "text": "Даты",
+    "from": "78963905"
+  },
+  "file.details.fact_last_saved": {
+    "text": "Последнее сохранение",
+    "from": "304ad2c0"
+  },
+  "file.details.block_folder": {
+    "text": "Папка",
+    "from": "74ccd433"
+  },
+  "file.details.fact_name": {
+    "text": "Название",
+    "from": "dcd1d522"
+  },
+  "file.details.fact_path": {
+    "text": "Путь",
+    "from": "62fa5a5b"
+  },
+  "file.details.fact_empires": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "file.details.block_empires": {
+    "text": "Государства",
+    "from": "589ee874"
+  },
+  "file.details.default": {
+    "text": "По умолчанию",
+    "from": "21b111cb"
+  },
+  "file.details.up_to": {
+    "text": "Не более",
+    "from": "3e288463"
+  },
+  "file.details.in_playset": {
+    "text": "В игровом наборе",
+    "from": "c65c29aa"
+  },
+  "file.details.not_in_playset": {
+    "text": "Не в игровом наборе",
+    "from": "20f09dc1"
+  },
+  "file.details.scenario_source": {
+    "text": "{source} · {group}",
+    "from": "621b075d"
+  },
+  "file.details.shadowed": {
+    "text": "Вместо него игра читает одноименный файл: {name}.",
+    "from": "4b7a0818"
+  },
+  "file.details.block_scenario": {
+    "text": "Сценарий",
+    "from": "2fcb5d37"
+  },
+  "file.details.fact_systems": {
+    "text": "Системы",
+    "from": "d9148b16"
+  },
+  "file.details.fact_radius": {
+    "text": "Радиус",
+    "from": "6fe0661c"
+  },
+  "file.details.fact_core_radius": {
+    "text": "Радиус ядра",
+    "from": "06ac4453"
+  },
+  "file.details.fact_shapes": {
+    "text": "Формы",
+    "from": "75e8028a"
+  },
+  "file.details.fact_nebulas": {
+    "text": "Туманности",
+    "from": "20fbfcb2"
+  },
+  "file.details.fact_modified": {
+    "text": "Изменен",
+    "from": "e8ce5dca"
+  },
+  "file.details.not_found_last_time": {
+    "text": "При прошлом открытии файл не был найден.",
+    "from": "36cb1935"
+  },
+  "file.details.fact_kind": {
+    "text": "Вид",
+    "from": "f5387f9b"
+  },
+  "file.details.fact_opened": {
+    "text": "Открыт",
+    "from": "b19fb8d1"
+  },
+  "file.details.label": {
+    "text": "Подробности",
+    "from": "45989de4"
+  },
+  "file.details.nothing_selected": {
+    "text": "Ничего не выбрано.",
+    "from": "c140d68d"
+  },
+  "file.open_screen.title": {
+    "text": "Открыть",
+    "from": "ed077f3d"
+  },
+  "file.open_screen.close": {
+    "text": "Закрыть ({key})",
+    "from": "87600759"
+  },
+  "file.open_screen.filter": {
+    "text": "Фильтр: государство, кампания, файл, сценарий или мод",
+    "from": "e4cd8e60"
+  },
+  "file.open_screen.documents": {
+    "text": "Документы для открытия",
+    "from": "5a9929fd"
+  }
+}

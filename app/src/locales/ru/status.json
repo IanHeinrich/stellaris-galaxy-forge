@@ -1,0 +1,139 @@
+{
+  "status.brush.islands_remain": {
+    "text": {
+      "one": "Остался {n} остров: объединить острова гиперкоридорами, не пересекая другие, больше нельзя.",
+      "few": "Осталось {n} острова: объединить острова гиперкоридорами, не пересекая другие, больше нельзя.",
+      "many": "Осталось {n} островов: объединить острова гиперкоридорами, не пересекая другие, больше нельзя.",
+      "other": "Осталось {n} острова: объединить острова гиперкоридорами, не пересекая другие, больше нельзя."
+    },
+    "from": "899ea6b1"
+  },
+  "status.brush.no_join": {
+    "text": {
+      "one": "Ни один гиперкоридор не может объединить {n} остров, не пересекая другой.",
+      "few": "Ни один гиперкоридор не может объединить {n} острова, не пересекая другие.",
+      "many": "Ни один гиперкоридор не может объединить {n} островов, не пересекая другие.",
+      "other": "Ни один гиперкоридор не может объединить {n} острова, не пересекая другие."
+    },
+    "from": "d4b6e818"
+  },
+  "status.cloud_save.title": {
+    "text": "Сохранение в Steam Cloud",
+    "from": "4d7fc48b"
+  },
+  "status.deletion.failed": {
+    "text": "{stem}: {why}",
+    "from": "44f12302"
+  },
+  "status.deletion.unreadable": {
+    "text": "Не удалось прочитать «{name}», поэтому ничего не удалено",
+    "from": "675a09fb"
+  },
+  "status.deletion.unreadable_colony": {
+    "text": "Не удалось прочитать «{name}», поэтому ничего не убрано",
+    "from": "66c21f2c"
+  },
+  "status.deletion.unreadable_moon": {
+    "text": "Не удалось прочитать «{moon}» (спутник: {name}), поэтому ничего не удалено",
+    "from": "c7a83e5c"
+  },
+  "status.deletion.unreadable_ring_world": {
+    "text": "Не удалось прочитать мир-кольцо ({name}), поэтому ничего не удалено",
+    "from": "22e1c9b8"
+  },
+  "status.discard.cancel": {
+    "text": "Отмена",
+    "from": "19766ed6"
+  },
+  "status.discard.ok": {
+    "text": "Не сохранять",
+    "from": "eb1a70e3"
+  },
+  "status.discard.question": {
+    "text": "Отказаться от несохраненных изменений?",
+    "from": "470e7ee2"
+  },
+  "status.disk.gone": {
+    "text": "Файл {file} перемещен или удален. «Сохранить» запишет его снова.",
+    "from": "ffd2db4c"
+  },
+  "status.disk.reloaded": {
+    "text": "Файл {file} перезагружен после изменения на диске.",
+    "from": "aeb3af3a"
+  },
+  "status.fe_zones.needs_system": {
+    "text": "Сначала добавьте систему. Зона угасшей империи принадлежит одной из ваших систем.",
+    "from": "8551398a"
+  },
+  "status.fe_zones.nothing_to_fit": {
+    "text": "Автоматические зоны угасших империй уже расположены, как запрошено.",
+    "from": "1a8a6d82"
+  },
+  "status.flag_picker.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "status.flag_picker.added_to": {
+    "text": "Добавлено: {name} ({holders})",
+    "from": "61135205"
+  },
+  "status.nebula.delete_question": {
+    "text": {
+      "one": "Удалить туманность «{name}»? Из нее выйдет {n} система.",
+      "few": "Удалить туманность «{name}»? Из нее выйдут {n} системы.",
+      "many": "Удалить туманность «{name}»? Из нее выйдут {n} систем.",
+      "other": "Удалить туманность «{name}»? Из нее выйдут {n} системы."
+    },
+    "from": "430ce408"
+  },
+  "status.open.all_supported": {
+    "text": "Все поддерживаемые",
+    "from": "75dfaa10"
+  },
+  "status.open.another_opening": {
+    "text": "Другой документ еще открывается.",
+    "from": "3acac7e8"
+  },
+  "status.paint_mod.saved_into": {
+    "text": "Сохранено в мод Paint a Galaxy. В Stellaris начните новую игру и выберите размер {size}.",
+    "from": "f83a2e48"
+  },
+  "status.planet_move.unnamed_planet": {
+    "text": "планета",
+    "from": "a8e11a0c"
+  },
+  "status.remove.many": {
+    "text": "Удалить: {systems}?",
+    "from": "f1fc692a"
+  },
+  "status.remove.many_with_lanes": {
+    "text": {
+      "one": "Удалить: {systems}, {n} гиперкоридор?",
+      "few": "Удалить: {systems}, {n} гиперкоридора?",
+      "many": "Удалить: {systems}, {n} гиперкоридоров?",
+      "other": "Удалить: {systems}, {n} гиперкоридора?"
+    },
+    "from": "c0378c93"
+  },
+  "status.remove.one": {
+    "text": "Удалить: {name}?",
+    "from": "a4b982a9"
+  },
+  "status.remove.one_with_lanes": {
+    "text": {
+      "one": "Удалить: {name}, {n} гиперкоридор?",
+      "few": "Удалить: {name}, {n} гиперкоридора?",
+      "many": "Удалить: {name}, {n} гиперкоридоров?",
+      "other": "Удалить: {name}, {n} гиперкоридора?"
+    },
+    "from": "bc2476b2"
+  },
+  "status.remove.title_added": {
+    "text": "Удаление добавленных систем",
+    "from": "eb45950f"
+  },
+  "status.remove.title_systems": {
+    "text": "Удаление систем",
+    "from": "f0a0c38b"
+  }
+}

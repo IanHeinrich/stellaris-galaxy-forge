@@ -1,0 +1,2031 @@
+{
+  "details.bounds.range": {
+    "text": "{min}–{max}",
+    "from": "02e737fe"
+  },
+  "details.turn.any_angle": {
+    "text": "любой угол",
+    "from": "a7c0a0a9"
+  },
+  "details.planet_line.size": {
+    "text": "размер {size}",
+    "from": "84cb2825"
+  },
+  "details.planet_line.pre_ftl": {
+    "text": "досветовая",
+    "from": "999f7c53"
+  },
+  "details.planet_line.capital": {
+    "text": "столица",
+    "from": "bd08022e"
+  },
+  "details.planet_line.colonised_by": {
+    "text": "колония: {owner}",
+    "from": "d0995455"
+  },
+  "details.random_class.unset": {
+    "text": "случайная планета любого класса",
+    "from": "eb680845"
+  },
+  "details.random_class.none": {
+    "text": "нет планеты",
+    "from": "14c821fd"
+  },
+  "details.random_class.random": {
+    "text": "случайная планета любого класса",
+    "from": "eb680845"
+  },
+  "details.random_class.random_colonizable": {
+    "text": "случайная пригодная для жизни планета",
+    "from": "0d5ce59c"
+  },
+  "details.random_class.random_non_colonizable": {
+    "text": "случайная непригодная для жизни планета",
+    "from": "43b14030"
+  },
+  "details.random_class.random_asteroid": {
+    "text": "случайный астероид",
+    "from": "60e89ff0"
+  },
+  "details.random_class.random_non_machine": {
+    "text": "случайная планета, кроме машинного мира",
+    "from": "cbca42dc"
+  },
+  "details.random_class.random_non_ideal": {
+    "text": "случайная планета не идеального класса",
+    "from": "3c2fea39"
+  },
+  "details.random_class.random_ruler": {
+    "text": "случайная пригодная планета для правителя",
+    "from": "11ec23f4"
+  },
+  "details.random_class.random_pre_ftl": {
+    "text": "случайный досветовый мир",
+    "from": "e832e207"
+  },
+  "details.random_class.random_moon": {
+    "text": "случайный спутник",
+    "from": "d1e80ae9"
+  },
+  "details.random_class.list": {
+    "text": "случайно из: {list}",
+    "from": "9ac6773a"
+  },
+  "details.megastructure.state.complete": {
+    "text": "завершено",
+    "from": "eebbf645"
+  },
+  "details.megastructure.state.under_construction": {
+    "text": "строится",
+    "from": "a7ca631b"
+  },
+  "details.megastructure.state.stage": {
+    "text": "стадия {stage}",
+    "from": "2881de65"
+  },
+  "details.megastructure.state.ruined": {
+    "text": "разрушено",
+    "from": "5674dfc7"
+  },
+  "details.megastructure.state.derelict": {
+    "text": "заброшено",
+    "from": "e27597ad"
+  },
+  "details.megastructure.state.restored": {
+    "text": "восстановлено",
+    "from": "eb00bf0a"
+  },
+  "details.megastructure.state.intermediate": {
+    "text": "промежуточная стадия",
+    "from": "94e6f02a"
+  },
+  "details.megastructure.with_state": {
+    "text": "{name} ({state})",
+    "from": "89380ca2"
+  },
+  "details.megastructure.placed_at_random": {
+    "text": "{name} · размещается случайно",
+    "from": "590df433"
+  },
+  "details.icon.archaeological_sites": {
+    "text": {
+      "one": "{n} место раскопок",
+      "few": "{n} места раскопок",
+      "many": "{n} мест раскопок",
+      "other": "{n} места раскопок"
+    },
+    "from": "7e3ca372"
+  },
+  "details.bypass.wormhole": {
+    "text": "Червоточина",
+    "from": "4ee0dd67"
+  },
+  "details.bypass.gateway": {
+    "text": "Врата",
+    "from": "41ed5292"
+  },
+  "details.bypass.l_gate": {
+    "text": "L-врата",
+    "from": "174a4864"
+  },
+  "details.bypass.wormhole_to": {
+    "text": "{kind} → {partner}",
+    "from": "ce02f8b6"
+  },
+  "details.bypass.plate": {
+    "text": "{system}: {kind}",
+    "from": "35a759b8"
+  },
+  "details.bypass.natural_wormhole": {
+    "text": "Естественная червоточина",
+    "from": "36472a53"
+  },
+  "details.bypass.page": {
+    "text": "Открыть страницу: {name}",
+    "from": "f64d5315"
+  },
+  "details.bypass.page_wormhole": {
+    "text": "Открыть страницу червоточины",
+    "from": "a198697f"
+  },
+  "details.bypass.page_gateway": {
+    "text": "Открыть страницу врат",
+    "from": "d002fba3"
+  },
+  "details.bypass.page_l_gate": {
+    "text": "Открыть страницу L-врат",
+    "from": "1ad940d7"
+  },
+  "details.bypass.gateway_ruined": {
+    "text": "Врата (разрушены)",
+    "from": "700b0fad"
+  },
+  "details.bypass.gateway_inactive": {
+    "text": "Врата (отключены)",
+    "from": "0c3e5775"
+  },
+  "details.picker.chip_all": {
+    "text": "Все",
+    "from": "a52ace42"
+  },
+  "details.picker.chip_usual": {
+    "text": "Обычные здесь",
+    "from": "af4e17b1"
+  },
+  "details.picker.usual_title": {
+    "text": "Обычные для этой планеты",
+    "from": "8140a97a"
+  },
+  "details.picker.everything_else": {
+    "text": "Всё остальное",
+    "from": "cd6c5f59"
+  },
+  "details.picker.more_effects": {
+    "text": "+{n} еще",
+    "from": "405502ba"
+  },
+  "details.anomaly.chip_low": {
+    "text": "Уровень 1–2",
+    "from": "9abc231e"
+  },
+  "details.anomaly.chip_middle": {
+    "text": "Уровень 3–4",
+    "from": "328808cb"
+  },
+  "details.anomaly.chip_high": {
+    "text": "Уровень 5+",
+    "from": "ef234b0b"
+  },
+  "details.anomaly.level": {
+    "text": "Уровень {level}",
+    "from": "a811eec0"
+  },
+  "details.modifier.chip_feature": {
+    "text": "Особенности",
+    "from": "5697d03d"
+  },
+  "details.modifier.chip_terraforming": {
+    "text": "Терраформирование",
+    "from": "d858098c"
+  },
+  "details.modifier.chip_positive": {
+    "text": "Положительные",
+    "from": "14e9f4e3"
+  },
+  "details.modifier.chip_negative": {
+    "text": "Отрицательные",
+    "from": "9f7bdabb"
+  },
+  "details.modifier.chip_other": {
+    "text": "Другие",
+    "from": "f97e9da0"
+  },
+  "details.modifier.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "details.modifier.added_for": {
+    "text": "Добавлено: {name} на {days}",
+    "from": "546313e8"
+  },
+  "details.dig_site.chip_all": {
+    "text": "Все",
+    "from": "a52ace42"
+  },
+  "details.dig_site.chip_surveys": {
+    "text": "Находят при изучении",
+    "from": "de124059"
+  },
+  "details.dig_site.chip_events": {
+    "text": "Только по событию",
+    "from": "902b274e"
+  },
+  "details.dig_site.found_by_surveys": {
+    "text": "находят при изучении",
+    "from": "7812437d"
+  },
+  "details.dig_site.event_only": {
+    "text": "только по событию",
+    "from": "81b98dab"
+  },
+  "details.dig_site.effect": {
+    "text": "{stages} · {found}",
+    "from": "3d08e023"
+  },
+  "details.dig_site.finished": {
+    "text": "Завершено",
+    "from": "7804f7a7"
+  },
+  "details.dig_site.stage": {
+    "text": "Этап {stage}",
+    "from": "a3882d7e"
+  },
+  "details.dig_site.stage_of": {
+    "text": "Этап {stage} из {stages}",
+    "from": "dd60404c"
+  },
+  "details.dig_site.excavating": {
+    "text": "Идут раскопки",
+    "from": "f59c7d03"
+  },
+  "details.deposit.chip_energy": {
+    "text": "Энергия",
+    "from": "f2fcd3f7"
+  },
+  "details.deposit.chip_minerals": {
+    "text": "Минералы",
+    "from": "14c29f95"
+  },
+  "details.deposit.chip_food": {
+    "text": "Пища",
+    "from": "e4eb1806"
+  },
+  "details.deposit.chip_research": {
+    "text": "Исследования",
+    "from": "979d6300"
+  },
+  "details.deposit.chip_strategic": {
+    "text": "Стратегические",
+    "from": "9d23452a"
+  },
+  "details.deposit.chip_features": {
+    "text": "Особенности",
+    "from": "5697d03d"
+  },
+  "details.deposit.chip_special": {
+    "text": "Особые",
+    "from": "997c544f"
+  },
+  "details.deposit.and": {
+    "text": "{first} и {second}",
+    "from": "a8c60ace"
+  },
+  "details.deposit.per_month": {
+    "text": "{names} в месяц",
+    "from": "caa560c5"
+  },
+  "details.deposit.title_described": {
+    "text": "{gives}. {description}",
+    "from": "a27e6cdd"
+  },
+  "details.deposit.cleared_by": {
+    "text": "Чем расчищается",
+    "from": "c77d31b4"
+  },
+  "details.deposit.any_technology": {
+    "text": "Любая технология",
+    "from": "c0140b2b"
+  },
+  "details.deposit.no_tech": {
+    "text": "Технология не нужна",
+    "from": "6c632b54"
+  },
+  "details.deposit.uncleared": {
+    "text": "Расчистить нельзя",
+    "from": "827064e4"
+  },
+  "details.deposit.added": {
+    "text": "Добавлено: {name}",
+    "from": "ec0b1e3c"
+  },
+  "details.deposit.added_amount": {
+    "text": "Добавлено: {name} ({amount})",
+    "from": "cb60131e"
+  },
+  "details.deposit.add": {
+    "text": "Добавить",
+    "from": "9fd728c6"
+  },
+  "details.deposit_warning.terraforming": {
+    "text": "Планета терраформируется. Когда процесс завершится, игра изменит ее залежи, в том числе добавленные.",
+    "from": "09edfac6"
+  },
+  "details.deposit_warning.district_name": {
+    "text": "Район «{name}»",
+    "from": "34426efa"
+  },
+  "details.deposit_warning.named_count": {
+    "text": {
+      "one": "{name} ({n})",
+      "few": "{name} ({n})",
+      "many": "{name} ({n})",
+      "other": "{name} ({n})"
+    },
+    "from": "5f12f9b5"
+  },
+  "details.deposit_warning.may_demolish": {
+    "text": "В течение месяца игра может снести: {what}.",
+    "from": "3faa8ecb"
+  },
+  "details.deposit_warning.demolishes": {
+    "text": "В течение месяца игра снесет: {what}.",
+    "from": "ae83ef4c"
+  },
+  "details.deposit_warning.cost_item": {
+    "text": "{name}: {amount}",
+    "from": "d13dd6f6"
+  },
+  "details.deposit_warning.resources": {
+    "text": "ресурсы",
+    "from": "41d311a6"
+  },
+  "details.deposit_warning.being_cleared": {
+    "text": "{name}: идет расчистка. Если убрать залежь, расчистка отменится, а уже потраченное ({spent}) не вернется.",
+    "from": "e3dd5fac"
+  },
+  "details.deposit_warning.needs": {
+    "text": "Сооружению «{building}» нужна залежь «{name}». В течение месяца игра его уберет.",
+    "from": "ffac2190"
+  },
+  "details.class.title": {
+    "text": "Изменить класс планеты. Залежи, модификаторы и колония, если она есть, сохраняются.",
+    "from": "5ff6a9ee"
+  },
+  "details.class.titles": {
+    "text": "Изменить класс выбранных планет. Залежи, модификаторы и колонии, если они есть, сохраняются.",
+    "from": "09348cdd"
+  },
+  "details.class.look_note": {
+    "text": "При смене класса вид планеты сбрасывается.",
+    "from": "31ab0f1b"
+  },
+  "details.class.looks_note": {
+    "text": "При смене класса вид каждой планеты сбрасывается.",
+    "from": "5e8917e9"
+  },
+  "details.class.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы выбрать класс.",
+    "from": "c45b5d18"
+  },
+  "details.class.fixed": {
+    "text": "Класс планет этого вида не меняется",
+    "from": "2dfdff90"
+  },
+  "details.class.colony_fixed": {
+    "text": "Колония на планете этого класса не дает его сменить",
+    "from": "f300a5c6"
+  },
+  "details.class.no_shared": {
+    "text": "Нет класса, подходящего всем выбранным планетам",
+    "from": "c001d538"
+  },
+  "details.class.group_habitable": {
+    "text": "Пригодные для жизни",
+    "from": "384fdc25"
+  },
+  "details.class.group_other": {
+    "text": "Другие",
+    "from": "f97e9da0"
+  },
+  "details.class.is_colonised": {
+    "text": "Планета «{name}» колонизирована.",
+    "from": "b8d1b1f4"
+  },
+  "details.class.is_moon": {
+    "text": "Тело «{name}» — спутник.",
+    "from": "412319c4"
+  },
+  "details.resource_abbrev.physics": {
+    "text": "Физ",
+    "from": "f3e5c7ad"
+  },
+  "details.resource_abbrev.society": {
+    "text": "Общ",
+    "from": "5fd744dc"
+  },
+  "details.resource_abbrev.engineering": {
+    "text": "Инж",
+    "from": "67210a3e"
+  },
+  "details.class.fallback_world": {
+    "text": "Мир «{name}»",
+    "from": "230b2d53"
+  },
+  "details.class.fewer": {
+    "text": "Классов меньше: {reasons}",
+    "from": "faed4ead"
+  },
+  "details.planet_edit.station_stays": {
+    "text": "Убрать одну залежь. Станция, которая ее разрабатывает, останется в игре и по-прежнему стоит около 1 энергии в месяц.",
+    "from": "65dc795d"
+  },
+  "details.planet_edit.colony_size": {
+    "text": "Изменить размер планеты. Если предел районов снизится, игра в течение месяца снесет лишние.",
+    "from": "f704d68f"
+  },
+  "details.planet_edit.blocks_districts": {
+    "text": {
+      "one": "Блокирует {n} район",
+      "few": "Блокирует {n} района",
+      "many": "Блокирует {n} районов",
+      "other": "Блокирует {n} района"
+    },
+    "from": "35b07ee8"
+  },
+  "details.planet_edit.star_edit_hint": {
+    "text": "Открыть страницу звезды, чтобы изменить ее тип и размер",
+    "from": "0945cb10"
+  },
+  "details.planet_edit.planet_edit_hint": {
+    "text": "Открыть страницу планеты, чтобы переименовать ее или изменить модификаторы, залежи и аномалию",
+    "from": "a4bd4af0"
+  },
+  "details.model.default": {
+    "text": "По умолчанию",
+    "from": "21b111cb"
+  },
+  "details.model.title": {
+    "text": "Изменить внешний вид планеты. Если ее класс изменится в игре, например при терраформировании, вернется вид, обычный для этого класса.",
+    "from": "ba6dbb11"
+  },
+  "details.model.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы выбрать модель.",
+    "from": "78d34750"
+  },
+  "details.model.usual_group": {
+    "text": "Обычные для: {className}",
+    "from": "7c27c924"
+  },
+  "details.model.other_group": {
+    "text": "Другие модели",
+    "from": "1b8bc2ba"
+  },
+  "details.removal.delete_planet": {
+    "text": "Удалить планету",
+    "from": "811dca3e"
+  },
+  "details.removal.delete_moon": {
+    "text": "Удалить спутник",
+    "from": "392068be"
+  },
+  "details.removal.delete_star": {
+    "text": "Удалить",
+    "from": "e2d0a549"
+  },
+  "details.removal.remove_colony": {
+    "text": "Убрать колонию",
+    "from": "21905979"
+  },
+  "details.removal.colony_parts": {
+    "text": "{pops}, армии обороны и орбитальное кольцо, если оно есть",
+    "from": "fba1c51e"
+  },
+  "details.removal.colony_parts_built": {
+    "text": "{pops}, {buildings}, армии обороны и орбитальное кольцо, если оно есть",
+    "from": "9c9c0827"
+  },
+  "details.removal.with_moons": {
+    "text": {
+      "one": "{name} и {n} спутник",
+      "few": "{name} и {n} спутника",
+      "many": "{name} и {n} спутников",
+      "other": "{name} и {n} спутника"
+    },
+    "from": "f4d82f10"
+  },
+  "details.removal.delete_planet_plain": {
+    "text": "Удалить: {what}? Планета будет убрана из сохранения.",
+    "from": "0f43690f"
+  },
+  "details.removal.delete_moon_plain": {
+    "text": "Удалить: {what}? Спутник будет убран из сохранения.",
+    "from": "a6f9b04e"
+  },
+  "details.removal.delete_moon_colonies": {
+    "text": {
+      "one": "Удалить: {what}? Колония на {n} из ее спутников тоже будет удалена вместе с поселениями, сооружениями, армиями обороны и орбитальными кольцами.",
+      "few": "Удалить: {what}? Колонии на {n} из ее спутников тоже будут удалены вместе с поселениями, сооружениями, армиями обороны и орбитальными кольцами.",
+      "many": "Удалить: {what}? Колонии на {n} из ее спутников тоже будут удалены вместе с поселениями, сооружениями, армиями обороны и орбитальными кольцами.",
+      "other": "Удалить: {what}? Колонии на {n} из ее спутников тоже будут удалены вместе с поселениями, сооружениями, армиями обороны и орбитальными кольцами."
+    },
+    "from": "3ddd3acc"
+  },
+  "details.removal.delete_colony": {
+    "text": "Удалить: {what}? Колония тоже будет удалена ({parts}).",
+    "from": "967da2ea"
+  },
+  "details.removal.delete_colony_and_moons": {
+    "text": {
+      "one": "Удалить: {what}? Колония тоже будет удалена ({parts}), как и колония на {n} из ее спутников.",
+      "few": "Удалить: {what}? Колония тоже будет удалена ({parts}), как и колонии на {n} из ее спутников.",
+      "many": "Удалить: {what}? Колония тоже будет удалена ({parts}), как и колонии на {n} из ее спутников.",
+      "other": "Удалить: {what}? Колония тоже будет удалена ({parts}), как и колонии на {n} из ее спутников."
+    },
+    "from": "e6c8c265"
+  },
+  "details.removal.remove_colony_question": {
+    "text": "Убрать колонию на планете «{name}»? Вместе с ней исчезнут {parts}. Планета останется без владельца.",
+    "from": "43f06a48"
+  },
+  "details.removal.delete_ring_world": {
+    "text": "Удалить мир-кольцо",
+    "from": "c1e8bed1"
+  },
+  "details.removal.ring_removed_none": {
+    "text": "Он будет убран из сохранения.",
+    "from": "a382b638"
+  },
+  "details.removal.ring_removed": {
+    "text": {
+      "one": "Его {n} планета будет убрана из сохранения.",
+      "few": "Его {n} планеты будут убраны из сохранения.",
+      "many": "Его {n} планет будут убраны из сохранения.",
+      "other": "Его {n} планеты будут убраны из сохранения."
+    },
+    "from": "49200b52"
+  },
+  "details.removal.ring_question": {
+    "text": "Удалить мир-кольцо ({system})? {removed}",
+    "from": "1502bb5e"
+  },
+  "details.removal.ring_question_settled": {
+    "text": "Удалить мир-кольцо ({system})? {removed} {settled}",
+    "from": "c21384f9"
+  },
+  "details.removal.ring_colony": {
+    "text": "Вместе с ним будет удалена колония ({planet}): {parts}.",
+    "from": "8703ac30"
+  },
+  "details.removal.ring_colonies": {
+    "text": "Вместе с ним будут удалены колонии ({names}) с их поселениями, сооружениями и армиями обороны.",
+    "from": "846927a5"
+  },
+  "details.removal.delete_megastructure": {
+    "text": "Удалить мегасооружение",
+    "from": "e9a32174"
+  },
+  "details.removal.megastructure_save": {
+    "text": "Удалить: {name}? Мегасооружение будет убрано из сохранения.",
+    "from": "f95c02a8"
+  },
+  "details.removal.megastructure_save_in": {
+    "text": "Удалить: {name} ({system})? Мегасооружение будет убрано из сохранения.",
+    "from": "4ef802a5"
+  },
+  "details.removal.megastructure_save_kept": {
+    "text": "Удалить: {name}? Мегасооружение будет убрано из сохранения. Данные игры не загружены, поэтому модификаторы от его постройки останутся.",
+    "from": "dac2efa8"
+  },
+  "details.removal.megastructure_save_in_kept": {
+    "text": "Удалить: {name} ({system})? Мегасооружение будет убрано из сохранения. Данные игры не загружены, поэтому модификаторы от его постройки останутся.",
+    "from": "09c56ecf"
+  },
+  "details.removal.megastructure_scenario": {
+    "text": "Удалить: {name}? Мегасооружение будет убрано из сценария.",
+    "from": "39c7afba"
+  },
+  "details.removal.megastructure_scenario_in": {
+    "text": "Удалить: {name} ({system})? Мегасооружение будет убрано из сценария.",
+    "from": "64f089f2"
+  },
+  "details.removal.delete_system": {
+    "text": "Удалить систему",
+    "from": "f9852319"
+  },
+  "details.geometry_reason.star": {
+    "text": "Звезда в центре системы остается на месте",
+    "from": "1012734e"
+  },
+  "details.geometry_reason.orbits_centre": {
+    "text": "Оно уже вращается вокруг звезды в центре системы",
+    "from": "dab66cac"
+  },
+  "details.geometry_reason.star_moon": {
+    "text": "Звезда не может стать спутником",
+    "from": "79e8e754"
+  },
+  "details.geometry_reason.has_moons": {
+    "text": "Планета со спутниками не может стать спутником",
+    "from": "86f99169"
+  },
+  "details.geometry_reason.moon_host": {
+    "text": "У спутника не может быть собственных спутников",
+    "from": "3e4a7655"
+  },
+  "details.geometry_reason.asteroid_host": {
+    "text": "У астероида не может быть спутников",
+    "from": "426f5bc6"
+  },
+  "details.geometry_reason.about_planet": {
+    "text": "У тела, вращающегося вокруг планеты, не может быть спутников",
+    "from": "3b392ec4"
+  },
+  "details.geometry_reason.ringworld": {
+    "text": "Сегмент мира-кольца остается на месте",
+    "from": "6ed17f66"
+  },
+  "details.geometry_reason.no_orbit": {
+    "text": "Его планеты нет, поэтому нет и орбиты, по которой его можно перемещать",
+    "from": "be1961de"
+  },
+  "details.geometry_reason.itself": {
+    "text": "Тело не может вращаться вокруг самого себя",
+    "from": "e350dd58"
+  },
+  "details.geometry_reason.elsewhere": {
+    "text": "Этого тела нет в этой системе",
+    "from": "d9aeef8d"
+  },
+  "details.geometry_reason.not_a_number": {
+    "text": "Это не число",
+    "from": "0891f36c"
+  },
+  "details.geometry_reason.range": {
+    "text": "Орбита в сохранении принимает одно значение, а не диапазон",
+    "from": "6f054dc6"
+  },
+  "details.geometry_reason.asteroid_past": {
+    "text": "Один из астероидов пояса окажется в центре или за ним",
+    "from": "86d58b93"
+  },
+  "details.geometry_reason.locked_wormhole": {
+    "text": "Переместить можно только естественную червоточину",
+    "from": "26f40f3f"
+  },
+  "details.geometry_reason.wormhole_elsewhere": {
+    "text": "Этой червоточины нет в этой системе",
+    "from": "c6a06fe4"
+  },
+  "details.geometry_reason.wormhole_at_centre": {
+    "text": "Червоточина не может находиться в центре системы",
+    "from": "7508c8ce"
+  },
+  "details.geometry_reason.megastructure_elsewhere": {
+    "text": "Этого мегасооружения нет в этой системе",
+    "from": "4cdd4a19"
+  },
+  "details.geometry_reason.ambient_object_elsewhere": {
+    "text": "Этого объекта окружения нет в этой системе",
+    "from": "beb8818c"
+  },
+  "details.drag_hint.free": {
+    "text": "перетащите, чтобы переместить · Ctrl — зафиксировать орбиту или угол · Shift — шаг 15° · Esc — отменить",
+    "from": "fa0de7a6"
+  },
+  "details.drag_hint.along": {
+    "text": "по орбите · Shift — шаг 15° · Esc — отменить",
+    "from": "68d1172c"
+  },
+  "details.drag_hint.across": {
+    "text": "между орбитами · Esc — отменить",
+    "from": "62da402c"
+  },
+  "details.drag_hint.to_planet": {
+    "text": "отпустите, чтобы сделать планетой",
+    "from": "bc187970"
+  },
+  "details.drag_hint.belt": {
+    "text": "радиус пояса · Esc — отменить",
+    "from": "e3915fd8"
+  },
+  "details.drag_hint.inner_radius": {
+    "text": "внутренний радиус · Esc — отменить",
+    "from": "0573d609"
+  },
+  "details.drag_hint.wormhole": {
+    "text": "перетащите, чтобы переместить · Shift — шаг 15° · Esc — отменить",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable": {
+    "text": "перетащите, чтобы переместить · Shift+стрелки — сдвиг",
+    "from": "e66e98c0"
+  },
+  "details.drag_hint.movable_wormhole": {
+    "text": "перетащите, чтобы переместить",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.megastructure": {
+    "text": "перетащите, чтобы переместить · Shift — шаг 15° · Esc — отменить",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.to_body": {
+    "text": "отпустите над выделенной планетой или звездой · Esc — отменить",
+    "from": "c9531816"
+  },
+  "details.drag_hint.floating": {
+    "text": "перетащите, чтобы переместить · Ctrl — зафиксировать расстояние или угол · Shift — шаг 15° · отпустите над выделенной планетой или звездой, чтобы переместить туда · Esc — отменить",
+    "from": "5b1ab8e5"
+  },
+  "details.drag_hint.ambient_object": {
+    "text": "перетащите, чтобы переместить · Shift — шаг 15° · Esc — отменить",
+    "from": "23422c1e"
+  },
+  "details.drag_hint.movable_megastructure": {
+    "text": "перетащите, чтобы переместить",
+    "from": "7e2a0111"
+  },
+  "details.drag_hint.movable_to_body": {
+    "text": "перетащите на другую планету или звезду, чтобы переместить",
+    "from": "8ff1dff7"
+  },
+  "details.drag_hint.movable_floating": {
+    "text": "перетащите, чтобы переместить, можно и на другую планету или звезду",
+    "from": "e475c1d3"
+  },
+  "details.geometry_reason.inner_too_small": {
+    "text": "Внутренний радиус не может быть меньше {least}",
+    "from": "9e804280"
+  },
+  "details.drag_hint.to_structure": {
+    "text": "отпустите, чтобы переместить сюда: {body}",
+    "from": "12915ce8"
+  },
+  "details.drag_hint.to_moon": {
+    "text": "отпустите, чтобы сделать спутником: {host}",
+    "from": "7b4a883c"
+  },
+  "details.drag_hint.to_star": {
+    "text": "отпустите, чтобы вывести на орбиту: {star}",
+    "from": "b660a467"
+  },
+  "details.drag_hint.locked_to_star": {
+    "text": "привязано к звезде",
+    "from": "0039ffef"
+  },
+  "details.drag_hint.locked_to": {
+    "text": "привязано к: {parent}",
+    "from": "3e2d3795"
+  },
+  "details.megastructure_fixed.ring_world": {
+    "text": "Секция мира-кольца остается на месте",
+    "from": "b49e9ec5"
+  },
+  "details.megastructure_fixed.bypass": {
+    "text": "Galaxy Forge пока не может это переместить: перемещение не проверено в игре",
+    "from": "90c95c18"
+  },
+  "details.megastructure_fixed.starbase": {
+    "text": "Оно идет вместе с космической базой, поэтому остается на месте",
+    "from": "4ab0a761"
+  },
+  "details.megastructure_fixed.whole": {
+    "text": "Это часть большего сооружения, поэтому оно остается на месте",
+    "from": "07105303"
+  },
+  "details.megastructure_fixed.centre": {
+    "text": "Оно не привязано к планете или звезде, поэтому остается в центре системы",
+    "from": "fedd2785"
+  },
+  "details.megastructure_fixed.made": {
+    "text": "Его постройка создала планету, поэтому оно остается при ней",
+    "from": "ed8a9a9d"
+  },
+  "details.megastructure_fixed.initializer": {
+    "text": "Его размещает инициализатор, поэтому оно остается на месте",
+    "from": "9c8b413d"
+  },
+  "details.megastructure_fixed.file": {
+    "text": "Galaxy Forge не редактирует то, как файл это записывает, поэтому оно остается на месте",
+    "from": "d40ee24a"
+  },
+  "details.megastructure_fixed.on_star": {
+    "text": "Оно стоит на звезде и остается на ней",
+    "from": "9cca3e20"
+  },
+  "details.megastructure_refusal.elsewhere": {
+    "text": "Этой планеты или звезды нет в этой системе",
+    "from": "d1557072"
+  },
+  "details.megastructure_refusal.star_only": {
+    "text": "{name} можно прикрепить только к звезде",
+    "from": "60f8ed76"
+  },
+  "details.megastructure_refusal.planet_only": {
+    "text": "{name} нельзя прикрепить к звезде",
+    "from": "fb616b88"
+  },
+  "details.megastructure_move.snap_to": {
+    "text": "Привязать: {planet}",
+    "from": "aecf6738"
+  },
+  "details.count_range.planet": {
+    "text": {
+      "one": "{bounds} планета",
+      "few": "{bounds} планеты",
+      "many": "{bounds} планет",
+      "other": "{bounds} планеты"
+    },
+    "from": "d1bdd8a9"
+  },
+  "details.count_range.moon": {
+    "text": {
+      "one": "{bounds} спутник",
+      "few": "{bounds} спутника",
+      "many": "{bounds} спутников",
+      "other": "{bounds} спутника"
+    },
+    "from": "0925756f"
+  },
+  "details.count_range.asteroid": {
+    "text": {
+      "one": "{bounds} астероид",
+      "few": "{bounds} астероида",
+      "many": "{bounds} астероидов",
+      "other": "{bounds} астероида"
+    },
+    "from": "0e98a076"
+  },
+  "details.count_range.star": {
+    "text": {
+      "one": "{bounds} звезда",
+      "few": "{bounds} звезды",
+      "many": "{bounds} звезд",
+      "other": "{bounds} звезды"
+    },
+    "from": "9eb8c922"
+  },
+  "details.spawn.rolled_title": {
+    "text": "Определяется при начале новой игры",
+    "from": "4a94a066"
+  },
+  "details.spawn.planets_from_script": {
+    "text": "планеты из скрипта",
+    "from": "dd6db295"
+  },
+  "details.spawn.class_fit_both": {
+    "text": "Какие из этих классов возможны, зависит от орбиты и от звезды системы.",
+    "from": "35d98a52"
+  },
+  "details.spawn.class_fit_orbit": {
+    "text": "Какие из этих классов возможны, зависит от орбиты.",
+    "from": "7d20dcfb"
+  },
+  "details.spawn.class_fit_star": {
+    "text": "Какие из этих классов возможны, зависит от звезды системы.",
+    "from": "16ebd5d2"
+  },
+  "details.spawn.list_orbit_hint": {
+    "text": "Игра может выбрать любой класс из этого списка, даже если он не подходит к орбите.",
+    "from": "aeae1314"
+  },
+  "details.spawn.star_list_source": {
+    "text": "Из списка звезд игры: {list}.",
+    "from": "e85bf03f"
+  },
+  "details.spawn.class_list_source": {
+    "text": "Из списка классов игры: {list}.",
+    "from": "20769ba4"
+  },
+  "details.spawn.one_of_star_classes": {
+    "text": "Один из: {classes}",
+    "from": "943842df"
+  },
+  "details.spawn.random_star": {
+    "text": "Случайная звезда",
+    "from": "ebfe1426"
+  },
+  "details.spawn.unknown_star": {
+    "text": "Неизвестная звезда",
+    "from": "b7aabc5d"
+  },
+  "details.spawn.draw_random": {
+    "text": "случайный класс",
+    "from": "6338e67a"
+  },
+  "details.spawn.draw_random_capital": {
+    "text": "Случайный класс",
+    "from": "798e46e6"
+  },
+  "details.spawn.draw_random_hint": {
+    "text": "Выбирается из классов, подходящих к ее орбите.",
+    "from": "10f8e89e"
+  },
+  "details.spawn.draw_habitable": {
+    "text": "класс, пригодный для жизни",
+    "from": "6546caf3"
+  },
+  "details.spawn.draw_habitable_capital": {
+    "text": "Класс, пригодный для жизни",
+    "from": "bf985e4a"
+  },
+  "details.spawn.draw_habitable_hint": {
+    "text": "Выбирается из классов, пригодных для жизни и подходящих к ее орбите.",
+    "from": "de341967"
+  },
+  "details.spawn.draw_uninhabitable": {
+    "text": "класс, непригодный для жизни",
+    "from": "58c29d6d"
+  },
+  "details.spawn.draw_uninhabitable_capital": {
+    "text": "Класс, непригодный для жизни",
+    "from": "bbd9e569"
+  },
+  "details.spawn.draw_uninhabitable_hint": {
+    "text": "Выбирается из классов, непригодных для жизни и подходящих к ее орбите.",
+    "from": "da824121"
+  },
+  "details.spawn.draw_asteroid": {
+    "text": "класс астероида",
+    "from": "cf909b1c"
+  },
+  "details.spawn.draw_asteroid_capital": {
+    "text": "Класс астероида",
+    "from": "eb743fb4"
+  },
+  "details.spawn.draw_asteroid_hint": {
+    "text": "Выбирается из классов астероидов.",
+    "from": "002c65c2"
+  },
+  "details.spawn.draw_planet_list": {
+    "text": "один из: {classes}",
+    "from": "a8903fb4"
+  },
+  "details.spawn.draw_planet_list_capital": {
+    "text": "Один из: {classes}",
+    "from": "943842df"
+  },
+  "details.spawn.draw_star_list": {
+    "text": "случайный класс звезды",
+    "from": "94c9ce44"
+  },
+  "details.spawn.draw_star_list_capital": {
+    "text": "Случайный класс звезды",
+    "from": "27d2b2d2"
+  },
+  "details.spawn.class_decided": {
+    "text": "Определяется при начале игры",
+    "from": "95fc0d7d"
+  },
+  "details.spawn.class_decided_row": {
+    "text": "класс определяется при начале игры",
+    "from": "e2f8d069"
+  },
+  "details.spawn.unknown_ideal": {
+    "text": "Инициализатор запрашивает класс, подходящий государству поблизости. На карте сценария при начале новой игры рядом еще нет государства, поэтому класс обычно случайный.",
+    "from": "a73e89c8"
+  },
+  "details.spawn.unknown_script": {
+    "text": "Инициализатор меняет класс только при выполнении условия, и Galaxy Forge не может определить, выполнится ли оно.",
+    "from": "b7f03272"
+  },
+  "details.spawn.unknown_undefined": {
+    "text": "В установленной игре и модах нет класса планеты «{written}».",
+    "from": "886454c9"
+  },
+  "details.spawn.ring_rolled": {
+    "text": "Случайно",
+    "from": "5127c19d"
+  },
+  "details.spawn.class_suited": {
+    "text": "Подбирается по классу",
+    "from": "a4ffdfa0"
+  },
+  "details.spawn.changed_by_effect": {
+    "text": "Инициализатор меняет это при начале новой игры.",
+    "from": "c66b4ef3"
+  },
+  "details.spawn.class_suited_hint.planet": {
+    "text": "Игра выбирает их под класс, который получит планета.",
+    "from": "3bdb9d4b"
+  },
+  "details.spawn.class_suited_hint.moon": {
+    "text": "Игра выбирает их под класс, который получит спутник.",
+    "from": "e9ac170c"
+  },
+  "details.spawn.class_suited_hint.asteroid": {
+    "text": "Игра выбирает их под класс, который получит астероид.",
+    "from": "8e4f153a"
+  },
+  "details.spawn.class_suited_hint.star": {
+    "text": "Игра выбирает их под класс, который получит звезда.",
+    "from": "293cf418"
+  },
+  "details.spawn.ring_yes": {
+    "text": "Да",
+    "from": "85a39ab3"
+  },
+  "details.spawn.ring_no": {
+    "text": "Нет",
+    "from": "1ea442a1"
+  },
+  "details.spawn.ring_chance": {
+    "text": "Вероятность: {chance}",
+    "from": "7ca6802b"
+  },
+  "details.spawn.name_random": {
+    "text": "Случайное",
+    "from": "67bc4844"
+  },
+  "details.spawn.name_random_why": {
+    "text": "Игра выбирает название случайно при начале новой игры.",
+    "from": "43d6a082"
+  },
+  "details.spawn.placed.planet": {
+    "text": {
+      "one": "Игра размещает планеты, подобные этой: {bounds}.",
+      "few": "Игра размещает планеты, подобные этой: {bounds}.",
+      "many": "Игра размещает планеты, подобные этой: {bounds}.",
+      "other": "Игра размещает планеты, подобные этой: {bounds}."
+    },
+    "from": "70ffaad7"
+  },
+  "details.spawn.placed.moon": {
+    "text": {
+      "one": "Игра размещает спутники, подобные этому: {bounds}.",
+      "few": "Игра размещает спутники, подобные этому: {bounds}.",
+      "many": "Игра размещает спутники, подобные этому: {bounds}.",
+      "other": "Игра размещает спутники, подобные этому: {bounds}."
+    },
+    "from": "a1a9b891"
+  },
+  "details.spawn.placed.asteroid": {
+    "text": {
+      "one": "Игра размещает астероиды, подобные этому: {bounds}.",
+      "few": "Игра размещает астероиды, подобные этому: {bounds}.",
+      "many": "Игра размещает астероиды, подобные этому: {bounds}.",
+      "other": "Игра размещает астероиды, подобные этому: {bounds}."
+    },
+    "from": "1e6cb8f0"
+  },
+  "details.spawn.placed.star": {
+    "text": {
+      "one": "Игра размещает звезды, подобные этой: {bounds}.",
+      "few": "Игра размещает звезды, подобные этой: {bounds}.",
+      "many": "Игра размещает звезды, подобные этой: {bounds}.",
+      "other": "Игра размещает звезды, подобные этой: {bounds}."
+    },
+    "from": "2378b558"
+  },
+  "details.spawn.placed_moon.moon": {
+    "text": {
+      "one": "Игра размещает спутники, подобные этому, вокруг каждой планеты: {bounds}.",
+      "few": "Игра размещает спутники, подобные этому, вокруг каждой планеты: {bounds}.",
+      "many": "Игра размещает спутники, подобные этому, вокруг каждой планеты: {bounds}.",
+      "other": "Игра размещает спутники, подобные этому, вокруг каждой планеты: {bounds}."
+    },
+    "from": "5f3ae31f"
+  },
+  "details.spawn.placed_moon.asteroid": {
+    "text": {
+      "one": "Игра размещает астероиды, подобные этому, вокруг каждой планеты: {bounds}.",
+      "few": "Игра размещает астероиды, подобные этому, вокруг каждой планеты: {bounds}.",
+      "many": "Игра размещает астероиды, подобные этому, вокруг каждой планеты: {bounds}.",
+      "other": "Игра размещает астероиды, подобные этому, вокруг каждой планеты: {bounds}."
+    },
+    "from": "37aebe8c"
+  },
+  "details.spawn.some_games.planet": {
+    "text": "В одних играх эта планета есть, в других нет.",
+    "from": "6785ed56"
+  },
+  "details.spawn.some_games.moon": {
+    "text": "В одних играх этот спутник есть, в других нет.",
+    "from": "53b7e44a"
+  },
+  "details.spawn.some_games.asteroid": {
+    "text": "В одних играх этот астероид есть, в других нет.",
+    "from": "ffcf1ba8"
+  },
+  "details.spawn.some_games.star": {
+    "text": "В одних играх эта звезда есть, в других нет.",
+    "from": "fc7e1661"
+  },
+  "details.spawn.orbit_may_leave_out.planet": {
+    "text": "В одних играх эта планета есть, в других нет. На некоторых орбитах, где она может оказаться, ни один из классов, которые она может получить, не подходит.",
+    "from": "22a5883e"
+  },
+  "details.spawn.orbit_may_leave_out.moon": {
+    "text": "В одних играх этот спутник есть, в других нет. На некоторых орбитах, где он может оказаться, ни один из классов, которые он может получить, не подходит.",
+    "from": "5ed2f6b2"
+  },
+  "details.spawn.orbit_may_leave_out.asteroid": {
+    "text": "В одних играх этот астероид есть, в других нет. На некоторых орбитах, где он может оказаться, ни один из классов, которые он может получить, не подходит.",
+    "from": "37bd5f1e"
+  },
+  "details.spawn.orbit_may_leave_out.star": {
+    "text": "В одних играх эта звезда есть, в других нет. На некоторых орбитах, где она может оказаться, ни один из классов, которые она может получить, не подходит.",
+    "from": "0b51bec0"
+  },
+  "details.spawn.not_in_every_game": {
+    "text": "Есть не в каждой игре",
+    "from": "ce9c70de"
+  },
+  "details.spawn.copy_line.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-я из {bounds} таких планет"
+    },
+    "from": "b1fae395"
+  },
+  "details.spawn.copy_line.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-й из {bounds} таких спутников"
+    },
+    "from": "ef830859"
+  },
+  "details.spawn.copy_line.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-й из {bounds} таких астероидов"
+    },
+    "from": "1e41eae4"
+  },
+  "details.spawn.copy_line.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-я из {bounds} таких звезд"
+    },
+    "from": "78405053"
+  },
+  "details.spawn.copy_line_not_every.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-я из {bounds} таких планет · есть не в каждой игре"
+    },
+    "from": "5cd34e89"
+  },
+  "details.spawn.copy_line_not_every.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-й из {bounds} таких спутников · есть не в каждой игре"
+    },
+    "from": "c2ddd1bf"
+  },
+  "details.spawn.copy_line_not_every.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-й из {bounds} таких астероидов · есть не в каждой игре"
+    },
+    "from": "a38c3e49"
+  },
+  "details.spawn.copy_line_not_every.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{n}-я из {bounds} таких звезд · есть не в каждой игре"
+    },
+    "from": "853770a6"
+  },
+  "details.spawn.copy_hint_ranged.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я, поэтому она есть, только если игра размещает таких планет не менее {copy}."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й, поэтому он есть, только если игра размещает таких спутников не менее {copy}."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й, поэтому он есть, только если игра размещает таких астероидов не менее {copy}."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_ranged.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я, поэтому она есть, только если игра размещает таких звезд не менее {copy}."
+    },
+    "from": "09b4e845"
+  },
+  "details.spawn.copy_hint_orbit.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_orbit.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я. {orbit}"
+    },
+    "from": "f13a8214"
+  },
+  "details.spawn.copy_hint_always.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я, поэтому она есть в каждой игре."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й, поэтому он есть в каждой игре."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й, поэтому он есть в каждой игре."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_always.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я, поэтому она есть в каждой игре."
+    },
+    "from": "5f8249e1"
+  },
+  "details.spawn.copy_hint_some.planet": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.moon": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.asteroid": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-й. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.copy_hint_some.star": {
+    "text": {
+      "type": "ordinal",
+      "other": "{placed} Это {n}-я. {some}"
+    },
+    "from": "b8aa823c"
+  },
+  "details.spawn.inner_offset_hint": {
+    "text": "Инициализатор прибавляет к этому значению {offset} способом, который Galaxy Forge не может вычислить, поэтому диапазон его не учитывает.",
+    "from": "ad63b403"
+  },
+  "details.spawn.never_placed": {
+    "text": "никогда не размещается",
+    "from": "332427c6"
+  },
+  "details.spawn.never_parent.planet": {
+    "text": "Игра никогда не размещает эту планету, потому что никогда не размещает тело, вокруг которого она вращается.",
+    "from": "f50625fc"
+  },
+  "details.spawn.never_parent.moon": {
+    "text": "Игра никогда не размещает этот спутник, потому что никогда не размещает тело, вокруг которого он вращается.",
+    "from": "7971227b"
+  },
+  "details.spawn.never_parent.asteroid": {
+    "text": "Игра никогда не размещает этот астероид, потому что никогда не размещает тело, вокруг которого он вращается.",
+    "from": "eec5b3a4"
+  },
+  "details.spawn.never_parent.star": {
+    "text": "Игра никогда не размещает эту звезду, потому что никогда не размещает тело, вокруг которого она вращается.",
+    "from": "8b351679"
+  },
+  "details.spawn.never_orbit.planet": {
+    "text": "Игра никогда не размещает эту планету. Ни один из классов, которые она может получить, не подходит к ее орбите.",
+    "from": "80b1cf53"
+  },
+  "details.spawn.never_orbit.moon": {
+    "text": "Игра никогда не размещает этот спутник. Ни один из классов, которые он может получить, не подходит к его орбите.",
+    "from": "db6afb04"
+  },
+  "details.spawn.never_orbit.asteroid": {
+    "text": "Игра никогда не размещает этот астероид. Ни один из классов, которые он может получить, не подходит к его орбите.",
+    "from": "2428ef32"
+  },
+  "details.spawn.never_orbit.star": {
+    "text": "Игра никогда не размещает эту звезду. Ни один из классов, которые она может получить, не подходит к ее орбите.",
+    "from": "de1f21ef"
+  },
+  "details.spawn.deposits_clear_category": {
+    "text": "Инициализатор убирает выбираемые игрой залежи ({category}).",
+    "from": "49ad865c"
+  },
+  "details.spawn.deposits_only_these": {
+    "text": "Только эти. Инициализатор убирает залежи, которые выбирает игра, и добавляет эти.",
+    "from": "cd1c958d"
+  },
+  "details.spawn.deposits_none": {
+    "text": "Нет. Инициализатор убирает залежи, которые выбирает игра.",
+    "from": "5328da05"
+  },
+  "details.spawn.blockers_cleared": {
+    "text": "Инициализатор убирает препятствия, которые выбирает игра.",
+    "from": "ebf5d1b4"
+  },
+  "details.spawn.set_all": {
+    "text": "{name} заменяет все выбранные игрой залежи.",
+    "from": "03c0be5e"
+  },
+  "details.spawn.set_kind": {
+    "text": "{name} заменяет выбранные игрой залежи того же вида.",
+    "from": "116dc89a"
+  },
+  "details.spawn.set_category": {
+    "text": "{name} заменяет выбираемые игрой залежи ({category}).",
+    "from": "965d3a05"
+  },
+  "details.spawn.can_roll": {
+    "text": "Может выпасть · {tail}",
+    "from": "75ded0ff"
+  },
+  "details.spawn.can_also_roll": {
+    "text": "Может также выпасть · {tail}",
+    "from": "27130851"
+  },
+  "details.spawn.features_none_listed.planet": {
+    "text": "Для этой планеты игра не выбирает другие особенности планеты.",
+    "from": "1afc6d58"
+  },
+  "details.spawn.features_none_listed.moon": {
+    "text": "Для этого спутника игра не выбирает другие особенности планеты.",
+    "from": "f973cb2d"
+  },
+  "details.spawn.features_none_listed.asteroid": {
+    "text": "Для этого астероида игра не выбирает другие особенности планеты.",
+    "from": "76dc0c3c"
+  },
+  "details.spawn.features_none_listed.star": {
+    "text": "Для этой звезды игра не выбирает другие особенности планеты.",
+    "from": "50f5a4fe"
+  },
+  "details.spawn.features_cleared": {
+    "text": "Инициализатор убирает особенности планеты, которые выбирает игра.",
+    "from": "38190e9c"
+  },
+  "details.spawn.placed_anomaly.planet": {
+    "text": "Размещается инициализатором. Обнаруживается при изучении планеты.",
+    "from": "73a2d86c"
+  },
+  "details.spawn.placed_anomaly.moon": {
+    "text": "Размещается инициализатором. Обнаруживается при изучении спутника.",
+    "from": "aaa9a102"
+  },
+  "details.spawn.placed_anomaly.asteroid": {
+    "text": "Размещается инициализатором. Обнаруживается при изучении астероида.",
+    "from": "d3602352"
+  },
+  "details.spawn.placed_anomaly.star": {
+    "text": "Размещается инициализатором. Обнаруживается при изучении звезды.",
+    "from": "588f3b75"
+  },
+  "details.spawn.stopped_blockers_tag": {
+    "text": "Препятствия",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.stopped_blockers.planet": {
+    "text": "Для этой планеты игра не выбирает препятствия.",
+    "from": "66e95619"
+  },
+  "details.spawn.stopped_blockers.moon": {
+    "text": "Для этого спутника игра не выбирает препятствия.",
+    "from": "79b306b5"
+  },
+  "details.spawn.stopped_blockers.asteroid": {
+    "text": "Для этого астероида игра не выбирает препятствия.",
+    "from": "bf72e40a"
+  },
+  "details.spawn.stopped_blockers.star": {
+    "text": "Для этой звезды игра не выбирает препятствия.",
+    "from": "73a66979"
+  },
+  "details.spawn.stopped_features_tag": {
+    "text": "Особенности планеты",
+    "from": "abe652e0"
+  },
+  "details.spawn.stopped_features.planet": {
+    "text": "Для этой планеты игра не выбирает особенности планеты.",
+    "from": "b4b8d9ca"
+  },
+  "details.spawn.stopped_features.moon": {
+    "text": "Для этого спутника игра не выбирает особенности планеты.",
+    "from": "8366a538"
+  },
+  "details.spawn.stopped_features.asteroid": {
+    "text": "Для этого астероида игра не выбирает особенности планеты.",
+    "from": "8120d2a2"
+  },
+  "details.spawn.stopped_features.star": {
+    "text": "Для этой звезды игра не выбирает особенности планеты.",
+    "from": "ddd061bb"
+  },
+  "details.spawn.stopped_anomaly_tag": {
+    "text": "Аномалия",
+    "from": "79622828"
+  },
+  "details.spawn.stopped_anomaly_body.planet": {
+    "text": "На этой планете не может появиться аномалия.",
+    "from": "3dcd6848"
+  },
+  "details.spawn.stopped_anomaly_body.moon": {
+    "text": "На этом спутнике не может появиться аномалия.",
+    "from": "c2c130b7"
+  },
+  "details.spawn.stopped_anomaly_body.asteroid": {
+    "text": "На этом астероиде не может появиться аномалия.",
+    "from": "9288ea7b"
+  },
+  "details.spawn.stopped_anomaly_body.star": {
+    "text": "На этой звезде не может появиться аномалия.",
+    "from": "a560f6f7"
+  },
+  "details.spawn.stopped_anomaly_system": {
+    "text": "Нигде в этой системе не может появиться аномалия.",
+    "from": "cf23549d"
+  },
+  "details.spawn.depends_on_class": {
+    "text": "Зависит от полученного класса.",
+    "from": "a83909c0"
+  },
+  "details.spawn.can_roll_title": {
+    "text": "Что может выпасть",
+    "from": "e5a65f2f"
+  },
+  "details.spawn.any_class": {
+    "text": "Любой",
+    "from": "2b505597"
+  },
+  "details.spawn.if_it_rolls": {
+    "text": "Если выпадет: {name}",
+    "from": "13083797"
+  },
+  "details.spawn.class_rolls_failed": {
+    "text": "Galaxy Forge не может определить, что выпадет для класса «{name}».",
+    "from": "841c98c6"
+  },
+  "details.spawn.blockers_label": {
+    "text": "Препятствия",
+    "from": "cb9b9d5c"
+  },
+  "details.spawn.other_deposits_label": {
+    "text": "Другие",
+    "from": "f97e9da0"
+  },
+  "details.spawn.stopped_label": {
+    "text": "Отключено",
+    "from": "1a4f630a"
+  },
+  "details.spawn.script_title": {
+    "text": "Скрипт при начале игры",
+    "from": "159ccd57"
+  },
+  "details.spawn.script_hint": {
+    "text": "Игра выполняет эти строки один раз, когда начинается новая игра.",
+    "from": "5006e042"
+  },
+  "details.spawn.neighbour_lookup_warning": {
+    "text": "На карте сценария они выполняются до появления гиперкоридоров, поэтому строки, которые ищут соседнюю систему, ничего не находят.",
+    "from": "515d2be5"
+  },
+  "details.spawn.other_keys_title": {
+    "text": "Другие строки инициализатора",
+    "from": "1eb648bf"
+  },
+  "details.spawn.other_keys_hint": {
+    "text": "Galaxy Forge сохраняет эти строки как есть и больше нигде их не показывает.",
+    "from": "2327f7d7"
+  },
+  "details.spawn.start_planet_title": {
+    "text": "Государство, которое появляется здесь, может начать на этой планете.",
+    "from": "33e76451"
+  },
+  "details.spawn.home_planet_title": {
+    "text": "Родная планета государства, размещенного в этой системе.",
+    "from": "2c9b1861"
+  },
+  "details.spawn.random_settings_title": {
+    "text": "Настройки случайной галактики",
+    "from": "4bce4bec"
+  },
+  "details.spawn.random_settings_tail": {
+    "text": "здесь не действуют",
+    "from": "0f171635"
+  },
+  "details.spawn.random_settings_hint": {
+    "text": "Случайная галактика использует их, чтобы решить, как часто добавлять эту систему. На этой карте система уже размещена, поэтому они не применяются.",
+    "from": "c9be6ee6"
+  },
+  "details.spawn.spawn_chance_hint": {
+    "text": "Вероятность (из 100), что случайная галактика использует эту систему, если выбрала ее.",
+    "from": "b2b784f6"
+  },
+  "details.spawn.scaled_chance_hint": {
+    "text": "Вероятность появления, которая растет вместе с галактикой: это число, умноженное на число систем галактики и деленное на 100. Она важнее параметра «Вероятность появления».",
+    "from": "157cde42"
+  },
+  "details.spawn.usage_weight": {
+    "text": "Вес {weight} среди других систем того же вида",
+    "from": "8092eb6c"
+  },
+  "details.spawn.usage_odds_conditions": {
+    "text": "Определяется условиями",
+    "from": "182b90fb"
+  },
+  "details.spawn.usage_odds_starts": {
+    "text": "Исходно: {base}",
+    "from": "cb4b193c"
+  },
+  "details.spawn.usage_odds_hint_set": {
+    "text": "Определяется условиями ниже.",
+    "from": "3b747dd2"
+  },
+  "details.spawn.usage_odds_hint_change": {
+    "text": "Меняется по условиям ниже.",
+    "from": "7ba09abc"
+  },
+  "details.spawn.usage_misc_system_init": {
+    "text": "особая система вдали от государств",
+    "from": "26ddecc6"
+  },
+  "details.spawn.usage_empire_init": {
+    "text": "родная система государства",
+    "from": "e8267bf5"
+  },
+  "details.spawn.usage_fallen_empire_init": {
+    "text": "родная система угасшей империи",
+    "from": "2dd819cf"
+  },
+  "details.spawn.usage_nomad_init": {
+    "text": "родная система кочевого государства",
+    "from": "bf6a730d"
+  },
+  "details.spawn.usage_custom_empire": {
+    "text": "родная система, которую выбирают при создании государства",
+    "from": "d98a0536"
+  },
+  "details.spawn.usage_origin": {
+    "text": "родная система происхождения",
+    "from": "06579c18"
+  },
+  "details.spawn.neighbours_why": {
+    "text": "Карта сценария не добавляет эти системы. Разместите их сами, если они нужны.",
+    "from": "8334e7be"
+  },
+  "details.spawn.neighbour_jumps": {
+    "text": {
+      "one": "{bounds} прыжок",
+      "few": "{bounds} прыжка",
+      "many": "{bounds} прыжков",
+      "other": "{bounds} прыжка"
+    },
+    "from": "5177f1ee"
+  },
+  "details.spawn.neighbour_distance": {
+    "text": "расстояние: {bounds}",
+    "from": "e3cb906d"
+  },
+  "details.spawn.per_galaxy_text": {
+    "text": "Не более {max}",
+    "from": "448dd413"
+  },
+  "details.spawn.per_galaxy_hint_one": {
+    "text": "Эта система и есть та самая, поэтому новая игра не добавит другую.",
+    "from": "12a7d0a4"
+  },
+  "details.spawn.per_galaxy_hint_many": {
+    "text": "Системы на этой карте входят в это число.",
+    "from": "20dde770"
+  },
+  "details.spawn.primitive_hint": {
+    "text": "Случайная галактика добавляет эту систему чаще или реже в зависимости от настройки «Досветовые цивилизации». На этой карте система уже размещена.",
+    "from": "96f8c316"
+  },
+  "details.spawn.value_size": {
+    "text": "Размер",
+    "from": "1af85190"
+  },
+  "details.spawn.value_size_min": {
+    "text": "Наименьший размер",
+    "from": "fa2f5ed7"
+  },
+  "details.spawn.value_size_max": {
+    "text": "Наибольший размер",
+    "from": "8cc8b5c2"
+  },
+  "details.spawn.value_orbit_distance": {
+    "text": "Шаг орбиты",
+    "from": "bb5badf4"
+  },
+  "details.spawn.value_orbit_angle": {
+    "text": "Угол орбиты",
+    "from": "7dcf9a59"
+  },
+  "details.spawn.value_change_orbit": {
+    "text": "Дополнительный шаг",
+    "from": "5ddd47d1"
+  },
+  "details.spawn.value_moon_distance": {
+    "text": "Расстояние до спутника",
+    "from": "e8b31f2b"
+  },
+  "details.spawn.value_class": {
+    "text": "Класс",
+    "from": "4f3a9bd0"
+  },
+  "details.spawn.value_planet": {
+    "text": "Планеты",
+    "from": "c06c7c6b"
+  },
+  "details.spawn.value_moon": {
+    "text": "Спутники",
+    "from": "31bce7e1"
+  },
+  "details.spawn.value_count": {
+    "text": "Количество",
+    "from": "37bac495"
+  },
+  "details.spawn.value_entity": {
+    "text": "Модель",
+    "from": "5e2c614c"
+  },
+  "details.spawn.value_has_ring": {
+    "text": "Кольцо",
+    "from": "b3f952e8"
+  },
+  "details.spawn.value_spawn_chance": {
+    "text": "Вероятность появления",
+    "from": "d7b53e8d"
+  },
+  "details.spawn.value_scaled_spawn_chance": {
+    "text": "Масштабируемая вероятность",
+    "from": "89425b63"
+  },
+  "details.spawn.value_usage_odds": {
+    "text": "Частота использования",
+    "from": "7710cdf1"
+  },
+  "details.spawn.value_max_instances": {
+    "text": "Не более на галактику",
+    "from": "57f65604"
+  },
+  "details.spawn.value_neighbor_system": {
+    "text": "Соседи",
+    "from": "24be7e7c"
+  },
+  "details.spawn.value_other": {
+    "text": "Другие значения",
+    "from": "2d51d447"
+  },
+  "details.spawn.every_body_from": {
+    "text": "Все тела здесь берутся из общего скрипта.",
+    "from": "3b1d2c78"
+  },
+  "details.spawn.body_from.planet": {
+    "text": "Эта планета берется из общего скрипта.",
+    "from": "b360a2ef"
+  },
+  "details.spawn.body_from.moon": {
+    "text": "Этот спутник берется из общего скрипта.",
+    "from": "2751da32"
+  },
+  "details.spawn.body_from.asteroid": {
+    "text": "Этот астероид берется из общего скрипта.",
+    "from": "4db6c686"
+  },
+  "details.spawn.body_from.star": {
+    "text": "Эта звезда берется из общего скрипта.",
+    "from": "11fa59b8"
+  },
+  "details.spawn.shared_script_hint": {
+    "text": "Из общего скрипта {script}.",
+    "from": "47e811ba"
+  },
+  "details.spawn.shared_value_hint": {
+    "text": "Значение, которое файлы игры определяют один раз и используют повторно.",
+    "from": "2cb741c7"
+  },
+  "details.spawn_name.span": {
+    "text": "от {low} до {high}",
+    "from": "71b64639"
+  },
+  "details.spawn_name.rolled_why.planet": {
+    "text": "Игра нумерует планеты по порядку, поэтому название этой планеты будет таким: {names}. Это зависит от того, сколько планет перед ней размещено.",
+    "from": "02a79af1"
+  },
+  "details.spawn_name.rolled_why.moon": {
+    "text": "Игра нумерует спутники по порядку, поэтому название этого спутника будет таким: {names}. Это зависит от того, сколько спутников перед ним размещено.",
+    "from": "2c453da2"
+  },
+  "details.spawn_name.rolled_why.asteroid": {
+    "text": "Игра нумерует астероиды по порядку, поэтому название этого астероида будет таким: {names}. Это зависит от того, сколько астероидов перед ним размещено.",
+    "from": "2ae67359"
+  },
+  "details.spawn_name.rolled_why.star": {
+    "text": "Игра нумерует звезды по порядку, поэтому название этой звезды будет таким: {names}. Это зависит от того, сколько звезд перед ней размещено.",
+    "from": "e6debf1b"
+  },
+  "details.spawn_name.after_system": {
+    "text": "Название дано по системе",
+    "from": "25f99c8a"
+  },
+  "details.spawn_name.system_unnamed_why": {
+    "text": "Игра выбирает название системы при начале новой игры.",
+    "from": "2e65111a"
+  },
+  "details.spawn_name.after_parent.planet": {
+    "text": "Название дано по планете, вокруг которой вращается тело",
+    "from": "e4a9054b"
+  },
+  "details.spawn_name.after_parent.moon": {
+    "text": "Название дано по спутнику, вокруг которого вращается тело",
+    "from": "804cc3ee"
+  },
+  "details.spawn_name.after_parent.asteroid": {
+    "text": "Название дано по астероиду, вокруг которого вращается тело",
+    "from": "ddb3d847"
+  },
+  "details.spawn_name.after_parent.star": {
+    "text": "Название дано по звезде, вокруг которой вращается тело",
+    "from": "32926911"
+  },
+  "details.spawn_name.parent_unnamed_why.planet": {
+    "text": "Название этой планеты неизвестно до начала новой игры.",
+    "from": "a5bbb658"
+  },
+  "details.spawn_name.parent_unnamed_why.moon": {
+    "text": "Название этого спутника неизвестно до начала новой игры.",
+    "from": "a22e6c61"
+  },
+  "details.spawn_name.parent_unnamed_why.asteroid": {
+    "text": "Название этого астероида неизвестно до начала новой игры.",
+    "from": "322abd08"
+  },
+  "details.spawn_name.parent_unnamed_why.star": {
+    "text": "Название этой звезды неизвестно до начала новой игры.",
+    "from": "024ae736"
+  },
+  "details.block.moons_each": {
+    "text": "у каждой не более: {moons}",
+    "from": "899d0617"
+  },
+  "details.values.from_script": {
+    "text": "из скрипта",
+    "from": "c897388f"
+  },
+  "details.values.random_planet": {
+    "text": {
+      "one": "Случайная планета",
+      "few": "Случайные планеты",
+      "many": "Случайные планеты",
+      "other": "Случайные планеты"
+    },
+    "from": "953be4be"
+  },
+  "details.values.plain_planet": {
+    "text": {
+      "one": "Планета",
+      "few": "Планеты",
+      "many": "Планеты",
+      "other": "Планеты"
+    },
+    "from": "451d90e8"
+  },
+  "details.values.random_moon": {
+    "text": {
+      "one": "Случайный спутник",
+      "few": "Случайные спутники",
+      "many": "Случайные спутники",
+      "other": "Случайные спутники"
+    },
+    "from": "d20a84d5"
+  },
+  "details.values.plain_moon": {
+    "text": {
+      "one": "Спутник",
+      "few": "Спутники",
+      "many": "Спутники",
+      "other": "Спутники"
+    },
+    "from": "a9271c23"
+  },
+  "details.values.random_asteroid": {
+    "text": {
+      "one": "Случайный астероид",
+      "few": "Случайные астероиды",
+      "many": "Случайные астероиды",
+      "other": "Случайные астероиды"
+    },
+    "from": "aae14b08"
+  },
+  "details.values.plain_asteroid": {
+    "text": {
+      "one": "Астероид",
+      "few": "Астероиды",
+      "many": "Астероиды",
+      "other": "Астероиды"
+    },
+    "from": "a9011881"
+  },
+  "details.values.random_star": {
+    "text": {
+      "one": "Случайная звезда",
+      "few": "Случайные звезды",
+      "many": "Случайные звезды",
+      "other": "Случайные звезды"
+    },
+    "from": "70e877b7"
+  },
+  "details.values.plain_star": {
+    "text": {
+      "one": "Звезда",
+      "few": "Звезды",
+      "many": "Звезды",
+      "other": "Звезды"
+    },
+    "from": "8f7fb5de"
+  },
+  "details.star.group_stars": {
+    "text": "Звезды",
+    "from": "4e44daee"
+  },
+  "details.star.group_exotic": {
+    "text": "Экзотические",
+    "from": "a280e8b7"
+  },
+  "details.star.group_internal": {
+    "text": "Внутренние",
+    "from": "2ea1842b"
+  },
+  "details.star.needs_game_data": {
+    "text": "Загрузите данные игры, чтобы изменить класс и тип звезды.",
+    "from": "2838ec5c"
+  },
+  "details.star.group_crisis": {
+    "text": "Варианты для кризиса",
+    "from": "5e074cc2"
+  },
+  "details.star.group_special": {
+    "text": "Особые",
+    "from": "997c544f"
+  },
+  "details.star.group_no_star": {
+    "text": "Без звезды",
+    "from": "783e396a"
+  },
+  "details.star.group_binaries": {
+    "text": "Двойные",
+    "from": "6debbf9f"
+  },
+  "details.star.group_trinaries": {
+    "text": "Тройные",
+    "from": "4688f304"
+  },
+  "details.star.group_count": {
+    "text": {
+      "one": "{n} звезда",
+      "few": "{n} звезды",
+      "many": "{n} звезд",
+      "other": "{n} звезды"
+    },
+    "from": "c2f0030e"
+  },
+  "details.star.skip_stars": {
+    "text": "другое число звезд",
+    "from": "d5389032"
+  },
+  "details.star.skip_same": {
+    "text": "уже {label}",
+    "from": "7a8071f2"
+  },
+  "details.star.skip_unread": {
+    "text": "сведения не прочитаны",
+    "from": "a1433c9b"
+  },
+  "details.star.skip_reason": {
+    "text": "{reason} ({n})",
+    "from": "65e5c523"
+  },
+  "details.star.skipped": {
+    "text": {
+      "one": "Пропущено: {n} система ({why})",
+      "few": "Пропущено: {n} системы ({why})",
+      "many": "Пропущено: {n} систем ({why})",
+      "other": "Пропущено: {n} системы ({why})"
+    },
+    "from": "37393a12"
+  },
+  "details.fleets.disabled": {
+    "text": "выведена из строя",
+    "from": "17eb3c01"
+  },
+  "details.fleets.power": {
+    "text": "мощь {power}",
+    "from": "1f3a72cd"
+  },
+  "details.fleets.neutral": {
+    "text": "Нейтральные флотилии",
+    "from": "63448f79"
+  },
+  "details.icons.pre_ftl": {
+    "text": "Досветовая цивилизация",
+    "from": "a68f576b"
+  },
+  "details.modifier.permanent": {
+    "text": "постоянный",
+    "from": "0dd1b6d5"
+  },
+  "details.modifier.days_left": {
+    "text": {
+      "one": "остался {n} день",
+      "few": "осталось {n} дня",
+      "many": "осталось {n} дней",
+      "other": "осталось {n} дня"
+    },
+    "from": "a3c46a75"
+  },
+  "details.modifier.lasts": {
+    "text": "длится {days}",
+    "from": "b8048c23"
+  },
+  "details.deposit_bars.card_note": {
+    "text": "Насколько вероятно, что выбранная здесь игрой залежь даст этот ресурс в том или ином количестве.",
+    "from": "08836457"
+  },
+  "details.deposit_bars.amounts_range": {
+    "text": "{first}–{last}",
+    "from": "fceff56f"
+  },
+  "details.placed.from_initializer": {
+    "text": "Из инициализатора",
+    "from": "7aef79ae"
+  },
+  "details.placed.from_file": {
+    "text": "Из файла",
+    "from": "14518433"
+  },
+  "details.placed.no_megastructures": {
+    "text": "Нет. Щелкните правой кнопкой мыши в виде системы, чтобы добавить.",
+    "from": "677b2f32"
+  },
+  "details.placed.no_ambient_objects": {
+    "text": "Нет. Щелкните правой кнопкой мыши на пустом месте в виде системы, чтобы добавить.",
+    "from": "7e5cfe14"
+  },
+  "details.placed.no_system_modifiers": {
+    "text": "Нет.",
+    "from": "903ea500"
+  },
+  "details.placed.at_a_random_spot": {
+    "text": "в случайном месте",
+    "from": "935e0c01"
+  },
+  "details.terraform.lets": {
+    "text": "Позволяет терраформировать эту планету",
+    "from": "4ed6a304"
+  },
+  "details.terraform.needs": {
+    "text": "Для терраформирования нужно: {requires}",
+    "from": "b18ccb27"
+  }
+}

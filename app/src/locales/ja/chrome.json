@@ -1,0 +1,968 @@
+{
+  "chrome.top_bar.menus": {
+    "text": "メニュー",
+    "from": "93534e3e"
+  },
+  "chrome.top_bar.saving_title": {
+    "text": "セーブデータを書き込み中",
+    "from": "fbd94100"
+  },
+  "chrome.top_bar.saving": {
+    "text": "保存中…… {percent}%",
+    "from": "74be45d8"
+  },
+  "chrome.top_bar.unsaved": {
+    "text": "未保存の変更",
+    "from": "a710c2b9"
+  },
+  "chrome.menu.file": {
+    "text": "ファイル",
+    "from": "50009ce1"
+  },
+  "chrome.menu.edit": {
+    "text": "編集",
+    "from": "464c4ffd"
+  },
+  "chrome.menu.view": {
+    "text": "表示",
+    "from": "dcc839a4"
+  },
+  "chrome.menu.help": {
+    "text": "ヘルプ",
+    "from": "b79cac92"
+  },
+  "chrome.file.recent": {
+    "text": "最近使ったファイルを開く",
+    "from": "b61339b2"
+  },
+  "chrome.file.recent_detail": {
+    "text": "{kind} · {when}",
+    "from": "46f2d4d4"
+  },
+  "chrome.file.new_scenario": {
+    "text": "新しいシナリオ…",
+    "from": "aa76c6d4"
+  },
+  "chrome.file.open": {
+    "text": "開く…",
+    "from": "1f1d592b"
+  },
+  "chrome.file.reload": {
+    "text": "ディスクから再読み込み",
+    "from": "d4288839"
+  },
+  "chrome.file.save": {
+    "text": "保存",
+    "from": "1509f561"
+  },
+  "chrome.file.save_as": {
+    "text": "名前を付けて保存…",
+    "from": "06359c03"
+  },
+  "chrome.file.save_into_paint_mod": {
+    "text": "Paint a Galaxy MODに保存…",
+    "from": "831f56ca"
+  },
+  "chrome.file.subscribe_first": {
+    "text": "先にSteamワークショップでPaint a Galaxy MODをサブスクライブしてください",
+    "from": "e8ae2a0a"
+  },
+  "chrome.file.export_scenario": {
+    "text": "シナリオとして書き出し…",
+    "from": "2f310a3f"
+  },
+  "chrome.file.open_save_as_scenario": {
+    "text": "セーブデータをシナリオとして開く…",
+    "from": "01496049"
+  },
+  "chrome.file.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "chrome.edit.undo": {
+    "text": "元に戻す",
+    "from": "a8283ade"
+  },
+  "chrome.edit.undo_named": {
+    "text": "元に戻す：{edit}",
+    "from": "2f0cbb98"
+  },
+  "chrome.edit.redo": {
+    "text": "やり直し",
+    "from": "74273989"
+  },
+  "chrome.edit.redo_named": {
+    "text": "やり直し：{edit}",
+    "from": "3fa82ac8"
+  },
+  "chrome.edit.select_all": {
+    "text": "すべて選択",
+    "from": "1fc9a387"
+  },
+  "chrome.edit.delete": {
+    "text": "削除",
+    "from": "e2d0a549"
+  },
+  "chrome.view.fit_all": {
+    "text": "全体を表示",
+    "from": "d30cd78b"
+  },
+  "chrome.view.fit_selection": {
+    "text": "選択範囲を表示",
+    "from": "abfeded9"
+  },
+  "chrome.view.back_to_galaxy": {
+    "text": "銀河に戻る",
+    "from": "c992ff57"
+  },
+  "chrome.view.roll_again": {
+    "text": "再抽選",
+    "from": "fe223c92"
+  },
+  "chrome.view.roll_again_title": {
+    "text": "星系のイニシャライザーをもう一度ランダムに決定します",
+    "from": "85984587"
+  },
+  "chrome.view.open_system_view": {
+    "text": "星系ビューを開く",
+    "from": "694d134e"
+  },
+  "chrome.view.show_dock": {
+    "text": "サイドパネルを表示",
+    "from": "757c1a25"
+  },
+  "chrome.view.hide_dock": {
+    "text": "サイドパネルを非表示",
+    "from": "234913fc"
+  },
+  "chrome.view.reset_layers": {
+    "text": "レイヤーを初期設定に戻す",
+    "from": "f6f6a817"
+  },
+  "chrome.help.app": {
+    "text": "Stellaris Galaxy Forge",
+    "from": "9ffc880d"
+  },
+  "chrome.help.version_unknown": {
+    "text": "バージョン不明",
+    "from": "ff5a99fe"
+  },
+  "chrome.help.guide": {
+    "text": "ユーザーガイド",
+    "from": "86a2a9ba"
+  },
+  "chrome.help.check_updates": {
+    "text": "更新を確認…",
+    "from": "52d6f7d3"
+  },
+  "chrome.help.check_at_start": {
+    "text": "起動時に更新を確認",
+    "from": "105c71ca"
+  },
+  "chrome.help.releases": {
+    "text": "リリースページ",
+    "from": "b71bfdcb"
+  },
+  "chrome.help.paint": {
+    "text": "Paint a Galaxy",
+    "from": "1860b8a7"
+  },
+  "chrome.help.scripts": {
+    "text": "スクリプトファイル",
+    "from": "e3ec6cb6"
+  },
+  "chrome.help.change_editor": {
+    "text": "エディターを変更…",
+    "from": "6f2a5928"
+  },
+  "chrome.help.forget_editor": {
+    "text": "エディターの指定を解除",
+    "from": "a93ae8b9"
+  },
+  "chrome.language.title": {
+    "text": "言語",
+    "from": "a4fe6526"
+  },
+  "chrome.language.same_as_stellaris": {
+    "text": "Stellarisと同じ ({language})",
+    "from": "7c7e25d7"
+  },
+  "chrome.language.same_as_system": {
+    "text": "システムと同じ ({language})",
+    "from": "dae0d71c"
+  },
+  "chrome.language.automatic": {
+    "text": "自動 ({language})",
+    "from": "748578b8"
+  },
+  "chrome.language.english_app_text": {
+    "text": "ゲーム内の名称は{language}で表示されます。メニューとメッセージは英語のままです。",
+    "from": "052ed07b"
+  },
+  "chrome.language.corrections_welcome": {
+    "text": "この言語は機械翻訳です。修正を歓迎します。",
+    "from": "e3671ebb"
+  },
+  "chrome.language.files": {
+    "text": "GitHubで翻訳を修正",
+    "from": "6e51eb11"
+  },
+  "chrome.language.pseudo": {
+    "text": "疑似言語 (開発用)",
+    "from": "74f7bcae"
+  },
+  "chrome.cut_bar.copy_line": {
+    "text": "{what} · 星系を右クリックして貼り付け · {key}で解除",
+    "from": "093d5e9f"
+  },
+  "chrome.cut_bar.cut_line": {
+    "text": "{what} · 星系を右クリックして貼り付け · {key}でキャンセル",
+    "from": "9feb4d03"
+  },
+  "chrome.disk_change.drops_edits": {
+    "text": "{what}再読み込みすると、未保存の変更とその元に戻す履歴は破棄されます。",
+    "from": "8924e681"
+  },
+  "chrome.disk_change.reload": {
+    "text": "再読み込み",
+    "from": "bdc090ec"
+  },
+  "chrome.disk_change.keep_changes": {
+    "text": "自分の変更を残す",
+    "from": "fbba5c3b"
+  },
+  "chrome.disk_change.not_now": {
+    "text": "後で",
+    "from": "a0e63d7c"
+  },
+  "chrome.paint_notice.not_for_me": {
+    "text": "不要",
+    "from": "d81123b5"
+  },
+  "chrome.prepare_legend.label": {
+    "text": "地図の表示内容",
+    "from": "dbd1bae5"
+  },
+  "chrome.update_badge.label": {
+    "text": "更新 {version}",
+    "from": "b6685337"
+  },
+  "chrome.scene.label": {
+    "text": "シーン",
+    "from": "477e5af2"
+  },
+  "chrome.scene.galaxy": {
+    "text": "銀河",
+    "from": "9b81c035"
+  },
+  "chrome.tilt.hint": {
+    "text": "地図を傾けて、各星系の高さを確認します。ダブルクリックで水平に戻します。",
+    "from": "1f4fb033"
+  },
+  "chrome.tilt.label": {
+    "text": "傾き",
+    "from": "9498a187"
+  },
+  "chrome.tilt.game_title": {
+    "text": "Stellarisの既定のカメラ角度",
+    "from": "0013301d"
+  },
+  "chrome.tilt.game_label": {
+    "text": "Stellaris",
+    "from": "54ed8aa0"
+  },
+  "chrome.window.minimise": {
+    "text": "最小化",
+    "from": "20f082e9"
+  },
+  "chrome.window.maximise": {
+    "text": "最大化",
+    "from": "1c9fcada"
+  },
+  "chrome.window.restore": {
+    "text": "元のサイズに戻す",
+    "from": "a76e13b9"
+  },
+  "chrome.window.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "chrome.flag_brush.regions": {
+    "text": "先駆種族の領域",
+    "from": "86e57413"
+  },
+  "chrome.flag_brush.none_chosen": {
+    "text": "未選択",
+    "from": "0bc06261"
+  },
+  "chrome.dock.inspector": {
+    "text": "インスペクター",
+    "from": "da188e3b"
+  },
+  "chrome.dock.empires": {
+    "text": "帝国",
+    "from": "589ee874"
+  },
+  "chrome.dock.poi": {
+    "text": "注目地点",
+    "from": "c075daf6"
+  },
+  "chrome.dock.poi_short": {
+    "text": "注目",
+    "from": "97bb4dfa"
+  },
+  "chrome.dock.watchlist": {
+    "text": "ピン留めした検索",
+    "from": "7b52a6c1"
+  },
+  "chrome.dock.watchlist_short": {
+    "text": "ピン留め",
+    "from": "f20c8794"
+  },
+  "chrome.dock.issues": {
+    "text": "問題",
+    "from": "666067dd"
+  },
+  "chrome.dock.changes": {
+    "text": "変更",
+    "from": "bbd4b6a8"
+  },
+  "chrome.dock.resize": {
+    "text": "サイドパネルの幅を変更",
+    "from": "deddaf31"
+  },
+  "chrome.dock.label": {
+    "text": "サイドパネル",
+    "from": "49c1e208"
+  },
+  "chrome.dock.collapse": {
+    "text": "サイドパネルを折りたたむ",
+    "from": "2d2f6f43"
+  },
+  "chrome.dock.collapse_titled": {
+    "text": "サイドパネルを折りたたむ ({key})",
+    "from": "437cfd01"
+  },
+  "chrome.dock.show": {
+    "text": "サイドパネルを表示",
+    "from": "9df20569"
+  },
+  "chrome.dock.show_titled": {
+    "text": "サイドパネルを表示 ({key})",
+    "from": "36afaa1a"
+  },
+  "chrome.symmetry.title": {
+    "text": "対称",
+    "from": "cc14de69"
+  },
+  "chrome.symmetry.off": {
+    "text": "オフ",
+    "from": "ca7981b4"
+  },
+  "chrome.symmetry.off_inline": {
+    "text": "オフ",
+    "from": "b4dc66dd"
+  },
+  "chrome.symmetry.mirror_y": {
+    "text": "左右に鏡映",
+    "from": "0cd7989a"
+  },
+  "chrome.symmetry.mirror_y_inline": {
+    "text": "左右に鏡映",
+    "from": "b77ae20b"
+  },
+  "chrome.symmetry.mirror_y_short": {
+    "text": "↔",
+    "from": "5daa46f8"
+  },
+  "chrome.symmetry.mirror_x": {
+    "text": "上下に鏡映",
+    "from": "73bb4e3e"
+  },
+  "chrome.symmetry.mirror_x_inline": {
+    "text": "上下に鏡映",
+    "from": "77bcc50b"
+  },
+  "chrome.symmetry.mirror_x_short": {
+    "text": "↕",
+    "from": "1e2c61a3"
+  },
+  "chrome.symmetry.rotation": {
+    "text": "{n}回対称",
+    "from": "5a819ba4"
+  },
+  "chrome.symmetry.rotation_short": {
+    "text": "{n}",
+    "from": "51e8f92f"
+  },
+  "chrome.symmetry.mirror": {
+    "text": "鏡映",
+    "from": "90fade6f"
+  },
+  "chrome.symmetry.rotate": {
+    "text": "回転",
+    "from": "c3613b17"
+  },
+  "chrome.symmetry.on_titled": {
+    "text": "対称：{choice} ({key}でオフ)",
+    "from": "54888b8e"
+  },
+  "chrome.symmetry.off_titled": {
+    "text": "対称はオフ ({key}で{choice}をオン)",
+    "from": "5c4e8666"
+  },
+  "chrome.game_data.title": {
+    "text": "ゲームデータ",
+    "from": "770cd997"
+  },
+  "chrome.game_data.summary_title": {
+    "text": "{install} · {mods}",
+    "from": "5cc79bba"
+  },
+  "chrome.game_data.diagnostics": {
+    "text": "診断 · {count}",
+    "from": "08c7fb5d"
+  },
+  "chrome.game_data.more": {
+    "text": "ほか{count}件",
+    "from": "5f4f590a"
+  },
+  "chrome.game_data.mods": {
+    "text": "MOD · {count}",
+    "from": "0f53c930"
+  },
+  "chrome.game_data.no_mods": {
+    "text": "MODなし",
+    "from": "12a2d695"
+  },
+  "chrome.game_data.filter_mods": {
+    "text": {
+      "other": "MOD{n}個を絞り込み"
+    },
+    "from": "1164ac0a"
+  },
+  "chrome.game_data.pill_loading": {
+    "text": "ゲームデータ {phase}",
+    "from": "68c9e9f1"
+  },
+  "chrome.game_data.pill_ready": {
+    "text": "ゲームデータ {version} · {mods}",
+    "from": "6c488d3d"
+  },
+  "chrome.game_data.pill_error": {
+    "text": "ゲームデータを利用できません",
+    "from": "cc54dbf2"
+  },
+  "chrome.game_data.pill_off": {
+    "text": "ゲームデータ オフ",
+    "from": "8284126e"
+  },
+  "chrome.game_data.reload_off": {
+    "text": "自動再読み込みオフ",
+    "from": "6bfa816b"
+  },
+  "chrome.game_data.watching": {
+    "text": "{folders}を監視中",
+    "from": "e8c4b8fb"
+  },
+  "chrome.game_data.locate_title": {
+    "text": "Stellarisの場所を指定",
+    "from": "7095fd0a"
+  },
+  "chrome.game_data.install": {
+    "text": "インストール先",
+    "from": "569ca49f"
+  },
+  "chrome.game_data.none_found_yet": {
+    "text": "まだ見つかっていません",
+    "from": "bc5b6c93"
+  },
+  "chrome.game_data.none_found": {
+    "text": "見つかりません",
+    "from": "10222398"
+  },
+  "chrome.game_data.no_mods_found": {
+    "text": "MODが見つかりません",
+    "from": "b0da8677"
+  },
+  "chrome.game_data.load_at_start": {
+    "text": "起動時に読み込む",
+    "from": "ff06991b"
+  },
+  "chrome.game_data.reload_paused": {
+    "text": "自動再読み込みを一時停止中",
+    "from": "0a209689"
+  },
+  "chrome.game_data.resume": {
+    "text": "再開",
+    "from": "d640c742"
+  },
+  "chrome.game_data.reload": {
+    "text": "再読み込み",
+    "from": "bdc090ec"
+  },
+  "chrome.game_data.load_now": {
+    "text": "今すぐ読み込む",
+    "from": "47747207"
+  },
+  "chrome.game_data.unload": {
+    "text": "読み込みを解除",
+    "from": "6b88fe53"
+  },
+  "chrome.game_data.locate": {
+    "text": "Stellarisの場所を指定…",
+    "from": "5ae9fee7"
+  },
+  "chrome.game_data.locate_user_dir": {
+    "text": "{label}…",
+    "from": "347124fc"
+  },
+  "chrome.game_data.use_default_folder": {
+    "text": "既定のフォルダーを使う",
+    "from": "bfecf745"
+  },
+  "chrome.legend.label": {
+    "text": "イニシャライザーのキーの凡例",
+    "from": "9878eda5"
+  },
+  "chrome.legend.filter": {
+    "text": {
+      "other": "イニシャライザー{n}個を絞り込み"
+    },
+    "from": "fa21f461"
+  },
+  "chrome.legend.show_all": {
+    "text": "すべて表示",
+    "from": "2150d8df"
+  },
+  "chrome.legend.hide_all": {
+    "text": "すべて非表示",
+    "from": "6bad68f0"
+  },
+  "chrome.layers.menu": {
+    "text": "レイヤー",
+    "from": "0bcd66e6"
+  },
+  "chrome.shortcut.titled": {
+    "text": "{label} ({key})",
+    "from": "e20f6b97"
+  },
+  "chrome.layers.master_pill": {
+    "text": "すべて",
+    "from": "5ef5ef03"
+  },
+  "chrome.layers.master_scenario": {
+    "text": "バーのシナリオ用レイヤーすべて",
+    "from": "8ef940e3"
+  },
+  "chrome.layers.master_initializers": {
+    "text": "バーのイニシャライザー用レイヤーすべて",
+    "from": "4be43b0c"
+  },
+  "chrome.layers.master_scripts": {
+    "text": "バーのスクリプト用レイヤーすべて",
+    "from": "f0831bb6"
+  },
+  "chrome.layers.no_precursor": {
+    "text": "先駆種族なし",
+    "from": "d6bb3831"
+  },
+  "chrome.layers.hide_region": {
+    "text": "{name}を非表示",
+    "from": "9d8adcdc"
+  },
+  "chrome.layers.show_region": {
+    "text": "{name}を表示",
+    "from": "94cf7a93"
+  },
+  "chrome.layers.show_every_region": {
+    "text": "すべての領域を表示",
+    "from": "ffaa9aff"
+  },
+  "chrome.layers.show_only_region": {
+    "text": "{name}の領域だけを表示",
+    "from": "71d96b25"
+  },
+  "chrome.layers.open_precursors": {
+    "text": "{empire}の「先駆種族」ブロックを開く",
+    "from": "a7668d7a"
+  },
+  "chrome.layers.your_precursors": {
+    "text": "自分の先駆種族",
+    "from": "40c36b07"
+  },
+  "chrome.layers.your_precursor": {
+    "text": "自分の先駆種族",
+    "from": "8830ab59"
+  },
+  "chrome.layers.reset": {
+    "text": "初期設定に戻す",
+    "from": "e240e635"
+  },
+  "chrome.layers.kinds.leviathan": {
+    "text": "リヴァイアサン",
+    "from": "27dc0e78"
+  },
+  "chrome.layers.kinds.enclave": {
+    "text": "中立機構",
+    "from": "9012696a"
+  },
+  "chrome.layers.kinds.marauder": {
+    "text": "マローダー",
+    "from": "80040d34"
+  },
+  "chrome.layers.kinds.holy_world": {
+    "text": "神聖な惑星",
+    "from": "62057a26"
+  },
+  "chrome.layers.kinds.fallen_empire": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "chrome.layers.kinds.landmark": {
+    "text": "銀河の名所",
+    "from": "2ae8aced"
+  },
+  "chrome.layers.kinds.unique": {
+    "text": "ユニークな星系",
+    "from": "d25b4f9d"
+  },
+  "chrome.layers.kinds.contingency": {
+    "text": "コンティンジェンシーのハブ",
+    "from": "33be0541"
+  },
+  "chrome.layers.kinds.horizon_signal": {
+    "text": "ホライゾン・シグナル",
+    "from": "570cd011"
+  },
+  "chrome.layers.kinds.cutholoid": {
+    "text": "カサロイド",
+    "from": "606669b9"
+  },
+  "chrome.rail.map_tools": {
+    "text": "地図ツール",
+    "from": "9d10b200"
+  },
+  "chrome.rail.tools": {
+    "text": "ツール",
+    "from": "ea93d6a2"
+  },
+  "chrome.rail.history": {
+    "text": "履歴",
+    "from": "0e769600"
+  },
+  "chrome.tool_options.label": {
+    "text": "ブラシの設定",
+    "from": "188996cd"
+  },
+  "chrome.tool_options.brush_size": {
+    "text": "ブラシサイズ",
+    "from": "da6f847e"
+  },
+  "chrome.tool_options.brush_size_units": {
+    "text": "ブラシサイズ (ゲーム単位)",
+    "from": "608c00a2"
+  },
+  "chrome.tool_options.sparse": {
+    "text": "まばら",
+    "from": "d7af78c1"
+  },
+  "chrome.tool_options.dense": {
+    "text": "密",
+    "from": "d6a98598"
+  },
+  "chrome.tool_options.density": {
+    "text": "密度",
+    "from": "77a283d6"
+  },
+  "chrome.tool_options.spacing_units": {
+    "text": "ペイントした星系の間隔 (ゲーム単位)",
+    "from": "2d29ce5b"
+  },
+  "chrome.tool_options.spacing_title": {
+    "text": "ペイントした星系同士の距離 (ゲーム単位)",
+    "from": "8239a143"
+  },
+  "chrome.tool_options.limited": {
+    "text": "ブラシサイズにより制限",
+    "from": "106a9850"
+  },
+  "chrome.tool_options.height_mode": {
+    "text": "高さブラシのモード",
+    "from": "43409c8a"
+  },
+  "chrome.tool_options.ripple_profile": {
+    "text": "中心からブラシの端までの波紋の高さ",
+    "from": "5c8dab9a"
+  },
+  "chrome.tool_options.ripple_presets": {
+    "text": "波紋のプリセット",
+    "from": "86db6d5b"
+  },
+  "chrome.tool_options.height_field": {
+    "text": "設定する高さ (ゲームの既定の面を0とする)",
+    "from": "2512f6a5"
+  },
+  "chrome.status.kind_scenario": {
+    "text": "静的銀河シナリオ",
+    "from": "46c3949b"
+  },
+  "chrome.status.idle_hint": {
+    "text": "中ボタンでドラッグ：移動 · ホイール：ズーム · WASD/矢印キー · {fit}：全体を表示 · {fitSelection}：選択範囲を表示 · {search}：検索",
+    "from": "9ea11f73"
+  },
+  "chrome.status.leave_hint": {
+    "text": "{key}で銀河に戻る",
+    "from": "4fcaac36"
+  },
+  "chrome.status.backup": {
+    "text": "バックアップ：{path}",
+    "from": "390fd347"
+  },
+  "chrome.status.not_carried_over": {
+    "text": "引き継がれなかった項目：{what}",
+    "from": "cbf20910"
+  },
+  "chrome.status.fallen_empire_zones": {
+    "text": {
+      "other": "没落した帝国のゾーン：自動{n}個"
+    },
+    "from": "406d92bb"
+  },
+  "chrome.status.counts": {
+    "text": "{systems} · {lanes} · {components}",
+    "from": "fe618fe2"
+  },
+  "chrome.status.issues_title": {
+    "text": "このセーブデータを開いてから：{errors}、{warnings}",
+    "from": "c7303170"
+  },
+  "chrome.status.issue_badge": {
+    "text": "⚠ {issues}",
+    "from": "a5ddf260"
+  },
+  "chrome.status.hot_file": {
+    "text": "{file}の変更が頻繁なため、再読み込みを一時停止",
+    "from": "1f3d0f68"
+  },
+  "chrome.status.hot_file_counted": {
+    "text": {
+      "other": "{file}が1分間に{n}回変更されたため、再読み込みを一時停止"
+    },
+    "from": "d1033525"
+  },
+  "chrome.status.reload_paused": {
+    "text": "⟳ 自動再読み込みを一時停止中",
+    "from": "0c6b8a8b"
+  },
+  "chrome.status.reload_off": {
+    "text": "⟳ 自動再読み込みオフ",
+    "from": "49722635"
+  },
+  "chrome.status.reload_incomplete": {
+    "text": "⟳ 自動再読み込みが不完全",
+    "from": "a8be3f54"
+  },
+  "chrome.status.disk_badge_title": {
+    "text": "保存すると、もう一方のバージョンを上書きするか確認されます。",
+    "from": "a4e6207b"
+  },
+  "chrome.status.disk_badge": {
+    "text": "ディスク上で変更",
+    "from": "e2905212"
+  },
+  "chrome.status.scene_selected": {
+    "text": "{name} · {bodies} · {belts}",
+    "from": "48eedb7d"
+  },
+  "chrome.status.nebula_selected": {
+    "text": "{name}を選択中 · {systems}",
+    "from": "6cc15af2"
+  },
+  "chrome.status.lane_selected": {
+    "text": "{a} <-> {b} を選択中",
+    "from": "c6f733b9"
+  },
+  "chrome.status.selected": {
+    "text": "{what}を選択中",
+    "from": "2f0efd44"
+  },
+  "chrome.status.held_rings": {
+    "text": {
+      "other": "{label} · 地図上の{n}個に丸印"
+    },
+    "from": "fe49abed"
+  },
+  "chrome.status.clear_rings": {
+    "text": "丸印を消去",
+    "from": "10d960ea"
+  },
+  "chrome.status.clear_rings_titled": {
+    "text": "丸印を消去 ({key})",
+    "from": "d704da56"
+  },
+  "chrome.status.body_readout": {
+    "text": "{name} · 軌道半径{orbit} · 角度{angle}°",
+    "from": "6f3b12ec"
+  },
+  "chrome.status.reading_system": {
+    "text": "星系を読み込み中……",
+    "from": "9cbfc4c9"
+  },
+  "chrome.status.body_movable": {
+    "text": "{body} · {hint}",
+    "from": "3cb99a07"
+  },
+  "chrome.status.connecting": {
+    "text": "星系の上で離すと接続",
+    "from": "e62d2324"
+  },
+  "chrome.status.arrange_hint": {
+    "text": "Enterで整列 · Escで何も移動しない · ハンドルをドラッグして調整",
+    "from": "2ee0b1d9"
+  },
+  "chrome.status.shape_hint": {
+    "text": "Enterで配置 · Escで破棄 · ハンドルをドラッグして調整",
+    "from": "e0132f10"
+  },
+  "chrome.status.hover_hint": {
+    "text": "ドラッグで移動 · 円周からドラッグして接続 · Shift+クリックで追加",
+    "from": "3be639c5"
+  },
+  "chrome.status.lane_gesture_hint": {
+    "text": "クリックで詳細を表示",
+    "from": "523ac1e4"
+  },
+  "chrome.status.nebula_hint": {
+    "text": "中心をドラッグで移動 · 円周をドラッグでサイズ変更 · {key}で削除",
+    "from": "483eb723"
+  },
+  "chrome.status.lane_hint": {
+    "text": "{key}で切断 · 右クリックでその他の操作",
+    "from": "d7479db1"
+  },
+  "chrome.status.opening": {
+    "text": "読み込み中……",
+    "from": "c926c2c5"
+  },
+  "chrome.status.no_save": {
+    "text": "開いているセーブデータなし",
+    "from": "1f9f07fb"
+  },
+  "chrome.status.cloud": {
+    "text": "☁ Steamクラウド",
+    "from": "377716ff"
+  },
+  "chrome.status.cloud_topic": {
+    "text": "Steamクラウド",
+    "from": "ff67f1e7"
+  },
+  "chrome.status.saved": {
+    "text": "{time}に保存",
+    "from": "430aca4f"
+  },
+  "chrome.status.exported": {
+    "text": "{time}に書き出し",
+    "from": "0d01c8a8"
+  },
+  "chrome.status.meta": {
+    "text": "{date} · {version}",
+    "from": "581a7a67"
+  },
+  "chrome.paint_badge.listed_as": {
+    "text": "{title}\nゲーム内の表示名：{name}",
+    "from": "1143c830"
+  },
+  "chrome.paint_badge.warn": {
+    "text": "⚠ {badge}",
+    "from": "c565aef0"
+  },
+  "chrome.shape.kind": {
+    "text": "図形",
+    "from": "e0e49270"
+  },
+  "chrome.shape.fill": {
+    "text": "塗りつぶし",
+    "from": "033955d4"
+  },
+  "chrome.shape.size_units": {
+    "text": "図形のサイズ (ゲーム単位)",
+    "from": "8517a7e3"
+  },
+  "chrome.shape.size_presets": {
+    "text": "サイズのプリセット",
+    "from": "86ef03f3"
+  },
+  "chrome.shape.percent_of_galaxy": {
+    "text": "銀河の{percent}%",
+    "from": "b2f08355"
+  },
+  "chrome.shape.field_units": {
+    "text": "{label} (ゲーム単位)",
+    "from": "d32f1c94"
+  },
+  "chrome.shape.field_degrees": {
+    "text": "{label} (度)",
+    "from": "1ba4d91a"
+  },
+  "chrome.shape.field_percent": {
+    "text": "{label} (%)",
+    "from": "ff939055"
+  },
+  "chrome.shape.as_number": {
+    "text": "{label}を数値で指定",
+    "from": "5ea4da5c"
+  },
+  "chrome.shape.outline_count": {
+    "text": "輪郭に沿った星系の数",
+    "from": "2259c1da"
+  },
+  "chrome.shape.spacing_units": {
+    "text": "星系の間隔 (ゲーム単位)",
+    "from": "17abf187"
+  },
+  "chrome.shape.centre_x": {
+    "text": "中心のx座標 (ゲーム単位)",
+    "from": "2a7a07f6"
+  },
+  "chrome.shape.centre_y": {
+    "text": "中心のy座標 (ゲーム単位)",
+    "from": "6106e3c9"
+  },
+  "chrome.shape.stars_random": {
+    "text": "ランダム",
+    "from": "67bc4844"
+  },
+  "chrome.shape.stars_mix": {
+    "text": "ミックス…",
+    "from": "5fed73c7"
+  },
+  "chrome.shape.star_lacking": {
+    "text": "{class} (ゲームデータにありません)",
+    "from": "bca82623"
+  },
+  "chrome.shape.place": {
+    "text": "配置",
+    "from": "e9463dcc"
+  },
+  "chrome.shape.arrange_lanes": {
+    "text": "選択した星系間のレーン",
+    "from": "521e1726"
+  },
+  "chrome.shape.symmetry_note": {
+    "text": "{label}：{choice}、{copies}",
+    "from": "14e655c9"
+  },
+  "chrome.shape.esc_moves_nothing": {
+    "text": "Escで何も移動しない",
+    "from": "b5b25dca"
+  },
+  "chrome.shape.esc_drops": {
+    "text": "Escで破棄",
+    "from": "2be3b883"
+  },
+  "chrome.shape.drag_hint": {
+    "text": "地図上でドラッグして図形を描きます",
+    "from": "d1075069"
+  }
+}

@@ -1,0 +1,614 @@
+{
+  "prepare.placer.forge": {
+    "text": "Galaxy Forge",
+    "from": "93b60648"
+  },
+  "prepare.placer.game": {
+    "text": "ゲーム",
+    "from": "afb8a55c"
+  },
+  "prepare.placer.none": {
+    "text": "なし",
+    "from": "1e18d6ad"
+  },
+  "prepare.choice.keep": {
+    "text": "そのまま残す",
+    "from": "98efcb9a"
+  },
+  "prepare.choice.generic_start": {
+    "text": "ランダムな開始星系",
+    "from": "ee776f95"
+  },
+  "prepare.choice.plain": {
+    "text": "通常の星系",
+    "from": "c14e7ba7"
+  },
+  "prepare.choice.game_decides": {
+    "text": "ゲームが決定",
+    "from": "fcba379b"
+  },
+  "prepare.choice.none": {
+    "text": "削除",
+    "from": "c3812fc4"
+  },
+  "prepare.choice.game_names": {
+    "text": "ランダムな名前",
+    "from": "6009cdb1"
+  },
+  "prepare.choice.pre_ftl_earth": {
+    "text": "前FTL文明の地球",
+    "from": "7d800fcd"
+  },
+  "prepare.choice.une_seat": {
+    "text": "国際地球連合の開始枠",
+    "from": "8c1659d4"
+  },
+  "prepare.choice.random_seats": {
+    "text": "新しいランダムな位置",
+    "from": "f1fb0aca"
+  },
+  "prepare.choice.random_zones": {
+    "text": "新しいランダムなゾーン",
+    "from": "9c9eb798"
+  },
+  "prepare.preset.faithful": {
+    "text": "すべて残す",
+    "from": "d1a08171"
+  },
+  "prepare.preset.fresh_start": {
+    "text": "銀河を残す",
+    "from": "15a1a9f5"
+  },
+  "prepare.preset.bare_shell": {
+    "text": "配置を残す",
+    "from": "aada2f95"
+  },
+  "prepare.preset.custom": {
+    "text": "カスタム",
+    "from": "494ca78f"
+  },
+  "prepare.preset.faithful_text": {
+    "text": "この地図のすべてをそのまま残します。旧首都の母星系も含みます。新しい帝国は、そこから開始します。",
+    "from": "23688899"
+  },
+  "prepare.preset.fresh_start_text": {
+    "text": "銀河はそのまま残りますが、すべての帝国が、旧首都の位置にあるランダムな開始星系から始まります。ソルと元の起源の星系は、通常の星系になります。",
+    "from": "c0ccdff2"
+  },
+  "prepare.preset.bare_shell_text": {
+    "text": "恒星の位置、ハイパーレーン、星雲だけを残します。Galaxy Forgeが新しい開始位置を抽選し、Paint a Galaxyの地図では没落した帝国のゾーンも新たに抽選します。それ以外は、新しいランダムな銀河と同じく、ゲームがランダムに決定します。",
+    "from": "d8f04b75"
+  },
+  "prepare.title": {
+    "text": "ニューゲームの準備",
+    "from": "48bd36a6"
+  },
+  "prepare.intro": {
+    "text": "この地図から、ニューゲームに引き継ぐものを選びます。行にポインターを合わせると、各選択肢の内容を確認できます。",
+    "from": "fba533b5"
+  },
+  "prepare.needs_game_data": {
+    "text": "ゲームデータを読み込むと、このシナリオの星系を行ごとに分類できます。",
+    "from": "69add78c"
+  },
+  "prepare.menu_item": {
+    "text": "ニューゲームの準備…",
+    "from": "b89205c3"
+  },
+  "prepare.apply": {
+    "text": "適用",
+    "from": "31e392d1"
+  },
+  "prepare.not_now": {
+    "text": "後で",
+    "from": "a0e63d7c"
+  },
+  "prepare.close": {
+    "text": "閉じる",
+    "from": "7d9eb7ac"
+  },
+  "prepare.one_step": {
+    "text": "1回で元に戻せます。",
+    "from": "5c246e5f"
+  },
+  "prepare.nothing_to_change": {
+    "text": "変更するものはありません。",
+    "from": "27c92226"
+  },
+  "prepare.counting": {
+    "text": "変更を集計中……",
+    "from": "9fa9222c"
+  },
+  "prepare.rows": {
+    "text": "行ごとに設定",
+    "from": "aaf91564"
+  },
+  "prepare.reroll": {
+    "text": "再抽選",
+    "from": "18363dbe"
+  },
+  "prepare.reroll_hint": {
+    "text": "開始位置とゾーンを再抽選します。",
+    "from": "a406cac7"
+  },
+  "prepare.clear_around": {
+    "text": "リヴァイアサン、マローダー、Lゲートを開始位置から離す",
+    "from": "269b3eab"
+  },
+  "prepare.no_fallen_empires": {
+    "text": "カスタムの地図では、Paint a Galaxyがないと没落した帝国は登場しません。Paint a Galaxyは、ゾーンから没落した帝国を出現させます。",
+    "from": "47ad3c06"
+  },
+  "prepare.faithful_plain": {
+    "text": "カスタムの地図では、Paint a Galaxyがないと没落した帝国は登場しません。",
+    "from": "534b03b3"
+  },
+  "prepare.current": {
+    "text": "現在",
+    "from": "97b05602"
+  },
+  "prepare.clear_around_on": {
+    "text": "オン",
+    "from": "13001175"
+  },
+  "prepare.clear_around_off": {
+    "text": "オフ",
+    "from": "ca7981b4"
+  },
+  "prepare.kept_clear": {
+    "text": {
+      "other": "開始位置から2ジャンプ以内の星系{n}個を、通常の星系にします。ランダムな銀河では、ゲームがこうした脅威をその範囲に置きません。カスタムの地図ではそうならないため、Galaxy Forgeが代わりに行います。"
+    },
+    "from": "f649ddb7"
+  },
+  "prepare.kept_clear_unread": {
+    "text": "開始位置から2ジャンプ以内の星系を、通常の星系にします。ランダムな銀河では、ゲームがこうした脅威をその範囲に置きません。カスタムの地図ではそうならないため、Galaxy Forgeが代わりに行います。",
+    "from": "2e5d94e3"
+  },
+  "prepare.not_kept_clear": {
+    "text": "リヴァイアサン、マローダー氏族、Lゲートが、開始位置のすぐ隣に出現することがあります。カスタムの地図には、これを防ぐゲームのルールがありません。",
+    "from": "0a501eb0"
+  },
+  "prepare.cut_off": {
+    "text": "これらのペアを外すと、{systems}が地図のほかの部分から切り離されます。",
+    "from": "1af70f35"
+  },
+  "prepare.cut_off_seats": {
+    "text": {
+      "other": "これらのペアを外すと、{systems}が地図のほかの部分から切り離されます。その中には開始位置{n}か所が含まれます。"
+    },
+    "from": "28022f6f"
+  },
+  "prepare.changes": {
+    "text": "{systems}を変更します。",
+    "from": "cab6bb75"
+  },
+  "prepare.custom_line": {
+    "text": {
+      "other": "カスタム：{preset}を{n}行変更"
+    },
+    "from": "9d379a98"
+  },
+  "prepare.summary_pending": {
+    "text": "{preset} · {systems}を変更",
+    "from": "c9160810"
+  },
+  "prepare.summary_applied": {
+    "text": {
+      "other": "{preset} · 星系{n}個を変更"
+    },
+    "from": "f88a0ba1"
+  },
+  "prepare.summary_unchanged": {
+    "text": "{preset} · 変更なし",
+    "from": "cf5ba8d1"
+  },
+  "prepare.outcome.seat": {
+    "text": "新しい開始位置",
+    "from": "cbf193be"
+  },
+  "prepare.outcome.zone": {
+    "text": "新しい没落した帝国のゾーン",
+    "from": "b48e6e6a"
+  },
+  "prepare.map_preview_note": {
+    "text": "地図には、これらの選択を反映した銀河が表示されます。",
+    "from": "9f648d0c"
+  },
+  "prepare.unit.position": {
+    "text": {
+      "other": "開始位置{n}か所"
+    },
+    "from": "378f4ba9"
+  },
+  "prepare.unit.clan": {
+    "text": {
+      "other": "氏族{n}個"
+    },
+    "from": "7e192e9a"
+  },
+  "prepare.empire_seats.label": {
+    "text": "開始位置",
+    "from": "2e88220f"
+  },
+  "prepare.empire_seats.holds": {
+    "text": "帝国が開始する場所。",
+    "from": "3bfaa78e"
+  },
+  "prepare.empire_seats.keep": {
+    "text": {
+      "other": "帝国は、この{n}か所の位置から開始します。"
+    },
+    "from": "5cc4769a"
+  },
+  "prepare.empire_seats.keep_unread": {
+    "text": "帝国は、これらの位置から開始します。",
+    "from": "b54f1495"
+  },
+  "prepare.empire_seats.random_seats": {
+    "text": {
+      "other": "新しい開始位置{n}か所。ランダムな銀河でゲームが帝国を散らばらせるのと同じように配置されます。「再抽選」で引き直せます。"
+    },
+    "from": "859c0f60"
+  },
+  "prepare.empire_seats.random_seats_unread": {
+    "text": "新しい開始位置。ランダムな銀河でゲームが帝国を散らばらせるのと同じように配置されます。「再抽選」で引き直せます。",
+    "from": "2ea9c99c"
+  },
+  "prepare.empire_seats.none": {
+    "text": "固定の開始位置はありません。ゲームは各帝国を、間隔を考慮せずに既存の星系のどれかへランダムに置きます。開始位置が隣り合ったりブラックホールになったりすることがあり、一部のAI帝国がまったくスポーンしないこともあります。",
+    "from": "0606bb46"
+  },
+  "prepare.home_starts.label": {
+    "text": "開始星系",
+    "from": "5d497aee"
+  },
+  "prepare.home_starts.holds": {
+    "text": "旧首都の母星系：ランダムな帝国の開始星系、またはデネブのように特定の帝国のために書かれたもの。",
+    "from": "6cbbe6a1"
+  },
+  "prepare.home_starts.holds_paint": {
+    "text": "旧首都にあった母星系 (デネブなど)。",
+    "from": "da481943"
+  },
+  "prepare.home_starts.keep": {
+    "text": "帝国は、現在の状態のままのこれらの星系から開始します。起源や帝国設計が独自の母星系を持つ帝国では、代わりにその母星系が作られます。",
+    "from": "c561a1ca"
+  },
+  "prepare.home_starts.generic_start": {
+    "text": "各開始位置に、ゲームの通常の星系のいずれかが割り当てられます。起源や帝国設計が独自の母星系を持つ帝国では、代わりにその母星系が作られます。",
+    "from": "ebb69020"
+  },
+  "prepare.home_starts.generic_start_paint": {
+    "text": "各開始位置に、ゲームのランダムな開始星系のいずれかが割り当てられます。起源や帝国設計が独自の母星系を持つ帝国では、代わりにその母星系が作られます。",
+    "from": "0fcbe3d5"
+  },
+  "prepare.sol.label": {
+    "text": "ソル",
+    "from": "361847a8"
+  },
+  "prepare.sol.holds": {
+    "text": "地球のあるソル星系。",
+    "from": "12c823da"
+  },
+  "prepare.sol.choice_plain": {
+    "text": "通常の星系",
+    "from": "66400c6f"
+  },
+  "prepare.sol.keep": {
+    "text": "ソルは地球ごと残ります。そこから開始する帝国が、それを受け取ります。ソルで開始する帝国が別の場所から始まる場合は、2つ目のソルが作られます。",
+    "from": "de3ab5cd"
+  },
+  "prepare.sol.plain": {
+    "text": "ソルは通常の星系になります。ソルで開始する帝国は、配置された場所に独自のソルを作ります。",
+    "from": "bb3ee440"
+  },
+  "prepare.sol.pre_ftl_earth": {
+    "text": "ソルは残り、地球には前FTL段階の人類がいます。ここから開始する帝国はなく、ゲームが別のソルを追加することもありません。",
+    "from": "07e52fa9"
+  },
+  "prepare.sol.une_seat": {
+    "text": "ソルから開始できるのは、国際地球連合だけです。",
+    "from": "c776e4eb"
+  },
+  "prepare.sol.game_decides": {
+    "text": "ソルは、ほかの星系と同じく再抽選されます。帝国が独自のソルを持ち込まない限り、ソルはありません。",
+    "from": "d4470c11"
+  },
+  "prepare.home_neighbours.label": {
+    "text": "居住性保証惑星",
+    "from": "21543901"
+  },
+  "prepare.home_neighbours.holds": {
+    "text": "各旧首都の隣にある居住性保証惑星。",
+    "from": "b5775b8d"
+  },
+  "prepare.home_neighbours.keep": {
+    "text": {
+      "other": "この{n}個は旧首都の隣に残り、現在の惑星種類を保ちます。"
+    },
+    "from": "3c3d02f3"
+  },
+  "prepare.home_neighbours.keep_unread": {
+    "text": "これらは旧首都の隣に残り、現在の惑星種類を保ちます。",
+    "from": "e6075446"
+  },
+  "prepare.home_neighbours.plain": {
+    "text": "これらは通常の星系になります。開始位置に居住性保証惑星は付かず、カスタムの地図ではゲームも追加しません。",
+    "from": "f29b0183"
+  },
+  "prepare.home_neighbours.game_decides": {
+    "text": "これらは再抽選されます。開始位置に居住性保証惑星は付かず、カスタムの地図ではゲームも追加しません。",
+    "from": "d7dcc4e3"
+  },
+  "prepare.home_neighbours.keep_paint": {
+    "text": {
+      "other": "この{n}個は旧首都の隣に残り、新しい帝国の惑星種類になります。"
+    },
+    "from": "45243658"
+  },
+  "prepare.home_neighbours.keep_paint_unread": {
+    "text": "これらは旧首都の隣に残り、新しい帝国の惑星種類になります。",
+    "from": "047aafab"
+  },
+  "prepare.home_neighbours.plain_paint": {
+    "text": "これらは通常の星系になります。Paint a Galaxyが、ゲーム内の「居住性保証惑星」設定に従って居住性保証惑星を追加します。",
+    "from": "2a621247"
+  },
+  "prepare.home_neighbours.game_decides_paint": {
+    "text": "これらは再抽選されます。Paint a Galaxyが、ゲーム内の「居住性保証惑星」設定に従って居住性保証惑星を追加します。",
+    "from": "fb2f8f41"
+  },
+  "prepare.origin_and_event.label": {
+    "text": "起源とイベントの星系",
+    "from": "8d014289"
+  },
+  "prepare.origin_and_event.holds": {
+    "text": "起源やイベントが持ち込んだ星系 (「消えた移民団」の親星系など)。",
+    "from": "7071f938"
+  },
+  "prepare.origin_and_event.keep": {
+    "text": {
+      "other": "この{n}個はそのまま残ります。新しい帝国の起源は、いずれにせよ独自の星系を持ち込みます。"
+    },
+    "from": "5ce472b6"
+  },
+  "prepare.origin_and_event.keep_unread": {
+    "text": "これらはそのまま残ります。新しい帝国の起源は、いずれにせよ独自の星系を持ち込みます。",
+    "from": "3a2f4bc3"
+  },
+  "prepare.origin_and_event.plain": {
+    "text": "これらは通常の星系になります。「消えた移民団」と「破られた手枷」の帝国は、親星系を得られません。ゲームが抽選でしか作らないためです。封鎖された星系などのイベントの星系は、引き続き出現します。",
+    "from": "fbcb9928"
+  },
+  "prepare.origin_and_event.game_decides": {
+    "text": "これらは再抽選されます。ゲームが「消えた移民団」の親星系を抽選した場合は、人類起源独立国が追加の帝国として登場します。",
+    "from": "40034d12"
+  },
+  "prepare.fallen_empires.label": {
+    "text": "没落した帝国",
+    "from": "4ecca002"
+  },
+  "prepare.fallen_empires.holds": {
+    "text": "没落した帝国が残した星系。",
+    "from": "2b757af5"
+  },
+  "prepare.fallen_empires.holds_paint": {
+    "text": "Paint a Galaxyが没落した帝国を出現させる場所。",
+    "from": "bea8d9cc"
+  },
+  "prepare.fallen_empires.keep": {
+    "text": {
+      "other": "没落した帝国は、この{n}個のゾーンに出現します。数は、ゲーム内の「没落した帝国」設定で決まります。"
+    },
+    "from": "1aa2a97f"
+  },
+  "prepare.fallen_empires.keep_unread": {
+    "text": "没落した帝国は、これらのゾーンに出現します。数は、ゲーム内の「没落した帝国」設定で決まります。",
+    "from": "3847c7ad"
+  },
+  "prepare.fallen_empires.random_zones": {
+    "text": "新しいゾーンを最大6個、銀河の内側に作ります。外縁に置くのは最大2個です。没落した帝国になる数は、ゲーム内の「没落した帝国」設定で決まり、残りは通常の星系で埋まります。「再抽選」で引き直せます。",
+    "from": "d2e5faac"
+  },
+  "prepare.fallen_empires.none": {
+    "text": "没落した帝国はありません。カスタムの地図では、ゲームは追加しません。",
+    "from": "523400bc"
+  },
+  "prepare.marauder_clans.label": {
+    "text": "マローダー",
+    "from": "80040d34"
+  },
+  "prepare.marauder_clans.holds": {
+    "text": "マローダー氏族の本拠地。",
+    "from": "71c977cb"
+  },
+  "prepare.marauder_clans.keep": {
+    "text": {
+      "other": "この{n}個の氏族は、ゲーム内の「マローダー帝国」設定に関係なく、現在の場所に出現します。"
+    },
+    "from": "61db691e"
+  },
+  "prepare.marauder_clans.keep_unread": {
+    "text": "これらの氏族は、ゲーム内の「マローダー帝国」設定に関係なく、現在の場所に出現します。",
+    "from": "3d64623d"
+  },
+  "prepare.marauder_clans.plain": {
+    "text": "これらは通常の星系になります。ゲーム内の「マローダー帝国」設定は、再抽選された星系にしか氏族を置かないため、再抽選がなければマローダーはいません。",
+    "from": "14c85721"
+  },
+  "prepare.marauder_clans.game_decides": {
+    "text": "これらは再抽選されます。マローダーはゲームが決めた場所に出現し、数はゲーム内の「マローダー帝国」設定で決まります。",
+    "from": "e2b6a472"
+  },
+  "prepare.guardians.label": {
+    "text": "リヴァイアサンと守護者",
+    "from": "0e066771"
+  },
+  "prepare.guardians.holds": {
+    "text": "リヴァイアサンの巣と守護者の星系。",
+    "from": "1e1d62d8"
+  },
+  "prepare.guardians.keep": {
+    "text": {
+      "other": "この{n}個は、現在の場所に出現します。"
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.guardians.keep_unread": {
+    "text": "これらは、現在の場所に出現します。",
+    "from": "ac16a9ea"
+  },
+  "prepare.guardians.plain": {
+    "text": "これらは通常の星系になります。リヴァイアサンは、ほかの場所に出現することがあります。ゲームがランダムに決め、銀河の設定では制御できません。",
+    "from": "262e051d"
+  },
+  "prepare.guardians.game_decides": {
+    "text": "これらは再抽選されます。リヴァイアサンは、ランダムな銀河と同じく、ゲームが決めた場所に出現します。",
+    "from": "14e4eb50"
+  },
+  "prepare.enclaves.label": {
+    "text": "中立機構",
+    "from": "9012696a"
+  },
+  "prepare.enclaves.holds": {
+    "text": "中立機構のステーション：交易、学術、工匠、シュラウドウォーカー、回収者。",
+    "from": "3744d0f1"
+  },
+  "prepare.enclaves.keep": {
+    "text": {
+      "other": "この{n}個は、現在の場所に出現します。"
+    },
+    "from": "3caf4fdb"
+  },
+  "prepare.enclaves.keep_unread": {
+    "text": "これらは、現在の場所に出現します。",
+    "from": "ac16a9ea"
+  },
+  "prepare.enclaves.plain": {
+    "text": "これらは通常の星系になります。中立機構は、ほかの場所に出現することがあります。ゲームがランダムに決め、銀河の設定では制御できません。",
+    "from": "b26b4481"
+  },
+  "prepare.enclaves.game_decides": {
+    "text": "これらは再抽選されます。中立機構は、ランダムな銀河と同じく、ゲームが決めた場所に出現します。",
+    "from": "ce21ba6f"
+  },
+  "prepare.primitives.label": {
+    "text": "前FTL文明",
+    "from": "6f1c9822"
+  },
+  "prepare.primitives.holds": {
+    "text": "前FTL文明のいる星系。",
+    "from": "cddb0537"
+  },
+  "prepare.primitives.keep": {
+    "text": {
+      "other": "この{n}個にはそれぞれ、ゲーム内の「前FTL文明」設定に関係なく、新たに抽選された前FTL文明が置かれます。"
+    },
+    "from": "02a4dd5f"
+  },
+  "prepare.primitives.keep_unread": {
+    "text": "これらにはそれぞれ、ゲーム内の「前FTL文明」設定に関係なく、新たに抽選された前FTL文明が置かれます。",
+    "from": "e17a125f"
+  },
+  "prepare.primitives.plain": {
+    "text": "これらは、前FTL文明のない通常の星系になります。",
+    "from": "adba06db"
+  },
+  "prepare.primitives.game_decides": {
+    "text": "これらは再抽選されます。前FTL文明は、ゲーム内の「前FTL文明」設定に従って出現します。",
+    "from": "0256a2a0"
+  },
+  "prepare.special_systems.label": {
+    "text": "ユニークな星系",
+    "from": "1404091e"
+  },
+  "prepare.special_systems.holds": {
+    "text": "唯一無二の星系：Lゲート、キャラバン勢力、先駆種族の母星系。",
+    "from": "ab5eae70"
+  },
+  "prepare.special_systems.keep": {
+    "text": {
+      "other": "この{n}個は、ゲーム内の銀河設定でオフになっていても、現在の場所に残ります。"
+    },
+    "from": "cc241c73"
+  },
+  "prepare.special_systems.keep_unread": {
+    "text": "これらは、ゲーム内の銀河設定でオフになっていても、現在の場所に残ります。",
+    "from": "b1a2af97"
+  },
+  "prepare.special_systems.plain": {
+    "text": "これらは通常の星系になります。ゲームは、ゲーム内の銀河設定に従って、ほかの場所に独自のユニークな星系を抽選します。",
+    "from": "36422bc8"
+  },
+  "prepare.special_systems.game_decides": {
+    "text": "これらは再抽選されます。ユニークな星系は、ゲーム内の銀河設定に従って、ゲームが決めた場所に出現します。",
+    "from": "23da8ac5"
+  },
+  "prepare.ordinary_systems.label": {
+    "text": "通常の星系",
+    "from": "a65581ad"
+  },
+  "prepare.ordinary_systems.holds": {
+    "text": "それ以外のすべての恒星と、現在の惑星。",
+    "from": "3540b83e"
+  },
+  "prepare.ordinary_systems.keep": {
+    "text": {
+      "other": "この星系{n}個は、現在の惑星をそのまま保ちます。"
+    },
+    "from": "508026be"
+  },
+  "prepare.ordinary_systems.keep_unread": {
+    "text": "これらは、現在の惑星をそのまま保ちます。",
+    "from": "cb02c2b9"
+  },
+  "prepare.ordinary_systems.game_decides": {
+    "text": {
+      "other": "{n}個すべてで、ゲームが惑星をランダムに決定します。位置とハイパーレーンはそのままです。"
+    },
+    "from": "1726cc34"
+  },
+  "prepare.ordinary_systems.game_decides_unread": {
+    "text": "すべてで、ゲームが惑星をランダムに決定します。位置とハイパーレーンはそのままです。",
+    "from": "21f8556e"
+  },
+  "prepare.wormhole_pairs.label": {
+    "text": "ワームホールのペア",
+    "from": "a86bdb4e"
+  },
+  "prepare.wormhole_pairs.holds": {
+    "text": "この地図がつないでいるワームホール。",
+    "from": "d92a2dd9"
+  },
+  "prepare.wormhole_pairs.keep": {
+    "text": {
+      "other": "この{n}個のワームホールは残ります。ゲームは、ゲーム内の「ワームホール」設定の1段階ごとに、ランダムなペアを5組、独自に追加します。"
+    },
+    "from": "47dec55a"
+  },
+  "prepare.wormhole_pairs.keep_unread": {
+    "text": "これらのワームホールは残ります。ゲームは、ゲーム内の「ワームホール」設定の1段階ごとに、ランダムなペアを5組、独自に追加します。",
+    "from": "e5674d49"
+  },
+  "prepare.wormhole_pairs.none": {
+    "text": "これらのワームホールは削除されます。ゲームは、ゲーム内の「ワームホール」設定の1段階ごとに、ランダムなペアを5組、独自に追加します。",
+    "from": "5a18e995"
+  },
+  "prepare.system_names.label": {
+    "text": "星系名",
+    "from": "07cfcbf4"
+  },
+  "prepare.system_names.holds": {
+    "text": "セーブデータが星系に付けた名前。",
+    "from": "8ba1445c"
+  },
+  "prepare.system_names.keep": {
+    "text": "星系は名前を保ちます。",
+    "from": "4de88346"
+  },
+  "prepare.system_names.game_names": {
+    "text": "ゲームが、ランダムな銀河と同じようにすべての星系に名前を付けます。",
+    "from": "0aeb83f6"
+  }
+}

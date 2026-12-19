@@ -1,0 +1,190 @@
+{
+  "flags.block.none": {
+    "text": "Aucun flag.",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "Flags",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "Flags · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "one": "Filtrer {n} flag",
+      "many": "Filtrer {n} de flags",
+      "other": "Filtrer {n} flags"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "Ajouter le flag {name}",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "Ajouter « {name} »",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "Groupes de flags",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "Ajouter un flag",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "Aucun flag ne correspond à la recherche.",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "Ajouter un flag…",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "Chargez les données du jeu pour ajouter des flags",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "Ajouter un flag",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "Peindre le flag {name}",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "Choisir un flag à peindre",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "Peindre « {name} »",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "Autre flag…",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "Chargez les données du jeu pour choisir d'autres flags",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "Choisir n'importe quel flag de système à peindre",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "Rechercher, ou saisir un nouveau flag",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "Lecture des flags…",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "Rechercher des flags",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "Ouvre le bloc Précurseurs de l'empire avec ce précurseur choisi",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {have} sur {total}",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "Sélectionner la région {name}",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "Sélectionner tous les systèmes de la région {name}",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "Régions de précurseurs",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "Indique si ces systèmes sont dans la région {name}",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "Indique si ce système est dans la région {name}",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "Retirer {name}",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "Retirer ce flag",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "Sélectionner les systèmes avec {name}",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "Sélectionner les systèmes avec ce flag",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "Sélectionner",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "Sélectionner tous les systèmes avec ce flag",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "Tout afficher ({n})",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "Afficher moins",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "Ajouter {name} à chaque planète qui ne l'a pas",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "Ajouter {name} à chaque empire qui ne l'a pas",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "Ajouter {name} à chaque galaxie qui ne l'a pas",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "Ajouter {name} à chaque système qui ne l'a pas",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "one": "{n} sur {total} l'a",
+      "many": "{n} sur {total} l'ont",
+      "other": "{n} sur {total} l'ont"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "Retirer {name} de chaque planète qui l'a",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "Retirer {name} de chaque empire qui l'a",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "Retirer {name} de chaque galaxie qui l'a",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "Retirer {name} de chaque système qui l'a",
+    "from": "d655ce2a"
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "megastructures.add_here": {
+    "text": "Dodaj tutaj superkonstrukcję…",
+    "from": "39e15732"
+  },
+  "megastructures.add": {
+    "text": "Dodaj superkonstrukcję…",
+    "from": "dfc62285"
+  },
+  "megastructures.needs_game_data": {
+    "text": "Wczytaj dane gry, aby dodać superkonstrukcję.",
+    "from": "f8135fa0"
+  },
+  "megastructures.no_fits": {
+    "text": "Żadna superkonstrukcja nie może tu stanąć.",
+    "from": "0037fc7e"
+  },
+  "megastructures.rolled_body_refusal": {
+    "text": "Gra losuje tę planetę przy tworzeniu galaktyki, więc scenariusz nie może nic na niej umieścić.",
+    "from": "bc0c856b"
+  },
+  "megastructures.main_star_only": {
+    "text": "W scenariuszu ruinę przyjmuje tylko główna gwiazda układu.",
+    "from": "2350b075"
+  },
+  "megastructures.reading_fits": {
+    "text": "Sprawdzanie, co może tu stanąć…",
+    "from": "3e087b6c"
+  },
+  "megastructures.not_placed": {
+    "text": "Sprawdzanie, co może tu stanąć, jeszcze trwało, więc nic nie dodano. Otwórz okno ponownie.",
+    "from": "10f5b5dc"
+  },
+  "megastructures.fits_unread": {
+    "text": "Nie udało się sprawdzić, co może tu stanąć: {why}",
+    "from": "f33bead1"
+  },
+  "megastructures.written_finished": {
+    "text": "Superkonstrukcja jest dodawana od razu zbudowana, na wybranym etapie.",
+    "from": "ee1c9d4a"
+  },
+  "megastructures.habitat_written_owned": {
+    "text": "Stacja mieszkalna jest dodawana od razu zbudowana, jako planeta bez kolonii. Ma wygląd stacji mieszkalnej imperium, do którego należy układ.",
+    "from": "f73a677f"
+  },
+  "megastructures.habitat_written_unowned": {
+    "text": "Stacja mieszkalna jest dodawana od razu zbudowana, jako planeta bez kolonii. Układ nie ma właściciela, więc stacja ma domyślny wygląd.",
+    "from": "48927985"
+  },
+  "megastructures.habitat_owner_note": {
+    "text": "Stacja mieszkalna jest dodawana bez właściciela.",
+    "from": "e4f357ee"
+  },
+  "megastructures.habitat_orbital_owner_note": {
+    "text": "Jej duży orbital trafia do imperium, do którego należy układ.",
+    "from": "064c2fe8"
+  },
+  "megastructures.habitat_orbital_host_taken": {
+    "text": "Planeta lub gwiazda, wokół której krąży, ma już orbital, więc duży orbital nie jest dodawany.",
+    "from": "852320fa"
+  },
+  "megastructures.orbital_added_owned": {
+    "text": "Duży orbital jest dodawany przy planecie lub gwieździe, wokół której krąży, i należy do imperium, do którego należy układ.",
+    "from": "8268eb52"
+  },
+  "megastructures.orbital_added_unowned": {
+    "text": "Duży orbital jest dodawany przy planecie lub gwieździe, wokół której krąży, bez właściciela.",
+    "from": "62ed95e6"
+  },
+  "megastructures.ring_world": {
+    "text": "Świat pierścieniowy",
+    "from": "5a8b6993"
+  },
+  "megastructures.ring_stage": {
+    "text": "Pierścień",
+    "from": "b3f952e8"
+  },
+  "megastructures.ring_world_summary": {
+    "text": "Miejsce budowy lub cały pierścień",
+    "from": "6de87a82"
+  },
+  "megastructures.base_game": {
+    "text": "Gra podstawowa",
+    "from": "84a278d8"
+  },
+  "megastructures.unnamed_types": {
+    "text": "Superkonstrukcje bez nazwy",
+    "from": "a7322dd4"
+  },
+  "megastructures.finished": {
+    "text": "Ukończona",
+    "from": "7804f7a7"
+  },
+  "megastructures.stage_line": {
+    "text": "Etap {index} z {count}: {short}",
+    "from": "6c428ae7"
+  },
+  "megastructures.add_label": {
+    "text": "Dodaj: {name}",
+    "from": "2cc06c85"
+  },
+  "megastructures.add_stage_label": {
+    "text": "Dodaj: {name}, etap {index} z {count}",
+    "from": "1dc69730"
+  },
+  "megastructures.owner_note": {
+    "text": "Trafia do imperium, do którego należy układ.",
+    "from": "a9747467"
+  },
+  "megastructures.no_owner": {
+    "text": "Bez właściciela",
+    "from": "4339bb43"
+  },
+  "megastructures.no_owner_note": {
+    "text": "Układ nie ma właściciela, więc superkonstrukcja też go nie ma.",
+    "from": "e08a6c80"
+  },
+  "megastructures.habitat_owner_orbital_note": {
+    "text": "Stacja mieszkalna jest dodawana bez właściciela. Jej duży orbital trafia do imperium, do którego należy układ.",
+    "from": "97e25c45"
+  },
+  "megastructures.empire_fallback": {
+    "text": "Imperium #{id}",
+    "from": "b80e7afb"
+  },
+  "megastructures.no_model": {
+    "text": "Brak modelu",
+    "from": "8348fd39"
+  },
+  "megastructures.no_model_note": {
+    "text": "Galaxy Forge nie umie jeszcze pokazać modelu tej superkonstrukcji.",
+    "from": "f284016b"
+  },
+  "megastructures.left_out_added": {
+    "text": "Dodano: {name}.",
+    "from": "6ca13ac6"
+  },
+  "megastructures.left_out_unsure": {
+    "text": {
+      "one": "Galaxy Forge nie potrafi ocenić, czy {n} skutek budowy dotyczy tego miejsca, więc go pominięto.",
+      "few": "Galaxy Forge nie potrafi ocenić, czy {n} skutki budowy dotyczą tego miejsca, więc je pominięto.",
+      "many": "Galaxy Forge nie potrafi ocenić, czy {n} skutków budowy dotyczy tego miejsca, więc je pominięto.",
+      "other": "Galaxy Forge nie potrafi ocenić, czy {n} skutku budowy dotyczy tego miejsca, więc go pominięto."
+    },
+    "from": "063c9a8b"
+  },
+  "megastructures.left_out_unwritten": {
+    "text": {
+      "one": "Galaxy Forge nie umie jeszcze dodać {n} skutku budowy, więc go pominięto.",
+      "few": "Galaxy Forge nie umie jeszcze dodać {n} skutków budowy, więc je pominięto.",
+      "many": "Galaxy Forge nie umie jeszcze dodać {n} skutków budowy, więc je pominięto.",
+      "other": "Galaxy Forge nie umie jeszcze dodać {n} skutku budowy, więc go pominięto."
+    },
+    "from": "aa83450e"
+  },
+  "megastructures.line_modifier": {
+    "text": "Modyfikator {name}: {place}",
+    "from": "e098eca4"
+  },
+  "megastructures.line_deposit": {
+    "text": "Złoże {name}: {place}",
+    "from": "019164db"
+  },
+  "megastructures.line_both": {
+    "text": "Modyfikator i złoże {name}: {place}",
+    "from": "d998bf0e"
+  },
+  "megastructures.where_around": {
+    "text": "Wokół: {body}",
+    "from": "27309c54"
+  },
+  "megastructures.where_at": {
+    "text": "Położenie: {orbit}",
+    "from": "82bba617"
+  },
+  "megastructures.type_choice": {
+    "text": "{entry} – {stage}",
+    "from": "b2519dcc"
+  },
+  "megastructures.star_class.star": {
+    "text": "gwiazda klasy {letter}",
+    "from": "952f51aa"
+  },
+  "megastructures.star_class.giant_star": {
+    "text": "gwiazda olbrzymia klasy {letter}",
+    "from": "8d43937d"
+  },
+  "megastructures.star_class.other": {
+    "text": "{star} klasy {letter}",
+    "from": "50902551"
+  },
+  "megastructures.standard": {
+    "text": "Standardowa",
+    "from": "ef669154"
+  },
+  "megastructures.stage_number": {
+    "text": "Etap {n}",
+    "from": "c2b33190"
+  },
+  "megastructures.tag_state": {
+    "text": "{tag}, {state}",
+    "from": "f8c33648"
+  },
+  "megastructures.variant.ruined": {
+    "text": "Zniszczona",
+    "from": "b1f13684"
+  },
+  "megastructures.variant.permanently_ruined": {
+    "text": "Trwale zniszczona",
+    "from": "4fcc11bb"
+  },
+  "megastructures.variant.restored": {
+    "text": "Odbudowana",
+    "from": "5d561a1e"
+  },
+  "megastructures.variant.destroyed": {
+    "text": "Unicestwiona",
+    "from": "ff49630c"
+  },
+  "megastructures.variant.derelict": {
+    "text": "Opuszczona",
+    "from": "0afc2d93"
+  },
+  "megastructures.variant_tagged.ruined": {
+    "text": "{tag}, zniszczona",
+    "from": "b8f4ebe5"
+  },
+  "megastructures.variant_tagged.permanently_ruined": {
+    "text": "{tag}, trwale zniszczona",
+    "from": "d64463d6"
+  },
+  "megastructures.variant_tagged.restored": {
+    "text": "{tag}, odbudowana",
+    "from": "973db3d8"
+  },
+  "megastructures.variant_tagged.destroyed": {
+    "text": "{tag}, unicestwiona",
+    "from": "e10394dd"
+  },
+  "megastructures.variant_tagged.derelict": {
+    "text": "{tag}, opuszczona",
+    "from": "f27f344e"
+  },
+  "megastructures.summary_by_star_class": {
+    "text": "według klasy gwiazdy",
+    "from": "71c2e604"
+  },
+  "megastructures.summary_variants": {
+    "text": {
+      "one": "{n} wariant",
+      "few": "{n} warianty",
+      "many": "{n} wariantów",
+      "other": "{n} wariantu"
+    },
+    "from": "091196dc"
+  },
+  "megastructures.summary_ruins": {
+    "text": "ruiny",
+    "from": "61e759cf"
+  },
+  "megastructures.qualified": {
+    "text": "{name} ({detail})",
+    "from": "27511a99"
+  },
+  "megastructures.place_system": {
+    "text": "dla układu",
+    "from": "5e29be43"
+  },
+  "megastructures.place_body": {
+    "text": "dla planety lub gwiazdy, wokół której krąży",
+    "from": "ed657fe4"
+  },
+  "megastructures.place_planets": {
+    "text": "dla każdej planety w układzie",
+    "from": "9ae77382"
+  },
+  "megastructures.place_owner": {
+    "text": "dla imperium, do którego należy",
+    "from": "2b5c02c7"
+  },
+  "megastructures.place_some_planets": {
+    "text": "dla niektórych planet w układzie",
+    "from": "8b2d2606"
+  },
+  "megastructures.place_system_owned": {
+    "text": "dla układu, gdy ma właściciela",
+    "from": "cb41d6f2"
+  },
+  "megastructures.place_body_sometimes": {
+    "text": "dla planety lub gwiazdy, wokół której krąży, w niektórych przypadkach",
+    "from": "f76b3619"
+  },
+  "megastructures.place_limited": {
+    "text": "{place}, czasowo",
+    "from": "e09259f4"
+  }
+}

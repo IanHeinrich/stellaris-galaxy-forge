@@ -1,0 +1,186 @@
+{
+  "flags.block.none": {
+    "text": "没有标记。",
+    "from": "54be7d1b"
+  },
+  "flags.block.title": {
+    "text": "标记",
+    "from": "f38d9950"
+  },
+  "flags.block.title_count": {
+    "text": "标记 · {n}",
+    "from": "6f3f236c"
+  },
+  "flags.filter_label": {
+    "text": {
+      "other": "筛选{n}个标记"
+    },
+    "from": "3c228e7c"
+  },
+  "flags.picker.add_button": {
+    "text": "添加标记{name}",
+    "from": "d51f7ed0"
+  },
+  "flags.picker.add_new": {
+    "text": "添加“{name}”",
+    "from": "dc784fc1"
+  },
+  "flags.picker.chips_name": {
+    "text": "标记分组",
+    "from": "11d0c6c7"
+  },
+  "flags.picker.name": {
+    "text": "添加标记",
+    "from": "32066db3"
+  },
+  "flags.picker.none_match": {
+    "text": "没有与搜索匹配的标记。",
+    "from": "d9a35750"
+  },
+  "flags.picker.opener_label": {
+    "text": "添加标记…",
+    "from": "46c8be8c"
+  },
+  "flags.picker.opener_needs_game_data": {
+    "text": "载入游戏数据后才能添加标记",
+    "from": "5ead3fa3"
+  },
+  "flags.picker.opener_title": {
+    "text": "添加标记",
+    "from": "32066db3"
+  },
+  "flags.picker.paint_button": {
+    "text": "涂绘标记{name}",
+    "from": "2b35b00f"
+  },
+  "flags.picker.paint_name": {
+    "text": "选择要涂绘的标记",
+    "from": "c603abe9"
+  },
+  "flags.picker.paint_new": {
+    "text": "涂绘“{name}”",
+    "from": "20fe9005"
+  },
+  "flags.picker.paint_opener_label": {
+    "text": "其他标记…",
+    "from": "2bc989a6"
+  },
+  "flags.picker.paint_opener_needs_game_data": {
+    "text": "载入游戏数据后才能选择其他标记",
+    "from": "820641cc"
+  },
+  "flags.picker.paint_opener_title": {
+    "text": "选择任意恒星系标记来涂绘",
+    "from": "cccdf075"
+  },
+  "flags.picker.placeholder": {
+    "text": "搜索，或输入新标记",
+    "from": "73d033e0"
+  },
+  "flags.picker.reading": {
+    "text": "正在读取标记……",
+    "from": "166d2fc2"
+  },
+  "flags.picker.search_name": {
+    "text": "搜索标记",
+    "from": "8bcf6fb2"
+  },
+  "flags.precursors.give_title": {
+    "text": "打开该帝国的“先驱者”区块，并选中这位先驱者",
+    "from": "5464476b"
+  },
+  "flags.precursors.row_count": {
+    "text": "{name} · {have}/{total}",
+    "from": "3d20e088"
+  },
+  "flags.precursors.select_label": {
+    "text": "选择{name}区域",
+    "from": "fce02537"
+  },
+  "flags.precursors.select_title": {
+    "text": "选择{name}区域中的所有恒星系",
+    "from": "83ee0e84"
+  },
+  "flags.precursors.title": {
+    "text": "先驱者区域",
+    "from": "86e57413"
+  },
+  "flags.precursors.toggle_many": {
+    "text": "这些恒星系是否在{name}区域内",
+    "from": "f6c0d180"
+  },
+  "flags.precursors.toggle_one": {
+    "text": "这个恒星系是否在{name}区域内",
+    "from": "4b7e201a"
+  },
+  "flags.row.remove_label": {
+    "text": "移除{name}",
+    "from": "e6a3c4a1"
+  },
+  "flags.row.remove_title": {
+    "text": "移除这个标记",
+    "from": "da5f6c27"
+  },
+  "flags.select.label": {
+    "text": "选择带有{name}的恒星系",
+    "from": "bba6dd79"
+  },
+  "flags.select.long": {
+    "text": "选择带有这个标记的恒星系",
+    "from": "5724fce4"
+  },
+  "flags.select.short": {
+    "text": "选择",
+    "from": "2a78025d"
+  },
+  "flags.select.title": {
+    "text": "选择所有带有这个标记的恒星系",
+    "from": "9838ffdd"
+  },
+  "flags.show_all": {
+    "text": "显示全部{n}个",
+    "from": "5dc0c2bc"
+  },
+  "flags.show_fewer": {
+    "text": "收起",
+    "from": "255beb65"
+  },
+  "flags.spread.add_body": {
+    "text": "将{name}添加到每颗没有它的行星",
+    "from": "a9b7db7f"
+  },
+  "flags.spread.add_country": {
+    "text": "将{name}添加到每个没有它的帝国",
+    "from": "c4e46a79"
+  },
+  "flags.spread.add_galaxy": {
+    "text": "将{name}添加到每个没有它的星系",
+    "from": "72f2a270"
+  },
+  "flags.spread.add_system": {
+    "text": "将{name}添加到每个没有它的恒星系",
+    "from": "2d204601"
+  },
+  "flags.spread.have": {
+    "text": {
+      "other": "{total}个中有{n}个已有"
+    },
+    "from": "864f65c2"
+  },
+  "flags.spread.remove_body": {
+    "text": "从每颗有{name}的行星上移除它",
+    "from": "26603c33"
+  },
+  "flags.spread.remove_country": {
+    "text": "从每个有{name}的帝国上移除它",
+    "from": "2ddd17f1"
+  },
+  "flags.spread.remove_galaxy": {
+    "text": "从每个有{name}的星系上移除它",
+    "from": "720376e2"
+  },
+  "flags.spread.remove_system": {
+    "text": "从每个有{name}的恒星系上移除它",
+    "from": "d655ce2a"
+  }
+}

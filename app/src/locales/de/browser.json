@@ -1,0 +1,421 @@
+{
+  "browser.dialog.close_titled": {
+    "text": "Schließen ({key})",
+    "from": "87600759"
+  },
+  "browser.dialog.close": {
+    "text": "Schließen",
+    "from": "7d9eb7ac"
+  },
+  "browser.dialog.all": {
+    "text": "Alle",
+    "from": "a52ace42"
+  },
+  "browser.dialog.no_matches": {
+    "text": "Zu dieser Suche gibt es keine Treffer.",
+    "from": "dd261f10"
+  },
+  "browser.dialog.more": {
+    "text": "{count} weitere – Suche eingrenzen.",
+    "from": "47cdd5e2"
+  },
+  "browser.empires.holds_none": {
+    "text": "{name} hält keine Systeme",
+    "from": "dc06307c"
+  },
+  "browser.empires.at_system": {
+    "text": "in {system}",
+    "from": "d3ee7e7a"
+  },
+  "browser.empires.go_clan_home": {
+    "text": "Zum Heimatsystem des Klans",
+    "from": "e8dbc0bf"
+  },
+  "browser.empires.no_capital": {
+    "text": "keine Hauptwelt: nächstes System zur Mitte",
+    "from": "476f56df"
+  },
+  "browser.empires.go_capital": {
+    "text": "Zum Hauptsystem",
+    "from": "d16ab223"
+  },
+  "browser.empires.show": {
+    "text": "{name} einblenden",
+    "from": "94cf7a93"
+  },
+  "browser.empires.hide": {
+    "text": "{name} ausblenden",
+    "from": "9d8adcdc"
+  },
+  "browser.empires.day_one_title": {
+    "text": "Ein Ereignis gibt dem Reich diese Systeme am ersten Tag des Spiels.",
+    "from": "996ff921"
+  },
+  "browser.empires.day_one": {
+    "text": "Tag 1",
+    "from": "e9732851"
+  },
+  "browser.empires.assumed": {
+    "text": "angenommen",
+    "from": "ab3200f4"
+  },
+  "browser.empires.source_day_one": {
+    "text": "Ein Ereignis gibt diesem Reich diese Systeme am ersten Tag.",
+    "from": "985ed5c1"
+  },
+  "browser.empires.source_initializers": {
+    "text": "Die zugehörigen Initialisierer geben diesem Reich diese Systeme, wenn ein neues Spiel beginnt.",
+    "from": "920b5c75"
+  },
+  "browser.empires.open_page": {
+    "text": "Seite von {name} öffnen",
+    "from": "a635248f"
+  },
+  "browser.empires.select_fit": {
+    "text": {
+      "one": "{n} System von {name} auswählen und einpassen",
+      "other": "{n} Systeme von {name} auswählen und einpassen"
+    },
+    "from": "d6e7ded6"
+  },
+  "browser.empires.territory_note": {
+    "text": "Territorien sind die Systeme, die die Skripte vergeben. Initialisierer geben sie Reichen, wenn ein neues Spiel beginnt, und Ereignisse geben am ersten Tag weitere. Ein Gefallenes Reich hält sein Heimatsystem und die Systeme, in denen der Initialisierer seiner Heimat Außenposten vergibt. Wo Galaxy Forge die Bedingungen eines Anspruchs nicht prüfen kann, ist der Anspruch als angenommen markiert. Besitzer, die über einen Scope (prev, from, this, root) gesetzt werden, werden nicht gezeichnet.",
+    "from": "85f46823"
+  },
+  "browser.empires.territory_none": {
+    "text": "Kein Initialisierer-Skript in den geladenen Spieldaten gibt einem System dieses Szenarios einen Besitzer.",
+    "from": "348169e0"
+  },
+  "browser.empires.territory_needs_game_data": {
+    "text": "Lade die Spieldaten, um die Territorien aus den Initialisierer-Skripten zu lesen, die die Installation und ihre Mods definieren.",
+    "from": "31575fa4"
+  },
+  "browser.empires.claimed_day_one": {
+    "text": {
+      "one": "{n} an Tag 1 beansprucht",
+      "other": "{n} an Tag 1 beansprucht"
+    },
+    "from": "98b7b2e5"
+  },
+  "browser.empires.assumed_count": {
+    "text": {
+      "one": "{n} angenommen",
+      "other": "{n} angenommen"
+    },
+    "from": "03de006f"
+  },
+  "browser.empires.none": {
+    "text": "Keine Reiche in diesem Spielstand.",
+    "from": "fbc625ba"
+  },
+  "browser.history.undo_back": {
+    "text": "{description}\nRückgängig bis #{seq}",
+    "from": "7d25b346"
+  },
+  "browser.history.redo_forward": {
+    "text": "{description}\nWiederholen bis #{seq}",
+    "from": "9afc48cf"
+  },
+  "browser.history.title": {
+    "text": "Änderungen",
+    "from": "bbd4b6a8"
+  },
+  "browser.history.none": {
+    "text": "Noch keine Änderungen.",
+    "from": "9b1d0a5f"
+  },
+  "browser.issues.filter_new": {
+    "text": "Aus meinen Änderungen",
+    "from": "18afde61"
+  },
+  "browser.issues.filter_baseline": {
+    "text": "Schon im Spielstand",
+    "from": "d2bcf5be"
+  },
+  "browser.issues.filter_all": {
+    "text": "Alle",
+    "from": "75304cf7"
+  },
+  "browser.issues.empty_new": {
+    "text": "Deine Änderungen haben keine Probleme verursacht.",
+    "from": "7db0103f"
+  },
+  "browser.issues.empty_baseline": {
+    "text": "Die Datei wurde ohne Probleme geöffnet.",
+    "from": "e97cb419"
+  },
+  "browser.issues.empty_all": {
+    "text": "An dieser Datei ist nichts auszusetzen.",
+    "from": "bae96578"
+  },
+  "browser.issues.severity_error": {
+    "text": "Fehler",
+    "from": "54a0e8c1"
+  },
+  "browser.issues.severity_warning": {
+    "text": "Warnung",
+    "from": "e981ddae"
+  },
+  "browser.issues.severity_info": {
+    "text": "Info",
+    "from": "170322a3"
+  },
+  "browser.issues.filter_count": {
+    "text": "{label} · {count}",
+    "from": "4a81dd0e"
+  },
+  "browser.issues.filter_kind": {
+    "text": "Nach Art filtern",
+    "from": "facb2103"
+  },
+  "browser.issues.every_kind": {
+    "text": "Alle Arten",
+    "from": "307e233d"
+  },
+  "browser.issues.fix_update_counts": {
+    "text": "Anzahlen aktualisieren",
+    "from": "187e9447"
+  },
+  "browser.issues.fix_fit_zones": {
+    "text": "Zonen platzieren…",
+    "from": "54517bef"
+  },
+  "browser.issues.fix_subscribe": {
+    "text": "Abonnieren ↗",
+    "from": "707aea01"
+  },
+  "browser.issues.fix_add_outposts": {
+    "text": "Außenposten hinzufügen",
+    "from": "eaa584d7"
+  },
+  "browser.issues.fix_nearest": {
+    "text": "Nächste Systeme verwenden",
+    "from": "239f4b9b"
+  },
+  "browser.issues.fix_unlink": {
+    "text": "Verknüpfung lösen",
+    "from": "b90108da"
+  },
+  "browser.issues.fix_join_islands": {
+    "text": "Teilnetze verbinden",
+    "from": "2f3bdcd0"
+  },
+  "browser.issues.fix_renumber": {
+    "text": "Neu nummerieren",
+    "from": "26216cda"
+  },
+  "browser.issues.paused": {
+    "text": "⚠ Speichern pausiert: {issues} zu prüfen",
+    "from": "f74dc6fe"
+  },
+  "browser.issues.save_anyway": {
+    "text": "Trotzdem speichern",
+    "from": "ef4c87b5"
+  },
+  "browser.issues.dismiss": {
+    "text": "Ausblenden",
+    "from": "48845bff"
+  },
+  "browser.issues.none_of_kind": {
+    "text": "Davon ist nichts aufgelistet.",
+    "from": "0624256d"
+  },
+  "browser.issues.focus": {
+    "text": "Auf diese Systeme fokussieren",
+    "from": "f0dc291f"
+  },
+  "browser.rows.collapse": {
+    "text": "{label} einklappen",
+    "from": "57dedf96"
+  },
+  "browser.rows.expand": {
+    "text": "{label} ausklappen",
+    "from": "4007be8b"
+  },
+  "browser.points.go_to": {
+    "text": "Zu {label} – {kind}",
+    "from": "52393785"
+  },
+  "browser.points.select": {
+    "text": "{label} auswählen",
+    "from": "0b87b75a"
+  },
+  "browser.points.hide": {
+    "text": "{label} auf der Karte ausblenden",
+    "from": "8bdd80c1"
+  },
+  "browser.points.show": {
+    "text": "{label} auf der Karte einblenden",
+    "from": "28b89a4a"
+  },
+  "browser.points.finding": {
+    "text": "Interessante Orte werden gesucht…",
+    "from": "415dbeb9"
+  },
+  "browser.points.none": {
+    "text": "Keine interessanten Orte in diesem Spielstand.",
+    "from": "649ca952"
+  },
+  "browser.points.note": {
+    "text": "Interessante Orte stammen aus den Initialisierer-Skripten und den geladenen Spieldaten, nicht aus dem eigenen Text des Szenarios.",
+    "from": "282eb444"
+  },
+  "browser.watchlist.empty": {
+    "text": "Noch keine angehefteten Suchen. Hefte eine Suche wie „Schrottsammler“, „Alpha-Zuflucht“ oder „Gaia“ an, und ihre Systeme werden in jedem Spielstand, den du öffnest, in einer eigenen Farbe eingekreist. Die Schaltfläche „Anheften“ im Suchfeld (oder {key}) heftet an, was darin steht.",
+    "from": "ab047c96"
+  },
+  "browser.watchlist.go_to": {
+    "text": "Zu {name}",
+    "from": "5650d8d7"
+  },
+  "browser.watchlist.select": {
+    "text": "{name} auswählen",
+    "from": "cbe2f067"
+  },
+  "browser.watchlist.group_title": {
+    "text": "Die Systeme, die eine Suche nach „{query}“ findet",
+    "from": "dbd7cde7"
+  },
+  "browser.watchlist.pin_placeholder": {
+    "text": "Suche anheften…",
+    "from": "ea04a1f8"
+  },
+  "browser.watchlist.pin_label": {
+    "text": "Suche anheften",
+    "from": "9329da07"
+  },
+  "browser.watchlist.pinned": {
+    "text": {
+      "one": "{n} Suche angeheftet",
+      "other": "{n} Suchen angeheftet"
+    },
+    "from": "ad8f5c7e"
+  },
+  "browser.watchlist.clear_all": {
+    "text": "Alle lösen",
+    "from": "29a390f9"
+  },
+  "browser.search.group_star_type": {
+    "text": "Sterntypen",
+    "from": "5d43d6a4"
+  },
+  "browser.search.group_system": {
+    "text": "Systeme",
+    "from": "d9148b16"
+  },
+  "browser.search.group_country": {
+    "text": "Reiche",
+    "from": "589ee874"
+  },
+  "browser.search.group_planet": {
+    "text": "Planeten",
+    "from": "c06c7c6b"
+  },
+  "browser.search.group_fleet": {
+    "text": "Flotten",
+    "from": "067bf5b3"
+  },
+  "browser.search.group_nebula": {
+    "text": "Nebel",
+    "from": "91e21225"
+  },
+  "browser.search.everything": {
+    "text": "Alles",
+    "from": "75304cf7"
+  },
+  "browser.search.hint": {
+    "text": "{key} {action}",
+    "from": "ead7d579"
+  },
+  "browser.search.hint_run": {
+    "text": "ausführen",
+    "from": "acba2551"
+  },
+  "browser.search.hint_go": {
+    "text": "hingehen",
+    "from": "4cd0e21a"
+  },
+  "browser.search.hint_unpin": {
+    "text": "lösen",
+    "from": "eddc4738"
+  },
+  "browser.search.hint_pin": {
+    "text": "anheften",
+    "from": "64f46a75"
+  },
+  "browser.search.hint_select": {
+    "text": "auswählen",
+    "from": "b1a36d25"
+  },
+  "browser.search.hint_close": {
+    "text": "schließen",
+    "from": "310ff200"
+  },
+  "browser.pins.group": {
+    "text": "Angeheftet · auf der Karte eingekreist",
+    "from": "3119475c"
+  },
+  "browser.pins.pin_title": {
+    "text": "Diese Suche anheften: Ihre Systeme bleiben in jedem Spielstand eingekreist",
+    "from": "ab2b2928"
+  },
+  "browser.pins.unpin_title": {
+    "text": "Diese Suche lösen",
+    "from": "a4e9f8b8"
+  },
+  "browser.pins.pin": {
+    "text": "Anheften",
+    "from": "ff1cee74"
+  },
+  "browser.pins.pinned": {
+    "text": "Angeheftet",
+    "from": "f20c8794"
+  },
+  "browser.search.unclaimed": {
+    "text": "unbeansprucht",
+    "from": "555e8980"
+  },
+  "browser.search.recent": {
+    "text": "Zuletzt",
+    "from": "690dbe9d"
+  },
+  "browser.search.placeholder_save": {
+    "text": "Systeme, Reiche, Planeten, Flotten suchen…",
+    "from": "7a884ba5"
+  },
+  "browser.search.placeholder_scenario": {
+    "text": "Systeme und Nebel suchen…",
+    "from": "0b38fb7f"
+  },
+  "browser.search.placeholder": {
+    "text": "Suchen…",
+    "from": "7336265a"
+  },
+  "browser.search.label": {
+    "text": "Suche",
+    "from": "49c266ba"
+  },
+  "browser.search.tab_hint": {
+    "text": "Tab filtert nach Art",
+    "from": "6140a9bf"
+  },
+  "browser.search.titled": {
+    "text": "Suche ({key})",
+    "from": "3178f4cc"
+  },
+  "browser.search.clear": {
+    "text": "Suche leeren",
+    "from": "155b1af2"
+  },
+  "browser.search.failed": {
+    "text": "Suche fehlgeschlagen · {message}",
+    "from": "82d59be6"
+  },
+  "browser.search.ringed": {
+    "text": {
+      "one": "{n} auf der Karte eingekreist",
+      "other": "{n} auf der Karte eingekreist"
+    },
+    "from": "c9f8118a"
+  }
+}

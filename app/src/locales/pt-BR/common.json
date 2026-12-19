@@ -1,0 +1,38 @@
+{
+  "common.time.just_now": {
+    "text": "agora há pouco",
+    "from": "7ddb44d8"
+  },
+  "common.game_data_phase.discover": {
+    "text": "localizando o Stellaris",
+    "from": "57c1dd4e"
+  },
+  "common.game_data_phase.definitions": {
+    "text": "lendo as definições",
+    "from": "f79aede8"
+  },
+  "common.game_data_phase.localisation": {
+    "text": "lendo a localização",
+    "from": "69604531"
+  },
+  "common.game_data_phase.done": {
+    "text": "concluído",
+    "from": "a4c3ed04"
+  },
+  "common.game_data_phase.with_percent": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "common.size.kilobytes": {
+    "text": "{size} KB",
+    "from": "9d5d72c6"
+  },
+  "common.size.megabytes": {
+    "text": "{size} MB",
+    "from": "55aa0a33"
+  },
+  "common.percent": {
+    "text": "{percent}%",
+    "from": "02a35530"
+  }
+}

@@ -1,0 +1,1076 @@
+{
+  "ops.added": {
+    "text": "{what} 추가",
+    "from": "35c27c68"
+  },
+  "ops.added_ambient_object": {
+    "text": "{system}에 배경 물체 {kind} 추가",
+    "from": "c0bfb85e"
+  },
+  "ops.added_anomaly": {
+    "text": "{planet}에 이상 현상 {anomaly} 추가",
+    "from": "20069781"
+  },
+  "ops.added_at_planet": {
+    "text": "{planet}에 {megastructure} 추가",
+    "from": "f0b4a049"
+  },
+  "ops.added_belt": {
+    "text": "{system}에 소행성대({kind}) 추가: 반경 {radius}",
+    "from": "966afd44"
+  },
+  "ops.added_bridge_lane": {
+    "text": "브리지 항로 {a} <-> {b} 추가(길이 {length})",
+    "from": "436a1d48"
+  },
+  "ops.added_damaged_ring_world": {
+    "text": "{system}에 손상된 링 월드 추가",
+    "from": "d8b71e21"
+  },
+  "ops.added_deposit": {
+    "text": "{planet}에 {deposit}(#{id}) 추가",
+    "from": "e78c101b"
+  },
+  "ops.added_dig_site": {
+    "text": "{planet}에 고고학 현장 {site}(#{id}) 추가",
+    "from": "daf55e51"
+  },
+  "ops.added_event_target": {
+    "text": "{target}의 이벤트 대상 {name} 추가",
+    "from": "2de9468b"
+  },
+  "ops.added_fe_zone": {
+    "text": "{system}에 몰락한 제국 영역 추가",
+    "from": "7f7bfe14"
+  },
+  "ops.added_flag": {
+    "text": "{holder}에 플래그 {flag} 추가",
+    "from": "4be67260"
+  },
+  "ops.added_header": {
+    "text": "헤더 {key} = {value} 추가",
+    "from": "00b77c8a"
+  },
+  "ops.added_lane": {
+    "text": "항로 {a} <-> {b} 추가(길이 {length})",
+    "from": "422a4a47"
+  },
+  "ops.added_lanes": {
+    "text": "{lanes} 추가",
+    "from": "26b7bb9f"
+  },
+  "ops.added_marauder_clan": {
+    "text": "약탈자 씨족 {clan} 추가",
+    "from": "e208e307"
+  },
+  "ops.added_marauder_outposts": {
+    "text": "약탈자 씨족 {clan}의 전초 기지 추가",
+    "from": "2be6fc48"
+  },
+  "ops.added_megastructure": {
+    "text": "{system}에 거대 구조물 #{id}({kind}) 추가",
+    "from": "76c5b575"
+  },
+  "ops.added_modifier": {
+    "text": "{body}에 보정치 {modifier} 추가",
+    "from": "7e0d187e"
+  },
+  "ops.added_moon": {
+    "text": "{system}의 {planet}에 {moon} 추가({class}, 크기 {size}, 궤도 {radius}, 각도 {angle}°)",
+    "from": "06beae5c"
+  },
+  "ops.added_named_nebula": {
+    "text": "성운 \"{name}\" 추가: 위치 ({x}, {y}), 반경 {radius}",
+    "from": "0f141c46"
+  },
+  "ops.added_nebula": {
+    "text": "성운 추가: 위치 ({x}, {y}), 반경 {radius}",
+    "from": "400ca623"
+  },
+  "ops.added_orbit_line": {
+    "text": "{system}에 궤도선 추가: 궤도 {orbit}",
+    "from": "a68f979d"
+  },
+  "ops.added_orbit_line_around": {
+    "text": "{body} 주위에 궤도선 추가: 궤도 {orbit}",
+    "from": "a8b251d9"
+  },
+  "ops.added_planet": {
+    "text": "{system}에 {planet} 추가({class}, 크기 {size}, 궤도 {radius}, 각도 {angle}°)",
+    "from": "8caaeef2"
+  },
+  "ops.added_planet_feature": {
+    "text": "{body}에 행성 특징 {feature}({modifier}) 추가",
+    "from": "5516c367"
+  },
+  "ops.added_planet_round": {
+    "text": "{system}의 {body} 주위에 {planet} 추가",
+    "from": "bb6ff749"
+  },
+  "ops.added_precursor": {
+    "text": "{empire}에 {precursor} 추가",
+    "from": "013a409c"
+  },
+  "ops.added_precursor_on": {
+    "text": "{empire}에 {precursor} 추가, 행성: {planet}",
+    "from": "35347b76"
+  },
+  "ops.added_ring_to": {
+    "text": "{bodies}에 고리 추가",
+    "from": "67b29c38"
+  },
+  "ops.added_ring_world": {
+    "text": "{system}에 링 월드 추가",
+    "from": "d06d5867"
+  },
+  "ops.added_ring_world_frame": {
+    "text": "{system}에 링 월드 뼈대 추가",
+    "from": "af4393ea"
+  },
+  "ops.added_ring_world_with": {
+    "text": "{system}에 링 월드 추가, {sections} 포함",
+    "from": "c0a3cf9b"
+  },
+  "ops.added_ruin": {
+    "text": "{system}에 거대 구조물 {kind} 추가",
+    "from": "f1da57ae"
+  },
+  "ops.added_ruined_ring_world": {
+    "text": "{system}에 폐허가 된 링 월드 추가",
+    "from": "95341d8b"
+  },
+  "ops.added_scenario_lane": {
+    "text": "항로 {a} <-> {b} 추가",
+    "from": "ed89465c"
+  },
+  "ops.added_system": {
+    "text": "{system} 추가({x}, {y}), {bodies} 및 {lanes} 포함",
+    "from": "14a2572c"
+  },
+  "ops.added_system_at": {
+    "text": "{system} 추가({x}, {y})",
+    "from": "2e426bbe"
+  },
+  "ops.added_systems": {
+    "text": {
+      "other": "성계 {n}개 추가"
+    },
+    "from": "e4e20a2b"
+  },
+  "ops.added_what_to": {
+    "text": "{holders}에 {what} 추가",
+    "from": "42c10151"
+  },
+  "ops.added_with": {
+    "text": "{what} 추가, {extras} 포함",
+    "from": "a7c54d37"
+  },
+  "ops.added_wormhole_pair": {
+    "text": "웜홀 쌍 추가: {a} <-> {b}",
+    "from": "c0451a01"
+  },
+  "ops.allowed_lanes": {
+    "text": "{lanes} 허용",
+    "from": "cbb54077"
+  },
+  "ops.and_dig_sites": {
+    "text": {
+      "other": "{edit}, 고고학 현장 {n}개 포함"
+    },
+    "from": "0c0500c6"
+  },
+  "ops.and_its_bypass": {
+    "text": "{edit}, 우회로 {bypass} 포함",
+    "from": "b8d74b8d"
+  },
+  "ops.and_its_moons": {
+    "text": {
+      "other": "{subject} 및 위성 {n}개"
+    },
+    "from": "3d8b9368"
+  },
+  "ops.and_its_station": {
+    "text": "{subject} 및 기지",
+    "from": "4cac1754"
+  },
+  "ops.and_lanes": {
+    "text": "{edit}, {lanes} 포함",
+    "from": "f96761ee"
+  },
+  "ops.and_orbit_line": {
+    "text": "{edit}, 궤도선 포함",
+    "from": "1c17986b"
+  },
+  "ops.and_removed_initializer": {
+    "text": "{edit}, 이니셜라이저 제거",
+    "from": "f005770c"
+  },
+  "ops.and_took_back": {
+    "text": "{edit}, {what} 되돌리기",
+    "from": "6cda0158"
+  },
+  "ops.arranged": {
+    "text": "{systems} 배열: {shape}",
+    "from": "c0a9e48a"
+  },
+  "ops.as_spawn": {
+    "text": "{edit}, Paint a Galaxy 시작 지점 지정({seat})",
+    "from": "72d39aa2"
+  },
+  "ops.bodies_and_belts": {
+    "text": "{bodies}, {belts}",
+    "from": "0e9200b7"
+  },
+  "ops.bypass": {
+    "text": "우회로 {bypass}",
+    "from": "eb29dd84"
+  },
+  "ops.changed_fe_zone": {
+    "text": "{system}의 몰락한 제국 영역 변경",
+    "from": "b224e11d"
+  },
+  "ops.changed_megastructure_type": {
+    "text": "{system}의 거대 구조물 #{id}({old}) 유형 변경: {new}",
+    "from": "b4ed159e"
+  },
+  "ops.changed_to": {
+    "text": "{bodies} 변경: {to}",
+    "from": "616f03d5"
+  },
+  "ops.clause": {
+    "text": "{edit}, {clause}",
+    "from": "6ff0ae97"
+  },
+  "ops.clause.count_joined_nebula": {
+    "text": {
+      "other": "{nebula}에 성계 {n}개 편입"
+    },
+    "from": "92f72979"
+  },
+  "ops.clause.covers_no_systems": {
+    "text": "범위 내 성계 없음",
+    "from": "b40ec2c0"
+  },
+  "ops.clause.dropped_name_variables": {
+    "text": "이전 이름이 대입하던 변수 삭제",
+    "from": "ea0cfcbb"
+  },
+  "ops.clause.home_systems_never_turbulent": {
+    "text": {
+      "other": "{systems}: 제국의 모성계이므로 게임이 격동하게 만들지 않음"
+    },
+    "from": "b1f79f1a"
+  },
+  "ops.clause.joined": {
+    "text": {
+      "other": "성계 {n}개 편입"
+    },
+    "from": "aa20ba8b"
+  },
+  "ops.clause.joined_nebula": {
+    "text": "{nebula} 편입",
+    "from": "1a2b30f7"
+  },
+  "ops.clause.left": {
+    "text": {
+      "other": "성계 {n}개 이탈"
+    },
+    "from": "22ba29fd"
+  },
+  "ops.clause.left_nebula": {
+    "text": "{nebula} 이탈",
+    "from": "4bd04440"
+  },
+  "ops.clause.released": {
+    "text": {
+      "other": "성계 {n}개 해제"
+    },
+    "from": "3dd7488c"
+  },
+  "ops.clause.removed": {
+    "text": "{what} 제거",
+    "from": "41d025d4"
+  },
+  "ops.clause.renumbered": {
+    "text": "{what} 번호 변경",
+    "from": "a8fb080d"
+  },
+  "ops.clause.set_inner_radius": {
+    "text": "{system}의 안쪽 반경 변경: {old} → {new}",
+    "from": "ec295746"
+  },
+  "ops.clause.system_joined_nebula": {
+    "text": "{nebula}에 {system} 편입",
+    "from": "c24a0119"
+  },
+  "ops.clause.system_left_nebula": {
+    "text": "{nebula}에서 {system} 이탈",
+    "from": "b055af61"
+  },
+  "ops.clause.updated": {
+    "text": "{what} 갱신",
+    "from": "6b5a35fb"
+  },
+  "ops.clause.updated_lane_lengths": {
+    "text": {
+      "other": "항로 길이 {n}개 갱신"
+    },
+    "from": "bd9672d8"
+  },
+  "ops.clause.wayline_ends": {
+    "text": "두 성계 사이 중계 항로 종료",
+    "from": "d6f3bd4e"
+  },
+  "ops.cleared_height": {
+    "text": "{system}의 높이 지우기",
+    "from": "189e3895"
+  },
+  "ops.cleared_initializer": {
+    "text": "{system}의 이니셜라이저 지우기",
+    "from": "c531ce1f"
+  },
+  "ops.cleared_spawn": {
+    "text": "{system}의 Paint a Galaxy 시작 지점 지우기",
+    "from": "5063290f"
+  },
+  "ops.cleared_spawn_weight": {
+    "text": "{system}의 시작 가중치 지우기",
+    "from": "70fdd0b5"
+  },
+  "ops.connected": {
+    "text": "{lanes} 연결",
+    "from": "7bc0e171"
+  },
+  "ops.cut": {
+    "text": "{lanes} 끊기",
+    "from": "9f202df2"
+  },
+  "ops.cut_and_prevented_lane": {
+    "text": "항로 {a} <-> {b} 끊기 및 금지",
+    "from": "7e2b42aa"
+  },
+  "ops.cut_and_prevented_lanes": {
+    "text": "{cut} 끊기 및 {prevented} 금지",
+    "from": "87b51687"
+  },
+  "ops.cut_lanes": {
+    "text": "{lanes} 끊기",
+    "from": "6b7591a6"
+  },
+  "ops.cut_lanes_outer": {
+    "text": {
+      "other": "{lanes} 끊기(다른 성계로 가는 항로 {n}개)"
+    },
+    "from": "cb17bb76"
+  },
+  "ops.delete": {
+    "text": "{what} 삭제",
+    "from": "5dac7221"
+  },
+  "ops.delete_question": {
+    "text": "{what}?",
+    "from": "31be99e0"
+  },
+  "ops.deleted": {
+    "text": "{what} 삭제",
+    "from": "610367dc"
+  },
+  "ops.deleted_megastructure": {
+    "text": "{system}의 거대 구조물 #{id}({kind}) 삭제",
+    "from": "274038cd"
+  },
+  "ops.deleted_ring_world": {
+    "text": "{system}의 링 월드 삭제",
+    "from": "c520cbc6"
+  },
+  "ops.deleted_ring_world_at": {
+    "text": "{system}의 링 월드 삭제(궤도 {orbit})",
+    "from": "7f9f94ce"
+  },
+  "ops.done_in": {
+    "text": "{edit}({place})",
+    "from": "64fb3c14"
+  },
+  "ops.empires": {
+    "text": {
+      "other": "제국 {ids}"
+    },
+    "from": "6c1d14f1"
+  },
+  "ops.erased": {
+    "text": "{systems} 지우기",
+    "from": "c696205a"
+  },
+  "ops.fe_zone_links_nearest": {
+    "text": "{system}의 몰락한 제국 영역을 가장 가까운 성계에 연결하는 일은 모드에 맡김",
+    "from": "fa7e7388"
+  },
+  "ops.for_days": {
+    "text": {
+      "other": "{edit}, {n}일간"
+    },
+    "from": "4194fe3e"
+  },
+  "ops.found_by": {
+    "text": "{edit}, 발견: {empires}",
+    "from": "a05be73a"
+  },
+  "ops.gathered": {
+    "text": "{systems} 모으기",
+    "from": "70cecf33"
+  },
+  "ops.gave_model": {
+    "text": "{body}에 모델 {model} 지정",
+    "from": "0e774f31"
+  },
+  "ops.gave_ring": {
+    "text": "{body}에 고리 추가",
+    "from": "8b2502df"
+  },
+  "ops.isolated": {
+    "text": "{what} 고립",
+    "from": "c4d7e45d"
+  },
+  "ops.isolated_scenario_system": {
+    "text": "{system} 고립: {lanes} 제거({statements})",
+    "from": "01f8c2b9"
+  },
+  "ops.isolated_scenario_systems": {
+    "text": "{systems} 고립: {lanes} 제거({statements})",
+    "from": "6e124921"
+  },
+  "ops.isolated_system": {
+    "text": "{system} 고립: {lanes} 제거({entries})",
+    "from": "ac7710dd"
+  },
+  "ops.joined_islands": {
+    "text": "{islands} 잇기",
+    "from": "909c3a4c"
+  },
+  "ops.joined_islands_with": {
+    "text": "분리된 그룹 잇기: {lanes}",
+    "from": "19157ae9"
+  },
+  "ops.joined_wormhole_pair": {
+    "text": "웜홀 쌍 {pair} 연결: {a} <-> {b}",
+    "from": "b0ef5cde"
+  },
+  "ops.kept_orbit_lines": {
+    "text": "{bodies}의 궤도선 유지",
+    "from": "519b910c"
+  },
+  "ops.lanes_from": {
+    "text": "{from}에서 {to}까지 {lanes}",
+    "from": "a3de5d9e"
+  },
+  "ops.leaving_out_construction": {
+    "text": "{edit}, 건설 시 {effects} 제외",
+    "from": "5569b2cc"
+  },
+  "ops.left_fleets_orbiting_star": {
+    "text": "{edit}, 항성을 공전하는 {fleets} 그대로 둠",
+    "from": "93a7b62e"
+  },
+  "ops.left_for_game_to_name": {
+    "text": "{system} 이름은 게임이 정하도록 둠",
+    "from": "1d4bb470"
+  },
+  "ops.linked_fe_zone": {
+    "text": "{system}의 몰락한 제국 영역에 {systems} 연결",
+    "from": "8ee52475"
+  },
+  "ops.linked_to": {
+    "text": "{edit}, {system}에 연결",
+    "from": "975394a4"
+  },
+  "ops.made_class": {
+    "text": "{edit}, 유형 변경: {class}",
+    "from": "fd59b1dd"
+  },
+  "ops.made_class_and_size": {
+    "text": "{edit}, 유형 변경: {class}, 크기 변경: {size}",
+    "from": "14b8baf6"
+  },
+  "ops.made_moon_of": {
+    "text": "{body} 변경: {parent}의 위성",
+    "from": "eb35be82"
+  },
+  "ops.made_nebula_calm": {
+    "text": {
+      "other": "{nebula} 잔잔함으로 변경: 성계 {n}개 변경"
+    },
+    "from": "0a521d75"
+  },
+  "ops.made_nebula_turbulent": {
+    "text": {
+      "other": "{nebula} 격동으로 변경: 성계 {n}개 변경"
+    },
+    "from": "c7195470"
+  },
+  "ops.made_planet": {
+    "text": "{body} 변경: 행성",
+    "from": "bca195d4"
+  },
+  "ops.made_planet_of": {
+    "text": "{body} 변경: {parent}의 행성",
+    "from": "9148aec4"
+  },
+  "ops.made_planet_of_centre": {
+    "text": "{body} 변경: 성계 중심의 행성",
+    "from": "f87823f2"
+  },
+  "ops.made_size": {
+    "text": "{edit}, 크기 변경: {size}",
+    "from": "e2e76995"
+  },
+  "ops.made_spawn": {
+    "text": "{system} 변경: Paint a Galaxy 시작 지점({seat})",
+    "from": "ea6dba92"
+  },
+  "ops.marked_home_system": {
+    "text": "{system} 모성계 지정",
+    "from": "ba011dd4"
+  },
+  "ops.moved": {
+    "text": "{what} 이동",
+    "from": "cccd3075"
+  },
+  "ops.moved_ambient_object": {
+    "text": "{system}의 배경 물체 {kind} 이동: {from} → {to}",
+    "from": "697655d5"
+  },
+  "ops.moved_belt": {
+    "text": "{system}의 소행성대(반경 {radius}) 이동: {to}",
+    "from": "b6d72956"
+  },
+  "ops.moved_body_in_system": {
+    "text": "{body} 이동: {from} → 궤도 {radius}, 각도 {angle}°",
+    "from": "90258404"
+  },
+  "ops.moved_megastructure": {
+    "text": "{system}의 거대 구조물 #{id}({kind}) 이동: {from} → {to}",
+    "from": "02bc9f33"
+  },
+  "ops.moved_megastructure_back": {
+    "text": "{system}의 거대 구조물 #{id}({kind}) 원위치: {planet}",
+    "from": "5666ad26"
+  },
+  "ops.moved_megastructure_tied": {
+    "text": "{system}의 거대 구조물 #{id}({kind}) 이동: {from} → {to}, {planet}에 연결",
+    "from": "3fb10ddb"
+  },
+  "ops.moved_moon_to_system": {
+    "text": "{planet} 이동: {from} → {to}, 행성으로 전환, 궤도 {orbit}",
+    "from": "6597f1e3"
+  },
+  "ops.moved_nebula": {
+    "text": "{nebula} 이동: ({x}, {y}), 반경 내 {systems}(이전 {before})",
+    "from": "8d3b5dfe"
+  },
+  "ops.moved_planet_to_system": {
+    "text": "{planet} 이동: {from} → {to}, 궤도 {orbit}",
+    "from": "b549e5a9"
+  },
+  "ops.moved_planets": {
+    "text": {
+      "other": "행성 {n}개 이동: {system}"
+    },
+    "from": "16aeabbe"
+  },
+  "ops.moved_ruin": {
+    "text": "{system}의 거대 구조물 {kind} 이동: {from} → {to}",
+    "from": "0f54d31f"
+  },
+  "ops.moved_system": {
+    "text": "{system} 이동: ({from_x}, {from_y}) → ({x}, {y})",
+    "from": "4d63cd10"
+  },
+  "ops.moved_wormhole": {
+    "text": "{system}의 웜홀 이동: {from_radius}, {from_angle}° → {radius}, {angle}°",
+    "from": "3fdc6cf9"
+  },
+  "ops.normalised": {
+    "text": "{what} 길이 초기화",
+    "from": "de30ca3a"
+  },
+  "ops.normalised_lane_length": {
+    "text": "항로 {a} <-> {b} 길이 초기화: {old} → {new}({entries})",
+    "from": "c973e408"
+  },
+  "ops.nothing": {
+    "text": "없음",
+    "from": "1785cfc3"
+  },
+  "ops.orbit_at": {
+    "text": "궤도 {radius}, 각도 {angle}°",
+    "from": "285f904c"
+  },
+  "ops.orbital": {
+    "text": "궤도 시설 {orbital}",
+    "from": "e21a0abd"
+  },
+  "ops.painted": {
+    "text": "{systems} 칠하기",
+    "from": "832e43c2"
+  },
+  "ops.pasted_planets": {
+    "text": {
+      "other": "{system}에 행성 {n}개 붙여넣기"
+    },
+    "from": "41979a96"
+  },
+  "ops.placed_shape": {
+    "text": "{shape} 배치: {systems}",
+    "from": "080b9f91"
+  },
+  "ops.polar": {
+    "text": "{radius}, 각도 {angle}°",
+    "from": "be4c0cd2"
+  },
+  "ops.prepared_for_new_game": {
+    "text": "{systems} 새 게임 준비",
+    "from": "39777387"
+  },
+  "ops.prevented_lane": {
+    "text": "항로 {a} <-> {b} 금지",
+    "from": "e1e05638"
+  },
+  "ops.prevented_lanes": {
+    "text": "{lanes} 금지",
+    "from": "db64accf"
+  },
+  "ops.put_back_name": {
+    "text": "{body} 이름 복원",
+    "from": "316e27b5"
+  },
+  "ops.recomputed_fe_zones": {
+    "text": "자동 몰락한 제국 영역 다시 계산",
+    "from": "728d23e6"
+  },
+  "ops.removed": {
+    "text": "{what} 제거",
+    "from": "17c544f1"
+  },
+  "ops.removed_ambient_object": {
+    "text": "{system}에서 배경 물체 {kind} 제거",
+    "from": "1f89ce12"
+  },
+  "ops.removed_anomaly": {
+    "text": "{planet}에서 이상 현상 {anomaly} 제거",
+    "from": "7577fb69"
+  },
+  "ops.removed_belt": {
+    "text": "{system}에서 소행성대(반경 {radius}) 제거",
+    "from": "15b757d5"
+  },
+  "ops.removed_body": {
+    "text": "{system}에서 {body} 제거",
+    "from": "1d2b5dc3"
+  },
+  "ops.removed_colony": {
+    "text": "{planet}에서 식민지 #{colony} 제거",
+    "from": "e3109d2e"
+  },
+  "ops.removed_deposit": {
+    "text": "{planet}에서 {deposit}(#{id}) 제거",
+    "from": "b43f16ff"
+  },
+  "ops.removed_dig_site": {
+    "text": "{planet}에서 고고학 현장 {site}(#{id}) 제거",
+    "from": "c97536e1"
+  },
+  "ops.removed_entries": {
+    "text": "{what} 제거({entries})",
+    "from": "9375101d"
+  },
+  "ops.removed_event_target": {
+    "text": "이벤트 대상 {name} 제거",
+    "from": "e94e094f"
+  },
+  "ops.removed_fe_zone": {
+    "text": "{system}에서 몰락한 제국 영역 제거",
+    "from": "3141bf4b"
+  },
+  "ops.removed_flag": {
+    "text": "{holder}에서 플래그 {flag} 제거",
+    "from": "a4cfc1cd"
+  },
+  "ops.removed_header": {
+    "text": "헤더 {key} 제거",
+    "from": "ca290eb0"
+  },
+  "ops.removed_lane": {
+    "text": "항로 {a} <-> {b} 제거({entries})",
+    "from": "4fa039d3"
+  },
+  "ops.removed_megastructure": {
+    "text": "{system}에서 거대 구조물 #{id}({kind}) 제거",
+    "from": "73536f4c"
+  },
+  "ops.removed_modifier": {
+    "text": "{body}에서 보정치 {modifier} 제거",
+    "from": "812e75fd"
+  },
+  "ops.removed_moon": {
+    "text": "{system}에서 {planet}의 {moon} 제거",
+    "from": "fc0a0116"
+  },
+  "ops.removed_nebula": {
+    "text": "성운 \"{name}\" 제거({detail})",
+    "from": "06ca531b"
+  },
+  "ops.removed_orbit_line": {
+    "text": "{system}에서 궤도선 제거: 궤도 {orbit}",
+    "from": "7cf1a3f1"
+  },
+  "ops.removed_orbit_line_around": {
+    "text": "{body} 주위의 궤도선 제거: 궤도 {orbit}",
+    "from": "bd7dcddd"
+  },
+  "ops.removed_orbit_lines": {
+    "text": "{bodies}의 궤도선 제거",
+    "from": "139d272e"
+  },
+  "ops.removed_planet_feature": {
+    "text": "{body}에서 행성 특징 {feature}({modifier}) 제거",
+    "from": "cb99b094"
+  },
+  "ops.removed_precursor": {
+    "text": "{empire}에서 {precursor} 제거",
+    "from": "0d62dfeb"
+  },
+  "ops.removed_precursor_on": {
+    "text": "{empire}에서 {precursor} 제거, 행성: {planet}",
+    "from": "6af162e8"
+  },
+  "ops.removed_ring_from": {
+    "text": "{bodies}에서 고리 제거",
+    "from": "e79842d7"
+  },
+  "ops.removed_ring_world": {
+    "text": "{system}에서 링 월드 제거",
+    "from": "d6e3d7ca"
+  },
+  "ops.removed_ruin": {
+    "text": "{system}에서 거대 구조물 {kind} 제거",
+    "from": "9bee2eef"
+  },
+  "ops.removed_scenario_lane": {
+    "text": "항로 {a} <-> {b} 제거({statements})",
+    "from": "51ea156b"
+  },
+  "ops.removed_statements": {
+    "text": "{what} 제거({statements})",
+    "from": "6f2418ab"
+  },
+  "ops.removed_systems": {
+    "text": "{what} 제거({lanes})",
+    "from": "eb4a9d05"
+  },
+  "ops.removed_what_from": {
+    "text": "{holders}에서 {what} 제거",
+    "from": "68170c69"
+  },
+  "ops.removed_with_lanes": {
+    "text": "{what} 및 {lanes} 제거",
+    "from": "f609f0af"
+  },
+  "ops.removed_wormhole_pair": {
+    "text": "웜홀 쌍 제거: {a} <-> {b}",
+    "from": "9029a4b0"
+  },
+  "ops.removed_wormhole_pair_from": {
+    "text": "{a} 및 {b}에서 웜홀 쌍 제거",
+    "from": "f8397296"
+  },
+  "ops.removing": {
+    "text": "{edit}, {what} 함께 제거",
+    "from": "372a7a22"
+  },
+  "ops.removing_moons": {
+    "text": {
+      "other": "{edit}, 위성 {n}개 함께 제거"
+    },
+    "from": "a228fbce"
+  },
+  "ops.renamed": {
+    "text": "이름 변경: {old} → {new}",
+    "from": "788c3130"
+  },
+  "ops.renamed_nebula": {
+    "text": "성운 {index} 이름 변경: \"{old}\" → \"{new}\"",
+    "from": "de9b2ac7"
+  },
+  "ops.renumbered_to": {
+    "text": "{old} → {new}",
+    "from": "f9781986"
+  },
+  "ops.renumbered_wormhole": {
+    "text": "웜홀 번호 변경: {a} <-> {b}",
+    "from": "d0df5f18"
+  },
+  "ops.restored": {
+    "text": "{what} 복원",
+    "from": "9c6fbeb5"
+  },
+  "ops.restored_colony": {
+    "text": "{planet}의 식민지 #{colony} 복원",
+    "from": "f8a649d5"
+  },
+  "ops.restored_megastructure": {
+    "text": "거대 구조물 #{id}({kind}) 복원",
+    "from": "bdaadbc0"
+  },
+  "ops.restored_ring_world": {
+    "text": "{system}의 링 월드 복원",
+    "from": "2ffef48c"
+  },
+  "ops.restored_ring_world_at": {
+    "text": "{system}의 링 월드 복원(궤도 {orbit})",
+    "from": "9610527a"
+  },
+  "ops.rolled_again": {
+    "text": "{system} 다시 뽑기, {bodies} 포함",
+    "from": "4f2563f0"
+  },
+  "ops.rolled_again_as": {
+    "text": "{system} 다시 뽑기: {became}, {bodies} 포함",
+    "from": "273f6c83"
+  },
+  "ops.rotated": {
+    "text": "{systems} 회전: {angle}°",
+    "from": "d4a542b6"
+  },
+  "ops.rotated_with_nebulae": {
+    "text": "{systems} 및 {nebulae} 회전: {angle}°",
+    "from": "4a2c9ed5"
+  },
+  "ops.seat.enabled": {
+    "text": "공용",
+    "from": "fb9cf756"
+  },
+  "ops.seat.first_player": {
+    "text": "1번 플레이어",
+    "from": "6723cf0c"
+  },
+  "ops.seat.player": {
+    "text": "{seat}, 플레이어 자리",
+    "from": "b423c624"
+  },
+  "ops.seat.reserved": {
+    "text": "예약 {name}",
+    "from": "3acc9ad9"
+  },
+  "ops.seat.sol": {
+    "text": "태양계",
+    "from": "361847a8"
+  },
+  "ops.set": {
+    "text": "{what} 설정",
+    "from": "76413540"
+  },
+  "ops.set_belt_kind": {
+    "text": "{system}의 소행성대(반경 {radius}) 종류 변경: {old} → {new}",
+    "from": "4b2b7879"
+  },
+  "ops.set_body_class": {
+    "text": "{body}의 유형 변경: {old} → {new}",
+    "from": "94cf001e"
+  },
+  "ops.set_body_size": {
+    "text": "{body}의 크기 변경: {old} → {new}",
+    "from": "72ef1f4f"
+  },
+  "ops.set_empire_flag": {
+    "text": "{empire}의 깃발 설정",
+    "from": "232b8d6b"
+  },
+  "ops.set_fe_links": {
+    "text": "{systems}의 몰락한 제국 연결 설정",
+    "from": "5ffb3ca5"
+  },
+  "ops.set_flag_colours_on_map": {
+    "text": "{empire}의 지도 색상 설정: 깃발 색상 사용",
+    "from": "f6d20d3d"
+  },
+  "ops.set_header": {
+    "text": "헤더 {key} 설정: {value}",
+    "from": "867b83c7"
+  },
+  "ops.set_header_list": {
+    "text": {
+      "other": "{key} 설정: 값 {n}개"
+    },
+    "from": "8cec7730"
+  },
+  "ops.set_height": {
+    "text": "{system}의 높이 설정: {new}",
+    "from": "c2b3f949"
+  },
+  "ops.set_height_from": {
+    "text": "{system}의 높이 변경: {old} → {new}",
+    "from": "68829044"
+  },
+  "ops.set_heights": {
+    "text": {
+      "other": "성계 {n}개 높이 설정"
+    },
+    "from": "3d290eb7"
+  },
+  "ops.set_initializer": {
+    "text": "{system}의 이니셜라이저 설정: {initializer}",
+    "from": "de34b963"
+  },
+  "ops.set_initializer_of": {
+    "text": {
+      "other": "성계 {n}개 이니셜라이저 설정"
+    },
+    "from": "7631cc8f"
+  },
+  "ops.set_inner_radius": {
+    "text": "{system}의 안쪽 반경 변경: {old} → {new}",
+    "from": "9b6d9996"
+  },
+  "ops.set_lane_length": {
+    "text": "항로 {a} <-> {b} 길이 변경: {old} → {new}({entries})",
+    "from": "e3851bbe"
+  },
+  "ops.set_lgate_outcome": {
+    "text": "L-게이트 결과 설정: {outcome}",
+    "from": "bc290677"
+  },
+  "ops.set_map_colours": {
+    "text": "{empire}의 지도 색상 설정: 테두리 {border}, 채우기 {fill}",
+    "from": "e9527a34"
+  },
+  "ops.set_nebula_footprints": {
+    "text": "{systems}의 성운 구름과 보정치 설정",
+    "from": "c54b98d2"
+  },
+  "ops.set_nebula_radius": {
+    "text": "{nebula} 반경 설정: {radius}(이전 {before})",
+    "from": "1e8426ad"
+  },
+  "ops.set_seat_of": {
+    "text": {
+      "other": "성계 {n}개 자리 설정"
+    },
+    "from": "5d34c15c"
+  },
+  "ops.set_size_of": {
+    "text": "{bodies}의 크기 설정: {size}",
+    "from": "d38c5f52"
+  },
+  "ops.set_spawn_scripts": {
+    "text": {
+      "other": "성계 {n}개 시작 스크립트 설정"
+    },
+    "from": "073e45df"
+  },
+  "ops.set_spawn_weight": {
+    "text": "{system}의 시작 가중치 설정: {weight}",
+    "from": "0b9a2b6a"
+  },
+  "ops.set_spawn_weights": {
+    "text": {
+      "other": "성계 {n}개 시작 가중치 설정"
+    },
+    "from": "0d2ad635"
+  },
+  "ops.set_star_class": {
+    "text": "{system}의 항성 유형 변경: {old} → {new}",
+    "from": "5dcb7963"
+  },
+  "ops.set_star_classes": {
+    "text": "{systems}의 항성 유형 설정: {class}",
+    "from": "24ac46c1"
+  },
+  "ops.set_wormhole_pairs": {
+    "text": "{systems}의 웜홀 쌍 설정",
+    "from": "abe1c454"
+  },
+  "ops.spread": {
+    "text": "{systems} 벌리기",
+    "from": "dc3a14f9"
+  },
+  "ops.standing_at": {
+    "text": "{edit}, 위치: {at}",
+    "from": "e1ae91f2"
+  },
+  "ops.subject_with_orbit_line": {
+    "text": "{subject} 및 궤도선",
+    "from": "57c270c2"
+  },
+  "ops.swapped_systems": {
+    "text": "{system} 및 {with} 위치 교환",
+    "from": "6f22523d"
+  },
+  "ops.systems_by_id": {
+    "text": "{systems}({ids})",
+    "from": "51cfb9b6"
+  },
+  "ops.the_colony_on": {
+    "text": "{planet}의 식민지",
+    "from": "d7f0fb35"
+  },
+  "ops.took_model_off": {
+    "text": "{body}에서 모델 {model} 제거",
+    "from": "d3e93cd0"
+  },
+  "ops.took_ring_off": {
+    "text": "{body}에서 고리 제거",
+    "from": "303281e9"
+  },
+  "ops.undid": {
+    "text": "실행 취소함: {edit}",
+    "from": "5ea581f8"
+  },
+  "ops.undo_of": {
+    "text": "\"{edit}\" 실행 취소",
+    "from": "950e4d2d"
+  },
+  "ops.unmarked_home_system": {
+    "text": "{system} 모성계 지정 해제",
+    "from": "31a45015"
+  },
+  "ops.unprevented_lane": {
+    "text": "항로 {a} <-> {b} 금지 해제({statements})",
+    "from": "cc17b831"
+  },
+  "ops.updated_empire_counts": {
+    "text": "제국 수 갱신",
+    "from": "df691c0b"
+  },
+  "ops.which_a_fleet_is_excavating": {
+    "text": "{edit}, 함대가 발굴 중",
+    "from": "115c9e4c"
+  },
+  "ops.with": {
+    "text": "{edit}, {what} 포함",
+    "from": "2bcedb2c"
+  },
+  "ops.with_a_colony": {
+    "text": "{edit}, 식민지 포함",
+    "from": "3bbad064"
+  },
+  "ops.with_its_colony": {
+    "text": "{edit}, 식민지 포함",
+    "from": "68e9ee8f"
+  },
+  "ops.with_its_moon": {
+    "text": "{edit}, 위성 {what} 포함",
+    "from": "e9c6ca10"
+  },
+  "ops.with_its_moons": {
+    "text": "{edit}, 위성 {what} 포함",
+    "from": "8a8cf4ea"
+  },
+  "ops.with_lanes": {
+    "text": "{edit}, {lanes} 포함",
+    "from": "d58be262"
+  },
+  "ops.with_orbit_line": {
+    "text": "{edit}, 궤도선 포함",
+    "from": "7d78468a"
+  }
+}

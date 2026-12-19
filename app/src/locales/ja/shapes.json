@@ -1,0 +1,768 @@
+{
+  "shapes.fill.outline_label": {
+    "text": "輪郭",
+    "from": "eabbf3ab"
+  },
+  "shapes.fill.outline_hint": {
+    "text": "図形の縁にだけ星系を配置します。",
+    "from": "5a4dd0c6"
+  },
+  "shapes.fill.scattered_label": {
+    "text": "散布",
+    "from": "02de5f26"
+  },
+  "shapes.fill.scattered_hint": {
+    "text": "図形の中にランダムに星系を配置します。",
+    "from": "acda88ce"
+  },
+  "shapes.fill.square_label": {
+    "text": "正方格子",
+    "from": "4127b03f"
+  },
+  "shapes.fill.square_hint": {
+    "text": "図形の中に、行と列に並べて星系を配置します。",
+    "from": "439cea01"
+  },
+  "shapes.fill.hex_label": {
+    "text": "六角格子",
+    "from": "20309e94"
+  },
+  "shapes.fill.hex_hint": {
+    "text": "図形の中に、ハニカム状に星系を配置します。",
+    "from": "dac788b9"
+  },
+  "shapes.section.shape": {
+    "text": "図形",
+    "from": "e0e49270"
+  },
+  "shapes.section.fill": {
+    "text": "塗りつぶし",
+    "from": "033955d4"
+  },
+  "shapes.section.form": {
+    "text": "サイズと形",
+    "from": "83459fd3"
+  },
+  "shapes.section.systems": {
+    "text": "星系",
+    "from": "d9148b16"
+  },
+  "shapes.section.lanes": {
+    "text": "レーン",
+    "from": "7d9d22f9"
+  },
+  "shapes.option.size.label": {
+    "text": "サイズ",
+    "from": "1af85190"
+  },
+  "shapes.option.size.hint": {
+    "text": "図形を大きくしたり小さくしたりします。",
+    "from": "b56c7e63"
+  },
+  "shapes.option.small.label": {
+    "text": "小",
+    "from": "5263293f"
+  },
+  "shapes.option.small.hint": {
+    "text": "図形の幅を銀河の10分の1にします。",
+    "from": "e552ad41"
+  },
+  "shapes.option.whole.label": {
+    "text": "銀河全体",
+    "from": "6f0c43a7"
+  },
+  "shapes.option.whole.hint": {
+    "text": "図形の幅を銀河と同じにします。",
+    "from": "c55db2aa"
+  },
+  "shapes.option.systems.label": {
+    "text": "個数",
+    "from": "e2a6ff2c"
+  },
+  "shapes.option.systems.hint": {
+    "text": "輪郭に沿って置く星系の数を設定します。",
+    "from": "a014c82c"
+  },
+  "shapes.option.selected.label": {
+    "text": "選択中",
+    "from": "57fd7a0c"
+  },
+  "shapes.option.selected.hint": {
+    "text": "「整列」で図形上へ移動する星系です。",
+    "from": "b73c9b80"
+  },
+  "shapes.option.density.label": {
+    "text": "星系の密度",
+    "from": "8741b899"
+  },
+  "shapes.option.density.hint": {
+    "text": "星系同士の近さを設定します。",
+    "from": "a37d864a"
+  },
+  "shapes.option.spacing.label": {
+    "text": "間隔",
+    "from": "62a822a5"
+  },
+  "shapes.option.spacing.hint": {
+    "text": "隣り合う星系の間隔を、ゲーム単位で設定します。",
+    "from": "a8420e70"
+  },
+  "shapes.option.edge.label": {
+    "text": "縁に星系を並べる",
+    "from": "4b504e82"
+  },
+  "shapes.option.edge.hint": {
+    "text": "図形の縁にも一列に星系を追加します。",
+    "from": "05572e48"
+  },
+  "shapes.option.follow.label": {
+    "text": "図形に沿う",
+    "from": "6e1f1e37"
+  },
+  "shapes.option.follow.hint": {
+    "text": "縁の各星系を、輪郭に沿って次の星系につなぎます。",
+    "from": "1d9f0f36"
+  },
+  "shapes.option.centre.label": {
+    "text": "中心に星系を置く",
+    "from": "f1c939e5"
+  },
+  "shapes.option.centre.hint": {
+    "text": "図形の中心に星系を1個追加します。",
+    "from": "9258ac96"
+  },
+  "shapes.option.spokes.label": {
+    "text": "中心へのスポーク",
+    "from": "44be1ce9"
+  },
+  "shapes.option.spokes.hint": {
+    "text": "中心の星系を、輪郭上のすべての星系につなぎます。",
+    "from": "5d8fce1c"
+  },
+  "shapes.option.skip_near.label": {
+    "text": "既存の星系の上には置かない",
+    "from": "9b1f02d1"
+  },
+  "shapes.option.skip_near.hint": {
+    "text": "地図上にすでにある星系に近すぎる点は除外します。",
+    "from": "46f9d72b"
+  },
+  "shapes.option.stars.label": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "shapes.option.stars.hint": {
+    "text": "新しい星系の恒星種類を選びます。",
+    "from": "1f2386c2"
+  },
+  "shapes.option.shuffle.label": {
+    "text": "シャッフル",
+    "from": "317cb3a7"
+  },
+  "shapes.option.shuffle.hint": {
+    "text": "ランダムな配置と恒星を再抽選します。",
+    "from": "9c8c3bbb"
+  },
+  "shapes.option.exact.label": {
+    "text": "数値を指定",
+    "from": "29bdd943"
+  },
+  "shapes.option.exact.hint": {
+    "text": "図形の位置、サイズ、回転を数値で入力します。",
+    "from": "0ce12cb0"
+  },
+  "shapes.option.centre_at.label": {
+    "text": "中心",
+    "from": "45c19322"
+  },
+  "shapes.option.centre_at.hint": {
+    "text": "図形の中心をこの座標に移動します。",
+    "from": "177b0d0c"
+  },
+  "shapes.option.also_outer.label": {
+    "text": "ほかの星系へのレーンも削除",
+    "from": "d92a6bac"
+  },
+  "shapes.option.also_outer.hint": {
+    "text": "選択した星系から地図上のほかの星系へのレーンも削除します。",
+    "from": "0fd4d3f0"
+  },
+  "shapes.option.galaxy_form.label": {
+    "text": "銀河の形状",
+    "from": "98b1ccbb"
+  },
+  "shapes.option.galaxy_form.hint": {
+    "text": "星系を並べる、ゲームの銀河の形状を選びます。",
+    "from": "18a8b841"
+  },
+  "shapes.option.symmetry.label": {
+    "text": "対称",
+    "from": "cc14de69"
+  },
+  "shapes.option.symmetry.hint": {
+    "text": "図形内のすべての星系が、この設定でコピーされます。対称をオフにするには{key}を押すか、ツールバーの「対称」ボタンを使います。",
+    "from": "985924bc"
+  },
+  "shapes.mix_class_hint": {
+    "text": "ミックスが抽選する恒星種類にチェックを入れてください。",
+    "from": "5d526c16"
+  },
+  "shapes.place_hint": {
+    "text": "地図に表示されている星系を追加します。",
+    "from": "67c2a19f"
+  },
+  "shapes.arrange_hint": {
+    "text": "選択した星系を、地図に表示されている位置へ移動します。",
+    "from": "171b3150"
+  },
+  "shapes.warning.capped_statements": {
+    "text": {
+      "other": "星系{n}個で停止：図形1つで追加できる上限です"
+    },
+    "from": "41277e50"
+  },
+  "shapes.warning.capped_rolled": {
+    "text": {
+      "other": "星系{n}個で停止：図形1つでセーブデータに追加できる上限です"
+    },
+    "from": "61f07482"
+  },
+  "shapes.across.quarter": {
+    "text": "銀河の幅の4分の1",
+    "from": "61739741"
+  },
+  "shapes.across.third": {
+    "text": "銀河の幅の3分の1",
+    "from": "6cd5dd91"
+  },
+  "shapes.across.half": {
+    "text": "銀河の幅の半分",
+    "from": "d6d27862"
+  },
+  "shapes.across.two_thirds": {
+    "text": "銀河の幅の3分の2",
+    "from": "6176872a"
+  },
+  "shapes.across.three_quarters": {
+    "text": "銀河の幅の4分の3",
+    "from": "7c4bff7f"
+  },
+  "shapes.across.all": {
+    "text": "銀河の幅いっぱい",
+    "from": "e025afd0"
+  },
+  "shapes.across.percent": {
+    "text": "銀河の幅の{percent}%",
+    "from": "ec3a6603"
+  },
+  "shapes.readout.of_galaxy": {
+    "text": "銀河の{percent}%",
+    "from": "b2f08355"
+  },
+  "shapes.readout.line": {
+    "text": "{size} · {systems}",
+    "from": "4d6c1f6e"
+  },
+  "shapes.status.summary": {
+    "text": "{shape} · {systems}、{lanes}",
+    "from": "1b91eb1d"
+  },
+  "shapes.warning.left_near_existing": {
+    "text": {
+      "other": "{n}個を除外：既存の星系に近すぎます"
+    },
+    "from": "35183721"
+  },
+  "shapes.warning.past_edge": {
+    "text": {
+      "other": "{n}個が端を越えています"
+    },
+    "from": "8e5864f8"
+  },
+  "shapes.warning.left_near_each_other": {
+    "text": {
+      "other": "{n}個を除外：互いに近すぎます"
+    },
+    "from": "960bbe22"
+  },
+  "shapes.warning.interleaved": {
+    "text": {
+      "other": "対称のコピー{n}個が点の間に入ります。{n}で割り切れる個数にしてください"
+    },
+    "from": "976c8d94"
+  },
+  "shapes.warning.overlap": {
+    "text": {
+      "other": "星系{n}個が地図上のほかの星系と重なっています"
+    },
+    "from": "4aaae9c5"
+  },
+  "shapes.place_label": {
+    "text": "{systems}を配置",
+    "from": "a2e268f7"
+  },
+  "shapes.arrange.symmetry": {
+    "text": "「整列」は選択した星系だけを動かすため、対称がオフのときにだけ使えます。",
+    "from": "826355df"
+  },
+  "shapes.arrange.needs_two": {
+    "text": "整列する星系を2個以上選択してください。",
+    "from": "66cbb355"
+  },
+  "shapes.refusal.needs_game_data": {
+    "text": "セーブデータに図形を配置するには、ゲームデータの読み込みが必要です。",
+    "from": "a705b29f"
+  },
+  "shapes.refusal.no_stars": {
+    "text": "チェックを入れた恒星は、どれも抽選できません。別の恒星にチェックを入れてください。",
+    "from": "fb2cdbe4"
+  },
+  "shapes.arrange.over_cap": {
+    "text": {
+      "other": "整列で一度に移動できるのは星系{n}個までです。"
+    },
+    "from": "803dba17"
+  },
+  "shapes.arrange.too_small": {
+    "text": "図形が小さすぎて{systems}を配置できません。大きくしてください。",
+    "from": "66fbee16"
+  },
+  "shapes.arrange.short_near_others": {
+    "text": {
+      "other": "{n}個がほかの星系に近すぎます"
+    },
+    "from": "c8f1f9ce"
+  },
+  "shapes.arrange.short_near_each_other": {
+    "text": {
+      "other": "{n}個が互いに近すぎます"
+    },
+    "from": "bb97d2c2"
+  },
+  "shapes.arrange.shortfall": {
+    "text": {
+      "other": "星系{total}個のうち、収まるのは{n}個だけです：{why}。図形を移動するか、サイズを変更してください。"
+    },
+    "from": "08342fca"
+  },
+  "shapes.arrange.lanes_keep_label": {
+    "text": "維持",
+    "from": "183f00f4"
+  },
+  "shapes.arrange.lanes_keep_title": {
+    "text": "選択した星系間のレーンを、伸縮させて残します。",
+    "from": "c723dabe"
+  },
+  "shapes.arrange.lanes_rebuild_label": {
+    "text": "再構築",
+    "from": "95aefb08"
+  },
+  "shapes.arrange.lanes_rebuild_title": {
+    "text": "選択した星系間のレーンを、新しいレーンに置き換えます。",
+    "from": "f30b571d"
+  },
+  "shapes.arrange.lanes_clear_label": {
+    "text": "削除",
+    "from": "83b12c22"
+  },
+  "shapes.arrange.lanes_clear_title": {
+    "text": "選択した星系間のレーンを削除します。",
+    "from": "8115746d"
+  },
+  "shapes.arrange.label": {
+    "text": "{systems}を整列",
+    "from": "d85fb868"
+  },
+  "shapes.status.lanes_out": {
+    "text": "{lanes}を削除",
+    "from": "24cc0e3d"
+  },
+  "shapes.status.lanes_out_outer": {
+    "text": {
+      "other": "{lanes}を削除 (うち{n}本はほかの星系へのレーン)"
+    },
+    "from": "5ba02798"
+  },
+  "shapes.status.lanes_in": {
+    "text": "{lanes}を追加",
+    "from": "d4edd87f"
+  },
+  "shapes.status.lanes_kept": {
+    "text": "レーンはそのまま",
+    "from": "81b45261"
+  },
+  "shapes.status.arrange_summary": {
+    "text": "{shape} · {arrange} · {lanes}",
+    "from": "b638e95d"
+  },
+  "shapes.warning.would_cross": {
+    "text": {
+      "other": "維持したレーン{n}本がほかのレーンと交差します"
+    },
+    "from": "4b2a7283"
+  },
+  "shapes.field.radius.label": {
+    "text": "半径",
+    "from": "6fe0661c"
+  },
+  "shapes.field.radius.hint": {
+    "text": "図形の中心からの広がりを、ゲーム単位で設定します。",
+    "from": "5f2b0cfa"
+  },
+  "shapes.field.rotation.label": {
+    "text": "回転",
+    "from": "57b5e2fc"
+  },
+  "shapes.field.rotation.hint": {
+    "text": "図形を中心を軸に回します。",
+    "from": "b2fdb35a"
+  },
+  "shapes.field.hollow.label": {
+    "text": "中抜き",
+    "from": "851a1878"
+  },
+  "shapes.field.hollow.hint": {
+    "text": "中央を空けます。半径に対する割合で指定します。",
+    "from": "908d4ed1"
+  },
+  "shapes.line.label": {
+    "text": "直線",
+    "from": "d7852cd0"
+  },
+  "shapes.line.hint": {
+    "text": "直線上に星系を配置します。",
+    "from": "d13ac707"
+  },
+  "shapes.circle.label": {
+    "text": "円",
+    "from": "b93d3bce"
+  },
+  "shapes.circle.hint": {
+    "text": "円、円弧、楕円の形に星系を配置します。",
+    "from": "d852614c"
+  },
+  "shapes.circle.sweep.label": {
+    "text": "円弧",
+    "from": "7291b1b6"
+  },
+  "shapes.circle.sweep.hint": {
+    "text": "円を開いて、この角度ぶんの円弧にします。",
+    "from": "9a756b83"
+  },
+  "shapes.circle.squash.label": {
+    "text": "丸み",
+    "from": "8c9376d1"
+  },
+  "shapes.circle.squash.hint": {
+    "text": "円をつぶして楕円にします。",
+    "from": "dc0a534a"
+  },
+  "shapes.polygon.label": {
+    "text": "多角形",
+    "from": "0ef705dd"
+  },
+  "shapes.polygon.hint": {
+    "text": "辺の長さが等しい3～12角形の形に星系を配置します。",
+    "from": "364dd1a2"
+  },
+  "shapes.polygon.sides.label": {
+    "text": "辺の数",
+    "from": "1c3607d5"
+  },
+  "shapes.polygon.sides.hint": {
+    "text": "図形の辺の数を設定します。",
+    "from": "45459ba1"
+  },
+  "shapes.rect.label": {
+    "text": "長方形",
+    "from": "03069962"
+  },
+  "shapes.rect.hint": {
+    "text": "長方形または正方形の形に星系を配置します。",
+    "from": "b2f31c6c"
+  },
+  "shapes.rect.width.label": {
+    "text": "幅",
+    "from": "3019947b"
+  },
+  "shapes.rect.width.hint": {
+    "text": "長方形の幅を、ゲーム単位で設定します。",
+    "from": "c3f7cc97"
+  },
+  "shapes.rect.height.label": {
+    "text": "高さ",
+    "from": "bfe2eca4"
+  },
+  "shapes.rect.height.hint": {
+    "text": "長方形の高さを、ゲーム単位で設定します。",
+    "from": "97e5550c"
+  },
+  "shapes.star.label": {
+    "text": "星形",
+    "from": "e357d396"
+  },
+  "shapes.star.hint": {
+    "text": "頂点が4～12個ある星形に星系を配置します。",
+    "from": "bf5d4bc4"
+  },
+  "shapes.star.points.label": {
+    "text": "頂点",
+    "from": "77deabe2"
+  },
+  "shapes.star.points.hint": {
+    "text": "星形の頂点の数を設定します。",
+    "from": "2f8150d8"
+  },
+  "shapes.star.inner.label": {
+    "text": "内側半径",
+    "from": "4e529513"
+  },
+  "shapes.star.inner.hint": {
+    "text": "頂点の間のくぼみを内側に寄せると鋭く、外側に寄せると丸みのある星形になります。",
+    "from": "0f57ac1b"
+  },
+  "shapes.spiral.label": {
+    "text": "渦巻き",
+    "from": "b6f4445a"
+  },
+  "shapes.spiral.hint": {
+    "text": "中心から渦を巻いて広がる腕に沿って、星系を配置します。",
+    "from": "643819e9"
+  },
+  "shapes.spiral.arms.label": {
+    "text": "腕",
+    "from": "f831a06b"
+  },
+  "shapes.spiral.arms.hint": {
+    "text": "渦巻きの腕の本数を設定します。",
+    "from": "7460470c"
+  },
+  "shapes.spiral.turns.label": {
+    "text": "巻き数",
+    "from": "53cf0c9b"
+  },
+  "shapes.spiral.turns.hint": {
+    "text": "各腕が何周巻くかを設定します。",
+    "from": "58656069"
+  },
+  "shapes.spiral.inner.label": {
+    "text": "内側半径",
+    "from": "4e529513"
+  },
+  "shapes.spiral.inner.hint": {
+    "text": "腕の始まりを外側にずらして、渦巻きの中央を空けます。",
+    "from": "d12924d7"
+  },
+  "shapes.spiral.radius.label": {
+    "text": "外側半径",
+    "from": "aff740bb"
+  },
+  "shapes.spiral.radius.hint": {
+    "text": "腕が中心から届く距離を、ゲーム単位で設定します。",
+    "from": "20601493"
+  },
+  "shapes.galaxy.label": {
+    "text": "銀河",
+    "from": "9b81c035"
+  },
+  "shapes.galaxy.hint": {
+    "text": "ゲームの銀河の形状のように、好きなサイズで星系を配置します。",
+    "from": "4675137c"
+  },
+  "shapes.extra.band.label": {
+    "text": "帯",
+    "from": "0bd9cec5"
+  },
+  "shapes.extra.band.hint": {
+    "text": "輪郭を、星系数個ぶんの厚みで描きます。",
+    "from": "bfce08d2"
+  },
+  "shapes.extra.rings.label": {
+    "text": "同心の輪",
+    "from": "bab4c75d"
+  },
+  "shapes.extra.rings.hint": {
+    "text": "輪郭の内側に、小さくした輪郭を追加します。",
+    "from": "8d3d6513"
+  },
+  "shapes.extra.wobble.label": {
+    "text": "ゆらぎ",
+    "from": "d1c4fb8a"
+  },
+  "shapes.extra.wobble.hint": {
+    "text": "各星系を少しずらして、図形の精密さを崩します。",
+    "from": "21c24dfb"
+  },
+  "shapes.extra.gaps.label": {
+    "text": "切れ目",
+    "from": "4e134813"
+  },
+  "shapes.extra.gaps.hint": {
+    "text": "輪郭のレーンをこの数だけ途切れさせて、隘路を作ります。",
+    "from": "79f6771e"
+  },
+  "shapes.noun.line": {
+    "text": "直線",
+    "from": "31b9ee4a"
+  },
+  "shapes.noun.half_disc": {
+    "text": "半円",
+    "from": "e1a84cab"
+  },
+  "shapes.noun.half_oval": {
+    "text": "半楕円",
+    "from": "8a39e9dc"
+  },
+  "shapes.noun.quarter_disc": {
+    "text": "4分の1円",
+    "from": "44b99333"
+  },
+  "shapes.noun.quarter_oval": {
+    "text": "4分の1楕円",
+    "from": "128ff940"
+  },
+  "shapes.noun.arc": {
+    "text": "円弧",
+    "from": "c4c7d579"
+  },
+  "shapes.noun.oval_arc": {
+    "text": "楕円弧",
+    "from": "8327b13e"
+  },
+  "shapes.noun.ring": {
+    "text": "環",
+    "from": "44dfc24b"
+  },
+  "shapes.noun.oval_ring": {
+    "text": "楕円の環",
+    "from": "ac80e266"
+  },
+  "shapes.noun.donut": {
+    "text": "ドーナツ形",
+    "from": "1bd29565"
+  },
+  "shapes.noun.oval_donut": {
+    "text": "楕円のドーナツ形",
+    "from": "39d1d7fe"
+  },
+  "shapes.noun.disc": {
+    "text": "円",
+    "from": "c387fae3"
+  },
+  "shapes.noun.oval": {
+    "text": "楕円",
+    "from": "f3605319"
+  },
+  "shapes.noun.wedge": {
+    "text": "扇形",
+    "from": "a1f12361"
+  },
+  "shapes.noun.square": {
+    "text": "正方形",
+    "from": "56da863d"
+  },
+  "shapes.noun.rectangle": {
+    "text": "長方形",
+    "from": "c14c72b3"
+  },
+  "shapes.noun.swirl": {
+    "text": "渦巻き",
+    "from": "8dff00eb"
+  },
+  "shapes.noun.galaxy": {
+    "text": "銀河",
+    "from": "64ab2dc4"
+  },
+  "shapes.noun.triangle": {
+    "text": "三角形",
+    "from": "61abc768"
+  },
+  "shapes.noun.hollow_triangle": {
+    "text": "中抜きの三角形",
+    "from": "becd7baa"
+  },
+  "shapes.noun.hollow_square": {
+    "text": "中抜きの正方形",
+    "from": "8a2926a0"
+  },
+  "shapes.noun.pentagon": {
+    "text": "五角形",
+    "from": "0c2e128f"
+  },
+  "shapes.noun.hollow_pentagon": {
+    "text": "中抜きの五角形",
+    "from": "204b98ca"
+  },
+  "shapes.noun.hexagon": {
+    "text": "六角形",
+    "from": "5ec49845"
+  },
+  "shapes.noun.hollow_hexagon": {
+    "text": "中抜きの六角形",
+    "from": "5f9aa376"
+  },
+  "shapes.noun.heptagon": {
+    "text": "七角形",
+    "from": "8f51c38a"
+  },
+  "shapes.noun.hollow_heptagon": {
+    "text": "中抜きの七角形",
+    "from": "a854d982"
+  },
+  "shapes.noun.octagon": {
+    "text": "八角形",
+    "from": "8729a541"
+  },
+  "shapes.noun.hollow_octagon": {
+    "text": "中抜きの八角形",
+    "from": "979f6017"
+  },
+  "shapes.noun.nonagon": {
+    "text": "九角形",
+    "from": "a67b6414"
+  },
+  "shapes.noun.hollow_nonagon": {
+    "text": "中抜きの九角形",
+    "from": "1a67da6a"
+  },
+  "shapes.noun.decagon": {
+    "text": "十角形",
+    "from": "0fab9cbf"
+  },
+  "shapes.noun.hollow_decagon": {
+    "text": "中抜きの十角形",
+    "from": "e9797e7c"
+  },
+  "shapes.noun.hendecagon": {
+    "text": "十一角形",
+    "from": "991658eb"
+  },
+  "shapes.noun.hollow_hendecagon": {
+    "text": "中抜きの十一角形",
+    "from": "3f9dc63e"
+  },
+  "shapes.noun.dodecagon": {
+    "text": "十二角形",
+    "from": "81ceb114"
+  },
+  "shapes.noun.hollow_dodecagon": {
+    "text": "中抜きの十二角形",
+    "from": "8caa5825"
+  },
+  "shapes.noun.polygon": {
+    "text": "{sides}角形",
+    "from": "739f3c25"
+  },
+  "shapes.noun.hollow_polygon": {
+    "text": "中抜きの{sides}角形",
+    "from": "7b48d1c4"
+  },
+  "shapes.noun.star": {
+    "text": "星形",
+    "from": "91aeee11"
+  },
+  "shapes.noun.hollow_star": {
+    "text": "中抜きの星形",
+    "from": "d5a8687d"
+  }
+}

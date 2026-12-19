@@ -1,0 +1,582 @@
+{
+  "overlays.place.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "overlays.place.where": {
+    "text": "Gdzie",
+    "from": "1daaa38f"
+  },
+  "overlays.ambient.selected": {
+    "text": "Zaznaczony obiekt otoczenia",
+    "from": "f20b07e3"
+  },
+  "overlays.ambient.in_game": {
+    "text": "W grze",
+    "from": "88a30612"
+  },
+  "overlays.ambient.placed_by": {
+    "text": "Umieszcza",
+    "from": "37b5d56a"
+  },
+  "overlays.ambient.title": {
+    "text": "Dodaj obiekt otoczenia: {system}",
+    "from": "1bb67917"
+  },
+  "overlays.ambient.add": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "overlays.ambient.type": {
+    "text": "Typ",
+    "from": "baaddf70"
+  },
+  "overlays.ambient.filter": {
+    "text": "Filtruj obiekty otoczenia",
+    "from": "978095a2"
+  },
+  "overlays.ambient.list": {
+    "text": "Obiekty otoczenia",
+    "from": "e48dd134"
+  },
+  "overlays.megastructure.the_planet": {
+    "text": "Planeta",
+    "from": "950d0356"
+  },
+  "overlays.megastructure.title": {
+    "text": "Dodaj superkonstrukcję: {system}",
+    "from": "835e618b"
+  },
+  "overlays.megastructure.add": {
+    "text": "Dodaj",
+    "from": "9fd728c6"
+  },
+  "overlays.megastructure.owner": {
+    "text": "Właściciel",
+    "from": "4b1b8aa3"
+  },
+  "overlays.megastructure.type": {
+    "text": "Typ",
+    "from": "baaddf70"
+  },
+  "overlays.megastructure.no_match": {
+    "text": "Żadna superkonstrukcja nie pasuje.",
+    "from": "5d838da0"
+  },
+  "overlays.megastructure.filter": {
+    "text": "Filtruj superkonstrukcje",
+    "from": "186f62a0"
+  },
+  "overlays.megastructure.list": {
+    "text": "Superkonstrukcje",
+    "from": "fe732baa"
+  },
+  "overlays.megastructure.stage_of": {
+    "text": "{index} z {count}",
+    "from": "f144dcc3"
+  },
+  "overlays.megastructure.stages": {
+    "text": "Etapy: {name}",
+    "from": "f52ea88c"
+  },
+  "overlays.megastructure.produced": {
+    "text": "{amount} {resource}",
+    "from": "572ebc6e"
+  },
+  "overlays.megastructure.selected": {
+    "text": "Zaznaczona superkonstrukcja",
+    "from": "3efc27b7"
+  },
+  "overlays.megastructure.produces": {
+    "text": "Produkuje co miesiąc",
+    "from": "50368218"
+  },
+  "overlays.megastructure.effects": {
+    "text": "Skutki dla imperium",
+    "from": "dc8d7b5a"
+  },
+  "overlays.megastructure.also_adds": {
+    "text": "Dodaje także",
+    "from": "2a204f34"
+  },
+  "overlays.changed_on_disk.title": {
+    "text": "Plik zmienił się na dysku",
+    "from": "e80ae0a8"
+  },
+  "overlays.changed_on_disk.body": {
+    "text": "Coś (prawdopodobnie Stellaris) zapisało ten plik po jego otwarciu. Zastąpienie zachowa nowszą wersję jako kopię zapasową obok.",
+    "from": "b6f064f4"
+  },
+  "overlays.changed_on_disk.save_as": {
+    "text": "Zapisz jako…",
+    "from": "a4b76af5"
+  },
+  "overlays.changed_on_disk.overwrite": {
+    "text": "Zastąp",
+    "from": "b24963ea"
+  },
+  "overlays.changed_on_disk.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "overlays.save_issues.title": {
+    "text": "Zapisać tę mapę?",
+    "from": "9227ec86"
+  },
+  "overlays.save_issues.help_topic": {
+    "text": "Zapisywanie",
+    "from": "096b7362"
+  },
+  "overlays.save_issues.body": {
+    "text": {
+      "one": "Ta mapa ma {n} problem, który może zmienić przebieg gry.",
+      "few": "Ta mapa ma {n} problemy, które mogą zmienić przebieg gry.",
+      "many": "Ta mapa ma {n} problemów, które mogą zmienić przebieg gry.",
+      "other": "Ta mapa ma {n} problemu, który może zmienić przebieg gry."
+    },
+    "from": "fd5ad5ba"
+  },
+  "overlays.save_issues.view": {
+    "text": "Pokaż problemy",
+    "from": "f186073b"
+  },
+  "overlays.save_issues.save": {
+    "text": "Zapisz mimo to",
+    "from": "ef4c87b5"
+  },
+  "overlays.save_issues.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.title": {
+    "text": "Rozmieść strefy upadłych imperiów",
+    "from": "bba92abd"
+  },
+  "overlays.fe_zone_fit.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "overlays.fe_zone_fit.no_room": {
+    "text": "Brak miejsca na strefę",
+    "from": "9a4192ea"
+  },
+  "overlays.fe_zone_fit.fit": {
+    "text": "Rozmieść: {zones}",
+    "from": "cd85090e"
+  },
+  "overlays.fe_zone_fit.note": {
+    "text": "Mod sam wypełnia puste miejsce strefami upadłych imperiów. Wybierz tutaj, ile ich rozmieścić, aby je zobaczyć i dostosować. Strefy umieszczone ręcznie zostają. Ponowne rozmieszczenie zastępuje automatyczne.",
+    "from": "46b92aab"
+  },
+  "overlays.fe_zone_fit.zones": {
+    "text": "Strefy upadłych imperiów",
+    "from": "9fc6488b"
+  },
+  "overlays.fe_zone_fit.none": {
+    "text": "brak",
+    "from": "140bedbf"
+  },
+  "overlays.fe_zone_fit.slider": {
+    "text": "Strefy do rozmieszczenia",
+    "from": "6a1a9e4f"
+  },
+  "overlays.fe_zone_fit.all": {
+    "text": "wszystkie",
+    "from": "5ef5ef03"
+  },
+  "overlays.fe_zone_fit.count": {
+    "text": "{count} z {total}",
+    "from": "de344ba2"
+  },
+  "overlays.loading.read": {
+    "text": "Wczytywanie archiwum",
+    "from": "b14c764f"
+  },
+  "overlays.loading.project": {
+    "text": "Budowanie galaktyki",
+    "from": "24a6b109"
+  },
+  "overlays.loading.validate": {
+    "text": "Sprawdzanie",
+    "from": "5a1a167e"
+  },
+  "overlays.loading.write": {
+    "text": "Zapisywanie",
+    "from": "a8bfae3e"
+  },
+  "overlays.loading.done": {
+    "text": "Kończenie",
+    "from": "0052205c"
+  },
+  "overlays.loading.phase": {
+    "text": "{phase} · {percent}%",
+    "from": "45a02718"
+  },
+  "overlays.loading.opening": {
+    "text": "Otwieranie",
+    "from": "f4b13e93"
+  },
+  "overlays.loading.opening_named": {
+    "text": "Otwieranie: {name}",
+    "from": "4b3b966c"
+  },
+  "overlays.loading.scripts": {
+    "text": "Wczytywanie skryptów",
+    "from": "95262ef7"
+  },
+  "overlays.loading.working": {
+    "text": "Trwa praca…",
+    "from": "5474eef8"
+  },
+  "overlays.editor_chooser.looking": {
+    "text": "Szukanie edytorów…",
+    "from": "1f24ff54"
+  },
+  "overlays.editor_chooser.editors": {
+    "text": "Edytory",
+    "from": "bb1d6198"
+  },
+  "overlays.editor_chooser.browse": {
+    "text": "Przeglądaj…",
+    "from": "93c6b664"
+  },
+  "overlays.editor_chooser.arguments": {
+    "text": "Argumenty",
+    "from": "7f816072"
+  },
+  "overlays.editor_chooser.save": {
+    "text": "Zapisz",
+    "from": "1509f561"
+  },
+  "overlays.editor_chooser.open": {
+    "text": "Otwórz",
+    "from": "ed077f3d"
+  },
+  "overlays.editor_chooser.cancel": {
+    "text": "Anuluj",
+    "from": "19766ed6"
+  },
+  "overlays.editor_chooser.file_at_line": {
+    "text": "{file}, wiersz {line}",
+    "from": "7c779cbc"
+  },
+  "overlays.update.download_starting": {
+    "text": "Rozpoczynanie pobierania…",
+    "from": "a3013ccd"
+  },
+  "overlays.update.download_done": {
+    "text": "Pobrano · uruchamianie instalatora",
+    "from": "cced3906"
+  },
+  "overlays.update.download_got": {
+    "text": "Pobieranie… {got}",
+    "from": "1485ce9a"
+  },
+  "overlays.update.download_of": {
+    "text": "Pobieranie… {got} z {total}",
+    "from": "a8cd717d"
+  },
+  "overlays.update.version": {
+    "text": "Wersja {version}",
+    "from": "a1874512"
+  },
+  "overlays.update.downloading": {
+    "text": "Pobieranie",
+    "from": "37b34555"
+  },
+  "overlays.update.installer_note": {
+    "text": "Aplikacja zamyka się na czas działania instalatora i otwiera ponownie po jego zakończeniu.",
+    "from": "b4fe63f1"
+  },
+  "overlays.update.failed": {
+    "text": "Aktualizacja nie powiodła się",
+    "from": "e58282fd"
+  },
+  "overlays.update.check_failed": {
+    "text": "Nie udało się sprawdzić aktualizacji.",
+    "from": "1e5988f5"
+  },
+  "overlays.update.releases": {
+    "text": "Otwórz stronę wydań",
+    "from": "88e3dd0b"
+  },
+  "overlays.update.close": {
+    "text": "Zamknij",
+    "from": "7d9eb7ac"
+  },
+  "overlays.update.current": {
+    "text": "Wersja aktualna",
+    "from": "ce29b7f8"
+  },
+  "overlays.update.checking": {
+    "text": "Sprawdzanie aktualizacji",
+    "from": "53b276ad"
+  },
+  "overlays.update.up_to_date": {
+    "text": "Stellaris Galaxy Forge {version} jest aktualny.",
+    "from": "31604c0d"
+  },
+  "overlays.update.available": {
+    "text": "Dostępna wersja {version}",
+    "from": "596380cb"
+  },
+  "overlays.update.running": {
+    "text": "Używasz: {version}",
+    "from": "c6216210"
+  },
+  "overlays.update.running_published": {
+    "text": "Używasz: {version} · opublikowano {date}",
+    "from": "5b90ed8b"
+  },
+  "overlays.update.unknown_version": {
+    "text": "nieznana wersja",
+    "from": "02f419ec"
+  },
+  "overlays.update.manual": {
+    "text": "Tę kopię trzeba wymienić ręcznie: pobierz nową wersję ze strony wydań.",
+    "from": "ecdf292c"
+  },
+  "overlays.update.install": {
+    "text": "Zainstaluj i uruchom ponownie",
+    "from": "1b99207e"
+  },
+  "overlays.update.skip": {
+    "text": "Pomiń tę wersję",
+    "from": "6f4676c4"
+  },
+  "overlays.update.later": {
+    "text": "Później",
+    "from": "73b6e48a"
+  },
+  "overlays.update.label": {
+    "text": "Aktualizacja",
+    "from": "c1c1009d"
+  },
+  "overlays.ring_world.cell": {
+    "text": "{quadrant} {stage}",
+    "from": "fb7d1a37"
+  },
+  "overlays.menu.build_stars": {
+    "text": "Zbuduj…",
+    "from": "737fae44"
+  },
+  "overlays.menu.multi_star": {
+    "text": "Podwójny lub potrójny",
+    "from": "0430860d"
+  },
+  "overlays.menu.random": {
+    "text": "Losowy",
+    "from": "67bc4844"
+  },
+  "overlays.menu.special": {
+    "text": "Specjalny…",
+    "from": "38a15d13"
+  },
+  "overlays.menu.add_system": {
+    "text": "Dodaj układ tutaj",
+    "from": "975c4b01"
+  },
+  "overlays.menu.remove_belt": {
+    "text": "Usuń pas",
+    "from": "ea4b22b7"
+  },
+  "overlays.menu.back_to_galaxy": {
+    "text": "Wróć do galaktyki",
+    "from": "c992ff57"
+  },
+  "overlays.menu.inspect": {
+    "text": "Sprawdź",
+    "from": "e0723a86"
+  },
+  "overlays.menu.unlock": {
+    "text": "Odblokuj",
+    "from": "4ac709aa"
+  },
+  "overlays.menu.lock_to": {
+    "text": "Zablokuj względem: {name}",
+    "from": "96b601bc"
+  },
+  "overlays.menu.lock_to_star": {
+    "text": "Zablokuj względem gwiazdy",
+    "from": "1892945a"
+  },
+  "overlays.menu.go_to_star": {
+    "text": "Przejdź do gwiazdy",
+    "from": "9a58c0f6"
+  },
+  "overlays.menu.go_to_moon": {
+    "text": "Przejdź do księżyca",
+    "from": "6e5feb87"
+  },
+  "overlays.menu.go_to_planet": {
+    "text": "Przejdź do planety",
+    "from": "1556cae9"
+  },
+  "overlays.menu.fe_zone_of": {
+    "text": "Strefa upadłego imperium: {name}",
+    "from": "790241d8"
+  },
+  "overlays.menu.fe_zone": {
+    "text": "Strefa upadłego imperium",
+    "from": "0b46d530"
+  },
+  "overlays.menu.remove_fe_zone": {
+    "text": "Usuń strefę upadłego imperium",
+    "from": "bf581f64"
+  },
+  "overlays.menu.select": {
+    "text": "Zaznacz: {name}",
+    "from": "cbe2f067"
+  },
+  "overlays.menu.lane_gone": {
+    "text": "Jeden z układów tej hiperlinii nie leży już w galaktyce.",
+    "from": "f829541c"
+  },
+  "overlays.menu.cut": {
+    "text": "Przetnij",
+    "from": "1f45f025"
+  },
+  "overlays.menu.cut_and_prevent": {
+    "text": "Przetnij i zabroń",
+    "from": "64c1f51b"
+  },
+  "overlays.menu.reset_length": {
+    "text": "Resetuj długość",
+    "from": "05669b56"
+  },
+  "overlays.menu.set_radius": {
+    "text": "Ustaw promień…",
+    "from": "6eb88a78"
+  },
+  "overlays.menu.delete_nebula": {
+    "text": "Usuń mgławicę",
+    "from": "a8212bfb"
+  },
+  "overlays.menu.allow": {
+    "text": "Zezwól",
+    "from": "e213c161"
+  },
+  "overlays.menu.add_belt": {
+    "text": "Dodaj pas tutaj (r {radius})",
+    "from": "d9ad8ce7"
+  },
+  "overlays.menu.warning_line": {
+    "text": "⚠ {line}",
+    "from": "b4fa9f6b"
+  },
+  "overlays.menu.delete_systems": {
+    "text": "Usuń układy ({count})",
+    "from": "4ebdd717"
+  },
+  "overlays.menu.sparse": {
+    "text": "rzadko",
+    "from": "d7af78c1"
+  },
+  "overlays.menu.lane_density": {
+    "text": "Gęstość hiperlinii",
+    "from": "edd8f952"
+  },
+  "overlays.menu.dense": {
+    "text": "gęsto",
+    "from": "d6a98598"
+  },
+  "overlays.menu.empty_space": {
+    "text": "Puste miejsce",
+    "from": "83f2da1c"
+  },
+  "overlays.menu.new_system_from": {
+    "text": "Nowy układ z…",
+    "from": "c8edcd73"
+  },
+  "overlays.menu.new_special_system": {
+    "text": "Nowy układ specjalny…",
+    "from": "af3ba712"
+  },
+  "overlays.menu.new_nebula": {
+    "text": "Nowa mgławica tutaj",
+    "from": "b22070b0"
+  },
+  "overlays.menu.add_fe_zone": {
+    "text": "Dodaj strefę upadłego imperium",
+    "from": "5ad5339a"
+  },
+  "overlays.menu.add_fe_zone_anchored": {
+    "text": "Dodaj strefę upadłego imperium, układ odniesienia: {anchor}",
+    "from": "8195f9f4"
+  },
+  "overlays.menu.add_marauder_clan": {
+    "text": "Dodaj klan rozbójników tutaj",
+    "from": "bd934d2a"
+  },
+  "overlays.menu.open_system_view": {
+    "text": "Otwórz widok układu",
+    "from": "694d134e"
+  },
+  "overlays.menu.isolate": {
+    "text": "Odizoluj",
+    "from": "8d444ce0"
+  },
+  "overlays.menu.connect_selected": {
+    "text": "Połącz zaznaczone z: {name} ({count})",
+    "from": "d99a1463"
+  },
+  "overlays.menu.swap_with": {
+    "text": "Zamień miejscami z: {name}",
+    "from": "7e14e7e4"
+  },
+  "overlays.menu.cut_to_selected": {
+    "text": "Przetnij hiperlinie do zaznaczonych ({count})",
+    "from": "cd62468a"
+  },
+  "overlays.menu.prevent_to_selected": {
+    "text": "Zabroń hiperlinii do zaznaczonych ({count})",
+    "from": "2d911072"
+  },
+  "overlays.menu.allow_to_selected": {
+    "text": "Zezwól na hiperlinie do zaznaczonych ({count})",
+    "from": "b73e0741"
+  },
+  "overlays.menu.set_initializer": {
+    "text": "Ustaw inicjalizator…",
+    "from": "6d0802b5"
+  },
+  "overlays.menu.set_initializer_many": {
+    "text": {
+      "one": "Ustaw inicjalizator… (układy: {n})",
+      "few": "Ustaw inicjalizator… (układy: {n})",
+      "many": "Ustaw inicjalizator… (układy: {n})",
+      "other": "Ustaw inicjalizator… (układy: {n})"
+    },
+    "from": "365d9a80"
+  },
+  "overlays.menu.remove_spawn": {
+    "text": "Usuń punkt startowy",
+    "from": "64e9b46a"
+  },
+  "overlays.menu.remove_spawn_many": {
+    "text": {
+      "one": "Usuń punkt startowy (układy: {n})",
+      "few": "Usuń punkt startowy (układy: {n})",
+      "many": "Usuń punkt startowy (układy: {n})",
+      "other": "Usuń punkt startowy (układy: {n})"
+    },
+    "from": "8bbffcfd"
+  },
+  "overlays.menu.set_spawn": {
+    "text": "Wyznacz punkt startowy",
+    "from": "e9c1885e"
+  },
+  "overlays.menu.set_spawn_many": {
+    "text": {
+      "one": "Wyznacz punkt startowy (układy: {n})",
+      "few": "Wyznacz punkt startowy (układy: {n})",
+      "many": "Wyznacz punkt startowy (układy: {n})",
+      "other": "Wyznacz punkt startowy (układy: {n})"
+    },
+    "from": "ed229b56"
+  },
+  "overlays.menu.remove_marauder_clan": {
+    "text": "Usuń klan rozbójników: {clan}",
+    "from": "635965ea"
+  }
+}
