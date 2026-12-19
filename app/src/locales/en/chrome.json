@@ -108,6 +108,8 @@
   "chrome.game_data.more": "{count} more",
   "chrome.game_data.mods": "Mods · {count}",
   "chrome.game_data.no_mods": "No mods",
+  "chrome.game_data.mod_loaded": "loaded",
+  "chrome.game_data.mod_missing": "missing",
   "chrome.game_data.filter_mods": {
     "one": "Filter {n} mod",
     "other": "Filter {n} mods"

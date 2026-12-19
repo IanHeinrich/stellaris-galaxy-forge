@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import type { MessageKey } from "../lib/i18n";
 import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/details/placedRows";
 import { splitsBySource, type Source } from "../lib/visual/layerGroups";
 import { useFileSessionStore } from "../store/fileSessionStore";
@@ -96,16 +97,23 @@ const CHIP_CLASS: Record<Source, string> = {
   scripts: "chip src",
 };
 
+const CHIP_TEXT: Record<Source, MessageKey> = {
+  scenario: "edits.layers.source_scenario",
+  initializers: "edits.layers.source_initializers",
+  scripts: "edits.layers.source_scripts",
+};
+
 /**
  * What a section or a value came from. A save has one source, so it carries no chip; a scenario
  * marks what its own text says apart from what the initializers place and the scripts add.
  */
 export function SourceChip({ source, title }: { source: Source; title?: string }) {
+  const t = useT();
   const split = useFileSessionStore((s) => splitsBySource(s.kind));
   if (!split) return null;
   return (
     <span className={CHIP_CLASS[source]} title={title}>
-      {source}
+      {t(CHIP_TEXT[source])}
     </span>
   );
 }

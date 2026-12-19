@@ -659,7 +659,7 @@ button.pl-pool-row:focus-visible {
 }
 
 .pl-pool-name {
-  max-width: 10em;
+  max-width: 12em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

@@ -1,11 +1,13 @@
 .ins-setup {
   display: grid;
-  grid-template-columns: 1fr 54px 54px 54px;
+  /* The last column widens for a long "Default"; the cells and notes ask for no width of their own. */
+  grid-template-columns: minmax(0, 1fr) 54px 54px minmax(54px, max-content);
   gap: 2px 6px;
   align-items: center;
 }
 
 .ins-setup .k {
+  overflow-wrap: break-word;
   color: var(--fg-muted);
 }
 
@@ -16,7 +18,8 @@
 }
 
 .ins-setup-cell {
-  min-width: 0;
+  width: 0;
+  min-width: 100%;
   height: 22px;
   padding: 0 4px;
   font: inherit;
@@ -48,6 +51,8 @@
 
 .ins-setup-note {
   grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
 }
 
 .ins-shapes {
@@ -196,6 +201,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.prep-option label > .muted,
+.prep-reroll button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .prep-reroll {

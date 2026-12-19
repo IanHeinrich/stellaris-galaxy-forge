@@ -59,14 +59,13 @@ function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) 
 }
 
 function ModRow({ mod }: { mod: ModView }) {
+  const t = useT();
+  const missing = mod.status === "missing";
   return (
     <div className="menu-item" title={mod.dir ?? undefined}>
       <span>{mod.name}</span>
-      <span
-        className={mod.status === "missing" ? "warn" : undefined}
-        style={{ marginLeft: "auto" }}
-      >
-        {mod.status}
+      <span className={missing ? "warn" : undefined} style={{ marginLeft: "auto" }}>
+        {t(missing ? "chrome.game_data.mod_missing" : "chrome.game_data.mod_loaded")}
       </span>
     </div>
   );

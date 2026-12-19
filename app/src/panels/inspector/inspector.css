@@ -10,6 +10,7 @@
 
 .ins-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   flex: none;
   padding: 4px 6px 0;
@@ -231,6 +232,8 @@ button.chip.jump:hover {
 }
 
 .ins-kv .k {
+  min-width: 0;
+  overflow-wrap: break-word;
   color: var(--fg-muted);
 }
 

@@ -87,7 +87,8 @@ describe("the English files", () => {
     expect(joining).toEqual([]);
   });
 
-  it("hold no key that the app and the crates never name", () => {
+  // Reads every source file, which is slow beside the rest of the suite.
+  it("hold no key that the app and the crates never name", { timeout: 30_000 }, () => {
     const root = join(import.meta.dirname, "../../../..");
     const inTests = /(^|\/)(tests?|generated)\/|\.test\.|[fF]ixture|Harness/;
     const sources = ["app/src", "app/src-tauri/src", "crates"].flatMap((folder) =>

@@ -381,7 +381,7 @@ export function StatusBar() {
         </span>
         <AutoReloadBadge />
         <span className="spacer" />
-        <span className="muted">{idleHint()}</span>
+        <span className="muted status-hint">{idleHint()}</span>
         <span className="spacer" />
         <GameDataPanel />
       </footer>
@@ -399,7 +399,9 @@ export function StatusBar() {
       <HeldRings />
       <PendingShapeStatus />
       <Selected />
-      <Hint />
+      <span className="status-hint">
+        <Hint />
+      </span>
       <span className="spacer" />
       {cloud && (
         <span className="warn" title={t(CLOUD_TITLE)}>

@@ -3,9 +3,17 @@
   pointer-events: none;
 }
 
-.top-bar .layer-icon {
-  width: 32px;
+.layer-toggles .layer-icon {
+  width: 100%;
+  max-width: 32px;
   height: 32px;
+}
+
+/* Longer words in the bar take their room from the icons, so the window's buttons stay in view. */
+.layer-toggles button.icon {
+  flex: 0 1 42px;
+  min-width: 26px;
+  padding: 0 3px;
 }
 
 .top-bar .layer-text {
@@ -53,8 +61,10 @@ button.master {
   height: 22px;
   padding: 0 9px;
   font-size: var(--text-fine);
+  flex: none;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--fg-muted);
@@ -79,7 +89,11 @@ button.master.init[aria-pressed="true"] {
   border-color: var(--init);
 }
 
+/* Where even the narrowest icons don't fit, the bar cuts them short: the Layers menu lists them all. */
 .layer-toggles {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: clip;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -173,6 +187,7 @@ button.master.init[aria-pressed="true"] {
 }
 
 .menu-bar {
+  flex: none;
   display: flex;
   align-items: center;
 }
@@ -190,6 +205,12 @@ button.master.init[aria-pressed="true"] {
   max-width: min(560px, calc(100vw - 16px));
   margin-top: 4px;
   padding: 6px;
+}
+
+/* Wide enough for the longest row, which a translation can make longer than the least width. */
+.top-bar .menu-pop {
+  width: max-content;
+  max-width: 340px;
 }
 
 .menu-pop.right {
@@ -216,13 +237,13 @@ button.master.init[aria-pressed="true"] {
 
 /* The Layers menu outgrows the window on a scenario, so its body scrolls and its foot stays put.
    The pop hangs var(--bar-h) minus 6px below the viewport: a 34px label centred in the bar, plus its 4px. */
-.menu-pop[aria-label="Layers"] {
+.layers-menu .menu-pop {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - (var(--bar-h) - 6px) - 16px);
 }
 
-.menu-pop[aria-label="Layers"] > :not(.menu-body) {
+.layers-menu .menu-pop > :not(.menu-body) {
   flex: none;
 }
 
@@ -285,7 +306,7 @@ button.master.init[aria-pressed="true"] {
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 22px;
+  min-height: 22px;
   padding: 0 6px;
   text-align: left;
   background: none;
@@ -735,6 +756,8 @@ button.master.init[aria-pressed="true"] {
 
 /* The update's one seat in the top bar, in the accent the app keeps for "there is something here". */
 button.badge.update-badge {
+  flex: none;
+  white-space: nowrap;
   color: var(--accent);
   background: var(--accent-bg-soft);
   border: 1px solid var(--accent-dim);
@@ -809,6 +832,7 @@ button.badge.paint-badge:hover {
 
 /* Windows-style caption buttons, flush with the bar's top-right corner. */
 .window-controls {
+  flex: none;
   display: flex;
   align-self: stretch;
   margin-right: -10px;

@@ -30,7 +30,7 @@ impl Localisation {
         )
     }
 
-    /// The `mod_<key>` (or `MOD_<KEY>`) entry with its references filled and markup
+    /// The `mod_<key>` (or `MOD_<KEY>`, or `MOD_COUNTRY_<KEY>`) entry with its references filled and markup
     /// removed. A leading resource icon becomes the resource's name when the text does
     /// not already start with it ("£exotic_gases£ Produced per 100" is "Exotic Gases
     /// Produced per 100"). Without an entry, the key in words.
@@ -38,6 +38,7 @@ impl Localisation {
         let Some(text) = self
             .resolved(&format!("mod_{key}"))
             .or_else(|| self.resolved(&format!("MOD_{}", key.to_uppercase())))
+            .or_else(|| self.resolved(&country_entry(key)))
         else {
             return display_name(key);
         };
@@ -75,6 +76,13 @@ impl Localisation {
         out.push_str(rest);
         out
     }
+}
+
+/// The entry the game keeps for some of an empire's modifiers: `envoys_add` is under
+/// `MOD_COUNTRY_ENVOYS_ADD`, and `all_technology_research_speed` says `TECH`.
+fn country_entry(key: &str) -> String {
+    let key = key.to_uppercase().replace("_TECHNOLOGY_", "_TECH_");
+    format!("MOD_COUNTRY_{key}")
 }
 
 /// The value as the game prints it: signed, a percentage for the modifiers it shows as

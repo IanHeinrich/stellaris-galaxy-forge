@@ -218,6 +218,21 @@ h3 {
   overflow: hidden;
 }
 
+.status-bar > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The hint gives way before the counts, the selection and the buttons at either end. */
+.status-bar > .status-hint {
+  flex-shrink: 1000;
+}
+
+.status-bar > button {
+  flex: none;
+}
+
 .status-bar .accent {
   color: var(--accent);
 }
@@ -253,6 +268,7 @@ h3 {
 
 .file-name {
   font-weight: 600;
+  min-width: 48px;
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;

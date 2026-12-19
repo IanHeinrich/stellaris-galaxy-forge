@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recentLine } from "../lib/openRows";
 import { stubPrefs } from "../test/prefs";
 import { saveMeta } from "../test/builders";
 import { recentSubtitle, useRecentsStore, type RecentDoc } from "./recentsStore";
@@ -30,9 +31,17 @@ describe("recentSubtitle", () => {
     expect(recentSubtitle("save", null)).toBe("");
   });
 
-  it("gives a scenario its system count, or nothing without one", () => {
-    expect(recentSubtitle("scenario", null, 12)).toBe("12 systems");
+  it("leaves a scenario's to its system count, which is written when it is shown", () => {
     expect(recentSubtitle("scenario", null)).toBe("");
+    const doc: RecentDoc = {
+      kind: "scenario",
+      path: "a.txt",
+      title: "a",
+      openedAt: 1,
+      subtitle: "",
+    };
+    expect(recentLine({ ...doc, systems: 12 })).toBe("12 systems");
+    expect(recentLine(doc)).toBe("");
   });
 });
 

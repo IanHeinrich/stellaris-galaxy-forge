@@ -17,7 +17,7 @@ name: string,
  */
 title: string | null, timing: ScriptTiming, 
 /**
- * `on_game_start`, `from event distar.290`.
+ * The scripts that fire it by their own names: `on_game_start`, `distar.290`.
  */
 fired_by: string | null, 
 /**

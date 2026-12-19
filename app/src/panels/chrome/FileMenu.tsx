@@ -1,7 +1,7 @@
 import { documentCapabilities } from "../../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../../lib/documentKinds";
 import { shortcutLabel } from "../../lib/keys";
-import { recentTitle } from "../../lib/openRows";
+import { recentLine, recentTitle } from "../../lib/openRows";
 import { isUnder } from "../../lib/paths";
 import { PREPARE_MENU_ITEM } from "../../lib/prepareCopy";
 import { closeDocument, save, saveAs } from "../../store/commands";
@@ -36,7 +36,7 @@ function RecentDocs({ onOpen }: { onOpen: (doc: RecentDoc) => void }) {
           role="menuitem"
           className="menu-item"
           title={`${doc.path}
-${doc.subtitle}`}
+${recentLine(doc)}`}
           onClick={() => onOpen(doc)}
         >
           <span className="menu-file">{recentTitle(doc)}</span>

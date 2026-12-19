@@ -435,6 +435,14 @@
     "text": "모드 없음",
     "from": "12a2d695"
   },
+  "chrome.game_data.mod_loaded": {
+    "text": "불러옴",
+    "from": "2cab953f"
+  },
+  "chrome.game_data.mod_missing": {
+    "text": "없음",
+    "from": "ffa63583"
+  },
   "chrome.game_data.filter_mods": {
     "text": {
       "other": "모드 {n}개 필터"

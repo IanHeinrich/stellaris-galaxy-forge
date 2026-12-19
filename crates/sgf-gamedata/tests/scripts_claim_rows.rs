@@ -134,7 +134,7 @@ fn an_event_the_sweep_fires_a_month_out_is_later_and_the_next_days_is_day_one() 
 
     let month = row(&scripts, ScriptRowKind::Event, "many.2");
     assert_eq!(month.timing, ScriptTiming::Later);
-    assert_eq!(month.fired_by.as_deref(), Some("from event many.1"));
+    assert_eq!(month.fired_by.as_deref(), Some("many.1"));
     assert_eq!(
         month.site_count, 1,
         "no claim of its own: {:#?}",
@@ -147,7 +147,7 @@ fn an_event_the_sweep_fires_a_month_out_is_later_and_the_next_days_is_day_one() 
         ScriptTiming::DayOne,
         "chained one day out, the walk still reaches it",
     );
-    assert_eq!(next.fired_by.as_deref(), Some("from event many.1"));
+    assert_eq!(next.fired_by.as_deref(), Some("many.1"));
 }
 
 #[test]

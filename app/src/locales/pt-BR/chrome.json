@@ -435,6 +435,14 @@
     "text": "Nenhum mod",
     "from": "12a2d695"
   },
+  "chrome.game_data.mod_loaded": {
+    "text": "carregado",
+    "from": "2cab953f"
+  },
+  "chrome.game_data.mod_missing": {
+    "text": "não encontrado",
+    "from": "ffa63583"
+  },
   "chrome.game_data.filter_mods": {
     "text": {
       "one": "Filtrar {n} mod",
