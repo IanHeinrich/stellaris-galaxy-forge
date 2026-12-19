@@ -8,6 +8,13 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.31.1] - 2026-12-19
+
+### Fixed
+
+- The Simplified Chinese translation uses the game's name for trinary
+  stars, 三合星.
+
 ## [0.31.0] - 2026-12-19
 
 ### Added
