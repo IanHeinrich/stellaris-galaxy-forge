@@ -28,9 +28,19 @@ pub fn coord(v: f64) -> String {
 /// dismantled.
 pub(crate) const NULL_DATE: &str = "\"0.01.01\"";
 
-/// `text` between quotes, as the game writes a name or a key; nothing is escaped.
+/// `text` between quotes, as the game writes a name or a key: a quote in it as `\"` and a
+/// backslash as `\\`, which [`Node::text`](crate::cst::Node::text) reads back.
 pub fn quoted(text: &str) -> String {
-    format!("\"{text}\"")
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        if matches!(c, '"' | '\\') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('"');
+    out
 }
 
 /// `v` as it reads back once [`coord`] has written it.

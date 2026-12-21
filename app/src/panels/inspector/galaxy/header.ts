@@ -46,9 +46,9 @@ export function headerRowKey(field: HeaderField, index: number): string {
 /** What the Name field at the top of a scenario's Galaxy page says under it. */
 export const NAME_HINT: MessageKey = "galaxy.header.name_hint";
 
-/** Writes the scenario's `name`, quoted as the game reads it; null for an empty name. */
+/** Writes the scenario's `name` without what would need an escape; null for an empty name. */
 export function setScenarioName(name: string): Op | null {
-  const text = name.replace(/"/g, "").trim();
+  const text = name.replace(/["\\]/g, "").trim();
   return text === "" ? null : setHeaderField("name", `"${text}"`);
 }
 

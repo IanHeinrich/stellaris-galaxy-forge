@@ -598,11 +598,11 @@ fn countries(node: &Node, src: &[u8]) -> Vec<SpawnedCountry> {
         .filter_map(|block| {
             let name = block.find("name", src)?;
             let name_key = name
-                .scalar_str(src)
-                .or_else(|| name.find("key", src)?.scalar_str(src))?;
+                .text(src)
+                .or_else(|| name.find("key", src)?.text(src))?;
             let country_type = block.find("type", src)?.scalar_str(src)?;
             Some(SpawnedCountry {
-                name_key: name_key.to_owned(),
+                name_key: name_key.into_owned(),
                 country_type: country_type.to_owned(),
                 icon: icon(block, src),
             })

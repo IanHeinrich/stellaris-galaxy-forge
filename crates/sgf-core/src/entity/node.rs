@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use crate::as_u32;
 use crate::cst::{Node, Value};
 use crate::entity::views::{EntityNode, NodeValue, ScalarForm};
+use crate::lexer;
 
 /// A child block this small has its own scalars inlined beside it, so `coordinate` and
 /// `name` read in place (see the design's open question 1).
@@ -79,9 +80,7 @@ pub(crate) fn value(node: &Node, src: &[u8]) -> NodeValue {
         Value::Scalar(span) => {
             let raw = span.slice(src);
             NodeValue::Scalar {
-                text: node
-                    .scalar_str(src)
-                    .map_or_else(|| String::from_utf8_lossy(raw).into_owned(), str::to_owned),
+                text: lexer::scalar_text(raw).into_owned(),
                 form: form(raw),
             }
         }

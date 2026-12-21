@@ -152,7 +152,7 @@ fn literal_key(name: &Node, src: &[u8]) -> Option<(Span, String)> {
         return None;
     }
     let key = name.find(keys::KEY, src)?;
-    Some((key.scalar_span()?, key.scalar_str(src)?.to_owned()))
+    Some((key.scalar_span()?, key.text(src)?.into_owned()))
 }
 
 /// What the inverse names a country whose name the game generated: the stand-in the
@@ -178,7 +178,7 @@ fn plan_header(plan: &mut Plan, doc: &Document, name: &str) -> Result<Option<Str
     let span = node
         .scalar_span()
         .ok_or_else(|| edit.parse_error(node.span().start, "the header's name is a block"))?;
-    let old = node.scalar_str(&edit.buf).unwrap_or_default().to_owned();
+    let old = node.text(&edit.buf).unwrap_or_default().into_owned();
     if old != name {
         edit.replace_span(span, quoted(name));
     }
@@ -195,7 +195,7 @@ fn plan_meta(plan: &mut Plan, doc: &Document, name: &str) -> Result<bool, OpErro
     let span = node
         .scalar_span()
         .ok_or_else(|| OpError::parse(ParseAt::Meta, node.span().start, "the name is a block"))?;
-    if node.scalar_str(out.buf) == Some(name) {
+    if node.text(out.buf).as_deref() == Some(name) {
         return Ok(false);
     }
     out.replace_span(span, quoted(name));

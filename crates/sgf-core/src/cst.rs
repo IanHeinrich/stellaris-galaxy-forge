@@ -347,10 +347,17 @@ impl Node {
             .filter(move |c| c.key_bytes(src) == Some(key.as_bytes()))
     }
 
-    /// The scalar text with quotes stripped; `None` for blocks or non-UTF-8.
+    /// The scalar text with quotes stripped and any escape as written; `None` for blocks or non-UTF-8.
     pub fn scalar_str<'a>(&self, src: &'a [u8]) -> Option<&'a str> {
         let span = self.scalar_span()?;
         std::str::from_utf8(unquote(span.slice(src))).ok()
+    }
+
+    /// The text the scalar stands for: [`Self::scalar_str`] with its escapes read, for a name or
+    /// anything else a player may have typed.
+    pub fn text<'a>(&self, src: &'a [u8]) -> Option<Cow<'a, str>> {
+        self.scalar_str(src)?;
+        Some(lexer::scalar_text(self.scalar_span()?.slice(src)))
     }
 
     /// The scalar's span including quotes; `None` for blocks.
@@ -389,13 +396,13 @@ impl Node {
     }
 }
 
-/// `children[at]`'s scalar value. Inline maths written with spaces, `@[ 4 * x ]`, parses as
+/// The text of `children[at]`'s scalar value. Inline maths written with spaces, `@[ 4 * x ]`, parses as
 /// `@[` and then one list item per word up to `]`, so those items are joined back onto it.
 pub fn written<'a>(children: &[Node], at: usize, src: &'a [u8]) -> Option<Cow<'a, str>> {
     let first = children.get(at)?.scalar_str(src)?;
     let words = continuation(children, at, src);
     if words == 0 {
-        return Some(Cow::Borrowed(first));
+        return children[at].text(src);
     }
     let mut text = first.to_owned();
     for item in &children[at + 1..=at + words] {

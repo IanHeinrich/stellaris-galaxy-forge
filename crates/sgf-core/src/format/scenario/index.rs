@@ -13,7 +13,7 @@ use crate::Span;
 use crate::cst::{self, CstError, Node};
 use crate::document::Document;
 use crate::keys::scenario as keys;
-use crate::lexer::Mode;
+use crate::lexer::{self, Mode};
 use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::HeaderField;
@@ -565,8 +565,7 @@ fn lane_stmt(anchor: Anchor, stmt: &Stmt) -> Option<LaneStmt> {
 fn read_scalars(header: &mut ScenarioHeader) {
     let scalar = |key: &str| {
         let text = &header.get(key)?.field.value;
-        (!text.starts_with('{'))
-            .then(|| String::from_utf8_lossy(scan::unquote(text.as_bytes())).into_owned())
+        (!text.starts_with('{')).then(|| lexer::scalar_text(text.as_bytes()).into_owned())
     };
     let name = scalar(keys::NAME).unwrap_or_default();
     let core_radius = scalar(keys::CORE_RADIUS).and_then(|s| s.parse().ok());

@@ -16,6 +16,7 @@ mod details_systems;
 mod emit;
 mod entity;
 mod entity_edits;
+mod escaped_quotes;
 mod export;
 mod export_paint;
 mod export_paint_seats;
