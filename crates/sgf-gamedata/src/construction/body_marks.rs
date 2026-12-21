@@ -15,7 +15,7 @@ use sgf_core::views::details::ConstructionSite;
 
 use crate::GameData;
 use crate::construction::Effect;
-use crate::registries::megastructures::MegastructureDef;
+use crate::registries::megastructures::{MegastructureDef, ORBITAL_FLAG};
 
 /// What each of `kinds` leaves on its body, for those the install defines.
 pub fn body_marks<'k>(gd: &GameData, kinds: impl IntoIterator<Item = &'k str>) -> BodyMarks {
@@ -136,6 +136,9 @@ pub(crate) fn body_flags(def: &MegastructureDef) -> Vec<String> {
     }
     if def.ruined_orbital_ring {
         flags.push("ruined_orbital_ring_planet".to_owned());
+    }
+    if def.completes.orbital() {
+        flags.push(ORBITAL_FLAG.to_owned());
     }
     flags
 }

@@ -292,12 +292,14 @@ fn offers(placed: &Placed, triggers: &ScriptedTriggers) -> BTreeMap<String, Offe
     offers
 }
 
-/// Whether `def` stands for a bypass the editor adds, which no player builds when only the
-/// game places it, as it places an L-Gate.
+/// Whether `def` is one the editor adds though only the game places it: a bypass, as an L-Gate
+/// is, or a body's orbital, which a habitat's districts spawn.
 fn placed_by_game(def: &MegastructureRead) -> bool {
-    def.bypass_type
-        .as_deref()
-        .is_some_and(|kind| ADDED_BYPASSES.contains(&kind))
+    def.completes.orbital()
+        || def
+            .bypass_type
+            .as_deref()
+            .is_some_and(|kind| ADDED_BYPASSES.contains(&kind))
 }
 
 /// What hides `def` whatever stage the family starts from.

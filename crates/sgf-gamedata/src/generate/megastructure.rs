@@ -23,7 +23,7 @@ use ts_rs::TS;
 use crate::GameData;
 use crate::construction::PlanetChange;
 use crate::construction::body_marks::body_flags;
-use crate::construction::habitat::habitat;
+use crate::construction::habitat::{habitat, orbital_name};
 use crate::construction::ring_world::{RingStage, ring_world};
 use crate::construction::spawned::{AtHost, at_host, spawns_beside};
 use crate::initializers::{self, Body, Initializer};
@@ -208,6 +208,9 @@ fn megastructure_op_at(
     let mut add = add_op(gd, def, system, place, owner, built.construction, left_out);
     if let Op::AddMegastructure { spec, .. } = &mut add {
         spec.planet = at_host.planet;
+        if let Some(body) = host.filter(|_| def.completes.orbital()) {
+            spec.name = orbital_name(gd, get_planet_page(session.doc(), body)?.name);
+        }
     }
     let op = match host {
         Some(body) => {

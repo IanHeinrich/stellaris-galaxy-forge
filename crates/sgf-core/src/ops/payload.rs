@@ -455,8 +455,8 @@ pub enum MegastructurePlace {
 pub struct NewMegastructure {
     /// Its type, `think_tank_3`.
     pub kind: String,
-    /// The row's name, written first as the game writes one; filled only by the inverse
-    /// of [`Op::RemoveMegastructure`] for a row that had one.
+    /// The row's name, written first as the game writes one, for a type the game names, such as
+    /// an orbital.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub name: Option<NameTemplate>,
