@@ -6,7 +6,8 @@
 //! `flag:<category>/<file>`, `sprite:<GFX_name>[#<frame>]`,
 //! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>`,
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `star_disc:<class>`,
-//! `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]` and `planet_ring`.
+//! `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
+//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -31,6 +32,7 @@ mod key;
 mod lookups;
 mod model;
 pub(crate) mod planet_disc;
+mod portraits;
 mod shatter;
 mod sphere;
 mod star_disc;
@@ -77,7 +79,8 @@ impl TextureKey {
             | Self::ShatteredDisc { .. }
             | Self::PlanetModel { .. }
             | Self::StarDisc { .. }
-            | Self::Model { .. } => Err(TextureError::BadKey(self.to_string())),
+            | Self::Model { .. }
+            | Self::Portrait { .. } => Err(TextureError::BadKey(self.to_string())),
         }
     }
 }
@@ -97,6 +100,13 @@ pub enum TextureError {
     NoModelDisc(String),
     NoModel(String),
     EmptyModel(String),
+    NoPortrait(String),
+    NoPortraitOption {
+        portrait: String,
+        what: &'static str,
+        index: u16,
+        count: usize,
+    },
     Decode {
         path: PathBuf,
         reason: String,
@@ -131,6 +141,18 @@ impl std::fmt::Display for TextureError {
                 "no `.asset` file defines the model `{model}` for that culture, the cultures it falls back to or `mammalian_01`"
             ),
             Self::EmptyModel(model) => write!(f, "the model `{model}` has nothing to draw"),
+            Self::NoPortrait(name) => {
+                write!(f, "no portrait or portrait group `{name}` with an entity")
+            }
+            Self::NoPortraitOption {
+                portrait,
+                what,
+                index,
+                count,
+            } => write!(
+                f,
+                "portrait `{portrait}` has {count} {what}(s), not {index}"
+            ),
             Self::Decode { path, reason } => write!(f, "{}: {reason}", path.display()),
             Self::Encode(reason) => write!(f, "png encoding failed: {reason}"),
         }
@@ -318,6 +340,7 @@ enum Job {
         atmosphere: Option<StarAtmosphere>,
     },
     Model(model::ModelJob),
+    Portrait(model::PortraitJob),
 }
 
 pub(crate) const ICONS: &str = "gfx/interface/icons";
@@ -348,6 +371,19 @@ impl Job {
                 entity,
                 *yaw,
                 *tilt,
+                *px,
+            )?)),
+            TextureKey::Portrait {
+                name,
+                texture,
+                clothes,
+                attachment,
+                px,
+            } => Ok(Self::Portrait(model::PortraitJob::plan(
+                layout,
+                Arc::clone(lookups.models),
+                name,
+                [*texture, *clothes, *attachment],
                 *px,
             )?)),
             TextureKey::PlanetDisc { class } => {
@@ -463,6 +499,7 @@ impl Job {
     fn render(&self) -> Result<RgbaImage, TextureError> {
         match self {
             Self::Model(model) => model.render(),
+            Self::Portrait(portrait) => portrait.render(),
             Self::Whole(input) => input.decode(),
             Self::White(input) => {
                 let mut image = input.decode()?;
@@ -671,6 +708,7 @@ mod tests {
                 atmosphere: None,
             },
             Job::Model(model::ModelJob::empty()),
+            Job::Portrait(model::PortraitJob::empty()),
         ];
         for job in jobs {
             let a = job.cache_name_at_bake(&key, 1);

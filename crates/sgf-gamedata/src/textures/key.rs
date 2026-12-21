@@ -73,6 +73,19 @@ pub enum TextureKey {
         tilt: Option<u8>,
         px: Option<u32>,
     },
+    /// A portrait from `gfx/portraits/portraits`, or the first portrait of a portrait group,
+    /// drawn front on: its `texture`-th character texture and the `clothes`-th and
+    /// `attachment`-th textures its selectors offer, each counted from 0, at `px` pixels along
+    /// its longer side
+    /// (`portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]`, each index left out
+    /// when it is 0 and the size when it is the default).
+    Portrait {
+        name: String,
+        texture: u16,
+        clothes: u16,
+        attachment: u16,
+        px: Option<u32>,
+    },
 }
 
 impl TextureKey {
@@ -212,6 +225,32 @@ impl FromStr for TextureKey {
                     px,
                 }
             }
+            "portrait" => {
+                let mut parts = rest.split(':').peekable();
+                let name = parts.next().and_then(component).ok_or_else(bad)?;
+                let mut take = |prefix: &str| match parts.peek().and_then(|p| index(p, prefix)) {
+                    Some(i) => {
+                        parts.next();
+                        i
+                    }
+                    None => 0,
+                };
+                let (texture, clothes, attachment) = (take("tex"), take("clothes"), take("attach"));
+                let px = parts
+                    .next()
+                    .map(|cap| pixels(cap).ok_or_else(bad))
+                    .transpose()?;
+                if parts.next().is_some() {
+                    return Err(bad());
+                }
+                Self::Portrait {
+                    name,
+                    texture,
+                    clothes,
+                    attachment,
+                    px,
+                }
+            }
             _ => return Err(bad()),
         };
         Ok(key)
@@ -267,6 +306,28 @@ impl fmt::Display for TextureKey {
                     None => Ok(()),
                 }
             }
+            Self::Portrait {
+                name,
+                texture,
+                clothes,
+                attachment,
+                px,
+            } => {
+                write!(f, "portrait:{name}")?;
+                for (prefix, i) in [
+                    ("tex", texture),
+                    ("clothes", clothes),
+                    ("attach", attachment),
+                ] {
+                    if *i != 0 {
+                        write!(f, ":{prefix}{i}")?;
+                    }
+                }
+                match px {
+                    Some(px) => write!(f, ":px{px}"),
+                    None => Ok(()),
+                }
+            }
         }
     }
 }
@@ -292,6 +353,13 @@ fn pixels(s: &str) -> Option<u32> {
     let digits = s.strip_prefix("px")?;
     let clean = !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit());
     digits.parse().ok().filter(|px| clean && *px > 0)
+}
+
+/// `<prefix><index>`, a whole number from 1 written without a leading zero.
+fn index(s: &str, prefix: &str) -> Option<u16> {
+    let digits = s.strip_prefix(prefix)?;
+    let clean = !digits.starts_with('0') && digits.bytes().all(|b| b.is_ascii_digit());
+    digits.parse().ok().filter(|_| clean)
 }
 
 /// One path segment: non-empty, no separators, no `..`.

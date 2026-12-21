@@ -30,10 +30,12 @@ use space::{Affine, Vec3};
 
 mod assets;
 mod mesh;
+mod portrait;
 mod raster;
 mod space;
 
 pub(crate) use assets::{Assets, MODELS_DIR, NO_CULTURE};
+pub(super) use portrait::PortraitJob;
 
 /// Shaders whose meshes are not drawn: collision volumes, glows added over the model, effects
 /// drawn by scrolling their texture, such as the Hyper Relay's portal, and planet atmospheres.
