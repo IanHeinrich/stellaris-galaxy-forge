@@ -479,8 +479,8 @@
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "Сборка кратной звезды",
-    "from": "76f18f08"
+    "text": "Сборка системы с несколькими звездами",
+    "from": "daeb6dd9"
   },
   "fields.star_builder.cancel": {
     "text": "Отмена",

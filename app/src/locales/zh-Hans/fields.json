@@ -459,7 +459,7 @@
   },
   "fields.star_builder.title": {
     "text": "构建多恒星系统",
-    "from": "76f18f08"
+    "from": "daeb6dd9"
   },
   "fields.star_builder.cancel": {
     "text": "取消",

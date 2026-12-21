@@ -98,9 +98,7 @@ describe("the builder", () => {
     expect(render()).toBe("");
     await openBuilder();
     const html = render();
-    expect(html).toMatch(
-      /role="dialog" aria-modal="true" aria-label="Build a system with multiple stars"/,
-    );
+    expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Build a multi-star system"/);
     expect(html).not.toContain("browse-scrim");
     expect(html).toContain("Planets are generated to suit the stars you choose.");
     expect(html).toContain("New system at -50.00, -20.00");

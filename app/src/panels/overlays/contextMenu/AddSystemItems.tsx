@@ -97,7 +97,7 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
   );
 }
 
-/** What Multiple stars offers: a random system of each star count, and the builder. */
+/** What Multi-star system offers: a random system of each star count, and the builder. */
 export function MultiStarRows({ x, y }: { x: number; y: number }) {
   const t = useT();
   const menu = useMapChromeStore((s) => s.contextMenu);

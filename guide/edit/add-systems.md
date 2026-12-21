@@ -1,7 +1,7 @@
 ---
 title: Add and delete systems
 description: Add a new star system, a special system such as Sol or Zevox, or a system from an initializer, and delete systems again.
-aliases: [new system, add star, create system, special system, sol, zevox, trappist, junk ratlings, legendary leader, special cluster, binary system, trinary system, quaternary system, binary star, alpha centauri, procyon, sirius, join special system, reroll, rename system, delete system, remove system, galaxy edge, outside the galaxy]
+aliases: [new system, add star, create system, special system, sol, zevox, trappist, junk ratlings, legendary leader, special cluster, binary system, trinary system, multi-star system, quaternary system, binary star, alpha centauri, procyon, sirius, join special system, reroll, rename system, delete system, remove system, galaxy edge, outside the galaxy]
 ---
 # Add and delete systems <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -22,7 +22,7 @@ star, with binaries, trinaries and the stars your mods add. Search it, or
 pick a group on the left. The panel on the right says what the system will
 have.
 
-![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multiple stars and Special…](../images/edit/add-system-menu.png)
+![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multi-star system and Special…](../images/edit/add-system-menu.png)
 
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
@@ -36,8 +36,8 @@ star. Random never gives one.
 
 ## Add a binary, trinary or four star system <Badge type="tip" text="Save" />
 
-Right-click empty space and select "Add system here", then "Multiple
-stars". Random binary and Random trinary roll one as the game would,
+Right-click empty space and select "Add system here", then "Multi-star
+system". Random binary and Random trinary roll one as the game would,
 from the game's own pairs and trios of stars.
 
 A mod can add ordinary systems of four stars, as Real Space does. The menu
@@ -170,8 +170,8 @@ same star. For a special system, Reroll builds that system again. Picking a
 different star class there rolls a regular system around that star.
 The name, position and lanes stay.
 
-An added system of several stars also has Arrangement, Stars and Map icon on
-its page. Changing one builds the system again around your choice. Pick
+An added multi-star system also has Arrangement, Stars and Map icon on its
+page. Changing one builds the system again around your choice. Pick
 "One star" under Arrangement to turn it back into a single star.
 
 <Annotated :marks="[

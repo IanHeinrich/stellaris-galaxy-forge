@@ -75,7 +75,7 @@ describe("the Add system menu's stars", () => {
   });
 });
 
-describe("the Multiple stars submenu", () => {
+describe("the Multi-star system submenu", () => {
   it("offers a random binary, a random trinary and the builder, which opens at the spot", () => {
     useMapChromeStore.setState({
       contextMenu: {

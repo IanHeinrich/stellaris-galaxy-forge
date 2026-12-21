@@ -128,7 +128,7 @@
   "fields.star_picker.done": "Done",
   "fields.star_picker.use": "Use this star",
   "fields.star_builder.reading": "Reading the arrangements…",
-  "fields.star_builder.title": "Build a system with multiple stars",
+  "fields.star_builder.title": "Build a multi-star system",
   "fields.star_builder.cancel": "Cancel",
   "fields.star_builder.place": "Place",
   "fields.star_builder.new_system_at": "New system at {spot}",
