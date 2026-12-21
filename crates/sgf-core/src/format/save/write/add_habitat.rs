@@ -255,7 +255,7 @@ pub(crate) fn hosted(s: &Session, habitat: u32, host: u32) -> Result<bool, OpErr
 /// since the file was opened that is one of the habitat orbital types, when the host has
 /// `has_orbital` and names no more than one habitat added since then. An add writes the orbital
 /// only round a host without the flag, so it stays while another habitat added with or after
-/// it stands.
+/// it stands. An orbital [`Op::AddMegastructure`] added is no habitat's and stays.
 pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError> {
     let (node, src) = planet_entity(&s.doc, host)?;
     let added = habitat_ids(&node, src)
@@ -266,7 +266,8 @@ pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError
         return Ok(None);
     }
     for id in rows_on(&s.doc, host)? {
-        if s.doc.added().get(EntityKind::Megastructure, id).is_none() {
+        let added = s.doc.added();
+        if added.get(EntityKind::Megastructure, id).is_none() || added.written(id).is_some() {
             continue;
         }
         if let Some(tied) = megastructure_links::read(&s.doc, id)?

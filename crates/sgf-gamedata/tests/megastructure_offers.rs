@@ -47,6 +47,12 @@ fx_placed_tunnel = {{
 	potential = {{ always = no }}
 	bypass_type = shroud_tunnel
 }}
+fx_orbital = {{
+	potential = {{ always = no }}
+	on_build_complete = {{
+		fromfrom.planet = {{ set_carrier_flag = has_orbital }}
+	}}
+}}
 fx_settings = {{
 	{BUILT}
 	potential = {{ NOR = {{ has_global_flag = fx_a_off has_global_flag = fx_b_off }} }}
@@ -199,6 +205,14 @@ fn a_bypass_only_the_game_places_is_offered() {
         mega(&gd, "fx_placed_tunnel").offer,
         hidden(HiddenWhy::NotBuilt)
     );
+}
+
+/// A type whose completion makes it its body's orbital is offered though no player builds it, as
+/// a habitat's districts spawn one.
+#[test]
+fn an_orbital_only_the_game_places_is_offered() {
+    let (_dir, gd) = fixture();
+    assert_eq!(mega(&gd, "fx_orbital").offer, Offer::Offered);
 }
 
 /// A global flag in the `potential` never hides a type: flags only pick the variant a swap
@@ -377,6 +391,8 @@ fn the_installs_types_are_offered_as_a_player_builds_them() {
         "deep_space_citadel_0",
         "ring_world_1",
         "lgate_base",
+        "habitat_major_orbital",
+        "habitat_minor_orbital",
     ] {
         assert!(offered(key), "{key}: {:?}", mega(gd, key).offer);
     }
@@ -387,8 +403,6 @@ fn the_installs_types_are_offered_as_a_player_builds_them() {
         "arkship_civilian_dummy",
         "paladin_dummy",
         "think_tank_4",
-        "habitat_major_orbital",
-        "habitat_minor_orbital",
     ];
     for key in not_built {
         assert_eq!(mega(gd, key).offer, hidden(HiddenWhy::NotBuilt), "{key}");

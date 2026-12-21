@@ -938,7 +938,8 @@ pub enum Op {
     /// flag, and with its system's `has_habitat` flag once no habitat is left in it. The
     /// orbital added with the host's habitats goes with the last of them added since the file
     /// was opened: the row the host names, added since then, when the host has
-    /// `has_orbital`, with that flag. Its inverse is the [`Op::AddHabitat`] that adds it back
+    /// `has_orbital`, with that flag. An orbital [`Op::AddMegastructure`] added stays.
+    /// Its inverse is the [`Op::AddHabitat`] that adds it back
     /// at the angle it stood at, [`HabitatPlacement::AtAngle`], with the orbital's culture when
     /// that is not its owner's. Any other planet that orbits a
     /// body without the moon bit, as [`Op::AddMegastructure`] spawns one, inverts to the
