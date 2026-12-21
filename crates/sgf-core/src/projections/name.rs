@@ -59,10 +59,10 @@ impl NameTemplate {
     pub fn parse(name: &Node, src: &[u8]) -> Self {
         let key = name
             .find(keys::KEY, src)
-            .and_then(|k| k.scalar_str(src))
-            .or_else(|| name.scalar_str(src))
+            .and_then(|k| k.text(src))
+            .or_else(|| name.text(src))
             .unwrap_or_default()
-            .to_owned();
+            .into_owned();
         let literal = name
             .find(keys::LITERAL, src)
             .and_then(|n| n.scalar_str(src))
@@ -77,9 +77,9 @@ impl NameTemplate {
                         Some(NameVariable {
                             name: var
                                 .find(keys::KEY, src)
-                                .and_then(|k| k.scalar_str(src))
+                                .and_then(|k| k.text(src))
                                 .unwrap_or_default()
-                                .to_owned(),
+                                .into_owned(),
                             value: Self::parse(value, src),
                         })
                     })

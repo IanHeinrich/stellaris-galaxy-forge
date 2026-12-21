@@ -91,6 +91,20 @@ describe("scriptTokens", () => {
     ]);
   });
 
+  it("keeps an escaped quote inside its string", () => {
+    expect(coloured(String.raw`name = "the \"A\" {" desc = "x\\" b = 1`)).toEqual([
+      "keyword:name",
+      "operator:=",
+      String.raw`string:"the \"A\" {"`,
+      "key:desc",
+      "operator:=",
+      String.raw`string:"x\\"`,
+      "key:b",
+      "operator:=",
+      "number:1",
+    ]);
+  });
+
   it("skips a BOM and reads CR as whitespace", () => {
     const tokens = scriptTokens("﻿a = 1\r\nb = 2\r\n");
     expect(tokens.map((t) => t.text).join("")).toBe("a = 1\r\nb = 2\r\n");

@@ -20,7 +20,14 @@ examples from the sample saves in `testdata/`. The install is covered in
 ## Text
 
 - Lines end in LF and are indented with tabs. The text is ASCII, with
-  no BOM, no CR, no `#` comments and no backslash escapes.
+  no BOM, no CR and no `#` comments.
+- A quote inside quoted text is written `\"`, as in the species bio
+  `species_bio="Their homeworld, \"Meridia's Light,\" is …"`. The text
+  ends at the first quote with an even number of backslashes before it.
+  Of 1,115 local saves, 33 from two campaigns hold a backslash, all of
+  them `\"` in a bio. No save has shown how the game writes a backslash
+  the player typed. Game scripts write one as `\\`, so the editor reads
+  and writes it that way.
 - The grammar is Clausewitz: `key=value`, `key={ ... }` and nesting.
   Statements are separated by any whitespace, not by lines. All of
   these occur:
@@ -89,9 +96,9 @@ examples from the sample saves in `testdata/`. The install is covered in
 
 ## Top-level sections (by bytes)
 
-A brace scan that ignores braces inside quotes splits the file into
-top-level statements and leaves nothing over. In a typical save,
-planets take 22.0% of the bytes, ships 18.6%, ship_design 17.5%,
+A brace scan that ignores braces inside quotes, and doesn't take `\"`
+for the end of one, splits the file into top-level statements and
+leaves nothing over. In a typical save, planets take 22.0% of the bytes, ships 18.6%, ship_design 17.5%,
 country 17.3%, fleet 8.3%, construction 4.4%, galactic_object 2.5%,
 ambient_object 1.6%, deposit 1.5%, leaders 1.4%, pop_jobs 1.0% and
 army 0.7%.

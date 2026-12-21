@@ -97,6 +97,13 @@ The save lexer already handles everything else: duplicate keys,
 whitespace-separated statements, quoted and bare values, and nested
 blocks.
 
+Quoted text escapes as it does in a save: `\"` is a quote and `\\` a
+backslash. `events/origin_events_forceofwill.txt` passes a block as text
+holding `variable_string = \"[this.GetAdj]\"`, and mods nest scripts
+deeper with `\\\"`. A backslash before anything else is part of the text.
+Read this way, every script in the install and in the Workshop mods
+tried that balanced its braces before still does.
+
 ## Localisation
 
 Localisation lives in `localisation/<lang>/*_l_<lang>.yml`. English has

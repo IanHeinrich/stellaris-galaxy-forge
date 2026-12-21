@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { HeaderField } from "../generated/HeaderField";
 import type { ScenarioListing } from "../generated/ScenarioListing";
 import type { SpawnScript } from "../generated/SpawnScript";
 import { paintModView, scenarioSummary, systemNode } from "../test/builders";
@@ -15,6 +16,7 @@ import {
   reservedName,
   reservedSeatName,
   scenarioForPaint,
+  scenarioHeaderName,
   scenarioOpenPrompt,
   scriptForKind,
   seatSummary,
@@ -171,6 +173,16 @@ describe("the Paint a Galaxy layer", () => {
     ).toBe(false);
     expect(paintLayer(doc({ path: `${DIR}\\mine.txt` }), mod(null))).toBe(false);
     expect(paintLayer(doc({ path: `${DIR}\\mine.txt` }), null)).toBe(false);
+  });
+});
+
+describe("the scenario's name", () => {
+  it("is read without its quotes and escapes", () => {
+    const named = (value: string) =>
+      scenarioHeaderName([{ key: "name", value, line: 1 } as HeaderField]);
+    expect(named(String.raw`"The \"Old\" Map\\"`)).toBe('The "Old" Map\\');
+    expect(named("plain")).toBe("plain");
+    expect(scenarioHeaderName([])).toBeNull();
   });
 });
 

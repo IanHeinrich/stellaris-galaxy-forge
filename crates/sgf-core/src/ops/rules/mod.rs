@@ -22,6 +22,7 @@ use std::collections::BTreeSet;
 use crate::cst::{self, Node};
 use crate::emit::coord;
 use crate::keys;
+use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
 use crate::number;
 use crate::ops::OpError;
@@ -102,8 +103,8 @@ pub(crate) fn with_lanes(added: Message, lanes: usize) -> Message {
     }
 }
 
-/// How a text stands in the file: between quotes, which the game reads with no escaping,
-/// or as a key the game looks up, one token of printable ASCII whether quoted or not.
+/// How a text stands in the file: between quotes, free of what would need an escape there, or
+/// as a key the game looks up, one token of printable ASCII whether quoted or not.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Form {
     Quoted,
@@ -184,14 +185,15 @@ fn check_value_as(
 }
 
 /// Whether `node` is a quoted scalar that never closes its quote.
-fn open_quote(node: &Node, src: &[u8]) -> bool {
+pub(crate) fn open_quote(node: &Node, src: &[u8]) -> bool {
     node.scalar_span().is_some_and(|span| {
         let scalar = span.slice(src);
-        scalar.first() == Some(&b'"') && (scalar.len() < 2 || scalar.last() != Some(&b'"'))
+        scalar.first() == Some(&b'"') && closing_quote(scalar, 0).is_none()
     })
 }
 
-/// Whether `text` can be written between quotes, which the game reads with no escaping.
+/// Whether `text` can be written between quotes as it is. The game writes a quote as `\"`, but
+/// no name typed with one has been checked in the game, so a new name holds none.
 fn quotable(text: &str) -> bool {
     !text.contains(['"', '\\', '\n', '\r'])
 }

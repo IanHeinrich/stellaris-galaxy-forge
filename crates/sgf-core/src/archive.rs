@@ -14,6 +14,7 @@ use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
 use crate::backup;
 use crate::cst::{self, CstError, Node};
 use crate::keys;
+use crate::lexer;
 use crate::message::Message;
 use crate::projections::galaxy::FlagRef;
 use crate::projections::read;
@@ -208,9 +209,7 @@ pub fn parse_meta(meta: &[u8]) -> Result<SaveMeta, Error> {
     let index = scan::scan(meta)?;
     let optional = |key: &str| -> Option<String> {
         match index.section(key).map(|s| &s.value) {
-            Some(Value::Scalar(span)) => {
-                Some(String::from_utf8_lossy(scan::unquote(span.slice(meta))).into_owned())
-            }
+            Some(Value::Scalar(span)) => Some(lexer::scalar_text(span.slice(meta)).into_owned()),
             _ => None,
         }
     };
@@ -358,6 +357,8 @@ fn top_level_block(mut reader: impl Read, key: &[u8]) -> io::Result<Option<Vec<u
     let mut buf = vec![0u8; 1 << 16];
     let mut depth = 0usize;
     let mut quoted = false;
+    // Whether the last byte read was a backslash that escapes the next one.
+    let mut escaping = false;
     let mut word: Vec<u8> = Vec::with_capacity(key.len() + 1);
     let mut seen = Seen::Nothing;
     let mut block: Option<Vec<u8>> = None;
@@ -372,12 +373,19 @@ fn top_level_block(mut reader: impl Read, key: &[u8]) -> io::Result<Option<Vec<u
         let mut kept_from = 0;
         let mut i = 0;
         while i < n {
+            if escaping {
+                escaping = false;
+                i += 1;
+                continue;
+            }
             if quoted {
-                let Some(at) = memchr::memchr(b'"', &chunk[i..]) else {
+                let Some(at) = memchr::memchr2(b'"', b'\\', &chunk[i..]) else {
                     break;
                 };
-                quoted = false;
-                i += at + 1;
+                i += at;
+                escaping = chunk[i] == b'\\';
+                quoted = escaping;
+                i += 1;
                 continue;
             }
             if depth > 0 {
@@ -675,6 +683,11 @@ mod tests {
         assert_eq!(
             galaxy("galaxy=\n{\n\tname=\"}\" x={ 1 }\n}\nrest={ }"),
             Some("{\n\tname=\"}\" x={ 1 }\n}".to_owned())
+        );
+        assert_eq!(galaxy(r#"name="12\" {" galaxy={ x=1 }"#), found);
+        assert_eq!(
+            galaxy(r#"galaxy={ name="12\" }\\" x=1 }"#),
+            Some(r#"{ name="12\" }\\" x=1 }"#.to_owned())
         );
         assert_eq!(galaxy("other={ galaxy={ y=2 } }"), None);
         assert_eq!(galaxy("galaxy={ x=1"), None);

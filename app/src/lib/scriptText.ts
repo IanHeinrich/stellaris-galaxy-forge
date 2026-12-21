@@ -2,7 +2,7 @@
  * Script text as a snippet shows it: moved left by the indent its lines share, cut into the tokens
  * it is coloured by, and split into lines with the ones an edit changed marked. The tokens follow
  * the core lexer's script rules: a leading BOM is skipped, CR is whitespace, `#` starts a comment
- * outside a quoted string, and `< <= > >= != ?=` are operators.
+ * outside a quoted string, `\"` is a quote inside one, and `< <= > >= != ?=` are operators.
  */
 
 /** What a token is coloured as. Operators, braces, plain values and whitespace take the text colour. */
@@ -102,8 +102,8 @@ export function scriptTokens(text: string): ScriptToken[] {
     } else if (c === "{" || c === "}") {
       kind = "brace";
     } else if (c === '"') {
-      const close = src.indexOf('"', at + 1);
-      end = close === -1 ? src.length : close + 1;
+      while (end < src.length && src[end] !== '"') end += src[end] === "\\" ? 2 : 1;
+      end = Math.min(end + 1, src.length);
       kind = "string";
     } else {
       const op = OPERATORS.find((o) => src.startsWith(o, at));

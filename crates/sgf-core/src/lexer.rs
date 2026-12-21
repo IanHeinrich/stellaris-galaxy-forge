@@ -4,8 +4,11 @@
 //!
 //! Tokens carry absolute spans (`base + local offset`) and never own text.
 //! Whitespace (space, tab, LF, CR) separates tokens and is otherwise
-//! ignored. The save format has no comments and no escapes; script mode
-//! additionally skips `#` comments and recognises comparison operators.
+//! ignored. Both write a quote inside quoted text as `\"` and a backslash as
+//! `\\`. The save format has no comments; script mode additionally skips `#`
+//! comments and recognises comparison operators.
+
+use std::borrow::Cow;
 
 use crate::span::Span;
 
@@ -52,8 +55,8 @@ pub enum Mode {
 
 /// Tokenize `bytes` in [`Mode::Save`], reporting spans offset by `base`.
 ///
-/// A `"` starts a quoted scalar that ends at the next `"`; an unterminated
-/// quote yields a scalar running to the end of input. Anything else that is
+/// A `"` starts a quoted scalar that ends at its [`closing_quote`]; an
+/// unterminated quote yields a scalar running to the end of input. Anything else that is
 /// not whitespace or punctuation is an unquoted scalar running until
 /// whitespace, `{`, `}`, `=` or `"`.
 pub fn tokens(bytes: &[u8], base: usize) -> impl Iterator<Item = Token> + '_ {
@@ -78,6 +81,63 @@ pub fn tokens_with(bytes: &[u8], base: usize, mode: Mode) -> impl Iterator<Item 
         base,
         mode,
     }
+}
+
+/// The offset of the `"` that ends the quoted scalar opening at `bytes[open]`: the next one
+/// with an even number of backslashes before it, since `\"` is a quote in the text and `\\`
+/// a backslash. `None` when the text never ends.
+pub fn closing_quote(bytes: &[u8], open: usize) -> Option<usize> {
+    let mut from = open + 1;
+    loop {
+        let at = from + memchr::memchr(b'"', &bytes[from..])?;
+        let backslashes = bytes[from..at]
+            .iter()
+            .rev()
+            .take_while(|&&b| b == b'\\')
+            .count();
+        if backslashes % 2 == 0 {
+            return Some(at);
+        }
+        from = at + 1;
+    }
+}
+
+/// The text a scalar token stands for: a quoted one without its quotes and with `\"` and
+/// `\\` read as the characters they escape, a bare one as written.
+pub fn scalar_text(token: &[u8]) -> Cow<'_, str> {
+    match token {
+        [b'"', inner @ .., b'"'] => match String::from_utf8_lossy(inner) {
+            Cow::Borrowed(text) => unescape(text),
+            Cow::Owned(text) => Cow::Owned(unescape(&text).into_owned()),
+        },
+        _ => String::from_utf8_lossy(token),
+    }
+}
+
+/// Text from between quotes with `\"` and `\\` read as the characters they escape. A backslash
+/// before anything else stays, as in the `\[Root.GetName]` of a game script.
+fn unescape(text: &str) -> Cow<'_, str> {
+    if !text.contains('\\') {
+        return Cow::Borrowed(text);
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find('\\') {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + 1..];
+        match after.chars().next() {
+            Some(c @ ('"' | '\\')) => {
+                out.push(c);
+                rest = &after[1..];
+            }
+            _ => {
+                out.push('\\');
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
 }
 
 struct Lexer<'a> {
@@ -144,10 +204,7 @@ impl Iterator for Lexer<'_> {
                 (TokenKind::Cmp(CmpOp::QuestionEq), start + 2)
             }
             b'"' => {
-                let end = match memchr::memchr(b'"', &self.bytes[start + 1..]) {
-                    Some(i) => start + 1 + i + 1,
-                    None => self.bytes.len(),
-                };
+                let end = closing_quote(self.bytes, start).map_or(self.bytes.len(), |at| at + 1);
                 (TokenKind::Scalar { quoted: true }, end)
             }
             _ => {
@@ -194,6 +251,46 @@ mod tests {
             (TokenKind::Scalar { quoted: true }, b"\"x\""),
         ];
         assert_eq!(got, expected);
+    }
+
+    #[test]
+    fn a_backslash_keeps_a_quote_inside_the_scalar() {
+        for (src, scalars) in [
+            (
+                &br#"a="x \"y\" z" b"#[..],
+                &[&br#"a"#[..], br#""x \"y\" z""#, b"b"][..],
+            ),
+            // One quote, and braces the text only mentions.
+            (br#""12\" {" b"#, &[br#""12\" {""#, b"b"]),
+            // A pair of backslashes is a backslash, so the quote after it closes.
+            (br#""x\\" b"#, &[br#""x\\""#, b"b"]),
+            (br#""x\\\"" b"#, &[br#""x\\\"""#, b"b"]),
+            // A backslash before anything else is a character of the text.
+            (br#""\[Root.GetName]" b"#, &[br#""\[Root.GetName]""#, b"b"]),
+            (br#""x\" b"#, &[br#""x\" b"#]),
+        ] {
+            for mode in [Mode::Save, Mode::Script] {
+                let got: Vec<&[u8]> = tokens_with(src, 0, mode)
+                    .filter(|t| t.kind != TokenKind::Eq)
+                    .map(|t| t.span.slice(src))
+                    .collect();
+                assert_eq!(got, scalars, "{mode:?} {}", String::from_utf8_lossy(src));
+            }
+        }
+    }
+
+    #[test]
+    fn a_scalars_text_drops_the_backslashes_that_escape() {
+        for (token, text) in [
+            (&br#""The \"Free\" Realm""#[..], "The \"Free\" Realm"),
+            (br#""x\\""#, r"x\"),
+            (br#""\\\"""#, r#"\""#),
+            (br#""\[Root.GetName]""#, r"\[Root.GetName]"),
+            (br#""""#, ""),
+            (br"bare\\", r"bare\\"),
+        ] {
+            assert_eq!(scalar_text(token), text);
+        }
     }
 
     #[test]

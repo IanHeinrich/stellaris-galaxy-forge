@@ -558,7 +558,8 @@ fn axis(position: &Node, key: &str, src: &[u8]) -> f64 {
 }
 
 fn name(node: &Node, src: &[u8]) -> NameTemplate {
-    let text = read::scalar(node, keys::NAME, src).unwrap_or_default();
+    let text = node.find(keys::NAME, src).and_then(|name| name.text(src));
+    let text = text.as_deref().unwrap_or_default();
     if text.is_empty() {
         return NameTemplate::default();
     }

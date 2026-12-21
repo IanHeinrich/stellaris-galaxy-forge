@@ -136,11 +136,11 @@ pub(crate) fn name(node: &Node, src: &[u8]) -> NameTemplate {
 pub(crate) fn name_key(node: &Node, src: &[u8]) -> String {
     node.find(keys::NAME, src)
         .and_then(|name| match name.find(keys::KEY, src) {
-            Some(key) => key.scalar_str(src),
-            None => name.scalar_str(src),
+            Some(key) => key.text(src),
+            None => name.text(src),
         })
         .unwrap_or_default()
-        .to_owned()
+        .into_owned()
 }
 
 /// `coordinate.x` and `coordinate.y`.

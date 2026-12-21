@@ -318,7 +318,7 @@ fn read_descriptor(file: &Path, diagnostics: &mut Vec<Diagnostic>) -> Descriptor
 }
 
 fn descriptor_fields(root: &Node, src: &[u8]) -> Descriptor {
-    let scalar = |key: &str| root.find(key, src)?.scalar_str(src).map(str::to_owned);
+    let scalar = |key: &str| Some(root.find(key, src)?.text(src)?.into_owned());
     Descriptor {
         name: scalar("name"),
         path: scalar("path"),
