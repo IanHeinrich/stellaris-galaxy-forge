@@ -162,11 +162,25 @@ pub fn scan_range_with(bytes: &[u8], range: Range<usize>, mode: Mode) -> Result<
         bytes: &bytes[..range.end],
         pos: range.start,
         index: Index::default(),
+        record: true,
         mode,
         hash: None,
     };
     scanner.run()?;
     Ok(scanner.index)
+}
+
+/// Whether [`scan`] would accept `bytes`, without building the index.
+pub fn check(bytes: &[u8]) -> Result<(), ScanError> {
+    let mut scanner = Scanner {
+        bytes,
+        pos: 0,
+        index: Index::default(),
+        record: false,
+        mode: Mode::Save,
+        hash: None,
+    };
+    scanner.run()
 }
 
 /// A key or scalar token with surrounding quotes removed and what is between them as written;
@@ -187,6 +201,8 @@ struct Scanner<'a> {
     bytes: &'a [u8],
     pos: usize,
     index: Index,
+    /// Whether sections and entities go into `index`; [`check`] only walks them.
+    record: bool,
     mode: Mode,
     /// The last search for a `#`: where it started and what it found. Without it a file
     /// with no comments is searched to its end once per block.
@@ -214,7 +230,9 @@ impl Scanner<'_> {
             if self.bytes[self.pos] == b'}' {
                 return Err(self.err("unexpected `}` at top level"));
             }
-            if let Stmt::Keyed { key, value, stmt } = self.statement(0)? {
+            if let Stmt::Keyed { key, value, stmt } = self.statement(0)?
+                && self.record
+            {
                 let name = String::from_utf8_lossy(unquote(key.slice(self.bytes))).into_owned();
                 let i = self.index.sections.len();
                 self.index.sections.push(Section { key, stmt, value });
@@ -288,6 +306,7 @@ impl Scanner<'_> {
                 Some(b'}') => break self.pos,
                 Some(_) => {
                     if let Stmt::Keyed { key, value, stmt } = self.statement(1)?
+                        && self.record
                         && let Some(id) = parse_id(key.slice(self.bytes))
                     {
                         by_id.entry(id).or_insert(entities.len());
@@ -296,8 +315,10 @@ impl Scanner<'_> {
                 }
             }
         };
-        self.index.entities.push(entities);
-        self.index.by_id.push(by_id);
+        if self.record {
+            self.index.entities.push(entities);
+            self.index.by_id.push(by_id);
+        }
         Ok(close)
     }
 

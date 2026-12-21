@@ -348,10 +348,16 @@ pub fn options_for_session(session: &Session, name: &str) -> ScenarioOptions {
     }
 }
 
-/// Write scenario text to `path` under the save path's backup rule: a temp file beside
-/// the target, the file already there renamed to `<file>.bak-YYYYmmdd-HHMMSS`.
+/// Write scenario text to `path` under the save path's rule: a temp file beside the target,
+/// read back and checked as a scenario is on opening, then put in place in one step, the
+/// file already there copied to `<file>.bak-YYYYmmdd-HHMMSS`.
 pub fn write_scenario(path: &Path, text: &[u8]) -> Result<SaveOutcome, document::Error> {
-    let backup = archive::write_text_with(path, std::iter::once(text), |_| {})?;
+    let backup = archive::write_text_with(
+        path,
+        std::iter::once(text),
+        crate::format::scenario::check_written,
+        |_| {},
+    )?;
     Ok(SaveOutcome {
         path: path.to_path_buf(),
         backup,

@@ -145,7 +145,7 @@ fn the_sessions_own_saves_leave_the_file_unchanged_on_disk() {
         })
         .expect("move a system");
     let outcome = session.save_to(None).expect("save in place");
-    assert!(outcome.backup.is_some(), "the save renamed the file aside");
+    assert!(outcome.backup.is_some(), "the save backed the file up");
     assert_eq!(session.disk_change(), DiskChange::Unchanged);
 
     let other = dir.path().join("elsewhere.txt");

@@ -136,6 +136,7 @@ mod placements;
 mod planet_page;
 mod prepare_zones;
 mod save_queries;
+mod save_write;
 mod scenario;
 mod scenario_files;
 mod scenario_paint;

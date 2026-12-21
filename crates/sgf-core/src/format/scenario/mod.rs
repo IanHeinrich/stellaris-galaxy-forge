@@ -224,7 +224,12 @@ impl Format for Scenario {
         let (dropped, head) = provenance::stamp(doc);
         let pieces =
             std::iter::once(head.as_slice()).chain(provenance::skip(doc.pieces(), dropped));
-        Ok(archive::write_text_with(path, pieces, progress)?)
+        Ok(archive::write_text_with(
+            path,
+            pieces,
+            check_written,
+            progress,
+        )?)
     }
 
     fn title(&self, doc: &Document) -> String {
@@ -294,6 +299,13 @@ impl Format for Scenario {
             ..Capabilities::default()
         }
     }
+}
+
+/// What opening a scenario asks of its text, asked again of the text a write left on disk.
+pub(crate) fn check_written(text: &[u8]) -> Result<(), Message> {
+    ScenarioIndex::build_indexed(text)
+        .map(drop)
+        .map_err(|e| e.message())
 }
 
 /// Project the whole scenario: systems, the lanes between them, and the nebulae covering
