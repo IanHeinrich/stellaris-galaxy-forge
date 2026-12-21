@@ -63,6 +63,7 @@ mod model_thumbnails;
 mod multi_star;
 mod multi_star_builder;
 mod naming;
+mod orbitals;
 mod picks;
 mod planet_disc_shapes;
 mod planet_discs;

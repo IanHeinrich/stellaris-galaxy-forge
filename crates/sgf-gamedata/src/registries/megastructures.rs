@@ -315,6 +315,11 @@ pub struct Completes {
 }
 
 impl Completes {
+    /// It makes the row its body's orbital, which the game keeps to one a body.
+    pub(crate) fn orbital(&self) -> bool {
+        self.body_flags.iter().any(|flag| flag == ORBITAL_FLAG)
+    }
+
     fn read(def: &Def) -> Self {
         let Some(block) = def.node.find("on_build_complete", &def.src) else {
             return Self::default();
@@ -617,6 +622,8 @@ pub(crate) fn flags_megastructure(statement: &Statement<'_>) -> bool {
 
 const FLAG_SETTERS: [&str; 2] = ["set_planet_flag", "set_carrier_flag"];
 const HAS_MEGASTRUCTURE: &str = "has_megastructure";
+/// The planet flag of a body that has an orbital, which the orbital's own completion sets.
+pub(crate) const ORBITAL_FLAG: &str = "has_orbital";
 
 fn activates_gateway(def: &Def) -> bool {
     let mut found = Vec::new();

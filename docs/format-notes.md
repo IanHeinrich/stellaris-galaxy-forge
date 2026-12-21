@@ -1053,7 +1053,8 @@ for planets or deposits.
   is the body, which the events and the start pick with
   `random_system_planet`. The restored complex calls the effect straight
   from the system, so there `prevprev` is the system, and the editor
-  fills the variable with the system's name. No save has shown a
+  fills the variable with the system's name. An orbital added on its own
+  takes its body's name. No save has shown a
   restored complex's orbital yet. When the editor deletes the habitat, its
   orbital goes too. A body that has `has_orbital` gets the habitat
   without the orbital. One that holds any other megastructure gets both.
