@@ -314,7 +314,7 @@ export function scenarioHeaderName(header: readonly HeaderField[]): string | nul
   if (field === undefined) return null;
   const value = field.value.trim();
   return value.length >= 2 && value.startsWith('"') && value.endsWith('"')
-    ? value.slice(1, -1)
+    ? value.slice(1, -1).replace(/\\(["\\])/g, "$1")
     : value;
 }
 

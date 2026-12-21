@@ -84,7 +84,7 @@ fn plain_name(name: &Node, src: &[u8], old: &str) -> Option<Span> {
         return None;
     }
     let key = name.find(keys::KEY, src)?;
-    if key.scalar_str(src) != Some(old) {
+    if key.text(src).as_deref() != Some(old) {
         return None;
     }
     key.scalar_span()
@@ -98,10 +98,8 @@ fn system_names(name: &Node, src: &[u8], old: &str, out: &mut Vec<Span>) {
     let names = variable_values(name, src, &SYSTEM_VARS, &|value| {
         let plain =
             value.find(keys::LITERAL, src).is_none() && value.find(keys::VARIABLES, src).is_none();
-        let named = value
-            .find(keys::KEY, src)
-            .and_then(|key| key.scalar_str(src));
-        plain && key(value).is_some() && named == Some(old)
+        let named = value.find(keys::KEY, src).and_then(|key| key.text(src));
+        plain && key(value).is_some() && named.as_deref() == Some(old)
     });
     out.extend(names.into_iter().filter_map(key));
 }

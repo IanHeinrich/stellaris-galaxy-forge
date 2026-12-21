@@ -446,8 +446,8 @@ pub(super) fn name_of(name: &NameTemplate, resolve: NameResolver<'_>) -> String 
     quotable(&text)
 }
 
-/// `text` as it can stand between quotes, which cannot escape: a quote, backslash
-/// or line break is dropped.
+/// `text` as it stands between quotes with nothing to escape: a quote, backslash or line break
+/// is dropped.
 fn quotable(text: &str) -> String {
     text.chars()
         .filter(|c| !matches!(c, '"' | '\\' | '\n' | '\r'))

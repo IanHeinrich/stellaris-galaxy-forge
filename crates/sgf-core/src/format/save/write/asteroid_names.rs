@@ -8,11 +8,11 @@ use std::collections::HashSet;
 use crate::document::Document;
 use crate::format::save::write::name_pool::name_lists;
 use crate::keys;
+use crate::lexer::scalar_text;
 use crate::ops::OpError;
 use crate::overlay::Anchor;
 use crate::projections::name::{NameTemplate, NameVariable};
 use crate::rng::{GOLDEN, mix};
-use crate::scan;
 use crate::span::Span;
 
 pub(crate) const FORMAT: &str = "ASTEROID_NAME_FORMAT";
@@ -110,7 +110,7 @@ impl Pool {
             .iter()
             .filter(|(held, _)| held == prefix)
             .flat_map(|(_, block)| block)
-            .filter(|span| scan::unquote(span.slice(src)) == suffix.as_bytes())
+            .filter(|&&span| text(src, span) == suffix)
             .map(|&span| Anchor::Original(span))
             .collect()
     }
@@ -143,7 +143,7 @@ fn name(prefix: &str, suffix: &str) -> NameTemplate {
 }
 
 fn text(src: &[u8], span: Span) -> String {
-    String::from_utf8_lossy(scan::unquote(span.slice(src))).into_owned()
+    scalar_text(span.slice(src)).into_owned()
 }
 
 /// A well-mixed number from a system's name and an asteroid's place in it.

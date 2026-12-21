@@ -39,6 +39,24 @@ const LOOP: &str = "entity = fx_loop_entity
 inline_script = fx/loop
 ";
 
+/// Script handed on through two calls is escaped once for each, and each takes one level off.
+#[test]
+fn a_block_of_script_passed_through_nested_calls_loses_an_escape_at_each() {
+    let coded = r#"fx_coded = {
+	inline_script = {
+		script = fx/code
+		code = "inline_script = { script = fx/code code = \"entity = \\\"fx coded {\\\"\" }"
+	}
+}
+"#;
+    let (_dir, gd) = common::hand_written(&[
+        ("common/megastructures/00_fx.txt", coded),
+        ("common/inline_scripts/fx/code.txt", "$code$\n"),
+    ]);
+    let coded = gd.megastructures.get("fx_coded").expect("the type");
+    assert_eq!(coded.entity.as_deref(), Some("fx coded {"));
+}
+
 /// A type defined through an `inline_script` is read with the script's text in place of the
 /// call, the scripts it calls in turn, each with its parameters and their defaults put in.
 #[test]

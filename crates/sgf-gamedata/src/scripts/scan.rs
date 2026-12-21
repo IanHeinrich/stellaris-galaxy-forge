@@ -6,6 +6,8 @@
 //! keys this needs, so the file is walked as bytes: braces are counted,
 //! `#` comments and quoted strings skipped, `\n` tallied.
 
+use sgf_core::lexer::closing_quote;
+
 use crate::initializers::Initializer;
 use crate::registries::registry::FromDef;
 use crate::scripts::index;
@@ -202,14 +204,12 @@ impl<'a> Lexer<'a> {
         let line = self.line;
         self.at += 1;
         let start = self.at;
-        while self.at < self.src.len() && self.src[self.at] != b'"' {
-            if self.src[self.at] == b'\n' {
-                self.line += 1;
-            }
-            self.at += 1;
+        let end = closing_quote(self.src, start - 1).unwrap_or(self.src.len());
+        let text = &self.src[start..end];
+        for _ in text.iter().filter(|&&b| b == b'\n') {
+            self.line += 1;
         }
-        let text = &self.src[start..self.at];
-        self.at = (self.at + 1).min(self.src.len());
+        self.at = (end + 1).min(self.src.len());
         (word(text), line)
     }
 
@@ -486,6 +486,15 @@ mod tests {
         assert_eq!(
             hits(src, Dir::Initializers),
             [one("e", "has_star_flag", "beacon", 3)]
+        );
+    }
+
+    #[test]
+    fn an_escaped_quote_does_not_end_a_string() {
+        let src = "e = {\n\tset_name = \"12\\\" {\n # \"\n\thas_star_flag = beacon\n}\n";
+        assert_eq!(
+            hits(src, Dir::Initializers),
+            [one("e", "has_star_flag", "beacon", 4)]
         );
     }
 

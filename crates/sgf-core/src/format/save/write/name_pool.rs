@@ -8,6 +8,8 @@ use crate::cst;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::keys;
+use crate::lexer::scalar_text;
+use crate::ops::rules::check_name;
 use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::scan::{self, Value};
@@ -18,7 +20,7 @@ use crate::span::Span;
 pub(crate) const SYSTEM_POOLS: &[&str] = &[keys::STAR_NAMES, keys::BLACK_HOLE_NAMES];
 
 /// The names left in the save's pool of unused star names, in file order; empty when the
-/// save has no pool.
+/// save has no pool. One an add would refuse is left out.
 pub fn free_star_names(doc: &Document) -> Vec<String> {
     free(doc, keys::STAR_NAMES)
 }
@@ -36,7 +38,7 @@ fn entries(doc: &Document, lists: &[&str], name: &str) -> Vec<Anchor> {
     lists
         .iter()
         .flat_map(|list| pool(doc, list))
-        .filter(|span| scan::unquote(span.slice(src)) == name.as_bytes())
+        .filter(|span| scalar_text(span.slice(src)) == name)
         .map(Anchor::Original)
         .collect()
 }
@@ -46,7 +48,8 @@ fn free(doc: &Document, list: &str) -> Vec<String> {
     pool(doc, list)
         .into_iter()
         .filter(|&span| !doc.overlay().removed(Anchor::Original(span), src))
-        .map(|span| String::from_utf8_lossy(scan::unquote(span.slice(src))).into_owned())
+        .map(|span| scalar_text(span.slice(src)).into_owned())
+        .filter(|name| check_name(name).is_ok())
         .collect()
 }
 

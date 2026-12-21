@@ -9,7 +9,7 @@ use std::ops::Range;
 use memchr::{memchr, memchr3};
 
 use crate::Span;
-use crate::lexer::Mode;
+use crate::lexer::{Mode, closing_quote};
 use crate::message::Message;
 
 /// The value side of a `key=value` statement.
@@ -169,7 +169,8 @@ pub fn scan_range_with(bytes: &[u8], range: Range<usize>, mode: Mode) -> Result<
     Ok(scanner.index)
 }
 
-/// A key or scalar token with surrounding quotes removed.
+/// A key or scalar token with surrounding quotes removed and what is between them as written;
+/// [`crate::lexer::scalar_text`] reads a text a player may have typed.
 pub fn unquote(token: &[u8]) -> &[u8] {
     match token {
         [b'"', inner @ .., b'"'] => inner,
@@ -305,33 +306,34 @@ impl Scanner<'_> {
     fn skip_block(&mut self, open: usize) -> Result<usize, ScanError> {
         let mut pos = open + 1;
         let mut depth = 1usize;
-        let mut in_quote = false;
+        let unterminated = ScanError {
+            offset: open,
+            reason: "unterminated block",
+        };
         loop {
             let quote_brace = memchr3(b'"', b'{', b'}', &self.bytes[pos..]);
             let hash = self.next_hash(pos).map(|at| at - pos);
             let Some(i) = [quote_brace, hash].into_iter().flatten().min() else {
-                return Err(ScanError {
-                    offset: open,
-                    reason: "unterminated block",
-                });
+                return Err(unterminated);
             };
             let at = pos + i;
-            if !in_quote && self.bytes[at] == b'#' {
-                pos = memchr(b'\n', &self.bytes[at..]).map_or(self.bytes.len(), |j| at + j);
-                continue;
-            }
+            pos = at + 1;
             match self.bytes[at] {
-                b'"' => in_quote = !in_quote,
-                b'{' if !in_quote => depth += 1,
-                b'}' if !in_quote => {
+                b'#' => {
+                    pos = memchr(b'\n', &self.bytes[at..]).map_or(self.bytes.len(), |j| at + j);
+                }
+                b'"' => match closing_quote(self.bytes, at) {
+                    Some(close) => pos = close + 1,
+                    None => return Err(unterminated),
+                },
+                b'{' => depth += 1,
+                _ => {
                     depth -= 1;
                     if depth == 0 {
                         return Ok(at);
                     }
                 }
-                _ => {}
             }
-            pos = at + 1;
         }
     }
 
@@ -355,10 +357,10 @@ impl Scanner<'_> {
     fn token(&mut self) -> Result<Span, ScanError> {
         let start = self.pos;
         if self.bytes[start] == b'"' {
-            let Some(i) = memchr(b'"', &self.bytes[start + 1..]) else {
+            let Some(close) = closing_quote(self.bytes, start) else {
                 return Err(self.err("unterminated quote"));
             };
-            self.pos = start + 1 + i + 1;
+            self.pos = close + 1;
             return Ok(Span::new(start, self.pos));
         }
         while let Some(b) = self.peek() {
@@ -430,6 +432,30 @@ mod tests {
 
     fn text(span: Span) -> &'static str {
         std::str::from_utf8(span.slice(FIXTURE)).unwrap()
+    }
+
+    /// Counted by its bare quotes, `a` holds an odd number, so a scan that ends one early
+    /// reads the rest of the file inside out.
+    #[test]
+    fn escaped_quotes_and_the_braces_between_them_are_text() {
+        let src = br#"name="The 12\" {Realm"
+species={ 0={ bio="is 12\" across } \"{ # and" end="x\\" } 1={ } }
+last="v"
+"#;
+        for mode in [Mode::Save, Mode::Script] {
+            let index = scan_range_with(src, 0..src.len(), mode).unwrap();
+            assert!(index.coverage_gaps(src).is_empty(), "{mode:?}");
+            let stmt = |span: Span| std::str::from_utf8(span.slice(src)).unwrap();
+            let name = index.section("name").unwrap().stmt;
+            assert_eq!(stmt(name), r#"name="The 12\" {Realm""#);
+            let ids: Vec<_> = index.entities("species").iter().map(|e| e.id).collect();
+            assert_eq!(ids, [0, 1], "{mode:?}");
+            assert_eq!(stmt(index.section("last").unwrap().stmt), r#"last="v""#);
+        }
+        let open = br#"a={ 0={ b="x\" } }"#;
+        assert_eq!(scan(open).unwrap_err().reason, "unterminated block");
+        let open = br#"a="x\""#;
+        assert_eq!(scan(open).unwrap_err().reason, "unterminated quote");
     }
 
     #[test]

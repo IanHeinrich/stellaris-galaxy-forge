@@ -2,6 +2,7 @@
 //! or initializer, which event each on_action fires, and every country a
 //! `create_country` defines.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -567,7 +568,7 @@ impl ScriptIndex {
             let Some(initializer) = def.scalar("initializer") else {
                 continue;
             };
-            let Some(name_key) = def.scalar("name") else {
+            let Some(name_key) = def.node.find("name", src).and_then(|name| name.text(src)) else {
                 continue;
             };
             let flag = def.node.find("empire_flag", src);
@@ -575,7 +576,7 @@ impl ScriptIndex {
             self.prescripted.insert(
                 initializer.to_owned(),
                 Prescripted {
-                    name_key: name_key.to_owned(),
+                    name_key: name_key.into_owned(),
                     colors: flag.map(|f| colors(f, src)).unwrap_or_default(),
                     icon: flag.and_then(|f| flag_ref(f, "icon", src)),
                     background: flag.and_then(|f| flag_ref(f, "background", src)),
@@ -608,9 +609,9 @@ impl ScriptIndex {
                 FallenEmpire {
                     key: def.node.key_str(src).unwrap_or_default().to_owned(),
                     name_key: country
-                        .and_then(|c| c.find("name", src)?.scalar_str(src))
-                        .filter(|name| *name != "random")
-                        .map(str::to_owned),
+                        .and_then(|c| c.find("name", src)?.text(src))
+                        .filter(|name| name != "random")
+                        .map(Cow::into_owned),
                     country_type: country
                         .and_then(|c| c.find("type", src)?.scalar_str(src))
                         .unwrap_or("fallen_empire")
@@ -662,11 +663,11 @@ fn created_countries<'n>(node: &'n Node, src: &[u8], out: &mut Vec<(&'n Node, Op
 fn read_country(block: &Node, src: &[u8], location: ScriptRef) -> Option<CreatedCountry> {
     let name = block.find("name", src)?;
     let name_key = name
-        .scalar_str(src)
-        .or_else(|| name.find("key", src)?.scalar_str(src))?;
+        .text(src)
+        .or_else(|| name.find("key", src)?.text(src))?;
     let flag = block.find("flag", src);
     Some(CreatedCountry {
-        name_key: name_key.to_owned(),
+        name_key: name_key.into_owned(),
         country_type: block
             .find("type", src)
             .and_then(|t| t.scalar_str(src))

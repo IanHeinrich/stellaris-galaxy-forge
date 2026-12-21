@@ -12,7 +12,7 @@ use crate::document::Document;
 use crate::format::scenario::header_counts::KEYS;
 use crate::format::scenario::index::{ENTITY_KEYS, HeaderStmt};
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::{Form, check_text, open_quote};
 use crate::ops::{Emitted, Op, OpError, ParseAt, Plan, Planned, Subject, blank_slot};
 use crate::overlay::Anchor;
 use crate::session::Session;
@@ -276,11 +276,8 @@ fn check_value(key: &str, raw: &str, at: usize) -> Result<(), OpError> {
             format!("{raw} holds more than one header value"),
         ));
     }
-    if let Some(span) = one.scalar_span() {
-        let scalar = span.slice(bytes);
-        if scalar.first() == Some(&b'"') && (scalar.len() < 2 || scalar.last() != Some(&b'"')) {
-            return Err(refuse(at, format!("{raw} leaves a quote open")));
-        }
+    if open_quote(one, bytes) {
+        return Err(refuse(at, format!("{raw} leaves a quote open")));
     }
     Ok(())
 }
