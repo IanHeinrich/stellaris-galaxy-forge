@@ -124,6 +124,15 @@ pub fn open_3_4() -> Session {
     open_cached(&SAMPLE_3_4_DOCUMENT, SAMPLE_3_4)
 }
 
+/// The names of the files in `dir` that start with `prefix`.
+pub fn files_in(dir: &Path, prefix: &str) -> BTreeSet<String> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|name| name.starts_with(prefix))
+        .collect()
+}
+
 pub fn current(session: &Session) -> Vec<u8> {
     session.doc().pieces().collect::<Vec<_>>().concat()
 }

@@ -489,6 +489,7 @@ impl Format for Save {
             path,
             doc.pieces(),
             doc.meta(),
+            check_written,
             progress,
         )?)
     }
@@ -662,6 +663,13 @@ pub(crate) fn writes_line_randomized(doc: &Document) -> bool {
         Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
         None => false,
     }
+}
+
+/// The scan opening a save makes of its gamestate, made again of the members a write left on
+/// disk. Opening checks nothing of `meta`; the same scan holds it to the save's grammar.
+fn check_written(gamestate: &[u8], meta: &[u8]) -> Result<(), Message> {
+    scan::check(gamestate).map_err(|e| document::Error::from(e).message())?;
+    scan::check(meta).map_err(|e| archive::Error::from(e).message())
 }
 
 fn version(doc: &Document) -> String {

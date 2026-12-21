@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 description: What to do when an edit goes missing, Save or Open warns you, the map looks plain, or you find a bug.
-aliases: [troubleshooting, problem, problems, not working, broken, error, bug, crash, report, github issue, edits gone, changed on disk, overwrite, mod not enabled, playset, plain scenario, warning, plain stars, no art, restore]
+aliases: [troubleshooting, problem, problems, not working, broken, error, bug, crash, report, github issue, edits gone, changed on disk, overwrite, mod not enabled, playset, plain scenario, warning, plain stars, no art, restore, failed its check, not saved, access denied, read-only]
 ---
 # Troubleshooting
 
@@ -27,6 +27,17 @@ because Stellaris saved over it. You see this after choosing "Keep my
 changes" when the file changed. You also see it when Galaxy Forge
 couldn't tell whether the file changed, as can happen on a network
 drive.
+
+## Save says the new file failed its check
+
+Galaxy Forge didn't save, and your file is as it was. Your edits are
+still open. Undo the last edit and save again, then
+[report a bug](#report-a-bug) and say which edit it was.
+
+## Save says access is denied
+
+The file may be read-only. In File Explorer, right-click the file,
+select Properties and untick Read-only, then save again.
 
 ## Open warns that Paint a Galaxy isn't enabled
 

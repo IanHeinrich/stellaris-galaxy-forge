@@ -335,8 +335,13 @@ sequenceDiagram
 On save, the core streams the original bytes from start to end into a
 new file beside the old one. Where an overlay slot replaces a span, the
 slot's bytes go out instead of the original ones. An inserted statement
-goes out at its insertion offset. The old file is then renamed to
-`<name>.sav.bak-<stamp>` and the new one is moved into place.
+goes out at its insertion offset. The new file is then read back from
+disk. It must hold exactly the bytes meant. A save's `gamestate` and
+`meta` must pass the scan that opening makes of `gamestate`, and a
+scenario must pass the index that opening builds. A file that fails is
+deleted and replaces nothing.
+Otherwise the old file is copied to `<name>.sav.bak-<stamp>` and the new
+one replaces it in one step.
 
 ## When the file changes on disk
 
@@ -355,7 +360,7 @@ session lock, so they never reload.
 Save still checks: if Stellaris (or anything else) has written the file
 since, a save in place refuses with `changed_on_disk` and the app asks.
 Overwrite saves again with `force`, and the backup-then-persist path
-renames the other version aside as the backup; Save As picks another
+keeps the other version as the backup; Save As picks another
 file; Cancel writes nothing. A save to a different path is not checked,
 because the file dialog already asked about overwriting it.
 
