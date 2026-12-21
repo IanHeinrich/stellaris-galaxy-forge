@@ -10,6 +10,13 @@ a release is made.
 
 ## [0.31.2] - 2026-12-21
 
+### Added
+
+- You can add a Major Orbital or a Minor Orbital to a planet, moon or star
+  without a habitat.
+- With a mod that has four-star systems, such as Real Space, you can add a
+  random one or build your own.
+
 ### Changed
 
 - Every list of stars starts with the game's regular stars. More stars…
@@ -17,8 +24,6 @@ a release is made.
   the stars your mods add.
   - It is in the Shape tool, "Add system here", the star builder and the
     star fields in the Inspector.
-- With a mod that has four-star systems, such as Real Space, you can add a
-  random one or build your own.
 - Random stars are now named "Random, as in the game", because they follow
   the game's own odds.
 
