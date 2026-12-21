@@ -5,8 +5,13 @@ import { useEffect, useRef, type RefObject } from "react";
  * that stops listening. A press is watched rather than focus because a right press on the map's
  * canvas leaves focus where it was.
  */
-function listen(inside: () => ReadonlyArray<Element | null | undefined>, close: () => void) {
+function listen(
+  inside: () => ReadonlyArray<Element | null | undefined>,
+  close: () => void,
+  ignored?: (target: EventTarget | null) => boolean,
+) {
   const onPointerDown = (e: PointerEvent) => {
+    if (ignored?.(e.target)) return;
     const at = e.target as Node | null;
     if (!inside().some((el) => el?.contains(at))) close();
   };
@@ -14,12 +19,16 @@ function listen(inside: () => ReadonlyArray<Element | null | undefined>, close: 
   return () => window.removeEventListener("pointerdown", onPointerDown, { capture: true });
 }
 
-/** While `active`, a press outside `region`, and outside `also` when given, calls `close`. */
+/**
+ * While `active`, a press outside `region`, and outside `also` when given, calls `close`, unless
+ * `ignored` says the press is another's.
+ */
 export function useOutsidePress(
   active: boolean,
   close: () => void,
   region: RefObject<Element | null>,
   also?: RefObject<Element | null>,
+  ignored?: (target: EventTarget | null) => boolean,
 ): void {
   const latest = useRef(close);
   useEffect(() => {
@@ -30,8 +39,9 @@ export function useOutsidePress(
     return listen(
       () => [region.current, also?.current],
       () => latest.current(),
+      ignored,
     );
-  }, [active, region, also]);
+  }, [active, region, also, ignored]);
 }
 
 /**

@@ -938,12 +938,16 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "무작위",
-    "from": "67bc4844"
+    "text": "무작위(게임과 동일)",
+    "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "혼합...",
-    "from": "5fed73c7"
+    "text": "혼합",
+    "from": "4d4ecb91"
+  },
+  "chrome.shape.mix_more": {
+    "text": "항성 더 보기... ({count}개 체크됨)",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class}(게임 데이터에 없음)",

@@ -13,6 +13,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
 import { useApplyOp } from "../../useApplyOp";
+import { useShortStarItems } from "../../starPicker/useMoreStars";
 import { useStarClassItems } from "../../useStarClassItems";
 
 /** Above this many selected systems the star class action reads no details and says so. */
@@ -61,6 +62,20 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
   );
   const choices = bulkStarClassChoices(targets, starClasses);
   const items = useStarClassItems(choices);
+  const pick = (key: string) => {
+    const target = starClasses.get(key);
+    if (!target) return;
+    const name = names.get(key) ?? key;
+    const plan = planStarClass(targets, target, name, starClasses);
+    if (plan.op) applyOp(plan.op);
+    setNote({ ids, text: skippedNote(plan.skipped, name) });
+  };
+  const listed = useShortStarItems(
+    items,
+    null,
+    { kind: "classes", keys: choices.map((c) => c.key) },
+    pick,
+  );
 
   const label = t("selection.star_class.choose");
   const tooMany = ids.length > STAR_CLASS_COUNT_MAX;
@@ -90,14 +105,6 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
     setOpenedFor(ids);
     request(ids);
   };
-  const pick = (key: string) => {
-    const target = starClasses.get(key);
-    if (!target) return;
-    const name = names.get(key) ?? key;
-    const plan = planStarClass(targets, target, name, starClasses);
-    if (plan.op) applyOp(plan.op);
-    setNote({ ids, text: skippedNote(plan.skipped, name) });
-  };
   return (
     <>
       <EditRow label={t("selection.star_class.label")}>
@@ -105,10 +112,10 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
           label={t("selection.star_class.label")}
           title={t("selection.star_class.hint")}
           current={{ key: "", label: loading ? t("selection.star_class.loading") : label }}
-          items={loading ? [] : items}
+          items={loading ? [] : listed.items}
           empty={loading ? t("selection.star_class.reading") : t("selection.star_class.none_fits")}
           onOpen={open}
-          onPick={pick}
+          onPick={listed.onPick}
         />
       </EditRow>
       {note?.ids === ids && note.text !== null && <EditNote>{note.text}</EditNote>}

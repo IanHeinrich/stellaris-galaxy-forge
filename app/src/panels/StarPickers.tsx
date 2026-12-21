@@ -8,6 +8,8 @@ import { useT, useTextMemo } from "../store/languageStore";
 import { useGeneratorStore } from "../store/generatorStore";
 import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
+import { useShortStarItems } from "./starPicker/useMoreStars";
+import type { StarOffer } from "../store/starPickerStore";
 import { useStarClassItems } from "./useStarClassItems";
 
 /** The map icon picker's choice while the automatic class is still being asked for. */
@@ -24,7 +26,7 @@ function starRow(key: string, name: string, short: (key: string) => string): Ico
   };
 }
 
-/** One star slot: every star type, the usual ones first, each with its art. Repeats are allowed. */
+/** One star slot: the regular star types, each with its art, and the rest in the star picker. Repeats are allowed. */
 export function StarSlot({
   label,
   star,
@@ -55,16 +57,21 @@ export function StarSlot({
     [starTypes, short, t],
   );
   const current = starRow(star, starTypeName(starTypes, star), short);
+  const offer = useMemo(
+    (): StarOffer => ({ kind: "types", keys: (starTypes ?? []).map((type) => type.key) }),
+    [starTypes],
+  );
+  const listed = useShortStarItems(items, star, offer, onPick);
   return (
     <IconPicker
       label={label}
       title={disabledReason ?? current.fullLabel}
       disabled={disabledReason !== undefined}
       current={current}
-      items={items}
+      items={listed.items}
       triggerClassName={triggerClassName}
       floating={floating}
-      onPick={onPick}
+      onPick={listed.onPick}
     />
   );
 }

@@ -401,13 +401,72 @@
     "text": "Platzieren",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "Weitere Sterne… ({count})",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "Wähle aus allen Sternen, auch Doppel- und Dreifachsternen und den Sternen deiner Mods.",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "Stern für das neue System wählen",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "Platzieren",
+    "from": "e9463dcc"
+  },
+  "fields.star_picker.title_one": {
+    "text": "Stern wählen",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "Sterne der Mischung wählen",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "Sterne suchen",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "Sterngruppen",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "Sterne",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "one": "{n} Stern angekreuzt",
+      "other": "{n} Sterne angekreuzt"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "Alle gelisteten ankreuzen",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "Alle gelisteten abwählen",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "Fertig",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "Stern verwenden",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "Anordnungen werden gelesen…",
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "Doppel- oder Dreifachstern bauen",
-    "from": "0484033a"
+    "text": "Mehrfachsternsystem bauen",
+    "from": "daeb6dd9"
   },
   "fields.star_builder.cancel": {
     "text": "Abbrechen",

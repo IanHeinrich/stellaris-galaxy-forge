@@ -43,4 +43,9 @@ modifiers?: Array<StarClassModifier>,
  * `Some(true)` for a class a system can be filed under, which a built system's class
  * list offers; `None` for a placeholder, a list of alternatives or a class with no star.
  */
-fileable?: boolean, };
+fileable?: boolean, 
+/**
+ * `Some(true)` for a [`StarClass::regular`] one, which a short list of stars offers; `None`
+ * otherwise.
+ */
+regular?: boolean, };

@@ -10,18 +10,47 @@ import { starCount } from "./details/starBody";
 import { t, type MessageKey } from "./i18n";
 import { listed } from "./text";
 
-/** The star counts the builder and the random rolls offer. */
-export const STAR_COUNTS = [2, 3] as const;
+/** The star counts of a system of several stars. */
+const STAR_COUNTS = [2, 3, 4] as const;
 export type StarCount = (typeof STAR_COUNTS)[number];
+
+/** The words for a system of each star count. */
+const COUNT_WORDS: Readonly<
+  Record<StarCount, { random: MessageKey; sets: MessageKey; any: MessageKey }>
+> = {
+  2: {
+    random: "edits.multi_star.random_binary",
+    sets: "edits.multi_star.game_pairs",
+    any: "edits.multi_star.any_pairs",
+  },
+  3: {
+    random: "edits.multi_star.random_trinary",
+    sets: "edits.multi_star.game_trios",
+    any: "edits.multi_star.any_trios",
+  },
+  4: {
+    random: "edits.multi_star.random_quaternary",
+    sets: "edits.multi_star.game_quartets",
+    any: "edits.multi_star.any_quartets",
+  },
+};
+
+/**
+ * The star counts the builder and the random rolls offer: pairs and trios, which the base game
+ * has, and four stars once `arrangements` has a layout for them, as Real Space does.
+ */
+export function offeredCounts(arrangements: readonly Arrangement[] | null): StarCount[] {
+  return STAR_COUNTS.filter((n) => n < 4 || arrangements?.some((a) => a.stars === n));
+}
 
 /** The menu's item that adds a system of `count` stars drawn at random: "Random binary". */
 export function randomStarsLabel(count: StarCount): string {
-  return t(count === 2 ? "edits.multi_star.random_binary" : "edits.multi_star.random_trinary");
+  return t(COUNT_WORDS[count].random);
 }
 
 /** The heading over the game's own sets of `count` stars: "The game's pairs". */
 export function gameSetsLabel(count: StarCount): string {
-  return t(count === 2 ? "edits.multi_star.game_pairs" : "edits.multi_star.game_trios");
+  return t(COUNT_WORDS[count].sets);
 }
 
 /** The arrangements of `count` stars, in the order the core lists them. */
@@ -106,6 +135,10 @@ const SHAPE_NAMES: Readonly<Record<Shape, { first: MessageKey; later: MessageKey
     first: "edits.multi_star.shape_name.two_distant_companions",
     later: "edits.multi_star.shape_name_later.two_distant_companions",
   },
+  distant_pair: {
+    first: "edits.multi_star.shape_name.distant_pair",
+    later: "edits.multi_star.shape_name_later.distant_pair",
+  },
   other: {
     first: "edits.multi_star.shape_name.other",
     later: "edits.multi_star.shape_name_later.other",
@@ -130,7 +163,7 @@ export function shapeShares(arrangements: readonly Arrangement[]): string {
   );
 }
 
-/** The card of a random binary or trinary: which stars it draws from, and how they are arranged. */
+/** The card of a random system of several stars: which stars it draws from, and how they are arranged. */
 export function randomStarsCard(
   count: StarCount,
   arrangements: readonly Arrangement[],
@@ -140,9 +173,7 @@ export function randomStarsCard(
   if (gameSets > 0) {
     lines.push({
       label: t("edits.pick_card.stars"),
-      text: t(count === 2 ? "edits.multi_star.any_pairs" : "edits.multi_star.any_trios", {
-        n: gameSets,
-      }),
+      text: t(COUNT_WORDS[count].any, { n: gameSets }),
     });
   }
   const offered = arrangementsOf(arrangements, count);

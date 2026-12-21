@@ -1014,6 +1014,12 @@ button.badge.paint-badge:hover {
   box-sizing: border-box;
 }
 
+/* The panel stays inside the map area: its options scroll and the foot with Place stays put. */
+.tool-options:has(> .shape-options) {
+  max-height: calc(100% - 16px);
+  overflow: hidden auto;
+}
+
 /* One grid for the whole panel, so labels, sliders and values line up across the sections. */
 .shape-options {
   display: grid;
@@ -1092,6 +1098,15 @@ button.badge.paint-badge:hover {
   gap: 2px;
 }
 
+.shape-mix-more {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.shape-section select {
+  max-width: 230px;
+}
+
 .shape-glyph {
   display: block;
 }
@@ -1161,10 +1176,14 @@ button.badge.paint-badge:hover {
 }
 
 .shape-foot {
+  position: sticky;
+  bottom: -4px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  padding: 4px 0;
+  background: var(--bg-panel);
 }
 
 .shape-shuffle {

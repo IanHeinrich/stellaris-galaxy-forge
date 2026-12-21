@@ -8,6 +8,36 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.31.2] - 2026-12-21
+
+### Added
+
+- You can add a Major Orbital or a Minor Orbital to a planet, moon or star
+  without a habitat.
+- With a mod that has four-star systems, such as Real Space, you can add a
+  random one or build your own.
+
+### Changed
+
+- Every list of stars starts with the game's regular stars. More stars…
+  opens the rest in a window you can search, with binaries, trinaries and
+  the stars your mods add.
+  - It is in the Shape tool, "Add system here", the star builder and the
+    star fields in the Inspector.
+- Random stars are now named "Random, as in the game", because they follow
+  the game's own odds.
+
+### Fixed
+
+- Saves with a quotation mark in a species biography or a name, such as
+  `12"`, now open.
+- Renaming an empire or adding a habitat no longer damages the save when
+  the name has quotation marks in it.
+- Random stars, binaries and trinaries work with Real Space, in the Shape
+  tool and in "Add system here".
+- A long list of stars no longer pushes the Shape tool's Place button off
+  the screen.
+
 ## [0.31.1] - 2026-12-19
 
 ### Fixed

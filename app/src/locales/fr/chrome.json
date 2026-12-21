@@ -948,12 +948,16 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "Au hasard",
-    "from": "67bc4844"
+    "text": "Au hasard, comme en jeu",
+    "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "Un mélange…",
-    "from": "5fed73c7"
+    "text": "Un mélange",
+    "from": "4d4ecb91"
+  },
+  "chrome.shape.mix_more": {
+    "text": "Plus d'étoiles… ({count} cochées)",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class} (absente des données du jeu)",

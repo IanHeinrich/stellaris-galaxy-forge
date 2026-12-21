@@ -369,12 +369,12 @@
     "from": "737fae44"
   },
   "overlays.menu.multi_star": {
-    "text": "Двойная или тройная",
-    "from": "0430860d"
+    "text": "Система с несколькими звездами",
+    "from": "be2400b3"
   },
   "overlays.menu.random": {
-    "text": "Случайная",
-    "from": "67bc4844"
+    "text": "Случайная, как в игре",
+    "from": "8c9ff7ae"
   },
   "overlays.menu.special": {
     "text": "Особая…",

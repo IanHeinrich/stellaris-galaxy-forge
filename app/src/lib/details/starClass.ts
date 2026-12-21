@@ -20,6 +20,8 @@ export interface StarClassRow {
   view: StarClassView;
   label: string;
   group: string;
+  /** Where its group ranks: one number per group, whatever language `group` is in. */
+  rank: number;
 }
 
 export const INTERNAL: MessageKey = "details.star.group_internal";
@@ -36,7 +38,7 @@ export function crisisVariantKeys(starClasses: Iterable<StarClassView>): Set<str
 }
 
 /** A class only scripts set that has no name of its own, as mods define by the hundred. */
-function isInternalStarClass(view: StarClassView): boolean {
+export function isInternalStarClass(view: StarClassView): boolean {
   return view.spawn_odds === 0 && !view.localised;
 }
 
@@ -116,21 +118,6 @@ export function multiStarNameKeys(
   return [...new Set(keys.flatMap((key) => eachStarKeys(starClasses.get(key))))];
 }
 
-/**
- * `picks` in the order given, less the binaries and trinaries the install lists, which the menu's
- * Binary or trinary submenu rolls instead. A class the install does not list stays.
- */
-export function withoutMultiStars<P extends { key: string }>(
-  picks: readonly P[],
-  starClasses: ReadonlyMap<string, StarClassView>,
-): P[] {
-  return picks.filter((pick) => {
-    const view = starClasses.get(pick.key);
-    const count = view ? starCount(view) : 1;
-    return count !== 2 && count !== 3;
-  });
-}
-
 /** Every localisation key the picker's rows read: each class and each of its bodies. */
 export function starClassNameKeys(choices: readonly StarClassView[]): string[] {
   return [...new Set(choices.flatMap((view) => [view.key, ...view.planet_keys]))];
@@ -145,14 +132,14 @@ export function starClassRows(
   label: (key: string) => string,
   crisisVariants: ReadonlySet<string>,
 ): StarClassRow[] {
-  const rank = (row: StarClassRow) => groupRank(row.view, crisisVariants);
   return choices
     .map((view): StarClassRow => ({
       view,
       label: starClassLabel(view, label(view.key), label),
       group: starClassGroup(view, crisisVariants),
+      rank: groupRank(view, crisisVariants),
     }))
-    .sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
+    .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label));
 }
 
 /**

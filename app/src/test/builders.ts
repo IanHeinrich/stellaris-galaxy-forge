@@ -772,6 +772,11 @@ export function starClassView(key: string, ...planetKeys: string[]): StarClassVi
   };
 }
 
+/** `starClassView` for one of the regular stars the short lists offer. */
+export function regularStarView(key: string, planetKey: string): StarClassView {
+  return { ...starClassView(key, planetKey), regular: true };
+}
+
 /** A planet class with no art of its own: a star body when `star`, else a habitable world. */
 export function planetClassView(
   key: string,

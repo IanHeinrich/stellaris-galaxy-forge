@@ -2,16 +2,23 @@
 .sb {
   position: absolute;
   z-index: 5;
+  display: flex;
+  flex-direction: column;
   width: min(600px, calc(100% - 16px));
+  max-height: calc(100% - 16px);
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 
-/* The pickers' lists float over the dialog, so opening one never grows or scrolls it. */
-.sb .dialog-body {
-  overflow: visible;
+/* In a short window the choices scroll and the title and Place stay put. */
+.sb-inner,
+.sb-inner > form {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .sb .sp-extras {

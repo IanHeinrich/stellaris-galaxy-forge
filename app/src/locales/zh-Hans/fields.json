@@ -395,13 +395,71 @@
     "text": "放置",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "更多恒星…（{count}）",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "从所有恒星中选择，包括双星、三合星和模组添加的恒星。",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "选择新恒星系的恒星",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "放置",
+    "from": "e9463dcc"
+  },
+  "fields.star_picker.title_one": {
+    "text": "选择恒星",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "选择混合的恒星",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "搜索恒星",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "恒星分组",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "other": "已勾选{n}颗恒星"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "勾选列表全部",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "取消勾选列表全部",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "完成",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "使用此恒星",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "正在读取排布……",
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "构建双星或三合星",
-    "from": "0484033a"
+    "text": "构建多恒星系统",
+    "from": "daeb6dd9"
   },
   "fields.star_builder.cancel": {
     "text": "取消",

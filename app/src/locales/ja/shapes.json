@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "新しい星系の恒星種類を選びます。",
-    "from": "1f2386c2"
+    "text": "新しい星系の恒星種類を選びます。「ランダム（ゲームと同じ）」は、Stellarisと同じ確率で通常の恒星を抽選します。",
+    "from": "d9dc0d0c"
   },
   "shapes.option.shuffle.label": {
     "text": "シャッフル",
@@ -314,8 +314,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "チェックを入れた恒星は、どれも抽選できません。別の恒星にチェックを入れてください。",
-    "from": "fb2cdbe4"
+    "text": "選んだ恒星は、どれも抽選できません。別の恒星を選んでください。",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

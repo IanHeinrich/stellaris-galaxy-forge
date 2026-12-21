@@ -943,12 +943,16 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "Zufall",
-    "from": "67bc4844"
+    "text": "Zufall wie im Spiel",
+    "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "Mischung…",
-    "from": "5fed73c7"
+    "text": "Mischung",
+    "from": "4d4ecb91"
+  },
+  "chrome.shape.mix_more": {
+    "text": "Weitere Sterne… ({count} angekreuzt)",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class} (nicht in den Spieldaten)",

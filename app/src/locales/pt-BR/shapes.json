@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Escolhe a classe estelar dos novos sistemas.",
-    "from": "1f2386c2"
+    "text": "Escolhe a classe estelar dos novos sistemas. \"Ao acaso, como no jogo\" sorteia estrelas comuns com a mesma frequência que o Stellaris.",
+    "from": "d9dc0d0c"
   },
   "shapes.option.shuffle.label": {
     "text": "Embaralhar",
@@ -328,8 +328,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Nenhuma das estrelas marcadas pode ser sorteada. Marque outra.",
-    "from": "fb2cdbe4"
+    "text": "Nenhuma das estrelas escolhidas pode ser sorteada. Escolha outra.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

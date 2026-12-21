@@ -1865,6 +1865,10 @@
     "text": "Случайная тройная",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "Случайная четверная",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "Пары из игры",
     "from": "5bdc552f"
@@ -1872,6 +1876,10 @@
   "edits.multi_star.game_trios": {
     "text": "Тройки из игры",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "Четверки из игры",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "меньше 1 из 10",
@@ -1903,6 +1911,15 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "one": "Любая из {n} четверки игры",
+      "few": "Любая из {n} четверок игры",
+      "many": "Любая из {n} четверок игры",
+      "other": "Любая из {n} четверки игры"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "Форма",
     "from": "e0e49270"
@@ -1923,6 +1940,10 @@
     "text": "Два далеких компаньона",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "Далекая пара",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "Другое",
     "from": "f97e9da0"
@@ -1942,6 +1963,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "два далеких компаньона",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "далекая пара",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "другое",

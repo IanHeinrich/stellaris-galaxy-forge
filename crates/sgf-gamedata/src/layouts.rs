@@ -548,27 +548,32 @@ fn odds_with(init: &Initializer, dlc: &Dlc<'_>) -> f64 {
     }
 }
 
-/// A layout galaxy generation draws at random for an ordinary system: odds of its own,
-/// and no effects, countries, flags, cap, neighbour systems or starbase.
-pub fn ordinary(init: &Initializer) -> bool {
+/// A layout galaxy generation draws at random for an ordinary system. One that sets flags is
+/// ordinary only when it is [`plain`]: Real Space sets `misc_system` on every ordinary layout,
+/// and `magnetar` on a special one.
+pub fn ordinary(gd: &GameData, init: &Initializer) -> bool {
+    drawn_at_random(init) && (init.flags.is_empty() || plain(gd, init))
+}
+
+/// A layout with odds of its own, and no effects, countries, cap, neighbour systems or starbase.
+fn drawn_at_random(init: &Initializer) -> bool {
     init.usage.as_deref() == Some(USAGE)
         && init.usage_odds.is_some_and(|odds| odds > 0.0)
         && !init.init_effect
         && init.countries.is_empty()
-        && init.flags.is_empty()
         && init.max_instances.is_none()
         && init.spawns.is_empty()
         && init.starbase.is_none()
 }
 
-/// An [`ordinary`] system drawn from a star list, its stars the `class = star` blocks, with
+/// A system [`drawn_at_random`] from a star list, its stars the `class = star` blocks, with
 /// no special bodies: one the generator builds. A star may stand off the centre and have
 /// planets of its own. Its belts and fixed asteroids are kept.
 fn plain(gd: &GameData, init: &Initializer) -> bool {
     let Some(first) = init.planets.first() else {
         return false;
     };
-    ordinary(init)
+    drawn_at_random(init)
         && init.asteroid_belts.iter().all(belt_measured)
         && star_list(gd, init, star_blocks(init))
         && first.class == BodyClass::Star

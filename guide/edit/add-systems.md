@@ -1,7 +1,7 @@
 ---
 title: Add and delete systems
 description: Add a new star system, a special system such as Sol or Zevox, or a system from an initializer, and delete systems again.
-aliases: [new system, add star, create system, special system, sol, zevox, trappist, junk ratlings, legendary leader, special cluster, binary system, trinary system, binary star, alpha centauri, procyon, sirius, join special system, reroll, rename system, delete system, remove system, galaxy edge, outside the galaxy]
+aliases: [new system, add star, create system, special system, sol, zevox, trappist, junk ratlings, legendary leader, special cluster, binary system, trinary system, multi-star system, quaternary system, binary star, alpha centauri, procyon, sirius, join special system, reroll, rename system, delete system, remove system, galaxy edge, outside the galaxy]
 ---
 # Add and delete systems <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -10,30 +10,40 @@ different choices in a save and in a scenario.
 
 ## Add a system to a save <Badge type="tip" text="Save" />
 
-Right-click empty space and select "Add system here", then Random or a
-star class. Hover an entry to see its star, planets, belts and notable
-bodies.
+Right-click empty space and select "Add system here", then "Random, as in
+the game" or a star. Hover an entry to see its star, planets, belts and
+notable bodies.
 
 Random can roll a binary or trinary too, about as often as the game
 does.
 
-![The right-click menu on empty space, with Add system here open on Random, the star classes, Binary or trinary and Special…](../images/edit/add-system-menu.png)
+The menu lists the game's regular stars. More stars… opens a list of every
+star, with binaries, trinaries and the stars your mods add. Search it, or
+pick a group on the left. The panel on the right says what the system will
+have.
+
+![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multi-star system and Special…](../images/edit/add-system-menu.png)
 
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
 
 ### Stars from mods
 
-The star classes include modded stars, even ones a mod places only
+More stars… includes modded stars, even ones a mod places only
 through its own events, such as Gigastructures' class O star, quasar
 and Birch core. Picking one rolls one of the mod's systems for that
 star. Random never gives one.
 
-## Add a binary or trinary system <Badge type="tip" text="Save" />
+## Add a binary, trinary or four star system <Badge type="tip" text="Save" />
 
-Right-click empty space and select "Add system here", then "Binary or
-trinary". Random binary and Random trinary roll one as the game would,
+Right-click empty space and select "Add system here", then "Multi-star
+system". Random binary and Random trinary roll one as the game would,
 from the game's own pairs and trios of stars.
+
+A mod can add ordinary systems of four stars, as Real Space does. The menu
+then has Random quaternary too, and the builder has a four-star
+arrangement. The base game's one four-star system, Stewart's Resolve, is
+under [Special…](#add-a-special-system).
 
 To choose the stars yourself, select "Build one…". A picker opens beside
 the spot.
@@ -45,7 +55,8 @@ the spot.
    own.
 2. Pick each star. Any star type can go in any slot, and you can use one
    more than once. "The game's pairs" fills the slots with one of the
-   game's own combinations.
+   game's own combinations. More stars… beside them has the combinations
+   your mods add.
 3. Press Place or <kbd>Enter</kbd>.
 
 The preview shows where each star goes, numbered as the slots are.
@@ -159,8 +170,8 @@ same star. For a special system, Reroll builds that system again. Picking a
 different star class there rolls a regular system around that star.
 The name, position and lanes stay.
 
-An added binary or trinary also has Arrangement, Stars and Map icon on
-its page. Changing one builds the system again around your choice. Pick
+An added multi-star system also has Arrangement, Stars and Map icon on its
+page. Changing one builds the system again around your choice. Pick
 "One star" under Arrangement to turn it back into a single star.
 
 <Annotated :marks="[

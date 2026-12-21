@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "Elige la clase de estrella de los sistemas nuevos.",
-    "from": "1f2386c2"
+    "text": "Elige la clase de estrella de los sistemas nuevos. «Al azar, como en el juego» da estrellas corrientes con la misma frecuencia que Stellaris.",
+    "from": "d9dc0d0c"
   },
   "shapes.option.shuffle.label": {
     "text": "Mezclar",
@@ -328,8 +328,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Ninguna de las estrellas marcadas puede salir al azar. Marca otra.",
-    "from": "fb2cdbe4"
+    "text": "Ninguna de las estrellas elegidas puede salir al azar. Elige otra.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

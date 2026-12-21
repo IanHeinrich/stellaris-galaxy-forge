@@ -10,6 +10,7 @@ import { LoadingOverlay } from "./panels/overlays/LoadingOverlay";
 import { InitializerBrowser } from "./panels/initializers/Browser";
 import { SpecialPicker } from "./panels/specialPicker/SpecialPicker";
 import { StarBuilder } from "./panels/starBuilder/StarBuilder";
+import { StarPicker } from "./panels/starPicker/StarPicker";
 import { browseInitializers } from "./panels/initializerEntry";
 import { DiskChangeNotice } from "./panels/chrome/DiskChangeNotice";
 import { Dock } from "./panels/chrome/Dock";
@@ -215,6 +216,7 @@ function App() {
           <InitializerBrowser />
           <SpecialPicker />
           <StarBuilder />
+          <StarPicker />
           <EditorChooser />
         </div>
         {status === "ready" && <Dock />}

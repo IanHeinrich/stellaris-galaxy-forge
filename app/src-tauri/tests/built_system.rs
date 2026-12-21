@@ -134,13 +134,19 @@ fn a_built_system_is_added_rolled_again_and_undone() {
     assert!(added(&trinary).initializer.starts_with("trinary_init_"));
     assert_eq!(trinary.history.undo.len(), 4);
 
-    let four = invoke_raw(
-        &w,
-        "reroll_system",
-        json!({ "system": id, "seed": 6, "pick": { "kind": "stars", "count": 4 } }),
-    )
-    .expect_err("a random system has 2 or 3 stars");
-    assert!(four.to_string().contains("2 or 3 stars, not 4"), "{four}");
+    let refused = |count: u8| {
+        invoke_raw(
+            &w,
+            "reroll_system",
+            json!({ "system": id, "seed": 6, "pick": { "kind": "stars", "count": count } }),
+        )
+        .expect_err("a count the base game has no layout for")
+        .to_string()
+    };
+    let four = refused(4);
+    assert!(four.contains("errors.generate.no_arrangement"), "{four}");
+    let five = refused(5);
+    assert!(five.contains("2 to 4 stars, not 5"), "{five}");
 
     for _ in 0..3 {
         invoke::<Option<EditResult>>(&w, "undo", json!({})).expect("undo a reroll");

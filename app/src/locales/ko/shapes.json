@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "새 성계의 항성 유형을 고릅니다.",
-    "from": "1f2386c2"
+    "text": "새 성계의 항성 유형을 고릅니다. \"무작위(게임과 동일)\"는 Stellaris와 같은 확률로 일반 항성을 뽑습니다.",
+    "from": "d9dc0d0c"
   },
   "shapes.option.shuffle.label": {
     "text": "섞기",
@@ -314,8 +314,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "체크한 항성 중 뽑을 수 있는 것이 없습니다. 다른 항목을 체크하십시오.",
-    "from": "fb2cdbe4"
+    "text": "고른 항성 중 뽑을 수 있는 것이 없습니다. 다른 항성을 고르십시오.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

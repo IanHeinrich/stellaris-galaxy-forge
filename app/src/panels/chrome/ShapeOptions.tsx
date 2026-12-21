@@ -20,7 +20,6 @@ import {
   fillChoiceLabel,
   fillChoiceOf,
   fillKindOf,
-  MIX_CLASS_HINT,
   PLACE_HINT,
   placeLabel,
   SHAPE_OPTIONS,
@@ -53,7 +52,7 @@ import type {
   ShapeSettings,
   SpacedFill,
 } from "../../lib/shapes/types";
-import { messageText, msg, t } from "../../lib/i18n";
+import { messageText, msg } from "../../lib/i18n";
 import { iconTitle, TOOL_OPTIONS } from "../../lib/toolCopy";
 import { TOOL_ENTRY } from "../../lib/tools";
 import { useEditorStore } from "../../store/editorStore";
@@ -61,7 +60,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
-import { useGeneratorStore, type GeneratorStarClass } from "../../store/generatorStore";
+
 import { needsStarClasses, shapeRefusal, useShapePreview } from "../../store/shapePreview";
 import { COUNT_RANGE, rememberedFor, SHAPE_SIZE_MIN } from "../../store/toolStore.shape";
 import {
@@ -72,8 +71,7 @@ import {
 } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";
-import { Select, type SelectChoice } from "../Select";
-import { useGeneratorData } from "../useGeneratorData";
+import { Select } from "../Select";
 import { useNamed } from "../useNamed";
 import { choiceOf } from "./symmetryChoices";
 import {
@@ -83,6 +81,7 @@ import {
   LaneModeSelect,
   SliderOption,
 } from "./toolFields";
+import { StarsRow } from "./ShapeStars";
 import "./chrome.css";
 
 /** What the Small chip sets, as a fraction of the galaxy's radius. */
@@ -497,97 +496,6 @@ function ExactValues({
       ))}
       {!arranging && <SpacingField settings={settings} rules={rules} />}
     </details>
-  );
-}
-
-/** What the Stars drop-down's value starts with for one star class, before the class's key. */
-const ONE_PREFIX = "one:";
-
-/**
- * The Stars drop-down's choices, each with the stars it sets. One class the game data lacks,
- * as one remembered from another install, is listed as chosen so the drop-down shows it.
- */
-function starOptions(
-  classes: readonly GeneratorStarClass[],
-  stars: StarChoice,
-): Array<SelectChoice<string> & { stars: StarChoice }> {
-  const lacked = stars.kind === "one" && !classes.some((c) => c.key === stars.class) ? stars : null;
-  const ticked =
-    stars.kind === "mix"
-      ? stars.classes
-      : stars.kind === "one" && lacked === null
-        ? [stars.class]
-        : classes.filter((c) => c.randomOdds > 0).map((c) => c.key);
-  return [
-    { value: "random", label: "chrome.shape.stars_random", stars: { kind: "random" } },
-    ...classes.map((c) => ({
-      value: ONE_PREFIX + c.key,
-      text: c.label,
-      stars: { kind: "one", class: c.key } as const,
-    })),
-    ...(lacked
-      ? [
-          {
-            value: ONE_PREFIX + lacked.class,
-            text: t("chrome.shape.star_lacking", { class: lacked.class }),
-            stars: lacked,
-          },
-        ]
-      : []),
-    { value: "mix", label: "chrome.shape.stars_mix", stars: { kind: "mix", classes: ticked } },
-  ];
-}
-
-/**
- * Which stars a save's shape rolls: the game's usual mix, one class for all, or a mix of the
- * ticked classes. Shown once the generator's classes are read.
- */
-function StarsRow({ stars }: { stars: StarChoice }) {
-  const t = useT();
-  useGeneratorData();
-  const classes = useGeneratorStore((s) => s.starClasses);
-  const setShapeStars = useToolStore((s) => s.setShapeStars);
-  if (classes === null) return null;
-  const options = starOptions(classes, stars);
-  const value = stars.kind === "one" ? ONE_PREFIX + stars.class : stars.kind;
-  return (
-    <>
-      <label className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
-        {t(SHAPE_OPTIONS.stars.label)}
-        <Select
-          value={value}
-          choices={options}
-          label={t(SHAPE_OPTIONS.stars.label)}
-          onChange={(v) => {
-            const picked = options.find((o) => o.value === v);
-            if (picked) setShapeStars(picked.stars);
-          }}
-        />
-      </label>
-      {stars.kind === "mix" && (
-        <div className="shape-mix">
-          {classes.map((c) => {
-            const on = stars.classes.includes(c.key);
-            return (
-              <CheckOption
-                key={c.key}
-                copy={{ text: c.label, hint: MIX_CLASS_HINT }}
-                checked={on}
-                disabled={on && stars.classes.length === 1}
-                onChange={(tick) =>
-                  setShapeStars({
-                    kind: "mix",
-                    classes: tick
-                      ? [...stars.classes, c.key]
-                      : stars.classes.filter((k) => k !== c.key),
-                  })
-                }
-              />
-            );
-          })}
-        </div>
-      )}
-    </>
   );
 }
 
