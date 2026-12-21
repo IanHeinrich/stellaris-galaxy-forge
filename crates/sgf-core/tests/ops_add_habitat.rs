@@ -8,6 +8,7 @@ use sgf_core::ops::{
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
+use crate::ops_add_megastructure::{add as add_megastructure, flagging};
 use common::diff::snapshot_step;
 use common::edit::{ALARI, open_4_5_edited, planet_text, system_text};
 use common::examples::{ADDED_MEGASTRUCTURE, sol_habitat, sol_nexus};
@@ -234,6 +235,41 @@ fn a_restored_habitats_orbital_goes_with_the_last_habitat() {
         habitat.orbital.is_some(),
         "the last habitat's orbital comes back with it"
     );
+}
+
+/// An orbital added on its own is no habitat's: a restored habitat added round the same planet
+/// comes without one, and deleting that habitat, or undoing its add, leaves the orbital.
+#[test]
+fn an_orbital_added_on_its_own_outlives_the_habitat() {
+    let mut session = open_4_5();
+    let own = flagging("habitat_major_orbital", 4, &["has_orbital"]);
+    session
+        .apply(add_megastructure(ALARI, own))
+        .expect("the orbital");
+    let alone = current(&session);
+    let habitat = added_id(&session.apply(restored(4)).expect("the habitat"));
+    let both = current(&session);
+
+    let deleted = session
+        .apply(Op::DeleteBody { body: habitat })
+        .expect("the delete");
+    assert!(current(&session) == alone);
+    let Op::AddHabitat { habitat, .. } = &deleted.inverse else {
+        panic!("{:?}", deleted.inverse);
+    };
+    assert_eq!(habitat.orbital, None);
+    session.undo().expect("undo").expect("the delete to undo");
+    assert!(current(&session) == both);
+    session.undo().expect("undo").expect("the habitat to undo");
+    assert!(current(&session) == alone);
+
+    // The habitat's own orbital, added once the first is undone, still goes with it.
+    session.undo().expect("undo").expect("the orbital to undo");
+    let habitat = added_id(&session.apply(restored(4)).expect("the habitat"));
+    session
+        .apply(Op::DeleteBody { body: habitat })
+        .expect("the delete");
+    assert!(current(&session) == session.doc().original());
 }
 
 /// Deleting an added habitat takes its host's flag and the system's `has_habitat` with it,

@@ -6,11 +6,12 @@
 //! The editor adds such a type as the planet, with [`sgf_core::ops::Op::AddHabitat`].
 
 use sgf_core::ops::{HabitatOrbital, HabitatPlacement, NewHabitat};
+use sgf_core::projections::name::{NameTemplate, NameVariable};
 
 use super::layout::{self, Around, IdOf, LaidFlag, LaidRow, Plan, Section, SystemLayout};
 use super::spawned::new_planet;
 use crate::GameData;
-use crate::registries::megastructures::{MegastructureDef, is_ruin};
+use crate::registries::megastructures::{MegastructureDef, ORBITAL_FLAG, is_ruin};
 
 /// The flag the habitat's body takes, followed by the habitat's id.
 const HOST_FLAG: &str = "habitat";
@@ -18,8 +19,6 @@ const HOST_FLAG: &str = "habitat";
 const SYSTEM_FLAG: &str = "has_habitat";
 /// How a name variable that the system's name fills in ends.
 const SYSTEM_NAME: &str = "solar_system.GetName";
-/// The flag an orbital's own completion sets on its body.
-const ORBITAL_FLAG: &str = "has_orbital";
 
 /// The habitat finishing type `key` leaves round a star when `on_star` and round any other
 /// body otherwise, its model drawn in `culture`; `None` when the type's finished stage is not
@@ -135,6 +134,26 @@ fn orbital(gd: &GameData, section: &Section, on_star: bool) -> Option<HabitatOrb
         culture: None,
         name: row.name.clone(),
         system_name: row.system_name.clone(),
+    })
+}
+
+/// The name of an orbital on the body named `body`, as the game's effect names one: read from
+/// the orbital a restored complex leaves, whose variable holds what the effect was called from,
+/// which is the body when a habitat's district spawns the orbital.
+pub(crate) fn orbital_name(gd: &GameData, body: NameTemplate) -> Option<NameTemplate> {
+    let named = gd
+        .megastructures
+        .iter()
+        .filter_map(|def| habitat(gd, &def.key, false, None)?.orbital)
+        .find_map(|orbital| Some((orbital.name?, orbital.system_name?)));
+    let (key, variable) = named?;
+    Some(NameTemplate {
+        key,
+        literal: false,
+        variables: vec![NameVariable {
+            name: variable,
+            value: body,
+        }],
     })
 }
 

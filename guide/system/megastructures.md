@@ -1,7 +1,7 @@
 ---
 title: Megastructures
 description: Add, move, delete or change the stage of a megastructure in a save, such as a Hyper Relay, a Science Nexus or a ruined Orbital Ring, add a habitat, add or delete a whole ring world, or add a ruin to a scenario system.
-aliases: [megastructure, add megastructure, move megastructure, drag megastructure, megastructure distance, megastructure angle, megastructure position, delete megastructure, remove megastructure, change megastructure stage, dyson sphere, dyson swarm, science nexus, hyper relay, relay, gateway, arc furnace, orbital ring, ruined orbital ring, ruined megastructure, megastructure owner, cosmogenesis world, ring world, ringworld, add ring world, delete ring world, shattered ring, add habitat, delete habitat, habitat central complex, equatorial shipyard, processing ring, megastructure moons, scenario ruin, add ruin to scenario, delete ruin]
+aliases: [megastructure, add megastructure, move megastructure, drag megastructure, megastructure distance, megastructure angle, megastructure position, delete megastructure, remove megastructure, change megastructure stage, dyson sphere, dyson swarm, science nexus, hyper relay, relay, gateway, arc furnace, orbital ring, ruined orbital ring, ruined megastructure, megastructure owner, cosmogenesis world, ring world, ringworld, add ring world, delete ring world, shattered ring, add habitat, delete habitat, habitat central complex, equatorial shipyard, processing ring, megastructure moons, scenario ruin, add ruin to scenario, delete ruin, add orbital, major orbital, minor orbital]
 ---
 # Megastructures <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -143,7 +143,24 @@ opens in the Inspector.
   hole. You can't add one round a moon.
 
 To delete a habitat, right-click it and select Delete planet. An orbital
-it came with goes with the last habitat round that planet or star.
+it came with goes with the last habitat round that planet or star. One
+you added yourself stays.
+
+## Add an orbital
+
+You can add a Major Orbital or a Minor Orbital without a habitat.
+
+1. Right-click a planet, moon or star in the system view and select Add
+   megastructure.
+2. Pick Major Orbital or Minor Orbital.
+3. Click Add.
+
+- It belongs to the empire that owns the system.
+- In the game, habitats put Minor Orbitals at moons and asteroids and
+  Major Orbitals everywhere else. You can add either one anywhere.
+- A planet, moon or star holds one orbital.
+- A mining or research station there stays. The game removes the station
+  when a habitat adds the orbital.
 
 ## Add a ring world
 
@@ -201,9 +218,10 @@ While you drag, the planets, moons and stars it can go to are ringed. A
 red ring means that one can't take it, and the status bar says why.
 
 A megastructure that moves anywhere in the system, such as a Hyper Relay,
-also has a Position block at the top of its page in the Inspector. Type
-a Distance from the system's centre or an Angle in degrees to move it
-there. <kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
+also has a Position block at the top of its page in the Inspector. To
+move the megastructure, type its distance from the system's centre in the
+Distance box or its angle in degrees in the Angle box.
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
 
 ![A Science Nexus dragged over the star Xraneax, which is ringed in red, with the reason beside it](../images/system/megastructure-drag.png)
 

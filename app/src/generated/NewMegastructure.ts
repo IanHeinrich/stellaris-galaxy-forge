@@ -14,8 +14,8 @@ export type NewMegastructure = {
  */
 kind: string, 
 /**
- * The row's name, written first as the game writes one; filled only by the inverse
- * of [`Op::RemoveMegastructure`] for a row that had one.
+ * The row's name, written first as the game writes one, for a type the game names, such as
+ * an orbital.
  */
 name?: NameTemplate, at: NewMegastructurePlace, owner?: number, 
 /**
