@@ -219,8 +219,8 @@ red ring means that one can't take it, and the status bar says why.
 
 A megastructure that moves anywhere in the system, such as a Hyper Relay,
 also has a Position block at the top of its page in the Inspector. To
-move it there, type the distance from the system's centre in the Distance
-box or an angle in degrees in the Angle box.
+move the megastructure, type its distance from the system's centre in the
+Distance box or its angle in degrees in the Angle box.
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
 
 ![A Science Nexus dragged over the star Xraneax, which is ringed in red, with the reason beside it](../images/system/megastructure-drag.png)
