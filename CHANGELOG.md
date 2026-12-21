@@ -29,6 +29,10 @@ a release is made.
 
 ### Fixed
 
+- Saves with a quotation mark in a species biography or a name, such as
+  `12"`, now open.
+- Renaming an empire or adding a habitat no longer damages the save when
+  the name has quotation marks in it.
 - Random stars, binaries and trinaries work with Real Space, in the Shape
   tool and in "Add system here".
 - A long list of stars no longer pushes the Shape tool's Place button off
