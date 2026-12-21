@@ -14,6 +14,8 @@ a release is made.
 
 - The Shape tool lists the game's regular stars. More stars… opens a list
   you can search, with binaries, trinaries and the stars your mods add.
+- The Shape tool's Random stars are now named "Random, as in the game",
+  because they follow the game's own odds.
 
 ### Fixed
 

@@ -546,7 +546,7 @@ describe("the shape options on a save", () => {
     const html = options();
     const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
     expect([...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1])).toEqual([
-      "Random",
+      "Random, as in the game",
       "A mix…",
       "G · yellow",
       "M · red dwarf",
@@ -591,7 +591,7 @@ describe("the shape options on a save", () => {
       return [...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1]);
     };
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
-    const regular = ["Random", "A mix…", "G · yellow", "M · red dwarf", "Pulsar"];
+    const regular = ["Random, as in the game", "A mix…", "G · yellow", "M · red dwarf", "Pulsar"];
     expect(listed(options())).toEqual([...regular, "More stars…"]);
 
     useToolStore.setState({

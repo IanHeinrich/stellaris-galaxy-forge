@@ -37,7 +37,7 @@
   "shapes.option.skip_near.label": "Don't place on top of existing systems",
   "shapes.option.skip_near.hint": "Leave out points too close to a system already on the map.",
   "shapes.option.stars.label": "Stars",
-  "shapes.option.stars.hint": "Choose the star class of the new systems.",
+  "shapes.option.stars.hint": "Choose the star class of the new systems. Random rolls ordinary stars as often as Stellaris does.",
   "shapes.option.shuffle.label": "Shuffle",
   "shapes.option.shuffle.hint": "Roll the random layout and stars again.",
   "shapes.option.exact.label": "Exact values",

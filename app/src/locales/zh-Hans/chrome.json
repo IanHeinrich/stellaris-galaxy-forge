@@ -938,8 +938,8 @@
     "from": "6106e3c9"
   },
   "chrome.shape.stars_random": {
-    "text": "随机",
-    "from": "67bc4844"
+    "text": "随机（与游戏相同）",
+    "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
     "text": "混合…",

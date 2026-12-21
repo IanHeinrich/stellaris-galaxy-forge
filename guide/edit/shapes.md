@@ -72,7 +72,9 @@ makes the galaxy.
 
 Stars chooses the star class of the systems a shape adds to a save:
 
-- Random, the default, uses the game's usual mix.
+- Random, as in the game, is the default. It rolls ordinary stars as often
+  as Stellaris does when it makes a galaxy. It leaves out the stars the game
+  keeps for special systems, such as pulsars.
 - A mix… uses only the stars you tick, rolled by the game's odds.
 - A star, such as Class G Star, gives every system that star.
 - More stars… opens a list of every star, with binaries, trinaries and the

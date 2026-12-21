@@ -152,8 +152,8 @@
     "from": "4e44daee"
   },
   "shapes.option.stars.hint": {
-    "text": "새 성계의 항성 유형을 고릅니다.",
-    "from": "1f2386c2"
+    "text": "새 성계의 항성 유형을 고릅니다. \"무작위(게임과 동일)\"는 Stellaris와 같은 확률로 일반 항성을 뽑습니다.",
+    "from": "d9dc0d0c"
   },
   "shapes.option.shuffle.label": {
     "text": "섞기",
