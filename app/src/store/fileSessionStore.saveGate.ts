@@ -1,6 +1,8 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
-import { t } from "../lib/i18n";
+import * as ipc from "../api/ipc";
+import { documentCapabilities } from "../lib/capabilities";
+import { t, type MessageKey } from "../lib/i18n";
 import { blocksSave } from "../lib/issues";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
 import type { ChangedOnDiskAnswer, FileSessionState, SaveIssuesAnswer } from "./fileSessionStore";
@@ -85,12 +87,45 @@ export async function confirmCloudWrite(
   path: string,
 ): Promise<boolean> {
   if (getState().cloudAcknowledged === path) return true;
-  const ok = await confirm(t(CLOUD_SAVE_ANYWAY), {
-    title: t("status.cloud_save.title"),
-    kind: "warning",
-  });
+  const ok = await askSaveAnyway(CLOUD_SAVE_ANYWAY, "status.cloud_save.title");
   if (ok) setState({ cloudAcknowledged: path });
   return ok;
+}
+
+/**
+ * Runs `ask`, the questions a save asks before it writes, holding `checkingSave` meanwhile so a
+ * second save does nothing until they are answered. Resolves what `ask` resolves.
+ */
+export async function checkSave<T>({ setState }: SessionApi, ask: () => Promise<T>): Promise<T> {
+  setState({ checkingSave: true });
+  try {
+    return await ask();
+  } finally {
+    setState({ checkingSave: false });
+  }
+}
+
+/**
+ * Resolves true when the document may be written while Stellaris runs: it is not a file the game
+ * writes, the game is not running, the user agreed for this run of the game, or agrees now.
+ */
+export async function confirmGameRunning({ getState, setState }: SessionApi): Promise<boolean> {
+  if (!documentCapabilities(getState()).game_writes) return true;
+  const pid = await ipc.stellarisPid().catch(() => null);
+  if (pid === null || getState().gameAcknowledged === pid) return true;
+  const ok = await askSaveAnyway("status.game_running.question", "status.game_running.title");
+  if (ok) setState({ gameAcknowledged: pid });
+  return ok;
+}
+
+/** Asks `question` under `title` before a write, offering Save anyway and Cancel. */
+function askSaveAnyway(question: MessageKey, title: MessageKey): Promise<boolean> {
+  return confirm(t(question), {
+    title: t(title),
+    kind: "warning",
+    okLabel: t("status.save_anyway.ok"),
+    cancelLabel: t("status.save_anyway.cancel"),
+  });
 }
 
 /** What the user says to a save refused because something else wrote its file; cancel while one is already asking. */

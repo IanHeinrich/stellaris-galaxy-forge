@@ -82,5 +82,6 @@ export function resetSession(): void {
     return listen.unlisten;
   });
   mockedIpc.isCloudSave.mockResolvedValue(false);
+  mockedIpc.stellarisPid.mockResolvedValue(null);
   mockedIpc.paintMod.mockReset();
 }

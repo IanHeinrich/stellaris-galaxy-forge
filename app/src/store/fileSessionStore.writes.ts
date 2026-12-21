@@ -11,7 +11,9 @@ import { fileName, isUnder, joinPath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
 import {
   askChangedOnDisk,
+  checkSave,
   confirmCloudWrite,
+  confirmGameRunning,
   confirmIssues,
   type SessionApi,
 } from "./fileSessionStore.saveGate";
@@ -60,11 +62,15 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
     defaultPath: string | undefined,
     filter: { name: string; extensions: string[] },
   ): Promise<void> {
-    if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return;
-    const picked = await saveDialog({ defaultPath, filters: [filter] });
+    const picked = await checkSave(session, async () => {
+      if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return null;
+      const chosen = await saveDialog({ defaultPath, filters: [filter] });
+      if (chosen === null) return null;
+      const cloud = await ipc.isCloudSave(chosen).catch(() => false);
+      if (cloud && !(await confirmCloudWrite(session, chosen))) return null;
+      return (await confirmGameRunning(session)) ? chosen : null;
+    });
     if (picked === null) return;
-    const cloud = await ipc.isCloudSave(picked).catch(() => false);
-    if (cloud && !(await confirmCloudWrite(session, picked))) return;
     const saved = await writeOwnFile(
       session,
       () => ipc.saveAs(picked),
@@ -75,14 +81,20 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
 
   return {
     async save() {
-      const { status, saving, changedOnDiskPrompt, path, cloud } = get();
-      if (status !== "ready" || saving || changedOnDiskPrompt !== null) return;
+      const { status, saving, checkingSave, changedOnDiskPrompt, path, cloud } = get();
+      if (status !== "ready" || saving || checkingSave || changedOnDiskPrompt !== null) return;
       if (path === null) {
         await get().saveAs();
         return;
       }
-      if (!(await confirmIssues(session, () => get().save()))) return;
-      if (cloud && !(await confirmCloudWrite(session, path))) return;
+      const write = await checkSave(
+        session,
+        async () =>
+          (await confirmIssues(session, () => get().save())) &&
+          (!cloud || (await confirmCloudWrite(session, path))) &&
+          (await confirmGameRunning(session)),
+      );
+      if (!write) return;
       await writeOwnFile(
         session,
         () => ipc.save(),
@@ -91,8 +103,8 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
     },
 
     async saveAs(defaultPath) {
-      const { status, saving, changedOnDiskPrompt, kind, path, title } = get();
-      if (status !== "ready" || saving || changedOnDiskPrompt !== null) return;
+      const { status, saving, checkingSave, changedOnDiskPrompt, kind, path, title } = get();
+      if (status !== "ready" || saving || checkingSave || changedOnDiskPrompt !== null) return;
       const filter = DOCUMENT_KINDS[kind ?? "save"].fileFilter;
       const forPaintMod = paintLayer(get(), usePaintModStore.getState().paintMod);
       await saveTo(

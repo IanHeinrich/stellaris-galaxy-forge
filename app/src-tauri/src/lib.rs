@@ -2,6 +2,7 @@
 
 pub mod commands;
 pub mod editors;
+pub mod game;
 pub mod state;
 pub mod views;
 pub mod watch;
@@ -85,6 +86,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::save_as,
             commands::close_document,
             commands::is_cloud_save,
+            commands::stellaris_pid,
             commands::is_user_dir,
             commands::load_game_data,
             commands::game_data_summary,

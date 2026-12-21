@@ -130,3 +130,8 @@ export function save(force = false): Promise<SaveResult> {
 export function saveAs(path: string, force = false): Promise<SaveResult> {
   return invoke<SaveResult>("save_as", { path, force });
 }
+
+/** The process id of the running Stellaris, which can save over the file being saved; null when it isn't running. */
+export function stellarisPid(): Promise<number | null> {
+  return invoke<number | null>("stellaris_pid");
+}
