@@ -195,6 +195,127 @@ describe("Steam Cloud", () => {
   });
 });
 
+describe("Stellaris running", () => {
+  const RUNNING = expect.objectContaining({
+    title: "Stellaris is running",
+    kind: "warning",
+    okLabel: "Save anyway",
+    cancelLabel: "Cancel",
+  });
+
+  beforeEach(async () => {
+    await session().openSave(OPEN_RESULT.path);
+    withIssues([]);
+    mockedIpc.confirm.mockClear();
+    mockedIpc.save.mockResolvedValue(saveResult({ dirty: false }));
+  });
+
+  it("a save asks while the game runs, and Cancel writes nothing", async () => {
+    await edit();
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    mockedIpc.confirm.mockResolvedValueOnce(false);
+    await session().save();
+
+    expect(mockedIpc.confirm).toHaveBeenCalledWith(
+      expect.stringContaining("Stellaris can save over this file"),
+      RUNNING,
+    );
+    expect(mockedIpc.save).not.toHaveBeenCalled();
+    expect(session().dirty).toBe(true);
+    expect(session().gameAcknowledged).toBeNull();
+    expect(session().checkingSave).toBe(false);
+  });
+
+  it("a second save while the first is still asking does nothing", async () => {
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    let answer!: (ok: boolean) => void;
+    mockedIpc.confirm.mockReturnValueOnce(new Promise<boolean>((r) => (answer = r)));
+    const first = session().save();
+    await until(() => expect(mockedIpc.confirm).toHaveBeenCalledTimes(1));
+
+    await session().save();
+    await session().saveAs();
+    answer(true);
+    await first;
+    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.saveDialog).not.toHaveBeenCalled();
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+    expect(session().checkingSave).toBe(false);
+  });
+
+  it("two quick saves with the game closed write once", async () => {
+    let lookup!: (pid: number | null) => void;
+    mockedIpc.stellarisPid.mockReturnValueOnce(new Promise((r) => (lookup = r)));
+    const first = session().save();
+    await until(() => expect(mockedIpc.stellarisPid).toHaveBeenCalledTimes(1));
+
+    await session().save();
+    lookup(null);
+    await first;
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("a prompt that fails lets the next save ask again", async () => {
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    mockedIpc.confirm.mockRejectedValueOnce(new Error("dialog failed"));
+    await expect(session().save()).rejects.toThrow("dialog failed");
+    expect(session().checkingSave).toBe(false);
+
+    mockedIpc.confirm.mockResolvedValueOnce(true);
+    await session().save();
+    expect(mockedIpc.confirm).toHaveBeenCalledTimes(2);
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("Save anyway holds for the same game, and a restarted game or another file asks again", async () => {
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    mockedIpc.confirm.mockResolvedValue(true);
+    await session().save();
+    await session().save();
+    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.save).toHaveBeenCalledTimes(2);
+
+    mockedIpc.stellarisPid.mockResolvedValue(5151);
+    await session().save();
+    expect(mockedIpc.confirm).toHaveBeenCalledTimes(2);
+
+    await session().openSave(OPEN_RESULT.path);
+    withIssues([]);
+    await session().save();
+    expect(mockedIpc.confirm).toHaveBeenCalledTimes(3);
+    expect(mockedIpc.save).toHaveBeenCalledTimes(4);
+  });
+
+  it("Save as asks too, after the picker", async () => {
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    mockedIpc.saveDialog.mockResolvedValueOnce("C:/saves/other.sav");
+    mockedIpc.confirm.mockResolvedValueOnce(false);
+    await session().saveAs();
+
+    expect(mockedIpc.confirm).toHaveBeenCalledWith(expect.any(String), RUNNING);
+    expect(mockedIpc.saveAs).not.toHaveBeenCalled();
+  });
+
+  it("a scenario never asks, since the game only reads it", async () => {
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    mockedIpc.openDocument.mockResolvedValueOnce(SCENARIO_RESULT);
+    await session().requestOpen(SCENARIO_RESULT.path, { listings: null });
+    withIssues([]);
+    await session().save();
+
+    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("a game that can't be looked for saves as if it were closed", async () => {
+    mockedIpc.stellarisPid.mockRejectedValue(new Error("no access"));
+    await session().save();
+
+    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("issues a save stops on", () => {
   const ISOLATED = OPEN_RESULT.issues[0];
 

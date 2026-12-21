@@ -167,6 +167,7 @@ export const SAVE_CAPABILITIES: Capabilities = {
   scripted_owners: false,
   scripts: false,
   text_file: false,
+  game_writes: true,
   export: true,
   flags: {
     galaxy: true,
@@ -221,6 +222,7 @@ export const SCENARIO_CAPABILITIES: Capabilities = {
   scripted_owners: true,
   scripts: true,
   text_file: true,
+  game_writes: false,
   export: false,
   flags: {
     galaxy: false,

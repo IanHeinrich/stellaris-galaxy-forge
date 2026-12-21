@@ -190,6 +190,10 @@ scripts: boolean,
  */
 text_file: boolean, 
 /**
+ * The game writes this file itself, as it does a save, so a running game can save over it.
+ */
+game_writes: boolean, 
+/**
  * The document can be exported as a scenario script.
  */
 export: boolean, 

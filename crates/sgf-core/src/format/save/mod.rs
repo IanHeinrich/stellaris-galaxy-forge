@@ -564,6 +564,7 @@ impl Format for Save {
                 MegastructureAdds::None
             },
             edit_bodies: true,
+            game_writes: true,
             export: true,
             flags: FlagLevels::ALL,
             ..Capabilities::default()

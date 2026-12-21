@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
 description: Save your edits, find the backups Galaxy Forge keeps, and put the original save back.
-aliases: [save, save as, backup, bak, restore, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes]
+aliases: [save, save as, backup, bak, restore, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running]
 ---
 # Save, back up and restore
 
@@ -24,6 +24,17 @@ When the map has [issues](issues.md), Save asks "Save this map?" first.
 "Save anyway" saves the map as it is. "View issues" opens the Issues tab
 and pauses the save. The tab then shows its own "Save anyway" button.
 Cancel writes nothing.
+
+## Save while Stellaris is running
+
+Stellaris can save over the file while it runs, and that undoes your
+edits. When you save a save while Stellaris is running, Galaxy Forge
+warns you first. Quit to the main menu or close Stellaris before you
+play the edited save.
+
+After "Save anyway", Galaxy Forge doesn't warn again until you close the
+file or restart Stellaris. Cancel writes nothing. Scenarios get no
+warning, because the game only reads them.
 
 ## When the file changes on disk
 

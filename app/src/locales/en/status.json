@@ -22,6 +22,8 @@
   "status.fe_zones.nothing_to_fit": "The automatic fallen empire zones already stand as asked.",
   "status.flag_picker.added": "Added {name}",
   "status.flag_picker.added_to": "Added {name} to {holders}",
+  "status.game_running.question": "Stellaris can save over this file while it runs and undo your edits. Quit to the main menu or close Stellaris before you play it. Save anyway?",
+  "status.game_running.title": "Stellaris is running",
   "status.nebula.delete_question": {
     "one": "Delete {name}? {n} system will leave it.",
     "other": "Delete {name}? {n} systems will leave it."
@@ -41,5 +43,7 @@
     "other": "Delete {name} and its {n} lanes?"
   },
   "status.remove.title_added": "Delete added systems",
-  "status.remove.title_systems": "Delete systems"
+  "status.remove.title_systems": "Delete systems",
+  "status.save_anyway.cancel": "Cancel",
+  "status.save_anyway.ok": "Save anyway"
 }

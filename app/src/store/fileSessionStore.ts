@@ -117,6 +117,8 @@ export interface FileSessionState {
   capabilities: Capabilities | null;
   dirty: boolean;
   saving: boolean;
+  /** A save is asking its questions before it writes; another save does nothing meanwhile. */
+  checkingSave: boolean;
   lastSave: SaveResult | null;
   /** Where the last export landed and what it could not carry over; null until one is written. */
   lastExport: ExportResult | null;
@@ -128,6 +130,8 @@ export interface FileSessionState {
   cloud: boolean;
   /** The cloud path the user has already agreed to write this session. */
   cloudAcknowledged: string | null;
+  /** The Stellaris process the user has already agreed to save this document while it runs. */
+  gameAcknowledged: number | null;
   /** Keys of the warnings and errors the user has already agreed to save this document with. */
   dismissedIssues: string[];
   /** A save waiting for the user to say what to do about the issues it found. */
@@ -245,12 +249,14 @@ const INITIAL = {
   capabilities: null as Capabilities | null,
   dirty: false,
   saving: false,
+  checkingSave: false,
   lastSave: null as SaveResult | null,
   lastExport: null as ExportResult | null,
   exportedAt: null as number | null,
   savedAt: null as number | null,
   cloud: false,
   cloudAcknowledged: null as string | null,
+  gameAcknowledged: null as number | null,
   dismissedIssues: [] as string[],
   saveIssuesPrompt: null as SaveIssuesPrompt | null,
   changedOnDiskPrompt: null as ChangedOnDiskPrompt | null,

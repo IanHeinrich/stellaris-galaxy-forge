@@ -197,6 +197,8 @@ pub struct Capabilities {
     /// The document is a text file of its own, so an editor can open it: a scenario script,
     /// not a save's archive.
     pub text_file: bool,
+    /// The game writes this file itself, as it does a save, so a running game can save over it.
+    pub game_writes: bool,
     /// The document can be exported as a scenario script.
     pub export: bool,
     /// The levels whose flags can be added and removed.
