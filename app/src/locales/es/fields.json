@@ -407,6 +407,22 @@
     "text": "Colocar",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "Más estrellas… ({count})",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "Elige entre todas las estrellas, incluidas las binarias, las trinarias y las que añaden tus mods.",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "Elegir una estrella para el sistema nuevo",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "Colocar",
+    "from": "e9463dcc"
+  },
   "fields.star_picker.title_one": {
     "text": "Elegir una estrella",
     "from": "d4176867"
@@ -456,8 +472,8 @@
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "Construir un sistema binario o trinario",
-    "from": "0484033a"
+    "text": "Construir un sistema con varias estrellas",
+    "from": "76f18f08"
   },
   "fields.star_builder.cancel": {
     "text": "Cancelar",

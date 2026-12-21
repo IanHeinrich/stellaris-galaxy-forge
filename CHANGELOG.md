@@ -12,10 +12,15 @@ a release is made.
 
 ### Changed
 
-- The Shape tool lists the game's regular stars. More stars… opens a list
-  you can search, with binaries, trinaries and the stars your mods add.
-- The Shape tool's Random stars are now named "Random, as in the game",
-  because they follow the game's own odds.
+- Every list of stars starts with the game's regular stars. More stars…
+  opens the rest in a window you can search, with binaries, trinaries and
+  the stars your mods add.
+  - It is in the Shape tool, "Add system here", the star builder and the
+    star fields in the Inspector.
+- With a mod that has four-star systems, such as Real Space, you can add a
+  random one or build your own.
+- Random stars are now named "Random, as in the game", because they follow
+  the game's own odds.
 
 ### Fixed
 

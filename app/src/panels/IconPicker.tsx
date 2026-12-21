@@ -36,6 +36,8 @@ export interface IconPickerItem {
   note?: ReactNode;
   /** Runs instead of picking this row: a local action (revealing more rows) that leaves the list open. */
   onSelect?: () => void;
+  /** Kept whatever the filter says: a row that leads to more than the list holds. */
+  always?: boolean;
   /** Set when the row cannot be picked: it shows disabled, and says why on hover. */
   disabledReason?: string;
 }

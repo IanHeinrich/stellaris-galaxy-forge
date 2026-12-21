@@ -1,9 +1,9 @@
 import type { AddSystemPicks } from "../../../generated/AddSystemPicks";
-import { crisisVariantKeys, withoutMultiStars } from "../../../lib/details/starClass";
+import { crisisVariantKeys } from "../../../lib/details/starClass";
 import {
   gameStarSets,
   randomStarsCard,
-  STAR_COUNTS,
+  offeredCounts,
   randomStarsLabel,
   type StarCount,
 } from "../../../lib/multiStar";
@@ -14,40 +14,18 @@ import { useT, useTextMemo } from "../../../store/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { useSpecialPickerStore } from "../../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../../store/starBuilderStore";
+import { useStarPickerStore } from "../../../store/starPickerStore";
 import { useAddSystemPreview } from "../../useAddSystemPreview";
+import { useRegularStar } from "../../starPicker/useMoreStars";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { MenuItem } from "./MenuItem";
 import { PickItem } from "./PickCard";
 import { Submenu } from "./Submenu";
 
-/** One row per star class, each rolling a system around that class. */
-function StarClassRows({
-  x,
-  y,
-  stars,
-  first = "menu-item",
-}: {
-  x: number;
-  y: number;
-  stars: readonly StarClassPick[];
-  /** The first row's class. */
-  first?: string;
-}) {
-  const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
-  return stars.map((c, i) => (
-    <PickItem
-      key={c.key}
-      className={i === 0 ? first : "menu-item"}
-      title={c.label}
-      summary={c.summary}
-      run={() => addRandomSystemAt(x, y, c.key)}
-    >
-      {c.label}
-    </PickItem>
-  ));
-}
-
-/** The star class rolls: a row per class, less the binaries and trinaries "Binary or trinary" offers. */
+/**
+ * The regular stars, each rolling a system around it, and More stars…, which opens the star
+ * picker for the point.
+ */
 export function StarClassItems({
   x,
   y,
@@ -57,12 +35,47 @@ export function StarClassItems({
   y: number;
   stars: readonly StarClassPick[];
 }) {
-  const views = useGameDataStore((s) => s.starClasses);
-  const rows = withoutMultiStars(stars, views);
-  return <StarClassRows x={x} y={y} stars={rows} first="menu-item context-menu-separated" />;
+  const t = useT();
+  const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
+  const menu = useMapChromeStore((s) => s.contextMenu);
+  const openPicker = useStarPickerStore((s) => s.open);
+  const isRegular = useRegularStar("rolled");
+  const regular = stars.filter((c) => isRegular(c.key));
+  const first = (i: number) => (i === 0 ? "menu-item context-menu-separated" : "menu-item");
+  return (
+    <>
+      {regular.map((c, i) => (
+        <PickItem
+          key={c.key}
+          className={first(i)}
+          title={c.label}
+          summary={c.summary}
+          run={() => addRandomSystemAt(x, y, c.key)}
+        >
+          {c.label}
+        </PickItem>
+      ))}
+      {menu && stars.length > regular.length && (
+        <MenuItem
+          className={first(regular.length)}
+          title={t("fields.star_picker.more_hint")}
+          run={() =>
+            openPicker({
+              kind: "add",
+              at: { x, y },
+              anchor: { x: menu.x, y: menu.y },
+              perUnit: menu.perUnit,
+            })
+          }
+        >
+          {t("fields.star_picker.more", { count: stars.length - regular.length })}
+        </MenuItem>
+      )}
+    </>
+  );
 }
 
-/** A random binary or trinary, with a card saying which stars it draws from and how it arranges them. */
+/** A random system of `count` stars, with a card saying which stars it draws from and how it arranges them. */
 function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCount }) {
   const addRandomStarsAt = useEditorStore((s) => s.addRandomStarsAt);
   const views = useGameDataStore((s) => s.starClasses);
@@ -84,14 +97,15 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
   );
 }
 
-/** What Binary or trinary offers: a random binary, a random trinary, and the builder. */
+/** What Multiple stars offers: a random system of each star count, and the builder. */
 export function MultiStarRows({ x, y }: { x: number; y: number }) {
   const t = useT();
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openBuilder = useStarBuilderStore((s) => s.openAt);
+  const { arrangements } = useStarData();
   return (
     <>
-      {STAR_COUNTS.map((count) => (
+      {offeredCounts(arrangements).map((count) => (
         <RandomStarsRow key={count} x={x} y={y} count={count} />
       ))}
       {menu && (
@@ -116,8 +130,8 @@ function MultiStarItems({ x, y }: { x: number; y: number }) {
 }
 
 /**
- * The rolls "Add system here" offers: any regular system, one around a star class, each with its
- * card once the picks for this save are read, and Special…, which opens the Special picker.
+ * The rolls "Add system here" offers: any ordinary system, one around a regular star, each with its
+ * card once the picks for this save are read, More stars… and Special…, which opens the Special picker.
  */
 function Rolls({
   x,

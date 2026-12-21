@@ -942,16 +942,12 @@
     "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "혼합...",
-    "from": "5fed73c7"
+    "text": "혼합",
+    "from": "4d4ecb91"
   },
-  "chrome.shape.stars_more": {
-    "text": "항성 더 보기...",
-    "from": "438e9bde"
-  },
-  "chrome.shape.stars_more_hint": {
-    "text": "쌍성, 삼중성, 모드가 추가한 항성을 포함한 모든 항성에서 고릅니다.",
-    "from": "b8d83d79"
+  "chrome.shape.mix_more": {
+    "text": "항성 더 보기... ({count}개 체크됨)",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class}(게임 데이터에 없음)",

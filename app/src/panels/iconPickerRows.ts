@@ -14,7 +14,7 @@ export function hasFilter(items: readonly IconPickerItem[]): boolean {
 
 /**
  * The rows a picker of `items` lists for `query`: the items whose label or key holds it, ignoring
- * case, so a group shows its header only while it has a match.
+ * case, and any that always shows, so a group shows its header only while it has a match.
  */
 export function iconPickerRows(items: readonly IconPickerItem[], query: string): IconPickerRow[] {
   const needle = query.trim().toLowerCase();
@@ -23,7 +23,9 @@ export function iconPickerRows(items: readonly IconPickerItem[], query: string):
       ? items
       : items.filter(
           (item) =>
-            item.label.toLowerCase().includes(needle) || item.key.toLowerCase().includes(needle),
+            item.always === true ||
+            item.label.toLowerCase().includes(needle) ||
+            item.key.toLowerCase().includes(needle),
         );
   return headerRows(shown, (item) => item.group);
 }

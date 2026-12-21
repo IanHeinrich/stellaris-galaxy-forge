@@ -2,7 +2,7 @@ import type { StarChoice, StarClassOdds } from "./stars";
 
 /** A star class a shape's Stars field offers. */
 export interface ListedStar extends StarClassOdds {
-  /** A single star the base game has, whatever mods are on. */
+  /** One of the base game's single stars, as `StarClassView.regular` marks them. */
   regular: boolean;
 }
 
@@ -18,14 +18,9 @@ export function chosenStars(choice: StarChoice): readonly string[] {
   }
 }
 
-/** The classes the tool panel lists: the regular ones, then any other `choice` names. */
-export function shortStarList<S extends ListedStar>(
-  classes: readonly S[],
-  choice: StarChoice,
-): S[] {
-  const chosen = new Set(chosenStars(choice));
-  const others = classes.filter((c) => !c.regular && chosen.has(c.key));
-  return [...classes.filter((c) => c.regular), ...others];
+/** The classes of a mix among `classes` that are not regular, which the tool panel only counts. */
+export function otherTicked(classes: readonly ListedStar[], ticked: readonly string[]): number {
+  return classes.filter((c) => !c.regular && ticked.includes(c.key)).length;
 }
 
 /** The mix that takes over from `choice`: its one class, else the regular classes Random rolls. */

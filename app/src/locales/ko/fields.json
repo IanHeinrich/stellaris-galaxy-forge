@@ -395,6 +395,22 @@
     "text": "배치",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "항성 더 보기... ({count})",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "쌍성, 삼중성, 모드가 추가한 항성을 포함한 모든 항성에서 고릅니다.",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "새 성계의 항성 선택",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "배치",
+    "from": "e9463dcc"
+  },
   "fields.star_picker.title_one": {
     "text": "항성 선택",
     "from": "d4176867"
@@ -442,8 +458,8 @@
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "쌍성 또는 삼중성 만들기",
-    "from": "0484033a"
+    "text": "다중성 만들기",
+    "from": "76f18f08"
   },
   "fields.star_builder.cancel": {
     "text": "취소",

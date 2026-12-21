@@ -73,8 +73,8 @@ export interface BuiltView {
   spare: string | null;
 }
 
-/** The most stars an arrangement has. */
-const MAX_STARS = 3;
+/** The slots the builder always shows, so its panel is as tall for a pair as for a trio. */
+const SHOWN_SLOTS = 3;
 
 /**
  * The star a pair's unused third slot shows: the third star `stars` still holds, else the first
@@ -85,7 +85,7 @@ export function spareStar(
   count: number,
   starTypes: readonly StarType[] | null,
 ): string | null {
-  return count >= MAX_STARS ? null : fitSlots(stars, MAX_STARS, starTypes)[MAX_STARS - 1];
+  return count >= SHOWN_SLOTS ? null : fitSlots(stars, SHOWN_SLOTS, starTypes)[SHOWN_SLOTS - 1];
 }
 
 /** The arrangement `layout` names, or the first offered, and `stars` fitted to its slots. */

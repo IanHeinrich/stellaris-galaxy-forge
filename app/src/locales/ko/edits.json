@@ -1775,6 +1775,10 @@
     "text": "무작위 삼중성",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "무작위 사중성",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "게임의 쌍성 구성",
     "from": "5bdc552f"
@@ -1782,6 +1786,10 @@
   "edits.multi_star.game_trios": {
     "text": "게임의 삼중성 구성",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "게임의 사중성 구성",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "10분의 1 미만",
@@ -1807,6 +1815,12 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "other": "게임의 사중성 구성 {n}개 중 아무거나"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "형태",
     "from": "e0e49270"
@@ -1827,6 +1841,10 @@
     "text": "먼 동반성 두 개",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "먼 쌍성",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "기타",
     "from": "f97e9da0"
@@ -1846,6 +1864,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "먼 동반성 두 개",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "먼 쌍성",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "기타",

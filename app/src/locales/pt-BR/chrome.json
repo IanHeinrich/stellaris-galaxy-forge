@@ -952,16 +952,12 @@
     "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "Uma mistura…",
-    "from": "5fed73c7"
+    "text": "Uma mistura",
+    "from": "4d4ecb91"
   },
-  "chrome.shape.stars_more": {
-    "text": "Mais estrelas…",
-    "from": "438e9bde"
-  },
-  "chrome.shape.stars_more_hint": {
-    "text": "Escolha entre todas as estrelas, incluindo binárias, ternárias e as que seus mods adicionam.",
-    "from": "b8d83d79"
+  "chrome.shape.mix_more": {
+    "text": "Mais estrelas… ({count} marcadas)",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class} (não está nos dados do jogo)",

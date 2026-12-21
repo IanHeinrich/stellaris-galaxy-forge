@@ -10,7 +10,8 @@ A system's star has a page of its own, like a planet.
 ## Change a star's type and size
 
 Click a star in a system's Planets list to open its page. Change its
-Star type and Size there.
+Star type and Size there. More stars… at the end of the list opens every
+star, with the ones your mods add.
 
 ## Change the star class of several systems
 

@@ -1,15 +1,37 @@
 import { create } from "zustand";
+import type { Pt } from "../lib/geometry/pt";
 
-/** The star picker a shape's Stars field opens: every star class the generator can roll. */
+/** The stars the star picker lists. */
+export type StarOffer =
+  /** Every star class the generator can roll, each with what a system of it holds. */
+  | { kind: "rolled" }
+  /** These star classes. */
+  | { kind: "classes"; keys: readonly string[] }
+  /** These star bodies, by planet class. */
+  | { kind: "types"; keys: readonly string[] };
+
+/** What the star picker picks for. */
+export type StarPicking =
+  /** One star of `offer`, which `onPick` takes by its key. */
+  | { kind: "one"; offer: StarOffer; onPick: (key: string) => void }
+  /** The stars a shape's mix rolls among. */
+  | { kind: "mix" }
+  /**
+   * A new system at the world point `at`, right-clicked at `anchor` in the map area, where the map
+   * shows `perUnit` pixels to a world unit.
+   */
+  | { kind: "add"; at: Pt; anchor: Pt; perUnit?: Pt };
+
+/** The star picker More stars… opens, for every field and menu that offers stars. */
 export interface StarPickerState {
-  /** What it picks: one class, or the classes a mix ticks; null while it is closed. */
-  picking: "one" | "mix" | null;
+  /** Null while it is closed. */
+  picking: StarPicking | null;
   query: string;
   /** The group being listed, null for all of them. */
   group: string | null;
   highlighted: string | null;
   /** Opens the picker on `highlighted`, with no search and every group listed. */
-  open(picking: "one" | "mix", highlighted: string | null): void;
+  open(picking: StarPicking, highlighted?: string | null): void;
   close(): void;
   setQuery(query: string): void;
   setGroup(group: string | null): void;
@@ -21,7 +43,7 @@ export const useStarPickerStore = create<StarPickerState>((set) => ({
   query: "",
   group: null,
   highlighted: null,
-  open: (picking, highlighted) => set({ picking, highlighted, query: "", group: null }),
+  open: (picking, highlighted = null) => set({ picking, highlighted, query: "", group: null }),
   close: () => set({ picking: null }),
   setQuery: (query) => set({ query }),
   setGroup: (group) => set({ group }),

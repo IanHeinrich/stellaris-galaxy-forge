@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstMix, shortStarList, withTicks, type ListedStar } from "./starList";
+import { firstMix, otherTicked, withTicks, type ListedStar } from "./starList";
 
 const star = (key: string, randomOdds: number, regular: boolean): ListedStar => ({
   key,
@@ -13,15 +13,11 @@ const CLASSES = [
   star("sc_pulsar", 0, true),
   star("sc_binary_1", 1, false),
 ];
-const keys = (stars: readonly ListedStar[]) => stars.map((s) => s.key);
 
-describe("the short star list", () => {
-  it("holds the regular stars, then any other chosen", () => {
-    expect(keys(shortStarList(CLASSES, { kind: "random" }))).toEqual(["sc_g", "sc_pulsar"]);
-    const one = { kind: "one", class: "sc_o" } as const;
-    expect(keys(shortStarList(CLASSES, one))).toEqual(["sc_g", "sc_pulsar", "sc_o"]);
-    const mix = { kind: "mix" as const, classes: ["sc_binary_1", "sc_gone"] };
-    expect(keys(shortStarList(CLASSES, mix))).toEqual(["sc_g", "sc_pulsar", "sc_binary_1"]);
+describe("a shape's star mix", () => {
+  it("counts a mix's stars the tool panel has no box for", () => {
+    expect(otherTicked(CLASSES, ["sc_g", "sc_o", "sc_binary_1", "sc_gone"])).toBe(2);
+    expect(otherTicked(CLASSES, ["sc_g"])).toBe(0);
   });
 
   it("starts a mix from the regular stars Random rolls, or the one star chosen", () => {

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
@@ -10,6 +11,11 @@ import { ENTER, ESCAPE } from "./keys";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** What has focus, or null where there is no page, as in the tests. */
+function focusedNow(): HTMLElement | null {
+  return typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null);
+}
 
 function focusable(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
@@ -51,13 +57,15 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // Read as it first renders: a field that takes focus itself has it by the time an effect runs.
+  const [previous] = useState(focusedNow);
+
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
     if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus();
     return () => {
       if (previous?.isConnected) previous.focus();
     };
-  }, []);
+  }, [previous]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === ESCAPE) {

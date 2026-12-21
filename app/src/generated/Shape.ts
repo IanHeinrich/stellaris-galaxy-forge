@@ -3,4 +3,4 @@
 /**
  * What a layout does with its stars, which names it in the builder.
  */
-export type Shape = "close_pair" | "close_trio" | "distant_companion" | "two_distant_companions" | "other";
+export type Shape = "close_pair" | "close_trio" | "distant_companion" | "two_distant_companions" | "distant_pair" | "other";

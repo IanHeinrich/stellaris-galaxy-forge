@@ -48,6 +48,11 @@ pub struct StarClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub fileable: Option<bool>,
+    /// `Some(true)` for a [`StarClass::regular`] one, which a short list of stars offers; `None`
+    /// otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub regular: Option<bool>,
 }
 
 /// A modifier a star class puts on its systems: `ship_shield_reduction`, named as the game
@@ -75,6 +80,7 @@ impl StarClassView {
             placeholder: marker(sc.placeholder),
             alternatives: marker(sc.alternatives),
             fileable: marker(fileable(sc)),
+            regular: marker(sc.regular()),
             modifiers: sc.effects().then(|| {
                 sc.modifiers
                     .iter()

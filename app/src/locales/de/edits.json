@@ -1805,6 +1805,10 @@
     "text": "Zufälliger Dreifachstern",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "Zufälliger Vierfachstern",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "Paare des Spiels",
     "from": "5bdc552f"
@@ -1812,6 +1816,10 @@
   "edits.multi_star.game_trios": {
     "text": "Dreiergruppen des Spiels",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "Vierergruppen des Spiels",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "unter 1 von 10",
@@ -1839,6 +1847,13 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "one": "Beliebig aus {n} Vierergruppe des Spiels",
+      "other": "Beliebig aus {n} Vierergruppen des Spiels"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "Form",
     "from": "e0e49270"
@@ -1859,6 +1874,10 @@
     "text": "Zwei ferne Begleiter",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "Fernes Paar",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "Andere",
     "from": "f97e9da0"
@@ -1878,6 +1897,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "zwei ferne Begleiter",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "fernes Paar",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "andere",

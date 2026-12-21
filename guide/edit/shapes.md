@@ -75,14 +75,14 @@ Stars chooses the star class of the systems a shape adds to a save:
 - Random, as in the game, is the default. It rolls ordinary stars as often
   as Stellaris does when it makes a galaxy. It leaves out the stars the game
   keeps for special systems, such as pulsars.
-- A mix… uses only the stars you tick, rolled by the game's odds.
+- A mix uses only the stars you tick, rolled by the game's odds.
 - A star, such as Class G Star, gives every system that star.
 - More stars… opens a list of every star, with binaries, trinaries and the
   stars your mods add. Search it, or pick a group on the left.
 
-To add those stars to a mix, choose A mix… and press More stars… under the
-boxes. The buttons at the bottom tick or untick only what the list shows, so
-a search for "giant" lets you tick the giants together.
+To add those stars to a mix, press More stars… under the boxes. The buttons
+at the bottom tick or untick only what the list shows, so a search for
+"giant" lets you tick the giants together.
 
 Special systems such as Sol are not offered. The preview colours each point
 as its star, and Shuffle rolls the stars again.

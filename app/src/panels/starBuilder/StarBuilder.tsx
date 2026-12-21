@@ -6,6 +6,7 @@ import { crisisVariantKeys } from "../../lib/details/starClass";
 import type { Pt } from "../../lib/geometry/pt";
 import {
   gameStarSets,
+  offeredCounts,
   shortStarNames,
   systemReach,
   fitSlots,
@@ -26,6 +27,7 @@ import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useStarData } from "../useGeneratorData";
 import { useNewSystemPreview } from "../useNewSystemPreview";
 import { StarDiagram } from "../StarDiagram";
+import { useOpenStarPicker } from "../starPicker/useMoreStars";
 import { MapIconPicker, StarSlot } from "../StarPickers";
 import "./starBuilder.css";
 
@@ -35,9 +37,10 @@ const PREVIEW_PX = 200;
 const PREVIEW_STAR_PX = 32;
 
 /**
- * The game's own sets of as many stars as the slots, each a chip named short by its stars that
- * fills them, its full name its title. While another count is shown, it holds the room that
- * count's chips take, empty, so the block is as tall for a pair as for a trio.
+ * The base game's own sets of as many stars as the slots, each a chip named short by its stars
+ * that fills them, its full name its title, and the way to the sets mods add. While another count
+ * is shown, it holds the room that count's chips take, empty, so the block is as tall for a pair
+ * as for a trio.
  */
 function GameSets({
   count,
@@ -48,9 +51,10 @@ function GameSets({
   shown: boolean;
   starTypes: readonly StarType[] | null;
 }) {
-  useT();
+  const t = useT();
   const views = useGameDataStore((s) => s.starClasses);
   const fillStars = useStarBuilderStore((s) => s.fillStars);
+  const openPicker = useOpenStarPicker();
   const sets = useMemo(
     () => gameStarSets(views.values(), count, crisisVariantKeys(views.values())),
     [views, count],
@@ -58,6 +62,7 @@ function GameSets({
   const short = useMemo(() => shortStarNames(starTypes ?? []), [starTypes]);
   if (sets.length === 0) return null;
   const chips = sets
+    .filter((view) => view.regular === true)
     .map((view) => ({
       view,
       order: view.planet_keys.map(short).join(" + "),
@@ -65,42 +70,45 @@ function GameSets({
       full: joinStarNames(view.planet_keys.map((key) => starTypeName(starTypes, key))),
     }))
     .sort((a, b) => a.order.localeCompare(b.order));
-  if (!shown) {
-    return (
-      <div className="sb-sets sb-sets-held" aria-hidden="true">
-        <div className="sb-sets-label">&nbsp;</div>
-        <div className="sb-chips">
-          {chips.map(({ view, text }) => (
+  const more = sets.length - chips.length;
+  const pickSet = () =>
+    openPicker({
+      kind: "one",
+      offer: { kind: "classes", keys: sets.map((view) => view.key) },
+      onPick: (key) => fillStars(views.get(key)?.planet_keys ?? []),
+    });
+  return (
+    <div className={shown ? "sb-sets" : "sb-sets sb-sets-held"} aria-hidden={!shown}>
+      <div className="muted sb-sets-label">{shown ? gameSetsLabel(count) : "\u00a0"}</div>
+      <div className="sb-chips">
+        {chips.map(({ view, text, full }) =>
+          shown ? (
+            <button
+              key={view.key}
+              type="button"
+              className="sb-chip"
+              title={full}
+              onClick={() => fillStars(view.planet_keys)}
+            >
+              {text}
+            </button>
+          ) : (
             <span key={view.key} className="sb-chip held">
               {text}
             </span>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="sb-sets">
-      <div className="muted sb-sets-label">{gameSetsLabel(count)}</div>
-      <div className="sb-chips">
-        {chips.map(({ view, text, full }) => (
-          <button
-            key={view.key}
-            type="button"
-            className="sb-chip"
-            title={full}
-            aria-label={full}
-            onClick={() => fillStars(view.planet_keys)}
-          >
-            {text}
+          ),
+        )}
+        {more > 0 && shown && (
+          <button type="button" className="sb-chip" onClick={pickSet}>
+            {t("fields.star_picker.more", { count: more })}
           </button>
-        ))}
+        )}
       </div>
     </div>
   );
 }
 
-/** The game's pairs or trios, whichever the slots call for, in a block as tall for either. */
+/** The game's sets of as many stars as the slots call for, in a block as tall for a pair as a trio. */
 function GameSetsStack({
   count,
   starTypes,
@@ -108,9 +116,10 @@ function GameSetsStack({
   count: number;
   starTypes: readonly StarType[] | null;
 }) {
+  const { arrangements } = useStarData();
   return (
     <div className="sb-sets-stack">
-      {([2, 3] as const).map((n) => (
+      {offeredCounts(arrangements).map((n) => (
         <GameSets key={n} count={n} shown={n === count} starTypes={starTypes} />
       ))}
     </div>
@@ -307,7 +316,7 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
 }
 
 /**
- * The builder: a binary or trinary of the player's own stars in one of the game's arrangements,
+ * The builder: a system of two to four of the player's own stars in one of the game's arrangements,
  * beside the right-clicked point of a save, placed there.
  */
 export function StarBuilder() {

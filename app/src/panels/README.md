@@ -7,7 +7,7 @@ rail), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `search/` (the palette), `specialPicker/` (the Special picker's rows, detail
-pane and actions, in a browse dialog), `starBuilder/` (the builder of a binary or trinary,
+pane and actions, in a browse dialog), `starBuilder/` (the builder of a system of several stars,
 beside the right-clicked point) and `starPicker/` (every star class a shape can roll, in a
 browse dialog). A file more than one
 folder uses sits at the root of `panels/`. `ScriptSnippet` there shows every

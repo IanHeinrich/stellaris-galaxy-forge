@@ -1835,6 +1835,10 @@
     "text": "Ternário aleatório",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "Quaternário aleatório",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "Pares do jogo",
     "from": "5bdc552f"
@@ -1842,6 +1846,10 @@
   "edits.multi_star.game_trios": {
     "text": "Trios do jogo",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "Quartetos do jogo",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "menos de 1 em 10",
@@ -1871,6 +1879,14 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "one": "Qualquer quarteto do jogo ({n})",
+      "many": "Qualquer quarteto do jogo ({n})",
+      "other": "Qualquer quarteto do jogo ({n})"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "Forma",
     "from": "e0e49270"
@@ -1891,6 +1907,10 @@
     "text": "Duas companheiras distantes",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "Par distante",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "Outra",
     "from": "f97e9da0"
@@ -1910,6 +1930,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "duas companheiras distantes",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "par distante",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "outra",

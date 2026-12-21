@@ -1,12 +1,13 @@
+import { useMemo } from "react";
 import { t } from "../../lib/i18n";
 import { MIX_CLASS_HINT, SHAPE_OPTIONS } from "../../lib/shapes/shapeCopy";
-import { firstMix, shortStarList, withTicks } from "../../lib/shapes/starList";
+import { firstMix, otherTicked, withTicks } from "../../lib/shapes/starList";
 import type { StarChoice } from "../../lib/shapes/stars";
 import { useGeneratorStore, type GeneratorStarClass } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
-import { useStarPickerStore } from "../../store/starPickerStore";
 import { useToolStore } from "../../store/toolStore";
 import { Select, type SelectChoice } from "../Select";
+import { useOpenStarPicker, useRegularStar } from "../starPicker/useMoreStars";
 import { useGeneratorData } from "../useGeneratorData";
 import { useStarClassLabel } from "../useStarClassLabel";
 import { CheckOption } from "./toolFields";
@@ -16,14 +17,17 @@ const ONE_PREFIX = "one:";
 /** The value of the drop-down's row that opens the star picker, which sets no stars itself. */
 const MORE = "more";
 
+/** A generator's class, and whether the short lists show it. */
+type OfferedStar = GeneratorStarClass & { regular: boolean };
+
 /**
  * The Stars drop-down's choices, each with the stars it sets, or null for the one that opens the
  * star picker: Random, a mix, and the classes of `listed`. One class the game data lacks, as one
  * remembered from another install, is listed as chosen so the drop-down shows it.
  */
 function starOptions(
-  classes: readonly GeneratorStarClass[],
-  listed: readonly GeneratorStarClass[],
+  classes: readonly OfferedStar[],
+  listed: readonly OfferedStar[],
   stars: StarChoice,
 ): Array<SelectChoice<string> & { stars: StarChoice | null }> {
   const lacked = stars.kind === "one" && !classes.some((c) => c.key === stars.class) ? stars : null;
@@ -44,24 +48,70 @@ function starOptions(
           },
         ]
       : []),
-    ...(classes.some((c) => !c.regular)
-      ? [{ value: MORE, label: "chrome.shape.stars_more", stars: null } as const]
+    ...(classes.length > listed.length
+      ? [
+          {
+            value: MORE,
+            text: t("fields.star_picker.more", { count: classes.length - listed.length }),
+            stars: null,
+          },
+        ]
       : []),
   ];
 }
 
+/** The mix's boxes: the regular stars, and the way to the rest, which says how many of them are ticked. */
+function MixBoxes({ classes, ticked }: { classes: readonly OfferedStar[]; ticked: string[] }) {
+  const t = useT();
+  const setShapeStars = useToolStore((s) => s.setShapeStars);
+  const openPicker = useOpenStarPicker();
+  const regular = classes.filter((c) => c.regular);
+  const more = classes.length - regular.length;
+  const others = otherTicked(classes, ticked);
+  return (
+    <div className="shape-mix">
+      {regular.map((c) => (
+        <CheckOption
+          key={c.key}
+          copy={{ text: c.label, hint: MIX_CLASS_HINT }}
+          checked={ticked.includes(c.key)}
+          onChange={(on) => setShapeStars(withTicks(ticked, [c.key], on))}
+        />
+      ))}
+      {more > 0 && (
+        <button
+          type="button"
+          className="shape-mix-more"
+          title={t("fields.star_picker.more_hint")}
+          onClick={() => openPicker({ kind: "mix" })}
+        >
+          {others > 0
+            ? t("chrome.shape.mix_more", { count: others })
+            : t("fields.star_picker.more", { count: more })}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * Which stars a save's shape rolls: the game's usual mix, one class for all, or a mix of the
- * ticked classes. It lists the base game's single stars and what is chosen; the star picker has
- * the rest. Shown once the generator's classes are read.
+ * ticked classes. It lists the regular stars and the one chosen; the star picker has the rest.
+ * Shown once the generator's classes are read.
  */
 export function StarsRow({ stars }: { stars: StarChoice }) {
   const t = useT();
   useGeneratorData();
-  const classes = useGeneratorStore((s) => s.starClasses);
+  const rolled = useGeneratorStore((s) => s.starClasses);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
-  const openPicker = useStarPickerStore((s) => s.open);
-  const short = shortStarList(classes ?? [], stars);
+  const regular = useRegularStar("rolled");
+  const openPicker = useOpenStarPicker();
+  const chosen = stars.kind === "one" ? stars.class : null;
+  const classes = useMemo(
+    () => rolled?.map((c) => ({ ...c, regular: regular(c.key) })) ?? null,
+    [rolled, regular],
+  );
+  const short = classes?.filter((c) => c.regular || c.key === chosen) ?? [];
   const label = useStarClassLabel(short.map((c) => c.key));
   if (classes === null) return null;
   const listed = short.map((c) => ({ ...c, label: label(c.key, c.label) }));
@@ -71,39 +121,20 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
       <label className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
         {t(SHAPE_OPTIONS.stars.label)}
         <Select
-          value={stars.kind === "one" ? ONE_PREFIX + stars.class : stars.kind}
+          value={chosen === null ? stars.kind : ONE_PREFIX + chosen}
           choices={options}
           label={t(SHAPE_OPTIONS.stars.label)}
           onChange={(v) => {
             const picked = options.find((o) => o.value === v);
             if (picked?.stars) setShapeStars(picked.stars);
-            else if (v === MORE) openPicker("one", stars.kind === "one" ? stars.class : null);
+            else if (v === MORE) {
+              const onPick = (key: string) => setShapeStars({ kind: "one", class: key });
+              openPicker({ kind: "one", offer: { kind: "rolled" }, onPick }, chosen);
+            }
           }}
         />
       </label>
-      {stars.kind === "mix" && (
-        <div className="shape-mix">
-          <div className="shape-mix-list">
-            {listed.map((c) => (
-              <CheckOption
-                key={c.key}
-                copy={{ text: c.label, hint: MIX_CLASS_HINT }}
-                checked={stars.classes.includes(c.key)}
-                onChange={(on) => setShapeStars(withTicks(stars.classes, [c.key], on))}
-              />
-            ))}
-          </div>
-          {classes.some((c) => !c.regular) && (
-            <button
-              type="button"
-              title={t("chrome.shape.stars_more_hint")}
-              onClick={() => openPicker("mix", null)}
-            >
-              {t("chrome.shape.stars_more")}
-            </button>
-          )}
-        </div>
-      )}
+      {stars.kind === "mix" && <MixBoxes classes={classes} ticked={stars.classes} />}
     </>
   );
 }

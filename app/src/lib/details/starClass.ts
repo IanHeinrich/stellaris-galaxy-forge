@@ -38,7 +38,7 @@ export function crisisVariantKeys(starClasses: Iterable<StarClassView>): Set<str
 }
 
 /** A class only scripts set that has no name of its own, as mods define by the hundred. */
-function isInternalStarClass(view: StarClassView): boolean {
+export function isInternalStarClass(view: StarClassView): boolean {
   return view.spawn_odds === 0 && !view.localised;
 }
 
@@ -116,21 +116,6 @@ export function multiStarNameKeys(
   starClasses: ReadonlyMap<string, StarClassView>,
 ): string[] {
   return [...new Set(keys.flatMap((key) => eachStarKeys(starClasses.get(key))))];
-}
-
-/**
- * `picks` in the order given, less the binaries and trinaries the install lists, which the menu's
- * Binary or trinary submenu rolls instead. A class the install does not list stays.
- */
-export function withoutMultiStars<P extends { key: string }>(
-  picks: readonly P[],
-  starClasses: ReadonlyMap<string, StarClassView>,
-): P[] {
-  return picks.filter((pick) => {
-    const view = starClasses.get(pick.key);
-    const count = view ? starCount(view) : 1;
-    return count !== 2 && count !== 3;
-  });
 }
 
 /** Every localisation key the picker's rows read: each class and each of its bodies. */

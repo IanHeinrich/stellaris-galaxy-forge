@@ -1095,29 +1095,12 @@ button.badge.paint-badge:hover {
 .shape-mix {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-/* The picker can tick every star a mod adds, so the boxes scroll and Place stays on screen. */
-.shape-mix-list {
-  display: flex;
-  flex-direction: column;
   gap: 2px;
-  align-self: stretch;
-  max-width: 230px;
-  max-height: 240px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
 
-.shape-mix-list > .tool-option {
-  white-space: normal;
-}
-
-.shape-mix-list input {
-  flex: none;
+.shape-mix-more {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 .shape-section select {

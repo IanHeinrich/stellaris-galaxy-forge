@@ -957,16 +957,12 @@
     "from": "8c9ff7ae"
   },
   "chrome.shape.stars_mix": {
-    "text": "Mieszanka…",
-    "from": "5fed73c7"
+    "text": "Mieszanka",
+    "from": "4d4ecb91"
   },
-  "chrome.shape.stars_more": {
-    "text": "Więcej gwiazd…",
-    "from": "438e9bde"
-  },
-  "chrome.shape.stars_more_hint": {
-    "text": "Wybierz spośród wszystkich gwiazd, także układów podwójnych, potrójnych i gwiazd dodanych przez mody.",
-    "from": "b8d83d79"
+  "chrome.shape.mix_more": {
+    "text": "Więcej gwiazd… (zaznaczono: {count})",
+    "from": "7f8285e7"
   },
   "chrome.shape.star_lacking": {
     "text": "{class} (brak w danych gry)",

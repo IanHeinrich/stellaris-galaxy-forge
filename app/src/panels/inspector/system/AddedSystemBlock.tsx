@@ -21,7 +21,11 @@ import type { IconPickerItem } from "../../IconPicker";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { MapIconPicker, StarSlot } from "../../StarPickers";
+import { useShortStarItems } from "../../starPicker/useMoreStars";
+import type { StarOffer } from "../../../store/starPickerStore";
 
+/** The added system's star is any the generator rolls. */
+const ROLLED: StarOffer = { kind: "rolled" };
 /** The key of the Arrangement picker's single star: never a layout. */
 const ONE_STAR = "__one_star__";
 
@@ -127,6 +131,12 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
     label: c.label,
     icon: icon(c.key, StarRowIcon),
   }));
+  const short = useShortStarItems(
+    items,
+    system.star_class,
+    ROLLED,
+    (key) => void rerollSystem(system.id, key),
+  );
   const current: IconPickerItem = {
     key: system.star_class,
     label:
@@ -219,8 +229,8 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             title={t("system.added.star_class_title")}
             disabledReason={reason}
             current={current}
-            items={items}
-            onPick={(key) => void rerollSystem(system.id, key)}
+            items={short.items}
+            onPick={short.onPick}
           />
         </EditRow>
       )}

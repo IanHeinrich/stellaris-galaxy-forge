@@ -284,6 +284,9 @@ pub enum Shape {
     DistantCompanion,
     /// Two stars far out, each with planets of its own.
     TwoDistantCompanions,
+    /// Two stars near the centre and two far out, not each with planets of its own: a pair and a
+    /// distant pair.
+    DistantPair,
     Other,
 }
 
@@ -301,6 +304,7 @@ impl Shape {
             (3, 0, _) => Self::CloseTrio,
             (_, 1, true) => Self::DistantCompanion,
             (_, 2, true) => Self::TwoDistantCompanions,
+            (4, 2, false) => Self::DistantPair,
             _ => Self::Other,
         }
     }
@@ -312,6 +316,7 @@ impl Shape {
             Self::CloseTrio => "Close trio",
             Self::DistantCompanion => "Distant companion",
             Self::TwoDistantCompanions => "Two distant companions",
+            Self::DistantPair => "Distant pair",
             Self::Other => "Other",
         }
     }
@@ -356,12 +361,14 @@ pub struct DiagramStar {
     pub distant: bool,
 }
 
-/// The plain layouts of more than one star, in the install's key order.
+/// The plain layouts of more than one star, the fewest stars first, each count in the install's
+/// key order.
 pub fn arrangements(gd: &GameData) -> Vec<Arrangement> {
-    let plain: Vec<(&Initializer, f64)> = layouts_for(gd, None)
+    let mut plain: Vec<(&Initializer, f64)> = layouts_for(gd, None)
         .into_iter()
         .filter(|(init, _)| star_blocks(init) > 1)
         .collect();
+    plain.sort_by_key(|(init, _)| star_blocks(init));
     plain
         .iter()
         .map(|&(init, odds)| {

@@ -13,8 +13,9 @@ import { useGeneratorStore } from "../../store/generatorStore";
 import { specialLinksNow } from "../../store/specialLinks";
 import { useSpecialPickerStore } from "../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../store/starBuilderStore";
+import { useStarPickerStore } from "../../store/starPickerStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { arrangement, starClassesOf, starType } from "../../test/builders";
+import { arrangement, starClassesOf, starClassView, starType } from "../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
@@ -82,6 +83,10 @@ beforeEach(async () => {
       sc_trio: ["pc_a_star", "pc_m_star", "pc_k_star"],
     }),
   });
+  const { starClasses } = useGameDataStore.getState();
+  useGameDataStore.setState({
+    starClasses: new Map([...starClasses].map(([key, view]) => [key, { ...view, regular: true }])),
+  });
   mockedIpc.getStarArrangements.mockResolvedValue([PAIR, COMPANION, TRIO]);
   mockedIpc.getStarTypes.mockResolvedValue(TYPES);
   mockedIpc.fileStarClass.mockResolvedValue("sc_a");
@@ -93,7 +98,9 @@ describe("the builder", () => {
     expect(render()).toBe("");
     await openBuilder();
     const html = render();
-    expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Build a binary or trinary"/);
+    expect(html).toMatch(
+      /role="dialog" aria-modal="true" aria-label="Build a system with multiple stars"/,
+    );
     expect(html).not.toContain("browse-scrim");
     expect(html).toContain("Planets are generated to suit the stars you choose.");
     expect(html).toContain("New system at -50.00, -20.00");
@@ -171,6 +178,27 @@ describe("the builder", () => {
     expect(html).toContain('title="Named pc_m_star + Named pc_k_star"');
     drawnButton(chips[0]).onClick();
     expect(slots()).toEqual(["pc_m_star", "pc_k_star"]);
+  });
+
+  it("lists the base game's sets as chips, and leaves a mod's to More stars…, which fills the slots", async () => {
+    const { starClasses } = useGameDataStore.getState();
+    const modded = starClassView("sc_modded_pair", "pc_a_star", "pc_black_hole");
+    useGameDataStore.setState({ starClasses: new Map([...starClasses, [modded.key, modded]]) });
+    await openBuilder();
+    builder().setLayout(PAIR.layout);
+    const chips = [...render().matchAll(/class="sb-chip[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    expect(chips).toEqual([
+      "pc_m_star + pc_k_star",
+      "More stars… (1)",
+      "pc_a_star + pc_m_star + pc_k_star",
+    ]);
+
+    drawnButton("More stars… (1)").onClick();
+    const { picking } = useStarPickerStore.getState();
+    if (picking?.kind !== "one") throw new Error("the star picker is not open");
+    expect(picking.offer).toEqual({ kind: "classes", keys: ["sc_pair_mk", "sc_modded_pair"] });
+    picking.onPick("sc_modded_pair");
+    expect(slots()).toEqual(["pc_a_star", "pc_black_hole"]);
   });
 
   it("names the map icon by its class alone, the automatic one clearing the choice and another setting it", async () => {

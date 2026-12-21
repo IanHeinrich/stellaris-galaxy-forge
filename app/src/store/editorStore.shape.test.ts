@@ -138,8 +138,8 @@ describe("placing a shape in a save", () => {
     await loadGameData();
     useGeneratorStore.setState({
       starClasses: [
-        { key: "sc_g", label: "G", odds: 10, randomOdds: 10, regular: true },
-        { key: "sc_m", label: "M", odds: 20, randomOdds: 20, regular: true },
+        { key: "sc_g", label: "G", odds: 10, randomOdds: 10 },
+        { key: "sc_m", label: "M", odds: 20, randomOdds: 20 },
       ],
     });
     mockedIpc.addRandomSystems.mockImplementation(async ({ systems }) =>

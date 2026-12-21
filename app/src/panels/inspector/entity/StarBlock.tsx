@@ -13,7 +13,8 @@ import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { READING_STARS } from "../system/StarClassLine";
 import { useNamed } from "../../useNamed";
 import { SizeField } from "./SizeField";
-import { useSingleStarClasses } from "./useStarClasses";
+import { useShortStarItems } from "../../starPicker/useMoreStars";
+import { useSingleStarClasses } from "../../useSingleStarClasses";
 
 /**
  * A star body's type, as a field offering every planet class the game flags `star`. Like the
@@ -52,6 +53,9 @@ function StarTypeField({
     label: label(planet.class),
     icon: icon(planet.class, StarTriggerIcon),
   };
+  const listed = useShortStarItems(items, null, { kind: "types", keys: choices }, (key) => {
+    if (fresh) void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
+  });
   const reason = !gameData
     ? t(STARS_NEED_GAME_DATA)
     : fresh === null
@@ -65,10 +69,8 @@ function StarTypeField({
       title={t("entity.star.type_hint")}
       disabledReason={reason}
       current={current}
-      items={items}
-      onPick={(key) => {
-        if (fresh) void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
-      }}
+      items={listed.items}
+      onPick={listed.onPick}
     />
   );
 }

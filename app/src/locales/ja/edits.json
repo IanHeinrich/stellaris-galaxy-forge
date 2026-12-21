@@ -1775,6 +1775,10 @@
     "text": "ランダムな三重連星",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "ランダムな四重連星",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "ゲームの連星",
     "from": "5bdc552f"
@@ -1782,6 +1786,10 @@
   "edits.multi_star.game_trios": {
     "text": "ゲームの三重連星",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "ゲームの四重連星",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "10分の1未満",
@@ -1807,6 +1815,12 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "other": "ゲームの四重連星{n}組のいずれか"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "配置",
     "from": "e0e49270"
@@ -1827,6 +1841,10 @@
     "text": "遠い伴星2個",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "遠い連星",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "その他",
     "from": "f97e9da0"
@@ -1846,6 +1864,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "遠い伴星2個",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "遠い連星",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "その他",

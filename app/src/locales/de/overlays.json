@@ -367,12 +367,12 @@
     "from": "737fae44"
   },
   "overlays.menu.multi_star": {
-    "text": "Doppel- oder Dreifachstern",
-    "from": "0430860d"
+    "text": "Mehrfachstern",
+    "from": "c57f8b5e"
   },
   "overlays.menu.random": {
-    "text": "Zufall",
-    "from": "67bc4844"
+    "text": "Zufall wie im Spiel",
+    "from": "8c9ff7ae"
   },
   "overlays.menu.special": {
     "text": "Spezial…",

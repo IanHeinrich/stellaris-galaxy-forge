@@ -6,24 +6,27 @@ vi.mock("../../api/events");
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { SAVE_CAPABILITIES } from "../../lib/capabilities";
+import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
 import { GAME_DATA_SCOPED } from "../../store/resetScopes";
-import { useStarPickerStore } from "../../store/starPickerStore";
-import { resetStores } from "../../store/storeFixture";
+import { useStarPickerStore, type StarOffer } from "../../store/starPickerStore";
+import { OPEN_RESULT } from "../../store/fixture";
+import { armSession, resetStores } from "../../store/storeFixture";
 import { useToolStore } from "../../store/toolStore";
-import { starClassView } from "../../test/builders";
+import { pickSummary, regularStarView, starClassView } from "../../test/builders";
 import { drawnBrowseKeys, drawnButton, drawnBy, lastDrawn } from "../../test/drawn";
 import { stubPrefs } from "../../test/prefs";
+import { openWith } from "../../test/session";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
 import { StarPicker } from "./StarPicker";
 
 stubPrefs(new Map());
 
 const VIEWS = [
-  starClassView("sc_g", "pc_g_star"),
+  regularStarView("sc_g", "pc_g_star"),
   starClassView("sc_m", "pc_m_star"),
   starClassView("sc_o", "pc_o_star"),
   starClassView("sc_binary_1", "pc_g_star", "pc_m_star"),
@@ -44,36 +47,40 @@ const html = () => drawnBy(() => renderToStaticMarkup(<StarPicker />));
 /** The names the open picker lists, in order. */
 const rows = (text: string) => [...text.matchAll(/id="star-row-([^"]+)"/g)].map((m) => m[1]);
 const picker = () => useStarPickerStore.getState();
+const onPick = vi.fn();
+const openOne = (offer: StarOffer, highlighted: string | null = null) =>
+  picker().open({ kind: "one", offer, onPick }, highlighted);
+const ROLLED: StarOffer = { kind: "rolled" };
 const stars = () => useToolStore.getState().shapeMemory.stars;
 
-beforeEach(() => {
-  resetStores();
-  useFileSessionStore.setState({
-    status: "ready",
-    kind: "save",
-    capabilities: SAVE_CAPABILITIES,
-  });
+/** The install's stars, read by the app and by its generator. */
+function load() {
   useGameDataStore.setState({
     status: "ready",
     starClasses: new Map(VIEWS.map((v) => [v.key, v])),
     names: NAMES,
   });
   useGeneratorStore.setState({
-    starClasses: VIEWS.map(({ key }) => ({
-      key,
-      label: LABELS[key],
-      odds: 1,
-      randomOdds: 1,
-      regular: key === "sc_g",
-    })),
+    starClasses: VIEWS.map(({ key }) => ({ key, label: LABELS[key], odds: 1, randomOdds: 1 })),
   });
+}
+
+beforeEach(() => {
+  onPick.mockClear();
+  resetStores();
+  useFileSessionStore.setState({
+    status: "ready",
+    kind: "save",
+    capabilities: SAVE_CAPABILITIES,
+  });
+  load();
   useToolStore.setState({ tool: "shape", pendingShape: null });
   useToolStore.getState().setShapeStars({ kind: "random" });
 });
 
 describe("the star picker", () => {
   it("lists every star in groups by star count, a binary named by its stars", () => {
-    picker().open("one", null);
+    openOne(ROLLED);
     const text = html();
     expect(rows(text)).toEqual(["sc_g", "sc_m", "sc_o", "sc_binary_1"]);
     expect(text).toContain("G Star + M Star");
@@ -85,17 +92,64 @@ describe("the star picker", () => {
     expect(rows(html())).toEqual(["sc_o"]);
   });
 
-  it("gives the shape the highlighted star and closes", () => {
-    picker().open("one", "sc_o");
+  it("gives the highlighted star to whoever opened it, and closes", () => {
+    openOne(ROLLED, "sc_o");
     html();
     drawnButton("Use this star").onClick();
-    expect(stars()).toEqual({ kind: "one", class: "sc_o" });
+    expect(onPick).toHaveBeenCalledExactlyOnceWith("sc_o");
     expect(html()).toBe("");
+  });
+
+  it("lists only the classes or the star bodies it is offered", () => {
+    openOne({ kind: "classes", keys: ["sc_o", "sc_g"] });
+    expect(rows(html())).toEqual(["sc_g", "sc_o"]);
+    openOne({ kind: "types", keys: ["pc_o_star", "pc_black_hole", "pc_g_star"] });
+    expect(rows(html())).toEqual(["pc_g_star", "pc_o_star", "pc_black_hole"]);
+  });
+
+  it("says what a rolled system holds, and nothing of the kind for a star that only changes", () => {
+    useGeneratorStore.setState({
+      picks: {
+        random: pickSummary(),
+        star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
+        special: [],
+      } as never,
+    });
+    openOne(ROLLED, "sc_o");
+    expect(html()).toContain("browse-fact");
+    openOne({ kind: "classes", keys: ["sc_o"] }, "sc_o");
+    expect(html()).not.toContain("browse-detail");
+  });
+
+  it("keeps a mod's script-only classes out of the list until their group is picked", () => {
+    const script = { ...starClassView("sc_field", "pc_o_star"), spawn_odds: 0, localised: false };
+    useGameDataStore.setState({
+      starClasses: new Map([...VIEWS, script].map((v) => [v.key, v])),
+    });
+    openOne({ kind: "classes", keys: ["sc_g", "sc_field"] });
+    expect(rows(html())).toEqual(["sc_g"]);
+    const tree = lastDrawn(({ type }) => type === GroupTree, "the groups");
+    const { groups, total, onSelect } = tree as unknown as GroupTreeProps;
+    expect(total).toBe(1);
+    onSelect(groups[1].id);
+    expect(rows(html())).toEqual(["sc_field"]);
+  });
+
+  it("adds a system around the star at the right-clicked point", async () => {
+    armSession();
+    await openWith(OPEN_RESULT);
+    load();
+    const addRandomSystemAt = vi.fn().mockResolvedValue(true);
+    useEditorStore.setState({ addRandomSystemAt });
+    picker().open({ kind: "add", at: { x: -50, y: -20 }, anchor: { x: 400, y: 300 } }, "sc_o");
+    expect(html()).toContain("New system at -50.00, -20.00");
+    drawnButton("Place").onClick();
+    expect(addRandomSystemAt).toHaveBeenCalledExactlyOnceWith(-50, -20, "sc_o");
   });
 
   it("ticks the mix's stars, and ticks or unticks all it lists", () => {
     useToolStore.getState().setShapeStars({ kind: "mix", classes: ["sc_g"] });
-    picker().open("mix", "sc_m");
+    picker().open({ kind: "mix" }, "sc_m");
     expect(html()).toContain("1 star ticked");
     const enter = { key: "Enter", target: null, preventDefault() {} };
     drawnBrowseKeys()(enter);
@@ -114,13 +168,13 @@ describe("the star picker", () => {
     html();
     drawnButton("Tick all listed").onClick();
     expect(stars()).toEqual({ kind: "mix", classes: ["sc_g", "sc_m", "sc_o"] });
-    expect(picker().picking).toBe("mix");
+    expect(picker().picking).toEqual({ kind: "mix" });
     drawnButton("Done").onClick();
     expect(picker().picking).toBeNull();
   });
 
   it("lists one group, and closes when the game data is read again", () => {
-    picker().open("one", null);
+    openOne(ROLLED);
     html();
     const tree = lastDrawn(({ type }) => type === GroupTree, "the groups");
     const { groups, onSelect } = tree as unknown as GroupTreeProps;
@@ -130,11 +184,5 @@ describe("the star picker", () => {
     expect(picker().group).not.toBe("Binaries");
     for (const reset of GAME_DATA_SCOPED) reset();
     expect(picker().picking).toBeNull();
-  });
-
-  it("shows only while a save's shape is being set up", () => {
-    picker().open("one", null);
-    useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
-    expect(html()).toBe("");
   });
 });

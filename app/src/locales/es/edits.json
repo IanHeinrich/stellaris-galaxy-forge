@@ -1835,6 +1835,10 @@
     "text": "Trinario al azar",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "Cuaternario al azar",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "Los pares del juego",
     "from": "5bdc552f"
@@ -1842,6 +1846,10 @@
   "edits.multi_star.game_trios": {
     "text": "Los tríos del juego",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "Los cuartetos del juego",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "menos de 1 de cada 10",
@@ -1871,6 +1879,14 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "one": "Cualquier cuarteto del juego ({n} en total)",
+      "many": "Cualquiera de los {n} de cuartetos del juego",
+      "other": "Cualquiera de los {n} cuartetos del juego"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "Forma",
     "from": "e0e49270"
@@ -1891,6 +1907,10 @@
     "text": "Dos compañeras lejanas",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "Par lejano",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "Otra",
     "from": "f97e9da0"
@@ -1910,6 +1930,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "dos compañeras lejanas",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "par lejano",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "otra",

@@ -68,6 +68,12 @@ impl StarClass {
         !self.modifiers.is_empty()
     }
 
+    /// A class of the base game that a galaxy rolls, of one star or several: the ones a short list
+    /// offers, whatever mods are on.
+    pub fn regular(&self) -> bool {
+        self.base_game && !self.planets.is_empty() && self.spawn_odds > 0.0
+    }
+
     pub fn texture_icon(&self) -> &str {
         self.icon.as_deref().unwrap_or(&self.class)
     }

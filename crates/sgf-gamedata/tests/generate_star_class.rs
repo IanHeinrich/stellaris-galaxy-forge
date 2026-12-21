@@ -6,6 +6,7 @@ use crate::common;
 use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::ops::BodyKind;
+use sgf_gamedata::GameData;
 use sgf_gamedata::generate::{GenerateError, generate, star_classes};
 use sgf_gamedata::layouts::{
     Eligibility, Unsupported, eligibility, ordinary, plain_initializers, special_initializers,
@@ -183,6 +184,51 @@ fn the_real_install_rolls_each_class_it_lists_and_refuses_the_others() {
     );
 }
 
+/// The regular stars are the base game's, less the ones only its scripts set. A mod that writes
+/// one again keeps it regular, and a star a mod adds is not.
+#[test]
+fn the_regular_stars_are_the_base_games_ones_a_galaxy_rolls() {
+    let regular = |gd: &GameData| -> BTreeSet<String> {
+        let classes = gd.star_classes.iter();
+        classes
+            .filter(|class| class.regular())
+            .map(|class| class.key.clone())
+            .collect()
+    };
+    if let Some(gd) = INSTALL.as_ref() {
+        let expected = [
+            "sc_a",
+            "sc_b",
+            "sc_f",
+            "sc_g",
+            "sc_k",
+            "sc_m",
+            "sc_m_giant",
+            "sc_t",
+            "sc_black_hole",
+            "sc_neutron_star",
+            "sc_pulsar",
+        ];
+        let several = |key: &String| gd.star_classes.get(key).unwrap().planets.len() > 1;
+        let (sets, singles): (BTreeSet<_>, BTreeSet<_>) =
+            regular(gd).into_iter().partition(several);
+        assert_eq!(singles, expected.map(str::to_owned).into());
+        assert!(sets.contains("sc_binary_1") && sets.contains("sc_trinary_1"));
+        assert!(!sets.contains("sc_crisis_binary_1"), "{sets:?}");
+    }
+    let (_dir, modded) = install_with_mod(&[
+        EVENT_STARS[0],
+        (
+            "common/star_classes/zz_mod.txt",
+            "sc_sun = {\n\tclass = g_star\n\tplanet = { key = pc_mod_o_star }\n\tspawn_odds = 1\n}\n\
+             sc_mod_o = {\n\tclass = mod_o\n\tplanet = { key = pc_mod_o_star }\n\tspawn_odds = 5\n}\n",
+        ),
+    ]);
+    let kept = regular(&modded);
+    assert!(kept.contains("sc_sun"), "{kept:?}");
+    assert!(!kept.contains("sc_mod_o"), "{kept:?}");
+}
+
 /// A pick of no class rolls only what the plain layouts make, so the classes only special
 /// layouts make have odds of their own and none in a random draw.
 #[test]
@@ -198,27 +244,6 @@ fn a_random_pick_weighs_only_the_classes_plain_layouts_make() {
         assert_eq!(pick.random_odds, 0.0, "{special}");
         assert!(pick.odds > 0.0, "{special}");
     }
-    let regular: Vec<&str> = picks
-        .iter()
-        .filter(|p| p.regular)
-        .map(|p| p.key.as_str())
-        .collect();
-    assert_eq!(
-        regular,
-        [
-            "sc_a",
-            "sc_b",
-            "sc_f",
-            "sc_g",
-            "sc_k",
-            "sc_m",
-            "sc_m_giant",
-            "sc_black_hole",
-            "sc_neutron_star",
-            "sc_pulsar",
-        ],
-        "single stars, no binaries"
-    );
     let g = pick("sc_g");
     assert!(g.random_odds > 0.0);
     assert!((g.odds - g.random_odds).abs() < 1e-9, "{g:?}");
@@ -320,7 +345,6 @@ fn a_random_pick_rolls_ordinary_layouts_that_set_a_flag() {
         .find(|pick| pick.key == "sc_mod_plain")
         .expect("the flagged layout's star is a row");
     assert_eq!(pick.random_odds, 7.0);
-    assert!(!pick.regular, "a star the mod adds");
     let spec = generate(&gd, 1, "Fx", SPOT, None, ABUNDANCE).expect("a system");
     assert_eq!(spec.initializer, "mod_basic");
     assert_eq!(spec.flags, ["misc_system"]);

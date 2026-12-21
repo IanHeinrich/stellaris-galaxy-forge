@@ -401,6 +401,22 @@
     "text": "Platzieren",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "Weitere Sterne… ({count})",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "Wähle aus allen Sternen, auch Doppel- und Dreifachsternen und den Sternen deiner Mods.",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "Stern für das neue System wählen",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "Platzieren",
+    "from": "e9463dcc"
+  },
   "fields.star_picker.title_one": {
     "text": "Stern wählen",
     "from": "d4176867"
@@ -449,8 +465,8 @@
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "Doppel- oder Dreifachstern bauen",
-    "from": "0484033a"
+    "text": "Mehrfachstern bauen",
+    "from": "76f18f08"
   },
   "fields.star_builder.cancel": {
     "text": "Abbrechen",

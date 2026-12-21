@@ -1775,6 +1775,10 @@
     "text": "随机三合星",
     "from": "9d3c4215"
   },
+  "edits.multi_star.random_quaternary": {
+    "text": "随机四合星",
+    "from": "93ffa798"
+  },
   "edits.multi_star.game_pairs": {
     "text": "游戏中的双星",
     "from": "5bdc552f"
@@ -1782,6 +1786,10 @@
   "edits.multi_star.game_trios": {
     "text": "游戏中的三合星",
     "from": "bdf45c68"
+  },
+  "edits.multi_star.game_quartets": {
+    "text": "游戏中的四合星",
+    "from": "a9e72c93"
   },
   "edits.multi_star.share_under": {
     "text": "不到1成",
@@ -1807,6 +1815,12 @@
     },
     "from": "7dc48591"
   },
+  "edits.multi_star.any_quartets": {
+    "text": {
+      "other": "游戏中{n}个四合星中的任意一个"
+    },
+    "from": "a8d5b3e2"
+  },
   "edits.multi_star.shape": {
     "text": "形态",
     "from": "e0e49270"
@@ -1827,6 +1841,10 @@
     "text": "两颗远距伴星",
     "from": "60ae8774"
   },
+  "edits.multi_star.shape_name.distant_pair": {
+    "text": "远距双星",
+    "from": "d3aa108a"
+  },
   "edits.multi_star.shape_name.other": {
     "text": "其他",
     "from": "f97e9da0"
@@ -1846,6 +1864,10 @@
   "edits.multi_star.shape_name_later.two_distant_companions": {
     "text": "两颗远距伴星",
     "from": "eeaf00ea"
+  },
+  "edits.multi_star.shape_name_later.distant_pair": {
+    "text": "远距双星",
+    "from": "39081078"
   },
   "edits.multi_star.shape_name_later.other": {
     "text": "其他",

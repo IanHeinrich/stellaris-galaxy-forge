@@ -28,8 +28,6 @@ pub struct StarClassPick {
     pub odds: f64,
     /// How often a pick of no class rolls it: zero for a class only special layouts make.
     pub random_odds: f64,
-    /// A single star the base game has, whatever mods are on: the ones a short list offers.
-    pub regular: bool,
 }
 
 impl GameData {
@@ -61,10 +59,6 @@ impl GameData {
                 let (odds, random_odds) = star_class_odds(self, &key);
                 StarClassPick {
                     name: self.class_name(&key),
-                    regular: self
-                        .star_classes
-                        .get(&key)
-                        .is_some_and(|class| class.base_game && class.planets.len() == 1),
                     key,
                     odds,
                     random_odds,

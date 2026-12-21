@@ -73,9 +73,9 @@ pub enum SystemPick {
     Random,
     /// Rolled around this star class.
     Class { star_class: String },
-    /// A random binary or trinary, drawn among the plain layouts of that many stars.
+    /// A random binary, trinary or quaternary, drawn among the plain layouts of that many stars.
     Stars {
-        #[ts(type = "2 | 3")]
+        #[ts(type = "2 | 3 | 4")]
         count: StarCount,
     },
     /// Built in the plain layout `layout` with `stars` in its star slots, in order, filed
@@ -92,7 +92,7 @@ pub enum SystemPick {
     Same,
 }
 
-/// How many stars a random multi-star system has: two or three.
+/// How many stars a random multi-star system has: two to four.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "u8", into = "u8")]
 pub struct StarCount(u8);
@@ -102,8 +102,8 @@ impl TryFrom<u8> for StarCount {
 
     fn try_from(count: u8) -> Result<Self, String> {
         match count {
-            2 | 3 => Ok(Self(count)),
-            n => Err(format!("a random system has 2 or 3 stars, not {n}")),
+            2..=4 => Ok(Self(count)),
+            n => Err(format!("a random system has 2 to 4 stars, not {n}")),
         }
     }
 }

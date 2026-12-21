@@ -413,6 +413,22 @@
     "text": "Umieść",
     "from": "e9463dcc"
   },
+  "fields.star_picker.more": {
+    "text": "Więcej gwiazd… ({count})",
+    "from": "a63ae32b"
+  },
+  "fields.star_picker.more_hint": {
+    "text": "Wybierz spośród wszystkich gwiazd, także układów podwójnych, potrójnych i gwiazd dodanych przez mody.",
+    "from": "b8d83d79"
+  },
+  "fields.star_picker.title_add": {
+    "text": "Wybierz gwiazdę nowego układu",
+    "from": "0c055586"
+  },
+  "fields.star_picker.place": {
+    "text": "Umieść",
+    "from": "e9463dcc"
+  },
   "fields.star_picker.title_one": {
     "text": "Wybierz gwiazdę",
     "from": "d4176867"
@@ -463,8 +479,8 @@
     "from": "a4c9d044"
   },
   "fields.star_builder.title": {
-    "text": "Zbuduj układ podwójny lub potrójny",
-    "from": "0484033a"
+    "text": "Zbuduj układ wielokrotny",
+    "from": "76f18f08"
   },
   "fields.star_builder.cancel": {
     "text": "Anuluj",
