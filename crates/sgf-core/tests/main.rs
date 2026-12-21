@@ -36,6 +36,7 @@ mod line_endings;
 mod marauders;
 mod op_descriptions;
 mod op_kinds;
+mod op_sequences;
 mod ops_add_body;
 mod ops_add_habitat;
 mod ops_add_megastructure;
