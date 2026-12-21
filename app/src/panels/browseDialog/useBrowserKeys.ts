@@ -13,13 +13,24 @@ export interface BrowserKeys<K extends string> {
   onHighlight(key: K): void;
   /** Enter picks the highlighted row, and Shift+Enter picks it and keeps the browser open. */
   onChoose(keepOpen: boolean): void;
-  /** Ctrl+D on the highlighted row. */
-  onPin(key: K): void;
+  /** Ctrl+D on the highlighted row, where the browser keeps pins. */
+  onPin?(key: K): void;
+}
+
+/** Whether `target` is a checkbox, which leaves the list its keys: only Space is its own. */
+function isCheckbox(target: EventTarget): boolean {
+  return (target as Partial<HTMLInputElement>).type === "checkbox";
+}
+
+/** Whether `target` is in the row of actions, whose buttons take Enter themselves. */
+function inFoot(target: EventTarget): boolean {
+  return Boolean((target as Partial<Element>).closest?.(".browse-foot"));
 }
 
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
- * picks and Ctrl+D pins. The search field keeps Home and End, and any other field all its keys.
+ * picks and Ctrl+D pins. The search field keeps Home and End, any other field but a checkbox all
+ * its keys, and a button of the foot Enter.
  */
 export function useBrowserKeys<K extends string>({
   keys,
@@ -32,14 +43,15 @@ export function useBrowserKeys<K extends string>({
 
   const onKeyDown = (e: KeyboardEvent) => {
     const fromSearch = e.target === search.current;
-    if (!fromSearch && isEditableTarget(e.target)) return;
+    if (!fromSearch && isEditableTarget(e.target) && !isCheckbox(e.target)) return;
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() !== "d") return;
       e.preventDefault();
-      if (highlighted !== null) onPin(highlighted);
+      if (highlighted !== null) onPin?.(highlighted);
       return;
     }
     if (e.key === ENTER) {
+      if (!fromSearch && inFoot(e.target)) return;
       e.preventDefault();
       onChoose(e.shiftKey);
       return;

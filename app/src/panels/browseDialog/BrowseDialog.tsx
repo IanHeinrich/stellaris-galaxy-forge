@@ -40,9 +40,10 @@ export interface BrowseDialogProps<K extends string> {
   onHighlight: (key: K) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
   onChoose: (keepOpen: boolean) => void;
-  onPin: (key: K) => void;
-  /** The pane right of the list. */
-  detail: ReactNode;
+  /** Ctrl+D pins the highlighted row, in a browser that keeps pins. */
+  onPin?: (key: K) => void;
+  /** The pane right of the list, in a browser that has one. */
+  detail?: ReactNode;
   /** The row of actions along the bottom. */
   foot: ReactNode;
 }

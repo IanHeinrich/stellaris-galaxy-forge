@@ -395,6 +395,48 @@
     "text": "배치",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "항성 선택",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "혼합할 항성 선택",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "항성 검색",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "항성 그룹",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "항성",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "other": "항성 {n}개 체크됨"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "목록 모두 체크",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "목록 모두 체크 해제",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "완료",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "이 항성 사용",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "항성 배치를 읽는 중...",
     "from": "a4c9d044"

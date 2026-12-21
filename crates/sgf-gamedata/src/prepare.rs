@@ -183,7 +183,7 @@ fn initializer_row(gd: &GameData, node: &SystemNode, kinds: &[SpecialKind]) -> P
         || (placed_by.is_empty() && event_only(init))
     {
         PrepareRow::OriginAndEvent
-    } else if layouts::ordinary(init) {
+    } else if layouts::ordinary(gd, init) {
         PrepareRow::OrdinarySystems
     } else {
         PrepareRow::SpecialSystems

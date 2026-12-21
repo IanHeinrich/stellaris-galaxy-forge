@@ -1014,6 +1014,12 @@ button.badge.paint-badge:hover {
   box-sizing: border-box;
 }
 
+/* The panel stays inside the map area: its options scroll and the foot with Place stays put. */
+.tool-options:has(> .shape-options) {
+  max-height: calc(100% - 16px);
+  overflow: hidden auto;
+}
+
 /* One grid for the whole panel, so labels, sliders and values line up across the sections. */
 .shape-options {
   display: grid;
@@ -1089,7 +1095,33 @@ button.badge.paint-badge:hover {
 .shape-mix {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* The picker can tick every star a mod adds, so the boxes scroll and Place stays on screen. */
+.shape-mix-list {
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  align-self: stretch;
+  max-width: 230px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.shape-mix-list > .tool-option {
+  white-space: normal;
+}
+
+.shape-mix-list input {
+  flex: none;
+}
+
+.shape-section select {
+  max-width: 230px;
 }
 
 .shape-glyph {
@@ -1161,10 +1193,14 @@ button.badge.paint-badge:hover {
 }
 
 .shape-foot {
+  position: sticky;
+  bottom: -4px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  padding: 4px 0;
+  background: var(--bg-panel);
 }
 
 .shape-shuffle {

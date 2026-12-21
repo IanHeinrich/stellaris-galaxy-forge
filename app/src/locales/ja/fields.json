@@ -395,6 +395,48 @@
     "text": "配置",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "恒星を選択",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "ミックスの恒星を選択",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "恒星を検索",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "恒星のグループ",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "恒星",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "other": "恒星{n}個にチェック"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "一覧をすべてチェック",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "一覧のチェックを解除",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "完了",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "この恒星を使用",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "配置パターンを読み込み中……",
     "from": "a4c9d044"

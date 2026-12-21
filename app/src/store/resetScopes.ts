@@ -10,6 +10,7 @@ import { usePrepareStore } from "./prepareStore";
 import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { useStarBuilderStore } from "./starBuilderStore";
+import { useStarPickerStore } from "./starPickerStore";
 import { useToolStore } from "./toolStore";
 
 /**
@@ -33,6 +34,7 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useGeneratorStore.getState().clear(),
   () => useSpecialPickerStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
+  () => useStarPickerStore.getState().close(),
   () => useInspectorStore.getState().dropPages({ bodies: true }),
   () => useInspectorStore.getState().dropClassPicks(),
   () => useClassRollsStore.getState().clear(),

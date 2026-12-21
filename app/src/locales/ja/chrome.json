@@ -945,6 +945,14 @@
     "text": "ミックス…",
     "from": "5fed73c7"
   },
+  "chrome.shape.stars_more": {
+    "text": "その他の恒星…",
+    "from": "438e9bde"
+  },
+  "chrome.shape.stars_more_hint": {
+    "text": "連星、三重連星、MODが追加する恒星を含む、すべての恒星から選びます。",
+    "from": "b8d83d79"
+  },
   "chrome.shape.star_lacking": {
     "text": "{class} (ゲームデータにありません)",
     "from": "bca82623"

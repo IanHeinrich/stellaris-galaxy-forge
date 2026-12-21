@@ -12,4 +12,8 @@ odds: number,
 /**
  * How often a pick of no class rolls it: zero for a class only special layouts make.
  */
-random_odds: number, };
+random_odds: number, 
+/**
+ * A single star the base game has, whatever mods are on: the ones a short list offers.
+ */
+regular: boolean, };

@@ -955,6 +955,14 @@
     "text": "Una mezcla…",
     "from": "5fed73c7"
   },
+  "chrome.shape.stars_more": {
+    "text": "Más estrellas…",
+    "from": "438e9bde"
+  },
+  "chrome.shape.stars_more_hint": {
+    "text": "Elige entre todas las estrellas, incluidas las binarias, las trinarias y las que añaden tus mods.",
+    "from": "b8d83d79"
+  },
   "chrome.shape.star_lacking": {
     "text": "{class} (no está en los datos del juego)",
     "from": "bca82623"

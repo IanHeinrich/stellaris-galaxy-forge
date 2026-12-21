@@ -321,8 +321,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Keiner der angekreuzten Sterne kann ausgewürfelt werden. Kreuze einen anderen an.",
-    "from": "fb2cdbe4"
+    "text": "Keiner der gewählten Sterne kann ausgewürfelt werden. Wähle einen anderen Stern.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

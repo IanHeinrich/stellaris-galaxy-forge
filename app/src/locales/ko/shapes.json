@@ -314,8 +314,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "체크한 항성 중 뽑을 수 있는 것이 없습니다. 다른 항목을 체크하십시오.",
-    "from": "fb2cdbe4"
+    "text": "고른 항성 중 뽑을 수 있는 것이 없습니다. 다른 항성을 고르십시오.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

@@ -407,6 +407,50 @@
     "text": "Posicionar",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "Escolher uma estrela",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "Escolher as estrelas da mistura",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "Pesquisar estrelas",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "Grupos de estrelas",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "Estrelas",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "one": "{n} estrela marcada",
+      "many": "{n} de estrelas marcadas",
+      "other": "{n} estrelas marcadas"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "Marcar toda a lista",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "Desmarcar toda a lista",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "Concluir",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "Usar esta estrela",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "Lendo as disposições…",
     "from": "a4c9d044"

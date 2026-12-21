@@ -18,6 +18,8 @@ export interface GeneratorStarClass {
   odds: number;
   /** How often a pick of no class rolls it: zero for a class only special layouts make. */
   randomOdds: number;
+  /** A single star the base game has, whatever mods are on: the ones a short list offers. */
+  regular: boolean;
 }
 
 /** A star class row of the add and reroll pickers, with its card once the picks are read. */
@@ -105,11 +107,12 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => {
         (picks) => {
           if (mine !== generation) return;
           set({
-            starClasses: picks.map(({ key, name, odds, random_odds }) => ({
+            starClasses: picks.map(({ key, name, odds, random_odds, regular }) => ({
               key,
               label: name,
               odds,
               randomOdds: random_odds,
+              regular,
             })),
           });
         },

@@ -1,7 +1,7 @@
 //! `common/star_classes`: how a `galactic_object.star_class` is drawn, and the weighted
 //! lists (`randomizers`) an initializer draws one from.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use sgf_core::cst::Node;
@@ -46,6 +46,8 @@ pub struct StarClass {
     /// define, so the list holds the stars a system of it may have rather than one entry per
     /// star.
     pub alternatives: bool,
+    /// The base game's own files define a class of this key, whether or not a mod replaced it.
+    pub base_game: bool,
     /// Where its definition starts in its file.
     pub offset: usize,
     /// Its place in the order the game reads the definitions: by file in load order, then
@@ -99,9 +101,15 @@ impl StarLists {
 
 impl StarClasses {
     /// These classes, each never rolled marked [`StarClass::alternatives`] against `most`, the
-    /// most star bodies a base-game class has ([`base_game_bodies`]). Each takes its
-    /// [`StarClass::order`] from `files`, the directory's files in load order.
-    pub(crate) fn marked(&self, most: usize, files: &[PathBuf]) -> Self {
+    /// most star bodies a base-game class has ([`base_game_bodies`]), and each of `base_game`'s
+    /// keys marked [`StarClass::base_game`]. Each takes its [`StarClass::order`] from `files`,
+    /// the directory's files in load order.
+    pub(crate) fn marked(
+        &self,
+        most: usize,
+        base_game: &BTreeSet<String>,
+        files: &[PathBuf],
+    ) -> Self {
         let mut read: Vec<(usize, usize, &str)> = self
             .iter()
             .map(|c| {
@@ -115,6 +123,7 @@ impl StarClasses {
             .map(|class| {
                 let class = StarClass {
                     alternatives: class.spawn_odds == 0.0 && class.planets.len() > most,
+                    base_game: base_game.contains(&class.key),
                     order: order(&class.key).unwrap_or(usize::MAX),
                     ..class.clone()
                 };
@@ -211,6 +220,7 @@ impl FromDef for StarClass {
                 .collect(),
             placeholder: only_named && spawn_odds == 0.0,
             alternatives: false,
+            base_game: false,
             offset: def.node.key.map_or(0, |key| key.start),
             order: 0,
         }

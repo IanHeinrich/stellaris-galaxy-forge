@@ -95,7 +95,7 @@
   "shapes.arrange.symmetry": "Arrange moves only the selected systems, so it works with symmetry off.",
   "shapes.arrange.needs_two": "Select two or more systems to arrange.",
   "shapes.refusal.needs_game_data": "Load game data to place a shape in a save.",
-  "shapes.refusal.no_stars": "None of the ticked stars can be rolled. Tick another.",
+  "shapes.refusal.no_stars": "None of the chosen stars can be rolled. Choose another star.",
   "shapes.arrange.over_cap": {
     "one": "Arrange moves at most {n} system at once.",
     "other": "Arrange moves at most {n} systems at once."

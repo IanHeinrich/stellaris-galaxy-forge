@@ -413,6 +413,51 @@
     "text": "Разместить",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "Выбор звезды",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "Выбор звезд для смеси",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "Поиск звезд",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "Группы звезд",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "Звезды",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "one": "Отмечена {n} звезда",
+      "few": "Отмечено {n} звезды",
+      "many": "Отмечено {n} звезд",
+      "other": "Отмечено {n} звезды"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "Отметить весь список",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "Снять все отметки в списке",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "Готово",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "Выбрать эту звезду",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "Чтение вариантов расположения…",
     "from": "a4c9d044"

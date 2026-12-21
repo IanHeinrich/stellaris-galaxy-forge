@@ -16,6 +16,7 @@ import { usePlanetMoveStore } from "./planetMoveStore";
 import { useSceneStore } from "./sceneStore";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { useStarBuilderStore } from "./starBuilderStore";
+import { useStarPickerStore } from "./starPickerStore";
 import {
   forgetShownSystemModifiers,
   useSystemModifierPickerStore,
@@ -46,6 +47,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useGeneratorStore.getState().clearPicks(),
   () => useSpecialPickerStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
+  () => useStarPickerStore.getState().close(),
   () => useOpCheckStore.getState().reset(),
   () => useClassRollsStore.getState().clear(),
   forgetReclassify,

@@ -407,6 +407,50 @@
     "text": "Placer",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "Choisir une étoile",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "Choisir les étoiles du mélange",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "Rechercher des étoiles",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "Groupes d'étoiles",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "Étoiles",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "one": "{n} étoile cochée",
+      "many": "{n} d'étoiles cochées",
+      "other": "{n} étoiles cochées"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "Cocher toute la liste",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "Décocher toute la liste",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "Terminé",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "Utiliser cette étoile",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "Lecture des agencements…",
     "from": "a4c9d044"

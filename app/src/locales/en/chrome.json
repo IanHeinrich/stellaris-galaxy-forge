@@ -248,6 +248,8 @@
   "chrome.shape.centre_y": "Centre y in game units",
   "chrome.shape.stars_random": "Random",
   "chrome.shape.stars_mix": "A mix…",
+  "chrome.shape.stars_more": "More stars…",
+  "chrome.shape.stars_more_hint": "Choose from every star, with binaries, trinaries and the stars your mods add.",
   "chrome.shape.star_lacking": "{class} (not in the game data)",
   "chrome.shape.place": "Place",
   "chrome.shape.arrange_lanes": "Lanes between the selected systems",

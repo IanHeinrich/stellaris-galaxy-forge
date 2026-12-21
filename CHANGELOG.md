@@ -8,6 +8,20 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.31.2] - 2026-12-21
+
+### Changed
+
+- The Shape tool lists the game's regular stars. More stars… opens a list
+  you can search, with binaries, trinaries and the stars your mods add.
+
+### Fixed
+
+- Random stars, binaries and trinaries work with Real Space, in the Shape
+  tool and in "Add system here".
+- A long list of stars no longer pushes the Shape tool's Place button off
+  the screen.
+
 ## [0.31.1] - 2026-12-19
 
 ### Fixed

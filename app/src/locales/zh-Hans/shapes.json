@@ -314,8 +314,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "已勾选的恒星都无法随机选取。请勾选其他恒星。",
-    "from": "fb2cdbe4"
+    "text": "所选的恒星都无法随机选取。请选择其他恒星。",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

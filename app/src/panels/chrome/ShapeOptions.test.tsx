@@ -69,9 +69,9 @@ const OUTLINE: Fill = { kind: "outline", count: 24 };
 
 /** The generator's star classes, as a save with game data reads them. */
 const STAR_CLASSES = [
-  { key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10 },
-  { key: "sc_m", label: "M · red dwarf", odds: 20, randomOdds: 20 },
-  { key: "sc_pulsar", label: "Pulsar", odds: 1, randomOdds: 0 },
+  { key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10, regular: true },
+  { key: "sc_m", label: "M · red dwarf", odds: 20, randomOdds: 20, regular: true },
+  { key: "sc_pulsar", label: "Pulsar", odds: 1, randomOdds: 0, regular: true },
 ];
 
 /** A preview of `n` points along a line, `classes` rolled for them. */
@@ -541,16 +541,16 @@ describe("the shape options on a save", () => {
     useGameDataStore.setState({ status: "ready" });
   });
 
-  it("offer Stars on a save only: Random, each class, and A mix…", () => {
+  it("offer Stars on a save only: Random, A mix… and each regular star", () => {
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
     const html = options();
     const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
     expect([...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1])).toEqual([
       "Random",
+      "A mix…",
       "G · yellow",
       "M · red dwarf",
       "Pulsar",
-      "A mix…",
     ]);
     expect(row).toContain('<option value="random" selected="">');
     expect(html).not.toMatch(/\/>Pulsar/);
@@ -571,7 +571,47 @@ describe("the shape options on a save", () => {
     const mix = options();
     expect(mix).toContain('<option value="mix" selected="">A mix…</option>');
     expect(mix).toMatch(/<input type="checkbox"(?![^>]*checked)[^>]*\/>G · yellow/);
-    expect(mix).toContain('<input type="checkbox" disabled="" checked=""/>Pulsar');
+    expect(mix).toContain('<input type="checkbox" checked=""/>Pulsar');
+    expect(mix).not.toContain("More stars…");
+  });
+
+  it("list the regular stars and any other chosen, and leave the rest to More stars…", () => {
+    const modded = (key: string, label: string) => ({
+      key,
+      label,
+      odds: 5,
+      randomOdds: 5,
+      regular: false,
+    });
+    useGeneratorStore.setState({
+      starClasses: [...STAR_CLASSES, modded("sc_o", "O · blue"), modded("sc_binary_1", "Binary")],
+    });
+    const listed = (html: string) => {
+      const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
+      return [...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1]);
+    };
+    useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
+    const regular = ["Random", "A mix…", "G · yellow", "M · red dwarf", "Pulsar"];
+    expect(listed(options())).toEqual([...regular, "More stars…"]);
+
+    useToolStore.setState({
+      pendingShape: pend("circle", OUTLINE, { stars: { kind: "one", class: "sc_o" } }),
+    });
+    expect(listed(options())).toEqual([...regular, "O · blue", "More stars…"]);
+
+    useToolStore.setState({
+      pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: ["sc_o"] } }),
+    });
+    const mix = options();
+    expect(mix).toContain('<input type="checkbox" checked=""/>O · blue');
+    expect(mix).not.toMatch(/\/>Binary/);
+    expect(mix).toMatch(/<button[^>]*>More stars…<\/button>/);
+
+    const every = useGeneratorStore.getState().starClasses!.map((c) => c.key);
+    useToolStore.setState({
+      pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: every } }),
+    });
+    expect(options()).toMatch(/<button[^>]*>More stars…<\/button>/);
   });
 
   it("show one class the game data lacks as chosen", () => {
@@ -610,12 +650,12 @@ describe("the shape options on a save", () => {
     expect(options()).not.toMatch(/<button[^>]* disabled=""[^>]*>Place 24/);
   });
 
-  it("disable Place when none of the ticked stars can be rolled", () => {
+  it("disable Place when none of the chosen stars can be rolled", () => {
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
     PREVIEW.current = preview(24, []);
     const html = options();
     expect(html).toMatch(/<button[^>]* disabled=""[^>]*>Place 24 systems</);
-    expect(html).toContain("None of the ticked stars can be rolled. Tick another.");
+    expect(html).toContain("None of the chosen stars can be rolled. Choose another star.");
   });
 });
 

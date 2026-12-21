@@ -436,6 +436,7 @@ impl GameData {
         let star_dir = ParsedDir::load(&layout, StarClass::DIR, &mut diagnostics);
         let named_star_lists = star_dir.random_lists("stars");
         let base_game_stars = registries::star_classes::base_game_bodies(&star_dir, &layout);
+        let base_game_star_keys = star_dir.vanilla_keys(&layout);
         let mut overrides = Vec::new();
         let star_defs = star_dir.into_defs(&vars, &mut overrides);
         diagnostics.extend(overrides.into_iter().filter(
@@ -444,6 +445,7 @@ impl GameData {
         let star_classes = StarClasses::marked(
             &registry::from_defs(&star_defs),
             base_game_stars,
+            &base_game_star_keys,
             &layout.files_in(StarClass::DIR),
         );
         let star_lists = StarLists::read(&star_defs, named_star_lists);

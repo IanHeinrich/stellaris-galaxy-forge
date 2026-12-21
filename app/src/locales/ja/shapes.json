@@ -314,8 +314,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "チェックを入れた恒星は、どれも抽選できません。別の恒星にチェックを入れてください。",
-    "from": "fb2cdbe4"
+    "text": "選んだ恒星は、どれも抽選できません。別の恒星を選んでください。",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

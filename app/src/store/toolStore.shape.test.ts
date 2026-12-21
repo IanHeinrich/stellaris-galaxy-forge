@@ -369,13 +369,16 @@ describe("the memory", () => {
     expect(tools().shapeMemory.stars).toEqual(pending().stars);
 
     for (const none of [
-      { kind: "mix", classes: [] },
+      { kind: "mix", classes: [""] },
       { kind: "one", class: "" },
       { kind: "some" },
     ] as unknown as StarChoice[]) {
       tools().setShapeStars(none);
     }
     expect(pending().stars).toEqual({ kind: "mix", classes: ["sc_m", "sc_k"] });
+
+    tools().setShapeStars({ kind: "mix", classes: [] });
+    expect(pending().stars).toEqual({ kind: "mix", classes: [] });
 
     tools().setShapeStars({ kind: "one", class: "sc_pulsar" });
     tools().setTool("select");

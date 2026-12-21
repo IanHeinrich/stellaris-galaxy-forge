@@ -335,8 +335,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Żadnej z zaznaczonych gwiazd nie da się wylosować. Zaznacz inną.",
-    "from": "fb2cdbe4"
+    "text": "Żadnej z wybranych gwiazd nie da się wylosować. Wybierz inną.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

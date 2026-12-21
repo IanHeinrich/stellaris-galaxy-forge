@@ -20,6 +20,8 @@ export interface StarClassRow {
   view: StarClassView;
   label: string;
   group: string;
+  /** Where its group ranks: one number per group, whatever language `group` is in. */
+  rank: number;
 }
 
 export const INTERNAL: MessageKey = "details.star.group_internal";
@@ -145,14 +147,14 @@ export function starClassRows(
   label: (key: string) => string,
   crisisVariants: ReadonlySet<string>,
 ): StarClassRow[] {
-  const rank = (row: StarClassRow) => groupRank(row.view, crisisVariants);
   return choices
     .map((view): StarClassRow => ({
       view,
       label: starClassLabel(view, label(view.key), label),
       group: starClassGroup(view, crisisVariants),
+      rank: groupRank(view, crisisVariants),
     }))
-    .sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
+    .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label));
 }
 
 /**

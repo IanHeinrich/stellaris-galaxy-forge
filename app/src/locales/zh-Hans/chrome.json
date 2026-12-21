@@ -945,6 +945,14 @@
     "text": "混合…",
     "from": "5fed73c7"
   },
+  "chrome.shape.stars_more": {
+    "text": "更多恒星…",
+    "from": "438e9bde"
+  },
+  "chrome.shape.stars_more_hint": {
+    "text": "从所有恒星中选择，包括双星、三合星和模组添加的恒星。",
+    "from": "b8d83d79"
+  },
   "chrome.shape.star_lacking": {
     "text": "{class}（游戏数据中没有）",
     "from": "bca82623"

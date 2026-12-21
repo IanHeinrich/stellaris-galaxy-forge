@@ -123,7 +123,7 @@ beforeEach(() => {
   useToolStore.setState({ ...useToolStore.getInitialState() });
   useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
   useGeneratorStore.setState({
-    starClasses: [{ key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10 }],
+    starClasses: [{ key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10, regular: true }],
   });
   useGameDataStore.setState({ status: "ready" });
 });

@@ -328,8 +328,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Aucune des étoiles cochées ne peut être tirée au sort. Cochez-en une autre.",
-    "from": "fb2cdbe4"
+    "text": "Aucune des étoiles choisies ne peut être tirée au sort. Choisissez-en une autre.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

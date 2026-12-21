@@ -328,8 +328,8 @@
     "from": "a705b29f"
   },
   "shapes.refusal.no_stars": {
-    "text": "Nenhuma das estrelas marcadas pode ser sorteada. Marque outra.",
-    "from": "fb2cdbe4"
+    "text": "Nenhuma das estrelas escolhidas pode ser sorteada. Escolha outra.",
+    "from": "e34b1993"
   },
   "shapes.arrange.over_cap": {
     "text": {

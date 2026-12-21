@@ -235,7 +235,7 @@ function isClassKey(value: unknown): value is string {
   return typeof value === "string" && value !== "";
 }
 
-/** `value` as a star choice, a mix's classes each once; null when it is none, or a mix of none. */
+/** `value` as a star choice, a mix's classes each once; null when it is none. */
 function heldStars(value: unknown): StarChoice | null {
   if (!isRecord(value)) return null;
   switch (value.kind) {
@@ -245,8 +245,7 @@ function heldStars(value: unknown): StarChoice | null {
       return isClassKey(value.class) ? { kind: "one", class: value.class } : null;
     case "mix": {
       if (!Array.isArray(value.classes) || !value.classes.every(isClassKey)) return null;
-      const classes = [...new Set(value.classes)];
-      return classes.length > 0 ? { kind: "mix", classes } : null;
+      return { kind: "mix", classes: [...new Set(value.classes)] };
     }
     default:
       return null;

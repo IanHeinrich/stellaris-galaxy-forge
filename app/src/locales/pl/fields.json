@@ -413,6 +413,51 @@
     "text": "Umieść",
     "from": "e9463dcc"
   },
+  "fields.star_picker.title_one": {
+    "text": "Wybierz gwiazdę",
+    "from": "d4176867"
+  },
+  "fields.star_picker.title_mix": {
+    "text": "Wybierz gwiazdy mieszanki",
+    "from": "94d44ac4"
+  },
+  "fields.star_picker.search": {
+    "text": "Szukaj gwiazd",
+    "from": "6409aeef"
+  },
+  "fields.star_picker.groups": {
+    "text": "Grupy gwiazd",
+    "from": "5b9c50df"
+  },
+  "fields.star_picker.list": {
+    "text": "Gwiazdy",
+    "from": "4e44daee"
+  },
+  "fields.star_picker.ticked": {
+    "text": {
+      "one": "Zaznaczono {n} gwiazdę",
+      "few": "Zaznaczono {n} gwiazdy",
+      "many": "Zaznaczono {n} gwiazd",
+      "other": "Zaznaczono {n} gwiazdy"
+    },
+    "from": "1eb32f93"
+  },
+  "fields.star_picker.tick_listed": {
+    "text": "Zaznacz całą listę",
+    "from": "cea6e399"
+  },
+  "fields.star_picker.untick_listed": {
+    "text": "Odznacz całą listę",
+    "from": "daf4015b"
+  },
+  "fields.star_picker.done": {
+    "text": "Gotowe",
+    "from": "11a6767d"
+  },
+  "fields.star_picker.use": {
+    "text": "Użyj tej gwiazdy",
+    "from": "3af5b5c7"
+  },
   "fields.star_builder.reading": {
     "text": "Wczytywanie rozmieszczeń…",
     "from": "a4c9d044"
