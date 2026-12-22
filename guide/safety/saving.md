@@ -109,6 +109,8 @@ file with a backup's name, but you have to save it under another name.
    "2 edits" to see every one of them.
 3. Click "Restore…" under it, and Restore to confirm.
 
+![Two backups of a save, the older one marked Original with its two edits listed](../images/safety/backups.png)
+
 The file you restored over becomes a backup itself, so you can restore it
 again. If the file is open with unsaved changes, those are lost, and
 Galaxy Forge says so before you confirm. Undo starts again from the

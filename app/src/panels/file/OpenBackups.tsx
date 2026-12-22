@@ -32,7 +32,11 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
   const reveal = shown !== null && shown.wanted && shown.rows !== null;
 
   useEffect(() => {
-    if (reveal) top.current?.scrollIntoView();
+    if (!reveal || top.current === null) return;
+    // scrollIntoView would scroll the screen behind the pane as well, and cut off the dialog's top.
+    const pane = top.current.closest(".open-details");
+    if (pane === null) return;
+    pane.scrollTop += top.current.getBoundingClientRect().top - pane.getBoundingClientRect().top;
   }, [reveal]);
 
   if (rows.length === 0 && note === null && !reveal) return null;
