@@ -175,6 +175,7 @@ mod scenario_paint;
 mod scenario_paint_refusals;
 mod scenario_paint_weights;
 mod scenario_provenance;
+mod scenario_variables;
 mod search;
 mod system_owner;
 mod user_dir;

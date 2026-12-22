@@ -26,14 +26,14 @@ pub use marauder::MarauderRole;
 pub use paint::is_painted;
 pub use profile::ScenarioProfile;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::archive;
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::format::scenario::index::{
-    Changes, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, ScenarioIndex, index,
+    Changes, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, ScenarioIndex, VARIABLE, index,
 };
 use crate::format::{self, Format};
 use crate::keys::scenario as keys;
@@ -199,7 +199,7 @@ impl Format for Scenario {
 
     /// A scenario stores no member lists, so membership is re-derived from the radii; the
     /// systems it moves are the op's to report, exactly as the save side reports the ones
-    /// its member-line edits reassigned.
+    /// its member-line edits reassigned. So is everything a changed variable placed.
     fn refresh(
         &self,
         doc: &mut Document,
@@ -208,8 +208,7 @@ impl Format for Scenario {
         slots: &[Anchor],
     ) -> Result<Vec<Subject>, OpError> {
         let changes = doc.refresh_scenario(slots)?;
-        let reassigned = follow(doc, graph, &changes)?;
-        Ok(reassigned.into_iter().map(Subject::System).collect())
+        Ok(follow(doc, graph, &changes)?)
     }
 
     fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Planned, OpError> {
@@ -348,13 +347,14 @@ fn galaxy(doc: &Document) -> Result<Galaxy, ProjectionError> {
 /// only the statements it names: the systems whose statements changed, the lanes of every
 /// system a changed statement names or neighbours, and the nebula membership of the
 /// systems that changed, all of it when a nebula did. Returns the systems held before and
-/// after whose nebula changed, ascending.
+/// after whose nebula changed, ascending, and what a changed variable moved or resized.
 fn follow(
     doc: &Document,
     graph: &mut Galaxy,
     changes: &Changes,
-) -> Result<Vec<u32>, ProjectionError> {
+) -> Result<Vec<Subject>, ProjectionError> {
     let scenario = index(doc);
+    let placed = changes.variables.then(|| placed(graph));
     let before: HashMap<u32, Option<usize>> = if changes.nebulae {
         graph.systems.values().map(|s| (s.id, s.nebula)).collect()
     } else {
@@ -369,7 +369,8 @@ fn follow(
         match scenario.system(id) {
             Some(anchor) => {
                 let (src, node) = statement(doc, anchor)?;
-                graph.systems.insert(id, system(id, &node, src));
+                let variables = |name: &str| scenario.variable(name, anchor);
+                graph.systems.insert(id, system(id, &node, src, &variables));
             }
             None => {
                 graph.systems.remove(&id);
@@ -391,7 +392,8 @@ fn follow(
         let mut nebulae = Vec::new();
         for &anchor in scenario.nebulae() {
             let (src, node) = statement(doc, anchor)?;
-            nebulae.push(nebula(&node, src));
+            let variables = |name: &str| scenario.variable(name, anchor);
+            nebulae.push(nebula(&node, src, &variables));
         }
         graph.set_nebulae_by_radius(nebulae);
     } else {
@@ -403,7 +405,25 @@ fn follow(
         .map(|(id, _)| id)
         .collect();
     reassigned.sort_unstable();
-    Ok(reassigned)
+    let mut subjects: Vec<Subject> = reassigned.into_iter().map(Subject::System).collect();
+    if let Some(was) = placed {
+        let now = self::placed(graph).into_iter();
+        subjects.extend(
+            now.filter(|(what, at)| was.get(what) != Some(at))
+                .map(|(what, _)| what),
+        );
+    }
+    Ok(subjects)
+}
+
+/// Where each system and nebula stands, and a nebula's radius.
+fn placed(graph: &Galaxy) -> BTreeMap<Subject, [f64; 3]> {
+    let systems = graph.systems.values();
+    let nebulae = graph.nebulae.iter().enumerate();
+    systems
+        .map(|s| (Subject::System(s.id), [s.x, s.y, 0.0]))
+        .chain(nebulae.map(|(i, n)| (Subject::Nebula(i), [n.x, n.y, n.radius])))
+        .collect()
 }
 
 /// System `id`'s lanes and prevented pairs, from the statements naming it: one lane per
@@ -455,8 +475,9 @@ fn galaxy_radius(systems: &HashMap<u32, SystemNode>) -> f64 {
         .ceil()
 }
 
-fn system(id: u32, node: &Node, src: &[u8]) -> SystemNode {
-    let (x, y) = position(node, src);
+fn system(id: u32, node: &Node, src: &[u8], variables: &Variables) -> SystemNode {
+    let mut numbers = Numbers::new(src, variables);
+    let (x, y) = position(node, &mut numbers);
     let initializer = read::text(node, keys::INITIALIZER, src);
     let effect_block = effect::block(node, src);
     let star_flags: Vec<&str> = effect_block
@@ -488,6 +509,7 @@ fn system(id: u32, node: &Node, src: &[u8]) -> SystemNode {
         home_system: effect_block.is_some_and(|effect| is_home_system(effect, src)),
         prevented: Vec::new(),
         position_range: position_range(node, src),
+        position_unread: numbers.unread,
         effect_blocks: effect::blocks(node, src),
         flags: Vec::new(),
         owner: None,
@@ -533,42 +555,83 @@ fn position_range(node: &Node, src: &[u8]) -> bool {
         .any(|axis| axis.scalar_str(src).is_none())
 }
 
-fn nebula(node: &Node, src: &[u8]) -> Nebula {
-    let (x, y) = position(node, src);
+fn nebula(node: &Node, src: &[u8], variables: &Variables) -> Nebula {
+    let mut numbers = Numbers::new(src, variables);
+    let (x, y) = position(node, &mut numbers);
+    let radius = numbers.read(node, keys::RADIUS).unwrap_or(0.0);
     Nebula {
         name: name(node, src),
         x,
         y,
-        radius: read::scalar(node, keys::RADIUS, src)
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(0.0),
+        radius,
         systems: Vec::new(),
         turbulence: None,
+        unread: numbers.unread,
+    }
+}
+
+/// The value a variable has, by its name without the `@`, to the statement being read.
+type Variables<'a> = dyn Fn(&str) -> Option<&'a str> + 'a;
+
+/// Reads the numbers of one statement, each written out or as the variable that holds it.
+struct Numbers<'a, 'v> {
+    src: &'a [u8],
+    variables: &'a Variables<'v>,
+    /// The first value that gives no number, as written.
+    unread: Option<String>,
+}
+
+impl<'a, 'v> Numbers<'a, 'v> {
+    fn new(src: &'a [u8], variables: &'a Variables<'v>) -> Self {
+        Self {
+            src,
+            variables,
+            unread: None,
+        }
+    }
+
+    /// The number `node.<key>` writes, `None` for a missing key. The game reads 0 for a
+    /// variable with no value, a name in quotes and inline maths, `@[ 3 + 4 ]`, so each reads
+    /// as 0 here and is kept in `unread`.
+    fn read(&mut self, node: &Node, key: &str) -> Option<f64> {
+        let text = cst::written_key(node, key, self.src)?;
+        let quoted = node
+            .find(key, self.src)
+            .and_then(Node::scalar_span)
+            .is_some_and(|span| span.slice(self.src).starts_with(b"\""));
+        let value = match text.strip_prefix(VARIABLE) {
+            Some(name) if !quoted => (self.variables)(name),
+            _ => Some(&*text),
+        };
+        let number = value.and_then(|value| value.parse().ok());
+        if number.is_none() {
+            self.unread.get_or_insert(text.into_owned());
+        }
+        Some(number.unwrap_or(0.0))
     }
 }
 
 /// `position={ x=… y=… }`, with the signs the map plots in; `z` is not a map coordinate.
-fn position(node: &Node, src: &[u8]) -> (f64, f64) {
-    let Some(position) = node.find(keys::POSITION, src) else {
+fn position(node: &Node, numbers: &mut Numbers) -> (f64, f64) {
+    let Some(position) = node.find(keys::POSITION, numbers.src) else {
         return (0.0, 0.0);
     };
     (
-        axis(position, keys::X, src) * SCENARIO_X_SIGN,
-        axis(position, keys::Y, src) * SCENARIO_Y_SIGN,
+        axis(position, keys::X, numbers) * SCENARIO_X_SIGN,
+        axis(position, keys::Y, numbers) * SCENARIO_Y_SIGN,
     )
 }
 
 /// One axis: a number, or a `{ min=… max=… }` range the generator picks from, read as
 /// its midpoint.
-fn axis(position: &Node, key: &str, src: &[u8]) -> f64 {
-    let Some(node) = position.find(key, src) else {
+fn axis(position: &Node, key: &str, numbers: &mut Numbers) -> f64 {
+    let Some(node) = position.find(key, numbers.src) else {
         return 0.0;
     };
-    if let Some(text) = node.scalar_str(src) {
-        return text.parse().unwrap_or(0.0);
+    if node.scalar_span().is_some() {
+        return numbers.read(position, key).unwrap_or(0.0);
     }
-    let bound = |key: &str| -> Option<f64> { read::scalar(node, key, src)?.parse().ok() };
-    match (bound(keys::MIN), bound(keys::MAX)) {
+    match (numbers.read(node, keys::MIN), numbers.read(node, keys::MAX)) {
         (Some(min), Some(max)) => (min + max) / 2.0,
         (Some(one), None) | (None, Some(one)) => one,
         (None, None) => 0.0,

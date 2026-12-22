@@ -1,6 +1,6 @@
 //! The checks on what the game itself reads from a scenario: its marauder clans, the
-//! space it builds the L-Cluster in, the systems it rolls beside a seat and the `effect`
-//! blocks it ignores.
+//! space it builds the L-Cluster in, the systems it rolls beside a seat, the `effect`
+//! blocks it ignores and the positions the editor cannot work out.
 
 use std::collections::BTreeSet;
 
@@ -147,6 +147,34 @@ pub(super) fn duplicate_effects(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
                 .arg("system", label(g, system))
                 .count(system.effect_blocks as usize),
             vec![system.id],
+        ));
+    }
+}
+
+/// Every system and nebula with an axis or a radius that gives no number, naming what the file writes.
+pub(super) fn unread_positions(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
+    for system in g.systems.values() {
+        let Some(text) = &system.position_unread else {
+            continue;
+        };
+        issues.push(Issue::new(
+            IssueCode::PositionUnread,
+            Message::new("validation.position_unread")
+                .arg("system", label(g, system))
+                .arg("text", text),
+            vec![system.id],
+        ));
+    }
+    for nebula in &g.nebulae {
+        let Some(text) = &nebula.unread else {
+            continue;
+        };
+        issues.push(Issue::new(
+            IssueCode::PositionUnread,
+            Message::new("validation.nebula_unread")
+                .arg("nebula", nebula.display_name())
+                .arg("text", text),
+            Vec::new(),
         ));
     }
 }

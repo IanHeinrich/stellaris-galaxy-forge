@@ -189,9 +189,21 @@ impl Edit {
 
     /// The span of the whole value at `path`, scalar or block, below the entity. A
     /// scenario axis is one or the other (`x = 12`, `x = { min = 20 max = 30 }`), so a
-    /// writer that fixes it to a point replaces the value rather than its text.
+    /// writer that fixes it to a point replaces the value rather than its text. Inline maths
+    /// written with spaces, `@[ 4 * x ]`, is one value.
     pub fn value(&self, path: &[&str]) -> Result<Span, OpError> {
-        Ok(self.node_at(path)?.value_span())
+        let start = self.node_at(path)?.value_span().start;
+        let parent = match &path[..path.len() - 1] {
+            [] => self.entity()?,
+            above => self.node_at(above)?,
+        };
+        let children = parent.children();
+        let at = children
+            .iter()
+            .position(|child| child.value_span().start == start)
+            .ok_or_else(|| self.missing(parent, path))?;
+        let end = cst::statement_span(children, at, &self.buf).end;
+        Ok(Span::new(start, end))
     }
 
     /// Rewrite the whole value at `path`, scalar or block (see [`Self::value`]).

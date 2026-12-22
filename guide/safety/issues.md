@@ -137,6 +137,22 @@ generator picks a point inside it every time it builds the galaxy, and
 the map shows the system at the middle. Moving the system pins it to
 one point.
 
+### Position or radius with no value
+
+Define the variable as a number in the scenario file, above the system or
+nebula that uses it, and write its name without quotes. Or move the system
+or nebula on the map, which writes its position as numbers.
+
+The position, or the nebula's radius, uses a variable that the file
+doesn't give a number above it, or a sum such as `@[ core_x / 2 ]`. The
+map reads it as 0, and so does the game (tested on 4.6.2). There are two
+exceptions:
+
+- If your mod defines the variable in `common/scripted_variables`, the
+  game reads that one and puts the system in the right place.
+- If the file sets the variable to another variable or to a sum, as in
+  `@b = @a` or `@b = @[ 3 + 4 ]`, the game doesn't load the scenario.
+
 ### Nebula list does not match the map
 
 Move the system or change the nebula's radius until the two agree. The

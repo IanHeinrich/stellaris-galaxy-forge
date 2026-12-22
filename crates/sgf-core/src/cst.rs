@@ -421,6 +421,15 @@ pub fn written<'a>(children: &[Node], at: usize, src: &'a [u8]) -> Option<Cow<'a
     Some(Cow::Owned(text))
 }
 
+/// The scalar value of the first child of `node` named `key`, as [`written`] reads it.
+pub fn written_key<'a>(node: &Node, key: &str, src: &'a [u8]) -> Option<Cow<'a, str>> {
+    let children = node.children();
+    let at = children
+        .iter()
+        .position(|child| child.key_str(src) == Some(key))?;
+    written(children, at, src)
+}
+
 /// How many keyless statements after `children[at]` are the rest of its inline maths written
 /// with spaces, up to the word that ends in `]`; none when it is not one or never closes.
 pub fn continuation(children: &[Node], at: usize, src: &[u8]) -> usize {

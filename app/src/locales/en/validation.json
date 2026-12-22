@@ -61,6 +61,8 @@
     "one": "The player's seat is on {n} system: the player starts on only one.",
     "other": "The player's seat is on {n} systems: the player starts on only one."
   },
+  "validation.nebula_unread": "nebula {nebula} uses {text}, which has no value in this file; the map reads it as 0",
+  "validation.position_unread": "{system} has the position {text}, which has no value in this file; the map shows it at 0",
   "validation.position_range": "system {system} position was a range and will be fixed on move",
   "validation.references.colony_other": "{colony} stands on {planet}, which names {other} instead.",
   "validation.references.colony_unnamed": "{colony} stands on {planet}, which names no colony. In the game the stability of {colony} collapses and it stops working.",
