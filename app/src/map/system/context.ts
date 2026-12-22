@@ -636,8 +636,11 @@ const lastStructures = memoOn(
     editing: SceneEditing,
     moved: LayoutOverride["megastructures"],
     movedObjects: LayoutOverride["ambientObjects"],
+    movedFleets: LayoutOverride["fleets"],
   ): readonly SceneStructure[] =>
-    shown ? sceneStructures({ src, bodyById, base, editing, moved, movedObjects }) : NOTHING,
+    shown
+      ? sceneStructures({ src, bodyById, base, editing, moved, movedObjects, movedFleets })
+      : NOTHING,
 );
 
 /** How many handles stand on a circle, evenly spaced clockwise on screen from its top. */
@@ -736,6 +739,7 @@ export function systemContext(
       editing,
       preview?.override.megastructures,
       preview?.override.ambientObjects,
+      preview?.override.fleets,
     ),
     viewRadius: Math.max(
       layout.fitRadius,

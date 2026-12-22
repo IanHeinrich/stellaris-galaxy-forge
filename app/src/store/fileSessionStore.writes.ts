@@ -257,7 +257,8 @@ async function writeOwnFile(
       return true;
     case "links_disagree":
       setLinks(reply.findings);
-      if (!(await checkSave(session, () => confirmDisagreeingLinks(reply.findings)))) return false;
+      if (!(await checkSave(session, () => confirmDisagreeingLinks(session, reply.findings))))
+        return false;
       return writeOwnFile(session, write, [force, true]);
     case "links_broken":
       setLinks(reply.findings);
@@ -289,7 +290,7 @@ function writeSave(
 async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> {
   const { path } = session.getState();
   const picked = await checkSave(session, async () => {
-    if (!(await confirmCopy(findings))) return null;
+    if (!(await confirmCopy(session, findings))) return null;
     return pickPath(session, path === null ? undefined : copyPath(path), SAVE_FILTER);
   });
   if (picked === null) return;

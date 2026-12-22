@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { FleetSummary } from "../../../../generated/FleetSummary";
-import { fleetPowerClause } from "../../../../lib/details/fleets";
+import { fleetPowerClause, standsAlone } from "../../../../lib/details/fleets";
 import { capabilityFor, orderLabel } from "../../../../lib/entities";
 import { templateName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useDetailsStore } from "../../../../store/detailsStore";
+import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
@@ -18,6 +19,7 @@ import {
   shipRole,
   shipSizeChips,
 } from "../../rows";
+import { openRowMenu } from "../rowMenu";
 
 function FleetIcon({ fleet }: { fleet: FleetSummary }) {
   const shipSizes = useGameDataStore((s) => s.shipSizes);
@@ -36,6 +38,7 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
   const owner = useCountryName(fleet.owner);
   const names = useGameDataStore((s) => s.names);
   const opener = useOpenEntity();
+  const editable = useCanEdit("edit_fleets") && standsAlone(fleet);
   const name = templateName(fleet);
   const detail = fleet.military
     ? t("system.fleets.military_detail", {
@@ -47,6 +50,9 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
     <DrillRow
       requires={capabilityFor("fleet")}
       onOpen={() => opener.open({ kind: "fleet", id: fleet.id }, name)}
+      onContextMenu={
+        editable ? (e) => openRowMenu(e, { kind: "fleetRow", system, id: fleet.id }) : undefined
+      }
     >
       <FleetIcon fleet={fleet} />
       <span>

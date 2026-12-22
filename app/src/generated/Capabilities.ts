@@ -58,6 +58,14 @@ delete_systems: boolean,
  */
 set_system_owner: boolean, 
 /**
+ * The date can be moved, and every dated value with it.
+ */
+set_date: boolean, 
+/**
+ * A fleet can be moved, within its system or to another, and deleted.
+ */
+edit_fleets: boolean, 
+/**
  * Systems can be added many at once, a shape's as one step: a scenario's as statements,
  * a 4.x save's rolled together.
  */

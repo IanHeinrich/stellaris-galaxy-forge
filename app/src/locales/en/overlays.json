@@ -100,6 +100,7 @@
   "overlays.menu.remove_belt": "Remove belt",
   "overlays.menu.back_to_galaxy": "Back to galaxy",
   "overlays.menu.inspect": "Inspect",
+  "overlays.menu.move_to_system": "Move to system…",
   "overlays.menu.unlock": "Unlock",
   "overlays.menu.lock_to": "Lock to {name}",
   "overlays.menu.lock_to_star": "Lock to the star",

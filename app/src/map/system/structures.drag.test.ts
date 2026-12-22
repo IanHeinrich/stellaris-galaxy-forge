@@ -5,12 +5,18 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import { polar } from "../../lib/details/orbits";
 import { mainStarPoint } from "../../lib/details/ambientObjects";
-import { megastructureSummary, megastructureTypeView, rowOrigin } from "../../test/builders";
+import {
+  fleetSummary,
+  megastructureSummary,
+  megastructureTypeView,
+  rowOrigin,
+} from "../../test/builders";
 import { sceneRecorder as recorder } from "../../test/mapIntent";
 import { systemContext, type SystemContext } from "./context";
 import { ambientScene, DERELICT, withStructures } from "./contextFixture";
 import { BESIDE, LONE, lastStep, on, orbitFrame, ORBITS, pointOf } from "./dragFixture";
 import { stubTextMeasurement } from "./drawFixture";
+import { groupFleets } from "./fleetGroups";
 import { LabelsLayer } from "./layers/LabelsLayer";
 import { StructuresLayer } from "./layers/StructuresLayer";
 import { SystemGestureModel } from "./SystemGestureModel";
@@ -168,5 +174,60 @@ describe("dragging an ambient object in the system view", () => {
     }, true);
     const to = polar(star.x, star.y, 100, 15);
     expect(step?.intent).toMatchObject({ x: expect.closeTo(to.x), y: expect.closeTo(to.y) });
+  });
+});
+
+describe("dragging a fleet in the system view", () => {
+  const [FLEET, STATION] = [20, 30];
+
+  /** The orbit system with fleets 20 to 25 about one point, 20 on its way out, and a station. */
+  function fleetFrame(): SystemContext {
+    const base = orbitFrame();
+    const fleets = Array.from({ length: 6 }, (_, i) => {
+      const at: [number, number] = [100 + i, 0];
+      return fleetSummary({ id: FLEET + i, at, ...(i === 0 && { heading: [400, 0] }) });
+    });
+    const station = fleetSummary({ id: STATION, at: [0, 90], station: true });
+    const details = { ...base.details!, fleets_present: [...fleets, station] };
+    return systemContext({ ...base, details });
+  }
+
+  function dragFleet(to: [number, number]) {
+    const base = fleetFrame();
+    const intent = recorder(base);
+    const model = new SystemGestureModel();
+    const target = { kind: "fleet", id: FLEET } as const;
+    model.handle(on("down", { x: 100, y: 0 }, { target, draggable: true }), intent);
+    model.handle(on("move", to), intent);
+    return { base, step: lastStep(intent)! };
+  }
+
+  it("moves it to the pointer in whole units and degrees, out of orbit", () => {
+    const { base, step } = dragFleet([0, 250.4]);
+    expect(step.readout.text).toBe("r 100 → 250 · 90°");
+    expect(base.geometry.op(step.intent, { ...base, systemLabel: "Kel" })).toEqual({
+      op: {
+        type: "MoveFleet",
+        fleet: FLEET,
+        system: ORBITS,
+        at: [expect.closeTo(0), expect.closeTo(250)],
+      },
+    });
+  });
+
+  it("holds it on its own where it is dragged, without the line to where it was heading", () => {
+    const { base, step } = dragFleet([0, 250]);
+    const ctx = systemContext(base, {
+      override: base.geometry.preview(step.intent, base),
+      marks: step.marks,
+    });
+    const shown = groupFleets(ctx, 1.6);
+    const held = shown.find((s) => s.kind === "fleet" && s.id === FLEET);
+    expect(held).toMatchObject({ x: expect.closeTo(0), y: expect.closeTo(250), heading: null });
+    expect(shown.find((s) => s.kind === "fleet_group")?.members).toEqual([21, 22, 23, 24, 25]);
+  });
+
+  it("leaves a station where it is", () => {
+    expect(fleetFrame().structures.some((s) => s.id === STATION)).toBe(false);
   });
 });

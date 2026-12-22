@@ -387,10 +387,6 @@
     "text": "Galaktyka",
     "from": "9b81c035"
   },
-  "galaxy.view.meta_line": {
-    "text": "{date} · {version}",
-    "from": "581a7a67"
-  },
   "galaxy.view.open_a_save": {
     "text": "Otwórz zapis, aby obejrzeć jego galaktykę.",
     "from": "5a39fcff"

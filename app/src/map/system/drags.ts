@@ -105,6 +105,39 @@ export class AmbientObjectDrag implements Drag {
   }
 }
 
+/**
+ * A fleet dragged freely about the system's centre, in whole units and degrees, or Shift's steps.
+ * Its icon stands beside others about its point, so it is held by its point, not where it was
+ * grabbed. Nothing takes it and it takes nothing.
+ */
+export class FleetDrag implements Drag {
+  private constructor(
+    private readonly system: number,
+    private readonly id: number,
+    /** Where it stands, about the centre. */
+    private readonly at: Pt,
+  ) {}
+
+  /** The drag of fleet `id`, or null when it may not move. */
+  static start(frame: Pick<SystemContext, "id" | "structures">, id: number): FleetDrag | null {
+    const shown = frame.structures.find((s) => s.kind === "fleet" && s.id === id);
+    if (frame.id === null || shown?.move?.place !== "free") return null;
+    return new FleetDrag(frame.id, id, { x: shown.x, y: shown.y });
+  }
+
+  move(pointer: DragPointer): DragStep {
+    const held = { x: pointer.wx, y: pointer.wy };
+    const { point, readout, changed } = freeStep(held, this.at, pointer.shift);
+    return {
+      intent: { kind: "moveFleet", system: this.system, fleet: this.id, ...point },
+      marks: { ...NO_MARKS, fleet: this.id },
+      readout,
+      hint: t(DRAG_HINTS.fleet),
+      changed,
+    };
+  }
+}
+
 /** What an ambient object's drag reads of the scene as it starts. */
 export type StructuresFrame = Pick<SystemContext, "id" | "structures" | "layout" | "details">;
 

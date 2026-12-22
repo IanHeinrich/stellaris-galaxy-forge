@@ -119,7 +119,10 @@ function tipFor(
     }
     case "fleet": {
       const shown = ctx.structures.find((s) => s.kind === "fleet" && s.id === target.id);
-      return shown ? { title: shown.name, lines: fleetTip(ctx, shown.id) } : null;
+      if (!shown) return null;
+      const hint = moveHint(shown.move);
+      const lines = fleetTip(ctx, shown.id);
+      return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
     }
     case "fleet_group": {
       const shown = ctx.structures.find((s) => s.kind === "fleet_group" && s.id === target.id);
@@ -166,7 +169,7 @@ function fleetGroupTip(
   };
 }
 
-/** What a megastructure's tooltip says of moving it: how, or why it stays; null where it says nothing. */
+/** What a megastructure's or a fleet's tooltip says of moving it: how, or why it stays; null where it says nothing. */
 function moveHint(move: MegastructureMove | null): string | null {
   switch (move?.place) {
     case undefined:
@@ -181,8 +184,8 @@ function moveHint(move: MegastructureMove | null): string | null {
 }
 
 /**
- * Whether a left drag from `target` moves something: a body, wormhole or megastructure that can
- * move, or a handle.
+ * Whether a left drag from `target` moves something: a body, wormhole, megastructure or fleet that
+ * can move, or a handle.
  */
 function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
   if (target === null) return false;
@@ -196,13 +199,13 @@ function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
     case "handle":
       return true;
     case "megastructure":
-    case "ambient_object": {
+    case "ambient_object":
+    case "fleet": {
       const shown = ctx.structures.find((s) => s.kind === target.kind && s.id === target.id);
       return shown?.move != null && shown.move.place !== "fixed";
     }
     case "exit":
     case "starbase":
-    case "fleet":
     case "fleet_group":
       return false;
   }

@@ -14,6 +14,7 @@ export function ChangedOnDiskDialog() {
   return (
     <Dialog
       className="notice-dialog"
+      scrim="launch over-window"
       label={t("overlays.changed_on_disk.title")}
       onClose={() => answer("cancel")}
       onDismiss={() => answer("cancel")}

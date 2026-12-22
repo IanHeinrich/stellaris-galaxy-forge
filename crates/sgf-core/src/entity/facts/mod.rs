@@ -47,9 +47,14 @@ impl Sheet {
 
     /// A row that says only that the entity has what `label` names.
     fn has(&mut self, label: &'static str, path: &[&str]) {
+        self.reads(label, "core.value.yes", path);
+    }
+
+    /// A row whose value is the message `value` rather than what the save wrote.
+    fn reads(&mut self, label: &'static str, value: &'static str, path: &[&str]) {
         self.overview.push(Fact {
             label: Message::new(label),
-            value: Message::new("core.value.yes"),
+            value: Message::new(value),
             icon: None,
             link: None,
             path: Some(owned(path)),
@@ -171,7 +176,7 @@ fn table_entry<'d>(doc: &'d Document, section: &str, id: u32) -> Option<(Node, &
 
 /// The parsed statement of another entity, for the one cross-entity fact a kind needs
 /// (a planet's pops, a starbase's hull). `None` when it is absent or a tombstone.
-fn other(doc: &Document, addr: EntityAddr) -> Option<(Node, &[u8])> {
+pub(super) fn other(doc: &Document, addr: EntityAddr) -> Option<(Node, &[u8])> {
     let located = address::locate(doc, addr).ok()?;
     statement_at(doc, located.anchor)
 }

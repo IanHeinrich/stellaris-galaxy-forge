@@ -37,7 +37,7 @@ use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::{
     ambient_objects, colors, council_positions, flags, galaxy_shapes, gfx, leader_classes,
-    leader_traits, precursors, registry, section_templates, star_names, starbase_levels,
+    leader_traits, portraits, precursors, registry, section_templates, star_names, starbase_levels,
     terraform_links,
 };
 use crate::scripts::{ScriptIndex, index};
@@ -128,7 +128,8 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (StrategicResourceDef::DIR, RegistryKind::Definitions),
     (NamedColor::DIR, RegistryKind::Definitions),
     (leader_classes::DIR, RegistryKind::Definitions),
-    (leader_classes::SELECTORS_DIR, RegistryKind::Definitions),
+    (portraits::DIR, RegistryKind::Definitions),
+    (portraits::SELECTORS_DIR, RegistryKind::Definitions),
     (LeaderTierDef::DIR, RegistryKind::Definitions),
     (leader_traits::DIR, RegistryKind::Definitions),
     (council_positions::DIR, RegistryKind::Definitions),

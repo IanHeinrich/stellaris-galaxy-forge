@@ -1,4 +1,4 @@
-import { Fragment, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { CountRange } from "../../../../generated/CountRange";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
@@ -31,13 +31,13 @@ import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionSt
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
-import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
 import { Icon } from "../../../parts";
 import { DrillRow, Empty, MoreButton, Section, Swatch } from "../../parts";
 import { Hinted, NeverPlaced, StateValue } from "../../states";
 import { BodyChips } from "../../entity/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
+import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";
 import { PlanetIcon } from "../../PlanetIcon";
 import { Pills, PlanetSize } from "./bodies";
@@ -68,17 +68,6 @@ function SizeAndPops({ size, pops }: { size: string | number | null; pops: numbe
       {pops > 0 && <Pops pops={pops} />}
     </>
   );
-}
-
-/** Opens the menu of body `id`'s row at the pointer, in the map area's pixels the menu is placed in. */
-function openRowMenu(e: MouseEvent, system: number, id: number): void {
-  e.preventDefault();
-  const area = document.querySelector(".map-area")?.getBoundingClientRect();
-  useMapChromeStore.getState().openContextMenu({
-    target: { kind: "bodyRow", system, id },
-    x: e.clientX - (area?.left ?? 0),
-    y: e.clientY - (area?.top ?? 0),
-  });
 }
 
 /** The count at the right of a block's row, rolled where the game draws it, with its sentence in its card. */
@@ -170,7 +159,11 @@ export function PlanetRow({
       className={`ins-prow${planet.moon && !flat ? " moon" : ""}${wide ? " wide" : ""}`}
       title={editHint ?? undefined}
       onOpen={() => open(bodyEntry(details.id, planet.id, name))}
-      onContextMenu={enterable ? (e) => openRowMenu(e, details.id, planet.id) : undefined}
+      onContextMenu={
+        enterable
+          ? (e) => openRowMenu(e, { kind: "bodyRow", system: details.id, id: planet.id })
+          : undefined
+      }
     >
       <PlanetIcon planetClass={planet.class} sprite={sprite} seed={planet.id} />
       <span>

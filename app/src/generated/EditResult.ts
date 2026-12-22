@@ -4,6 +4,7 @@ import type { GalaxyDelta } from "./GalaxyDelta";
 import type { HistoryEntry } from "./HistoryEntry";
 import type { HistoryView } from "./HistoryView";
 import type { Issue } from "./Issue";
+import type { SaveMeta } from "./SaveMeta";
 
 /**
  * What `apply_op`, `undo` and `redo` return: the change log line, the systems the
@@ -31,4 +32,8 @@ reclassifies: boolean,
 /**
  * The name the document is listed under, which renaming the player's empire changes.
  */
-title: string, };
+title: string, 
+/**
+ * The save's `meta` as it now reads, which moving the date changes; `None` for a scenario.
+ */
+meta: SaveMeta | null, };

@@ -48,6 +48,7 @@ import {
   type LayoutOverride,
   type SystemLayout,
 } from "./orbits";
+import { moveFleetOp } from "./fleetMoves";
 import { moveMegastructureOp } from "./megastructureMoves";
 import { isRingSegment as isSegmentClass } from "./ringWorldRemoval";
 
@@ -62,6 +63,7 @@ export const NOTHING_EDITABLE: SceneEditing = {
   wormholes: new Set(),
   megastructures: false,
   ambientObjects: new Set(),
+  fleets: false,
 };
 
 /** Whether the install's classes make `planetClass` an asteroid. */
@@ -166,6 +168,7 @@ export function layoutEditing(frame: GeometryFrame): SceneEditing {
     wormholes: new Set(details.wormholes.filter(isNaturalWormhole).map((w) => w.id)),
     megastructures: true,
     ambientObjects: new Set(),
+    fleets: true,
   };
 }
 
@@ -256,6 +259,8 @@ export function layoutPreview(intent: GeometryIntent, frame: GeometryFrame): Lay
     }
     case "moveAmbientObject":
       return { ambientObjects: new Map([[intent.ambientObject, { x: intent.x, y: intent.y }]]) };
+    case "moveFleet":
+      return { fleets: new Map([[intent.fleet, { x: intent.x, y: intent.y }]]) };
   }
 }
 
@@ -409,6 +414,19 @@ function finite(intent: FixedIntent): boolean {
   return values.every(Number.isFinite);
 }
 
+function fleetOp(
+  { system, fleet, x, y, body }: Extract<GeometryIntent, { kind: "moveFleet" }>,
+  frame: GeometryFrame,
+): GeometryOp {
+  const held = frame.details?.fleets_present.find((f) => f.id === fleet);
+  if (held?.at === undefined) return { refused: t(GEOMETRY_REASONS.fleetElsewhere) };
+  if (!(Number.isFinite(x) && Number.isFinite(y))) {
+    return { refused: t(GEOMETRY_REASONS.notANumber) };
+  }
+  if (near(held.at[0], x) && near(held.at[1], y) && held.orbits === body) return null;
+  return { op: moveFleetOp(fleet, system, { x, y }, body) };
+}
+
 function saveOp(asked: GeometryIntent, frame: GeometryFrame): GeometryOp {
   const intent = fixedIntent(asked);
   if (intent === null) return { refused: t(GEOMETRY_REASONS.range) };
@@ -459,6 +477,8 @@ function saveOp(asked: GeometryIntent, frame: GeometryFrame): GeometryOp {
       return megastructureOp(intent, frame);
     case "moveAmbientObject":
       return { refused: t(GEOMETRY_REASONS.ambientObjectElsewhere) };
+    case "moveFleet":
+      return fleetOp(intent, frame);
   }
 }
 

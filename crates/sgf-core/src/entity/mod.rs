@@ -25,7 +25,7 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
 use crate::views::government::EmpireGovernment;
-use crate::views::leaders::LeaderView;
+use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -89,8 +89,8 @@ impl From<EntityError> for SgfError {
 
 /// The children of `addr` at `path`, with the entity's own state around them.
 ///
-/// `path` is empty for the entity's root. A tombstone (`<id>=none`) yields the scalar
-/// `none` as its one node, not an error.
+/// `path` is empty for the entity's root. A tombstone (`<id>=none`) is an entity that is gone,
+/// so it is [`EntityError::NotFound`].
 pub fn get_entity(
     doc: &Document,
     addr: EntityAddr,
@@ -120,30 +120,21 @@ pub fn get_entity(
             .map(|n| NameTemplate::parse(n, current)),
     };
 
-    let nodes = if statement.scalar_span().is_some() {
-        match path.is_empty() {
-            true => vec![root_value(statement, current)],
-            false => return Err(no_path(addr, path)),
-        }
-    } else {
-        let target = node::resolve(statement, current, path).ok_or_else(|| no_path(addr, path))?;
-        let baseline = match &was {
-            None if dirty => Baseline::New,
-            None => Baseline::Clean,
-            Some((root, bytes)) => root
-                .children()
-                .first()
-                .and_then(|statement| node::resolve(statement, bytes, path))
-                .map_or(Baseline::New, |node| Baseline::Was(node, bytes)),
-        };
-        node::level(target, current, path, baseline)
+    let target = node::resolve(statement, current, path).ok_or_else(|| no_path(addr, path))?;
+    let baseline = match &was {
+        None if dirty => Baseline::New,
+        None => Baseline::Clean,
+        Some((root, bytes)) => root
+            .children()
+            .first()
+            .and_then(|statement| node::resolve(statement, bytes, path))
+            .map_or(Baseline::New, |node| Baseline::Was(node, bytes)),
     };
+    let nodes = node::level(target, current, path, baseline);
 
     // The curated rows describe the entity, not the level a drill is standing on, so they
     // are read once at the root and the nodelist a drill opens carries none of its own.
-    let curated = path.is_empty()
-        && statement.scalar_span().is_none()
-        && format::of(doc.kind()).curates_entities();
+    let curated = path.is_empty() && format::of(doc.kind()).curates_entities();
     let sheet = match curated {
         true => facts::sheet(doc, addr, statement, current),
         false => facts::Sheet::default(),
@@ -171,9 +162,6 @@ pub fn get_planet_page(doc: &Document, id: u32) -> Result<PlanetPage, EntityErro
     let current = doc.current(located.anchor)?;
     let root = parse(doc, addr, current)?;
     let statement = first_statement(addr, &root)?;
-    if statement.scalar_span().is_some() {
-        return Err(EntityError::NotFound(addr));
-    }
     Ok(facts::planet::page(doc, id, statement, current))
 }
 
@@ -208,9 +196,6 @@ pub fn get_leaders(
     let current = doc.current(located.anchor)?;
     let root = parse(doc, addr, current)?;
     let statement = first_statement(addr, &root)?;
-    if statement.scalar_span().is_some() {
-        return Err(EntityError::NotFound(addr));
-    }
     Ok(facts::leader::of_country(
         doc,
         &graph.names,
@@ -234,7 +219,16 @@ pub fn get_government(doc: &Document, id: u32) -> Result<Option<EmpireGovernment
     ))
 }
 
-/// The entity's current bytes as text, with the ranges an op changed.
+/// What `leaders`, those [`get_leaders`] lists for country `id`, dress by beside what each says.
+/// Empty when the document holds no such country.
+pub fn get_leader_empire(doc: &Document, id: u32, leaders: &[LeaderView]) -> LeaderEmpire {
+    facts::other(doc, EntityAddr::new(EntityKind::Country, id))
+        .map(|(country, src)| facts::leader::empire(doc, &country, src, leaders))
+        .unwrap_or_default()
+}
+
+/// The entity's current bytes as text, with the ranges an op changed. A tombstone reads as the
+/// `<id>=none` it is.
 pub fn get_entity_source(doc: &Document, addr: EntityAddr) -> Result<EntitySource, EntityError> {
     let located = address::locate(doc, addr)?;
     let current = doc.current(located.anchor)?;
@@ -258,26 +252,19 @@ fn parse(doc: &Document, addr: EntityAddr, bytes: &[u8]) -> Result<Node, EntityE
         .map_err(|source| EntityError::Parse { addr, source })
 }
 
-/// The `<id>=` statement: the one child of a parsed entity's synthetic root.
+/// The `<id>=` statement: the one child of a parsed entity's synthetic root. A tombstone's,
+/// `<id>=none`, is [`EntityError::NotFound`].
 fn first_statement(addr: EntityAddr, root: &Node) -> Result<&Node, EntityError> {
-    root.children().first().ok_or(EntityError::Parse {
+    let statement = root.children().first().ok_or(EntityError::Parse {
         addr,
         source: CstError {
             offset: 0,
             reason: "empty entity",
         },
-    })
-}
-
-/// A tombstone's own value, so `<id>=none` reads as a node rather than an error.
-fn root_value(statement: &Node, src: &[u8]) -> EntityNode {
-    let span = statement.value_span();
-    EntityNode {
-        key: None,
-        path: Vec::new(),
-        value: node::value(statement, src),
-        span: [span.start, span.end],
-        changed: false,
+    })?;
+    match statement.scalar_span() {
+        Some(_) => Err(EntityError::NotFound(addr)),
+        None => Ok(statement),
     }
 }
 

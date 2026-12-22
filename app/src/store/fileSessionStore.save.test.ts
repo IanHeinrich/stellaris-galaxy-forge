@@ -13,6 +13,7 @@ import { useLayoutStore } from "./layoutStore";
 import { PREF_KEYS } from "./prefKeys";
 import {
   answers,
+  asked,
   edit,
   listen,
   resetSession,
@@ -20,6 +21,7 @@ import {
   stored,
   withIssues,
   withPaintMod,
+  wording,
 } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
@@ -129,7 +131,6 @@ describe("Steam Cloud", () => {
     await session().openSave(CLOUD_PATH);
     await edit();
     withIssues([]);
-    mockedIpc.confirm.mockClear();
   }
 
   it("open sets cloud from the result and close resets it", async () => {
@@ -142,14 +143,16 @@ describe("Steam Cloud", () => {
 
   it("save warns once; cancel keeps the session dirty and writes nothing", async () => {
     await openCloudSave();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("Steam can overwrite it with the cloud copy"),
-      expect.objectContaining({ title: "Steam Cloud save", kind: "warning" }),
-    );
+    expect(asked.map(wording)).toEqual([
+      {
+        title: "Steam Cloud save",
+        question: expect.stringContaining("Steam can overwrite it with the cloud copy"),
+        ok: "Save anyway",
+      },
+    ]);
     expect(mockedIpc.save).not.toHaveBeenCalled();
     expect(session().dirty).toBe(true);
     expect(session().error).toBeNull();
@@ -157,10 +160,9 @@ describe("Steam Cloud", () => {
 
   it("save after agreeing writes, and a second save does not ask again", async () => {
     await openCloudSave();
-    mockedIpc.confirm.mockResolvedValueOnce(true);
     mockedIpc.save.mockResolvedValue(saveResult({ path: CLOUD_PATH, cloud: true }));
     await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
     expect(session().dirty).toBe(false);
     expect(session().cloud).toBe(true);
@@ -168,7 +170,7 @@ describe("Steam Cloud", () => {
     await edit();
     withIssues([]);
     await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.save).toHaveBeenCalledTimes(2);
   });
 
@@ -179,47 +181,42 @@ describe("Steam Cloud", () => {
 
     mockedIpc.saveDialog.mockResolvedValueOnce(CLOUD_PATH);
     mockedIpc.isCloudSave.mockResolvedValueOnce(true);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().saveAs();
     expect(mockedIpc.isCloudSave).toHaveBeenCalledWith(CLOUD_PATH);
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.saveAs).not.toHaveBeenCalled();
 
     mockedIpc.saveDialog.mockResolvedValueOnce("C:/saves/other.sav");
     mockedIpc.isCloudSave.mockResolvedValueOnce(false);
     mockedIpc.saveAs.mockResolvedValueOnce(saveResult({ path: "C:/saves/other.sav" }));
     await session().saveAs();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.saveAs).toHaveBeenCalledWith("C:/saves/other.sav");
     expect(session().cloud).toBe(false);
   });
 });
 
 describe("Stellaris running", () => {
-  const RUNNING = expect.objectContaining({
+  const RUNNING = {
     title: "Stellaris is running",
-    kind: "warning",
-    okLabel: "Save anyway",
-    cancelLabel: "Cancel",
-  });
+    question: expect.stringContaining("Stellaris can save over this file"),
+    ok: "Save anyway",
+  };
 
   beforeEach(async () => {
     await session().openSave(OPEN_RESULT.path);
     withIssues([]);
-    mockedIpc.confirm.mockClear();
     mockedIpc.save.mockResolvedValue(saveResult({ dirty: false }));
   });
 
   it("a save asks while the game runs, and Cancel writes nothing", async () => {
     await edit();
     mockedIpc.stellarisPid.mockResolvedValue(4242);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("Stellaris can save over this file"),
-      RUNNING,
-    );
+    expect(asked.map(wording)).toEqual([RUNNING]);
     expect(mockedIpc.save).not.toHaveBeenCalled();
     expect(session().dirty).toBe(true);
     expect(session().gameAcknowledged).toBeNull();
@@ -228,16 +225,15 @@ describe("Stellaris running", () => {
 
   it("a second save while the first is still asking does nothing", async () => {
     mockedIpc.stellarisPid.mockResolvedValue(4242);
-    let answer!: (ok: boolean) => void;
-    mockedIpc.confirm.mockReturnValueOnce(new Promise<boolean>((r) => (answer = r)));
+    answers.saveAnyway = null;
     const first = session().save();
-    await until(() => expect(mockedIpc.confirm).toHaveBeenCalledTimes(1));
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
 
     await session().save();
     await session().saveAs();
-    answer(true);
+    session().answerSaveAnyway(true);
     await first;
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.saveDialog).not.toHaveBeenCalled();
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
     expect(session().checkingSave).toBe(false);
@@ -255,44 +251,31 @@ describe("Stellaris running", () => {
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
 
-  it("a prompt that fails lets the next save ask again", async () => {
-    mockedIpc.stellarisPid.mockResolvedValue(4242);
-    mockedIpc.confirm.mockRejectedValueOnce(new Error("dialog failed"));
-    await expect(session().save()).rejects.toThrow("dialog failed");
-    expect(session().checkingSave).toBe(false);
-
-    mockedIpc.confirm.mockResolvedValueOnce(true);
-    await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(2);
-    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
-  });
-
   it("Save anyway holds for the same game, and a restarted game or another file asks again", async () => {
     mockedIpc.stellarisPid.mockResolvedValue(4242);
-    mockedIpc.confirm.mockResolvedValue(true);
     await session().save();
     await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.save).toHaveBeenCalledTimes(2);
 
     mockedIpc.stellarisPid.mockResolvedValue(5151);
     await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(2);
+    expect(asked).toHaveLength(2);
 
     await session().openSave(OPEN_RESULT.path);
     withIssues([]);
     await session().save();
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(3);
+    expect(asked).toHaveLength(3);
     expect(mockedIpc.save).toHaveBeenCalledTimes(4);
   });
 
   it("Save as asks too, after the picker", async () => {
     mockedIpc.stellarisPid.mockResolvedValue(4242);
     mockedIpc.saveDialog.mockResolvedValueOnce("C:/saves/other.sav");
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().saveAs();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(expect.any(String), RUNNING);
+    expect(asked.map(wording)).toEqual([RUNNING]);
     expect(mockedIpc.saveAs).not.toHaveBeenCalled();
   });
 
@@ -303,7 +286,7 @@ describe("Stellaris running", () => {
     withIssues([]);
     await session().save();
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
 
@@ -311,7 +294,7 @@ describe("Stellaris running", () => {
     mockedIpc.stellarisPid.mockRejectedValue(new Error("no access"));
     await session().save();
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
 });

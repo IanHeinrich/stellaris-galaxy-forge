@@ -53,6 +53,13 @@ export function governmentKey(id: number): string {
   return `government/${addrKey({ kind: "country", id })}`;
 }
 
+const SCHEMA_PREFIX = "schema/";
+
+/** A kind's schema, which no edit changes. */
+function schemaKey(kind: EntityKind): string {
+  return `${SCHEMA_PREFIX}${kind}`;
+}
+
 const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
@@ -115,8 +122,12 @@ export interface EntityState {
    * stales the wormhole reads and drops the page reads in flight.
    */
   noteEdit(result: EditResult): void;
+  /** Game data loaded, reloaded or went away: leaders' faces and order were read with the old. */
+  noteGameData(): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
   invalidate(addrs: readonly EntityAddr[]): void;
+  /** Invalidates every entity, as a new date does: it moves the dates of more than an edit names. */
+  invalidateAll(): void;
   /** Marks every government stale, since the game data says which civics each empire can use. */
   staleAllGovernments(): void;
   clear(): void;
@@ -181,7 +192,7 @@ const sourceReads = entityReads(
 
 const schemaReads = entityReads(
   (kind: EntityKind) => ipc.getEntitySchema(kind),
-  (kind) => `schema/${kind}`,
+  schemaKey,
   (kind, schema) => ({ schemas: new Map(useEntityStore.getState().schemas).set(kind, schema) }),
 );
 
@@ -283,7 +294,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   },
 
   requestSchema(kind) {
-    begin(schemaReads, kind, `schema/${kind}`, get().schemas.has(kind));
+    begin(schemaReads, kind, schemaKey(kind), get().schemas.has(kind));
   },
 
   requestPlanetPage(id) {
@@ -344,34 +355,20 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     }
   },
 
+  noteGameData() {
+    const { leaders, version } = get();
+    leaderReads.drop([...leaderReads.pending()]);
+    set({ staleLeaders: new Set(leaders.keys()), pending: pendingNow(), version: version + 1 });
+  },
+
   invalidate(addrs) {
     if (addrs.length === 0) return;
     const owners = new Set(addrs.map(addrKey));
-    const stale = (key: string) => owners.has(ownerOf(key));
-    const views = new Map([...get().views].filter(([key]) => !stale(key)));
-    const sources = new Map([...get().sources].filter(([key]) => !stale(key)));
-    const { pages, unlisted, stored, leaders, governments } = get();
-    const staleRead = (key: (id: number) => string) => (id: number) => stale(key(id));
-    const stalePages = staled(pages, get().stalePages, staleRead(planetPageKey));
-    const staleUnlisted = staled(unlisted, get().staleUnlisted, staleRead(unlistedKey));
-    const staleStored = staled(stored, get().staleStored, staleRead(storedKey));
-    const staleLeaders = staled(leaders, get().staleLeaders, staleRead(leadersKey));
-    const staleGovernments = staled(governments, get().staleGovernments, staleRead(governmentKey));
-    const errors = new Map([...get().errors].filter(([key]) => !stale(key)));
-    // A read already out would land on the pre-edit bytes: it is dropped, not cached.
-    for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
-    set({
-      views,
-      sources,
-      stalePages,
-      staleUnlisted,
-      staleStored,
-      staleLeaders,
-      staleGovernments,
-      errors,
-      pending: pendingNow(),
-      version: get().version + 1,
-    });
+    dropReads((key) => owners.has(ownerOf(key)));
+  },
+
+  invalidateAll() {
+    dropReads((key) => !key.startsWith(SCHEMA_PREFIX));
   },
 
   staleAllGovernments() {
@@ -406,6 +403,35 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     });
   },
 }));
+
+/** Drops, or marks stale until its fresh read lands, each read whose key `stale` picks out. */
+function dropReads(stale: (key: string) => boolean): void {
+  const state = useEntityStore.getState();
+  const views = new Map([...state.views].filter(([key]) => !stale(key)));
+  const sources = new Map([...state.sources].filter(([key]) => !stale(key)));
+  const { pages, unlisted, stored, leaders, governments } = state;
+  const staleRead = (key: (id: number) => string) => (id: number) => stale(key(id));
+  const stalePages = staled(pages, state.stalePages, staleRead(planetPageKey));
+  const staleUnlisted = staled(unlisted, state.staleUnlisted, staleRead(unlistedKey));
+  const staleStored = staled(stored, state.staleStored, staleRead(storedKey));
+  const staleLeaders = staled(leaders, state.staleLeaders, staleRead(leadersKey));
+  const staleGovernments = staled(governments, state.staleGovernments, staleRead(governmentKey));
+  const errors = new Map([...state.errors].filter(([key]) => !stale(key)));
+  // A read already out would land on the pre-edit bytes: it is dropped, not cached.
+  for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
+  useEntityStore.setState({
+    views,
+    sources,
+    stalePages,
+    staleUnlisted,
+    staleStored,
+    staleLeaders,
+    staleGovernments,
+    errors,
+    pending: pendingNow(),
+    version: state.version + 1,
+  });
+}
 
 /** The key of the planet or empire `leader` is posted to, whose name their row shows; empty for any other. */
 function postingKey({ posting }: LeaderView): string {

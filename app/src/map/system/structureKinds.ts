@@ -3,11 +3,16 @@ import { placedAmbientObject } from "../../lib/details/ambientObjects";
 import { editableId, megastructurePageNeeds, originOf } from "../../lib/details/placedRows";
 import { capabilityFor } from "../../lib/entities";
 import type { Pt } from "../../lib/geometry/pt";
-import { ambientObjectEntry, type Entry, useInspectorStore } from "../../store/inspectorStore";
+import {
+  ambientObjectEntry,
+  type Entry,
+  fleetEntry,
+  useInspectorStore,
+} from "../../store/inspectorStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import type { Drag } from "./drag";
 import type { SystemContext } from "./context";
-import { AmbientObjectDrag, MegastructureDrag } from "./drags";
+import { AmbientObjectDrag, FleetDrag, MegastructureDrag } from "./drags";
 import type { SceneTarget } from "./picking";
 import type { StructureKind } from "./structures";
 
@@ -74,10 +79,10 @@ export const STRUCTURE_KINDS: Readonly<Record<StructureKind, StructureKindRow>> 
     tips: false,
   },
   fleet: {
-    open: opensPage((_system, id, label) => ({ ref: { kind: "fleet", id }, label })),
+    open: opensPage((_system, id, label) => fleetEntry(id, label)),
     pageNeeds: () => capabilityFor("fleet"),
-    menu: () => null,
-    drag: () => null,
+    menu: (system, id) => ({ kind: "fleet", system, id }),
+    drag: (frame, id) => FleetDrag.start(frame, id),
     tips: false,
   },
   fleet_group: {

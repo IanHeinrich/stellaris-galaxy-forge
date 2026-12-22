@@ -436,6 +436,7 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
         Capabilities {
             added_systems: false,
             set_system_owner: false,
+            edit_fleets: false,
             bulk_add_systems: false,
             nebula_turbulence: false,
             deposits: false,
