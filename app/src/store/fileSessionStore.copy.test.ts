@@ -10,7 +10,7 @@ import type { Restored } from "../generated/Restored";
 import { documentName } from "../lib/backups";
 import { backupRow, detail, paintModView } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import { later, until } from "../test/wait";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { restoreBackup, restoreCopy } from "./fileSessionStore.restore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
@@ -35,13 +35,6 @@ const BACKUP = backupRow(["Moved Sol"]);
 const SCENARIO_BACKUP = backupRow([], { holds: { kind: "scenario" } });
 const MOVE: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
 const RESTORED_NAME = "C:/saves/test/2206.11.16 restored.sav";
-
-/** A shell command that answers when the test lets it. */
-function later<T>() {
-  let land: (answer: T) => void = () => undefined;
-  const promise = new Promise<T>((resolve) => (land = resolve));
-  return { promise, land };
-}
 
 const recents = () => useRecentsStore.getState().recents.map((r) => r.path);
 
