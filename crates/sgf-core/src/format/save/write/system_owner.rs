@@ -34,40 +34,16 @@ pub(crate) fn plan_set(
     system: u32,
     country: Option<u32>,
 ) -> Result<Planned, OpError> {
-    let mut saved = Saved::default();
     let mut yard = Yard::default();
-    let description = match Change::read(s, &mut yard, system, country)? {
-        Change::Give { system, star, to } => {
-            yard.build(plan, s, &mut saved, (system, &star), to)?;
-            Message::new("ops.gave_system")
-                .arg("system", named(&s.graph, system))
-                .arg("to", named_country(&s.graph, to))
-        }
-        Change::Take { system, held } => take(plan, s, &mut saved, system, &held)?,
-        Change::HandOver { system, held, to } => {
-            held.hand_over(plan, s, &mut saved, system, to)?;
-            relieve(plan, s, &mut saved, &held.leaders)?;
-            let handed = Message::new("ops.handed_system")
-                .arg("system", named(&s.graph, system))
-                .arg("from", named_country(&s.graph, held.owner))
-                .arg("to", named_country(&s.graph, to));
-            let colonies = match held.colonies.len() {
-                0 => Vec::new(),
-                n => vec![Message::new("counts.colony").count(n)],
-            };
-            with_parts(handed, colonies)
-        }
-    };
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
-    })
+    let change = Change::read(s, &mut yard, system, country)?;
+    change.plan(plan, s, &mut yard)
 }
 
 /// Plan together the `SetSystemOwner`s that `ops` opens with, as far as each reads nothing
 /// another writes, so that they leave the save as one after another would. Returns how many
-/// that is, or `None` when it is not two. Each would otherwise read and write again the
-/// megabytes a late save's empires hold.
+/// that is, or `None` when the first is refused. Each would otherwise read and write again the
+/// megabytes a late save's empires hold. One the rest can't join is planned as [`plan_set`]
+/// does, since the plan has read its empires by then.
 pub(crate) fn plan_run(
     plan: &mut Plan,
     s: &Session,
@@ -83,14 +59,19 @@ pub(crate) fn plan_run(
         let Ok(change) = Change::read(s, &mut yard, system, country) else {
             break;
         };
-        if !run.admits(plan, s, &change)? {
+        let joins = run.admits(plan, s, &change)?;
+        if joins || run.changes.is_empty() {
+            run.changes.push(change);
+        }
+        if !joins {
             break;
         }
-        run.changes.push(change);
     }
     let changes = run.changes;
-    if changes.len() < 2 {
-        return Ok(None);
+    match changes.as_slice() {
+        [] => return Ok(None),
+        [change] => return Ok(Some((1, change.plan(plan, s, &mut yard)?))),
+        _ => {}
     }
 
     let mut saved = Saved::default();
@@ -182,6 +163,37 @@ impl Change {
                 to,
             }),
         }
+    }
+
+    /// Plan the change on its own.
+    fn plan(&self, plan: &mut Plan, s: &Session, yard: &mut Yard) -> Result<Planned, OpError> {
+        let mut saved = Saved::default();
+        let description = match self {
+            Self::Give { system, star, to } => {
+                yard.build(plan, s, &mut saved, (*system, star), *to)?;
+                Message::new("ops.gave_system")
+                    .arg("system", named(&s.graph, *system))
+                    .arg("to", named_country(&s.graph, *to))
+            }
+            Self::Take { system, held } => take(plan, s, &mut saved, *system, held)?,
+            Self::HandOver { system, held, to } => {
+                held.hand_over(plan, s, &mut saved, *system, *to)?;
+                relieve(plan, s, &mut saved, &held.leaders)?;
+                let handed = Message::new("ops.handed_system")
+                    .arg("system", named(&s.graph, *system))
+                    .arg("from", named_country(&s.graph, held.owner))
+                    .arg("to", named_country(&s.graph, *to));
+                let colonies = match held.colonies.len() {
+                    0 => Vec::new(),
+                    n => vec![Message::new("counts.colony").count(n)],
+                };
+                with_parts(handed, colonies)
+            }
+        };
+        Ok(Planned {
+            inverse: saved.undoing(&description),
+            description,
+        })
     }
 
     /// Every entity the change writes but the countries.

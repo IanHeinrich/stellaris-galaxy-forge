@@ -114,7 +114,7 @@ fn an_empire_has_a_capital_while_it_has_colonies() {
 }
 
 /// The 4.4 sample with colony 39 on planet 217 occupied by country 3.
-fn occupied() -> Session {
+pub(crate) fn occupied() -> Session {
     open_edited(|gamestate| {
         let planet = block(gamestate, &["planets", "planet", "217"]);
         let queue = value(planet, 3, "build_queue").expect("its queue");
