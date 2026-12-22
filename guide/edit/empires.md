@@ -26,6 +26,9 @@ the exact amount. Set it to 0 to take the resource away.
 To add a resource that isn't listed, click Add resource, pick it and type
 an amount. Resources from your mods are grouped under each mod's name.
 
+On the page, resources that mods add are folded away under From mods, with
+a filter when there are many.
+
 You can go over the base storage limit. At the end of the month, the game
 sells or loses what the empire can't store, as seen in Stellaris 4.6. A
 note at the foot of the section tells you when any amount is over the

@@ -58,9 +58,13 @@ export type ContextTarget =
   | { kind: "belt"; system: number; index: number }
   /** A megastructure of the system view, right-clicked on its model. */
   | { kind: "megastructure"; system: number; id: number }
+  /** A fleet of the system view, right-clicked on its icon. */
+  | { kind: "fleet"; system: number; id: number }
   | { kind: "systemSpace"; system: number; x: number; y: number }
   /** A body's row in an inspector list, on the galaxy or in any system's view. */
-  | { kind: "bodyRow"; system: number; id: number };
+  | { kind: "bodyRow"; system: number; id: number }
+  /** A fleet's row there. */
+  | { kind: "fleetRow"; system: number; id: number };
 
 /** A context menu for a system, a lane or empty space, anchored in map-area pixels. */
 export interface ContextMenu {

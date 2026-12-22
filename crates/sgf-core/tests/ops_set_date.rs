@@ -537,6 +537,29 @@ fn a_name_that_reads_as_a_date_stays() {
 }
 
 #[test]
+fn the_report_of_a_move_and_of_its_undo_gives_the_date_the_save_then_has() {
+    let mut session = open_4_5();
+    let reported = |session: &Session, result| {
+        let meta = session.edit_result(result).meta.expect("a save's meta");
+        assert_eq!(
+            Ok(Some(meta.clone())),
+            session.open_result().map(|o| o.meta)
+        );
+        meta.date
+    };
+    let before = session
+        .open_result()
+        .expect("open")
+        .meta
+        .expect("meta")
+        .date;
+    let moved = session.apply(set("2400.07.09")).expect("move the date");
+    assert_eq!(reported(&session, moved), "2400.07.09");
+    let undone = session.undo().expect("undo").expect("an edit to undo");
+    assert_eq!(reported(&session, undone), before);
+}
+
+#[test]
 fn the_date_it_has_and_a_move_that_makes_a_date_mean_never_are_refused() {
     assert_refusals(
         &mut open_4_6(),

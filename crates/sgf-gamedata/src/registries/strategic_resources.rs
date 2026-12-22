@@ -2,9 +2,12 @@
 //! which is the order a save lists an empire's stored amounts in.
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use crate::install::script::Def;
-use crate::registries::registry::{FromDef, InOrder};
+use crate::Diagnostic;
+use crate::install::layers::Layout;
+use crate::install::script::{Def, ParsedDir, Variables};
+use crate::registries::registry::{self, FromDef, InOrder};
 
 pub type StrategicResources = InOrder<StrategicResourceDef>;
 
@@ -15,6 +18,8 @@ pub struct StrategicResourceDef {
     pub max: Option<f64>,
     /// The definition file it was read from.
     pub source: PathBuf,
+    /// Whether the base game defines it, a mod's file having won it or not.
+    pub base_game: bool,
 }
 
 impl FromDef for StrategicResourceDef {
@@ -25,6 +30,21 @@ impl FromDef for StrategicResourceDef {
             key,
             max: def.number("max"),
             source: def.file.clone(),
+            base_game: false,
         }
     }
+}
+
+pub(crate) fn load(
+    layout: &Layout,
+    globals: &Arc<Variables>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> StrategicResources {
+    let dir = ParsedDir::load(layout, StrategicResourceDef::DIR, diagnostics);
+    let own = dir.vanilla_keys(layout);
+    let mut resources: StrategicResources = registry::in_order(dir, globals, diagnostics);
+    for def in resources.iter_mut() {
+        def.base_game = own.contains(&def.key);
+    }
+    resources
 }

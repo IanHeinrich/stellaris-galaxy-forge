@@ -80,7 +80,7 @@ describe("a fleet in the system scene", () => {
     canvas.fire("pointermove", at.x, at.y);
     expect(useMapChromeStore.getState().tooltip).toMatchObject({
       title: "Ether Drake",
-      lines: ["Guardian", "#3", "power 8,019"],
+      lines: ["Guardian", "#3", "power 8,019", "drag to move"],
     });
 
     canvas.fire("pointerdown", at.x, at.y);

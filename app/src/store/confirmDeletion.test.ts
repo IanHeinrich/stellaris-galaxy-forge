@@ -12,7 +12,9 @@ import {
   systemDetails,
 } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
+import { msg } from "../lib/i18n";
 import { openFixtureSave, sessionError } from "./editorFixture";
+import { deleteFleet } from "./fleetEdits";
 import { editResult, entityNode, entityView, scalar } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore, type Entry } from "./inspectorStore";
@@ -106,6 +108,25 @@ const DELETIONS: Deletion[] = [
     title: "Science Nexus",
     asks: "Delete Science Nexus in Sol? It is removed from the save.",
     couldNotRead: "Couldn't read Science Nexus, so nothing was deleted: nothing there",
+  },
+  {
+    subject: "a fleet",
+    arm: () =>
+      mockedIpc.describeOp.mockResolvedValue(
+        msg("ops.with", {
+          edit: msg("ops.deleted", { what: "Ether Drake #21" }),
+          what: msg("counts.ship", { n: 1 }),
+        }),
+      ),
+    unreadable: () => mockedIpc.describeOp.mockRejectedValue(FAILED),
+    run: () => deleteFleet(21, "Ether Drake"),
+    applied: () => mockedIpc.applyOp,
+    args: [{ type: "DeleteFleet", fleet: 21 }],
+    stack: [SOL, { ref: { kind: "fleet", id: 21 }, label: "Ether Drake" }],
+    left: ["Sol"],
+    title: "Ether Drake",
+    asks: "Delete Ether Drake #21, with 1 ship?",
+    couldNotRead: "Couldn't read Ether Drake, so nothing was deleted: nothing there",
   },
   {
     subject: "a ring world",

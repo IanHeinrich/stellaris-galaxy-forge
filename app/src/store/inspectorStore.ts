@@ -77,6 +77,7 @@ export interface GonePages {
   colonies?: readonly number[];
   ambientObjects?: readonly number[];
   leaders?: readonly number[];
+  fleets?: readonly number[];
 }
 
 /** The ref of kind `K`. */
@@ -357,8 +358,8 @@ export interface InspectorState {
    */
   groups: Record<string, boolean>;
   /**
-   * The section to scroll to once it is on the page; null when none is asked for, or the reader has
-   * gone elsewhere since.
+   * The section to scroll to, or the field to focus, once it is on the page; null when none is
+   * asked for, or the reader has gone elsewhere since.
    */
   reveal: string | null;
   /**
@@ -387,6 +388,8 @@ export interface InspectorState {
    * up crumbs, with the dock turned to the inspector as a selection turns it.
    */
   openFromMap(entry: Entry): void;
+  /** Opens `entry` as `openFromMap` does, on its Overview, with the focus on the field `reveal` names. */
+  openFieldFromMap(entry: Entry, field: string): void;
   /** Forgets the class picked on every body page in `systems`, or on every one without. */
   dropClassPicks(systems?: readonly number[]): void;
   /** Moves every page on one of `bodies` to `system`, where a move has taken them. */
@@ -424,7 +427,7 @@ export interface InspectorState {
    * `section` opened and scrolled to.
    */
   showSystemSection(section: string): void;
-  /** The section named by `reveal` has been scrolled to, or is no longer wanted. */
+  /** What `reveal` names has been scrolled to or focused, or is no longer wanted. */
   revealed(): void;
   /** Closes section `key`, as a click on its header would. */
   closeSection(key: string): void;
@@ -449,6 +452,11 @@ const SECTIONS = prefField<Record<string, boolean>>(
 /** The page megastructure `id` opens. */
 export function megastructureEntry(id: number, label: string): Entry {
   return { ref: { kind: "megastructure", id }, label };
+}
+
+/** The page fleet `id` opens. */
+export function fleetEntry(id: number, label: string): Entry {
+  return { ref: { kind: "fleet", id }, label };
 }
 
 /** The page ambient object `id` of `system` opens. */
@@ -497,6 +505,7 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   }
   if (ref.kind === "megastructure") return gone.megastructures?.includes(ref.id) === true;
   if (ref.kind === "colony") return gone.colonies?.includes(ref.id) === true;
+  if (ref.kind === "fleet") return gone.fleets?.includes(ref.id) === true;
   if (ref.kind === "leader") return gone.leaders?.includes(ref.id) === true;
   if (ref.kind === "ambient_object") return gone.ambientObjects?.includes(ref.id) === true;
   return false;
@@ -576,6 +585,11 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const next = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, entry];
     set(goTo(next, tab));
     useLayoutStore.getState().revealInspector();
+  },
+
+  openFieldFromMap(entry, field) {
+    get().openFromMap(entry);
+    set({ tab: "overview", reveal: field });
   },
 
   dropClassPicks(systems) {

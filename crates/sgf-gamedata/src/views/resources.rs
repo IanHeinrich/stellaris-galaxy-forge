@@ -15,7 +15,7 @@ pub struct StrategicResourceView {
     pub icon: Option<String>,
     /// How much an empire can store before what raises it; `None` for no limit.
     pub max: Option<f64>,
-    /// The mod whose file defines it; `None` for the base game.
+    /// The mod that adds it; `None` for one of the base game, whoever redefines it.
     pub source: Option<String>,
 }
 
@@ -26,7 +26,9 @@ impl StrategicResourceView {
             name: gd.loc.name_or_readable(&def.key),
             icon: gd.resource_icon_key(&def.key),
             max: def.max,
-            source: gd.layout.mod_of(&def.source),
+            source: (!def.base_game)
+                .then(|| gd.layout.mod_of(&def.source))
+                .flatten(),
         }
     }
 }

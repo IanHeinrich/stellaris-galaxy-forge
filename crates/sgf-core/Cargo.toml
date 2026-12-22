@@ -10,6 +10,7 @@ autotests = false
 [dependencies]
 dirs = "7.0.0"
 memchr = "2.8.3"
+semver = "1.0.28"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
 strum = { version = "0.27", features = ["derive"] }

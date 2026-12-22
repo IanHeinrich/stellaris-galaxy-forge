@@ -18,6 +18,7 @@ import { useApplyOp } from "../../useApplyOp";
 import { FlagsBlock } from "../flags/FlagsBlock";
 import { editsFlags } from "../../../lib/gameFlags";
 import { documentCapabilities } from "../../../lib/capabilities";
+import { DateBlock } from "./DateBlock";
 import { GameSetupSection } from "./GameSetupSection";
 import { LGateBlock } from "./LGateBlock";
 import { PrepareSection } from "./PrepareSection";
@@ -190,6 +191,7 @@ export function GalaxyView() {
   const ownHeader = useCanEdit("header");
   const scripted = useCanEdit("scripts");
   const lgateEditable = useCanEdit("lgate");
+  const datable = useCanEdit("set_date");
   const prepares = useCanEdit("prepare");
   const path = useFileSessionStore((s) => s.path);
   const cloud = useFileSessionStore((s) => s.cloud);
@@ -234,11 +236,10 @@ export function GalaxyView() {
     <>
       {head}
       <div className="ins-sub muted">
-        {meta
-          ? t("galaxy.view.meta_line", { date: meta.date, version: meta.version })
-          : DOCUMENT_KINDS[kind ?? "save"].noMetaLine}
+        {meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
       </div>
       {ownHeader && <NameField header={header} />}
+      {datable && meta !== null && <DateBlock date={meta.date} />}
       {settings !== null && <SaveSetupBlock settings={settings} />}
       {prepares && <PrepareSection />}
       {lgateEditable && lgate !== null && <LGateBlock lgate={lgate} />}

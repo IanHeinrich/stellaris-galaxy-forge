@@ -648,6 +648,8 @@ impl Format for Save {
             added_systems: whole_entries,
             delete_systems: check_delete_systems(doc).is_ok(),
             set_system_owner: whole_entries,
+            set_date: true,
+            edit_fleets: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,
@@ -817,19 +819,22 @@ fn check_meta(meta: &[u8]) -> Result<(), Message> {
     scan::check(meta).map_err(|e| archive::Error::from(e).message())
 }
 
-fn version(doc: &Document) -> String {
+pub(crate) fn version(doc: &Document) -> String {
     archive::parse_meta(doc.meta())
         .map(|meta| meta.version)
         .unwrap_or_default()
 }
 
-/// The leading numbers of `version`: 4, 5 and 0 of `Cygnus v4.5.0`.
-fn version_numbers(version: &str) -> impl Iterator<Item = u32> {
+/// The leading numbers of `version`: 4, 5 and 0 of `Cygnus v4.5.0` or `4.5.0-beta`.
+pub(crate) fn version_numbers(version: &str) -> impl Iterator<Item = u32> {
     version
         .split_whitespace()
         .next_back()
         .unwrap_or_default()
         .trim_start_matches(['v', 'V'])
+        .split('-')
+        .next()
+        .unwrap_or_default()
         .split('.')
         .map_while(|number| number.parse().ok())
 }

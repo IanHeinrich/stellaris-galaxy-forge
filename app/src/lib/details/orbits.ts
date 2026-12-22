@@ -142,6 +142,8 @@ export interface LayoutOverride {
   megastructures?: ReadonlyMap<number, MegastructurePlace>;
   /** Where each ambient object moved stands, about the system's centre. */
   ambientObjects?: ReadonlyMap<number, Point>;
+  /** Where each fleet moved stands, about the system's centre. */
+  fleets?: ReadonlyMap<number, Point>;
 }
 
 export interface Bearing {

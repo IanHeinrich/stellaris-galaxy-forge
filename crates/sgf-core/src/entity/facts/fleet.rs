@@ -32,7 +32,7 @@ pub(crate) struct FleetFacts {
     /// `is_boss`: a guardian.
     pub boss: bool,
     pub station: bool,
-    /// `movement_manager.coordinate.origin`; `None` between two systems.
+    /// `movement_manager.coordinate.origin`; the null id in hyperspace.
     pub system: Option<u32>,
 }
 
@@ -67,8 +67,7 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> FleetFacts {
         station: set(node, keys::STATION, src),
         system: node
             .find(keys::MOVEMENT_MANAGER, src)
-            .and_then(|movement| read::origin(movement, src))
-            .filter(|&id| id != crate::NULL_ID),
+            .and_then(|movement| read::origin(movement, src)),
     }
 }
 
@@ -86,12 +85,12 @@ pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     let mut sheet = Sheet::default();
     // A station's starbase or planet page says where it is, and a guardian's station has neither.
     if let Some(system) = facts.system.filter(|_| facts.boss || !facts.station) {
-        sheet.reference(
-            "core.field.system",
-            EntityKind::System,
-            system,
-            &[keys::MOVEMENT_MANAGER, keys::COORDINATE, keys::ORIGIN],
-        );
+        let path = [keys::MOVEMENT_MANAGER, keys::COORDINATE, keys::ORIGIN];
+        if system == crate::NULL_ID {
+            sheet.reads("core.field.system", "core.value.hyperspace", &path);
+        } else {
+            sheet.reference("core.field.system", EntityKind::System, system, &path);
+        }
     }
     sheet.fact(
         "core.field.ship_class",

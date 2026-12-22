@@ -12,6 +12,7 @@ use crate::document::{self, Document, Review, SaveOutcome};
 use crate::format;
 use crate::ops::SystemRadii;
 use crate::ops::history::History;
+use crate::ops::switches::Versions;
 use crate::scan::Index;
 use crate::validate::{self, Issue, Severity};
 
@@ -45,6 +46,8 @@ impl Session {
             radii: SystemRadii::VANILLA,
             stars: Arc::default(),
             ring_world_types: Arc::default(),
+            switches: Arc::default(),
+            versions: Versions::default(),
         })
     }
 
@@ -155,7 +158,7 @@ impl Session {
 
     /// Put `backup`, one of the backups of the session's own file, back in its place as
     /// [`backup::restore`] does, and read the session again from it: the document, its galaxy
-    /// and no undo history. What the shell set from the loaded install stays.
+    /// and no undo history. What the shell set, the edits turned off among it, stays.
     ///
     /// Refuses with [`document::Error::UnsavedEdits`] over unsaved edits unless `discard`, and
     /// with [`document::Error::BackupUnreadable`] when the session could not open the backup,
@@ -175,7 +178,7 @@ impl Session {
             .map_err(|e| backup.unreadable(e.message()))?;
         let mut restored = Self::from_document(Some(path.clone()), doc)
             .map_err(|e| backup.unreadable(e.message()))?;
-        restored.take_game_data(self);
+        restored.take_shell_state(self);
         progress(backup::READ_SHARE);
         let outcome = backup.put_back(&path, progress)?;
         restored.stamp = DiskStamp::read(&path);
