@@ -940,6 +940,10 @@ button.ins-group-head .tri {
   padding: 4px 0 2px 16px;
 }
 
+.edit-block.long-labels .ins-group-body .edit-grid {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+
 .ins-group-body > .ins-hint:first-child {
   padding-top: 0;
 }
