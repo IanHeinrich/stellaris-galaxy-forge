@@ -160,7 +160,7 @@ const DELETIONS: Deletion[] = [
     ],
     left: ["Sol"],
     title: "Kel Tribes",
-    asks: "Remove Kel Tribes from the galaxy? Its colony and pops go with it. Its planet stays",
+    asks: "Remove Kel Tribes from the galaxy? Its colonies, pops and fleets go with it. Its homeworld stays",
     couldNotRead: "Couldn't read Kel Tribes, so nothing was removed: nothing there",
   },
   {

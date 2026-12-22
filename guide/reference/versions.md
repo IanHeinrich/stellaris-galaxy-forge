@@ -36,7 +36,8 @@ haven't tested that in the game.
 Hyperlane editing also works on saves from 3.4 through 3.9. Adding
 systems and planets, copying planets, editing anomalies and removing
 pre-FTL civilisations need a 4.x save, and Galaxy Forge refuses them on
-an older one.
+an older one. So do the pre-FTL ages that add blockers to the planet, which
+are Machine Age and later in the base game.
 
 I haven't tested saves from 3.10 to 3.14. They're laid out like 4.x
 saves, but they're still 3.x saves, so the edits that need 4.x are

@@ -382,6 +382,18 @@ fn the_ages_are_listed_in_the_order_each_leads_to_the_next() {
     );
 }
 
+/// A mod's age that joins the chain partway, with no age leading to it, stands before the one it
+/// leads to.
+#[test]
+fn an_age_joining_the_chain_partway_stands_before_the_age_it_leads_to() {
+    let ages = "stone_age = {\n\tnext_age = bronze_age\n}\nbronze_age = {\n\tnext_age = iron_age\n}\niron_age = {\n}\ncopper_age = {\n\tnext_age = bronze_age\n}\n";
+    let (_dir, gd) = common::hand_written(&[(AGES, ages)]);
+    assert_eq!(
+        gd.pre_ftl_age_keys(),
+        ["stone_age", "copper_age", "bronze_age", "iron_age"]
+    );
+}
+
 #[test]
 fn the_installed_game_has_ten_ages_from_stone_to_early_space() {
     let Some(gd) = common::INSTALL.as_ref() else {

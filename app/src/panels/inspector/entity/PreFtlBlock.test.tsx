@@ -30,7 +30,7 @@ import { CountryView } from "./CountryView";
 bindStores();
 
 const AGES = ["stone_age", "bronze_age", "diesel_age"];
-const NOTE = "Old buildings stay until the civilisation reaches its next age.";
+const NOTE = "Old buildings stay until the civilisation next advances.";
 const SET = "Set pre-FTL age";
 
 const civilisation = (id: number, age: string, capital_system: number): CountryNode =>

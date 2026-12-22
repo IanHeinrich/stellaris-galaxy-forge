@@ -218,16 +218,16 @@ To change several at once, select the systems with their homeworlds and
 pick an age under Set for all. The block shows how many civilisations are
 in the selection, and one undo puts them all back.
 
-The planet's old buildings stay until the civilisation reaches its next
-age.
+The planet's old buildings stay until the civilisation next advances.
 
 ## Remove a pre-FTL civilisation
 
 In a Stellaris 4.x save, click Remove civilisation on the civilisation's
-page or in the Colony section of its homeworld. Its colony and pops go
-with it. Galaxy Forge asks whether to keep the planet as it is or leave a
-tomb world. An artificial homeworld, such as a ring world segment, can only
-be kept.
+page or in the Colony section of its homeworld. Its colonies, pops and
+fleets go with it. Galaxy Forge asks whether to keep the homeworld as it is
+or leave a tomb world. An artificial homeworld, such as a habitat, can only
+be kept. Galaxy Forge can't yet remove a civilisation that has a colony on
+a ring world segment.
 
 Without game data loaded, the planet stays as it is. An observation post
 over the planet stays too.
