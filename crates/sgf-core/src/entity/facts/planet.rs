@@ -10,7 +10,7 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::MOON_FLAG;
-use crate::entity::facts::{Sheet, count, other, reference, statement_at, system};
+use crate::entity::facts::{Sheet, count, other, reference, system, table_entry};
 use crate::entity::views::{
     EntityAddr, EntityKind, PlanetPage, PlanetPageAnomaly, PlanetPageClearing, PlanetPageColony,
     PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
@@ -18,7 +18,6 @@ use crate::entity::views::{
 };
 use crate::format::save::dig_sites;
 use crate::keys;
-use crate::overlay::Anchor;
 use crate::projections::galaxy::StarClasses;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -449,12 +448,6 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
             }
         }
     }
-}
-
-/// Entry `id` of the top-level table `section`; `None` for the null id or a tombstone.
-fn table_entry<'d>(doc: &'d Document, section: &str, id: u32) -> Option<(Node, &'d [u8])> {
-    let entity = doc.index().entity(section, u64::from(id))?;
-    statement_at(doc, Anchor::Original(entity.stmt))
 }
 
 /// `species_db.<id>.name`: species are no inspector kind, so the page carries the name.

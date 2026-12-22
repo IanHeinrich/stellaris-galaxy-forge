@@ -44,6 +44,7 @@ pub mod prepare;
 pub mod registries;
 pub(crate) mod reload;
 pub mod report;
+pub mod requirements;
 pub(crate) mod resolver;
 pub mod rng;
 pub(crate) mod rolls;
@@ -74,7 +75,7 @@ use registries::planet_classes::PlanetClassDef;
 use registries::registry::FromDef;
 use registries::star_classes::StarClass;
 use registries::{
-    ambient_objects, colors, council_positions, flags, gfx, leader_classes, leader_traits,
+    ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
     planet_lists, registry, section_templates, star_names, starbase_levels,
 };
 use sgf_core::library::IgnoredGameDataPath;
@@ -89,7 +90,9 @@ pub use meter::{Meter, Reading};
 pub use registries::ambient_objects::AmbientObjects;
 pub use registries::anomalies::AnomalyCategories;
 pub use registries::asteroid_belts::AsteroidBelts;
+pub use registries::authorities::Authorities;
 pub use registries::bypasses::Bypasses;
+pub use registries::civics::Civics;
 pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::council_positions::CouncilPositions;
@@ -98,6 +101,7 @@ pub use registries::defines::{DepositDefines, GraphicsDefines, SettingRange};
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
+pub use registries::ethics::Ethics;
 pub use registries::flags::Flags;
 pub use registries::galaxy_shapes::GalaxyShapes;
 pub use registries::gfx::Sprites;
@@ -114,6 +118,7 @@ pub use registries::registry::Registry;
 pub use registries::scripted_triggers::ScriptedTriggers;
 pub use registries::section_templates::SectionTemplates;
 pub use registries::ship_sizes::ShipSizes;
+pub use registries::species_classes::SpeciesClasses;
 pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
@@ -191,6 +196,16 @@ pub struct GameData {
     pub leader_traits: Arc<LeaderTraits>,
     /// `common/governments/councilors`: the seats of a council, in definition order.
     pub council_positions: Arc<CouncilPositions>,
+    /// `common/ethics`, in definition order.
+    pub ethics: Arc<Ethics>,
+    /// `common/governments/authorities`, in definition order.
+    pub authorities: Arc<Authorities>,
+    /// `common/governments/civics`: the civics and the origins, in definition order.
+    pub civics: Arc<Civics>,
+    /// `common/species_classes`: the archetype each class of species is of.
+    pub species_classes: Arc<SpeciesClasses>,
+    /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
+    pub ethic_points: u32,
     /// Every flag the scripts set, test or remove, by level and name.
     pub flag_catalogue: Arc<FlagCatalogue>,
     pub border: Arc<GraphicsDefines>,
@@ -550,6 +565,11 @@ impl GameData {
             &mut diagnostics,
         );
         let council_positions = council_positions::load(&layout, &vars, &mut diagnostics);
+        meter.step("governments");
+        let ethics = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        let authorities = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        let civics = civics::load(&layout, &vars);
+        let species_classes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
@@ -564,6 +584,7 @@ impl GameData {
         let deposit_defines = DepositDefines::load(&define_files);
         let system_radii = registries::defines::system_radii(&define_files);
         let setting_ranges = registries::defines::setting_ranges(&define_files);
+        let ethic_points = registries::defines::ethic_points(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -610,6 +631,11 @@ impl GameData {
             leader_tiers: Arc::new(leader_tiers),
             leader_traits: Arc::new(leader_traits),
             council_positions: Arc::new(council_positions),
+            ethics: Arc::new(ethics),
+            authorities: Arc::new(authorities),
+            civics: Arc::new(civics),
+            species_classes: Arc::new(species_classes),
+            ethic_points,
             flag_catalogue: Arc::new(flag_catalogue),
             border: Arc::new(border),
             deposit_defines: Arc::new(deposit_defines),

@@ -13,10 +13,10 @@ inverse: SetSurveyed { country: 0, body: 2, surveyed: false, marks: Some(SurveyM
  			entity=0
 +			surveyed_by=0
 +			surveyed=yes
+ 			trigger_megastructure_icon=yes
  			deposits=
  			{
- 				0 
-@@ -149,6 +151,15 @@
+@@ -150,6 +152,15 @@
  			literal=yes
  		}
  		government_date="2200.01.01"

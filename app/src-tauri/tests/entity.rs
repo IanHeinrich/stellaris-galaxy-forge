@@ -6,6 +6,7 @@ use sgf_core::ops::Op;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{ErrorKind, SearchHit, SearchKind, SearchResult};
+use sgf_gamedata::views::{CivicFit, GovernmentView};
 
 use crate::common;
 use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview};
@@ -132,6 +133,32 @@ fn leaders_read_as_an_edit_left_them() {
         json!([{ "kind": "country", "id": 0 }, { "kind": "leader", "id": ruler.id }])
     );
     assert_eq!(read(0).expect("the player")[0].level, 5);
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// An empire's government follows an edit, with no word on whether a civic fits without game
+/// data; a space creature has none, and a scenario holds no empires.
+#[test]
+fn a_government_reads_as_an_edit_left_it() {
+    let w = opened(SAMPLE_45);
+    let read =
+        |id: u32| invoke::<Option<GovernmentView>>(&w, "get_government", json!({ "id": id }));
+    let player = read(0).expect("the player").expect("a government");
+    assert_eq!(player.held.authority.as_deref(), Some("auth_democratic"));
+    assert_eq!(player.ethic_points, 3);
+    assert_eq!(player.civics.len(), player.held.civics.len());
+    assert!(player.civics.iter().all(|c| c.fit == CivicFit::Unknown));
+    let op = json!({ "type": "AddCivic", "country": 0, "civic": "civic_technocracy" });
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("add");
+    assert_eq!(
+        edit["touched_entities"],
+        json!([{ "kind": "country", "id": 0 }])
+    );
+    let edited = read(0).expect("the player").expect("a government");
+    assert_eq!(edited.held.civics.len(), 3);
+    assert!(read(12).expect("the voidworms").is_none());
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);

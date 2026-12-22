@@ -24,10 +24,11 @@ use sgf_gamedata::registries::bypasses::BypassDef;
 use sgf_gamedata::scripts::LGateModTouch;
 use sgf_gamedata::textures::TextureView;
 use sgf_gamedata::views::{
-    CouncilPositionView, CountryTypeView, DepositView, FlagParts, GalaxyShapeView, GameDataSummary,
-    InitializerDefinition, InitializerView, LeaderClassView, LeaderTierView, LeaderTraitView,
-    MapColor, PaintModView, PlanetClassView, PrecursorView, ResourceIcon, ShipSizeView,
-    StarClassView, StarbaseLevelView, StrategicResourceView, TerraformCandidateView,
+    AuthorityView, CivicView, CouncilPositionView, CountryTypeView, DepositView, EthicView,
+    FlagParts, GalaxyShapeView, GameDataSummary, InitializerDefinition, InitializerView,
+    LeaderClassView, LeaderTierView, LeaderTraitView, MapColor, PaintModView, PlanetClassView,
+    PrecursorView, ResourceIcon, ShipSizeView, StarClassView, StarbaseLevelView,
+    StrategicResourceView, TerraformCandidateView,
 };
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
 use tauri::{AppHandle, Manager, Runtime, State};
@@ -556,6 +557,30 @@ pub fn get_council_positions(game_data: State<'_, GameDataState>) -> Vec<Council
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.council_position_views())
+}
+
+/// Every ethic, in definition order.
+#[tauri::command(async)]
+pub fn get_ethics(game_data: State<'_, GameDataState>) -> Vec<EthicView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.ethic_views())
+}
+
+/// Every authority, in definition order.
+#[tauri::command(async)]
+pub fn get_authorities(game_data: State<'_, GameDataState>) -> Vec<AuthorityView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.authority_views())
+}
+
+/// Every civic and origin, in definition order.
+#[tauri::command(async)]
+pub fn get_civics(game_data: State<'_, GameDataState>) -> Vec<CivicView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.civic_views())
 }
 
 #[tauri::command(async)]

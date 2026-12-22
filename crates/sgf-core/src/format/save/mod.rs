@@ -29,10 +29,10 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
-    empire_name, event_target, flag, flags, galaxy_setting, lanes, leader_edits, lgate, map_colors,
-    move_fleet, move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
-    planet_landscape, planet_modifier, planet_ring, planet_size, precursor, remove_planet,
-    remove_system, rename_planet, rename_system, replace_system, restore, set_date,
+    empire_name, event_target, flag, flags, galaxy_setting, government, lanes, leader_edits, lgate,
+    map_colors, move_fleet, move_megastructure, move_planet, move_system, nebula, planet_class,
+    planet_entity, planet_landscape, planet_modifier, planet_ring, planet_size, precursor,
+    remove_planet, remove_system, rename_planet, rename_system, replace_system, restore, set_date,
     set_megastructure_type, spawned_planet, star_class, stored_resources, surveys, swap_system,
     system_height, system_owner, visited, wormhole, wormhole_pair,
 };
@@ -351,6 +351,15 @@ impl Format for Save {
             }
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
+            Op::SetEmpireEthics { country, ethics } => {
+                government::plan_ethics(plan, s, *country, ethics)
+            }
+            Op::AddCivic { country, civic } => government::plan_add_civic(plan, s, *country, civic),
+            Op::RemoveCivic {
+                country,
+                civic,
+                seat,
+            } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),

@@ -1,0 +1,19 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the civic civic_technocracy to Red Giant Empire #0
+inverse: RemoveCivic { country: 0, civic: "civic_technocracy", seat: None }
+
+--- gamestate
++++ gamestate
+@@ -392758,8 +392758,7 @@
+ 			authority="auth_oligarchic"
+ 			civics=
+ 			{
+-				"civic_ascensionists"
+-				"civic_astrometeorology"
++				"civic_technocracy"
+ 			}
+ 			origin="origin_red_giant"
+ 			council_positions=

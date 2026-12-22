@@ -503,6 +503,14 @@ impl<'a> Dlc<'a> {
         }
     }
 
+    /// The DLC of `save`, and `added` too.
+    pub(crate) fn with(gd: &'a GameData, save: &'a SaveFacts, added: &'a str) -> Self {
+        Self {
+            has: Box::new(move |dlc| dlc == added || save.has_dlc(dlc)),
+            triggers: &gd.scripted_triggers,
+        }
+    }
+
     /// Every DLC but `missing`.
     fn without(gd: &'a GameData, missing: &'a str) -> Self {
         Self {

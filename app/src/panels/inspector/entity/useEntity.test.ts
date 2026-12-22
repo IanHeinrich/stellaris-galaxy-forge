@@ -7,11 +7,11 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import { useEntityStore } from "../../../store/entityStore";
 import { editResult } from "../../../store/fixture";
 import type { EntityAddr } from "../../../generated/EntityAddr";
-import { leaderView, name } from "../../../test/builders";
+import { governmentView, leaderView, name } from "../../../test/builders";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
-import { useLeaders, useStoredResources } from "./useEntity";
+import { useGovernment, useLeaders, useStoredResources } from "./useEntity";
 
 const EMPIRE = 7;
 const energy = (amount: number) => [{ resource: "energy", amount }];
@@ -29,6 +29,12 @@ beforeEach(() => {
 
 describe.each([
   ["stored resources", mockedIpc.getStoredResources, () => useStoredResources(EMPIRE), energy],
+  [
+    "government",
+    mockedIpc.getGovernment,
+    () => useGovernment(EMPIRE),
+    (n: number) => governmentView({ civics: [`civic_${n}`] }),
+  ],
   ["leaders", mockedIpc.getLeaders, () => useLeaders(EMPIRE).value, scientist],
 ] as const)("an empire's %s on its page", (_, spy, hook, answer) => {
   const command = spy as unknown as typeof mockedIpc.getLeaders;
@@ -52,6 +58,19 @@ describe.each([
       await until(() => expect(host.render()).toEqual(reads(n)));
     }
     expect(command).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("an empire's government", () => {
+  it("is read again when the game data changes, which says what fits it", async () => {
+    const host = hookHost(() => useGovernment(EMPIRE));
+    mockedIpc.getGovernment.mockResolvedValue(governmentView());
+    host.render();
+    await until(() => expect(host.render()).toEqual(governmentView()));
+
+    useEntityStore.getState().staleAllGovernments();
+    expect(host.render()).toEqual(governmentView());
+    expect(mockedIpc.getGovernment).toHaveBeenCalledTimes(2);
   });
 });
 

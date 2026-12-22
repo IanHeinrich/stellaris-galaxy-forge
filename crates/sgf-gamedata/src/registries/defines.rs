@@ -213,6 +213,24 @@ pub(crate) fn setting_ranges(files: &ParsedDir) -> BTreeMap<String, SettingRange
         .collect()
 }
 
+/// Vanilla's `NGameplay.ETHOS_MAX_POINTS`.
+pub const VANILLA_ETHIC_POINTS: u32 = 3;
+
+/// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
+pub(crate) fn ethic_points(files: &ParsedDir) -> u32 {
+    let read = |(root, src): (&Node, &[u8])| {
+        let points = root
+            .find_all("NGameplay", src)
+            .filter_map(|gameplay| field(gameplay, "ETHOS_MAX_POINTS", src));
+        points.last()
+    };
+    files
+        .roots()
+        .filter_map(read)
+        .last()
+        .map_or(VANILLA_ETHIC_POINTS, |points| points as u32)
+}
+
 fn field(node: &Node, key: &str, src: &[u8]) -> Option<f64> {
     node.find(key, src)?.scalar_str(src)?.parse().ok()
 }

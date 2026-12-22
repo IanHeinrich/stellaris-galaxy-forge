@@ -7,6 +7,7 @@
 //! needs the install's definitions and belongs to the app.
 
 pub(crate) mod fleet;
+pub(crate) mod government;
 pub(crate) mod leader;
 pub(crate) mod megastructure;
 pub(crate) mod planet;
@@ -160,6 +161,12 @@ pub(crate) fn sheet(doc: &Document, addr: EntityAddr, node: &Node, src: &[u8]) -
         EntityKind::Wormhole => wormhole::sheet(&wormhole::read(doc, node, src)),
         _ => Sheet::default(),
     }
+}
+
+/// Entry `id` of the top-level table `section`; `None` for the null id or a tombstone.
+fn table_entry<'d>(doc: &'d Document, section: &str, id: u32) -> Option<(Node, &'d [u8])> {
+    let entity = doc.index().entity(section, u64::from(id))?;
+    statement_at(doc, Anchor::Original(entity.stmt))
 }
 
 /// The parsed statement of another entity, for the one cross-entity fact a kind needs
