@@ -2,7 +2,7 @@ import * as rows from "../lib/browserRows";
 import { templateName } from "../lib/names";
 import { centralOwnedSystems, systemNameOf, useGalaxyStore, type Systems } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useOwnership } from "./ownership";
+import { currentOwnership, useOwnership } from "./ownership";
 import { useTextMemo } from "./languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
@@ -20,6 +20,33 @@ export function rowLookups(systems: Systems, names: ReadonlyMap<string, string>)
       return central.get(ownerId) ?? null;
     },
   };
+}
+
+/** The countries a system of `owner` can go to, null for an unowned one, as the stores stand. */
+export function newOwnerRows(owner: number | null): rows.CountryRow[] {
+  const { systems, countries } = useGalaxyStore.getState();
+  const { countryTypes, names } = useGameDataStore.getState();
+  const lookups = rowLookups(systems, names);
+  const groups = rows.empireGroups(countries, countryTypes, lookups, currentOwnership());
+  return rows.newOwnerRows(groups, countryTypes, owner);
+}
+
+/** The same, re-rendered when anything it reads changes. */
+export function useNewOwnerRows(owner: number | null): rows.CountryRow[] {
+  const countries = useGalaxyStore((s) => s.countries);
+  const systems = useGalaxyStore((s) => s.systems);
+  const types = useGameDataStore((s) => s.countryTypes);
+  const names = useGameDataStore((s) => s.names);
+  const ownership = useOwnership();
+  return useTextMemo(
+    () =>
+      rows.newOwnerRows(
+        rows.empireGroups(countries, types, rowLookups(systems, names), ownership),
+        types,
+        owner,
+      ),
+    [countries, types, systems, names, ownership, owner],
+  );
 }
 
 /** A system's name, re-rendered when the node or the localisation behind it changes. */

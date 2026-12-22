@@ -23,6 +23,7 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
   () => usePrepareStore.getState().reset(),
   () => useToolStore.getState().setTilt(0),
   () => useToolStore.getState().dropShape(),
+  () => useToolStore.getState().resetTerritory(),
   () => useInspectorStore.setState({ groups: {}, classPicks: {}, reveal: null }),
 ];
 

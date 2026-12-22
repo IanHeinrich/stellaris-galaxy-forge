@@ -201,12 +201,16 @@ function ringOffset(anchor: SystemNode, at: Pt): number | null {
   return Math.hypot(c.x - at.x, c.y - at.y) - FE_ZONE_RADIUS;
 }
 
+/** How far from a system's star a point still picks it, in world units. */
+export function systemReach(camScale: number): number {
+  return systemReachPx(markerScale(camScale), portsAt(camScale)) / camScale;
+}
+
 /** The system under a world point, and whether the point is on its star or its port band. */
 export function pickSystem(grid: SpatialGrid, cam: Camera, at: Pt): SystemPick {
   const k = markerScale(cam.scale);
   const portCapable = portsAt(cam.scale);
-  const reach = systemReachPx(k, portCapable) / cam.scale;
-  const s = grid.nearestSystem(at.x, at.y, reach);
+  const s = grid.nearestSystem(at.x, at.y, systemReach(cam.scale));
   if (!s) return { system: null, zone: null };
   const zone = zoneOf(Math.hypot(s.x - at.x, s.y - at.y) * cam.scale, k, portCapable);
   return zone ? { system: s.id, zone } : { system: null, zone: null };

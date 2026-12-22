@@ -1,6 +1,8 @@
-import type { Graphics } from "pixi.js";
+import { type FillStyle, type Graphics, Matrix, type Texture } from "pixi.js";
 import type { Region } from "../../lib/geometry/polygon";
 import { mixColor } from "../../lib/visual/color";
+import { field, once } from "../system/layers/texels";
+import { texelTexture } from "../system/layers/textures";
 
 /** Strokes hold their screen width until a pixel spans this many world units, then stop growing. */
 const STROKE_MAX_UNIT = 2;
@@ -36,12 +38,51 @@ export function strokeInside(
   g.stroke({ ...style, alignment: 0, join: "round" });
 }
 
+/** How `fillRegion` fills: a colour, or a texture it tints. */
+type RegionFill = Pick<FillStyle, "alpha" | "texture" | "matrix" | "textureSpace"> & {
+  color: number;
+};
+
+/** Which way stripes lean, as the map shows them. */
+export type Slant = "rising" | "falling";
+
+const STRIPE_TEXELS = 64;
+/** The least width, across the screen, of one stripe and the gap after it. */
+const LEAST_STRIPE_PERIOD_PX = 24;
+
+/** One period of rising stripes each way, which repeats without a seam. */
+const stripeTexels = once(() =>
+  field(STRIPE_TEXELS, STRIPE_TEXELS, (x, y) => (((x + y + 2) / 2) % 1 < 0.5 ? 1 : 0)),
+);
+let stripeTexture: Texture | null = null;
+
+/**
+ * World units across one stripe and its gap at `camScale`. It doubles as the map zooms out, so
+ * stripes zoom with the map and stay between 24 and 48 pixels a period.
+ */
+export function stripePeriod(camScale: number): number {
+  return 2 ** Math.ceil(Math.log2(LEAST_STRIPE_PERIOD_PX / camScale));
+}
+
+/** Stripes in `color` at 45 degrees, as wide as the gaps between them and fixed to the map. */
+export function stripedFill(
+  color: number,
+  alpha: number,
+  period: number,
+  slant: Slant,
+): RegionFill {
+  stripeTexture ??= texelTexture(stripeTexels(), {
+    addressMode: "repeat",
+    scaleMode: "linear",
+    autoGenerateMipmaps: true,
+  });
+  const scale = period / STRIPE_TEXELS;
+  const matrix = new Matrix().scale(slant === "rising" ? scale : -scale, scale);
+  return { color, alpha, texture: stripeTexture, matrix, textureSpace: "global" };
+}
+
 /** Fills every polygon of `region`, its holes cut out. */
-export function fillRegion(
-  g: Graphics,
-  region: Region,
-  style: { color: number; alpha?: number },
-): void {
+export function fillRegion(g: Graphics, region: Region, style: RegionFill): void {
   for (const [outer, ...holes] of region) {
     g.poly(outer, true).fill(style);
     if (holes.length === 0) continue;

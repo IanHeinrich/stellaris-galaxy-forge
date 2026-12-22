@@ -1,14 +1,40 @@
-import { useRef, type CSSProperties, type InputHTMLAttributes } from "react";
+import { useId, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { LaneMode } from "../../lib/placement/lanes";
 import { typedNumber } from "../../lib/text";
 import { LANE_MODE_CHOICES, TOOL_OPTIONS, type OptionCopy } from "../../lib/toolCopy";
+import { TOOL_ENTRY, type Tool } from "../../lib/tools";
 import { useT } from "../../store/languageStore";
 import { useToolStore } from "../../store/toolStore";
+import { HelpLink } from "../HelpLink";
 import { ENTER } from "../keys";
 import { LaneDensitySlider, LaneIslandsCheckbox } from "../LaneDensitySlider";
 import { Select } from "../Select";
 import { useDraft } from "../useDraft";
+
+/** One section of a tool's panel under its heading, which carries the help link of tool `helpFor`. */
+export function OptionsSection({
+  heading,
+  helpFor,
+  children,
+}: {
+  heading: string;
+  helpFor?: Tool;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const id = useId();
+  const tool = helpFor && TOOL_ENTRY[helpFor];
+  return (
+    <section className="shape-section" aria-labelledby={id}>
+      <h3 id={id} className="shape-heading">
+        {heading}
+        {tool?.help?.onHeading && <HelpLink place={tool.help.place} topic={t(tool.label)} />}
+      </h3>
+      {children}
+    </section>
+  );
+}
 
 /** The decimals a field shows for `step`: one, or two where the step is finer. */
 function decimalsFor(step: number): number {

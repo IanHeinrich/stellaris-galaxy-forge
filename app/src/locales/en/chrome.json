@@ -220,6 +220,9 @@
   "chrome.status.connecting": "release on a system to connect",
   "chrome.status.arrange_hint": "Enter arranges · Esc moves nothing · drag a handle to adjust",
   "chrome.status.shape_hint": "Enter places · Esc drops · drag a handle to adjust",
+  "chrome.status.territory_marked": "{systems} marked",
+  "chrome.status.territory_hint": "click a system to mark it · drag to mark several",
+  "chrome.status.territory_marked_hint": "Enter confirms · Esc clears · click a marked system to take it off",
   "chrome.status.hover_hint": "drag to move · drag ring to connect · Shift+click to add",
   "chrome.status.lane_gesture_hint": "click to inspect",
   "chrome.status.nebula_hint": "drag the centre to move · drag the ring to resize · {key} to remove",
@@ -255,5 +258,14 @@
   "chrome.shape.symmetry_note": "{label}: {choice}, {copies}",
   "chrome.shape.esc_moves_nothing": "Esc moves nothing",
   "chrome.shape.esc_drops": "Esc drops it",
-  "chrome.shape.drag_hint": "Drag on the map to draw a shape"
+  "chrome.shape.drag_hint": "Drag on the map to draw a shape",
+  "chrome.territory.give_to": "Give systems to",
+  "chrome.territory.marked": "Marked · {count}",
+  "chrome.territory.empty": "Click systems on the map, or drag across them.",
+  "chrome.territory.last_colonies": "{empires} would have no colonies left. The game removes an empire that has none.",
+  "chrome.territory.confirm": "Confirm {systems}",
+  "chrome.territory.confirm_none": "Confirm",
+  "chrome.territory.clear": "Clear",
+  "chrome.territory.enter_confirms": "Enter confirms",
+  "chrome.territory.esc_clears": "Esc clears the marks"
 }

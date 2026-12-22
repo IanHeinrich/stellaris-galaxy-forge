@@ -34,9 +34,10 @@ above it, the tool strip is on the left and the dock is on the right.
 3. The layer buttons switch the main layers on and off. The Layers menu
    at the end lists every layer. See [Layers](../map/layers.md).
 4. The tool strip: Select, Connect lanes and Cut lanes. A save adds the
-   Height brush, and a scenario adds Paint systems, Erase systems and
-   Draw shapes. See [Brushes and symmetry](../edit/brushes.md) and
-   [Draw shapes of systems](../edit/shapes.md).
+   Height brush and Territory, and a scenario adds Paint systems, Erase
+   systems and Draw shapes. See [Brushes and symmetry](../edit/brushes.md),
+   [Draw shapes of systems](../edit/shapes.md) and
+   [Give several systems at once](../edit/empires.md#give-several-systems-at-once).
 5. The map. See [Move around the map](../map/navigate.md).
 6. The dock tabs: Inspector, Empires, Points of interest, Pinned
    searches, Issues and Changes.
