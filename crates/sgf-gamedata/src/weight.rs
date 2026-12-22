@@ -37,9 +37,19 @@ impl Weight {
         if node.scalar_str(src).is_some() {
             return Some(Self::fixed(def.number_in(parent, key).unwrap_or(base)));
         }
+        Some(Self::of_block(node, def, base))
+    }
+
+    /// The weight the whole definition `def` writes.
+    pub(crate) fn of_def(def: &Def, base: f64) -> Self {
+        Self::of_block(&def.node, def, base)
+    }
+
+    fn of_block(node: &Node, def: &Def, base: f64) -> Self {
+        let src = &def.src;
         let number = |node: &Node, key: &str| def.number_in(node, key);
         let children = node.children();
-        Some(Self {
+        Self {
             base: number(node, "weight")
                 .or_else(|| number(node, "base"))
                 .unwrap_or(base),
@@ -56,7 +66,7 @@ impl Weight {
                     weight: number(m, "weight").or_else(|| number(m, "set")),
                 })
                 .collect(),
-        })
+        }
     }
 
     /// A fixed weight with no modifiers.

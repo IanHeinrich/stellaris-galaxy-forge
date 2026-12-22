@@ -61,19 +61,20 @@ function paragonCard({ choice, notes }: ParagonPick) {
 }
 
 /** The icons of a row's traits, each with a card of its own. */
-function traitParts(keys: readonly string[]): PickerPart[] {
+function traitParts(row: LeaderPickRow): PickerPart[] {
   const views = useGameDataStore.getState().leaderTraits;
-  return keys
+  return row.traits
     .flatMap((key) => views.get(key) ?? [])
     .filter(({ icon }) => icon !== null)
     .map((view) => ({
       key: view.key,
       art: <TraitIcon view={view} lazy />,
-      card: traitCard(view),
+      card: traitCard(view, row.class),
     }));
 }
 
-function leaderItem({ pick, label, standing, traits }: LeaderPickRow): PickerItem {
+function leaderItem(row: LeaderPickRow): PickerItem {
+  const { pick, label, standing } = row;
   const words = buttonWords(pick);
   const buttons: PickerButton[] = [];
   if (words !== null) {
@@ -86,7 +87,7 @@ function leaderItem({ pick, label, standing, traits }: LeaderPickRow): PickerIte
     key: rowKey(pick),
     label,
     effects: standing === "" ? [] : [standing],
-    parts: traitParts(traits),
+    parts: traitParts(row),
     line: (
       <span className="leader-pick-lines">
         <span className="muted dp-line">{standing}</span>
