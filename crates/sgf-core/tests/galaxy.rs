@@ -366,6 +366,19 @@ fn a_primitive_carries_its_pre_ftl_age_and_an_empire_none() {
 }
 
 #[test]
+fn only_a_nomadic_empire_says_it_is_one() {
+    let session = common::open_4_6();
+    let nomads: Vec<u32> = session
+        .graph()
+        .countries
+        .iter()
+        .filter(|c| c.nomadic == Some(true))
+        .map(|c| c.id)
+        .collect();
+    assert_eq!(nomads, [1]);
+}
+
+#[test]
 fn sample_validates_to_one_isolated_system_and_the_games_own_duplicate_lanes() {
     let issues = validate(&GRAPH);
     // The game wrote the lanes 154<->708 and 401<->521 twice on both ends, and 789 is the

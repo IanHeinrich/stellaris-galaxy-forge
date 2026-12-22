@@ -188,6 +188,15 @@ describe("the marks", () => {
   });
 });
 
+it("drops the marks for an empire a reload leaves out, and picks another", () => {
+  tools().markSystem(2);
+  const countries = new Map(useGalaxyStore.getState().countries);
+  countries.delete(UNE);
+  useGalaxyStore.setState({ countries });
+  expect(marked()).toEqual({});
+  expect(tools().territoryTo).toBe(BLORG);
+});
+
 describe("Confirm", () => {
   it("gives every system to whom it was marked for in one step, then clears the marks", async () => {
     tools().markSystem(2);
@@ -245,6 +254,42 @@ describe("Confirm", () => {
     tools().markSystem(0);
     expect(await giveMarkedSystems()).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("counts the colonies an edit before it in the queue moves", async () => {
+    tools().markSystem(2);
+    mockedIpc.applyOp.mockResolvedValueOnce(
+      editResult({
+        delta: {
+          systems: [{ ...useGalaxyStore.getState().systems.get(3)!, owner: UNE }],
+          countries: [
+            empire(UNE, "United Nations of Earth", 2, 3),
+            empire(BLORG, "Blorg Commonality", 1, 2),
+          ],
+        },
+      }),
+    );
+    const before = useEditorStore
+      .getState()
+      .applyOp({ type: "SetSystemOwner", system: 3, country: UNE });
+    await Promise.all([before, giveMarkedSystems()]);
+    expect(confirm).toHaveBeenCalledOnce();
+  });
+
+  it("holds the marks while the edit is on its way, whatever Esc does", async () => {
+    tools().markSystem(1);
+    tools().setTerritoryTo(BLORG);
+    tools().markSystem(1);
+    let land: (result: ReturnType<typeof editResult>) => void = () => {};
+    mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const giving = giveMarkedSystems();
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
+    esc();
+    expect(marked()).toEqual({ 1: BLORG });
+    expect(tools().tool).toBe("territory");
+    land(editResult());
+    await giving;
+    expect(marked()).toEqual({});
   });
 
   it("keeps the marks and shows why when the core refuses", async () => {

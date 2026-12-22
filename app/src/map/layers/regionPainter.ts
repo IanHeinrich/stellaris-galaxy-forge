@@ -77,7 +77,8 @@ export function stripedFill(
     autoGenerateMipmaps: true,
   });
   const scale = period / STRIPE_TEXELS;
-  const matrix = new Matrix().scale(slant === "rising" ? scale : -scale, scale);
+  // The texels rise as they are, and the map mirrors x.
+  const matrix = new Matrix().scale(slant === "rising" ? -scale : scale, scale);
   return { color, alpha, texture: stripeTexture, matrix, textureSpace: "global" };
 }
 

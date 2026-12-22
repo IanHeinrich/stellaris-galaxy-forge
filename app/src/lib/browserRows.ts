@@ -160,7 +160,8 @@ export function empireGroups(
 export type CountryRow = EmpireRow & { country: CountryNode };
 
 /** The countries a system can go to from `owner`, null for an unowned one, in the order of
- * `groups`: those the game paints a territory for. */
+ * `groups`: those the game paints a territory for, less the nomadic ones, which it lets keep no
+ * system. */
 export function newOwnerRows(
   groups: readonly EmpireGroup[],
   types: CountryTypes,
@@ -170,7 +171,10 @@ export function newOwnerRows(
     .flatMap((group) => group.rows)
     .filter(
       (row): row is CountryRow =>
-        row.country !== null && row.id !== owner && drawsBorders(row.country, types),
+        row.country !== null &&
+        row.id !== owner &&
+        !row.country.nomadic &&
+        drawsBorders(row.country, types),
     );
 }
 

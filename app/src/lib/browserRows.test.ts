@@ -11,6 +11,7 @@ import { composeOwnership } from "./ownership";
 import {
   empireGroups,
   issueGroups,
+  newOwnerRows,
   pointGroups,
   specialSystemOfCountry,
   type RowLookups,
@@ -171,6 +172,18 @@ describe("the Empires tab", () => {
       capital: 1,
       subline: "Alpha Centauri · 2 systems",
     });
+  });
+
+  it("offers a system to every empire that can hold one, so not to its owner or a nomad", () => {
+    const offered = (countries: typeof COUNTRIES) =>
+      newOwnerRows(empireGroups(countries, TYPES, LOOKUPS, ownership), TYPES, null).map(
+        (r) => r.id,
+      );
+    const all = offered(COUNTRIES);
+    const [nomad, ...others] = all;
+    const roaming = new Map(COUNTRIES).set(nomad, { ...COUNTRIES.get(nomad)!, nomadic: true });
+    expect(offered(roaming)).toEqual(others);
+    expect(newOwnerRows(groups, TYPES, nomad).map((r) => r.id)).toEqual(others);
   });
 
   it("specialSystemOfCountry takes the first system a country appears in", () => {

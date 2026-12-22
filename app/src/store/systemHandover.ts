@@ -13,8 +13,8 @@ import { useGalaxyStore } from "./galaxyStore";
 import { useToolStore } from "./toolStore";
 
 /**
- * Asks before `marks` take an empire's last colonies, and answers whether to go on. The colonies
- * are read afresh, and a reading that fails answers no with the reason. Systems becoming unowned
+ * Asks before `marks` take an empire's last colonies, and answers whether to go on. It runs in the
+ * edit queue, so it counts what the edits before it left. The colonies are read afresh, and a reading that fails answers no with the reason. Systems becoming unowned
  * ask nothing, since the core refuses to make one with a colony unowned.
  */
 async function mayTakeColonies(marks: Marks): Promise<boolean> {
@@ -57,8 +57,12 @@ async function mayTakeColonies(marks: Marks): Promise<boolean> {
 
 /** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */
 export async function giveSystem(system: number, country: number | null): Promise<boolean> {
-  if (!(await mayTakeColonies(new Map([[system, country ?? "unowned"]])))) return false;
-  return useEditorStore.getState().applyOp({ type: "SetSystemOwner", system, country });
+  const marks: Marks = new Map([[system, country ?? "unowned"]]);
+  return useEditorStore
+    .getState()
+    .applyOp(async () =>
+      (await mayTakeColonies(marks)) ? { type: "SetSystemOwner", system, country } : null,
+    );
 }
 
 /**
@@ -70,15 +74,18 @@ export async function giveMarkedSystems(): Promise<boolean> {
   if (givingMarks || marks.size === 0) return false;
   useToolStore.getState().endMarkStroke(false);
   useToolStore.setState({ givingMarks: true });
+  let given = false;
   try {
-    if (!(await mayTakeColonies(marks))) return false;
     // Built in the queue, from the marks an edit sent before it leaves.
-    const given = await useEditorStore
-      .getState()
-      .applyOp(() => marksOp(useToolStore.getState().marks, useGalaxyStore.getState().countryName));
-    if (given) useToolStore.getState().clearMarks();
+    given = await useEditorStore.getState().applyOp(async () => {
+      const { marks } = useToolStore.getState();
+      const go = await mayTakeColonies(marks);
+      return go ? marksOp(marks, useGalaxyStore.getState().countryName) : null;
+    });
     return given;
   } finally {
     useToolStore.setState({ givingMarks: false });
+    // Leaving the tool drops the marks, which Confirm held until now.
+    if (given || useToolStore.getState().tool !== "territory") useToolStore.getState().clearMarks();
   }
 }

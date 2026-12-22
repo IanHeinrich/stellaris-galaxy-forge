@@ -38,9 +38,9 @@ export interface TerritoryState {
   sweepMarks(ids: readonly number[]): void;
   /** Ends the held stroke; `cancelled` puts back the marks from before it. */
   endMarkStroke(cancelled: boolean): void;
-  /** Takes every mark off; true when there was one. */
+  /** Takes every mark off, unless Confirm is on its way; true when there was one. */
   clearMarks(): boolean;
-  /** Keeps the marks an edit or a fresh read leaves with something to do. */
+  /** Keeps the marks an edit or a fresh read leaves with something to do, and an empire to pick. */
   followMarks(pairs: Renumbering): void;
   /** Forgets the marks and who they were for, as another document needs. */
   resetTerritory(): void;
@@ -131,15 +131,20 @@ export function territorySlice(
 
     clearMarks() {
       if (get().marks.size === 0) return false;
-      set({ marks: NO_MARKS, markStroke: null });
+      if (!get().givingMarks) set({ marks: NO_MARKS, markStroke: null });
       return true;
     },
 
     followMarks(pairs) {
-      const { systems } = useGalaxyStore.getState();
+      const { systems, countries } = useGalaxyStore.getState();
+      const gone = (to: Recipient | null) => typeof to === "number" && !countries.has(to);
       const refused = (id: number, to: Recipient) =>
-        !systems.has(id) || refusalNow(id, to) !== null;
-      const { marks, markStroke } = get();
+        !systems.has(id) || gone(to) || refusalNow(id, to) !== null;
+      const { marks, markStroke, territoryTo } = get();
+      if (gone(territoryTo)) {
+        set({ territoryTo: null });
+        get().startTerritory();
+      }
       const kept = followedMarks(marks, pairs, refused);
       const before = markStroke && followedMarks(markStroke.before, pairs, refused);
       if (kept !== marks) set({ marks: kept });
@@ -153,7 +158,7 @@ export function territorySlice(
     },
 
     resetTerritory() {
-      set({ territoryTo: null, marks: NO_MARKS, markStroke: null });
+      set({ territoryTo: null, marks: NO_MARKS, markStroke: null, givingMarks: false });
     },
   };
 }

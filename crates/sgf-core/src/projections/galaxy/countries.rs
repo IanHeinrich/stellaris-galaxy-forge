@@ -55,6 +55,11 @@ pub struct CountryNode {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub preftl_age: Option<String>,
+    /// `true` for `is_nomadic=yes`, an empire that lives on arkships and that the game lets
+    /// hold no system; `None` for any other country.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub nomadic: Option<bool>,
     /// `graphical_culture`, the art set its ships and megastructures are drawn in
     /// (`mammalian_01`); `None` when the country names none.
     #[serde(default, skip_serializing_if = "Option::is_none")]

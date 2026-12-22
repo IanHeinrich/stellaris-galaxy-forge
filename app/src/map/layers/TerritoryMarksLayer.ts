@@ -33,8 +33,8 @@ const STRIPE_ALPHA = 0.55;
  * gaps. The stripes are fixed to the map.
  *
  * Each fate's area is traced as a precursor's region is, on the plane, and again when the marks,
- * the systems or the border defines change. One request is out at a time, so a long stroke doesn't
- * queue one for every system it reaches.
+ * the systems or the border defines change. The client keeps only the latest request waiting, so a
+ * long stroke doesn't queue one for every system it reaches.
  */
 export class TerritoryMarksLayer implements MapLayer {
   readonly id = "territoryMarks" as const;
@@ -51,9 +51,6 @@ export class TerritoryMarksLayer implements MapLayer {
   private period = stripePeriod(1);
   /** Bumped with every request, so an answer that was overtaken is dropped. */
   private epoch = 0;
-  private waiting = false;
-  /** Whether what is wanted changed while an answer was awaited. */
-  private behind = false;
   private destroyed = false;
 
   constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
@@ -79,7 +76,6 @@ export class TerritoryMarksLayer implements MapLayer {
     }
     // An answer still to come is for marks that are gone.
     this.epoch++;
-    this.behind = false;
     this.outlines = new Map();
     this.paint();
   }
@@ -102,12 +98,6 @@ export class TerritoryMarksLayer implements MapLayer {
   }
 
   private ask(): void {
-    if (this.waiting) {
-      this.behind = true;
-      return;
-    }
-    this.waiting = true;
-    this.behind = false;
     this.border = this.ctx.border;
     this.ground = groundOf(this.ctx.systems.values());
     const systems: Record<Fate, number[]> = { given: [], unowned: [] };
@@ -123,13 +113,9 @@ export class TerritoryMarksLayer implements MapLayer {
   }
 
   private onReply(reply: Reply): void {
-    if (this.destroyed || reply.kind !== "regions") return;
-    this.waiting = false;
-    if (reply.epoch === this.epoch) {
-      this.outlines = new Map(reply.outlines.map(([key, { outline }]) => [FATES[key], outline]));
-      this.paint();
-    }
-    if (this.behind) this.ask();
+    if (this.destroyed || reply.kind !== "regions" || reply.epoch !== this.epoch) return;
+    this.outlines = new Map(reply.outlines.map(([key, { outline }]) => [FATES[key], outline]));
+    this.paint();
   }
 
   private paint(): void {
