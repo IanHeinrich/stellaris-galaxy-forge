@@ -209,14 +209,30 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
 /// Apply one op that is not a batch, and keep beside each row it added what the bytes
 /// cannot say, so a later op, in the same batch or not, finds it there.
 fn apply_one(session: &mut Session, op: Op) -> Result<Applied, OpError> {
-    let mut applied = commit_one(session, op)?;
+    let applied = commit_one(session, op)?;
+    Ok(kept(session, applied))
+}
+
+/// `applied`, with what it added noted in it and in the document.
+fn kept(session: &mut Session, mut applied: Applied) -> Applied {
     if applied.created.is_empty() {
         applied.created = Created::of_inverse(&applied.inverse);
     }
     if let Some(added) = session.doc.added_mut() {
         added.keep_written(&applied.inverse);
     }
-    Ok(applied)
+    applied
+}
+
+/// Apply together the members `ops`, what is left of a batch, goes on with that the format
+/// plans in one; returns how many that was. The document is unchanged on an error.
+fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied)>, OpError> {
+    let mut plan = Plan::new();
+    let Some((count, planned)) = session.format().write_run(&mut plan, session, ops)? else {
+        return Ok(None);
+    };
+    let applied = plan.commit(session, ops[0].clone(), planned)?;
+    Ok(Some((count, kept(session, applied))))
 }
 
 fn commit_one(session: &mut Session, op: Op) -> Result<Applied, OpError> {
@@ -276,9 +292,26 @@ fn apply_batch(
         ops: ops.clone(),
     };
     let mut members: Vec<Applied> = Vec::with_capacity(ops.len());
-    for member in ops {
-        match apply_member(session, member) {
-            Ok(applied) => members.push(applied),
+    let mut left = ops.as_slice();
+    let mut runs = true;
+    while let Some(member) = left.first() {
+        if runs {
+            match apply_run(session, left) {
+                Ok(Some((count, applied))) => {
+                    members.push(applied);
+                    left = &left[count..];
+                    continue;
+                }
+                Ok(None) => {}
+                // One at a time, the member at fault gives its own refusal.
+                Err(_) => runs = false,
+            }
+        }
+        match apply_member(session, member.clone()) {
+            Ok(applied) => {
+                members.push(applied);
+                left = &left[1..];
+            }
             Err(e) => {
                 let before: Vec<_> = members.iter().flat_map(|m| m.before.clone()).collect();
                 let touched: Vec<_> = members.iter().flat_map(|m| m.touched.clone()).collect();

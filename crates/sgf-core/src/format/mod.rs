@@ -49,6 +49,18 @@ pub(crate) trait Format: Sync {
     /// it.
     fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Planned, OpError>;
 
+    /// Plan together as many of the members a batch goes on with, `ops`, as this format writes
+    /// faster at once than one after another, to the same bytes; how many it planned, with the
+    /// one description and inverse of them all. `None` leaves the first to [`Self::write`].
+    fn write_run(
+        &self,
+        _plan: &mut Plan,
+        _session: &Session,
+        _ops: &[Op],
+    ) -> Result<Option<(usize, Planned)>, OpError> {
+        Ok(None)
+    }
+
     /// Plan the second step of an op that needs what its first step committed: the slots
     /// it freed, or the system it added standing in the graph to join a nebula. `None`
     /// for an op of one step.

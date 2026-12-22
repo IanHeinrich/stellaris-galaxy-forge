@@ -141,6 +141,7 @@ mod ops_scenario_systems_bulk;
 mod ops_set_date;
 mod ops_set_megastructure_type;
 mod ops_set_system_owner;
+mod ops_set_system_owner_batch;
 mod ops_set_system_owner_colonies;
 mod ops_set_system_owner_unowned;
 mod ops_shared_bodies;

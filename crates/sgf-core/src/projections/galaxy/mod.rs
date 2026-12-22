@@ -470,6 +470,13 @@ impl GalaxyGraph {
         (systems, countries)
     }
 
+    /// Who runs starbase `starbase`, which `system` lists: the country whose fleet its station
+    /// is in, or else the system's owner.
+    pub(crate) fn starbase_owner(&self, system: u32, starbase: u32) -> Option<u32> {
+        let holder = self.systems.get(&system).and_then(|s| s.owner);
+        self.owners.system(Some(starbase), None).or(holder)
+    }
+
     /// The owner of a megastructure in `system` whose row names `named`: the system's owner,
     /// whom the game gives it to on load, before the one the row names. A row that names none
     /// has none.

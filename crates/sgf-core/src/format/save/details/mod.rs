@@ -19,6 +19,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::document::Document;
+use crate::format::save::{planet_statement, planet_statements};
+use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
 use crate::projections::read;
 use crate::validate::{self, Issue};
@@ -55,11 +57,12 @@ pub enum ModelUseKind {
 pub struct DetailsProjection {
     by_system: HashMap<u32, RawSystemDetails>,
     /// [`validate::bodies::overlaps`] of each system, cached so `validate` never resolves
-    /// every system again on an edit; kept up to date by [`Self::refresh_planets`] and
-    /// [`Self::refresh_systems`].
+    /// every system again on an edit; kept up to date by [`Self::refresh_planets`],
+    /// [`Self::refresh_systems`] and [`Self::refresh_owners`].
     overlaps: HashMap<u32, Vec<Issue>>,
     /// Which bodies are stars, as the session held it when this was built.
     stars: Arc<StarClasses>,
+    countries: extract::Countries,
 }
 
 impl DetailsProjection {
@@ -70,38 +73,86 @@ impl DetailsProjection {
         graph: &GalaxyGraph,
         stars: Arc<StarClasses>,
     ) -> Result<Self, ProjectionError> {
-        let src = doc.original();
-        let index = doc.index();
-        let countries = extract::countries(&read::countries(doc)?, graph.owners.fleet_owners());
-        let deposit_kind = extract::deposit_kinds(doc)?;
-        let colony_pops = extract::colony_pops(index, src)?;
-        let ship_sizes = extract::ship_sizes(doc)?;
-
-        let mut by_system: HashMap<u32, RawSystemDetails> = graph
-            .systems
-            .keys()
-            .map(|&id| (id, RawSystemDetails::default()))
-            .collect();
-        extract::present(doc, graph, &countries, &ship_sizes, &mut by_system)?;
-        let tables = extract::PlanetTables {
-            countries: &countries,
-            deposit_kind: &deposit_kind,
-            colony_pops: &colony_pops,
-            stars: &stars,
-        };
-        let planet_system = extract::planets(doc, &tables, &mut by_system)?;
-        extract::megastructures(doc, graph, &countries, &mut by_system)?;
-        extract::sites(doc, &planet_system, &mut by_system)?;
-        extract::wormholes(doc, graph, &mut by_system)?;
-        let overlaps = by_system
-            .iter()
-            .map(|(&id, raw)| (id, validate::bodies::overlaps(id, raw)))
-            .collect();
-        Ok(Self {
-            by_system,
-            overlaps,
+        let mut details = Self {
+            by_system: HashMap::new(),
+            overlaps: HashMap::new(),
             stars,
-        })
+            countries: extract::countries(&read::countries(doc)?),
+        };
+        let systems = graph.systems.keys().copied();
+        details.read(doc, graph, systems, planet_statements(doc)?)?;
+        Ok(details)
+    }
+
+    /// Read `systems` whole, `planets` being the statements of at least their bodies in file
+    /// order.
+    fn read(
+        &mut self,
+        doc: &Document,
+        graph: &GalaxyGraph,
+        systems: impl IntoIterator<Item = u32>,
+        planets: Vec<(u32, Anchor)>,
+    ) -> Result<(), ProjectionError> {
+        let mut read: HashMap<u32, RawSystemDetails> = systems
+            .into_iter()
+            .map(|id| (id, RawSystemDetails::default()))
+            .collect();
+        extract::present(doc, graph, &mut read)?;
+        let planet_system =
+            extract::planets(doc, planets, &self.countries, &self.stars, &mut read)?;
+        extract::megastructures(doc, graph, &self.countries, &mut read)?;
+        extract::sites(doc, &planet_system, &mut read)?;
+        extract::wormholes(doc, graph, &mut read)?;
+        for (id, raw) in read {
+            self.overlaps
+                .insert(id, validate::bodies::overlaps(id, &raw));
+            self.by_system.insert(id, raw);
+        }
+        Ok(())
+    }
+
+    /// Bring the details up to date with an edit of who owns the systems `systems`, which
+    /// rewrote the countries `countries`: those systems, and any other a fleet, a starbase or a
+    /// capital of which changed hands, are read again whole. The edit leaves every system the
+    /// bodies it had, and every country its type and culture.
+    pub fn refresh_owners(
+        &mut self,
+        doc: &Document,
+        graph: &GalaxyGraph,
+        systems: impl IntoIterator<Item = u32>,
+        countries: impl IntoIterator<Item = u32>,
+    ) -> Result<(), ProjectionError> {
+        let capitals = self.countries.refresh_capitals(doc, countries)?;
+        let fleet_owner = graph.owners.fleet_owners();
+        let changed = |id: u32, raw: &RawSystemDetails| {
+            raw.fleets
+                .iter()
+                .any(|fleet| fleet.owner != fleet_owner.get(&fleet.id).copied())
+                || raw
+                    .starbases
+                    .iter()
+                    .any(|starbase| starbase.owner != graph.starbase_owner(id, starbase.id))
+                || raw
+                    .planets
+                    .iter()
+                    .any(|planet| planet.colony.is_some_and(|id| capitals.contains(&id)))
+        };
+        let mut stale: HashSet<u32> = systems.into_iter().collect();
+        stale.extend(
+            self.by_system
+                .iter()
+                .filter(|&(&id, raw)| changed(id, raw))
+                .map(|(&id, _)| id),
+        );
+        let mut planets = Vec::new();
+        for planet in stale
+            .iter()
+            .filter_map(|id| self.by_system.get(id))
+            .flat_map(|raw| &raw.planets)
+        {
+            planets.extend(planet_statement(doc, planet.id)?.map(|anchor| (planet.id, anchor)));
+        }
+        self.read(doc, graph, stale, planets)
     }
 
     /// Read again each of `planets`, as (planet, system), from the bytes now standing for it,

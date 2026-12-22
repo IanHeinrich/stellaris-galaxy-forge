@@ -36,9 +36,9 @@ impl Session {
             false,
         );
         self.journal.applied();
-        let in_place = in_place(&applied.op);
+        let reach = applied.op.reach().details;
         self.history.push(applied);
-        Ok(self.finish(result, in_place))
+        Ok(self.finish(result, reach))
     }
 
     /// Undo the last op; `None` when there is nothing to undo. The details are brought up
@@ -54,8 +54,8 @@ impl Session {
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, true);
         self.journal.undid(seq - 1, &applied.description);
-        let in_place = in_place(&applied.op);
-        Ok(Some(self.finish(result, in_place)))
+        let reach = applied.op.reach().details;
+        Ok(Some(self.finish(result, reach)))
     }
 
     /// Redo the last undone op; `None` when there is nothing to redo. The details are
@@ -71,40 +71,58 @@ impl Session {
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, false);
         self.journal.redid();
-        let in_place = in_place(&applied.op);
-        Ok(Some(self.finish(result, in_place)))
+        let reach = applied.op.reach().details;
+        Ok(Some(self.finish(result, reach)))
     }
 
     /// Bring the details up to date with `result`, then validate: the tail of an apply, an
     /// undo and a redo.
-    fn finish(&mut self, mut result: OpResult, in_place: bool) -> OpResult {
-        self.update_details(in_place, &result);
+    fn finish(&mut self, mut result: OpResult, reach: DetailsReach) -> OpResult {
+        self.update_details(reach, &result);
         result.issues = self.validate();
         result
     }
 
-    /// Bring a built details projection up to date with `result`: reread the planets and
-    /// systems it rewrote when `in_place` says that is enough, else build it again.
-    fn update_details(&mut self, in_place: bool, result: &OpResult) {
+    /// Bring a built details projection up to date with `result`: reread in place what `reach`
+    /// says is stale when that is enough, else build it again.
+    fn update_details(&mut self, reach: DetailsReach, result: &OpResult) {
         if result.details_stale.is_empty() {
             return;
         }
         let Some(details) = self.details.get_mut() else {
             return;
         };
-        if in_place {
-            let planets = result.subjects.iter().filter_map(|s| match *s {
-                Subject::Planet { id, system } => Some((id, system)),
-                _ => None,
-            });
-            let systems = result.subjects.iter().filter_map(|s| s.system());
-            let details = Arc::make_mut(details);
-            let refreshed = details
-                .refresh_planets(&self.doc, planets)
-                .and_then(|()| details.refresh_systems(&self.doc, systems));
-            if refreshed.is_ok() {
-                return;
+        let refreshed = match reach {
+            DetailsReach::InPlace => {
+                let planets = result.subjects.iter().filter_map(|s| match *s {
+                    Subject::Planet { id, system } => Some((id, system)),
+                    _ => None,
+                });
+                let systems = result.subjects.iter().filter_map(|s| s.system());
+                let details = Arc::make_mut(details);
+                details
+                    .refresh_planets(&self.doc, planets)
+                    .and_then(|()| details.refresh_systems(&self.doc, systems))
+                    .is_ok()
             }
+            DetailsReach::Owners => {
+                let systems = result.touched.iter().copied();
+                let countries = result.subjects.iter().filter_map(|s| match *s {
+                    Subject::Country(id) => Some(id),
+                    _ => None,
+                });
+                Arc::make_mut(details)
+                    .refresh_owners(&self.doc, &self.graph, systems, countries)
+                    .is_ok()
+            }
+            DetailsReach::Untouched
+            | DetailsReach::Bodies
+            | DetailsReach::SaveBodies
+            | DetailsReach::Rebuild
+            | DetailsReach::Placements => false,
+        };
+        if refreshed {
+            return;
         }
         self.details.take();
         // A projection that fails to build is left unbuilt, as on open.
@@ -185,11 +203,6 @@ fn result(
         },
         issues: Vec::new(),
     }
-}
-
-/// Whether the details `op` stales come up to date by rereading them in place.
-fn in_place(op: &Op) -> bool {
-    op.reach().details == DetailsReach::InPlace
 }
 
 /// The systems `op` left the details of stale, having rewritten `subjects`, ascending, as
