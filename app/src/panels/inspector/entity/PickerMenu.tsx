@@ -65,6 +65,8 @@ export interface PickerItem extends CardItem {
   mono?: boolean;
   /** More than one makes the row a family, its buttons on a line of their own. */
   buttons: readonly PickerButton[];
+  /** It can't be added at all, so it is greyed. */
+  off?: boolean;
 }
 
 const NO_CARD = (): CardItem | undefined => undefined;
@@ -107,7 +109,7 @@ function PickerRow({
     <div
       ref={ref}
       id={id}
-      className={`dp-row${item.buttons.length > 1 ? " family" : ""}${lit ? " active" : ""}`}
+      className={`dp-row${item.buttons.length > 1 ? " family" : ""}${lit ? " active" : ""}${item.off ? " off" : ""}`}
       aria-describedby={describedBy}
       onMouseEnter={onHover}
     >

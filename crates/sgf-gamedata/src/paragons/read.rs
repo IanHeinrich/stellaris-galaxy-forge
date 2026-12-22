@@ -124,6 +124,7 @@ pub(crate) struct Made {
     pub description: Option<String>,
     pub catch_phrase: Option<String>,
     pub immortal: bool,
+    pub event_leader: bool,
     pub hide_age: bool,
     /// `None` when the script leaves it to the game.
     pub ages: Option<LeaderAges>,
@@ -673,6 +674,7 @@ impl<'a> Reader<'a> {
                 "custom_description" => made.description = fixed(value),
                 "custom_catch_phrase" => made.catch_phrase = fixed(value),
                 "immortal" => made.immortal = yes,
+                "event_leader" => made.event_leader = yes,
                 "hide_age" => hide_age = value,
                 "randomize_traits" => rolled = value.as_deref() != Some("no"),
                 "set_age" => ages = (number(), number()),

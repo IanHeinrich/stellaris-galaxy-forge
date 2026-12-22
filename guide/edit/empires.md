@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -94,6 +94,15 @@ opens, where you can change all of these.
 Candidates lists the leaders the empire could hire in the game right now.
 Click Hire to take one on. Stellaris rolls new candidates every few years,
 so the list can be empty until then.
+
+Paragons lists the named, one-off leaders in the game and your mods. Click
+Add, and they join with their own portrait, level and traits. One who died
+or left can be added again. When a paragon already serves another empire,
+click Move here to bring them over.
+
+A greyed paragon can't be added, and its row says why. Most of those come
+with a ship of their own or start a story when the game hires them. Point
+at a paragon to read their biography.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they

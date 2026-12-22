@@ -8,6 +8,7 @@
 //! hiring does besides, and an effect nothing here knows is said beside the leader rather than
 //! kept from the player.
 
+mod choices;
 mod read;
 
 use std::collections::HashSet;
@@ -16,13 +17,14 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::rng::{GOLDEN, mix};
-use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies};
 use ts_rs::TS;
 
 use crate::GameData;
 use crate::rng::Rng;
 use read::Offered;
 
+pub use choices::{ParagonChoice, ParagonState};
 pub(crate) use read::HIRE;
 
 /// The classes the game rolls that leave out machines, for which any normal one does.
@@ -54,6 +56,8 @@ pub struct ParagonVersion {
     pub description: Option<String>,
     /// What they say.
     pub catch_phrase: Option<String>,
+    /// What tells them from the other leaders of a save, as far as the script says it.
+    pub hints: ParagonHints,
     pub offer: ParagonOffer,
 }
 
@@ -110,6 +114,7 @@ struct Version {
     portrait: Option<String>,
     description: String,
     catch_phrase: Option<String>,
+    hints: ParagonHints,
     offer: ParagonOffer,
 }
 
@@ -133,6 +138,7 @@ impl GameData {
                         portrait: version.portrait.clone(),
                         description: text(&version.description),
                         catch_phrase: version.catch_phrase.as_ref().and_then(text),
+                        hints: version.hints.clone(),
                         offer: version.offer.clone(),
                     })
                     .collect(),
@@ -202,6 +208,11 @@ impl GameData {
             class: made.class.clone()?,
             tier,
             portrait,
+            hints: ParagonHints {
+                event_target: made.target.clone(),
+                flags: made.flags.clone(),
+                custom_description: Some(description.clone()),
+            },
             description,
             catch_phrase: made.catch_phrase.clone(),
             offer,
@@ -258,6 +269,7 @@ impl GameData {
             custom_description: made.description.clone(),
             custom_catch_phrase: made.catch_phrase.clone(),
             immortal: made.immortal,
+            event_leader: made.event_leader,
             hide_age: made.hide_age,
             flags: made.flags.clone(),
             event_target: made.target.clone(),

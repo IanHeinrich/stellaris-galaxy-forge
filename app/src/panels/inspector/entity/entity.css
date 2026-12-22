@@ -435,6 +435,10 @@
   background: var(--bg-panel);
 }
 
+.dp-row.off {
+  opacity: 0.5;
+}
+
 .dp-art img {
   display: block;
   width: 32px;

@@ -15,6 +15,10 @@ import type { LeaderCandidates } from "../../../generated/LeaderCandidates";
 import type { LeaderClassView } from "../../../generated/LeaderClassView";
 import type { LeaderView } from "../../../generated/LeaderView";
 import type { NewLeader } from "../../../generated/NewLeader";
+import type { NewParagon } from "../../../generated/NewParagon";
+import type { ParagonChoice } from "../../../generated/ParagonChoice";
+import type { ParagonState } from "../../../generated/ParagonState";
+import type { ParagonVersion } from "../../../generated/ParagonVersion";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { bindStores } from "../../../store/bindStores";
 import { useEditorStore } from "../../../store/editorStore";
@@ -23,6 +27,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../store/leaderPickerStore";
+import { useOpCheckStore } from "../../../store/opCheckStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { detail, leaderView, name } from "../../../test/builders";
 import { drawnBy, drawnButton, drawnField } from "../../../test/drawn";
@@ -74,8 +79,8 @@ const CANDIDATE = leaderView({
   face: { key: "portrait:human_1", exact: false },
 });
 
-/** The leaders each country has in the save, and the candidates of the home empire. */
-let save: { leaders: Map<number, LeaderView[]>; pool: LeaderView[] };
+/** The leaders each country has in the save, the candidates of the home empire, and the paragons. */
+let save: { leaders: Map<number, LeaderView[]>; pool: LeaderView[]; paragons: ParagonChoice[] };
 
 function draw(): string {
   return drawnBy(() => renderToStaticMarkup(<Inspector />));
@@ -123,12 +128,13 @@ async function openPicker(): Promise<string> {
 beforeEach(async () => {
   resetStores();
   armSession();
-  save = { leaders: new Map([[HOME.id, [RULER, ADA]]]), pool: [CANDIDATE] };
+  save = { leaders: new Map([[HOME.id, [RULER, ADA]]]), pool: [CANDIDATE], paragons: [] };
   mockedIpc.getLeaders.mockImplementation(async (id) => save.leaders.get(id) ?? []);
   mockedIpc.getLeaderCandidates.mockImplementation(async () => ({
     leaders: save.pool,
     rolled: save.pool.length === 0 ? null : "2200.01.01",
   }));
+  mockedIpc.getParagons.mockImplementation(async () => save.paragons);
   await openWith(OPEN_RESULT, { galaxy: { countries: COUNTRIES } });
   useGameDataStore.setState({
     status: "ready",
@@ -263,6 +269,190 @@ describe("the Add leader picker", () => {
     );
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(useLeaderPickerStore.getState().target).not.toBeNull();
+  });
+});
+
+describe("the paragons in the Add leader picker", () => {
+  const ABSENT: ParagonState = { kind: "absent" };
+  const paragon = (label: string, over: Partial<NewParagon> = {}): NewParagon => ({
+    class: "scientist",
+    tier: "leader_tier_renowned",
+    portrait: "face",
+    name: name(label),
+    age: 61,
+    level: 4,
+    traits: ["leader_trait_warlike"],
+    species: { class: "HUM" },
+    immortal: false,
+    event_leader: false,
+    hide_age: false,
+    ...over,
+  });
+  const offered = (made: NewParagon, minds_ethics = false, left_out: string[] = []) =>
+    ({ kind: "add", paragon: made, minds_ethics, left_out }) as const;
+  const choice = (
+    label: string,
+    offer: ParagonVersion["offer"],
+    state: ParagonState = ABSENT,
+    over: Partial<ParagonChoice> = {},
+  ): ParagonChoice => ({
+    key: `NAME_${label}`,
+    name: label,
+    source: null,
+    version: {
+      class: offer.kind === "add" ? offer.paragon.class : "commander",
+      tier: "leader_tier_renowned",
+      portrait: "face",
+      description: `${label}'s story.`,
+      catch_phrase: null,
+      hints: { flags: [] },
+      offer,
+    },
+    face: `portrait:${label}`,
+    state,
+    ...over,
+  });
+  const alive = (country: number, id: number, label: string): ParagonState => ({
+    kind: "alive",
+    country,
+    leader: leaderView({ id, name: name(label), level: 7, age: 90 }),
+  });
+  const SHIP = { kind: "refused", reason: "ship" } as const;
+  /** The Paragons group of the open picker, as text. */
+  const group = () => shown(draw()).split("Paragons · ")[1];
+  const paragonsRead = () =>
+    until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(save.paragons));
+
+  async function openOn(...paragons: ParagonChoice[]): Promise<void> {
+    save.paragons = paragons;
+    await openPicker();
+    await paragonsRead();
+    draw();
+  }
+
+  it("lists those the empire can take by name, then its own, then those that can't be added", async () => {
+    await openOn(
+      choice("Azaryn", SHIP),
+      choice("Bemat", offered(paragon("Bemat")), alive(HOME.id, 40, "Bemat")),
+      choice("Zulyn", offered(paragon("Zulyn", { hide_age: true })), { kind: "gone" }),
+      choice("Keides", SHIP, alive(AWAY.id, 41, "Keides")),
+      choice("Hox", offered(paragon("Hox"))),
+    );
+    expect(group()).toMatch(
+      new RegExp(
+        [
+          "^5",
+          "Hox Scientist · Level 4 · age 61 · Warlike Add",
+          "Keides Serves Away Empire Scientist · Level 7 · age 90 Move here",
+          "Zulyn They died or left, and can be added again Scientist · Level 4 · Warlike Add",
+          "Bemat Already in this empire Scientist · Level 7 · age 90",
+          "Azaryn Can't be added: comes with a ship of their own Commander",
+        ].join(" "),
+      ),
+    );
+    expect(() => drawnButton("Add Bemat")).toThrow();
+    expect(() => drawnButton("Add Azaryn")).toThrow();
+    const html = draw();
+    expect(html).toContain("portrait:Hox");
+    expect(html.match(/dp-row off/g)).toHaveLength(1);
+
+    useLeaderPickerStore.getState().setChip("commander");
+    expect(group()).toMatch(/^1 Azaryn/);
+    useLeaderPickerStore.getState().setQuery("hox");
+    useLeaderPickerStore.getState().setChip("All");
+    expect(group()).toMatch(/^1 Hox/);
+  });
+
+  it("gives someone of two classes a row for each, and says what an add can't bring", async () => {
+    await openOn(
+      choice("Sidni", offered(paragon("Sidni", { class: "commander" }), true, ["paint_it"])),
+      choice("Sidni", offered(paragon("Sidni")), ABSENT, { source: "More Paragons" }),
+    );
+    const text = group();
+    expect(text).toMatch(/^2 Sidni .*Commander · Level 4.* Sidni Scientist · Level 4/);
+    expect(text).toContain("May lose heart or leave if the empire's ethics change");
+    expect(text).toContain("Hiring them in the game does more than adding them here");
+    expect(text).not.toContain("paint_it");
+
+    useLeaderPickerStore.getState().setQuery("sidni");
+    useLeaderPickerStore.getState().setChip("scientist");
+    const card = shown(draw());
+    expect(card).toContain("More Paragons");
+    expect(card).toContain("Sidni's story.");
+  });
+
+  it("adds one and opens their page, then has them as the empire's own until undone", async () => {
+    const hox = choice("Hox", offered(paragon("Hox")));
+    await openOn(hox);
+    const joined = leaderView({ id: 50, name: name("Hox") });
+    const touched: EntityAddr[] = [HOMES, { kind: "leader", id: 50 }];
+    mockedIpc.applyOp.mockImplementationOnce(
+      edited(() => {
+        has([RULER, ADA, joined], [])();
+        save.paragons = [{ ...hox, state: alive(HOME.id, 50, "Hox") }];
+      }, touched),
+    );
+    drawnButton("Add Hox").onClick();
+    await until(() =>
+      expect(stack().at(-1)?.ref).toEqual({ kind: "leader", country: HOME.id, id: 50 }),
+    );
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+      type: "AddParagon",
+      country: HOME.id,
+      paragon: paragon("Hox"),
+    });
+    expect(useLeaderPickerStore.getState().target).toBeNull();
+
+    await openPicker();
+    await paragonsRead();
+    expect(group()).toMatch(/^1 Hox Already in this empire/);
+    expect(() => drawnButton("Add Hox")).toThrow();
+
+    mockedIpc.undo.mockImplementationOnce(
+      edited(() => {
+        has([RULER, ADA], [])();
+        save.paragons = [hox];
+      }, touched),
+    );
+    await useEditorStore.getState().undo();
+    await settled();
+    const { target, open } = useLeaderPickerStore.getState();
+    // The page hands the open picker a target with the new count, from an effect no test runs.
+    open({ ...target!, edits: useOpCheckStore.getState().edits });
+    await paragonsRead();
+    expect(group()).toMatch(/^1 Hox Scientist .* Add/);
+  });
+
+  it("moves one over from another empire and opens their page", async () => {
+    const keides = choice("Keides", SHIP, alive(AWAY.id, 41, "Keides"));
+    await openOn(keides);
+    const moved = leaderView({ id: 41, name: name("Keides") });
+    mockedIpc.applyOp.mockImplementationOnce(
+      edited(has([RULER, ADA, moved], []), [HOMES, AWAYS, { kind: "leader", id: 41 }]),
+    );
+    drawnButton("Move Keides here").onClick();
+    await until(() =>
+      expect(stack().at(-1)?.ref).toEqual({ kind: "leader", country: HOME.id, id: 41 }),
+    );
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+      type: "SetLeaderEmpire",
+      leader: 41,
+      country: HOME.id,
+    });
+  });
+
+  it("leaves the group out with none to list or when they couldn't be read", async () => {
+    await openOn();
+    expect(shown(draw())).not.toContain("Paragons");
+
+    useLeaderPickerStore.getState().reset();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mockedIpc.getParagons.mockRejectedValueOnce(new Error("unreadable"));
+    await openPicker();
+    await until(() => expect(useLeaderPickerStore.getState().paragons).toEqual([]));
+    const text = shown(draw());
+    expect(text).not.toContain("Paragons");
+    expect(text).toContain("Candidates · 1");
   });
 });
 
