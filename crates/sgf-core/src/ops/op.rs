@@ -1903,7 +1903,7 @@ impl Op {
     /// details it stales, whether it reclassifies, whether it needs a 4.x save and whether it
     /// takes a second step.
     pub fn reach(&self) -> OpReach {
-        use DetailsReach::{Bodies, InPlace, Placements, Rebuild, SaveBodies};
+        use DetailsReach::{Bodies, InPlace, Owners, Placements, Rebuild, SaveBodies};
         match self {
             Self::MoveSystem { .. }
             | Self::AddLane { .. }
@@ -2030,7 +2030,6 @@ impl Op {
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
-            | Self::SetSystemOwner { .. }
             | Self::MoveFleet { .. }
             | Self::DeleteFleet { .. }
             | Self::DeletePreFtl { .. }
@@ -2038,6 +2037,7 @@ impl Op {
             | Self::SetMegastructureType { .. }
             | Self::DeleteRingWorld { .. }
             | Self::AddRingWorld { .. } => OpReach::of(SAVE).details(Rebuild).whole_entries(),
+            Self::SetSystemOwner { .. } => OpReach::of(SAVE).details(Owners).whole_entries(),
             Self::RemoveRingWorld { .. } => OpReach::of(SAVE)
                 .details(Rebuild)
                 .whole_entries()
@@ -2252,6 +2252,9 @@ pub enum DetailsReach {
     /// [`Self::Bodies`] in a save and nothing in a scenario, where the op writes only a
     /// statement's own text.
     SaveBodies,
+    /// Every system it rewrote, read again in place with any other the edit moved a fleet, a
+    /// starbase or a capital of from one empire to another.
+    Owners,
     /// Every system it rewrote, with the projection built again.
     Rebuild,
     /// [`Self::Rebuild`] in a save. In a scenario, every system it rewrote, whose bodies stand

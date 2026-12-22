@@ -144,16 +144,25 @@ export function emptiedEmpires(
   });
 }
 
-/** The one edit that settles `marks`, null for none; `nameOf` names an empire. */
+/**
+ * The one edit that settles `marks`, null for none; `nameOf` names an empire. Systems with one
+ * recipient go together, because the core writes neighbours in a batch at once unless an empire
+ * both gives and gets.
+ */
 export function marksOp(marks: Marks, nameOf: (country: number) => string): Op | null {
-  const ops = [...marks].map(([system, to]): Op => ({
-    type: "SetSystemOwner",
-    system,
-    country: to === "unowned" ? null : to,
-  }));
+  const recipients = [...new Set(marks.values())];
+  const ops = recipients.flatMap((to) =>
+    [...marks]
+      .filter(([, marked]) => marked === to)
+      .map(([system]): Op => ({
+        type: "SetSystemOwner",
+        system,
+        country: to === "unowned" ? null : to,
+      })),
+  );
   if (ops.length <= 1) return ops[0] ?? null;
   const systems = msg("counts.system", { n: ops.length });
-  const [first, ...others] = new Set(marks.values());
+  const [first, ...others] = recipients;
   const description =
     others.length > 0
       ? msg("ops.changed_owners", { systems })

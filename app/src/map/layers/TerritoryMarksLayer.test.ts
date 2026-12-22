@@ -6,7 +6,7 @@ import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
 import { NO_MARKS, type Marks, type Recipient } from "../../lib/territoryMarks";
 import { ALLOWED_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
 import { childByLabel, drawOps, mapContext, mapNode, viewport } from "./fixture";
-import { stripePeriod } from "./regionPainter";
+import { strokeUnit, stripePeriod } from "./regionPainter";
 import { layerIdsFor, layersFor } from "./registry";
 import { TerritoryMarksLayer } from "./TerritoryMarksLayer";
 
@@ -114,6 +114,27 @@ describe("the marks on the map", () => {
     const before = painted(layer, "given").fills[0].matrix.a;
     viewport(layer, 0.25);
     expect(painted(layer, "given").fills[0].matrix.a).toBeCloseTo(before * 4);
+  });
+
+  it("ring each area in its colour on a dark casing, as wide on screen at every zoom", () => {
+    const layer = layerWith(
+      new Map<number, Recipient>([
+        [0, 7],
+        [2, "unowned"],
+      ]),
+    );
+    const strokes = (fate: "given" | "unowned") =>
+      (childByLabel(layer.container, `${fate}Edge`) as Graphics).context.instructions
+        .filter(({ action }) => action === "stroke")
+        .map(({ data }) => (data as unknown as { style: { color: number; width: number } }).style);
+    expect(strokes("given").map((s) => s.color)).toEqual([0x000000, ALLOWED_COLOR]);
+    expect(strokes("unowned").map((s) => s.color)).toEqual([0x000000, REFUSED_COLOR]);
+    const [casing, line] = strokes("given");
+    expect(casing.width).toBeGreaterThan(line.width);
+    viewport(layer, 4);
+    expect(strokes("given")[1].width / line.width).toBeCloseTo(strokeUnit(4) / strokeUnit(1));
+    layer.setTerritoryMarks(NO_MARKS);
+    expect(strokes("given")).toEqual([]);
   });
 
   it("are drawn over the fills and under the lanes, in a save only, and no menu lists them", () => {

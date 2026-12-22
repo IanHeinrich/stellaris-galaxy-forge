@@ -575,6 +575,21 @@ impl Format for Save {
         }
     }
 
+    fn write_run(
+        &self,
+        plan: &mut Plan,
+        s: &Session,
+        ops: &[Op],
+    ) -> Result<Option<(usize, Planned)>, OpError> {
+        match ops {
+            [Op::SetSystemOwner { .. }, Op::SetSystemOwner { .. }, ..] => {
+                check_version(&s.doc)?;
+                system_owner::plan_run(plan, s, ops)
+            }
+            _ => Ok(None),
+        }
+    }
+
     fn follow_up(&self, plan: &mut Plan, s: &Session, op: &Op) -> Result<Option<Planned>, OpError> {
         match op {
             Op::AddSystemFromSpec { spec } => add_system::plan_join(plan, s, spec),
@@ -907,9 +922,8 @@ pub(crate) fn planet_statement(doc: &Document, id: u32) -> Result<Option<Anchor>
 /// The `<id>={ … }` entity `bytes` hold; `None` for a tombstone, `<id>=none`, or no
 /// statement at all.
 pub(crate) fn entity_in(bytes: &[u8]) -> Result<Option<Node>, CstError> {
-    let root = cst::parse(bytes, 0)?;
-    let node = root.children().first();
-    Ok(node.filter(|node| node.scalar_span().is_none()).cloned())
+    let node = cst::parse(bytes, 0)?.into_first_child();
+    Ok(node.filter(|node| node.scalar_span().is_none()))
 }
 
 /// The entity the bytes standing at `anchor` hold, with those bytes: see [`entity_in`].

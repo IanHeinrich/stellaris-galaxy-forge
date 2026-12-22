@@ -5,4 +5,4 @@
   them and press Confirm.
   - You can mark systems for several empires, or make them unowned, and
     settle it all with one Confirm.
-  - Marked systems are striped on the map until you confirm.
+  - Marked systems are striped and outlined on the map until you confirm.

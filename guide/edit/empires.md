@@ -206,9 +206,9 @@ Use the Territory tool to redraw borders, as a peace deal does.
    you marked it for.
 5. Press <kbd>Enter</kbd> or click Confirm. One undo takes it all back.
 
-Marked systems get green stripes on the map. Systems becoming unowned
-get red stripes that lean the other way. The borders change when you
-confirm.
+Marked systems get green stripes and a green outline on the map. Systems
+becoming unowned get red ones, with stripes that lean the other way. The
+borders change when you confirm.
 
 Press <kbd>Esc</kbd> to clear the marks. They also go when you switch to
 another tool.

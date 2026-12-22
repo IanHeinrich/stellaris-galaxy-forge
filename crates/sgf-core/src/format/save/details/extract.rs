@@ -3,6 +3,7 @@
 //! Save keys are kept as written (`d_energy_5`, `pc_continental`); turning them into what
 //! the UI shows is [`super::resolve`]'s job.
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
 use crate::cst::Node;
@@ -18,11 +19,11 @@ use crate::format::save::galaxy::fleets;
 use crate::format::save::galaxy::starbases::{station, station_ship};
 use crate::format::save::system_spec::BeltSpec;
 use crate::format::save::{dig_sites, orbital_lines, read_spec};
-use crate::format::save::{planet_statement, planet_statements, system_statement};
+use crate::format::save::{planet_statement, system_statement};
+use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, RawCountry, current_entity};
-use crate::scan::Index;
 use crate::views::Flag;
 use crate::views::details::{
     ArchaeologySite, FleetSummary, MegastructureSummary, OrbitLine, ShipSizeCount, WormholeSummary,
@@ -58,6 +59,8 @@ pub struct RawPlanet {
     pub name: NameTemplate,
     pub name_key: String,
     pub colonised: bool,
+    /// `colony`: the colony on it, which a `country.capital` names.
+    pub colony: Option<u32>,
     pub capital: bool,
     pub owner: Option<u32>,
     /// The role is [`BodyRole::Moon`].
@@ -124,21 +127,22 @@ pub struct RawStarbase {
     pub culture: Option<String>,
 }
 
+#[derive(Debug, Clone)]
 pub(super) struct Countries {
-    /// Colony ids named by a `country.capital`.
-    capitals: HashSet<u32>,
-    /// Fleet id → country id, from `fleets_manager.owned_fleets`.
-    fleet_owner: HashMap<u32, u32>,
+    /// Country id → the colony its `capital` names.
+    capitals: HashMap<u32, u32>,
     /// Countries whose `type` is `primitive`.
     primitives: HashSet<u32>,
     /// Country id → its `graphical_culture`.
     cultures: HashMap<u32, String>,
 }
 
-pub(super) fn countries(raw: &[RawCountry], fleet_owner: HashMap<u32, u32>) -> Countries {
+pub(super) fn countries(raw: &[RawCountry]) -> Countries {
     Countries {
-        capitals: raw.iter().filter_map(|c| c.capital).collect(),
-        fleet_owner,
+        capitals: raw
+            .iter()
+            .filter_map(|c| Some((c.id, c.capital?)))
+            .collect(),
         primitives: raw
             .iter()
             .filter(|c| c.country_type == "primitive")
@@ -151,130 +155,126 @@ pub(super) fn countries(raw: &[RawCountry], fleet_owner: HashMap<u32, u32>) -> C
     }
 }
 
-/// Deposit id → `type` key, from the top-level `deposit` table as loaded and the
-/// deposits an op added to it.
-pub(super) fn deposit_kinds(doc: &Document) -> Result<HashMap<u32, String>, ProjectionError> {
-    let (index, src) = (doc.index(), doc.original());
-    let mut kinds = HashMap::new();
-    for entity in index.entities(keys::DEPOSIT) {
-        let Some(node) = read::entity_node(entity, src, keys::DEPOSIT)? else {
-            continue;
-        };
-        let (Ok(id), Some(kind)) = (
-            u32::try_from(entity.id),
-            read::scalar(&node, keys::TYPE, src),
-        ) else {
-            continue;
-        };
-        kinds.insert(id, kind.to_owned());
-    }
-    for (id, anchor) in doc.added().entries(EntityKind::Deposit) {
-        let Some((node, bytes)) = current_entity(doc, keys::DEPOSIT, u64::from(id), anchor)? else {
-            continue;
-        };
-        if let Some(kind) = read::scalar(&node, keys::TYPE, bytes) {
-            kinds.insert(id, kind.to_owned());
+impl Countries {
+    /// Read again the capital of each of `ids`. Returns the colonies that became one or are one
+    /// no longer.
+    pub(super) fn refresh_capitals(
+        &mut self,
+        doc: &Document,
+        ids: impl IntoIterator<Item = u32>,
+    ) -> Result<HashSet<u32>, ProjectionError> {
+        let mut moved = HashSet::new();
+        for id in ids {
+            let country = row(doc, Table::Entity(EntityKind::Country), id)?;
+            let now = country.and_then(|c| read::scalar_u32(&c.node, keys::CAPITAL, c.src));
+            let was = match now {
+                Some(colony) => self.capitals.insert(id, colony),
+                None => self.capitals.remove(&id),
+            };
+            if was != now {
+                moved.extend(was.into_iter().chain(now));
+            }
         }
+        Ok(moved)
     }
-    Ok(kinds)
 }
 
-/// Colony id → `num_sapient_pops`. 4.x keeps pops in `colony`, not on the planet.
-pub(super) fn colony_pops(index: &Index, src: &[u8]) -> Result<HashMap<u32, u32>, ProjectionError> {
-    let mut pops = HashMap::new();
-    for entity in index.entities(keys::COLONY) {
-        let Some(node) = read::entity_node(entity, src, keys::COLONY)? else {
-            continue;
-        };
-        let (Ok(id), Some(count)) = (
-            u32::try_from(entity.id),
-            read::scalar_u32(&node, keys::NUM_SAPIENT_POPS, src),
-        ) else {
-            continue;
-        };
-        pops.insert(id, count);
-    }
-    Ok(pops)
+/// The `type` key of deposit `id`, from the row an op added or else the top-level `deposit`
+/// table as loaded.
+fn deposit_kind(doc: &Document, id: u32) -> Result<Option<String>, ProjectionError> {
+    let found = loaded_or_added(doc, EntityKind::Deposit, keys::DEPOSIT, id)?;
+    Ok(found.and_then(|(node, src)| Some(read::scalar(&node, keys::TYPE, src)?.to_owned())))
 }
 
-/// Ship id → the `ship_size` of its design, through
+/// Colony `id`'s `num_sapient_pops`. 4.x keeps pops in `colony`, not on the planet.
+fn colony_pops(doc: &Document, id: u32) -> Result<Option<u32>, ProjectionError> {
+    let found = loaded(doc, keys::COLONY, id)?;
+    Ok(found.and_then(|(node, src)| read::scalar_u32(&node, keys::NUM_SAPIENT_POPS, src)))
+}
+
+/// Entity `id` of `section` as the file was opened with it; `None` for a tombstone.
+fn loaded<'d>(
+    doc: &'d Document,
+    section: &'static str,
+    id: u32,
+) -> Result<Option<(Node, &'d [u8])>, ProjectionError> {
+    let src = doc.original();
+    let Some(entity) = doc.index().entity(section, u64::from(id)) else {
+        return Ok(None);
+    };
+    Ok(read::entity_node(entity, src, section)?.map(|node| (node, src)))
+}
+
+/// Entity `id` of `kind` as an op added it, or else as [`loaded`] from `section`.
+fn loaded_or_added<'d>(
+    doc: &'d Document,
+    kind: EntityKind,
+    section: &'static str,
+    id: u32,
+) -> Result<Option<(Node, &'d [u8])>, ProjectionError> {
+    match doc.added().get(kind, id) {
+        Some(anchor) => current_entity(doc, section, u64::from(id), anchor),
+        None => loaded(doc, section, id),
+    }
+}
+
+/// The `ship_size` of each ship asked for, through
 /// `ships.<id>.ship_design_implementation` → `ship_design.<id>.growth_stages`.
-pub(super) fn ship_sizes(doc: &Document) -> Result<HashMap<u32, String>, ProjectionError> {
-    let (index, src) = (doc.index(), doc.original());
-    let mut stages: HashMap<u32, Vec<String>> = HashMap::new();
-    for entity in index.entities(keys::SHIP_DESIGN) {
-        let Some(node) = read::entity_node(entity, src, keys::SHIP_DESIGN)? else {
-            continue;
-        };
-        let Ok(id) = u32::try_from(entity.id) else {
-            continue;
-        };
-        let sizes = node
-            .find(keys::GROWTH_STAGES, src)
-            .map(|g| {
-                g.children()
-                    .iter()
-                    .filter_map(|stage| Some(read::scalar(stage, keys::SHIP_SIZE, src)?.to_owned()))
-                    .collect()
-            })
-            .unwrap_or_default();
-        stages.insert(id, sizes);
-    }
-    let mut sizes = HashMap::new();
-    for entity in index.entities(keys::SHIPS) {
-        let Some(node) = read::entity_node(entity, src, keys::SHIPS)? else {
-            continue;
-        };
-        if let (Ok(id), Some(size)) = (u32::try_from(entity.id), ship_size(&stages, &node, src)) {
-            sizes.insert(id, size.clone());
-        }
-    }
-    for (id, anchor) in doc.added().entries(EntityKind::Ship) {
-        if let Some((node, src)) = current_entity(doc, keys::SHIPS, u64::from(id), anchor)?
-            && let Some(size) = ship_size(&stages, &node, src)
-        {
-            sizes.insert(id, size.clone());
-        }
-    }
-    Ok(sizes)
+struct ShipSizes<'d> {
+    doc: &'d Document,
+    /// The sizes of the growth stages of each design a ship asked for is built to.
+    stages: HashMap<u32, Vec<String>>,
 }
 
-/// The size of the ship `node` among the sizes `stages` gives each design's growth stages.
-fn ship_size<'s>(
-    stages: &'s HashMap<u32, Vec<String>>,
-    node: &Node,
-    src: &[u8],
-) -> Option<&'s String> {
-    let implementation = node.find(keys::SHIP_DESIGN_IMPLEMENTATION, src)?;
-    let design = stages.get(&read::scalar_u32(implementation, keys::DESIGN, src)?)?;
-    let stage = read::scalar_u32(implementation, keys::GROWTH_STAGE, src).unwrap_or(0);
-    let stage = usize::try_from(stage).unwrap_or(0);
-    design.get(stage).or_else(|| design.first())
+impl ShipSizes<'_> {
+    fn of(&mut self, ship: u32) -> Result<Option<String>, ProjectionError> {
+        let Some((node, src)) = loaded_or_added(self.doc, EntityKind::Ship, keys::SHIPS, ship)?
+        else {
+            return Ok(None);
+        };
+        let Some(implementation) = node.find(keys::SHIP_DESIGN_IMPLEMENTATION, src) else {
+            return Ok(None);
+        };
+        let Some(design) = read::scalar_u32(implementation, keys::DESIGN, src) else {
+            return Ok(None);
+        };
+        let stages = match self.stages.entry(design) {
+            Entry::Occupied(known) => known.into_mut(),
+            Entry::Vacant(unknown) => unknown.insert(growth_stages(self.doc, design)?),
+        };
+        let stage = read::scalar_u32(implementation, keys::GROWTH_STAGE, src).unwrap_or(0);
+        let stage = usize::try_from(stage).unwrap_or(0);
+        Ok(stages.get(stage).or_else(|| stages.first()).cloned())
+    }
 }
 
-/// What the other tables say of the planets, and which of them are stars.
-pub(super) struct PlanetTables<'a> {
-    pub countries: &'a Countries,
-    pub deposit_kind: &'a HashMap<u32, String>,
-    pub colony_pops: &'a HashMap<u32, u32>,
-    pub stars: &'a StarClasses,
+/// The `ship_size` of each growth stage of design `id`.
+fn growth_stages(doc: &Document, id: u32) -> Result<Vec<String>, ProjectionError> {
+    let Some((node, src)) = loaded(doc, keys::SHIP_DESIGN, id)? else {
+        return Ok(Vec::new());
+    };
+    let Some(stages) = node.find(keys::GROWTH_STAGES, src) else {
+        return Ok(Vec::new());
+    };
+    Ok(stages
+        .children()
+        .iter()
+        .filter_map(|stage| Some(read::scalar(stage, keys::SHIP_SIZE, src)?.to_owned()))
+        .collect())
 }
 
-/// Every entity of `planets.planet` as it now stands, the ones an op added included,
-/// filed under its `coordinate.origin`; returns planet id → system id.
+/// Each of `statements`, entities of `planets.planet` in file order, as it now stands, filed
+/// under its `coordinate.origin`; returns planet id → system id.
 pub(super) fn planets(
     doc: &Document,
-    tables: &PlanetTables,
+    statements: Vec<(u32, Anchor)>,
+    countries: &Countries,
+    stars: &StarClasses,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<HashMap<u32, u32>, ProjectionError> {
-    let PlanetTables {
-        countries,
-        deposit_kind,
-        colony_pops,
-        stars,
-    } = tables;
+    let capitals: HashSet<u32> = countries.capitals.values().copied().collect();
     let mut planet_system = HashMap::new();
-    for (id, anchor) in planet_statements(doc)? {
+    for (id, anchor) in statements {
         let Some((node, src)) = current_entity(doc, keys::PLANETS, u64::from(id), anchor)? else {
             continue;
         };
@@ -288,25 +288,25 @@ pub(super) fn planets(
         planet_system.insert(id, origin);
         let primary = details.primary == Some(id);
         let mut raw = raw_planet(id, &planet, &node, src, planet.role(primary, stars));
-        raw.capital = planet
-            .colony
-            .is_some_and(|c| countries.capitals.contains(&c));
+        raw.capital = planet.colony.is_some_and(|c| capitals.contains(&c));
         raw.pre_ftl = planet
             .owner
             .is_some_and(|o| countries.primitives.contains(&o));
         raw.culture = planet
             .owner
             .and_then(|o| countries.cultures.get(&o).cloned());
-        for kind in planet.deposits.iter().filter_map(|d| deposit_kind.get(d)) {
-            match raw.deposits.iter_mut().find(|(k, _)| k == kind) {
+        for &deposit in &planet.deposits {
+            let Some(kind) = deposit_kind(doc, deposit)? else {
+                continue;
+            };
+            match raw.deposits.iter_mut().find(|(k, _)| *k == kind) {
                 Some((_, count)) => *count += 1,
-                None => raw.deposits.push((kind.clone(), 1)),
+                None => raw.deposits.push((kind, 1)),
             }
         }
-        raw.pops = planet
-            .colony
-            .and_then(|c| colony_pops.get(&c).copied())
-            .unwrap_or(0);
+        if let Some(colony) = planet.colony {
+            raw.pops = colony_pops(doc, colony)?.unwrap_or(0);
+        }
         details.planets.push(raw);
     }
     Ok(planet_system)
@@ -331,6 +331,7 @@ fn raw_planet(id: u32, planet: &PlanetFacts, node: &Node, src: &[u8], role: Body
         name: planet.name.clone(),
         name_key: planet.name_key.clone(),
         colonised: planet.colonised(),
+        colony: planet.colony,
         capital: false,
         owner: planet.owner,
         moon: role == BodyRole::Moon,
@@ -487,7 +488,7 @@ fn fleet_summary(
     system: u32,
     fleet: u32,
     owner: Option<u32>,
-    ship_sizes: &HashMap<u32, String>,
+    ship_sizes: &mut ShipSizes<'_>,
 ) -> Result<FleetSummary, ProjectionError> {
     let mut summary = FleetSummary {
         id: fleet,
@@ -526,13 +527,13 @@ fn fleet_summary(
     summary.order = facts.order.map(|o| o.key);
     let ships = facts.ships;
     summary.ships = as_u32(ships.len());
-    for key in ships.iter().filter_map(|s| ship_sizes.get(s)) {
-        match summary.ship_sizes.iter_mut().find(|s| &s.key == key) {
+    for &ship in &ships {
+        let Some(key) = ship_sizes.of(ship)? else {
+            continue;
+        };
+        match summary.ship_sizes.iter_mut().find(|s| s.key == key) {
             Some(size) => size.count += 1,
-            None => summary.ship_sizes.push(ShipSizeCount {
-                key: key.clone(),
-                count: 1,
-            }),
+            None => summary.ship_sizes.push(ShipSizeCount { key, count: 1 }),
         }
     }
     if summary.military_power == 0.0 {
@@ -578,11 +579,13 @@ fn carries_planet_killer(doc: &Document, ship: u32) -> bool {
 pub(super) fn present(
     doc: &Document,
     graph: &GalaxyGraph,
-    countries: &Countries,
-    ship_sizes: &HashMap<u32, String>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
-    let stations = read::stations(doc)?;
+    let fleet_owner = graph.owners.fleet_owners();
+    let mut ship_sizes = ShipSizes {
+        doc,
+        stages: HashMap::new(),
+    };
     for (&id, details) in by_system.iter_mut() {
         let Some(anchor) = system_statement(doc, id) else {
             continue;
@@ -594,9 +597,8 @@ pub(super) fn present(
         };
         let system = facts::system::read(&node, entity_src);
         read_geometry(doc, details, &node, entity_src)?;
-        let system_owner = graph.systems.get(&id).and_then(|s| s.owner);
         for starbase in system.starbases {
-            let Some(station) = stations.get(&starbase) else {
+            let Some(station) = read::station(doc, starbase)? else {
                 continue;
             };
             let ship = match station.ship {
@@ -606,9 +608,6 @@ pub(super) fn present(
             let fleet = ship
                 .as_ref()
                 .and_then(|(s, src)| read::scalar_u32(s, keys::FLEET, src));
-            let owner = fleet
-                .and_then(|fleet| countries.fleet_owner.get(&fleet).copied())
-                .or(system_owner);
             let at = fleet.and_then(|fleet| standing(doc, fleet, id));
             let hull = ship
                 .as_ref()
@@ -616,8 +615,8 @@ pub(super) fn present(
                 .unwrap_or_default();
             details.starbases.push(RawStarbase {
                 id: starbase,
-                level: station.level.clone(),
-                kind: station.kind.clone(),
+                level: station.level,
+                kind: station.kind,
                 name: ship
                     .as_ref()
                     .map(|(s, src)| read::name(s, src))
@@ -626,9 +625,9 @@ pub(super) fn present(
                     .as_ref()
                     .map(|(s, src)| read::name_key(s, src))
                     .unwrap_or_default(),
-                owner,
-                modules: station.modules.clone(),
-                buildings: station.buildings.clone(),
+                owner: graph.starbase_owner(id, starbase),
+                modules: station.modules,
+                buildings: station.buildings,
                 hull: hull.hitpoints,
                 max_hull: hull.max_hitpoints,
                 at,
@@ -640,10 +639,10 @@ pub(super) fn present(
             });
         }
         for fleet in system.fleet_presence {
-            let owner = countries.fleet_owner.get(&fleet).copied();
+            let owner = fleet_owner.get(&fleet).copied();
             details
                 .fleets
-                .push(fleet_summary(doc, id, fleet, owner, ship_sizes)?);
+                .push(fleet_summary(doc, id, fleet, owner, &mut ship_sizes)?);
         }
     }
     Ok(())

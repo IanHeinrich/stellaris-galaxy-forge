@@ -329,6 +329,15 @@ impl Node {
         }
     }
 
+    /// The first child on its own, without the copy `children().first().cloned()` makes: a late
+    /// save's country holds hundreds of thousands of nodes.
+    pub(crate) fn into_first_child(self) -> Option<Node> {
+        match self.value {
+            Value::Block { children, .. } => children.into_iter().next(),
+            Value::Scalar(_) => None,
+        }
+    }
+
     /// First child whose (unquoted) key equals `key`.
     pub fn find(&self, key: &str, src: &[u8]) -> Option<&Node> {
         self.children()
