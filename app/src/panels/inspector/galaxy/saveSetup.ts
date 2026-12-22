@@ -36,7 +36,7 @@ export interface NumberSetting {
 /** A row of the block: a choice, a yes or no, or the numbers that share its label. */
 export type SettingRow =
   | { kind: "word"; key: WordKey; label: MessageKey }
-  | { kind: "toggle"; key: ToggleKey; name: string; label: MessageKey }
+  | { kind: "toggle"; key: ToggleKey; name: string; fullName: MessageKey; label: MessageKey }
   | { kind: "numbers"; label: MessageKey; numbers: readonly NumberSetting[] };
 
 const word = (key: WordKey, label: MessageKey): SettingRow => ({ kind: "word", key, label });
@@ -54,7 +54,8 @@ export const SETUP_ROWS: readonly SettingRow[] = [
     kind: "toggle",
     key: "difficulty_adjusted_ai_modifiers",
     name: "DIFFICULTY_ADJUSTED_AI_MODIFIERS",
-    label: "galaxy.settings.difficulty_adjusted_ai_modifiers",
+    fullName: "galaxy.settings.difficulty_adjusted_ai_modifiers",
+    label: "galaxy.settings.ai_modifiers",
   },
   word("scaling", "galaxy.settings.scaling"),
   word("aggressiveness", "galaxy.settings.aggressiveness"),
