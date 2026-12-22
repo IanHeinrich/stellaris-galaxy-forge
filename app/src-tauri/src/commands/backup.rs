@@ -1,13 +1,15 @@
-//! The backups beside a saved file: listing them, putting one back and keeping one.
+//! The backups beside a saved file: listing them, putting one back, opening a copy of one and
+//! keeping one.
 
 use std::path::Path;
 
 use sgf_core::backup::{self, BackupRow};
 use sgf_core::paths;
 use sgf_core::session::Session;
-use sgf_core::views::{ProgressPhase, SgfError};
+use sgf_core::views::{OpenResult, ProgressPhase, SgfError};
 use tauri::{AppHandle, Manager, Runtime};
 
+use super::session::{any_session, install};
 use super::{DONE, START, io_error, progress, with_session};
 use crate::state::BackupRecords;
 use crate::views::Restored;
@@ -66,6 +68,18 @@ pub async fn restore_backup<R: Runtime>(
     }
     progress(&app, ProgressPhase::Done, DONE);
     Ok(restored)
+}
+
+/// Open `backup`, one of the backups of the file at `path`, as a copy with no file of its own,
+/// replacing any open document. The backup is only read. Emits `sgf://progress`.
+#[tauri::command]
+pub async fn open_backup_copy<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
+    backup: String,
+) -> Result<OpenResult, SgfError> {
+    let copy = move |_| Ok((Session::open_copy(path, backup)?, Vec::new()));
+    install(app, any_session, copy).await
 }
 
 /// Keep `backup` whatever a save prunes, or let it be pruned again, by its name; its path from

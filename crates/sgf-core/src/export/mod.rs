@@ -340,11 +340,7 @@ pub fn options_for(graph: &GalaxyGraph, name: &str) -> ScenarioOptions {
 /// scenario was exported from.
 pub fn options_for_session(session: &Session, name: &str) -> ScenarioOptions {
     ScenarioOptions {
-        exported_from: session
-            .path
-            .as_deref()
-            .and_then(Path::file_name)
-            .map(|f| f.to_string_lossy().into_owned()),
+        exported_from: session.file_name(),
         ..options_for(&session.graph, name)
     }
 }

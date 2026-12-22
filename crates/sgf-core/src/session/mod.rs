@@ -22,6 +22,7 @@ use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use crate::backup;
 use crate::document::{self, Document};
 use crate::format::save::details::DetailsProjection;
 use crate::format::save::ring_world::RingWorldTypes;
@@ -102,11 +103,21 @@ pub struct OpResult {
     pub issues: Vec<Issue>,
 }
 
+/// Where a session's document came from.
+#[derive(Debug, Clone)]
+enum Origin {
+    /// The file it was opened from or last saved to.
+    File(PathBuf),
+    /// Nowhere: it is a new document, never saved.
+    New,
+    /// The backup of this file name, which is only read.
+    Backup(String),
+}
+
 #[derive(Debug, Clone)]
 pub struct Session {
-    /// Where the document was opened from or last saved to; `None` for one never saved.
-    pub(crate) path: Option<PathBuf>,
-    /// How the file at `path` stood when it was opened or last saved, so a save in place can
+    origin: Origin,
+    /// How the session's own file stood when it was opened or last saved, so a save in place can
     /// tell that something else wrote it since.
     stamp: Option<DiskStamp>,
     pub(crate) doc: Document,
@@ -136,9 +147,23 @@ pub struct Session {
 }
 
 impl Session {
-    /// Where the document was opened from or last saved to; `None` for one never saved.
+    /// Where the document was opened from or last saved to; `None` for one never saved, a copy
+    /// of a backup among them.
     pub fn path(&self) -> Option<&Path> {
-        self.path.as_deref()
+        match &self.origin {
+            Origin::File(path) => Some(path),
+            Origin::New | Origin::Backup(_) => None,
+        }
+    }
+
+    /// The name of the file the document was read from or last saved to, a backup's for a copy
+    /// of one; `None` for a new document.
+    pub(crate) fn file_name(&self) -> Option<String> {
+        match &self.origin {
+            Origin::File(path) => Some(backup::name_of(path)),
+            Origin::New => None,
+            Origin::Backup(name) => Some(name.clone()),
+        }
     }
 
     /// The document: its bytes, edits and meta.
@@ -191,10 +216,10 @@ impl Session {
         self.graph.systems.get(&id)
     }
 
-    /// Whether the document differs from what was last opened or saved at `path`. One never
-    /// saved always does.
+    /// Whether the document differs from what was last opened or saved. A new one always does,
+    /// and a copy of a backup once it is edited.
     pub fn is_dirty(&self) -> bool {
-        self.path.is_none() || !self.journal.is_clean(&self.history)
+        matches!(self.origin, Origin::New) || !self.journal.is_clean(&self.history)
     }
 }
 

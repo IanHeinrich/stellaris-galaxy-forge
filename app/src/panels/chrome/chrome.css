@@ -802,7 +802,7 @@ button.badge.paint-badge:hover {
 }
 
 /* One row under the top bar, in the muted register of the status bar. */
-.paint-notice {
+.notice-bar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -815,12 +815,12 @@ button.badge.paint-badge:hover {
   overflow: hidden;
 }
 
-.paint-notice > span:first-child {
+.notice-bar > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.paint-notice button.link {
+.notice-bar button.link {
   padding: 0;
 }
 

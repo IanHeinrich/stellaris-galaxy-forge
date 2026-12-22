@@ -1,15 +1,16 @@
 import { isSgfError } from "../api/errors";
 import * as ipc from "../api/ipc";
 import type { BackupRow } from "../generated/BackupRow";
+import { replacedAt } from "../lib/backups";
 import { t, type MessageKey } from "../lib/i18n";
 import { backupMeta } from "../lib/openRows";
 import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
-import { formatDayTime } from "../lib/text";
 import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
 import { askSaveAnyway, checkSave, savesHeld, type SessionApi } from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
+import { useLayoutStore } from "./layoutStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
 /** How a restore the player agreed to ended, or why a backup could not be kept, in a sentence. */
@@ -60,15 +61,30 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
   }
 }
 
+/**
+ * Puts the backup the open copy was read from back as its file once the player agrees, then
+ * opens that file; does nothing once the copy has edits, which restoring would leave behind.
+ */
+export async function restoreCopy(): Promise<void> {
+  const { getState, setState } = useFileSessionStore;
+  const { copy, dirty } = getState();
+  if (copy === null || dirty) return;
+  const note = await restoreBackup(copy.file, copy.backup);
+  if (note === null) return;
+  if (note.refused) {
+    setState({ error: t("status.restore.copy_stays", { why: note.message }), errorKind: null });
+    return;
+  }
+  if (getState().copy === copy && (await getState().openScenario(copy.file))) {
+    useLayoutStore.getState().hideOpenDialog();
+  }
+  if (getState().status === "ready") setState({ notice: note.message });
+}
+
 /** What to say of `e`, which stopped a backup being restored or renamed. */
 export function refusal(e: unknown): RestoreNote {
   const gone = isSgfError(e) && e.kind === "not_found";
   return { message: gone ? t("status.restore.gone") : ipc.errorMessage(e), refused: true };
-}
-
-/** When `backup` stopped being the file: "today, 14:51". */
-export function replacedAt(backup: Pick<BackupRow, "replaced">): string {
-  return formatDayTime(new Date(backup.replaced));
 }
 
 function writing({ status, saving }: FileSessionState): boolean {

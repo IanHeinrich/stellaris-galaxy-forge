@@ -91,6 +91,11 @@ impl Opened {
         invoke(&self.w, "keep_backup", args)
     }
 
+    fn copy(&self, path: &Path, backup: &str) -> Result<OpenResult, SgfError> {
+        let args = json!({ "path": path, "backup": backup });
+        invoke(&self.w, "open_backup_copy", args)
+    }
+
     /// Every file in the save folder with its bytes, by name.
     fn folder(&self) -> Vec<(String, Vec<u8>)> {
         let mut files: Vec<_> = std::fs::read_dir(self.path.parent().unwrap())
@@ -377,4 +382,82 @@ fn a_save_whose_record_cannot_be_kept_still_saves_and_its_backup_still_restores(
     assert_eq!(row.record, None);
     let restored = app.restore(&app.path, &row.path, false).expect("restore");
     assert!(restored.written);
+}
+
+#[test]
+fn a_copy_of_a_backup_leaves_every_file_alone_until_it_is_saved_as_one() {
+    let app = Opened::new();
+    app.save(-150.0);
+    let original = app.backups(&app.path).remove(0).path;
+    let before = app.folder();
+
+    let opened = app.copy(&app.path, &original).expect("open a copy");
+    assert_eq!((opened.path.as_deref(), opened.cloud), (None, false));
+    assert_eq!(x_of(&opened), app.x());
+    assert_ne!(app.x(), -150.0);
+    // The document it replaced is watched no longer.
+    std::fs::write(&app.path, "written by something else").unwrap();
+    std::fs::write(&app.path, &before[0].1).unwrap();
+    let on_disk: Option<Value> =
+        invoke(&app.w, "check_document_on_disk", json!({})).expect("check the file");
+    assert_eq!(on_disk, None);
+
+    let consent = json!({ "force": false, "acceptMismatches": false });
+    let refused = invoke::<SaveReply>(&app.w, "save", consent).unwrap_err();
+    assert_eq!(refused.message.key, "errors.document.no_path");
+    assert!(app.edit(-120.0).dirty);
+    let undone: Option<EditResult> = invoke(&app.w, "undo", json!({})).expect("undo");
+    assert!(!undone.expect("the edit").dirty);
+    app.edit(-120.0);
+    let onto = |path: &str| {
+        let args = json!({ "path": path, "force": false, "acceptMismatches": false });
+        invoke::<SaveReply>(&app.w, "save_as", args)
+    };
+    for taken in [original.clone(), format!("{original}-kept")] {
+        let refused = onto(&taken).unwrap_err();
+        assert_eq!(refused.message.key, "errors.document.backup_name");
+    }
+    assert!(app.folder() == before);
+
+    let to = app.path.with_file_name("2206.11.16 restored.sav");
+    let saved = onto(to.to_str().unwrap()).expect("save the copy");
+    assert!(matches!(saved, SaveReply::Saved(result) if result.backup_path.is_none()));
+    assert_eq!(app.folder().len(), before.len() + 1);
+    app.save(-110.0);
+    assert_eq!(app.causes(&to), [Some(BackupCause::Edits)]);
+    assert!(bytes(&original) == bytes(SAMPLE));
+}
+
+#[test]
+fn the_backup_of_the_open_copy_is_restored_under_the_name_it_has_by_then() {
+    let app = Opened::new();
+    app.save(-150.0);
+    let original = app.backups(&app.path).remove(0).path;
+    app.copy(&app.path, &original).expect("open a copy");
+    let kept = app.keep(&original, true).expect("keep");
+    std::fs::remove_file(&app.path).unwrap();
+
+    let restored = app.restore(&app.path, &original, false).expect("restore");
+    assert!(restored.written);
+    assert_eq!(restored.opened, None, "the copy is not that file");
+    assert!(bytes(&app.path) == bytes(SAMPLE));
+
+    std::fs::remove_file(&kept).unwrap();
+    let gone = app.restore(&app.path, &original, false).unwrap_err();
+    assert_eq!(gone.kind, ErrorKind::NotFound);
+    assert!(app.x() != -150.0, "the copy is still open");
+}
+
+#[test]
+fn a_backup_that_cannot_be_opened_leaves_the_open_document() {
+    let app = Opened::new();
+    app.save(-150.0);
+    let backup = app.backups(&app.path).remove(0).path;
+    let whole = bytes(&backup);
+    std::fs::write(&backup, &whole[..whole.len() / 2]).unwrap();
+    app.edit(-151.0);
+
+    let damaged = app.copy(&app.path, &backup).unwrap_err();
+    assert_eq!(damaged.message.key, "errors.document.backup_unreadable");
+    assert_eq!(app.x(), -151.0);
 }

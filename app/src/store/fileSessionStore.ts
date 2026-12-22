@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { isSgfError } from "../api/errors";
 import { onProgress } from "../api/events";
 import * as ipc from "../api/ipc";
+import type { BackupRow } from "../generated/BackupRow";
 import type { Capabilities } from "../generated/Capabilities";
 import type { CapabilityFlag } from "../lib/capabilities";
 import type { DocumentChanged } from "../generated/DocumentChanged";
@@ -17,6 +18,7 @@ import type { SaveMeta } from "../generated/SaveMeta";
 import type { SaveResult } from "../generated/SaveResult";
 import type { ScenarioListing } from "../generated/ScenarioListing";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
+import { documentName, type BackupCopy } from "../lib/backups";
 import { documentCapabilities, supports } from "../lib/capabilities";
 import {
   paintLayer,
@@ -32,7 +34,7 @@ import {
   type DiskChangeAnswer,
   type DiskChangeNote,
 } from "./fileSessionStore.refresh";
-import { saveGateActions } from "./fileSessionStore.saveGate";
+import { saveGateActions, savesHeld } from "./fileSessionStore.saveGate";
 import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./fileSessionStore.writes";
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
@@ -123,6 +125,8 @@ export interface FileSessionState {
   /** A plain status message, such as what a save into the Paint a Galaxy mod says to do next. */
   notice: string | null;
   path: string | null;
+  /** The backup the open document is a copy of, until it is saved; null for any other. */
+  copy: BackupCopy | null;
   /** The format of the open document; null until one is open. */
   kind: DocumentKind | null;
   /** The document's own name: the empire's, or the scenario's. */
@@ -183,6 +187,8 @@ export interface FileSessionState {
   openScenario(path: string, profile?: ScenarioProfile): Promise<boolean>;
   /** Opens the save at `path` as a new, unsaved scenario under `profile`; the save itself is untouched. */
   openScenarioFrom(path: string, profile?: ScenarioProfile): Promise<boolean>;
+  /** Opens `backup` of the file at `path` as a copy with no file of its own; the backup is only read. */
+  openCopy(path: string, backup: BackupRow): Promise<OpenOutcome>;
   /** Starts an empty, unsaved scenario, written under `profile`; left out, a plain one. */
   newScenario(
     name: string,
@@ -269,6 +275,7 @@ const INITIAL = {
   errorKind: null as ErrorKind | null,
   notice: null as string | null,
   path: null as string | null,
+  copy: null as BackupCopy | null,
   kind: null as DocumentKind | null,
   title: null as string | null,
   meta: null as SaveMeta | null,
@@ -320,6 +327,16 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
       profile,
       fromSave: true,
     });
+  },
+
+  async openCopy(path, backup) {
+    if (get().saving || savesHeld(get()) || !(await get().confirmDiscard())) return "cancelled";
+    const copy = { file: path, backup };
+    const opened = await openDocument(null, () => ipc.openBackupCopy(path, backup.path), {
+      name: documentName({ path: null, title: null, copy }),
+      copy,
+    });
+    return opened ? "opened" : "failed";
   },
 
   async newScenario(name, radius, coreRadius, profile = "plain") {
@@ -405,7 +422,7 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   async confirmDiscard() {
     if (!get().dirty) return true;
     return confirm(t("status.discard.question"), {
-      title: fileName(get().path) || (get().title ?? ""),
+      title: documentName(get()),
       kind: "warning",
       okLabel: t("status.discard.ok"),
       cancelLabel: t("status.discard.cancel"),
@@ -473,6 +490,8 @@ interface OpenOptions {
   profile?: ScenarioProfile;
   /** The document is a scenario just taken from a save. */
   fromSave?: boolean;
+  /** The document is a copy of a backup. */
+  copy?: BackupCopy | null;
 }
 
 /**
@@ -482,7 +501,7 @@ interface OpenOptions {
 async function openDocument(
   path: string | null,
   load: () => Promise<OpenResult>,
-  { name, profile, fromSave = false }: OpenOptions = {},
+  { name, profile, fromSave = false, copy = null }: OpenOptions = {},
 ): Promise<boolean> {
   const { getState, setState } = useFileSessionStore;
   // One document opens at a time: a second ask is refused rather than queued behind it.
@@ -500,6 +519,7 @@ async function openDocument(
       status: "ready",
       progress: null,
       path: result.path,
+      copy,
       cloud: result.cloud,
       kind: result.kind,
       title: result.title,

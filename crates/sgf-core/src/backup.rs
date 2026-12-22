@@ -164,7 +164,7 @@ pub fn restore(
     mut progress: impl FnMut(f64),
 ) -> Result<SaveOutcome, document::Error> {
     let backup = BackupFile::read(path, backup)?;
-    document::check_file_bytes(&backup.bytes, backup.path, named_as_save(path))
+    document::check_file_bytes(&backup.bytes, &backup.path, named_as_save(path))
         .map_err(|e| backup.unreadable(e.message()))?;
     progress(READ_SHARE);
     backup.put_back(path, progress)
@@ -219,36 +219,38 @@ fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
 }
 
 /// A backup read whole, so the bytes checked are the bytes written.
-pub(crate) struct BackupFile<'a> {
-    pub(crate) path: &'a Path,
+pub(crate) struct BackupFile {
+    pub(crate) path: PathBuf,
     pub(crate) bytes: Vec<u8>,
     stamp: Stamp,
 }
 
-impl<'a> BackupFile<'a> {
+impl BackupFile {
     /// Read `backup`, refused unless it is one of the backups of the file at `path`, which is
-    /// no backup itself.
-    pub(crate) fn read(path: &Path, backup: &'a Path) -> Result<Self, document::Error> {
+    /// no backup itself. One that [`keep`] renamed meanwhile is read under its other name.
+    pub(crate) fn read(path: &Path, backup: &Path) -> Result<Self, document::Error> {
         check_name(path)?;
         let stamp = stamp_of(path, backup).ok_or_else(|| document::Error::NotABackup {
             path: path.to_path_buf(),
             backup: backup.to_path_buf(),
         })?;
-        let bytes = fs::read(backup).map_err(|source| document::Error::Io {
-            path: backup.to_path_buf(),
-            source,
-        })?;
-        Ok(Self {
-            path: backup,
-            bytes,
-            stamp,
-        })
+        let read = |path: PathBuf| fs::read(&path).map(|bytes| (path, bytes));
+        let (path, bytes) = read(backup.to_path_buf())
+            .or_else(|e| match other_name(backup) {
+                Some(other) if e.kind() == io::ErrorKind::NotFound => read(other).map_err(|_| e),
+                _ => Err(e),
+            })
+            .map_err(|source| document::Error::Io {
+                path: backup.to_path_buf(),
+                source,
+            })?;
+        Ok(Self { path, bytes, stamp })
     }
 
     /// The refusal of this backup, which `detail` says what is wrong with.
     pub(crate) fn unreadable(&self, detail: Message) -> document::Error {
         document::Error::BackupUnreadable {
-            path: self.path.to_path_buf(),
+            path: self.path.clone(),
             detail,
         }
     }
@@ -264,7 +266,7 @@ impl<'a> BackupFile<'a> {
         };
         let progress = |f| progress(READ_SHARE + f * (1.0 - READ_SHARE));
         let outcome = SaveOutcome::of(path, cause, || {
-            archive::write_bytes_with(path, &self.bytes, self.path, progress)
+            archive::write_bytes_with(path, &self.bytes, &self.path, progress)
         })?;
         Ok(outcome)
     }
@@ -494,6 +496,12 @@ fn renamed(backup: &Path, keep: bool) -> Option<PathBuf> {
     }
     let mark = if keep { KEPT } else { "" };
     Some(backup.with_file_name(format!("{}{mark}", named.unmarked)))
+}
+
+/// The name [`keep`] gives `backup`, or gives it back once it is let go.
+fn other_name(backup: &Path) -> Option<PathBuf> {
+    let kept = split(backup.file_name()?)?.kept;
+    renamed(backup, !kept)
 }
 
 /// A backup's file name read apart.
