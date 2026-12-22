@@ -298,6 +298,7 @@ keys.
 | Turbulent nebulae | editable | not in the file |
 | Empire names and flags | editable | not in the file |
 | Empire border and fill colours | editable on saves from 4.5 or later | not in the file |
+| Leaders: name, level, age, traits | editable, traits on saves from 4.0 or later | not in the file |
 | L-Gate outcome | editable | not in the file |
 | Spawn points, weights, seat kinds | not in the file | editable |
 | Marauder clans | shown | editable |
@@ -308,7 +309,7 @@ keys.
 | Empires and territories | shown | shown, from scripts, best guess |
 | Bypasses: wormholes, gateways, L-Gates | shown | shown, from initializers and scripts, best guess |
 | Flags | shown | shown |
-| Techs, leaders, diplomacy | not shown | not in the file |
+| Techs, diplomacy | not shown | not in the file |
 
 ## Keeping your save safe
 
@@ -337,8 +338,8 @@ restore the original.
 ## Limits
 
 Galaxy Forge edits the galaxy map, the systems and planets in it, their
-megastructures, and empires' names, flags and colours. Fleets, pops,
-leaders and techs can't be changed.
+megastructures, and empires' names, flags, colours and leaders. Fleets,
+pops and techs can't be changed.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 

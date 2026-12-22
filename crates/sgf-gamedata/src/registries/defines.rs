@@ -231,6 +231,65 @@ pub(crate) fn ethic_points(files: &ParsedDir) -> u32 {
         .map_or(VANILLA_ETHIC_POINTS, |points| points as u32)
 }
 
+/// `NGameplay`: how many traits a leader's level offers, and the levels that offer other ones.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LeaderPicks {
+    /// Options besides a higher tier of a trait the leader has.
+    pub options: usize,
+    /// The same without the Galactic Paragons DLC.
+    pub options_without_paragons: usize,
+    pub destiny_options: usize,
+    /// The level that offers the leader's veteran classes.
+    pub subclass_level: u32,
+    /// The level that offers destiny traits.
+    pub destiny_level: u32,
+}
+
+impl Default for LeaderPicks {
+    fn default() -> Self {
+        Self {
+            options: 2,
+            options_without_paragons: 4,
+            destiny_options: 3,
+            subclass_level: 4,
+            destiny_level: 8,
+        }
+    }
+}
+
+impl LeaderPicks {
+    /// Every file under `common/defines` in order, a later value replacing an earlier one.
+    pub(crate) fn load(files: &ParsedDir) -> Self {
+        let mut out = Self::default();
+        for (root, src) in files.roots() {
+            for gameplay in root.find_all("NGameplay", src) {
+                let count = |key| field(gameplay, key, src).map(floor);
+                let level = |key| field(gameplay, key, src).map(|n| n as u32);
+                for (target, read) in [
+                    (&mut out.options, count("DEFAULT_TRAIT_OPTIONS_ON_LEVEL_UP")),
+                    (
+                        &mut out.options_without_paragons,
+                        count("NON_PARAGON_TRAIT_OPTIONS_ON_LEVEL_UP"),
+                    ),
+                    (&mut out.destiny_options, count("NUM_DESTINY_TRAIT_OPTIONS")),
+                ] {
+                    *target = read.unwrap_or(*target);
+                }
+                for (target, read) in [
+                    (
+                        &mut out.subclass_level,
+                        level("LEADER_SUBCLASS_CHOICE_LEVEL"),
+                    ),
+                    (&mut out.destiny_level, level("LEADER_DESTINY_CHOICE_LEVEL")),
+                ] {
+                    *target = read.unwrap_or(*target);
+                }
+            }
+        }
+        out
+    }
+}
+
 fn field(node: &Node, key: &str, src: &[u8]) -> Option<f64> {
     node.find(key, src)?.scalar_str(src)?.parse().ok()
 }

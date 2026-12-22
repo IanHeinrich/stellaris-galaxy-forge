@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+import { TOP_LEADER_LEVEL } from "../../../generated/constants";
 import type { LeaderView as LeaderData } from "../../../generated/LeaderView";
 import type { Op } from "../../../generated/Op";
+import { documentCapabilities } from "../../../lib/capabilities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import {
   isEnvoy,
@@ -10,25 +13,31 @@ import {
   leaderTier,
   renameLeaderOp,
   setLeaderAgeOp,
-  setLeaderLevelOp,
-  TOP_LEVEL,
-  TRAIT_KINDS,
-  traitWords,
+  changesLevel,
+  picksNote,
 } from "../../../lib/leaders";
+import { removeLeaderTraitOp, traitWords } from "../../../lib/leaderTraits";
 import { leaderName } from "../../../lib/names";
 import { useCountryName } from "../../../store/browserRows";
 import { openCountry } from "../../../store/commands";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
+import { useLeaderEditsStore } from "../../../store/leaderEdits";
+import type { TraitTarget } from "../../../store/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../EditField";
 import { Chip, Icon } from "../../parts";
 import { useApplyOp } from "../../useApplyOp";
-import { HoverCard, type CardItem } from "../HoverCard";
+import { HoverCard } from "../HoverCard";
 import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../parts";
 import { useHoverCard } from "../useHoverCard";
 import { EntityView } from "./EntityView";
 import { PickedRow } from "./PickedRow";
+import { PlanetPicker } from "./PlanetPicker";
+import { TraitIcon } from "./TraitIcon";
+import { TRAIT_PICKER } from "./TraitPicker";
+import { traitCard } from "./traitCard";
 import { useLeaders } from "./useEntity";
 import { useLeaderData } from "./useLeaderData";
 import "./entity.css";
@@ -67,12 +76,19 @@ function Head({ leader }: { leader: LeaderData }) {
 }
 
 /** A leader's name, level and age, each sent as it is typed; an envoy's level is information. */
-function Fields({ leader }: { leader: LeaderData }) {
+function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const applyOp = useApplyOp();
   const send = (op: Op | null) => {
     if (op !== null) applyOp(op);
   };
+  const ready = useGameDataStore((s) => s.status === "ready");
+  const capable = useFileSessionStore((s) => documentCapabilities(s).leader_traits);
+  const setLevel = useLeaderEditsStore((s) => s.setLevel);
+  const raised = useLeaderEditsStore((s) =>
+    s.raised?.leader === leader.id ? s.raised.level : null,
+  );
+  const note = picksNote(leader, ready && capable, raised);
   return (
     <EditBlock title={t("entity.leader.title")}>
       <EditRow label={t("core.field.name")}>
@@ -91,12 +107,16 @@ function Fields({ leader }: { leader: LeaderData }) {
               kind="number"
               label={t("core.field.level")}
               value={leader.level}
-              onCommit={(level) => send(setLeaderLevelOp(leader, level))}
+              onCommit={(level) => {
+                if (changesLevel(leader, level)) void setLevel(country, leader, level);
+              }}
             />
           </EditRow>
-          <EditNote>{t("entity.leader.no_trait_picks")}</EditNote>
-          {leader.level > TOP_LEVEL && (
-            <EditNote>{t("entity.leader.over_top_level", { level: String(TOP_LEVEL) })}</EditNote>
+          {note !== null && <EditNote>{note}</EditNote>}
+          {leader.level > TOP_LEADER_LEVEL && (
+            <EditNote>
+              {t("entity.leader.over_top_level", { level: String(TOP_LEADER_LEVEL) })}
+            </EditNote>
           )}
         </>
       )}
@@ -112,50 +132,62 @@ function Fields({ leader }: { leader: LeaderData }) {
   );
 }
 
-/** One trait: its icon and name, with its kind and the game's text in a card on hover or focus. */
-function TraitRow({ trait }: { trait: string }) {
+/**
+ * One trait: its icon and name, with its kind and the game's text in a card on hover or focus, and
+ * its remove button where `onRemove` is given. A row without the button takes the focus itself.
+ */
+function TraitRow({ trait, onRemove }: { trait: string; onRemove: (() => void) | null }) {
   const t = useT();
   const view = useGameDataStore((s) => s.leaderTraits.get(trait));
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  if (view === undefined) {
-    return <PickedRow art={null} name={traitWords(trait)} lines={[]} remove={null} />;
-  }
-  const card: CardItem = {
-    label: view.name,
-    effects: [],
-    category: t(TRAIT_KINDS[view.kind]),
-    description: view.description ?? undefined,
+  const name = view?.name ?? traitWords(trait);
+  const remove = onRemove && {
+    title: t("entity.leader.remove_trait"),
+    label: t("entity.common.remove_named", { name }),
+    run: onRemove,
   };
+  if (view === undefined) return <PickedRow art={null} name={name} lines={[]} remove={remove} />;
+  const focusable = remove === null;
   return (
     <div
       id={id}
-      role="group"
-      aria-label={view.name}
-      tabIndex={0}
-      aria-describedby={describedBy}
+      role={focusable ? "group" : undefined}
+      aria-label={focusable ? name : undefined}
+      tabIndex={focusable ? 0 : undefined}
+      aria-describedby={focusable ? describedBy : undefined}
       {...hover}
       {...focus}
     >
       <PickedRow
-        art={<Icon keys={view.icon === null ? [] : [view.icon]} />}
-        name={view.name}
+        art={<TraitIcon view={view} />}
+        name={name}
         lines={[]}
-        remove={null}
+        remove={remove && { ...remove, describedBy }}
       />
-      {shown && <HoverCard id={cardId} item={card} rowId={id} />}
+      {shown && <HoverCard id={cardId} item={traitCard(view)} rowId={id} />}
     </div>
   );
 }
 
-function Traits({ traits }: { traits: readonly string[] }) {
+/** A leader's traits; where the save takes trait edits, each with its remove button, and Add trait. */
+function Traits({ leader }: { leader: LeaderData }) {
   const t = useT();
+  const applyOp = useApplyOp();
+  const editable = useFileSessionStore((s) => documentCapabilities(s).leader_traits);
+  const target = useMemo((): TraitTarget => ({ key: `traits:${leader.id}`, leader }), [leader]);
+  const { id, traits } = leader;
   return (
     <>
       <div className="edit-block-title ins-about">{t("entity.leader.traits")}</div>
       {traits.length === 0 && <Empty>{t("entity.leader.no_traits")}</Empty>}
       {traits.map((trait, i) => (
-        <TraitRow key={`${trait}-${i}`} trait={trait} />
+        <TraitRow
+          key={`${trait}-${i}`}
+          trait={trait}
+          onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
+        />
       ))}
+      {editable && <PlanetPicker kind={TRAIT_PICKER} target={target} />}
     </>
   );
 }
@@ -192,8 +224,8 @@ function LeaderOverview({ leader, country }: { leader: LeaderData; country: numb
   return (
     <>
       <Head leader={leader} />
-      <Fields leader={leader} />
-      {!isEnvoy(leader) && <Traits traits={leader.traits} />}
+      <Fields leader={leader} country={country} />
+      {!isEnvoy(leader) && <Traits leader={leader} />}
       <About leader={leader} country={country} />
       <EditKey />
     </>
