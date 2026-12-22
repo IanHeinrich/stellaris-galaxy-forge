@@ -95,6 +95,7 @@ fn leader(paragon: &NewParagon, species: u32) -> NewLeader {
 fn lines(paragon: &NewParagon) -> ParagonLines {
     ParagonLines {
         immortal: paragon.immortal,
+        event_leader: paragon.event_leader,
         hide_age: paragon.hide_age,
     }
 }

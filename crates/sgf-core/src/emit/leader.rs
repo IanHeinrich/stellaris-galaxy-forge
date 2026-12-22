@@ -18,17 +18,22 @@ const PENDING_TRAITS: &str = "leader_pending_negative_traits_unmodified";
 #[derive(Clone, Copy)]
 pub(crate) struct ParagonLines {
     pub immortal: bool,
+    pub event_leader: bool,
     pub hide_age: bool,
 }
 
 impl ParagonLines {
-    /// The bits of `leader_flags`, which the game leaves out for one with neither.
+    /// The bits of `leader_flags`, which the game leaves out for a paragon with none of these.
     fn leader_flags(self) -> Option<u32> {
         const BASE: u32 = 448;
+        const EVENT_LEADER: u32 = 1;
         const IMMORTAL: u32 = 2;
         const HIDE_AGE: u32 = 4;
         let bit = |on: bool, bit| if on { bit } else { 0 };
-        match bit(self.immortal, IMMORTAL) + bit(self.hide_age, HIDE_AGE) {
+        let bits = bit(self.event_leader, EVENT_LEADER)
+            + bit(self.immortal, IMMORTAL)
+            + bit(self.hide_age, HIDE_AGE);
+        match bits {
             0 => None,
             bits => Some(BASE + bits),
         }

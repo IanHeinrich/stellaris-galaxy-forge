@@ -15,10 +15,14 @@ use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::views::leader_roster::{ParagonHints, ParagonPresence};
 
+/// The type of the hidden country a script makes a template in, which no empire has.
+const HIDDEN: &str = "faction";
+
 /// Where the save has the paragon each of `hints` tells.
 ///
 /// The script that offers one makes a template, which stays when a country hires a copy of it.
-/// The copy alone stands in an `owned_leaders`, while the template has the description too.
+/// The template has the description too, and some are owned, by a country of type [`HIDDEN`].
+/// The flags are the copy's alone, but a few paragons have none.
 pub(crate) fn presence(
     doc: &Document,
     hints: &[ParagonHints],
@@ -41,18 +45,25 @@ pub(crate) fn presence(
         let matching = people.iter().filter(|(_, person)| person.is(hint));
         for (&leader, person) in named.into_iter().chain(matching.clone()) {
             if let Some(country) = person.country.filter(|_| !person.died)
-                && countries.owns(doc, country, leader)
+                && countries.serves(doc, country, leader)
             {
                 return ParagonPresence::Alive { country, leader };
             }
         }
-        let served = |person: &Person| {
-            person.died && (person.country.is_some() || person.flagged(&hint.flags))
-        };
-        let gone = target.is_some() && named.is_none();
-        match gone || matching.into_iter().any(|(_, person)| served(person)) {
-            true => ParagonPresence::Gone,
-            false => ParagonPresence::Absent,
+        let gone = target.is_some() && named.is_none()
+            || matching
+                .filter(|(_, person)| person.died)
+                .any(|(_, person)| {
+                    match person.country.and_then(|id| countries.read(doc, id)) {
+                        Some(country) => country.is_empire(),
+                        // The game may take the country off one who died in service.
+                        None => person.flagged(&hint.flags),
+                    }
+                });
+        if gone {
+            ParagonPresence::Gone
+        } else {
+            ParagonPresence::Absent
         }
     });
     Ok(found.collect())
@@ -77,12 +88,18 @@ impl Person {
         }
     }
 
-    /// Whether they have the description or the flags of `hint`. Several people may share a
-    /// flag, so one of another description has to be someone else.
+    /// Whether they are who `hint` tells. Its flags decide where it has any, as the game's
+    /// template has the same description; but paragons may share a flag, so one of another
+    /// description is someone else.
     fn is(&self, hint: &ParagonHints) -> bool {
-        match (&self.description, &hint.custom_description) {
-            (Some(own), Some(sought)) => own == sought,
-            _ => self.flagged(&hint.flags),
+        let described = self
+            .description
+            .as_ref()
+            .zip(hint.custom_description.as_ref());
+        let same = described.map(|(own, sought)| own == sought);
+        match hint.flags.is_empty() {
+            true => same == Some(true),
+            false => self.flagged(&hint.flags) && same != Some(false),
         }
     }
 
@@ -91,17 +108,36 @@ impl Person {
     }
 }
 
-/// The leaders each country asked about owns.
+/// The countries of the save asked about, `None` for one it lacks.
 #[derive(Default)]
-struct Countries(BTreeMap<u32, Vec<u32>>);
+struct Countries(BTreeMap<u32, Option<Country>>);
+
+struct Country {
+    kind: String,
+    leaders: Vec<u32>,
+}
+
+impl Country {
+    fn is_empire(&self) -> bool {
+        self.kind != HIDDEN
+    }
+}
 
 impl Countries {
-    fn owns(&mut self, doc: &Document, country: u32, leader: u32) -> bool {
-        let owned = self.0.entry(country).or_insert_with(|| {
-            row(doc, SavedTable::Country, country)
-                .map(|found| read::ids(&found.node, keys::OWNED_LEADERS, found.src))
-                .unwrap_or_default()
-        });
-        owned.contains(&leader)
+    fn read(&mut self, doc: &Document, id: u32) -> Option<&Country> {
+        let read = || {
+            let found = row(doc, SavedTable::Country, id)?;
+            Some(Country {
+                kind: read::text(&found.node, keys::TYPE, found.src),
+                leaders: read::ids(&found.node, keys::OWNED_LEADERS, found.src),
+            })
+        };
+        self.0.entry(id).or_insert_with(read).as_ref()
+    }
+
+    /// Whether leader `leader` serves country `id`.
+    fn serves(&mut self, doc: &Document, id: u32, leader: u32) -> bool {
+        self.read(doc, id)
+            .is_some_and(|country| country.is_empire() && country.leaders.contains(&leader))
     }
 }

@@ -110,6 +110,9 @@ pub struct NewParagon {
     /// Never dies of age, and `hide_age` keeps their age from the player.
     #[serde(default)]
     pub immortal: bool,
+    /// They never lead a faction or win an election.
+    #[serde(default)]
+    pub event_leader: bool,
     #[serde(default)]
     pub hide_age: bool,
     /// Flags on the leader, which start their stories.

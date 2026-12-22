@@ -232,8 +232,8 @@ pub fn get_new_leader_origin(
 }
 
 /// Where the save has the paragon each of `hints` tells, in their order: found by the event
-/// target, else the description or the flags, and never by the tier, which other leaders share
-/// and a save before 4.5 lacks. A scenario holds no leaders, so there each is absent.
+/// target, else by the flags, or by the description for one without flags. The tier says nothing,
+/// as other leaders share it and a save before 4.5 lacks it. A scenario holds no leaders, so there each is absent.
 pub fn get_paragon_presence(
     doc: &Document,
     hints: &[ParagonHints],

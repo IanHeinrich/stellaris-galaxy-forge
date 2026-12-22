@@ -2,6 +2,7 @@
 //! an add writes is snapshotted, its inverse writes the original bytes back, and one who is gone
 //! is added again.
 
+use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leader_empire, get_leaders, get_paragon_presence};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
@@ -192,36 +193,36 @@ fn a_dismissed_paragon_is_added_again_and_each_step_undone() {
     }
 }
 
-/// The template a script makes to offer a paragon has the description, but no empire owns it, and
-/// the game keeps it with a `death_date`.
+/// The template a script makes to offer a paragon has the description but not the flag. Most have
+/// no country and get a `death_date`; the test below covers those a hidden country owns.
 #[test]
 fn a_paragon_is_told_from_the_games_template_and_from_others() {
     let description = "\t\tcustom_description=\"militarist1\"\n";
-    let hints = ParagonHints::from(&jariden());
-    for (entry, expected) in [
-        (description.to_owned(), ParagonPresence::Absent),
-        (
-            format!("\t\tdeath_date=\"2200.01.01\"\n{description}"),
-            ParagonPresence::Absent,
-        ),
+    let flag = "\t\tflags=\n\t\t{\n\t\t\trenowned_militarist1=62808000\n\t\t}\n";
+    let died = "\t\tdeath_date=\"2200.01.01\"\n";
+    let served = "\t\tcountry=0\n";
+    let flagged = ParagonHints::from(&jariden());
+    let plain = ParagonHints {
+        flags: Vec::new(),
+        ..flagged.clone()
+    };
+    use ParagonPresence::{Absent, Gone};
+    for (entry, by_flag, by_description) in [
+        (description.to_owned(), Absent, Absent),
+        (format!("{died}{description}"), Absent, Absent),
         // A leader who is a candidate names a country that does not own them.
-        (
-            format!("\t\tcountry=0\n{description}"),
-            ParagonPresence::Absent,
-        ),
-        (
-            format!("\t\tcountry=0\n\t\tdeath_date=\"2200.01.01\"\n{description}"),
-            ParagonPresence::Gone,
-        ),
-        (
-            "\t\tdeath_date=\"2200.01.01\"\n\t\tflags=\n\t\t{\n\t\t\trenowned_militarist1=62808000\n\t\t}\n"
-                .to_owned(),
-            ParagonPresence::Gone,
-        ),
+        (format!("{served}{flag}{description}"), Absent, Absent),
+        (format!("{served}{died}{description}"), Absent, Gone),
+        // One who died in service keeps the flag, and may lose the country.
+        (format!("{died}{flag}{description}"), Gone, Absent),
+        (format!("{died}{flag}"), Gone, Absent),
+        (format!("{served}{died}{flag}{description}"), Gone, Gone),
     ] {
         let session = with_leaders(&[(900, &entry)]);
-        assert_eq!(told(&session, hints.clone()), expected, "{entry}");
+        assert_eq!(told(&session, flagged.clone()), by_flag, "{entry}");
+        assert_eq!(told(&session, plain.clone()), by_description, "{entry}");
     }
+    let hints = flagged;
 
     // Each hint tells an owned one by itself.
     let mut session = open_4_6();
@@ -251,9 +252,140 @@ fn a_paragon_is_told_from_the_games_template_and_from_others() {
         flags: hints.flags,
     };
     assert_eq!(told(&session, other), ParagonPresence::Absent);
+    // They may share a description, which their flags then tell apart.
+    let other = ParagonHints {
+        event_target: Some("renowned_militarist2".to_owned()),
+        custom_description: hints.custom_description,
+        flags: vec!["renowned_militarist2".to_owned()],
+    };
+    assert_eq!(told(&session, other), ParagonPresence::Absent);
 
     let scenario = GRAMMAR.open();
     assert_eq!(presence(&scenario, &jariden()), ParagonPresence::Absent);
+}
+
+/// The scripts of the shroud leave the template in a hidden country of type `faction`, which owns
+/// it, while the empire that hires them gets a copy.
+#[test]
+fn a_template_a_hidden_country_owns_is_no_ones() {
+    const HIDDEN: u32 = 9000;
+    let hidden = |gamestate: &mut String, template: &str| {
+        for (head, id, entry) in [
+            (
+                "\nleaders=\n{\n",
+                900,
+                format!("\t\tcountry={HIDDEN}\n\t\tcustom_description=\"militarist1\"\n{template}"),
+            ),
+            (
+                "\ncountry=\n{\n",
+                HIDDEN,
+                "\t\ttype=\"faction\"\n\t\towned_leaders=\n\t\t{\n\t\t\t900 \n\t\t}\n".to_owned(),
+            ),
+        ] {
+            let at = gamestate.find(head).expect(head) + head.len();
+            gamestate.insert_str(at, &format!("\t{id}=\n\t{{\n{entry}\t}}\n"));
+        }
+    };
+    let flagged = jariden();
+    let plain = NewParagon {
+        flags: Vec::new(),
+        ..jariden()
+    };
+    // Some scripts point the target at the template, and some give it every flag.
+    let every_flag = "\t\tflags=\n\t\t{\n\t\t\trenowned_militarist1=62808000\n\t\t}\n";
+    for (template, targeted) in [("", false), ("", true), (every_flag, false)] {
+        for paragon in [&flagged, &plain] {
+            let offered = |extra: &str| {
+                common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
+                    hidden(gamestate, &format!("{template}{extra}"));
+                    if targeted {
+                        let head = "\nsaved_event_target=\n";
+                        let target = "\nsaved_event_target=\n{\n\ttype=leader\n\tid=900\n\topener_id=4294967295\n\tname=\"renowned_militarist1\"\n}";
+                        *gamestate = gamestate.replacen(head, &format!("{target}{head}"), 1);
+                    }
+                })
+            };
+            let mut session = offered("");
+            assert_eq!(presence(&session, paragon), ParagonPresence::Absent);
+            session
+                .apply(add(OTHER, paragon.clone()))
+                .expect("hired beside the template");
+            let ParagonPresence::Alive { country, leader } = presence(&session, paragon) else {
+                panic!("not alive");
+            };
+            assert_eq!(country, OTHER);
+            session
+                .apply(Op::RemoveLeader { leader })
+                .expect("dismissed");
+            assert!(!matches!(
+                presence(&session, paragon),
+                ParagonPresence::Alive { .. }
+            ));
+            session
+                .apply(add(OTHER, paragon.clone()))
+                .expect("added again");
+            let killed = offered("\t\tdeath_date=\"2200.01.01\"\n");
+            assert_eq!(presence(&killed, paragon), ParagonPresence::Absent);
+        }
+    }
+}
+
+#[test]
+fn leader_flags_say_what_kind_of_leader_a_paragon_is() {
+    for (event_leader, immortal, hide_age, bits) in [
+        (false, false, false, None),
+        (true, false, false, Some(449)),
+        (false, true, false, Some(450)),
+        (false, false, true, Some(452)),
+        (true, true, true, Some(455)),
+    ] {
+        let paragon = NewParagon {
+            event_leader,
+            immortal,
+            hide_age,
+            ..jariden()
+        };
+        let mut session = open_4_6();
+        session.apply(add(PLAYER, paragon)).expect("added");
+        let entry = common::entity_text(&session, EntityKind::Leader, ADDED);
+        let written = entry
+            .lines()
+            .find_map(|line| line.trim().strip_prefix("leader_flags="))
+            .map(|bits| bits.parse().expect("a number"));
+        assert_eq!(written, bits);
+    }
+}
+
+/// Each flag is on the galaxy once, whether it is new, held already or named twice.
+#[test]
+fn each_global_flag_is_set_once() {
+    let held = "\n\tdragon_season=62808000\n";
+    for (flags, new) in [
+        (&["sgf_a", "sgf_b"][..], &["sgf_a", "sgf_b"][..]),
+        (&["dragon_season", "sgf_a"], &["sgf_a"]),
+        (&["sgf_a", "sgf_a"], &["sgf_a"]),
+        (&["dragon_season"], &[]),
+    ] {
+        let paragon = NewParagon {
+            global_flags: flags.iter().map(|&flag| flag.to_owned()).collect(),
+            ..jariden()
+        };
+        let mut session = open_4_6();
+        assert!(text(&session).contains(held));
+        session.apply(add(PLAYER, paragon)).expect("added");
+        let saved = text(&session);
+        assert_eq!(saved.matches("\n\tdragon_season=").count(), 1);
+        let lines: String = new
+            .iter()
+            .map(|flag| format!("\t{flag}=62808000\n"))
+            .collect();
+        assert!(
+            saved.contains(&format!("{held}{lines}}}\nsaved_event_target=")),
+            "{flags:?}"
+        );
+        session.undo().expect("undo").expect("a step");
+        assert!(holds(&session, session.doc().original()), "{flags:?}");
+    }
 }
 
 #[test]
@@ -306,6 +438,27 @@ fn what_the_save_cannot_take_is_refused() {
             ),
         ],
     );
+    for (unsafe_text, shown) in [("a\"b", "a\"b"), ("a}b", "a}b"), ("a\nb", "a\nb")] {
+        let owned = || unsafe_text.to_owned();
+        let mut class = jariden();
+        class.species.class = owned();
+        let mut species_trait = jariden();
+        species_trait.species.traits.push(owned());
+        let mut target = jariden();
+        target.event_target = Some(owned());
+        let mut flag = jariden();
+        flag.global_flags.push(owned());
+        for (paragon, what) in [
+            (class, "a species class"),
+            (species_trait, "a species' trait"),
+            (target, "an event target name"),
+            (flag, "a flag"),
+        ] {
+            let message = format!("{shown:?} cannot be written as {what}");
+            assert_refusals(&mut session, [(add(PLAYER, paragon), &*message)]);
+        }
+    }
+
     session.apply(add(OTHER, jariden())).expect("added");
     let name = session.history().undo[0].description.to_string();
     let named = name
@@ -315,4 +468,20 @@ fn what_the_save_cannot_take_is_refused() {
     let empire = name.split(" to ").nth(1).expect("to whom");
     let refusal = format!("{named} already serves {empire}");
     assert_refusals(&mut session, [(add(PLAYER, jariden()), &*refusal)]);
+
+    // Every save the game writes has global flags.
+    let mut session = common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
+        let at = gamestate.find("\nflags=\n{\n").expect("the flags") + 1;
+        let end = at + gamestate[at..].find("\n}\n").expect("their end") + 3;
+        gamestate.replace_range(at..end, "");
+    });
+    assert_refusals(
+        &mut session,
+        [(add(PLAYER, jariden()), "the document has no global flags")],
+    );
+    let no_flags = NewParagon {
+        global_flags: Vec::new(),
+        ..jariden()
+    };
+    session.apply(add(PLAYER, no_flags)).expect("added");
 }

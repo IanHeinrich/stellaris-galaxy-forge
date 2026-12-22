@@ -26,7 +26,11 @@ custom_catch_phrase?: string,
 /**
  * Never dies of age, and `hide_age` keeps their age from the player.
  */
-immortal: boolean, hide_age: boolean, 
+immortal: boolean, 
+/**
+ * They never lead a faction or win an election.
+ */
+event_leader: boolean, hide_age: boolean, 
 /**
  * Flags on the leader, which start their stories.
  */

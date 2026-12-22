@@ -832,9 +832,11 @@ pub enum Op {
     /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
     /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
     /// word of the species, the target or a flag that is empty or cannot be written, and a
-    /// paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. The
-    /// inverse is the [`Op::RestoreEntities`] that takes both rows out and writes back what this
-    /// rewrote. Stellaris 4.x save documents only.
+    /// paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
+    /// `global_flags` is refused too in a save without a top-level `flags` block, as
+    /// [`Op::AddFlag`] is, though every save the game writes has one. The inverse is the
+    /// [`Op::RestoreEntities`] that takes both rows out and writes back what this rewrote.
+    /// Stellaris 4.x save documents only.
     AddParagon {
         country: u32,
         paragon: Box<NewParagon>,

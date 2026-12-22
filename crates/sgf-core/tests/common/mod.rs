@@ -569,6 +569,7 @@ pub fn jariden() -> NewParagon {
         custom_description: text("militarist1"),
         custom_catch_phrase: text("militarist1_catch_phrase"),
         immortal: false,
+        event_leader: false,
         hide_age: false,
         flags: list(&["renowned_militarist1"]),
         event_target: text("renowned_militarist1"),
