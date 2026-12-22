@@ -51,6 +51,9 @@ expression: value
   "planet_modifiers": [],
   "timed_modifiers": [],
   "surveyed_by": null,
+  "surveyors": [
+    3
+  ],
   "station": 387,
   "owner": null,
   "controller": 3,

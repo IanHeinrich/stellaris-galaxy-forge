@@ -40,7 +40,7 @@ export type LayerId = (typeof LAYER_IDS)[number];
  * Every layer the map draws: the switched ones, and those no menu switches. The extra ids must be
  * exactly the registry entries marked `switched: false`.
  */
-export type MapLayerId = LayerId | "outcomes";
+export type MapLayerId = LayerId | "outcomes" | "territoryMarks";
 
 /**
  * The layers the system scene draws, each switched there apart from the galaxy, with what the

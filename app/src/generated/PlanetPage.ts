@@ -47,6 +47,11 @@ deposits: Array<PlanetPageDeposit>,
  */
 planet_modifiers: Array<string>, timed_modifiers: Array<PlanetPageTimedModifier>, surveyed_by: number | null, 
 /**
+ * Every country that has surveyed it: those that list it, in file order, then the one
+ * `surveyed_by` names where that one does not.
+ */
+surveyors: Array<number>, 
+/**
  * `shipclass_orbital_station`: the mining or research station's fleet.
  */
 station: number | null, owner: number | null, controller: number | null, colony: PlanetPageColony | null, 

@@ -22,6 +22,7 @@ import { PrecursorsLayer } from "./PrecursorsLayer";
 import { SpawnsLayer } from "./SpawnsLayer";
 import { SpecialLayer } from "./SpecialLayer";
 import { SystemsLayer } from "./SystemsLayer";
+import { TerritoryMarksLayer } from "./TerritoryMarksLayer";
 import { WatchlistLayer } from "./WatchlistLayer";
 import { WaylinesLayer } from "./WaylinesLayer";
 
@@ -62,6 +63,12 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
     requires: "precursors",
     requiresGameData: true,
     create: (_renderer, drawn) => new PrecursorsLayer(drawn, new WorkerTerritoryClient()),
+  },
+  {
+    id: "territoryMarks",
+    switched: false,
+    requires: "set_system_owner",
+    create: () => new TerritoryMarksLayer(new WorkerTerritoryClient()),
   },
   { id: "lanes", create: (_renderer, drawn) => new LanesLayer(drawn) },
   { id: "waylines", requires: "waylines", create: (_renderer, drawn) => new WaylinesLayer(drawn) },

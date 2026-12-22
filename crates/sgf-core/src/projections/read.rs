@@ -276,6 +276,8 @@ pub(crate) struct RawCountry {
     pub flag_background: Option<FlagRef>,
     /// `preftl_age`, set on a primitive.
     pub preftl_age: Option<String>,
+    /// Whether `is_nomadic=yes`.
+    pub nomadic: bool,
     /// The `flags` map.
     pub flags: Vec<Flag>,
     /// The fleets of `fleets_manager.owned_fleets`.
@@ -377,6 +379,7 @@ pub(crate) fn country(id: u32, node: &Node, src: &[u8]) -> RawCountry {
         flag_icon: layer(keys::ICON),
         flag_background: layer(keys::BACKGROUND),
         preftl_age: scalar(node, keys::PREFTL_AGE, src).map(str::to_owned),
+        nomadic: scalar(node, keys::IS_NOMADIC, src) == Some("yes"),
         flags,
         owned_fleets,
         graphical_culture: scalar(node, keys::GRAPHICAL_CULTURE, src).map(str::to_owned),

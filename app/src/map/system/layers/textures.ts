@@ -1,4 +1,11 @@
-import { BufferImageSource, Graphics, Rectangle, Texture, type Renderer } from "pixi.js";
+import {
+  BufferImageSource,
+  type BufferSourceOptions,
+  Graphics,
+  Rectangle,
+  Texture,
+  type Renderer,
+} from "pixi.js";
 import { nebulaTexels } from "./nebulaField";
 import { RING_INNER } from "./ring";
 import {
@@ -289,8 +296,12 @@ function drawRingHalf(g: Graphics, far: boolean): void {
 }
 
 /** Texels made on the CPU: they need no renderer. */
-function texelTexture({ texels: resource, width, height }: Texels): Texture {
+export function texelTexture(
+  { texels: resource, width, height }: Texels,
+  options: Partial<BufferSourceOptions> = {},
+): Texture {
   const source = new BufferImageSource({
+    ...options,
     resource,
     width,
     height,

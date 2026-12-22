@@ -217,6 +217,15 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
   }),
 
   follows(
+    useToolStore,
+    [(s) => s.marks],
+    (s, view) => {
+      for (const layer of view.layers) layer.setTerritoryMarks?.(s.marks);
+    },
+    "layers",
+  ),
+
+  follows(
     usePlanetMoveStore,
     [(s) => s.cut],
     (s, view) => view.highlights.setCutSource(s.cut?.from ?? null),

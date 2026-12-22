@@ -1,5 +1,6 @@
 import { useT } from "../../store/languageStore";
-import { ComboEditRow, type ComboItem } from "../ComboField";
+import { ComboField, type ComboItem } from "../ComboField";
+import { EditRow } from "../EditField";
 import { Emblem } from "../Emblem";
 
 /** An empire the field offers: its name, and what its emblem is drawn from. */
@@ -21,26 +22,31 @@ export interface UnownedChoice {
 
 const UNOWNED = "unowned";
 
+interface EmpireComboProps {
+  label: string;
+  empires: readonly EmpireChoice[];
+  current: EmpireChoice | null;
+  /** What it shows while `current` is null, in place of "Unowned". */
+  none?: string;
+  unowned?: UnownedChoice;
+  disabledReason?: string;
+  onPick: (id: number) => void;
+}
+
 /**
  * An empire picked by name from `empires`, in their order, each beside its flag.
  * `current` is the empire that holds it now, null for none. `unowned`, where given, is listed
  * before the empires.
  */
-export function EmpireField({
+export function EmpireCombo({
   label,
   empires,
   current,
+  none,
   unowned,
   disabledReason,
   onPick,
-}: {
-  label: string;
-  empires: readonly EmpireChoice[];
-  current: EmpireChoice | null;
-  unowned?: UnownedChoice;
-  disabledReason?: string;
-  onPick: (id: number) => void;
-}) {
+}: EmpireComboProps) {
   const t = useT();
   const items: ComboItem[] = empires.map(({ id, name, flagKey, color }) => ({
     key: String(id),
@@ -57,9 +63,9 @@ export function EmpireField({
     });
   }
   return (
-    <ComboEditRow
+    <ComboField
       label={label}
-      value={current === null ? t("entity.empire_field.unowned") : current.name}
+      value={current?.name ?? none ?? t("entity.empire_field.unowned")}
       items={items}
       disabledReason={disabledReason}
       title={t("entity.empire_field.find_hint")}
@@ -67,5 +73,14 @@ export function EmpireField({
       empty={t("entity.empire_field.empty")}
       onPick={(key) => (key === UNOWNED ? unowned?.onPick() : onPick(Number(key)))}
     />
+  );
+}
+
+/** The same as a row of an edit block, under its label. */
+export function EmpireField(props: EmpireComboProps) {
+  return (
+    <EditRow label={props.label}>
+      <EmpireCombo {...props} />
+    </EditRow>
   );
 }

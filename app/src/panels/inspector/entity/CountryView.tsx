@@ -43,6 +43,7 @@ import { LinkRow, Properties, PropertyRow } from "../parts";
 import { EntityView } from "./EntityView";
 import { GovernmentBlock } from "./GovernmentBlock";
 import { LeadersBlock } from "./LeadersBlock";
+import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "./entity.css";
@@ -363,6 +364,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         flags={country.flags}
         system={null}
       />
+      <MapKnowledgeBlock country={country.id} />
       <About country={country} />
       <EditKey />
     </>

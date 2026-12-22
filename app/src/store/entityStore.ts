@@ -8,6 +8,7 @@ import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { LeaderView } from "../generated/LeaderView";
+import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
@@ -53,6 +54,14 @@ export function governmentKey(id: number): string {
   return `government/${addrKey({ kind: "country", id })}`;
 }
 
+const KNOWLEDGE_PREFIX = "knowledge/";
+
+/** What a save country knows of the galaxy, or of `systems` alone, each one read of its own. */
+export function knowledgeKey(id: number, systems: readonly number[] | null): string {
+  const galaxy = `${KNOWLEDGE_PREFIX}${addrKey({ kind: "country", id })}`;
+  return systems === null ? galaxy : `${galaxy}/${systems.join(",")}`;
+}
+
 const SCHEMA_PREFIX = "schema/";
 
 /** A kind's schema, which no edit changes. */
@@ -60,7 +69,7 @@ function schemaKey(kind: EntityKind): string {
   return `${SCHEMA_PREFIX}${kind}`;
 }
 
-const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government)\//;
+const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government|knowledge)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
 function ownerOf(key: string): string {
@@ -98,6 +107,13 @@ export interface EntityState {
   governments: Map<number, GovernmentView | null>;
   /** The governments that an edit made stale, kept until their fresh read lands, as pages are. */
   staleGovernments: Set<number>;
+  /**
+   * What each save country knows of the galaxy, and what one knows of the systems last asked for,
+   * by `knowledgeKey`.
+   */
+  knowledge: Map<string, MapKnowledge>;
+  /** The knowledge that an edit made stale, kept until its fresh read lands, as pages are. */
+  staleKnowledge: Set<string>;
   /** Reads asked for and not yet answered, by the key of what was asked for. */
   pending: Set<string>;
   /** What a refused read said, by the same key; a refused read is not asked for again. */
@@ -115,11 +131,15 @@ export interface EntityState {
   /** Reads the leaders country `country` owns. */
   requestLeaders(country: number): void;
   requestGovernment(country: number): void;
+  /** Reads what `country` knows of the galaxy, or of `systems` alone. */
+  requestKnowledge(country: number, systems: readonly number[] | null): void;
   /**
    * What an applied edit, undo or redo leaves behind: every entity it rewrote is stale, and so
    * is the page of every planet listing a rewritten moon, and the leaders of every country with
    * one posted to a rewritten planet or empire. A touched or removed system also
-   * stales the wormhole reads and drops the page reads in flight.
+   * stales the wormhole reads and every country's knowledge of the map, and drops the page reads
+   * in flight. A rewritten country stales every planet's page, since its lists say which bodies
+   * it surveyed and whose anomalies it found, and the edit names no planet for them.
    */
   noteEdit(result: EditResult): void;
   /** Game data loaded, reloaded or went away: leaders' faces and order were read with the old. */
@@ -149,23 +169,23 @@ function entityReads<A, T>(
 }
 
 /** `values` with the fresh `value` of `id`, and `stale` without it. */
-function fresh<T>(
-  values: ReadonlyMap<number, T>,
-  stale: ReadonlySet<number>,
-  id: number,
+function fresh<K, T>(
+  values: ReadonlyMap<K, T>,
+  stale: ReadonlySet<K>,
+  id: K,
   value: T,
-): [Map<number, T>, Set<number>] {
+): [Map<K, T>, Set<K>] {
   const left = new Set(stale);
   left.delete(id);
   return [new Map(values).set(id, value), left];
 }
 
 /** `stale` with every id of `values` that `test` says an edit rewrote. */
-function staled(
-  values: ReadonlyMap<number, unknown>,
-  stale: ReadonlySet<number>,
-  test: (id: number) => boolean,
-): Set<number> {
+function staled<K>(
+  values: ReadonlyMap<K, unknown>,
+  stale: ReadonlySet<K>,
+  test: (id: K) => boolean,
+): Set<K> {
   return new Set([...stale, ...[...values.keys()].filter(test)]);
 }
 
@@ -251,6 +271,29 @@ const governmentReads = entityReads(
   },
 );
 
+interface KnowledgeAsk {
+  country: number;
+  systems: readonly number[] | null;
+}
+
+const knowledgeReads = entityReads(
+  ({ country, systems }: KnowledgeAsk) => ipc.getMapKnowledge(country, systems),
+  ({ country, systems }) => knowledgeKey(country, systems),
+  ({ country, systems }, read) => {
+    const state = useEntityStore.getState();
+    const key = knowledgeKey(country, systems);
+    // Every selection has a key of its own, so only the last one's counts are kept.
+    const kept = [...state.knowledge].filter(([held]) => systems === null || ofGalaxy(held));
+    const [knowledge, staleKnowledge] = fresh(new Map(kept), state.staleKnowledge, key, read);
+    return { knowledge, staleKnowledge };
+  },
+);
+
+/** Whether the knowledge under `key` is of the whole galaxy. */
+function ofGalaxy(key: string): boolean {
+  return key.replace(READ_PREFIX, "") === ownerOf(key);
+}
+
 const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   viewReads,
   sourceReads,
@@ -260,6 +303,7 @@ const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   storedReads,
   leaderReads,
   governmentReads,
+  knowledgeReads,
 ];
 
 function pendingNow(): Set<string> {
@@ -280,6 +324,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   staleLeaders: new Set(),
   governments: new Map(),
   staleGovernments: new Set(),
+  knowledge: new Map(),
+  staleKnowledge: new Set(),
   pending: new Set(),
   errors: new Map(),
   version: 0,
@@ -322,6 +368,17 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     begin(governmentReads, country, governmentKey(country), cached);
   },
 
+  requestKnowledge(country, systems) {
+    const key = knowledgeKey(country, systems);
+    const cached = get().knowledge.has(key) && !get().staleKnowledge.has(key);
+    if (systems !== null) {
+      const others = [...knowledgeReads.pending()].filter((k) => k !== key && !ofGalaxy(k));
+      knowledgeReads.drop(others);
+      if (others.length > 0) set({ pending: pendingNow() });
+    }
+    begin(knowledgeReads, { country, systems }, key, cached);
+  },
+
   noteEdit(result) {
     const systems = new Set([
       ...result.touched_entities.filter((addr) => addr.kind === "system").map((addr) => addr.id),
@@ -352,7 +409,10 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     if (systems.size > 0) {
       staleAloneIn(systems);
       dropPendingPages();
+      const { removed = [], renumbered = [] } = result.delta;
+      staleEveryKnowledge(removed.length > 0 || renumbered.length > 0);
     }
+    if (result.touched_entities.some((addr) => addr.kind === "country")) staleEveryPage();
   },
 
   noteGameData() {
@@ -397,6 +457,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleLeaders: new Set(),
       governments: new Map(),
       staleGovernments: new Set(),
+      knowledge: new Map(),
+      staleKnowledge: new Set(),
       pending: new Set(),
       errors: new Map(),
       version: get().version + 1,
@@ -409,13 +471,14 @@ function dropReads(stale: (key: string) => boolean): void {
   const state = useEntityStore.getState();
   const views = new Map([...state.views].filter(([key]) => !stale(key)));
   const sources = new Map([...state.sources].filter(([key]) => !stale(key)));
-  const { pages, unlisted, stored, leaders, governments } = state;
+  const { pages, unlisted, stored, leaders, governments, knowledge } = state;
   const staleRead = (key: (id: number) => string) => (id: number) => stale(key(id));
   const stalePages = staled(pages, state.stalePages, staleRead(planetPageKey));
   const staleUnlisted = staled(unlisted, state.staleUnlisted, staleRead(unlistedKey));
   const staleStored = staled(stored, state.staleStored, staleRead(storedKey));
   const staleLeaders = staled(leaders, state.staleLeaders, staleRead(leadersKey));
   const staleGovernments = staled(governments, state.staleGovernments, staleRead(governmentKey));
+  const staleKnowledge = staled(knowledge, state.staleKnowledge, stale);
   const errors = new Map([...state.errors].filter(([key]) => !stale(key)));
   // A read already out would land on the pre-edit bytes: it is dropped, not cached.
   for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
@@ -427,6 +490,7 @@ function dropReads(stale: (key: string) => boolean): void {
     staleStored,
     staleLeaders,
     staleGovernments,
+    staleKnowledge,
     errors,
     pending: pendingNow(),
     version: state.version + 1,
@@ -476,6 +540,34 @@ function dropPendingPages(): void {
   unlistedReads.drop(unlistedReads.pending());
   const { version } = useEntityStore.getState();
   useEntityStore.setState({ pending: pendingNow(), version: version + 1 });
+}
+
+/** Marks every planet's page stale, and drops the page reads out. */
+function staleEveryPage(): void {
+  const { pages, version } = useEntityStore.getState();
+  pageReads.drop(pageReads.pending());
+  useEntityStore.setState({
+    stalePages: new Set(pages.keys()),
+    pending: pendingNow(),
+    version: version + 1,
+  });
+}
+
+/**
+ * Marks what every country knows of the map stale, since it counts every system and body. What it
+ * knows of some systems goes when the edit `moved` ids, which may now be other systems'.
+ */
+function staleEveryKnowledge(moved: boolean): void {
+  const { knowledge: held, errors, version } = useEntityStore.getState();
+  const knowledge = new Map([...held].filter(([key]) => !moved || ofGalaxy(key)));
+  knowledgeReads.drop(knowledgeReads.pending());
+  useEntityStore.setState({
+    errors: new Map([...errors].filter(([key]) => !key.startsWith(KNOWLEDGE_PREFIX))),
+    knowledge,
+    staleKnowledge: new Set(knowledge.keys()),
+    pending: pendingNow(),
+    version: version + 1,
+  });
 }
 
 /** Starts one read, unless the cache, a read in flight or a refusal already answers for it. */

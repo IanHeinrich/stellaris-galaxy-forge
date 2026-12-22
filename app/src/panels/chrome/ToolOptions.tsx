@@ -39,6 +39,7 @@ import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
 import { FlagChoice } from "./FlagBrushOptions";
 import { ShapeOptions } from "./ShapeOptions";
+import { TerritoryOptions } from "./TerritoryOptions";
 import {
   CheckOption,
   DraftNumber,
@@ -370,6 +371,7 @@ const OPTIONS: Record<Tool, ComponentType | null> = {
   height: HeightOptions,
   spread: SpreadOptions,
   flag: FlagOptions,
+  territory: TerritoryOptions,
 };
 
 /** The active brush's options, floating over the map's top-left corner beside the tool rail. */

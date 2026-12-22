@@ -55,6 +55,7 @@ for clicks and drags too. <kbd>Option</kbd> is <kbd>Alt</kbd>.
 | <kbd>H</kbd> | Height brush, in a save |
 | <kbd>R</kbd> | Spread systems |
 | <kbd>G</kbd> | Flag brush, in a save |
+| <kbd>T</kbd> | Territory, in a save. <kbd>Enter</kbd> gives the marked systems away, and <kbd>Esc</kbd> clears the marks |
 | <kbd>Shift</kbd>+<kbd>M</kbd> | Symmetry on or off, in a scenario |
 | <kbd>[</kbd> <kbd>]</kbd> | Brush size, the pending shape's size, or nebula radius by 1 |
 | <kbd>Shift</kbd>+<kbd>[</kbd> <kbd>]</kbd> | Nebula radius by 5 |
@@ -89,7 +90,8 @@ Each press of <kbd>Esc</kbd> does the first of these that applies:
 3. In a text field, drops what you typed.
 4. Closes the Open screen or a right-click menu.
 5. On the galaxy map, clears the rings of a star type you picked in search.
-6. Drops the pending shape of the Shape tool.
+6. Drops the pending shape of the Shape tool, or clears the marks of the
+   Territory tool.
 7. Switches back to the Select tool.
 8. Forgets the planets you cut or copied.
 9. Clears a selection of several planets in the system view.

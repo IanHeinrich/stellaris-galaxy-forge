@@ -1,11 +1,10 @@
 import { Container, Graphics, Ticker } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
-import type { SystemNode } from "../../generated/SystemNode";
 import type { PieceScan } from "../../lib/geometry/labelFit";
 import type { Region } from "../../lib/geometry/polygon";
 import type { Pt } from "../../lib/geometry/pt";
 import type { Reply } from "../../lib/geometry/territories";
-import { territoryParams, type TerritorySystem } from "../../lib/geometry/territory";
+import { territoryParams } from "../../lib/geometry/territory";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
 import type { BorderDefines } from "../../generated/BorderDefines";
 import {
@@ -23,6 +22,7 @@ import { OwnedTooltip } from "../ownedTooltip";
 import { regionsAt } from "../picking/regions";
 import type { MapLayer } from "./MapLayer";
 import { PieceLabels } from "./PieceLabels";
+import { groundMoved, groundOf, type Ground } from "./regionGround";
 import {
   boundsOf,
   desaturate,
@@ -63,12 +63,6 @@ const STROKES_PER_EDGE = 2;
 
 /** Between the names of the regions under the pointer, in its tooltip. */
 const REGION_SEPARATOR = " · ";
-
-/** Whether a system stands where it stood, on the same lanes. */
-function sameGround(a: TerritorySystem, b: SystemNode): boolean {
-  if (a.x !== b.x || a.y !== b.y || a.lanes.length !== b.lanes.length) return false;
-  return a.lanes.every((lane, i) => lane.to === b.lanes[i].to);
-}
 
 interface RegionShape extends Stroked {
   region: PrecursorRegion;
@@ -116,7 +110,7 @@ export class PrecursorsLayer implements MapLayer {
   /** The precursors the regions were last asked for, and the defines and systems as they were. */
   private asked: PrecursorRegions | null = null;
   private askedBorder: BorderDefines | null = null;
-  private ground = new Map<number, TerritorySystem>();
+  private ground: Ground = new Map();
   /** Systems moved or reconnected while there were no precursors to ask about. */
   private stale = false;
   /** Bumped with every request so an answer to an earlier one is told apart and dropped. */
@@ -166,14 +160,7 @@ export class PrecursorsLayer implements MapLayer {
 
   /** A delta that moves, reconnects, adds or removes a system traces the regions again. */
   applyDelta(d: GalaxyDelta): void {
-    if (this.asked === null) return;
-    const moved =
-      (d.removed?.length ?? 0) > 0 ||
-      d.systems.some((s) => {
-        const was = this.ground.get(s.id);
-        return !was || !sameGround(was, s);
-      });
-    if (!moved) return;
+    if (this.asked === null || !groundMoved(this.ground, d)) return;
     this.stale = true;
     if (this.ctx.precursors.legend.length > 0) this.ask();
   }
@@ -290,10 +277,7 @@ export class PrecursorsLayer implements MapLayer {
     this.asked = this.ctx.precursors;
     this.askedBorder = this.ctx.border;
     this.stale = false;
-    this.ground = new Map();
-    for (const s of this.ctx.systems.values()) {
-      this.ground.set(s.id, { id: s.id, x: s.x, y: s.y, owner: null, lanes: s.lanes });
-    }
+    this.ground = groundOf(this.ctx.systems.values());
     const params = territoryParams(this.ctx.border);
     const groups = precursorGroups(this.asked);
     this.client.regions(this.ground.values(), params, groups, this.epoch);

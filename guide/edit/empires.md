@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire or make it unowned, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -144,8 +144,8 @@ then continue as another empire or as an observer.
 You can give an unowned system to an empire in the same way. This builds
 an outpost there for the empire.
 
-Nomadic empires don't keep systems in Stellaris 4.6. In our test the game
-removed a nomadic empire's new outpost within a few months.
+Nomadic empires aren't in the list, because Stellaris 4.6 doesn't let
+them keep systems.
 
 ## Make a system unowned
 
@@ -154,6 +154,37 @@ it while the system has a colony.
 
 To remove a system's owner, select the system, click the Owner field on
 the Inspector's Overview tab and pick Unowned at the top of the list.
+
+## Give several systems at once
+
+Use the Territory tool to redraw borders, as a peace deal does.
+
+1. Press <kbd>T</kbd>, or pick Territory in the tool strip.
+2. Under Give systems to, choose an empire, or Unowned at the top of the
+   list.
+3. Click a system to mark it, or drag across several. Click a marked
+   system again to take it off. A drag that starts on a marked system
+   takes marks off.
+4. Choose another empire to go on marking. Each system keeps the owner
+   you marked it for.
+5. Press <kbd>Enter</kbd> or click Confirm. One undo takes it all back.
+
+Marked systems get green stripes on the map. Systems becoming unowned
+get red stripes that lean the other way. The borders change when you
+confirm.
+
+Press <kbd>Esc</kbd> to clear the marks. They also go when you switch to
+another tool.
+
+The app warns you when the marked systems hold an empire's last
+colonies, and asks before it gives them away. What goes with each system
+is the same as when you [give one away](#give-a-system-to-another-empire).
+
+## Survey or reveal the galaxy for an empire
+
+The Map knowledge block shows how many systems the empire knows and how
+many bodies it has surveyed. See
+[Surveys and map knowledge](surveys.md).
 
 ## See a pre-FTL civilisation's age
 

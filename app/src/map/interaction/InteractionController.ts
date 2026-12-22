@@ -34,6 +34,7 @@ import { FeZoneDrag } from "./feZoneDrag";
 import { GestureModel } from "./GestureModel";
 import { GestureReporter } from "./gesture";
 import type { InputKind, LaneSource, MapInput, MapIntent, MapModel } from "./MapIntent";
+import { MarkStrokes } from "./markStrokes";
 import { MoveDrag } from "./moveDrag";
 import { NebulaDrag } from "./nebulaDrag";
 import { PivotDrag } from "./pivotDrag";
@@ -41,6 +42,7 @@ import { PointerBridge } from "./pointerBridge";
 import { gizmoOf, groupOf } from "./press";
 import { ShapeDrags } from "./shapeDrags";
 import { ShapeModel } from "./ShapeModel";
+import { TerritoryModel } from "./TerritoryModel";
 
 const editor = () => useEditorStore.getState();
 
@@ -70,14 +72,16 @@ function models(): Record<Tool, MapModel> & { select: GestureModel } {
     spread: brush("spread"),
     flag: brush("flag"),
     shape: new ShapeModel(() => toolAllowed("erase", currentBarMode())),
+    territory: new TerritoryModel(),
   };
 }
 
 /**
  * What each tool reads under the pointer: Select everything the map shows, the Shape tool the
- * pending shape, and a brush nothing, since it reads only where the pointer is.
+ * pending shape, the Territory tool the system, and a brush nothing, since it reads only where the
+ * pointer is.
  */
-type Picks = "map" | "shape" | "nothing";
+type Picks = "map" | "shape" | "system" | "nothing";
 
 const PICKS: Record<Tool, Picks> = {
   select: "map",
@@ -89,6 +93,7 @@ const PICKS: Record<Tool, Picks> = {
   spread: "nothing",
   flag: "nothing",
   shape: "shape",
+  territory: "system",
 };
 
 /** Whether any of the height brush's options moved, which change what it previews. */
@@ -114,6 +119,7 @@ export class InteractionController {
   private readonly moves: MoveDrag;
   private readonly pivot = new PivotDrag();
   private readonly shapes: ShapeDrags;
+  private readonly marking: MarkStrokes;
   private tool: Tool = "select";
   private model: MapModel = this.models.select;
   /** The pointer in pick space, where systems and lanes are found as they draw; rewritten per pick. */
@@ -149,6 +155,7 @@ export class InteractionController {
     this.feZones = new FeZoneDrag(cam, highlights);
     this.moves = new MoveDrag(layers, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
+    this.marking = new MarkStrokes(cam, drawn);
     this.intent = this.buildIntent();
     this.pointer = new PointerBridge(
       canvas,
@@ -167,6 +174,7 @@ export class InteractionController {
         left: () => {
           this.lastMove = null;
           this.hover(null);
+          this.marking.hover(null, 0, 0);
           if (!this.model.busy()) this.brushes.end();
         },
         remeasure: (input) => this.remeasure(input),
@@ -308,6 +316,10 @@ export class InteractionController {
       endBrush: () => this.brushes.end(),
       shapeDrag: (drag, x, y, mods) => this.shapes.drag(drag, x, y, mods),
       endShapeDrag: (cancelled) => this.shapes.end(cancelled),
+      markSystem: (id) => useToolStore.getState().markSystem(id),
+      sweepMarks: (x, y) => this.marking.sweep(x, y),
+      endMarks: (cancelled) => this.marking.end(cancelled),
+      hoverMark: (system, sx, sy) => this.marking.hover(system, sx, sy),
     };
   }
 
@@ -394,6 +406,8 @@ export class InteractionController {
         return this.pick(moved, w);
       case "shape":
         return { ...moved, shape: pickShape(useToolStore.getState().pendingShape, this.cam, w) };
+      case "system":
+        return { ...moved, system: this.pickSystem(w).system };
       case "nothing":
         return moved;
     }
@@ -408,7 +422,7 @@ export class InteractionController {
     const gizmo = rotateGizmo(systems, editor(), this.cam, this.drawn.at);
     const grid = this.drawn.pickGrid();
     const at = this.drawn.toPick(w, this.pickAt);
-    const picked = grid ? pickSystem(grid, this.cam, at) : { system: null, zone: null };
+    const picked = this.pickSystem(w);
     const system = picked.system;
     const layers = useMapChromeStore.getState().layers;
     const zones = layers.feZones && getPaintLayer();
@@ -451,6 +465,12 @@ export class InteractionController {
       prevented,
       rotate: pickRotate(gizmo, this.cam, input.sx, input.sy),
     };
+  }
+
+  private pickSystem(w: Pt): ReturnType<typeof pickSystem> {
+    const grid = this.drawn.pickGrid();
+    const at = this.drawn.toPick(w, this.pickAt);
+    return grid ? pickSystem(grid, this.cam, at) : { system: null, zone: null };
   }
 
   /** What the pointer rests on, or nothing while it pans or drags. */

@@ -147,6 +147,14 @@ export interface MapIntent {
   shapeDrag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void;
   /** The drag is over; `cancelled` puts back the shape it started from. */
   endShapeDrag(cancelled: boolean): void;
+  /** Marks a system for the Territory tool's empire, or takes that mark off. */
+  markSystem(id: number): void;
+  /** A marking stroke starts at, or reaches on to, the world point (x, y). */
+  sweepMarks(x: number, y: number): void;
+  /** The marking stroke is over; `cancelled` puts back the marks from before it. */
+  endMarks(cancelled: boolean): void;
+  /** Says who has `system` and who it is marked for, beside the pointer; null says nothing. */
+  hoverMark(system: number | null, sx: number, sy: number): void;
 }
 
 /**

@@ -285,6 +285,9 @@ pub struct PlanetPage {
     pub planet_modifiers: Vec<String>,
     pub timed_modifiers: Vec<PlanetPageTimedModifier>,
     pub surveyed_by: Option<u32>,
+    /// Every country that has surveyed it: those that list it, in file order, then the one
+    /// `surveyed_by` names where that one does not.
+    pub surveyors: Vec<u32>,
     /// `shipclass_orbital_station`: the mining or research station's fleet.
     pub station: Option<u32>,
     pub owner: Option<u32>,

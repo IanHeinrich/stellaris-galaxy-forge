@@ -7,10 +7,12 @@ import type { EntityView } from "../../../generated/EntityView";
 import type { FieldSchema } from "../../../generated/FieldSchema";
 import type { GovernmentView } from "../../../generated/GovernmentView";
 import type { LeaderView } from "../../../generated/LeaderView";
+import type { MapKnowledge } from "../../../generated/MapKnowledge";
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { ResourceAmount } from "../../../generated/ResourceAmount";
 import {
   addrKey,
+  knowledgeKey,
   leadersKey,
   planetPageKey,
   useEntityStore,
@@ -116,6 +118,23 @@ export function useGovernment(country: number): GovernmentView | null | undefine
   const version = useEntityStore((s) => s.version);
   useEffect(() => request(country), [request, country, version]);
   return useEntityStore((s) => s.governments.get(country));
+}
+
+/**
+ * What save country `country` knows of the galaxy, or of `systems` alone: asked for again as its
+ * stored resources are, and after an edit to any system.
+ */
+export function useMapKnowledge(
+  country: number,
+  systems: readonly number[] | null = null,
+): Read<MapKnowledge> {
+  const key = knowledgeKey(country, systems);
+  const request = useEntityStore((s) => s.requestKnowledge);
+  const version = useEntityStore((s) => s.version);
+  const value = useEntityStore((s) => s.knowledge.get(key));
+  const error = useEntityStore((s) => s.errors.get(key));
+  useEffect(() => request(country, systems), [request, country, systems, version]);
+  return { value, error };
 }
 
 /** A kind's schema, which crosses IPC once and then answers every entity of that kind. */

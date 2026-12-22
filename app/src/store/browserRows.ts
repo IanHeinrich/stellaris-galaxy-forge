@@ -2,8 +2,8 @@ import * as rows from "../lib/browserRows";
 import { templateName } from "../lib/names";
 import { centralOwnedSystems, systemNameOf, useGalaxyStore, type Systems } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useOwnership } from "./ownership";
-import { useTextMemo } from "./languageStore";
+import { currentOwnership, useOwnership } from "./ownership";
+import { useT, useTextMemo } from "./languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
 export { issueGroups, issueTitle } from "../lib/browserRows";
@@ -20,6 +20,34 @@ export function rowLookups(systems: Systems, names: ReadonlyMap<string, string>)
       return central.get(ownerId) ?? null;
     },
   };
+}
+
+/** The countries a system of `owner` can go to, null for an unowned one, as the stores stand. */
+export function newOwnerRows(owner: number | null): rows.CountryRow[] {
+  const { systems, countries } = useGalaxyStore.getState();
+  const { countryTypes, names } = useGameDataStore.getState();
+  const lookups = rowLookups(systems, names);
+  const groups = rows.empireGroups(countries, countryTypes, lookups, currentOwnership());
+  return rows.newOwnerRows(groups, countryTypes, owner);
+}
+
+/** The galaxy's countries as the Empires tab groups and orders them. */
+export function useEmpireGroups(): rows.EmpireGroup[] {
+  const countries = useGalaxyStore((s) => s.countries);
+  const systems = useGalaxyStore((s) => s.systems);
+  const types = useGameDataStore((s) => s.countryTypes);
+  const names = useGameDataStore((s) => s.names);
+  const ownership = useOwnership();
+  return useTextMemo(
+    () => rows.empireGroups(countries, types, rowLookups(systems, names), ownership),
+    [countries, types, systems, names, ownership],
+  );
+}
+
+/** What `newOwnerRows` gives, re-rendered when anything it reads changes. */
+export function useNewOwnerRows(owner: number | null): rows.CountryRow[] {
+  const types = useGameDataStore((s) => s.countryTypes);
+  return rows.newOwnerRows(useEmpireGroups(), types, owner);
 }
 
 /** A system's name, re-rendered when the node or the localisation behind it changes. */
@@ -42,6 +70,15 @@ export function useCountryName(id: number | null): string | null {
   if (id === null) return null;
   const country = countries.get(id);
   return country ? templateName(country) : `#${id}`;
+}
+
+/** Country `id`'s name, or its kind and id for one the galaxy doesn't list. */
+export function useCountryLabel(id: number): string {
+  const country = useGalaxyStore((s) => s.countries.get(id));
+  const t = useT();
+  return country === undefined
+    ? t("core.entity_hash.country", { id: String(id) })
+    : templateName(country);
 }
 
 /** What a panel that mirrors the whole galaxy reads: every load and every delta bumps it. */
