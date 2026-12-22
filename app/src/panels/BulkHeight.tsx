@@ -6,7 +6,6 @@ import { useT } from "../store/languageStore";
 import type { MessageKey } from "../lib/i18n";
 import { toCss } from "../lib/visual/color";
 import { FLATTEN_TITLE } from "../lib/selectionCopy";
-import { EditButton } from "./EditControls";
 import { EditBlock, TextField } from "./EditField";
 import "./panels.css";
 
@@ -126,21 +125,20 @@ export function BulkHeight({ ids }: { ids: readonly number[] }) {
           kind="number"
           className="coord"
           label={t("fields.bulk_height.value_label")}
-          sends={null}
           value={value}
           onCommit={setValue}
         />
-        <EditButton sends="SetSystemHeights" onClick={() => void setSelectedHeights(change, value)}>
+        <button type="button" onClick={() => void setSelectedHeights(change, value)}>
           {t("fields.bulk_height.apply")}
-        </EditButton>
-        <EditButton
-          sends="SetSystemHeights"
+        </button>
+        <button
+          type="button"
           disabled={raised === 0}
           title={t(FLATTEN_TITLE)}
           onClick={() => void flattenSelected()}
         >
           {t("fields.bulk_height.flatten", { count: String(raised) })}
-        </EditButton>
+        </button>
       </div>
     </EditBlock>
   );

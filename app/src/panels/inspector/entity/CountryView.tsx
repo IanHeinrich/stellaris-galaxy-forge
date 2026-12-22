@@ -111,7 +111,6 @@ function FlagFields({ country }: { country: CountryNode }) {
     <EditBlock title={t("entity.country.flag")}>
       <TilePicker
         label={t("entity.country.emblem")}
-        sends="SetEmpireFlag"
         title={t("entity.country.emblem_hint")}
         disabledReason={reason}
         current={
@@ -127,7 +126,6 @@ function FlagFields({ country }: { country: CountryNode }) {
       />
       <TilePicker
         label={t("entity.country.background")}
-        sends="SetEmpireFlag"
         title={t("entity.country.background_hint")}
         disabledReason={reason}
         current={
@@ -143,7 +141,6 @@ function FlagFields({ country }: { country: CountryNode }) {
       <EditRow label={t("entity.country.primary")}>
         <SwatchField
           label={t("entity.country.primary")}
-          sends="SetEmpireFlag"
           title={t("entity.country.primary_hint")}
           disabledReason={reason}
           current={
@@ -157,7 +154,6 @@ function FlagFields({ country }: { country: CountryNode }) {
       <EditRow label={t("entity.country.secondary")}>
         <SwatchField
           label={t("entity.country.secondary")}
-          sends="SetEmpireFlag"
           title={t("entity.country.secondary_hint")}
           disabledReason={reason}
           current={
@@ -208,7 +204,6 @@ function MapColorFields({ country }: { country: CountryNode }) {
       {reason === undefined && (
         <ToggleField
           label={t(INDEPENDENT_MAP_COLOUR)}
-          sends="SetEmpireMapColors"
           title={t("entity.country.independent_hint")}
           checked={on}
           onChange={(independent) => set(independent ? { border, fill } : null)}
@@ -219,7 +214,6 @@ function MapColorFields({ country }: { country: CountryNode }) {
           <EditRow label={t("entity.country.border")}>
             <SwatchField
               label={t("entity.country.border")}
-              sends="SetEmpireMapColors"
               title={t("entity.country.border_hint")}
               disabledReason={reason}
               current={swatch(border)}
@@ -230,7 +224,6 @@ function MapColorFields({ country }: { country: CountryNode }) {
           <EditRow label={t("entity.country.fill")}>
             <SwatchField
               label={t("entity.country.fill")}
-              sends="SetEmpireMapColors"
               title={t("entity.country.fill_hint")}
               disabledReason={reason}
               current={swatch(fill)}
@@ -287,7 +280,6 @@ function NameFields({ country }: { country: CountryNode }) {
         <TextField
           kind="text"
           label={t("entity.country.empire_name")}
-          sends="RenameEmpire"
           title={t("entity.country.empire_name_hint")}
           value={shown}
           onCommit={rename}

@@ -1,27 +1,30 @@
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { KnownProblem } from "../generated/KnownProblem";
-import type { Op } from "../generated/Op";
 import { PREF_KEYS } from "./prefKeys";
 import { isString, prefField } from "./prefs";
 import { latest } from "./reads";
 
 export interface KnownProblemsState {
-  /** The edits known to be broken for the open document; the first naming an op answers for it. */
+  /** The edits known to be broken for the open document. */
   problems: readonly KnownProblem[];
   /** The installed Stellaris version, when no edit has been tested on one as new. */
   uncheckedGame: string | null;
-  /** What the core said of one op with the definitions it names, by the op's JSON. */
-  answers: ReadonlyMap<string, KnownProblem | null>;
-  /** Each set of turned-off edits whose notice was dismissed, as `offKey` writes it. */
+  /** The problem of the edit just made or refused, until the player closes its dialog. */
+  told: KnownProblem | null;
+  /** The warnings already told since the app started, by title. */
+  warned: readonly string[];
+  /** Each list of problems whose notice was dismissed, as `listKey` writes it. */
   dismissed: readonly string[];
   /** The Stellaris version whose notice was last dismissed; `""` for none. */
   dismissedGame: string;
   /** Reads what holds for the open document. */
   read(): Promise<void>;
-  /** Asks the core about `op`, once for the problems read. */
-  ask(op: Op): void;
-  /** Puts away the notice for the edits off now and the game version named now. */
+  /** Tells the player of `problem`: each time for an edit refused, once for one warned of. */
+  tell(problem: KnownProblem): void;
+  /** Closes what `tell` opened. */
+  closeTold(): void;
+  /** Puts away the notice for the problems and the game version named now. */
   dismiss(): void;
   /** Forgets the open document's problems, as for a new document. */
   reset(): void;
@@ -29,19 +32,17 @@ export interface KnownProblemsState {
 
 const DISMISSED_GAME = prefField(PREF_KEYS.uncheckedGame, "", isString);
 
-/** The turned-off edits of `problems`, as one value to compare. */
-function offKey(problems: readonly KnownProblem[]): string {
-  return JSON.stringify(problems.filter((problem) => problem.level === "off"));
+/** What the notice lists of `problems`, as one value to compare. */
+function listKey(problems: readonly KnownProblem[]): string {
+  return JSON.stringify(problems);
 }
 
-/** Whether the notice shows the edits turned off: there are some, and it wasn't dismissed for them. */
-export function offShown({
+/** Whether the notice lists the problems: there are some, and it wasn't dismissed for them. */
+export function listShown({
   problems,
   dismissed,
 }: Pick<KnownProblemsState, "problems" | "dismissed">): boolean {
-  return (
-    problems.some((problem) => problem.level === "off") && !dismissed.includes(offKey(problems))
-  );
+  return problems.length > 0 && !dismissed.includes(listKey(problems));
 }
 
 /** The Stellaris version the notice says has not been checked; null for none, or once dismissed. */
@@ -53,16 +54,16 @@ export function uncheckedShown({
 }
 
 const reads = latest();
-let asked = new Set<string>();
 
 const NOTHING = {
   problems: [] as readonly KnownProblem[],
   uncheckedGame: null as string | null,
-  answers: new Map() as ReadonlyMap<string, KnownProblem | null>,
+  told: null as KnownProblem | null,
 };
 
 export const useKnownProblemsStore = create<KnownProblemsState>((set, get) => ({
   ...NOTHING,
+  warned: [],
   dismissed: [],
   dismissedGame: DISMISSED_GAME.read(),
 
@@ -71,40 +72,36 @@ export const useKnownProblemsStore = create<KnownProblemsState>((set, get) => ({
     try {
       const { problems, unchecked_game } = await ipc.knownProblems();
       if (!reads.is(mine)) return;
-      asked = new Set();
-      set({ problems, uncheckedGame: unchecked_game, answers: new Map() });
+      set({ problems, uncheckedGame: unchecked_game });
     } catch {
       // The core still refuses an edit that is off, and says why.
     }
   },
 
-  ask(op) {
-    const key = JSON.stringify(op);
-    if (asked.has(key)) return;
-    asked.add(key);
-    const { problems } = get();
-    void ipc
-      .knownProblem(op)
-      .catch(() => null)
-      .then((problem) => {
-        if (get().problems === problems) {
-          set({ answers: new Map([...get().answers, [key, problem]]) });
-        }
-      });
+  tell(problem) {
+    const { warned } = get();
+    if (problem.level === "warn") {
+      if (warned.includes(problem.title)) return;
+      set({ warned: [...warned, problem.title] });
+    }
+    set({ told: problem });
+  },
+
+  closeTold() {
+    set({ told: null });
   },
 
   dismiss() {
     const { problems, dismissed, uncheckedGame, dismissedGame } = get();
     if (uncheckedGame !== null) DISMISSED_GAME.save(uncheckedGame);
     set({
-      dismissed: offShown(get()) ? [...dismissed, offKey(problems)] : dismissed,
+      dismissed: listShown(get()) ? [...dismissed, listKey(problems)] : dismissed,
       dismissedGame: uncheckedGame ?? dismissedGame,
     });
   },
 
   reset() {
     reads.next();
-    asked = new Set();
     set(NOTHING);
   },
 }));

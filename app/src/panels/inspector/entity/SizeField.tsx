@@ -29,7 +29,6 @@ export function SizeField({
       <TextField
         kind="text"
         label={t("core.field.size")}
-        sends="SetBodySize"
         value={t("entity.size.none")}
         disabledReason={t("entity.size.no_size")}
         onCommit={() => undefined}
@@ -41,7 +40,6 @@ export function SizeField({
       <TextField
         kind="text"
         label={t("core.field.size")}
-        sends="SetBodySize"
         title={hint}
         value=""
         placeholder={t("entity.size.mixed", { range: rangeText(size) })}
@@ -55,7 +53,6 @@ export function SizeField({
   return (
     <BoundsField
       label={t("core.field.size")}
-      sends="SetBodySize"
       title={hint}
       value={size}
       ranges={edits.ranges}

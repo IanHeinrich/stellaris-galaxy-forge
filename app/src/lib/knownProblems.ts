@@ -1,67 +1,22 @@
 import type { KnownProblem } from "../generated/KnownProblem";
-import type { Op } from "../generated/Op";
 import type { TurnedOffEdit } from "../generated/TurnedOffEdit";
 import { t, type MessageKey } from "./i18n";
 import { listed } from "./text";
 
-export type OpName = Op["type"];
-
-/** The op one press sends, or every op it sends. */
-type Press = OpName | readonly OpName[];
-
-/** What a control that only opens the way to edits leads to, one entry for each press it offers. */
-export interface Opens {
-  opens: readonly Press[];
-}
-
-/** What a control sends: the ops of one press, or the presses it leads to. */
-export type Sends = Press | Opens;
-
-/** The ops `op` names: its own, and those of each edit in a batch. */
-export function opNames(op: Op): OpName[] {
-  return op.type === "Batch" ? op.ops.flatMap(opNames) : [op.type];
-}
-
-/**
- * What the player is told where an edit is offered, `problems` being the core's list in its order.
- * A control that opens the way to several is told of one only when each has a problem: a warning
- * before an edit that is off, since the way to the warned one stays open.
- */
-export function problemOf(
-  problems: readonly KnownProblem[],
-  sends: Sends,
-): KnownProblem | undefined {
-  if (typeof sends === "object" && "opens" in sends) {
-    const found = sends.opens.map((press) => problemOf(problems, press));
-    if (found.includes(undefined)) return undefined;
-    return found.find((problem) => problem?.level === "warn") ?? found[0];
-  }
-  const ops = typeof sends === "string" ? [sends] : sends;
-  return problems.find((problem) => problem.content === null && names(problem, ops));
-}
-
-/** Whether only the core can say what holds for the ops: a problem is limited to some definitions. */
-export function needsCore(problems: readonly KnownProblem[], sends: readonly OpName[]): boolean {
-  return problems.some((problem) => problem.content !== null && names(problem, sends));
-}
-
-function names(problem: KnownProblem, sends: readonly OpName[]): boolean {
-  return sends.some((op) => problem.ops.includes(op));
-}
-
-/** The edits turned off for one Stellaris version, or whatever the version for `null`. */
-export interface TurnedOff {
+/** The edits with a known problem for one Stellaris version, or whatever the version for `null`. */
+export interface ProblemGroup {
+  level: KnownProblem["level"];
   version: string | null;
-  edits: { title: string; issue: number | null }[];
+  edits: Pick<KnownProblem, "title" | "issue">[];
 }
 
-/** The edits of `problems` that are off, by the version they are off for, each title once. */
-export function turnedOff(problems: readonly KnownProblem[]): TurnedOff[] {
-  const groups = new Map<string | null, TurnedOff>();
+/** `problems` by their level and the version they are for, each title once. */
+export function problemGroups(problems: readonly KnownProblem[]): ProblemGroup[] {
+  const groups = new Map<string, ProblemGroup>();
   for (const { level, version, title, issue } of problems) {
-    if (level !== "off") continue;
-    const group = groups.get(version) ?? { version, edits: [] };
-    groups.set(version, group);
+    const key = JSON.stringify([level, version]);
+    const group = groups.get(key) ?? { level, version, edits: [] };
+    groups.set(key, group);
     if (!group.edits.some((edit) => edit.title === title && edit.issue === issue)) {
       group.edits.push({ title, issue });
     }

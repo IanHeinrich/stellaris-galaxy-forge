@@ -1900,21 +1900,6 @@ impl Op {
         self.into()
     }
 
-    /// The name of each op it holds, a batch's members' or its own, each once in their order.
-    pub fn names(&self) -> Vec<&'static str> {
-        let members = match self {
-            Self::Batch { ops, .. } => ops.as_slice(),
-            op => std::slice::from_ref(op),
-        };
-        let mut names = Vec::new();
-        for op in members {
-            if !names.contains(&op.name()) {
-                names.push(op.name());
-            }
-        }
-        names
-    }
-
     /// What the op reaches beyond the bytes it writes: the document kinds that take it, the
     /// details it stales, whether it reclassifies, whether it needs a 4.x save and whether it
     /// takes a second step.

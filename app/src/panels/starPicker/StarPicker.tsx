@@ -1,5 +1,3 @@
-import type { Sends } from "../../lib/knownProblems";
-import { EditButton } from "../EditControls";
 import { useMemo, type ReactNode } from "react";
 import type { PickSummary } from "../../generated/PickSummary";
 import type { StarClassView } from "../../generated/StarClassView";
@@ -213,7 +211,6 @@ function OneStar({
   offer,
   title,
   action,
-  sends = null,
   beside,
   blocked = null,
   summary,
@@ -223,8 +220,6 @@ function OneStar({
   title: string;
   /** The button that picks the highlighted star. */
   action: string;
-  /** The op a pick sends, where the caller sends one. */
-  sends?: Sends | null;
   beside?: Rect;
   blocked?: string | null;
   /** The foot's text in place of the highlighted star's name. */
@@ -255,14 +250,14 @@ function OneStar({
           <span className={`star-picker-summary ${blocked === null ? "muted" : "warn"}`}>
             {blocked ?? summary ?? row?.label}
           </span>
-          <EditButton
-            sends={sends}
+          <button
+            type="button"
             className="primary"
             disabled={row === undefined || blocked !== null}
             onClick={choose}
           >
             {action}
-          </EditButton>
+          </button>
         </>
       }
     />
@@ -343,7 +338,6 @@ function AddedStar({ picking }: { picking: Extract<StarPicking, { kind: "add" }>
       offer={ROLLED}
       title={t("fields.star_picker.title_add")}
       action={t("fields.star_picker.place")}
-      sends="AddSystemFromSpec"
       beside={area}
       blocked={refused}
       summary={t("fields.special_picker.new_system_at", {

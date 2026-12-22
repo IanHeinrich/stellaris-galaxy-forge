@@ -67,7 +67,6 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
       <TextField
         kind="number"
         label={row.name}
-        sends="SetStoredResource"
         title={t("entity.stored.hint")}
         value={row.amount}
         display={row.amount.toFixed(1)}

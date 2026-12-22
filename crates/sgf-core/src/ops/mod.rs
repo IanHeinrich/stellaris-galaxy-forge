@@ -207,9 +207,6 @@ pub(crate) fn composed(
     }
 }
 
-/// The ops made of others, each with one it always holds, as [`composed`] decides.
-pub(crate) const MADE_OF: &[(&str, &str)] = &[("RotateSystems", "MoveSystems")];
-
 /// Apply one op that is not a batch: one made of others as the batch of them, recorded as
 /// itself.
 fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {

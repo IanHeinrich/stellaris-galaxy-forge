@@ -71,6 +71,15 @@
     "one": "{n} edit is turned off in this version of Galaxy Forge.",
     "other": "{n} edits are turned off in this version of Galaxy Forge."
   },
+  "chrome.known_problems.warn_game": {
+    "one": "{n} edit may not work properly in Stellaris {version}.",
+    "other": "{n} edits may not work properly in Stellaris {version}."
+  },
+  "chrome.known_problems.warn_app": {
+    "one": "{n} edit may not work properly in this version of Galaxy Forge.",
+    "other": "{n} edits may not work properly in this version of Galaxy Forge."
+  },
+  "chrome.known_problems.ok": "OK",
   "chrome.known_problems.see": "See the problem",
   "chrome.known_problems.see_label": "See the problem on GitHub: {title}",
   "chrome.known_problems.unchecked_game": "Galaxy Forge hasn't been checked with Stellaris {version} yet. Your edits may still work.",

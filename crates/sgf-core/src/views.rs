@@ -760,6 +760,10 @@ pub struct EditResult {
     pub title: String,
     /// The save's `meta` as it now reads, which moving the date changes; `None` for a scenario.
     pub meta: Option<SaveMeta>,
+    /// The known problem that warns of the edit just made; nothing for an undo or a redo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub warning: Option<KnownProblem>,
 }
 
 /// What `save` and `save_as` answer.
@@ -829,6 +833,10 @@ pub enum ProgressPhase {
 pub struct SgfError {
     pub kind: ErrorKind,
     pub message: Message,
+    /// The known problem that turned the edit off, when that is why it was refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub problem: Option<Box<KnownProblem>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -854,7 +862,11 @@ pub enum ErrorKind {
 
 impl SgfError {
     pub fn new(kind: ErrorKind, message: Message) -> Self {
-        Self { kind, message }
+        Self {
+            kind,
+            message,
+            problem: None,
+        }
     }
 
     /// A failure whose text came from outside the editor, such as the operating system's,
@@ -937,6 +949,13 @@ fn io_kind(e: &std::io::Error) -> ErrorKind {
 
 impl From<OpError> for SgfError {
     fn from(e: OpError) -> Self {
-        Self::new(e.kind(), e.message())
+        let failure = Self::new(e.kind(), e.message());
+        match e {
+            OpError::TurnedOff(problem) => Self {
+                problem: Some(problem),
+                ..failure
+            },
+            _ => failure,
+        }
     }
 }

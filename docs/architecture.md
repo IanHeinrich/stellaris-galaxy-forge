@@ -394,11 +394,12 @@ turns off. Undo and redo never ask. A debug build downloads nothing; set
 `SGF_KNOWN_PROBLEMS` to a local file to try a list in one.
 `compat/README.md` says how an entry is written.
 
-The app reads what holds for the open document into `knownProblemsStore`.
-A control that edits the document names its ops in `sends`, through the
-shared fields or `panels/EditControls.tsx`, and shows why the edit is off,
-or the warning. Before a save, `Session::turned_off_edits` says which edits
-made since the last one are off now.
+The app lists what holds for the open document in a notice, from
+`knownProblemsStore`. No control knows its op: a refusal and an
+`EditResult` hold the known problem, and the edit queue in
+`store/editorEdits.ts` shows it in a dialog. Before a save,
+`Session::turned_off_edits` says which edits made since the last one are
+off now.
 
 ## Ownership
 

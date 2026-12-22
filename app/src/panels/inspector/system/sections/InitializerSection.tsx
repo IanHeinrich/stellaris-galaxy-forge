@@ -11,7 +11,6 @@ import { useT } from "../../../../store/languageStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../../initializerEntry";
 import { useApplySymmetricOp } from "../../../useApplyOp";
 import { useNamed } from "../../../useNamed";
-import { EditButton } from "../../../EditControls";
 import { TextField } from "../../../EditField";
 import { OpenButton } from "../../../OpenButton";
 import { showInFolder } from "../../../openGameFile";
@@ -33,7 +32,6 @@ function InitializerField({ system }: { system: SystemNode }) {
         kind="text"
         className="ins-init-field"
         label={t("system.initializer.title")}
-        sends="SetInitializer"
         value={system.initializer}
         onCommit={(value) =>
           applyOp({
@@ -162,9 +160,9 @@ export function InitializerSection({
             )}
           </span>
           {editable && ready && (
-            <EditButton sends="SetInitializer" onClick={() => browseInitializers([system.id])}>
+            <button type="button" onClick={() => browseInitializers([system.id])}>
               {named ? t("system.initializer.change") : t("system.initializer.choose")}
-            </EditButton>
+            </button>
           )}
         </div>
         <SubLine system={system} file={file} />

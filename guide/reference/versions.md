@@ -56,10 +56,11 @@ understand is copied through as it was.
 
 ## An edit is turned off
 
-A button that says "Turned off for Stellaris 4.7" sends an edit that is
-known to go wrong in that version, or that nobody has checked there yet.
-Galaxy Forge turns the edit off so that it can't damage your save. Undo
-and redo still work, also for a turned-off edit you made earlier.
+A message that says "Turned off for Stellaris 4.7" means the edit you
+tried is known to go wrong in that version, or that nobody has checked it
+there yet. Galaxy Forge refuses the edit so that it can't damage your
+save. Undo and redo still work, also for a turned-off edit you made
+earlier.
 
 When you open a file, a notice lists the edits that are off. "See the
 problem" opens the bug report, for an edit that has one. Nothing in the
@@ -68,11 +69,12 @@ app turns an edit back on, but you can wait or update:
 - Most edits come back by themselves once they've been checked or the
   problem is gone. That needs "Check for updates at start" in the Help
   menu to be ticked.
-- If the button says to update Galaxy Forge, [update the
+- If the message says to update Galaxy Forge, [update the
   app](../start/install-and-update.md#update-the-app).
 
-A warning on a button, such as "This edit may not work properly in
-Stellaris 4.7", leaves the edit on.
+A warning such as "This edit may not work properly in Stellaris 4.7" shows
+the first time you make a doubtful edit. The edit is made, and you can
+undo it.
 
 The notice "Galaxy Forge hasn't been checked with Stellaris 4.7 yet" means
 your game is newer than any version I've tested, but your edits may still

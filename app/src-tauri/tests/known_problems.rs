@@ -511,7 +511,7 @@ fn the_app_reads_what_is_known_about_the_open_document() {
         "fixed_by_update": false,
         "message": {
             "key": "errors.op.turned_off.crash.game",
-            "args": { "version": "4.7.1", "issue": "317" },
+            "args": { "version": "4.7.1" },
         },
     });
     let known = read().expect("read");
@@ -521,17 +521,15 @@ fn the_app_reads_what_is_known_about_the_open_document() {
     assert_eq!(known["problems"][1]["content"], "ring_*");
     assert_eq!(known["problems"].as_array().expect("a list").len(), 2);
 
-    let covers =
-        |op: Value| invoke::<Value>(&app.w, "known_problem", json!({ "op": op })).expect("answer");
-    assert_eq!(covers(move_system()), moving);
     let batch = json!({
         "type": "Batch",
         "description": { "key": "ops.moved" },
         "ops": [move_system()],
     });
-    assert_eq!(covers(batch), moving);
-    let rename = json!({ "type": "RenameSystem", "system": 2, "name": "Kel" });
-    assert_eq!(covers(rename), Value::Null);
+    for op in [move_system(), batch] {
+        let refused = invoke::<Value>(&app.w, "apply_op", json!({ "op": op })).expect_err("off");
+        assert_eq!(json!(refused.problem), moving);
+    }
 
     assert_eq!(edits()[0]["entry"]["seq"], 1);
     assert_eq!(edits()[0]["problem"], moving);

@@ -68,7 +68,6 @@ export function SystemBlock({
   return (
     <EditBlock title={t("entity.fleet.title")}>
       <SystemChoiceRow
-        sends="MoveFleet"
         system={system}
         place={place}
         targets={targets}
@@ -115,11 +114,10 @@ export function FleetPosition({ fleet, details }: { fleet: FleetSummary; details
   ];
   const current = items.find((item) => item.key === String(fleet.orbits)) ?? items[0];
   return (
-    <PositionBlock sends="MoveFleet" centre={CENTRE} at={{ x, y }} about="centre" onCommit={commit}>
+    <PositionBlock centre={CENTRE} at={{ x, y }} about="centre" onCommit={commit}>
       <EditRow label={t("core.field.orbits")}>
         <PickerField
           label={t("core.field.orbits")}
-          sends="MoveFleet"
           title={t("entity.fleet.orbits_hint")}
           current={current}
           items={items}

@@ -52,7 +52,6 @@ function previewOf(
     profile: "plain",
     rows: PREPARE_ROWS.map((row) => ({ row, systems: filled[row] ?? [] })),
     changes,
-    ops: [],
     kept_clear: [],
     cut_off: [],
     new_seats: [],

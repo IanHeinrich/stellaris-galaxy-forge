@@ -3,7 +3,6 @@ import { msg } from "../../lib/i18n";
 import { useEditorStore, type EditorState } from "../../store/editorStore";
 import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
-import { EditButton } from "../EditControls";
 import "./overlays.css";
 
 /**
@@ -45,11 +44,11 @@ function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitP
             <button type="button" onClick={cancel}>
               {t("overlays.fe_zone_fit.cancel")}
             </button>
-            <EditButton type="submit" sends="SetFeZone" className="primary" disabled={roomless}>
+            <button type="submit" className="primary" disabled={roomless}>
               {roomless
                 ? t("overlays.fe_zone_fit.no_room")
                 : t("overlays.fe_zone_fit.fit", { zones: msg("counts.zone", { n: count }) })}
-            </EditButton>
+            </button>
           </>
         }
       >

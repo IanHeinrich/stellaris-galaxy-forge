@@ -9,7 +9,6 @@ import {
 } from "react";
 import type { PickSummary } from "../../../generated/PickSummary";
 import { pickCard, type CardLine } from "../../../lib/addSystem";
-import type { Sends } from "../../../lib/knownProblems";
 import { placeBeside } from "../../../lib/menuAim";
 import { useStarNamedSummary } from "../../useStarClassLabel";
 import { MenuItem } from "./MenuItem";
@@ -105,7 +104,6 @@ function PickCard({
  */
 export function PickItem({
   run,
-  sends,
   className,
   title,
   summary,
@@ -113,7 +111,6 @@ export function PickItem({
   children,
 }: {
   run: () => unknown;
-  sends: Sends;
   className: string;
   title: string;
   summary?: PickSummary;
@@ -129,7 +126,7 @@ export function PickItem({
   const row = active?.card === id ? active.el : null;
   return (
     <div className="pick-item">
-      <MenuItem card={id} run={run} className={className} sends={sends}>
+      <MenuItem card={id} run={run} className={className}>
         {children}
       </MenuItem>
       {row && content && <PickCard row={row} title={title} content={content} />}

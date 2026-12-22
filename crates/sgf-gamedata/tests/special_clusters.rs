@@ -245,7 +245,6 @@ fn a_cluster_whose_targets_the_save_holds_leaves_them_and_its_card_says_so() {
     };
     let held = card(&session);
     assert!(held.summary.story_kept_by_existing);
-    assert!(!held.summary.adds_event_targets);
     assert_eq!(
         held.cluster.story_kept,
         "The Junk Ratlings are already in this galaxy, so their event chain stays with those."
@@ -261,9 +260,11 @@ fn a_cluster_whose_targets_the_save_holds_leaves_them_and_its_card_says_so() {
             .comes_without
             .contains(&LeftOut::ClusterSystems)
     );
-    let free = card(&without_ratling_targets()).summary;
-    assert!(!free.story_kept_by_existing);
-    assert!(free.adds_event_targets);
+    assert!(
+        !card(&without_ratling_targets())
+            .summary
+            .story_kept_by_existing
+    );
 }
 
 /// The start site with a lane to each of the three sites paragon.3100 looks for, each site

@@ -19,7 +19,6 @@ function preview(beside: Partial<PreparePreview> = {}): PreparePreview {
     profile: "paint_a_galaxy",
     rows: PREPARE_ROWS.map((row) => ({ row, systems: [] })),
     changes: 3,
-    ops: [],
     kept_clear: [5],
     cut_off: [],
     new_seats: [],

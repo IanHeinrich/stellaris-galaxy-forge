@@ -2,7 +2,7 @@ use super::Session;
 use crate::format::scenario::effect;
 use crate::format::scenario::placed::Placed;
 use crate::message::Message;
-use crate::ops::switches::KnownProblem;
+use crate::ops::switches::{KnownProblem, Level};
 use crate::ops::{self, Op, OpError, Plan};
 use crate::search;
 use crate::views::{SearchKind, SearchResult, TurnedOffEdit};
@@ -98,7 +98,9 @@ impl Session {
 
     /// The refusal of `op` when it, a member of it or an op it is made of is turned off.
     pub(super) fn turned_off(&self, op: &Op) -> Option<OpError> {
-        self.switches.refusal(&self.versions, &self.graph, op)
+        self.known_problem(op)
+            .filter(|problem| problem.level == Level::Off)
+            .map(|problem| OpError::TurnedOff(Box::new(problem)))
     }
 
     /// The known problem in force that covers `op`, a member of it or an op it is made of: one

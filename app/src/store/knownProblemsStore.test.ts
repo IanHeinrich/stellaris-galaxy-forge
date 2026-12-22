@@ -9,13 +9,13 @@ import { detail, knownProblem } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { useEditorStore } from "./editorStore";
-import { OPEN_RESULT, saveResult } from "./fixture";
-import { offShown, uncheckedShown, useKnownProblemsStore } from "./knownProblemsStore";
+import { editResult, OPEN_RESULT, saveResult } from "./fixture";
+import { listShown, uncheckedShown, useKnownProblemsStore } from "./knownProblemsStore";
 import { PREF_KEYS } from "./prefKeys";
 import { answers, asked, edit, resetSession, session, stored, wording } from "./sessionFixture";
 
 const known = () => useKnownProblemsStore.getState();
-const shows = () => ({ off: offShown(known()), unchecked: uncheckedShown(known()) });
+const shows = () => ({ listed: listShown(known()), unchecked: uncheckedShown(known()) });
 
 const CRASH = knownProblem();
 const WARNED = knownProblem({ level: "warn", ops: ["RenameEmpire"], title: "Renaming an empire" });
@@ -34,15 +34,14 @@ async function open(): Promise<void> {
 beforeEach(resetSession);
 
 describe("the notice of what is known to be broken", () => {
-  it("shows an edit turned off on opening, and not one only warned of", async () => {
-    inForce([WARNED]);
+  it("shows when an edit is turned off or doubtful", async () => {
     await open();
-    await until(() => expect(known().problems).toHaveLength(1));
-    expect(shows()).toEqual({ off: false, unchecked: null });
-
-    inForce([CRASH, WARNED]);
     await known().read();
-    expect(shows()).toEqual({ off: true, unchecked: null });
+    expect(shows()).toEqual({ listed: false, unchecked: null });
+
+    inForce([WARNED]);
+    await known().read();
+    expect(shows()).toEqual({ listed: true, unchecked: null });
   });
 
   it("stays away once dismissed until the edits turned off change", async () => {
@@ -50,23 +49,23 @@ describe("the notice of what is known to be broken", () => {
     await open();
     await known().read();
     known().dismiss();
-    expect(shows().off).toBe(false);
+    expect(shows().listed).toBe(false);
 
     await known().read();
     await session().openSave(OPEN_RESULT.path);
     await until(() => expect(known().problems).toHaveLength(1));
-    expect(shows().off).toBe(false);
+    expect(shows().listed).toBe(false);
 
     inForce([CRASH, LEVEL]);
     await known().read();
-    expect(shows().off).toBe(true);
+    expect(shows().listed).toBe(true);
   });
 
   it("names a newer game until dismissed for that version, across restarts", async () => {
     inForce([], "4.7");
     await open();
     await known().read();
-    expect(shows()).toEqual({ off: false, unchecked: "4.7" });
+    expect(shows()).toEqual({ listed: false, unchecked: "4.7" });
 
     known().dismiss();
     expect(shows().unchecked).toBeNull();
@@ -97,14 +96,39 @@ describe("the notice of what is known to be broken", () => {
   });
 });
 
-describe("a drag, a brush stroke or a key whose edit is turned off", () => {
-  it("shows the reason in the status bar", async () => {
-    await open();
-    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: CRASH.message });
-    await useEditorStore.getState().moveNebula(0, 5, 5);
-    expect(session().error).toBe(
-      "Turned off for Stellaris 4.7. This edit can make the save crash when it loads.",
-    );
+describe("making an edit with a known problem", () => {
+  beforeEach(open);
+
+  const move = () => useEditorStore.getState().moveNebula(0, 5, 5);
+
+  it("tells why one turned off is refused, each time, and changes nothing", async () => {
+    const refusal = { kind: "op", message: CRASH.message, problem: CRASH };
+    mockedIpc.applyOp.mockRejectedValueOnce(refusal).mockRejectedValueOnce(refusal);
+    await move();
+    expect(known().told).toEqual(CRASH);
+    known().closeTold();
+    await move();
+    expect(known().told).toEqual(CRASH);
+    expect(session().error).toBeNull();
+    expect(session().dirty).toBe(false);
+  });
+
+  it("makes one only warned of, and tells the warning the first time", async () => {
+    const made = { ...editResult(), warning: WARNED };
+    mockedIpc.applyOp.mockResolvedValueOnce(made).mockResolvedValueOnce(made);
+    await move();
+    expect(session().dirty).toBe(true);
+    expect(known().told).toEqual(WARNED);
+    known().closeTold();
+    await move();
+    expect(known().told).toBeNull();
+  });
+
+  it("leaves any other refusal to the status bar", async () => {
+    mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no such system") });
+    await move();
+    expect(known().told).toBeNull();
+    expect(session().error).toBe("no such system");
   });
 });
 

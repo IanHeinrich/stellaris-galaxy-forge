@@ -21,8 +21,7 @@ import type { PlanetMoveTargets } from "../../generated/PlanetMoveTargets";
 import { usePlanetMoveStore } from "../../store/planetMoveStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { flush } from "../../test/flush";
-import { detail, knownProblem } from "../../test/builders";
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
+import { detail } from "../../test/builders";
 
 bindStores();
 
@@ -167,13 +166,6 @@ describe("the menus of moving planets", () => {
 
     openOn({ kind: "system", id: SOL });
     expect(menu()).toContain('class="context-menu-lead keyed">Paste 2 planets here<kbd>');
-
-    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["AddBody"] })] });
-    openOn(body);
-    expect(menu(), "copying edits nothing").toContain(
-      'class="keyed">Copy 2 planets<kbd>Ctrl+C</kbd></button>',
-    );
-    useKnownProblemsStore.setState({ problems: [] });
 
     useFileSessionStore.setState({
       capabilities: { ...useFileSessionStore.getState().capabilities!, add_bodies: false },

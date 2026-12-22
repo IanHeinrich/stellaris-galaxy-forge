@@ -10,11 +10,9 @@ import { useT } from "../../store/languageStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
-import { EditButton } from "../EditControls";
 import { Glyph } from "../Glyph";
 import { HeightMark } from "../HeightMark";
 import { SymmetryControl } from "./SymmetryControl";
-import { useToolOpens } from "./toolSends";
 import "./chrome.css";
 
 function RailGlyph({ children }: { children: ReactNode }) {
@@ -103,7 +101,6 @@ export function ToolRail() {
   const tool = useToolStore((s) => s.tool);
   const setTool = useToolStore((s) => s.setTool);
   const capabilities = useFileSessionStore(documentCapabilities);
-  const opens = useToolOpens();
   const mode = useBarMode();
   const symmetryShown = useCanEdit("symmetry") && barShows(mode, "symmetry");
   const brushes = barShows(mode, "tools");
@@ -121,9 +118,9 @@ export function ToolRail() {
         {TOOLS.filter(
           (entry) => (entry.id === "select" || brushes) && toolTakes(capabilities, entry.id),
         ).map((entry) => (
-          <EditButton
+          <button
             key={entry.id}
-            sends={opens[entry.id]}
+            type="button"
             className="icon"
             aria-pressed={tool === entry.id}
             aria-label={t(entry.label)}
@@ -131,7 +128,7 @@ export function ToolRail() {
             onClick={() => setTool(entry.id)}
           >
             {ICONS[entry.id]}
-          </EditButton>
+          </button>
         ))}
       </div>
       {symmetryShown && (

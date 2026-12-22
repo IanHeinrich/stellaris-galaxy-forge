@@ -7,12 +7,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import type { Sends } from "../lib/knownProblems";
 import { comboMatches, firstHighlight } from "./comboMatches";
 import { EditRow } from "./EditField";
 import { listStep } from "./gridKeys";
 import { ENTER, ESCAPE } from "./keys";
-import { useSending } from "./useKnownProblem";
 import "./panels.css";
 
 /** One row a combo field offers: its name, which typing filters on, and what it shows beside it. */
@@ -54,7 +52,6 @@ export function ComboRowContent({ item }: { item: ComboItem }) {
  */
 export function ComboField({
   label,
-  sends,
   value,
   items,
   disabledReason,
@@ -66,8 +63,6 @@ export function ComboField({
   onPick,
 }: {
   label: string;
-  /** The op a pick sends; null for a field that edits something of the app's own. */
-  sends: Sends | null;
   value: string;
   items: readonly ComboItem[];
   disabledReason?: string;
@@ -90,8 +85,7 @@ export function ComboField({
     onSought();
   }, [onSought]);
   const id = useId();
-  const shows = useSending({ sends, disabledReason, title });
-  const disabled = shows.disabledReason !== undefined;
+  const disabled = disabledReason !== undefined;
   const open = query !== null && !disabled;
   const matches = open ? comboMatches(items, query) : [];
   const shown = matches.slice(0, ROWS_SHOWN);
@@ -129,7 +123,7 @@ export function ComboField({
         className={
           disabled ? "edit-field edit-text combo-box disabled" : "edit-field edit-text combo-box"
         }
-        title={shows.disabledReason ?? shows.title}
+        title={disabledReason ?? title}
       >
         <input
           ref={input}

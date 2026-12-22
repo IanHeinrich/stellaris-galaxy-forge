@@ -38,7 +38,6 @@ export const TRAIT_PICKER: PickerKind<
   TraitTarget
 > = {
   store: useTraitPickerStore,
-  sends: "AddLeaderTrait",
   words: {
     name: "entity.trait_picker.name",
     searchName: "entity.trait_picker.search_name",

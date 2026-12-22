@@ -1,11 +1,8 @@
-import type { Sends } from "../lib/knownProblems";
 import { clanMenuItem, nextFreeClan } from "../lib/marauder";
 import { useWormholePairAction } from "../store/bypassSelectors";
 import { useEditorStore } from "../store/editorStore";
-import { useCanEdit } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useT } from "../store/languageStore";
-import { EditButton } from "./EditControls";
 import { useArrange } from "./useSelectionActions";
 import "./panels.css";
 
@@ -18,7 +15,6 @@ export interface BulkHost {
 /** One bulk action labelled with how many things it changes, off when that is none. */
 export function CountedButton({
   label,
-  sends,
   count,
   run,
   refusal = null,
@@ -27,7 +23,6 @@ export function CountedButton({
   itemRole,
 }: BulkHost & {
   label: string;
-  sends: Sends;
   /** Undefined while it is being read, when the button stays off without a number. */
   count: number | undefined;
   run: () => unknown;
@@ -36,19 +31,19 @@ export function CountedButton({
 }) {
   const t = useT();
   return (
-    <EditButton
-      sends={sends}
+    <button
+      type="button"
       role={itemRole}
       className={className}
-      disabled={!count}
-      disabledReason={refusal ?? undefined}
+      disabled={!count || refusal !== null}
+      title={refusal ?? undefined}
       onClick={() => {
         dismiss?.();
         void run();
       }}
     >
       {count === undefined ? label : t("fields.bulk.counted", { label, count: String(count) })}
-    </EditButton>
+    </button>
   );
 }
 
@@ -63,18 +58,19 @@ export function ArrangeButton({
   const arrange = useArrange(ids);
   if (arrange === null) return null;
   return (
-    <EditButton
-      sends="MoveSystems"
+    <button
+      type="button"
       role={itemRole}
       className={className}
-      disabledReason={arrange.refusal ?? undefined}
+      disabled={arrange.refusal !== null}
+      title={arrange.refusal ?? undefined}
       onClick={() => {
         dismiss?.();
         arrange.run();
       }}
     >
       {label}
-    </EditButton>
+    </button>
   );
 }
 
@@ -89,8 +85,8 @@ export function MarauderClanButton({
   const systems = useGalaxyStore((s) => s.systems);
   const item = clanMenuItem(ids, systems, nextFreeClan(systems));
   return (
-    <EditButton
-      sends="SetInitializer"
+    <button
+      type="button"
       role={itemRole}
       className={className === undefined ? "hinted" : `hinted ${className}`}
       disabled={item.clan === null}
@@ -102,7 +98,7 @@ export function MarauderClanButton({
     >
       {item.label}
       <span className="muted">{item.hint}</span>
-    </EditButton>
+    </button>
   );
 }
 
@@ -122,13 +118,11 @@ export function WormholePairButton({
   const unlinkWormholePair = useEditorStore((s) => s.unlinkWormholePair);
   const t = useT();
   const action = useWormholePairAction(a, b);
-  const saved = useCanEdit("wormhole_pairs");
   if (action === null) return null;
   const run = action === "link" ? linkWormholePair : unlinkWormholePair;
-  const held = action === "link" ? "AddWormholePair" : "RemoveWormholePair";
   return (
-    <EditButton
-      sends={saved ? held : "SetWormholePair"}
+    <button
+      type="button"
       role={itemRole}
       className={className}
       onClick={() => {
@@ -137,7 +131,7 @@ export function WormholePairButton({
       }}
     >
       {t(action === "link" ? "fields.bulk.link_wormhole_pair" : "fields.bulk.unlink_wormhole_pair")}
-    </EditButton>
+    </button>
   );
 }
 
@@ -152,8 +146,8 @@ export function SwapSystemsButton({
   const t = useT();
   const swapSystems = useEditorStore((s) => s.swapSystems);
   return (
-    <EditButton
-      sends="SwapSystems"
+    <button
+      type="button"
       role={itemRole}
       className={className}
       onClick={() => {
@@ -162,6 +156,6 @@ export function SwapSystemsButton({
       }}
     >
       {t("fields.bulk.swap_systems")}
-    </EditButton>
+    </button>
   );
 }

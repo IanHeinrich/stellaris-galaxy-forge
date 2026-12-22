@@ -50,7 +50,6 @@ export function StarClassItems({
           className={first(i)}
           title={c.label}
           summary={c.summary}
-          sends="AddSystemFromSpec"
           run={() => addRandomSystemAt(x, y, c.key)}
         >
           {c.label}
@@ -91,7 +90,6 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
       className="menu-item"
       title={label}
       lines={lines}
-      sends="AddSystemFromSpec"
       run={() => addRandomStarsAt(x, y, count)}
     >
       {label}
@@ -125,7 +123,7 @@ export function MultiStarRows({ x, y }: { x: number; y: number }) {
 function MultiStarItems({ x, y }: { x: number; y: number }) {
   const t = useT();
   return (
-    <Submenu label={t("overlays.menu.multi_star")} sends="AddSystemFromSpec">
+    <Submenu label={t("overlays.menu.multi_star")}>
       <MultiStarRows x={x} y={y} />
     </Submenu>
   );
@@ -156,7 +154,6 @@ function Rolls({
         className="menu-item"
         title={t("overlays.menu.random")}
         summary={picks?.random}
-        sends="AddSystemFromSpec"
         run={() => addRandomSystemAt(x, y)}
       >
         {t("overlays.menu.random")}
@@ -188,7 +185,6 @@ export function AddSystemItems({ x, y }: { x: number; y: number }) {
   return (
     <Submenu
       label={t("overlays.menu.add_system")}
-      sends="AddSystemFromSpec"
       hint={refusal?.reason}
       disabled={refusal !== null}
       title={refusal?.reason}

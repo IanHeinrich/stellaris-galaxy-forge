@@ -62,10 +62,6 @@ moves cut planets, and so changes the system a planet page's System field shows.
   read-only values carry no mark.
 - A link to another page (`LinkRow`, `DrillLink`) is underlined text, never a
   box.
-- A control that edits the document names the ops it sends in `sends`, and
-  `null` when it sends none. The shared fields and menu items take it, and
-  `EditControls.tsx` holds the plain button, input and drop-down that do. An
-  edit turned off then disables the control and says why.
 - A change is one op, applied as soon as the field commits. Undo takes it back,
   so there is no Apply, Cancel or edit mode.
 - Prepare for a new game, on the Galaxy page, is the exception. Its rows choose

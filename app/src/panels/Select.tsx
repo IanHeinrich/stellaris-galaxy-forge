@@ -1,7 +1,5 @@
 import { wordingText, type Wording } from "../lib/i18n";
-import type { Sends } from "../lib/knownProblems";
 import { useT } from "../store/languageStore";
-import { EditSelect } from "./EditControls";
 
 /** One entry of a drop-down: a message, or text already in the language shown. */
 export type SelectChoice<T extends string> = { value: T } & Wording;
@@ -13,20 +11,16 @@ export function Select<T extends string>({
   onChange,
   className,
   label,
-  sends = null,
 }: {
   value: T;
   choices: readonly SelectChoice<T>[];
   onChange(value: T): void;
   className?: string;
   label?: string;
-  /** The ops a choice sends, for a drop-down that edits the document. */
-  sends?: Sends | null;
 }) {
   useT();
   return (
-    <EditSelect
-      sends={sends}
+    <select
       className={className}
       aria-label={label}
       value={value}
@@ -40,6 +34,6 @@ export function Select<T extends string>({
           {wordingText(choice)}
         </option>
       ))}
-    </EditSelect>
+    </select>
   );
 }

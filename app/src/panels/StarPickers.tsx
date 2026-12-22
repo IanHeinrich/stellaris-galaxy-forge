@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
 import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
-import type { Sends } from "../lib/knownProblems";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
 import { useGameDataStore } from "../store/gameDataStore";
 import { useT, useTextMemo } from "../store/languageStore";
@@ -11,7 +10,6 @@ import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
 import { useShortStarItems } from "./starPicker/useMoreStars";
 import type { StarOffer } from "../store/starPickerStore";
-import { useSending } from "./useKnownProblem";
 import { useStarClassItems } from "./useStarClassItems";
 
 /** The map icon picker's choice while the automatic class is still being asked for. */
@@ -31,7 +29,6 @@ function starRow(key: string, name: string, short: (key: string) => string): Ico
 /** One star slot: the regular star types, each with its art, and the rest in the star picker. Repeats are allowed. */
 export function StarSlot({
   label,
-  sends,
   star,
   starTypes,
   triggerClassName,
@@ -40,8 +37,6 @@ export function StarSlot({
   onPick,
 }: {
   label: string;
-  /** The op a pick sends; null in a builder that only sets what is added next. */
-  sends: Sends | null;
   star: string;
   starTypes: readonly StarType[] | null;
   triggerClassName?: string;
@@ -67,12 +62,11 @@ export function StarSlot({
     [starTypes],
   );
   const listed = useShortStarItems(items, star, offer, onPick);
-  const shown = useSending({ sends, disabledReason, title: current.fullLabel });
   return (
     <IconPicker
       label={label}
-      title={shown.disabledReason ?? shown.title}
-      disabled={shown.disabledReason !== undefined}
+      title={disabledReason ?? current.fullLabel}
+      disabled={disabledReason !== undefined}
       current={current}
       items={listed.items}
       triggerClassName={triggerClassName}
@@ -110,7 +104,6 @@ function shortened(
  */
 export function MapIconPicker({
   label,
-  sends,
   automatic,
   chosen,
   title,
@@ -120,8 +113,6 @@ export function MapIconPicker({
   onPick,
 }: {
   label: string;
-  /** The op a pick sends; null in a builder that only sets what is added next. */
-  sends: Sends | null;
   /** The automatic class, or undefined while it is being asked for. */
   automatic: string | undefined;
   /** The class the player chose, or null for the automatic one. */
@@ -158,15 +149,11 @@ export function MapIconPicker({
   const shown = chosen ?? automatic;
   const chosenRow = tagged.find((i) => i.key === shown);
   const current = chosenRow === undefined ? PENDING : { ...chosenRow, note: undefined };
-  const sending = useSending({
-    sends,
-    title: title ?? current.fullLabel ?? current.label,
-  });
   return (
     <IconPicker
       label={label}
-      title={sending.disabledReason ?? sending.title}
-      disabled={disabled || sending.disabledReason !== undefined}
+      title={title ?? current.fullLabel ?? current.label}
+      disabled={disabled}
       current={current}
       items={tagged}
       triggerClassName={triggerClassName}

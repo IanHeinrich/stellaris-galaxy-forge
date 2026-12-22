@@ -6,7 +6,6 @@ import type {
   PickTarget,
 } from "../../../lib/details/picker";
 import type { MessageKey } from "../../../lib/i18n";
-import type { Sends } from "../../../lib/knownProblems";
 import type { CardItem } from "../HoverCard";
 import {
   PickerMenu,
@@ -42,8 +41,6 @@ export interface PickerKind<
 > {
   store: PickerHook<C, T, G>;
   words: PickerWords;
-  /** The op an add sends; null where the buttons name theirs, or a pick edits nothing. */
-  sends: Sends | null;
   /** The chips, or a function of the rows where they follow them. */
   chips: readonly ChipItem<C>[] | ((rows: readonly R[]) => readonly ChipItem<C>[]);
   /** Left and Right step between a row's buttons, and typing goes to the search. */
@@ -113,7 +110,5 @@ export function PlanetPicker<
 >({ kind, target, extra }: { kind: PickerKind<R, C, T, X, G>; target: G; extra?: X }) {
   const open = kind.useIsOpen(target);
   if (open) return <PickerOpen kind={kind} target={target} extra={extra} />;
-  return (
-    <PickerOpener words={kind.words.opener} sends={kind.sends} onOpen={() => kind.open(target)} />
-  );
+  return <PickerOpener words={kind.words.opener} onOpen={() => kind.open(target)} />;
 }

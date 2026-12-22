@@ -15,10 +15,6 @@ export type PreparePreview = { profile: ScenarioProfile,
  */
 rows: Array<RowSystems>, changes: number, 
 /**
- * The name of each op the edit is made of; empty when the choices change nothing.
- */
-ops: Array<import('./Op').Op['type']>, 
-/**
  * The systems the game would roll near a seat that keeping the space around seats clear
  * gives a plain system; empty with the option off. Sorted.
  */

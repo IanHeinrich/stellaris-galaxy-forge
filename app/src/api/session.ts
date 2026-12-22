@@ -10,7 +10,6 @@ import type { ExportReport } from "../generated/ExportReport";
 import type { ExportResult } from "../generated/ExportResult";
 import type { GalaxyView } from "../generated/GalaxyView";
 import type { Issue } from "../generated/Issue";
-import type { KnownProblem } from "../generated/KnownProblem";
 import type { KnownProblems } from "../generated/KnownProblems";
 import type { ModelUse } from "../generated/ModelUse";
 import type { MessageRef } from "../generated/MessageRef";
@@ -89,11 +88,6 @@ export function describeOp(op: Op): Promise<MessageRef> {
 /** The edits known to be broken for the open document, and whether its Stellaris version is newer than any checked. */
 export function knownProblems(): Promise<KnownProblems> {
   return invoke<KnownProblems>("known_problems");
-}
-
-/** What is known to be broken about `op` itself, with the definitions it names; null for nothing. */
-export function knownProblem(op: Op): Promise<KnownProblem | null> {
-  return invoke<KnownProblem | null>("known_problem", { op });
 }
 
 /** The edits made since the document was last saved that are turned off now. */

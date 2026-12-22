@@ -44,7 +44,6 @@ function PositionBlock({ system }: { system: SystemNode }) {
           kind="number"
           className="coord"
           label="x"
-          sends="MoveSystem"
           value={system.x}
           decimals={2}
           onCommit={(x) => move(x, system.y)}
@@ -55,7 +54,6 @@ function PositionBlock({ system }: { system: SystemNode }) {
           kind="number"
           className="coord"
           label="y"
-          sends="MoveSystem"
           value={system.y}
           decimals={2}
           onCommit={(y) => move(system.x, y)}
@@ -95,7 +93,6 @@ function HeadName({ system }: { system: SystemNode }) {
       className="ins-name-field"
       label={t("system.head.name_label")}
       title={unnamed ? t("system.head.name_type_title") : t("system.head.rename_title")}
-      sends="RenameSystem"
       placeholder={t("system.head.random_name")}
       value={system.name.key}
       display={unnamed ? undefined : nodeName(system.name)}

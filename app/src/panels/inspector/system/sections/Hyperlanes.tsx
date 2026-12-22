@@ -23,7 +23,6 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
-import { EditButton } from "../../../EditControls";
 import { useApplySymmetricOp } from "../../../useApplyOp";
 import { Chip, Icon, SourceChip } from "../../../parts";
 import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";
@@ -85,8 +84,8 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
   const applyOp = useApplySymmetricOp();
   if (missing) return <span />;
   return (
-    <EditButton
-      sends="RemoveLane"
+    <button
+      type="button"
       className="ins-lane-cut"
       aria-label={t("system.lanes.cut", { id: String(b) })}
       title={t("system.lanes.cut", { id: String(b) })}
@@ -96,7 +95,7 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
       }}
     >
       ✂
-    </EditButton>
+    </button>
   );
 }
 
@@ -108,14 +107,14 @@ function PreventedRow({ system, other }: { system: number; other: number }) {
   return (
     <LaneRow className="ins-prevented" name={name}>
       <span className="muted mono">#{other}</span>
-      <EditButton
-        sends="AllowLane"
+      <button
+        type="button"
         className="link"
         title={t("system.lanes.allow_title", { a: String(system), b: String(other) })}
         onClick={() => applyOp({ type: "AllowLane", a: system, b: other })}
       >
         {t("system.lanes.allow")}
-      </EditButton>
+      </button>
     </LaneRow>
   );
 }

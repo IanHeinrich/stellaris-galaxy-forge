@@ -146,7 +146,6 @@ type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, Flag
 /** The Add flag picker: search, the catalogue's groups as chips, and any name typed. */
 export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
-  sends: "AddFlag",
   words: {
     name: "flags.picker.name",
     searchName: "flags.picker.search_name",
@@ -178,7 +177,6 @@ export const FLAG_PICKER: FlagPickerKind = {
  */
 export const FLAG_CHOICE_PICKER: FlagPickerKind = {
   ...FLAG_PICKER,
-  sends: null,
   words: {
     ...FLAG_PICKER.words,
     name: "flags.picker.paint_name",

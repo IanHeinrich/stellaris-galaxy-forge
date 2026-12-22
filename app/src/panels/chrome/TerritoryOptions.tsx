@@ -9,7 +9,6 @@ import { useT } from "../../store/languageStore";
 import { giveMarkedSystems } from "../../store/systemHandover";
 import { useToolStore } from "../../store/toolStore";
 import { readColonies } from "../../store/toolStore.territory";
-import { EditButton } from "../EditControls";
 import { EmpireCombo } from "../inspector/EmpireField";
 import { useEmpireChoices } from "../inspector/useEmpireChoices";
 import { OptionsSection } from "./toolFields";
@@ -25,7 +24,6 @@ function RecipientSection() {
     <OptionsSection heading={label} helpFor="territory">
       <EmpireCombo
         label={label}
-        sends={null}
         empires={empires}
         current={current}
         unowned={{ onPick: () => setTo("unowned") }}
@@ -83,8 +81,8 @@ export function TerritoryOptions() {
       <RecipientSection />
       <MarkedSection />
       <div className="shape-foot">
-        <EditButton
-          sends="SetSystemOwner"
+        <button
+          type="button"
           className="primary"
           disabled={marked === 0 || giving}
           title={t("chrome.territory.enter_confirms")}
@@ -93,7 +91,7 @@ export function TerritoryOptions() {
           {marked === 0
             ? t("chrome.territory.confirm_none")
             : t("chrome.territory.confirm", { systems: msg("counts.system", { n: marked }) })}
-        </EditButton>
+        </button>
         <button
           type="button"
           disabled={marked === 0 || giving}

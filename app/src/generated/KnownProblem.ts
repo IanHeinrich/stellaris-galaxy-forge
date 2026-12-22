@@ -8,7 +8,7 @@ import type { ProblemLevel } from "./ProblemLevel";
  */
 export type KnownProblem = { 
 /**
- * Those the document's kind takes, with the ops always made of one of them.
+ * Those the document's kind takes.
  */
 ops: Array<string>, 
 /**
@@ -25,7 +25,7 @@ version: string | null,
  */
 fixed_by_update: boolean, 
 /**
- * What the player reads where the edit is offered: the refusal of an edit turned off, or
- * the warning of one still on.
+ * What the player reads: why an edit turned off is refused, or the warning after one still
+ * on.
  */
 message: MessageRef, };

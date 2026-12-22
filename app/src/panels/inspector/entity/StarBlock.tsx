@@ -67,7 +67,6 @@ function StarTypeField({
   return (
     <PickerField
       label={t("entity.star.type")}
-      sends="SetStarClass"
       title={t("entity.star.type_hint")}
       disabledReason={reason}
       current={current}

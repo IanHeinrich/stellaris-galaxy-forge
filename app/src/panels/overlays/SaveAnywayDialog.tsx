@@ -1,14 +1,8 @@
-import type { KeyboardEvent } from "react";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
 import { Dialog } from "../Dialog";
-import { ENTER, SPACE } from "../keys";
+import { dropRepeat } from "../keys";
 import "./overlays.css";
-
-/** Stops a key held since before the dialog opened from pressing the button that takes focus. */
-function dropRepeat(e: KeyboardEvent) {
-  if (e.repeat && (e.key === ENTER || e.key === SPACE)) e.preventDefault();
-}
 
 /** What a save or a restore asks before it writes, and the choice to go on or cancel. */
 export function SaveAnywayDialog() {

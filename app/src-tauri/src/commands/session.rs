@@ -9,7 +9,6 @@ use sgf_core::format::save::details::ModelUse;
 use sgf_core::library;
 use sgf_core::message::Message;
 use sgf_core::ops::Op;
-use sgf_core::ops::switches::KnownProblem;
 use sgf_core::session::{SaveConsent, Session, SessionError};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::{
@@ -356,22 +355,6 @@ pub async fn known_problems<R: Runtime>(app: AppHandle<R>) -> Result<KnownProble
             problems: session.known_problems(),
             unchecked_game: session.unchecked_game(),
         })
-    })
-    .await
-}
-
-/// The known problem that covers `op` as `apply_op` would write it, one that turns it off before
-/// one that warns of it.
-#[tauri::command]
-pub async fn known_problem<R: Runtime>(
-    app: AppHandle<R>,
-    op: Op,
-) -> Result<Option<KnownProblem>, SgfError> {
-    let gd = app.state::<GameDataState>().loaded();
-    with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
-        Ok(session.known_problem(&op))
     })
     .await
 }

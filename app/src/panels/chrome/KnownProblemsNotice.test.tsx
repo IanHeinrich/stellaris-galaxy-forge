@@ -31,9 +31,16 @@ beforeEach(() => {
 });
 
 describe("the notice for edits turned off and a newer game", () => {
-  it("is absent with nothing turned off", () => {
-    useKnownProblemsStore.setState({ problems: [knownProblem({ level: "warn" })] });
+  it("is absent with no known problem", () => {
     expect(notice()).toBe("");
+  });
+
+  it("lists a doubtful edit apart from the ones turned off", () => {
+    useKnownProblemsStore.setState({ problems: [CRASH, { ...LEVEL, level: "warn" }] });
+    expect(notice()).toBe(
+      "1 edit is turned off for Stellaris 4.7. Deleting a megastructure See the problem " +
+        "1 edit may not work properly in Stellaris 4.7. Changing a leader's level Dismiss",
+    );
   });
 
   it("counts the edits and lists them, with a link where there is an issue", () => {

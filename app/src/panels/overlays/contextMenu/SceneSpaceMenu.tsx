@@ -59,9 +59,7 @@ export function SceneSpaceMenu({
         />
       )}
       {belt && (
-        <MenuItem sends="AddBelt" run={addBelt}>
-          {t("overlays.menu.add_belt", { radius: String(radius) })}
-        </MenuItem>
+        <MenuItem run={addBelt}>{t("overlays.menu.add_belt", { radius: String(radius) })}</MenuItem>
       )}
       {offers.addMegastructure && (
         <AddMegastructureItem

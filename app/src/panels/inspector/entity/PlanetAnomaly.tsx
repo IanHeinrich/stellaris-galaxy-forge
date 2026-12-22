@@ -73,7 +73,6 @@ function AnomalyRowView({ anomaly, target }: { anomaly: HeldAnomaly; target: Pic
           : [{ className: "pl-anomaly-desc" as const, text: description }]),
       ]}
       remove={{
-        sends: "RemoveAnomaly",
         title: t("entity.anomaly.remove"),
         label: t("entity.common.remove_named", { name }),
         run: () => void target.edits.removeAnomaly(),

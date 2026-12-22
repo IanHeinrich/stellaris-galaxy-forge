@@ -6,7 +6,6 @@ import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useT } from "../../../../../store/languageStore";
 import { useApplySymmetricOp } from "../../../../useApplyOp";
-import { EditButton, EditInput } from "../../../../EditControls";
 import { TextField } from "../../../../EditField";
 import { Chip } from "../../../../parts";
 import { Section } from "../../../parts";
@@ -51,8 +50,7 @@ function SpawnPoint({ system }: { system: SystemNode }) {
     <>
       <div className="ins-spawn-point">
         <label>
-          <EditInput
-            sends={paint || scripted ? "SetSpawnScript" : "SetSpawnWeight"}
+          <input
             type="checkbox"
             checked={scripted || weight !== null}
             disabled={none}
@@ -67,7 +65,6 @@ function SpawnPoint({ system }: { system: SystemNode }) {
               kind="number"
               className="coord"
               label={t("system.spawn.weight_label")}
-              sends="SetSpawnWeight"
               value={weight}
               onCommit={commit}
               onDone={() => setRefused(false)}
@@ -80,12 +77,12 @@ function SpawnPoint({ system }: { system: SystemNode }) {
       {paint && !scripted && weight !== null && (
         <>
           <div className="ins-actions">
-            <EditButton
-              sends="SetSpawnScript"
+            <button
+              type="button"
               onClick={() => void setSeat(system.id, (s) => s.spawn_script ?? enabledScript(s))}
             >
               {t("system.spawn.use_seat")}
-            </EditButton>
+            </button>
           </div>
           <div className="muted ins-hint">{t("system.spawn.seat_note")}</div>
         </>

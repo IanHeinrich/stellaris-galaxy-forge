@@ -16,16 +16,13 @@ import {
   type PickTarget,
 } from "../../../lib/details/picker";
 import { wordingText, type MessageKey } from "../../../lib/i18n";
-import type { Sends } from "../../../lib/knownProblems";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import type { PickerState } from "../../../store/pickerSlice";
-import { EditButton } from "../../EditControls";
 import { listStep } from "../../gridKeys";
 import { ENTER, ESCAPE } from "../../keys";
 import { scrollParents } from "../../scrollParents";
 import { IconPicker } from "../../IconPicker";
-import { isTurnedOff } from "../../useKnownProblem";
 import { useOutsidePress } from "../../useOutsidePress";
 import { EffectSummary, HoverCard, type CardItem } from "../HoverCard";
 import type { PickerKind } from "./PlanetPicker";
@@ -51,8 +48,6 @@ export interface PickerButton {
   label: string;
   title: string;
   disabled?: boolean;
-  /** The op it sends, where the buttons of one picker send different ones. */
-  sends?: Sends;
 }
 
 /** What a row shows. */
@@ -93,7 +88,6 @@ interface Cursor {
 
 function PickerRow({
   item,
-  sends,
   id,
   lit,
   keyed,
@@ -104,7 +98,6 @@ function PickerRow({
   onAdd,
 }: {
   item: PickerItem;
-  sends: Sends | null;
   id: string;
   /** The card describes this row. */
   lit: boolean;
@@ -153,9 +146,9 @@ function PickerRow({
       </span>
       <span className="dp-amounts">
         {item.buttons.map((button, i) => (
-          <EditButton
+          <button
             key={i}
-            sends={button.sends ?? sends}
+            type="button"
             className={`dp-amount${cursor === i ? " active" : ""}`}
             aria-label={button.label}
             disabled={button.disabled}
@@ -163,7 +156,7 @@ function PickerRow({
             onClick={() => onAdd(i, ref.current)}
           >
             {button.text}
-          </EditButton>
+          </button>
         ))}
       </span>
     </div>
@@ -313,8 +306,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
     else if (e.key === "ArrowRight" && stepping) step(1);
     else if (e.key === "ArrowLeft" && stepping) step(-1);
     else if (e.key === ENTER && inSearch && row !== undefined) {
-      const off = isTurnedOff(item(row).buttons[cursor.button]?.sends ?? kind.sends);
-      if (!off && (!e.repeat || !addTakesRow)) onAdd(row, cursor.button);
+      if (!e.repeat || !addTakesRow) onAdd(row, cursor.button);
     } else {
       const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey;
       const inField = e.target instanceof HTMLInputElement;
@@ -421,7 +413,6 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
                 <PickerRow
                   key={shown.key}
                   item={shown}
-                  sends={kind.sends}
                   id={rowId(i)}
                   lit={i === lit}
                   keyed={i === at}
@@ -462,28 +453,20 @@ export interface PickerOpenerWords {
 }
 
 /** A closed picker's button, which needs the game data to open. */
-export function PickerOpener({
-  words,
-  sends,
-  onOpen,
-}: {
-  words: PickerOpenerWords;
-  sends: Sends | null;
-  onOpen: () => void;
-}) {
+export function PickerOpener({ words, onOpen }: { words: PickerOpenerWords; onOpen: () => void }) {
   const t = useT();
   const ready = useGameDataStore((s) => s.status === "ready");
   return (
     <div className="pl-dep-add">
-      <EditButton
-        sends={sends}
+      <button
+        type="button"
         className="edit-field dp-open"
-        disabledReason={ready ? undefined : t(words.needsGameData)}
-        title={t(words.title)}
+        disabled={!ready}
+        title={t(ready ? words.title : words.needsGameData)}
         onClick={onOpen}
       >
         {t(words.label)}
-      </EditButton>
+      </button>
     </div>
   );
 }

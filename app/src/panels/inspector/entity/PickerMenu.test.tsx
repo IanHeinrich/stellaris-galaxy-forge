@@ -13,8 +13,6 @@ vi.mock("react", async () => ({
 import type { PickTarget } from "../../../lib/details/picker";
 import { useDepositPickerStore } from "../../../store/depositPickerStore";
 import { useLeaderPickerStore } from "../../../store/leaderPickerStore";
-import { useKnownProblemsStore } from "../../../store/knownProblemsStore";
-import { knownProblem } from "../../../test/builders";
 import { drawnBy, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
 import { DEPOSIT_PICKERS } from "./DepositPicker";
@@ -57,7 +55,6 @@ function menuOf(of: Pick<PickerKind<string, string, unknown>, "words"> & { store
   const kind = {
     ...of,
     chips: [],
-    sends: "AddDeposit",
     item: (row: string): PickerItem => ({
       key: row,
       label: row,
@@ -143,15 +140,4 @@ it.each([
   menu.enter(true);
   menu.enter(true);
   expect(menu.onAdd).toHaveBeenCalledTimes(adds);
-});
-
-it("adds nothing for Enter on a button whose edit is turned off", () => {
-  useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["AddDeposit"] })] });
-  const menu = menuOf(DEPOSITS);
-  menu.enter(false);
-  expect(menu.onAdd).not.toHaveBeenCalled();
-
-  useKnownProblemsStore.setState({ problems: [] });
-  menu.enter(false);
-  expect(menu.onAdd).toHaveBeenCalledTimes(1);
 });

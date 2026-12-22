@@ -45,13 +45,7 @@ function WormholePosition({ system, hole }: { system: number; hole: WormholeSumm
       return now ? wormholeFieldIntent(system, now, field, typed) : null;
     });
   return (
-    <PositionBlock
-      sends="MoveWormhole"
-      centre={{ x: 0, y: 0 }}
-      at={hole}
-      about="star"
-      onCommit={commit}
-    >
+    <PositionBlock centre={{ x: 0, y: 0 }} at={hole} about="star" onCommit={commit}>
       {note()}
     </PositionBlock>
   );

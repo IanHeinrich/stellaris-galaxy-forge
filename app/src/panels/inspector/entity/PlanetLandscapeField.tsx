@@ -44,7 +44,6 @@ export function PlanetLandscapeField({
     <EditRow label={t("entity.landscape.label")}>
       <PickerField
         label={t("entity.landscape.label")}
-        sends="SetBodyLandscape"
         title={t(LANDSCAPE_TITLE)}
         disabledReason={reason}
         current={item(shown)}

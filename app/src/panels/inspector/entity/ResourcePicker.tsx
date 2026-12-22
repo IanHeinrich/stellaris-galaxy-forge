@@ -32,7 +32,6 @@ export const RESOURCE_PICKER: PickerKind<
   ResourceTarget
 > = {
   store: useResourcePickerStore,
-  sends: "SetStoredResource",
   words: {
     name: "entity.resource_picker.name",
     searchName: "entity.resource_picker.search_name",

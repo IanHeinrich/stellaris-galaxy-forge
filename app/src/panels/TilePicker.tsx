@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { Sends } from "../lib/knownProblems";
 import { useT } from "../store/languageStore";
 import { EditRow } from "./EditField";
 import { columnsOf, gridPlace, gridStep } from "./gridKeys";
@@ -7,7 +6,6 @@ import { groupItems } from "./tileGroups";
 import { IconPicker } from "./IconPicker";
 import { ENTER, ESCAPE, SPACE } from "./keys";
 import { Icon } from "./parts";
-import { useSending } from "./useKnownProblem";
 import "./panels.css";
 
 export interface TileItem {
@@ -165,7 +163,6 @@ function TilePanel({
  */
 export function TilePicker({
   label,
-  sends,
   current,
   groups,
   open,
@@ -175,8 +172,6 @@ export function TilePicker({
   onPick,
 }: {
   label: string;
-  /** The op a pick sends; null for a field that edits something of the app's own. */
-  sends: Sends | null;
   current: TileItem;
   groups: readonly TileGroup[];
   open: boolean;
@@ -189,8 +184,7 @@ export function TilePicker({
   const t = useT();
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const shows = useSending({ sends, disabledReason, title });
-  const disabled = shows.disabledReason !== undefined;
+  const disabled = disabledReason !== undefined;
   const shown = open && !disabled;
   const close = () => {
     onOpenChange(false);
@@ -213,7 +207,7 @@ export function TilePicker({
           aria-expanded={shown}
           aria-controls={shown ? id : undefined}
           aria-label={t("fields.picker.labelled", { label, value: current.label })}
-          title={shows.disabledReason ?? shows.title}
+          title={disabledReason ?? title}
           disabled={disabled}
           onClick={() => onOpenChange(!open)}
           onKeyDown={onTriggerKey}

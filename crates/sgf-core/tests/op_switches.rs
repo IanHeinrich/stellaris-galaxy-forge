@@ -79,10 +79,7 @@ fn an_op_turned_off_is_refused_and_one_applied_before_is_undone_and_redone() {
     assert_refusals(&mut session, [(again.clone(), refusal.as_str())]);
     assert!(matches!(
         session.apply(again.clone()),
-        Err(OpError::TurnedOff {
-            issue: Some(317),
-            ..
-        })
+        Err(OpError::TurnedOff(problem)) if problem.issue == Some(317)
     ));
     assert_eq!(session.check_op(&again).expect("refused"), refusal);
     assert_eq!(session.describe_op(&again).expect_err("refused"), refusal);
@@ -307,7 +304,7 @@ fn a_warned_op_applies_and_an_off_entry_wins_over_a_warning() {
     assert_eq!(
         session.known_problems()[0],
         KnownProblem {
-            ops: vec!["MoveSystem"],
+            ops: vec!["MoveSystem".to_owned()],
             content: Some("sol_*".to_owned()),
             level: Level::Warn,
             harm: Harm::Crash,
@@ -326,9 +323,14 @@ fn a_warned_op_applies_and_an_off_entry_wins_over_a_warning() {
         None
     );
     assert_eq!(session.check_op(&move_system()), None);
-    session
+    let warned = session.known_problem(&move_system());
+    let applied = session
         .apply(move_system())
         .expect("a warning refuses nothing");
+    assert_eq!(applied.warning, warned);
+    let undone = session.undo().expect("undo").expect("something to undo");
+    assert_eq!(undone.warning, None);
+    session.redo().expect("redo");
 
     switch(
         &mut session,
@@ -376,7 +378,6 @@ fn a_guess_gives_way_to_a_problem_that_was_seen() {
         refused,
         "Turned off for Stellaris 4.7.1 until it has been checked."
     );
-    assert!(!refused.args.contains_key("issue"));
     switch(&mut session, vec![guess, seen], Some("4.7.1"));
     let known = session.known_problem(&move_system()).expect("known");
     assert_eq!((known.harm, known.issue), (Harm::Crash, Some(317)));
@@ -527,7 +528,7 @@ fn a_document_lists_only_the_problems_of_the_edits_it_takes() {
         off(&["Batch"], json!({ "app": ["<0.33.0"] })),
         off(&["RenameNebula"], json!({})),
     ];
-    let listed = |session: &mut Session, problems: &[Value]| -> Vec<Vec<&'static str>> {
+    let listed = |session: &mut Session, problems: &[Value]| -> Vec<Vec<String>> {
         switch(session, problems.to_vec(), None);
         let known = session.known_problems();
         known.into_iter().map(|problem| problem.ops).collect()
@@ -550,11 +551,6 @@ fn a_document_lists_only_the_problems_of_the_edits_it_takes() {
             vec!["RenameNebula"],
             vec!["Batch"]
         ]
-    );
-    assert_eq!(
-        listed(&mut open(), &[off(&["MoveSystems"], json!({}))]),
-        [vec!["MoveSystems", "RotateSystems"]],
-        "turning systems moves them"
     );
 }
 

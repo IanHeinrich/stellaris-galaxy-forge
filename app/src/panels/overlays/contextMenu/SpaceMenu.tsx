@@ -56,7 +56,6 @@ export function SpaceMenu({
           <MenuItem
             key={row.label}
             className="menu-item"
-            sends="AddSystem"
             run={() => addSystemAt(target.x, target.y, row.key, spawnWeightFor(row.key))}
           >
             {row.label}
@@ -68,7 +67,6 @@ export function SpaceMenu({
           className="menu-item"
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
-          sends="AddSystem"
           run={() => createSystemFrom(target.x, target.y)}
         >
           {t("overlays.menu.new_system_from")}
@@ -79,7 +77,6 @@ export function SpaceMenu({
           className="menu-item"
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
-          sends={{ opens: ["AddSystem", "AddSystems"] }}
           run={() =>
             openSpecial({ x: target.x, y: target.y }, { x: menu.x, y: menu.y }, menu.perUnit)
           }
@@ -90,7 +87,6 @@ export function SpaceMenu({
       {canNebulae && (
         <MenuItem
           className={canCreate || canAdd ? "menu-item context-menu-separated" : "menu-item"}
-          sends="AddNebula"
           run={async () => {
             if (await addNebulaAt(target.x, target.y)) focusNebulaRadius();
           }}
@@ -101,7 +97,6 @@ export function SpaceMenu({
       {zones && (
         <MenuItem
           className="menu-item context-menu-separated"
-          sends="SetFeZone"
           run={() => addFeZoneAt({ x: target.x, y: target.y })}
         >
           {anchorName === undefined
@@ -114,7 +109,6 @@ export function SpaceMenu({
           className="menu-item context-menu-separated"
           disabled={freeClan === null}
           title={freeClan === null ? t(ALL_CLANS_PLACED) : undefined}
-          sends={["AddSystem", "AddLanes"]}
           run={() => addMarauderClanAt({ x: target.x, y: target.y })}
         >
           {t("overlays.menu.add_marauder_clan")}

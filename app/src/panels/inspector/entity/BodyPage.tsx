@@ -177,7 +177,6 @@ function PlanetBlock({
           <TextField
             kind="text"
             label={t("core.field.name")}
-            sends="RenameBody"
             title={t("entity.body_page.rename_hint")}
             value={name}
             onCommit={(text) => void edits.rename(text, name)}
@@ -216,7 +215,6 @@ function PlanetBlock({
       {ring !== null && (
         <ToggleField
           label={t("entity.common.ring")}
-          sends="SetBodyRing"
           title={t("entity.body_page.ring_hint")}
           checked={ring}
           onChange={(on) => void edits.setRing(on)}

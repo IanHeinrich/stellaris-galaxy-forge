@@ -9,7 +9,7 @@ use ts_rs::TS;
 
 use crate::format::save::version_numbers;
 use crate::message::Message;
-use crate::ops::{self, Applied, Kinds, Op, OpError};
+use crate::ops::{self, Applied, Kinds, Op};
 use crate::projections::galaxy::GalaxyGraph;
 use crate::views::DocumentKind;
 
@@ -67,11 +67,11 @@ pub enum Harm {
 }
 
 /// An entry of the file that is in force for the open document.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct KnownProblem {
-    /// Those the document's kind takes, with the ops always made of one of them.
-    pub ops: Vec<&'static str>,
+    /// Those the document's kind takes.
+    pub ops: Vec<String>,
     /// The definition key or pattern the ops are limited to, which only the core matches;
     /// `None` for the ops whatever they name.
     pub content: Option<String>,
@@ -83,8 +83,8 @@ pub struct KnownProblem {
     pub version: Option<String>,
     /// Whether the newest Galaxy Forge is without the problem.
     pub fixed_by_update: bool,
-    /// What the player reads where the edit is offered: the refusal of an edit turned off, or
-    /// the warning of one still on.
+    /// What the player reads: why an edit turned off is refused, or the warning after one still
+    /// on.
     pub message: Message,
 }
 
@@ -265,19 +265,6 @@ impl OpSwitches {
             .collect()
     }
 
-    /// The refusal of `op` when an `off` entry in force covers it.
-    pub(crate) fn refusal(
-        &self,
-        versions: &Versions,
-        graph: &GalaxyGraph,
-        op: &Op,
-    ) -> Option<OpError> {
-        self.ranked(versions)
-            .into_iter()
-            .find(|entry| entry.level == Level::Off && entry.covers(graph, op))
-            .map(|entry| entry.refusal(versions))
-    }
-
     /// The entry in force that covers `op`, an `off` one before a `warn` one.
     pub(crate) fn known(
         &self,
@@ -349,13 +336,9 @@ impl Entry {
     }
 
     fn known(&self, versions: &Versions, kind: DocumentKind) -> KnownProblem {
-        let made = ops::MADE_OF
-            .iter()
-            .filter(|(made, of)| self.ops.contains(of) && !self.ops.contains(made))
-            .map(|(made, _)| *made);
-        let taken = |op: &&'static str| Kinds::of_op(op).contains(kind);
+        let taken = self.ops.iter().filter(|op| Kinds::of_op(op).contains(kind));
         KnownProblem {
-            ops: self.ops.iter().copied().chain(made).filter(taken).collect(),
+            ops: taken.map(|op| (*op).to_owned()).collect(),
             content: self.content.clone(),
             level: self.level,
             harm: self.harm,
@@ -367,24 +350,34 @@ impl Entry {
         }
     }
 
-    fn refusal(&self, versions: &Versions) -> OpError {
-        OpError::TurnedOff {
-            harm: self.harm,
-            version: self.version(versions),
-            fixed_by_update: self.fixed_by_update(),
-            issue: self.issue,
-        }
-    }
-
     fn message(&self, versions: &Versions) -> Message {
-        match (self.level, self.version(versions)) {
-            (Level::Off, _) => self.refusal(versions).message(),
-            (Level::Warn, None) => Message::new("errors.op.warned.app"),
-            (Level::Warn, Some(version)) => Message::new(match self.harm {
-                Harm::Unchecked => "errors.op.warned.unchecked",
-                Harm::Crash | Harm::Lost | Harm::Wrong => "errors.op.warned.game",
-            })
-            .arg("version", version),
+        let version = self.version(versions);
+        let game = version.is_some();
+        let key = match self.level {
+            Level::Off => match (self.harm, game, self.fixed_by_update()) {
+                (Harm::Crash, true, false) => "errors.op.turned_off.crash.game",
+                (Harm::Crash, true, true) => "errors.op.turned_off.crash.game_update",
+                (Harm::Crash, false, false) => "errors.op.turned_off.crash.app",
+                (Harm::Crash, false, true) => "errors.op.turned_off.crash.app_update",
+                (Harm::Lost, true, false) => "errors.op.turned_off.lost.game",
+                (Harm::Lost, true, true) => "errors.op.turned_off.lost.game_update",
+                (Harm::Lost, false, false) => "errors.op.turned_off.lost.app",
+                (Harm::Lost, false, true) => "errors.op.turned_off.lost.app_update",
+                (Harm::Wrong, true, false) => "errors.op.turned_off.wrong.game",
+                (Harm::Wrong, true, true) => "errors.op.turned_off.wrong.game_update",
+                (Harm::Wrong, false, false) => "errors.op.turned_off.wrong.app",
+                (Harm::Wrong, false, true) => "errors.op.turned_off.wrong.app_update",
+                (Harm::Unchecked, _, _) => "errors.op.turned_off.unchecked",
+            },
+            Level::Warn => match (self.harm, game) {
+                (_, false) => "errors.op.warned.app",
+                (Harm::Unchecked, true) => "errors.op.warned.unchecked",
+                (Harm::Crash | Harm::Lost | Harm::Wrong, true) => "errors.op.warned.game",
+            },
+        };
+        match version {
+            Some(version) => Message::new(key).arg("version", version),
+            None => Message::new(key),
         }
     }
 

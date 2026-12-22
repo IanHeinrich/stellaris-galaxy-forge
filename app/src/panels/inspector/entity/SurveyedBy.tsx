@@ -23,7 +23,6 @@ function Surveyor({ body, id }: { body: number; id: number }) {
       <RemoveButton
         className="flag-remove"
         remove={{
-          sends: "SetSurveyed",
           title: t("entity.surveys.remove_title"),
           label: t("entity.surveys.remove_label", { name }),
           run: () => void surveyBody(id, body, false),
@@ -62,7 +61,6 @@ export function SurveyedBy({
       )}
       <EmpireField
         label={t("entity.surveys.add")}
-        sends="SetSurveyed"
         empires={empires}
         current={null}
         none={t("entity.surveys.choose")}

@@ -33,7 +33,6 @@ function ethicItem({ def, label, line, refusal }: EthicPickRow): PickerItem {
 export const ETHIC_PICKER: PickerKind<EthicPickRow, "All", EthicView, undefined, GovernmentTarget> =
   {
     store: useEthicPickerStore,
-    sends: "SetEmpireEthics",
     words: {
       name: "entity.ethic_picker.name",
       searchName: "entity.ethic_picker.search_name",

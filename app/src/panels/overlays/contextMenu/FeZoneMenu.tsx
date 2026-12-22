@@ -31,19 +31,18 @@ export function FeZoneMenu({
   return (
     <MenuFrame {...frame} label={t("overlays.menu.fe_zone_of", { name })}>
       <div className="context-menu-header">{t("overlays.menu.fe_zone")}</div>
-      <MenuItem sends="SetFeZone" run={() => setFeZone(target.anchor, null)}>
+      <MenuItem run={() => setFeZone(target.anchor, null)}>
         {t("overlays.menu.remove_fe_zone")}
       </MenuItem>
       <MenuItem run={() => select(target.anchor)}>{t("overlays.menu.select", { name })}</MenuItem>
       {link !== null && (
-        <MenuItem className="context-menu-separated" sends="SetFeLinks" run={link.run}>
+        <MenuItem className="context-menu-separated" run={link.run}>
           {linkSelectedLabel(link.change, selectedName)}
         </MenuItem>
       )}
       {custom && (
         <MenuItem
           className={link === null ? "context-menu-separated" : undefined}
-          sends="SetFeLinks"
           run={() => resetFeLinks(target.anchor)}
         >
           {t(USE_NEAREST_LABEL)}

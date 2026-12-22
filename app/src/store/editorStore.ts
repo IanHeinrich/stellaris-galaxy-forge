@@ -50,7 +50,7 @@ import { symmetricOp } from "./symmetricEdits";
 
 export { nearestSystem } from "./editorEdits";
 export { addSystemRefusalAt, useAddSystemRefusal } from "./editorStore.addSystem";
-export { deletableSelection, deletableSystems } from "./editorStore.remove";
+export { canDelete, deletableSelection, deletableSystems } from "./editorStore.remove";
 export { NEEDS_A_SYSTEM, NOTHING_TO_FIT } from "./editorStore.feZones";
 export { CONNECT_ALL_MAX } from "./editorStore.lanes";
 export { DEFAULT_NEBULA_RADIUS } from "./editorStore.nebulae";

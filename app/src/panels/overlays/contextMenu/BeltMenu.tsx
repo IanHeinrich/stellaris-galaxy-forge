@@ -23,11 +23,7 @@ export function BeltMenu({
   return (
     <MenuFrame {...frame} label={name}>
       <div className="context-menu-header">{name}</div>
-      {removable && (
-        <MenuItem sends="RemoveBelt" run={remove}>
-          {t("overlays.menu.remove_belt")}
-        </MenuItem>
-      )}
+      {removable && <MenuItem run={remove}>{t("overlays.menu.remove_belt")}</MenuItem>}
       <MenuItem run={backToGalaxy} className={removable ? "context-menu-separated" : undefined}>
         {t("overlays.menu.back_to_galaxy")}
       </MenuItem>

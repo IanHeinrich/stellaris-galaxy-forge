@@ -3,6 +3,7 @@ use std::sync::Arc;
 use super::game_data::draw_rolled_stars;
 use super::{Created, OpResult, Session};
 use crate::format::Format;
+use crate::ops::switches::Level;
 use crate::ops::{self, Applied, DetailsReach, Op, OpError, Subject};
 use crate::projections::galaxy::{BypassLink, GalaxyGraph, Wayline, Waystation};
 use crate::views::HistoryEntry;
@@ -15,10 +16,15 @@ impl Session {
     /// so is one [`Self::set_op_switches`] turned off.
     pub fn apply(&mut self, op: Op) -> Result<OpResult, OpError> {
         op.check_sendable()?;
-        if let Some(error) = self.turned_off(&op) {
-            return Err(error);
+        let problem = self.known_problem(&op);
+        if let Some(problem) = problem.as_ref().filter(|p| p.level == Level::Off) {
+            return Err(OpError::TurnedOff(Box::new(problem.clone())));
         }
-        self.apply_inverse(op)
+        let result = self.apply_inverse(op)?;
+        Ok(OpResult {
+            warning: problem,
+            ..result
+        })
     }
 
     /// Apply `op` as [`Self::apply`] does, taking an op that is only an inverse too: the
@@ -184,6 +190,7 @@ fn result(
             false => applied.created.clone(),
         },
         issues: Vec::new(),
+        warning: None,
     }
 }
 

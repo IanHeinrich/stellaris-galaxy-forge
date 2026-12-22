@@ -1,4 +1,3 @@
-import { EditButton } from "../EditControls";
 import { useEffect, useMemo, useRef } from "react";
 import type { Arrangement } from "../../generated/Arrangement";
 import type { StarType } from "../../generated/StarType";
@@ -188,7 +187,7 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
     }),
     [at.x, at.y, refusal?.reason],
   );
-  const { preview, area } = useNewSystemPreview(added, join, at, anchor, perUnit);
+  const { area } = useNewSystemPreview(added, join, at, anchor, perUnit);
   const inner = useRef<HTMLDivElement>(null);
   const placed = useBeside(area, inner, close);
 
@@ -212,18 +211,14 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
               <button type="button" onClick={close}>
                 {t("fields.star_builder.cancel")}
               </button>
-              <EditButton
+              <button
                 type="submit"
-                sends={
-                  preview?.pairs.length
-                    ? ["AddSystemFromSpec", "AddLanePairs"]
-                    : "AddSystemFromSpec"
-                }
                 className="primary"
-                disabledReason={blocked ?? undefined}
+                disabled={!canPlace}
+                title={blocked ?? undefined}
               >
                 {t("fields.star_builder.place")}
-              </EditButton>
+              </button>
             </>
           }
           note={<span className="muted">{t("fields.star_builder.new_system_at", { spot })}</span>}
@@ -249,7 +244,6 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
                   <span className="muted">{i + 1}</span>
                   <StarSlot
                     label={t("fields.star_builder.star_n", { n: String(i + 1) })}
-                    sends={null}
                     star={star}
                     starTypes={starTypes}
                     triggerClassName="edit-field"
@@ -263,7 +257,6 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
                   <span className="muted">{slots.length + 1}</span>
                   <StarSlot
                     label={t("fields.star_builder.star_n", { n: String(slots.length + 1) })}
-                    sends={null}
                     star={spare}
                     starTypes={starTypes}
                     triggerClassName="edit-field"
@@ -276,7 +269,6 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
               <h4>{t("fields.star_builder.map_icon")}</h4>
               <MapIconPicker
                 label={t("fields.star_builder.map_icon")}
-                sends={null}
                 automatic={automatic}
                 chosen={state.starClass}
                 triggerClassName="edit-field"

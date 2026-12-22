@@ -84,7 +84,6 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::check_op,
             commands::describe_op,
             commands::known_problems,
-            commands::known_problem,
             commands::turned_off_edits,
             commands::undo,
             commands::redo,

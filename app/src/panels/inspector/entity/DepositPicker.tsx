@@ -71,7 +71,6 @@ function depositPicker(
   const blockers = mode === "blockers";
   return {
     store: useDepositPickerStore,
-    sends: "AddDeposit",
     words: {
       name: blockers
         ? "entity.deposit_picker.blockers_name"

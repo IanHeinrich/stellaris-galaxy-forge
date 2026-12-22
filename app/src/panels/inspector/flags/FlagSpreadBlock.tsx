@@ -71,8 +71,6 @@ function SpreadLine({
         <SpreadActions
           lacking={held.length - have}
           holders={have}
-          adds="AddFlag"
-          removes="RemoveFlag"
           addTitle={t(titles.add, { name })}
           removeTitle={t(titles.remove, { name })}
           onAdd={() => void setFlagOn(held, name, true, sends)}

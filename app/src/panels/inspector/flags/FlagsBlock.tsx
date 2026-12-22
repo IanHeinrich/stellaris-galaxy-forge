@@ -129,7 +129,6 @@ function FlagLine({
         <RemoveButton
           className="flag-remove"
           remove={{
-            sends: "RemoveFlag",
             title: t("flags.row.remove_title"),
             label: t("flags.row.remove_label", { name: flag.name }),
             run: onRemove,

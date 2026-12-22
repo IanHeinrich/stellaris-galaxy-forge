@@ -12,7 +12,6 @@ import {
   clusterMember,
   clusterPick,
   detail,
-  knownProblem,
   pickSummary as summary,
   starClassView,
 } from "../../test/builders";
@@ -22,7 +21,6 @@ import { msg } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { rolledSystems } from "../../lib/specialPicks";
 import { specialLinksNow } from "../../store/specialLinks";
 import { useSpecialPickerStore } from "../../store/specialPickerStore";
@@ -343,31 +341,6 @@ describe("the Special picker", () => {
       lastDrawn(({ props }) => props.id === "sp-row-metal", "the row") as { onDoubleClick(): void }
     ).onDoubleClick();
     await until(() => expect(mockedIpc.addSpecialSystem).toHaveBeenCalledTimes(2));
-  });
-
-  it("places nothing on Enter or Place while an op the row adds with is turned off", async () => {
-    await openPicker({ x: -50, y: -20 }, { x: 0, y: 0 });
-    const turnOff = (...ops: string[]) =>
-      useKnownProblemsStore.setState({ problems: [knownProblem({ ops })] });
-    const offFor = (key: string) => {
-      picker().highlight(key);
-      render();
-      const off = drawnButton("Place").disabled === true;
-      if (off) press("Enter");
-      return off;
-    };
-    turnOff("AddSystemFromSpec");
-    expect(offFor(METAL.layout.key)).toBe(true);
-    turnOff("AddAnomaly");
-    expect(offFor(METAL.layout.key)).toBe(false);
-    expect(offFor(SEDDOM.layout.key)).toBe(true);
-    turnOff("AddLanePairs");
-    expect(offFor(METAL.layout.key)).toBe(false);
-    picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll?.kind).toBe("rolled"));
-    expect(offFor(RATLINGS_KEY)).toBe(true);
-    expect(mockedIpc.addSpecialSystem).not.toHaveBeenCalled();
-    expect(mockedIpc.addSpecialCluster).not.toHaveBeenCalled();
   });
 
   it("sends the option to the add, lists the plantings as left out without it, and remembers it", async () => {

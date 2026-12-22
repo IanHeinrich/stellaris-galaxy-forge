@@ -108,7 +108,6 @@ function EmpireRow({ leader, country }: { leader: number; country: number }) {
   const refusal = useOpCheck(check, null);
   return (
     <EmpireField
-      sends="SetLeaderEmpire"
       label={t("entity.country.empire")}
       empires={empires}
       current={current}
@@ -142,7 +141,6 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
         <TextField
           kind="text"
           label={t("core.field.name")}
-          sends="RenameLeader"
           value={leaderName(leader)}
           disabledReason={leader.renamable ? undefined : t("entity.leader.not_renamable")}
           onCommit={(typed) => send(renameLeaderOp(leader, typed))}
@@ -154,7 +152,6 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
             <TextField
               kind="number"
               label={t("core.field.level")}
-              sends="SetLeaderLevel"
               value={leader.level}
               onCommit={(level) => {
                 if (changesLevel(leader, level)) void setLevel(country, leader, level);
@@ -173,7 +170,6 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
         <TextField
           kind="number"
           label={t("entity.leader.age")}
-          sends="SetLeaderAge"
           value={leader.age}
           onCommit={(age) => send(setLeaderAgeOp(leader, age))}
         />
@@ -193,7 +189,6 @@ function TraitRow({ trait, onRemove }: { trait: string; onRemove: (() => void) |
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
   const name = view?.name ?? traitWords(trait);
   const remove = onRemove && {
-    sends: "RemoveLeaderTrait" as const,
     title: t("entity.leader.remove_trait"),
     label: t("entity.common.remove_named", { name }),
     run: onRemove,

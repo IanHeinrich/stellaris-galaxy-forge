@@ -121,7 +121,6 @@ const MODIFIER_WORDS: PickerWords = {
  */
 export const MODIFIER_PICKER: PickerKind<ModifierPickRow, ModifierChip, ModifierChoice> = {
   store: useModifierPickerStore,
-  sends: "AddBodyModifier",
   words: MODIFIER_WORDS,
   chips: MODIFIER_CHIPS,
   idPrefix: (target) => `mp-row-${target.key}`,
@@ -170,7 +169,6 @@ export const SYSTEM_MODIFIER_PICKER: PickerKind<
   SystemModifierTarget
 > = {
   store: useSystemModifierPickerStore,
-  sends: "AddSystemModifier",
   words: {
     ...MODIFIER_WORDS,
     name: "entity.modifier_picker.system_name",

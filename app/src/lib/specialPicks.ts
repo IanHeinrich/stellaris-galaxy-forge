@@ -1,8 +1,6 @@
 import type { ClusterMember } from "../generated/ClusterMember";
 import type { ClusterPick } from "../generated/ClusterPick";
 import type { ClusterRoll } from "../generated/ClusterRoll";
-import type { MegastructureView } from "../generated/MegastructureView";
-import type { PlantingKind } from "../generated/PlantingKind";
 import type { SpecialPick } from "../generated/SpecialPick";
 import type { LayoutAdd } from "./addSystem";
 import { pickedGroups, PINNED_GROUP, RECENT_GROUP, type PickedGroup } from "./browsePicks";
@@ -10,8 +8,6 @@ import { pairOf, type Pair } from "./geometry/pairs";
 import type { Pt } from "./geometry/pt";
 import { messageText, t, type MessageKey, type MessageRef } from "./i18n";
 import { initializerLabel } from "./initializer/initializerLabels";
-import type { OpName } from "./knownProblems";
-import { isRingWorld } from "./megastructurePicks";
 import { FollowGround, type ImageOfNew, type PlacementGround } from "./placement/ground";
 import { placedLanes, provisionalId, provisionalIndex } from "./placement/lanes";
 import { LEAST_SPACING, MOST_SPACING } from "./placement/limits";
@@ -112,44 +108,6 @@ export function visibleSpecials(
   const words = query.trim().toLowerCase();
   return words === "" ? rows : rows.filter((e) => specialLabel(e).toLowerCase().includes(words));
 }
-
-/**
- * Every op placing `entry` sends as a document that adds systems `how` does; `joined` when the add
- * lays lanes. A save's add also writes, with `extras`, what the layouts' scripts plant, a ring
- * world told apart by the install's megastructure `types`.
- */
-export function specialSends(
-  entry: SpecialEntry,
-  how: LayoutAdd["kind"],
-  {
-    joined,
-    extras,
-    types,
-  }: { joined: boolean; extras: boolean; types: ReadonlyMap<string, MegastructureView> },
-): OpName[] {
-  const lanes: OpName[] = joined ? ["AddLanePairs"] : [];
-  if (how === "script") {
-    return entry.kind === "cluster" || joined ? ["AddSystems", ...lanes] : ["AddSystem"];
-  }
-  const { comes_with = [], adds_event_targets } = entry.pick.summary;
-  const planted = comes_with.map(({ kind, key }): OpName => {
-    const type = types.get(key);
-    if (kind === "megastructure" && type && isRingWorld(type)) return "AddRingWorld";
-    return PLANTING_OPS[kind];
-  });
-  return [
-    "AddSystemFromSpec",
-    ...lanes,
-    ...(extras ? planted : []),
-    ...(adds_event_targets ? ["AddEventTarget" as const] : []),
-  ];
-}
-
-const PLANTING_OPS: Record<PlantingKind, OpName> = {
-  anomaly: "AddAnomaly",
-  dig_site: "AddDigSite",
-  megastructure: "AddMegastructure",
-};
 
 /** A highlighted cluster's places: being rolled, rolled, or why they could not be. */
 export type ClusterRollState =

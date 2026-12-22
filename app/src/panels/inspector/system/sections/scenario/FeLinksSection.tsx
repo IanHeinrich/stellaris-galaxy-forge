@@ -6,7 +6,6 @@ import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
-import { EditButton } from "../../../../EditControls";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 
@@ -42,15 +41,15 @@ export function FeLinksSection({ system }: { system: SystemNode }) {
               </button>
             ),
           })}
-          <EditButton
-            sends="SetFeLinks"
+          <button
+            type="button"
             className="link"
             aria-label={t("system.fe_links.unlink", { name: names[i] })}
             title={t("system.fe_links.unlink", { name: names[i] })}
             onClick={() => void unlinkFromFeZone(a.id, system.id)}
           >
             ×
-          </EditButton>
+          </button>
         </div>
       ))}
       <div className="muted ins-hint">{t(FE_LINKS_INTRO)}</div>

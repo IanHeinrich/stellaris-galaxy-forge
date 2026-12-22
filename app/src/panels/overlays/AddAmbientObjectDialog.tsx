@@ -114,7 +114,6 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
       title={t("overlays.ambient.title", { system: systemName })}
       where={whereText({ kind: "space", ...at }, undefined)}
       addLabel={t("overlays.ambient.add")}
-      sends="AddAmbientObject"
       addable={found !== null}
       onCancel={cancel}
       onConfirm={confirm}

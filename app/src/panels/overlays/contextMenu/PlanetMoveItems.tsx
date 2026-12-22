@@ -50,12 +50,7 @@ export function PasteItem({
   const label = pasteLabel(clipboard.planets, place);
   if (clipboard.kind === "copy") {
     return (
-      <MenuItem
-        className={className}
-        shortcut={PASTE_KEY}
-        sends="AddBody"
-        run={() => paste(system, place)}
-      >
+      <MenuItem className={className} shortcut={PASTE_KEY} run={() => paste(system, place)}>
         {label}
       </MenuItem>
     );
@@ -104,7 +99,6 @@ function CheckedPaste({
         refusal ?? (warnings.length > 0 ? warningLines(warnings, names).join("\n") : undefined)
       }
       shortcut={PASTE_KEY}
-      sends="MoveBodyToSystem"
       run={() => paste(system, place)}
     >
       {label}
@@ -130,7 +124,6 @@ export function CutItem({ system }: { system: number }) {
       disabled={availability.kind !== "ready"}
       title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
       shortcut={CUT_KEY}
-      sends="MoveBodyToSystem"
       run={cutSelection}
     >
       {cutLabel(planets)}

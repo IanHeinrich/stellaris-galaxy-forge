@@ -1,8 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
-import type { Sends } from "../../lib/knownProblems";
 import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
-import { EditButton } from "../EditControls";
 import "./overlays.css";
 
 /**
@@ -15,7 +13,6 @@ export function PlaceDialog({
   title,
   where,
   addLabel,
-  sends,
   addable,
   onCancel,
   onConfirm,
@@ -26,8 +23,6 @@ export function PlaceDialog({
   title: string;
   where: string;
   addLabel: string;
-  /** The op the add sends. */
-  sends: Sends;
   addable: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -58,9 +53,9 @@ export function PlaceDialog({
             <button type="button" onClick={onCancel}>
               {t("overlays.place.cancel")}
             </button>
-            <EditButton type="submit" sends={sends} className="primary" disabled={!addable}>
+            <button type="submit" className="primary" disabled={!addable}>
               {addLabel}
-            </EditButton>
+            </button>
           </>
         }
       >

@@ -107,6 +107,14 @@ export function deletableSelection(
   return deletableSystems(selection, capabilities, held);
 }
 
+export function canDelete(
+  state: EditorState,
+  capabilities?: Capabilities,
+  held?: ReadonlyMap<number, SystemNode>,
+): boolean {
+  return deletableSelection(state, capabilities, held) !== null;
+}
+
 /**
  * The confirm dialog's question and options for deleting `ids`, the added systems of a save when
  * `save`; `one` names the one system asked about, and `said` is the core's question for it when

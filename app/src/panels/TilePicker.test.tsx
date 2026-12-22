@@ -22,7 +22,6 @@ const GROUPS: TileGroup[] = [
 const picker = (open: boolean, current = tile("stars/d")) =>
   renderToStaticMarkup(
     <TilePicker
-      sends={null}
       label="Emblem"
       current={current}
       groups={GROUPS}
@@ -55,7 +54,6 @@ describe("a tile picker", () => {
   it("drops the dropdown when there is one group", () => {
     const html = renderToStaticMarkup(
       <TilePicker
-        sends={null}
         label="Background"
         current={tile("plain")}
         groups={[{ key: "all", label: "All", items: [tile("plain"), tile("stripes")] }]}

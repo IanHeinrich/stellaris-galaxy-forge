@@ -4,6 +4,7 @@ import type { GalaxyDelta } from "./GalaxyDelta";
 import type { HistoryEntry } from "./HistoryEntry";
 import type { HistoryView } from "./HistoryView";
 import type { Issue } from "./Issue";
+import type { KnownProblem } from "./KnownProblem";
 import type { SaveMeta } from "./SaveMeta";
 
 /**
@@ -36,4 +37,8 @@ title: string,
 /**
  * The save's `meta` as it now reads, which moving the date changes; `None` for a scenario.
  */
-meta: SaveMeta | null, };
+meta: SaveMeta | null, 
+/**
+ * The known problem that warns of the edit just made; nothing for an undo or a redo.
+ */
+warning?: KnownProblem, };

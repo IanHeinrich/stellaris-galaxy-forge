@@ -68,7 +68,6 @@ import {
   spacingOfSlider,
   useToolStore,
 } from "../../store/toolStore";
-import { EditButton } from "../EditControls";
 import { Glyph } from "../Glyph";
 import { Select } from "../Select";
 import { useNamed } from "../useNamed";
@@ -82,7 +81,6 @@ import {
   SliderOption,
 } from "./toolFields";
 import { StarsRow } from "./ShapeStars";
-import { shapeSends } from "./toolSends";
 import "./chrome.css";
 
 /** What the Small chip sets, as a fraction of the galaxy's radius. */
@@ -525,15 +523,15 @@ function PlaceButton({
         : placeLabel(preview);
   return (
     <>
-      <EditButton
-        sends={preview && shapeSends(path, preview)}
+      <button
+        type="button"
         className="primary"
         disabled={preview === null || preview.points.length === 0 || refusal !== null}
         title={reason ?? t(arranging ? ARRANGE_HINT : PLACE_HINT)}
         onClick={() => void place()}
       >
         {label}
-      </EditButton>
+      </button>
       {children}
       {reason && <span className="tool-hint warn">{reason}</span>}
     </>

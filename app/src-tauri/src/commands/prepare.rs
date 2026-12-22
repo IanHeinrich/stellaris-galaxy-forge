@@ -43,7 +43,6 @@ pub async fn prepare_preview<R: Runtime>(
             cut_off,
             drawn,
         } = previewed(session, &gd, &choices, &options)?;
-        let ops = op.as_ref().map_or_else(Vec::new, Op::names);
         let map = op
             .filter(|_| map)
             .map(|op| projected(session, &gd, op))
@@ -51,7 +50,6 @@ pub async fn prepare_preview<R: Runtime>(
         Ok(PreparePreview {
             profile,
             changes,
-            ops: ops.into_iter().map(str::to_owned).collect(),
             cut_off,
             map,
             kept_clear,

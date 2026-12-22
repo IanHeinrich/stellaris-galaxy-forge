@@ -41,7 +41,6 @@ function EthicRow({
         view.held.gestalt
           ? null
           : {
-              sends: "SetEmpireEthics",
               title: last ? t("entity.ethics.last") : t("entity.ethics.remove"),
               label: t("entity.common.remove_named", { name }),
               run: () => void removeEthic(country, ethic),
@@ -109,7 +108,6 @@ function CivicRow({ country, held }: { country: number; held: CivicFitView }) {
       art={<Icon keys={def?.icon == null ? [] : [def.icon]} />}
       lines={lines}
       remove={{
-        sends: "RemoveCivic",
         title: t(REMOVE_CIVIC[held.seat.kind]),
         label: t("entity.common.remove_named", { name }),
         run: () => void removeCivic(country, held.civic),

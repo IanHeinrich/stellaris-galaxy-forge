@@ -89,11 +89,7 @@ function SnapItem({ system, row }: { system: number; row: MegastructureSummary }
   const run = () => {
     void applyGeometry({ kind: "moveMegastructure", system, megastructure: row.id, at });
   };
-  return (
-    <MenuItem sends="MoveMegastructure" run={run}>
-      {snapLabel(named(body)?.text ?? `#${body}`)}
-    </MenuItem>
-  );
+  return <MenuItem run={run}>{snapLabel(named(body)?.text ?? `#${body}`)}</MenuItem>;
 }
 
 /**

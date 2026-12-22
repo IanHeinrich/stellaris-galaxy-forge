@@ -1,6 +1,5 @@
 import { useMemo, type ReactNode } from "react";
 import { jumpsFrom, jumpsText, nearestFirst } from "../../../lib/planetMove";
-import type { Sends } from "../../../lib/knownProblems";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
 import { ComboEditRow, type ComboItem } from "../../ComboField";
@@ -11,7 +10,6 @@ import { ComboEditRow, type ComboItem } from "../../ComboField";
  * system's owner, after its `mark`.
  */
 export function SystemChoiceRow({
-  sends,
   system,
   place = "",
   targets,
@@ -22,7 +20,6 @@ export function SystemChoiceRow({
   onSought,
   onPick,
 }: {
-  sends: Sends;
   system: number | null;
   place?: string;
   /** The systems offered; the same array while they are the same systems. */
@@ -75,7 +72,6 @@ export function SystemChoiceRow({
   return (
     <ComboEditRow
       label={t("core.field.system")}
-      sends={sends}
       value={system === null ? place : systemName(system)}
       items={items}
       disabledReason={disabledReason}

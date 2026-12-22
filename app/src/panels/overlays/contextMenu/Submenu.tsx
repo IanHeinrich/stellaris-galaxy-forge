@@ -1,10 +1,8 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { Sends } from "../../../lib/knownProblems";
 import { placeBeside, SubmenuAim, type Placed } from "../../../lib/menuAim";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { MenuSide } from "./menuState";
 import { menuItems } from "../../menuKeys";
-import { useKnownProblem } from "../../useKnownProblem";
 
 /** How far above its entry a submenu's list starts, so its first item lines up with the entry. */
 const LIST_INSET_PX = 7;
@@ -21,7 +19,6 @@ const OVERLAP_PX = 2;
  */
 export function Submenu({
   label,
-  sends,
   hint,
   disabled,
   title,
@@ -29,17 +26,12 @@ export function Submenu({
   children,
 }: {
   label: string;
-  /** The op its items send, or null for none; while it is turned off the submenu is disabled. */
-  sends: Sends | null;
   hint?: string;
   disabled?: boolean;
   title?: string;
   className?: string;
   children: ReactNode;
 }) {
-  const { off, warning } = useKnownProblem(sends);
-  const shut = disabled || off !== undefined;
-  const said = off ?? hint ?? warning;
   const [open, setOpen] = useState(false);
   const [aim] = useState(() => new SubmenuAim(setOpen));
   const focusFirst = useRef(false);
@@ -95,12 +87,12 @@ export function Submenu({
     return () => document.removeEventListener("pointermove", onMove);
   }, [open, aim]);
 
-  const classes = ["context-submenu-item", said && "hinted", className].filter(Boolean).join(" ");
+  const classes = ["context-submenu-item", hint && "hinted", className].filter(Boolean).join(" ");
   return (
     <div
       ref={entry}
       className="context-submenu"
-      onPointerEnter={() => aim.enter(!shut)}
+      onPointerEnter={() => aim.enter(!disabled)}
       onPointerLeave={(e) => aim.leave({ x: e.clientX, y: e.clientY })}
     >
       <button
@@ -109,8 +101,8 @@ export function Submenu({
         aria-haspopup="menu"
         aria-expanded={open}
         className={classes}
-        disabled={shut}
-        title={off ?? title ?? warning}
+        disabled={disabled}
+        title={title}
         onPointerEnter={(e) => enterMenuRow({ el: e.currentTarget, card: null })}
         onFocus={(e) => enterMenuRow({ el: e.currentTarget, card: null })}
         onPointerLeave={(e) => leaveMenuRow(e.currentTarget)}
@@ -120,7 +112,7 @@ export function Submenu({
           setOpen(!open);
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight" && !shut) {
+          if (e.key === "ArrowRight" && !disabled) {
             e.preventDefault();
             aim.cancel();
             if (open) {
@@ -140,7 +132,7 @@ export function Submenu({
             ▸
           </span>
         </span>
-        {said && <span className="muted">{said}</span>}
+        {hint && <span className="muted">{hint}</span>}
       </button>
       {open && (
         <div

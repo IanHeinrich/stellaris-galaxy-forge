@@ -25,15 +25,15 @@ const ADD = ["entity.picker.add", "entity.picker.add_named"] as const;
 const HIRE = ["entity.leader_picker.hire", "entity.leader_picker.hire_named"] as const;
 const MOVE = ["entity.leader_picker.move_here", "entity.leader_picker.move_named"] as const;
 
-/** The button for `pick` and the op it sends; `null` for a paragon the empire has or can't take. */
-function rowButton(pick: LeaderPick) {
-  if (pick.kind === "candidate") return { words: HIRE, sends: "RecruitLeader" } as const;
-  if (pick.kind === "new") return { words: ADD, sends: "AddLeader" } as const;
+/** The button for `pick`; `null` for a paragon the empire has or can't take. */
+function buttonWords(pick: LeaderPick) {
+  if (pick.kind === "candidate") return HIRE;
+  if (pick.kind === "new") return ADD;
   switch (pick.act.kind) {
     case "add":
-      return { words: ADD, sends: "AddParagon" } as const;
+      return ADD;
     case "move":
-      return { words: MOVE, sends: "SetLeaderEmpire" } as const;
+      return MOVE;
     case "here":
     case "refused":
       return null;
@@ -74,12 +74,11 @@ function traitParts(keys: readonly string[]): PickerPart[] {
 }
 
 function leaderItem({ pick, label, standing, traits }: LeaderPickRow): PickerItem {
-  const button = rowButton(pick);
+  const words = buttonWords(pick);
   const buttons: PickerButton[] = [];
-  if (button !== null) {
-    const { words, sends } = button;
+  if (words !== null) {
     const title = t(words[1], { name: label });
-    buttons.push({ text: t(words[0]), label: title, title, sends });
+    buttons.push({ text: t(words[0]), label: title, title });
   }
   const paragon = pick.kind === "paragon" ? pick : null;
   return {
@@ -121,7 +120,6 @@ function useNoCandidates() {
 export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefined, LeaderTarget> =
   {
     store: useLeaderPickerStore,
-    sends: { opens: ["AddLeader", "RecruitLeader", "AddParagon", "SetLeaderEmpire"] },
     words: {
       name: "entity.leader_picker.name",
       searchName: "entity.leader_picker.search_name",

@@ -5,7 +5,6 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
-import { EditButton } from "../EditControls";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
 import { Empty, Properties, PropertyRow, Swatch } from "./parts";
 import { shortcutLabel } from "../../lib/keys";
@@ -49,7 +48,6 @@ export function NebulaView({ index }: { index: number }) {
           <TextField
             kind="text"
             label={t("inspector.nebula.name_field")}
-            sends="RenameNebula"
             value={nebula.name.key}
             onCommit={(name) => void setNebulaName(index, name)}
           />
@@ -60,7 +58,6 @@ export function NebulaView({ index }: { index: number }) {
             id={NEBULA_RADIUS_INPUT_ID}
             className="coord"
             label={t("inspector.nebula.radius")}
-            sends="SetNebulaRadius"
             value={nebula.radius}
             onCommit={(radius) => void setNebulaRadius(index, radius)}
           />
@@ -68,7 +65,6 @@ export function NebulaView({ index }: { index: number }) {
         {canSetTurbulence && nebula.turbulence !== undefined && (
           <ToggleField
             label={t(TURBULENT)}
-            sends="SetNebulaTurbulent"
             title={t("inspector.nebula.turbulent_hint")}
             checked={nebula.turbulence === "all"}
             mixed={nebula.turbulence === "some"}
@@ -108,9 +104,9 @@ export function NebulaView({ index }: { index: number }) {
         </div>
       )}
       <div className="ins-actions">
-        <EditButton sends="RemoveNebula" onClick={() => void removeNebula(index)}>
+        <button type="button" onClick={() => void removeNebula(index)}>
           {t("inspector.nebula.delete")}
-        </EditButton>
+        </button>
       </div>
     </>
   );

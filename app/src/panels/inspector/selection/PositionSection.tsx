@@ -8,7 +8,6 @@ import { useT } from "../../../store/languageStore";
 import { ArrangeButton, SwapSystemsButton } from "../../BulkActions";
 import { useArrange } from "../../useSelectionActions";
 import { BulkHeight } from "../../BulkHeight";
-import { EditButton } from "../../EditControls";
 import { EditBlock, EditNote, EditRow, TextField, ToggleField } from "../../EditField";
 import { Section } from "../parts";
 
@@ -57,14 +56,13 @@ function RotateBlock() {
           <TextField
             kind="number"
             label={t("selection.position.degrees")}
-            sends={null}
             title={t("selection.position.degrees_hint")}
             value={degrees}
             onCommit={setDegrees}
           />
-          <EditButton sends="RotateSystems" onClick={() => turn(degrees)}>
+          <button type="button" onClick={() => turn(degrees)}>
             {t("selection.position.rotate_button")}
-          </EditButton>
+          </button>
         </span>
       </EditRow>
       <div
@@ -73,14 +71,13 @@ function RotateBlock() {
         aria-label={t("selection.position.quick_turns")}
       >
         {ROTATE_TURNS.map(({ label, degrees: by }) => (
-          <EditButton sends="RotateSystems" key={label} onClick={() => turn(by)}>
+          <button type="button" key={label} onClick={() => turn(by)}>
             {t(label)}
-          </EditButton>
+          </button>
         ))}
       </div>
       <ToggleField
         label={t("selection.position.nebulae_too")}
-        sends={null}
         title={t("selection.position.nebulae_hint")}
         checked={rotateNebulae}
         onChange={setRotateNebulae}

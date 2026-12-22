@@ -90,7 +90,6 @@ export function armSession(): void {
   mockedIpc.confirm.mockResolvedValue(true);
   mockedIpc.checkOp.mockResolvedValue(null);
   mockedIpc.knownProblems.mockResolvedValue({ problems: [], unchecked_game: null });
-  mockedIpc.knownProblem.mockResolvedValue(null);
   mockedIpc.turnedOffEdits.mockResolvedValue([]);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
