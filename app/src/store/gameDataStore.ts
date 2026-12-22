@@ -93,6 +93,8 @@ export interface GameDataState {
   planetClasses: Map<string, PlanetClassView>;
   /** Every precursor definition of the loaded game data, in definition order. */
   precursors: PrecursorView[];
+  /** The keys of the ages a pre-FTL civilisation goes through, first to last. */
+  preFtlAges: string[];
   /** Modifier → what terraforming a planet that has it needs. */
   terraformCandidates: Map<string, TerraformCandidateView>;
   deposits: Map<string, DepositView>;
@@ -234,6 +236,7 @@ const UNLOADED = {
   flagParts: { emblems: [], backgrounds: [] } as FlagParts,
   planetClasses: new Map<string, PlanetClassView>(),
   precursors: [] as PrecursorView[],
+  preFtlAges: [] as string[],
   terraformCandidates: new Map<string, TerraformCandidateView>(),
   deposits: new Map<string, DepositView>(),
   bypasses: new Map<string, BypassView>(),
@@ -707,6 +710,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     flagParts,
     planetClasses,
     precursors,
+    preFtlAges,
     terraformCandidates,
     deposits,
     bypasses,
@@ -730,6 +734,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     ipc.getFlagParts(),
     ipc.getPlanetClasses(),
     ipc.getPrecursors(),
+    ipc.getPreFtlAges(),
     ipc.getTerraformCandidates(),
     ipc.getDeposits(),
     ipc.getBypasses(),
@@ -755,6 +760,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     flagParts,
     planetClasses: new Map(planetClasses.map((c) => [c.key, c])),
     precursors,
+    preFtlAges,
     terraformCandidates: new Map(terraformCandidates.map((c) => [c.modifier, c])),
     deposits: new Map(deposits.map((d) => [d.key, d])),
     bypasses: new Map(bypasses.map((b) => [b.key, b])),

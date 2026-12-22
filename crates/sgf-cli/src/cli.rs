@@ -79,7 +79,7 @@ pub enum Command {
         json: bool,
     },
     /// List the backups of a save or scenario, newest first: when each was replaced, the
-    /// in-game date and the size.
+    /// in-game date, the size and whether it is protected from being deleted.
     Backups { doc: PathBuf },
     /// Put a backup of a save or scenario back in its place. The file there becomes a backup
     /// first, so restoring that one undoes it.

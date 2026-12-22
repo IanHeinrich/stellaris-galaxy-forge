@@ -1,14 +1,17 @@
 //! The backups a save leaves beside the file: `<file name>.bak-YYYYmmdd-HHMMSS[-n]`, capped
-//! per file at the original, the newest few and a spread of the rest. Listing them, putting
-//! one back, and what [`records`] keeps of why each was made.
+//! per file at the original, the newest few and a spread of the rest. One the player asked to
+//! keep has `-kept` after that and is outside the cap. Listing them, putting one back, keeping
+//! one, and what [`records`] keeps of why each was made.
 
 mod records;
 
 use std::ffi::{OsStr, OsString};
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use tempfile::TempPath;
 use time::macros::format_description;
 use time::{Date, Duration, Month, OffsetDateTime, PrimitiveDateTime, Time};
 use ts_rs::TS;
@@ -23,8 +26,14 @@ pub use records::{Unrecorded, record};
 pub(crate) const NEWEST: usize = 3;
 pub(crate) const SPREAD: usize = 4;
 
+/// How many backups of a file pruning leaves, besides those the player asked to keep.
+pub const BACKUP_CAP: usize = 1 + SPREAD + NEWEST;
+
 /// What stands between a file's name and its backup's stamp.
 const MARKER: &str = ".bak-";
+
+/// What follows the stamp of a backup the player asked to keep.
+const KEPT: &str = "-kept";
 
 /// The share of the progress a restore reports for reading the backup; writing it takes the
 /// rest.
@@ -42,6 +51,8 @@ pub struct BackupRow {
     #[ts(type = "number")]
     pub size: u64,
     pub holds: BackupHolds,
+    /// Whether the player asked never to delete it, so pruning passes it over.
+    pub kept: bool,
     /// On the earliest backup only.
     pub mark: Option<BackupMark>,
     /// `None` when nothing recorded the save that made this backup.
@@ -127,6 +138,7 @@ pub fn list(path: &Path, records: Option<&Path>) -> Vec<BackupRow> {
                 replaced: backup.stamp.text(),
                 size,
                 holds: holds(path, &backup.path, size),
+                kept: backup.kept,
                 mark,
                 record: stored.map(|stored| stored.record),
             }
@@ -156,6 +168,54 @@ pub fn restore(
         .map_err(|e| backup.unreadable(e.message()))?;
     progress(READ_SHARE);
     backup.put_back(path, progress)
+}
+
+/// Keep `backup` from [`prune`] for as long as it has the name this gives it, or let it be
+/// pruned again; its path from then on. One that is already as asked is left as it is, and its
+/// record finds it under either name.
+///
+/// Refuses with [`document::Error::NoBackup`] what is no backup, and with
+/// [`document::Error::BackupNameTaken`] rather than take the place of another one.
+pub fn keep(backup: &Path, keep: bool) -> Result<PathBuf, document::Error> {
+    let io = |source| document::Error::Io {
+        path: backup.to_path_buf(),
+        source,
+    };
+    let no_backup = || document::Error::NoBackup {
+        path: backup.to_path_buf(),
+    };
+    let to = renamed(backup, keep).ok_or_else(no_backup)?;
+    if !fs::symlink_metadata(backup).map_err(io)?.is_file() {
+        return Err(no_backup());
+    }
+    if to == backup {
+        return Ok(to);
+    }
+    match rename_new(backup, &to) {
+        Ok(()) => Ok(to),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+            Err(document::Error::BackupNameTaken { path: to })
+        }
+        Err(e) => Err(io(e)),
+    }
+}
+
+/// Rename the file at `from` to `to`, refused with [`io::ErrorKind::AlreadyExists`] when
+/// something has that name, which [`fs::rename`] would replace.
+fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
+    let permissions = fs::metadata(from)?.permissions();
+    let mut moving = TempPath::try_from_path(from)?;
+    // The file is no temporary one, so dropping this must not delete it.
+    moving.disable_cleanup(true);
+    let (at, moved) = match moving.persist_noclobber(to) {
+        Ok(()) => (to, Ok(())),
+        Err(e) => (from, Err(e.error)),
+    };
+    if cfg!(windows) {
+        // The move clears the attributes, and a refused one leaves the file marked temporary.
+        let _ = fs::set_permissions(at, permissions);
+    }
+    moved
 }
 
 /// A backup read whole, so the bytes checked are the bytes written.
@@ -285,12 +345,20 @@ impl Stamp {
 
 struct Backup {
     stamp: Stamp,
+    kept: bool,
     path: PathBuf,
 }
 
 pub(crate) fn path_for(path: &Path) -> PathBuf {
     let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
-    let now = PrimitiveDateTime::new(now.date(), now.time().truncate_to_second());
+    free_name(
+        path,
+        PrimitiveDateTime::new(now.date(), now.time().truncate_to_second()),
+    )
+}
+
+/// The name of a backup of `path` made at `now`, which none of its backups has, kept or not.
+fn free_name(path: &Path, now: PrimitiveDateTime) -> PathBuf {
     let made: Vec<Stamp> = of(path).iter().map(|backup| backup.stamp).collect();
     let Stamp { at, mut n } = next_stamp(now, &made);
     let stamp = at
@@ -300,15 +368,18 @@ pub(crate) fn path_for(path: &Path) -> PathBuf {
         .unwrap_or_else(|_| "unknown".to_owned());
     let base = path.file_name().map(|n| n.to_owned()).unwrap_or_default();
     // Never reuse a backup name: a second save in the same second must not
-    // overwrite the only copy of the original.
+    // overwrite the only copy of the original. Nor one whose stamp a kept backup
+    // has, which could then not be let go.
     loop {
         let mut name = base.clone();
         name.push(format!("{MARKER}{stamp}"));
         if n > 0 {
             name.push(format!("-{n}"));
         }
+        let mut kept = name.clone();
+        kept.push(KEPT);
         let candidate = path.with_file_name(name);
-        if !candidate.exists() {
+        if !candidate.exists() && !path.with_file_name(kept).exists() {
             return candidate;
         }
         n += 1;
@@ -333,11 +404,13 @@ fn next_stamp(now: PrimitiveDateTime, made: &[Stamp]) -> Stamp {
     }
 }
 
-/// Delete the backups of `path` in excess of the cap, thinning the densest stretch first.
-/// `spare` are ones to leave, whatever their place, and fewer than [`SPREAD`].
+/// Delete the backups of `path` in excess of [`BACKUP_CAP`], thinning the densest stretch first.
+/// Those the player asked to keep are neither deleted nor counted. `spare` are ones to leave,
+/// whatever their place, and fewer than [`SPREAD`].
 pub(crate) fn prune(path: &Path, spare: &[&Path]) {
     let mut backups = of(path);
-    if backups.len() <= 1 + SPREAD + NEWEST {
+    backups.retain(|backup| !backup.kept);
+    if backups.len() <= BACKUP_CAP {
         return;
     }
     // The original is the only copy of what the user started from, and the newest are
@@ -362,7 +435,8 @@ pub(crate) fn prune(path: &Path, spare: &[&Path]) {
     }
 }
 
-/// The backups of `path`, earliest first.
+/// The backups of `path`, earliest first. Of two with one stamp the one not kept is first, so
+/// what is marked as the original is what [`prune`] takes for it.
 fn of(path: &Path) -> Vec<Backup> {
     let Some(name) = path.file_name() else {
         return Vec::new();
@@ -379,14 +453,15 @@ fn of(path: &Path) -> Vec<Backup> {
         .iter()
         .filter(|(_, entry)| entry.file_type().is_ok_and(|t| t.is_file()))
         .filter_map(|(file_name, entry)| {
-            let (base, stamp) = split(file_name)?;
-            is_of(Case::HERE, base, name, there).then(|| Backup {
-                stamp,
+            let named = split(file_name)?;
+            is_of(Case::HERE, named.base, name, there).then(|| Backup {
+                stamp: named.stamp,
+                kept: named.kept,
                 path: entry.path(),
             })
         })
         .collect();
-    backups.sort_by_key(|backup| backup.stamp);
+    backups.sort_by_key(|backup| (backup.stamp, backup.kept));
     backups
 }
 
@@ -400,7 +475,7 @@ fn is_of(case: Case, base: &str, name: &OsStr, there: impl Fn(&OsStr) -> bool) -
 
 /// The stamp of `backup` when it is named and placed as a backup of the file at `path`.
 fn stamp_of(path: &Path, backup: &Path) -> Option<Stamp> {
-    let (base, stamp) = split(backup.file_name()?)?;
+    let Named { base, stamp, .. } = split(backup.file_name()?)?;
     let folder = paths::folder_of(path);
     let there = |name: &OsStr| {
         fs::read_dir(folder)
@@ -410,18 +485,51 @@ fn stamp_of(path: &Path, backup: &Path) -> Option<Stamp> {
     (beside && is_of(Case::HERE, base, path.file_name()?, there)).then_some(stamp)
 }
 
-/// A backup's file name as the name of the file it is of and its stamp.
-fn split(name: &OsStr) -> Option<(&str, Stamp)> {
+/// `backup` under the name it has when kept or when not, which may be the one it has now;
+/// `None` when it is not named as a backup.
+fn renamed(backup: &Path, keep: bool) -> Option<PathBuf> {
+    let named = split(backup.file_name()?)?;
+    if named.kept == keep {
+        return Some(backup.to_path_buf());
+    }
+    let mark = if keep { KEPT } else { "" };
+    Some(backup.with_file_name(format!("{}{mark}", named.unmarked)))
+}
+
+/// A backup's file name read apart.
+struct Named<'n> {
+    /// The name of the file it is a backup of.
+    base: &'n str,
+    stamp: Stamp,
+    /// Whether [`KEPT`] ends the name.
+    kept: bool,
+    /// The name without [`KEPT`].
+    unmarked: &'n str,
+}
+
+/// `name` read as a backup's.
+fn split(name: &OsStr) -> Option<Named<'_>> {
     let mut name = name.to_str()?;
     if cfg!(windows) {
         // Windows drops these from the end of a name it is given.
         name = name.trim_end_matches(['.', ' ']);
     }
-    let at = match Case::HERE {
-        Case::Blind => name.to_ascii_lowercase().rfind(MARKER),
-        Case::Sensitive => name.rfind(MARKER),
-    }?;
-    Some((&name[..at], Stamp::parse(&name[at + MARKER.len()..])?))
+    let spelled = match Case::HERE {
+        Case::Blind => name.to_ascii_lowercase(),
+        Case::Sensitive => name.to_owned(),
+    };
+    let at = spelled.rfind(MARKER)?;
+    let kept = spelled.ends_with(KEPT);
+    let unmarked = match kept {
+        true => &name[..name.len() - KEPT.len()],
+        false => name,
+    };
+    Some(Named {
+        base: &name[..at],
+        stamp: Stamp::parse(unmarked.get(at + MARKER.len()..)?)?,
+        kept,
+        unmarked,
+    })
 }
 
 /// Whether the file at `path` is named as a save.
@@ -476,6 +584,22 @@ mod tests {
                 "after {made:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_new_backup_takes_no_stamp_a_kept_one_has() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("spiral.txt");
+        let backup = |stamp: &str| dir.path().join(format!("spiral.txt.bak-{stamp}"));
+        // The latest is from a clock that was wrong, so its stamp is not followed.
+        for stamp in ["20200101-000000", "20261208-204000-kept", "21000101-000000"] {
+            fs::write(backup(stamp), b"").unwrap();
+        }
+        let now = stamp("20261208-204000").at;
+        assert_eq!(free_name(&path, now), backup("20261208-204000-1"));
+
+        fs::write(backup("20261208-204000-1-kept"), b"").unwrap();
+        assert_eq!(free_name(&path, now), backup("20261208-204000-2"));
     }
 
     #[test]

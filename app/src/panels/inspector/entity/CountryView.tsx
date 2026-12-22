@@ -19,6 +19,7 @@ import {
 import { governmentLabel } from "../../../lib/government";
 import { readableKey, templateName } from "../../../lib/names";
 import type { MessageKey } from "../../../lib/i18n";
+import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
@@ -44,6 +45,7 @@ import { EntityView } from "./EntityView";
 import { GovernmentBlock } from "./GovernmentBlock";
 import { LeadersBlock } from "./LeadersBlock";
 import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
+import { PreFtlBlock } from "./PreFtlBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "./entity.css";
@@ -311,6 +313,7 @@ function Origin({ id }: { id: number }) {
 function About({ country }: { country: CountryNode }) {
   const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
+  const editsAge = useCanEdit("pre_ftl_ages");
   const capital = country.capital_system;
   return (
     <>
@@ -330,7 +333,7 @@ function About({ country }: { country: CountryNode }) {
         <PropertyRow label={t("entity.country.systems")}>
           {t("counts.system", { n: country.system_count })}
         </PropertyRow>
-        {country.preftl_age !== undefined && <Age age={country.preftl_age} />}
+        {country.preftl_age !== undefined && !editsAge && <Age age={country.preftl_age} />}
         <Origin id={country.id} />
       </Properties>
     </>
@@ -353,6 +356,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         <span className="muted mono">#{country.id}</span>
       </div>
       <NameFields country={country} />
+      <PreFtlBlock country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
       <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
       <GovernmentBlock country={country.id} />

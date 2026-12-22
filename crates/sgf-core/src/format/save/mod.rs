@@ -668,6 +668,8 @@ impl Format for Save {
             set_date: true,
             edit_fleets: whole_entries,
             leader_roster: whole_entries,
+            pre_ftl_ages: true,
+            remove_pre_ftl: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,

@@ -24,6 +24,9 @@ export const TOP_LEADER_LEVEL = 10;
 /** The most systems one shape adds to a save. */
 export const SAVE_SHAPE_CAP = 200;
 
+/** How many backups of a file saving leaves, besides those the player protects. */
+export const BACKUP_CAP = 8;
+
 /** The id a save writes where an entity names none. */
 export const NULL_ID = 4294967295;
 
@@ -161,6 +164,8 @@ export const SAVE_CAPABILITIES: Capabilities = {
   set_date: true,
   edit_fleets: true,
   leader_roster: true,
+  pre_ftl_ages: true,
+  remove_pre_ftl: true,
   bulk_add_systems: true,
   bodies: true,
   deposits: true,
@@ -223,6 +228,8 @@ export const SCENARIO_CAPABILITIES: Capabilities = {
   set_date: false,
   edit_fleets: false,
   leader_roster: false,
+  pre_ftl_ages: false,
+  remove_pre_ftl: false,
   bulk_add_systems: true,
   bodies: false,
   deposits: false,

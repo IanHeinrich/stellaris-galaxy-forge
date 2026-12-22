@@ -265,6 +265,11 @@ export function getGalaxyShapes(): Promise<GalaxyShapeView[]> {
   return invoke<GalaxyShapeView[]>("get_galaxy_shapes");
 }
 
+/** The keys of the ages a pre-FTL civilisation goes through, first to last; empty without game data. */
+export function getPreFtlAges(): Promise<string[]> {
+  return invoke<string[]>("get_pre_ftl_ages");
+}
+
 /** Every precursor definition of the loaded game data, in definition order; empty without it. */
 export function getPrecursors(): Promise<PrecursorView[]> {
   return invoke<PrecursorView[]>("get_precursors");

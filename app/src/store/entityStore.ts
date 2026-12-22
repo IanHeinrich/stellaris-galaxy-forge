@@ -386,10 +386,11 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       ...result.details_stale,
       ...(result.delta.removed ?? []),
     ]);
-    const wormholes = systems.size > 0 ? wormholeReads(get()) : [];
+    const wormholes = systems.size > 0 ? readsOf("wormhole", get()) : [];
     const planets = new Set(
       result.touched_entities.filter((addr) => addr.kind === "planet").map((addr) => addr.id),
     );
+    const colonies = planets.size > 0 ? readsOf("colony", get()) : [];
     const hosts = [...get().pages.values()]
       .filter((page) => page.moons.some((moon) => planets.has(moon.id)))
       .map((page): EntityAddr => ({ kind: "planet", id: page.id }));
@@ -406,6 +407,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       ...aloneHosts,
       ...employers,
       ...wormholes,
+      ...colonies,
     ]);
     if (systems.size > 0) {
       staleAloneIn(systems);
@@ -514,8 +516,11 @@ function postingKey({ posting }: LeaderView): string {
   return "";
 }
 
-/** Every wormhole read cached or out: none is filed under its system, so any edit to a system drops them. */
-function wormholeReads(state: EntityState): EntityAddr[] {
+/**
+ * Every read of a `kind` cached or out: a wormhole is not filed under its system, nor a colony
+ * under its planet, so any edit to a system or a planet drops them all.
+ */
+function readsOf(kind: "wormhole" | "colony", state: EntityState): EntityAddr[] {
   const owners = [
     ...state.views.keys(),
     ...state.sources.keys(),
@@ -523,9 +528,11 @@ function wormholeReads(state: EntityState): EntityAddr[] {
     ...state.pending,
   ].map(ownerOf);
   const ids = new Set(
-    owners.filter((key) => key.startsWith("wormhole:")).map((key) => Number(key.slice(9))),
+    owners
+      .filter((key) => key.startsWith(`${kind}:`))
+      .map((key) => Number(key.slice(kind.length + 1))),
   );
-  return [...ids].map((id): EntityAddr => ({ kind: "wormhole", id }));
+  return [...ids].map((id): EntityAddr => ({ kind, id }));
 }
 
 /** Marks stale each body read alone in one of `systems`, whose star class its read resolves through. */

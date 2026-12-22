@@ -542,6 +542,15 @@
   "entity.country.capital": "Capital",
   "entity.country.select_capital": "Select the capital system",
   "entity.country.systems": "Systems",
+  "entity.pre_ftl.title": "Pre-FTL civilisation",
+  "entity.pre_ftl.count": {
+    "one": "{n} pre-FTL civilisation",
+    "other": "{n} pre-FTL civilisations"
+  },
+  "entity.pre_ftl.age": "Age",
+  "entity.pre_ftl.set_age": "Set pre-FTL age",
+  "entity.pre_ftl.choose": "Choose…",
+  "entity.pre_ftl.buildings_note": "Old buildings stay until the civilisation next advances.",
   "entity.precursor.take_back": "Take {name} back from this empire",
   "entity.precursor.remove": "Remove",
   "entity.precursor.locked": "locked",

@@ -48,15 +48,19 @@ impl Opened {
         invoke(&self.w, "apply_op", json!({ "op": op })).expect("move system 0")
     }
 
-    /// Move system 0 to `x` and save in place.
-    fn save(&self, x: f64) {
+    /// Move system 0 to `x` and save in place; the backup that made.
+    fn save(&self, x: f64) -> String {
         self.edit(x);
-        self.write("save", json!({ "force": false, "acceptMismatches": false }));
+        self.write("save", json!({ "force": false, "acceptMismatches": false }))
+            .expect("a backup")
     }
 
-    fn write(&self, command: &str, args: Value) {
-        let reply: SaveReply = invoke(&self.w, command, args).expect("an answer");
-        assert!(matches!(reply, SaveReply::Saved(_)), "{reply:?}");
+    /// Write with `command`; the backup that made.
+    fn write(&self, command: &str, args: Value) -> Option<String> {
+        match invoke(&self.w, command, args).expect("an answer") {
+            SaveReply::Saved(result) => result.backup_path,
+            reply => panic!("{reply:?}"),
+        }
     }
 
     /// A copy of `sample` beside the open save.
@@ -80,6 +84,11 @@ impl Opened {
     fn restore(&self, path: &Path, backup: &str, discard: bool) -> Result<Restored, SgfError> {
         let args = json!({ "path": path, "backup": backup, "discard": discard });
         invoke(&self.w, "restore_backup", args)
+    }
+
+    fn keep(&self, backup: &str, keep: bool) -> Result<String, SgfError> {
+        let args = json!({ "backup": backup, "keep": keep });
+        invoke(&self.w, "keep_backup", args)
     }
 
     /// Every file in the save folder with its bytes, by name.
@@ -277,6 +286,58 @@ fn every_write_over_a_file_is_recorded_with_why_and_what_it_changed() {
         "the records stay out of the save folder"
     );
     assert!(app.dir.path().join("data/backup-records.json").is_file());
+}
+
+#[test]
+fn a_backup_kept_as_soon_as_it_is_made_takes_its_record_along_and_back() {
+    let app = Opened::new();
+    app.save(-150.0);
+    app.save(-151.0);
+    let recorded = |app: &Opened| {
+        let rows = app.backups(&app.path).into_iter();
+        rows.map(|row| (row.kept, row.record.expect("its record").changes))
+            .collect::<Vec<_>>()
+    };
+    let as_saved = recorded(&app);
+    assert_ne!(as_saved[0].1, as_saved[1].1);
+
+    // Its record is still queued as the backup is renamed.
+    let newest = app.save(-152.0);
+    let kept = app.keep(&newest, true).expect("keep");
+    let rows = app.backups(&app.path);
+    assert_eq!(rows[0].path, kept);
+    assert!(rows[0].kept && !Path::new(&newest).exists());
+    assert_eq!(recorded(&app)[1..], as_saved);
+    let changes = recorded(&app)[0].1.clone();
+
+    let back = app.keep(&kept, false).expect("let go");
+    assert_eq!(back, newest);
+    assert_eq!(recorded(&app)[0], (false, changes));
+}
+
+#[test]
+fn a_backup_that_cannot_be_kept_says_why_and_nothing_is_renamed() {
+    let app = Opened::new();
+    app.save(-150.0);
+    let backup = app.backups(&app.path).remove(0).path;
+    std::fs::write(format!("{backup}-kept"), "another").unwrap();
+    let before = app.folder();
+    let gone = backup.replace(".bak-20", ".bak-19");
+
+    let own = app.path.to_str().unwrap();
+    for (path, kind, key) in [
+        (
+            backup.as_str(),
+            ErrorKind::Io,
+            "errors.document.backup_name_taken",
+        ),
+        (own, ErrorKind::Io, "errors.document.no_backup"),
+        (&gone, ErrorKind::NotFound, "errors.archive.io"),
+    ] {
+        let refused = app.keep(path, true).unwrap_err();
+        assert_eq!((refused.kind, &*refused.message.key), (kind, key));
+    }
+    assert!(app.folder() == before);
 }
 
 /// What the app waits for as it exits and before an update installs.

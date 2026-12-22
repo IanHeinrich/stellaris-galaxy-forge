@@ -224,6 +224,85 @@ fn a_record_goes_with_its_backup_and_never_to_another_file_of_its_name() {
     assert_eq!(on.count(), 1, "a save drops them too");
 }
 
+/// The name each backup's save gave system 2, newest first; none without a record.
+fn given(on: &Recorded) -> Vec<Option<String>> {
+    let name = |record: BackupRecord| {
+        let change = record.changes[0].to_string();
+        change.rsplit(' ').next().unwrap().to_owned()
+    };
+    on.listed().into_iter().map(|r| r.map(name)).collect()
+}
+
+fn some(names: &[&str]) -> Vec<Option<String>> {
+    names.iter().map(|name| Some((*name).to_owned())).collect()
+}
+
+#[test]
+fn a_record_follows_its_backup_when_it_is_kept_and_when_it_is_let_go() {
+    let mut on = Recorded::new();
+    let [first, second, _] = ["Kel", "Vega", "Tau"].map(|name| on.save(name));
+
+    let kept = backup::keep(&second, true).expect("keep");
+    assert_eq!(given(&on), some(&["Tau", "Vega", "Kel"]));
+    assert!(on.names(&kept) && !on.names(&second));
+
+    let back = backup::keep(&kept, false).expect("let go");
+    on.save("Sol");
+    assert!(on.names(&back) && !on.names(&kept), "a save moves it too");
+    assert_eq!(given(&on), some(&["Sol", "Tau", "Vega", "Kel"]));
+
+    backup::keep(&second, true).expect("keep");
+    std::fs::remove_file(&first).unwrap();
+    let oldest = backup::list(&on.path, Some(&on.records)).pop().unwrap();
+    assert!(oldest.kept);
+    assert_eq!(oldest.mark, Some(BackupMark::Earliest));
+}
+
+#[test]
+fn a_record_still_to_be_written_when_its_backup_is_kept_goes_to_the_new_name() {
+    let mut on = Recorded::new();
+    on.save("Kel");
+    rename(&mut on.session, "Vega");
+    let outcome = on.session.save_to(None).expect("save");
+    let queued = Unrecorded::of(&outcome).expect("its record");
+    let made = outcome.backup.unwrap();
+
+    let kept = backup::keep(&made, true).expect("keep");
+    queued.write(&on.records).expect("record");
+
+    assert!(on.names(&kept) && !on.names(&made));
+    assert_eq!(given(&on), some(&["Vega", "Kel"]));
+}
+
+/// Two backups of one stamp, one of them kept, as a copy made by hand can leave.
+#[test]
+fn a_kept_backup_and_one_of_the_same_stamp_each_have_their_own_record() {
+    let mut on = Recorded::new();
+    // All but the original are of one length, so only its name tells the twin from the other.
+    // The twin is the older, because the newer of two records of one backup is the one listed.
+    let [_, older, newer] = ["Sol", "Kel", "Tau"].map(|name| on.save(name));
+    let twin = PathBuf::from(format!("{}-kept", newer.display()));
+    std::fs::rename(&older, &twin).unwrap();
+    let name = |path: &Path| path.file_name().unwrap().to_str().unwrap().to_owned();
+    let text = on.text().replace(
+        &format!("{}\"", name(&older)),
+        &format!("{}\"", name(&twin)),
+    );
+    std::fs::write(&on.records, text).unwrap();
+    assert_eq!(given(&on), some(&["Kel", "Tau", "Sol"]));
+
+    std::fs::remove_file(&newer).unwrap();
+    assert_eq!(
+        given(&on),
+        some(&["Kel", "Sol"]),
+        "it takes no other's place"
+    );
+
+    std::fs::write(&newer, b"another file").unwrap();
+    std::fs::remove_file(&twin).unwrap();
+    assert_eq!(given(&on)[0], None, "one of another length is another file");
+}
+
 #[test]
 fn records_follow_the_backups_pruning_keeps() {
     let mut on = Recorded::new();

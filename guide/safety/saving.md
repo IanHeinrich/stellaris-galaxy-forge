@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
 description: Save your edits, see the backups Galaxy Forge keeps, and put one of them back.
-aliases: [save, save as, backup, backups, bak, restore, restore a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
+aliases: [save, save as, backup, backups, bak, restore, restore a backup, never delete, protect a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
 ---
 # Save, back up and restore
 
@@ -98,6 +98,19 @@ file with a backup's name, but you have to save it under another name.
 - The earliest is never removed to make room. It stays until you move
   or delete it.
 
+### Keep one from being deleted
+
+To protect a backup, tick "Never delete" on it in the
+[list on the Open screen](#restore-a-backup). Saving then never deletes
+it. It doesn't count towards the eight, and you can restore it like any
+other. Galaxy Forge adds `-kept` to the end of its file name.
+
+If you untick the box, a later save can delete the backup. To delete a
+protected one yourself, remove the file from its folder.
+
+The backup marked Original or Earliest has no box, because saving never
+deletes it.
+
 ## Restore a backup
 
 1. With the file open, choose File → "Backups…". For any other file,
@@ -109,7 +122,7 @@ file with a backup's name, but you have to save it under another name.
    "2 edits" to see every one of them.
 3. Click "Restore…" under it, and Restore to confirm.
 
-![Two backups of a save, the older one marked Original with its two edits listed](../images/safety/backups.png)
+![Two backups of a save, the newer one with its "Never delete" box and the older one marked Original with its two edits listed](../images/safety/backups.png)
 
 The file you restored over becomes a backup itself, so you can restore it
 again. If the file is open with unsaved changes, those are lost, and

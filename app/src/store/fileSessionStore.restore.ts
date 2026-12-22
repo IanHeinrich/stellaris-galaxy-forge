@@ -12,10 +12,10 @@ import { askSaveAnyway, checkSave, savesHeld, type SessionApi } from "./fileSess
 import { whileSaving } from "./fileSessionStore.writes";
 import { recentText, useRecentsStore } from "./recentsStore";
 
-/** How a restore the player agreed to ended, in a sentence. */
+/** How a restore the player agreed to ended, or why a backup could not be kept, in a sentence. */
 export interface RestoreNote {
   message: string;
-  /** The backup was refused, or writing it failed. */
+  /** The backup was refused, or writing or renaming it failed. */
   refused: boolean;
 }
 
@@ -56,9 +56,14 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
       : t("status.restore.matches", { file });
     return { message, refused: false };
   } catch (e) {
-    const gone = isSgfError(e) && e.kind === "not_found";
-    return { message: gone ? t("status.restore.gone") : ipc.errorMessage(e), refused: true };
+    return refusal(e);
   }
+}
+
+/** What to say of `e`, which stopped a backup being restored or renamed. */
+export function refusal(e: unknown): RestoreNote {
+  const gone = isSgfError(e) && e.kind === "not_found";
+  return { message: gone ? t("status.restore.gone") : ipc.errorMessage(e), refused: true };
 }
 
 /** When `backup` stopped being the file: "today, 14:51". */

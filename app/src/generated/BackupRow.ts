@@ -13,6 +13,10 @@ export type BackupRow = { path: string, file_name: string,
  */
 replaced: string, size: number, holds: BackupHolds, 
 /**
+ * Whether the player asked never to delete it, so pruning passes it over.
+ */
+kept: boolean, 
+/**
  * On the earliest backup only.
  */
 mark: BackupMark | null, 

@@ -69,6 +69,7 @@ mod multi_star;
 mod multi_star_builder;
 mod naming;
 mod orbitals;
+mod paragon_refusals;
 mod paragons;
 mod picks;
 mod planet_disc_shapes;

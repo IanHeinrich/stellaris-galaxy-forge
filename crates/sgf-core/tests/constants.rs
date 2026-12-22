@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_core::NULL_ID;
+use sgf_core::backup::BACKUP_CAP;
 use sgf_core::date::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
 use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
@@ -107,6 +108,11 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "The most systems one shape adds to a save.",
         "SAVE_SHAPE_CAP",
         BULK_ADD_CAP.to_string(),
+    );
+    constant(
+        "How many backups of a file saving leaves, besides those the player protects.",
+        "BACKUP_CAP",
+        BACKUP_CAP.to_string(),
     );
     constant(
         "The id a save writes where an entity names none.",

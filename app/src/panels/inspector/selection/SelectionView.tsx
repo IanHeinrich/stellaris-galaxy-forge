@@ -21,6 +21,8 @@ import { BulkStarClass } from "./BulkStarClass";
 import { LanesSection } from "./LanesSection";
 import { PositionSection } from "./PositionSection";
 import { SurveyBlock } from "../system/SurveyBlock";
+import { PreFtlAgesBlock } from "../entity/PreFtlBlock";
+import { useAgedCivilisations } from "../entity/useAgedCivilisations";
 import { Chip, FILTER_MIN, FilterField } from "../../parts";
 import { Section, Swatch } from "../parts";
 import { shortcutLabel } from "../../../lib/keys";
@@ -79,8 +81,8 @@ export function SelectionView() {
 }
 
 /**
- * What every selected system is given: the star class, flags and surveys in a save, the
- * initializer in a scenario.
+ * What every selected system is given: the star class, flags, surveys and pre-FTL age in a save,
+ * the initializer in a scenario.
  */
 function SetForAllSection() {
   const t = useT();
@@ -91,7 +93,9 @@ function SetForAllSection() {
   const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
   const surveys = useCanEdit("surveys");
   const reveals = useCanEdit("reveal_systems");
-  if (!bodies && !canAssign && !flags && !surveys && !reveals) return null;
+  const civilisations = useAgedCivilisations(selection);
+  const ages = civilisations.length > 0;
+  if (!bodies && !canAssign && !flags && !surveys && !reveals && !ages) return null;
   return (
     <Section
       id="selection.setAll"
@@ -104,6 +108,7 @@ function SetForAllSection() {
       )}
       {flags && <SelectionFlags />}
       <SurveyBlock systems={selection} />
+      <PreFtlAgesBlock civilisations={civilisations} />
       {canAssign && (
         <EditBlock title={t("selection.set_all.scripts")}>
           <EditRow label={t("selection.set_all.initializer")}>
