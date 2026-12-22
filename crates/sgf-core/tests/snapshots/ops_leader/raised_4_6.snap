@@ -3,12 +3,15 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Raised leader #318767134 from level 1 to 5
-inverse: SetLeaderLevel { leader: 318767134, level: 1 }
+inverse: SetLeaderLevel { leader: 318767134, level: 1, offer: [] }
 
 --- gamestate
 +++ gamestate
-@@ -439618,7 +439618,7 @@
+@@ -439616,9 +439616,10 @@
+ 			clothes=4
+ 			leader_class="official"
  		}
++		available_trait_selections=4
  		available_trait="leader_trait_spycraft"
  		available_trait="leader_trait_principled"
 -		level=1

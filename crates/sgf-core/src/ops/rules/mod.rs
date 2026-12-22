@@ -42,6 +42,10 @@ pub const FURNACE_ENTITY: &str = "invisible_turret_entity";
 /// the star's own model under one.
 pub const FURNACE_FLAG: &str = crate::keys::HAS_ARC_FURNACE;
 
+/// The highest level the base game gives a leader, and the last that brings a trait pick; it
+/// loads one past it.
+pub const TOP_LEADER_LEVEL: u32 = 10;
+
 /// What an add of systems placed together says in the undo list, `added` the message that
 /// names them: "Added the Junk Ratlings: 3 systems and 2 lanes".
 pub fn added_group(added: &'static str, systems: usize, lanes: usize) -> Message {
@@ -275,6 +279,29 @@ pub(crate) fn named_leader(names: &LocalisedNames, name: &NameTemplate, leader: 
         }
         shown => name_and_id(shown, leader),
     }
+}
+
+/// What a description calls leader trait `key`: its name as `names` gives it, or its key made
+/// readable ("Spark of genius").
+pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
+    let named = names
+        .get(key)
+        .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']));
+    named.unwrap_or_else(|| {
+        let bare = ["leader_trait_", "trait_"]
+            .iter()
+            .find_map(|prefix| key.strip_prefix(prefix))
+            .unwrap_or(key);
+        capitalised(&display_name(bare))
+    })
+}
+
+/// `a` as `A` and `alpha` as `Alpha`.
+pub(crate) fn capitalised(name: &str) -> String {
+    let mut chars = name.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }
 
 /// [`named`] for system `system` named `key`, which is written `literal=yes` when

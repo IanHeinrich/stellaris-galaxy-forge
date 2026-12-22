@@ -8,8 +8,11 @@ inverse: RestoreEntities "Undid: Raised leader #587202589 from level 1 to 3"
 
 --- gamestate
 +++ gamestate
-@@ -693307,7 +693307,7 @@
+@@ -693305,9 +693305,10 @@
+ 			clothes=4
+ 			leader_class="official"
  		}
++		available_trait_selections=2
  		available_trait="leader_trait_spycraft"
  		available_trait="leader_trait_politician"
 -		level=1

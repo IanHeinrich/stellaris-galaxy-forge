@@ -74,6 +74,14 @@ export function getGovernment(id: number): Promise<GovernmentView | null> {
 }
 
 /**
+ * The op that sets the level of `leader`, whom save country `country` owns, for `applyOp`. With game
+ * data loaded it carries the first of the trait picks a raise brings. See `leader_level_op`.
+ */
+export function leaderLevelOp(country: number, leader: number, level: number): Promise<Op> {
+  return invoke<Op>("leader_level_op", { country, leader, level });
+}
+
+/**
  * Save body `id` and its moons as the details of a system that lists only them, for a body its
  * system's details don't list; `null` on a scenario or for an absent planet.
  */

@@ -22,7 +22,7 @@ const INSTALL: [(&str, &str); 2] = [
 fn a_paste_and_a_nebula_issue_name_the_system_as_the_install_does() {
     let (_dir, gd) = common::hand_written(&INSTALL);
     let mut session = common::open_4_5();
-    session.set_names(gd.loc.session_names());
+    session.set_names(gd.session_names());
 
     let save = session.save("errors.doing.paste_planets").expect("a save");
     let copies = save.copy_bodies(&[GIANT]).expect("a copy");

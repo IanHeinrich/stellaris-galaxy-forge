@@ -39,6 +39,8 @@ save_keys! {
     AURA_PRESENCE = "aura_presence",
     AUTHORITY = "authority",
     AUTO_MOVEMENT = "auto_movement",
+    AVAILABLE_TRAIT = "available_trait",
+    AVAILABLE_TRAIT_SELECTIONS = "available_trait_selections",
     BACKGROUND = "background",
     BINARY_FLAGS = "binary_flags",
     BLACK_HOLE_NAMES = "black_hole_names",

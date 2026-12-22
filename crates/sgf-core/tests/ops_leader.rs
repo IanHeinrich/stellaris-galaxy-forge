@@ -16,19 +16,27 @@ use common::{Refused, current, holds, open, open_3_4, open_4_5, open_4_6};
 /// The player empire in every sample.
 const PLAYER: u32 = 0;
 /// The player's ruler in each sample, whose `design` repeats the name.
-const RULER_3_4: u32 = 0;
+pub const RULER_3_4: u32 = 0;
 const RULER_4_4: u32 = 671_088_662;
-const RULER_4_5: u32 = 587_202_589;
-const RULER_4_6: u32 = 318_767_134;
+pub const RULER_4_5: u32 = 587_202_589;
+pub const RULER_4_6: u32 = 318_767_134;
 /// The 4.4 player's scientist, level 2 with experience and 37 in 2206.
-const SCIENTIST: u32 = 687_865_873;
+pub const SCIENTIST: u32 = 687_865_873;
 /// A dead leader of the 4.4 sample, `178=none`.
-const DEAD: u32 = 178;
+pub const DEAD: u32 = 178;
 /// A leader of the 4.4 sample no empire owns.
 const CANDIDATE: u32 = 603_979_777;
 
-fn level(leader: u32, level: u32) -> Op {
-    Op::SetLeaderLevel { leader, level }
+pub fn level(leader: u32, level: u32) -> Op {
+    level_offering(leader, level, &[])
+}
+
+pub fn level_offering(leader: u32, level: u32, offer: &[&str]) -> Op {
+    Op::SetLeaderLevel {
+        leader,
+        level,
+        offer: offer.iter().map(|&key| key.to_owned()).collect(),
+    }
 }
 
 fn age(leader: u32, age: u32) -> Op {
@@ -42,7 +50,7 @@ fn rename(leader: u32, name: &str) -> Op {
     }
 }
 
-fn read(session: &Session, leader: u32) -> LeaderView {
+pub fn read(session: &Session, leader: u32) -> LeaderView {
     get_leaders(session.doc(), session.graph(), PLAYER)
         .expect("the player")
         .into_iter()
@@ -53,7 +61,13 @@ fn read(session: &Session, leader: u32) -> LeaderView {
 /// Round-trip and snapshot `op` on `session`, then check that its inverse writes the original
 /// bytes and is the same op exactly when `same_op`. Returns the player's `leader` as edited.
 #[track_caller]
-fn change(mut session: Session, op: Op, leader: u32, same_op: bool, snapshot: &str) -> LeaderView {
+pub fn change(
+    mut session: Session,
+    op: Op,
+    leader: u32,
+    same_op: bool,
+    snapshot: &str,
+) -> LeaderView {
     let result = snapshot_step(&mut session, snapshot, op.clone());
     let edited = read(&session, leader);
     undone_by_inverse(session, &op, result.inverse, same_op, snapshot);
@@ -168,9 +182,13 @@ fn frozen(stored: u32, since: &str, frozen: i64) -> Session {
 }
 
 fn leader_text(session: &Session) -> String {
-    let addr = EntityAddr::new(EntityKind::Leader, SCIENTIST);
+    leader_text_of(session, SCIENTIST)
+}
+
+pub fn leader_text_of(session: &Session, leader: u32) -> String {
+    let addr = EntityAddr::new(EntityKind::Leader, leader);
     get_entity_source(session.doc(), addr)
-        .expect("the scientist")
+        .expect("the leader")
         .text
 }
 
@@ -377,12 +395,12 @@ fn undo_and_redo_keep_the_bytes() {
 const TWO_PART_NAME: &str = "{\n\t\t\t\tkey=\"%LEADER_2%\"\n\t\t\t\tvariables=\n\t\t\t\t{\n\t\t\t\t\t\n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"1\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"HUMAN1_CHR_Guo\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"2\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"HUMAN1_CHR_Ouyang\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t}\n\t\t\t}";
 
 /// The 4.4 sample with the scientist's `from` line rewritten as `to`, as another tool might.
-fn rewritten(from: &str, to: &str) -> Session {
+pub fn rewritten(from: &str, to: &str) -> Session {
     rewritten_with(|leader| leader.replacen(from, to, 1))
 }
 
 /// The 4.4 sample with the scientist's text as `edit` makes it.
-fn rewritten_with(edit: impl FnOnce(&str) -> String) -> Session {
+pub fn rewritten_with(edit: impl FnOnce(&str) -> String) -> Session {
     common::open_edited(|gamestate| {
         let start = gamestate
             .find(&format!("\n\t{SCIENTIST}=\n"))

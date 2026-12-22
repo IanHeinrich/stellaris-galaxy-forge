@@ -15,15 +15,19 @@ use crate::install::script::{Def, ParsedDir, Variables, list_items};
 use crate::registries::named_colors::NamedColors;
 use crate::registries::registry::InOrder;
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::weight::Weight;
 
 pub(crate) const DIR: &str = "common/traits";
+
+/// The `selectable_weight` of a trait that writes none.
+const DEFAULT_WEIGHT: f64 = 100.0;
 
 /// The start of the sprites that mark a trait's tier on its icon, which end in the tier.
 const TIER_MARK: &str = "GFX_trait_tier_";
 
 pub type LeaderTraits = InOrder<LeaderTraitDef>;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct LeaderTraitDef {
     pub key: String,
     pub classes: TraitClasses,
@@ -32,10 +36,43 @@ pub struct LeaderTraitDef {
     pub tier_mark: Option<u32>,
     /// `replace_traits`: the traits it takes the place of, such as its own lower tier.
     pub replaces: Vec<String>,
+    /// `opposites`: the traits that keep a leader who has one from gaining this.
+    pub opposites: Vec<String>,
+    /// The DLC without which its `leader_potential_add` never holds.
+    pub dlcs: Vec<String>,
+    /// Whether it has an `on_gained_effect`.
+    pub gain_effect: bool,
+    pub pick: TraitPick,
     /// Its icon from the bottom up, as a leader looks who is neither ruler nor councillor.
     pub icon: Vec<IconLayer>,
     /// The definition file it was read from.
     pub source: PathBuf,
+}
+
+/// How the game chooses a trait for the offer a leader gets with a level.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TraitPick {
+    /// Whether it is ever offered: not one with `randomized = no`, nor one that needs a species
+    /// trait, a government or a technology, which nothing here reads.
+    pub random: bool,
+    /// `leader_potential_add`.
+    pub potential: Option<Condition>,
+    /// `selectable_weight`.
+    pub weight: Weight,
+}
+
+impl TraitPick {
+    fn read(def: &Def) -> Self {
+        let needs = ["requires_traits", "requires_governments", "prerequisites"];
+        Self {
+            random: def.scalar("randomized") != Some("no")
+                && (needs.iter()).all(|key| list_items(&def.node, key, &def.src).is_empty()),
+            potential: (def.node.find("leader_potential_add", &def.src))
+                .map(|potential| Condition::of_def(potential, def)),
+            weight: Weight::read(&def.node, "selectable_weight", def, DEFAULT_WEIGHT)
+                .unwrap_or_else(|| Weight::fixed(DEFAULT_WEIGHT)),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -112,6 +149,7 @@ fn read(
         None => TraitClasses::Only(list_items(&def.node, "leader_class", &def.src)),
     };
     let icon = layers(&def, triggers, colours);
+    let pick = TraitPick::read(&def);
     Some(LeaderTraitDef {
         classes,
         kind: LeaderTraitKind::read(&def),
@@ -119,10 +157,44 @@ fn read(
             .iter()
             .find_map(|layer| layer.texture.strip_prefix(TIER_MARK)?.parse().ok()),
         replaces: list_items(&def.node, "replace_traits", &def.src),
+        opposites: list_items(&def.node, "opposites", &def.src),
+        dlcs: (pick.potential.as_ref())
+            .map_or_else(Vec::new, |potential| needed_dlcs(potential, triggers)),
+        gain_effect: def
+            .node
+            .find("on_gained_effect", &def.src)
+            .is_some_and(|effect| !effect.children().is_empty()),
+        pick,
         icon,
         key,
         source: def.file,
     })
+}
+
+fn needed_dlcs(potential: &Condition, triggers: &ScriptedTriggers) -> Vec<String> {
+    let mut dlcs = Vec::new();
+    potential.dlcs(triggers, &mut dlcs);
+    dlcs.retain(|dlc| potential.evaluate(&Without { dlc, triggers }) == Some(false));
+    dlcs
+}
+
+/// A leader of a game without one DLC, of whom nothing else is known.
+struct Without<'a> {
+    dlc: &'a str,
+    triggers: &'a ScriptedTriggers,
+}
+
+impl Subject for Without<'_> {
+    fn leaf(&self, leaf: &Condition) -> Option<bool> {
+        match leaf {
+            Condition::HostDlc(dlc) if dlc == self.dlc => Some(false),
+            _ => None,
+        }
+    }
+
+    fn triggers(&self) -> Option<&ScriptedTriggers> {
+        Some(self.triggers)
+    }
 }
 
 /// The layers of `icon = { layer = { … } … }` that show on a leader [`AtRest`]. When none
@@ -206,6 +278,22 @@ impl LeaderTraits {
             next = def.replaces.first().and_then(|lower| self.get(lower));
         }
         chain
+    }
+
+    /// Every trait `key` takes the place of, through the ones those do in turn, nearest first: a
+    /// third tier's second and first.
+    pub fn lower<'a>(&'a self, key: &'a str) -> Vec<&'a str> {
+        let mut found = vec![key];
+        let mut at = 0;
+        while let Some(&each) = found.get(at) {
+            at += 1;
+            for lower in self.get(each).into_iter().flat_map(|def| &def.replaces) {
+                if !found.contains(&lower.as_str()) {
+                    found.push(lower);
+                }
+            }
+        }
+        found.split_off(1)
     }
 
     /// The tier `def`'s icon is marked with, else its place in its [`Self::chain`]; `None` for

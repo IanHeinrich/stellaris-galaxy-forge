@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed Adaptable from leader #687865873
+inverse: RestoreEntities "Undid: Removed Adaptable from leader #687865873"
+  Leader 687865873 (969 bytes)
+
+--- gamestate
++++ gamestate
+@@ -955286,7 +955286,6 @@
+ 			type=planet
+ 			reference=3
+ 		}
+-		traits="leader_trait_adaptable"
+ 		traits="leader_trait_roamer"
+ 		level=2
+ 		bonus_skill_level=0

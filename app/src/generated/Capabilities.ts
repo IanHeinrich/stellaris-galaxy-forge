@@ -146,6 +146,10 @@ anomalies: boolean,
  */
 dig_sites: boolean, 
 /**
+ * A leader's traits can be added and removed.
+ */
+leader_traits: boolean, 
+/**
  * A system's orbit lines can be added and removed.
  */
 orbit_lines: boolean, 
