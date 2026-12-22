@@ -69,9 +69,11 @@ export function structureSlot(index: number): number {
 
 /** Whether `a` and `b` show the same structure plates and rows, wherever each stands. */
 export function platedAlike(a: readonly SceneStructure[], b: readonly SceneStructure[]): boolean {
+  const labelled = (s: SceneStructure) => s.named || s.resources.length > 0;
+  const [was, now] = [a.filter(labelled), b.filter(labelled)];
   return (
-    a.length === b.length &&
-    a.every((s, i) => s.kind === b[i].kind && s.id === b[i].id && s.plate === b[i].plate)
+    was.length === now.length &&
+    was.every((s, i) => s.kind === now[i].kind && s.id === now[i].id && s.plate === now[i].plate)
   );
 }
 

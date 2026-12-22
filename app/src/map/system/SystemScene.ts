@@ -2,6 +2,7 @@ import { Container, type Renderer } from "pixi.js";
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
 import { t } from "../../lib/i18n";
 import { laneLabel } from "../../lib/names";
+import { onTextures } from "../../lib/visual/textures";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { EntityRef } from "../../store/inspectorStore";
@@ -21,6 +22,7 @@ import {
   type SystemContext,
 } from "./context";
 import { documentSubject, readSystemSources, sameSources } from "./sources";
+import { groupFleets, zoomStep } from "./fleetGroups";
 import { EXIT_REACH_PX } from "./geometry";
 import { moveMarks } from "./moveMarks";
 import { plateUnder, type SceneTarget } from "./picking";
@@ -30,7 +32,7 @@ import { BodiesLayer } from "./layers/BodiesLayer";
 import { ExitsLayer } from "./layers/ExitsLayer";
 import { HandlesLayer } from "./layers/HandlesLayer";
 import { HighlightLayer } from "./layers/HighlightLayer";
-import { LabelsLayer } from "./layers/LabelsLayer";
+import { LabelsLayer, sceneModels } from "./layers/LabelsLayer";
 import { LocksLayer } from "./layers/LocksLayer";
 import { NebulaLayer } from "./layers/NebulaLayer";
 import { OrbitsLayer } from "./layers/OrbitsLayer";
@@ -58,8 +60,13 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   private readonly textures: SceneTextures;
   /** What the stores give, with no preview: what a drag starts from. */
   private base: SystemContext = EMPTY_SYSTEM_CONTEXT;
-  /** What is drawn: `base`, or `base` with the step's preview once a frame has applied it. */
+  /** `base`, or `base` with the step's preview once a frame has applied it, its fleets ungrouped. */
+  private plain: SystemContext = EMPTY_SYSTEM_CONTEXT;
+  /** What is drawn: `plain` with its fleets grouped as they overlap at the camera's zoom. */
   private ctx: SystemContext = EMPTY_SYSTEM_CONTEXT;
+  /** The zoom step the fleets were last grouped at; null once a model landing makes that stale. */
+  private groupedAt: number | null = null;
+  private readonly unsubTextures: () => void;
   /** A drag's last step, shown in place of `base` until it is dropped or the edit lands. */
   private step: DragStep | null = null;
   /** The step was released and sent; it stays until the system's details are replaced. */
@@ -102,6 +109,11 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     ];
     for (const layer of this.layers) this.root.addChild(layer.container);
     this.interaction = new SystemInteraction(canvas, this.cam, this);
+    // A star or starbase reaches as far as its model, and fleets keep clear of it.
+    this.unsubTextures = onTextures((keys) => {
+      const models = sceneModels(this.plain);
+      if (keys.some((key) => models.has(key))) this.groupedAt = null;
+    });
     this.unbind = bindSystemScene(this);
   }
 
@@ -130,6 +142,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     this.shown = true;
     this.fitPending = true;
     this.base = EMPTY_SYSTEM_CONTEXT;
+    this.plain = EMPTY_SYSTEM_CONTEXT;
     this.ctx = EMPTY_SYSTEM_CONTEXT;
     this.setStep(null);
     this.refresh();
@@ -147,6 +160,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   dispose(): void {
     this.deactivate();
     this.unbind();
+    this.unsubTextures();
     for (const layer of this.layers.splice(0)) layer.destroy();
     this.root.destroy({ children: true });
     releaseSceneTextures(this.textures);
@@ -239,10 +253,24 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     const base = this.base;
     if (step) {
       const override = base.geometry.preview(step.intent, base);
-      this.ctx = systemContext(base, { override, marks: step.marks });
+      this.plain = systemContext(base, { override, marks: step.marks });
     } else {
-      this.ctx = base;
+      this.plain = base;
     }
+    this.group();
+    this.draw();
+  }
+
+  /** Groups the fleets for the camera's zoom step; whether that changed what is drawn. */
+  private group(): boolean {
+    const was = this.ctx.structures;
+    this.groupedAt = zoomStep(this.cam.scale);
+    const structures = groupFleets(this.plain, this.cam.scale, was);
+    this.ctx = structures === this.plain.structures ? this.plain : { ...this.plain, structures };
+    return structures !== was;
+  }
+
+  private draw(): void {
     for (const layer of this.layers) layer.rebuild(this.ctx);
     this.selectBody(this.inspected);
     this.appliedRev = -1;
@@ -370,6 +398,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
       this.limit(this.fittedScale());
     }
     this.focus();
+    if (zoomStep(this.cam.scale) !== this.groupedAt && this.group()) this.draw();
     if (this.cam.rev === this.appliedRev) return;
     this.appliedRev = this.cam.rev;
     for (const layer of this.layers) layer.onViewport?.(this.cam);

@@ -1,10 +1,12 @@
-import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { BitmapText, Container, Graphics, Sprite, TextStyle, Texture } from "pixi.js";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../../lib/geometry/geometry";
+import { MAP_FONT } from "../../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../../lib/visual/textures";
 import type { Pt } from "../../../lib/geometry/pt";
 import type { Camera } from "../../Camera";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { dressModelSprite, drawnPoint, landedModel, SAVE_AXES, shownModel } from "../geometry";
+import { COUNT_GAP_PX } from "../fleetGroups";
 import type { SceneStructure } from "../structures";
 import { drawHalo } from "./halo";
 import type { SystemLayer } from "./SystemLayer";
@@ -17,13 +19,26 @@ const MARK_COLOUR = 0xc7cfdc;
 const MARK_WIDTH_PX = 1.5;
 const MARK_DOT_PX = 2;
 
-/** An owner's mark at the lower right of an icon: a dot of its colour, ringed to stand out. */
+/** An owner's mark at a lower corner of an icon: a dot of its colour, ringed to stand out. */
 const SWATCH_PX = 4;
 const SWATCH_RING = 0x0b0f16;
 const SWATCH_RING_PX = 1;
 
-/** A moving fleet's line starts past its icon and runs towards its heading, at most so far. */
-const HEADING_GAP_PX = 3;
+/** The number beside the icon of several fleets, and how far above the icon's middle it stands. */
+const COUNT_STYLE = new TextStyle({
+  fontFamily: MAP_FONT,
+  fontSize: 12,
+  fontWeight: "600",
+  fill: 0xf2f5f9,
+  stroke: { color: 0x000000, width: 2 },
+});
+const COUNT_RISE_PX = 4;
+
+/**
+ * A moving fleet's line starts at the edge of its icon, whose art stops short of its frame by a
+ * tenth of its width, and runs towards its heading, at most so far.
+ */
+const ICON_EDGE = 0.4;
 const HEADING_PX = 44;
 const HEADING_WIDTH_PX = 1.5;
 const HEADING_COLOUR = 0xffffff;
@@ -42,6 +57,8 @@ interface Drawn {
   readonly swatch: Graphics | null;
   /** A fleet's line towards its heading, empty while it stands still; null for any other. */
   readonly heading: Graphics | null;
+  /** How many fleets its icon stands for; null for an icon that stands for one thing. */
+  readonly count: BitmapText | null;
 }
 
 /** The first of `keys` that landed, or null while one before it is still loading or none did. */
@@ -58,7 +75,13 @@ function firstLanded(keys: readonly string[]): Texture | null {
 function sameLooks(a: readonly SceneStructure[], b: readonly SceneStructure[]): boolean {
   return (
     a.length === b.length &&
-    a.every((s, i) => s.kind === b[i].kind && s.id === b[i].id && s.art === b[i].art)
+    a.every(
+      (s, i) =>
+        s.kind === b[i].kind &&
+        s.id === b[i].id &&
+        s.art === b[i].art &&
+        s.members?.length === b[i].members?.length,
+    )
   );
 }
 
@@ -75,7 +98,8 @@ export function showsIcon(structure: SceneStructure): boolean {
  * draws it, or its map icon where the model is unknown or cannot be baked. Drawn over the bodies,
  * so a Dyson Sphere covers its star and an Arc Furnace its planet. One the game may not place
  * has a dashed halo, and a stand-in for one it places at random is faint. Each fleet is its map
- * icon with its owner's colour, and a line towards its heading while it moves.
+ * icon with its owner's colour, and a line towards its heading while it moves, and a group of one
+ * owner's fleets is one icon with their number.
  */
 export class StructuresLayer implements SystemLayer {
   readonly container = new Container();
@@ -127,7 +151,10 @@ export class StructuresLayer implements SystemLayer {
         holder.addChild(halo);
       }
       const fleet = structure.kind === "fleet";
-      const mark = fleet || structure.iconKeys.length === 0 ? new Graphics() : null;
+      const mark =
+        fleet || structure.members !== null || structure.iconKeys.length === 0
+          ? new Graphics()
+          : null;
       if (mark) {
         mark.label = "mark";
         holder.addChild(mark);
@@ -142,8 +169,17 @@ export class StructuresLayer implements SystemLayer {
         heading.label = "heading";
         holder.addChildAt(heading, 0);
       }
+      const count =
+        structure.members === null
+          ? null
+          : new BitmapText({ text: String(structure.members.length), style: COUNT_STYLE });
+      if (count) {
+        count.label = "count";
+        count.anchor.set(0, 0.5);
+        holder.addChild(count);
+      }
       this.container.addChild(holder);
-      return { structure, holder, model, icon, halo, mark, swatch, heading };
+      return { structure, holder, model, icon, halo, mark, swatch, heading, count };
     });
     for (const child of previous) child.destroy({ children: true });
     requestTextures(
@@ -166,11 +202,16 @@ export class StructuresLayer implements SystemLayer {
     if (resized) this.dress();
   }
 
-  /** Stands a holder where its structure is drawn at this zoom, its heading line about it. */
-  private stand({ structure, holder, heading }: Drawn): void {
+  /** Stands a holder where its structure is drawn at this zoom, its owner's mark and line about it. */
+  private stand({ structure, holder, swatch, heading }: Drawn): void {
     const { x, y } = drawnPoint(structure, this.scale);
     holder.position.set(x, y);
-    if (heading && this.scale > 0) drawHeading(heading, structure, { x, y }, this.scale);
+    if (this.scale <= 0) return;
+    const to = structure.heading && { x: structure.heading.x - x, y: structure.heading.y - y };
+    if (heading) drawHeading(heading, structure.iconPx, to, this.scale);
+    if (swatch && structure.swatch !== null) {
+      drawSwatch(swatch, structure.swatch, structure.iconPx, to, this.scale);
+    }
   }
 
   onViewport(cam: Camera): void {
@@ -200,19 +241,21 @@ export class StructuresLayer implements SystemLayer {
 
   /**
    * Each icon `iconPx` wide on screen, mirrored against the root's axis flip, with each halo round
-   * its model or icon, and each owner's mark and heading line about it.
+   * its model or icon, and each owner's mark, heading line and number about it.
    */
   private sizeIcons(): void {
     if (this.scale <= 0) return;
     for (const drawn of this.drawn) {
-      const { structure, model, icon, halo, mark, swatch } = drawn;
+      const { structure, model, icon, halo, mark, count } = drawn;
       this.stand(drawn);
       const side = structure.iconPx / this.scale;
       const k = side / Math.max(icon.texture.width, icon.texture.height, 1);
       icon.scale.set(SAVE_X_SIGN * k, SAVE_Y_SIGN * k);
       if (mark) drawMark(mark, side / 2, this.scale);
-      if (swatch && structure.swatch !== null) {
-        drawSwatch(swatch, structure.swatch, side / 2, this.scale);
+      if (count) {
+        count.scale.set(SAVE_X_SIGN / this.scale, SAVE_Y_SIGN / this.scale);
+        const right = side / 2 + COUNT_GAP_PX / this.scale;
+        count.position.set(SAVE_X_SIGN * right, (-SAVE_Y_SIGN * COUNT_RISE_PX) / this.scale);
       }
       if (halo) {
         const { x, y, radius } = haloCircle(structure, model.visible, side);
@@ -234,30 +277,38 @@ function drawMark(mark: Graphics, radius: number, scale: number): void {
   mark.circle(0, 0, MARK_DOT_PX / scale).fill({ color: MARK_COLOUR });
 }
 
-/** Draws an owner's mark of `color` at the lower right of an icon reaching `half` world units. */
-function drawSwatch(swatch: Graphics, color: number, half: number, scale: number): void {
-  const at = half * 0.75;
+/**
+ * Draws an owner's mark of `color` at the lower right of an icon `iconPx` wide, or at its lower
+ * left where the line `to` its heading leaves by the lower right.
+ */
+function drawSwatch(
+  swatch: Graphics,
+  color: number,
+  iconPx: number,
+  to: Pt | null,
+  scale: number,
+): void {
+  const crossed = to !== null && to.x * SAVE_X_SIGN > 0 && to.y * SAVE_Y_SIGN > 0;
+  const at = (iconPx / 2 / scale) * 0.75;
   swatch.clear();
   swatch
-    .circle(SAVE_X_SIGN * at, SAVE_Y_SIGN * at, SWATCH_PX / scale)
+    .circle((crossed ? -1 : 1) * SAVE_X_SIGN * at, SAVE_Y_SIGN * at, SWATCH_PX / scale)
     .fill({ color })
     .stroke({ color: SWATCH_RING, width: SWATCH_RING_PX / scale });
 }
 
 /**
- * Draws the line from the icon of `structure`, drawn at `at`, towards its heading: at most
- * `HEADING_PX` long, and no further than the heading.
+ * Draws the line from the edge of an icon `iconPx` wide towards a heading `to` from its middle: at
+ * most `HEADING_PX` long, and no further than the heading. None for a fleet that stands still.
  */
-function drawHeading(line: Graphics, structure: SceneStructure, at: Pt, scale: number): void {
+function drawHeading(line: Graphics, iconPx: number, to: Pt | null, scale: number): void {
   line.clear();
-  if (structure.heading === null) return;
-  const dx = structure.heading.x - at.x;
-  const dy = structure.heading.y - at.y;
-  const far = Math.hypot(dx, dy);
-  const start = (structure.iconPx / 2 + HEADING_GAP_PX) / scale;
+  if (to === null) return;
+  const far = Math.hypot(to.x, to.y);
+  const start = (iconPx * ICON_EDGE) / scale;
   const end = Math.min(start + HEADING_PX / scale, far);
   if (end <= start) return;
-  const [ux, uy] = [dx / far, dy / far];
+  const [ux, uy] = [to.x / far, to.y / far];
   line
     .moveTo(ux * start, uy * start)
     .lineTo(ux * end, uy * end)

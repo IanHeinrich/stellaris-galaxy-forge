@@ -84,7 +84,8 @@ fn set(node: &Node, key: &str, src: &[u8]) -> bool {
 
 pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     let mut sheet = Sheet::default();
-    if let Some(system) = facts.system.filter(|_| !facts.station) {
+    // A station's starbase or planet page says where it is, and a guardian's station has neither.
+    if let Some(system) = facts.system.filter(|_| facts.boss || !facts.station) {
         sheet.reference(
             "core.field.system",
             EntityKind::System,

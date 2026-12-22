@@ -349,6 +349,8 @@ export interface InspectorState {
    * use their own default.
    */
   groups: Record<string, boolean>;
+  /** The section to scroll to once it is on the page; null when none is asked for. */
+  reveal: string | null;
   /**
    * The class picked in each body page's class list, by page, for this session; a page not here
    * shows Any.
@@ -405,6 +407,13 @@ export interface InspectorState {
    * first. The tab stays, for the next entity that offers it.
    */
   showGalaxy(open?: string): void;
+  /**
+   * Shows the page the stack is rooted on, the system's own in a system view, on its Overview with
+   * `section` opened and scrolled to.
+   */
+  showSystemSection(section: string): void;
+  /** The section named by `reveal` has been scrolled to. */
+  revealed(): void;
   /** Closes section `key`, as a click on its header would. */
   closeSection(key: string): void;
   toggleSection(key: string, fallback: boolean): void;
@@ -475,11 +484,20 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   return false;
 }
 
+/** `sections` with `key` open, saved where it was not. */
+function opened(sections: Record<string, boolean>, key: string): Record<string, boolean> {
+  if (sections[key] === false) return sections;
+  const next = { ...sections, [key]: false };
+  SECTIONS.save(next);
+  return next;
+}
+
 export const useInspectorStore = create<InspectorState>((set, get) => ({
   stack: [GALAXY_ENTRY],
   tab: "overview",
   sections: SECTIONS.read(),
   groups: {},
+  reveal: null,
   classPicks: {},
 
   setRoot(entry) {
@@ -602,13 +620,20 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     if (stack.length > 1 || stack[0].ref.kind !== "galaxy") {
       set({ stack: [stack[0].ref.kind === "galaxy" ? stack[0] : GALAXY_ENTRY] });
     }
-    if (open !== undefined && sections[open] !== false) {
-      const next = { ...sections, [open]: false };
-      set({ sections: next });
-      SECTIONS.save(next);
-    }
+    if (open !== undefined) set({ sections: opened(sections, open) });
     useLayoutStore.getState().expandDock();
     useLayoutStore.getState().showInspector();
+  },
+
+  showSystemSection(section) {
+    const { stack, sections } = get();
+    const page = { stack: [stack[0]], tab: "overview" as const };
+    set({ ...page, sections: opened(sections, section), reveal: section });
+    useLayoutStore.getState().revealInspector();
+  },
+
+  revealed() {
+    set({ reveal: null });
   },
 
   closeSection(key) {

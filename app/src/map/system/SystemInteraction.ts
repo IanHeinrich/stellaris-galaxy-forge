@@ -1,5 +1,5 @@
 import { documentCapabilities, supports } from "../../lib/capabilities";
-import { FLEET_KINDS, fleetPowerClause } from "../../lib/details/fleets";
+import { FLEET_KINDS, fleetLabel, fleetPower, fleetPowerClause } from "../../lib/details/fleets";
 import { beltLabel, shownBodyName } from "../../lib/details/labels";
 import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
@@ -9,7 +9,11 @@ import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import { requestTextures } from "../../lib/visual/textures";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useMapChromeStore, type MapTooltip } from "../../store/mapChromeStore";
+import {
+  useMapChromeStore,
+  type MapTooltip,
+  type MapTooltipLine,
+} from "../../store/mapChromeStore";
 import { noteScenePointer, planetsCanMove } from "../../store/planetMoveStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
@@ -117,6 +121,10 @@ function tipFor(
       const shown = ctx.structures.find((s) => s.kind === "fleet" && s.id === target.id);
       return shown ? { title: shown.name, lines: fleetTip(ctx, shown.id) } : null;
     }
+    case "fleet_group": {
+      const shown = ctx.structures.find((s) => s.kind === "fleet_group" && s.id === target.id);
+      return shown?.members ? fleetGroupTip(ctx, shown.members) : null;
+    }
   }
 }
 
@@ -129,6 +137,33 @@ function fleetTip(ctx: SystemContext, id: number): string[] {
     ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
     ...(fleet.military ? [fleetPowerClause(fleet)] : []),
   ];
+}
+
+/** The most fleets the tooltip of a count names. */
+const TIP_FLEETS = 8;
+
+/** Whose the fleets `ids` are and how many, then each by name with its power, the strongest first. */
+function fleetGroupTip(
+  ctx: SystemContext,
+  ids: readonly number[],
+): Omit<MapTooltip, "x" | "y"> | null {
+  const fleets = (ctx.details?.fleets_present ?? [])
+    .filter((f) => ids.includes(f.id))
+    .sort((a, b) => b.military_power - a.military_power);
+  if (fleets.length === 0) return null;
+  const { owner } = fleets[0];
+  const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
+  const lines: MapTooltipLine[] = fleets
+    .slice(0, TIP_FLEETS)
+    .map((f) =>
+      f.military ? { label: ctx.templateName(f), value: fleetPower(f) } : ctx.templateName(f),
+    );
+  const left = fleets.length - lines.length;
+  if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
+  return {
+    title: t("map.details.fleet_heading", { name, fleets: fleetLabel(fleets.length) }),
+    lines,
+  };
 }
 
 /** What a megastructure's tooltip says of moving it: how, or why it stays; null where it says nothing. */
@@ -168,6 +203,7 @@ function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
     case "exit":
     case "starbase":
     case "fleet":
+    case "fleet_group":
       return false;
   }
 }
@@ -379,14 +415,17 @@ export class SystemInteraction {
     useInspectorStore.getState().openFromMap(wormholeEntry(system, id, hole.plateName));
   }
 
-  /** A click on a megastructure, starbase or fleet selects it alone and opens its page, where it has one. */
+  /**
+   * A click on a megastructure, starbase or fleet selects it alone and opens its page, where it
+   * has one. A click on a count of fleets opens the system's page at the list they are in.
+   */
   private openStructure(system: number, kind: StructureKind, id: number): void {
     const ctx = this.scene.context();
     const shown = ctx.structures.find((s) => s.kind === kind && s.id === id);
     if (!shown) return;
     useSceneStore.getState().clearBodies();
     if (!hasPage(ctx, kind, id)) return;
-    useInspectorStore.getState().openFromMap(STRUCTURE_KINDS[kind].entry(system, id, shown.name));
+    STRUCTURE_KINDS[kind].open(ctx, system, id, shown.name);
   }
 
   private selectAlone(system: number, id: number): void {

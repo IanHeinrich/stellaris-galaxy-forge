@@ -38,14 +38,15 @@ import {
 import type { Pt } from "../../lib/geometry/pt";
 import { ownerSwatch } from "../../lib/ownership";
 import type { SceneBody } from "./context";
-import { fleetFan } from "./fleetFan";
 import type { SystemSources } from "./sources";
 
 /**
  * What a structure the scene draws is: a megastructure row, a starbase, an ambient object a
- * scenario system's own block places, or a fleet that is no station, by its own id.
+ * scenario system's own block places, a fleet that is no station, by its own id, or several
+ * fleets of one owner shown as one icon, by the lowest id among them.
  */
-export type StructureKind = "megastructure" | "starbase" | "ambient_object" | "fleet";
+export type StructureKind =
+  "megastructure" | "starbase" | "ambient_object" | "fleet" | "fleet_group";
 
 /** How wide a structure's map icon is drawn, in screen pixels, whatever the zoom. */
 export const STRUCTURE_ICON_PX = 22;
@@ -114,18 +115,21 @@ export interface SceneStructure extends StructureArt, StructurePlate {
   /** The fewest screen pixels across its model is drawn; 0 for one drawn at its own size alone. */
   readonly minPx: number;
   /**
-   * How far off its point it is drawn, in screen pixels right and down, where it shares the point
-   * with others of its kind; `drawnPoint` gives where that is.
+   * How far off its point it is drawn, in screen pixels right and down, where it is one of a group
+   * of fleets about that point; `drawnPoint` gives where that is.
    */
   readonly fan: Pt;
   /** Where a fleet on its way is heading, in save units; null for one that stands still. */
   readonly heading: Pt | null;
+  /** The fleets a `fleet_group` stands for, whose number shows beside it; null for any other kind. */
+  readonly members: readonly number[] | null;
 }
 
 const PLAIN_ICON = { iconPx: STRUCTURE_ICON_PX, swatch: null } as const;
-const AT_ITS_POINT: Pick<SceneStructure, "fan" | "heading"> = {
+const AT_ITS_POINT: Pick<SceneStructure, "fan" | "heading" | "members"> = {
   fan: Object.freeze({ x: 0, y: 0 }),
   heading: null,
+  members: null,
 };
 
 /**
@@ -486,7 +490,6 @@ function drawnAsFleet(f: FleetSummary): f is FleetSummary & { at: [number, numbe
  */
 function fleets({ src, bodyById, base }: StructureScene): SceneStructure[] {
   const shown = src.details?.fleets_present.filter(drawnAsFleet) ?? NOTHING;
-  const fan = fleetFan(shown);
   return shown.map((fleet) => {
     const boss = fleet.boss === true;
     const body = fleet.orbits === undefined ? undefined : bodyById.get(fleet.orbits);
@@ -526,7 +529,7 @@ function fleets({ src, bodyById, base }: StructureScene): SceneStructure[] {
       level: null,
       move: null,
       minPx: 0,
-      fan: fan.get(fleet.id) ?? AT_ITS_POINT.fan,
+      ...AT_ITS_POINT,
       heading: fleet.heading ? { x: fleet.heading[0], y: fleet.heading[1] } : null,
     };
   });

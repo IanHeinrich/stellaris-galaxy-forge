@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../api/ipc");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
-import { type Container, type Graphics, Texture } from "pixi.js";
+import { type BitmapText, type Container, type Graphics, Texture } from "pixi.js";
 import type { FleetSummary } from "../../generated/FleetSummary";
 import { SAVE_GEOMETRY } from "../../lib/details/saveGeometry";
 import { SAVE_X_SIGN } from "../../lib/geometry/geometry";
@@ -24,7 +24,8 @@ import { systemContext, type SystemContext } from "./context";
 import { save, sources, STARPORT, withStructures } from "./contextFixture";
 import { drawOps, plateTexts, stubTextMeasurement, strokes } from "./drawFixture";
 import { EARTH, MARS, SUN, SYSTEM, viewport } from "./fixture";
-import { drawnPoint } from "./geometry";
+import { groupFleets, zoomStep } from "./fleetGroups";
+import { drawnDisc, drawnPoint } from "./geometry";
 import { part, resetTextures, sprite } from "./layers/bodiesFixture";
 import { LabelsLayer } from "./layers/LabelsLayer";
 import { StructuresLayer } from "./layers/StructuresLayer";
@@ -70,7 +71,14 @@ function withFleets(fleets: FleetSummary[], over: Partial<SystemSources> = {}): 
   });
 }
 
-const fleetsOf = (ctx: SystemContext) => ctx.structures.filter((s) => s.kind === "fleet");
+const fleetsOf = (ctx: SystemContext) =>
+  ctx.structures.filter((s) => s.kind === "fleet" || s.kind === "fleet_group");
+
+/** `ctx` with its fleets grouped as the scene draws them at `scale`. */
+const grouped = (ctx: SystemContext, scale: number): SystemContext => ({
+  ...ctx,
+  structures: groupFleets(ctx, scale),
+});
 
 describe("the fleets a system shows", () => {
   it("stand at their points with their icon and their owner's colour, a guardian larger", () => {
@@ -153,38 +161,99 @@ describe("the fleets a system shows", () => {
   });
 });
 
-describe("fleets that share a point", () => {
+describe("fleets that overlap on screen", () => {
   const camera = (scale: number) => {
     const cam = new Camera();
     cam.setViewport(800, 600);
     cam.scale = scale;
     return cam;
   };
-  const crowd = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ ...PATROL, id, at: [-60, 40] as Point }));
-  type Point = [number, number];
+  /** `count` fleets of `owner` from `id` on, parked `apart` save units from each other. */
+  const parked = (id: number, count: number, owner: number, apart = 1.4) =>
+    Array.from({ length: count }, (_, i): FleetSummary => {
+      const at: [number, number] = [-60 + apart * i, 40];
+      return { ...PATROL, id: id + i, owner, at, military: true, military_power: i };
+    });
+  const kinds = (ctx: SystemContext) => fleetsOf(ctx).map((s) => [s.kind, s.id, s.members]);
 
-  it("fan out by as much on screen at every zoom, and each is picked where it is drawn", () => {
-    const ctx = withFleets([...crowd, { ...PATROL, id: 8, at: [-58, 40] }]);
-    const fleets = fleetsOf(ctx);
-    for (const scale of [1, 8]) {
+  it("fan out up to four, apart at every zoom, each picked where it is drawn", () => {
+    const ctx = withFleets(parked(1, 4, OWNER.id));
+    for (const scale of [1.6, 5]) {
       const cam = camera(scale);
-      const spots = fleets.map((f) => {
+      const shown = grouped(ctx, scale);
+      const fleets = fleetsOf(shown);
+      expect(kinds(shown)).toEqual([1, 2, 3, 4].map((id) => ["fleet", id, null]));
+      const across = fleets.map((f) => {
         const { x, y } = drawnPoint(f, scale);
-        return cam.worldToScreen(x, y, { x: 0, y: 0 });
+        return cam.worldToScreen(x, y, { x: 0, y: 0 }).x;
       });
-      for (let i = 0; i < 7; i++) {
-        for (let j = 0; j < i; j++) {
-          const apart = Math.hypot(spots[i].x - spots[j].x, spots[i].y - spots[j].y);
-          expect(apart, `${i} and ${j} at ${scale}`).toBeGreaterThanOrEqual(20 - 1e-6);
-        }
+      for (let i = 1; i < 4; i++) expect(across[i] - across[i - 1]).toBeCloseTo(20);
+      for (const fleet of fleets) {
+        const at = drawnPoint(fleet, scale);
+        expect(pickTarget(shown, cam, at, () => null, null)).toEqual({
+          kind: "fleet",
+          id: fleet.id,
+        });
       }
-      // One standing beside them keeps its own point.
-      expect(drawnPoint(fleets[7], scale)).toEqual({ x: -58, y: 40 });
     }
-    const cam = camera(8);
-    for (const fleet of fleets.slice(0, 7)) {
-      const at = drawnPoint(fleet, 8);
-      expect(pickTarget(ctx, cam, at, () => null, null)).toEqual({ kind: "fleet", id: fleet.id });
+  });
+
+  it("stand as one count for each owner past four, a guardian and a lone fleet as themselves", () => {
+    const boss = { ...DRAKE, id: 90, at: [-60, 40] as [number, number] };
+    const ctx = withFleets([...parked(1, 6, 3), ...parked(10, 5, 4), ...parked(30, 1, 7), boss]);
+    const shown = grouped(ctx, 1.6);
+    expect(kinds(shown)).toEqual([
+      ["fleet", 90, null],
+      ["fleet_group", 1, [1, 2, 3, 4, 5, 6]],
+      ["fleet_group", 10, [10, 11, 12, 13, 14]],
+      ["fleet", 30, null],
+    ]);
+    // The number beside a count is picked as its icon is.
+    const cam = camera(1.6);
+    const count = fleetsOf(shown)[1];
+    const { x, y } = drawnPoint(count, 1.6);
+    const number = { x: x + (SAVE_X_SIGN * (count.iconPx / 2 + 4)) / 1.6, y };
+    expect(pickTarget(shown, cam, number, () => null, null)).toEqual({
+      kind: "fleet_group",
+      id: 1,
+    });
+  });
+
+  it("come apart as the view zooms in", () => {
+    const ctx = withFleets(parked(1, 6, 3, 4));
+    expect(kinds(grouped(ctx, 1.6))).toEqual([["fleet_group", 1, [1, 2, 3, 4, 5, 6]]]);
+    const close = grouped(ctx, 8);
+    expect(kinds(close)).toEqual([1, 2, 3, 4, 5, 6].map((id) => ["fleet", id, null]));
+    expect(drawnPoint(fleetsOf(close)[5], 8)).toEqual({ x: -40, y: 40 });
+  });
+
+  it("are the same objects through a zoom that groups them no differently", () => {
+    const ctx = withFleets([...parked(1, 6, 3), DRAKE]);
+    const step = zoomStep(1.6);
+    const first = groupFleets(ctx, step * 1.01);
+    expect(groupFleets(ctx, step * 1.15, first)).toBe(first);
+    expect(groupFleets(ctx, step * 16, first)).not.toBe(first);
+  });
+
+  it("stand to the side of the star and the starbase, alone or in a group", () => {
+    const starbase = starbaseSummary({ level: STARPORT.key, at: [28.2, -28.2] });
+    const crowd = parked(1, 7, 3).map((f, i): FleetSummary => ({ ...f, at: [i, 2] }));
+    const lone = { ...PATROL, id: 50, at: [29.2, -29.2] as [number, number] };
+    const ctx = withStructures(withFleets([...crowd, lone]), [], {
+      levels: [STARPORT],
+      stations: [starbase],
+    });
+    for (const scale of [1.6, 4, 12]) {
+      const shown = grouped(ctx, scale);
+      const sun = shown.bodyById.get(SUN.id)!;
+      const reach = drawnDisc(sun.placement.disc, scale, sun.look);
+      for (const fleet of fleetsOf(shown)) {
+        const { x, y } = drawnPoint(fleet, scale);
+        const half = fleet.iconPx / 2 / scale;
+        const from = (px: number, py: number) => Math.hypot(x - px, y - py);
+        expect(from(0, 0), `${fleet.id} at ${scale}`).toBeGreaterThan(reach + half * 0.8);
+        expect(from(28.2, -28.2), `${fleet.id} at ${scale}`).toBeGreaterThan(half * 1.8);
+      }
     }
   });
 });
@@ -208,6 +277,22 @@ describe("picking a fleet", () => {
     const ctx = withFleets([{ ...PATROL, at: [x + 4, y] }]);
     expect(pick(ctx, x + 4, y)).toEqual({ kind: "fleet", id: PATROL.id });
     expect(pick(ctx, x, y)).toEqual({ kind: "body", id: EARTH.id });
+  });
+
+  // Fleets 1 and 2 of testdata/4.6-day-one.sav, 1.41 units from the starbase of system 459.
+  it("gives way to a starbase whose middle is nearer", () => {
+    const starbase = starbaseSummary({ level: STARPORT.key, at: [28.2, -28.2] });
+    const ctx = withStructures(
+      withFleets([
+        { ...PATROL, id: 1, at: [27.2, -29.2] },
+        { ...PATROL, id: 2, at: [27.2, -27.2] },
+      ]),
+      [],
+      { levels: [STARPORT], stations: [starbase] },
+    );
+    expect(pick(ctx, 28.2, -28.2)).toEqual({ kind: "starbase", id: starbase.id });
+    expect(pick(ctx, 27.2, -29.2)).toEqual({ kind: "fleet", id: 1 });
+    expect(pick(ctx, 27.2, -27.2)).toEqual({ kind: "fleet", id: 2 });
   });
 });
 
@@ -239,7 +324,8 @@ describe("how a fleet is drawn", () => {
     expect(strokes(line(near))).toHaveLength(1);
     const { minX, maxX } = line(near).getLocalBounds();
     expect(minX).toBeCloseTo(-20, 0);
-    expect(maxX).toBeLessThan(0);
+    // From the edge of the icon's art, 0.4 of its width out, less half the line's own width.
+    expect(maxX * 2).toBeCloseTo(-0.4 * STRUCTURE_ICON_PX + 0.75);
     near.destroy();
 
     const far = await drawn(withFleets([{ ...PATROL, heading: [-400, 40] }]), 2);
@@ -247,8 +333,32 @@ describe("how a fleet is drawn", () => {
     far.destroy();
   });
 
+  it("with its owner's mark off the line where that leaves by the same corner", async () => {
+    const corner = async (heading: [number, number] | undefined) => {
+      const layer = await drawn(withFleets([{ ...PATROL, heading }]), 2);
+      const mark = part(holderOf(layer, PATROL.id), "swatch") as Graphics;
+      const { minX, maxX } = mark.getLocalBounds();
+      layer.destroy();
+      return Math.sign(((minX + maxX) / 2) * SAVE_X_SIGN);
+    };
+    expect(await corner(undefined)).toBe(1);
+    expect(await corner([-60 + SAVE_X_SIGN * 50, 90])).toBe(-1);
+    expect(await corner([-60 - SAVE_X_SIGN * 50, 90])).toBe(1);
+  });
+
+  it("with the number of a group of one owner's beside one icon", () => {
+    const layer = new StructuresLayer();
+    const crowd = [20, 21, 22, 23, 24].map((id) => ({ ...PATROL, id }));
+    layer.rebuild(grouped(withFleets(crowd), 2));
+    viewport(layer, 2);
+    expect(layer.container.children).toHaveLength(1);
+    const holder = layer.container.children[0] as Container;
+    expect((part(holder, "count") as BitmapText).text).toBe("5");
+    layer.destroy();
+  });
+
   it("follows a zoom to its place in the fan", async () => {
-    const layer = await drawn(withFleets([PATROL, { ...PATROL, id: 30 }]), 2);
+    const layer = await drawn(grouped(withFleets([PATROL, { ...PATROL, id: 30 }]), 2), 2);
     const offset = () => (holderOf(layer, 30).x + 60) * SAVE_X_SIGN;
     const before = offset();
     viewport(layer, 4);

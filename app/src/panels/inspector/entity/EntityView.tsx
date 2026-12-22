@@ -48,11 +48,24 @@ function Head({
   );
 }
 
-function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
+/** What the save wrote for `fact`. */
+function factText(fact: Fact): string {
+  return messageText(fact.value);
+}
+
+function FactRow({
+  fact,
+  changed,
+  read = factText,
+}: {
+  fact: Fact;
+  changed: boolean;
+  read?: (fact: Fact) => string;
+}) {
   const opener = useOpenEntity();
   const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
-  const value = messageText(fact.value);
+  const value = read(fact);
   return (
     <PropertyRow label={messageText(fact.label)}>
       {fact.icon !== null && <Icon className="gi" keys={iconKeys(fact.icon)} glyph="" />}
@@ -73,7 +86,15 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
 }
 
 /** The curated facts of `view`, but those at the paths `hidden` names, joined with `/`. */
-function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly string[] }) {
+function Overview({
+  view,
+  hidden,
+  read,
+}: {
+  view: EntityViewData;
+  hidden?: readonly string[];
+  read?: (fact: Fact) => string;
+}) {
   const t = useT();
   const changed = changedPaths(view);
   const shown = view.overview.filter(
@@ -88,6 +109,7 @@ function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly st
         <FactRow
           key={`${fact.label.key}-${i}`}
           fact={fact}
+          read={read}
           changed={fact.path !== null && changed.has(fact.path.join("/"))}
         />
       ))}
@@ -154,6 +176,7 @@ function EntityBody({
   chips,
   fields,
   hidden,
+  read,
 }: {
   addr: EntityAddr;
   label: string;
@@ -161,6 +184,7 @@ function EntityBody({
   chips?: ReactNode;
   fields?: ReactNode;
   hidden?: readonly string[];
+  read?: (fact: Fact) => string;
 }) {
   const tab = useInspectorStore((s) => s.tab);
   const { value: view, error } = useEntityView(addr, ROOT);
@@ -192,7 +216,7 @@ function EntityBody({
       ) : tab === "contents" ? (
         <Contents view={view} />
       ) : (
-        <Overview view={view} hidden={hidden} />
+        <Overview view={view} hidden={hidden} read={read} />
       )}
     </>
   );
@@ -208,6 +232,7 @@ export function EntityView({
   chips,
   fields,
   hidden,
+  read,
 }: {
   entry: Entry;
   /** What the page says of the entity beside its name. */
@@ -215,6 +240,8 @@ export function EntityView({
   fields?: ReactNode;
   /** The Overview facts the page's `fields` show themselves, by their path joined with `/`, left out. */
   hidden?: readonly string[];
+  /** How an Overview fact's value reads; as the save has it by default. */
+  read?: (fact: Fact) => string;
 }) {
   const t = useT();
   const ref = entry.ref;
@@ -243,6 +270,7 @@ export function EntityView({
       chips={chips}
       fields={fields}
       hidden={hidden}
+      read={read}
     />
   );
 }

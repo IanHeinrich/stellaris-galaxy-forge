@@ -148,8 +148,8 @@ fn a_fleet_that_does_not_say_where_it_is_has_no_point() {
     );
 }
 
-/// A fleet's page names the system it stands in. A station's leaves it to its planet's page or
-/// its starbase's.
+/// A fleet's page names the system it stands in, and so does a guardian's that is a station. Any
+/// other station leaves it to its planet's page or its starbase's.
 #[test]
 fn a_fleets_page_names_its_system() {
     let session = common::warmed();
@@ -160,7 +160,8 @@ fn a_fleets_page_names_its_system() {
         row.and_then(|f| f.link)
     };
     assert_eq!(system(249), Some(EntityAddr::new(EntityKind::System, 110)));
-    assert_eq!(system(228), None);
+    assert_eq!(system(228), Some(EntityAddr::new(EntityKind::System, 32)));
+    assert_eq!(system(369), None);
     // Fleet 779 is between two systems.
     assert_eq!(system(779), None);
 }

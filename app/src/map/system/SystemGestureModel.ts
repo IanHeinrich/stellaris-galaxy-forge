@@ -109,6 +109,7 @@ function dragOf(target: SceneTarget, frame: SystemContext, from: Pt): Drag | nul
     case "starbase":
     case "ambient_object":
     case "fleet":
+    case "fleet_group":
       return STRUCTURE_KINDS[target.kind].drag(frame, target.id, from);
     case "exit":
       return null;

@@ -235,14 +235,23 @@ and Station sections.
 Each fleet in a system shows as an icon at the point where it is, with a
 dot in its owner's colour. A moving fleet has a short line towards the
 point it is heading for, which is the edge of the system when it is
-leaving. Fleets at the same point sit side by side.
+leaving.
+
+Up to four fleets that would overlap sit side by side. A larger group
+shows one icon for each owner, with the number of fleets beside it. Zoom
+in and the group splits up. Hover over a number to see the fleets it
+stands for, and click it to open the list of fleets on the system's page.
+Fleets at a star or a starbase are moved to its side, so you can still
+see it and click it.
 
 A guardian, such as the Ether Drake, has a larger icon and its name on a
-plate. Where plates are crowded, zoom in to see it.
+plate. It keeps its own icon in a group. Where plates are crowded, zoom
+in to see its name.
 
 Hover over a fleet to see its name, its owner and its power. Click it to
 open its page in the Inspector. The page shows the fleet's owner, its
-distance and angle from the centre, its ships, its order and its stance.
+distance and angle from the centre, its ships, its power, its order and
+its stance.
 It also says when the fleet is a guardian or a monster. A fleet on its
 own can't be moved or edited.
 

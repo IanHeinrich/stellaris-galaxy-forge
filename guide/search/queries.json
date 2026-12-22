@@ -22,6 +22,7 @@
   {"q": "wormhole", "expect": "edit/wormholes"},
   {"q": "fleets in a system", "expect": "system/system-view#fleets-and-guardians"},
   {"q": "fleet position", "expect": "system/system-view#fleets-and-guardians"},
+  {"q": "number of fleets on icon", "expect": "system/system-view#fleets-and-guardians"},
   {"q": "guardian name plate", "expect": "system/system-view#fleets-and-guardians"},
   {"q": "find guardians", "expect": "map/search"},
   {"q": "place wormhole", "expect": "reference/faq#how-do-i-place-wormholes-myself"},
