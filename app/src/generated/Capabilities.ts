@@ -63,7 +63,7 @@ set_system_owner: boolean,
  */
 bulk_add_systems: boolean, 
 /**
- * A body's star class, planet size and name can be changed.
+ * A body's star class, planet size, name and landscape can be changed.
  */
 bodies: boolean, 
 /**

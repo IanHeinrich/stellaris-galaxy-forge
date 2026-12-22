@@ -46,6 +46,8 @@ pub(crate) struct PlanetFacts {
     pub anomaly: Option<String>,
     /// `entity_name`: the model the planet is drawn as, in place of its class's.
     pub entity_name: Option<String>,
+    /// `picture`: the landscape shown for the planet, in place of its class's.
+    pub picture: Option<String>,
     /// `shipclass_orbital_station`: the mining or research station's fleet.
     pub station: Option<u32>,
 }
@@ -85,6 +87,7 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
         binary_flags: read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0),
         anomaly: read::scalar(node, keys::ANOMALY, src).map(str::to_owned),
         entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
         station: reference(node, keys::SHIPCLASS_ORBITAL_STATION, src),
     }
 }
@@ -275,6 +278,7 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             .map(|colony| colony_page(doc, colony, &facts.colonize_date)),
         orbit: read::scalar(node, keys::ORBIT, src).and_then(|o| o.parse().ok()),
         entity_name: facts.entity_name,
+        landscape: facts.picture,
         planet_modifiers: node
             .find_all(keys::PLANET_MODIFIER, src)
             .filter_map(|m| Some(m.scalar_str(src)?.to_owned()))

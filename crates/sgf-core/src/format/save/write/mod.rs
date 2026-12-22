@@ -55,6 +55,7 @@ pub(crate) mod place;
 pub(crate) mod planet_class;
 pub(crate) mod planet_entity;
 pub(crate) mod planet_entry;
+pub(crate) mod planet_landscape;
 pub(crate) mod planet_modifier;
 pub(crate) mod planet_ring;
 pub(crate) mod planet_size;

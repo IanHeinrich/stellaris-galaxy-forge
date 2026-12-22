@@ -22,6 +22,10 @@ name: string,
  */
 model: string | null, 
 /**
+ * The landscape shown in place of the class's own.
+ */
+picture?: string, 
+/**
  * Its planet flags, in the order they are set: `megastructure`, `habitat`.
  */
 flags: Array<string>, 

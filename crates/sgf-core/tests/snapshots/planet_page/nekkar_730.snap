@@ -28,6 +28,7 @@ expression: value
   "class": "pc_g_star",
   "size": 28,
   "entity_name": null,
+  "landscape": null,
   "orbit": 0.0,
   "system": 396,
   "parent": null,

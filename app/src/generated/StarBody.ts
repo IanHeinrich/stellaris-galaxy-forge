@@ -3,4 +3,9 @@
 /**
  * One star body's new planet class in [`Op::SetStarClass`].
  */
-export type StarBody = { body: number, class: string, };
+export type StarBody = { body: number, class: string, 
+/**
+ * The landscape a body that changes class takes in place of the new class's own. Only
+ * the inverse fills it, with the one the change took off.
+ */
+picture?: string, };

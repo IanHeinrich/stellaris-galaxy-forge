@@ -5,9 +5,9 @@
 //! `star_class:<icon>`, `deposit:<icon>`, `icon:<path under gfx/interface/icons>`,
 //! `flag:<category>/<file>`, `sprite:<GFX_name>[#<frame>]`,
 //! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>`,
-//! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `star_disc:<class>`,
-//! `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`, `leader_trait:<key>`,
-//! `leader_tier:<name>` and `planet_ring`.
+//! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `landscape:<key>`,
+//! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
+//! `leader_trait:<key>`, `leader_tier:<name>` and `planet_ring`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -29,6 +29,7 @@ use crate::registries::flags::{background_path, emblem_path};
 mod dds;
 mod flag;
 mod key;
+mod landscape;
 mod layers;
 mod lookups;
 mod model;
@@ -38,6 +39,7 @@ mod sphere;
 mod star_disc;
 
 pub use key::TextureKey;
+pub(crate) use landscape::LANDSCAPES_DIR;
 pub(crate) use lookups::Lookups;
 pub use lookups::StarBody;
 pub(crate) use model::{Assets, MODELS_DIR, NO_CULTURE};
@@ -79,6 +81,7 @@ impl TextureKey {
             | Self::PlanetDisc { .. }
             | Self::ShatteredDisc { .. }
             | Self::PlanetModel { .. }
+            | Self::Landscape { .. }
             | Self::StarDisc { .. }
             | Self::LeaderTrait { .. }
             | Self::Model { .. } => Err(TextureError::BadKey(self.to_string())),
@@ -315,6 +318,11 @@ enum Job {
         input: Input,
         seed: u32,
     },
+    Landscape {
+        sky: Input,
+        /// The ground layers the install has, the furthest back first.
+        layers: Vec<Input>,
+    },
     StarSurface(Input),
     StarLava {
         noise: Input,
@@ -378,6 +386,13 @@ impl Job {
                 let rel = (lookups.model_surface)(entity).ok_or_else(no_disc)?;
                 Ok(Self::PlanetDisc(Input::resolve(layout, &rel)?))
             }
+            TextureKey::Landscape { landscape } => Ok(Self::Landscape {
+                sky: Input::resolve(layout, &landscape::sky(landscape))?,
+                layers: landscape::layers(landscape)
+                    .filter_map(|rel| layout.resolve_file(&rel))
+                    .map(Input::at)
+                    .collect::<Result<_, _>>()?,
+            }),
             TextureKey::Sprite { name, frame } => {
                 let (rel, frame) = sprites
                     .resolve(name, *frame)
@@ -551,6 +566,16 @@ impl Job {
                 &planet_disc::bake(&input.decode_near(planet_disc::SOURCE_WIDTH)?),
                 u64::from(*seed),
             )),
+            Self::Landscape { sky, layers } => {
+                let layers: Vec<RgbaImage> = layers
+                    .iter()
+                    .map(|layer| layer.decode_near(landscape::WIDTH))
+                    .collect::<Result<_, _>>()?;
+                Ok(landscape::compose(
+                    sky.decode_near(landscape::WIDTH)?,
+                    &layers,
+                ))
+            }
             Self::StarSurface(input) => Ok(star_disc::bake_surface(
                 &input.decode_near(star_disc::SURFACE_WIDTH)?,
             )),
@@ -699,6 +724,10 @@ mod tests {
             Job::ShatteredDisc {
                 input: input(),
                 seed: 1,
+            },
+            Job::Landscape {
+                sky: input(),
+                layers: vec![input()],
             },
             Job::StarSurface(input()),
             Job::StarLava {
