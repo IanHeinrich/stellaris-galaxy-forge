@@ -236,6 +236,29 @@ pub enum Op {
     DeleteSystem {
         system: u32,
     },
+    /// A save system handed to another empire. The empire holding its first starbase hands over
+    /// what it holds there: the starbases' and orbital stations' fleets, out of its `owned_fleets`
+    /// and `sensor_range_fleets` and into `country`'s, the last only for a fleet it listed there
+    /// itself; its colonies, by the planet's `owner` and `controller`, both countries'
+    /// `owned_planets`, `controlled_colonies` and `controlled_planets`, and the garrison armies;
+    /// the uncolonised bodies it controls; and the construction queues it owns at any of them, with
+    /// the `paying_country` of the items it queued there. The governors of those colonies and the
+    /// leaders of those armies stay with it, posted nowhere, and keep a council seat. When its
+    /// capital is handed over, the first colony left in its `owned_planets` takes the capital's
+    /// place. A colony another empire occupies goes to `country` too, leaves the occupier's lists
+    /// and has its queues enabled, while the occupying armies stay; that has not been tried in
+    /// game. The game brings the sectors, the megastructures and the countries'
+    /// `owned_megastructures` into line itself, so they are not written. Mobile fleets and what any
+    /// other country holds in the system stay as they are, and so do military stations that are no
+    /// starbase's, such as a marauder clan's void dwellings: fleets of `shipclass_military_station`
+    /// that stay with their country. A system where no empire holds the first starbase is refused,
+    /// and so is one with the last colonies of its owner, because the game removes an empire that
+    /// has no colonies. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
+    /// rewrote. Save documents from Stellaris 4 only.
+    SetSystemOwner {
+        system: u32,
+        country: u32,
+    },
     /// A system's name. In a scenario, the `name` of its `system` statement; empty takes
     /// the statement away, and the game names the system. In a save, only a system
     /// [`Op::AddSystemFromSpec`] added since the file was opened: its own name and the
@@ -1544,6 +1567,7 @@ impl Op {
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
+            | Self::SetSystemOwner { .. }
             | Self::DeleteMegastructure { .. }
             | Self::SetMegastructureType { .. }
             | Self::DeleteRingWorld { .. }

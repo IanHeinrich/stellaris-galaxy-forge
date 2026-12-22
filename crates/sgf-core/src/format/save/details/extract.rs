@@ -405,25 +405,29 @@ pub(super) fn planet_alone(
 }
 
 /// Every live row of the top-level `megastructures`, the ones an op added included, filed
-/// under its `coordinate.origin`.
+/// under its `coordinate.origin`, with its owner as [`GalaxyGraph::megastructure_owner`] says.
 pub(super) fn megastructures(
     doc: &Document,
+    graph: &GalaxyGraph,
     countries: &Countries,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
     for row in rows(doc, Table::Entity(EntityKind::Megastructure))? {
         let mega = facts::megastructure::read(&row.node, row.src);
-        let Some(details) = mega.origin.and_then(|o| by_system.get_mut(&o)) else {
+        let Some(origin) = mega.origin else {
             continue;
         };
-        let culture = mega.graphical_culture.or_else(|| {
-            mega.owner
-                .and_then(|owner| countries.cultures.get(&owner).cloned())
-        });
+        let Some(details) = by_system.get_mut(&origin) else {
+            continue;
+        };
+        let owner = graph.megastructure_owner(Some(origin), mega.owner);
+        let culture = mega
+            .graphical_culture
+            .or_else(|| owner.and_then(|owner| countries.cultures.get(&owner).cloned()));
         details.megastructures.push(MegastructureSummary {
             id: row.id,
             kind: mega.kind,
-            owner: mega.owner,
+            owner,
             planet: mega.planet,
             at: mega.at,
             culture,

@@ -40,6 +40,8 @@ pub use crate::projections::geometry::{
     SystemRadii,
 };
 pub use edit::Subject;
+#[cfg(test)]
+pub(crate) use edit::spliced;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub use error::{
     AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,

@@ -123,6 +123,8 @@ pub struct Capabilities {
     pub added_systems: bool,
     /// A system the document held when it was opened can be deleted.
     pub delete_systems: bool,
+    /// An owned system can be handed to another empire.
+    pub set_system_owner: bool,
     /// Systems can be added many at once, a shape's as one step: a scenario's as statements,
     /// a 4.x save's rolled together.
     pub bulk_add_systems: bool,

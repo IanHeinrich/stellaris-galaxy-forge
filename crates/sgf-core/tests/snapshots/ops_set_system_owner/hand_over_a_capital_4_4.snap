@@ -1,0 +1,452 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Handed RihiNar system #99 from empire #1 to empire #3, with 1 colony
+details stale: [99, 137]
+inverse: Undid: Handed RihiNar system #99 from empire #1 to empire #3, with 1 colony
+
+  Planet: 24 26 28 31 32 33 34 35 36
+  Country: 1 3
+  Colony: 1
+  Army: 65 66 67 68 69 70 71
+  ConstructionQueue: 4 5 6 7 195 201 203 205 206
+  ConstructionItem: 50331685
+  Leader: 203
+
+--- gamestate
++++ gamestate
+@@ -85211,7 +85211,6 @@
+ 		}
+ 		last_district_changed="district_city"
+ 		army_build_queue=5
+-		governor=203
+ 		army=
+ 		{
+ 			65 66 67 68 69 70 71 
+@@ -94263,7 +94262,7 @@
+ 			}
+ 			orbit=25
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -94338,7 +94337,7 @@
+ 			}
+ 			orbit=75
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -94400,9 +94399,9 @@
+ 			}
+ 			orbit=110
+ 			last_bombardment=			"0.01.01"
+-			owner=1
++			owner=3
+ 			original_owner=1
+-			controller=1
++			controller=3
+ 			moons=
+ 			{
+ 				29 
+@@ -94499,7 +94498,7 @@
+ 			}
+ 			orbit=160
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -94535,7 +94534,7 @@
+ 			}
+ 			orbit=185
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -94570,7 +94569,7 @@
+ 			}
+ 			orbit=205
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			moons=
+ 			{
+ 				34 35 36 
+@@ -94610,7 +94609,7 @@
+ 			}
+ 			orbit=15
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			moon_of=33
+ 			planet_orbitals=
+ 			{
+@@ -94646,7 +94645,7 @@
+ 			}
+ 			orbit=20
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			moon_of=33
+ 			planet_orbitals=
+ 			{
+@@ -94683,7 +94682,7 @@
+ 			}
+ 			orbit=25
+ 			last_bombardment=			"0.01.01"
+-			controller=1
++			controller=3
+ 			moon_of=33
+ 			planet_orbitals=
+ 			{
+@@ -544133,7 +544132,7 @@
+ 				"0.01.01"
+ 			}
+ 		}
+-		capital=1
++		capital=39
+ 		founder_species_ref=2
+ 		ethos=
+ 		{
+@@ -544729,7 +544728,7 @@
+ 		}
+ 		sensor_range_fleets=
+ 		{
+-			4 5 6 7 374 375 376 377 378 550 576 626 648 658 668 734 779 16777800 16777816 16777977 33554782 67109428 
++			5 6 7 626 648 658 668 734 779 16777800 16777816 16777977 33554782 
+ 		}
+ 		faction=
+ 		{
+@@ -544940,19 +544939,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			65 66 67 68 69 70 71 
++			
+ 		}
+ 		owned_planets=
+ 		{
+-			1 39 
++			39 
+ 		}
+ 		controlled_colonies=
+ 		{
+-			1 39 
++			39 
+ 		}
+ 		controlled_planets=
+ 		{
+-			28 24 36 33 31 35 34 32 26 216 221 219 217 347 7072 
++			216 221 219 217 347 7072 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -545317,10 +545316,6 @@
+ 			{
+ 				
+ 				{
+-					fleet=4
+-				}
+- 
+-				{
+ 					fleet=5
+ 				}
+  
+@@ -545333,34 +545328,6 @@
+ 				}
+  
+ 				{
+-					fleet=374
+-				}
+- 
+-				{
+-					fleet=375
+-				}
+- 
+-				{
+-					fleet=376
+-				}
+- 
+-				{
+-					fleet=377
+-				}
+- 
+-				{
+-					fleet=378
+-				}
+- 
+-				{
+-					fleet=550
+-				}
+- 
+-				{
+-					fleet=576
+-				}
+- 
+-				{
+ 					fleet=626
+ 				}
+  
+@@ -545398,10 +545365,6 @@
+  
+ 				{
+ 					fleet=33554782
+-				}
+- 
+-				{
+-					fleet=67109428
+ 				}
+  
+ 			}
+@@ -560010,7 +559973,7 @@
+ 		next_army_number=14
+ 		sensor_range_fleets=
+ 		{
+-			12 13 14 15 384 385 386 387 388 547 579 591 620 627 644 662 665 674 684 685 705 736 748 776 802 804 16777822 16777866 16777932 33554519 
++			12 13 14 15 384 385 386 387 388 547 579 591 620 627 644 662 665 674 684 685 705 736 748 776 802 804 16777822 16777866 16777932 33554519 4 374 375 376 377 378 550 576 67109428 
+ 		}
+ 		faction=
+ 		{
+@@ -560207,19 +560170,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			80 81 82 83 84 421 16777315 433 435 437 438 440 443 452 454 455 467 
++			80 81 82 83 84 421 16777315 433 435 437 438 440 443 452 454 455 467 65 66 67 68 69 70 71 
+ 		}
+ 		owned_planets=
+ 		{
+-			3 37 
++			3 37 1 
+ 		}
+ 		controlled_colonies=
+ 		{
+-			3 37 
++			3 37 1 
+ 		}
+ 		controlled_planets=
+ 		{
+-			61 52 63 54 56 65 66 64 62 235 241 237 236 238 1132 1141 7928 7944 1140 1135 1071 
++			61 52 63 54 56 65 66 64 62 235 241 237 236 238 1132 1141 7928 7944 1140 1135 1071 24 26 28 31 32 33 34 35 36 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -560603,6 +560566,42 @@
+ 					fleet=33554519
+ 				}
+  
++				{
++					fleet=4
++				}
++ 
++				{
++					fleet=374
++				}
++ 
++				{
++					fleet=375
++				}
++ 
++				{
++					fleet=376
++				}
++ 
++				{
++					fleet=377
++				}
++ 
++				{
++					fleet=378
++				}
++ 
++				{
++					fleet=550
++				}
++ 
++				{
++					fleet=576
++				}
++ 
++				{
++					fleet=67109428
++				}
++ 
+ 			}
+ 		}
+ 		customization="hive_minds"
+@@ -858358,7 +858357,7 @@
+ 				{
+ 					50331685 
+ 				}
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -858369,7 +858368,7 @@
+ 			}
+ 			5=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -858380,7 +858379,7 @@
+ 			}
+ 			6=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=0
+@@ -858391,7 +858390,7 @@
+ 			}
+ 			7=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=0
+@@ -860552,7 +860551,7 @@
+ 			}
+ 			195=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -860620,7 +860619,7 @@
+ 			}
+ 			201=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -860644,7 +860643,7 @@
+ 			}
+ 			203=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -860668,7 +860667,7 @@
+ 			}
+ 			205=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -860680,7 +860679,7 @@
+ 			}
+ 			206=
+ 			{
+-				owner=1
++				owner=3
+ 				location=
+ 				{
+ 					type=2
+@@ -953996,7 +953995,7 @@
+ 			50331685=
+ 			{
+ 				queue=4
+-				paying_country=1
++				paying_country=3
+ 				progress=284
+ 				progress_needed=480
+ 				resources=
+@@ -963690,13 +963689,6 @@
+ 		class="official"
+ 		tier="leader_tier_default"
+ 		experience=661.5
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=1
+-			position=0
+-		}
+ 		council_location=
+ 		{
+ 			type=council_position
+@@ -1453052,7 +1453044,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453088,7 +1453080,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453124,7 +1453116,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453160,7 +1453152,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453196,7 +1453188,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453232,7 +1453224,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1
+@@ -1453268,7 +1453260,7 @@
+ 		health=250
+ 		max_health=250
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=1
++		owner=3
+ 		species=2
+ 		colony=1
+ 		spawning_colony=1

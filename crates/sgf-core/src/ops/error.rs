@@ -243,6 +243,10 @@ pub enum OpError {
         system: u32,
         reason: Message,
     },
+    SystemOwnerKept {
+        system: u32,
+        reason: Message,
+    },
     PlanetKept {
         body: u32,
         reason: Message,
@@ -408,6 +412,7 @@ impl OpError {
             | Self::PlanetOccupied { .. }
             | Self::NoColony { .. }
             | Self::SystemKept { .. }
+            | Self::SystemOwnerKept { .. }
             | Self::PlanetKept { .. }
             | Self::ColonyKept { .. }
             | Self::MegastructureKept { .. }
@@ -779,6 +784,9 @@ impl OpError {
                 .arg("controller", id(controller)),
             Self::NoColony(body) => Message::new("errors.op.no_colony").arg("body", id(body)),
             Self::SystemKept { system, reason } => Message::new("errors.op.system_kept")
+                .arg("system", id(system))
+                .arg("reason", reason.clone()),
+            Self::SystemOwnerKept { system, reason } => Message::new("errors.op.system_owner_kept")
                 .arg("system", id(system))
                 .arg("reason", reason.clone()),
             Self::PlanetKept { body, reason } => Message::new("errors.op.planet_kept")

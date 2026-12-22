@@ -260,34 +260,33 @@ impl GalaxyGraph {
     }
 
     /// Re-read country `id` from `node`, its `<id>=` entity node as it now stands. One the
-    /// graph had dropped as a tombstone goes back in file order, its capital's system read
-    /// from the planets. [`Self::refresh_owners`] follows it.
+    /// graph had dropped as a tombstone goes back in file order. [`Self::refresh_owners`]
+    /// follows it. Returns the systems whose capital came or went as the country's moved from
+    /// one to the other.
     pub(crate) fn refresh_country(
         &mut self,
         doc: &Document,
         id: u32,
         node: &Node,
         src: &[u8],
-    ) -> Result<(), ProjectionError> {
+    ) -> Result<Vec<Subject>, ProjectionError> {
         let mut raw = read::country(id, node, src);
         self.owners
             .fleets
             .insert(id, std::mem::take(&mut raw.owned_fleets));
-        if self.countries.iter().any(|c| c.id == id) {
-            countries::refresh(&mut self.countries, raw);
-            return Ok(());
-        }
         let capital = raw.capital.filter(|&c| c != NULL_ID);
+        if let Some(country) = self.countries.iter().find(|c| c.id == id) {
+            let was = country.capital_system;
+            let now = countries::capital_system(doc, capital, was)?;
+            countries::refresh(&mut self.countries, raw, now);
+            let moved = if was == now { [None, None] } else { [was, now] };
+            return Ok(moved.into_iter().flatten().map(Subject::System).collect());
+        }
         let (mut back, _) = countries::extract(vec![raw]);
         let Some(mut country) = back.pop() else {
-            return Ok(());
+            return Ok(Vec::new());
         };
-        if let Some(capital) = capital {
-            let wanted = std::iter::once(capital).collect();
-            country.capital_system = countries::colony_systems(doc, &wanted)?
-                .get(&capital)
-                .copied();
-        }
+        country.capital_system = countries::capital_system(doc, capital, None)?;
         let at = |country: u32| {
             doc.index()
                 .entity(keys::COUNTRY, u64::from(country))
@@ -300,7 +299,7 @@ impl GalaxyGraph {
             .position(|c| at(c.id) > here)
             .unwrap_or(self.countries.len());
         self.countries.insert(position, country);
-        Ok(())
+        Ok(Vec::new())
     }
 
     /// Forget country `id`, which the document now holds as a tombstone.

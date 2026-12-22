@@ -3,6 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{Row, Table, row};
 use crate::format::save::galaxy::bodies::head_values;
 use crate::keys;
 use crate::projections::galaxy::{CountryNode, ProjectionError};
@@ -21,9 +23,9 @@ pub(super) fn extract(raw: Vec<RawCountry>) -> (Vec<CountryNode>, HashMap<u32, u
     (countries, capitals)
 }
 
-/// Replace the country `raw` was read from with what it now reads, keeping the capital's
-/// system and the system count, which other sections give it.
-pub(super) fn refresh(countries: &mut [CountryNode], raw: RawCountry) {
+/// Replace the country `raw` was read from with what it now reads and `capital_system`,
+/// keeping the system count, which other sections give it.
+pub(super) fn refresh(countries: &mut [CountryNode], raw: RawCountry, capital_system: Option<u32>) {
     let Some(country) = countries.iter_mut().find(|c| c.id == raw.id) else {
         return;
     };
@@ -31,7 +33,7 @@ pub(super) fn refresh(countries: &mut [CountryNode], raw: RawCountry) {
         return;
     };
     *country = CountryNode {
-        capital_system: country.capital_system,
+        capital_system,
         system_count: country.system_count,
         ..refreshed
     };
@@ -60,6 +62,43 @@ fn node(raw: RawCountry) -> Option<CountryNode> {
         graphical_culture: raw.graphical_culture,
         flags: raw.flags,
     })
+}
+
+/// The system of the capital `capital`, which stood in `was` when the country was last read:
+/// the one whose `colonies` list it, or else the one of the planet its `carrier` names; `None`
+/// for a colony the save no longer holds or one on an arkship. Only a colony without a
+/// `carrier` is looked for among all planets.
+pub(super) fn capital_system(
+    doc: &Document,
+    capital: Option<u32>,
+    was: Option<u32>,
+) -> Result<Option<u32>, ProjectionError> {
+    let Some(capital) = capital else {
+        return Ok(None);
+    };
+    let holds =
+        |system: &Row| read::ids(&system.node, keys::COLONIES, system.src).contains(&capital);
+    if let Some(was) = was
+        && row(doc, Table::Entity(EntityKind::System), was)?.is_some_and(|system| holds(&system))
+    {
+        return Ok(Some(was));
+    }
+    if doc.index().section(keys::COLONY).is_some() {
+        let Some(colony) = row(doc, Table::Entity(EntityKind::Colony), capital)? else {
+            return Ok(None);
+        };
+        if let Some(carrier) = colony.node.find(keys::CARRIER, colony.src) {
+            let planet = read::scalar_u32(carrier, keys::REFERENCE, colony.src)
+                .filter(|_| read::scalar(carrier, keys::TYPE, colony.src) == Some(keys::PLANET));
+            let Some(planet) = planet else {
+                return Ok(None);
+            };
+            let planet = row(doc, Table::Entity(EntityKind::Planet), planet)?;
+            return Ok(planet.and_then(|planet| read::origin(&planet.node, planet.src)));
+        }
+    }
+    let wanted = std::iter::once(capital).collect();
+    Ok(colony_systems(doc, &wanted)?.get(&capital).copied())
 }
 
 /// The system each wanted capital sits in, from `planets.planet` and its

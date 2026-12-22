@@ -470,6 +470,18 @@ impl GalaxyGraph {
         (systems, countries)
     }
 
+    /// The owner of a megastructure in `system` whose row names `named`: the system's owner,
+    /// whom the game gives it to on load, before the one the row names. A row that names none
+    /// has none.
+    pub(crate) fn megastructure_owner(
+        &self,
+        system: Option<u32>,
+        named: Option<u32>,
+    ) -> Option<u32> {
+        let holder = system.and_then(|id| self.systems.get(&id)?.owner);
+        named.map(|named| holder.unwrap_or(named))
+    }
+
     /// Systems no longer connected to the bulk of the component they were in at build:
     /// for each baseline component, the current component holding most of its members is
     /// its home; members anywhere else are separated, and so is a system added since build

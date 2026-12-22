@@ -78,7 +78,8 @@ pub(crate) fn plan_delete(
     )?;
     let taken = match dismantle {
         Some(dismantle) => {
-            dismantle::take_back(plan, s, &mut saved, system, tied.owner, dismantle)?
+            let owner = s.graph.megastructure_owner(Some(system), tied.owner);
+            dismantle::take_back(plan, s, &mut saved, system, owner, dismantle)?
         }
         None => TakenBack::default(),
     };

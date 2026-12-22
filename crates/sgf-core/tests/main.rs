@@ -119,6 +119,7 @@ mod ops_scenario_scale;
 mod ops_scenario_systems;
 mod ops_scenario_systems_bulk;
 mod ops_set_megastructure_type;
+mod ops_set_system_owner;
 mod ops_shared_bodies;
 mod ops_slot_registry;
 mod ops_spawn_read;

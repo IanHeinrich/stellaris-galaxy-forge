@@ -136,6 +136,7 @@
   "ops.gathered": "Gathered {systems}",
   "ops.gave_model": "Gave {body} the model {model}",
   "ops.gave_ring": "Gave {body} a ring",
+  "ops.handed_system": "Handed {system} from {from} to {to}",
   "ops.isolated": "Isolated {what}",
   "ops.isolated_scenario_system": "Isolated {system}: removed {lanes} ({statements})",
   "ops.isolated_scenario_systems": "Isolated {systems}; removed {lanes} ({statements})",

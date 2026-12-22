@@ -5,7 +5,9 @@ use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::write::id_list::{Emptied, unlist};
+use crate::emit::{Lines, inline};
+use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
     Found, Gone, IdLines, Saved, country_edit, entry, live, queue_index, tombstone_all,
 };
@@ -456,18 +458,22 @@ struct Station {
 
 impl Station {
     fn read(id: u32, anchor: Anchor, node: &Node, src: &[u8]) -> Self {
-        let queues = [keys::BUILD_QUEUE, keys::SHIPYARD_BUILD_QUEUE]
-            .into_iter()
-            .filter_map(|key| some_id(node, key, src))
-            .collect();
         Self {
             id,
             anchor,
             level: read::text(node, keys::LEVEL, src),
             kind: read::text(node, keys::TYPE, src),
-            queues,
+            queues: starbase_queues(node, src),
         }
     }
+}
+
+/// The construction queues of the starbase `node`.
+pub(crate) fn starbase_queues(node: &Node, src: &[u8]) -> Vec<u32> {
+    [keys::BUILD_QUEUE, keys::SHIPYARD_BUILD_QUEUE]
+        .into_iter()
+        .filter_map(|key| some_id(node, key, src))
+        .collect()
 }
 
 /// The starbase whose station is one of `ships`.
@@ -519,4 +525,43 @@ pub(crate) fn unlist_fleet(edit: &mut Edit, fleet: u32) -> Result<(), OpError> {
         edit.bytes().remove_lines(span);
     }
     Ok(())
+}
+
+/// Put `fleets`, and those of them in `sensed`, last in the country's
+/// `fleets_manager.owned_fleets` and `sensor_range_fleets`, writing a list it lacks.
+pub(crate) fn list_fleets(edit: &mut Edit, fleets: &[u32], sensed: &[u32]) -> Result<(), OpError> {
+    append(edit, &place::country::SENSOR_RANGE_FLEETS, sensed)?;
+    if fleets.is_empty() {
+        return Ok(());
+    }
+    let entries = |indent: &[u8]| {
+        let mut w = Lines::new(indent);
+        for fleet in fleets {
+            w.line(0, "{");
+            w.pair(1, keys::FLEET, &fleet.to_string());
+            w.close(0);
+            w.separator();
+        }
+        w.into_bytes()
+    };
+    let list = edit
+        .entity()?
+        .find(keys::FLEETS_MANAGER, &edit.buf)
+        .and_then(|manager| manager.find(keys::OWNED_FLEETS, &edit.buf))
+        .cloned();
+    if let Some(list) = list {
+        edit.require_block_shape(&list)?;
+        let (at, indent) = edit.before_close(&list);
+        edit.insert(at, entries(&indent));
+        return Ok(());
+    }
+    let path = [keys::FLEETS_MANAGER];
+    insert_key(edit, &path, &place::country::OWNED_FLEETS, |indent| {
+        let mut w = Lines::new(indent);
+        w.open(0, keys::OWNED_FLEETS);
+        w.line(1, "");
+        w.bytes(&entries(w.indent(1).as_bytes()));
+        w.close(0);
+        inline(indent, &w.into_bytes())
+    })
 }
