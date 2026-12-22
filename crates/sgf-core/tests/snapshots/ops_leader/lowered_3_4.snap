@@ -1,0 +1,20 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Lowered leader #0 from level 2 to 1
+inverse: RestoreEntities "Undid: Lowered leader #0 from level 2 to 1"
+  Leader 0 (992 bytes)
+
+--- gamestate
++++ gamestate
+@@ -871067,8 +871067,7 @@
+ 		country=0
+ 		creator=0
+ 		class="ruler"
+-		experience=15
+-		level=2
++		level=1
+ 		location={
+ 			type=planet
+ 			area=none

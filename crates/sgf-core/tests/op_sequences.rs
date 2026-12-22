@@ -8,7 +8,7 @@ use std::cell::Cell;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_planet_page};
+use sgf_core::entity::{PlanetPage, get_leaders, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::scan::scan;
@@ -52,12 +52,15 @@ enum Kind {
     DeleteFleet,
     RenameEmpire,
     SetStoredResource,
+    SetLeaderLevel,
+    SetLeaderAge,
+    RenameLeader,
     SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 32] = [
+const KINDS: [Kind; 35] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -89,6 +92,9 @@ const KINDS: [Kind; 32] = [
     Kind::DeleteFleet,
     Kind::RenameEmpire,
     Kind::SetStoredResource,
+    Kind::SetLeaderLevel,
+    Kind::SetLeaderAge,
+    Kind::RenameLeader,
     Kind::SetDate,
 ];
 
@@ -282,6 +288,10 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             .map(|country| country.id)
             .collect()
     };
+    let leader = || {
+        let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
+        pick(&leaders, a / 64).map(|leader| leader.id)
+    };
     Some(match kind {
         Kind::MoveSystem => Op::MoveSystem {
             system,
@@ -462,6 +472,18 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
             }
         }
+        Kind::SetLeaderLevel => Op::SetLeaderLevel {
+            leader: leader()?,
+            level: b % 12 + 1,
+        },
+        Kind::SetLeaderAge => Op::SetLeaderAge {
+            leader: leader()?,
+            age: b % 90,
+        },
+        Kind::RenameLeader => Op::RenameLeader {
+            leader: leader()?,
+            name: format!("Fuzz Leader {}", b % 100),
+        },
     })
 }
 

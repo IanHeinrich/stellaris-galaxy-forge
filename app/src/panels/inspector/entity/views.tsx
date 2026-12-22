@@ -46,6 +46,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
+  leader: entity("leader"),
   wormhole: entity("wormhole", WormholeView),
   body: { component: PlanetView },
   ambient_object: {

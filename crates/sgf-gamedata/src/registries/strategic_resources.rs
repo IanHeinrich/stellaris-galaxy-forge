@@ -2,13 +2,11 @@
 //! which is the order a save lists an empire's stored amounts in.
 
 use std::path::PathBuf;
-use std::sync::Arc;
 
-use crate::Diagnostic;
-use crate::install::layers::Layout;
-use crate::install::script::{ParsedDir, Variables};
+use crate::install::script::Def;
+use crate::registries::registry::{FromDef, InOrder};
 
-pub(crate) const DIR: &str = "common/strategic_resources";
+pub type StrategicResources = InOrder<StrategicResourceDef>;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct StrategicResourceDef {
@@ -19,44 +17,14 @@ pub struct StrategicResourceDef {
     pub source: PathBuf,
 }
 
-#[derive(Debug, Default)]
-pub struct StrategicResources(Vec<StrategicResourceDef>);
+impl FromDef for StrategicResourceDef {
+    const DIR: &'static str = "common/strategic_resources";
 
-impl StrategicResources {
-    /// Every resource across the layout's winning files, in filename then file order. A key a
-    /// later file repeats keeps its place and is read as that file writes it.
-    pub(crate) fn load(
-        layout: &Layout,
-        globals: &Arc<Variables>,
-        diagnostics: &mut Vec<Diagnostic>,
-    ) -> Self {
-        let dir = ParsedDir::load(layout, DIR, diagnostics);
-        let order: Vec<String> = dir
-            .roots()
-            .flat_map(|(root, src)| root.children().iter().filter_map(|node| node.key_str(src)))
-            .map(str::to_owned)
-            .collect();
-        let mut defs = dir.into_defs(globals, diagnostics);
-        let read = |key: String| {
-            let def = defs.remove(&key)?;
-            Some(StrategicResourceDef {
-                key,
-                max: def.number("max"),
-                source: def.file,
-            })
-        };
-        Self(order.into_iter().filter_map(read).collect())
-    }
-
-    pub fn len(&self) -> usize {
-        self.0.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    pub fn iter(&self) -> impl Iterator<Item = &StrategicResourceDef> {
-        self.0.iter()
+    fn read(key: String, def: &Def) -> Self {
+        Self {
+            key,
+            max: def.number("max"),
+            source: def.file.clone(),
+        }
     }
 }

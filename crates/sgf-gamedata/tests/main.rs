@@ -38,6 +38,7 @@ mod inline_maths;
 mod inline_script_reload;
 mod install;
 mod layering;
+mod leaders;
 mod load_progress;
 mod localisation;
 mod look_only_classes;

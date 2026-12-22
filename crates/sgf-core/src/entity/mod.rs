@@ -20,10 +20,11 @@ use crate::format::save::write::stored_resources;
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
-use crate::projections::galaxy::ProjectionError;
+use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
+use crate::views::leaders::LeaderView;
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -108,9 +109,15 @@ pub fn get_entity(
             parse(doc, addr, bytes).map(|root| (root, bytes))
         })
         .transpose()?;
-    let name = statement
-        .find(keys::NAME, current)
-        .map(|n| NameTemplate::parse(n, current));
+    let name = match addr.kind {
+        // A leader's name stands a level deeper than the others'.
+        EntityKind::Leader => {
+            Some(facts::leader::leader_name(statement, current)).filter(|name| !name.key.is_empty())
+        }
+        _ => statement
+            .find(keys::NAME, current)
+            .map(|n| NameTemplate::parse(n, current)),
+    };
 
     let nodes = if statement.scalar_span().is_some() {
         match path.is_empty() {
@@ -182,6 +189,31 @@ pub fn get_stored_resources(
     let root = parse(doc, addr, current)?;
     Ok(stored_resources::read(
         first_statement(addr, &root)?,
+        current,
+    ))
+}
+
+/// The living leaders save country `id` owns, read from their current bytes: the ruler, the
+/// council, the others and the envoys, each by level and then name, as the install loaded in
+/// `graph` gives it. A scenario holds no countries, so there every id is
+/// [`EntityError::NotFound`].
+pub fn get_leaders(
+    doc: &Document,
+    graph: &GalaxyGraph,
+    id: u32,
+) -> Result<Vec<LeaderView>, EntityError> {
+    let addr = EntityAddr::new(EntityKind::Country, id);
+    let located = address::locate(doc, addr)?;
+    let current = doc.current(located.anchor)?;
+    let root = parse(doc, addr, current)?;
+    let statement = first_statement(addr, &root)?;
+    if statement.scalar_span().is_some() {
+        return Err(EntityError::NotFound(addr));
+    }
+    Ok(facts::leader::of_country(
+        doc,
+        &graph.names,
+        statement,
         current,
     ))
 }

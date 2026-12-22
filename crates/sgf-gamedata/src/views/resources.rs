@@ -2,7 +2,6 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::install::layers::VANILLA;
 use crate::registries::strategic_resources::StrategicResourceDef;
 
 /// A resource an empire can store.
@@ -27,11 +26,7 @@ impl StrategicResourceView {
             name: gd.loc.name_or_readable(&def.key),
             icon: gd.resource_icon_key(&def.key),
             max: def.max,
-            source: gd
-                .layout
-                .layer_of(&def.source)
-                .map(|(layer, _)| layer.name.clone())
-                .filter(|name| name != VANILLA),
+            source: gd.layout.mod_of(&def.source),
         }
     }
 }

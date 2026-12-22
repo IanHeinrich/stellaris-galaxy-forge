@@ -26,7 +26,7 @@ use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
 use crate::number;
 use crate::ops::OpError;
-use crate::projections::galaxy::{Galaxy, GalaxyGraph, display_name};
+use crate::projections::galaxy::{Galaxy, GalaxyGraph, LocalisedNames, display_name};
 use crate::projections::geometry::written_angle;
 use crate::projections::name::{NameTemplate, looks_like_key};
 
@@ -242,6 +242,38 @@ pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> Message {
     match shown.is_empty() {
         true => Message::new("core.empire_id").arg("id", country.to_string()),
         false => name_and_id(shown, country),
+    }
+}
+
+/// The words of `name` as `names`, the loaded install's text, or its own key gives them; empty
+/// when no word reads as a name. A format key such as `%LEADER_2%` shows its variables in order.
+pub(crate) fn shown_name(names: &LocalisedNames, name: &NameTemplate) -> String {
+    if name.literal {
+        return name.key.clone();
+    }
+    if name.variables.is_empty() {
+        return names
+            .get(&name.key)
+            .filter(|text| !text.contains(['%', '$', '[', ']']))
+            .unwrap_or_else(|| name.shown());
+    }
+    let parts: Vec<String> = name
+        .variables
+        .iter()
+        .map(|variable| shown_name(names, &variable.value))
+        .filter(|part| !part.is_empty())
+        .collect();
+    parts.join(" ")
+}
+
+/// What a description calls leader `leader` named `name`: its name as `names` gives it and its
+/// id ("Wen Wan #587202589"), or "leader #587202589" when no word of it reads as a name.
+pub(crate) fn named_leader(names: &LocalisedNames, name: &NameTemplate, leader: u32) -> Message {
+    match shown_name(names, name) {
+        shown if shown.is_empty() => {
+            Message::new("core.entity_hash.leader").arg("id", leader.to_string())
+        }
+        shown => name_and_id(shown, leader),
     }
 }
 

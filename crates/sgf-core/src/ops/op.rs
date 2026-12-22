@@ -506,6 +506,36 @@ pub enum Op {
         #[ts(optional, as = "Option<Vec<String>>")]
         after: Vec<String>,
     },
+    /// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts
+    /// within a level; raising it keeps that, and brings no trait picks. A level of 0, a leader
+    /// the save does not hold or keeps as dead and the level it has already are refused; one over
+    /// the game's top level of 10 is not, because the game loads it. The inverse is the same op
+    /// with the old level, or the [`Op::RestoreEntities`] that writes the leader back, where that
+    /// would not write the old bytes. Save documents only.
+    SetLeaderLevel {
+        leader: u32,
+        level: u32,
+    },
+    /// A living leader's age on the save's date. The save stores the age on the leader's own
+    /// `date`, so this writes `age` less the whole years since then. For a leader younger than
+    /// those years it writes `age=0` and moves `date` to the birthday, the save's day and month
+    /// `age` years back, as the game dates a leader it hired. A leader the save does not hold or
+    /// keeps as dead and the age it has already are refused. The inverse is as
+    /// [`Op::SetLeaderLevel`]'s. Save documents only.
+    SetLeaderAge {
+        leader: u32,
+        age: u32,
+    },
+    /// A living leader's name as typed: the `full_names` of its `name`, and of the copy the
+    /// `design` of a leader made in the empire creator has. Its `regnal_number` and
+    /// `use_full_regnal_name` stay. A leader the save does not hold or keeps as dead, an empty
+    /// name, one that cannot be quoted, the literal name it has already and a save that writes a
+    /// `first_name` instead, such as a 3.4 one, are refused. The inverse is as
+    /// [`Op::SetLeaderLevel`]'s, so a name the game made comes back whole. Save documents only.
+    RenameLeader {
+        leader: u32,
+        name: String,
+    },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
     /// must be the number of systems the save holds, and takes that number when the counter
@@ -1557,6 +1587,9 @@ impl Op {
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
             | Self::SetStoredResource { .. }
+            | Self::SetLeaderLevel { .. }
+            | Self::SetLeaderAge { .. }
+            | Self::RenameLeader { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
             | Self::RemovePrecursor { .. } => self.precursor_reach(),
@@ -1618,10 +1651,8 @@ impl Op {
                 .inverse_only(),
             // A megastructure written back stands in its system's details, though no body
             // of the system is rewritten, and so does what a scenario's effect block places.
-            Self::RestoreEntities { .. } => OpReach::of(BOTH)
-                .details(Placements)
-                .whole_entries()
-                .inverse_only(),
+            // It writes back text the save held, so a 3.x save takes it too.
+            Self::RestoreEntities { .. } => OpReach::of(BOTH).details(Placements).inverse_only(),
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }

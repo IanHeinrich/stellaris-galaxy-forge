@@ -8,6 +8,7 @@ import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
+import type { LeaderView } from "../generated/LeaderView";
 import type { NewBody } from "../generated/NewBody";
 import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
@@ -53,6 +54,14 @@ export function getPlanetPage(id: number): Promise<PlanetPage> {
  */
 export function getStoredResources(id: number): Promise<ResourceAmount[] | null> {
   return invoke<ResourceAmount[] | null>("get_stored_resources", { id });
+}
+
+/**
+ * The living leaders save country `id` owns: its ruler, its council, the others and its envoys,
+ * each by level and then name. Rejects as `get_leaders` does.
+ */
+export function getLeaders(id: number): Promise<LeaderView[]> {
+  return invoke<LeaderView[]>("get_leaders", { id });
 }
 
 /**

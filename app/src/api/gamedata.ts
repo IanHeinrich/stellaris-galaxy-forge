@@ -8,6 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AnomalyChoice } from "../generated/AnomalyChoice";
 import type { BypassView } from "../generated/BypassView";
 import type { ColonyTypeView } from "../generated/ColonyTypeView";
+import type { CouncilPositionView } from "../generated/CouncilPositionView";
 import type { CountryTypeView } from "../generated/CountryTypeView";
 import type { DepositChoice } from "../generated/DepositChoice";
 import type { DepositTypeView } from "../generated/DepositTypeView";
@@ -26,6 +27,9 @@ import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { InitializerDefinition } from "../generated/InitializerDefinition";
 import type { InitializerView } from "../generated/InitializerView";
 import type { LGateModTouch } from "../generated/LGateModTouch";
+import type { LeaderClassView } from "../generated/LeaderClassView";
+import type { LeaderTierView } from "../generated/LeaderTierView";
+import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { MapColor } from "../generated/MapColor";
 import type { AmbientObjectView } from "../generated/AmbientObjectView";
 import type { MegastructureView } from "../generated/MegastructureView";
@@ -341,6 +345,26 @@ export function getCountryTypes(): Promise<CountryTypeView[]> {
 /** Every resource an empire can store, in definition order; empty without game data. */
 export function getStrategicResources(): Promise<StrategicResourceView[]> {
   return invoke<StrategicResourceView[]>("get_strategic_resources");
+}
+
+/** Every leader class, in definition order; empty without game data. */
+export function getLeaderClasses(): Promise<LeaderClassView[]> {
+  return invoke<LeaderClassView[]>("get_leader_classes");
+}
+
+/** Every trait a leader can have, in definition order; empty without game data. */
+export function getLeaderTraits(): Promise<LeaderTraitView[]> {
+  return invoke<LeaderTraitView[]>("get_leader_traits");
+}
+
+/** Every leader tier, in definition order, whose first is a new leader's; empty without game data. */
+export function getLeaderTiers(): Promise<LeaderTierView[]> {
+  return invoke<LeaderTierView[]>("get_leader_tiers");
+}
+
+/** Every council seat, in definition order; empty without game data. */
+export function getCouncilPositions(): Promise<CouncilPositionView[]> {
+  return invoke<CouncilPositionView[]>("get_council_positions");
 }
 
 export function getResourceIcons(): Promise<ResourceIcon[]> {

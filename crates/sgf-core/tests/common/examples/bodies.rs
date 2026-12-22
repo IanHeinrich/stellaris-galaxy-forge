@@ -100,6 +100,18 @@ pub(super) fn examples() -> Vec<Example> {
             amount: 500.0,
             after: Vec::new(),
         }),
+        Example::save(Op::SetLeaderLevel {
+            leader: 687_865_873,
+            level: 5,
+        }),
+        Example::save(Op::SetLeaderAge {
+            leader: 687_865_873,
+            age: 50,
+        }),
+        Example::save(Op::RenameLeader {
+            leader: 687_865_873,
+            name: "Ada Lovelace".to_owned(),
+        }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
         }),

@@ -56,7 +56,7 @@ custom_name?: boolean, } | { "type": "SetStoredResource", country: number, resou
  * The resources the game lists before `resource`; filled from the install's definition
  * order, and by the inverse from the block.
  */
-after?: Array<string>, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
+after?: Array<string>, } | { "type": "SetLeaderLevel", leader: number, level: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
 /**
  * The id to write the line back as, which only the inverse of
  * [`Op::RemoveOrbitalLine`] fills: the slot its tombstone stands in, or the one past

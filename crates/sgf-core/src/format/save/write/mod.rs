@@ -39,6 +39,7 @@ pub(crate) mod game_tables;
 pub(crate) mod id_list;
 pub(crate) mod initializer_counter;
 pub(crate) mod lanes;
+pub(crate) mod leader_edits;
 pub(crate) mod leaders;
 pub(crate) mod lgate;
 pub(crate) mod map_colors;

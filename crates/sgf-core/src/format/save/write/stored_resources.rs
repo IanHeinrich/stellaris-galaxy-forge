@@ -5,8 +5,7 @@
 
 use crate::cst::Node;
 use crate::emit;
-use crate::format::save::country_statement;
-use crate::format::save::write::restore::Saved;
+use crate::format::save::write::restore::exact_inverse;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
@@ -49,7 +48,6 @@ pub(crate) fn plan_set(
     if !amount.is_finite() {
         return Err(OpError::NotFinite);
     }
-    let anchor = country_statement(&s.doc, country)?;
     let edit = plan.edit_country(&s.doc, country)?;
     // Adding 0 makes a negative zero plain.
     let new = emit::rounded(amount) + 0.0;
@@ -61,22 +59,20 @@ pub(crate) fn plan_set(
         .arg("resource", named.unwrap_or_else(|| resource.to_owned()))
         .arg("old", old)
         .arg("new", new);
-    // An amount, a line or a block another tool wrote may not come back from the same op.
-    let mut undo = edit.planned(&s.doc)?;
-    let exact =
-        write(&mut undo, country, resource, old, &before).is_ok() && undo.written()? == edit.buf;
-    let inverse = if exact {
-        Op::SetStoredResource {
-            country,
-            resource: resource.to_owned(),
-            amount: old,
-            after: before,
-        }
-    } else {
-        let mut saved = Saved::default();
-        saved.keep(&s.doc, SavedTable::Country, country, anchor)?;
-        saved.undoing(&description)
+    let same = Op::SetStoredResource {
+        country,
+        resource: resource.to_owned(),
+        amount: old,
+        after: before.clone(),
     };
+    let inverse = exact_inverse(
+        &s.doc,
+        edit,
+        (SavedTable::Country, country),
+        &description,
+        same,
+        |edit| write(edit, country, resource, old, &before).map(drop),
+    )?;
     Ok(Planned {
         description,
         inverse,

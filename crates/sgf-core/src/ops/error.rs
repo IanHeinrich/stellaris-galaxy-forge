@@ -109,6 +109,7 @@ pub enum OpError {
     },
     DuplicatePlanet(u32),
     ZeroPlanetSize,
+    ZeroLeaderLevel,
     ModifierPresent(u32, String),
     ModifierAbsent(u32, String),
     ModifierDays,
@@ -370,6 +371,7 @@ impl OpError {
             | Self::NotABody { .. }
             | Self::DuplicatePlanet { .. }
             | Self::ZeroPlanetSize { .. }
+            | Self::ZeroLeaderLevel { .. }
             | Self::ModifierPresent { .. }
             | Self::ModifierAbsent { .. }
             | Self::ModifierDays { .. }
@@ -595,6 +597,7 @@ impl OpError {
                 Message::new("errors.op.duplicate_planet").arg("body", id(body))
             }
             Self::ZeroPlanetSize => Message::new("errors.op.zero_planet_size"),
+            Self::ZeroLeaderLevel => Message::new("errors.op.zero_leader_level"),
             Self::ModifierPresent(body, modifier) => Message::new("errors.op.modifier_present")
                 .arg("body", id(body))
                 .arg("modifier", modifier),

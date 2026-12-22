@@ -12,6 +12,7 @@ use sgf_core::ops::{NewBody, Op};
 use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::session::SessionError;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
+use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{
     OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
 };
@@ -78,6 +79,19 @@ pub async fn get_stored_resources<R: Runtime>(
 ) -> Result<Option<Vec<ResourceAmount>>, SgfError> {
     with_open(app, move |session| {
         Ok(entity::get_stored_resources(session.doc(), id)?)
+    })
+    .await
+}
+
+/// The living leaders save country `id` owns: its ruler, its council, the others and its
+/// envoys, each by level and then name; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_leaders<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Vec<LeaderView>, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_leaders(session.doc(), session.graph(), id)?)
     })
     .await
 }
