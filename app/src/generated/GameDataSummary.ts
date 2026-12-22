@@ -4,6 +4,7 @@ import type { BorderDefines } from "./BorderDefines";
 import type { DiagnosticView } from "./DiagnosticView";
 import type { GalaxySizeView } from "./GalaxySizeView";
 import type { ModView } from "./ModView";
+import type { SettingRange } from "./SettingRange";
 import type { SystemRadii } from "./SystemRadii";
 import type { UserDir } from "./UserDir";
 import type { WatchView } from "./WatchView";
@@ -17,7 +18,12 @@ user_dir: UserDir | null, version: string | null, language: string, language_fel
 /**
  * How far out a system's inner and outer radii lie, from `NGameplay`.
  */
-system_radii: SystemRadii, belt_kinds: Array<BeltKindView>, localisation_keys: number, diagnostics: Array<DiagnosticView>, 
+system_radii: SystemRadii, 
+/**
+ * What the game's setup screen offers for each galaxy setting with a slider, by the key a
+ * save writes, from `NGameplay`.
+ */
+setting_ranges: { [key in string]: SettingRange }, belt_kinds: Array<BeltKindView>, localisation_keys: number, diagnostics: Array<DiagnosticView>, 
 /**
  * The galaxy size with the most stars across the install and the enabled mods;
  * `None` when no `setup_scenario` gives a `num_stars`.

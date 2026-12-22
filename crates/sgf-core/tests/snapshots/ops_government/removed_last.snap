@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the civic civic_idealistic_foundation from empire #0
+inverse: AddCivic { country: 0, civic: "civic_idealistic_foundation" }
+
+--- gamestate
++++ gamestate
+@@ -536916,7 +536916,6 @@
+ 			civics=
+ 			{
+ 				"civic_beacon_of_liberty"
+-				"civic_idealistic_foundation"
+ 			}
+ 			origin="origin_default"
+ 			council_positions=

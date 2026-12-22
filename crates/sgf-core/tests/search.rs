@@ -312,6 +312,28 @@ fn a_special_kind_matches_only_when_game_data_names_it() {
     );
 }
 
+/// The 4.4 sample's guardians are fleets whose `settings` have `is_boss`: the Elderly Tiyanki
+/// in system 110 and four more. No system flag says so of 789, which holds the Psionic Entity.
+#[test]
+fn a_system_is_found_by_the_guardian_in_it() {
+    let s = common::warmed();
+    let found = |query: &str| {
+        of_kind(&find(&s, query, 100, &no_loc), SearchKind::System)
+            .into_iter()
+            .filter(|h| h.matched_special == Some(Message::new("details.fleets.guardian")))
+            .map(|h| (h.id, h.matched_on))
+            .collect::<Vec<_>>()
+    };
+    let guardian = Some("Guardian".to_owned());
+    assert!(
+        found("guardian").contains(&(789, guardian.clone())),
+        "{:?}",
+        found("guardian")
+    );
+    assert!(found("guard").contains(&(789, guardian)));
+    assert!(found("leviathan").is_empty());
+}
+
 #[test]
 fn every_located_system_is_returned_beyond_the_limit() {
     let s = common::warmed();

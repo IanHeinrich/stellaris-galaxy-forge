@@ -191,7 +191,8 @@ pub enum Op {
     /// lane's entry on the other end comes back last in that system's list. A system taken
     /// from among the added ones comes back at the next id, its bodies and deposits one
     /// generation on in the slots they had. A lane whose two ends disagreed comes back with
-    /// one length. Undo through history is byte-exact either way.
+    /// one length. A country that surveyed its bodies or visited it no longer lists them, and
+    /// the inverse doesn't put that back. Undo through history is byte-exact either way.
     RemoveSystem {
         system: u32,
     },
@@ -239,6 +240,30 @@ pub enum Op {
     /// documents from Stellaris 4.6 only.
     DeleteSystem {
         system: u32,
+    },
+    /// A save system handed to another empire. The empire holding its first starbase hands over
+    /// what it holds there: the starbases' and orbital stations' fleets, out of its `owned_fleets`
+    /// and `sensor_range_fleets` and into `country`'s, the last only for a fleet it listed there
+    /// itself; its colonies, by the planet's `owner` and `controller`, both countries'
+    /// `owned_planets`, `controlled_colonies` and `controlled_planets`, and the garrison armies;
+    /// the uncolonised bodies it controls; and the construction queues it owns at any of them, with
+    /// the `paying_country` of the items it queued there. The governors of those colonies and the
+    /// leaders of those armies stay with it, posted nowhere, and keep a council seat. When its
+    /// capital is handed over, the first colony left in its `owned_planets` takes the capital's
+    /// place; with none left it loses its `capital`, and the game removes it within a day. A
+    /// `country` without a `capital` gets the first colony it is handed as one. A colony another
+    /// empire occupies goes to `country` too, leaves the occupier's lists and has its queues
+    /// enabled, while the occupying armies are left to the game, which removes them on load. The
+    /// game brings the sectors, the megastructures and the countries' `owned_megastructures` into
+    /// line itself, so they are not written. Mobile fleets and what any other country holds in the
+    /// system stay as they are, and so do military stations that are no starbase's, such as a
+    /// marauder clan's void dwellings: fleets of `shipclass_military_station` that stay with their
+    /// country. A system where no empire holds the first starbase is refused. The inverse is the
+    /// [`Op::RestoreEntities`] that writes back every entity it rewrote. Save documents from
+    /// Stellaris 4 only.
+    SetSystemOwner {
+        system: u32,
+        country: u32,
     },
     /// A system's name. In a scenario, the `name` of its `system` statement; empty takes
     /// the statement away, and the game names the system. In a save, only a system
@@ -356,6 +381,27 @@ pub enum Op {
     SetLGateOutcome {
         outcome: LGateOutcome,
     },
+    /// One setting in a save's top-level `galaxy` block, which the game goes on reading
+    /// after the game has started: the value of its line, a word written as given and a number
+    /// with up to five decimals. The rest of the block stays as it is, and a key the block lacks
+    /// goes after its last entry. A word that would break the file's syntax is refused, and
+    /// so is the value the setting already has. A number outside the setup screen's range, a
+    /// year that has passed and a word the editor doesn't know are written. The inverse is
+    /// the [`Op::RestoreGalaxySetting`] that puts the old text back. Save documents only.
+    SetGalaxySetting {
+        setting: GalaxySetting,
+    },
+    /// What `key` held in a save's `galaxy` block before an [`Op::SetGalaxySetting`]: `text` as
+    /// it stood, or its line taken out when `text` is `None`. The description is that edit's.
+    /// Only an inverse: the session refuses it from [`crate::session::Session::apply`], and
+    /// undo reaches it through the bytes. The inverse carries the text displaced. Save
+    /// documents only.
+    #[ts(skip)]
+    RestoreGalaxySetting {
+        description: Message,
+        key: String,
+        text: Option<String>,
+    },
     /// The save's date, in the gamestate and in `meta`, with every dated value moved by the
     /// same days, so ages, history and deadlines keep their distance from today: each date,
     /// quoted or bare, each hour count in a `flags` block and each pop faction's
@@ -370,7 +416,9 @@ pub enum Op {
     /// A save system's `star_class` and the `planet_class` of each of its star bodies,
     /// each written as given. Which bodies are stars and what they become is the caller's
     /// to say from the install's star classes; each must be one the system lists, once.
-    /// The inverse carries the class and body classes displaced. Save documents only.
+    /// A body whose class changes loses its own landscape, its `picture`, as in
+    /// [`Op::SetBodyClass`]. The inverse carries the class, body classes and landscapes
+    /// displaced. Save documents only.
     SetStarClass {
         system: u32,
         class: String,
@@ -443,6 +491,69 @@ pub enum Op {
     /// found it. Save documents only.
     RemoveAnomaly {
         body: u32,
+    },
+    /// Whether save country `country`, of any type, has surveyed planet, moon or star `body`.
+    /// With `surveyed`, the body goes in the country's `surveyed_deposit_holders`, which the
+    /// game keeps in `type`, `id` order; a country without the list gets one. A body no other
+    /// country lists also gets what the game writes for a first surveyor: `surveyed_by` when
+    /// it names nobody, and the surveyed bit of `binary_flags`, or `surveyed=yes` where a save
+    /// of 3.10 to 3.14 writes no `binary_flags`. A body another country lists, as an empire
+    /// lists its home system from the start, gets the list entry alone. No anomaly is rolled
+    /// and no survey event runs, and an anomaly waiting on the body stays unfound. Without
+    /// `surveyed`, the body leaves the list, which goes with its last entry, and loses a
+    /// `surveyed_by` naming the country; the bit or `surveyed=yes` stays, as it does when the
+    /// game's own `set_surveyed` takes a survey back. Found anomalies, stations and colonies
+    /// stay as well. The game reads every body of a system the country owns as surveyed,
+    /// whatever the list says. An unknown country, an unknown body and a body that is that way
+    /// already are refused, and so is a save before Stellaris 3.10, whose countries list their
+    /// surveys in `surveyed={ 0 1 2 }`. The inverse is the same op the other way with `marks`.
+    /// Save documents only.
+    SetSurveyed {
+        country: u32,
+        body: u32,
+        surveyed: bool,
+        /// What is written in place of what a survey writes, so that the body and the list get
+        /// back what they held; filled only by the inverse of this op.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        marks: Option<SurveyMarks>,
+    },
+    /// [`Op::SetSurveyed`] for several bodies, with the country's list rewritten once however
+    /// many there are. Bodies that are that way already are passed over, and it is refused when
+    /// all of them are. The inverse is a batch of [`Op::SetSurveyed`], which rewrites the list
+    /// once for each body it changed; undo puts the recorded bytes back in one go. Save
+    /// documents only.
+    SetSurveyedBodies {
+        country: u32,
+        bodies: Vec<u32>,
+        surveyed: bool,
+    },
+    /// A system revealed to save country `country`, of any type: its id last in the country's
+    /// `visited_objects`, and nothing else. On load the game, seen on 4.6.2 only, builds the
+    /// rest of what the country knows from that list: `terra_incognita`, `intel_level` and
+    /// `highest_intel_level`. A country without the list gets one. An unknown country, an
+    /// unknown system and one the country has visited are refused. The inverse is
+    /// [`Op::RemoveVisitedSystem`]. Save documents only.
+    AddVisitedSystem {
+        country: u32,
+        system: u32,
+    },
+    /// [`Op::AddVisitedSystem`] for several systems, in the order given, with the country's
+    /// list rewritten once however many there are. Systems the country has visited are passed
+    /// over, and it is refused when it has visited all of them. The inverse is a batch of
+    /// [`Op::RemoveVisitedSystem`]. Save documents only.
+    AddVisitedSystems {
+        country: u32,
+        systems: Vec<u32>,
+    },
+    /// A system's id out of save country `country`'s `visited_objects`, and the list with its
+    /// last id: only ever the inverse of [`Op::AddVisitedSystem`]. A system the list does not
+    /// hold is refused. The inverse is [`Op::AddVisitedSystem`], which puts the id last. Save
+    /// documents only.
+    #[ts(skip)]
+    RemoveVisitedSystem {
+        country: u32,
+        system: u32,
     },
     /// An empire's map border and fill, the fifth and sixth entries of its `flag.colors`,
     /// which the game paints its territory in only under `flag.use_map_color=yes`. `Some`
@@ -541,6 +652,43 @@ pub enum Op {
         leader: u32,
         name: String,
     },
+    /// What an empire believes: the whole set of its `ethos`, in the order given, each in the
+    /// place of one it had, as `ethic="…"` lines or in the `ethics` list, whichever the save
+    /// writes. How many points a set may cost and which ethics exclude each other are rules of
+    /// the install, so no set is refused for those. An empty set, a repeated ethic, one that is
+    /// not an identifier, the set it has already and a country with no ethos, such as a space
+    /// creature, are. The inverse is the same op with the old set, or the
+    /// [`Op::RestoreEntities`] that writes the country back, where that would not write the old
+    /// bytes. Save documents only.
+    SetEmpireEthics {
+        country: u32,
+        ethics: Vec<String>,
+    },
+    /// A civic written last in an empire's `government.civics`, whether or not the empire meets
+    /// its requirements, because the game keeps one that is not met and leaves it inactive. The
+    /// date of the next reform and the council stay as they are. A civic it has, one that is not
+    /// an identifier and a country with no government are refused. The inverse is
+    /// [`Op::RemoveCivic`] with no `seat`. Save documents only.
+    AddCivic {
+        country: u32,
+        civic: String,
+    },
+    /// A civic taken out of an empire's `government.civics`, and the list with its last. Where
+    /// `seat` names the council seat the civic brings, that goes as the game takes it: its row
+    /// of `council_positions` becomes a tombstone, its id and type leave the government's lists,
+    /// and the leader who sat there loses its `council_location` and stays with the empire. A
+    /// `seat` the empire does not have changes nothing. A civic it lacks, a `seat` every council
+    /// has, such as the head of research, and a country with no government are refused. The
+    /// inverse is [`Op::AddCivic`] for a civic that stood last and took no seat, else the
+    /// [`Op::RestoreEntities`] that writes back what this rewrote. Save documents only.
+    RemoveCivic {
+        country: u32,
+        civic: String,
+        /// The councillor type the civic brings; filled from the install's councillors.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        seat: Option<String>,
+    },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
     /// must be the number of systems the save holds, and takes that number when the counter
@@ -615,8 +763,9 @@ pub enum Op {
     /// `lanes` are ignored. The old bodies' slots and asteroid names are freed before the
     /// new bodies take theirs, and a new name swaps places in the pools of unused star
     /// and black hole names as [`Op::RenameSystem`] does. The orbit lines about the old
-    /// bodies go, since the new bodies may take their ids; the lines about the centre stay.
-    /// The inverse rolls the old system back in,
+    /// bodies go, since the new bodies may take their ids; the lines about the centre stay. A
+    /// country that surveyed the old bodies no longer lists them, and the inverse doesn't put
+    /// that back. The inverse rolls the old system back in,
     /// read back as a spec that carries the system's position and lanes as they stand.
     /// Save documents only.
     ReplaceSystemFromSpec {
@@ -746,17 +895,27 @@ pub enum Op {
         body: u32,
         entity: Option<String>,
     },
+    /// A save body's landscape, the picture behind it in the planet view: `picture="<key>"`
+    /// rewritten where it stands, or written on the line after `planet_size`, or removed when
+    /// `None`, so the body shows its class's own. A star takes one as any body does. The key
+    /// is written as given, with or without art in the install. Text that would break the
+    /// file's syntax and a landscape already as asked are refused. A class change drops the
+    /// landscape. The inverse sets the old one back. Save documents only.
+    SetBodyLandscape {
+        body: u32,
+        landscape: Option<String>,
+    },
     /// A save planet's class, written as the game's `change_pc` writes one: `planet_class`
-    /// becomes `to`'s class and `entity_name` goes, so the planet takes the new class's own
-    /// model. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
-    /// `binary_flags`, deposits, modifiers and the colony stay as they are. The install
+    /// becomes `to`'s class, and `entity_name` and `picture` go, so the planet takes the new
+    /// class's own model and landscape. `entity` becomes 0 when it is past the `models` `to`
+    /// has, and stays otherwise. `binary_flags`, deposits, modifiers and the colony stay as they are. The install
     /// knows what each class is and the bytes do not, so the caller says, in `from` for the
     /// class the planet has and `to` for the new one. A star, a class that never changes
     /// taken from or to, a colony taken from or to a class not open to colonies, a `from`
     /// that is not the planet's class, a planet with a megastructure and a class it already
-    /// has are refused. `look`, when given, is written in place of that model and index, and
-    /// its index must be below the `models` `to` has: it is what the inverse carries, so that
-    /// undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
+    /// has are refused. `look`, when given, is written in place of that model, index and
+    /// landscape, and its index must be below the `models` `to` has: it is what the inverse
+    /// carries, so that undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
     SetBodyClass {
         body: u32,
         from: PlanetClassRule,
@@ -1045,7 +1204,8 @@ pub enum Op {
     },
     /// A save planet or moon [`Op::AddBody`] added since the file was opened, taken out
     /// again: its entry and its deposits' give their slots back as a removed system's bodies
-    /// do, its `planet=` line goes, and so does its id from its planet's `moons`. An
+    /// do, its `planet=` line goes, and so does its id from its planet's `moons` and from the
+    /// surveys of every country, which the inverse doesn't put back. An
     /// asteroid's name goes back to the pool it came from. A body the file held, and one
     /// with moons, are refused. The inverse adds it back, read as a spec,
     /// at the radius and angle it stood at. An added habitat goes with its host's `habitat<id>`
@@ -1138,7 +1298,8 @@ pub enum Op {
     /// rows give their slots back as [`Op::RemoveBody`] and [`Op::RemoveMegastructure`] give
     /// them back, the system and the owner stop listing them, and the system and the star
     /// lose the flags the add gave them, and the system's variables go back to the values they
-    /// held. A planet or row the file held is refused. Only an
+    /// held. A country that surveyed its planets no longer lists them, and the inverse doesn't
+    /// put that back. A planet or row the file held is refused. Only an
     /// inverse: the session refuses it from [`crate::session::Session::apply`]. The inverse
     /// is the [`Op::AddRingWorld`] that wrote it. Save documents only.
     #[ts(skip)]
@@ -1577,6 +1738,11 @@ impl Op {
                 OpReach::of(BOTH).details(Bodies).reclassifies()
             }
             Self::SetDate { .. } => OpReach::of(SAVE).details(Bodies),
+            Self::SetSurveyed { .. }
+            | Self::SetSurveyedBodies { .. }
+            | Self::AddVisitedSystem { .. }
+            | Self::AddVisitedSystems { .. } => OpReach::of(SAVE),
+            Self::RemoveVisitedSystem { .. } => OpReach::of(SAVE).inverse_only(),
             // It writes tombstones, not entries, and names the version it needs itself.
             Self::DeleteSystem { .. } => OpReach::of(SAVE).details(Bodies).reclassifies(),
             // A scenario's lanes carry no length: the game measures them from the two ends.
@@ -1588,6 +1754,7 @@ impl Op {
             | Self::NormaliseLaneLength { .. }
             | Self::NormaliseLaneLengths { .. }
             | Self::SetLGateOutcome { .. }
+            | Self::SetGalaxySetting { .. }
             | Self::SetEmpireMapColors { .. }
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
@@ -1595,6 +1762,9 @@ impl Op {
             | Self::SetLeaderLevel { .. }
             | Self::SetLeaderAge { .. }
             | Self::RenameLeader { .. }
+            | Self::SetEmpireEthics { .. }
+            | Self::AddCivic { .. }
+            | Self::RemoveCivic { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
             | Self::RemovePrecursor { .. } => self.precursor_reach(),
@@ -1605,6 +1775,8 @@ impl Op {
                     OpReach::of(SAVE)
                 }
             },
+            Self::RestoreGalaxySetting { .. } => OpReach::of(SAVE).inverse_only(),
+            Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {
@@ -1661,6 +1833,7 @@ impl Op {
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
+            | Self::SetSystemOwner { .. }
             | Self::MoveFleet { .. }
             | Self::DeleteFleet { .. }
             | Self::DeleteMegastructure { .. }

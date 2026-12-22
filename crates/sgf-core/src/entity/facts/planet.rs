@@ -10,7 +10,7 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::MOON_FLAG;
-use crate::entity::facts::{Sheet, count, other, reference, statement_at, system};
+use crate::entity::facts::{Sheet, count, other, reference, system, table_entry};
 use crate::entity::views::{
     EntityAddr, EntityKind, PlanetPage, PlanetPageAnomaly, PlanetPageClearing, PlanetPageColony,
     PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
@@ -18,7 +18,6 @@ use crate::entity::views::{
 };
 use crate::format::save::dig_sites;
 use crate::keys;
-use crate::overlay::Anchor;
 use crate::projections::galaxy::StarClasses;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -46,6 +45,10 @@ pub(crate) struct PlanetFacts {
     pub anomaly: Option<String>,
     /// `entity_name`: the model the planet is drawn as, in place of its class's.
     pub entity_name: Option<String>,
+    /// `surveyed_by`: the first country to survey it.
+    pub surveyed_by: Option<u32>,
+    /// `picture`: the landscape shown for the planet, in place of its class's.
+    pub picture: Option<String>,
     /// `shipclass_orbital_station`: the mining or research station's fleet.
     pub station: Option<u32>,
 }
@@ -85,6 +88,8 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
         binary_flags: read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0),
         anomaly: read::scalar(node, keys::ANOMALY, src).map(str::to_owned),
         entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
+        surveyed_by: reference(node, keys::SURVEYED_BY, src),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
         station: reference(node, keys::SHIPCLASS_ORBITAL_STATION, src),
     }
 }
@@ -275,12 +280,13 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             .map(|colony| colony_page(doc, colony, &facts.colonize_date)),
         orbit: read::scalar(node, keys::ORBIT, src).and_then(|o| o.parse().ok()),
         entity_name: facts.entity_name,
+        landscape: facts.picture,
         planet_modifiers: node
             .find_all(keys::PLANET_MODIFIER, src)
             .filter_map(|m| Some(m.scalar_str(src)?.to_owned()))
             .collect(),
         timed_modifiers: timed_modifiers(node, src),
-        surveyed_by: reference(node, keys::SURVEYED_BY, src),
+        surveyed_by: facts.surveyed_by,
         station: facts.station,
         name: facts.name,
         name_key: facts.name_key,
@@ -442,12 +448,6 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
             }
         }
     }
-}
-
-/// Entry `id` of the top-level table `section`; `None` for the null id or a tombstone.
-fn table_entry<'d>(doc: &'d Document, section: &str, id: u32) -> Option<(Node, &'d [u8])> {
-    let entity = doc.index().entity(section, u64::from(id))?;
-    statement_at(doc, Anchor::Original(entity.stmt))
 }
 
 /// `species_db.<id>.name`: species are no inspector kind, so the page carries the name.

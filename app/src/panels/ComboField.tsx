@@ -1,4 +1,13 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { comboMatches } from "./comboMatches";
+import { EditRow } from "./EditField";
 import { listStep } from "./gridKeys";
 import { ENTER, ESCAPE } from "./keys";
 import "./panels.css";
@@ -7,12 +16,28 @@ import "./panels.css";
 export interface ComboItem {
   key: string;
   label: string;
+  /** Drawn before the name. */
+  icon?: ReactNode;
   detail?: ReactNode;
   aside?: ReactNode;
 }
 
 /** How many rows the list shows before it asks for more letters. */
 const ROWS_SHOWN = 6;
+
+/** What one row of the list shows. */
+export function ComboRowContent({ item }: { item: ComboItem }) {
+  return (
+    <>
+      <span className="combo-label">
+        {item.icon !== undefined && <span className="combo-icon">{item.icon}</span>}
+        {item.label}
+      </span>
+      <span className="combo-detail">{item.detail}</span>
+      <span className="combo-aside">{item.aside}</span>
+    </>
+  );
+}
 
 /**
  * A choice typed for: the field shows `value`, and focusing it lists `items` in their order,
@@ -49,8 +74,7 @@ export function ComboField({
   const id = useId();
   const disabled = disabledReason !== undefined;
   const open = query !== null && !disabled;
-  const needle = (query ?? "").trim().toLowerCase();
-  const matches = open ? items.filter((i) => i.label.toLowerCase().includes(needle)) : [];
+  const matches = open ? comboMatches(items, query) : [];
   const shown = matches.slice(0, ROWS_SHOWN);
   const highlighted = shown[Math.min(active, shown.length - 1)] ?? null;
   const optionId = (i: number) => `${id}-${i}`;
@@ -134,9 +158,7 @@ export function ComboField({
                 pick(item);
               }}
             >
-              <span className="combo-label">{item.label}</span>
-              <span className="combo-detail">{item.detail}</span>
-              <span className="combo-aside">{item.aside}</span>
+              <ComboRowContent item={item} />
             </li>
           ))}
           {matches.length > shown.length && (
@@ -153,5 +175,14 @@ export function ComboField({
       )}
       {!open && line !== undefined && line !== null && <span className="combo-note">{line}</span>}
     </span>
+  );
+}
+
+/** A combo field as a row of an edit block, under the field's own label. */
+export function ComboEditRow(props: ComponentProps<typeof ComboField>) {
+  return (
+    <EditRow label={props.label}>
+      <ComboField {...props} />
+    </EditRow>
   );
 }

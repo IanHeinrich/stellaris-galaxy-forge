@@ -6,7 +6,9 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import type { AnomalyChoice } from "../generated/AnomalyChoice";
+import type { AuthorityView } from "../generated/AuthorityView";
 import type { BypassView } from "../generated/BypassView";
+import type { CivicView } from "../generated/CivicView";
 import type { ColonyTypeView } from "../generated/ColonyTypeView";
 import type { CouncilPositionView } from "../generated/CouncilPositionView";
 import type { CountryTypeView } from "../generated/CountryTypeView";
@@ -16,6 +18,7 @@ import type { DepositView } from "../generated/DepositView";
 import type { DigSiteChoice } from "../generated/DigSiteChoice";
 import type { EditorChoices } from "../generated/EditorChoices";
 import type { EditorPick } from "../generated/EditorPick";
+import type { EthicView } from "../generated/EthicView";
 import type { FlagGroup } from "../generated/FlagGroup";
 import type { FlagGroupCount } from "../generated/FlagGroupCount";
 import type { FlagLevel } from "../generated/FlagLevel";
@@ -39,6 +42,7 @@ import type { NameTemplate } from "../generated/NameTemplate";
 import type { OpenedFile } from "../generated/OpenedFile";
 import type { PaintModView } from "../generated/PaintModView";
 import type { PlanetClassView } from "../generated/PlanetClassView";
+import type { PlanetLandscapeChoice } from "../generated/PlanetLandscapeChoice";
 import type { PlanetModelChoice } from "../generated/PlanetModelChoice";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { ResourceIcon } from "../generated/ResourceIcon";
@@ -226,6 +230,11 @@ export function getPlanetModels(): Promise<PlanetModelChoice[]> {
   return invoke<PlanetModelChoice[]>("get_planet_models");
 }
 
+/** Every landscape a body's page offers, with the classes that show each on their own; empty without game data. */
+export function getPlanetLandscapes(): Promise<PlanetLandscapeChoice[]> {
+  return invoke<PlanetLandscapeChoice[]>("get_planet_landscapes");
+}
+
 /** Each planet (`pm_*`) or timed modifier in `keys` the game data defines; empty without it. */
 export function getModifiers(keys: string[]): Promise<ModifierView[]> {
   return invoke<ModifierView[]>("get_modifiers", { keys });
@@ -365,6 +374,21 @@ export function getLeaderTiers(): Promise<LeaderTierView[]> {
 /** Every council seat, in definition order; empty without game data. */
 export function getCouncilPositions(): Promise<CouncilPositionView[]> {
   return invoke<CouncilPositionView[]>("get_council_positions");
+}
+
+/** Every ethic of the loaded game data, in definition order; empty without it. */
+export function getEthics(): Promise<EthicView[]> {
+  return invoke<EthicView[]>("get_ethics");
+}
+
+/** Every authority of the loaded game data, in definition order; empty without it. */
+export function getAuthorities(): Promise<AuthorityView[]> {
+  return invoke<AuthorityView[]>("get_authorities");
+}
+
+/** Every civic and origin of the loaded game data, in definition order; empty without it. */
+export function getCivics(): Promise<CivicView[]> {
+  return invoke<CivicView[]>("get_civics");
 }
 
 export function getResourceIcons(): Promise<ResourceIcon[]> {

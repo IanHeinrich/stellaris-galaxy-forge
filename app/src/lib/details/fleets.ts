@@ -1,11 +1,14 @@
-/** The fleets present: how they group by owner, the power they read as, and their owners' flags. */
+/** The fleets present: how they group by owner, their power and icon, and their owners' flags. */
 import type { CountryNode } from "../../generated/CountryNode";
 import type { FleetSummary } from "../../generated/FleetSummary";
+import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { type CountryTypes, isFauna } from "../countryKinds";
 import { flagKey } from "../flagKey";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
+import { canonicalResource, resourceSprite } from "../resources";
 import { thousands } from "../text";
+import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKey } from "./icons";
 
 export interface FleetGroup {
   owner: number | null;
@@ -83,6 +86,96 @@ export function fleetSides(
     (isFauna(country, types) ? fauna : empire).push(g);
   }
   return { empire, fauna };
+}
+
+/** What a guardian and a monster are called, on their pages and wherever one is named. */
+export const FLEET_KINDS = {
+  guardian: "details.fleets.guardian",
+  monster: "details.fleets.monster",
+} as const satisfies Record<string, MessageKey>;
+
+/**
+ * What `f` is besides somebody's fleet: a guardian, or a monster, which a country of space
+ * creatures owns. Null for any other, and for one whose owner is unknown.
+ */
+export function fleetKind(
+  f: FleetSummary,
+  countries: ReadonlyMap<number, CountryNode>,
+  types: CountryTypes,
+): keyof typeof FLEET_KINDS | null {
+  if (f.boss === true) return "guardian";
+  const country = f.owner === null ? undefined : countries.get(f.owner);
+  return country !== undefined && isFauna(country, types) ? "monster" : null;
+}
+
+export function guardians(d: SystemDetails): FleetSummary[] {
+  return d.fleets_present.filter((f) => f.boss === true);
+}
+
+const MILITARY_RANK = /^ship_size_military_(\d+)$/;
+
+/**
+ * The badge a fleet wears: the icon of the highest military rank among its ships, else the icon
+ * of its first ship size.
+ */
+export function fleetIcon(
+  f: FleetSummary,
+  shipSizes: ReadonlyMap<string, ShipSizeView>,
+): string | null {
+  let best: string | null = null;
+  let bestRank = 0;
+  let first: string | null = null;
+  for (const { key } of f.ship_sizes) {
+    const icon = shipSizes.get(key)?.icon;
+    if (!icon) continue;
+    first ??= icon;
+    const rank = MILITARY_RANK.exec(icon);
+    if (rank && Number(rank[1]) > bestRank) {
+      bestRank = Number(rank[1]);
+      best = icon;
+    }
+  }
+  return best ?? first;
+}
+
+/** The vanilla station ship sizes, which name no ship-size icon or only the one every starbase shares. */
+const STATION_ICON_KEYS = new Map<string, string>([
+  ["mining_station", MINING_STATION_ICON_KEY],
+  ["research_station", RESEARCH_STATION_ICON_KEY],
+  ["starbase_outpost", starbaseTileKey(1)],
+  ["starbase_starport", starbaseTileKey(2)],
+  ["starbase_starhold", starbaseTileKey(3)],
+  ["starbase_starfortress", starbaseTileKey(4)],
+  ["starbase_citadel", starbaseTileKey(5)],
+]);
+
+/**
+ * The texture keys a fleet row draws: the first resource a station works, then the station's own
+ * picture, else its ship-size icon.
+ */
+export function fleetIconKeys(
+  f: FleetSummary,
+  shipSizes: ReadonlyMap<string, ShipSizeView>,
+  resourceIcons: ReadonlyMap<string, string> = new Map(),
+): string[] {
+  const station = STATION_ICON_KEYS.get(f.ship_sizes[0]?.key ?? "");
+  if (station) {
+    const worked = f.works[0];
+    if (worked === undefined) return [station];
+    return [resourceSprite(canonicalResource(worked), resourceIcons), station];
+  }
+  const icon = fleetIcon(f, shipSizes);
+  return icon ? [`sprite:GFX_${icon}`] : [];
+}
+
+/** The glyph drawn when the ship-size sprite is unavailable. */
+export function fleetGlyph(icon: string | null): string {
+  if (icon === null) return "✶";
+  if (MILITARY_RANK.test(icon)) return "⋀";
+  if (icon.includes("constructor")) return "🔧";
+  if (icon.includes("science")) return "⚛";
+  if (icon.includes("colon")) return "⌂";
+  return "✶";
 }
 
 export function empireFlagKey(country: CountryNode | undefined): string | null {

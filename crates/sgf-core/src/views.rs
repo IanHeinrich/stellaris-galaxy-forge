@@ -8,6 +8,7 @@
 //! on open and, later, [`GalaxyDelta`]s naming the systems an op re-projected.
 
 pub mod details;
+pub mod government;
 pub mod leaders;
 
 use serde::{Deserialize, Serialize};
@@ -125,10 +126,12 @@ pub struct Capabilities {
     pub added_systems: bool,
     /// A system the document held when it was opened can be deleted.
     pub delete_systems: bool,
+    /// An owned system can be handed to another empire.
+    pub set_system_owner: bool,
     /// Systems can be added many at once, a shape's as one step: a scenario's as statements,
     /// a 4.x save's rolled together.
     pub bulk_add_systems: bool,
-    /// A body's star class, planet size and name can be changed.
+    /// A body's star class, planet size, name and landscape can be changed.
     pub bodies: bool,
     /// A planet's deposits can be added and removed.
     pub deposits: bool,
@@ -439,15 +442,17 @@ pub struct SearchHit {
     /// nothing locates the hit, such as a country with no capital.
     pub position: Option<[f64; 2]>,
     /// For a system found by what it holds rather than its name, the thing matched: an
-    /// initializer or flag key, a special kind (`Enclave`), a bypass (`L-Gate`), or a
-    /// planet class, localised when the resolver knows it. `None` for a name match.
+    /// initializer or flag key, a special kind (`Enclave`), a guardian fleet, a bypass
+    /// (`L-Gate`), or a planet class, localised when the resolver knows it. `None` for a name
+    /// match.
     pub matched_on: Option<String>,
     /// When [`Self::matched_on`] is a bypass, its key (`wormhole`, `gateway`, `l_gate`, or
     /// the kind the save names), for the app to label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub matched_bypass: Option<String>,
-    /// When [`Self::matched_on`] is a special kind, its label, for the app to show.
+    /// When [`Self::matched_on`] is a special kind or a guardian, its label, for the app to
+    /// show.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub matched_special: Option<Message>,
@@ -635,6 +640,9 @@ pub struct GalaxyDelta {
     /// The global flags as they now read, present only when an op rewrote them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub global_flags: Option<Vec<Flag>>,
+    /// The save's settings as they now read, present only when an op rewrote one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<archive::GalaxySettings>,
     /// Countries re-projected by an op; the app replaces its copy of each.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub countries: Vec<CountryNode>,

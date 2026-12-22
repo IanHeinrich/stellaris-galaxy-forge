@@ -1,0 +1,63 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the civic civic_fanatic_purifiers and its council seat from The Chosen #53
+inverse: RestoreEntities "Undid: Removed the civic civic_fanatic_purifiers and its council seat from The Chosen #53"
+  Country 53 (79131 bytes)
+  Leader 139 (942 bytes)
+  CouncilPosition 33554452 (83 bytes)
+
+--- gamestate
++++ gamestate
+@@ -617389,13 +617389,12 @@
+ 			authority="auth_dictatorial"
+ 			civics=
+ 			{
+-				"civic_fanatic_purifiers"
+ 				"civic_exalted_priesthood"
+ 			}
+ 			origin="origin_life_seeded_ai_only"
+ 			council_positions=
+ 			{
+-				33554450 33554451 33554452 
++				33554450 33554451 
+ 			}
+ 			council_agenda="agenda_unlock_slot"
+ 			council_agenda_progress=600.6
+@@ -617409,7 +617408,6 @@
+ 			{
+ 				"councilor_defense"
+ 				"councilor_research"
+-				"councilor_fanatic_purifiers"
+ 			}
+ 		}
+ 		personality="fanatic_purifiers"
+@@ -698409,13 +698407,6 @@
+ 			id=16777267
+ 			position=0
+ 		}
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=33554452
+-			position=0
+-		}
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=39
+@@ -1407185,12 +1407176,7 @@
+ 			type="councilor_research"
+ 			leader=138
+ 		}
+-		33554452=
+-		{
+-			country=53
+-			type="councilor_fanatic_purifiers"
+-			leader=139
+-		}
++		33554452=none
+ 		33554453=
+ 		{
+ 			country=0

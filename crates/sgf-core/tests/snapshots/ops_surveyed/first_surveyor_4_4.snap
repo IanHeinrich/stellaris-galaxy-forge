@@ -1,0 +1,29 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Unsurveyed Grugmora I #749 for Commonwealth of Man #17
+inverse: SetSurveyed { country: 17, body: 749, surveyed: true, marks: Some(SurveyMarks { named: true, binary_flags: None, line: false, index: Some(1) }) }
+
+--- gamestate
++++ gamestate
+@@ -130547,7 +130547,6 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
+-			surveyed_by=17
+ 		}
+ 		750=
+ 		{
+@@ -809445,11 +809444,6 @@
+ 			{
+ 				type=0
+ 				id=748
+-			}
+- 
+-			{
+-				type=0
+-				id=749
+ 			}
+  
+ 			{

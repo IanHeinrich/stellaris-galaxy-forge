@@ -9,10 +9,10 @@
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::emit::{Lines, inline, rounded};
-use crate::format::save::galaxy::fleets::position;
+use crate::format::save::galaxy::fleets::{IDLE, position};
 use crate::format::save::write::add_megastructure::same_point;
 use crate::format::save::write::fleet_teardown::leave_sites;
-use crate::format::save::write::fleets::{IDLE, move_fleet, named_fleet, present_fleets};
+use crate::format::save::write::fleets::{move_fleet, named_fleet, present_fleets};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;

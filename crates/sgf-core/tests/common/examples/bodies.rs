@@ -1,9 +1,10 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
+use sgf_core::message::Message;
 use sgf_core::ops::{
-    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, MapColorPair, MegastructurePlace,
-    NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op, Parent, PlanetClassRule,
-    SavedEntity, SavedTable, StarBody, SystemHeight,
+    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
+    MegastructurePlace, NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op,
+    Parent, PlanetClassRule, SavedEntity, SavedTable, StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
@@ -37,6 +38,16 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetLGateOutcome {
             outcome: LGateOutcome::LDrakes,
         }),
+        Example::save(Op::SetGalaxySetting {
+            setting: GalaxySetting::Difficulty("cadet".to_owned()),
+        }),
+        Example::save(Op::RestoreGalaxySetting {
+            description: Message::new("ops.set_galaxy_setting")
+                .arg("setting", Message::new("ops.galaxy_setting.crises"))
+                .arg("value", "2"),
+            key: "crises".to_owned(),
+            text: Some("2.00".to_owned()),
+        }),
         Example::save_4_5(Op::SetDate {
             date: "2301.03.25".parse().expect("a date"),
         }),
@@ -46,6 +57,7 @@ pub(super) fn examples() -> Vec<Example> {
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
+                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {
@@ -71,6 +83,30 @@ pub(super) fn examples() -> Vec<Example> {
             found_by: None,
         }),
         Example::save_4_5(Op::RemoveAnomaly { body: 185 }),
+        Example::save_4_5(Op::SetSurveyed {
+            country: 0,
+            body: 585,
+            surveyed: true,
+            marks: None,
+        }),
+        Example::save(Op::SetSurveyedBodies {
+            country: 17,
+            bodies: vec![749, 748],
+            surveyed: false,
+        }),
+        Example::save_4_5(Op::AddVisitedSystem {
+            country: 0,
+            system: 12,
+        }),
+        Example::save_4_5(Op::AddVisitedSystems {
+            country: 0,
+            systems: vec![12, 11],
+        }),
+        // The last one visited, so that the inverse puts it back where it was.
+        Example::save_4_5(Op::RemoveVisitedSystem {
+            country: 0,
+            system: 408,
+        }),
         Example::save_4_5(Op::SetEmpireMapColors {
             country: 1,
             colors: Some(MapColorPair {
@@ -111,6 +147,19 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::RenameLeader {
             leader: 687_865_873,
             name: "Ada Lovelace".to_owned(),
+        }),
+        Example::save(Op::SetEmpireEthics {
+            country: 0,
+            ethics: crate::common::names(&["ethic_fanatic_pacifist", "ethic_xenophile"]),
+        }),
+        Example::save(Op::AddCivic {
+            country: 0,
+            civic: "civic_technocracy".to_owned(),
+        }),
+        Example::save(Op::RemoveCivic {
+            country: 0,
+            civic: "civic_idealistic_foundation".to_owned(),
+            seat: None,
         }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
@@ -178,6 +227,10 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_5(Op::SetBodyModel {
             body: 585,
             entity: Some("ocean_paradise_planet_01_entity".to_owned()),
+        }),
+        Example::save(Op::SetBodyLandscape {
+            body: 749,
+            landscape: Some("pc_junkheap".to_owned()),
         }),
         Example::save_4_5(Op::SetBodyClass {
             body: 585,

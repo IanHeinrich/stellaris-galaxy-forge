@@ -99,6 +99,7 @@ pub enum OpError {
         edit: StarEdit,
     },
     NoFlags,
+    NoSettings,
     NoLGate,
     LGateOpened,
     UnknownPlanet(u32),
@@ -110,6 +111,7 @@ pub enum OpError {
     DuplicatePlanet(u32),
     ZeroPlanetSize,
     ZeroLeaderLevel,
+    NoEthics,
     ModifierPresent(u32, String),
     ModifierAbsent(u32, String),
     ModifierDays,
@@ -119,6 +121,11 @@ pub enum OpError {
     UnknownCountry(u32),
     NoMapColors(u32),
     NoStoredResources(u32),
+    NoEthos(u32),
+    NoGovernment(u32),
+    CivicPresent(u32, String),
+    CivicAbsent(u32, String),
+    StandardSeat(String),
     VersionTooOld(String),
     VersionBefore {
         needed: (u32, u32),
@@ -258,6 +265,10 @@ pub enum OpError {
         system: u32,
         reason: Message,
     },
+    SystemOwnerKept {
+        system: u32,
+        reason: Message,
+    },
     PlanetKept {
         body: u32,
         reason: Message,
@@ -365,6 +376,7 @@ impl OpError {
             | Self::Unchanged { .. }
             | Self::StarRefused { .. }
             | Self::NoFlags { .. }
+            | Self::NoSettings { .. }
             | Self::NoLGate { .. }
             | Self::LGateOpened { .. }
             | Self::NoStarBodies { .. }
@@ -372,6 +384,7 @@ impl OpError {
             | Self::DuplicatePlanet { .. }
             | Self::ZeroPlanetSize { .. }
             | Self::ZeroLeaderLevel { .. }
+            | Self::NoEthics
             | Self::ModifierPresent { .. }
             | Self::ModifierAbsent { .. }
             | Self::ModifierDays { .. }
@@ -380,6 +393,11 @@ impl OpError {
             | Self::AnomalyAbsent { .. }
             | Self::NoMapColors { .. }
             | Self::NoStoredResources { .. }
+            | Self::NoEthos { .. }
+            | Self::NoGovernment { .. }
+            | Self::CivicPresent { .. }
+            | Self::CivicAbsent { .. }
+            | Self::StandardSeat { .. }
             | Self::VersionTooOld { .. }
             | Self::VersionBefore { .. }
             | Self::UnknownVersion { .. }
@@ -428,6 +446,7 @@ impl OpError {
             | Self::PlanetOccupied { .. }
             | Self::NoColony { .. }
             | Self::SystemKept { .. }
+            | Self::SystemOwnerKept { .. }
             | Self::PlanetKept { .. }
             | Self::ColonyKept { .. }
             | Self::MegastructureKept { .. }
@@ -584,6 +603,7 @@ impl OpError {
                 Message::new(key).arg("name", name.clone())
             }
             Self::NoFlags => Message::new("errors.op.no_flags"),
+            Self::NoSettings => Message::new("errors.op.no_settings"),
             Self::NoLGate => Message::new("errors.op.no_l_gate"),
             Self::LGateOpened => Message::new("errors.op.l_gate_opened"),
             Self::UnknownPlanet(body) => {
@@ -598,6 +618,7 @@ impl OpError {
             }
             Self::ZeroPlanetSize => Message::new("errors.op.zero_planet_size"),
             Self::ZeroLeaderLevel => Message::new("errors.op.zero_leader_level"),
+            Self::NoEthics => Message::new("errors.op.no_ethics"),
             Self::ModifierPresent(body, modifier) => Message::new("errors.op.modifier_present")
                 .arg("body", id(body))
                 .arg("modifier", modifier),
@@ -623,6 +644,19 @@ impl OpError {
             Self::NoStoredResources(country) => {
                 Message::new("errors.op.no_stored_resources").arg("country", id(country))
             }
+            Self::NoEthos(country) => {
+                Message::new("errors.op.no_ethos").arg("country", id(country))
+            }
+            Self::NoGovernment(country) => {
+                Message::new("errors.op.no_government").arg("country", id(country))
+            }
+            Self::CivicPresent(country, civic) => Message::new("errors.op.civic_present")
+                .arg("country", id(country))
+                .arg("civic", civic),
+            Self::CivicAbsent(country, civic) => Message::new("errors.op.civic_absent")
+                .arg("country", id(country))
+                .arg("civic", civic),
+            Self::StandardSeat(seat) => Message::new("errors.op.standard_seat").arg("seat", seat),
             Self::VersionTooOld(version) => {
                 Message::new("errors.op.version_too_old").arg("version", version)
             }
@@ -812,6 +846,9 @@ impl OpError {
                 .arg("controller", id(controller)),
             Self::NoColony(body) => Message::new("errors.op.no_colony").arg("body", id(body)),
             Self::SystemKept { system, reason } => Message::new("errors.op.system_kept")
+                .arg("system", id(system))
+                .arg("reason", reason.clone()),
+            Self::SystemOwnerKept { system, reason } => Message::new("errors.op.system_owner_kept")
                 .arg("system", id(system))
                 .arg("reason", reason.clone()),
             Self::PlanetKept { body, reason } => Message::new("errors.op.planet_kept")
@@ -1024,6 +1061,7 @@ pub enum ParseAt {
     Nebula(usize),
     Header,
     Flags,
+    Settings,
     Country(u32),
     Meta,
     /// A save statement no projection reads.
@@ -1039,6 +1077,7 @@ impl ParseAt {
             Self::Nebula(index) => Message::new("errors.at.nebula").arg("id", index.to_string()),
             Self::Header => Message::new("errors.at.header"),
             Self::Flags => Message::new("errors.at.flags"),
+            Self::Settings => Message::new("errors.at.settings"),
             Self::Country(id) => Message::new("core.entity.country").arg("id", id.to_string()),
             Self::Meta => Message::new("errors.at.meta"),
             Self::Record => Message::new("errors.at.record"),

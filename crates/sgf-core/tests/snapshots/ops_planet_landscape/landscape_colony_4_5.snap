@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave Alari planet #2 the landscape pc_gaia
+inverse: SetBodyLandscape { body: 2, landscape: None }
+
+--- gamestate
++++ gamestate
+@@ -80075,6 +80075,7 @@
+ 			colony=0
+ 			planet_class="pc_continental"
+ 			planet_size=20
++			picture="pc_gaia"
+ 			colonize_date=			"2016.05.09"
+ 			carrier_binary_flags=1
+ 			build_queue=0

@@ -26,6 +26,7 @@ const EMPIRE: CountryNode = {
   name_key: "EMPIRE_Fixture",
   country_type: "default",
   capital_system: 0,
+  colony_count: 0,
   system_count: 1,
   colors: ["red", "purple", "black", "grey", "red", "purple"],
   border_color: null,

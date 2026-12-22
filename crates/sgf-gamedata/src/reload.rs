@@ -13,12 +13,14 @@ use crate::install::script::VARIABLES_DIR;
 use crate::loc::localisation::Localisation;
 use crate::registries::anomalies::AnomalyCategoryDef;
 use crate::registries::asteroid_belts::AsteroidBeltDef;
+use crate::registries::authorities::AuthorityDef;
 use crate::registries::bypasses::BypassDef;
 use crate::registries::colony_types::ColonyTypeDef;
 use crate::registries::country_types::CountryType;
 use crate::registries::deposit_categories::DepositCategory;
 use crate::registries::deposits::DepositDef;
 use crate::registries::dig_site_types::DigSiteTypeDef;
+use crate::registries::ethics::EthicDef;
 use crate::registries::galaxy_sizes::GalaxySizes;
 use crate::registries::graphical_cultures::GraphicalCulture;
 use crate::registries::leader_tiers::LeaderTierDef;
@@ -29,6 +31,7 @@ use crate::registries::planet_modifiers::PlanetModifierDef;
 use crate::registries::registry::FromDef;
 use crate::registries::scripted_triggers::ScriptedTrigger;
 use crate::registries::ship_sizes::ShipSizeDef;
+use crate::registries::species_classes::SpeciesClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
@@ -130,6 +133,9 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (leader_traits::DIR, RegistryKind::Definitions),
     (council_positions::DIR, RegistryKind::Definitions),
     (council_positions::CIVICS_DIR, RegistryKind::Definitions),
+    (EthicDef::DIR, RegistryKind::Definitions),
+    (AuthorityDef::DIR, RegistryKind::Definitions),
+    (SpeciesClassDef::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
     (galaxy_shapes::DIR, RegistryKind::GalaxyOptions),

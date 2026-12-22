@@ -157,6 +157,11 @@ impl Plan {
         self.subject(doc, Subject::Flags)
     }
 
+    /// The edit for a save's top-level `galaxy` section, loading and parsing it on first use.
+    pub fn edit_settings(&mut self, doc: &Document) -> Result<&mut Edit, OpError> {
+        self.subject(doc, Subject::Settings)
+    }
+
     /// The edit for a save's `country` entity `id`, loading and parsing it on first use.
     pub fn edit_country(&mut self, doc: &Document, id: u32) -> Result<&mut Edit, OpError> {
         self.subject(doc, Subject::Country(id))

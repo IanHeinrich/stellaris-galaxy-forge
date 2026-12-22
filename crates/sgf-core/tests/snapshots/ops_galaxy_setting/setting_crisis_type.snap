@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set crisis type to contingency
+inverse: RestoreGalaxySetting { description: "Set crisis type to contingency", key: "crisis_type", text: Some("all") }
+
+--- gamestate
++++ gamestate
+@@ -788706,7 +788706,7 @@
+ 	player_locations=normal
+ 	difficulty=commodore
+ 	aggressiveness=high
+-	crisis_type=all
++	crisis_type=contingency
+ 	scaling=scaling_off
+ 	technology_difficulty_scale=scaling_normal
+ 	lgate_enabled=yes

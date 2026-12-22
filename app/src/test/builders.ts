@@ -16,9 +16,12 @@ import type { BodyRole } from "../generated/BodyRole";
 import type { CountryNode } from "../generated/CountryNode";
 import type { Flag } from "../generated/Flag";
 import type { ExportReport } from "../generated/ExportReport";
+import type { EmpireGovernment } from "../generated/EmpireGovernment";
 import type { FleetSummary } from "../generated/FleetSummary";
+import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { HistoryEntry } from "../generated/HistoryEntry";
+import type { GovernmentView } from "../generated/GovernmentView";
 import type { InitPlanetView } from "../generated/InitPlanetView";
 import type { Issue } from "../generated/Issue";
 import type { MegastructureFit } from "../generated/MegastructureFit";
@@ -90,6 +93,59 @@ export function scenarioSummary(over: Partial<ScenarioSummary> = {}): ScenarioSu
     num_hyperlanes: null,
     crisis_strength: null,
     extra_crisis_strength: [],
+    ...over,
+  };
+}
+
+/** The one `GalaxySettings` builder: what the 4.6 sample's `galaxy` block holds. */
+export function galaxySettings(over: Partial<GalaxySettings> = {}): GalaxySettings {
+  return {
+    template: "medium",
+    shape: "elliptical",
+    num_empires: 1,
+    num_advanced_empires: 2,
+    num_fallen_empires: 2,
+    num_marauder_empires: 2,
+    num_nomad_empires: 2,
+    habitability: 0.25,
+    primitive: 0.25,
+    resource_abundance: 1,
+    num_gateways: 1,
+    num_wormhole_pairs: null,
+    num_hyperlanes: 0.75,
+    difficulty: "commodore",
+    difficulty_adjusted_ai_modifiers: false,
+    scaling: "scaling_off",
+    crisis_type: "all",
+    crises: 4,
+    mid_game_start: 100,
+    end_game_start: 200,
+    victory_year: 300,
+    cosmic_storm_early_game_spawn_chance_scale: 1,
+    cosmic_storm_mid_game_spawn_chance_scale: 1,
+    cosmic_storm_late_game_spawn_chance_scale: 1,
+    cosmic_storm_early_game_spawn_max_cap: 2,
+    cosmic_storm_mid_game_spawn_max_cap: 5,
+    cosmic_storm_late_game_spawn_max_cap: 8,
+    cosmic_storm_spawn_cooldown_scale: 1,
+    cosmic_storm_devastation: 1,
+    voidworms_scaling: 1,
+    cutholoids_scaling: 1,
+    fallen_empire_strength_scale: 1,
+    aggressiveness: "high",
+    technology: 1,
+    traditions: 1,
+    technology_difficulty_scale: "scaling_normal",
+    naval_capacity_mult: 1,
+    command_limit_galaxy_mult: 1,
+    logistic_ceiling: null,
+    logistic_ceiling_v2: 5,
+    growth_scale: 0.25,
+    logistics_fleet_upkeep_costs: 1,
+    logistics_planet_deficit_costs: 1,
+    ideology_reach_scaling: 1,
+    ironman: false,
+    core_radius: 100,
     ...over,
   };
 }
@@ -714,6 +770,7 @@ export function gameDataSummary(over: Partial<GameDataSummary> = {}): GameDataSu
       body_scale: 1,
     },
     system_radii: { min_inner: 150, inner_offset: 30, outer_offset: 100 },
+    setting_ranges: {},
     belt_kinds: [],
     localisation_keys: 1000,
     diagnostics: [],
@@ -814,6 +871,7 @@ export function countryNode(over: Partial<CountryNode> = {}): CountryNode {
     name_key: "NAME_Test_Empire",
     country_type: "default",
     capital_system: 1,
+    colony_count: 0,
     system_count: 2,
     colors: ["fixture_blue", "fixture_blue"],
     border_color: null,
@@ -865,6 +923,7 @@ export function planetPage(over: Partial<PlanetPage> = {}): PlanetPage {
     class: "pc_continental",
     size: 16,
     entity_name: null,
+    landscape: null,
     orbit: null,
     system: 1,
     parent: null,
@@ -1108,4 +1167,25 @@ export function starType(key: string, usual = true): StarType {
 /** A message whose text is shown as it is: an error, an issue, a label or a diagnostic. */
 export function detail(text: string): MessageRef {
   return msg("core.text", { text });
+}
+
+/** An empire's government: a democracy of two ethics, no civic judged. */
+export function governmentView(over: Partial<EmpireGovernment> = {}): GovernmentView {
+  return {
+    held: {
+      authority: "auth_democratic",
+      ethics: ["ethic_militarist", "ethic_xenophile"],
+      gestalt: false,
+      civics: [],
+      origin: "origin_default",
+      seats: [],
+      country_type: "default",
+      nomadic: false,
+      graphical_culture: null,
+      founder: null,
+      ...over,
+    },
+    ethic_points: 3,
+    civics: [],
+  };
 }

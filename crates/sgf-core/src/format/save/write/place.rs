@@ -213,6 +213,12 @@ pub(crate) mod planet {
         before: &[keys::ENTITY],
         last: true,
     };
+    pub(crate) const PICTURE: Place = Place {
+        key: keys::PICTURE,
+        after: &[keys::PLANET_SIZE],
+        before: &[keys::CARRIER_BINARY_FLAGS, keys::NAME],
+        last: false,
+    };
     pub(crate) const ENTITY_NAME: Place = Place {
         key: keys::ENTITY_NAME,
         after: &[keys::ENTITY],
@@ -227,10 +233,37 @@ pub(crate) mod planet {
     };
     pub(crate) const SURVEYED_BY: Place = Place {
         key: keys::SURVEYED_BY,
-        after: &[keys::ENTITY_NAME, keys::ENTITY],
+        after: &[
+            keys::ENTITY_NAME,
+            keys::TERRAFORM_PROCESS,
+            keys::ORBITAL_DEVASTATION,
+            keys::ENTITY,
+        ],
         before: &[keys::DEPOSITS],
         last: true,
     };
+    /// Where 3.10 to 3.14 write `surveyed_by`.
+    pub(crate) const SURVEYED_BY_3_X: Place = Place {
+        key: keys::SURVEYED_BY,
+        after: &[],
+        before: SURVEYED_BEFORE_3_X,
+        last: true,
+    };
+    pub(crate) const SURVEYED: Place = Place {
+        key: keys::SURVEYED,
+        after: &[keys::SURVEYED_BY],
+        before: SURVEYED_BEFORE_3_X,
+        last: true,
+    };
+    /// What 3.10 to 3.14 write after `surveyed_by`, in order; every planet has the last.
+    const SURVEYED_BEFORE_3_X: &[&str] = &[
+        keys::SURVEYED,
+        keys::PREVENT_ANOMALY,
+        keys::TRIGGER_MEGASTRUCTURE_ICON,
+        keys::DEPOSITS,
+        keys::GROWTH,
+        keys::FAVORITE_JOBS,
+    ];
     pub(crate) const DEPOSITS: Place = Place {
         key: keys::DEPOSITS,
         after: &[],
@@ -289,11 +322,82 @@ pub(crate) mod country {
         ],
         last: false,
     };
+    /// After its `government_date` and before its `homeworld_name`, which only an empire has.
+    pub(crate) const SURVEYED_DEPOSIT_HOLDERS: Place = Place {
+        key: keys::SURVEYED_DEPOSIT_HOLDERS,
+        after: &[],
+        before: &[
+            keys::HOMEWORLD_NAME,
+            keys::VISITED_OBJECTS,
+            keys::INTEL_LEVEL,
+        ],
+        last: true,
+    };
+    pub(crate) const VISITED_OBJECTS: Place = Place {
+        key: keys::VISITED_OBJECTS,
+        after: &[],
+        before: &[keys::INTEL_LEVEL],
+        last: true,
+    };
     pub(crate) const OWNED_MEGASTRUCTURES: Place = Place {
         key: keys::OWNED_MEGASTRUCTURES,
         after: &[keys::OWNED_LEADERS],
         before: &[keys::SHIP_DESIGN_COLLECTION, keys::TRADITION_CATEGORIES],
         last: false,
+    };
+    pub(crate) const SENSOR_RANGE_FLEETS: Place = Place {
+        key: keys::SENSOR_RANGE_FLEETS,
+        after: &[keys::TRADE_CONVERSIONS],
+        before: &[],
+        last: true,
+    };
+    pub(crate) const CAPITAL: Place = Place {
+        key: keys::CAPITAL,
+        after: &[],
+        before: &[keys::FOUNDER_SPECIES_REF],
+        last: true,
+    };
+    pub(crate) const OWNED_ARMIES: Place = Place {
+        key: keys::OWNED_ARMIES,
+        after: &[],
+        before: &[
+            keys::OWNED_PLANETS,
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const OWNED_PLANETS: Place = Place {
+        key: keys::OWNED_PLANETS,
+        after: &[],
+        before: &[
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_COLONIES: Place = Place {
+        key: keys::CONTROLLED_COLONIES,
+        after: &[],
+        before: &[keys::CONTROLLED_PLANETS, keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_PLANETS: Place = Place {
+        key: keys::CONTROLLED_PLANETS,
+        after: &[],
+        before: &[keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    /// Inside the country's `fleets_manager`, which holds nothing else.
+    pub(crate) const OWNED_FLEETS: Place = Place {
+        key: keys::OWNED_FLEETS,
+        after: &[],
+        before: &[],
+        last: true,
     };
 }
 

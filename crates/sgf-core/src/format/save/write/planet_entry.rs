@@ -4,18 +4,19 @@
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::emit::quoted;
 use crate::emit::system::ANY_FLAG;
 use crate::entity::facts::planet::{self, BodyRole};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::{BodyWord, named_as, named_body};
-use crate::ops::{Edit, OpError, StarEdit};
+use crate::ops::{BinaryFlagsBefore, Edit, OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
 use crate::projections::read;
 use crate::session::Session;
@@ -114,6 +115,35 @@ pub(crate) fn set_moon_of(edit: &mut Edit, parent: Option<u32>) -> Result<(), Op
     Ok(())
 }
 
+/// Make the body's `place.key` read `"value"`: replaced where it is written, put where
+/// `place` says where it is not, and removed for `None`.
+pub(crate) fn write_quoted(
+    edit: &mut Edit,
+    place: &Place,
+    value: Option<&str>,
+) -> Result<(), OpError> {
+    match (child(edit, &[place.key])?, value) {
+        (Some(span), None) => edit.bytes().remove_statement(span),
+        (Some(_), Some(value)) => edit.set_scalar(&[place.key], quoted(value))?,
+        (None, Some(value)) => {
+            let text = format!("{}={}", place.key, quoted(value));
+            insert_key(edit, &[], place, |_| text)?;
+        }
+        (None, None) => {}
+    }
+    Ok(())
+}
+
+/// Make the body's class `class`, and its landscape `picture` or, for `None`, the class's own.
+pub(crate) fn write_class(
+    edit: &mut Edit,
+    class: &str,
+    picture: Option<&str>,
+) -> Result<(), OpError> {
+    edit.set_scalar(&[keys::PLANET_CLASS], quoted(class))?;
+    write_quoted(edit, &place::planet::PICTURE, picture)
+}
+
 /// Set or clear `flag` in the body's `binary_flags`, writing the statement before
 /// `entity_planet_class`, else `coordinate`, when the body has none and taking it out when
 /// only the bit set beside any other is left.
@@ -137,6 +167,24 @@ pub(crate) fn set_flag(edit: &mut Edit, flag: u32, on: bool) -> Result<(), OpErr
         }
     }
     Ok(())
+}
+
+/// Write the body's `binary_flags` back as they stood `before` an edit.
+pub(crate) fn put_flags_back(edit: &mut Edit, before: BinaryFlagsBefore) -> Result<(), OpError> {
+    match (before, child(edit, &[keys::BINARY_FLAGS])?) {
+        (BinaryFlagsBefore::Held { value }, Some(_)) => {
+            edit.set_scalar(&[keys::BINARY_FLAGS], value.to_string())
+        }
+        (BinaryFlagsBefore::Held { value }, None) => {
+            let text = format!("{}={value}", keys::BINARY_FLAGS);
+            insert_key(edit, &[], &place::planet::BINARY_FLAGS, |_| text)
+        }
+        (BinaryFlagsBefore::Absent, Some(span)) => {
+            edit.bytes().remove_statement(span);
+            Ok(())
+        }
+        (BinaryFlagsBefore::Absent, None) => Ok(()),
+    }
 }
 
 /// Put `id` in the planet's `moons` in ascending order, writing the list before

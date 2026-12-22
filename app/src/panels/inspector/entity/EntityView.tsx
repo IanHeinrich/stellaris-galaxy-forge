@@ -23,13 +23,24 @@ function changedPaths(view: EntityViewData): Set<string> {
   return new Set(view.nodes.filter((node) => node.changed).map((node) => node.path.join("/")));
 }
 
-function Head({ label, addr, view }: { label: string; addr: EntityAddr; view?: EntityViewData }) {
+function Head({
+  label,
+  addr,
+  view,
+  chips,
+}: {
+  label: string;
+  addr: EntityAddr;
+  view?: EntityViewData;
+  chips?: ReactNode;
+}) {
   const t = useT();
   return (
     <>
       <div className="ins-head">
         <span className="name">{label}</span>
         <span className="muted mono">#{addr.id}</span>
+        {chips}
         {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
       </div>
       <div className="ins-sub muted">{kindWords(addr.kind)}</div>
@@ -37,11 +48,24 @@ function Head({ label, addr, view }: { label: string; addr: EntityAddr; view?: E
   );
 }
 
-function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
+/** What the save wrote for `fact`. */
+function factText(fact: Fact): string {
+  return messageText(fact.value);
+}
+
+function FactRow({
+  fact,
+  changed,
+  read = factText,
+}: {
+  fact: Fact;
+  changed: boolean;
+  read?: (fact: Fact) => string;
+}) {
   const opener = useOpenEntity();
   const t = useT();
   const link = fact.link !== null && opener.opens(fact.link) ? fact.link : null;
-  const value = messageText(fact.value);
+  const value = read(fact);
   return (
     <PropertyRow label={messageText(fact.label)}>
       {fact.icon !== null && <Icon className="gi" keys={iconKeys(fact.icon)} glyph="" />}
@@ -62,7 +86,15 @@ function FactRow({ fact, changed }: { fact: Fact; changed: boolean }) {
 }
 
 /** The curated facts of `view`, but those at the paths `hidden` names, joined with `/`. */
-function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly string[] }) {
+function Overview({
+  view,
+  hidden,
+  read,
+}: {
+  view: EntityViewData;
+  hidden?: readonly string[];
+  read?: (fact: Fact) => string;
+}) {
   const t = useT();
   const changed = changedPaths(view);
   const shown = view.overview.filter(
@@ -77,6 +109,7 @@ function Overview({ view, hidden }: { view: EntityViewData; hidden?: readonly st
         <FactRow
           key={`${fact.label.key}-${i}`}
           fact={fact}
+          read={read}
           changed={fact.path !== null && changed.has(fact.path.join("/"))}
         />
       ))}
@@ -140,14 +173,18 @@ function EntityBody({
   addr,
   label,
   system,
+  chips,
   fields,
   hidden,
+  read,
 }: {
   addr: EntityAddr;
   label: string;
   system?: number;
+  chips?: ReactNode;
   fields?: ReactNode;
   hidden?: readonly string[];
+  read?: (fact: Fact) => string;
 }) {
   const tab = useInspectorStore((s) => s.tab);
   const { value: view, error } = useEntityView(addr, ROOT);
@@ -170,7 +207,7 @@ function EntityBody({
   }
   return (
     <>
-      <Head label={label} addr={addr} view={view} />
+      <Head label={label} addr={addr} view={view} chips={chips} />
       {fields}
       {error !== undefined ? (
         <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>
@@ -179,7 +216,7 @@ function EntityBody({
       ) : tab === "contents" ? (
         <Contents view={view} />
       ) : (
-        <Overview view={view} hidden={hidden} />
+        <Overview view={view} hidden={hidden} read={read} />
       )}
     </>
   );
@@ -188,17 +225,23 @@ function EntityBody({
 /**
  * One entity, whatever its kind: the curated Overview, what it contains, every field the save
  * wrote and its own text. A list inside it opens as a level of its own, so nothing nests. A
- * page's editable `fields` go above its Overview.
+ * page's own `fields` go above its Overview.
  */
 export function EntityView({
   entry,
+  chips,
   fields,
   hidden,
+  read,
 }: {
   entry: Entry;
+  /** What the page says of the entity beside its name. */
+  chips?: ReactNode;
   fields?: ReactNode;
-  /** The Overview facts the page's `fields` edit, by their path joined with `/`, left out. */
+  /** The Overview facts the page's `fields` show themselves, by their path joined with `/`, left out. */
   hidden?: readonly string[];
+  /** How an Overview fact's value reads; as the save has it by default. */
+  read?: (fact: Fact) => string;
 }) {
   const t = useT();
   const ref = entry.ref;
@@ -220,6 +263,14 @@ export function EntityView({
   }
   const system = ref.kind === "body" ? ref.system : undefined;
   return (
-    <EntityBody addr={addr} label={entry.label} system={system} fields={fields} hidden={hidden} />
+    <EntityBody
+      addr={addr}
+      label={entry.label}
+      system={system}
+      chips={chips}
+      fields={fields}
+      hidden={hidden}
+      read={read}
+    />
   );
 }

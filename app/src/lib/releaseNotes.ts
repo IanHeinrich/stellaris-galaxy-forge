@@ -1,4 +1,4 @@
-import { versionNumber } from "./version";
+import { compareVersions, versionNumber } from "./version";
 
 /** A run of a note's text and how it is set: plain, `code` or **bold**. Links keep their text. */
 export interface NoteSpan {
@@ -102,17 +102,6 @@ export function parseReleaseNotes(notes: string): NoteBlock[] {
           }
         : { kind: d.kind, spans: spans(d.text) },
   );
-}
-
-/** Negative when `a` is the older version, numerically part by part, so 0.10.0 is after 0.9.0. */
-function compareVersions(a: string, b: string): number {
-  const pa = a.split(".").map(Number);
-  const pb = b.split(".").map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
 }
 
 /**

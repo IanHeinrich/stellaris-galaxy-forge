@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Surveyed Grugmora I #749 for empire #0
+inverse: SetSurveyed { country: 0, body: 749, surveyed: false, marks: Some(SurveyMarks { named: false, binary_flags: None, line: false, index: Some(30) }) }
+
+--- gamestate
++++ gamestate
+@@ -537089,6 +537089,11 @@
+ 				id=215
+ 			}
+  
++			{
++				type=0
++				id=749
++			}
++ 
+ 		}
+ 		homeworld_name=
+ 		{

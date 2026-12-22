@@ -21,7 +21,7 @@ import { documentCapabilities } from "../../../lib/capabilities";
 import { GameSetupSection } from "./GameSetupSection";
 import { LGateBlock } from "./LGateBlock";
 import { PrepareSection } from "./PrepareSection";
-import { SaveSetupSection } from "./SaveSetupSection";
+import { SaveSetupBlock } from "./SaveSetupBlock";
 import { KALEIDOSCOPE_TITLE, KALEIDOSCOPE_VALUE } from "./saveSetup";
 import { handledKeys } from "./gameSetup";
 import {
@@ -204,6 +204,7 @@ export function GalaxyView() {
   const countries = useGalaxyStore((s) => s.countries);
   const nebulae = useGalaxyStore((s) => s.nebulae);
   const lgate = useGalaxyStore((s) => s.lgate);
+  const settings = useGalaxyStore((s) => s.settings);
   const globalFlags = useGalaxyStore((s) => s.globalFlags);
   const globalEditable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "galaxy"));
   const bypasses = useShownBypasses().length;
@@ -238,6 +239,7 @@ export function GalaxyView() {
           : DOCUMENT_KINDS[kind ?? "save"].noMetaLine}
       </div>
       {ownHeader && <NameField header={header} />}
+      {settings !== null && <SaveSetupBlock settings={settings} />}
       {prepares && <PrepareSection />}
       {lgateEditable && lgate !== null && <LGateBlock lgate={lgate} />}
       {globalEditable && (
@@ -296,7 +298,6 @@ export function GalaxyView() {
           <HeaderSection header={header} />
         </>
       )}
-      {galaxy.settings !== null && <SaveSetupSection settings={galaxy.settings} />}
       <Section id="galaxy.file" title={t("galaxy.file.title")}>
         <Properties>
           <PropertyRow label={t("galaxy.name.label")}>

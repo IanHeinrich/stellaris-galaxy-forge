@@ -16,6 +16,7 @@ pub mod system_spec;
 pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;
@@ -28,12 +29,12 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
-    empire_name, event_target, flag, flags, lanes, leader_edits, lgate, map_colors, move_fleet,
-    move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
-    planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
-    rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
-    spawned_planet, star_class, stored_resources, swap_system, system_height, wormhole,
-    wormhole_pair,
+    empire_name, event_target, flag, flags, galaxy_setting, government, lanes, leader_edits, lgate,
+    map_colors, move_fleet, move_megastructure, move_planet, move_system, nebula, planet_class,
+    planet_entity, planet_landscape, planet_modifier, planet_ring, planet_size, precursor,
+    remove_planet, remove_system, rename_planet, rename_system, replace_system, restore, set_date,
+    set_megastructure_type, spawned_planet, star_class, stored_resources, surveys, swap_system,
+    system_height, system_owner, visited, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -87,6 +88,12 @@ impl Format for Save {
                 .section(keys::FLAGS)
                 .map(|section| Anchor::Original(section.stmt))
                 .ok_or(OpError::NoFlags),
+            Subject::Settings => doc
+                .index()
+                .section(keys::GALAXY)
+                .filter(|section| matches!(section.value, Value::Block { .. }))
+                .map(|section| Anchor::Original(section.stmt))
+                .ok_or(OpError::NoSettings),
             Subject::Country(id) => country_statement(doc, id),
         }
     }
@@ -100,6 +107,7 @@ impl Format for Save {
     ) -> Result<Vec<Subject>, OpError> {
         let nebulae = touched.iter().any(|s| matches!(s, Subject::Nebula(_)));
         doc.refresh_save(slots, nebulae);
+        let mut subjects = Vec::new();
         let mut bodies = BTreeSet::new();
         // A nebula goes on listing a deleted system, so which members it has follows both.
         let mut came_or_went = false;
@@ -134,6 +142,10 @@ impl Format for Save {
                     let (flags, buf) = entity(doc, subject, self.statement(doc, subject)?)?;
                     graph.refresh_lgate(&flags, buf);
                 }
+                Subject::Settings => {
+                    let (galaxy, buf) = entity(doc, subject, self.statement(doc, subject)?)?;
+                    graph.refresh_settings(&galaxy, buf);
+                }
                 // A pre-FTL country goes with its homeworld's system as a tombstone, and an undo
                 // brings it back.
                 Subject::Country(id) => {
@@ -141,7 +153,9 @@ impl Format for Save {
                     match entity_at(doc, anchor)
                         .map_err(|e| subject.parse_error(e.offset, e.reason))?
                     {
-                        Some((country, buf)) => graph.refresh_country(doc, id, &country, buf)?,
+                        Some((country, buf)) => {
+                            subjects.extend(graph.refresh_country(doc, id, &country, buf)?);
+                        }
                         None => graph.drop_country(id),
                     }
                 }
@@ -163,7 +177,6 @@ impl Format for Save {
         {
             graph.refresh_waystations(doc)?;
         }
-        let mut subjects = Vec::new();
         if nebulae || came_or_went {
             let before = graph.nebulae.clone();
             subjects.extend(graph.refresh_nebulae(doc)?.into_iter().map(Subject::System));
@@ -176,6 +189,7 @@ impl Format for Save {
                 );
             }
         }
+        subjects.extend(graph.refresh_owners(doc, touched)?);
         // A member's modifiers alone can change how turbulent its nebula reads, and the
         // map only takes the nebulae again when a subject names one.
         let turbulence = graph.refresh_turbulence();
@@ -201,6 +215,9 @@ impl Format for Save {
             Op::IsolateSystem { system } => lanes::plan_isolate(plan, s, *system),
             Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves),
             Op::SwapSystems { system, with } => swap_system::plan_swap(plan, s, *system, *with),
+            Op::SetSystemOwner { system, country } => {
+                system_owner::plan_set(plan, s, *system, *country)
+            }
             Op::AddLanePairs { lanes } => bulk::plan_add_pairs(plan, s, lanes),
             Op::RemoveLanePairs { lanes } => bulk::plan_remove_pairs(plan, s, lanes),
             Op::IsolateSystems { systems } => bulk::plan_isolate_many(plan, s, systems),
@@ -217,6 +234,12 @@ impl Format for Save {
             }
             Op::RenameNebula { index, name } => nebula::plan_set_name(plan, s, *index, name),
             Op::SetLGateOutcome { outcome } => lgate::plan_set_outcome(plan, s, *outcome),
+            Op::SetGalaxySetting { setting } => galaxy_setting::plan_set(plan, s, setting),
+            Op::RestoreGalaxySetting {
+                description,
+                key,
+                text,
+            } => galaxy_setting::plan_restore(plan, s, description, key, text.as_deref()),
             Op::AddFlag {
                 holder,
                 name,
@@ -286,6 +309,26 @@ impl Format for Save {
                 found_by,
             } => anomaly::plan_add(plan, s, *body, category, found_by.as_deref()),
             Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::SetSurveyed {
+                country,
+                body,
+                surveyed,
+                marks,
+            } => surveys::plan_set(plan, s, *country, *body, *surveyed, *marks),
+            Op::SetSurveyedBodies {
+                country,
+                bodies,
+                surveyed,
+            } => surveys::plan_set_many(plan, s, *country, bodies, *surveyed),
+            Op::AddVisitedSystem { country, system } => {
+                visited::plan_add(plan, s, *country, *system)
+            }
+            Op::AddVisitedSystems { country, systems } => {
+                visited::plan_add_many(plan, s, *country, systems)
+            }
+            Op::RemoveVisitedSystem { country, system } => {
+                visited::plan_remove(plan, s, *country, *system)
+            }
             Op::SetDate { date } => set_date::plan_set(plan, s, *date),
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
@@ -308,6 +351,15 @@ impl Format for Save {
             }
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
+            Op::SetEmpireEthics { country, ethics } => {
+                government::plan_ethics(plan, s, *country, ethics)
+            }
+            Op::AddCivic { country, civic } => government::plan_add_civic(plan, s, *country, civic),
+            Op::RemoveCivic {
+                country,
+                civic,
+                seat,
+            } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
@@ -420,6 +472,9 @@ impl Format for Save {
             } => restore::plan_restore(plan, s, description, entities),
             Op::SetBodyModel { body, entity } => {
                 planet_entity::plan_set(plan, s, *body, entity.as_deref())
+            }
+            Op::SetBodyLandscape { body, landscape } => {
+                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
             }
             Op::SetBodyClass {
                 body,
@@ -582,6 +637,7 @@ impl Format for Save {
             waylines: true,
             added_systems: whole_entries,
             delete_systems: check_delete_systems(doc).is_ok(),
+            set_system_owner: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,
@@ -712,6 +768,16 @@ pub(crate) fn writes_line_randomized(doc: &Document) -> bool {
         Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
         None => false,
     }
+}
+
+/// Whether the save's planets write `binary_flags`, as those of 4.x do and no 3.x planet does.
+/// The day a galaxy starts, its moons and ringed planets already write it.
+pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
+    let key = memchr::memmem::Finder::new(keys::BINARY_FLAGS);
+    Ok(doc.inner_index(keys::PLANETS)?.is_some_and(|index| {
+        let mut planets = index.entities(keys::PLANET).iter();
+        planets.any(|planet| key.find(planet.stmt.slice(doc.original())).is_some())
+    }))
 }
 
 /// What is wrong with a gamestate the scan opening a save makes of it refuses, when a write

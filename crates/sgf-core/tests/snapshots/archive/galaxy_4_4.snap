@@ -45,6 +45,9 @@ GalaxySettings {
     difficulty: Some(
         "commodore",
     ),
+    difficulty_adjusted_ai_modifiers: Some(
+        false,
+    ),
     scaling: Some(
         "scaling_off",
     ),
@@ -96,6 +99,38 @@ GalaxySettings {
     fallen_empire_strength_scale: Some(
         1.0,
     ),
+    aggressiveness: Some(
+        "normal",
+    ),
+    technology: Some(
+        1.0,
+    ),
+    traditions: Some(
+        1.0,
+    ),
+    technology_difficulty_scale: Some(
+        "scaling_normal",
+    ),
+    naval_capacity_mult: Some(
+        1.0,
+    ),
+    command_limit_galaxy_mult: Some(
+        1.0,
+    ),
+    logistic_ceiling: None,
+    logistic_ceiling_v2: Some(
+        5.0,
+    ),
+    growth_scale: Some(
+        0.25,
+    ),
+    logistics_fleet_upkeep_costs: Some(
+        1.0,
+    ),
+    logistics_planet_deficit_costs: Some(
+        1.0,
+    ),
+    ideology_reach_scaling: None,
     ironman: Some(
         false,
     ),

@@ -16,6 +16,9 @@ const BODY_CARRIER_FLAGS: u32 = 1;
 /// 2, and the game draws `entity_name` either way.
 pub(crate) const FIXED_NAME_FLAG: u32 = 1;
 pub(crate) const ENTITY_NAME_FLAG: u32 = 2;
+/// The bit the first survey after the start sets. A body its own empire lists from the start
+/// lacks it, and a later survey by another empire leaves it off.
+pub(crate) const SURVEYED_FLAG: u32 = 4;
 pub(crate) const PREVENT_ANOMALY_FLAG: u32 = 8;
 pub(crate) const ANY_FLAG: u32 = 64;
 /// The bit `trigger_megastructure_icon = yes` sets on the body that shows a megastructure's
@@ -135,6 +138,8 @@ pub struct SpawnedEntry<'a> {
     pub flags: &'a [String],
     pub flag_date: &'a str,
     pub entity_name: Option<&'a str>,
+    /// The picture shown in place of its class's.
+    pub picture: Option<&'a str>,
     pub megastructure_icon: bool,
     /// Timed modifiers, each with its days.
     pub modifiers: &'a [(&'a str, i32)],
@@ -155,6 +160,7 @@ pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
             flags: s.flags,
             flag_date: s.flag_date,
             entity_name: s.entity_name,
+            picture: s.picture,
             ..Entry::new(s.id, s.class, s.size, s.name, (s.x, s.y), s.system, s.orbit)
         },
     )

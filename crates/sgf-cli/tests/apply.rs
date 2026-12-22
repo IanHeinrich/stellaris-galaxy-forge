@@ -153,6 +153,17 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": "pc_junkheap" }),
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": null }),
+            ],
+            vec![
+                "Gave Xu Nur I #585 the landscape pc_junkheap",
+                "Took the landscape pc_junkheap off Xu Nur I #585",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
                 json!({ "type": "AddAnomaly", "body": 3,
                         "category": "asteroid_uninhabitable_category", "found_by": null }),
                 json!({ "type": "RemoveAnomaly", "body": 3 }),
@@ -160,6 +171,24 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
             vec![
                 "Added anomaly asteroid_uninhabitable_category to planet #3, found by empire 0",
                 "Removed anomaly asteroid_uninhabitable_category from planet #3",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
+                json!({ "type": "SetSurveyed", "country": 0, "body": 585, "surveyed": true }),
+                json!({ "type": "SetSurveyed", "country": 0, "body": 3, "surveyed": false }),
+                json!({ "type": "SetSurveyedBodies", "country": 1, "bodies": [585, 749],
+                        "surveyed": true }),
+                json!({ "type": "AddVisitedSystem", "country": 0, "system": 12 }),
+                json!({ "type": "AddVisitedSystems", "country": 0, "systems": [10, 11, 12] }),
+            ],
+            vec![
+                "Surveyed Xu Nur I #585 for Test Empire #0",
+                "Unsurveyed planet #3 for Test Empire #0",
+                "Surveyed 2 bodies for empire #1",
+                "Revealed Hauer #12 to Test Empire #0",
+                "Revealed 2 systems to Test Empire #0",
             ],
         ),
         (

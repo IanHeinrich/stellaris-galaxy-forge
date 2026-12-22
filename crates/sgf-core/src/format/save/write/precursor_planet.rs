@@ -13,8 +13,10 @@ use crate::as_u32;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
 use crate::entity::facts::planet::BodyRole;
 use crate::format::save::write::flags::{add_values, drop_flags, holder_edit};
-use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
+use crate::format::save::write::place;
+use crate::format::save::write::planet_entry::{
+    PlanetEntry, named_planet, put_flags_back, set_flag,
+};
 use crate::format::save::write::precursor::Precursor;
 use crate::format::save::write::{anomaly, deposits, dig_site, surveys};
 use crate::format::save::{dig_sites, planet_entity};
@@ -152,24 +154,19 @@ pub(crate) fn place(
     }
     let edit = plan.edit_planet(&s.doc, on.body, on.system)?;
     let entity = edit.entity()?;
-    let surveyed = read::scalar(entity, keys::SURVEYED_BY, &edit.buf).is_some();
     let flags = read::scalar_u32(entity, keys::BINARY_FLAGS, &edit.buf);
     let shown = start.anomaly.is_some() || start.dig_site.is_some();
     // The game shows a dig site only once its planet is surveyed, as a real intro's always is.
-    if shown && !surveyed {
-        let text = format!("{}={}", keys::SURVEYED_BY, p.country);
-        insert_key(edit, &[], &place::planet::SURVEYED_BY, |_| text)?;
-        marked.surveyed = true;
+    if shown {
+        marked.surveyed = surveys::name_surveyor(edit, p.country)?;
     }
     if start.prevent_anomaly && flags.is_none_or(|flags| flags & PREVENT_ANOMALY_FLAG == 0) {
         set_flag(edit, PREVENT_ANOMALY_FLAG, true)?;
-        marked.prevent_anomaly = Some(match flags {
-            Some(value) => BinaryFlagsBefore::Held { value },
-            None => BinaryFlagsBefore::Absent,
-        });
+        marked.prevent_anomaly = Some(BinaryFlagsBefore::of(flags));
     }
     if shown {
-        marked.survey_listed = surveys::list(plan.edit_country(&s.doc, p.country)?, on.body)?;
+        let edit = plan.edit_country(&s.doc, p.country)?;
+        marked.survey_listed = !surveys::list(edit, &[on.body], None)?.is_empty();
     }
     for (holder, names) in on.placed() {
         let values: Vec<(&str, FlagValue)> = names
@@ -304,28 +301,14 @@ pub(crate) fn take(
     }
     let marked = marked.unwrap_or_default();
     let edit = plan.edit_planet(&s.doc, on.body, on.system)?;
-    let entity = edit.entity()?;
-    let surveyed = entity
-        .find(keys::SURVEYED_BY, &edit.buf)
-        .filter(|line| line.scalar_str(&edit.buf) == Some(p.country.to_string().as_str()))
-        .map(|line| line.span());
-    let flags = entity
-        .find(keys::BINARY_FLAGS, &edit.buf)
-        .map(|line| line.span());
-    if marked.surveyed
-        && let Some(span) = surveyed
-    {
-        edit.bytes().remove_statement(span);
+    if marked.surveyed {
+        surveys::unname_surveyor(edit, p.country)?;
     }
-    match (marked.prevent_anomaly, flags) {
-        (Some(BinaryFlagsBefore::Held { value }), Some(_)) => {
-            edit.set_scalar(&[keys::BINARY_FLAGS], value.to_string())?;
-        }
-        (Some(BinaryFlagsBefore::Absent), Some(span)) => edit.bytes().remove_statement(span),
-        _ => {}
+    if let Some(before) = marked.prevent_anomaly {
+        put_flags_back(edit, before)?;
     }
     if marked.survey_listed {
-        surveys::unlist(plan.edit_country(&s.doc, p.country)?, on.body)?;
+        surveys::unlist(plan.edit_country(&s.doc, p.country)?, &[on.body])?;
     }
     let mut taken = Vec::new();
     for (holder, names) in on.placed() {

@@ -17,7 +17,9 @@ use sgf_core::views::{
     OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
 };
 use sgf_gamedata::GameData;
+use sgf_gamedata::layouts::SaveFacts;
 use sgf_gamedata::special::{self, SpecialKind};
+use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{opened, with_open, with_session};
@@ -92,6 +94,30 @@ pub async fn get_leaders<R: Runtime>(
 ) -> Result<Vec<LeaderView>, SgfError> {
     with_open(app, move |session| {
         Ok(entity::get_leaders(session.doc(), session.graph(), id)?)
+    })
+    .await
+}
+
+/// The government and ethics of save country `id`, with whether it meets what each civic asks
+/// when game data is loaded. `None` for a country without them, such as a space creature;
+/// `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_government<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<GovernmentView>, SgfError> {
+    with_session(app.clone(), move |guard| {
+        let session = opened(&guard)?;
+        let Some(held) = entity::get_government(session.doc(), id)? else {
+            return Ok(None);
+        };
+        let save = SaveFacts::read(session);
+        drop(guard);
+        let gd = app.state::<GameDataState>().loaded();
+        Ok(Some(match gd {
+            Some(gd) => gd.government_view(held, &save),
+            None => GovernmentView::without_game_data(held),
+        }))
     })
     .await
 }

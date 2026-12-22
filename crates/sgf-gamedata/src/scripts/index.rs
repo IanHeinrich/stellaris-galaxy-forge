@@ -116,6 +116,8 @@ impl ParsedScript {
 pub(crate) struct ClassUses {
     /// Every class a planet is given the look of.
     pub pictures: HashSet<String>,
+    /// What a `set_planet_entity`'s `picture` names, a class or not.
+    pub landscapes: HashSet<String>,
     /// Every class a planet is made or turned into, some written with a `$parameter$` in
     /// place of part of the key.
     pub placed: HashSet<String>,
@@ -465,6 +467,9 @@ impl ScriptIndex {
 
     fn add_class_uses(&mut self, scanned: &mut Scan) {
         self.class_uses.pictures.extend(scanned.pictures.drain(..));
+        self.class_uses
+            .landscapes
+            .extend(scanned.landscapes.drain(..));
         self.class_uses.placed.extend(scanned.classes.drain(..));
     }
 

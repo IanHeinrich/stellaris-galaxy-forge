@@ -1,6 +1,7 @@
 import { useClassRollsStore } from "./classRollsStore";
 import { setRollWithin } from "./detailsStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
+import { useEntityStore } from "./entityStore";
 import { useFlagStore } from "./flagStore";
 import { systemRadiiOf, useGameDataStore } from "./gameDataStore";
 import { useGeneratorStore } from "./generatorStore";
@@ -22,7 +23,7 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
   () => usePrepareStore.getState().reset(),
   () => useToolStore.getState().setTilt(0),
   () => useToolStore.getState().dropShape(),
-  () => useInspectorStore.setState({ groups: {}, classPicks: {} }),
+  () => useInspectorStore.setState({ groups: {}, classPicks: {}, reveal: null }),
 ];
 
 /**
@@ -40,6 +41,7 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useClassRollsStore.getState().clear(),
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),
+  () => useEntityStore.getState().staleAllGovernments(),
   () => setRollWithin(systemRadiiOf(useGameDataStore.getState()).min_inner),
   ...PICKERS,
 ];

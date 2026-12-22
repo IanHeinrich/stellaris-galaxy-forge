@@ -1,0 +1,21 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Changed empire #0's ethics from ethic_fanatic_egalitarian and ethic_xenophile to ethic_egalitarian, ethic_xenophobe and ethic_fanatic_pacifist
+inverse: SetEmpireEthics { country: 0, ethics: ["ethic_fanatic_egalitarian", "ethic_xenophile"] }
+
+--- gamestate
++++ gamestate
+@@ -536899,8 +536899,9 @@
+ 		founder_species_ref=2868903937
+ 		ethos=
+ 		{
+-			ethic="ethic_fanatic_egalitarian"
+-			ethic="ethic_xenophile"
++			ethic="ethic_egalitarian"
++			ethic="ethic_xenophobe"
++			ethic="ethic_fanatic_pacifist"
+ 		}
+ 		fleet_template_manager=
+ 		{

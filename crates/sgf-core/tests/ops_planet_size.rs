@@ -80,6 +80,7 @@ fn a_batch_of_a_star_class_and_its_bodys_size_is_one_step() {
                 bodies: vec![sgf_core::ops::StarBody {
                     body: 748,
                     class: "pc_pulsar".to_owned(),
+                    picture: None,
                 }],
             },
             set(748, 30),
