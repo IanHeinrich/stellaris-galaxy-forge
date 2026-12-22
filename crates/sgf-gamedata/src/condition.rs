@@ -281,6 +281,39 @@ impl Condition {
         }
     }
 
+    /// Whether the condition, or a scripted trigger it calls, looks for `leaf` to hold, or not to
+    /// when not `holding`.
+    pub(crate) fn looks_for(
+        &self,
+        leaf: &Condition,
+        holding: bool,
+        triggers: &ScriptedTriggers,
+    ) -> bool {
+        self.reads(leaf, holding, triggers, 0)
+    }
+
+    fn reads(
+        &self,
+        leaf: &Condition,
+        holding: bool,
+        triggers: &ScriptedTriggers,
+        depth: usize,
+    ) -> bool {
+        match self {
+            Self::Not(inner) => inner.reads(leaf, !holding, triggers, depth),
+            Self::All(items) | Self::Any(items) => items
+                .iter()
+                .any(|item| item.reads(leaf, holding, triggers, depth)),
+            Self::Scoped(_, inner) => inner.reads(leaf, holding, triggers, depth),
+            Self::Call(name, want) if depth < MAX_DEPTH => {
+                triggers.get(name).is_some_and(|called| {
+                    (called.condition).reads(leaf, holding == *want, triggers, depth + 1)
+                })
+            }
+            read => holding && read == leaf,
+        }
+    }
+
     /// Every DLC the condition names, directly or through a trigger that checks nothing
     /// else.
     pub(crate) fn dlcs(&self, triggers: &ScriptedTriggers, out: &mut Vec<String>) {

@@ -9,18 +9,21 @@
 //! kept from the player.
 
 mod choices;
+mod gate;
 mod read;
 
 use std::collections::HashSet;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+use sgf_core::entity::trait_story;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::rng::{GOLDEN, mix};
 use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::install::walk::once;
 use crate::rng::Rng;
 use read::Offered;
 
@@ -30,18 +33,6 @@ pub(crate) use read::HIRE;
 /// The classes the game rolls that leave out machines, for which any normal one does.
 const ROLLED_CLASSES: [&str; 2] = ["random_non_machine", "random"];
 const NORMAL: &str = "BIOLOGICAL";
-
-/// By the key of a paragon's name, the country flags that keep a story they were added without
-/// from starting halfway. Ships entering a system look for Keides' trait and start his from
-/// there. The game sets these as each of those three events fires, which it then never does.
-const STORY_ENDS: [(&str, &[&str]); 1] = [(
-    "NAME_Exakeides",
-    &[
-        "leader_visited_1st_system",
-        "leader_visited_2nd_system",
-        "leader_visited_3rd_system",
-    ],
-)];
 
 /// A named leader the scripts make once in a galaxy.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -88,6 +79,11 @@ pub enum ParagonOffer {
         /// What hiring them does in the game that adding them does not, said as the script says
         /// it, each once. Resources given once and the counts that space the offers go unsaid.
         left_out: Vec<String>,
+        /// Something in `left_out` is more than a flag the story keeps on the empire or the
+        /// galaxy.
+        does_more: bool,
+        /// The game gives them traits it rolls, beside those they are added with.
+        rolls_traits: bool,
     },
     Refused {
         reason: ParagonRefusal,
@@ -219,6 +215,9 @@ impl GameData {
                 paragon: Box::new(paragon),
                 story: offered.hire.story,
                 left_out: offered.hire.left_out.clone(),
+                does_more: (offered.hire.left_out.iter())
+                    .any(|line| !offered.hire.story || !read::is_story_flag(line)),
+                rolls_traits: made.rolled,
             },
             Err(reason) => ParagonOffer::Refused { reason },
         };
@@ -270,6 +269,13 @@ impl GameData {
             .ages
             .unwrap_or_else(|| self.new_leader_ages(Some(&species.class), &species.traits))
             .draw(&mut rng);
+        let story = trait_story(&made.traits).filter(|_| hire.story);
+        let mut global_flags = hire.global_flags.clone();
+        let mut country_flags = Vec::new();
+        if let Some(story) = story {
+            once(&mut global_flags, story.global_flag.to_owned());
+            country_flags.extend(story.country_flags.map(str::to_owned));
+        }
         Ok(NewParagon {
             class: class.key.clone(),
             tier: made.tier.clone().ok_or(ParagonRefusal::Unreadable)?,
@@ -288,11 +294,8 @@ impl GameData {
             hide_age: made.hide_age,
             flags: made.flags.clone(),
             event_target: made.target.clone(),
-            global_flags: hire.global_flags.clone(),
-            country_flags: (STORY_ENDS.iter())
-                .filter(|(key, _)| hire.story && *key == name)
-                .flat_map(|(_, flags)| flags.iter().map(|&flag| flag.to_owned()))
-                .collect(),
+            global_flags,
+            country_flags,
         })
     }
 

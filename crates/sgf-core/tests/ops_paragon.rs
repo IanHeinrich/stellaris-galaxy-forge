@@ -395,30 +395,32 @@ fn with_country_flags(flags: &[&str]) -> NewParagon {
     }
 }
 
+/// The 4.6 sample whose player has the lines `held` before their own flags, or no flags at all.
+fn with_player_flags(held: Option<&str>) -> Session {
+    common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
+        let country = gamestate.find("\ncountry=\n{\n").expect("the countries");
+        let block = "\n\t\tflags=\n\t\t{\n";
+        let at = country
+            + gamestate[country..]
+                .find(block)
+                .expect("the player's flags");
+        match held {
+            Some(lines) => gamestate.insert_str(at + block.len(), lines),
+            None => {
+                let close = "\n\t\t}\n";
+                let end = at + gamestate[at..].find(close).expect("their end") + close.len();
+                gamestate.replace_range(at + 1..end, "");
+            }
+        }
+    })
+}
+
 /// The empire's own flags stay, and one it holds already keeps its date.
 #[test]
 fn each_country_flag_is_set_once_and_undone() {
     const HELD: &str = "\n\t\t\tsgf_held=1\n";
-    let with_flags = |held: Option<&str>| {
-        common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
-            let country = gamestate.find("\ncountry=\n{\n").expect("the countries");
-            let block = "\n\t\tflags=\n\t\t{\n";
-            let at = country
-                + gamestate[country..]
-                    .find(block)
-                    .expect("the player's flags");
-            match held {
-                Some(line) => gamestate.insert_str(at + block.len(), line),
-                None => {
-                    let close = "\n\t\t}\n";
-                    let end = at + gamestate[at..].find(close).expect("their end") + close.len();
-                    gamestate.replace_range(at + 1..end, "");
-                }
-            }
-        })
-    };
     let paragon = with_country_flags(&["sgf_a", "sgf_held", "sgf_b", "sgf_a"]);
-    let held = with_flags(Some(&HELD[1..]));
+    let held = with_player_flags(Some(&HELD[1..]));
     let session = step(held, add(PLAYER, paragon.clone()), "added_country_flags");
     let country = common::entity_text(&session, EntityKind::Country, PLAYER);
     assert!(country.contains(HELD));
@@ -427,12 +429,45 @@ fn each_country_flag_is_set_once_and_undone() {
     }
 
     let session = step(
-        with_flags(None),
+        with_player_flags(None),
         add(PLAYER, paragon),
         "added_first_country_flags",
     );
     let country = common::entity_text(&session, EntityKind::Country, PLAYER);
     assert_eq!(country.matches("\n\t\tflags=\n").count(), 1);
+}
+
+/// The flags that stop a story starting halfway, or say how far it got, are the empire's, so
+/// they go where the leader does.
+#[test]
+fn a_leader_whose_trait_starts_a_story_takes_its_flags_along() {
+    const FLAGS: &str = "\t\t\tleader_visited_1st_system=5
+\t\t\tleader_visited_3rd_system=6
+\t\t\tsgf_held=7
+";
+    let served = |paragon: NewParagon| {
+        let mut session = with_player_flags(Some(FLAGS));
+        session.apply(add(PLAYER, paragon)).expect("the paragon");
+        common::reopened(&mut session)
+    };
+    let moved = Op::SetLeaderEmpire {
+        leader: ADDED,
+        country: OTHER,
+    };
+    let stranded = NewParagon {
+        traits: vec!["leader_trait_legendary_far_from_home".to_owned()],
+        ..jariden()
+    };
+    let session = step(served(stranded), moved.clone(), "moved_with_story_flags");
+    let country = common::entity_text(&session, EntityKind::Country, OTHER);
+    assert!(country.contains("\t\t\tleader_visited_1st_system=5\n"));
+    assert!(country.contains("\t\t\tleader_visited_3rd_system=6\n"));
+    assert!(!country.contains("leader_visited_2nd_system"));
+    assert!(!country.contains("sgf_held"));
+
+    let session = step(served(jariden()), moved, "moved_without_story_flags");
+    let country = common::entity_text(&session, EntityKind::Country, OTHER);
+    assert!(!country.contains("leader_visited"));
 }
 
 #[test]

@@ -870,7 +870,9 @@ pub enum Op {
     /// A leader an empire owns moved to `country`, ruler and heir included: they leave what
     /// [`Op::RemoveLeader`] takes a leader from, but `saved_leaders`, and go last in the new
     /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
-    /// species, traits and flags stay. A leader the save does not hold or keeps as dead, one no
+    /// species, traits and flags stay. When the game starts a story from one of their traits, as
+    /// it does from Keides', the new empire also gets each flag that stops it which the old one
+    /// holds, with its value, and the old one keeps them. A leader the save does not hold or keeps as dead, one no
     /// empire owns, a country without `owned_leaders` and the empire that has them already are
     /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
     /// rewrote. Stellaris 4.x save documents only.

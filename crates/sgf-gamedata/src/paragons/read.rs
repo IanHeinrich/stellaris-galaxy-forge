@@ -8,10 +8,13 @@ use std::sync::Arc;
 
 use sgf_core::cst::Node;
 
+use super::gate::Offer;
 use crate::GameData;
+use crate::condition::Condition;
 use crate::install::script::{Names, find_deep, whole};
 use crate::install::walk::{self, Branch, Flow, Scan, Script, Statement, Visitor, once, said};
 use crate::precursor_intros::{GRANTS, named_by_scope};
+use crate::registries::leader_traits::LeaderTraitKind;
 use crate::registries::species_classes::LeaderAges;
 use crate::scripts::index::ParsedScript;
 use crate::scripts::scope::{SAVES_TARGET, is_guard, keeps_scope};
@@ -27,12 +30,13 @@ const ETHICS_CHANGED: &str = "on_country_ethos_changed";
 /// The blocks of an event that run its effects.
 const EFFECT_BLOCKS: [&str; 3] = ["immediate", "option", "after"];
 
-/// The most events looked through for the one that made a leader another hires out.
-const MAKERS: usize = 64;
+/// The most events looked through for the one that made a leader another hires out, and of those
+/// that hiring them fires.
+pub(super) const MAKERS: usize = 64;
 
-/// The most statements read to make a leader, and again to hire them. The base game's longest is
+/// The most statements read to make a leader, and again to hire them and for what that fires. The base game's longest is
 /// under a thousand.
-const STATEMENTS: usize = 20_000;
+pub(super) const STATEMENTS: usize = 20_000;
 
 /// The variable every new leader starts with, which the op writes itself.
 const NEW_LEADER: &str = "leader_pending_negative_traits_unmodified";
@@ -136,8 +140,10 @@ pub(crate) struct Made {
     pub ages: Option<LeaderAges>,
     pub traits: Vec<String>,
     /// The game rolls more traits beside those.
-    rolled: bool,
+    pub rolled: bool,
     pub flags: Vec<String>,
+    /// Those of `flags` the hire sets.
+    hired_flags: Vec<String>,
     /// The global event target that names them.
     pub target: Option<String>,
     /// The [`At::branch`] they are made in.
@@ -189,6 +195,16 @@ impl Made {
     }
 }
 
+/// An event a hire fires.
+#[derive(Debug, Clone)]
+struct Fired {
+    id: String,
+    /// The leader it is fired for.
+    leader: Option<usize>,
+    /// It fires some time after.
+    later: bool,
+}
+
 /// What the option that hires a leader does.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Hire {
@@ -200,13 +216,15 @@ pub(crate) struct Hire {
     /// It fires an event, but for one that only sets flags at once, or starts a chain, a
     /// situation or a project.
     pub story: bool,
+    fired: Vec<Fired>,
     /// It sets a variable or adds a deposit.
     pub state: bool,
+    /// The global flags to write, which keep the leader from being offered again.
     pub global_flags: Vec<String>,
+    /// The global flags it sets, and whether that, or taking one back, depends on a condition.
+    set: Vec<(String, bool)>,
     /// The global flags it takes back that it did not set, and whether only on a condition.
     cleared: Vec<(String, bool)>,
-    /// Whether one of `global_flags` is set, or taken back, depends on a condition.
-    unsure_flags: bool,
     country_flags: Vec<String>,
     /// What else it does, said as the script says it, each once.
     pub left_out: Vec<String>,
@@ -249,7 +267,7 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
                 else {
                     continue;
                 };
-                made.unsure |= unsure_flags || hire.unsure_flags;
+                made.unsure |= unsure_flags;
                 let mut flags = offer_flags.clone();
                 for (flag, conditional) in std::mem::take(&mut hire.cleared) {
                     match flags.iter().position(|held| *held == flag) {
@@ -263,10 +281,36 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
                         }
                     }
                 }
-                for flag in std::mem::take(&mut hire.global_flags) {
-                    once(&mut flags, flag);
+                let offer = Offer {
+                    gd,
+                    parsed: &parsed,
+                    id,
+                    event,
+                    option,
+                };
+                for (flag, conditional) in std::mem::take(&mut hire.set) {
+                    let known = flags.contains(&flag);
+                    if known || !hire.story || offer.closed_by(&Condition::GlobalFlag(flag.clone()))
+                    {
+                        made.unsure |= conditional;
+                        once(&mut flags, flag);
+                    } else {
+                        let line = said("set_global_flag", Some(&flag));
+                        once(&mut hire.left_out, when(line, conditional));
+                    }
                 }
                 hire.global_flags = flags;
+                for flag in std::mem::take(&mut made.hired_flags) {
+                    let read = Condition::Is("has_leader_flag".to_owned(), flag.clone());
+                    let theirs = !hire.story
+                        || made.target.as_ref() == Some(&flag)
+                        || offer.shares(&flag)
+                        || offer.closed_by(&read);
+                    if !theirs {
+                        once(&mut hire.left_out, said("set_leader_flag", Some(&flag)));
+                        made.flags.retain(|held| *held != flag);
+                    }
+                }
                 found.push(Offered {
                     made,
                     hire,
@@ -312,7 +356,7 @@ pub(crate) fn flags_minding_ethics(gd: &GameData) -> HashSet<String> {
 type Walks = HashMap<String, World>;
 
 /// Each `option` of `event` with `tag = <tag>`.
-fn tagged<'n>(event: &'n Node, tag: &'n str, src: &'n [u8]) -> Vec<&'n Node> {
+pub(super) fn tagged<'n>(event: &'n Node, tag: &'n str, src: &'n [u8]) -> Vec<&'n Node> {
     let has = |option: &&Node| {
         let mut tags = option.find_all("tag", src);
         tags.any(|each| each.scalar_str(src) == Some(tag))
@@ -320,7 +364,7 @@ fn tagged<'n>(event: &'n Node, tag: &'n str, src: &'n [u8]) -> Vec<&'n Node> {
     event.find_all("option", src).filter(has).collect()
 }
 
-fn script_of<'s>(gd: &GameData, parsed: &'s ParsedScript) -> Script<'s> {
+pub(super) fn script_of<'s>(gd: &GameData, parsed: &'s ParsedScript) -> Script<'s> {
     let names = Names::of_file(parsed.root.children(), &parsed.src, gd.variables.clone());
     Script::of_file(&parsed.src, names)
 }
@@ -361,6 +405,7 @@ fn hired(
         reader.hire = Some(Hire::default());
         walk::block(&mut reader, &script, &at, option);
         reader.blocks(&script, &at, event, &["after"]);
+        reader.follow_fired();
         reader
     };
     let mut reader = run(World::default());
@@ -370,11 +415,11 @@ fn hired(
     }
     let mut made = reader.hired()?;
     made.unsure |= reader.world.lost;
-    match (made.rolled, made.traits.is_empty()) {
-        (true, true) => made.unsure = true,
-        (true, false) => once(&mut made.left_out, "randomize_traits".to_owned()),
-        (false, _) => {}
-    }
+    let fixes_none = |traits: &[String]| {
+        let kind = |key| gd.leader_traits.get(key).map(|def| def.kind);
+        (traits.iter()).all(|key| kind(key) == Some(LeaderTraitKind::Subclass))
+    };
+    made.unsure |= made.rolled && fixes_none(&made.traits);
     let mut hire = reader.hire?;
     hire.state |= made.variables;
     for flag in &hire.country_flags {
@@ -447,14 +492,14 @@ fn maker(
 /// What event `id` leaves, each of its options a branch of its own.
 fn whole_event(gd: &GameData, id: &str) -> Option<World> {
     let mut reader = Reader::new(gd, World::default());
-    reader.event(id, false)?;
+    reader.event(id, None, false)?;
     Some(reader.world)
 }
 
 /// Note on each leader of `world` what event `id` would do to them if it ran before the hire.
 fn may_change(gd: &GameData, id: &str, world: &mut World) {
     let mut reader = Reader::new(gd, world.clone());
-    if reader.event(id, true).is_none() {
+    if reader.event(id, None, true).is_none() {
         return;
     }
     world.lost |= reader.world.lost;
@@ -569,6 +614,8 @@ struct Reader<'a> {
     offered: Vec<Made>,
     /// A ship or an army was put away.
     put_away: bool,
+    /// The leader being made, whose own `effect` is read.
+    making: Option<usize>,
     /// The scripted effects being walked, the outermost first.
     calls: Vec<String>,
     statements: usize,
@@ -592,6 +639,13 @@ fn when(line: String, conditional: bool) -> String {
     }
 }
 
+/// Whether `line` of [`Hire::left_out`] is a flag of the empire or the galaxy.
+pub(super) fn is_story_flag(line: &str) -> bool {
+    line.split(' ')
+        .next()
+        .is_some_and(|key| key.ends_with("_country_flag") || key.ends_with("_global_flag"))
+}
+
 fn is_one_of(known: &[&str], name: Option<String>) -> bool {
     name.is_some_and(|name| known.contains(&name.as_str()))
 }
@@ -612,6 +666,7 @@ impl<'a> Reader<'a> {
             hire: None,
             offered: Vec::new(),
             put_away: false,
+            making: None,
             calls: Vec::new(),
             statements: 0,
         }
@@ -634,14 +689,53 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// Walk event `id`, each of its options as a branch of its own, without those that hire when
-    /// `before_hire`; `None` when no script defines it.
-    fn event(&mut self, id: &str, before_hire: bool) -> Option<()> {
+    /// Read the events the hire fires, and those they fire at once, as if the option did what they
+    /// do: a ship or a change to the empire is noted on the hire, and a change to the leader,
+    /// which an add would lack, on them.
+    fn follow_fired(&mut self) {
+        let Some(mut hire) = self.hire.take() else {
+            return;
+        };
+        let mut next = VecDeque::from(std::mem::take(&mut hire.fired));
+        if let Some(index) = hire.leader {
+            let before = self.world.leaders[index].clone();
+            let mut seen = HashSet::new();
+            while let Some(fired) = next.pop_front() {
+                if seen.len() >= MAKERS || !seen.insert(fired.id.clone()) {
+                    continue;
+                }
+                self.hire = Some(Hire::default());
+                self.event(&fired.id, fired.leader, true);
+                let does = self.hire.take().unwrap_or_default();
+                hire.ship |= does.ship;
+                hire.state |= does.state;
+                next.extend(does.fired.into_iter().filter(|fired| !fired.later));
+            }
+            let after = &mut self.world.leaders[index];
+            // Whom a target names is the story's to say.
+            after.target.clone_from(&before.target);
+            let changed = !after.alike(&before);
+            let variables = after.variables;
+            *after = before;
+            after.unsure |= changed;
+            after.variables |= variables;
+        }
+        self.hire = Some(hire);
+    }
+
+    /// Walk event `id`, fired for `leader` when it is one of a leader, each of its options as a
+    /// branch of its own, without those that hire when `before_hire`; `None` when no script
+    /// defines it.
+    fn event(&mut self, id: &str, leader: Option<usize>, before_hire: bool) -> Option<()> {
         let found = self.gd.scripts.event(id)?;
         let parsed = self.gd.scripts.parsed(&found.file)?;
         let event = parsed.at(found.offset)?;
         let script = script_of(self.gd, &parsed);
-        let at = At::of_event(event, &parsed.src);
+        let mut at = At::of_event(event, &parsed.src);
+        if let (Some("leader_event"), Some(leader)) = (event.key_str(&parsed.src), leader) {
+            at.root = Scope::Leader(leader);
+            at.scope = at.root;
+        }
         self.blocks(&script, &at, event, &["immediate"]);
         let hires = tagged(event, HIRE, &parsed.src);
         for option in event.find_all("option", &parsed.src) {
@@ -821,7 +915,9 @@ impl<'a> Reader<'a> {
         self.world.leaders.push(made);
         self.world.last_leader = Some(index);
         if let Some(effect) = effect {
+            let outer = self.making.replace(index);
             walk::block(self, script, &at.within(Scope::Leader(index)), effect);
+            self.making = outer;
         }
         index
     }
@@ -920,6 +1016,7 @@ impl<'a> Reader<'a> {
     ) -> bool {
         let Statement { key, value, node } = *statement;
         let hiring = self.hire.is_some();
+        let making = self.making == Some(leader);
         let made = &mut self.world.leaders[leader];
         let sure = !at.conditional_for(made.branch);
         let fixed = fixed(value.map(str::to_owned));
@@ -974,7 +1071,12 @@ impl<'a> Reader<'a> {
             | "change_leader_class"
             | "change_leader_portrait" => made.unsure = true,
             "set_leader_flag" => match fixed {
-                Some(flag) if sure => once(&mut made.flags, flag),
+                Some(flag) if sure => {
+                    if hiring && !making && !made.flags.contains(&flag) {
+                        once(&mut made.hired_flags, flag.clone());
+                    }
+                    once(&mut made.flags, flag);
+                }
                 _ => return false,
             },
             "remove_leader_flag" => made.flags.retain(|held| Some(held.as_str()) != value),
@@ -1025,18 +1127,17 @@ impl<'a> Reader<'a> {
                 }) => {}
             "set_global_flag" => match plain {
                 Some(flag) => {
-                    if !hire.global_flags.iter().any(|held| held == flag) {
-                        hire.unsure_flags |= at.conditional();
-                        hire.global_flags.push(flag.to_owned());
+                    if !hire.set.iter().any(|(held, _)| held == flag) {
+                        hire.set.push((flag.to_owned(), at.conditional()));
                     }
                 }
                 None => return false,
             },
             "remove_global_flag" => match plain {
-                Some(flag) => match hire.global_flags.iter().position(|held| held == flag) {
+                Some(flag) => match hire.set.iter().position(|(held, _)| held == flag) {
+                    Some(set) if at.conditional() => hire.set[set].1 = true,
                     Some(set) => {
-                        hire.unsure_flags |= at.conditional();
-                        hire.global_flags.remove(set);
+                        hire.set.remove(set);
                     }
                     None => hire.cleared.push((flag.to_owned(), at.conditional())),
                 },
@@ -1055,14 +1156,20 @@ impl<'a> Reader<'a> {
                     .field(node, "id")
                     .or_else(|| value.map(str::to_owned));
                 let later = script.field(node, "days").is_some();
-                match id.map(|id| self.only_flags(&id).filter(|_| !later)) {
-                    Some(Some(flags)) => {
-                        for line in flags {
-                            once(&mut hire.left_out, line);
-                        }
+                let Some(id) = id else {
+                    return true;
+                };
+                if let Some(flags) = self.only_flags(&id).filter(|_| !later) {
+                    for line in flags {
+                        once(&mut hire.left_out, line);
                     }
-                    Some(None) => hire.story = true,
-                    None => {}
+                } else {
+                    hire.story = true;
+                    let leader = match at.scope {
+                        Scope::Leader(leader) => Some(leader),
+                        _ => None,
+                    };
+                    hire.fired.push(Fired { id, leader, later });
                 }
             }
             _ if GRANTS.contains(&key) || OF_THE_OFFER.contains(&key) => {}
@@ -1138,7 +1245,10 @@ impl<'a> Reader<'a> {
 
 /// Each statement of `node` its parameter blocks keep: its key, empty for a bare value, and its
 /// value, `None` for a block.
-fn fields<'n>(script: &Script<'_>, node: &'n Node) -> Vec<(String, Option<String>, &'n Node)> {
+pub(super) fn fields<'n>(
+    script: &Script<'_>,
+    node: &'n Node,
+) -> Vec<(String, Option<String>, &'n Node)> {
     script
         .children(node)
         .into_iter()

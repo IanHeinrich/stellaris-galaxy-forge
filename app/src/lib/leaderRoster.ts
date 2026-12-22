@@ -142,7 +142,8 @@ function paragonPick(
   if (state.kind === "gone") notes.push("entity.leader_picker.gone");
   if (offer.story) notes.push("entity.leader_picker.story");
   if (offer.minds_ethics) notes.push("entity.leader_picker.minds_ethics");
-  if (offer.left_out.length > 0) notes.push("entity.leader_picker.left_out");
+  if (offer.rolls_traits) notes.push("entity.leader_picker.rolls_traits");
+  if (offer.does_more) notes.push("entity.leader_picker.left_out");
   return { act: { kind: "add", paragon: offer.paragon }, notes: notes.map((key) => t(key)) };
 }
 

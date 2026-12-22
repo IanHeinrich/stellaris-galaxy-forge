@@ -101,7 +101,10 @@ or left can be added again. When a paragon already serves another empire,
 click Move here to bring them over.
 
 Some paragons start a story when the game hires them. You can add them, but
-their story won't start, and their row says so before you click Add.
+their story won't start, and their row says so before you click Add. The
+game can still bring a second Zadigal or Captain Ness through their own
+stories. If an empire has already found Keides's capsule, leave him to the
+game, because adding him stops his story there.
 
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own. Point at a paragon to read their biography, or at

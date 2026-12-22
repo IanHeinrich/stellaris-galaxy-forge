@@ -29,6 +29,10 @@ NOR = { archetype = BIOLOGICAL leader_age_min = 30 leader_age_max = 30 }
 ROB = { archetype = ROBOT leader_age_min = 7 leader_age_max = 7 }
 ";
 
+const TRIGGERS: &str = "can_take_ada = { NOT = { has_global_flag = ada_taken } }\n";
+const TRAITS: &str =
+    "subclass_fx = { leader_class = { scientist } leader_trait_type = subclass }\n";
+
 /// `sgf_creator` makes a leader in a country of their own and `sgf_hire` takes on a copy, as
 /// the base game's `ethic_leader_creator` and `ethic_leader_hire_effect` do.
 const EFFECTS: &str = r#"
@@ -140,6 +144,8 @@ pub(crate) fn install_with(events: &str, effects: &str) -> (tempfile::TempDir, G
         ("common/leader_classes/00_classes.txt", CLASSES),
         ("common/leader_tiers/00_tiers.txt", TIERS),
         ("common/species_classes/00_classes.txt", SPECIES),
+        ("common/scripted_triggers/00_triggers.txt", TRIGGERS),
+        ("common/traits/00_traits.txt", TRAITS),
         ("common/scripted_effects/00_effects.txt", EFFECTS),
         ("common/scripted_effects/01_more.txt", effects),
         (
@@ -541,7 +547,7 @@ fn the_installs_paragons_are_all_judged() {
     let views = gd.paragon_views();
     let mut judged = BTreeMap::new();
     let mut mind_ethics = Vec::new();
-    let mut stories = Vec::new();
+    let mut stories = BTreeMap::new();
     for view in &views {
         assert_ne!(view.name, view.key, "their name is localised");
         for version in &view.versions {
@@ -552,6 +558,8 @@ fn the_installs_paragons_are_all_judged() {
                 paragon,
                 story,
                 minds_ethics,
+                does_more,
+                rolls_traits,
                 ..
             } = &version.offer
             {
@@ -566,7 +574,7 @@ fn the_installs_paragons_are_all_judged() {
                     mind_ethics.push(view.key.as_str());
                 }
                 if *story {
-                    stories.push(view.key.as_str());
+                    stories.insert(view.key.as_str(), (*does_more, *rolls_traits));
                 }
             }
         }
@@ -574,8 +582,15 @@ fn the_installs_paragons_are_all_judged() {
     assert_eq!(judged, expected);
     mind_ethics.sort_unstable();
     assert_eq!(mind_ethics, MIND_ETHICS);
-    stories.sort_unstable();
-    assert_eq!(stories, STORIES);
+    // What else their rows say: more than the story is left out, and traits are rolled.
+    let notes = [
+        (true, false),
+        (true, true),
+        (true, false),
+        (true, false),
+        (false, false),
+    ];
+    assert_eq!(stories, STORIES.into_iter().zip(notes).collect());
     let sidni = &paragon(&views, "NAME_leader_sidni").versions;
     let classes: Vec<_> = sidni.iter().map(|version| version.class.as_str()).collect();
     assert_eq!(classes, ["official", "commander"]);

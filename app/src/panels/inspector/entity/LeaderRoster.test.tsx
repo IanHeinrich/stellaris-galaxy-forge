@@ -288,8 +288,17 @@ describe("the paragons in the Add leader picker", () => {
     hide_age: false,
     ...over,
   });
-  const offered = (made: NewParagon, minds_ethics = false, left_out: string[] = []) =>
-    ({ kind: "add", paragon: made, story: false, minds_ethics, left_out }) as const;
+  type Added = Extract<ParagonVersion["offer"], { kind: "add" }>;
+  const offered = (made: NewParagon, over: Partial<Added> = {}): Added => ({
+    kind: "add",
+    paragon: made,
+    story: false,
+    minds_ethics: false,
+    left_out: [],
+    does_more: false,
+    rolls_traits: false,
+    ...over,
+  });
   const choice = (
     label: string,
     offer: ParagonVersion["offer"],
@@ -371,7 +380,14 @@ describe("the paragons in the Add leader picker", () => {
 
   it("gives someone of two classes a row for each, and says what an add can't bring", async () => {
     await openOn(
-      choice("Sidni", offered(paragon("Sidni", { class: "commander" }), true, ["paint_it"])),
+      choice(
+        "Sidni",
+        offered(paragon("Sidni", { class: "commander" }), {
+          minds_ethics: true,
+          left_out: ["paint_it"],
+          does_more: true,
+        }),
+      ),
       choice("Sidni", offered(paragon("Sidni")), ABSENT, { source: "More Paragons" }),
     );
     const text = group();
@@ -390,11 +406,30 @@ describe("the paragons in the Add leader picker", () => {
   it("warns on the row of one whose story an add doesn't start", async () => {
     const seralune = paragon("Seralune", { country_flags: ["sgf_visited"] });
     await openOn(
-      choice("Seralune", { ...offered(seralune), story: true }),
+      choice(
+        "Seralune",
+        offered(seralune, {
+          story: true,
+          left_out: ["set_country_flag hired_nomadic_princess"],
+        }),
+      ),
       choice("Hox", offered(paragon("Hox"))),
+      choice(
+        "Keides",
+        offered(paragon("Keides"), {
+          story: true,
+          left_out: ["change_background_ethic ethic_pacifist behind a condition"],
+          does_more: true,
+          rolls_traits: true,
+        }),
+      ),
     );
-    expect(group()).toMatch(
-      /^2 Hox Scientist · Level 4 · age 61 Add Seralune Scientist · Level 4 · age 61 Their story won't start Add/,
+    const text = group();
+    expect(text).toMatch(
+      /^3 Hox Scientist · Level 4 · age 61 Add Keides .* Seralune Scientist · Level 4 · age 61 Their story won't start Add/,
+    );
+    expect(text).toMatch(
+      /Keides Scientist · Level 4 · age 61 Their story won't start.*Joins without the traits the game would roll for them.*Hiring them in the game does more than adding them here Add/,
     );
     drawnButton("Add Seralune").onClick();
     await until(() =>

@@ -328,6 +328,7 @@
   "entity.leader_picker.gone": "They died or left, and can be added again",
   "entity.leader_picker.story": "Their story won't start",
   "entity.leader_picker.minds_ethics": "May lose heart or leave if the empire's ethics change",
+  "entity.leader_picker.rolls_traits": "Joins without the traits the game would roll for them",
   "entity.leader_picker.left_out": "Hiring them in the game does more than adding them here",
   "entity.leader_picker.refused_changes_form": "Can't be added: turns into a ship or an army",
   "entity.leader_picker.refused_ship": "Can't be added: comes with a ship of their own",

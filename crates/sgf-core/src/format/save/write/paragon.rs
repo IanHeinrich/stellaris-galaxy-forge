@@ -11,7 +11,6 @@ use crate::format::save::write::place;
 use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{event_target, flags};
-use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Emitted, FlagHolder, OpError, Plan, Planned, SavedTable};
@@ -54,7 +53,14 @@ pub(crate) fn plan_add(
             held.push(flag);
         }
     }
-    set_on_country(plan, s, country, &paragon.country_flags)?;
+    if !paragon.country_flags.is_empty() {
+        let today = flags::set_today(doc)?;
+        let new = (paragon.country_flags.iter())
+            .map(|flag| (flag.as_str(), today.clone()))
+            .collect();
+        let edit = plan.edit_country(doc, country)?;
+        flags::add_missing(edit, new, &place::country::FLAGS)?;
+    }
 
     let description = Message::new("ops.added_paragon")
         .arg("leader", named_leader(&s.graph.names, &paragon.name, id))
@@ -63,29 +69,6 @@ pub(crate) fn plan_add(
         inverse: saved.undoing(&description),
         description,
     })
-}
-
-/// Set each of `flags` country `country` lacks, on the save's date.
-fn set_on_country(
-    plan: &mut Plan,
-    s: &Session,
-    country: u32,
-    flags: &[String],
-) -> Result<(), OpError> {
-    if flags.is_empty() {
-        return Ok(());
-    }
-    let date = flags::today(&s.doc)?.hours().to_string();
-    let edit = plan.edit_country(&s.doc, country)?;
-    let block = edit.entity()?.find(keys::FLAGS, &edit.buf);
-    let mut new: Vec<(&str, String)> = Vec::new();
-    for flag in flags {
-        let held = block.is_some_and(|block| block.find(flag, &edit.buf).is_some());
-        if !held && !new.iter().any(|(set, _)| set == flag) {
-            new.push((flag, date.clone()));
-        }
-    }
-    flags::add_flags(edit, &new, &place::country::FLAGS)
 }
 
 /// `paragon` as a leader of species `species`, whose look the game writes with the first of

@@ -371,7 +371,9 @@ expression: pinned
             event_target: Some(
                 "legendary_lost_leader",
             ),
-            global_flags: [],
+            global_flags: [
+                "frozen_legendary_leader_found",
+            ],
             country_flags: [
                 "leader_visited_1st_system",
                 "leader_visited_2nd_system",
@@ -388,7 +390,6 @@ expression: pinned
             "change_background_ethic ethic_authoritarian behind a condition",
             "change_background_ethic ethic_spiritualist behind a condition",
             "change_background_ethic ethic_materialist behind a condition",
-            "randomize_traits",
         ],
     ),
     (

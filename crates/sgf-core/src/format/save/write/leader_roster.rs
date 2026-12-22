@@ -8,14 +8,16 @@ use crate::emit::leader::{ParagonLines, leader_entry};
 use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::{pool, species_row};
+use crate::entity::facts::paragon::trait_story;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
 use crate::format::save::event_targets;
-use crate::format::save::write::flags::today;
+use crate::format::save::write::flags::{self, today};
 use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
 use crate::format::save::write::leader_edits::{check_fits, check_trait};
 use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::is_post;
+use crate::format::save::write::place;
 use crate::format::save::write::restore::{
     Found, Saved, country_edit, live, take_out, tombstone_all,
 };
@@ -27,6 +29,7 @@ use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
+use crate::projections::read::flag_value;
 use crate::session::Session;
 use crate::views::leader_roster::{LeaderBackground, NewLeader};
 
@@ -148,12 +151,21 @@ pub(crate) fn plan_set_empire(
     }
     let mut saved = Saved::default();
     release(plan, s, &mut saved, &[(leader, Some(from))], Going::Alone)?;
-    join(
-        country_edit(plan, doc, &mut saved, country)?,
-        country,
-        leader,
-    )?;
     let Found { anchor, node, src } = &moved.found;
+    let edit = country_edit(plan, doc, &mut saved, country)?;
+    join(edit, country, leader)?;
+    let held: Vec<&str> = (node.find_all(keys::TRAITS, src))
+        .filter_map(|line| line.scalar_str(src))
+        .collect();
+    if let Some(story) = trait_story(&held)
+        && let Some(old) = live(doc, SavedTable::Country, from)?
+        && let Some(block) = old.node.find(keys::FLAGS, old.src)
+    {
+        let carried = (story.country_flags.iter())
+            .filter_map(|&flag| Some((flag, flag_value(block.find(flag, old.src)?, old.src))))
+            .collect();
+        flags::add_missing(edit, carried, &place::country::FLAGS)?;
+    }
     saved.keep(doc, SavedTable::Leader, leader, *anchor)?;
     let edit = plan.edit_record(doc, *anchor)?;
     edit.set_scalar(&[keys::COUNTRY], country.to_string())?;

@@ -19,4 +19,13 @@ minds_ethics: boolean,
  * What hiring them does in the game that adding them does not, said as the script says
  * it, each once. Resources given once and the counts that space the offers go unsaid.
  */
-left_out: Array<string>, } | { "kind": "refused", reason: ParagonRefusal, };
+left_out: Array<string>, 
+/**
+ * Something in `left_out` is more than a flag the story keeps on the empire or the
+ * galaxy.
+ */
+does_more: boolean, 
+/**
+ * The game gives them traits it rolls, beside those they are added with.
+ */
+rolls_traits: boolean, } | { "kind": "refused", reason: ParagonRefusal, };
