@@ -3,12 +3,13 @@
 pub mod commands;
 pub mod editors;
 pub mod game;
+pub mod known_problems;
 pub mod state;
 pub mod views;
 pub mod watch;
 
 use sgf_gamedata::textures::Textures;
-use tauri::{Builder, Runtime};
+use tauri::{Builder, Manager, Runtime};
 
 /// Register state and commands. `run()` and the tests build the same app from this.
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
@@ -19,6 +20,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
         .manage(state::UpdateState::default())
+        .manage(known_problems::KnownProblemsState::default())
         .manage(editors::PickedProgramFile::default())
         .manage(editors::PendingProgram::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -178,14 +180,21 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_class_rolls,
             commands::check_for_update,
             commands::install_update,
+            commands::allow_known_problems,
         ])
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    configure(tauri::Builder::default())
+    let app = configure(tauri::Builder::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+    // Not in a setup hook, which runs once the window is up and may already have sent the setting.
+    if let Some(origin) = known_problems::Origin::of_build(app.handle()) {
+        app.state::<known_problems::KnownProblemsState>()
+            .read_from(origin);
+    }
+    app.run(|_, _| {});
 }

@@ -82,6 +82,42 @@ describe("the core's answers about an op", () => {
     });
   });
 
+  it("asks again once the known problems change", async () => {
+    mockedIpc.checkOp.mockResolvedValue(null);
+    store().ask(OP, 140, 0);
+    await until(() => expect(store().answers.size).toBe(1));
+
+    store().askAgain();
+    expect(store().answers.size).toBe(0);
+    expect(mockedIpc.checkOp).toHaveBeenCalledOnce();
+
+    mockedIpc.checkOp.mockResolvedValue(detail("turned off"));
+    store().ask(OP, 140, 0);
+    await until(() =>
+      expect(store().answers.get(KEY)).toEqual({ generation: 0, refusal: detail("turned off") }),
+    );
+  });
+
+  it("sends an ask still waiting again, and drops its older answer", async () => {
+    let answerOld: (refusal: MessageRef | null) => void = () => undefined;
+    let answerNew: (refusal: MessageRef | null) => void = () => undefined;
+    mockedIpc.checkOp
+      .mockImplementationOnce(() => new Promise((resolve) => (answerOld = resolve)))
+      .mockImplementationOnce(() => new Promise((resolve) => (answerNew = resolve)));
+    store().ask(OP, 140, 0);
+
+    store().askAgain();
+    expect(mockedIpc.checkOp).toHaveBeenCalledTimes(2);
+    answerOld(null);
+    await Promise.resolve();
+    expect(store().answers.size).toBe(0);
+
+    answerNew(detail("turned off"));
+    await until(() =>
+      expect(store().answers.get(KEY)).toEqual({ generation: 0, refusal: detail("turned off") }),
+    );
+  });
+
   it("drops an answer that lands after the document changed", async () => {
     let answer: (refusal: MessageRef | null) => void = () => undefined;
     mockedIpc.checkOp.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));

@@ -89,3 +89,8 @@ update. Choose "Open releases page" and download the new version.
 To check by hand, choose "Check for updates…" in the Help menu. "Check
 for updates at start" in the same menu turns the check at start on or
 off.
+
+The same setting lets Galaxy Forge download a short list of edits known
+to be broken. It does this at start, about once an hour, and when
+Stellaris updates while the app is open. An edit on the list can be
+turned off until it is fixed. Nothing about you or your save is sent.

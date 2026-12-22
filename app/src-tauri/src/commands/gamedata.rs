@@ -34,6 +34,7 @@ use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
 use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::{DONE, io_error, load_error, progress, refit_open_session};
+use crate::known_problems;
 use crate::state::{GameDataState, TextureState};
 use crate::watch;
 
@@ -72,6 +73,7 @@ pub async fn load_game_data<R: Runtime>(
     let gd = Arc::new(gd);
     app.state::<GameDataState>().store(Some(Arc::clone(&gd)));
     refit_open_session(&app);
+    known_problems::follow_install(&app);
     watch::start(&app, &gd);
     let summary = summary(&app, &gd);
     progress(&app, ProgressPhase::Done, DONE);
@@ -89,6 +91,7 @@ pub fn unload_game_data<R: Runtime>(app: AppHandle<R>) {
     watch::stop(&app);
     app.state::<GameDataState>().store(None);
     refit_open_session(&app);
+    known_problems::follow_install(&app);
 }
 
 /// Rebuild again after the auto-reload breaker paused the watcher; nothing

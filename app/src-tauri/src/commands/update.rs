@@ -9,6 +9,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_updater::UpdaterExt;
 
 use super::io_error;
+use crate::known_problems;
 use crate::state::UpdateState;
 use crate::views::{InstallKind, UpdateCheck, UpdateProgress, UpdateView};
 
@@ -108,6 +109,14 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfErro
         return Err(io_error(e));
     }
     app.restart()
+}
+
+/// Whether the list of edits known to be broken may be downloaded and used: the player's
+/// "Check for updates at start". Nothing is asked for until this says so. It runs on the
+/// caller's thread, so two changes of the setting land in the order they were made.
+#[tauri::command]
+pub fn allow_known_problems<R: Runtime>(app: AppHandle<R>, allowed: bool) {
+    known_problems::allow(&app, allowed);
 }
 
 /// The package-manager formats need privilege escalation the app does not drive, and a
