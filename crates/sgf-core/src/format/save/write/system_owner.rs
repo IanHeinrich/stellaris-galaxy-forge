@@ -9,7 +9,7 @@ use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::fleets::stationed;
 use crate::format::save::write::id_list::{Emptied, append, items, unlist};
 use crate::format::save::write::leaders::{Leave, unassign};
-use crate::format::save::write::place::country as at;
+use crate::format::save::write::place::{country as at, insert_key};
 use crate::format::save::write::restore::{
     Saved, country_edit, entry, item_index, live, locate, queue_index,
 };
@@ -332,7 +332,8 @@ impl Holdings {
         Ok(())
     }
 
-    /// Put the holdings in the lists of `to`, which already names what it occupied.
+    /// Put the holdings in the lists of `to`, which already names what it occupied, and give it
+    /// a capital when these are its first colonies.
     fn arrive(
         &self,
         plan: &mut Plan,
@@ -378,6 +379,12 @@ impl Holdings {
         ] {
             let ids = missing(edit, place.key, ids)?;
             append(edit, place, &ids)?;
+        }
+        if let Some(first) = self.colonies.first()
+            && edit.entity()?.find(keys::CAPITAL, &edit.buf).is_none()
+        {
+            let line = |_: &[u8]| format!("{}={first}", keys::CAPITAL);
+            insert_key(edit, &[], &at::CAPITAL, line)?;
         }
         Ok(())
     }

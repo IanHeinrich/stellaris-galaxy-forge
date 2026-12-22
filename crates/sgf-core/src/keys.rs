@@ -127,6 +127,7 @@ save_keys! {
     FLEET_STANCE = "fleet_stance",
     FLEET_TEMPLATE = "fleet_template",
     FLEET_TEMPLATE_MANAGER = "fleet_template_manager",
+    FOUNDER_SPECIES_REF = "founder_species_ref",
     FTL_INHIBITOR_PRESENCE = "ftl_inhibitor_presence",
     FULL_NAMES = "full_names",
     GALACTIC_OBJECT = "galactic_object",

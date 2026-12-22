@@ -307,6 +307,12 @@ pub(crate) mod country {
         before: &[],
         last: true,
     };
+    pub(crate) const CAPITAL: Place = Place {
+        key: keys::CAPITAL,
+        after: &[],
+        before: &[keys::FOUNDER_SPECIES_REF],
+        last: true,
+    };
     pub(crate) const OWNED_ARMIES: Place = Place {
         key: keys::OWNED_ARMIES,
         after: &[],

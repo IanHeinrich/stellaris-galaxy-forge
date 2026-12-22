@@ -197,6 +197,23 @@ fn a_system_of_two_starbases_loses_either() {
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295"));
 }
 
+/// System 169 of the 4.5 sample is in its owner's sector, which goes on listing it.
+#[test]
+fn a_system_without_its_starbase_has_no_owner() {
+    let mut session = open_4_5();
+    let held = |session: &Session| {
+        let graph = session.graph();
+        let country = common::country(&graph.countries, 0);
+        (graph.systems[&169].owner, country.system_count)
+    };
+    let (owner, count) = held(&session);
+    assert_eq!(owner, Some(0));
+    session.apply(delete_fleet(0)).expect("the starbase");
+    assert_eq!(held(&session), (None, count - 1));
+    session.undo().expect("undo").expect("an edit");
+    assert_eq!(held(&session), (Some(0), count));
+}
+
 /// A starbase whose fleet stands elsewhere leaves its own system's list.
 #[test]
 fn a_moved_starbase_goes_too() {

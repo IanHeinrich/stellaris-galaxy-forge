@@ -247,15 +247,17 @@ pub enum Op {
     /// the `paying_country` of the items it queued there. The governors of those colonies and the
     /// leaders of those armies stay with it, posted nowhere, and keep a council seat. When its
     /// capital is handed over, the first colony left in its `owned_planets` takes the capital's
-    /// place; with none left it loses its `capital`, and the game removes it within a day. A colony another empire occupies goes to `country` too, leaves the occupier's lists
-    /// and has its queues enabled, while the occupying armies are left to the game, which removes
-    /// them on load. The game brings the sectors, the megastructures and the countries'
-    /// `owned_megastructures` into line itself, so they are not written. Mobile fleets and what any
-    /// other country holds in the system stay as they are, and so do military stations that are no
-    /// starbase's, such as a marauder clan's void dwellings: fleets of `shipclass_military_station`
-    /// that stay with their country. A system where no empire holds the first starbase is refused.
-    /// The inverse is the [`Op::RestoreEntities`] that writes back every entity it
-    /// rewrote. Save documents from Stellaris 4 only.
+    /// place; with none left it loses its `capital`, and the game removes it within a day. A
+    /// `country` without a `capital` gets the first colony it is handed as one. A colony another
+    /// empire occupies goes to `country` too, leaves the occupier's lists and has its queues
+    /// enabled, while the occupying armies are left to the game, which removes them on load. The
+    /// game brings the sectors, the megastructures and the countries' `owned_megastructures` into
+    /// line itself, so they are not written. Mobile fleets and what any other country holds in the
+    /// system stay as they are, and so do military stations that are no starbase's, such as a
+    /// marauder clan's void dwellings: fleets of `shipclass_military_station` that stay with their
+    /// country. A system where no empire holds the first starbase is refused. The inverse is the
+    /// [`Op::RestoreEntities`] that writes back every entity it rewrote. Save documents from
+    /// Stellaris 4 only.
     SetSystemOwner {
         system: u32,
         country: u32,

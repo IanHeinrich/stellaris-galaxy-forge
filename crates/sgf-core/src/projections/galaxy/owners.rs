@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
+use crate::NULL_ID;
+
 /// The station of one starbase.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Station {
@@ -60,7 +62,11 @@ impl Owners {
     }
 
     /// The owner of a system whose first starbase is `starbase` and whose sector is `sector`.
+    /// The null id there says that no one owns it, even in a sector it has yet to leave.
     pub fn system(&self, starbase: Option<u32>, sector: Option<u32>) -> Option<u32> {
+        if starbase == Some(NULL_ID) {
+            return None;
+        }
         starbase
             .and_then(|id| self.starbases.get(&id))
             .or_else(|| self.sectors.get(&sector?))

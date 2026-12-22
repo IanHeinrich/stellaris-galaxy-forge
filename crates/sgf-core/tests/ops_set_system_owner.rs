@@ -568,7 +568,7 @@ fn the_first_colony_left_becomes_the_capital() {
 
 /// No country without colonies has a `capital` in a save the game wrote.
 #[test]
-fn an_empire_left_without_colonies_has_no_capital() {
+fn an_empire_has_a_capital_while_it_has_colonies() {
     let mut session = open();
     session.apply(hand(311, 1)).expect("hand over");
     let country = country_text(&session, 16_777_227);
@@ -578,7 +578,20 @@ fn an_empire_left_without_colonies_has_no_capital() {
         (country.capital_system, country.colony_count)
     };
     assert_eq!(empire(&session), (None, 0));
+    session.apply(hand(718, 16_777_227)).expect("hand over");
+    assert_eq!(empire(&session), (Some(718), 1));
     session.undo().expect("undo").expect("an edit");
+    session.apply(hand(311, 16_777_227)).expect("hand back");
+    assert_eq!(empire(&session), (Some(311), 1));
+    let back = country_text(&session, 16_777_227);
+    let lines = |text: &str| -> Vec<String> {
+        let at = text.find("\n\t\tcapital=").expect("a capital");
+        text[at..].lines().take(3).map(str::to_owned).collect()
+    };
+    assert_eq!(lines(&back), lines(&country_text(&open(), 16_777_227)));
+    for _ in 0..2 {
+        session.undo().expect("undo").expect("an edit");
+    }
     assert_eq!(empire(&session), (Some(311), 1));
 }
 
