@@ -1,6 +1,7 @@
 //! An outpost as the game writes one: its `starbase_mgr.starbases` row, the `ships` row that
-//! is its station and the `fleet` row holding that ship. The game works out the greatest hull,
-//! shields and armour on load, so the ship writes none.
+//! is its station, the `fleet` row holding that ship and the construction queue its upgrades
+//! go in. The game works out the greatest hull, shields and armour on load, so the ship writes
+//! none.
 
 use crate::NULL_ID;
 use crate::emit::{Lines, NULL_DATE, coord, quoted};
@@ -41,12 +42,14 @@ pub(crate) struct Condition {
     pub power: Option<(String, String)>,
 }
 
-/// What an outpost's three rows say.
+/// What an outpost's four rows say.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Outpost<'a> {
     pub starbase: u32,
     pub ship: u32,
     pub fleet: u32,
+    pub queue: u32,
+    pub owner: u32,
     pub design: u32,
     pub culture: Option<&'a str>,
     pub sections: &'a [Section],
@@ -68,12 +71,11 @@ pub(crate) struct Outpost<'a> {
 
 impl Outpost<'_> {
     pub(crate) fn starbase_row(&self, indent: &[u8]) -> Vec<u8> {
-        let null = NULL_ID.to_string();
         let mut w = Lines::new(indent);
         w.open(0, &self.starbase.to_string());
         w.pair(1, keys::LEVEL, &quoted(OUTPOST_LEVEL));
-        w.pair(1, keys::BUILD_QUEUE, &null);
-        w.pair(1, keys::SHIPYARD_BUILD_QUEUE, &null);
+        w.pair(1, keys::BUILD_QUEUE, &self.queue.to_string());
+        w.pair(1, keys::SHIPYARD_BUILD_QUEUE, &NULL_ID.to_string());
         self.implementation(&mut w);
         if let Some(required) = self.required_components {
             w.pair(1, keys::DESIGN_REQUIRED_COMPONENTS, &required.to_string());
@@ -81,6 +83,20 @@ impl Outpost<'_> {
         w.pair(1, keys::STATION, &self.ship.to_string());
         w.open(1, keys::ORBITALS);
         w.close(1);
+        w.close(0);
+        w.into_bytes()
+    }
+
+    pub(crate) fn queue_row(&self, indent: &[u8]) -> Vec<u8> {
+        let mut w = Lines::new(indent);
+        w.open(0, &self.queue.to_string());
+        w.pair(1, keys::OWNER, &self.owner.to_string());
+        w.open(1, keys::LOCATION);
+        w.pair(2, keys::TYPE, "0");
+        w.pair(2, keys::ID, &self.ship.to_string());
+        w.close(1);
+        w.pair(1, keys::SIMULTANEOUS, "1");
+        w.pair(1, keys::TYPE, "starbase");
         w.close(0);
         w.into_bytes()
     }

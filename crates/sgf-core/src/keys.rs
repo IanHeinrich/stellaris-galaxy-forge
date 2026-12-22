@@ -226,7 +226,9 @@ save_keys! {
     /// `dead_mega_structure.map`; the 4.4 sample's table is empty.
     MAP = "map",
     MATURATION_DATE = "maturation_date",
+    MAX_ARMOR_HITPOINTS = "max_armor_hitpoints",
     MAX_HITPOINTS = "max_hitpoints",
+    MAX_SHIELD_HITPOINTS = "max_shield_hitpoints",
     MEGASTRUCTURE = "megastructure",
     MEGASTRUCTURES = "megastructures",
     MIA = "mia",
@@ -343,6 +345,7 @@ save_keys! {
     SHIP_DESIGN_IMPLEMENTATION = "ship_design_implementation",
     SHIP_NAMES = "ship_names",
     SHIP_SIZE = "ship_size",
+    SIMULTANEOUS = "simultaneous",
     SITES = "sites",
     SITUATIONS = "situations",
     SLOT = "slot",

@@ -273,15 +273,21 @@ pub enum Op {
     ///
     /// To give `country` a system no empire owns, the op builds it an outpost to its own
     /// outpost design: a starbase, first in the system's `starbases`, with its station ship and
-    /// fleet beside the star, the first body the system lists. The star names the country as
-    /// its `controller` and the fleet as its `orbital_defence`, and the country lists both. The
-    /// ship takes its hull, shields and armour from another outpost of the empire, and the game
-    /// works out their maximums. An empire with no outpost design is refused.
+    /// fleet beside the star, the first body the system lists, and its construction queue. The
+    /// star names the country as its `controller` and the fleet as its `orbital_defence`, and
+    /// the country lists both. A star where another country has a station keeps that country as
+    /// its `controller`. The ship takes the full hull, shields and armour of another outpost of
+    /// the empire, and the game works out their maximums. An empire with no outpost design is
+    /// refused.
     ///
     /// The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote and
     /// takes out those it added. Save documents from Stellaris 4 only.
     SetSystemOwner {
         system: u32,
+        /// Written out even when `None`: a payload that lacks the key is refused, since no
+        /// owner takes stations away.
+        #[serde(with = "Option")]
+        #[ts(as = "Option<u32>")]
         country: Option<u32>,
     },
     /// A system's name. In a scenario, the `name` of its `system` statement; empty takes

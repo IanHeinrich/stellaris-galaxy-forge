@@ -1,5 +1,6 @@
-//! An outpost written into a system no empire owns: its starbase, station ship and fleet as
-//! new rows, and every list naming them, as a construction ship building one leaves them.
+//! An outpost written into a system no empire owns: its starbase, station ship, fleet and
+//! construction queue as new rows, and every list naming them, as a construction ship building
+//! one leaves them.
 
 use std::collections::HashSet;
 
@@ -7,6 +8,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::outpost::{Condition, OUTPOST_LEVEL, Outpost, Section};
 use crate::entity::views::EntityKind;
+use crate::format::save::added::Table;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::flags::today;
@@ -20,7 +22,7 @@ use crate::format::save::{
     writes_randomized, writes_required_components,
 };
 use crate::keys;
-use crate::message::Message;
+use crate::ops::rules::{named, named_country};
 use crate::ops::{Edit, Emitted, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
@@ -45,21 +47,29 @@ pub(crate) fn build(
     country: u32,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    let design = Design::of(doc, country)?.ok_or_else(|| OpError::SystemOwnerKept {
-        system,
-        reason: Message::new("errors.reason.no_outpost_design"),
+    let design = Design::of(doc, country)?.ok_or_else(|| OpError::NoOutpostDesign {
+        empire: named_country(&s.graph, country),
+        system: named(&s.graph, system),
     })?;
     let star = Star::of(doc, system)?;
     let condition = condition(s, country)?;
     let mut starbases = SlotTable::of(doc, EntityKind::Starbase)?;
     let mut ships = SlotTable::of(doc, EntityKind::Ship)?;
     let mut fleets = SlotTable::of(doc, EntityKind::Fleet)?;
-    let slots = [starbases.append(), ships.append(), fleets.append()];
-    let [starbase, ship, fleet] = slots.map(|slot| slot.id());
+    let mut queues = SlotTable::of(doc, Table::ConstructionQueue)?;
+    let slots = [
+        starbases.append(),
+        ships.append(),
+        fleets.append(),
+        queues.append(),
+    ];
+    let [starbase, ship, fleet, queue] = slots.map(|slot| slot.id());
     let outpost = Outpost {
         starbase,
         ship,
         fleet,
+        queue,
+        owner: country,
         design: design.id,
         culture: design.culture.as_deref(),
         sections: &design.sections,
@@ -83,9 +93,13 @@ pub(crate) fn build(
     write_slot(plan, doc, slots[2], &mut fleets, row, |indent| {
         outpost.fleet_row(indent)
     })?;
+    write_slot(plan, doc, slots[3], &mut queues, row, |indent| {
+        outpost.queue_row(indent)
+    })?;
     saved.absent(SavedTable::Starbase, starbase);
     saved.absent(SavedTable::Ship, ship);
     saved.absent(SavedTable::Fleet, fleet);
+    saved.absent(SavedTable::ConstructionQueue, queue);
 
     let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
     saved.keep(doc, SavedTable::System, system, anchor)?;
@@ -93,7 +107,10 @@ pub(crate) fn build(
     append(edit, &within::FLEET_PRESENCE, &[fleet])?;
     put_first(edit, starbase)?;
 
-    if let Some(other) = star.controller.filter(|&other| other != country)
+    let foreign = star.controller.filter(|&other| other != country);
+    // A station at the star keeps it its own country's.
+    let controls = foreign.is_none() || !star.stationed;
+    if let Some(other) = foreign.filter(|_| controls)
         && live(doc, SavedTable::Country, other)?.is_some()
     {
         let edit = country_edit(plan, doc, saved, other)?;
@@ -102,10 +119,11 @@ pub(crate) fn build(
     let anchor = planet_statement(doc, star.id)?.ok_or(OpError::UnknownPlanet(star.id))?;
     saved.keep(doc, SavedTable::Planet, star.id, anchor)?;
     let edit = plan.edit_planet(doc, star.id, system)?;
-    for (place, id) in [
-        (&planet::CONTROLLER, country),
-        (&planet::ORBITAL_DEFENCE, fleet),
-    ] {
+    let controller = controls.then_some((&planet::CONTROLLER, country));
+    for (place, id) in controller
+        .into_iter()
+        .chain([(&planet::ORBITAL_DEFENCE, fleet)])
+    {
         match edit.entity()?.find(place.key, &edit.buf).is_some() {
             true => edit.set_scalar(&[place.key], id.to_string())?,
             false => insert_key(edit, &[], place, |_| format!("{}={id}", place.key))?,
@@ -114,6 +132,9 @@ pub(crate) fn build(
 
     let edit = country_edit(plan, doc, saved, country)?;
     list_fleets(edit, &[fleet], &[fleet])?;
+    if !controls {
+        return Ok(());
+    }
     let new = missing(edit, keys::CONTROLLED_PLANETS, &[star.id])?;
     append(edit, &at::CONTROLLED_PLANETS, &new)
 }
@@ -141,6 +162,8 @@ struct Star {
     at: (f64, f64),
     size: u32,
     controller: Option<u32>,
+    /// Whether a mining or research station orbits it.
+    stationed: bool,
 }
 
 impl Star {
@@ -160,6 +183,7 @@ impl Star {
             size: read::required(&node, keys::PLANET_SIZE, src)
                 .map_err(|e| subject.parse_error(start, e))?,
             controller: some_id(&node, keys::CONTROLLER, src),
+            stationed: some_id(&node, keys::SHIPCLASS_ORBITAL_STATION, src).is_some(),
         })
     }
 
@@ -169,7 +193,8 @@ impl Star {
     }
 }
 
-/// The design an empire builds its outposts from, as its station writes it.
+/// The design an empire builds its outposts from, as its station writes it. A station the game
+/// built names a copy of its own, which the game also makes on load for one naming this.
 struct Design {
     id: u32,
     culture: Option<String>,
@@ -242,7 +267,7 @@ fn owned_text(node: &Node, key: &str, src: &[u8]) -> Option<String> {
     read::scalar(node, key, src).map(str::to_owned)
 }
 
-/// What the station of the lowest-numbered outpost of `country` says of its state, and its fleet
+/// The station of the lowest-numbered outpost of `country` with nothing damaged, and its fleet
 /// when the station stands alone in it, or a bare hull for an empire with no outpost.
 fn condition(s: &Session, country: u32) -> Result<Condition, OpError> {
     let doc = &s.doc;
@@ -275,7 +300,8 @@ fn condition(s: &Session, country: u32) -> Result<Condition, OpError> {
             continue;
         };
         let written = |key: &str| owned_text(&ship.node, key, ship.src);
-        let Some(hitpoints) = written(keys::HITPOINTS) else {
+        let whole = |max: &str, now: &str| written(max).or_else(|| written(now));
+        let Some(hitpoints) = whole(keys::MAX_HITPOINTS, keys::HITPOINTS) else {
             continue;
         };
         let power = live(doc, SavedTable::Fleet, fleet)?
@@ -289,8 +315,8 @@ fn condition(s: &Session, country: u32) -> Result<Condition, OpError> {
             });
         return Ok(Condition {
             hitpoints,
-            shield: written(keys::SHIELD_HITPOINTS),
-            armor: written(keys::ARMOR_HITPOINTS),
+            shield: whole(keys::MAX_SHIELD_HITPOINTS, keys::SHIELD_HITPOINTS),
+            armor: whole(keys::MAX_ARMOR_HITPOINTS, keys::ARMOR_HITPOINTS),
             power,
         });
     }

@@ -13,9 +13,7 @@ use crate::format::save::write::id_list::{Emptied, append, held, missing, unlist
 use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::outpost;
 use crate::format::save::write::place::{country as at, insert_key};
-use crate::format::save::write::restore::{
-    Saved, country_edit, entry, item_index, live, locate, queue_index,
-};
+use crate::format::save::write::restore::{Saved, country_edit, live, locate};
 use crate::format::save::write::system_kept::CAPITAL;
 use crate::format::save::write::teardown::{
     list_fleets, some_id, some_ids, starbase_queues, unlist_fleet,
@@ -75,17 +73,16 @@ fn plan_give(plan: &mut Plan, s: &Session, system: u32, to: u32) -> Result<Plann
 /// Take system `system` from `from`, whose starbases and stations there go.
 fn plan_take(plan: &mut Plan, s: &Session, system: u32, from: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
-    let kept = |reason: &'static str| OpError::SystemOwnerKept {
-        system,
-        reason: Message::new(reason),
-    };
     let holdings = Holdings::read(s, system, from)?;
     if !holdings.colonies.is_empty() {
-        return Err(kept("errors.reason.has_colony"));
+        return Err(OpError::SystemHasColony(named(&s.graph, system)));
     }
     let going = FleetDeletion::read(s, &holdings.fleets)?;
     if going.carries_capital(doc)? {
-        return Err(kept(CAPITAL));
+        return Err(OpError::SystemOwnerKept {
+            system: named(&s.graph, system),
+            reason: Message::new(CAPITAL),
+        });
     }
     let mut saved = Saved::default();
     let freed = going.write(plan, s, &mut saved)?;
@@ -279,12 +276,8 @@ impl Holdings {
     /// Those of `queues` the owner owns, or the empire occupying their colony does.
     fn read_queues(&mut self, s: &Session, queues: &[(u32, Option<u32>)]) -> Result<(), OpError> {
         let doc = &s.doc;
-        let Some(index) = queue_index(doc) else {
-            return Ok(());
-        };
-        let items = item_index(doc);
         for &(id, occupier) in queues {
-            let Some(anchor) = entry(&index, keys::QUEUES, id) else {
+            let Some(anchor) = locate(doc, SavedTable::ConstructionQueue, id)? else {
                 continue;
             };
             let (node, src) = entity(doc, Subject::Record(anchor), anchor)?;
@@ -294,7 +287,7 @@ impl Holdings {
             }
             let mut paid = Vec::new();
             for item in some_ids(&node, keys::ITEMS, src) {
-                let Some(anchor) = items.as_ref().and_then(|i| entry(i, keys::ITEMS, item)) else {
+                let Some(anchor) = locate(doc, SavedTable::ConstructionItem, item)? else {
                     continue;
                 };
                 let (node, src) = entity(doc, Subject::Record(anchor), anchor)?;

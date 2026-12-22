@@ -12,13 +12,13 @@ use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
-    Found, IdLines, Saved, country_edit, entry, live, queue_index, tombstone_all,
+    Found, IdLines, Saved, country_edit, live, tombstone_all,
 };
-use crate::format::save::{entity_at, planet_statement, system_statement};
+use crate::format::save::{planet_statement, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -266,8 +266,6 @@ impl Teardown {
         countries.sort_unstable();
         countries.dedup();
 
-        let queues = queue_index(doc);
-        let queue = |id: u32| queues.as_ref().and_then(|q| entry(q, keys::QUEUES, id));
         let mut orphaned = Vec::new();
         for id in [
             some_id(node, keys::BUILD_QUEUE, src),
@@ -276,12 +274,13 @@ impl Teardown {
         .into_iter()
         .flatten()
         {
-            let Some(anchor) = queue(id) else { continue };
-            let found = entity_at(doc, anchor)
-                .map_err(|e| Subject::Record(anchor).parse_error(e.offset, e.reason))?;
-            let Some((q, qsrc)) = found else { continue };
-            if read::scalar_u32(&q, keys::OWNER, qsrc).is_some_and(|o| countries.contains(&o)) {
-                orphaned.push((id, anchor));
+            let Some(queue) = live(doc, SavedTable::ConstructionQueue, id)? else {
+                continue;
+            };
+            if read::scalar_u32(&queue.node, keys::OWNER, queue.src)
+                .is_some_and(|o| countries.contains(&o))
+            {
+                orphaned.push((id, queue.anchor));
             }
         }
 

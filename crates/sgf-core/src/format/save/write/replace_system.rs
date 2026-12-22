@@ -24,7 +24,7 @@ use crate::format::save::write::add_system::{
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
-    check_added, erase_bodies, return_asteroid_names, uncount,
+    check_added, check_outpost, erase_bodies, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
@@ -78,16 +78,6 @@ pub(crate) fn plan_strip(
             .arg("bodies", bodies(spec, body_count(spec))),
         inverse,
     })
-}
-
-/// Refuse a system an empire's outpost stands in, which orbits the star a reroll takes away.
-fn check_outpost(s: &Session, id: u32) -> Result<(), OpError> {
-    let first = s.graph.systems.get(&id).and_then(|s| s.first_starbase);
-    let station = first.and_then(|starbase| s.graph.owners.stations.get(&starbase));
-    match station.and_then(|station| station.fleet) {
-        Some(fleet) => Err(OpError::HoldsFleet { system: id, fleet }),
-        None => Ok(()),
-    }
 }
 
 /// How many bodies `spec` writes: its star, its planets and their moons.

@@ -12,6 +12,7 @@ inverse: Undid: Gave Wanambis #3 to empire #0 with a new outpost
   Starbase: 128
   Fleet: 809
   Ship: 2882
+  ConstructionQueue: 8605
 
 --- gamestate
 +++ gamestate
@@ -39,7 +40,7 @@ inverse: Undid: Gave Wanambis #3 to empire #0 with a new outpost
 +		128=
 +		{
 +			level="starbase_level_outpost"
-+			build_queue=4294967295
++			build_queue=8605
 +			shipyard_build_queue=4294967295
 +			ship_design_implementation=
 +			{
@@ -96,7 +97,25 @@ inverse: Undid: Gave Wanambis #3 to empire #0 with a new outpost
  			}
  		}
  		customization="default"
-@@ -1293163,6 +1293189,88 @@
+@@ -953456,6 +953482,17 @@
+ 				simultaneous=1
+ 				type=starbase
+ 			}
++			8605=
++			{
++				owner=0
++				location=
++				{
++					type=0
++					id=2882
++				}
++				simultaneous=1
++				type=starbase
++			}
+ 		}
+ 	}
+ 	item_mgr=
+@@ -1293163,6 +1293200,88 @@
  		construction_date=		"2206.11.09"
  		maturation_date=		"0.01.01"
  	}
@@ -185,7 +204,7 @@ inverse: Undid: Gave Wanambis #3 to empire #0 with a new outpost
  }
  fleet=
  {
-@@ -1446413,6 +1446521,158 @@
+@@ -1446413,6 +1446532,158 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}

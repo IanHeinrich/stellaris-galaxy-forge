@@ -12,6 +12,7 @@ inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
   Starbase: 47
   Fleet: 343
   Ship: 1984
+  ConstructionQueue: 106
 
 --- gamestate
 +++ gamestate
@@ -39,7 +40,7 @@ inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
 +		47=
 +		{
 +			level="starbase_level_outpost"
-+			build_queue=4294967295
++			build_queue=106
 +			shipyard_build_queue=4294967295
 +			ship_design_implementation=
 +			{
@@ -97,7 +98,25 @@ inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
  			}
  		}
  		customization="default"
-@@ -658629,6 +658656,90 @@
+@@ -437835,6 +437862,17 @@
+ 				simultaneous=1
+ 				type=starbase
+ 			}
++			106=
++			{
++				owner=0
++				location=
++				{
++					type=0
++					id=1984
++				}
++				simultaneous=1
++				type=starbase
++			}
+ 		}
+ 	}
+ 	item_mgr=
+@@ -658629,6 +658667,90 @@
  		construction_date=		"2200.01.01"
  		maturation_date=		"0.01.01"
  	}
@@ -188,7 +207,7 @@ inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
  }
  fleet=
  {
-@@ -720817,6 +720928,165 @@
+@@ -720817,6 +720939,165 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}

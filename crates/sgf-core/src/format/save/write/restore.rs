@@ -22,7 +22,7 @@ use crate::ops::{
     Edit, Emitted, Op, OpError, Plan, Planned, SavedEntity, SavedTable, Subject, restored_inverse,
 };
 use crate::overlay::Anchor;
-use crate::scan::{self, Index, Value};
+use crate::scan::Index;
 use crate::session::Session;
 
 pub(crate) fn plan_restore(
@@ -210,10 +210,10 @@ pub(crate) fn locate(
         SavedTable::Ship => return locate_appended(doc, EntityKind::Ship.into(), id),
         SavedTable::Starbase => return locate_appended(doc, EntityKind::Starbase.into(), id),
         SavedTable::ConstructionQueue => {
-            return Ok(queue_index(doc).and_then(|i| entry(&i, keys::QUEUES, id)));
+            return locate_appended(doc, Table::ConstructionQueue, id);
         }
         SavedTable::ConstructionItem => {
-            return Ok(item_index(doc).and_then(|i| entry(&i, keys::ITEMS, id)));
+            return inner_entry(doc, keys::ITEM_MGR, keys::ITEMS, id);
         }
         SavedTable::Megastructure => {
             return Ok(doc
@@ -276,13 +276,13 @@ pub(crate) fn locate(
 
 /// The table of `table` when an outpost adds a row to it, which its undo takes out whole.
 fn appended_table(table: SavedTable) -> Option<Table> {
-    let kind = match table {
-        SavedTable::Fleet => EntityKind::Fleet,
-        SavedTable::Ship => EntityKind::Ship,
-        SavedTable::Starbase => EntityKind::Starbase,
-        _ => return None,
-    };
-    Some(Table::Entity(kind))
+    match table {
+        SavedTable::Fleet => Some(EntityKind::Fleet.into()),
+        SavedTable::Ship => Some(EntityKind::Ship.into()),
+        SavedTable::Starbase => Some(EntityKind::Starbase.into()),
+        SavedTable::ConstructionQueue => Some(Table::ConstructionQueue),
+        _ => None,
+    }
 }
 
 /// Where row `id` of `table` stands: one an op added, one the file held, or the tombstone of an
@@ -406,28 +406,6 @@ pub(crate) fn tombstoned(doc: &Document, anchor: Anchor, id: u32) -> Result<Vec<
         &current[span.end..],
     ]
     .concat())
-}
-
-/// `construction.queue_mgr`, scanned so that its `queues` expose their entities.
-pub(crate) fn queue_index(doc: &Document) -> Option<Index> {
-    construction_part(doc, keys::QUEUE_MGR)
-}
-
-/// `construction.item_mgr`, scanned so that its `items` expose their entities.
-pub(crate) fn item_index(doc: &Document) -> Option<Index> {
-    construction_part(doc, keys::ITEM_MGR)
-}
-
-fn construction_part(doc: &Document, key: &str) -> Option<Index> {
-    let src = doc.original();
-    let Value::Block { open, close } = doc.index().section(keys::CONSTRUCTION)?.value else {
-        return None;
-    };
-    let inner = scan::scan_range(src, open + 1..close).ok()?;
-    let Value::Block { open, close } = inner.section(key)?.value else {
-        return None;
-    };
-    scan::scan_range(src, open + 1..close).ok()
 }
 
 /// The edit for country `country`, its statement kept for the inverse.

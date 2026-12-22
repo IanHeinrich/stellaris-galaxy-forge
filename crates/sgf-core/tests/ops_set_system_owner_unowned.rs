@@ -55,6 +55,22 @@ fn station(session: &Session, system: u32) -> (u32, u32, u32) {
     (starbase, ship, fleet)
 }
 
+/// The `build_queue` of starbase `starbase` and the owner its row names.
+fn queue(session: &Session, starbase: u32) -> (u32, Option<u32>) {
+    let text = text(session);
+    let row = block(&text, &["starbase_mgr", "starbases", &starbase.to_string()]);
+    let queue = value(row, 3, "build_queue").expect("a queue");
+    let path = ["construction", "queue_mgr", "queues", &queue.to_string()];
+    (queue, value(block(&text, &path), 4, "owner"))
+}
+
+/// Whether queue `queue` stands as a tombstone.
+fn queue_is_dead(session: &Session, queue: u32) -> bool {
+    let text = text(session);
+    let queues = block(&text, &["construction", "queue_mgr", "queues"]);
+    queues.contains(&format!("\n\t\t\t{queue}=none\n"))
+}
+
 type Open = fn() -> Session;
 
 /// Each sample's cases: a system no empire owns, and the empire it goes to.
@@ -298,11 +314,11 @@ fn what_cannot_be_written_is_refused() {
             (leave(9999), "system 9999 does not exist"),
             (
                 hand(0, 1),
-                "system 0 cannot change hands: it has no outpost design",
+                "empire #1 can't be given Haftorang #0: it has no design to build an outpost from",
             ),
             (
                 leave(196),
-                "system 196 cannot change hands: it has a colony",
+                "Jor Mon Dir #196 can't be made unowned: it has a colony",
             ),
         ],
     );
@@ -311,7 +327,7 @@ fn what_cannot_be_written_is_refused() {
         &mut session,
         [(
             leave(718),
-            "system 718 cannot change hands: it has a colony",
+            "Roschon #718 can't be made unowned: it has a colony",
         )],
     );
 }
@@ -334,42 +350,175 @@ fn a_system_with_an_occupied_colony_is_kept() {
         &mut session,
         [(
             leave(718),
-            "system 718 cannot change hands: it has a colony",
+            "Roschon #718 can't be made unowned: it has a colony",
         )],
     );
 }
 
-/// Starbase 78 is the first of empire 1's outposts, in system 137.
+/// The upgrade button works for the owner of the outpost's queue alone, so the queue follows
+/// the outpost, one the op added as one the file held.
 #[test]
-fn an_outpost_takes_its_condition_from_another_of_the_empires() {
-    let mut session = open();
-    let line = |text: &str, key: &str| {
-        let line = text.lines().find(|l| l.starts_with(&format!("\t\t{key}=")));
-        line.unwrap_or_else(|| panic!("{key}")).to_owned()
-    };
-    session.apply(hand(33, 1)).expect("give");
-    let (_, ship, fleet) = station(&session, 33);
-    let (first, other_ship, other_fleet) = station(&session, 137);
-    assert_eq!(first, 78);
-    for (kind, built, other, keys) in [
-        (
-            EntityKind::Ship,
-            ship,
-            other_ship,
-            &["hitpoints", "shield_hitpoints", "armor_hitpoints"][..],
-        ),
-        (
-            EntityKind::Fleet,
-            fleet,
-            other_fleet,
-            &["hit_points", "military_power", "diplomacy_weight"],
-        ),
-    ] {
-        let built = entity_text(&session, kind, built);
-        let other = entity_text(&session, kind, other);
-        for key in keys {
-            assert_eq!(line(&built, key), line(&other, key));
+fn an_outposts_queue_is_its_owners() {
+    for (name, open, system, to) in GIVEN {
+        let mut session = open();
+        session.apply(hand(system, to)).expect(name);
+        let (starbase, ship, _) = station(&session, system);
+        let (id, owner) = queue(&session, starbase);
+        assert_eq!(owner, Some(to), "{name}");
+        let whole = text(&session);
+        let row = block(
+            &whole,
+            &["construction", "queue_mgr", "queues", &id.to_string()],
+        );
+        assert_eq!(
+            row,
+            format!(
+                "\t\t\t\towner={to}\n\t\t\t\tlocation=\n\t\t\t\t{{\n\t\t\t\t\ttype=0\n\t\t\t\t\tid={ship}\n\t\t\t\t}}\n\t\t\t\tsimultaneous=1\n\t\t\t\ttype=starbase\n"
+            ),
+            "{name}"
+        );
+
+        let receiver = if name.starts_with("4.4") { 3 } else { 11 };
+        let receiver = if name.starts_with("4.6") { 1 } else { receiver };
+        let mut saved = reopened(&mut session);
+        for (label, session) in [("added", &mut session), ("reopened", &mut saved)] {
+            assert_eq!(queue(session, starbase), (id, Some(to)), "{name} {label}");
+            consistent_step(session, name, hand(system, receiver));
+            assert_eq!(
+                queue(session, starbase),
+                (id, Some(receiver)),
+                "{name} {label}"
+            );
+            consistent_step(session, name, leave(system));
+            assert!(queue_is_dead(session, id), "{name} {label}");
         }
+        session.undo().expect(name);
+        assert_eq!(queue(&session, starbase), (id, Some(receiver)), "{name}");
+        session.redo().expect(name);
+        assert!(queue_is_dead(&session, id), "{name}");
+    }
+}
+
+/// The fleet deleted, the queue goes with it, and the next outpost takes another.
+#[test]
+fn an_outposts_queue_goes_with_its_fleet() {
+    let mut session = open_4_6();
+    session.apply(hand(0, 0)).expect("give");
+    let (starbase, _, fleet) = station(&session, 0);
+    let (first, _) = queue(&session, starbase);
+    consistent_step(&mut session, "its fleet", Op::DeleteFleet { fleet });
+    assert!(queue_is_dead(&session, first));
+    consistent_step(&mut session, "given again", hand(0, 0));
+    let (starbase, _, _) = station(&session, 0);
+    assert_eq!(queue(&session, starbase), (first + 1, Some(0)));
+}
+
+/// The drones of country 469762069 have station 209 at star 2726 of system 242.
+#[test]
+fn a_star_with_another_countrys_station_stays_that_countrys() {
+    const DRONES: u32 = 469_762_069;
+    let mut session = open_4_6();
+    let star = planet_text(&session, 2726);
+    let drones = country_text(&session, DRONES);
+    consistent_step(&mut session, "beside a station", hand(242, 0));
+    assert_eq!(owner(&session, 242), Some(0));
+    let (_, _, fleet) = station(&session, 242);
+    let row = planet_text(&session, 2726);
+    assert_eq!(value(&row, 3, "controller"), Some(DRONES));
+    assert_eq!(value(&row, 3, "orbital_defence"), Some(fleet));
+    assert_eq!(value(&row, 3, "shipclass_orbital_station"), Some(209));
+    assert!(!listed(&session, 0, "controlled_planets").contains(&2726));
+    assert_eq!(country_text(&session, DRONES), drones);
+
+    consistent_step(&mut session, "unowned again", leave(242));
+    assert_eq!(owner(&session, 242), None);
+    assert_eq!(planet_text(&session, 2726), star);
+    assert_eq!(country_text(&session, DRONES), drones);
+}
+
+/// The 4.6 sample's nomad empire keeps its capital aboard an arkship of this type.
+#[test]
+fn a_system_with_a_capital_arkship_is_not_left() {
+    let mut session = open_4_6_edited(|gamestate| {
+        insert_after(
+            gamestate,
+            &["\nstarbase_mgr=\n", "\n\t\t3=\n\t\t{\n"],
+            "\t\t\ttype=\"sarkship_capital\"\n",
+        );
+    });
+    assert_refusals(
+        &mut session,
+        [(
+            leave(402),
+            "Yillion #402 can't change hands: it holds an empire's capital",
+        )],
+    );
+}
+
+/// No owner takes stations away, so it has to be asked for.
+#[test]
+fn a_payload_without_a_country_is_refused() {
+    let read = |json: &str| serde_json::from_str::<Op>(json);
+    let unowned = r#"{"type":"SetSystemOwner","system":5,"country":null}"#;
+    assert_eq!(read(unowned).expect("a null country"), leave(5));
+    let owned = r#"{"type":"SetSystemOwner","system":5,"country":3}"#;
+    assert_eq!(read(owned).expect("a country"), hand(5, 3));
+    for missing in [
+        r#"{"type":"SetSystemOwner","system":5}"#,
+        r#"{"type":"SetSystemOwner","system":5,"contry":3}"#,
+    ] {
+        let error = read(missing).expect_err(missing).to_string();
+        assert!(error.contains("missing field `country`"), "{error}");
+    }
+}
+
+/// Starbase 78, whose ship is shot up, is the first of empire 1's outposts, in system 137.
+#[test]
+fn an_outpost_is_as_strong_as_an_undamaged_one_of_the_empires() {
+    let whole = {
+        let session = open();
+        entity_text(&session, EntityKind::Ship, station(&session, 137).1)
+    };
+    let mut session = common::open_edited(|gamestate| {
+        let mut shot_up = whole.clone();
+        for (now, max) in [
+            ("hitpoints", "5000"),
+            ("shield_hitpoints", "900"),
+            ("armor_hitpoints", "2900"),
+        ] {
+            assert!(
+                whole.contains(&format!("\n\t\tmax_{now}={max}\n")),
+                "{whole}"
+            );
+            replace_once(
+                &mut shot_up,
+                &format!("\n\t\t{now}={max}\n"),
+                &format!("\n\t\t{now}=12\n"),
+            );
+        }
+        replace_once(gamestate, &whole, &shot_up);
+    });
+    session.apply(hand(33, 1)).expect("give");
+    let (first, _, other) = station(&session, 137);
+    assert_eq!(first, 78);
+    let (_, ship, fleet) = station(&session, 33);
+    let ship = entity_text(&session, EntityKind::Ship, ship);
+    for line in [
+        "hitpoints=5000",
+        "shield_hitpoints=900",
+        "armor_hitpoints=2900",
+    ] {
+        assert!(ship.contains(&format!("\n\t\t{line}\n")), "{ship}");
+    }
+    let fleet = entity_text(&session, EntityKind::Fleet, fleet);
+    assert!(fleet.contains("\n\t\thit_points=5000.00000\n"), "{fleet}");
+    let other = entity_text(&session, EntityKind::Fleet, other);
+    for key in ["military_power", "diplomacy_weight"] {
+        let line = |text: &str| {
+            let line = text.lines().find(|l| l.starts_with(&format!("\t\t{key}=")));
+            line.expect(key).to_owned()
+        };
+        assert_eq!(line(&fleet), line(&other));
     }
 }
 
@@ -382,19 +531,28 @@ fn an_added_system_with_an_outpost_is_neither_rolled_again_nor_removed() {
     let added = Op::AddSystemFromSpec { spec: spec.clone() };
     session.apply(added).expect("add");
     consistent_step(&mut session, "an added system", hand(NEXT, OWNER));
-    let (_, _, fleet) = station(&session, NEXT);
-    let held = format!("system {NEXT} holds fleet {fleet}; move or delete it first");
-    assert_refusals(
-        &mut session,
+    let held = "Harbour #600 has an empire's outpost: make it unowned first";
+    let refused = || {
+        let spec = spec.clone();
         [
-            (Op::ReplaceSystemFromSpec { system: NEXT, spec }, &*held),
-            (Op::RemoveSystem { system: NEXT }, &*held),
-        ],
-    );
+            (Op::ReplaceSystemFromSpec { system: NEXT, spec }, held),
+            (Op::RemoveSystem { system: NEXT }, held),
+        ]
+    };
+    assert_refusals(&mut session, refused());
+
+    let (_, _, fleet) = station(&session, NEXT);
+    let away = Op::MoveFleet {
+        fleet,
+        system: 402,
+        at: (30.0, 0.0),
+        body: None,
+    };
+    consistent_step(&mut session, "its fleet elsewhere", away);
+    assert_refusals(&mut session, refused());
+
     consistent_step(&mut session, "left", leave(NEXT));
-    session
-        .apply(Op::RemoveSystem { system: NEXT })
-        .expect("remove");
+    consistent_step(&mut session, "removed", Op::RemoveSystem { system: NEXT });
 }
 
 /// With no outpost to copy, the station starts on a bare hull.
