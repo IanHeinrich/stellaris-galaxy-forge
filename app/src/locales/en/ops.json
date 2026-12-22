@@ -350,6 +350,14 @@
   "ops.set_nebula_radius": "Set {nebula} radius to {radius} (was {before})",
   "ops.set_pre_ftl_age.key": "Set {empire} to the pre-FTL age {age}",
   "ops.set_pre_ftl_age.named": "Set {empire} to the {age}",
+  "ops.set_pre_ftl_ages.key": {
+    "one": "Set {n} pre-FTL civilisation to the age {age}",
+    "other": "Set {n} pre-FTL civilisations to the age {age}"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "one": "Set {n} pre-FTL civilisation to the {age}",
+    "other": "Set {n} pre-FTL civilisations to the {age}"
+  },
   "ops.set_seat_of": {
     "one": "Set the seat of {n} system",
     "other": "Set the seat of {n} systems"

@@ -92,4 +92,12 @@ impl GameData {
             .map(|def| PrecursorView::new(def, self))
             .collect()
     }
+
+    /// The keys of the ages a pre-FTL civilisation goes through, first to last.
+    pub fn pre_ftl_age_keys(&self) -> Vec<String> {
+        self.pre_ftl_ages
+            .iter()
+            .map(|age| age.key.clone())
+            .collect()
+    }
 }

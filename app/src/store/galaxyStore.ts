@@ -152,7 +152,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     const lgate = delta.lgate ?? get().lgate;
     const settings = delta.settings ?? get().settings;
     const globalFlags = delta.global_flags ?? get().globalFlags;
-    const countries = withCountries(get().countries, delta.countries);
+    const countries = withCountries(get().countries, delta, get().galaxy?.countries ?? []);
     set({
       systems,
       nebulae,
@@ -249,15 +249,22 @@ export function countryMap(
   return countries;
 }
 
-/** `countries` with each re-read country in place of its old copy, keeping the palette's order. */
+/**
+ * `countries` without those the delta removed and with each re-read one in place of its old copy,
+ * keeping the palette's order: one an undo brings back goes where `opened` had it.
+ */
 function withCountries(
   countries: Map<number, CountryNode>,
-  changed: readonly CountryNode[] | undefined,
+  { countries: changed = [], removed_countries: removed = [] }: GalaxyDelta,
+  opened: readonly CountryNode[],
 ): Map<number, CountryNode> {
-  if (changed === undefined || changed.length === 0) return countries;
+  if (changed.length === 0 && removed.length === 0) return countries;
   const next = new Map(countries);
+  for (const id of removed) next.delete(id);
   for (const c of changed) next.set(c.id, c);
-  return next;
+  if (changed.every((c) => countries.has(c.id))) return next;
+  const inOrder = opened.flatMap(({ id }) => next.get(id) ?? []);
+  return countryMap(inOrder, [...next.values()]);
 }
 
 /** Undirected lane count: every lane is listed from both ends. */

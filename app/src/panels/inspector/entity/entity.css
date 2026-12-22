@@ -637,6 +637,7 @@
 
 .pl-remove-button {
   align-self: flex-start;
+  white-space: nowrap;
   color: var(--warn);
 }
 
