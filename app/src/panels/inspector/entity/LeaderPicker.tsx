@@ -15,8 +15,10 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";
 import { useLeaderPickerStore, type LeaderTarget } from "../../../store/leaderPickerStore";
 import { LeaderPickArt } from "./LeaderPickArt";
-import type { PickerButton, PickerItem } from "./PickerMenu";
+import type { PickerButton, PickerItem, PickerPart } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
+import { traitCard } from "./traitCard";
+import { TraitIcon } from "./TraitIcon";
 
 /** What a row's button says, and says of the leader it is for. */
 const ADD = ["entity.picker.add", "entity.picker.add_named"] as const;
@@ -58,7 +60,20 @@ function paragonCard({ choice, notes }: ParagonPick) {
   };
 }
 
-function leaderItem({ pick, label, line }: LeaderPickRow): PickerItem {
+/** The icons of a row's traits, each with a card of its own. */
+function traitParts(keys: readonly string[]): PickerPart[] {
+  const views = useGameDataStore.getState().leaderTraits;
+  return keys
+    .flatMap((key) => views.get(key) ?? [])
+    .filter(({ icon }) => icon !== null)
+    .map((view) => ({
+      key: view.key,
+      art: <TraitIcon view={view} lazy />,
+      card: traitCard(view),
+    }));
+}
+
+function leaderItem({ pick, label, standing, traits }: LeaderPickRow): PickerItem {
   const words = buttonWords(pick);
   const buttons: PickerButton[] = [];
   if (words !== null) {
@@ -70,16 +85,17 @@ function leaderItem({ pick, label, line }: LeaderPickRow): PickerItem {
     ...(paragon !== null && paragonCard(paragon)),
     key: rowKey(pick),
     label,
-    effects: line === "" ? [] : [line],
+    effects: standing === "" ? [] : [standing],
+    parts: traitParts(traits),
     line: (
-      <>
+      <span className="leader-pick-lines">
+        <span className="muted dp-line">{standing}</span>
         {paragon?.notes.map((note) => (
           <span key={note} className="dp-line">
             {note}
           </span>
         ))}
-        <span className="muted dp-line">{line}</span>
-      </>
+      </span>
     ),
     artClass: "pl-mod-icon",
     art: <LeaderPickArt pick={pick} />,

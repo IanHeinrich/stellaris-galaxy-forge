@@ -256,6 +256,7 @@
   "entity.leader.age": "Age",
   "entity.leader.traits": "Traits",
   "entity.leader.no_traits": "No traits",
+  "entity.leader.trait_level": "{kind} · level {level}",
   "entity.leader.remove_trait": "Remove this trait",
   "entity.leader.trait.basic": "Trait",
   "entity.leader.trait.veteran": "Veteran trait",

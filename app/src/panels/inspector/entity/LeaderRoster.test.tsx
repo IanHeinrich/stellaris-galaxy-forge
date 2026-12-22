@@ -153,7 +153,7 @@ describe("the Add leader picker", () => {
     const html = await openPicker();
     const text = shown(html);
     expect(text).toMatch(
-      /New leader · 2 Commander Add Scientist Add Candidates · 1 Oskel Commander · Level 2 · age 38 · Warlike Hire/,
+      /New leader · 2 Commander Add Scientist Add Candidates · 1 Oskel Commander · Level 2 · age 38 Hire/,
     );
     expect(html).toContain("portrait:human_1");
 
@@ -342,11 +342,11 @@ describe("the paragons in the Add leader picker", () => {
       new RegExp(
         [
           "^5",
-          "Hox Scientist · Level 4 · age 61 · Warlike Add",
-          "Keides Serves Away Empire Scientist · Level 7 · age 90 Move here",
-          "Zulyn They died or left, and can be added again Scientist · Level 4 · Warlike Add",
-          "Bemat Already in this empire Scientist · Level 7 · age 90",
-          "Azaryn Can't be added: comes with a ship of their own Commander",
+          "Hox Scientist · Level 4 · age 61 Add",
+          "Keides Scientist · Level 7 · age 90 Serves Away Empire Move here",
+          "Zulyn Scientist · Level 4 They died or left, and can be added again Add",
+          "Bemat Scientist · Level 7 · age 90 Already in this empire",
+          "Azaryn Commander Can't be added: comes with a ship of their own",
         ].join(" "),
       ),
     );
@@ -361,6 +361,12 @@ describe("the paragons in the Add leader picker", () => {
     useLeaderPickerStore.getState().setQuery("hox");
     useLeaderPickerStore.getState().setChip("All");
     expect(group()).toMatch(/^1 Hox/);
+    useLeaderPickerStore.getState().setQuery("warlike");
+    expect(group()).toMatch(/^2 Hox .* Zulyn/);
+    useLeaderPickerStore.getState().setQuery("");
+    useLeaderPickerStore.getState().setChip("Paragons");
+    expect(group()).toMatch(/^5 Hox/);
+    expect(shown(draw())).not.toContain("New leader");
   });
 
   it("gives someone of two classes a row for each, and says what an add can't bring", async () => {
@@ -405,7 +411,7 @@ describe("the paragons in the Add leader picker", () => {
 
     await openPicker();
     await paragonsRead();
-    expect(group()).toMatch(/^1 Hox Already in this empire/);
+    expect(group()).toMatch(/^1 Hox Scientist · Level 7 · age 90 Already in this empire/);
     expect(() => drawnButton("Add Hox")).toThrow();
 
     mockedIpc.undo.mockImplementationOnce(

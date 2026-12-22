@@ -67,8 +67,10 @@ export type LeaderPickRow = PickRow & {
   pick: LeaderPick;
   /** The class's key, which the chips narrow by. */
   class: string;
-  /** What stands under its name: a candidate's or a paragon's class, level, age and traits. */
-  line: string;
+  /** What stands under its name: a candidate's or a paragon's class, level and age. */
+  standing: string;
+  /** The keys of the traits a candidate or a paragon has. */
+  traits: readonly string[];
 };
 
 /** The heading each kind of pick stands under, in their order. */
@@ -81,15 +83,23 @@ const GROUPS: Readonly<Record<LeaderPick["kind"], MessageKey>> = {
 type LeaderClasses = ReadonlyMap<string, LeaderClassView>;
 type LeaderTraits = ReadonlyMap<string, LeaderTraitView>;
 
-/** A leader's class, level, age and traits, as the line under their name. */
-function leaderLine(
+/** What a row says of a leader. */
+type LeaderWords = Pick<LeaderPickRow, "standing" | "traits">;
+
+function leaderStandingWords(
   leader: Pick<LeaderView, "class" | "level" | "age"> & { traits?: readonly string[] },
   classes: LeaderClasses,
-  traits: LeaderTraits,
   standing = leaderStanding(leader),
-): string {
-  const names = (leader.traits ?? []).map((key) => traits.get(key)?.name ?? traitWords(key));
-  return [classWords(leader.class, classes), standing, ...names].join(" · ");
+): LeaderWords {
+  return {
+    standing: `${classWords(leader.class, classes)} · ${standing}`,
+    traits: leader.traits ?? [],
+  };
+}
+
+/** The names of a row's traits, which it shows as icons and the search matches. */
+function traitNames(keys: readonly string[], traits: LeaderTraits): string[] {
+  return keys.map((key) => traits.get(key)?.name ?? traitWords(key));
 }
 
 /** Why a paragon can't be added. */
@@ -136,20 +146,18 @@ function paragonPick(
   return { act: { kind: "add", paragon: offer.paragon }, notes: notes.map((key) => t(key)) };
 }
 
-/** What the script or the save says of the leader `choice` is, on one line. */
-function paragonLine(
-  { state, version }: ParagonChoice,
-  classes: LeaderClasses,
-  traits: LeaderTraits,
-): string {
-  if (state.kind === "alive") return leaderLine(state.leader, classes, traits);
+/** What the script or the save says of the leader `choice` is. */
+function paragonWords({ state, version }: ParagonChoice, classes: LeaderClasses): LeaderWords {
+  if (state.kind === "alive") return leaderStandingWords(state.leader, classes);
   const { offer } = version;
-  if (offer.kind === "refused") return classWords(version.class, classes);
+  if (offer.kind === "refused") {
+    return { standing: classWords(version.class, classes), traits: [] };
+  }
   const { paragon } = offer;
   const standing = paragon.hide_age
     ? t("entity.leaders.level", { level: String(paragon.level) })
     : leaderStanding(paragon);
-  return leaderLine(paragon, classes, traits, standing);
+  return leaderStandingWords(paragon, classes, standing);
 }
 
 /**
@@ -169,14 +177,14 @@ export function paragonPickRows(
       choice,
       ...paragonPick(choice, country, empireName),
     };
-    const line = paragonLine(choice, classes, traits);
+    const words = paragonWords(choice, classes);
     return {
       pick,
       class: choice.state.kind === "alive" ? choice.state.leader.class : choice.version.class,
       label: choice.name,
       usual: true,
-      line,
-      search: searchText([choice.name, line]),
+      ...words,
+      search: searchText([choice.name, words.standing, ...traitNames(words.traits, traits)]),
     };
   });
   return byLabel(rows).sort(
@@ -192,14 +200,14 @@ export function leaderPickRows(
 ): LeaderPickRow[] {
   const hires = candidates.map((leader): LeaderPickRow => {
     const label = leaderName(leader);
-    const line = leaderLine(leader, classes, traits);
+    const words = leaderStandingWords(leader, classes);
     return {
       pick: { kind: "candidate", leader },
       class: leader.class,
       label,
       usual: true,
-      line,
-      search: searchText([label, line]),
+      ...words,
+      search: searchText([label, words.standing, ...traitNames(words.traits, traits)]),
     };
   });
   const hireable = [...classes.values()].filter(({ key }) => key !== ENVOY);
@@ -208,19 +216,31 @@ export function leaderPickRows(
     class: view.key,
     label: view.name,
     usual: true,
-    line: "",
+    standing: "",
+    traits: [],
     search: searchText([view.name, view.key]),
   }));
   return [...byLabel(added), ...hires];
 }
 
-/** A chip for every leader, and one for each class a new leader can be of. */
+/** The chip that leaves the paragons, which no leader class is called. */
+const PARAGON_CHIP = "Paragons";
+
+/** A chip for every leader, one for each class a new leader can be of, and one for any paragons. */
 export function leaderPickChips(rows: readonly LeaderPickRow[]): ChipItem<string>[] {
   const classes = rows.flatMap(({ pick }) => (pick.kind === "new" ? [pick.view] : []));
   return [
     messageChip("All", "details.picker.chip_all"),
     ...classes.map(({ key, name }) => ({ chip: key, text: name })),
+    ...(rows.some(({ pick }) => pick.kind === "paragon")
+      ? [messageChip(PARAGON_CHIP, "entity.leader_picker.paragons")]
+      : []),
   ];
+}
+
+function inChip(row: LeaderPickRow, chip: string): boolean {
+  if (chip === "All") return true;
+  return chip === PARAGON_CHIP ? row.pick.kind === "paragon" : row.class === chip;
 }
 
 /** The rows `chip` and `query` leave, under their headings. */
@@ -230,9 +250,7 @@ export function leaderPickSections(
   query: string,
 ): PickerSection<LeaderPickRow>[] {
   const words = query.trim().toLowerCase();
-  const matching = rows.filter(
-    (row) => (chip === "All" || row.class === chip) && row.search.includes(words),
-  );
+  const matching = rows.filter((row) => inChip(row, chip) && row.search.includes(words));
   const kinds = Object.keys(GROUPS) as LeaderPick["kind"][];
   return kinds
     .map((kind) => ({ title: t(GROUPS[kind]), rows: matching.filter((r) => r.pick.kind === kind) }))
