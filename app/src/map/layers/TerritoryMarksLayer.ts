@@ -11,7 +11,14 @@ import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import type { MapLayer } from "./MapLayer";
 import { groundMoved, groundOf, type Ground } from "./regionGround";
-import { fillRegion, stripedFill, stripePeriod, type Slant } from "./regionPainter";
+import {
+  fillRegion,
+  strokeInside,
+  strokeUnit,
+  stripedFill,
+  stripePeriod,
+  type Slant,
+} from "./regionPainter";
 
 /** What a marked system becomes, which is all its stripes tell. */
 type Fate = "given" | "unowned";
@@ -25,12 +32,20 @@ const STRIPES: Record<Fate, { color: number; slant: Slant }> = {
 };
 /** Light enough to tell the owner's colour under a stripe, strong enough to read over any of them. */
 const STRIPE_ALPHA = 0.55;
+/**
+ * Screen pixels across an area's outline and the dark casing inside it, which sets the outline
+ * off from an empire of its own colour.
+ */
+const LINE_PX = 2.5;
+const CASING_PX = 5;
+const CASING = { color: 0x000000, alpha: 0.75 };
 
 /**
  * The systems the Territory tool has marked, striped over the empires' fills: green for one going
  * to an empire, red and slanting the other way for one becoming unowned. Between the stripes the
  * map shows as it is, so the owner's colour stays readable, and an unowned system's stripes have
- * gaps. The stripes are fixed to the map.
+ * gaps. The stripes are fixed to the map. An outline rings each area, which one system can be too
+ * small to show a whole stripe in.
  *
  * Each fate's area is traced as a precursor's region is, on the plane, and again when the marks,
  * the systems or the border defines change. The client keeps only the latest request waiting, so a
@@ -43,18 +58,25 @@ export class TerritoryMarksLayer implements MapLayer {
     given: new Graphics({ label: "given" }),
     unowned: new Graphics({ label: "unowned" }),
   };
+  private readonly edges: Record<Fate, Graphics> = {
+    given: new Graphics({ label: "givenEdge" }),
+    unowned: new Graphics({ label: "unownedEdge" }),
+  };
   private outlines = new Map<Fate, Region>();
   private ctx: RenderContext = EMPTY_CONTEXT;
   private marks: Marks = NO_MARKS;
   private ground: Ground = new Map();
   private border: BorderDefines | null = null;
   private period = stripePeriod(1);
+  private unit = strokeUnit(1);
   /** Bumped with every request, so an answer that was overtaken is dropped. */
   private epoch = 0;
   private destroyed = false;
 
   constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
-    this.container.addChild(this.fills.given, this.fills.unowned);
+    for (const drawn of [this.fills, this.edges]) {
+      this.container.addChild(drawn.given, drawn.unowned);
+    }
     client.onReply((reply) => this.onReply(reply));
   }
 
@@ -82,9 +104,15 @@ export class TerritoryMarksLayer implements MapLayer {
 
   onViewport(cam: Camera): void {
     const period = stripePeriod(cam.scale);
-    if (period === this.period) return;
-    this.period = period;
-    this.paint();
+    if (period !== this.period) {
+      this.period = period;
+      this.paintStripes();
+    }
+    const unit = strokeUnit(cam.scale);
+    if (unit !== this.unit) {
+      this.unit = unit;
+      this.paintEdges();
+    }
   }
 
   setVisible(v: boolean): void {
@@ -119,6 +147,22 @@ export class TerritoryMarksLayer implements MapLayer {
   }
 
   private paint(): void {
+    this.paintStripes();
+    this.paintEdges();
+  }
+
+  private paintEdges(): void {
+    for (const fate of FATES) {
+      const g = this.edges[fate];
+      g.clear();
+      const outline = this.outlines.get(fate);
+      if (outline === undefined) continue;
+      strokeInside(g, outline, { ...CASING, width: CASING_PX * this.unit });
+      strokeInside(g, outline, { color: STRIPES[fate].color, width: LINE_PX * this.unit });
+    }
+  }
+
+  private paintStripes(): void {
     for (const fate of FATES) {
       const g = this.fills[fate];
       g.clear();

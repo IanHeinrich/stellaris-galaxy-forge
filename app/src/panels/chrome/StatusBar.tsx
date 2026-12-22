@@ -347,6 +347,7 @@ function Hint() {
   const shapePending = useToolStore((s) => s.pendingShape?.purpose.kind ?? null);
   const marking = useToolStore((s) => s.tool === "territory");
   const marked = useToolStore((s) => s.marks.size > 0);
+  const giving = useToolStore((s) => s.givingMarks);
   if (gesture === "connecting") {
     return <span className="muted">{t("chrome.status.connecting")}</span>;
   }
@@ -358,6 +359,7 @@ function Hint() {
     return <span className="muted">{hint}</span>;
   }
   if (marking && gesture === null) {
+    if (giving) return <span className="muted">{t("chrome.territory.giving")}</span>;
     const hint = t(marked ? "chrome.status.territory_marked_hint" : "chrome.status.territory_hint");
     return <span className="muted">{hint}</span>;
   }

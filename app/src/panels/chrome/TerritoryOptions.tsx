@@ -88,9 +88,11 @@ export function TerritoryOptions() {
           title={t("chrome.territory.enter_confirms")}
           onClick={() => void giveMarkedSystems()}
         >
-          {marked === 0
-            ? t("chrome.territory.confirm_none")
-            : t("chrome.territory.confirm", { systems: msg("counts.system", { n: marked }) })}
+          {giving
+            ? t("chrome.territory.giving")
+            : marked === 0
+              ? t("chrome.territory.confirm_none")
+              : t("chrome.territory.confirm", { systems: msg("counts.system", { n: marked }) })}
         </button>
         <button
           type="button"
