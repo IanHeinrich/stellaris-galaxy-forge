@@ -259,6 +259,7 @@
   "file.backups.overwritten": "Saved over a change made outside Galaxy Forge.",
   "file.backups.not_recorded": "Edits not recorded",
   "file.backups.restore": "Restore…",
+  "file.backups.open_copy": "Open a copy",
   "file.open_screen.title": "Open",
   "file.open_screen.close": "Close ({key})",
   "file.open_screen.filter": "Filter by empire, campaign, file, scenario or mod",

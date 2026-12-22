@@ -4,6 +4,7 @@ import { onProgress } from "../api/events";
 import * as ipc from "../api/ipc";
 import type { Issue } from "../generated/Issue";
 import type { SaveReply } from "../generated/SaveReply";
+import { savePath } from "../lib/backups";
 import { documentCapabilities } from "../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
@@ -24,6 +25,7 @@ import {
 import { useGalaxyStore } from "./galaxyStore";
 import { useIssuesStore } from "./issuesStore";
 import { paintScenariosDir, standingProfile, usePaintModStore } from "./paintModStore";
+import { recentText, useRecentsStore } from "./recentsStore";
 
 export const SAVE_FILTER = DOCUMENT_KINDS.save.fileFilter;
 export const SCENARIO_FILTER = DOCUMENT_KINDS.scenario.fileFilter;
@@ -97,21 +99,21 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
     },
 
     async saveAs(defaultPath) {
-      const { status, saving, changedOnDiskPrompt, kind, path, title } = get();
+      const { status, saving, changedOnDiskPrompt, kind, title } = get();
       if (status !== "ready" || saving || savesHeld(get()) || changedOnDiskPrompt !== null) return;
       const filter = DOCUMENT_KINDS[kind ?? "save"].fileFilter;
       const forPaintMod = paintLayer(get(), usePaintModStore.getState().paintMod);
       await saveTo(
-        defaultPath ?? path ?? newFilePath(title, filter.extensions[0], forPaintMod),
+        defaultPath ?? savePath(get()) ?? newFilePath(title, filter.extensions[0], forPaintMod),
         filter,
       );
     },
 
     async saveIntoPaintMod() {
       const dir = paintScenariosDir();
-      const { kind, path, title } = get();
+      const { kind, title } = get();
       if (!isPaintTarget(kind) || dir === null) return;
-      const name = fileName(path) || defaultName(title, "txt");
+      const name = fileName(savePath(get())) || defaultName(title, "txt");
       await get().saveAs(name === undefined ? dir : joinPath(dir, name));
     },
 
@@ -268,16 +270,31 @@ async function writeOwnFile(
   }
 }
 
-/** Writes the session to its own file: where it lands becomes the session's path. */
-function writeSave(
+/** Lists the open document's file in Recent as just opened. */
+export function noteOpenInRecents({ getState }: SessionApi): void {
+  const { path, kind, title, meta } = getState();
+  if (path === null || kind === null) return;
+  const { systems } = useGalaxyStore.getState();
+  useRecentsStore
+    .getState()
+    .noteOpened({ kind, path, ...recentText(kind, title ?? "", meta, systems.size) });
+}
+
+/**
+ * Writes the session to its own file: where it lands becomes the session's path, and a copy of
+ * a backup is a document like any other from then on.
+ */
+async function writeSave(
   session: SessionApi,
   write: () => Promise<SaveReply>,
 ): Promise<SaveReply | WriteFailure> {
-  return runWrite(session, write, (reply) =>
+  const { copy } = session.getState();
+  const reply = await runWrite(session, write, (reply) =>
     reply.outcome === "saved"
       ? {
           lastSave: reply,
           path: reply.path,
+          copy: null,
           cloud: reply.cloud,
           dirty: reply.dirty,
           savedAt: Date.now(),
@@ -285,14 +302,16 @@ function writeSave(
         }
       : {},
   );
+  if (copy !== null && session.getState().path !== null) noteOpenInRecents(session);
+  return reply;
 }
 
 /** Offers a copy of a save refused for `findings`; the session keeps its own file and its edits. */
 async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> {
-  const { path } = session.getState();
+  const own = savePath(session.getState());
   const picked = await checkSave(session, async () => {
     if (!(await confirmCopy(session, findings))) return null;
-    return pickPath(session, path === null ? undefined : copyPath(path), SAVE_FILTER);
+    return pickPath(session, own === null ? undefined : copyPath(own), SAVE_FILTER);
   });
   if (picked === null) return;
   await runWrite(

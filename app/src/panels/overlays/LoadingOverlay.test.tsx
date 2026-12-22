@@ -41,6 +41,11 @@ describe("the loading overlay", () => {
     expect(html).not.toContain("%");
   });
 
+  it("covers the open document while a copy of a backup is read beside it", () => {
+    useFileSessionStore.setState({ status: "ready", loadingName: "terran.sav, replaced today" });
+    expect(overlay()).toContain("Opening terran.sav, replaced today");
+  });
+
   it("stays out of the way of an open document and of no document at all", () => {
     expect(overlay()).toBe("");
 

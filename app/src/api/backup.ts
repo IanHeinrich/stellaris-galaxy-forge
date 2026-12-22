@@ -4,6 +4,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import type { BackupRow } from "../generated/BackupRow";
+import type { OpenResult } from "../generated/OpenResult";
 import type { Restored } from "../generated/Restored";
 
 /** The backups of the file at `path`, newest first; none for a file never saved over. */
@@ -18,6 +19,14 @@ export function listBackups(path: string): Promise<BackupRow[]> {
  */
 export function restoreBackup(path: string, backup: string, discard: boolean): Promise<Restored> {
   return invoke<Restored>("restore_backup", { path, backup, discard });
+}
+
+/**
+ * Opens `backup`, one of the backups of the file at `path`, as a copy with no file of its own,
+ * replacing the open document; emits `sgf://progress`.
+ */
+export function openBackupCopy(path: string, backup: string): Promise<OpenResult> {
+  return invoke<OpenResult>("open_backup_copy", { path, backup });
 }
 
 /** Keeps `backup` whatever saving deletes, or lets it be deleted again; resolves the path it has from then on. */

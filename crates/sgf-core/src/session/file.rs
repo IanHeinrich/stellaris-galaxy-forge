@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use super::journal::Journal;
-use super::{Session, SessionError};
+use super::{Origin, Session, SessionError};
 use crate::backup::{self, BackupCause, BackupFile};
 use crate::document::{self, Document, Review, SaveOutcome};
 use crate::format;
@@ -32,9 +32,13 @@ impl Session {
     /// never been saved: it is dirty until a save-as names its file. Nothing records how
     /// the file at `path` stood, so the first save in place is not checked against it.
     pub fn from_document(path: Option<PathBuf>, doc: Document) -> Result<Self, SessionError> {
+        Self::hold(path.map_or(Origin::New, Origin::File), doc)
+    }
+
+    fn hold(origin: Origin, doc: Document) -> Result<Self, SessionError> {
         let graph = format::of(doc.kind()).build_graph(&doc)?;
         Ok(Self {
-            path,
+            origin,
             stamp: None,
             doc,
             graph,
@@ -49,6 +53,32 @@ impl Session {
             switches: Arc::default(),
             versions: Versions::default(),
         })
+    }
+
+    /// Open `backup`, one of the backups of the file at `path`, there or not, as a document with
+    /// no file of its own. It is clean until it is edited, and saved only by a save-as.
+    ///
+    /// Refuses as [`Self::restore`] does what is no backup of that file or cannot be read.
+    pub fn open_copy(
+        path: impl AsRef<Path>,
+        backup: impl AsRef<Path>,
+    ) -> Result<Self, document::Error> {
+        let backup = BackupFile::read(path.as_ref(), backup.as_ref())?;
+        Self::from_backup(&backup, Origin::Backup(backup.path.clone()))
+    }
+
+    /// The backup this is a copy of, as it is named now, which writing the copy leaves in place.
+    fn copied_backup(&self) -> Option<PathBuf> {
+        match &self.origin {
+            Origin::Backup(path) => Some(backup::standing(path)),
+            Origin::File(_) | Origin::New => None,
+        }
+    }
+
+    fn from_backup(backup: &BackupFile, origin: Origin) -> Result<Self, document::Error> {
+        let doc = Document::from_file_bytes(&backup.bytes, &backup.path)
+            .map_err(|e| backup.unreadable(e.message()))?;
+        Self::hold(origin, doc).map_err(|e| backup.unreadable(e.message()))
     }
 
     /// Write to `path` (backing up any file there), which becomes the session's path.
@@ -72,13 +102,13 @@ impl Session {
         let path = path.as_ref();
         // Another file is never checked for a change on disk: the file dialog already asked
         // about it. The session's own file is no conflict once it is gone.
-        let cause = match self.path.as_deref() {
+        let cause = match self.path() {
             Some(own) if same_file(own, path) => match self.disk_change() {
                 DiskChange::Changed => BackupCause::Overwrite,
                 DiskChange::Unchanged | DiskChange::Gone => BackupCause::Edits,
             },
-            own => BackupCause::SaveAs {
-                from: own.map(backup::name_of),
+            _ => BackupCause::SaveAs {
+                from: self.file_name(),
             },
         };
         if !consent.force && cause == BackupCause::Overwrite {
@@ -101,13 +131,16 @@ impl Session {
             .doc
             .is_dirty()
             .then(|| Box::new(review) as Box<Review<'_>>);
-        let mut outcome = self.doc.save_reviewed(path, review, progress)?;
+        let spare = self.copied_backup();
+        let mut outcome = self
+            .doc
+            .save_reviewed(path, spare.as_deref(), review, progress)?;
         self.agreed_links.extend(agreed.iter().cloned());
         outcome.findings = agreed;
         outcome.cause = cause;
         outcome.changes = self.journal.changes(&self.history);
         self.stamp = DiskStamp::read(&outcome.path);
-        self.path = Some(outcome.path.clone());
+        self.origin = Origin::File(outcome.path.clone());
         self.journal = Journal::matched_at(self.history.undo_len());
         Ok(outcome)
     }
@@ -126,11 +159,10 @@ impl Session {
         consent: SaveConsent,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
-        let path = match (path, &self.path) {
-            (Some(path), _) => path.to_path_buf(),
-            (None, Some(path)) => path.clone(),
-            (None, None) => return Err(document::Error::NoPath),
-        };
+        let path = path
+            .or(self.path())
+            .ok_or(document::Error::NoPath)?
+            .to_path_buf();
         self.save_as_with(path, consent, progress)
     }
 
@@ -143,14 +175,17 @@ impl Session {
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
         let path = path.as_ref();
-        if self.path.as_deref().is_some_and(|own| same_file(own, path)) {
+        if self.path().is_some_and(|own| same_file(own, path)) {
             return Err(document::Error::CopyOverOriginal {
                 path: path.to_path_buf(),
             });
         }
-        let mut outcome = self.doc.save_as_with(path, progress)?;
+        let spare = self.copied_backup();
+        let mut outcome = self
+            .doc
+            .save_reviewed(path, spare.as_deref(), None, progress)?;
         outcome.cause = BackupCause::SaveAs {
-            from: self.path.as_deref().map(backup::name_of),
+            from: self.file_name(),
         };
         outcome.changes = self.journal.changes(&self.history);
         Ok(outcome)
@@ -169,15 +204,12 @@ impl Session {
         discard: bool,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
-        let path = self.path.clone().ok_or(document::Error::NoPath)?;
+        let path = self.path().ok_or(document::Error::NoPath)?.to_path_buf();
         if !discard && self.is_dirty() {
             return Err(document::Error::UnsavedEdits);
         }
         let backup = BackupFile::read(&path, backup.as_ref())?;
-        let doc = Document::from_file_bytes(&backup.bytes, backup.path)
-            .map_err(|e| backup.unreadable(e.message()))?;
-        let mut restored = Self::from_document(Some(path.clone()), doc)
-            .map_err(|e| backup.unreadable(e.message()))?;
+        let mut restored = Self::from_backup(&backup, Origin::File(path.clone()))?;
         restored.take_shell_state(self);
         progress(backup::READ_SHARE);
         let outcome = backup.put_back(&path, progress)?;
@@ -209,7 +241,7 @@ impl Session {
     /// How the session's own file stands against the stamp taken when it was opened or last
     /// saved. A document never saved has no file, so it is [`DiskChange::Unchanged`].
     pub fn disk_change(&self) -> DiskChange {
-        let Some(own) = self.path.as_deref() else {
+        let Some(own) = self.path() else {
             return DiskChange::Unchanged;
         };
         match (self.stamp, DiskStamp::read(own)) {
