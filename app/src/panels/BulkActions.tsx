@@ -23,7 +23,8 @@ export function CountedButton({
   itemRole,
 }: BulkHost & {
   label: string;
-  count: number;
+  /** Undefined while it is being read, when the button stays off without a number. */
+  count: number | undefined;
   run: () => unknown;
   refusal?: string | null;
   className?: string;
@@ -34,14 +35,14 @@ export function CountedButton({
       type="button"
       role={itemRole}
       className={className}
-      disabled={count === 0 || refusal !== null}
+      disabled={!count || refusal !== null}
       title={refusal ?? undefined}
       onClick={() => {
         dismiss?.();
         void run();
       }}
     >
-      {t("fields.bulk.counted", { label, count: String(count) })}
+      {count === undefined ? label : t("fields.bulk.counted", { label, count: String(count) })}
     </button>
   );
 }

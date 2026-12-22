@@ -14,7 +14,8 @@ use sgf_core::session::SessionError;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{
-    OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
+    MapKnowledge, OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError,
+    SystemDetail,
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;
@@ -148,6 +149,36 @@ pub async fn leader_level_op<R: Runtime>(
             leader,
             level,
         )?)
+    })
+    .await
+}
+
+/// How much of `systems`, or of the whole galaxy without them, save country `id` has visited and
+/// surveyed: see `Session::map_knowledge`. A scenario holds no countries, so every id is refused
+/// there.
+#[tauri::command]
+pub async fn get_map_knowledge<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+    systems: Option<Vec<u32>>,
+) -> Result<MapKnowledge, SgfError> {
+    with_open(app, move |session| {
+        Ok(session.map_knowledge(id, systems.as_deref())?)
+    })
+    .await
+}
+
+/// The op that surveys every body of `systems` for save country `country`, or takes its survey
+/// off them, for `apply_op`: see `Session::survey_op`.
+#[tauri::command]
+pub async fn survey_op<R: Runtime>(
+    app: AppHandle<R>,
+    country: u32,
+    systems: Vec<u32>,
+    surveyed: bool,
+) -> Result<Op, SgfError> {
+    with_open(app, move |session| {
+        Ok(session.survey_op(country, &systems, surveyed)?)
     })
     .await
 }

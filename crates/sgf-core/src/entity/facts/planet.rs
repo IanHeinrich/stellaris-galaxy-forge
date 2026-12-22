@@ -265,6 +265,14 @@ fn deposits(doc: &Document, ids: &[u32]) -> Vec<PlanetPageDeposit> {
         .collect()
 }
 
+/// The countries that list planet `id` as surveyed, and `first`, the one it names, where that
+/// one does not.
+fn surveyors(doc: &Document, id: u32, first: Option<u32>) -> Vec<u32> {
+    let mut surveyors = doc.surveyors(id);
+    surveyors.extend(first.filter(|country| !surveyors.contains(country)));
+    surveyors
+}
+
 /// Planet `id`'s own page, `node` being its `<id>=` statement in `src`.
 pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPage {
     let facts = read(node, src);
@@ -287,6 +295,7 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             .collect(),
         timed_modifiers: timed_modifiers(node, src),
         surveyed_by: facts.surveyed_by,
+        surveyors: surveyors(doc, id, facts.surveyed_by),
         station: facts.station,
         name: facts.name,
         name_key: facts.name_key,

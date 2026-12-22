@@ -27,6 +27,7 @@ import { kindHover } from "./sections/kindHover";
 import { StarMismatchNote } from "./StarClassLine";
 import { HeightRow } from "./SystemHeight";
 import { OwnerBlock } from "./SystemOwner";
+import { SurveyBlock } from "./SurveyBlock";
 import { usePlanetCounter } from "./usePlanetCounter";
 import { useStarClassLabel } from "./useStarNames";
 import { renameSystemOp } from "./systemName";
@@ -242,6 +243,7 @@ export function OverviewHead({ detail }: { detail: SystemDetail }) {
       {detail.system.added && <AddedSystemBlock key={detail.system.id} system={detail.system} />}
       <OwnerBlock key={`owner-${detail.system.id}`} system={detail.system} />
       <PositionBlock system={detail.system} />
+      <SurveyBlock systems={[detail.system.id]} />
       <HeldSystemRemoval system={detail.system.id} />
     </>
   );

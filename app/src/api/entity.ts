@@ -10,6 +10,7 @@ import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { LeaderView } from "../generated/LeaderView";
+import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { NewBody } from "../generated/NewBody";
 import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
@@ -79,6 +80,25 @@ export function getGovernment(id: number): Promise<GovernmentView | null> {
  */
 export function leaderLevelOp(country: number, leader: number, level: number): Promise<Op> {
   return invoke<Op>("leader_level_op", { country, leader, level });
+}
+
+/**
+ * How much of `systems`, or of the whole galaxy for `null`, save country `id` has visited and
+ * surveyed. See `get_map_knowledge`.
+ */
+export function getMapKnowledge(
+  id: number,
+  systems: readonly number[] | null,
+): Promise<MapKnowledge> {
+  return invoke<MapKnowledge>("get_map_knowledge", { id, systems });
+}
+
+/**
+ * The op that surveys every body of `systems` for save country `country`, or takes its survey off
+ * them, for `applyOp`. See `survey_op`.
+ */
+export function surveyOp(country: number, systems: number[], surveyed: boolean): Promise<Op> {
+  return invoke<Op>("survey_op", { country, systems, surveyed });
 }
 
 /**

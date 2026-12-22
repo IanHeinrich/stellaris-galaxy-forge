@@ -17,7 +17,11 @@ export type GalaxyView = {
 /**
  * In file order.
  */
-systems: Array<SystemNode>, nebulae: Array<Nebula>, bypasses: Array<BypassLink>, waystations: Array<Waystation>, waylines: Array<Wayline>, countries: Array<CountryNode>, galaxy_radius: number, core_radius: number, 
+systems: Array<SystemNode>, nebulae: Array<Nebula>, bypasses: Array<BypassLink>, waystations: Array<Waystation>, waylines: Array<Wayline>, countries: Array<CountryNode>, 
+/**
+ * The country of the save's first player; absent for a scenario or a save with none.
+ */
+player_country?: number, galaxy_radius: number, core_radius: number, 
 /**
  * Connected components over lanes at load.
  */

@@ -26,6 +26,8 @@ interface EmpireComboProps {
   label: string;
   empires: readonly EmpireChoice[];
   current: EmpireChoice | null;
+  /** What it shows while `current` is null, in place of "Unowned". */
+  none?: string;
   unowned?: UnownedChoice;
   disabledReason?: string;
   onPick: (id: number) => void;
@@ -40,6 +42,7 @@ export function EmpireCombo({
   label,
   empires,
   current,
+  none,
   unowned,
   disabledReason,
   onPick,
@@ -62,7 +65,7 @@ export function EmpireCombo({
   return (
     <ComboField
       label={label}
-      value={current === null ? t("entity.empire_field.unowned") : current.name}
+      value={current?.name ?? none ?? t("entity.empire_field.unowned")}
       items={items}
       disabledReason={disabledReason}
       title={t("entity.empire_field.find_hint")}

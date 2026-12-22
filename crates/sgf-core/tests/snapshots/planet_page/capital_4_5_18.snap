@@ -94,6 +94,9 @@ expression: value
     }
   ],
   "surveyed_by": null,
+  "surveyors": [
+    1
+  ],
   "station": null,
   "owner": 1,
   "controller": 1,

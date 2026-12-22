@@ -187,7 +187,7 @@ fn set(
 
 /// Refuse a save whose countries list their surveys in `surveyed={ 0 1 2 }`, as 3.4 to 3.9
 /// do: the list the ops write would stand beside it, unread.
-fn check_list(doc: &Document) -> Result<(), OpError> {
+pub(crate) fn check_list(doc: &Document) -> Result<(), OpError> {
     let old = doc.index().entities(keys::COUNTRY).iter().find_map(|c| {
         let Value::Block { open, close } = c.value else {
             return None;

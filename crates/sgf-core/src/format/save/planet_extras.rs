@@ -30,6 +30,15 @@ impl PlanetExtras {
             .collect()
     }
 
+    /// The countries that list `planet` as surveyed, in file order. The lists are read and
+    /// kept as those of [`Self::anomaly_finders`] are.
+    pub(crate) fn surveyors(&self, doc: &Document, planet: u32) -> Vec<u32> {
+        self.surveys
+            .get_or_init(|| CountryLists::new(doc, country_surveys))
+            .listing(doc, planet, None)
+            .collect()
+    }
+
     /// Whether a country other than `country` lists `planet` as surveyed. The lists are read
     /// and kept as those of [`Self::anomaly_finders`] are.
     pub(crate) fn surveyed_by_another(&self, doc: &Document, country: u32, planet: u32) -> bool {

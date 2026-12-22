@@ -522,6 +522,15 @@ impl Document {
         }
     }
 
+    /// The countries whose `surveyed_deposit_holders` lists planet `planet`, in file order.
+    /// Empty for a scenario.
+    pub(crate) fn surveyors(&self, planet: u32) -> Vec<u32> {
+        match &self.body {
+            Body::Save { extras, .. } => extras.surveyors(self, planet),
+            Body::Scenario(_) => Vec::new(),
+        }
+    }
+
     /// Whether a country other than `country` lists planet `planet` in its
     /// `surveyed_deposit_holders`. False for a scenario.
     pub(crate) fn surveyed_by_another(&self, country: u32, planet: u32) -> bool {

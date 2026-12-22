@@ -180,6 +180,12 @@ The app warns you when the marked systems hold an empire's last
 colonies, and asks before it gives them away. What goes with each system
 is the same as when you [give one away](#give-a-system-to-another-empire).
 
+## Survey or reveal the galaxy for an empire
+
+The Map knowledge block shows how many systems the empire knows and how
+many bodies it has surveyed. See
+[Surveys and map knowledge](surveys.md).
+
 ## See a pre-FTL civilisation's age
 
 A pre-FTL civilisation's page shows its age, such as Stone Age.

@@ -159,6 +159,13 @@ export function empireGroups(
 /** A row with a country behind it. */
 export type CountryRow = EmpireRow & { country: CountryNode };
 
+/** The rows of `groups` with a country behind them, in their order. */
+export function countryRows(groups: readonly EmpireGroup[]): CountryRow[] {
+  return groups
+    .flatMap((group) => group.rows)
+    .filter((row): row is CountryRow => row.country !== null);
+}
+
 /** The countries a system can go to from `owner`, null for an unowned one, in the order of
  * `groups`: those the game paints a territory for, less the nomadic ones, which it lets keep no
  * system. */
@@ -167,15 +174,9 @@ export function newOwnerRows(
   types: CountryTypes,
   owner: number | null,
 ): CountryRow[] {
-  return groups
-    .flatMap((group) => group.rows)
-    .filter(
-      (row): row is CountryRow =>
-        row.country !== null &&
-        row.id !== owner &&
-        !row.country.nomadic &&
-        drawsBorders(row.country, types),
-    );
+  return countryRows(groups).filter(
+    (row) => row.id !== owner && !row.country.nomadic && drawsBorders(row.country, types),
+  );
 }
 
 /** Country id → the special system the save puts it in, for a country that holds none itself. */

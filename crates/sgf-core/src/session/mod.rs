@@ -16,6 +16,7 @@ mod journal;
 mod query;
 mod report;
 mod save;
+mod surveys;
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
