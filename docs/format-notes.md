@@ -540,9 +540,11 @@ for planets or deposits.
   `construction.item_mgr.items` by `planet=<colony>` inside the item's
   `buildable_*` block, and its queues are the planet's `build_queue` and
   the colony's `army_build_queue`. A queue lists its items in `items`.
-  The editor leaves a removed colony's `capital`, a species'
-  `home_planet` and the items in queues it leaves without an owner for
-  the game. That has not been tried in game.
+  When the capital's colony is destroyed the game writes the first colony
+  left in `owned_planets` as the new `capital`. It does not repair one that
+  names a dead colony: two months later the key was unchanged (4.4 save in
+  4.6.2). The editor leaves a species' `home_planet` and the items in queues
+  it leaves without an owner for the game. That has not been tried in game.
 - A body's own orbit line comes from its planet class: `orbit_lines = no`
   turns it off, as on a habitat, a ring world segment, a Cybrex world and
   the shielded classes. A star class draws none either, though none says
