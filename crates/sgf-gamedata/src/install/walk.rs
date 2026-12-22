@@ -58,6 +58,14 @@ impl<'s> Script<'s> {
         put_params_in(text, &self.params)
     }
 
+    /// The value the call that reached the text passed for parameter `name`.
+    pub(crate) fn param(&self, name: &str) -> Option<&str> {
+        let mut params = self.params.iter();
+        params
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+    }
+
     pub(crate) fn key(&self, node: &Node) -> Option<Cow<'s, str>> {
         Some(self.put(node.key_str(self.src)?))
     }
@@ -187,7 +195,7 @@ pub(crate) fn block<V: Visitor>(
         let Some(key) = script.key(child) else {
             continue;
         };
-        let branch = match key.as_ref() {
+        let branch = match key.to_ascii_lowercase().as_str() {
             "if" => {
                 chain = V::Chain::default();
                 Some(Branch::If)
@@ -382,6 +390,14 @@ pub(crate) fn calls(node: &Node, src: &[u8], out: &mut Vec<String>) {
             (Some(key), Some("yes")) => out.push(key.to_owned()),
             _ => calls(child, src, out),
         }
+    }
+}
+
+/// Effect `key` as the script says it, with the value it is given unless that is `yes`.
+pub(crate) fn said(key: &str, value: Option<&str>) -> String {
+    match value {
+        Some(value) if value != "yes" => format!("{key} {value}"),
+        _ => key.to_owned(),
     }
 }
 

@@ -25,7 +25,9 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
 use crate::views::government::EmpireGovernment;
-use crate::views::leader_roster::{LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin};
+use crate::views::leader_roster::{
+    LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
+};
 use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
@@ -227,6 +229,16 @@ pub fn get_new_leader_origin(
     read_country(doc, id, |node, src| {
         facts::leader_roster::origin(doc, node, src)
     })
+}
+
+/// Where the save has the paragon each of `hints` tells, in their order: found by the event
+/// target, else by the flags, or by the description for one without flags. The tier says nothing,
+/// as other leaders share it and a save before 4.5 lacks it. A scenario holds no leaders, so there each is absent.
+pub fn get_paragon_presence(
+    doc: &Document,
+    hints: &[ParagonHints],
+) -> Result<Vec<ParagonPresence>, EntityError> {
+    Ok(facts::paragon::presence(doc, hints)?)
 }
 
 /// What `read` makes of save country `id`'s living entity.

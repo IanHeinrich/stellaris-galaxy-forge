@@ -15,6 +15,7 @@ import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { NewBody } from "../generated/NewBody";
 import type { NewLeader } from "../generated/NewLeader";
 import type { Op } from "../generated/Op";
+import type { ParagonChoice } from "../generated/ParagonChoice";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveCheck } from "../generated/PlanetMoveCheck";
 import type { PlanetMoveTargets } from "../generated/PlanetMoveTargets";
@@ -109,6 +110,14 @@ export function surveyOp(country: number, systems: number[], surveyed: boolean):
  */
 export function getLeaderCandidates(id: number): Promise<LeaderCandidates> {
   return invoke<LeaderCandidates>("get_leader_candidates", { id });
+}
+
+/**
+ * Every paragon the install and its mods define, as the open save has them; none without game
+ * data. See `get_paragons`.
+ */
+export function getParagons(): Promise<ParagonChoice[]> {
+  return invoke<ParagonChoice[]>("get_paragons");
 }
 
 /**

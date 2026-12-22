@@ -484,7 +484,7 @@ fn set_flags(
 
 /// Whether a flag's name is made when the script runs: `name@scope`, a `$parameter$` or a
 /// `[scope]`.
-fn named_by_scope(flag: &str) -> bool {
+pub(crate) fn named_by_scope(flag: &str) -> bool {
     flag.contains(['@', '$', '['])
 }
 

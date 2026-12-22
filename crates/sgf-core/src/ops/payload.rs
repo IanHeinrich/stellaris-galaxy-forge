@@ -997,6 +997,12 @@ pub enum SavedTable {
     LastCreatedLeader,
     /// `ideologies.ideologies`.
     Ideology,
+    /// `species_db`.
+    Species,
+    /// The whole top-level `flags` statement, with id 0.
+    GlobalFlags,
+    /// A top-level `saved_event_target` statement, its id its place among them from 0.
+    EventTarget,
 }
 
 impl SavedTable {

@@ -1,71 +1,138 @@
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { LeaderView } from "../generated/LeaderView";
+import type { ParagonChoice } from "../generated/ParagonChoice";
 import type { PickTarget } from "../lib/details/picker";
 import { t } from "../lib/i18n";
-import { hireLeaderOp, type LeaderPickRow } from "../lib/leaderRoster";
+import {
+  hireLeaderOp,
+  moveLeaderOp,
+  type LeaderPick,
+  type LeaderPickRow,
+} from "../lib/leaderRoster";
 import { leaderName } from "../lib/names";
 import { useEditorStore } from "./editorStore";
+import { useGameDataStore } from "./gameDataStore";
 import { leaderEntry, useInspectorStore } from "./inspectorStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
+import { latest } from "./reads";
 
 /** The empire page a picked leader joins. */
 export interface LeaderTarget extends PickTarget {
   country: number;
-  /** How many edits, undos and redos there have been, any of which may change the candidates. */
+  /** How many edits, undos and redos there have been, any of which may change what is offered. */
   edits: number;
 }
 
-/** The Add leader picker on an empire's page. What it reads is the empire's candidates. */
+/**
+ * The Add leader picker on an empire's page. Its choices are the empire's candidates. The paragons
+ * are read beside them, because the first read of the game's scripts takes longer.
+ */
 export interface LeaderPickerState extends PickerState<string, LeaderView, LeaderTarget> {
+  /** Every paragon as the save has them, whichever empire asks; `null` until read. */
+  paragons: ParagonChoice[] | null;
   open(target: LeaderTarget): void;
   /**
-   * Hires `row`'s candidate and stays open, or adds a new leader of its class and opens their page.
-   * Does nothing while another add runs, or until the candidates it left are read.
+   * Hires `row`'s candidate and stays open, or takes the leader it adds or moves here and opens
+   * their page. Does nothing while another add runs, or until what it left is read.
    */
   add(row: LeaderPickRow): Promise<void>;
 }
 
 /** Whether an add runs, or the candidates it left are still being read. */
 let adding = false;
+const paragonReads = latest();
+/** The game data and edit count the paragons were last asked for, and whether they have come. */
+let paragonsAsked = { of: "", landed: false };
 
-export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => ({
-  ...pickerSlice<string, LeaderView, LeaderTarget>(set, get, {
+/** Takes the leader `pick` adds or moves to country `country`, or null when that was refused. */
+async function take(
+  pick: Exclude<LeaderPick, { kind: "candidate" }>,
+  country: number,
+): Promise<Pick<LeaderView, "id" | "name"> | null> {
+  const { applyOp, addLeader, addParagon } = useEditorStore.getState();
+  if (pick.kind === "new") return addLeader(country, pick.view.key);
+  switch (pick.act.kind) {
+    case "add":
+      return addParagon(country, pick.act.paragon);
+    case "move": {
+      const { leader } = pick.act;
+      return (await applyOp(moveLeaderOp(leader.id, country))) ? leader : null;
+    }
+    case "here":
+    case "refused":
+      return null;
+  }
+}
+
+export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
+  const slice = pickerSlice<string, LeaderView, LeaderTarget>(set, get, {
     keyOf: ({ country, edits }) => `${country}|${edits}`,
     read: async ({ country }) => (await ipc.getLeaderCandidates(country)).leaders,
     loggedAs: "leader candidates",
     addTakesRow: true,
-  }),
+  });
 
-  open(target) {
-    get().openOn(target);
-    get()
-      .load(target)
-      .catch(() => undefined);
-  },
+  /** Reads the paragons as `edits` left them; with `keep`, those held stay up until then. */
+  async function loadParagons(edits: number, keep: boolean): Promise<void> {
+    const of = `${useGameDataStore.getState().version}|${edits}`;
+    if (paragonsAsked.of === of) return;
+    const mine = paragonReads.next();
+    paragonsAsked = { of, landed: false };
+    if (!keep) set({ paragons: null });
+    const paragons = await ipc.getParagons().catch((e: unknown): ParagonChoice[] => {
+      console.warn("paragons", ipc.errorMessage(e));
+      return [];
+    });
+    if (!paragonReads.is(mine)) return;
+    paragonsAsked.landed = true;
+    set({ paragons });
+  }
 
-  async add({ pick, label }) {
-    const target = get().target;
-    if (target === null || adding) return;
-    const { applyOp, addLeader } = useEditorStore.getState();
-    adding = true;
-    try {
-      if (pick.kind === "candidate") {
-        if (!(await applyOp(hireLeaderOp(pick.leader.id))) || !stillOn(get(), target)) return;
-        set({ added: t("entity.leader_picker.hired", { name: label }) });
-        const { edits } = useOpCheckStore.getState();
-        await get()
-          .load({ ...target, edits })
-          .catch(() => undefined);
-        return;
+  return {
+    ...slice,
+    paragons: null,
+
+    open(target) {
+      const keep = stillOn(get(), target);
+      get().openOn(target);
+      get()
+        .load(target)
+        .catch(() => undefined);
+      void loadParagons(target.edits, keep);
+    },
+
+    reset() {
+      slice.reset();
+      paragonReads.next();
+      paragonsAsked = { of: "", landed: false };
+      set({ paragons: null });
+    },
+
+    async add({ pick, label }) {
+      const target = get().target;
+      if (target === null || adding) return;
+      if (pick.kind === "paragon" && !paragonsAsked.landed) return;
+      const { applyOp } = useEditorStore.getState();
+      adding = true;
+      try {
+        if (pick.kind === "candidate") {
+          if (!(await applyOp(hireLeaderOp(pick.leader.id))) || !stillOn(get(), target)) return;
+          set({ added: t("entity.leader_picker.hired", { name: label }) });
+          const { edits } = useOpCheckStore.getState();
+          await get()
+            .load({ ...target, edits })
+            .catch(() => undefined);
+          return;
+        }
+        const added = await take(pick, target.country);
+        if (added === null || !stillOn(get(), target)) return;
+        get().close();
+        useInspectorStore.getState().open(leaderEntry(target.country, added.id, leaderName(added)));
+      } finally {
+        adding = false;
       }
-      const added = await addLeader(target.country, pick.view.key);
-      if (added === null || !stillOn(get(), target)) return;
-      get().close();
-      useInspectorStore.getState().open(leaderEntry(target.country, added.id, leaderName(added)));
-    } finally {
-      adding = false;
-    }
-  },
-}));
+    },
+  };
+});

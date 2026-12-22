@@ -112,6 +112,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_map_knowledge,
             commands::survey_op,
             commands::get_leader_candidates,
+            commands::get_paragons,
             commands::roll_new_leader,
             commands::get_unlisted_body,
             commands::planet_move_targets,

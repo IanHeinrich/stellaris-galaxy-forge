@@ -4,19 +4,20 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::emit::leader::leader_entry;
+use crate::emit::leader::{ParagonLines, leader_entry};
 use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::{pool, species_row};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
+use crate::format::save::event_targets;
 use crate::format::save::write::flags::today;
 use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
 use crate::format::save::write::leader_edits::{check_fits, check_trait};
 use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::is_post;
 use crate::format::save::write::restore::{
-    Found, Saved, country_edit, live, locate, take_out, tombstone_all,
+    Found, Saved, country_edit, live, take_out, tombstone_all,
 };
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::teardown::{some_id, some_ids};
@@ -63,8 +64,26 @@ pub(crate) fn plan_add(
     country: u32,
     leader: &NewLeader,
 ) -> Result<Planned, OpError> {
-    let doc = &s.doc;
-    check_new(doc, leader)?;
+    check_new(leader)?;
+    check_origin(&s.doc, leader)?;
+    let id = write_new(plan, &s.doc, country, leader, None)?;
+    Ok(Planned {
+        description: Message::new("ops.added_leader")
+            .arg("leader", named_leader(&s.graph.names, &leader.name, id))
+            .arg("empire", named_country(&s.graph, country)),
+        inverse: Op::RemoveLeader { leader: id },
+    })
+}
+
+/// Write `leader` as the last of country `country`, with the lines of a paragon where `paragon`
+/// gives them. Returns their id.
+pub(crate) fn write_new(
+    plan: &mut Plan,
+    doc: &Document,
+    country: u32,
+    leader: &NewLeader,
+    paragon: Option<ParagonLines>,
+) -> Result<u32, OpError> {
     if live(doc, SavedTable::Country, country)?.is_none() {
         return Err(OpError::UnknownCountry(country));
     }
@@ -72,16 +91,11 @@ pub(crate) fn plan_add(
     let mut table = SlotTable::leaders(doc)?;
     let slot = table.take();
     let id = slot.id();
-    let entry = |indent: &[u8]| leader_entry(indent, id, country, today, leader);
+    let entry = |indent: &[u8]| leader_entry(indent, id, country, today, leader, paragon);
     write_slot(plan, doc, slot, &mut table, Emitted::Record, entry)?;
     join(plan.edit_country(doc, country)?, country, id)?;
     alloc::counter(doc, keys::LAST_CREATED_LEADER)?.set(plan, doc, id)?;
-    Ok(Planned {
-        description: Message::new("ops.added_leader")
-            .arg("leader", named_leader(&s.graph.names, &leader.name, id))
-            .arg("empire", named_country(&s.graph, country)),
-        inverse: Op::RemoveLeader { leader: id },
-    })
+    Ok(id)
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
@@ -162,14 +176,14 @@ pub(crate) fn plan_set_empire(
 }
 
 /// A living leader of the save, and what a description calls them.
-struct Leader<'d> {
+pub(crate) struct Leader<'d> {
     id: u32,
     found: Found<'d>,
-    named: Message,
+    pub(crate) named: Message,
 }
 
 impl<'d> Leader<'d> {
-    fn living(s: &'d Session, id: u32) -> Result<Self, OpError> {
+    pub(crate) fn living(s: &'d Session, id: u32) -> Result<Self, OpError> {
         let found = live(&s.doc, SavedTable::Leader, id)?
             .filter(|found| !died(&found.node, found.src))
             .ok_or(OpError::UnknownEntity {
@@ -239,7 +253,8 @@ fn leave_pool(edit: &mut Edit, leader: u32) -> Result<(), OpError> {
     Ok(())
 }
 
-/// Give back the slot an add took for `leader` at `anchor`, and the count of leaders made.
+/// Give back the slot an add took for `leader` at `anchor`, and the count of leaders made. One
+/// a saved event target names leaves a tombstone, so that no later leader gets the id it names.
 fn give_back(
     plan: &mut Plan,
     doc: &Document,
@@ -248,7 +263,10 @@ fn give_back(
     anchor: Anchor,
 ) -> Result<(), OpError> {
     let highest = SlotTable::leaders(doc)?.next_appended() == (leader & SLOT_MASK) + 1;
-    if highest || alloc::tombstone_id(leader) != leader {
+    let targeted = event_targets::targets(doc)
+        .iter()
+        .any(|(_, target)| target.leader == Some(leader));
+    if !targeted && (highest || alloc::tombstone_id(leader) != leader) {
         saved.keep(doc, SavedTable::Leader, leader, anchor)?;
         take_out(plan, doc, leader, anchor)?;
     } else {
@@ -256,10 +274,7 @@ fn give_back(
     }
     let counter = alloc::counter(doc, keys::LAST_CREATED_LEADER)?;
     if counter.last == leader {
-        let table = SavedTable::LastCreatedLeader;
-        if let Some(anchor) = locate(doc, table, 0)? {
-            saved.keep(doc, table, 0, anchor)?;
-        }
+        saved.keep_held(doc, SavedTable::LastCreatedLeader, 0)?;
         let last = last_made(doc, &counter, leader);
         counter.set(plan, doc, last)?;
     }
@@ -278,7 +293,8 @@ fn last_made(doc: &Document, counter: &Counter, leader: u32) -> u32 {
         .unwrap_or_else(|| counter.loaded(doc))
 }
 
-fn check_new(doc: &Document, leader: &NewLeader) -> Result<(), OpError> {
+/// Refuse a leader whose words, numbers or level a save cannot hold.
+pub(crate) fn check_new(leader: &NewLeader) -> Result<(), OpError> {
     check_words(&leader.name)?;
     let one = |what, text| (what, Some(text));
     for (what, text) in [
@@ -316,7 +332,11 @@ fn check_new(doc: &Document, leader: &NewLeader) -> Result<(), OpError> {
         return Err(OpError::ZeroLeaderLevel);
     }
     check_fits("errors.what.leader_level", i64::from(leader.level))?;
-    check_fits("errors.what.leader_age", i64::from(leader.age))?;
+    check_fits("errors.what.leader_age", i64::from(leader.age))
+}
+
+/// Refuse a leader of a species, or from a planet or a ship, the save does not hold.
+fn check_origin(doc: &Document, leader: &NewLeader) -> Result<(), OpError> {
     if species_row(doc, leader.species).is_none() {
         return Err(OpError::UnknownSpecies(leader.species));
     }

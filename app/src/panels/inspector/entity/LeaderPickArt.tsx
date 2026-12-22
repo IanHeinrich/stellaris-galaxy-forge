@@ -1,12 +1,31 @@
 import type { LeaderPick } from "../../../lib/leaderRoster";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { Icon } from "../../parts";
+import { useTextureFailed } from "../../useTextureUrl";
 
-/** A candidate's portrait, else their class's icon; a new leader's class icon. */
+/** The portrait to draw for `pick`, and the class whose icon stands in for one. */
+function artOf(pick: LeaderPick): { face?: string; class: string } {
+  switch (pick.kind) {
+    case "new":
+      return { class: pick.view.key };
+    case "candidate":
+      return { face: pick.leader.face?.key, class: pick.leader.class };
+    case "paragon": {
+      const { face, state, version } = pick.choice;
+      const alive = state.kind === "alive";
+      return { face: face ?? undefined, class: alive ? state.leader.class : version.class };
+    }
+  }
+}
+
+/** A candidate's or a paragon's portrait, else their class's icon; a new leader's class icon. */
 export function LeaderPickArt({ pick }: { pick: LeaderPick }) {
   const classes = useGameDataStore((s) => s.leaderClasses);
-  const face = pick.kind === "candidate" ? pick.leader.face?.key : undefined;
-  if (face !== undefined) return <Icon className="leader-pick-face" keys={[face]} lazy />;
-  const view = pick.kind === "candidate" ? classes.get(pick.leader.class) : pick.view;
-  return <Icon keys={view?.icon == null ? [] : [view.icon]} lazy />;
+  const { face, class: leaderClass } = artOf(pick);
+  const missing = useTextureFailed(face ?? "");
+  if (face !== undefined && !missing) {
+    return <Icon className="leader-pick-face" keys={[face]} lazy />;
+  }
+  const icon = classes.get(leaderClass)?.icon;
+  return <Icon keys={icon == null ? [] : [icon]} lazy />;
 }

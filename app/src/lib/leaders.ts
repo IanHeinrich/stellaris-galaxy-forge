@@ -20,7 +20,7 @@ export interface LeaderData {
   seats: ReadonlyMap<string, CouncilPositionView>;
 }
 
-export function isEnvoy(leader: LeaderView): boolean {
+export function isEnvoy(leader: Pick<LeaderView, "class">): boolean {
   return leader.class === ENVOY;
 }
 
@@ -78,7 +78,7 @@ export function leaderRole(leader: LeaderView, data: LeaderData): string {
 }
 
 /** A leader's level and age, at the end of their row; an envoy's age alone. */
-export function leaderStanding(leader: LeaderView): string {
+export function leaderStanding(leader: Pick<LeaderView, "class" | "level" | "age">): string {
   const age = String(leader.age);
   return isEnvoy(leader)
     ? t("entity.leaders.age", { age })
