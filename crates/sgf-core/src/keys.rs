@@ -15,6 +15,8 @@ macro_rules! save_keys {
 }
 
 save_keys! {
+    ACTIONS = "actions",
+    ACTION_INITIALIZED = "action_initialized",
     ACTIVE = "active",
     ACTIVE_CONNECTIONS = "active_connections",
     ADJECTIVE = "adjective",
@@ -31,6 +33,8 @@ save_keys! {
     ASTEROID_POSTFIX = "asteroid_postfix",
     ASTEROID_PREFIX = "asteroid_prefix",
     ATTACH = "attach",
+    AURA_PRESENCE = "aura_presence",
+    AUTO_MOVEMENT = "auto_movement",
     BACKGROUND = "background",
     BINARY_FLAGS = "binary_flags",
     BLACK_HOLE_NAMES = "black_hole_names",
@@ -78,6 +82,7 @@ save_keys! {
     CUSTOM_NAME = "custom_name",
     CUTHOLOIDS_SCALING = "cutholoids_scaling",
     DATA = "data",
+    DATE = "date",
     DAYS = "days",
     DAYS_LEFT = "days_left",
     DEAD_MEGA_STRUCTURE = "dead_mega_structure",
@@ -111,6 +116,9 @@ save_keys! {
     FLEETS_MANAGER = "fleets_manager",
     FLEET_PRESENCE = "fleet_presence",
     FLEET_STANCE = "fleet_stance",
+    FLEET_TEMPLATE = "fleet_template",
+    FLEET_TEMPLATE_MANAGER = "fleet_template_manager",
+    FTL_INHIBITOR_PRESENCE = "ftl_inhibitor_presence",
     GALACTIC_OBJECT = "galactic_object",
     GALAXY = "galaxy",
     GALAXY_RADIUS = "galaxy_radius",
@@ -153,6 +161,7 @@ save_keys! {
     MAX_HITPOINTS = "max_hitpoints",
     MEGASTRUCTURE = "megastructure",
     MEGASTRUCTURES = "megastructures",
+    MIA = "mia",
     MIA_FROM = "mia_from",
     MID_GAME_START = "mid_game_start",
     MILITARY_POWER = "military_power",
@@ -185,6 +194,7 @@ save_keys! {
     ORBITALS = "orbitals",
     ORBITAL_DEFENCE = "orbital_defence",
     ORBITAL_LINE = "orbital_line",
+    ORDER = "order",
     ORIGIN = "origin",
     OUTER_RADIUS = "outer_radius",
     OWNED_ARMIES = "owned_armies",
@@ -205,6 +215,7 @@ save_keys! {
     POP_GROUPS = "pop_groups",
     POP_JOBS = "pop_jobs",
     PREFTL_AGE = "preftl_age",
+    PREVIOUS_OWNER = "previous_owner",
     PRIMITIVE = "primitive",
     PROPERTIES = "properties",
     PSIONIC_AURAS = "psionic_auras",
@@ -220,6 +231,7 @@ save_keys! {
     REQUIRED_DLCS = "required_dlcs",
     RESOURCE_ABUNDANCE = "resource_abundance",
     RESOURCES = "resources",
+    RETURN_DATE = "return_date",
     RIFTS = "rifts",
     RUINED_ORBITAL_RING_PLANET = "ruined_orbital_ring_planet",
     SAVED_EVENT_TARGET = "saved_event_target",
@@ -230,10 +242,12 @@ save_keys! {
     SECTOR = "sector",
     SECTORS = "sectors",
     SENSOR_RANGE_FLEETS = "sensor_range_fleets",
+    SETTINGS = "settings",
     SHAPE = "shape",
     SHIP = "ship",
     SHIPCLASS_ORBITAL_STATION = "shipclass_orbital_station",
     SHIPS = "ships",
+    SHIP_COLONIES = "ship_colonies",
     SHIPYARD_BUILD_QUEUE = "shipyard_build_queue",
     SHIP_CLASS = "ship_class",
     SHIP_DESIGN = "ship_design",
@@ -317,6 +331,17 @@ pub(crate) const OPTIONAL: &[&str] = &[
     PICTURE,
     RUINED_ORBITAL_RING_PLANET,
     SAVE_ON_DEATH,
+    // Written on a fleet whose script's actions have begun and on one with an order, which
+    // the 4.6 sample has none of.
+    ACTION_INITIALIZED,
+    ORDER,
+    // Written on a fleet missing in action, which only the 4.4 sample has.
+    MIA,
+    RETURN_DATE,
+    // Written on a system an empire has lost, which no 4.x sample has.
+    PREVIOUS_OWNER,
+    // Written on a system with an arkship in it, which 4.4 has none of.
+    SHIP_COLONIES,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -328,6 +353,12 @@ pub(crate) const UPGRADE: &str = "upgrade";
 pub(crate) const CLAIMS: &str = "claims";
 /// Written on a system holding an astral rift, which no sample save's system holds.
 pub(crate) const ASTRAL_RIFTS: &str = "astral_rifts";
+/// The fleet exploring an astral rift, which no sample save has.
+pub(crate) const EXPLORER_FLEET: &str = "explorer_fleet";
+/// The country of that fleet.
+pub(crate) const EXPLORER: &str = "explorer";
+/// How far an astral rift's exploration is, `in_progress` with a fleet at it.
+pub(crate) const STATUS: &str = "status";
 /// Written on a system in a psionic aura, which no sample save's system is.
 pub(crate) const PSIONIC_AURA: &str = "psionic_aura";
 /// The system a psionic aura is in; no sample save has an aura.
@@ -340,6 +371,12 @@ pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
 /// Written on a planet while it terraforms, which no sample save's planet does, so the
 /// save-key test cannot look for it.
 pub(crate) const TERRAFORM_PROCESS: &str = "terraform_process";
+
+/// A notification still on screen, which the 4.6 sample alone has one of.
+pub(crate) const MESSAGE: &str = "message";
+/// The day a pop faction last lost its right to form, counted as [`crate::date::GameDate::days`]
+/// counts; seen from 4.5.2 on, and no sample save has a faction.
+pub(crate) const UNFORMABLE_SINCE: &str = "unformable_since";
 
 /// A construction ship's order to start a megastructure, which no sample save's fleet holds.
 pub(crate) const BUILD_MEGASTRUCTURE_FLEET_ORDER: &str = "build_megastructure_fleet_order";

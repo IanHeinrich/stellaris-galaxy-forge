@@ -1,0 +1,129 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved fleet #3 from Korinth system #459 to Bapagia #484, in orbit of star Bapagia #5110
+inverse: RestoreEntities "Undid: Moved fleet #3 from Korinth system #459 to Bapagia #484, in orbit of star Bapagia #5110"
+  System 459 (1351 bytes)
+  System 484 (1059 bytes)
+  Fleet 3 (1774 bytes)
+  Ship 3 (1227 bytes)
+  Ship 4 (1214 bytes)
+  Ship 5 (1214 bytes)
+
+--- gamestate
++++ gamestate
+@@ -50024,7 +50024,7 @@
+ 		initializer="red_giant_start"
+ 		fleet_presence=
+ 		{
+-			0 1 2 3 295 296 297 298 299 
++			0 1 2 295 296 297 298 299 
+ 		}
+ 		inner_radius=223.225
+ 		outer_radius=323.225
+@@ -51713,6 +51713,10 @@
+ 			resource_region_not_resource_rich=62808000
+ 		}
+ 		initializer="basic_init_05"
++		fleet_presence=
++		{
++			3 
++		}
+ 		inner_radius=365
+ 		outer_radius=465
+ 		starbases=
+@@ -443851,16 +443855,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=28.34756
+-			y=-27.97368
+-			origin=459
++			x=21.14756
++			y=17.22632
++			origin=484
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=28.34756
+-			y=-27.97368
+-			origin=459
++			x=21.14756
++			y=17.22632
++			origin=484
+ 			randomized=no
+ 		}
+ 		post_move_angle=-2.74908
+@@ -443932,16 +443936,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=28.58684
+-			y=-24.62622
+-			origin=459
++			x=21.38684
++			y=20.57378
++			origin=484
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=28.58684
+-			y=-24.62622
+-			origin=459
++			x=21.38684
++			y=20.57378
++			origin=484
+ 			randomized=no
+ 		}
+ 		post_move_angle=-2.74908
+@@ -444012,16 +444016,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=25.81316
+-			y=-25.77378
+-			origin=459
++			x=18.61316
++			y=19.42622
++			origin=484
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=25.81316
+-			y=-25.77378
+-			origin=459
++			x=18.61316
++			y=19.42622
++			origin=484
+ 			randomized=no
+ 		}
+ 		post_move_angle=-2.74908
+@@ -659143,9 +659147,9 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=27.2
+-				y=-25.2
+-				origin=459
++				x=20
++				y=20
++				origin=484
+ 				randomized=no
+ 			}
+ 			target=
+@@ -659174,9 +659178,9 @@
+ 			{
+ 				orbitable=
+ 				{
+-					starbase=0
++					planet=5110
+ 				}
+-				index=2
++				index=0
+ 			}
+ 			last_ftl_jump=
+ 			{

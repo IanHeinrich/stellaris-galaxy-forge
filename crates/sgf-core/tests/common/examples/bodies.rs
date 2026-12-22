@@ -37,6 +37,9 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetLGateOutcome {
             outcome: LGateOutcome::LDrakes,
         }),
+        Example::save_4_5(Op::SetDate {
+            date: "2301.03.25".parse().expect("a date"),
+        }),
         Example::save(Op::SetStarClass {
             system: 1,
             class: "sc_pulsar".to_owned(),
@@ -205,6 +208,13 @@ pub(super) fn examples() -> Vec<Example> {
             to: 216,
             at: None,
         }),
+        Example::save_4_6(Op::MoveFleet {
+            fleet: 170,
+            system: 56,
+            at: (40.0, 0.0),
+            body: None,
+        }),
+        Example::save_4_6(Op::DeleteFleet { fleet: 170 }),
         Example::save_4_5(Op::RenameBody {
             body: 140,
             name: NewName::Literal("Nova Terra".to_owned()),

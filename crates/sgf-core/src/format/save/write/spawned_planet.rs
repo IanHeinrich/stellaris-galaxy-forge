@@ -44,7 +44,14 @@ pub(crate) fn plan_add(
     let round = host(s, &stored, system, body, &RefusedStructure::Planet)?;
     let name = NameTemplate::plain(&planet.name);
     let spawned = Spawned::round(round, planet, &name, normalised(planet.at.angle));
-    let (id, reached) = add_round(plan, s, system, &stored, &spawned, &today(&s.doc)?)?;
+    let (id, reached) = add_round(
+        plan,
+        s,
+        system,
+        &stored,
+        &spawned,
+        &today(&s.doc)?.hours().to_string(),
+    )?;
     let description = Message::new("ops.added_planet_round")
         .arg("planet", named_as(BodyWord::Planet, &name, id))
         .arg("body", named_planet(s, body)?)

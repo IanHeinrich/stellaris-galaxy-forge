@@ -1,0 +1,298 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved Space Amoeba plural #175 from Kiram #58 to Yonnoks Maw #570, in orbit of star Yonnoks Maw #5977
+inverse: RestoreEntities "Undid: Moved Space Amoeba plural #175 from Kiram #58 to Yonnoks Maw #570, in orbit of star Yonnoks Maw #5977"
+  System 58 (830 bytes)
+  System 570 (636 bytes)
+  Fleet 175 (2265 bytes)
+  Ship 1035 (1421 bytes)
+  Ship 1036 (1421 bytes)
+  Ship 1037 (1423 bytes)
+  Ship 1038 (1423 bytes)
+  Ship 1039 (1419 bytes)
+  Ship 1040 (1417 bytes)
+  Ship 1041 (1421 bytes)
+  Ship 1042 (1419 bytes)
+  Ship 1043 (1417 bytes)
+
+--- gamestate
++++ gamestate
+@@ -22931,10 +22931,6 @@
+ 			resource_region_exotic_gases_rich=62808000
+ 		}
+ 		initializer="hostile_init_amoeba"
+-		fleet_presence=
+-		{
+-			175 
+-		}
+ 		inner_radius=272.665
+ 		outer_radius=372.665
+ 		starbases=
+@@ -57573,6 +57569,10 @@
+ 			resource_region_exotic_gases_rich=62808000
+ 		}
+ 		initializer="special_init_01"
++		fleet_presence=
++		{
++			175 
++		}
+ 		inner_radius=150
+ 		outer_radius=250
+ 		starbases=
+@@ -579304,16 +579304,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=-3.34679
+-			y=-116.8298
+-			origin=58
++			x=5.63439
++			y=53.63691
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-3.34679
+-			y=-116.8298
+-			origin=58
++			x=5.63439
++			y=53.63691
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579397,16 +579397,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=6.20036
+-			y=-113.64951
+-			origin=58
++			x=15.18154
++			y=56.8172
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=6.20036
+-			y=-113.64951
+-			origin=58
++			x=15.18154
++			y=56.8172
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579490,16 +579490,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=-0.16272
+-			y=-107.28391
+-			origin=58
++			x=8.81846
++			y=63.1828
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-0.16272
+-			y=-107.28391
+-			origin=58
++			x=8.81846
++			y=63.1828
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579583,16 +579583,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=15.74752
+-			y=-110.46923
+-			origin=58
++			x=24.7287
++			y=59.99748
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=15.74752
+-			y=-110.46923
+-			origin=58
++			x=24.7287
++			y=59.99748
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579676,16 +579676,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=9.38443
+-			y=-104.10362
+-			origin=58
++			x=18.36561
++			y=66.36309
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=9.38443
+-			y=-104.10362
+-			origin=58
++			x=18.36561
++			y=66.36309
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579769,16 +579769,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=3.02134
+-			y=-97.73801
+-			origin=58
++			x=12.00252
++			y=72.7287
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=3.02134
+-			y=-97.73801
+-			origin=58
++			x=12.00252
++			y=72.7287
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579862,16 +579862,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=22.11313
+-			y=-104.10614
+-			origin=58
++			x=31.09431
++			y=66.36057
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=22.11313
+-			y=-104.10614
+-			origin=58
++			x=31.09431
++			y=66.36057
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -579955,16 +579955,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=15.75004
+-			y=-97.74053
+-			origin=58
++			x=24.73122
++			y=72.72618
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=15.75004
+-			y=-97.74053
+-			origin=58
++			x=24.73122
++			y=72.72618
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -580048,16 +580048,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=9.38695
+-			y=-91.37492
+-			origin=58
++			x=18.36813
++			y=79.09179
++			origin=570
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=9.38695
+-			y=-91.37492
+-			origin=58
++			x=18.36813
++			y=79.09179
++			origin=570
+ 			randomized=no
+ 		}
+ 		post_move_angle=2.35681
+@@ -688630,9 +688630,9 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=3.01882
+-				y=-110.46671
+-				origin=58
++				x=12
++				y=60
++				origin=570
+ 				randomized=no
+ 			}
+ 			target=
+@@ -688661,7 +688661,7 @@
+ 			{
+ 				orbitable=
+ 				{
+-					planet=890
++					planet=5977
+ 				}
+ 				index=0
+ 			}
+@@ -688681,25 +688681,6 @@
+ 			}
+ 		}
+ 		order_id=1
+-		current_order=
+-		{
+-			aggressive_stance_fleet_order=
+-			{
+-				target=4294967295
+-				bombard_target=4294967295
+-				return_coordinate=
+-				{
+-					target=
+-					{
+-						type=2
+-						id=890
+-					}
+-				}
+-				can_reach=yes
+-				order_id=0
+-				commissioner=4294967295
+-			}
+-		}
+ 		properties=
+ 		{
+ 			weapon=yes
