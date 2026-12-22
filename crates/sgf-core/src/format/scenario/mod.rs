@@ -489,6 +489,8 @@ fn system(id: u32, node: &Node, src: &[u8]) -> SystemNode {
         effect_blocks: effect::blocks(node, src),
         flags: Vec::new(),
         owner: None,
+        first_starbase: None,
+        sector: None,
         added: false,
         turbulent: false,
     }

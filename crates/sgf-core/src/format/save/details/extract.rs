@@ -15,14 +15,13 @@ use crate::format::save::added::{Table, row, rows};
 use crate::format::save::galaxy::bodies::planet_ids;
 use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::galaxy::fleets;
-use crate::format::save::galaxy::starbases::fleet_owners;
+use crate::format::save::galaxy::starbases::{station, station_ship};
 use crate::format::save::system_spec::BeltSpec;
 use crate::format::save::{dig_sites, orbital_lines, read_spec};
-use crate::format::save::{entity_at, planet_statement, planet_statements, system_statement};
-use crate::overlay::Anchor;
+use crate::format::save::{planet_statement, planet_statements, system_statement};
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
 use crate::projections::name::NameTemplate;
-use crate::projections::read::{self, RawCountry};
+use crate::projections::read::{self, RawCountry, current_entity};
 use crate::scan::Index;
 use crate::views::Flag;
 use crate::views::details::{
@@ -136,10 +135,10 @@ pub(super) struct Countries {
     cultures: HashMap<u32, String>,
 }
 
-pub(super) fn countries(raw: &[RawCountry]) -> Countries {
+pub(super) fn countries(raw: &[RawCountry], fleet_owner: HashMap<u32, u32>) -> Countries {
     Countries {
         capitals: raw.iter().filter_map(|c| c.capital).collect(),
-        fleet_owner: fleet_owners(raw),
+        fleet_owner,
         primitives: raw
             .iter()
             .filter(|c| c.country_type == "primitive")
@@ -405,41 +404,30 @@ pub(super) fn planet_alone(
     }))
 }
 
-/// An entity's `<id>=` node parsed from the bytes now standing for it, which an op may
-/// have rewritten or written, with those bytes; `None` for a tombstone.
-fn current_entity<'d>(
-    doc: &'d Document,
-    section: &'static str,
-    id: u64,
-    anchor: Anchor,
-) -> Result<Option<(Node, &'d [u8])>, ProjectionError> {
-    entity_at(doc, anchor).map_err(|source| ProjectionError::Entity {
-        section,
-        id,
-        source,
-    })
-}
-
 /// Every live row of the top-level `megastructures`, the ones an op added included, filed
-/// under its `coordinate.origin`.
+/// under its `coordinate.origin`, with its owner as [`GalaxyGraph::megastructure_owner`] says.
 pub(super) fn megastructures(
     doc: &Document,
+    graph: &GalaxyGraph,
     countries: &Countries,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
     for row in rows(doc, Table::Entity(EntityKind::Megastructure))? {
         let mega = facts::megastructure::read(&row.node, row.src);
-        let Some(details) = mega.origin.and_then(|o| by_system.get_mut(&o)) else {
+        let Some(origin) = mega.origin else {
             continue;
         };
-        let culture = mega.graphical_culture.or_else(|| {
-            mega.owner
-                .and_then(|owner| countries.cultures.get(&owner).cloned())
-        });
+        let Some(details) = by_system.get_mut(&origin) else {
+            continue;
+        };
+        let owner = graph.megastructure_owner(Some(origin), mega.owner);
+        let culture = mega
+            .graphical_culture
+            .or_else(|| owner.and_then(|owner| countries.cultures.get(&owner).cloned()));
         details.megastructures.push(MegastructureSummary {
             id: row.id,
             kind: mega.kind,
-            owner: mega.owner,
+            owner,
             planet: mega.planet,
             at: mega.at,
             culture,
@@ -592,11 +580,6 @@ pub(super) fn present(
     ship_sizes: &HashMap<u32, String>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
-    // Of what is read here from the starbase and ship tables, ops write only a ship's
-    // position, so both are read from the original bytes even when a system's own entry has
-    // moved to the overlay.
-    let src = doc.original();
-    let index = doc.index();
     let stations = read::stations(doc)?;
     for (&id, details) in by_system.iter_mut() {
         let Some(anchor) = system_statement(doc, id) else {
@@ -614,22 +597,20 @@ pub(super) fn present(
             let Some(station) = stations.get(&starbase) else {
                 continue;
             };
-            let ship = station
-                .ship
-                .and_then(|ship| index.entity(keys::SHIPS, u64::from(ship)))
-                .map(|entity| read::entity_node(entity, src, keys::SHIPS))
-                .transpose()?
-                .flatten();
+            let ship = match station.ship {
+                Some(ship) => station_ship(doc, ship)?,
+                None => None,
+            };
             let fleet = ship
                 .as_ref()
-                .and_then(|s| read::scalar_u32(s, keys::FLEET, src));
+                .and_then(|(s, src)| read::scalar_u32(s, keys::FLEET, src));
             let owner = fleet
                 .and_then(|fleet| countries.fleet_owner.get(&fleet).copied())
                 .or(system_owner);
             let at = fleet.and_then(|fleet| standing(doc, fleet, id));
             let hull = ship
                 .as_ref()
-                .and_then(|s| facts::starbase::hull(s, src))
+                .and_then(|(s, src)| facts::starbase::hull(s, src))
                 .unwrap_or_default();
             details.starbases.push(RawStarbase {
                 id: starbase,
@@ -637,11 +618,11 @@ pub(super) fn present(
                 kind: station.kind.clone(),
                 name: ship
                     .as_ref()
-                    .map(|s| read::name(s, src))
+                    .map(|(s, src)| read::name(s, src))
                     .unwrap_or_default(),
                 name_key: ship
                     .as_ref()
-                    .map(|s| read::name_key(s, src))
+                    .map(|(s, src)| read::name_key(s, src))
                     .unwrap_or_default(),
                 owner,
                 modules: station.modules.clone(),
@@ -652,7 +633,7 @@ pub(super) fn present(
                 planet: fleet.and_then(|fleet| fleets::orbited_planet(doc, fleet)),
                 culture: ship
                     .as_ref()
-                    .and_then(|s| read::scalar(s, keys::GRAPHICAL_CULTURE, src))
+                    .and_then(|(s, src)| read::scalar(s, keys::GRAPHICAL_CULTURE, src))
                     .map(str::to_owned),
             });
         }
@@ -716,25 +697,11 @@ pub(super) fn refresh_starbases(
     id: u32,
     details: &mut RawSystemDetails,
 ) -> Result<(), ProjectionError> {
-    let src = doc.original();
-    let index = doc.index();
-    let Some(inner) = doc.inner_index(keys::STARBASE_MGR)? else {
-        return Ok(());
-    };
     for starbase in &mut details.starbases {
-        let Some(entity) = inner.entity(keys::STARBASES, u64::from(starbase.id)) else {
-            continue;
-        };
-        let Some(node) = read::entity_node(entity, src, keys::STARBASE_MGR)? else {
-            continue;
-        };
-        let ship = read::scalar_u32(&node, keys::STATION, src)
-            .and_then(|ship| index.entity(keys::SHIPS, u64::from(ship)))
-            .map(|entity| read::entity_node(entity, src, keys::SHIPS))
-            .transpose()?
-            .flatten();
-        let fleet = ship.and_then(|s| read::scalar_u32(&s, keys::FLEET, src));
-        starbase.at = fleet.and_then(|fleet| standing(doc, fleet, id));
+        let station = station(doc, starbase.id)?;
+        starbase.at = station
+            .and_then(|station| station.fleet)
+            .and_then(|fleet| standing(doc, fleet, id));
     }
     Ok(())
 }

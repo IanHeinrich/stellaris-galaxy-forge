@@ -140,10 +140,17 @@ pub struct SystemNode {
     /// A save system's flags, in file order (e.g. `guardian`, `hostile_system`); empty for a
     /// scenario.
     pub flags: Vec<Flag>,
-    /// Owning country id: the owner of the system's `sector`, or else the owner of its first
-    /// starbase (marauder systems have a null sector but a marauder starbase). `None` when
-    /// neither resolves.
+    /// Owning country id: the owner of the system's first starbase, or else the owner of its
+    /// `sector`. `None` when neither resolves.
     pub owner: Option<u32>,
+    /// The first of a save system's `starbases`.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub(crate) first_starbase: Option<u32>,
+    /// A save system's `sector`.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub(crate) sector: Option<u32>,
     /// A save system an op added since the file was opened, which can be removed, rolled
     /// again and renamed. Always false for a scenario.
     #[serde(default)]

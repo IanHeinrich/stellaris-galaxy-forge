@@ -19,6 +19,7 @@ export const COUNTRY: CountryNode = countryNode({
   name: { key: "NAME_Earth", literal: false, variables: [] },
   name_key: "NAME_Earth",
   capital_system: null,
+  colony_count: 0,
   system_count: 0,
   colors: ["blue", "black"],
   painted_border: "blue",

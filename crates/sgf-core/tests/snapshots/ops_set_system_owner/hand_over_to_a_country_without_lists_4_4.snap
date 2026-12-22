@@ -1,0 +1,296 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Handed Roschon #718 from empire #3 to empire #37, with 1 colony
+details stale: [718]
+inverse: Undid: Handed Roschon #718 from empire #3 to empire #37, with 1 colony
+
+  Planet: 235 236 237 238 241
+  Country: 3 37
+  Army: 435 437 438 440 467
+  ConstructionQueue: 8454 8542 8560
+  ConstructionItem: 16777256 33554470 33554471
+
+--- gamestate
++++ gamestate
+@@ -102919,7 +102919,7 @@
+ 			}
+ 			orbit=0
+ 			last_bombardment=			"0.01.01"
+-			controller=3
++			controller=37
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -102973,7 +102973,7 @@
+ 			}
+ 			orbit=65
+ 			last_bombardment=			"0.01.01"
+-			controller=3
++			controller=37
+ 			moons=
+ 			{
+ 				237 
+@@ -103051,7 +103051,7 @@
+ 			}
+ 			orbit=15
+ 			last_bombardment=			"0.01.01"
+-			controller=3
++			controller=37
+ 			moon_of=236
+ 			planet_orbitals=
+ 			{
+@@ -103087,9 +103087,9 @@
+ 			}
+ 			orbit=90
+ 			last_bombardment=			"0.01.01"
+-			owner=3
++			owner=37
+ 			original_owner=3
+-			controller=3
++			controller=37
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -103275,7 +103275,7 @@
+ 			}
+ 			orbit=140
+ 			last_bombardment=			"0.01.01"
+-			controller=3
++			controller=37
+ 			moons=
+ 			{
+ 				242 
+@@ -560010,7 +560010,7 @@
+ 		next_army_number=14
+ 		sensor_range_fleets=
+ 		{
+-			12 13 14 15 384 385 386 387 388 547 579 591 620 627 644 662 665 674 684 685 705 736 748 776 802 804 16777822 16777866 16777932 33554519 
++			12 13 14 15 384 385 386 387 388 547 579 591 620 665 674 684 685 705 736 748 776 802 804 16777932 33554519 
+ 		}
+ 		faction=
+ 		{
+@@ -560207,19 +560207,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			80 81 82 83 84 421 16777315 433 435 437 438 440 443 452 454 455 467 
++			80 81 82 83 84 421 16777315 433 443 452 454 455 
+ 		}
+ 		owned_planets=
+ 		{
+-			3 37 
++			3 
+ 		}
+ 		controlled_colonies=
+ 		{
+-			3 37 
++			3 
+ 		}
+ 		controlled_planets=
+ 		{
+-			61 52 63 54 56 65 66 64 62 235 241 237 236 238 1132 1141 7928 7944 1140 1135 1071 
++			61 52 63 54 56 65 66 64 62 1132 1141 7928 7944 1140 1135 1071 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -560536,18 +560536,6 @@
+ 				}
+  
+ 				{
+-					fleet=627
+-				}
+- 
+-				{
+-					fleet=644
+-				}
+- 
+-				{
+-					fleet=662
+-				}
+- 
+-				{
+ 					fleet=665
+ 				}
+  
+@@ -560588,14 +560576,6 @@
+ 				}
+  
+ 				{
+-					fleet=16777822
+-				}
+- 
+-				{
+-					fleet=16777866
+-				}
+- 
+-				{
+ 					fleet=16777932
+ 				}
+  
+@@ -830395,6 +830375,10 @@
+ 			energy=0.5
+ 			trade=0.5
+ 		}
++		sensor_range_fleets=
++		{
++			627 644 662 16777822 16777866 
++		}
+ 		faction=
+ 		{
+ 			properties=914
+@@ -830479,19 +830463,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			358 359 360 
++			358 359 360 435 437 438 440 467 
+ 		}
+ 		owned_planets=
+ 		{
+-			31 
++			31 37 
+ 		}
+ 		controlled_colonies=
+ 		{
+-			31 
++			31 37 
+ 		}
+ 		controlled_planets=
+ 		{
+-			1415 
++			1415 235 236 237 238 241 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -830539,6 +830523,30 @@
+ 		}
+ 		fleets_manager=
+ 		{
++			owned_fleets=
++			{
++				
++				{
++					fleet=627
++				}
++ 
++				{
++					fleet=644
++				}
++ 
++				{
++					fleet=662
++				}
++ 
++				{
++					fleet=16777822
++				}
++ 
++				{
++					fleet=16777866
++				}
++ 
++			}
+ 		}
+ 		customization="default"
+ 		preftl_age="late_medieval_age"
+@@ -951777,7 +951785,7 @@
+ 				{
+ 					16777256 
+ 				}
+-				owner=3
++				owner=37
+ 				location=
+ 				{
+ 					type=2
+@@ -952753,7 +952761,7 @@
+ 				{
+ 					33554470 33554471 
+ 				}
+-				owner=3
++				owner=37
+ 				location=
+ 				{
+ 					type=0
+@@ -952959,7 +952967,7 @@
+ 			}
+ 			8560=
+ 			{
+-				owner=3
++				owner=37
+ 				location=
+ 				{
+ 					type=2
+@@ -954012,7 +954020,7 @@
+ 			33554470=
+ 			{
+ 				queue=8542
+-				paying_country=3
++				paying_country=37
+ 				progress=156
+ 				progress_needed=180
+ 				resources=
+@@ -954029,7 +954037,7 @@
+ 			33554471=
+ 			{
+ 				queue=8542
+-				paying_country=3
++				paying_country=37
+ 				progress=0
+ 				progress_needed=180
+ 				resources=
+@@ -954046,7 +954054,7 @@
+ 			16777256=
+ 			{
+ 				queue=8454
+-				paying_country=3
++				paying_country=37
+ 				progress=210.1
+ 				progress_needed=360
+ 				resources=
+@@ -1465646,7 +1465654,7 @@
+ 		health=440
+ 		max_health=440
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=3
++		owner=37
+ 		species=4
+ 		colony=37
+ 		spawning_colony=37
+@@ -1465737,7 +1465745,7 @@
+ 		health=440
+ 		max_health=440
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=3
++		owner=37
+ 		species=4
+ 		colony=37
+ 		spawning_colony=37
+@@ -1465793,7 +1465801,7 @@
+ 		health=440
+ 		max_health=440
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=3
++		owner=37
+ 		species=4
+ 		colony=37
+ 		spawning_colony=37
+@@ -1465884,7 +1465892,7 @@
+ 		health=440
+ 		max_health=440
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=3
++		owner=37
+ 		species=4
+ 		colony=37
+ 		spawning_colony=37
+@@ -1466921,7 +1466929,7 @@
+ 		health=440
+ 		max_health=440
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=3
++		owner=37
+ 		species=4
+ 		colony=37
+ 		spawning_colony=37

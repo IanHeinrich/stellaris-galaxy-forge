@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useT } from "../../store/languageStore";
 import { Twisty } from "../Twisty";
-import { useTextureUrl } from "../useTextureUrl";
 import "./browser.css";
 
 export function Eye({ on, label, onToggle }: { on: boolean; label: string; onToggle(): void }) {
@@ -145,11 +144,4 @@ export function Action({
 /** The room of an action a row leaves out, so the actions after it line up with other rows'. */
 export function NoAction() {
   return <span className="browser-no-action" aria-hidden="true" />;
-}
-
-/** The empire's emblem once game data has drawn it, its map colour until then. */
-export function Emblem({ flagKey, color }: { flagKey: string | null; color: string }) {
-  const url = useTextureUrl(flagKey === null ? [] : [flagKey]);
-  if (url === undefined) return <span className="browser-swatch" style={{ background: color }} />;
-  return <img className="browser-emblem" src={url} alt="" />;
 }

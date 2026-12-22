@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, flag and map colours, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, flag, emblem, colour, color, map color, map colour, border colour, independent map color, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -63,6 +63,22 @@ the load game screen shows the new flag too.
 In a save from Stellaris 4.5 or later, tick "Independent map colour" on
 the empire's page to pick separate border and fill colours. Untick it to
 use the flag's primary and secondary colours.
+
+## Give a system to another empire
+
+Before you give a system away, check what goes with it. The empire's
+colonies, stations, armies and megastructures there change owner too. If
+its capital is there, another of its colonies becomes the capital.
+
+Select the system and type the other empire's name in the Owner field on
+the Inspector's Overview tab.
+
+The app asks first when the empire has no colonies anywhere else, because
+the game removes an empire that has no colonies. If it's the empire you
+play as, the game says it was destroyed when you load the save. You can
+then continue as another empire or as an observer.
+
+A system without an owner can't be given to an empire.
 
 ## See a pre-FTL civilisation's age
 

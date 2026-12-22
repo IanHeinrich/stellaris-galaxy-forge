@@ -304,6 +304,7 @@
     "other": "this save holds {n} systems, and their ids don't run from 0 to {last} without a gap, so a new system has no id to take"
   },
   "errors.op.system_kept": "system {system} cannot be deleted: {reason}",
+  "errors.op.system_owner_kept": "system {system} cannot change hands: {reason}",
   "errors.op.too_close": "system {system} is {distance} away; a new system needs 10 between them",
   "errors.op.too_many_systems": {
     "one": "{n} system is more than the {cap} one add writes into a save",
@@ -380,6 +381,7 @@
   "errors.reason.no_dead_megastructure_table": "the save has no dead_mega_structure table to log it in",
   "errors.reason.no_owner": "the planet has no owner",
   "errors.reason.no_quadrants": "it has no quadrants",
+  "errors.reason.no_starbase": "no empire has a starbase in it",
   "errors.reason.not_a_megastructure_flag": "{flag} is not a planet flag a megastructure leaves",
   "errors.reason.not_a_stage": "{kind} isn't a stage of {of}'s build chain or of one linked to it",
   "errors.reason.orbits_a_moon": "planet {parent} is a moon, and a moon cannot have moons",
@@ -532,6 +534,7 @@
   "errors.unchanged.system_modifier_added": "{system}'s modifier {modifier} is added already",
   "errors.unchanged.system_modifier_shape": "{system}'s modifier {modifier} is written in a shape the editor does not write, so it stays as written",
   "errors.unchanged.system_name": "system {system} is already named {name}",
+  "errors.unchanged.system_owner": "{system} is already {empire}'s",
   "errors.unchanged.wormhole_ids": "the wormhole between {a} and {b} already has ids the game does not share",
   "errors.unchanged.wormhole_stands_there": "wormhole {wormhole} already stands there",
   "errors.what.ambient_object_type": "an ambient object type",

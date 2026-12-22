@@ -32,6 +32,7 @@ mod remove_planet;
 mod save_links;
 mod scenario;
 mod session;
+mod set_system_owner;
 mod system_modifier;
 mod update;
 

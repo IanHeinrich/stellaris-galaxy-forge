@@ -167,6 +167,7 @@
   "ops.gave_landscape": "Gave {body} the landscape {landscape}",
   "ops.gave_model": "Gave {body} the model {model}",
   "ops.gave_ring": "Gave {body} a ring",
+  "ops.handed_system": "Handed {system} from {from} to {to}",
   "ops.in_orbit_of": "{edit}, in orbit of {body}",
   "ops.isolated": "Isolated {what}",
   "ops.isolated_scenario_system": "Isolated {system}: removed {lanes} ({statements})",

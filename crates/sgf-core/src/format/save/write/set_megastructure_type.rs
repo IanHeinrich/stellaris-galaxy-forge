@@ -71,6 +71,7 @@ pub(crate) fn plan_set_type(
                 .arg("of", &tied.kind),
         ));
     }
+    let owner = s.graph.megastructure_owner(Some(system), tied.owner);
     for leaves in [from, to] {
         for flag in leaves
             .body_flags
@@ -80,7 +81,7 @@ pub(crate) fn plan_set_type(
         {
             check_text("errors.what.flag", flag, Form::Bare)?;
         }
-        check(s, kind, system, tied.owner, &leaves.construction)?;
+        check(s, kind, system, owner, &leaves.construction)?;
     }
 
     plan.stale(Subject::System(system));
@@ -108,8 +109,10 @@ pub(crate) fn plan_set_type(
         None => Vec::new(),
     };
     let in_system = besides(typed_rows_where(doc, |origin, _| origin == Some(system))?);
-    let owned = match tied.owner {
-        Some(owner) => besides(typed_rows_where(doc, |_, held| held == Some(owner))?),
+    let owned = match owner {
+        Some(_) => besides(typed_rows_where(doc, |origin, named| {
+            s.graph.megastructure_owner(origin, named) == owner
+        })?),
         None => Vec::new(),
     };
     // A mark stays while another row's type leaves it, or is one the install doesn't define.
@@ -144,7 +147,7 @@ pub(crate) fn plan_set_type(
         &date,
         &place::system::FLAGS,
     )?;
-    if let Some(country) = tied.owner {
+    if let Some(country) = owner {
         let going: Vec<String> = from
             .country_flags
             .iter()
@@ -169,14 +172,14 @@ pub(crate) fn plan_set_type(
         };
         !kept(sharing, &|own| own.modifiers.contains(&item.timed.modifier))
     });
-    took.construction = take_back(plan, s, system, tied.owner, &taking)?;
+    took.construction = take_back(plan, s, system, owner, &taking)?;
     let mut adding = unheld(plan, s, system, &to.construction)?;
     adding.deposits.clear();
-    if tied.owner.is_none() {
+    if owner.is_none() {
         adding.variables.clear();
     }
     write_modifiers(plan, s, kind, system, &adding)?;
-    write_rest(plan, s, system, tied.owner, &adding)?;
+    write_rest(plan, s, system, owner, &adding)?;
     wrote.construction = adding;
 
     Ok(Planned {

@@ -49,11 +49,12 @@ impl SaveQueries<'_> {
     /// no such row or the row names no system.
     pub fn megastructure_standing(&self, id: u32) -> Option<MegastructureStanding> {
         let tied = megastructure_links::read(&self.session.doc, id).ok()??;
+        let graph = &self.session.graph;
         Some(MegastructureStanding {
             kind: tied.kind,
             system: tied.system?,
             body: tied.planet,
-            owner: tied.owner,
+            owner: graph.megastructure_owner(tied.system, tied.owner),
         })
     }
 
@@ -86,8 +87,11 @@ impl SaveQueries<'_> {
             return Vec::new();
         };
         let mut kinds = self.megastructure_types_around(id, None);
+        let graph = &self.session.graph;
+        let held = graph.megastructure_owner(tied.system, tied.owner);
         let sharing = megastructure_links::typed_rows_where(doc, |origin, owner| {
-            (origin.is_some() && origin == tied.system) || (owner.is_some() && owner == tied.owner)
+            (origin.is_some() && origin == tied.system)
+                || (held.is_some() && graph.megastructure_owner(origin, owner) == held)
         })
         .unwrap_or_default();
         for (_, kind) in sharing {

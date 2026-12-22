@@ -34,7 +34,7 @@ use crate::format::save::write::{
     planet_landscape, planet_modifier, planet_ring, planet_size, precursor, remove_planet,
     remove_system, rename_planet, rename_system, replace_system, restore, set_date,
     set_megastructure_type, spawned_planet, star_class, stored_resources, swap_system,
-    system_height, wormhole, wormhole_pair,
+    system_height, system_owner, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -107,6 +107,7 @@ impl Format for Save {
     ) -> Result<Vec<Subject>, OpError> {
         let nebulae = touched.iter().any(|s| matches!(s, Subject::Nebula(_)));
         doc.refresh_save(slots, nebulae);
+        let mut subjects = Vec::new();
         let mut bodies = BTreeSet::new();
         // A nebula goes on listing a deleted system, so which members it has follows both.
         let mut came_or_went = false;
@@ -152,7 +153,9 @@ impl Format for Save {
                     match entity_at(doc, anchor)
                         .map_err(|e| subject.parse_error(e.offset, e.reason))?
                     {
-                        Some((country, buf)) => graph.refresh_country(doc, id, &country, buf)?,
+                        Some((country, buf)) => {
+                            subjects.extend(graph.refresh_country(doc, id, &country, buf)?);
+                        }
                         None => graph.drop_country(id),
                     }
                 }
@@ -174,7 +177,6 @@ impl Format for Save {
         {
             graph.refresh_waystations(doc)?;
         }
-        let mut subjects = Vec::new();
         if nebulae || came_or_went {
             let before = graph.nebulae.clone();
             subjects.extend(graph.refresh_nebulae(doc)?.into_iter().map(Subject::System));
@@ -187,6 +189,7 @@ impl Format for Save {
                 );
             }
         }
+        subjects.extend(graph.refresh_owners(doc, touched)?);
         // A member's modifiers alone can change how turbulent its nebula reads, and the
         // map only takes the nebulae again when a subject names one.
         let turbulence = graph.refresh_turbulence();
@@ -212,6 +215,9 @@ impl Format for Save {
             Op::IsolateSystem { system } => lanes::plan_isolate(plan, s, *system),
             Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves),
             Op::SwapSystems { system, with } => swap_system::plan_swap(plan, s, *system, *with),
+            Op::SetSystemOwner { system, country } => {
+                system_owner::plan_set(plan, s, *system, *country)
+            }
             Op::AddLanePairs { lanes } => bulk::plan_add_pairs(plan, s, lanes),
             Op::RemoveLanePairs { lanes } => bulk::plan_remove_pairs(plan, s, lanes),
             Op::IsolateSystems { systems } => bulk::plan_isolate_many(plan, s, systems),
@@ -602,6 +608,7 @@ impl Format for Save {
             waylines: true,
             added_systems: whole_entries,
             delete_systems: check_delete_systems(doc).is_ok(),
+            set_system_owner: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,

@@ -13,6 +13,10 @@ name_key: string, country_type: string,
  */
 capital_system: number | null, 
 /**
+ * Colonies it owns, occupied ones too; 0 in a scenario.
+ */
+colony_count: number, 
+/**
  * Systems whose `owner` resolves to this country.
  */
 system_count: number, 
