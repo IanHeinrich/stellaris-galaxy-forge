@@ -5,7 +5,7 @@
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, BufWriter, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use serde::de::IgnoredAny;
@@ -20,7 +20,7 @@ use crate::paths::{self, Case};
 const CHANGES: usize = 200;
 
 /// How many records are kept, the oldest going first.
-const RECORDS: usize = 5_000;
+const RECORDS: usize = 1_000;
 
 /// Held from reading the file to writing it, so two saves at once both land in it.
 static REWRITING: Mutex<()> = Mutex::new(());
@@ -68,34 +68,57 @@ impl Known {
     }
 }
 
-/// Keep in the file at `records` why `outcome` made its backup and what it changed, and drop
-/// the records of the same file's backups that are gone. An error leaves the file as it was
-/// and says nothing of the save, which has landed.
-pub fn record(records: &Path, outcome: &SaveOutcome) -> io::Result<()> {
-    let _rewriting = rewriting();
-    let mut all = read(records)?;
-    let forgot = forget_gone(&mut all, &outcome.path);
-    if let Some(backup) = &outcome.backup {
-        let mut changes = outcome.changes.clone();
-        let more = changes.len().saturating_sub(CHANGES);
-        changes.truncate(CHANGES);
-        let backup_key = key(backup);
-        all.retain(|stored| !same(&stored.backup, &backup_key));
-        all.push(Stored {
-            backup: backup_key,
-            size: fs::metadata(backup)?.len(),
-            first: super::of(&outcome.path).len() == 1,
-            record: BackupRecord {
-                cause: outcome.cause.clone(),
-                changes,
-                more,
-            },
+/// What a save leaves to record, taken as soon as it lands, before another save changes which
+/// backups there are. Writing it rewrites the whole file, which a caller can leave for later,
+/// each save in turn.
+pub struct Unrecorded {
+    /// The file saved.
+    path: PathBuf,
+    /// `None` when the save made no backup.
+    made: Option<Stored>,
+}
+
+impl Unrecorded {
+    pub fn of(outcome: &SaveOutcome) -> io::Result<Self> {
+        let made = outcome.backup.as_ref().map(|backup| {
+            Ok::<_, io::Error>(Stored {
+                backup: key(backup),
+                size: fs::metadata(backup)?.len(),
+                first: super::of(&outcome.path).len() == 1,
+                record: BackupRecord {
+                    cause: outcome.cause.clone(),
+                    changes: outcome.changes.iter().take(CHANGES).cloned().collect(),
+                    more: outcome.changes.len().saturating_sub(CHANGES),
+                },
+            })
         });
-        all.drain(..all.len().saturating_sub(RECORDS));
-    } else if !forgot {
-        return Ok(());
+        Ok(Self {
+            path: outcome.path.clone(),
+            made: made.transpose()?,
+        })
     }
-    write(records, &all)
+
+    /// Keep it in the file at `records`, and drop the records of the same file's backups that
+    /// are gone. An error leaves the file as it was and says nothing of the save, which has
+    /// landed.
+    pub fn write(self, records: &Path) -> io::Result<()> {
+        let _rewriting = rewriting();
+        let mut all = read(records)?;
+        let forgot = forget_gone(&mut all, &self.path);
+        if let Some(made) = self.made {
+            all.retain(|stored| !same(&stored.backup, &made.backup));
+            all.push(made);
+            all.drain(..all.len().saturating_sub(RECORDS));
+        } else if !forgot {
+            return Ok(());
+        }
+        write(records, &all)
+    }
+}
+
+/// Keep in the file at `records` why `outcome` made its backup and what it changed, at once.
+pub fn record(records: &Path, outcome: &SaveOutcome) -> io::Result<()> {
+    Unrecorded::of(outcome)?.write(records)
 }
 
 /// The records in the file at `records` of the backups of the file at `path`, those of

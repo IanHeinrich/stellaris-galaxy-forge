@@ -1,16 +1,19 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
+import type { BackupRow } from "../generated/BackupRow";
 import type { CampaignListing } from "../generated/CampaignListing";
 import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { SaveFile } from "../generated/SaveFile";
 import type { ScenarioListing } from "../generated/ScenarioListing";
 import { t, type MessageRef } from "../lib/i18n";
-import { campaignsToRead, type OpenLists, type OpenTab } from "../lib/openRows";
+import { campaignsToRead, recentKey, type OpenLists, type OpenTab } from "../lib/openRows";
 import { useFileSessionStore, type OpenMode } from "./fileSessionStore";
+import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders } from "./gameDataStore";
 import { useLayoutStore } from "./layoutStore";
-import { useRecentsStore } from "./recentsStore";
+import { backupActions, type ShownBackups } from "./openScreenStore.backups";
+import { recentText, useRecentsStore } from "./recentsStore";
 
 /** A save's galaxy settings as the details pane has them: still reading, read, or failed. */
 export type SaveDetails =
@@ -29,11 +32,27 @@ export interface OpenScreenState extends OpenLists {
   rowError: { path: string; message: string } | null;
   /** Galaxy settings by `detailsKey`. */
   details: Record<string, SaveDetails>;
+  /** The key of the selected row; null, or a row no longer listed, stands for the first. */
+  selected: string | null;
+  /** The details are open as a sheet over the list, which shows only where the pane has no room. */
+  sheet: boolean;
+  /** Null until the details pane shows a file. */
+  backups: ShownBackups | null;
+  /** The file File → Backups… asked for, until the details pane shows one. */
+  backupsWanted: string | null;
 
+  select(key: string | null): void;
+  setSheet(open: boolean): void;
   setFilter(filter: string): void;
   setTab(tab: OpenTab): void;
   /** Reads the galaxy settings of the save at `path` once per `modified`. */
   loadDetails(path: string, modified: number): Promise<void>;
+  /** Takes the file at `path` as the one shown and lists its backups; null shows none. */
+  showBackups(path: string | null): Promise<void>;
+  /** Lists the shown file's backups again, as after a restore or while the window was away. */
+  rereadBackups(): Promise<void>;
+  /** Puts `backup` back as the shown file once the player agrees, and reads the lists again. */
+  restore(backup: BackupRow): Promise<void>;
   /**
    * Reads both lists again, since the game writes saves while the app runs, keeping the open
    * campaign while it is still there; a call while a read is under way joins it.
@@ -70,6 +89,10 @@ const INITIAL = {
   busy: null as string | null,
   rowError: null as { path: string; message: string } | null,
   details: {} as Record<string, SaveDetails>,
+  selected: null as string | null,
+  sheet: false,
+  backups: null as ShownBackups | null,
+  backupsWanted: null as string | null,
 };
 
 /**
@@ -101,6 +124,12 @@ export function rereadOpenScreen(): Promise<void> {
   return useOpenScreenStore.getState().load();
 }
 
+/** Forgets what was selected and what a restore said, for a screen that shows anew. */
+export function startOpenScreen(): void {
+  const { selected, sheet, backups, backupsWanted } = INITIAL;
+  useOpenScreenStore.setState({ selected, sheet, backups, backupsWanted });
+}
+
 /**
  * File → Open…: the dialog over an open document, or, while the Open screen already shows as
  * the start screen or the dialog, its lists read again.
@@ -108,22 +137,56 @@ export function rereadOpenScreen(): Promise<void> {
 export function showOpenScreen(): void {
   const layout = useLayoutStore.getState();
   if (useFileSessionStore.getState().status === "ready" && !layout.openDialog) {
+    startOpenScreen();
     layout.showOpenDialog();
     return;
   }
   void useOpenScreenStore.getState().load();
 }
 
+/** File → Backups…: the Open screen on the open document's file, with its backups in view. */
+export function showFileBackups(): void {
+  const { path, kind, title, meta } = useFileSessionStore.getState();
+  if (path === null || kind === null) return;
+  const { recents, noteOpened } = useRecentsStore.getState();
+  if (!recents.some((doc) => doc.path === path)) {
+    noteOpened({
+      kind,
+      path,
+      ...recentText(kind, title ?? "", meta, useGalaxyStore.getState().systems.size),
+    });
+  }
+  showOpenScreen();
+  useOpenScreenStore.setState({
+    tab: "recent",
+    filter: "",
+    selected: recentKey(path),
+    sheet: true,
+    backupsWanted: path,
+  });
+}
+
 /** Reads the lists again each time the window regains focus, as after the game saved; returns the stop. */
 export function watchWindowFocus(): () => void {
   const unlisten = getCurrentWindow().onFocusChanged(({ payload: focused }) => {
-    if (focused) void useOpenScreenStore.getState().load();
+    if (!focused) return;
+    void useOpenScreenStore.getState().load();
+    void useOpenScreenStore.getState().rereadBackups();
   });
   return () => void unlisten.then((stop) => stop());
 }
 
-export const useOpenScreenStore = create<OpenScreenState>((set, get) => ({
+export const useOpenScreenStore = create<OpenScreenState>((set, get, screen) => ({
   ...INITIAL,
+  ...backupActions(screen, rereadOpenScreen),
+
+  select(key) {
+    set({ selected: key });
+  },
+
+  setSheet(open) {
+    set({ sheet: open });
+  },
 
   setFilter(filter) {
     set({ filter });
@@ -282,12 +345,17 @@ async function listSavesToFilter(): Promise<void> {
   await Promise.all(dirs.map(listSaves));
 }
 
-/** Drops the recent documents whose files are gone; a failed check leaves the list alone. */
+/**
+ * Drops the recent documents whose files are gone, but for the open document's, whose backups
+ * can put it back; a failed check leaves the list alone.
+ */
 async function forgetMissingRecents(token: unknown): Promise<void> {
   const paths = useRecentsStore.getState().recents.map((r) => r.path);
   if (paths.length === 0) return;
   try {
-    const gone = await ipc.missingPaths(paths);
+    const { path: open } = useFileSessionStore.getState();
+    const missing = await ipc.missingPaths(paths);
+    const gone = missing.filter((path) => path !== open);
     if (token === readFor && gone.length > 0) useRecentsStore.getState().forgetAll(gone);
   } catch {
     return;

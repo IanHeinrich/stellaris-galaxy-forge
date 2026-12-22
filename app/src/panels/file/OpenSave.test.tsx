@@ -28,10 +28,19 @@ describe("the open screen's footer", () => {
   it("carries New scenario and Browse as buttons, and names no keys", () => {
     const html = renderToStaticMarkup(<OpenSave modal={false} />);
     const foot = html.slice(html.indexOf("dialog-foot"));
-    expect(buttons(foot)).toEqual(["New scenario…", "Browse…", "Open"]);
+    expect(buttons(foot)).toEqual(["New scenario…", "Browse…", "Details", "Open"]);
     expect(shown(html).match(/Browse…/g)).toHaveLength(1);
     expect(shown(foot)).not.toMatch(/Enter|Ctrl|↵|⇧/);
     expect(shown(html)).not.toContain(PAINT_CHECK);
+  });
+
+  it("opens the details as a sheet the player can put away, for a window with no room beside", () => {
+    expect(renderToStaticMarkup(<OpenSave modal={false} />)).not.toContain("open-details sheet");
+    useOpenScreenStore.setState({ sheet: true });
+    const html = renderToStaticMarkup(<OpenSave modal={false} />);
+    expect(html).toContain('class="open-details sheet"');
+    expect(html).toContain('title="Close (Esc)"');
+    expect(html).toMatch(/aria-expanded="true"[^>]*>Details</);
   });
 
   it("offers Open as scenario only while a save is selected", () => {

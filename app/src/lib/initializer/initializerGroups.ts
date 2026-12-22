@@ -1,7 +1,7 @@
 import type { InitializerView } from "../../generated/InitializerView";
 import type { SpawnedCountry } from "../../generated/SpawnedCountry";
 import { t, type MessageKey } from "../i18n";
-import { isUnder, lastSegment, normalise } from "../paths";
+import { isUnder, lastSegment, normalise, samePath } from "../paths";
 
 /** One enabled mod: what to call it, and the folder its files live under. */
 export interface ModRef {
@@ -127,9 +127,7 @@ function modLabel(mod: ModRef): string {
 
 function uniqueMods(mods: ModRef[]): ModRef[] {
   return mods.filter(
-    (mod, i) =>
-      mod.path !== "" &&
-      mods.findIndex((other) => normalise(other.path) === normalise(mod.path)) === i,
+    (mod, i) => mod.path !== "" && mods.findIndex((other) => samePath(other.path, mod.path)) === i,
   );
 }
 
