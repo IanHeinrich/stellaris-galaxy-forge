@@ -90,6 +90,12 @@ function Head({ leader }: { leader: LeaderData }) {
   );
 }
 
+/** Whether `leader` can be dismissed or given to another empire. */
+function useMovable(leader: LeaderData): boolean {
+  const capable = useCanEdit("leader_roster");
+  return capable && !isEnvoy(leader);
+}
+
 /** The empire a leader works for, as a field that moves them to another. */
 function EmpireRow({ leader, country }: { leader: number; country: number }) {
   const t = useT();
@@ -112,8 +118,8 @@ function EmpireRow({ leader, country }: { leader: number; country: number }) {
 }
 
 /**
- * A leader's name, level and age, each sent as it is typed, and their empire; an envoy's level is
- * information.
+ * A leader's name, level and age, each sent as it is typed, and their empire; an envoy's level and
+ * empire are information.
  */
 function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
@@ -123,7 +129,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   };
   const ready = useGameDataStore((s) => s.status === "ready");
   const capable = useCanEdit("leader_traits");
-  const movable = useCanEdit("leader_roster");
+  const movable = useMovable(leader);
   const setLevel = useLeaderEditsStore((s) => s.setLevel);
   const raised = useLeaderEditsStore((s) =>
     s.raised?.leader === leader.id ? s.raised.level : null,
@@ -237,6 +243,7 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const data = useLeaderData();
   const empire = useCountryName(country) ?? `#${country}`;
+  const movable = useMovable(leader);
   return (
     <>
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
@@ -246,13 +253,15 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
           <PropertyRow label={t("core.field.level")}>{String(leader.level)}</PropertyRow>
         )}
         <PropertyRow label={t("entity.leader.posting")}>{leaderPosting(leader, data)}</PropertyRow>
-        <LinkRow
-          label={t("entity.country.empire")}
-          title={t("entity.leader.open_empire")}
-          onOpen={() => openCountry(country, empire)}
-        >
-          {empire}
-        </LinkRow>
+        {!movable && (
+          <LinkRow
+            label={t("entity.country.empire")}
+            title={t("entity.leader.open_empire")}
+            onOpen={() => openCountry(country, empire)}
+          >
+            {empire}
+          </LinkRow>
+        )}
         {leader.hired !== null && (
           <PropertyRow label={t("entity.leader.hired")}>{leader.hired}</PropertyRow>
         )}
@@ -262,7 +271,7 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
 }
 
 function LeaderOverview({ leader, country }: { leader: LeaderData; country: number }) {
-  const dismissable = useCanEdit("leader_roster");
+  const dismissable = useMovable(leader);
   const empire = useCountryName(country) ?? `#${country}`;
   return (
     <>

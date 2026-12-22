@@ -1608,6 +1608,9 @@ for planets or deposits.
   left took over within a day, and it had a new heir within the two months.
   The added leaders, one of them a paragon, had no
   `leader_pending_negative_traits_unmodified`, and needed none.
+- An empire has a fixed number of envoys. In 4.6.2 the game put it right
+  within a day: an envoy more and an idle one went, the added one where the
+  rest were busy, and each envoy dismissed or moved away got a replacement.
 - A fleet exploring an astral rift is missing in action, with
   `mia_type=mia_explore_astral_rift`, `return_date="9999.01.01"`, the
   rift's point in `mia_from` and an `explore_astral_rift_fleet_order`. In

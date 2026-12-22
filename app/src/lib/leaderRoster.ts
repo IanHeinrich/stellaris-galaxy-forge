@@ -12,7 +12,7 @@ import {
   type PickRow,
 } from "./details/picker";
 import { t, type MessageKey } from "./i18n";
-import { classWords, leaderRole, leaderStanding, type LeaderData } from "./leaders";
+import { classWords, ENVOY, leaderRole, leaderStanding, type LeaderData } from "./leaders";
 import { traitWords } from "./leaderTraits";
 import { leaderName } from "./names";
 
@@ -54,11 +54,11 @@ export type LeaderPickRow = PickRow & {
 
 /** The heading each kind of pick stands under, in their order. */
 const GROUPS: Readonly<Record<LeaderPick["kind"], MessageKey>> = {
-  candidate: "entity.leader_picker.candidates",
   new: "entity.leader_picker.new_leader",
+  candidate: "entity.leader_picker.candidates",
 };
 
-/** The `candidates` in the order given, then a new leader of each class, by name. */
+/** A new leader of each class but envoys, by name, then the `candidates` in the order given. */
 export function leaderPickRows(
   candidates: readonly LeaderView[],
   classes: ReadonlyMap<string, LeaderClassView>,
@@ -77,7 +77,8 @@ export function leaderPickRows(
       search: searchText([label, line]),
     };
   });
-  const added = [...classes.values()].map((view): LeaderPickRow => ({
+  const hireable = [...classes.values()].filter(({ key }) => key !== ENVOY);
+  const added = hireable.map((view): LeaderPickRow => ({
     pick: { kind: "new", view },
     class: view.key,
     label: view.name,
@@ -85,7 +86,7 @@ export function leaderPickRows(
     line: "",
     search: searchText([view.name, view.key]),
   }));
-  return [...hires, ...byLabel(added)];
+  return [...byLabel(added), ...hires];
 }
 
 /** A chip for every leader, and one for each class a new leader can be of. */

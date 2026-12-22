@@ -133,20 +133,21 @@ beforeEach(async () => {
   useGameDataStore.setState({
     status: "ready",
     leaderClasses: new Map(
-      [leaderClass("scientist", "Scientist"), leaderClass("commander", "Commander")].map((view) => [
-        view.key,
-        view,
-      ]),
+      [
+        leaderClass("scientist", "Scientist"),
+        leaderClass("commander", "Commander"),
+        leaderClass("envoy", "Envoy"),
+      ].map((view) => [view.key, view]),
     ),
   });
 });
 
 describe("the Add leader picker", () => {
-  it("lists the candidates, then a new leader of each class, and narrows both by class", async () => {
+  it("lists a new leader of each class but envoys, then the candidates, and narrows both by class", async () => {
     const html = await openPicker();
     const text = shown(html);
     expect(text).toMatch(
-      /Candidates · 1 Oskel Commander · Level 2 · age 38 · Warlike Hire New leader · 2 Commander Add Scientist Add/,
+      /New leader · 2 Commander Add Scientist Add Candidates · 1 Oskel Commander · Level 2 · age 38 · Warlike Hire/,
     );
     expect(html).toContain("portrait:human_1");
 

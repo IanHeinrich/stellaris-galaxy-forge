@@ -9,7 +9,8 @@ import type { Op } from "../generated/Op";
 import { t, type MessageKey } from "./i18n";
 import { displayTemplate, leaderName, readableKey } from "./names";
 
-const ENVOY = "envoy";
+/** The class whose number Stellaris fixes for each empire, so one added or removed is undone. */
+export const ENVOY = "envoy";
 
 /** What the game data says of leaders. */
 export interface LeaderData {

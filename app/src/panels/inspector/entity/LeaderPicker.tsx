@@ -23,7 +23,6 @@ function leaderItem(row: LeaderPickRow): PickerItem {
     key: candidate ? String(pick.leader.id) : pick.view.key,
     label,
     effects: row.line === "" ? [] : [row.line],
-    description: null,
     line: <span className="muted dp-line">{row.line}</span>,
     artClass: "pl-mod-icon",
     art: <LeaderPickArt pick={pick} />,
@@ -46,7 +45,7 @@ function useNoCandidates() {
   return none && <div className="muted">{t("entity.leader_picker.no_candidates")}</div>;
 }
 
-/** The Add leader picker: the empire's candidates to hire, then a new leader of each class. */
+/** The Add leader picker: a new leader of each class, then the empire's candidates to hire. */
 export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefined, LeaderTarget> =
   {
     store: useLeaderPickerStore,

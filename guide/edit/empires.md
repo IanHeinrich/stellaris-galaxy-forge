@@ -86,20 +86,22 @@ Envoys have no traits. You need a save from Stellaris 4.0 or later.
 You need your Stellaris install loaded to hire or add a leader, and a save
 from Stellaris 4.0 or later for all four.
 
-Click Add leader at the foot of the Leaders section. Candidates lists the
-leaders the empire could hire in the game right now. Click Hire to take one
-on. Stellaris rolls new candidates every few years, so the list can be
-empty until then.
+Click Add leader at the foot of the Leaders section. New leader has a row
+for each class. Click Add, and a level 1 leader of the empire's main species
+joins with a name, age and starting trait of their own. The leader's page
+opens, where you can change all of these.
 
-New leader has a row for each class. Click Add, and a level 1 leader of the
-empire's main species joins with a name, age and starting trait of their
-own. An envoy gets no trait. The leader's page opens, where you can change
-all of these.
+Candidates lists the leaders the empire could hire in the game right now.
+Click Hire to take one on. Stellaris rolls new candidates every few years,
+so the list can be empty until then.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they
 leave their post and their council seat. If the leader was the ruler, the
 heir takes over, or Stellaris makes a new ruler.
+
+You can't add, dismiss or move an envoy. Stellaris gives each empire a set
+number of them, and puts the number right within a day of loading the save.
 
 ## Government, ethics and civics
 

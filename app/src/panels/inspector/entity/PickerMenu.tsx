@@ -53,7 +53,7 @@ export interface PickerButton {
 /** What a row shows. */
 export interface PickerItem extends CardItem {
   key: string;
-  description: string | null;
+  description?: string | null;
   art: ReactNode;
   /** Added to the art's class. */
   artClass?: string;
