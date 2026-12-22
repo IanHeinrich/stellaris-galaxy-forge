@@ -531,5 +531,12 @@
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
-  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"}
+  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"},
+  {"q": "change pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "set primitives to early space age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "stone age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "remove pre-ftl civilisation", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
+  {"q": "primitives", "expect": "edit/empires"},
+  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"}
 ]

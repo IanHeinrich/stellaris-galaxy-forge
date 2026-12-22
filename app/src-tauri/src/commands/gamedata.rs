@@ -522,6 +522,14 @@ pub fn get_country_types(game_data: State<'_, GameDataState>) -> Vec<CountryType
         .map_or_else(Vec::new, |gd| gd.country_type_views())
 }
 
+/// The keys of the ages a pre-FTL civilisation goes through, first to last.
+#[tauri::command(async)]
+pub fn get_pre_ftl_ages(game_data: State<'_, GameDataState>) -> Vec<String> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.pre_ftl_age_keys())
+}
+
 /// Every resource an empire can store, in definition order.
 #[tauri::command(async)]
 pub fn get_strategic_resources(game_data: State<'_, GameDataState>) -> Vec<StrategicResourceView> {

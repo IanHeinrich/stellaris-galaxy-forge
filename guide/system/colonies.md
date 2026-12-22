@@ -17,6 +17,9 @@ section. The planet stays, with no owner. Its pops, jobs, districts, buildings, 
 Orbital Ring are removed. The system's starbase stays, even if it orbits
 the planet.
 
+A pre-FTL civilisation's homeworld has Remove civilisation there instead.
+See [Remove a pre-FTL civilisation](../edit/empires.md#remove-a-pre-ftl-civilisation).
+
 ## Delete a planet or moon
 
 In a Stellaris 4.x save, right-click a planet or moon in the system view

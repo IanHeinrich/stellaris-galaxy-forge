@@ -10,7 +10,7 @@ use sgf_core::ops::{
 };
 use sgf_core::projections::galaxy::CountryNode;
 use sgf_core::session::{OpResult, Session};
-use sgf_core::views::GalaxyView;
+use sgf_core::views::{GalaxyDelta, GalaxyView};
 
 use crate::common;
 use common::diff::{consistent_step, snapshot_step};
@@ -306,6 +306,34 @@ fn a_removed_civilisation_leaves_its_planet() {
     assert_eq!(country(&session, STONE_4_4.0), None);
     let page = get_planet_page(session.doc(), STONE_4_4.1).expect("the planet");
     assert_eq!((page.colony, page.owner), (None, None));
+}
+
+/// The app hears the country go, come back and go again, whichever op takes it.
+#[test]
+fn a_removed_civilisation_leaves_the_apps_countries_and_undo_returns_it() {
+    const HOME_SYSTEM: u32 = 86;
+    for op in [
+        remove(STEAM_4_6.0),
+        Op::DeleteSystem {
+            system: HOME_SYSTEM,
+        },
+    ] {
+        let mut session = open_4_6();
+        let gone = |delta: &GalaxyDelta| {
+            assert_eq!(delta.removed_countries, [STEAM_4_6.0]);
+            assert!(delta.countries.iter().all(|c| c.id != STEAM_4_6.0));
+        };
+        let removed = session.apply(op).expect("the removal");
+        gone(&session.edit_result(removed).delta);
+
+        let undone = session.undo().expect("undo").expect("the removal");
+        let delta = session.edit_result(undone).delta;
+        assert_eq!(delta.removed_countries, Vec::<u32>::new());
+        assert!(delta.countries.iter().any(|c| c.id == STEAM_4_6.0));
+
+        let redone = session.redo().expect("redo").expect("the removal");
+        gone(&session.edit_result(redone).delta);
+    }
 }
 
 #[test]
