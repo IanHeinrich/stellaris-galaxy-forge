@@ -8,11 +8,13 @@ import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
+import type { LeaderView } from "../generated/LeaderView";
 import type { NewBody } from "../generated/NewBody";
 import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveCheck } from "../generated/PlanetMoveCheck";
 import type { PlanetMoveTargets } from "../generated/PlanetMoveTargets";
+import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { SearchResult } from "../generated/SearchResult";
@@ -44,6 +46,22 @@ export function getEntitySource(addr: EntityAddr): Promise<EntitySource> {
 /** A save body's own Overview. Rejects with `not_found` on a scenario or for an absent planet. */
 export function getPlanetPage(id: number): Promise<PlanetPage> {
   return invoke<PlanetPage>("get_planet_page", { id });
+}
+
+/**
+ * What save country `id` has of each resource, in file order; `null` for a country that keeps none.
+ * Rejects as `get_stored_resources` does.
+ */
+export function getStoredResources(id: number): Promise<ResourceAmount[] | null> {
+  return invoke<ResourceAmount[] | null>("get_stored_resources", { id });
+}
+
+/**
+ * The living leaders save country `id` owns: its ruler, its council, the others and its envoys,
+ * each by level and then name. Rejects as `get_leaders` does.
+ */
+export function getLeaders(id: number): Promise<LeaderView[]> {
+  return invoke<LeaderView[]>("get_leaders", { id });
 }
 
 /**

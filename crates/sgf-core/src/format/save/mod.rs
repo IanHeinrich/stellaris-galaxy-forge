@@ -28,11 +28,12 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
-    empire_name, event_target, flag, flags, lanes, lgate, map_colors, move_fleet,
+    empire_name, event_target, flag, flags, lanes, leader_edits, lgate, map_colors, move_fleet,
     move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
     planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
     rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
-    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
+    spawned_planet, star_class, stored_resources, swap_system, system_height, wormhole,
+    wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -296,6 +297,17 @@ impl Format for Save {
                 value,
                 custom_name,
             } => empire_name::plan_rename(plan, s, *country, name, value.as_deref(), *custom_name),
+            Op::SetStoredResource {
+                country,
+                resource,
+                amount,
+                after,
+            } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
+            Op::SetLeaderLevel { leader, level } => {
+                leader_edits::plan_level(plan, s, *leader, *level)
+            }
+            Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
+            Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),

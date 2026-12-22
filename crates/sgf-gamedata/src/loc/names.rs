@@ -233,7 +233,8 @@ impl Localisation {
 /// Format keys the game resolves in code rather than through localisation.
 fn format_key(key: &str) -> Option<&'static str> {
     match key {
-        "%ADJ%" => Some("$1$"),
+        "%ADJ%" | "%LEADER_1%" => Some("$1$"),
+        "%LEADER_2%" => Some("$1$ $2$"),
         _ => None,
     }
 }

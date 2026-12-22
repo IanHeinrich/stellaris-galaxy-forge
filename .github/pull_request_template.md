@@ -29,6 +29,8 @@ Tick the ones this change touches; the game is the oracle for anything it reads.
 - [ ] An empire given new map colours shows them as its border and fill; one set back to flag colours shows those
 - [ ] An empire given a new emblem, background and flag colours shows that flag in game, its ships take the new primary colour, and with Independent Map Color off its border and fill follow the new colours; the player's new flag shows on the load game screen
 - [ ] A renamed AI empire shows its new name in game and keeps it after a government reform. The player's renamed empire shows its new name in game and on the load game screen. A pre-FTL civilisation shows the same age in the app as in game
+- [ ] An empire's stored resources load as set: one raised, one it never held, one below 0 and one taken away. A month passes cleanly
+- [ ] A renamed ruler and a renamed leader show their new names, a leader given a new age or level shows it, one with frozen ageing too, and all hold after a month and a save
 - [ ] An added system loads with its bodies, names and lanes; it can be surveyed, claimed and colonised, and survives a save and reload
 - [ ] With the middle one of three added systems removed, the save loads, the renumbered system keeps its lanes and bodies, and it survives a save and reload
 - [ ] In one 4.6 save the app wrote: a system the save already had deleted, one with a single lane and one in a nebula. The save loads, the systems and the lanes to them are gone from the galaxy map, and a month passes cleanly after a save and reload

@@ -125,6 +125,30 @@ export function displayTemplate(t: NameTemplate): string {
   return useGameDataStore.getState().status === "ready" ? text : displayNameExpr(text);
 }
 
+/** What comes before the name in a name list's key: the list, then that it names a character. */
+const CHARACTER_KEY = /^[A-Z]+\d*_CH[AR]_/;
+/** A word only a key has, such as `PRESCRIPTED`. */
+const KEY_WORD = /^[A-Z][A-Z0-9]+$/;
+
+/** The words of a leader's `name` that read as one without game data; empty when none do. */
+function leaderStandIn(name: NameTemplate): string {
+  if (name.literal) return name.key;
+  if (name.variables.length === 0) {
+    const words = stripped(name.key.replace(CHARACTER_KEY, ""));
+    return words.split(" ").some((word) => KEY_WORD.test(word)) ? "" : words;
+  }
+  return name.variables
+    .map((variable) => leaderStandIn(variable.value))
+    .filter((part) => part !== "")
+    .join(" ");
+}
+
+/** A leader's name: the backend's text with game data, else what their name list's keys say. */
+export function leaderName({ id, name }: { id: number; name: NameTemplate }): string {
+  const text = useGameDataStore.getState().status === "ready" ? resolved(name) : undefined;
+  return text || leaderStandIn(name) || t("entity.leader.unnamed", { id: String(id) });
+}
+
 /** The game's sequential name: `fmt` is the key of the number format, and localisation has it. */
 const SEQUENTIAL_KEY = "%SEQ%";
 

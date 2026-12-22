@@ -6,6 +6,8 @@
   "inspector.crumbs.back": "Back",
   "inspector.crumbs.back_shortcut": "Back ({shortcut})",
   "inspector.crumbs.galaxy": "Galaxy",
+  "inspector.crumbs.previous_leader": "Previous leader",
+  "inspector.crumbs.next_leader": "Next leader",
   "inspector.tabs.label": "Inspector",
   "inspector.empty.open_a_save": "Open a save to inspect it.",
   "inspector.tabs.overview": "Overview",

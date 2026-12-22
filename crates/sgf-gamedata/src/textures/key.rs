@@ -73,6 +73,15 @@ pub enum TextureKey {
         tilt: Option<u8>,
         px: Option<u32>,
     },
+    /// A leader trait's icon, its layers stacked and tinted, by the trait's key.
+    LeaderTrait {
+        trait_key: String,
+    },
+    /// The bar under the portrait of a leader of a tier, by what ends its file name: `none`,
+    /// `renowned` or `paragon`.
+    LeaderTier {
+        name: String,
+    },
 }
 
 impl TextureKey {
@@ -91,6 +100,16 @@ impl TextureKey {
             tilt: None,
             px: None,
         })
+    }
+
+    /// A leader trait's finished icon; `None` for a key the key grammar refuses.
+    pub fn leader_trait(key: &str) -> Option<Self> {
+        component(key).map(|trait_key| Self::LeaderTrait { trait_key })
+    }
+
+    /// A leader tier's bar; `None` for a name the key grammar refuses.
+    pub fn leader_tier(name: &str) -> Option<Self> {
+        component(name).map(|name| Self::LeaderTier { name })
     }
 
     /// An icon by its `.dds` path under `gfx/interface/icons/`.
@@ -184,6 +203,8 @@ impl FromStr for TextureKey {
             "star_disc" => Self::StarDisc {
                 class: component(rest).ok_or_else(bad)?,
             },
+            "leader_trait" => Self::leader_trait(rest).ok_or_else(bad)?,
+            "leader_tier" => Self::leader_tier(rest).ok_or_else(bad)?,
             "model" => {
                 let mut parts = rest.split(':');
                 let culture = parts.next().and_then(component).ok_or_else(bad)?;
@@ -248,6 +269,8 @@ impl fmt::Display for TextureKey {
             Self::PlanetModel { entity } => write!(f, "planet_model:{entity}"),
             Self::PlanetRing => f.write_str("planet_ring"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
+            Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),
+            Self::LeaderTier { name } => write!(f, "leader_tier:{name}"),
             Self::Model {
                 culture,
                 entity,

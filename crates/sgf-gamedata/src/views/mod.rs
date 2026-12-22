@@ -5,7 +5,9 @@ mod bodies;
 mod countries;
 mod galaxy;
 mod initializers;
+mod leaders;
 mod playset;
+mod resources;
 mod roll;
 mod summary;
 
@@ -16,7 +18,11 @@ pub use bodies::{
 pub use countries::{CountryTypeView, FlagParts, MapColor, ShipSizeView, StarbaseLevelView};
 pub use galaxy::{GalaxyShapeView, GalaxySizeView, PrecursorView};
 pub use initializers::{InitPlanetView, InitializerDefinition, InitializerView, InlineScriptCall};
+pub use leaders::{
+    CouncilPositionView, LeaderClassView, LeaderFlagBackground, LeaderTierView, LeaderTraitView,
+};
 pub use playset::{ModView, PaintModView, WorkshopLinks};
+pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
 

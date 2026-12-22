@@ -1,0 +1,30 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Renamed leader #671088662 to Ada Lovelace
+inverse: RestoreEntities "Undid: Renamed leader #671088662 to Ada Lovelace"
+  Leader 671088662 (816 bytes)
+
+--- gamestate
++++ gamestate
+@@ -955503,7 +955503,8 @@
+ 		{
+ 			full_names=
+ 			{
+-				key="PRESCRIPTED_ruler_name_humans1"
++				key="Ada Lovelace"
++				literal=yes
+ 			}
+ 		}
+ 		species=2868903937
+@@ -955535,7 +955536,8 @@
+ 			{
+ 				full_names=
+ 				{
+-					key="PRESCRIPTED_ruler_name_humans1"
++					key="Ada Lovelace"
++					literal=yes
+ 				}
+ 			}
+ 			portrait="human_female_05"

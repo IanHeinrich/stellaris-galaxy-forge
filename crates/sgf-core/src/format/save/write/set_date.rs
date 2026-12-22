@@ -25,6 +25,15 @@ use crate::session::Session;
 /// hour 0 for an astral action never used, and the `return_date` of a fleet not coming back.
 const NEVER: [&str; 3] = ["0.01.01", "-5070.07.21", "9999.01.01"];
 
+fn never() -> impl Iterator<Item = GameDate> {
+    NEVER.iter().filter_map(|date| date.parse().ok())
+}
+
+/// Whether `date` is one the game writes for "never", which [`plan_set`] leaves where it is.
+pub(crate) fn is_never(date: GameDate) -> bool {
+    never().any(|never| never == date)
+}
+
 /// The keys of a text the player or the game's log gave, which may read as a date, and the
 /// ends of the others'.
 const TEXT_KEYS: [&[u8]; 6] = [
@@ -94,7 +103,7 @@ impl Shift {
         Self {
             from,
             to,
-            never: NEVER.iter().filter_map(|date| date.parse().ok()).collect(),
+            never: never().collect(),
         }
     }
 

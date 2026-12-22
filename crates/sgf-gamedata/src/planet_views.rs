@@ -215,7 +215,13 @@ impl GameData {
     }
 
     fn static_modifier_icon(&self, def: &StaticModifierDef) -> Option<String> {
-        let icon = def.icon.as_deref()?.replace('\\', "/");
+        self.icon_key(def.icon.as_deref()?)
+    }
+
+    /// The key of an icon a definition names as a `GFX_` sprite or as a path under
+    /// `gfx/interface/icons`, when the install has it.
+    pub(crate) fn icon_key(&self, icon: &str) -> Option<String> {
+        let icon = icon.replace('\\', "/");
         if icon.starts_with("GFX_") {
             return self.sprite_key(&icon);
         }
@@ -224,7 +230,7 @@ impl GameData {
     }
 
     /// The key of a sprite the install defines.
-    fn sprite_key(&self, sprite: &str) -> Option<String> {
+    pub(crate) fn sprite_key(&self, sprite: &str) -> Option<String> {
         self.sprites.get(sprite)?;
         TextureKey::sprite(sprite, None).map(|key| key.to_string())
     }
@@ -247,10 +253,7 @@ impl GameData {
                 resource: resource.clone(),
                 amount: *amount,
                 name: self.name_of(resource),
-                icon: self
-                    .resource_icon(resource)
-                    .and_then(|sprite| TextureKey::sprite(&sprite, None))
-                    .map(|key| key.to_string()),
+                icon: self.resource_icon_key(resource),
             })
             .collect()
     }

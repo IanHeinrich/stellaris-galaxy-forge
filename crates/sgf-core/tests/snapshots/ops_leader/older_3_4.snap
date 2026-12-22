@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the age of leader #0 from 30 to 70
+inverse: SetLeaderAge { leader: 0, age: 30 }
+
+--- gamestate
++++ gamestate
+@@ -871082,7 +871082,7 @@
+ 			id=3
+ 		}
+ 		date="2200.01.01"
+-		age=30
++		age=70
+ 		agenda="agenda_industrial"
+ 		mandate={
+ 			type="mandate_district_mining"
