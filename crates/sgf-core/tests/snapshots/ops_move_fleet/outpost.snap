@@ -1,0 +1,127 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved fleet #15 from Yillion #402 to Kehines #465
+inverse: RestoreEntities "Undid: Moved fleet #15 from Yillion #402 to Kehines #465"
+  System 402 (843 bytes)
+  System 465 (912 bytes)
+  Fleet 15 (2020 bytes)
+  Ship 48 (1289 bytes)
+  Ship 49 (2240 bytes)
+  Ship 50 (2240 bytes)
+
+--- gamestate
++++ gamestate
+@@ -46289,7 +46289,7 @@
+ 		init_parent=196
+ 		fleet_presence=
+ 		{
+-			15 308 
++			308 
+ 		}
+ 		inner_radius=275
+ 		outer_radius=375
+@@ -50426,7 +50426,7 @@
+ 		initializer="basic_init_04"
+ 		fleet_presence=
+ 		{
+-			291 320 
++			291 320 15 
+ 		}
+ 		inner_radius=150
+ 		outer_radius=250
+@@ -449893,16 +449893,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=20.94
+-			y=-20.94
+-			origin=402
++			x=40
++			y=0
++			origin=465
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=20.94
+-			y=-20.94
+-			origin=402
++			x=40
++			y=0
++			origin=465
+ 			randomized=no
+ 		}
+ 		post_move_angle=0.78519
+@@ -450050,16 +450050,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=20.94
+-			y=-20.94
+-			origin=402
++			x=40
++			y=0
++			origin=465
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=25.20296
+-			y=-16.67885
+-			origin=402
++			x=44.26296
++			y=4.26115
++			origin=465
+ 			randomized=no
+ 		}
+ 		post_move_angle=0.78519
+@@ -450205,16 +450205,16 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=20.94
+-			y=-20.94
+-			origin=402
++			x=40
++			y=0
++			origin=465
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=16.67886
+-			y=-25.2028
+-			origin=402
++			x=35.73886
++			y=-4.2628
++			origin=465
+ 			randomized=no
+ 		}
+ 		post_move_angle=0.78519
+@@ -660903,9 +660903,9 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=20.94
+-				y=-20.94
+-				origin=402
++				x=40
++				y=0
++				origin=465
+ 				randomized=no
+ 			}
+ 			target=
+@@ -660932,11 +660932,6 @@
+ 			}
+ 			orbit=
+ 			{
+-				orbitable=
+-				{
+-					planet=82
+-				}
+-				index=-1
+ 			}
+ 			last_ftl_jump=
+ 			{

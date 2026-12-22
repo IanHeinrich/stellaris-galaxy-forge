@@ -167,6 +167,10 @@
     "one": "{n} lane length",
     "other": "{n} lane lengths"
   },
+  "counts.leader": {
+    "one": "{n} leader",
+    "other": "{n} leaders"
+  },
   "counts.line": {
     "one": "{n} line",
     "other": "{n} lines"
@@ -246,6 +250,10 @@
   "counts.section": {
     "one": "{n} section",
     "other": "{n} sections"
+  },
+  "counts.ship": {
+    "one": "{n} ship",
+    "other": "{n} ships"
   },
   "counts.shroud_tunnel": {
     "one": "{n} shroud tunnel",

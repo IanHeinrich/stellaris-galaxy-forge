@@ -94,7 +94,7 @@ pub(crate) fn plan_set_type(
         edit.bytes().remove_statement(upgrade);
     }
 
-    let date = today(doc)?;
+    let date = today(doc)?.hours().to_string();
     let mut wrote = MegastructureLeaves::default();
     let mut took = MegastructureLeaves::default();
     let besides = |rows: Vec<(u32, String)>| -> Vec<String> {

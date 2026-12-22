@@ -14,6 +14,7 @@ use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::megastructure_links::{self, MEGASTRUCTURES, Tied, unlink_all};
 use crate::format::save::write::remove_planet::{Deletion, Scope, dug};
 use crate::format::save::write::restore::{Saved, live, tombstoned};
+use crate::format::save::write::teardown::Teardown;
 use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
 use crate::keys;
 use crate::message::Message;
@@ -110,14 +111,15 @@ pub(crate) fn plan_delete(
     .filter(|&(n, _)| n > 0)
     .map(|(n, key)| Message::new(key).count(n))
     .collect();
-    match deletion.teardowns.as_slice() {
-        [] => {}
-        [one] => {
-            let (node, src) = planet_entity(doc, one.planet)?;
-            let planet = named_body(&read::name(&node, src), one.planet);
+    let colonised = deletion.teardowns.as_slice();
+    match colonised.first().and_then(Teardown::planet) {
+        Some(planet) if colonised.len() == 1 => {
+            let (node, src) = planet_entity(doc, planet)?;
+            let planet = named_body(&read::name(&node, src), planet);
             parts.push(Message::new("ops.the_colony_on").arg("planet", planet));
         }
-        many => parts.push(Message::new("counts.colony").count(many.len())),
+        Some(_) => parts.push(Message::new("counts.colony").count(colonised.len())),
+        None => {}
     }
     let deleted = with_parts(deleted, parts);
     let deleted = dug(deleted, deletion.sites.len());
