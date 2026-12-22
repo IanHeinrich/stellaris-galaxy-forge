@@ -124,6 +124,7 @@ pub enum OpError {
     NoStoredResources(u32),
     NoEthos(u32),
     NoGovernment(u32),
+    NotPreFtl(u32),
     CivicPresent(u32, String),
     CivicAbsent(u32, String),
     StandardSeat(String),
@@ -410,6 +411,7 @@ impl OpError {
             | Self::NoStoredResources { .. }
             | Self::NoEthos { .. }
             | Self::NoGovernment { .. }
+            | Self::NotPreFtl { .. }
             | Self::CivicPresent { .. }
             | Self::CivicAbsent { .. }
             | Self::StandardSeat { .. }
@@ -668,6 +670,9 @@ impl OpError {
             }
             Self::NoGovernment(country) => {
                 Message::new("errors.op.no_government").arg("country", id(country))
+            }
+            Self::NotPreFtl(country) => {
+                Message::new("errors.op.not_pre_ftl").arg("country", id(country))
             }
             Self::CivicPresent(country, civic) => Message::new("errors.op.civic_present")
                 .arg("country", id(country))

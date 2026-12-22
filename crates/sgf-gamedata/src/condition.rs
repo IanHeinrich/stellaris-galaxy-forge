@@ -18,7 +18,7 @@ pub(crate) const MAX_DEPTH: usize = 16;
 
 /// The checks of a leader, its species and its empire that are read as a [`Condition::Is`]. A
 /// subject answers those it knows by key, and leaves any other unknown.
-const NAMED: [&str; 12] = [
+const NAMED: [&str; 13] = [
     "gender",
     "leader_class",
     "has_leader_flag",
@@ -30,6 +30,7 @@ const NAMED: [&str; 12] = [
     "has_origin",
     "has_civic",
     "has_valid_civic",
+    "has_country_flag",
     "is_scope_type",
 ];
 

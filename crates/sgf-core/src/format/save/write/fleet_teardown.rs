@@ -104,6 +104,11 @@ impl FleetTeardown {
         self.leaders.len()
     }
 
+    /// Whether leader `leader` goes, of a ship or of an army aboard one.
+    pub(crate) fn takes_leader(&self, leader: u32) -> bool {
+        self.leaders.iter().any(|&(id, _, _)| id == leader)
+    }
+
     /// Tombstone the templates, armies, colonies and leaders, and take them and the fleets out
     /// of the countries' lists. The fleets' and ships' own tombstones are the caller's.
     pub(crate) fn write(

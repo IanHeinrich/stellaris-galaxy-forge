@@ -77,7 +77,7 @@ fn plan_take(plan: &mut Plan, s: &Session, system: u32, from: u32) -> Result<Pla
     if !holdings.colonies.is_empty() {
         return Err(OpError::SystemHasColony(named(&s.graph, system)));
     }
-    let going = FleetDeletion::read(s, &holdings.fleets)?;
+    let going = FleetDeletion::read(s, holdings.fleets.clone(), &[])?;
     if going.carries_capital(doc)? {
         return Err(OpError::SystemOwnerKept {
             system: named(&s.graph, system),
