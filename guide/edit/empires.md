@@ -216,6 +216,8 @@ Marked systems get green stripes and a green outline on the map. Systems
 becoming unowned get red ones, with stripes that lean the other way. The
 borders change when you confirm.
 
+![The Territory tool with eight systems marked: six striped green for Test Empire and two striped red to become unowned](../images/edit/territory-marks.png)
+
 Press <kbd>Esc</kbd> to clear the marks. They also go when you switch to
 another tool.
 

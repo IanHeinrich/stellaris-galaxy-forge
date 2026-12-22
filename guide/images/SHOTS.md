@@ -22,7 +22,8 @@ pages don't need editing.
   `system/system-view.png`, `system/megastructures.png`, the three
   `edit/shape-*.png` shots, the Paint and Connect brush options,
   `edit/add-system-menu.png`, `edit/star-builder.png` and `edit/special-picker.png` were taken
-  that way, on Stellaris 4.5.2 game data.
+  that way, on Stellaris 4.5.2 game data. `start/window.png`, `edit/system-inspector.png` and
+  `edit/territory-marks.png` were too, on 4.6.2 game data.
   `safety/backups.png` and `start/file-menu.png` were too, and show nothing from the game data.
 - The dock is 340 pixels wide. Drag its left edge to set it.
 - Saved as PNG at 1x, cropped to the part of the window the page talks
@@ -48,7 +49,7 @@ The Issues, Changes and added-system shots show those edits.
 | --- | --- | --- | --- |
 | `start/open-screen.png` | `start/open.md` | The Open screen on All, with the latest save card, Recent, Saves and the details pane | File → Open… with a copy of the 4.5 save in the game's save folder, written last so it is the newest save. The latest save card shows it, selected, and Recent leaves it out. The list shows whatever saves the machine has. |
 | `start/open-mode.png` | `start/open.md`, `scenario/paint-a-galaxy.md` | "Open 4.5-day-one.sav" with Edit as save and Edit as scenario | Double-click the 4.5 save on the Open screen. Hover Edit as scenario so its checkbox shows. |
-| `start/window.png` | `start/the-window.md` | The whole window, numbered by the page through `<Annotated>` | The 4.5 save with Soukias #576 selected, Tilt at 0°. |
+| `start/window.png` | `start/the-window.md` | The whole window, numbered by the page through `<Annotated>` | The 4.5 save with Soukias #576 selected, Tilt at 0°. Press Home, then zoom in four steps with the mouse over the core. |
 | `start/file-menu.png` | `start/the-window.md` | The File menu with Open recent | Open the File menu with the Paint a Galaxy scenario open, after opening a copy of the 4.5 save, then 4.5-day-one. |
 | `start/game-data-panel.png` | `start/game-data.md` | The game data menu with the install path, a chosen mods and saves folder and no mods | Shot from `npm run tauri dev` on Stellaris 4.5.2 game data. Choose a folder with Locate mods and saves folder… that holds a `save games` folder and a `dlc_load.json` with no mods enabled, then click "Game data v4.5.2 · 0 mods" in the status bar. |
 
@@ -67,7 +68,7 @@ The Issues, Changes and added-system shots show those edits.
 | File | Page | Shows | How to take it |
 | --- | --- | --- | --- |
 | `edit/selected-system-ring.png` | `edit/select-and-move.md` | A selected system's yellow ring | Click a star and crop close around it. |
-| `edit/system-inspector.png` | `edit/select-and-move.md` | A system's Overview tab | Select Soukias #576 and crop the dock. |
+| `edit/system-inspector.png` | `edit/select-and-move.md` | A system's Overview tab | Select Soukias #576 and crop the dock below its tabs. |
 | `edit/lane-drawn.png` | `edit/hyperlanes.md` | A newly drawn lane | Zoom in and drag from Xraneax's ring to Usksion. |
 | `edit/lane-menu.png` | `edit/hyperlanes.md` | The right-click menu on a lane | Right-click the Usksion to Xraneax lane. |
 | `edit/system-menu-save.png` | `edit/hyperlanes.md` | The right-click menu on a system in a save | Right-click Xraneax. |
@@ -89,6 +90,7 @@ The Issues, Changes and added-system shots show those edits.
 | `edit/heights-ripple-tilted.png` | `edit/heights.md` | A ripple of raised and sunk systems, tilted | Drop a Ripple at Size 400 around the core, then set Tilt to 37°. |
 | `edit/empires-tab.png` | `edit/empires.md` | The Empires tab | Open the Empires tab in the dock. |
 | `edit/empire-page.png` | `edit/empires.md` | The player empire's page | Open Test Empire #0 from the Empires tab. Independent map colour is on in this save. |
+| `edit/territory-marks.png` | `edit/empires.md` | The Territory options and the marked systems: six striped green, two striped red | On the 4.5 save, press T and zoom in on the Lishian Shard. Pick Unowned and mark Mizar and Plessis. Pick Test Empire and mark Vinh, Duhr, Crimdor, Aglcilles, Cazzabius and Kongath. Crop the tool strip, the options and the map beside them. |
 | `edit/emblem-picker.png` | `edit/empires.md` | The Emblem list open | On Test Empire's page, open Emblem. It opens on the "pointy 24" category. |
 
 ## Inside a system
