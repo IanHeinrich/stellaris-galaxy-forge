@@ -30,7 +30,7 @@ export function backupActions(
 ): BackupActions {
   /** Counts the reads, so the answer of any but the last is dropped. */
   let reads = 0;
-  /** The paths of the backups being renamed, each of which takes no second click until it is. */
+  /** The paths of the backups being renamed, none of which is renamed again or restored until it is. */
   const renaming = new Set<string>();
 
   /** Changes the row of the backup at `path` in its place. */
@@ -64,7 +64,7 @@ export function backupActions(
 
     async restore(backup) {
       const shown = get().backups;
-      if (shown === null) return;
+      if (shown === null || renaming.has(backup.path)) return;
       const note = await restoreBackup(shown.path, backup);
       if (note === null) return;
       const { backups } = get();

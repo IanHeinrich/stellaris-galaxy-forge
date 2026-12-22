@@ -69,8 +69,8 @@ pub async fn restore_backup<R: Runtime>(
 }
 
 /// Keep `backup` whatever a save prunes, or let it be pruned again, by its name; its path from
-/// then on. Holds the session lock as a save does, so that no save is making or pruning
-/// backups meanwhile, nor about to record the one renamed.
+/// then on. Holds the session lock as a save of the open file does, so that no such save is
+/// making or pruning backups meanwhile, nor about to record the one renamed.
 #[tauri::command]
 pub async fn keep_backup<R: Runtime>(
     app: AppHandle<R>,

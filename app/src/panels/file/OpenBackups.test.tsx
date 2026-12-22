@@ -163,7 +163,7 @@ describe("Never delete", () => {
     }
   });
 
-  it("keeps the row it is on, and so the focus, when its backup is renamed", () => {
+  it("keeps the row it is on, and so the focus, when its backup is renamed or another goes", () => {
     const keys = (rows: BackupRow[]) => {
       backups(rows);
       return elements(<OpenBackups path={path} meta={meta} />)
@@ -172,15 +172,19 @@ describe("Never delete", () => {
         )
         .map((row) => row.key);
     };
-    const [newer, twin, older] = [
-      backupRow([], { path: "c-1" }),
-      backupRow([], { path: "c" }),
-      backupRow([], { path: "a", replaced: "2020-12-07T20:40:00", mark: "original" }),
+    const named = (name: string, more: Partial<BackupRow> = {}) =>
+      backupRow([], { path: name, file_name: name, kept: name.endsWith("-kept"), ...more });
+    const [newer, older, first] = [
+      named("c-2"),
+      named("c-1"),
+      named("a", { replaced: "2020-12-07T20:40:00", mark: "original" }),
     ];
-    const before = keys([newer, twin, older]);
+    const before = keys([newer, older, first]);
     expect(new Set(before).size).toBe(3);
-    expect(keys([newer, { ...twin, path: "c-kept", kept: true }, older])).toEqual(before);
-    expect(keys([backupRow([], { path: "c-2" }), newer, twin, older]).slice(1)).toEqual(before);
+    expect(keys([newer, named("c-1-kept"), first])).toEqual(before);
+    expect(keys([named("c-3"), newer, older, first]).slice(1)).toEqual(before);
+    expect(keys([newer, first])).toEqual([before[0], before[2]]);
+    expect(new Set(keys([named("c-1-kept"), older, first])).size).toBe(3);
   });
 });
 

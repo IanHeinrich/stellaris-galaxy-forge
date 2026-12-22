@@ -72,9 +72,11 @@ function prunable(row: BackupRow): boolean {
 
 /** What tells a backup from the others while its path changes, so its checkbox keeps the focus. */
 function rowKey(rows: readonly BackupRow[], i: number): string {
-  const { replaced } = rows[i];
-  const older = rows.slice(i + 1).filter((row) => row.replaced === replaced);
-  return `${replaced} ${older.length}`;
+  const name = (row: BackupRow) => row.file_name.replace(/-kept$/i, "");
+  const own = name(rows[i]);
+  // A copy made by hand can leave a backup under both names.
+  const older = rows.slice(i + 1).filter((row) => name(row) === own);
+  return `${own} ${older.length}`;
 }
 
 function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {

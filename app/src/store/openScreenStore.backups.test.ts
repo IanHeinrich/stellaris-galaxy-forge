@@ -417,6 +417,23 @@ describe("Never delete", () => {
     expect(screen().backups).toMatchObject({ path: OTHER, rows: [UNDO, BACKUP], note: null });
   });
 
+  it("puts nothing back while the backup is being renamed", async () => {
+    const renamed = later<string>();
+    mockedIpc.keepBackup.mockReturnValueOnce(renamed.promise);
+    const keeping = screen().keep(BACKUP, true);
+    await screen().restore({ ...BACKUP, kept: true });
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+    renamed.land(KEPT);
+    await keeping;
+  });
+
+  it("does nothing while a file is being written", async () => {
+    useFileSessionStore.setState({ saving: true });
+    await screen().keep(BACKUP, true);
+    expect(mockedIpc.keepBackup).not.toHaveBeenCalled();
+    useFileSessionStore.setState({ saving: false });
+  });
+
   it("does nothing while a restore is asking", async () => {
     answers.saveAnyway = null;
     const restoring = screen().restore(BACKUP);
