@@ -1,6 +1,7 @@
 /** Moving a save's fleet and deleting it: the ops, and where a fleet moved without a point stands. */
 import type { Op } from "../../generated/Op";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
+import { VANILLA_SYSTEM_RADII } from "../../generated/constants";
 import type { MessageKey } from "../i18n";
 import type { Point } from "./orbits";
 
@@ -36,4 +37,9 @@ export function arrivalPoint([x, y]: readonly [number, number], innerRadius: num
   const out = Math.hypot(x, y);
   if (innerRadius === null || out <= innerRadius) return { x, y };
   return { x: (x / out) * innerRadius, y: (y / out) * innerRadius };
+}
+
+/** Where a fleet out of hyperspace, which stood in no system, stands: at `innerRadius` from the centre. */
+export function entryPoint(innerRadius: number | null): Point {
+  return { x: innerRadius ?? VANILLA_SYSTEM_RADII.min_inner, y: 0 };
 }

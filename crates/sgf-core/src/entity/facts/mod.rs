@@ -47,9 +47,14 @@ impl Sheet {
 
     /// A row that says only that the entity has what `label` names.
     fn has(&mut self, label: &'static str, path: &[&str]) {
+        self.reads(label, "core.value.yes", path);
+    }
+
+    /// A row whose value is the message `value` rather than what the save wrote.
+    fn reads(&mut self, label: &'static str, value: &'static str, path: &[&str]) {
         self.overview.push(Fact {
             label: Message::new(label),
-            value: Message::new("core.value.yes"),
+            value: Message::new(value),
             icon: None,
             link: None,
             path: Some(owned(path)),

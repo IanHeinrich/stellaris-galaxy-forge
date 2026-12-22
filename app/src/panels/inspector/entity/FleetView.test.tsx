@@ -7,21 +7,28 @@ vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { CountryTypeView } from "../../../generated/CountryTypeView";
+import type { Fact } from "../../../generated/Fact";
 import type { FleetSummary } from "../../../generated/FleetSummary";
 import { bindStores } from "../../../store/bindStores";
 import { useDetailsStore } from "../../../store/detailsStore";
+import { useEditorStore } from "../../../store/editorStore";
 import { useEntityStore, viewKey } from "../../../store/entityStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { editResult, entityView, fact } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { type InspectorTab, useInspectorStore } from "../../../store/inspectorStore";
+import {
+  type Entry,
+  fleetEntry,
+  type InspectorTab,
+  useInspectorStore,
+} from "../../../store/inspectorStore";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
-import { countryNode, name } from "../../../test/builders";
+import { countryNode, detail, name } from "../../../test/builders";
 import { drawnBy, drawnField, lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
 import { PickerField, TextField } from "../../EditField";
-import { ComboEditRow } from "../../ComboField";
+import { ComboEditRow, ComboField } from "../../ComboField";
 import { details, fleet, land, open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { FleetView } from "./FleetView";
 
@@ -36,17 +43,20 @@ const written = (label: string, value: string, key: string) => ({
   path: [key],
 });
 
-/** Fleet `DRAKE`'s page on `tab`, the core giving `facts` beside where it is. */
-function render(tab: InspectorTab, inSystem = true): string {
-  const system = {
-    ...fact("System", "Alpha Centauri"),
-    link: { kind: "system" as const, id: SYSTEM },
-    path: ["movement_manager", "coordinate", "origin"],
-  };
+const PLACE_PATH = ["movement_manager", "coordinate", "origin"];
+const IN_SYSTEM = {
+  ...fact("System", "Alpha Centauri"),
+  link: { kind: "system" as const, id: SYSTEM },
+  path: PLACE_PATH,
+};
+const IN_HYPERSPACE = { ...fact("System", "In hyperspace"), path: PLACE_PATH };
+
+/** Fleet `DRAKE`'s page on `tab`, the core saying it is at `place`, or nothing of that for null. */
+function render(tab: InspectorTab, place: Fact | null = IN_SYSTEM): string {
   const view = entityView("fleet", {
     addr: { kind: "fleet", id: DRAKE },
     overview: [
-      ...(inSystem ? [system] : []),
+      ...(place === null ? [] : [place]),
       written("Ship class", "shipclass_military", "ship_class"),
       written("Military power", "41494.89843", "military_power"),
       written("Hit points", "100000", "hit_points"),
@@ -124,7 +134,7 @@ describe("a fleet's page", () => {
     expect(render("overview")).toContain("Military Ship");
     expect(render("overview")).toContain("Offensiv");
     // A station's page, which the core gives no system, reads the same words.
-    expect(render("overview", false)).toContain("Military Ship");
+    expect(render("overview", null)).toContain("Military Ship");
   });
 
   it("calls a fleet of a country of space creatures a monster, and an empire's neither", async () => {
@@ -146,8 +156,8 @@ describe("a fleet's page", () => {
 
   it("keeps the generic page for a fleet the core places in no system, and off the Overview", async () => {
     await landFleet({ boss: true });
-    expect(render("overview", false)).not.toContain("Guardian");
-    expect(render("overview", false)).toContain("Aggressive");
+    expect(render("overview", null)).not.toMatch(/Guardian|<input|Delete fleet/);
+    expect(render("overview", null)).toContain("Aggressive");
     expect(render("data")).not.toContain("Guardian");
   });
 });
@@ -213,6 +223,29 @@ describe("editing a fleet on its page", () => {
     expect(mockedIpc.checkOp).toHaveBeenCalledWith({ type: "DeleteFleet", fleet: DRAKE });
   });
 
+  it("brings one in hyperspace to the system picked, or deletes it, with no place to edit", async () => {
+    const html = drawnBy(() => render("overview", IN_HYPERSPACE));
+    expect(html).toContain('value="In hyperspace"');
+    expect(html.match(/>System</g)).toHaveLength(1);
+    expect(html).not.toMatch(/Distance|Orbits/);
+    expect(html).toContain("Moving it drops its orders and patrol.");
+    expect(html).toContain("Delete fleet");
+    const field = drawnField(ComboField, "System");
+    const names = field.items.map((item) => item.label);
+    expect(names).toHaveLength(useGalaxyStore.getState().systems.size);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+    mockedIpc.getSystemDetails.mockResolvedValue([details({ inner_radius: 300 })]);
+    field.onPick(String(SYSTEM));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toEqual({ type: "MoveFleet", fleet: DRAKE, system: SYSTEM, at: [300, 0] });
+
+    useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, edit_fleets: false } });
+    const old = render("overview", IN_HYPERSPACE);
+    expect(old).toContain("In hyperspace");
+    expect(old).not.toMatch(/<input|Delete fleet/);
+  });
+
   it("keeps its fields while an edit has it read again", async () => {
     await drawn();
     useEntityStore.setState({ views: new Map() });
@@ -227,5 +260,54 @@ describe("editing a fleet on its page", () => {
     const old = await drawn();
     expect(old).not.toMatch(/<input|Delete fleet/);
     expect(old).toContain("250");
+  });
+});
+
+describe("a fleet that is gone", () => {
+  const ADDR = { kind: "fleet" as const, id: DRAKE };
+  const SYSTEM_PAGE: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
+  const SHIPS: Entry = {
+    ref: { kind: "nodelist", parent: ADDR, path: ["ships"], of: "ship" },
+    label: "Ships",
+  };
+  const refuse = () =>
+    mockedIpc.getEntity.mockRejectedValue({ kind: "not_found", message: detail("no fleet #21") });
+  const pages = (...above: Entry[]) => {
+    const stack = [SYSTEM_PAGE, fleetEntry(DRAKE, "Ether Drake"), ...above];
+    useInspectorStore.setState({ stack, tab: "overview" });
+    return stack;
+  };
+
+  it.each([
+    { name: "on top", above: [] },
+    { name: "under its ships", above: [SHIPS] },
+  ])("closes its page $name once a redo's fresh read is refused", async ({ above }) => {
+    mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: ADDR }));
+    pages(...above);
+    useEntityStore.getState().request(ADDR);
+    await vi.advanceTimersByTimeAsync(0);
+    refuse();
+    mockedIpc.redo.mockResolvedValue(editResult({ touched_entities: [ADDR] }));
+    await useEditorStore.getState().redo();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useInspectorStore.getState().stack).toEqual([SYSTEM_PAGE]);
+  });
+
+  it("stays open where an edit leaves the fleet, and where its first read is refused", async () => {
+    mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: ADDR }));
+    const stack = pages();
+    useEntityStore.getState().request(ADDR);
+    await vi.advanceTimersByTimeAsync(0);
+    mockedIpc.redo.mockResolvedValue(editResult({ touched_entities: [ADDR] }));
+    await useEditorStore.getState().redo();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useInspectorStore.getState().stack).toEqual(stack);
+
+    const other = fleetEntry(DRAKE + 1, "Gone");
+    refuse();
+    useInspectorStore.setState({ stack: [SYSTEM_PAGE, other] });
+    useEntityStore.getState().request({ kind: "fleet", id: DRAKE + 1 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useInspectorStore.getState().stack).toEqual([SYSTEM_PAGE, other]);
   });
 });

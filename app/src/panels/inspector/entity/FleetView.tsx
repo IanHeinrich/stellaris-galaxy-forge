@@ -26,7 +26,7 @@ import { useNamed } from "../../useNamed";
 import { LinkRow, Properties, PropertyRow } from "../parts";
 import { shipSizeChips } from "../rows";
 import { EntityView } from "./EntityView";
-import { FleetPosition, FleetSystemBlock } from "./FleetEdits";
+import { FleetPosition, FleetSystemBlock, SystemBlock } from "./FleetEdits";
 import { openBody } from "./openBody";
 import { CountryRow } from "./PlanetColony";
 import { RemovalAction } from "./PlanetRemoval";
@@ -36,18 +36,29 @@ import { useEntityView } from "./useEntity";
 const SYSTEM_FACT = "movement_manager/coordinate/origin";
 const ROOT: readonly string[] = [];
 
+/** A fleet in no system: on its way between two, or missing in action. */
+interface Hyperspace {
+  /** What its System field reads. */
+  place: string;
+  /** Whether it has an order. */
+  busy: boolean;
+}
+
 /**
- * The system the core says fleet `id` is in; null for a station but a guardian that is one, and for
- * a fleet between two. While an edit has it read again, it is the system last known to hold it, so
+ * The system the core says fleet `id` is in, or its place in hyperspace; null for a station but a
+ * guardian that is one. While an edit has it read again, it is the system last known to hold it, so
  * the page keeps its fields.
  */
-function useFleetSystem(id: number): number | null {
+function useFleetPlace(id: number): number | Hyperspace | null {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
   const { value } = useEntityView(addr, ROOT);
   const held = useDetailsStore((s) => systemOfFleet(s.details, id));
   if (value === undefined) return held;
   const fact = value.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
-  return fact?.link?.kind === "system" ? fact.link.id : null;
+  if (fact === undefined) return null;
+  if (fact.link !== null) return fact.link.id;
+  const busy = value.overview.some((f) => f.path?.[0] === "current_order");
+  return { place: messageText(fact.value), busy };
 }
 
 /** Whether `fleet` is a guardian or a monster. */
@@ -152,13 +163,27 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
   const t = useT();
   const read = useFleetWords(id);
   const editable = useCanEdit("edit_fleets");
-  const system = useFleetSystem(id);
+  const place = useFleetPlace(id);
+  const system = typeof place === "number" ? place : null;
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
   const details = useDetailsStore((s) => (system === null ? undefined : s.details.get(system)));
   useEffect(() => {
     if (system !== null) request([system]);
   }, [system, request, version]);
+  if (editable && typeof place === "object" && place !== null) {
+    return (
+      <>
+        <EntityView
+          entry={entry}
+          fields={<SystemBlock fleet={id} system={null} name={entry.label} {...place} />}
+          hidden={[SYSTEM_FACT]}
+          read={read}
+        />
+        <RemovalAction target={{ kind: "fleet", system: null, id, name: entry.label }} />
+      </>
+    );
+  }
   const fleet = details?.fleets_present.find((f) => f.id === id);
   if (!details || !fleet) return <EntityView entry={entry} read={read} />;
   const edits = editable && standsAlone(fleet);
@@ -191,7 +216,8 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
 
 /**
  * A fleet: its system and its place there to edit, whose it is and its ships, then what the core
- * reads of it. A station and every other tab have the generic entity view.
+ * reads of it. One in hyperspace has only its system to edit. A station and every other tab have the
+ * generic entity view.
  */
 export function FleetView({ entry }: { entry: Entry }) {
   const tab = useInspectorStore((s) => s.tab);

@@ -387,10 +387,6 @@
     "text": "Galaxie",
     "from": "9b81c035"
   },
-  "galaxy.view.meta_line": {
-    "text": "{date} · {version}",
-    "from": "581a7a67"
-  },
   "galaxy.view.open_a_save": {
     "text": "Öffne einen Spielstand, um seine Galaxie anzusehen.",
     "from": "5a39fcff"

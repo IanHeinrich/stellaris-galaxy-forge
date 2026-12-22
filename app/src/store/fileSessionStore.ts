@@ -228,7 +228,6 @@ export interface FileSessionState {
   resumePausedSave(): Promise<void>;
   /** Drops the paused save, writing nothing and agreeing to nothing. */
   dismissPausedSave(): void;
-  /** What an edit reported about the file it belongs to. */
   /** What an edit left of the session; `meta` is null for a document without any. */
   noteEdit(patch: {
     issues: Issue[];

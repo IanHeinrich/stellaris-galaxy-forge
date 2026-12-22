@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/ipc");
 vi.mock("../api/events");
 
+import { VANILLA_SYSTEM_RADII } from "../generated/constants";
 import { detail, fleetSummary, systemDetails } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { openFixtureSave, sessionError } from "./editorFixture";
@@ -51,6 +52,20 @@ describe("moving a fleet to another system", () => {
       fleet: DRAKE,
       system: CENTAURI,
       at,
+    });
+  });
+
+  it.each([
+    { innerRadius: 400, x: 400 },
+    { innerRadius: null, x: VANILLA_SYSTEM_RADII.min_inner },
+  ])("stands at an inner radius of $innerRadius out of hyperspace", async ({ innerRadius, x }) => {
+    arm([0, 250], innerRadius);
+    expect(await moveFleetToSystem(DRAKE, "Ether Drake", null, CENTAURI)).toBe(true);
+    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+      type: "MoveFleet",
+      fleet: DRAKE,
+      system: CENTAURI,
+      at: [x, 0],
     });
   });
 

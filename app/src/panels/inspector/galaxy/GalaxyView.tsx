@@ -236,11 +236,7 @@ export function GalaxyView() {
     <>
       {head}
       <div className="ins-sub muted">
-        {meta === null
-          ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine
-          : datable
-            ? meta.version
-            : t("galaxy.view.meta_line", { date: meta.date, version: meta.version })}
+        {meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
       </div>
       {ownHeader && <NameField header={header} />}
       {datable && meta !== null && <DateBlock date={meta.date} />}

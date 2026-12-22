@@ -45,7 +45,7 @@ export type DeletionTarget =
   | { kind: "megastructure"; system: number | null; id: number; name: string; row: string }
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
-  | { kind: "fleet"; system: number; id: number; name: string }
+  | { kind: "fleet"; system: number | null; id: number; name: string }
   | { kind: "system"; system: number; id: number; name: string };
 
 type Kind = DeletionTarget["kind"];

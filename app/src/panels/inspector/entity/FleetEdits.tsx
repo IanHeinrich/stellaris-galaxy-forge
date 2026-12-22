@@ -31,28 +31,49 @@ export function FleetSystemBlock({
   system: number;
   name: string;
 }) {
-  const t = useT();
-  const systems = useGalaxyStore((s) => s.systems);
   const countries = useGalaxyStore((s) => s.countries);
   const types = useGameDataStore((s) => s.countryTypes);
+  const busy =
+    fleet.order !== null ||
+    fleet.heading !== undefined ||
+    fleetKind(fleet, countries, types) !== null;
+  return <SystemBlock fleet={fleet.id} system={system} name={name} busy={busy} />;
+}
+
+/**
+ * Fleet `fleet`, named `name`, moved from `system`, or from none where it reads `place`. A `busy`
+ * one has orders or a patrol to lose.
+ */
+export function SystemBlock({
+  fleet,
+  system,
+  place,
+  name,
+  busy,
+}: {
+  fleet: number;
+  system: number | null;
+  place?: string;
+  name: string;
+  busy: boolean;
+}) {
+  const t = useT();
+  const systems = useGalaxyStore((s) => s.systems);
   const sought = useInspectorStore((s) => s.reveal === FLEET_SYSTEM_FIELD);
   const revealed = useInspectorStore((s) => s.revealed);
   const targets = useMemo(
     () => [...systems.keys()].filter((id) => id !== system),
     [systems, system],
   );
-  const busy =
-    fleet.order !== null ||
-    fleet.heading !== undefined ||
-    fleetKind(fleet, countries, types) !== null;
   return (
     <EditBlock title={t("entity.fleet.title")}>
       <SystemChoiceRow
         system={system}
+        place={place}
         targets={targets}
         title={t("entity.fleet.find_hint")}
         onSought={sought ? revealed : undefined}
-        onPick={(to) => void moveFleetToSystem(fleet.id, name, system, to)}
+        onPick={(to) => void moveFleetToSystem(fleet, name, system, to)}
       />
       {busy && <EditNote>{t("entity.fleet.orders_go")}</EditNote>}
     </EditBlock>
