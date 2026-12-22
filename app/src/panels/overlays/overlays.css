@@ -748,6 +748,12 @@
   gap: 8px;
 }
 
+/* :focus, because a dialog opened with the mouse gives its first focus no :focus-visible. */
+.notice-actions button:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* An entry set apart from the rest of the menu by a rule under it. */
 .context-menu button.context-menu-lead {
   border-bottom: 1px solid var(--border);
