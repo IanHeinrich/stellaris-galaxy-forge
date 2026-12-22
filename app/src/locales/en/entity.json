@@ -220,6 +220,7 @@
   "entity.leader.ruler": "Ruler",
   "entity.leader.heir": "Heir",
   "entity.leader.office_and_posting": "{office} · {posting}",
+  "entity.leader.face_varies": "Stellaris picks this leader's face, so it may look different there.",
   "entity.leader.not_renamable": "Leaders can't be renamed in a save from this version of Stellaris.",
   "entity.leader.trait_picks": {
     "one": "{n} trait pick is waiting in the game.",

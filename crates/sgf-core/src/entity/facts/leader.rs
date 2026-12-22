@@ -1,11 +1,12 @@
 //! What a save keeps of a leader, and the list of an empire's leaders built from it.
 
 use std::cmp::Reverse;
+use std::collections::BTreeSet;
 
 use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
-use crate::entity::facts::{other, reference};
+use crate::entity::facts::{other, reference, table_entry};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;
 use crate::format::save::write::restore::{Found, live};
@@ -15,7 +16,7 @@ use crate::ops::rules::shown_name;
 use crate::projections::galaxy::LocalisedNames;
 use crate::projections::name::{self, NameTemplate};
 use crate::projections::read;
-use crate::views::leaders::{LeaderDesign, LeaderPosting, LeaderView};
+use crate::views::leaders::{LeaderDesign, LeaderEmpire, LeaderPosting, LeaderView};
 
 pub(crate) const ENVOY: &str = "envoy";
 const PLANET: &str = "planet";
@@ -224,6 +225,32 @@ pub(crate) fn of_country(
     leaders
 }
 
+/// What `leaders`, those of the country `node`, dress by beside their own entities.
+pub(crate) fn empire(
+    doc: &Document,
+    node: &Node,
+    src: &[u8],
+    leaders: &[LeaderView],
+) -> LeaderEmpire {
+    let government = node.find(keys::GOVERNMENT, src);
+    let text = |key| owned_text(government?, key, src);
+    let class = |id: u32| {
+        let (species, src) = table_entry(doc, keys::SPECIES_DB, id)?;
+        Some((id, owned_text(&species, keys::CLASS, src)?))
+    };
+    LeaderEmpire {
+        government: text(keys::TYPE),
+        authority: text(keys::AUTHORITY),
+        species_classes: leaders
+            .iter()
+            .filter_map(|leader| leader.species)
+            .collect::<BTreeSet<u32>>()
+            .into_iter()
+            .filter_map(class)
+            .collect(),
+    }
+}
+
 /// Leader `id`, whose entity is `node`, whatever office its country gives it.
 fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate>) -> LeaderView {
     let class = read::text(node, keys::CLASS, src);
@@ -247,6 +274,7 @@ fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate
         council_seat: council_seat(doc, node, src),
         posting: posting(doc, node, src),
         flags: read::flags(node, src).map(str::to_owned).collect(),
+        face: None,
         class,
     }
 }

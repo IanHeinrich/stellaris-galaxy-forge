@@ -81,6 +81,7 @@ export function bindStores(): void {
   followBodySelectionPage();
   followBodyPages();
   followLeaderPages();
+  followLeaderFaces();
   followHeightPreview();
   followPrepare();
   followExportProfile();
@@ -308,6 +309,16 @@ function followLeaderPages(): void {
       return read === undefined || read.some((leader) => leader.id === ref.id) ? [] : [ref.id];
     });
     if (leaders.length > 0) useInspectorStore.getState().dropPages({ leaders });
+  });
+}
+
+// Leaders are read with the portraits the install gives them, so game data that loads, reloads or
+// goes away has them read again.
+function followLeaderFaces(): void {
+  useGameDataStore.subscribe((state, previous) => {
+    const loaded = state.status === "ready";
+    if (loaded === (previous.status === "ready") && state.version === previous.version) return;
+    useEntityStore.getState().noteGameData();
   });
 }
 

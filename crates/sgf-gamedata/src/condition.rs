@@ -16,8 +16,14 @@ use crate::registries::scripted_triggers::ScriptedTriggers;
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
 
-/// The checks of a leader and its empire that are read as a [`Condition::Is`].
-const NAMED: [&str; 7] = [
+/// The checks of a leader, its species and its empire that are read as a [`Condition::Is`]. A
+/// subject answers those it knows by key, and leaves any other unknown.
+const NAMED: [&str; 12] = [
+    "gender",
+    "leader_class",
+    "has_leader_flag",
+    "is_species_class",
+    "has_government",
     "has_trait",
     "has_ethic",
     "has_authority",
@@ -30,6 +36,8 @@ const NAMED: [&str; 7] = [
 /// The scopes of a leader that lead to its empire, but for their case and the `?` of one that
 /// may not exist.
 const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
+/// The scope of a leader that leads to its species.
+const SPECIES_SCOPE: &str = "species";
 
 /// Whether `key` is one of [`EMPIRE_SCOPES`].
 pub(crate) fn is_empire_scope(key: &str) -> bool {
@@ -86,7 +94,7 @@ pub enum Condition {
     /// `has_trait = …` and the other checks of [`NAMED`], by key and value.
     Is(String, String),
     /// A block under any other key, read in an effect walk, or under one of [`EMPIRE_SCOPES`]
-    /// anywhere: the scope the key leads to, and what must hold there.
+    /// or [`SPECIES_SCOPE`] anywhere: the scope the key leads to, and what must hold there.
     Scoped(String, Box<Condition>),
     Not(Box<Condition>),
     All(Vec<Condition>),
@@ -146,6 +154,12 @@ pub trait Subject {
     fn triggers(&self) -> Option<&ScriptedTriggers> {
         None
     }
+
+    /// Whether the scripted trigger `name` holds, where this subject knows it without the
+    /// conditions the trigger writes, some of which it could not judge.
+    fn known_trigger(&self, _name: &str) -> Option<bool> {
+        None
+    }
 }
 
 impl Condition {
@@ -202,6 +216,9 @@ impl Condition {
             Self::All(items) => settle(items, s, depth, false),
             Self::Any(items) => settle(items, s, depth, true),
             Self::Call(name, want) => {
+                if let Some(holds) = s.known_trigger(name) {
+                    return Some(holds == *want);
+                }
                 let Some(called) = s.triggers().and_then(|triggers| triggers.get(name)) else {
                     return s.leaf(self);
                 };
@@ -469,12 +486,18 @@ impl Compiler<'_> {
                 (None, Some(value)) if NAMED.contains(&key) => {
                     Condition::Is(key.to_owned(), value.to_owned())
                 }
-                (None, None) if self.walk.is_some() || is_empire_scope(key) => {
+                (None, None) if self.reads_scope(key) => {
                     Condition::Scoped(key.to_owned(), Box::new(block(Condition::All)))
                 }
                 _ => unknown(),
             },
         }
+    }
+
+    /// Whether the block under `key`, no condition of its own, is kept as a
+    /// [`Condition::Scoped`].
+    fn reads_scope(&self, key: &str) -> bool {
+        self.walk.is_some() || key == SPECIES_SCOPE || is_empire_scope(key)
     }
 
     /// `owner?`, for the empire scope of `siblings[at]` written `owner? = { … }`: the lexer

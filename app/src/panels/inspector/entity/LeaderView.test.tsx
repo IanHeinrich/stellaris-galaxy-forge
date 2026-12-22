@@ -4,7 +4,11 @@ import { countryNode, editResult, OPEN_RESULT } from "../../../store/fixture";
 
 vi.mock("../../../api/ipc");
 vi.mock("../../../api/events");
-vi.mock("../../useTextureUrl", () => ({ useTextureUrl: (keys: string[]) => keys[0] }));
+const art = vi.hoisted(() => ({ missing: "" }));
+vi.mock("../../useTextureUrl", () => ({
+  useTextureUrl: (keys: string[]) => keys[0],
+  useTextureFailed: (key: string) => key === art.missing && key !== "",
+}));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 vi.mock("../useHoverCard", () => import("../../../test/hoverCard"));
@@ -194,6 +198,7 @@ const top = () => useInspectorStore.getState().stack.at(-1)?.ref;
 
 beforeEach(async () => {
   hover.shown = false;
+  art.missing = "";
   resetStores();
   armSession();
   await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
@@ -334,6 +339,36 @@ describe("a leader's page", () => {
     expect(ruler).toContain("sprite:bg_beholder");
     expect(ruler).not.toContain("sprite:bg_ruler");
     expect(pageOf(COUNCILLOR.id)).toContain("sprite:bg_keides");
+  });
+
+  it("shows their portrait on the card, and says when Stellaris may show another face", async () => {
+    const [own, picked] = ["portrait:human_female_05:attach1", "portrait:human_male_02:tex3"];
+    await reads([
+      { ...RULER, face: { key: own, exact: true } },
+      { ...COUNCILLOR, face: { key: picked, exact: false } },
+      ENVOY,
+    ]);
+    const varies = "Stellaris picks this leader&#x27;s face, so it may look different there.";
+    const ruler = pageOf(RULER.id);
+    expect(ruler).toContain(`src="${own}"`);
+    expect(ruler).not.toContain(varies);
+    const councillor = pageOf(COUNCILLOR.id);
+    expect(councillor).toContain(`<span class="page-head-portrait" title="${varies}">`);
+    expect(councillor).toContain(`src="${picked}"`);
+    expect(pageOf(ENVOY.id)).not.toContain("pictured");
+
+    art.missing = picked;
+    expect(pageOf(COUNCILLOR.id)).not.toContain("pictured");
+  });
+
+  it("reads the leaders again once game data that can draw them has loaded", async () => {
+    await reads(LEADERS);
+    pageOf(RULER.id);
+    const face = { key: "portrait:human", exact: true };
+    mockedIpc.getLeaders.mockResolvedValueOnce([{ ...RULER, face }]);
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    await until(() => expect(useEntityStore.getState().staleLeaders.size).toBe(0));
+    expect(draw()).toContain('src="portrait:human"');
   });
 
   it("locks the name alone in a save whose leaders can't be renamed", async () => {

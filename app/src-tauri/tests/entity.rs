@@ -126,6 +126,7 @@ fn leaders_read_as_an_edit_left_them() {
     let ruler = read(0).expect("the player").remove(0);
     assert!(ruler.ruler);
     assert_eq!((ruler.level, ruler.age), (1, 34));
+    assert_eq!(ruler.face, None, "no game data to draw one from");
     // The ruler has an offer of the game's own, so this one needs no game data to bring picks.
     assert_eq!(ruler.trait_picks, 1);
     let asked = json!({ "country": 0, "leader": ruler.id, "level": 5 });
@@ -170,6 +171,23 @@ fn a_government_reads_as_an_edit_left_it() {
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// With game data loaded, an empire's leaders read with the portrait each is drawn with.
+#[test]
+fn leaders_read_with_their_portraits_once_game_data_is_loaded() {
+    let Some(w) = common::game_data_webview() else {
+        return;
+    };
+    open(&w, SAMPLE_45);
+    let leaders: Vec<LeaderView> =
+        invoke(&w, "get_leaders", json!({ "id": 0 })).expect("the player");
+    for leader in &leaders {
+        let face = leader.face.as_ref().expect(&leader.portrait);
+        assert!(face.key.starts_with("portrait:"), "{}", face.key);
+    }
+    let ruler = leaders[0].face.as_ref().expect("the ruler's face");
+    assert!(ruler.exact, "made in the empire creator");
 }
 
 /// A save body its system's details don't list reads alone, with its moons, in the system it
