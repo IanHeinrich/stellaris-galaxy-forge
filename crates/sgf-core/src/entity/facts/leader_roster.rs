@@ -8,10 +8,9 @@ use crate::entity::facts::leader::{PLANET, SHIP, carrier, date, died, owned_text
 use crate::entity::facts::{other, reference, table_entry};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;
-use crate::format::save::{entity_at, writes_background_stratum};
+use crate::format::save::writes_background_stratum;
 use crate::keys;
 use crate::ops::SavedTable;
-use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::views::leader_roster::{
     LeaderBackground, LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, OriginPops,
@@ -74,10 +73,10 @@ fn background(doc: &Document, colony: u32) -> Option<LeaderBackground> {
     }
 }
 
-/// Row `id` of `species_db`, which no op adds to.
+/// Row `id` of `species_db`.
 pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
-    let entity = doc.index().entity(keys::SPECIES_DB, u64::from(id))?;
-    entity_at(doc, Anchor::Original(entity.stmt)).ok()?
+    let found = row(doc, SavedTable::Species, id)?;
+    Some((found.node, found.src))
 }
 
 /// Where a new leader of the country `node` comes from; `None` where it has no [`defaults`].

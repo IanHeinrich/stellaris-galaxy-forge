@@ -1608,6 +1608,26 @@ for planets or deposits.
   left took over within a day, and it had a new heir within the two months.
   The added leaders, one of them a paragon, had no
   `leader_pending_negative_traits_unmodified`, and needed none.
+- A paragon is a leader the game's scripts make once. The script makes a
+  template, which has no `country`, is in no `owned_leaders` and often has a
+  `death_date`. Hiring them adds a copy, last in `owned_leaders`, and the
+  template stays. Both have the paragon's `custom_description`. Most copies
+  have a leader flag of their own in `flags`, and a top-level
+  `saved_event_target` of the same name points at the copy. The target and
+  the flag in the global `flags` that stops a second offer both stay when
+  the paragon dies.
+- A paragon's `leader_flags` are 448 plus 1 for an event leader, 2 for an
+  immortal one and 4 for a hidden age, worked out from four leaders. Other
+  leaders have no such line. In 4.6.2 a paragon born in 1476 without the
+  line died within a month, and one with `leader_flags=454` lived.
+- Each paragon has a `species_db` row of their own, named `UNKNOWN`, with
+  their portrait and the null id for its `home_planet`. In 4.6.2 a row
+  written one past the highest index loaded with `last_created_species_ref`
+  left alone, and the game numbered its next species after it.
+- In 4.6.2 eleven paragons written by hand loaded with their names,
+  portraits and traits. Those with their leader flag got their stories. One
+  who had died was added again under a new id, and their old target, pointed
+  at that id, found them.
 - An empire has a fixed number of envoys. In 4.6.2 the game put it right
   within a day: an envoy more and an idle one went, the added one where the
   rest were busy, and each envoy dismissed or moved away got a replacement.
@@ -1913,12 +1933,12 @@ for planets or deposits.
   ```
 
 - `type` is `country`, `galactic_object` (a system), `planet`, `fleet`,
-  `ambient_object`, `species` or, in 4.4, `ship`. `id` is that entity's id.
+  `ambient_object`, `species`, `leader` or, in 4.4, `ship`. `id` is that entity's id.
   The 4.x samples give every block `opener_id=4294967295`, the null id.
 - 3.4 writes the block with the brace on the key's line and no
   `opener_id`: `saved_event_target={`, then `type`, `id` and `name`.
-- The core writes only the 4.x form, for a planet, a system or a country.
-  It adds a block after the last one the save holds, or after `flags=`
+- The core writes only the 4.x form, for a planet, a system, a country or
+  a paragon. It adds a block after the last one the save holds, or after `flags=`
   when it holds none, and indents it like the section it follows.
 
 ## Static galaxy scenarios

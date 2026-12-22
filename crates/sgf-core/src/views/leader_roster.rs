@@ -139,6 +139,46 @@ pub struct ParagonSpecies {
     pub traits: Vec<String>,
 }
 
+/// What tells a paragon from other leaders in a save, for
+/// [`get_paragon_presence`](crate::entity::get_paragon_presence): the same fields of their
+/// [`NewParagon`].
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ParagonHints {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub event_target: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub custom_description: Option<String>,
+}
+
+impl From<&NewParagon> for ParagonHints {
+    fn from(paragon: &NewParagon) -> Self {
+        Self {
+            event_target: paragon.event_target.clone(),
+            flags: paragon.flags.clone(),
+            custom_description: paragon.custom_description.clone(),
+        }
+    }
+}
+
+/// Where a save has a paragon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ParagonPresence {
+    /// Leader `leader` of country `country`.
+    Alive { country: u32, leader: u32 },
+    /// They served an empire and died or left it.
+    Gone,
+    /// Nothing says any empire had them. The game may have made them to offer.
+    Absent,
+}
+
 /// What a leader comes from: the save's `background_planet`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]

@@ -10,6 +10,7 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::MOON_FLAG;
+use crate::entity::facts::leader_roster::species_row;
 use crate::entity::facts::{Sheet, count, other, reference, system, table_entry};
 use crate::entity::views::{
     EntityAddr, EntityKind, PlanetPage, PlanetPageAnomaly, PlanetPageClearing, PlanetPageColony,
@@ -461,7 +462,7 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
 
 /// `species_db.<id>.name`: species are no inspector kind, so the page carries the name.
 fn species_name(doc: &Document, id: u32) -> NameTemplate {
-    table_entry(doc, keys::SPECIES_DB, id)
+    species_row(doc, id)
         .map(|(node, src)| read::name(&node, src))
         .unwrap_or_default()
 }

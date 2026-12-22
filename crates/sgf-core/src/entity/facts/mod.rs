@@ -11,6 +11,7 @@ pub(crate) mod government;
 pub(crate) mod leader;
 pub(crate) mod leader_roster;
 pub(crate) mod megastructure;
+pub(crate) mod paragon;
 pub(crate) mod planet;
 pub(crate) mod starbase;
 pub(crate) mod system;
