@@ -175,6 +175,7 @@ describe("auto-reload", () => {
 
   it.each([
     ["planet models", "getPlanetModels", "loadPlanetModels", "planetModels"],
+    ["landscapes", "getPlanetLandscapes", "loadPlanetLandscapes", "planetLandscapes"],
     ["initializers", "getInitializers", "loadInitializers", "initializers"],
     ["galaxy shapes", "getGalaxyShapes", "loadGalaxyShapes", "galaxyShapes"],
   ] as const)("drops %s read before a rebuild", async (_name, ask, loader, field) => {

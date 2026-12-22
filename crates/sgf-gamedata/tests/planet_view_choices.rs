@@ -298,6 +298,90 @@ fn gigas_asteroid_candidates_are_offered_with_their_flags() {
     );
 }
 
+/// Every landscape with art, named by the class of its key where there is one, then what a
+/// script gives a planet with no art of its own; a sky variant, a ground layer, a parameter
+/// and a sprite are not landscapes.
+#[test]
+fn landscapes_come_from_the_art_and_the_scripts() {
+    const ART: &str = "install/gfx/portraits/environments";
+    let art = |file: &str| format!("{}/{file}", ART.strip_prefix("install/").expect("a prefix"));
+    let files = [
+        "pc_nuked_sky.dds",
+        "pc_nuked_sky02.dds",
+        "pc_nuked_l01.dds",
+        "pc_junkheap_sky.dds",
+        "pc_ringworld_sky.dds",
+    ]
+    .map(art);
+    let mut install: Vec<(&str, &str)> = files.iter().map(|f| (f.as_str(), "")).collect();
+    install.extend([
+        (
+            "common/planet_classes/00.txt",
+            "pc_nuked = { entity = nuked_planet }\npc_ringworld_tech = { picture = pc_ringworld }\npc_ringworld_seam = { picture = pc_ringworld }\n",
+        ),
+        (
+            "localisation/english/planets_l_english.yml",
+            "l_english:\n pc_nuked:0 \"Tomb World\"\n",
+        ),
+        (
+            "common/scripted_effects/00.txt",
+            "junk = { set_planet_entity = { entity = x picture = pc_junkheap } }\ndome = { set_planet_entity = { entity = x picture = pc_mod_dome } }\nany = { set_planet_entity = { entity = x picture = $PICTURE$ } }\ncalled = { show = { PICTURE = GFX_evt_dome } }\n",
+        ),
+    ]);
+    let (_dir, gd) = common::hand_written(&install);
+    let choices = gd.planet_landscape_choices();
+    let rows: Vec<(&str, &str, Vec<&str>)> = choices
+        .iter()
+        .map(|c| {
+            (
+                c.landscape.as_str(),
+                c.label.as_str(),
+                c.classes.iter().map(String::as_str).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            ("pc_junkheap", "Junkheap", vec![]),
+            (
+                "pc_ringworld",
+                "Ringworld",
+                vec!["pc_ringworld_seam", "pc_ringworld_tech"]
+            ),
+            ("pc_nuked", "Tomb World", vec!["pc_nuked"]),
+            ("pc_mod_dome", "Mod Dome", vec![]),
+        ]
+    );
+}
+
+#[test]
+fn real_landscapes_are_the_ones_the_install_has_art_for() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let choices = gd.planet_landscape_choices();
+    let find = |key: &str| {
+        choices
+            .iter()
+            .find(|c| c.landscape == key)
+            .unwrap_or_else(|| panic!("{key} is offered"))
+    };
+    assert_eq!(find("pc_nuked").label, "Tomb World");
+    assert_eq!(find("pc_junkheap").label, "Junkheap");
+    assert_eq!(find("pc_gaia").classes, ["pc_gaia"]);
+    assert!(
+        find("pc_g_star")
+            .classes
+            .iter()
+            .any(|class| class == "pc_g_star")
+    );
+    let labels: std::collections::HashSet<&str> =
+        choices.iter().map(|c| c.label.as_str()).collect();
+    assert_eq!(labels.len(), choices.len(), "each label once");
+    assert!((40..120).contains(&choices.len()), "{}", choices.len());
+}
+
 #[test]
 fn real_planet_models_offer_the_looks_the_install_gives_planets() {
     let Some(gd) = common::INSTALL.as_ref() else {

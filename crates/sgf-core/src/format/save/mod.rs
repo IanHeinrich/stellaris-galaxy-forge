@@ -31,10 +31,10 @@ use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site, empire_name,
     event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
-    move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
-    precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
-    set_megastructure_type, spawned_planet, star_class, swap_system, system_height, wormhole,
-    wormhole_pair,
+    move_system, nebula, planet_class, planet_entity, planet_landscape, planet_modifier,
+    planet_ring, planet_size, precursor, remove_planet, remove_system, rename_planet,
+    rename_system, replace_system, restore, set_megastructure_type, spawned_planet, star_class,
+    swap_system, system_height, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -396,6 +396,9 @@ impl Format for Save {
             } => restore::plan_restore(plan, s, description, entities),
             Op::SetBodyModel { body, entity } => {
                 planet_entity::plan_set(plan, s, *body, entity.as_deref())
+            }
+            Op::SetBodyLandscape { body, landscape } => {
+                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
             }
             Op::SetBodyClass {
                 body,

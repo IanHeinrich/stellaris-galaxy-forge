@@ -407,6 +407,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveWormholePair: null,
   SetBodyRing: null,
   SetBodyModel: null,
+  SetBodyLandscape: null,
   SetBodyClass: null,
   AddBelt: null,
   RemoveBelt: null,

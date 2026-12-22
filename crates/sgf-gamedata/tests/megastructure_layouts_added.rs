@@ -47,6 +47,7 @@ fn the_complex_and_its_restored_version_are_added_as_a_habitat() {
                         },
                         name: "HABITAT_PLANET_NAME".to_owned(),
                         model: Some("avian_01_habitat_phase_03_entity".to_owned()),
+                        picture: None,
                         flags: ["megastructure", "habitat", "habitat_level_1"]
                             .map(str::to_owned)
                             .to_vec(),

@@ -158,6 +158,10 @@ pub(super) fn examples() -> Vec<Example> {
             body: 585,
             entity: Some("ocean_paradise_planet_01_entity".to_owned()),
         }),
+        Example::save(Op::SetBodyLandscape {
+            body: 749,
+            landscape: Some("pc_junkheap".to_owned()),
+        }),
         Example::save_4_5(Op::SetBodyClass {
             body: 585,
             from: PlanetClassRule {

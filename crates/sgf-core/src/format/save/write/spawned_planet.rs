@@ -83,6 +83,7 @@ pub(crate) fn read_back(
         at: placement(stored, own, Some(round)),
         name: read::name(node, src).key,
         model: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
         flags: read::flags(node, src).map(str::to_owned).collect(),
         modifiers,
     }
@@ -98,6 +99,9 @@ pub(crate) fn check(planet: &NewPlanet, name: Form) -> Result<(), OpError> {
     check_text("errors.what.name_key", &planet.name, name)?;
     if let Some(model) = &planet.model {
         check_text("errors.what.model", model, Form::Bare)?;
+    }
+    if let Some(picture) = &planet.picture {
+        check_text("errors.what.landscape", picture, Form::Bare)?;
     }
     planet.modifiers.iter().try_for_each(check_timed)?;
     let names: Vec<&str> = planet
@@ -184,6 +188,7 @@ pub(crate) fn write(
         flags: &spawned.planet.flags,
         flag_date: date,
         entity_name: spawned.planet.model.as_deref(),
+        picture: spawned.planet.picture.as_deref(),
         megastructure_icon: spawned.megastructure_icon,
         modifiers: &modifiers,
     };

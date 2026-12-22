@@ -1,7 +1,7 @@
 ---
 title: Planet pages
-description: Open a planet, moon, star or asteroid page and change its name, size, look, class and ring.
-aliases: [planet page, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, ring, orbit line, orbit ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
+description: Open a planet, moon, star or asteroid page and change its name, size, look, landscape, class and ring.
+aliases: [planet page, scenario planet page, never placed, planet name, ring chance, start planet, edit planet, rename planet, planet size, planet class, change planet type, planet model, look, skin, landscape, planet background, ring, orbit line, orbit ring, moon, asteroid, tomb world, post-apocalyptic, previously terraformed]
 ---
 # Planet pages <Badge type="tip" text="Save" />
 
@@ -9,8 +9,9 @@ Click a body in a system's Planets list, or a moon in a body's own Moons
 list, to open its page in the Inspector. In a save,
 [search](../map/search.md) finds a planet by name too.
 
-A star's page has its type and size to edit: see
-[Stars](../edit/stars.md).
+A star's page has its type, size and landscape to edit: see
+[Stars](../edit/stars.md) and
+[Change a planet's landscape](#change-a-planet-s-landscape).
 
 Deposits, modifiers, anomalies and archaeological sites are on
 [Deposits and modifiers](deposits-and-modifiers.md). A planet's colony
@@ -48,11 +49,22 @@ look. The looks the game uses for the planet's class come first. Select
 Default to go back to the look of the planet's class. Terraforming or
 any other class change in the game also resets the look.
 
+## Change a planet's landscape
+
+The landscape is the planet background you see when you open a planet in
+the game. In a save, change it in the Landscape field, which stars and
+moons have too. The list has every landscape in the game and your mods,
+such as Junkheap.
+
+The first row goes back to the landscape of the planet's class. A class
+change in Galaxy Forge or the game also goes back to it.
+
 ## Change a planet's class
 
 In a Stellaris 4.x save, change a planet's or moon's class in its
 Class field. Deposits, modifiers and any colony stay as they are. The
-planet takes the new class's look. The Model field can set another.
+planet takes the new class's look and landscape. The Model and Landscape
+fields can set others.
 
 - A colonised planet can only change to another habitable class with
   ordinary districts, such as continental, ocean or tomb world.

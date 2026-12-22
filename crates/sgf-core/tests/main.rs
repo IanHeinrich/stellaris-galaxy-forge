@@ -93,6 +93,7 @@ mod ops_nebula_names;
 mod ops_orbital_lines;
 mod ops_planet_class;
 mod ops_planet_entity;
+mod ops_planet_landscape;
 mod ops_planet_megastructures;
 mod ops_planet_modifier;
 mod ops_planet_ring;

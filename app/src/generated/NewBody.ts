@@ -30,7 +30,11 @@ entity: number | null,
 /**
  * The model the game draws in place of the class's own.
  */
-entity_name: string | null, modifiers: Array<NewModifier>, 
+entity_name: string | null, 
+/**
+ * The landscape shown in place of the class's own.
+ */
+picture?: string, modifiers: Array<NewModifier>, 
 /**
  * Only a planet of the system's centre has them.
  */

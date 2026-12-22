@@ -258,8 +258,9 @@ fn sets_planet_entity(src: &[u8]) -> bool {
         .any(|w| w == SET_PLANET_ENTITY.as_bytes())
 }
 
-/// A model named outright, not a `$PARAMETER$` or `@variable` a scripted effect fills in.
-fn is_identifier(text: &str) -> bool {
+/// A model or landscape named outright, not a `$PARAMETER$` or `@variable` a scripted effect
+/// fills in.
+pub(crate) fn is_identifier(text: &str) -> bool {
     text.starts_with(|c: char| c.is_ascii_alphabetic())
         && text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
