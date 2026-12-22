@@ -4,7 +4,7 @@ import type { LeaderTraitKind } from "../generated/LeaderTraitKind";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
 import type { Op } from "../generated/Op";
-import type { TraitCondition } from "../generated/TraitCondition";
+import type { TraitAudience } from "../generated/TraitAudience";
 import {
   byLabel,
   messageChip,
@@ -29,15 +29,27 @@ export const TRAIT_KINDS: Readonly<Record<LeaderTraitKind, MessageKey>> = {
 };
 
 /** Whom some of a trait's effects are for. */
-export const TRAIT_CONDITIONS: Readonly<Record<TraitCondition, MessageKey>> = {
+export const TRAIT_WHO: Readonly<Record<TraitAudience, MessageKey>> = {
   ruler: "entity.leader.trait_when.ruler",
   gestalt: "entity.leader.trait_when.gestalt",
   hive_mind: "entity.leader.trait_when.hive_mind",
   wilderness: "entity.leader.trait_when.wilderness",
+  machine: "entity.leader.trait_when.machine",
   machine_intelligence: "entity.leader.trait_when.machine_intelligence",
   individual_machine: "entity.leader.trait_when.individual_machine",
   nomadic: "entity.leader.trait_when.nomadic",
-  skill_level: "entity.leader.trait_when.skill_level",
+};
+
+/** Whom they are not for. */
+export const TRAIT_EXCEPT: Readonly<Record<TraitAudience, MessageKey>> = {
+  ruler: "entity.leader.trait_except.ruler",
+  gestalt: "entity.leader.trait_except.gestalt",
+  hive_mind: "entity.leader.trait_except.hive_mind",
+  wilderness: "entity.leader.trait_except.wilderness",
+  machine: "entity.leader.trait_except.machine",
+  machine_intelligence: "entity.leader.trait_except.machine_intelligence",
+  individual_machine: "entity.leader.trait_except.individual_machine",
+  nomadic: "entity.leader.trait_except.nomadic",
 };
 
 /** A trait's name for when the game data doesn't define it: its key's words. */

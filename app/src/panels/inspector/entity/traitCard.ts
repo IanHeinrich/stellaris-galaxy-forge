@@ -1,15 +1,18 @@
 import type { LeaderTraitView } from "../../../generated/LeaderTraitView";
 import type { TraitEffectsView } from "../../../generated/TraitEffectsView";
 import { t } from "../../../lib/i18n";
-import { TRAIT_CONDITIONS, TRAIT_KINDS } from "../../../lib/leaderTraits";
+import { TRAIT_EXCEPT, TRAIT_KINDS, TRAIT_WHO } from "../../../lib/leaderTraits";
 import type { CardItem } from "../HoverCard";
 
-function effectsHeading({ heading, when }: TraitEffectsView): string | null {
-  if (when === null) return heading;
-  const words = t(TRAIT_CONDITIONS[when]);
-  return heading === null
-    ? words
-    : t("entity.leader.trait_place_and_when", { place: heading, when: words });
+function effectsHeading({ heading, who, except, per_level }: TraitEffectsView): string | null {
+  const parts = [
+    ...(heading === null ? [] : [heading]),
+    ...who.map((audience) => t(TRAIT_WHO[audience])),
+    ...except.map((audience) => t(TRAIT_EXCEPT[audience])),
+    ...(per_level ? [t("entity.leader.trait_per_level")] : []),
+  ];
+  if (parts.length === 0) return null;
+  return parts.reduce((place, when) => t("entity.leader.trait_place_and_when", { place, when }));
 }
 
 /**
@@ -27,6 +30,7 @@ export function traitCard(view: LeaderTraitView, leaderClass: string): CardItem 
       .map((group) => ({ heading: effectsHeading(group), lines: group.lines })),
     effects: [],
     category: tier === null ? kind : t("entity.leader.trait_level", { kind, level: String(tier) }),
+    note: view.unlisted.includes(shownClass) ? t("entity.leader.trait_unlisted") : undefined,
     description: view.description ?? undefined,
   };
 }

@@ -71,6 +71,7 @@ const trait = (
   opposites: [],
   dlcs: [],
   effects: [],
+  unlisted: [],
   gain_effect: false,
   icon: `leader_trait:leader_trait_${key}`,
   source: null,
@@ -83,24 +84,38 @@ const RESILIENT = trait("resilient", "Resilient", {
   effects: [
     {
       heading: "This Leader",
-      when: null,
+      who: [],
+      except: ["nomadic"],
+      per_level: false,
       classes: ["scientist", "official"],
       lines: ["+20 Leader Lifespan"],
     },
     {
       heading: "Planet Governor Effects",
-      when: null,
+      who: [],
+      except: [],
+      per_level: false,
       classes: ["official"],
       lines: ["+1 Stability"],
     },
     {
       heading: "Council Effects",
-      when: "gestalt",
+      who: ["ruler", "gestalt"],
+      except: [],
+      per_level: true,
       classes: ["scientist"],
       lines: ["Unity: §G+5%§!"],
     },
-    { heading: null, when: "ruler", classes: ["scientist"], lines: ["+1 Envoy"] },
+    {
+      heading: null,
+      who: ["ruler"],
+      except: [],
+      per_level: false,
+      classes: ["scientist"],
+      lines: ["+1 Envoy"],
+    },
   ],
+  unlisted: ["scientist"],
 });
 const TRAITS = [
   RESILIENT,
@@ -110,6 +125,7 @@ const TRAITS = [
     opposites: ["leader_trait_stubborn", "leader_trait_stubborn_2"],
     dlcs: ["Galactic Paragons"],
     gain_effect: true,
+    unlisted: ["scientist"],
   }),
   trait("stubborn", "Stubborn", { kind: "negative", opposites: [RESILIENT.key] }),
   trait("stubborn_2", "Stubborn II", {
@@ -452,10 +468,17 @@ describe("a leader's page", () => {
       label: "Resilient",
       category: "Veteran trait",
       sections: [
-        { heading: "This Leader", lines: ["+20 Leader Lifespan"] },
-        { heading: "Council Effects · For gestalt empires", lines: ["Unity: §G+5%§!"] },
+        {
+          heading: "This Leader · Except for nomadic empires",
+          lines: ["+20 Leader Lifespan"],
+        },
+        {
+          heading: "Council Effects · As ruler · For gestalt empires · For each leader level",
+          lines: ["Unity: §G+5%§!"],
+        },
         { heading: "As ruler", lines: ["+1 Envoy"] },
       ],
+      note: "Has other effects that depend on the empire or the game.",
       description: "This leader is seldom ill.",
     });
   });
@@ -506,7 +529,9 @@ describe("a leader's traits", () => {
       label: "Resilient II",
       category: "Veteran trait",
       effects: ["Excludes Stubborn", "The game offers it only with Galactic Paragons"],
-      note: "Adding it here skips what the game does when a leader gains this trait.",
+      note:
+        "Has other effects that depend on the empire or the game.\n" +
+        "Adding it here skips what the game does when a leader gains this trait.",
     });
 
     useTraitPickerStore.getState().setChip("negative");

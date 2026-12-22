@@ -65,10 +65,15 @@ export const TRAIT_PICKER: PickerKind<
   sections: traitPickSections,
   item: traitItem,
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
-  useCard: (row) =>
-    row && {
-      ...traitCard(row.view, row.leaderClass),
+  useCard: (row) => {
+    if (row === undefined) return undefined;
+    const card = traitCard(row.view, row.leaderClass);
+    const gain = row.view.gain_effect ? t("entity.trait_picker.gain_effect") : undefined;
+    const notes = [card.note, gain].filter((note) => note !== undefined);
+    return {
+      ...card,
       effects: row.facts,
-      note: row.view.gain_effect ? t("entity.trait_picker.gain_effect") : undefined,
-    },
+      note: notes.length === 0 ? undefined : notes.join("\n"),
+    };
+  },
 };

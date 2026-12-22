@@ -65,8 +65,11 @@ pub struct LeaderTraitView {
     pub opposites: Vec<String>,
     /// The DLC the game needs before it offers it, by name.
     pub dlcs: Vec<String>,
-    /// What it does, by where that applies, in the order the game's file has it.
+    /// What it does, by where that applies, in the order the game's tooltip has it.
     pub effects: Vec<TraitEffectsView>,
+    /// The leader classes it has effects for that `effects` leaves out, because they depend on
+    /// more of the empire or the game than is judged.
+    pub unlisted: Vec<String>,
     /// Whether the game runs an effect when a leader gains it, such as adding to their age.
     pub gain_effect: bool,
     /// A `leader_trait:` texture key, whose image is the finished icon; `None` when the
@@ -164,6 +167,7 @@ impl GameData {
     fn leader_trait_view(&self, def: &LeaderTraitDef, headings: &Headings) -> LeaderTraitView {
         let chain = self.leader_traits.chain(&def.key);
         let tier = self.leader_traits.tier(def);
+        let (effects, unlisted) = self.trait_effects(def, headings);
         let desc = |def: &&LeaderTraitDef| self.loc.description(&format!("{}_desc", def.key));
         LeaderTraitView {
             key: def.key.clone(),
@@ -188,7 +192,8 @@ impl GameData {
                 .cloned()
                 .collect(),
             dlcs: def.dlcs.clone(),
-            effects: self.trait_effects(def, headings),
+            effects,
+            unlisted,
             gain_effect: def.gain_effect,
             icon: self.leader_trait_icon(def),
             source: self.layout.mod_of(&def.source),

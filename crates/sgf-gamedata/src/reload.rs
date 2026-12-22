@@ -10,7 +10,7 @@ use crate::initializers::Initializer;
 use crate::install::layers::Layout;
 use crate::install::scenarios::SCENARIO_DIR;
 use crate::install::script::VARIABLES_DIR;
-use crate::loc::localisation::Localisation;
+use crate::loc::localisation::{self, Localisation};
 use crate::registries::anomalies::AnomalyCategoryDef;
 use crate::registries::asteroid_belts::AsteroidBeltDef;
 use crate::registries::authorities::AuthorityDef;
@@ -146,6 +146,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (SpeciesClassDef::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
+    (localisation::SCRIPTED_DIR, RegistryKind::Localisation),
     (galaxy_shapes::DIR, RegistryKind::GalaxyOptions),
     (SCENARIO_DIR, RegistryKind::GalaxyOptions),
 ];

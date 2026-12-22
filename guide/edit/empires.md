@@ -67,6 +67,11 @@ You can rename an envoy and change their age, but not their level.
 
 ### Leader traits
 
+Point at a trait to see what it does. The list of effects says where each one
+applies, such as on the council or while governing a planet, and which
+empires get it when not all do. Some effects depend on more of the empire or
+the game than the card can show, and the card says when a trait has any.
+
 To remove a trait, click the ✕ beside it. To add one, click Add trait and
 pick it from the list. Traits for the leader's class come first, then the
 other classes', then those from your mods.
@@ -103,7 +108,7 @@ click Move here to bring them over.
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own or start a story when the game hires them. Point
 at a paragon to read their biography, or at one of the icons to see which
-trait it is. To list only paragons, click Paragons above the list.
+trait it is and what it does. To list only paragons, click Paragons above the list.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they

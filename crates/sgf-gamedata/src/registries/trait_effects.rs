@@ -12,7 +12,23 @@ use crate::weight::Weight;
 pub type ScriptValues = Registry<ScriptValueDef>;
 
 /// The keys of a triggered modifier that say how its lines are shown or scaled, and are no lines.
-const NOT_MODIFIERS: [&str; 2] = ["mult", "multiplier"];
+const NOT_MODIFIERS: [&str; 13] = [
+    "mult",
+    "multiplier",
+    "key",
+    "custom_tooltip",
+    "show_only_custom_tooltip",
+    "fix_key",
+    "should_mult_desc",
+    "show_trigger_if_true",
+    "show_trigger_if_false",
+    "show_if_trigger_false",
+    "trigger_true_key_override",
+    "trigger_false_key_override",
+    "optimize_memory",
+];
+/// Those of them that multiply its lines.
+const MULTIPLIERS: [&str; 2] = ["mult", "multiplier"];
 
 /// `common/script_values`: a number the game works out from a base and conditions.
 #[derive(Debug, Clone, PartialEq)]
@@ -117,6 +133,8 @@ pub struct TraitModifier {
     pub when: Option<Condition>,
     /// Its `modifier = value` lines; empty where only its own texts are shown.
     pub lines: Vec<(String, f64)>,
+    /// Whether it has a modifier whose value is no number the install gives.
+    pub unread: bool,
     pub scale: Scale,
     /// `custom_tooltip`s of the block.
     pub tooltips: Vec<String>,
@@ -144,7 +162,7 @@ pub enum Scale {
 
 impl Scale {
     fn read(block: &Node, def: &Def) -> Self {
-        let Some(text) = (NOT_MODIFIERS.iter()).find_map(|key| written_key(block, key, &def.src))
+        let Some(text) = (MULTIPLIERS.iter()).find_map(|key| written_key(block, key, &def.src))
         else {
             return Self::By(1.0);
         };
@@ -198,9 +216,18 @@ impl TraitModifier {
         let only_tooltips =
             !tooltips.is_empty() && text("show_only_custom_tooltip").as_deref() != Some("no");
         let mut lines = Vec::new();
+        let mut unread = false;
         if !only_tooltips {
-            lines = def.numbers(block);
-            lines.extend((block.find_all("modifier", src)).flat_map(|inner| def.numbers(inner)));
+            for part in std::iter::once(block).chain(block.find_all("modifier", src)) {
+                let read = def.numbers(part);
+                unread |= (part.children().iter())
+                    .filter(|child| child.scalar_span().is_some())
+                    .filter_map(|child| child.key_str(src))
+                    .any(|key| {
+                        !NOT_MODIFIERS.contains(&key) && !read.iter().any(|(each, _)| each == key)
+                    });
+                lines.extend(read);
+            }
             lines.retain(|(key, _)| !NOT_MODIFIERS.contains(&key.as_str()));
         }
         Self {
@@ -209,6 +236,7 @@ impl TraitModifier {
                 .filter(|_| triggered)
                 .map(|when| Condition::of_def(when, def)),
             lines,
+            unread,
             scale: Scale::read(block, def),
             tooltips,
             line_text: text("fix_key"),

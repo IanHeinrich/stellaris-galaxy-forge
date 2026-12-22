@@ -36,9 +36,14 @@ opposites: Array<string>,
  */
 dlcs: Array<string>, 
 /**
- * What it does, by where that applies, in the order the game's file has it.
+ * What it does, by where that applies, in the order the game's tooltip has it.
  */
 effects: Array<TraitEffectsView>, 
+/**
+ * The leader classes it has effects for that `effects` leaves out, because they depend on
+ * more of the empire or the game than is judged.
+ */
+unlisted: Array<string>, 
 /**
  * Whether the game runs an effect when a leader gains it, such as adding to their age.
  */
