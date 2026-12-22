@@ -7,7 +7,7 @@ use sgf_core::ops::{BULK_ADD_CAP, LaneEnd, Op, OpError, SystemAdd, SystemSpec};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{report, round_trip_step};
+use common::diff::{consistent_step, report};
 use common::open_4_5;
 use common::spec::{SAMPLE_4_5, mura, small};
 
@@ -75,7 +75,7 @@ fn three_systems_in_a_ring_with_a_lane_to_a_held_system() {
         (new(1), LaneEnd::Held { system: held }),
     ];
     let op = shape_op(&session, three(), &lanes);
-    let result = round_trip_step(&mut session, "shape", op);
+    let result = consistent_step(&mut session, "shape", op);
 
     assert_eq!(result.entry.description.to_string(), DESCRIPTION);
     for id in first..first + 3 {

@@ -15,7 +15,7 @@ use sgf_core::session::Session;
 use sgf_core::views::FlagValue;
 
 use crate::common;
-use common::diff::{meta_diff, round_trip_step};
+use common::diff::{consistent_step, meta_diff};
 use common::edit::{ALARI, insert_after, replace_once, system_text};
 use common::examples::one_of_each;
 use common::{
@@ -231,7 +231,7 @@ fn every_dated_value_of_each_sample_moves_a_century_and_back() {
         let before_ages = ages(&session);
         assert!(before_ages.len() > 50, "{name}: leaders");
 
-        let result = round_trip_step(&mut session, name, Op::SetDate { date: to });
+        let result = consistent_step(&mut session, name, Op::SetDate { date: to });
         assert_eq!(
             result.entry.description.to_string(),
             format!("Moved the date from {from} to {to}")

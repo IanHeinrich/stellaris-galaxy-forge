@@ -122,9 +122,10 @@ export function editResult(overrides: Partial<EditResult> = {}): EditResult {
   };
 }
 
-/** A minimal `SaveResult` for the session's current path, with no backup. */
-export function saveResult(overrides: Partial<SaveResult> = {}): SaveResult {
+/** A save that landed at the session's current path, with no backup. */
+export function saveResult(overrides: Partial<SaveResult> = {}): SaveResult & { outcome: "saved" } {
   return {
+    outcome: "saved",
     path: OPEN_RESULT.path,
     cloud: false,
     backup_path: null,

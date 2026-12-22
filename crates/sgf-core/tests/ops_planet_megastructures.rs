@@ -9,7 +9,7 @@ use sgf_core::ops::{
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, planet_text, replace_once};
 use common::examples::sol_habitat;
 use common::{SAMPLE_4_6, assert_refusals, open_4_6, open_edited_sample, reopened, text};
@@ -112,11 +112,11 @@ fn an_added_row_is_listed() {
 #[test]
 fn a_planet_that_lists_a_row_lists_another_after_it() {
     let mut session = open_4_6();
-    round_trip_step(&mut session, "shared", add(511));
+    consistent_step(&mut session, "shared", add(511));
     assert!(planet_text(&session, 511).contains(&list("1 15")));
     round_trip(open_4_6(), add(511));
     let mut session = reopened(&mut session);
-    round_trip_step(&mut session, "first deleted", delete(1));
+    consistent_step(&mut session, "first deleted", delete(1));
     assert!(planet_text(&session, 511).contains(&list("15")));
 }
 
@@ -395,12 +395,12 @@ fn a_habitats_orbital_is_listed_by_its_host() {
         },
     };
     let mut session = open_4_6();
-    let result = round_trip_step(&mut session, "the habitat", restored.clone());
+    let result = consistent_step(&mut session, "the habitat", restored.clone());
     let planet = planet_text(&session, 518);
     assert!(planet.contains(&list("15")), "{planet}");
     round_trip(open_4_6(), restored);
     let habitat = result.created.planets[0];
-    round_trip_step(
+    consistent_step(
         &mut session,
         "its deletion",
         Op::DeleteBody { body: habitat },

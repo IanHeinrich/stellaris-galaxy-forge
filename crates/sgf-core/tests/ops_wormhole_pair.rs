@@ -10,6 +10,7 @@ use crate::ops_add_megastructure::{add as add_megastructure, at_point};
 use common::diff::{round_trip, snapshot_step};
 use common::edit::{bypass_ids, open_4_5_edited, reuse_bypass_slot_1};
 use common::examples::save_with_added;
+use common::references::assert_consistent;
 use common::{current, open, open_4_5, wormhole, wormholes};
 
 fn add(a: u32, b: u32) -> Op {
@@ -165,6 +166,7 @@ fn wormhole_pairs_in_a_4_4_save() {
     round_trip(open(), remove(52, 449));
     let mut session = open();
     session.apply(add(0, 752)).expect("the add");
+    assert_consistent(&session, "the add");
     assert!(linked(session.graph(), 0, 752));
     session.apply(remove(752, 0)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());

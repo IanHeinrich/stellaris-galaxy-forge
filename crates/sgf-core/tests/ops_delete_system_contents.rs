@@ -5,7 +5,7 @@ use sgf_core::entity::views::EntityKind;
 
 use crate::common;
 use crate::ops_delete_system::{HOMEWORLD, OCCIDAN, TWO_STARBASES, delete, open_4_6_edited};
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, replace_once};
 use common::{current, open_4_6};
 
@@ -77,7 +77,7 @@ fn each_kind_goes_as_the_game_leaves_it() {
 #[test]
 fn a_marauder_home_goes() {
     let mut session = open_4_6();
-    let result = round_trip_step(&mut session, "marauders", delete(2));
+    let result = consistent_step(&mut session, "marauders", delete(2));
     assert_eq!(
         result.entry.description.to_string(),
         "Deleted Bir Zun #2 and 5 lanes, with 1 starbase and 19 fleets"
@@ -156,7 +156,7 @@ fn a_pre_ftl_country_comes_back_with_its_homeworld() {
 #[test]
 fn a_caravaneer_home_leaves_its_event_targets() {
     let mut session = open_4_6();
-    round_trip_step(&mut session, "caravaneers", delete(28));
+    consistent_step(&mut session, "caravaneers", delete(28));
     let target =
         "\ttype=fleet\n\tid=156\n\topener_id=4294967295\n\tname=\"CaravaneerCustomCapital\"\n";
     assert!(common::text(&session).contains(target));
@@ -193,7 +193,7 @@ fn a_pre_ftl_countrys_relations_and_spy_networks_go() {
             &format!("{network}234881050\n"),
         );
     });
-    round_trip_step(&mut session, "relations", delete(HOMEWORLD));
+    consistent_step(&mut session, "relations", delete(HOMEWORLD));
     let text = common::text(&session);
     assert!(!text.contains(relation));
     assert!(text.contains("\nspy_networks=\n{\n\t0=none\n"));
@@ -324,7 +324,7 @@ fn armies_aboard_ships_go() {
             "\t\tarmy=164\n",
         );
     });
-    let result = round_trip_step(&mut session, "carried", delete(12));
+    let result = consistent_step(&mut session, "carried", delete(12));
     assert!(
         common::text(&session).contains("\n\t164=none\n"),
         "{result:?}"
@@ -339,7 +339,7 @@ fn a_colony_with_no_owner_goes() {
         "\t\t\towner=234881050\n",
         "",
     );
-    round_trip_step(&mut session, "ownerless", delete(HOMEWORLD));
+    consistent_step(&mut session, "ownerless", delete(HOMEWORLD));
 }
 
 /// A fleet's template goes with it and leaves its owner's `fleet_template_manager`, as the game
@@ -357,7 +357,7 @@ fn a_fleets_template_goes_with_it() {
     let at = block.find("\t\tfleet=130\n").expect("its template");
     let id = block[..at].rsplit('\t').nth(1).expect("its id");
     let id = id.split('=').next().expect("its id").to_owned();
-    round_trip_step(&mut session, "template", delete(12));
+    consistent_step(&mut session, "template", delete(12));
     let after = common::text(&session);
     assert!(
         templates(&after).contains(&format!("\n\t{id}=none\n")),
@@ -388,7 +388,7 @@ fn a_pre_ftl_countrys_own_megastructure_goes_with_it() {
             "\t\towned_megastructures=\n\t\t{\n\t\t\t5 \n\t\t}\n",
         );
     });
-    let result = round_trip_step(&mut session, "owned", delete(HOMEWORLD));
+    let result = consistent_step(&mut session, "owned", delete(HOMEWORLD));
     assert_eq!(
         result.entry.description.to_string(),
         "Deleted Kuhlehm #86 and 2 lanes, with 1 colony, 1 megastructure and 1 pre-FTL country"
@@ -420,7 +420,7 @@ fn a_pre_ftl_country_edited_as_a_controller_goes_whole() {
             "\t\tevents=\n\t\t{\n\t\t\tanomalies=\n\t\t\t{\n\t\t\t\t1169 \n\t\t\t}\n\t\t}\n",
         );
     });
-    round_trip_step(&mut session, "controller", delete(HOMEWORLD));
+    consistent_step(&mut session, "controller", delete(HOMEWORLD));
     assert!(common::text(&session).contains("\n\t234881050=none\n"));
 }
 
@@ -433,7 +433,7 @@ fn an_unlisted_starbase_goes_with_its_station() {
         "\t\t\t13 \n",
         "\t\t\t4294967295 \n",
     );
-    let result = round_trip_step(&mut session, "unlisted", delete(478));
+    let result = consistent_step(&mut session, "unlisted", delete(478));
     assert_eq!(
         result.entry.description.to_string(),
         "Deleted Zowod #478 and 4 lanes, with 1 colony, 1 starbase and 3 fleets"
@@ -441,6 +441,41 @@ fn an_unlisted_starbase_goes_with_its_station() {
     let text = common::text(&session);
     let starbases = &text[text.find("\nstarbase_mgr=\n").expect("the starbases")..];
     assert!(starbases.contains("\n\t\t13=none\n"));
+}
+
+/// A starbase whose station's fleet stands in another system, as the game left one in a 4.5.2
+/// save, takes the fleet out of that system's `fleet_presence` too.
+#[test]
+fn a_station_fleet_standing_elsewhere_leaves_the_system_it_stands_in() {
+    let mut session = open_4_6_edited(|text| {
+        let mut within = |anchors: &[&str], from: &str, to: &str| {
+            let at = anchors.iter().fold(0, |at, anchor| {
+                at + text[at..].find(anchor).expect("the anchor")
+            });
+            let at = at + text[at..].find(from).expect("the text");
+            text.replace_range(at..at + from.len(), to);
+        };
+        within(
+            &["\nfleet=\n", "\n\t25=\n", "\t\tmovement_manager=\n"],
+            "origin=478\n",
+            "origin=12\n",
+        );
+        let presence = "\t\tfleet_presence=\n";
+        within(
+            &["\ngalactic_object=\n", "\n\t478=\n", presence],
+            "25 303 ",
+            "303 ",
+        );
+        within(
+            &["\ngalactic_object=\n", "\n\t12=\n", presence],
+            "\t\t\t130 ",
+            "\t\t\t130 25 ",
+        );
+    });
+    consistent_step(&mut session, "elsewhere", delete(478));
+    let fleets = &common::text(&session);
+    let fleets = &fleets[fleets.find("\nfleet=\n").expect("the fleets")..];
+    assert!(fleets.contains("\n\t25=none\n"));
 }
 
 /// Another empire's observation station over a pre-FTL world leaves its owner's
@@ -454,7 +489,7 @@ fn an_observation_station_leaves_its_owners_lists() {
             "\t\t\tshipclass_orbital_station=130\n",
         );
     });
-    round_trip_step(&mut session, "observation", delete(HOMEWORLD));
+    consistent_step(&mut session, "observation", delete(HOMEWORLD));
     let text = common::text(&session);
     let country = text.find("\ncountry=\n{\n").expect("the countries");
     let nine = country + text[country..].find("\n\t9=\n\t{\n").expect("country 9");
@@ -497,7 +532,7 @@ fn rows_saved_on_death_are_logged_in_one_block() {
         let at = at + text[at..].find("\t\t\t11 12 \n").expect("its rows");
         text.replace_range(at..at + 9, "\t\t\t12 11 ");
     });
-    round_trip_step(&mut session, "logged", delete(457));
+    consistent_step(&mut session, "logged", delete(457));
     let object = "\t\t{\n\t\t\ttype=\"ring_world_ruined\"\n\t\t\tsolar_system=457\n\t\t}\n";
     let dead = format!(
         "\ndead_mega_structure=\n{{\n\tmap=\n\t{{\n\t\t11=1\n\t\t12=0\n\t}}\n\tobjects=\n\t{{\n\t\t0=\n{object}\t\t1=\n{object}\t}}\n}}\n"
@@ -520,7 +555,7 @@ fn a_system_in_two_auras_keeps_the_other() {
         );
         in_system(text, 562, "\t\tpsionic_aura=0\n\t\tpsionic_aura=1\n");
     });
-    round_trip_step(&mut session, "aura", delete(OCCIDAN));
+    consistent_step(&mut session, "aura", delete(OCCIDAN));
     let other = common::entity_text(&session, EntityKind::System, 562);
     assert!(other.contains("\tpsionic_aura=0\n"), "{other}");
     assert!(!other.contains("psionic_aura=1"), "{other}");
@@ -533,7 +568,7 @@ fn a_storm_on_its_last_step_steps_back() {
     let mut session = open_4_6_edited(|text| {
         insert_after(text, &["\nstorms=\n{\n\tstorms=\n\t{\n"], storm);
     });
-    round_trip_step(&mut session, "storm", delete(OCCIDAN));
+    consistent_step(&mut session, "storm", delete(OCCIDAN));
     let text = common::text(&session);
     assert!(text.contains("\t\t\tstorm_current_path_index=1\n"));
 }

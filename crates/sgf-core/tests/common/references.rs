@@ -5,7 +5,9 @@ use std::sync::OnceLock;
 use sgf_core::Span;
 use sgf_core::document::Document;
 use sgf_core::scan::{self, Value};
-use sgf_core::validate::{Issue, IssueCode, references};
+use sgf_core::session::Session;
+use sgf_core::validate::{self, Issue, IssueCode, Severity, references};
+use sgf_core::views::DocumentKind;
 
 pub const BROKEN: IssueCode = IssueCode::ReferenceBroken;
 pub const MISMATCH: IssueCode = IssueCode::ReferenceMismatch;
@@ -38,6 +40,27 @@ pub fn added(doc: &Document) -> Vec<(IssueCode, String, Vec<u32>)> {
             .filter(|issue| !before.contains(issue))
             .collect::<Vec<_>>(),
     )
+}
+
+/// The findings a save's edits leave that it did not have when it was opened, less the notes
+/// on what an op leaves to the game: what would stop its next save.
+pub fn introduced(session: &Session) -> Vec<(IssueCode, String, Vec<u32>)> {
+    if session.kind() != DocumentKind::Save {
+        return Vec::new();
+    }
+    let mut after = check(&current(session.doc()));
+    after.retain(|issue| issue.severity != Severity::Info);
+    if after.is_empty() {
+        return Vec::new();
+    }
+    described(&validate::added(&check(session.doc().original()), after))
+}
+
+/// The save's edits left every link between its parts standing.
+#[track_caller]
+pub fn assert_consistent(session: &Session, label: &str) {
+    let found = introduced(session);
+    assert!(found.is_empty(), "{label}: broken links: {found:#?}");
 }
 
 /// The statement of entity `id` of the top-level section `section`, or of `inner` inside

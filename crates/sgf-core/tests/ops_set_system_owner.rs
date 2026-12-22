@@ -9,7 +9,7 @@ use sgf_core::session::{OpResult, Session};
 
 use crate::common;
 use crate::ops_remove_planet::footprint;
-use common::diff::round_trip_step;
+use common::diff::consistent_step;
 use common::edit::planet_text;
 use common::references::{check, described};
 use common::{
@@ -458,7 +458,7 @@ fn undo_and_the_inverse_put_back_every_byte() {
     for case in &CASES {
         let mut session = case.session();
         let before = current(&session);
-        let result = round_trip_step(&mut session, case.name, case.op());
+        let result = consistent_step(&mut session, case.name, case.op());
         let edited = current(&session);
         let restored = session.apply_inverse(result.inverse).expect(case.name);
         assert!(holds(&session, &before), "{}", case.name);

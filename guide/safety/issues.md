@@ -90,15 +90,18 @@ save. The issue names the wormhole pair or the gateway.
 ## Links inside the save
 
 A save names its planets, fleets, colonies and wormholes by number in many
-places, and those places have to agree.
+places, and those places have to agree. Galaxy Forge checks this
+[when you save](saving.md#when-save-finds-a-broken-link), and lists what
+your edits broke here until the next save.
 
 ### Broken link in the save
 
-Don't play this save. Undo your last edit, or
-[restore a backup](saving.md#restore-the-original). The save skips a
-system's number, names something that is not there, or has two parts that
-disagree, in a way that can crash the game or break a wormhole. If you
-didn't expect it, [report a bug](../reference/troubleshooting.md#report-a-bug) with the save
+Undo your edits one at a time and save after each, until the save goes
+through. Galaxy Forge doesn't write a save with this problem over your
+own. If you saved it as a copy, don't play the copy. The save skips a system's number, names something that is not there,
+or has two parts that disagree, in a way that can crash the game or break
+a wormhole. If you didn't expect it,
+[report a bug](../reference/troubleshooting.md#report-a-bug) with the save
 you opened.
 
 ### Links in the save disagree
@@ -106,6 +109,8 @@ you opened.
 Keep a backup of the save you opened before you play this one. One part of
 the save names something that is not there, or two parts disagree.
 This is rare in saves Stellaris wrote, and the game may cope with it.
+Some of these do harm: a colony on a planet that names no colony loses
+its stability and stops working.
 If you didn't expect this,
 [report a bug](../reference/troubleshooting.md#report-a-bug) with that
 save and the issue's text.

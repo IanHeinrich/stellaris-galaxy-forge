@@ -3,14 +3,15 @@
 
 use std::path::Path;
 
+use sgf_core::document::{Error, SaveOutcome};
 use sgf_core::entity::get_planet_page;
 use sgf_core::ops::{ClassChange, Op, OpError, PlanetClassRule};
-use sgf_core::session::Session;
+use sgf_core::session::{SaveConsent, Session};
 use sgf_core::validate::Issue;
 
 use sgf_gamedata::{GameData, LoadOptions, naming};
 
-use super::{Outcome, Run, game_data, print_issues};
+use super::{Outcome, Run, game_data, issue_line, print_issues, tally};
 
 /// The draw an unnamed nebula takes its name from, so the same save names it the same way.
 const NEBULA_SEED: u64 = 0;
@@ -33,10 +34,24 @@ pub fn apply(session: &mut Session, ops: Vec<Op>) -> Result<Vec<Issue>, OpError>
     Ok(issues)
 }
 
-/// Print `issues` and save (to `out`, or in place with a backup).
+/// Print `issues` and save (to `out`, or in place with a backup), then print the links the ops
+/// left disagreeing. One that can break the game refuses the save.
 pub fn save(mut session: Session, out: Option<&Path>, issues: &[Issue]) -> Run {
     print_issues(issues);
-    let outcome = session.save_to(out)?;
+    let consent = SaveConsent {
+        mismatches: true,
+        ..SaveConsent::default()
+    };
+    let saved = session.save_to_with(out, consent, |_| {});
+    if let Ok(SaveOutcome { findings, .. }) | Err(Error::LinksBroken { findings, .. }) = &saved
+        && !findings.is_empty()
+    {
+        for finding in findings {
+            println!("{}", issue_line(finding));
+        }
+        println!("references: {}", tally(findings));
+    }
+    let outcome = saved?;
     println!("wrote {}", outcome.path.display());
     if let Some(backup) = &outcome.backup {
         println!("backup {}", backup.display());
@@ -99,4 +114,43 @@ pub fn add_nebula(
         name: Some(name),
     };
     apply_all(session, out, vec![op])
+}
+
+#[cfg(test)]
+mod tests {
+    use sgf_core::document::Document;
+
+    use super::*;
+
+    const SAMPLE_4_5: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../testdata/4.5-day-one.sav"
+    );
+
+    /// No op leaves a link broken, so the sample's entry `id` of `table` is patched to stand
+    /// in for one that does. Whether saving it to a new file succeeded, and wrote the file.
+    fn saved(table: &str, id: u64, from: &str, to: &str) -> (bool, bool) {
+        let mut doc = Document::load(SAMPLE_4_5).expect("the sample");
+        let span = doc.index().entity(table, id).expect("the entity").stmt;
+        let text = String::from_utf8(span.slice(doc.original()).to_vec()).expect("utf-8");
+        assert_eq!(text.matches(from).count(), 1);
+        doc.replace(span, text.replacen(from, to, 1).into_bytes())
+            .expect("replace");
+        let session = Session::from_document(None, doc).expect("a session");
+        let dir = tempfile::tempdir().expect("tempdir");
+        let out = dir.path().join("out.sav");
+        let result = save(session, Some(&out), &[]);
+        (result.is_ok(), out.exists())
+    }
+
+    #[test]
+    fn a_save_with_links_that_disagree_is_written_and_one_the_game_crashes_on_is_not() {
+        let starbases = ("\t\t\t4294967295 \n", "\t\t\t35 \n");
+        assert_eq!(
+            saved("galactic_object", 9, starbases.0, starbases.1),
+            (true, true)
+        );
+        let colony = ("reference=2\n", "reference=99999\n");
+        assert_eq!(saved("colony", 0, colony.0, colony.1), (false, false));
+    }
 }

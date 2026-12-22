@@ -11,7 +11,7 @@ use sgf_core::session::Session;
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
-use common::diff::round_trip_step;
+use common::diff::consistent_step;
 use common::spec::{SAMPLE_4_5, body, small};
 use common::{current, open_4_5, planet_ids};
 
@@ -161,7 +161,7 @@ fn the_rows_name_the_new_bodies_and_undo_restores_the_save() {
             _ => None,
         })
         .collect();
-    let result = round_trip_step(&mut session, "rows", op);
+    let result = consistent_step(&mut session, "rows", op);
     assert_eq!(
         result.entry.description.to_string(),
         "Added Rows #601 with 3 megastructures and 1 ring world"

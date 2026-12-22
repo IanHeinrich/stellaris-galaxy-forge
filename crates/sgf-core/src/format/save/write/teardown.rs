@@ -6,6 +6,7 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::{Lines, inline};
+use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
@@ -350,6 +351,8 @@ impl Teardown {
         if let Some((starbase, fleet)) = self.ring {
             unlist(edit, keys::STARBASES, &[starbase], Emptied::Null)?;
             unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
+            let ships = ships_of(&self.dead);
+            leave_systems(plan, s, saved, &[fleet], (&ships, &[]), Some(system))?;
         }
         self.write_unlisted(plan, s, saved, keep_planet)
     }

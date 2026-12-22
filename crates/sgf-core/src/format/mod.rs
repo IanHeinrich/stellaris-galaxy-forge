@@ -13,11 +13,12 @@ use std::path::{Path, PathBuf};
 
 use crate::archive;
 use crate::cst::{CstError, Node};
-use crate::document::{self, Document};
+use crate::document::{self, Document, Review};
 use crate::message::Message;
 use crate::ops::{DetailsReach, Op, OpError, Plan, Planned, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
+use crate::scan::Index;
 use crate::session::Session;
 use crate::validate::Issue;
 use crate::views::{Capabilities, DocumentKind, SaveMeta};
@@ -60,11 +61,14 @@ pub(crate) trait Format: Sync {
         Ok(None)
     }
 
-    /// Write the document's current bytes to `path`, returning the backup it displaced.
+    /// Write the document's current bytes to `path`, returning the backup it displaced. What
+    /// `review` finds in the file read back holds it from replacing anything; a format without
+    /// [`Self::references`] asks it nothing.
     fn save(
         &self,
         doc: &Document,
         path: &Path,
+        review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error>;
 
@@ -81,6 +85,12 @@ pub(crate) trait Format: Sync {
     /// Issues of this format's own rules, beyond those every galaxy is checked by: from the
     /// document, and from `graph`, its galaxy.
     fn issues(&self, doc: &Document, graph: &GalaxyGraph) -> Vec<Issue>;
+
+    /// The cross-references in `bytes`, indexed as `index`, that no longer hold. `None` for a
+    /// format with no such rules, or bytes in a shape its rules cannot read.
+    fn references(&self, _bytes: &[u8], _index: &Index) -> Option<Vec<Issue>> {
+        None
+    }
 
     /// Whether the document holds the planets, stations and fleets the details
     /// projection is built from.

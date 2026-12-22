@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 use crate::NULL_ID;
 use crate::document::Document;
+use crate::format::save::galaxy::fleets::position;
+use crate::format::save::system_statement;
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_in};
 use crate::format::save::write::leaders::{drop_leaders, leaders, ship_leaders};
@@ -194,6 +196,46 @@ fn carried(
         }
     }
     Ok(carried)
+}
+
+/// Take `fleets`, and the ships and the colonies `aboard` them, out of the lists of the systems
+/// the fleets stand in. The lists of system `but` are left to a caller that writes them itself.
+pub(crate) fn leave_systems(
+    plan: &mut Plan,
+    s: &Session,
+    saved: &mut Saved,
+    fleets: &[u32],
+    (ships, colonies): (&[u32], &[u32]),
+    but: Option<u32>,
+) -> Result<(), OpError> {
+    let doc = &s.doc;
+    let mut standing: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for &fleet in fleets {
+        if let Some((system, _)) = position(doc, fleet)
+            && Some(system) != but
+            && s.graph.systems.contains_key(&system)
+        {
+            standing.entry(system).or_default().push(fleet);
+        }
+    }
+    for (system, fleets) in standing {
+        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
+        saved.keep(doc, SavedTable::System, system, anchor)?;
+        let edit = plan.edit(doc, system)?;
+        unlist(edit, keys::FLEET_PRESENCE, &fleets, Emptied::Drop)?;
+        unlist(edit, keys::AURA_PRESENCE, ships, Emptied::Drop)?;
+        unlist(edit, keys::FTL_INHIBITOR_PRESENCE, ships, Emptied::Drop)?;
+        unlist(edit, keys::SHIP_COLONIES, colonies, Emptied::Drop)?;
+    }
+    Ok(())
+}
+
+/// The ships among `dead`.
+pub(crate) fn ships_of<'d>(dead: impl IntoIterator<Item = &'d Dead>) -> Vec<u32> {
+    dead.into_iter()
+        .filter(|(table, _, _)| *table == SavedTable::Ship)
+        .map(|&(_, id, _)| id)
+        .collect()
 }
 
 /// The `status` of an astral rift no fleet explores, whatever chapters are behind it.

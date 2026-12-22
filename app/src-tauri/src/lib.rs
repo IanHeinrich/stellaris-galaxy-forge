@@ -84,6 +84,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::redo,
             commands::save,
             commands::save_as,
+            commands::save_copy,
             commands::close_document,
             commands::is_cloud_save,
             commands::stellaris_pid,

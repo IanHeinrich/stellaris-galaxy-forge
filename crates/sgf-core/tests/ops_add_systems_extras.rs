@@ -11,7 +11,7 @@ use sgf_core::ops::{
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{report, round_trip_step};
+use common::diff::{consistent_step, report};
 use common::spec::{SAMPLE_4_5, body, small};
 use common::{current, open_4_5, planet_ids, text};
 
@@ -114,7 +114,7 @@ fn the_extras_name_the_ids_the_new_bodies_take() {
     let first = SAMPLE_4_5.id;
     let op = built(&session, vec![with_extras(), second()], true);
     let ops = members(&op).to_vec();
-    let result = round_trip_step(&mut session, "extras", op);
+    let result = consistent_step(&mut session, "extras", op);
     assert_eq!(
         result.entry.description.to_string(),
         "Added 2 systems with 2 anomalies and 1 dig site"
@@ -310,7 +310,7 @@ fn a_system_added_with_extras_is_removed_and_put_back() {
     let op = built(&session, vec![with_extras()], true);
     session.apply(op).expect("the add");
     let id = SAMPLE_4_5.id;
-    let result = round_trip_step(&mut session, "remove", Op::RemoveSystem { system: id });
+    let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
     let Op::AddSystemFromSpec { spec } = &result.inverse else {
         panic!("a spec, not {}", result.inverse.name());
     };
