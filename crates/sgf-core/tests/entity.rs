@@ -339,17 +339,15 @@ fn a_repeated_key_drills_by_its_ordinal() {
 }
 
 #[test]
-fn a_tombstone_reads_as_the_scalar_none() {
+fn a_tombstone_is_not_found_and_its_source_is_its_statement() {
     let doc = common::load();
-    let view = get_entity(&doc, addr(EntityKind::PopGroup, 0), &[]).expect("read tombstone");
-    assert_eq!(view.nodes.len(), 1);
-    assert!(matches!(
-        &view.nodes[0].value,
-        NodeValue::Scalar { text, .. } if text == "none"
-    ));
-    assert_eq!(view.label, "pop group #0");
-    let err = get_entity(&doc, addr(EntityKind::PopGroup, 0), &path(&["type"])).unwrap_err();
-    assert!(matches!(err, EntityError::NoPath { .. }), "{err}");
+    let gone = addr(EntityKind::PopGroup, 0);
+    for drill in [&[][..], &["type"]] {
+        let err = get_entity(&doc, gone, &path(drill)).unwrap_err();
+        assert!(matches!(err, EntityError::NotFound(_)), "{err}");
+    }
+    let source = get_entity_source(&doc, gone).expect("read source");
+    assert_eq!(source.text.trim(), "0=none");
 }
 
 #[test]

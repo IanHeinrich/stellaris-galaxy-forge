@@ -162,6 +162,21 @@ fn a_fleets_page_names_its_system() {
     assert_eq!(system(249), Some(EntityAddr::new(EntityKind::System, 110)));
     assert_eq!(system(228), Some(EntityAddr::new(EntityKind::System, 32)));
     assert_eq!(system(369), None);
-    // Fleet 779 is between two systems.
-    assert_eq!(system(779), None);
+}
+
+/// A fleet between two systems, and one missing in action, say they are in hyperspace. A station
+/// says nothing of where it is.
+#[test]
+fn a_fleet_in_no_system_says_it_is_in_hyperspace() {
+    let session = common::warmed();
+    let system = |id: u32| {
+        let addr = EntityAddr::new(EntityKind::Fleet, id);
+        let view = get_entity(session.doc(), addr, &[]).expect("read the fleet");
+        let row = view.overview.iter().find(|f| f.label == "System").cloned();
+        row.map(|f| (f.value.to_string(), f.link))
+    };
+    for fleet in [779, 557] {
+        assert_eq!(system(fleet), Some(("In hyperspace".to_owned(), None)));
+    }
+    assert_eq!(system(369), None);
 }

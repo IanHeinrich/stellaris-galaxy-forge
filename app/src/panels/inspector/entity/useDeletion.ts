@@ -4,6 +4,7 @@ import type { Op } from "../../../generated/Op";
 import { DELETE_AMBIENT_OBJECT } from "../../../lib/ambientObjectAdd";
 import { t } from "../../../lib/i18n";
 import { removeAmbientObjectOp } from "../../../lib/details/ambientObjects";
+import { DELETE_FLEET, deleteFleetOp } from "../../../lib/details/fleetMoves";
 import {
   deleteMegastructureOp,
   DELETE_MEGASTRUCTURE,
@@ -25,6 +26,7 @@ import {
 import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemoval";
 import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { deleteFleet } from "../../../store/fleetEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { deleteMegastructure, removeRuin } from "../../../store/megastructureRemoval";
@@ -35,7 +37,7 @@ import { useOpCheck } from "../../useOpCheck";
 
 /**
  * What a page or a menu deletes, named `name`: a body of `system` with its class, the colony on a body, a megastructure whose `row` is its type key and whose system is null where no system
- * read so far lists it, a ruin or an ambient object a scenario system's own block places, or a system a save already had.
+ * read so far lists it, a ruin or an ambient object a scenario system's own block places, a fleet, or a system a save already had.
  */
 export type DeletionTarget =
   | { kind: "planet"; system: number; id: number; name: string; body: DeletedBody; class: string }
@@ -43,6 +45,7 @@ export type DeletionTarget =
   | { kind: "megastructure"; system: number | null; id: number; name: string; row: string }
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
+  | { kind: "fleet"; system: number | null; id: number; name: string }
   | { kind: "system"; system: number; id: number; name: string };
 
 type Kind = DeletionTarget["kind"];
@@ -109,6 +112,11 @@ const DELETIONS: {
     label: t(DELETE_AMBIENT_OBJECT),
     op: removeAmbientObjectOp(target.id),
     run: () => removeAmbientObject(target.id, target.name, target.system),
+  }),
+  fleet: (target) => ({
+    label: t(DELETE_FLEET),
+    op: deleteFleetOp(target.id),
+    run: () => deleteFleet(target.id, target.name),
   }),
   system: (target) => ({
     label: t(DELETE_SYSTEM),

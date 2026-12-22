@@ -11,7 +11,7 @@ import type { MegastructureView } from "../../generated/MegastructureView";
 import type { StarbaseSummary } from "../../generated/StarbaseSummary";
 import type { StructureSpawn } from "../../generated/StructureSpawn";
 import type { SystemRoll } from "../../generated/SystemRoll";
-import { fleetIconKeys } from "../../lib/details/fleets";
+import { fleetIconKeys, standsAlone } from "../../lib/details/fleets";
 import { MEGASTRUCTURE_ICON_KEY } from "../../lib/details/icons";
 import {
   megastructureName,
@@ -166,6 +166,8 @@ export interface StructureScene {
   readonly moved: LayoutOverride["megastructures"];
   /** Where a drag or an edit it sent holds an ambient object, by its id. */
   readonly movedObjects?: LayoutOverride["ambientObjects"];
+  /** Where a drag or an edit it sent holds a fleet, by its id. */
+  readonly movedFleets?: LayoutOverride["fleets"];
 }
 
 const NOTHING: never[] = [];
@@ -481,20 +483,23 @@ function ambientObjects({ src, base, editing, movedObjects }: StructureScene): S
 
 /** Whether `f` is drawn as a fleet: it stands in the system, and is no station but a guardian. */
 function drawnAsFleet(f: FleetSummary): f is FleetSummary & { at: [number, number] } {
-  return f.at !== undefined && (f.station !== true || f.boss === true);
+  return f.at !== undefined && standsAlone(f);
 }
 
 /**
  * Each fleet of the system at its point, as its ship size's icon with its owner's colour; one in
  * orbit goes with the body a preview moves. A guardian is larger, with its name on a plate.
  */
-function fleets({ src, bodyById, base }: StructureScene): SceneStructure[] {
+function fleets({ src, bodyById, base, editing, movedFleets }: StructureScene): SceneStructure[] {
   const shown = src.details?.fleets_present.filter(drawnAsFleet) ?? NOTHING;
   return shown.map((fleet) => {
     const boss = fleet.boss === true;
     const body = fleet.orbits === undefined ? undefined : bodyById.get(fleet.orbits);
     const was = body && base.bodies.find((b) => b.id === body.placement.id);
-    const [x, y] = (body && drifted(fleet.at, body.placement, was)) ?? fleet.at;
+    const held = movedFleets?.get(fleet.id);
+    const [x, y] = held
+      ? [held.x, held.y]
+      : ((body && drifted(fleet.at, body.placement, was)) ?? fleet.at);
     const art = stable(
       keptArt,
       fleet,
@@ -527,10 +532,10 @@ function fleets({ src, bodyById, base }: StructureScene): SceneStructure[] {
       art,
       plate,
       level: null,
-      move: null,
+      move: editing.fleets ? FREE : null,
       minPx: 0,
       ...AT_ITS_POINT,
-      heading: fleet.heading ? { x: fleet.heading[0], y: fleet.heading[1] } : null,
+      heading: fleet.heading && !held ? { x: fleet.heading[0], y: fleet.heading[1] } : null,
     };
   });
 }

@@ -69,7 +69,8 @@ function structureOp(intent: GeometryIntent, frame: GeometryFrame): GeometryOp {
       return ruinOp(intent, frame);
     case "moveAmbientObject":
       return ambientObjectOp(intent, frame);
-    // The bodies, belts and inner radius are the game's to roll, and a scenario has no wormhole.
+    // The bodies, belts and inner radius are the game's to roll, and a scenario has no wormhole
+    // or fleet.
     case "move":
     case "reparent":
     case "addBelt":
@@ -78,6 +79,7 @@ function structureOp(intent: GeometryIntent, frame: GeometryFrame): GeometryOp {
     case "removeBelt":
     case "innerRadius":
     case "moveWormhole":
+    case "moveFleet":
       return null;
   }
 }

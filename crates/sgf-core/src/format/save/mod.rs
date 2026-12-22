@@ -648,6 +648,8 @@ impl Format for Save {
             added_systems: whole_entries,
             delete_systems: check_delete_systems(doc).is_ok(),
             set_system_owner: whole_entries,
+            set_date: true,
+            edit_fleets: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,

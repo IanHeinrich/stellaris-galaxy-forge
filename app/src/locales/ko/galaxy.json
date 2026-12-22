@@ -387,10 +387,6 @@
     "text": "은하",
     "from": "9b81c035"
   },
-  "galaxy.view.meta_line": {
-    "text": "{date} · {version}",
-    "from": "581a7a67"
-  },
   "galaxy.view.open_a_save": {
     "text": "은하를 보려면 저장 게임을 여십시오.",
     "from": "5a39fcff"

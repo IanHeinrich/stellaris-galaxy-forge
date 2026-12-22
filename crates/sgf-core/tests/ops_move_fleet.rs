@@ -1,7 +1,7 @@
 //! Standing a save's fleet somewhere else: written as the game leaves an idle one, and undone
 //! byte for byte.
 
-use sgf_core::entity::views::EntityKind;
+use sgf_core::entity::views::{EntityAddr, EntityKind};
 use sgf_core::ops::{Op, SystemHeight};
 use sgf_core::session::Session;
 
@@ -241,6 +241,24 @@ fn the_details_follow_it() {
     let standing = details.raw(to).expect("its details");
     let moved = standing.fleets.iter().find(|f| f.id == fleet);
     assert_eq!(moved.expect("the fleet").order, None);
+}
+
+/// The report names the fleet and its ships, whose pages the app reads again, on a move and on
+/// its undo.
+#[test]
+fn the_report_names_the_fleet_and_its_ships() {
+    let mut session = open_4_6();
+    let count = |edit: &[EntityAddr], kind| edit.iter().filter(|addr| addr.kind == kind).count();
+    let moved = session
+        .apply(go(ARMADA, NEXT_DOOR, (20.0, 20.0), None))
+        .expect("move");
+    let undone = session.undo().expect("undo").expect("an edit to undo");
+    for result in [moved, undone] {
+        let touched = session.edit_result(result).touched_entities;
+        assert!(touched.contains(&EntityAddr::new(EntityKind::Fleet, ARMADA)));
+        assert_eq!(count(&touched, EntityKind::Fleet), 1);
+        assert_eq!(count(&touched, EntityKind::Ship), 3);
+    }
 }
 
 /// A starbase's fleet moves on its own: the starbase stays in its system's list.
