@@ -8,7 +8,9 @@ use sgf_core::archive;
 use sgf_core::backup::{self, BackupCause, BackupHolds, BackupMark, BackupRow};
 use sgf_core::document::{self, SaveOutcome};
 use sgf_core::export;
+use sgf_core::format::save::ring_world::RingWorldTypes;
 use sgf_core::ops::{Op, SystemRadii};
+use sgf_core::projections::galaxy::{LocalisedNames, StarClasses};
 use sgf_core::session::{DiskChange, Session};
 
 use crate::common::fixture::GRAMMAR;
@@ -205,8 +207,31 @@ fn a_file_that_is_gone_is_written_again_with_no_backup() {
     );
 }
 
-/// Eight backups, the third in the densest stretch of the middle, so making room for a ninth
-/// takes it first.
+/// Which of the backups at `stamps` go to make room for a ninth, made by restoring the one at
+/// `restored` or by a save.
+fn gone_for_a_ninth<'a>(stamps: [&'a str; 8], restored: Option<&str>) -> Vec<&'a str> {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
+    let named = |stamp: &str| dir.path().join(format!("scenario_grammar.txt.bak-{stamp}"));
+    for stamp in stamps {
+        let bytes = [b"# ", stamp.as_bytes(), b"\n", &GRAMMAR.bytes()].concat();
+        std::fs::write(named(stamp), bytes).unwrap();
+    }
+    let made = match restored {
+        Some(stamp) => restore(&path, &named(stamp)).expect("restore").backup,
+        None => Some(save_a_move(&mut session, 2, 12.5)),
+    };
+    let left = paths(&backup::list(&path, None));
+    assert_eq!(left.len(), 8, "{left:?}");
+    assert!(left.contains(&made.unwrap()), "the one made stays");
+    assert_eq!(left[7], named(stamps[0]), "the original stays");
+    stamps
+        .into_iter()
+        .filter(|stamp| !left.contains(&named(stamp)))
+        .collect()
+}
+
+/// The third is in the densest stretch of the middle, so it goes first.
 #[test]
 fn making_room_for_a_restore_leaves_the_original_and_the_backup_restored() {
     const STAMPS: [&str; 8] = [
@@ -219,32 +244,56 @@ fn making_room_for_a_restore_leaves_the_original_and_the_backup_restored() {
         "20260601-000000",
         "20260701-000000",
     ];
-    let remaining = |restored: Option<&str>| {
-        let dir = tempfile::tempdir().unwrap();
-        let (mut session, path) = GRAMMAR.open_copy(dir.path());
-        let named = |stamp: &str| dir.path().join(format!("scenario_grammar.txt.bak-{stamp}"));
-        for stamp in STAMPS {
-            let bytes = [b"# ", stamp.as_bytes(), b"\n", &GRAMMAR.bytes()].concat();
-            std::fs::write(named(stamp), bytes).unwrap();
-        }
-        let made = match restored {
-            Some(stamp) => restore(&path, &named(stamp)).expect("restore").backup,
-            None => Some(save_a_move(&mut session, 2, 12.5)),
-        };
-        let mut left = paths(&backup::list(&path, None));
-        assert_eq!(left.len(), 8, "{left:?}");
-        assert_eq!(left.first(), made.as_ref(), "the newest is the one made");
-        assert_eq!(left.pop(), Some(named(STAMPS[0])), "the original stays");
-        STAMPS[1..]
-            .iter()
-            .filter(|stamp| !left.contains(&named(stamp)))
-            .copied()
-            .collect::<Vec<_>>()
-    };
 
-    assert_eq!(remaining(None), ["20260201-000001"]);
-    assert_eq!(remaining(Some("20260201-000001")), ["20260201-000000"]);
-    assert_eq!(remaining(Some("20260101-000000")), ["20260201-000001"]);
+    assert_eq!(gone_for_a_ninth(STAMPS, None), ["20260201-000001"]);
+    assert_eq!(
+        gone_for_a_ninth(STAMPS, Some("20260201-000001")),
+        ["20260201-000000"]
+    );
+    assert_eq!(
+        gone_for_a_ninth(STAMPS, Some("20260101-000000")),
+        ["20260201-000001"]
+    );
+}
+
+/// The three newest come from a clock that was fast, so one stamped today is in the middle,
+/// and in its densest stretch.
+#[test]
+fn the_backup_just_made_stays_whatever_its_place() {
+    const STAMPS: [&str; 8] = [
+        "11000101-000000",
+        "13000101-000000",
+        "15000101-000000",
+        "17000101-000000",
+        "19000101-000000",
+        "21000101-000000",
+        "21000102-000000",
+        "21000103-000000",
+    ];
+
+    assert_eq!(gone_for_a_ninth(STAMPS, None), ["19000101-000000"]);
+    assert_eq!(
+        gone_for_a_ninth(STAMPS, Some("19000101-000000")),
+        ["13000101-000000"]
+    );
+}
+
+#[test]
+fn a_first_backup_from_a_fast_clock_stays_the_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
+    let original = dir.path().join("scenario_grammar.txt.bak-21000101-000000");
+    std::fs::write(&original, GRAMMAR.bytes()).unwrap();
+
+    for x in 0..10 {
+        let made = save_a_move(&mut session, 2, 12.5 + f64::from(x));
+
+        let rows = backup::list(&path, None);
+        let listed = paths(&rows);
+        assert_eq!(listed.first(), Some(&made));
+        assert_eq!(listed.last(), Some(&original));
+        assert_eq!(rows.last().unwrap().mark, Some(BackupMark::Original));
+    }
 }
 
 /// Damage a byte half way into the file, which is inside its `gamestate`.
@@ -267,14 +316,24 @@ fn a_damaged_backup_is_refused_and_nothing_is_touched() {
     let (mut session, path) = open_copy(dir.path());
     let damaged = save_a_move(&mut session, 0, -150.0);
     let truncated = save_a_move(&mut session, 0, -140.0);
+    let text = save_a_move(&mut session, 0, -130.0);
     damage(&damaged);
     truncate(&truncated);
+    std::fs::write(&text, GRAMMAR.bytes()).unwrap();
     let (mut session, scenario) = GRAMMAR.open_copy(dir.path());
-    let cut = save_a_move(&mut session, 2, 12.5);
-    truncate(&cut);
+    let empty = save_a_move(&mut session, 2, 12.5);
+    let binary = save_a_move(&mut session, 2, 13.5);
+    std::fs::write(&empty, b"").unwrap();
+    std::fs::write(&binary, b"\xff\xfe\x00\x01").unwrap();
     let before = contents(dir.path());
 
-    for (path, backup) in [(&path, &damaged), (&path, &truncated), (&scenario, &cut)] {
+    for (path, backup) in [
+        (&path, &damaged),
+        (&path, &truncated),
+        (&path, &text),
+        (&scenario, &empty),
+        (&scenario, &binary),
+    ] {
         let refused = restore(path, backup);
         assert!(
             matches!(&refused, Err(document::Error::BackupUnreadable { path, .. }) if path == backup),
@@ -285,11 +344,49 @@ fn a_damaged_backup_is_refused_and_nothing_is_touched() {
 
     let rows = backup::list(&path, None);
     assert_eq!(rows[0].holds, BackupHolds::Unreadable);
+    assert_eq!(rows[1].holds, BackupHolds::Unreadable);
     assert!(
-        matches!(&rows[1].holds, BackupHolds::Save { meta } if meta.date == "2206.11.16"),
+        matches!(&rows[2].holds, BackupHolds::Save { meta } if meta.date == "2206.11.16"),
         "listing reads no gamestate: {:?}",
-        rows[1]
+        rows[2]
     );
+}
+
+#[test]
+fn restoring_over_a_scenario_broken_by_hand_is_undone() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
+    let original = save_a_move(&mut session, 2, 12.5);
+    let broken = b"static_galaxy_scenario = {\n\tname = \"half typed\n";
+    std::fs::write(&path, broken).unwrap();
+    let displaced = restore(&path, &original).expect("restore").backup.unwrap();
+    let mut session = Session::open(&path).expect("open the restored scenario");
+    let before = contents(dir.path());
+
+    let refused = session.restore(&displaced, false, |_| {});
+
+    assert!(
+        matches!(refused, Err(document::Error::BackupUnreadable { .. })),
+        "an open scenario must still open: {refused:?}"
+    );
+    assert_eq!(contents(dir.path()), before);
+
+    restore(&path, &displaced).expect("undo the restore");
+    assert_eq!(std::fs::read(&path).unwrap(), broken);
+}
+
+#[test]
+fn a_scenario_with_a_comment_in_an_old_encoding_is_restored() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("map.txt");
+    let backup = dir.path().join("map.txt.bak-20260101-000000");
+    let latin = [b"# caf\xe9\n".to_vec(), GRAMMAR.bytes()].concat();
+    std::fs::write(&path, GRAMMAR.bytes()).unwrap();
+    std::fs::write(&backup, &latin).unwrap();
+
+    restore(&path, &backup).expect("restore");
+
+    assert_eq!(std::fs::read(&path).unwrap(), latin);
 }
 
 #[test]
@@ -368,6 +465,61 @@ fn a_file_named_in_another_case_has_the_same_backups() {
     restore(&shouted, &original).expect("restore");
 }
 
+#[cfg(windows)]
+#[test]
+fn a_name_windows_reads_as_a_backups_is_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
+    let own = save_a_move(&mut session, 2, 12.5);
+    let before = contents(dir.path());
+
+    for name in [
+        "new.txt.BAK-20261208-204000",
+        "new.txt.bak-20261208-204000.",
+        "new.txt.Bak-20261208-204000-2 . ",
+    ] {
+        let refused = session.save_as(dir.path().join(name));
+        assert!(
+            matches!(refused, Err(document::Error::BackupName { .. })),
+            "{name:?}: {refused:?}"
+        );
+    }
+    assert_eq!(contents(dir.path()), before);
+
+    let shouted = dir.path().join("scenario_grammar.txt.BAK-20260101-000000");
+    std::fs::rename(&own, &shouted).unwrap();
+    assert_eq!(
+        paths(&backup::list(&path, None)),
+        std::slice::from_ref(&shouted)
+    );
+    restore(&path, &shouted).expect("restore");
+}
+
+#[test]
+fn a_file_named_as_a_backup_is_never_restored_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, _) = GRAMMAR.open_copy(dir.path());
+    let own = save_a_move(&mut session, 2, 12.5);
+    let nested = dir.path().join(format!(
+        "{}.bak-20260101-000000",
+        own.file_name().unwrap().to_str().unwrap()
+    ));
+    std::fs::write(&nested, [b"# older\n".to_vec(), GRAMMAR.bytes()].concat()).unwrap();
+    let mut opened = Session::open(&own).expect("open the backup itself");
+    let before = contents(dir.path());
+
+    for refused in [
+        restore(&own, &nested),
+        opened.restore(&nested, false, |_| {}),
+    ] {
+        assert!(
+            matches!(&refused, Err(document::Error::BackupName { path }) if *path == own),
+            "{refused:?}"
+        );
+    }
+    assert_eq!(contents(dir.path()), before);
+}
+
 #[test]
 fn a_session_restores_its_own_file_and_is_read_again_from_it() {
     let dir = tempfile::tempdir().unwrap();
@@ -376,7 +528,15 @@ fn a_session_restores_its_own_file_and_is_read_again_from_it() {
         min_inner: 160.0,
         ..SystemRadii::VANILLA
     };
+    let stars = StarClasses {
+        bodies: Some(["pc_modded_star".to_owned()].into()),
+        ..StarClasses::default()
+    };
+    let rings = RingWorldTypes::new([("modded_ring".to_owned(), true)]);
     session.set_radii(radii);
+    session.set_star_classes(stars.clone());
+    session.set_ring_world_types(rings.clone());
+    session.set_names(LocalisedNames::new(|key| Some(format!("the {key}"))));
     let original = save_a_move(&mut session, 0, -150.0);
     let saved = std::fs::read(&path).unwrap();
     let (x, y) = (-140.0, 60.0);
@@ -401,6 +561,12 @@ fn a_session_restores_its_own_file_and_is_read_again_from_it() {
     assert_eq!(session.path(), Some(path.as_path()));
     assert!(session.history().undo.is_empty() && session.history().redo.is_empty());
     assert_eq!(session.radii(), radii);
+    assert_eq!(**session.star_classes(), stars);
+    assert_eq!(*session.ring_world_types(), rings);
+    let graph = session.graph();
+    let named = graph.systems.values().find(|s| !s.name.literal).unwrap();
+    let shown = format!("the {}", named.name.key);
+    assert_eq!(graph.shown_name(&named.name), shown);
     let sample = Session::open(SAMPLE).unwrap();
     assert!(holds(&session, sample.doc().original()));
     assert_eq!(session.graph().systems, sample.graph().systems);

@@ -3,6 +3,7 @@
 use std::fs::{self, File};
 use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
@@ -722,7 +723,7 @@ fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
 /// Copy any file at `path` to a backup, then move `tmp` over it in one step, so `path`
 /// holds the old file or the new one whatever fails. A `tmp` that already matches the file
 /// byte for byte is dropped instead, leaving the file untouched. The backups are then pruned,
-/// all but `spare`.
+/// all but the new one and `spare`.
 fn persist(
     path: &Path,
     tmp: NamedTempFile,
@@ -744,41 +745,47 @@ fn persist(
         return Err(io_err(path, e.error));
     }
     sync_folder(path);
-    if backup.is_some() {
-        backup::prune(path, spare);
+    if let Some(made) = &backup {
+        let spared: Vec<&Path> = spare.into_iter().chain([made.as_path()]).collect();
+        backup::prune(path, &spared);
     }
     Ok(backup)
 }
 
-/// Copy `from` to a new backup beside it, with `from`'s modified time, and flush the copy
-/// to disk; a copy that fails is removed. A copy rather than a hard link, because a synced
-/// folder may upload a link as the same file.
+/// Copy `from` to a new backup beside it, with `from`'s modified time. A copy rather than a
+/// hard link, because a synced folder may upload a link as the same file.
 fn back_up(from: &Path) -> io::Result<PathBuf> {
     let mut source = File::open(from)?;
-    let (to, copy) = loop {
+    let modified = source.metadata().and_then(|m| m.modified()).ok();
+    back_up_from(from, &mut source, modified)
+}
+
+/// [`back_up`], reading the bytes of `from` from `source`. The copy is whole and on disk before
+/// it takes a backup's name, because a crash part way would leave a cut-off file that is kept
+/// as the original for good.
+fn back_up_from(
+    from: &Path,
+    source: &mut impl Read,
+    modified: Option<SystemTime>,
+) -> io::Result<PathBuf> {
+    let mut copy = NamedTempFile::new_in(folder_of(from))?;
+    copy_into(source, modified, copy.as_file())?;
+    loop {
         let to = backup::path_for(from);
-        // Another writer may take the name between the check and the create.
-        match File::create_new(&to) {
-            Ok(copy) => break (to, copy),
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(e),
-        }
-    };
-    match copy_into(&mut source, &copy) {
-        Ok(()) => Ok(to),
-        Err(e) => {
-            drop(copy);
-            let _ = fs::remove_file(&to);
-            Err(e)
+        // Another writer may take the name between the check and the rename.
+        match copy.persist_noclobber(&to) {
+            Ok(_) => return Ok(to),
+            Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => copy = e.file,
+            Err(e) => return Err(e.error),
         }
     }
 }
 
-fn copy_into(source: &mut File, copy: &File) -> io::Result<()> {
+fn copy_into(source: &mut impl Read, modified: Option<SystemTime>, copy: &File) -> io::Result<()> {
     let mut out = BufWriter::with_capacity(STEP, copy);
     io::copy(source, &mut out)?;
     out.flush()?;
-    if let Ok(modified) = source.metadata().and_then(|m| m.modified()) {
+    if let Some(modified) = modified {
         let _ = copy.set_modified(modified);
     }
     copy.sync_all()
@@ -870,9 +877,11 @@ fn zip_err(path: &Path, source: zip::result::ZipError) -> Error {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
     use std::io::{self, Read};
+    use std::path::Path;
 
-    use super::top_level_block;
+    use super::{back_up, back_up_from, top_level_block};
 
     /// Hands out one byte per read, so every state crosses a chunk boundary.
     struct Trickle<'a>(&'a [u8]);
@@ -913,5 +922,60 @@ mod tests {
         );
         assert_eq!(galaxy("other={ galaxy={ y=2 } }"), None);
         assert_eq!(galaxy("galaxy={ x=1"), None);
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let entries = fs::read_dir(dir).unwrap();
+        entries
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect()
+    }
+
+    /// Gives a little, then fails, noting at every read what stands in `dir`.
+    struct CutOff<'a> {
+        dir: &'a Path,
+        left: usize,
+        seen: Vec<Vec<String>>,
+    }
+
+    impl Read for CutOff<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            self.seen.push(names(self.dir));
+            if self.left == 0 {
+                return Err(io::Error::other("cut off"));
+            }
+            self.left -= 1;
+            buf.fill(b'x');
+            Ok(buf.len())
+        }
+    }
+
+    #[test]
+    fn a_backup_takes_its_name_only_once_its_copy_is_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("game.sav");
+        fs::write(&path, b"old").unwrap();
+        let mut source = CutOff {
+            dir: dir.path(),
+            left: 2,
+            seen: Vec::new(),
+        };
+
+        back_up_from(&path, &mut source, None).expect_err("the copy is cut off");
+
+        assert_eq!(source.seen.len(), 3);
+        for seen in &source.seen {
+            let copy: Vec<_> = seen.iter().filter(|name| *name != "game.sav").collect();
+            assert_eq!(copy.len(), 1, "{seen:?}");
+            assert!(
+                !copy[0].contains(".bak-") && !copy[0].ends_with(".sav"),
+                "a crash here leaves {copy:?}"
+            );
+        }
+        assert_eq!(names(dir.path()), ["game.sav"]);
+
+        let made = back_up(&path).expect("back up");
+        assert_eq!(fs::read(made).unwrap(), b"old");
+        assert_eq!(names(dir.path()).len(), 2);
     }
 }

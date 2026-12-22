@@ -4,7 +4,7 @@
 
 mod records;
 
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -141,9 +141,9 @@ pub fn list(path: &Path, records: Option<&Path>) -> Vec<BackupRow> {
 /// restoring that one undoes this. A file that already matches is left as it is, with no new
 /// backup, and one that is gone is written again.
 ///
-/// Refuses with [`document::Error::NotABackup`] or [`document::Error::BackupUnreadable`]
-/// before anything is written. The player had these bytes before, so what is wrong between
-/// them, such as a broken link, is never asked about.
+/// Refuses with [`document::Error::BackupName`], [`document::Error::NotABackup`] or
+/// [`document::Error::BackupUnreadable`] before anything is written. The player had these
+/// bytes before, so what is wrong between them, such as a broken link, is never asked about.
 ///
 /// A file open in a session goes through [`Session::restore`](crate::session::Session::restore).
 pub fn restore(
@@ -152,7 +152,7 @@ pub fn restore(
     mut progress: impl FnMut(f64),
 ) -> Result<SaveOutcome, document::Error> {
     let backup = BackupFile::read(path, backup)?;
-    document::check_file_bytes(&backup.bytes, backup.path)
+    document::check_file_bytes(&backup.bytes, backup.path, named_as_save(path))
         .map_err(|e| backup.unreadable(e.message()))?;
     progress(READ_SHARE);
     backup.put_back(path, progress)
@@ -166,8 +166,10 @@ pub(crate) struct BackupFile<'a> {
 }
 
 impl<'a> BackupFile<'a> {
-    /// Read `backup`, refused unless it is one of the backups of the file at `path`.
+    /// Read `backup`, refused unless it is one of the backups of the file at `path`, which is
+    /// no backup itself.
     pub(crate) fn read(path: &Path, backup: &'a Path) -> Result<Self, document::Error> {
+        check_name(path)?;
         let stamp = stamp_of(path, backup).ok_or_else(|| document::Error::NotABackup {
             path: path.to_path_buf(),
             backup: backup.to_path_buf(),
@@ -208,8 +210,8 @@ impl<'a> BackupFile<'a> {
     }
 }
 
-/// Refuse to write a document to `path` when it is named as a backup: that would replace a
-/// version the player means to keep, and make backups of it.
+/// Refuse to write to `path` when it is named as a backup: that would replace a version the
+/// player means to keep, and make backups of it.
 pub(crate) fn check_name(path: &Path) -> Result<(), document::Error> {
     match path.file_name().and_then(split) {
         Some(_) => Err(document::Error::BackupName {
@@ -289,8 +291,8 @@ struct Backup {
 pub(crate) fn path_for(path: &Path) -> PathBuf {
     let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
     let now = PrimitiveDateTime::new(now.date(), now.time().truncate_to_second());
-    let latest = of(path).pop().map(|backup| backup.stamp);
-    let Stamp { at, mut n } = next_stamp(now, latest);
+    let made: Vec<Stamp> = of(path).iter().map(|backup| backup.stamp).collect();
+    let Stamp { at, mut n } = next_stamp(now, &made);
     let stamp = at
         .format(format_description!(
             "[year][month][day]-[hour][minute][second]"
@@ -313,22 +315,27 @@ pub(crate) fn path_for(path: &Path) -> PathBuf {
     }
 }
 
-/// The stamp of a backup made at `now`, after `latest`. A clock put back, for the end of
-/// summer time or a journey, must not order it before the original, which pruning knows only
-/// as the earliest. A stamp more than a day ahead is a clock that was wrong then.
-fn next_stamp(now: PrimitiveDateTime, latest: Option<Stamp>) -> Stamp {
-    match latest {
-        Some(latest) if latest.at >= now && latest.at - now <= Duration::DAY => Stamp {
-            at: latest.at,
-            n: latest.n.saturating_add(1),
-        },
+/// The stamp of a backup made at `now`, after those `made`, earliest first. A clock put back,
+/// for the end of summer time or a journey, must not order it before the original, which
+/// pruning knows only as the earliest. A latest stamp more than a day ahead is a clock that
+/// was wrong then, and is followed only when `now` would come before the earliest.
+fn next_stamp(now: PrimitiveDateTime, made: &[Stamp]) -> Stamp {
+    match made {
+        [earliest, .., latest] | [earliest @ latest]
+            if latest.at >= now && (latest.at - now <= Duration::DAY || now <= earliest.at) =>
+        {
+            Stamp {
+                at: latest.at,
+                n: latest.n.saturating_add(1),
+            }
+        }
         _ => Stamp { at: now, n: 0 },
     }
 }
 
 /// Delete the backups of `path` in excess of the cap, thinning the densest stretch first.
-/// `spare` is one to leave, whatever its place.
-pub(crate) fn prune(path: &Path, spare: Option<&Path>) {
+/// `spare` are ones to leave, whatever their place, and fewer than [`SPREAD`].
+pub(crate) fn prune(path: &Path, spare: &[&Path]) {
     let mut backups = of(path);
     if backups.len() <= 1 + SPREAD + NEWEST {
         return;
@@ -345,9 +352,12 @@ pub(crate) fn prune(path: &Path, spare: Option<&Path>) {
             after.stamp.at - before.stamp.at
         };
         let densest = (0..middle.len())
-            .filter(|&i| spare.is_none_or(|spare| !paths::same_file(spare, &middle[i].path)))
+            .filter(|&i| {
+                let path = &middle[i].path;
+                !spare.iter().any(|spared| paths::same_file(spared, path))
+            })
             .min_by_key(|&i| gap(i))
-            .expect("the middle holds more than the one spared");
+            .expect("the middle holds more than the ones spared");
         let _ = fs::remove_file(middle.remove(densest).path);
     }
 }
@@ -360,35 +370,64 @@ fn of(path: &Path) -> Vec<Backup> {
     let Ok(entries) = fs::read_dir(paths::folder_of(path)) else {
         return Vec::new();
     };
-    let mut backups: Vec<Backup> = entries
+    let entries: Vec<(OsString, fs::DirEntry)> = entries
         .filter_map(Result::ok)
-        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
-        .filter_map(|entry| {
-            let file_name = entry.file_name();
-            let (base, stamp) = split(&file_name)?;
-            Case::HERE
-                .same_name(OsStr::new(base), name)
-                .then(|| Backup {
-                    stamp,
-                    path: entry.path(),
-                })
+        .map(|entry| (entry.file_name(), entry))
+        .collect();
+    let there = |name: &OsStr| entries.iter().any(|(entry, _)| entry == name);
+    let mut backups: Vec<Backup> = entries
+        .iter()
+        .filter(|(_, entry)| entry.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|(file_name, entry)| {
+            let (base, stamp) = split(file_name)?;
+            is_of(Case::HERE, base, name, there).then(|| Backup {
+                stamp,
+                path: entry.path(),
+            })
         })
         .collect();
     backups.sort_by_key(|backup| backup.stamp);
     backups
 }
 
+/// Whether a backup of `base` is one of the file called `name`, in a folder where `there`
+/// says which names it holds. A folder can tell case apart where the system does not, and then
+/// a base spelled another way is another file's if both files are there.
+fn is_of(case: Case, base: &str, name: &OsStr, there: impl Fn(&OsStr) -> bool) -> bool {
+    let base = OsStr::new(base);
+    base == name || (case.same_name(base, name) && !(there(base) && there(name)))
+}
+
 /// The stamp of `backup` when it is named and placed as a backup of the file at `path`.
 fn stamp_of(path: &Path, backup: &Path) -> Option<Stamp> {
     let (base, stamp) = split(backup.file_name()?)?;
-    let beside = paths::same_file(paths::folder_of(path), paths::folder_of(backup));
-    (beside && Case::HERE.same_name(OsStr::new(base), path.file_name()?)).then_some(stamp)
+    let folder = paths::folder_of(path);
+    let there = |name: &OsStr| {
+        fs::read_dir(folder)
+            .is_ok_and(|mut entries| entries.any(|e| e.is_ok_and(|e| e.file_name() == name)))
+    };
+    let beside = paths::same_file(folder, paths::folder_of(backup));
+    (beside && is_of(Case::HERE, base, path.file_name()?, there)).then_some(stamp)
 }
 
 /// A backup's file name as the name of the file it is of and its stamp.
 fn split(name: &OsStr) -> Option<(&str, Stamp)> {
-    let (base, stamp) = name.to_str()?.rsplit_once(MARKER)?;
-    Some((base, Stamp::parse(stamp)?))
+    let mut name = name.to_str()?;
+    if cfg!(windows) {
+        // Windows drops these from the end of a name it is given.
+        name = name.trim_end_matches(['.', ' ']);
+    }
+    let at = match Case::HERE {
+        Case::Blind => name.to_ascii_lowercase().rfind(MARKER),
+        Case::Sensitive => name.rfind(MARKER),
+    }?;
+    Some((&name[..at], Stamp::parse(&name[at + MARKER.len()..])?))
+}
+
+/// Whether the file at `path` is named as a save.
+fn named_as_save(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("sav"))
 }
 
 /// What `backup`, `size` bytes long, holds, being of the file at `path`.
@@ -401,10 +440,7 @@ fn holds(path: &Path, backup: &Path, size: u64) -> BackupHolds {
             Err(_) => BackupHolds::Unreadable,
         };
     }
-    let of_a_save = path
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("sav"));
-    match of_a_save || size == 0 {
+    match named_as_save(path) || size == 0 {
         true => BackupHolds::Unreadable,
         false => BackupHolds::Scenario,
     }
@@ -421,16 +457,57 @@ mod tests {
     #[test]
     fn a_clock_put_back_still_stamps_a_backup_after_the_latest() {
         let now = "20261025-021000";
-        for (latest, next) in [
-            (None, now),
-            (Some("20261025-015900"), now),
-            (Some(now), "20261025-021000-1"),
-            (Some("20261025-025500-2"), "20261025-025500-3"),
-            (Some("20271025-000000"), now),
-        ] {
+        let cases: [(&[&str], &str); 7] = [
+            (&[], now),
+            (&["20261025-015900"], now),
+            (&[now], "20261025-021000-1"),
+            (&["20261025-025500-2"], "20261025-025500-3"),
+            (&["20261001-000000", "20271025-000000"], now),
+            (&["20271025-000000"], "20271025-000000-1"),
+            (
+                &["20271025-000000", "20271101-000000-4"],
+                "20271101-000000-5",
+            ),
+        ];
+        for (made, next) in cases {
+            let stamps: Vec<Stamp> = made.iter().copied().map(stamp).collect();
             assert!(
-                next_stamp(stamp(now).at, latest.map(stamp)) == stamp(next),
-                "after {latest:?}"
+                next_stamp(stamp(now).at, &stamps) == stamp(next),
+                "after {made:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_in_another_case_is_another_files_only_when_both_files_are_there() {
+        for (case, base, there, ours) in [
+            (
+                Case::Blind,
+                "spiral.txt",
+                ["spiral.txt", "Spiral.txt"],
+                true,
+            ),
+            (
+                Case::Blind,
+                "Spiral.txt",
+                ["spiral.txt", "Spiral.txt"],
+                false,
+            ),
+            (Case::Blind, "Spiral.txt", ["Spiral.txt", "a.txt"], true),
+            (Case::Blind, "Spiral.txt", ["spiral.txt", "a.txt"], true),
+            (Case::Blind, "a.txt", ["spiral.txt", "a.txt"], false),
+            (
+                Case::Sensitive,
+                "Spiral.txt",
+                ["Spiral.txt", "a.txt"],
+                false,
+            ),
+        ] {
+            let there = |name: &OsStr| there.iter().any(|entry| *entry == name);
+            assert_eq!(
+                is_of(case, base, OsStr::new("spiral.txt"), there),
+                ours,
+                "{case:?} {base}"
             );
         }
     }

@@ -86,7 +86,8 @@ Galaxy Forge also checks the file when you switch back to its window.
 
 The backups sit beside the file, named `<name>.sav.bak-<date>-<time>`,
 such as `2250.03.14.sav.bak-20261008-143205`. A scenario's backups
-follow the same rule, with `.txt` in place of `.sav`.
+follow the same rule, with `.txt` in place of `.sav`. You can open a
+file with a backup's name, but you have to save it under another name.
 
 - A backup is made whenever a save replaces a file. That includes
   "Save as…" over an existing file, and "Overwrite" when the game

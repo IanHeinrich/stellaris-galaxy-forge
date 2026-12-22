@@ -215,12 +215,16 @@ pub fn is_save_file(path: impl AsRef<Path>) -> bool {
 }
 
 /// Whether `bytes`, those of the file at `path`, are whole: a save's two members inflate and
-/// pass their CRCs. A scenario has no checksum, so it must read as one.
-pub(crate) fn check_file_bytes(bytes: &[u8], path: &Path) -> Result<(), Error> {
-    if bytes.starts_with(&ZIP_MAGIC) {
+/// pass their CRCs. A scenario has no checksum and may be half typed, so any text will do, and
+/// anything else must read as one. `save` says the file must be a save whatever `bytes` open
+/// with.
+pub(crate) fn check_file_bytes(bytes: &[u8], path: &Path, save: bool) -> Result<(), Error> {
+    if save || bytes.starts_with(&ZIP_MAGIC) {
         return Ok(archive::check_sav_bytes(bytes, path)?);
     }
-    ScenarioIndex::build_indexed(bytes)?;
+    if bytes.is_empty() || std::str::from_utf8(bytes).is_err() {
+        ScenarioIndex::build_indexed(bytes)?;
+    }
     Ok(())
 }
 
