@@ -25,7 +25,7 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
 use crate::views::government::EmpireGovernment;
-use crate::views::leaders::LeaderView;
+use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -232,6 +232,14 @@ pub fn get_government(doc: &Document, id: u32) -> Result<Option<EmpireGovernment
         first_statement(addr, &root)?,
         current,
     ))
+}
+
+/// What `leaders`, those [`get_leaders`] lists for country `id`, dress by beside what each says.
+/// Empty when the document holds no such country.
+pub fn get_leader_empire(doc: &Document, id: u32, leaders: &[LeaderView]) -> LeaderEmpire {
+    facts::other(doc, EntityAddr::new(EntityKind::Country, id))
+        .map(|(country, src)| facts::leader::empire(doc, &country, src, leaders))
+        .unwrap_or_default()
 }
 
 /// The entity's current bytes as text, with the ranges an op changed.

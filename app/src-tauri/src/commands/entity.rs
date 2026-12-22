@@ -87,14 +87,20 @@ pub async fn get_stored_resources<R: Runtime>(
 }
 
 /// The living leaders save country `id` owns: its ruler, its council, the others and its
-/// envoys, each by level and then name; `not_found` on a scenario.
+/// envoys, each by level and then name, with the portrait to draw them with when game data is
+/// loaded; `not_found` on a scenario.
 #[tauri::command]
 pub async fn get_leaders<R: Runtime>(
     app: AppHandle<R>,
     id: u32,
 ) -> Result<Vec<LeaderView>, SgfError> {
-    with_open(app, move |session| {
-        Ok(entity::get_leaders(session.doc(), session.graph(), id)?)
+    with_open(app.clone(), move |session| {
+        let mut leaders = entity::get_leaders(session.doc(), session.graph(), id)?;
+        if let Some(gd) = app.state::<GameDataState>().loaded() {
+            let empire = entity::get_leader_empire(session.doc(), id, &leaders);
+            gd.resolve_leader_faces(&mut leaders, &empire);
+        }
+        Ok(leaders)
     })
     .await
 }
