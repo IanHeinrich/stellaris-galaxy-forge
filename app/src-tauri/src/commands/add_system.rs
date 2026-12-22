@@ -106,8 +106,8 @@ pub async fn roll_special_cluster<R: Runtime>(
     cluster: String,
 ) -> Result<ClusterRoll, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.bulk_add_systems, NO_SPECIAL)?;
         let rolled = generate::roll_cluster(&gd, session, seed, (x, y), &cluster)?;
         Ok(rolled.view(&gd))
     })
@@ -148,8 +148,8 @@ pub async fn get_special_layouts<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Vec<SpecialPick>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.bulk_add_systems, NO_SPECIAL)?;
         Ok(summary::special_picks(&gd, session))
     })
     .await
@@ -162,8 +162,8 @@ pub async fn get_special_clusters<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Vec<ClusterPick>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.bulk_add_systems, NO_SPECIAL)?;
         Ok(summary::cluster_picks(&gd, session))
     })
     .await
@@ -196,8 +196,8 @@ pub async fn get_star_arrangements<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Vec<Arrangement>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
+    with_session(app, move |guard| {
+        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
         Ok(multi_star::arrangements(&gd))
     })
     .await
@@ -207,8 +207,8 @@ pub async fn get_star_arrangements<R: Runtime>(
 #[tauri::command]
 pub async fn get_star_types<R: Runtime>(app: AppHandle<R>) -> Result<Vec<StarType>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
+    with_session(app, move |guard| {
+        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
         Ok(multi_star::star_types(&gd))
     })
     .await
@@ -222,8 +222,8 @@ pub async fn file_star_class<R: Runtime>(
     stars: Vec<String>,
 ) -> Result<String, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
+    with_session(app, move |guard| {
+        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
         let filed = multi_star::file_star_class(&gd, &stars, None)
             .map_err(|e| SgfError::from(ForSaveError::from(e)))?;
         Ok(filed.class)
@@ -293,8 +293,8 @@ pub async fn get_add_system_picks<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<AddSystemPicks, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.added_systems, NO_ROLLS)?;
         Ok(summary::add_system_picks(&gd, session))
     })
     .await

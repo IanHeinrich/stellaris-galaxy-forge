@@ -12,6 +12,9 @@ export const DOCUMENT_CHANGED_EVENT = "sgf://document-changed";
 /** Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting. */
 export const KNOWN_PROBLEMS_CHANGED_EVENT = "sgf://known-problems-changed";
 
+/** Emitted when something in the shell crashes and the app lives on. */
+export const CRASHED_EVENT = "sgf://crashed";
+
 /** Emitted while an update downloads. */
 export const UPDATE_PROGRESS_EVENT = "sgf://update-progress";
 

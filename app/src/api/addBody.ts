@@ -2,7 +2,7 @@
  * Rolling a planet or moon into a save system.
  * Command and argument names match `app/src-tauri/src/commands/add_body.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { Added } from "../generated/Added";
 import type { BodyClassPick } from "../generated/BodyClassPick";
 

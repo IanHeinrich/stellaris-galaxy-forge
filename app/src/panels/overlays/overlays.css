@@ -768,6 +768,21 @@
   padding: 0;
 }
 
+.report-dialog {
+  width: min(720px, 100%);
+}
+
+.report-dialog textarea {
+  height: min(50vh, 420px);
+  resize: vertical;
+  padding: 8px;
+  font: var(--text-note) / 1.5 var(--font-mono);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
 .notice-actions {
   display: flex;
   flex-wrap: wrap;

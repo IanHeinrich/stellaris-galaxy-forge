@@ -2,7 +2,7 @@
  * Paint a Galaxy's fallen empire zones and empire counts, on an open scenario.
  * Command and argument names match `app/src-tauri/src/commands/paint.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EditResult } from "../generated/EditResult";
 import type { FeZone } from "../generated/FeZone";
 

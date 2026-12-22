@@ -9,7 +9,7 @@ import { documentCapabilities } from "../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
 import { paintLayer, scenarioHeaderName } from "../lib/paint";
-import { copyPath, fileName, isUnder, joinPath } from "../lib/paths";
+import { copyPath, fileName, isUnder, joinPath, samePath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
 import {
   askChangedOnDisk,
@@ -17,6 +17,7 @@ import {
   confirmCloudWrite,
   confirmCopy,
   confirmDisagreeingLinks,
+  confirmEditCrashed,
   confirmGameRunning,
   confirmIssues,
   confirmTurnedOff,
@@ -74,7 +75,11 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
       if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return null;
       if (!(await confirmTurnedOff(session))) return null;
       const chosen = await pickPath(session, defaultPath, filter);
-      return chosen !== null && (await confirmGameRunning(session)) ? chosen : null;
+      if (chosen === null) return null;
+      const { path } = get();
+      const over = path !== null && samePath(chosen, path);
+      if (over && !(await confirmEditCrashed(session))) return null;
+      return (await confirmGameRunning(session)) ? chosen : null;
     });
     if (picked === null) return;
     const saved = await writeOwnFile(session, (...consent) => ipc.saveAs(picked, ...consent));
@@ -93,6 +98,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
         session,
         async () =>
           (await confirmIssues(session, () => get().save())) &&
+          (await confirmEditCrashed(session)) &&
           (await confirmTurnedOff(session)) &&
           (!cloud || (await confirmCloudWrite(session, path))) &&
           (await confirmGameRunning(session)),

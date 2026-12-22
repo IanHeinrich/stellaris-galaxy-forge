@@ -2,7 +2,7 @@
  * The backups beside a saved file. Command and argument names match
  * `app/src-tauri/src/commands/backup.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { BackupRow } from "../generated/BackupRow";
 import type { OpenResult } from "../generated/OpenResult";
 import type { Restored } from "../generated/Restored";

@@ -2,7 +2,7 @@
  * Deleting a save's megastructure, a ring world whole, and the types a megastructure may change to.
  * Command and argument names match `app/src-tauri/src/commands/megastructure.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EditResult } from "../generated/EditResult";
 
 /**

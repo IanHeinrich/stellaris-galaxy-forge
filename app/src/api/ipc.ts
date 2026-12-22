@@ -3,7 +3,7 @@
  * one file per Rust command module under `app/src-tauri/src/commands/`; every payload type comes
  * from `src/generated/` (ts-rs, never hand-edited).
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { ClusterPick } from "../generated/ClusterPick";
 import type { ClusterRoll } from "../generated/ClusterRoll";
 import type { EditResult } from "../generated/EditResult";
@@ -27,6 +27,7 @@ export * from "./paint";
 export * from "./preFtl";
 export * from "./precursor";
 export * from "./prepare";
+export * from "./problemReport";
 export * from "./scenario";
 export * from "./session";
 export * from "./update";

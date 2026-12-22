@@ -10,7 +10,7 @@ use sgf_core::views::{OpenResult, ProgressPhase, SgfError};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::session::{any_session, install};
-use super::{DONE, START, io_error, progress, with_session};
+use super::{DONE, START, blocking, file_name, progress, timed, with_session};
 use crate::state::BackupRecords;
 use crate::views::Restored;
 use crate::watch::document as watched;
@@ -22,12 +22,11 @@ pub async fn list_backups<R: Runtime>(
     app: AppHandle<R>,
     path: String,
 ) -> Result<Vec<BackupRow>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let records = app.state::<BackupRecords>().flushed();
         backup::list(Path::new(&path), records.as_deref())
     })
     .await
-    .map_err(io_error)
 }
 
 /// Put `backup`, one of the backups of the file at `path`, back as that file, which becomes a
@@ -43,7 +42,8 @@ pub async fn restore_backup<R: Runtime>(
 ) -> Result<Restored, SgfError> {
     progress(&app, ProgressPhase::Write, START);
     let task_app = app.clone();
-    let restored = with_session(app.clone(), move |mut guard| {
+    let what = format!("Restore {} from {}", file_name(&path), file_name(&backup));
+    let work = with_session(app.clone(), move |mut guard| {
         let (path, backup) = (Path::new(&path), Path::new(&backup));
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let records = task_app.state::<BackupRecords>();
@@ -57,12 +57,14 @@ pub async fn restore_backup<R: Runtime>(
         };
         let outcome = session.restore(backup, discard, report)?;
         records.record(&outcome);
+        let opened = session.open_result()?;
+        guard.reread();
         Ok(Restored {
             written: outcome.written,
-            opened: Some(session.open_result()?),
+            opened: Some(opened),
         })
-    })
-    .await?;
+    });
+    let restored = timed(&app, what, work, |_| "done").await?;
     if let Some(opened) = &restored.opened {
         watched::follow(&app, opened.path.as_deref().map(Path::new));
     }
@@ -78,8 +80,9 @@ pub async fn open_backup_copy<R: Runtime>(
     path: String,
     backup: String,
 ) -> Result<OpenResult, SgfError> {
+    let what = format!("Open a copy of {}", file_name(&backup));
     let copy = move |_| Ok((Session::open_copy(path, backup)?, Vec::new()));
-    install(app, any_session, copy).await
+    install(app, what, any_session, copy).await
 }
 
 /// Keep `backup` whatever a save prunes, or let it be pruned again, by its name; its path from

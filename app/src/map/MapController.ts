@@ -4,6 +4,7 @@ import { nudgeHasTarget } from "../store/commands";
 import { useEditorStore } from "../store/editorStore";
 import { useSceneStore, type SceneState } from "../store/sceneStore";
 import { GalaxyScene } from "./GalaxyScene";
+import { guarded, runEach } from "./mapFailure";
 import type { Scene } from "./Scene";
 import { SystemScene } from "./system/SystemScene";
 
@@ -45,35 +46,47 @@ export class MapController {
     host: HTMLElement,
   ) {
     this.galaxy = new GalaxyScene(app.renderer, app.canvas);
-    this.system = new SystemScene(app.renderer, app.canvas);
-    this.scene = this.galaxy;
-    this.enter(this.scene);
-    this.follow(useSceneStore.getState());
-    this.bindWheel(app.canvas);
-    this.bindKeyboard();
-    this.cleanups.push(
-      useSceneStore.subscribe((state, previous) => {
-        if (state.scene !== previous.scene) this.follow(state);
-      }),
-      useEditorStore.subscribe((state, previous) => {
-        if (state.fitNonce !== previous.fitNonce) this.scene.fit();
-        if (state.fitSelectionNonce !== previous.fitSelectionNonce) this.scene.fitSelection();
-      }),
-    );
+    this.cleanups.push(() => this.galaxy.dispose());
+    try {
+      this.system = new SystemScene(app.renderer, app.canvas);
+      this.cleanups.push(() => this.system.dispose());
+      this.scene = this.galaxy;
+      this.enter(this.scene);
+      this.follow(useSceneStore.getState());
+      this.bindWheel(app.canvas);
+      this.bindKeyboard();
+      this.followStores();
 
-    const observer = new ResizeObserver(() => app.resize());
-    observer.observe(host);
-    this.cleanups.push(() => observer.disconnect());
+      const observer = new ResizeObserver(() => app.resize());
+      observer.observe(host);
+      this.cleanups.push(() => observer.disconnect());
 
-    const tick = () => this.tick(app.ticker.deltaMS);
-    app.ticker.add(tick);
-    this.cleanups.push(() => app.ticker.remove(tick));
+      const tick = () => this.tick(app.ticker.deltaMS);
+      app.ticker.add(tick);
+      this.cleanups.push(() => app.ticker.remove(tick));
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
+  /** Lets go of everything, the scenes last. */
   dispose(): void {
-    for (const c of this.cleanups.splice(0)) c();
-    this.system.dispose();
-    this.galaxy.dispose();
+    runEach(this.cleanups.splice(0).reverse());
+  }
+
+  private followStores(): void {
+    this.cleanups.push(
+      useSceneStore.subscribe((state, previous) => {
+        if (state.scene !== previous.scene) guarded(() => this.follow(state));
+      }),
+      useEditorStore.subscribe((state, previous) => {
+        guarded(() => {
+          if (state.fitNonce !== previous.fitNonce) this.scene.fit();
+          if (state.fitSelectionNonce !== previous.fitSelectionNonce) this.scene.fitSelection();
+        });
+      }),
+    );
   }
 
   /** Shows what the scene store says the map shows. */

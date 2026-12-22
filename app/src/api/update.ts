@@ -3,7 +3,7 @@
  * Command and argument names match `app/src-tauri/src/commands/update.rs`.
  */
 import { getVersion } from "@tauri-apps/api/app";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { UpdateCheck } from "../generated/UpdateCheck";
 
 export { GUIDE_URL, ISSUES_URL, RELEASES_URL, WORKSHOP_URL } from "../generated/shell";

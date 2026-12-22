@@ -2,7 +2,7 @@ import { useInspectorStore, type EntityRef } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePlanetMoveStore } from "../../store/planetMoveStore";
 import { useSceneStore } from "../../store/sceneStore";
-import { follows, type Binding } from "../follows";
+import { bindAll, follows, type Binding } from "../follows";
 import { SOURCE_FOLLOWS } from "./sources";
 
 /** What a store change moves in the system scene. */
@@ -41,11 +41,5 @@ const BINDINGS: Array<Binding<SceneView, "bind">> = [
 
 /** Subscribes the scene to every field it follows and applies the ones that stand now. */
 export function bindSystemScene(view: SceneView): () => void {
-  const offs = BINDINGS.map((binding) => {
-    if (binding.when === "bind") binding.apply?.(view);
-    return binding.subscribe(view);
-  });
-  return () => {
-    for (const off of offs) off();
-  };
+  return bindAll(BINDINGS, view, (when) => when === "bind");
 }

@@ -12,7 +12,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
 
-use sgf_core::ops::switches::OpSwitches;
+use sgf_core::ops::switches::{OpSwitches, Skipped};
 use sgf_core::session::Session;
 use sgf_gamedata::install::discovery::{LAUNCHER_SETTINGS, install_version};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
@@ -20,7 +20,8 @@ use tokio::sync::Notify;
 use tokio::time::timeout;
 
 use crate::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
-use crate::state::{AppState, GameDataState, relock};
+use crate::log;
+use crate::state::{GameDataState, held, relock};
 use crate::watch::file::FileWatch;
 
 const URL: &str = "https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/compat/known-problems.json";
@@ -282,8 +283,7 @@ fn changed_since(read: &mut Option<Stamp>, path: &Path) -> bool {
 /// before the session has it.
 fn settle<R: Runtime>(app: &AppHandle<R>) {
     let changed = {
-        let session = app.state::<AppState>();
-        let mut session = relock(&session.0);
+        let mut session = held(app);
         let state = app.state::<KnownProblemsState>();
         let changed = {
             let mut known = relock(&state.known);
@@ -298,8 +298,40 @@ fn settle<R: Runtime>(app: &AppHandle<R>) {
         changed
     };
     if changed {
+        log::note(app, &summary(app));
         let _ = app.emit(KNOWN_PROBLEMS_CHANGED_EVENT, ());
     }
+}
+
+/// The list in use, for the log.
+fn summary<R: Runtime>(app: &AppHandle<R>) -> String {
+    let state = app.state::<KnownProblemsState>();
+    let switches = match &relock(&state.known).list {
+        Some(list) => Arc::clone(&list.switches),
+        None => return "Known problems: no list".to_owned(),
+    };
+    let mut said = format!("Known problems: {} in the list", switches.count());
+    for skipped in switches.skipped() {
+        said += &match skipped {
+            Skipped::Entry { index, reason } => format!(", skipped entry {index} ({reason})"),
+            Skipped::Op { index, name } => format!(", skipped {name} of entry {index}"),
+        };
+    }
+    format!("{said}; {}", in_force(app))
+}
+
+/// The titles of the known problems in force whatever document is open, by level.
+pub(crate) fn in_force<R: Runtime>(app: &AppHandle<R>) -> String {
+    let state = app.state::<KnownProblemsState>();
+    let known = relock(&state.known);
+    let Some(list) = &known.list else {
+        return "no list".to_owned();
+    };
+    let version = app.package_info().version.to_string();
+    let problems = list
+        .switches
+        .in_force_without_a_document(known.installed.as_deref(), &version);
+    log::in_force(problems)
 }
 
 /// Use the copy on disk until a download answers.

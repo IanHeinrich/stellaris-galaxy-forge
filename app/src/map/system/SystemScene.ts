@@ -11,6 +11,7 @@ import { applyGeometry } from "../../store/systemGeometry";
 import { Camera } from "../Camera";
 import type { Tip } from "../layers/details/Hover";
 import type { Scene } from "../Scene";
+import { runEach } from "../mapFailure";
 import { bindSystemScene, type SceneView } from "./bindings";
 import type { DragStep, HandleRef } from "./drag";
 import { fitScale, zoomLimits } from "./camera";
@@ -89,7 +90,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   /** Where the last fit left the camera: still there means nobody has panned or zoomed since. */
   private fitted = { x: NaN, y: NaN, scale: NaN };
   private sizedFor = { width: 0, height: 0 };
-  private readonly unbind: () => void;
+  private unbind: () => void = () => undefined;
 
   constructor(renderer: Renderer, canvas: HTMLCanvasElement) {
     const textures = bakeSceneTextures(renderer);
@@ -116,7 +117,12 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
       const models = sceneModels(this.plain);
       if (keys.some((key) => models.has(key))) this.groupedAt = null;
     });
-    this.unbind = bindSystemScene(this);
+    try {
+      this.unbind = bindSystemScene(this);
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
   /**
@@ -160,12 +166,14 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   }
 
   dispose(): void {
-    this.deactivate();
-    this.unbind();
-    this.unsubTextures();
-    for (const layer of this.layers.splice(0)) layer.destroy();
-    this.root.destroy({ children: true });
-    releaseSceneTextures(this.textures);
+    runEach([
+      () => this.deactivate(),
+      () => this.unbind(),
+      () => this.unsubTextures(),
+      ...this.layers.splice(0).map((layer) => () => layer.destroy()),
+      () => this.root.destroy({ children: true }),
+      () => releaseSceneTextures(this.textures),
+    ]);
   }
 
   context(): SystemContext {

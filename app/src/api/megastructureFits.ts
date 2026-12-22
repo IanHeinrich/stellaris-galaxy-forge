@@ -2,7 +2,7 @@
  * What the Add megastructure dialog offers at a spot of a system of the open document.
  * Command and argument names match `app/src-tauri/src/commands/megastructure_fits.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { AddSpot } from "../generated/AddSpot";
 import type { MegastructureFit } from "../generated/MegastructureFit";
 

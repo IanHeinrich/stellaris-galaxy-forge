@@ -10,7 +10,7 @@ use sgf_core::views::{SaveFile, SgfError};
 use sgf_gamedata::install::{discovery, scenarios};
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::io_error;
+use super::{blocking, io_error};
 use crate::state::GameDataState;
 
 /// The save directory of the user folder `user_dir`, or of the one the loaded game data read,
@@ -39,7 +39,7 @@ pub async fn list_campaigns<R: Runtime>(
     install_path: Option<String>,
     user_dir: Option<String>,
 ) -> Result<Vec<CampaignListing>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || match dirs {
+    blocking(move || match dirs {
         Some(dirs) => {
             let roots: Vec<(PathBuf, bool)> = dirs
                 .into_iter()
@@ -54,7 +54,6 @@ pub async fn list_campaigns<R: Runtime>(
         None => library::list_campaigns(listed_user_dir(&app, install_path, user_dir).as_deref()),
     })
     .await
-    .map_err(io_error)
 }
 
 /// The user folder a listing reads: `user_dir` when given, else the loaded game data's, else
@@ -83,9 +82,7 @@ pub fn is_user_dir(path: String) -> bool {
 /// Every `.sav` directly in the campaign folder `dir`, newest first.
 #[tauri::command]
 pub async fn list_campaign_saves(dir: String) -> Result<Vec<SaveFile>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || library::list_campaign_saves(Path::new(&dir)))
-        .await
-        .map_err(io_error)
+    blocking(move || library::list_campaign_saves(Path::new(&dir))).await
 }
 
 /// Every static galaxy scenario the game could read, the user's own mods first, then the
@@ -99,7 +96,7 @@ pub async fn list_scenarios<R: Runtime>(
     user_dir: Option<String>,
 ) -> Result<ScenarioListings, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let mut diagnostics = Vec::new();
         let roots = scenarios::scenario_roots(
             gd.as_deref(),
@@ -116,41 +113,32 @@ pub async fn list_scenarios<R: Runtime>(
         }
     })
     .await
-    .map_err(io_error)
 }
 
 /// Whether the scenario file at `path` is for Paint a Galaxy, as its listing would say.
 #[tauri::command]
 pub async fn scenario_painted(path: String) -> Result<bool, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
-        std::fs::read(&path).map(|bytes| is_painted(&bytes))
-    })
-    .await
-    .map_err(io_error)?
-    .map_err(io_error)
+    blocking(move || std::fs::read(&path).map(|bytes| is_painted(&bytes)))
+        .await?
+        .map_err(io_error)
 }
 
 /// The setup screen the save at `path` was started with, read without opening it.
 #[tauri::command]
 pub async fn save_details(path: String) -> Result<GalaxySettings, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
-        archive::read_galaxy_settings(&path).map_err(SgfError::from)
-    })
-    .await
-    .map_err(io_error)?
+    blocking(move || archive::read_galaxy_settings(&path).map_err(SgfError::from)).await?
 }
 
 /// The paths in `paths` that are not a file on disk.
 #[tauri::command]
 pub async fn missing_paths(paths: Vec<String>) -> Result<Vec<String>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         paths
             .into_iter()
             .filter(|path| !Path::new(path).is_file())
             .collect()
     })
     .await
-    .map_err(io_error)
 }
 
 /// Whether `path` lies under a Steam Cloud save directory (see `SaveFile::cloud`).
@@ -162,7 +150,5 @@ pub fn is_cloud_save(path: String) -> bool {
 /// Every other scenario in the directory of `path`, as file name and header `name`.
 #[tauri::command]
 pub async fn sibling_scenario_names(path: String) -> Result<Vec<(String, String)>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || listings::sibling_names(Path::new(&path)))
-        .await
-        .map_err(io_error)
+    blocking(move || listings::sibling_names(Path::new(&path))).await
 }

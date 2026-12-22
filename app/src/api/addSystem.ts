@@ -2,7 +2,7 @@
  * Rolling systems into a save, and what the Add system menu offers.
  * Command and argument names match `app/src-tauri/src/commands/add_system.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { MessageRef } from "../generated/MessageRef";
 import type { AddSystemPicks } from "../generated/AddSystemPicks";
 import type { Arrangement } from "../generated/Arrangement";

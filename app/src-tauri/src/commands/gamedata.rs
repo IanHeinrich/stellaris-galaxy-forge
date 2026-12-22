@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use sgf_core::message::Message;
 use sgf_core::projections::name::NameTemplate;
@@ -33,10 +34,9 @@ use sgf_gamedata::views::{
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
 use tauri::{AppHandle, Manager, Runtime, State};
 
-use super::{DONE, io_error, load_error, progress, refit_open_session};
-use crate::known_problems;
+use super::{DONE, blocking, load_error, progress, refit_open_session};
 use crate::state::{GameDataState, TextureState};
-use crate::watch;
+use crate::{known_problems, log, watch};
 
 /// Read the install (discovered through Steam unless `install_path` is given) and the
 /// mods the playset in the user folder enables (`user_dir`, else the one the install's
@@ -56,8 +56,9 @@ pub async fn load_game_data<R: Runtime>(
         language: language.unwrap_or_else(|| LoadOptions::default().language),
         mods: mods.unwrap_or(LoadOptions::default().mods),
     };
+    let started = Instant::now();
     let task_app = app.clone();
-    let gd = tauri::async_runtime::spawn_blocking(move || {
+    let gd = blocking(move || {
         let mut report = |reading: Reading| {
             let phase = match reading.phase {
                 Phase::Discover => ProgressPhase::Discover,
@@ -68,16 +69,29 @@ pub async fn load_game_data<R: Runtime>(
         };
         sgf_gamedata::load(&opts, Meter::new(&mut report)).map_err(load_error)
     })
-    .await
-    .map_err(io_error)??;
+    .await??;
     let gd = Arc::new(gd);
     app.state::<GameDataState>().store(Some(Arc::clone(&gd)));
     refit_open_session(&app);
     known_problems::follow_install(&app);
     watch::start(&app, &gd);
+    log::note(&app, &loaded_line(&gd, started.elapsed()));
     let summary = summary(&app, &gd);
     progress(&app, ProgressPhase::Done, DONE);
     Ok(summary)
+}
+
+fn loaded_line(gd: &GameData, took: Duration) -> String {
+    let mods = log::mods(gd);
+    format!(
+        "Game data loaded, {:.1} s: {}, in {}, mods ({}){}{}",
+        took.as_secs_f64(),
+        log::game_version(gd),
+        gd.loc.language,
+        mods.len(),
+        if mods.is_empty() { "" } else { ": " },
+        mods.join(", ")
+    )
 }
 
 #[tauri::command]
@@ -122,7 +136,7 @@ pub async fn paint_mod<R: Runtime>(
     user_dir: Option<String>,
 ) -> Result<Option<PaintModView>, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         PaintModView::find(
             gd.as_deref(),
             user_dir.as_deref().map(Path::new),
@@ -130,7 +144,6 @@ pub async fn paint_mod<R: Runtime>(
         )
     })
     .await
-    .map_err(io_error)
 }
 
 /// The language Stellaris is set to: the folder name behind `l_russian` in
@@ -142,14 +155,13 @@ pub async fn stellaris_language(
     install_path: Option<String>,
     user_dir: Option<String>,
 ) -> Result<Option<String>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         discovery::stellaris_language(
             user_dir.as_deref().map(Path::new),
             install_path.as_deref().map(Path::new),
         )
     })
     .await
-    .map_err(io_error)
 }
 
 /// The localised text of each key the loaded localisation knows; empty without game data.
@@ -203,12 +215,11 @@ pub async fn resolve_names(
     names: Vec<NameTemplate>,
 ) -> Result<Vec<String>, SgfError> {
     let gd = game_data.loaded();
-    tauri::async_runtime::spawn_blocking(move || match gd {
+    blocking(move || match gd {
         Some(gd) => names.iter().map(|n| gd.loc.resolve_template(n)).collect(),
         None => names.iter().map(NameTemplate::stand_in).collect(),
     })
     .await
-    .map_err(io_error)
 }
 
 #[tauri::command(async)]
@@ -613,11 +624,7 @@ pub fn get_lgate_outcome_mods(game_data: State<'_, GameDataState>) -> Vec<LGateM
 #[tauri::command]
 pub async fn get_map_font<R: Runtime>(app: AppHandle<R>) -> Result<Option<String>, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
-    tauri::async_runtime::spawn_blocking(move || {
-        gd.and_then(|gd| sgf_gamedata::fonts::map_name_font_base64(&gd.layout))
-    })
-    .await
-    .map_err(io_error)
+    blocking(move || gd.and_then(|gd| sgf_gamedata::fonts::map_name_font_base64(&gd.layout))).await
 }
 
 /// One view per key, in order, the keys baked side by side; a key that fails carries its error
@@ -627,7 +634,7 @@ pub async fn get_textures<R: Runtime>(
     app: AppHandle<R>,
     keys: Vec<String>,
 ) -> Result<Vec<TextureView>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let gd = app.state::<GameDataState>().loaded();
         let textures = app.state::<TextureState>();
         match &gd {
@@ -643,5 +650,4 @@ pub async fn get_textures<R: Runtime>(
         }
     })
     .await
-    .map_err(io_error)
 }

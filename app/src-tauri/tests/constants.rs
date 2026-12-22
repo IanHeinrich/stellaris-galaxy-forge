@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_app_lib::commands::{
-    DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL,
+    CRASHED_EVENT, DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL,
     KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL, PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT,
     WORKSHOP_URL,
 };
@@ -42,6 +42,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting.",
             "KNOWN_PROBLEMS_CHANGED_EVENT",
             KNOWN_PROBLEMS_CHANGED_EVENT,
+        ),
+        (
+            "Emitted when something in the shell crashes and the app lives on.",
+            "CRASHED_EVENT",
+            CRASHED_EVENT,
         ),
         (
             "Emitted while an update downloads.",

@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 
 /** Each key's localisation entry as written, its `$KEY$` references kept; only the keys it has. */
 export function getRawNames(keys: string[]): Promise<Record<string, string>> {

@@ -20,8 +20,8 @@ use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
-    DONE, START, VALIDATE_AT, fit_to_game_data, io_error, progress, require, with_open,
-    with_open_mut, with_session,
+    DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, progress, require,
+    timed, with_open, with_open_mut, with_session,
 };
 use crate::state::{BackupRecords, GameDataState};
 use crate::views::DocumentChanged;
@@ -36,7 +36,8 @@ pub async fn open_document<R: Runtime>(
     app: AppHandle<R>,
     path: String,
 ) -> Result<OpenResult, SgfError> {
-    install(app, any_session, move |_| {
+    let what = format!("Open {}", file_name(&path));
+    install(app, what, any_session, move |_| {
         Ok((Session::open(path)?, Vec::new()))
     })
     .await
@@ -65,7 +66,8 @@ pub async fn reload_document<R: Runtime>(
     } else {
         keep_unsaved_edits
     };
-    install(app, replaces, move |_| {
+    let what = format!("Reload {}", file_name(&path));
+    install(app, what, replaces, move |_| {
         Ok((Session::open(path)?, Vec::new()))
     })
     .await
@@ -77,9 +79,7 @@ pub async fn reload_document<R: Runtime>(
 pub async fn check_document_on_disk<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Option<DocumentChanged>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || watched::check(&app))
-        .await
-        .map_err(io_error)
+    blocking(move || watched::check(&app)).await
 }
 
 pub(super) fn any_session(_: Option<&Session>) -> Result<(), SgfError> {
@@ -105,7 +105,8 @@ pub async fn open_as_scenario<R: Runtime>(
     path: String,
     profile: Option<ScenarioProfile>,
 ) -> Result<OpenResult, SgfError> {
-    install(app, any_session, move |gd| {
+    let what = format!("Open {} as a scenario", file_name(&path));
+    install(app, what, any_session, move |gd| {
         let (resolve, sources) = sgf_gamedata::export_resolvers(gd.as_deref());
         let profile = profile.unwrap_or_default();
         let (session, report) =
@@ -124,15 +125,14 @@ pub async fn open_as_scenario<R: Runtime>(
 /// the file cannot be read or is too short to tell, so the caller goes by its name.
 #[tauri::command]
 pub async fn document_kind(path: String) -> Result<DocumentKind, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let length = std::fs::metadata(&path).map_err(io_error)?.len();
         if length < SNIFFED_BYTES {
             return Err(io_error(format!("{path} is too short to tell its kind")));
         }
         Ok(document::sniff(&path))
     })
-    .await
-    .map_err(io_error)?
+    .await?
 }
 
 /// Start an empty, unsaved scenario called `name`; `radius` sizes the map's canvas
@@ -146,7 +146,7 @@ pub async fn new_scenario<R: Runtime>(
     core_radius: f64,
     profile: Option<ScenarioProfile>,
 ) -> Result<OpenResult, SgfError> {
-    install(app, any_session, move |_| {
+    install(app, "New scenario".to_owned(), any_session, move |_| {
         let profile = profile.unwrap_or_default();
         let session = export::new_scenario(&name, radius, core_radius, profile)?;
         Ok((session, Vec::new()))
@@ -186,13 +186,12 @@ pub async fn export_scenario<R: Runtime>(
     })
     .await?;
     let task_app = app.clone();
-    let outcome = tauri::async_runtime::spawn_blocking(move || {
+    let outcome = blocking(move || {
         let outcome = export::write_scenario(Path::new(&path), &text)?;
         task_app.state::<BackupRecords>().record(&outcome);
         Ok::<_, SgfError>(outcome)
     })
-    .await
-    .map_err(io_error)??;
+    .await??;
     let save = SaveResult {
         path: outcome.path.to_string_lossy().into_owned(),
         cloud: library::is_cloud_save(&outcome.path),
@@ -228,8 +227,20 @@ pub async fn preview_export<R: Runtime>(
 
 /// Build a session off the main thread, report it and make it the open one, unless `replaces`
 /// refuses the session open by then. The build returns the session and any issues of its own to
-/// list after the session's.
+/// list after the session's. The log calls it `what`.
 pub(super) async fn install<R: Runtime>(
+    app: AppHandle<R>,
+    what: String,
+    replaces: fn(Option<&Session>) -> Result<(), SgfError>,
+    build: impl FnOnce(Option<Arc<GameData>>) -> Result<(Session, Vec<Issue>), SgfError>
+    + Send
+    + 'static,
+) -> Result<OpenResult, SgfError> {
+    let work = open_built(app.clone(), replaces, build);
+    timed(&app, what, work, |_| "done").await
+}
+
+async fn open_built<R: Runtime>(
     app: AppHandle<R>,
     replaces: fn(Option<&Session>) -> Result<(), SgfError>,
     build: impl FnOnce(Option<Arc<GameData>>) -> Result<(Session, Vec<Issue>), SgfError>
@@ -239,7 +250,7 @@ pub(super) async fn install<R: Runtime>(
     progress(&app, ProgressPhase::Read, START);
     let gd = app.state::<GameDataState>().loaded();
     let task_app = app.clone();
-    let (session, result) = tauri::async_runtime::spawn_blocking(move || {
+    let (session, result) = blocking(move || {
         let (mut session, extra) = build(gd)?;
         // The first fit is what validation sees. Game data can load or reload while this runs,
         // so the second, under the lock, fits the session to whatever is loaded when it lands.
@@ -249,14 +260,13 @@ pub(super) async fn install<R: Runtime>(
         result.issues.extend(extra);
         Ok::<_, SgfError>((session, result))
     })
-    .await
-    .map_err(io_error)??;
+    .await??;
     let fitting = app.clone();
     with_session(app.clone(), move |mut guard| {
         replaces(guard.as_ref())?;
         let mut session = session;
         fit_to_game_data(&fitting, &mut session);
-        *guard = Some(session);
+        guard.replace(Some(session));
         Ok(())
     })
     .await?;
@@ -428,13 +438,14 @@ pub async fn save_copy<R: Runtime>(
 ) -> Result<SaveResult, SgfError> {
     progress(&app, ProgressPhase::Write, START);
     let task_app = app.clone();
-    let result = with_open(app.clone(), move |session| {
+    let what = format!("Save a copy as {}", file_name(&path));
+    let work = with_open(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let outcome = session.save_copy_with(&path, report)?;
         task_app.state::<BackupRecords>().record(&outcome);
         Ok(session.save_result(outcome))
-    })
-    .await?;
+    });
+    let result = timed(&app, what, work, |_| "done").await?;
     progress(&app, ProgressPhase::Done, DONE);
     Ok(result)
 }
@@ -452,16 +463,24 @@ async fn save_to<R: Runtime>(
     consent: SaveConsent,
 ) -> Result<SaveReply, SgfError> {
     progress(&app, ProgressPhase::Write, START);
+    let what = match &path {
+        Some(path) => format!("Save as {}", file_name(path)),
+        None => {
+            let own = with_open(app.clone(), |session| Ok(session.path().map(file_name))).await?;
+            let own = own.unwrap_or_else(|| "a document with no file".to_owned());
+            format!("Save {own}")
+        }
+    };
     let task_app = app.clone();
-    let reply = with_open_mut(app.clone(), move |session| {
+    let work = with_open_mut(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let saved = session.save_to_with(path.as_deref().map(Path::new), consent, report);
         if let Ok(outcome) = &saved {
             task_app.state::<BackupRecords>().record(outcome);
         }
         session.save_reply(saved)
-    })
-    .await?;
+    });
+    let reply = timed(&app, what, work, save_outcome).await?;
     if let SaveReply::Saved(result) = &reply {
         watched::follow(&app, Some(Path::new(&result.path)));
         progress(&app, ProgressPhase::Done, DONE);
@@ -469,10 +488,17 @@ async fn save_to<R: Runtime>(
     Ok(reply)
 }
 
+fn save_outcome(reply: &SaveReply) -> &'static str {
+    match reply {
+        SaveReply::Saved(_) => "done",
+        _ => "held back, the edits left links broken",
+    }
+}
+
 #[tauri::command]
 pub async fn close_document<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
     with_session(app.clone(), |mut guard| {
-        *guard = None;
+        guard.replace(None);
         Ok(())
     })
     .await?;

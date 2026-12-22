@@ -8,7 +8,7 @@ use sgf_gamedata::views::WorkshopLinks;
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_dialog::DialogExt;
 
-use super::{io_error, with_session};
+use super::{blocking, io_error, with_session};
 use crate::editors::{
     self, EditorChoices, EditorPick, OpenedFile, PendingProgram, PickedProgramFile,
 };
@@ -25,12 +25,11 @@ pub async fn open_script<R: Runtime>(
     reveal: bool,
 ) -> Result<(), SgfError> {
     let file = openable(&app, path).await?;
-    tauri::async_runtime::spawn_blocking(move || match reveal {
+    blocking(move || match reveal {
         true => tauri_plugin_opener::reveal_item_in_dir(&file),
         false => tauri_plugin_opener::open_path(&file, None::<&str>),
     })
-    .await
-    .map_err(io_error)?
+    .await?
     .map_err(io_error)
 }
 
@@ -43,7 +42,7 @@ pub async fn editor_choices<R: Runtime>(
 ) -> Result<EditorChoices, SgfError> {
     let install = install_dir(&app);
     let store = picked_program_file(&app);
-    tauri::async_runtime::spawn_blocking(move || EditorChoices {
+    blocking(move || EditorChoices {
         editors: editors::found()
             .iter()
             .map(|editor| editor.view.clone())
@@ -55,7 +54,6 @@ pub async fn editor_choices<R: Runtime>(
         steam_replaces: editors::steam_replaces(Path::new(&path), install.as_deref()),
     })
     .await
-    .map_err(io_error)
 }
 
 /// What the Other… file dialog lists. Linux has no extension a program takes, so it lists every
@@ -77,7 +75,7 @@ pub async fn choose_editor_program<R: Runtime>(
     title: String,
     programs: String,
 ) -> Result<Option<String>, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let mut dialog = app.dialog().file().set_title(title);
         if !PROGRAM_EXTENSIONS.is_empty() {
             dialog = dialog.add_filter(programs, PROGRAM_EXTENSIONS);
@@ -90,8 +88,7 @@ pub async fn choose_editor_program<R: Runtime>(
         app.state::<PendingProgram>().set(program);
         Ok(Some(name))
     })
-    .await
-    .map_err(io_error)?
+    .await?
 }
 
 /// The editor chooser's answer: `editor` picked, or `None` when it was cancelled. Other… keeps
@@ -111,9 +108,8 @@ pub async fn answer_editor_chooser<R: Runtime>(
     let store = picked_program_file(&app).ok_or_else(|| {
         SgfError::new(ErrorKind::Io, Message::new("errors.app.no_settings_folder"))
     })?;
-    tauri::async_runtime::spawn_blocking(move || editors::keep_program(&store, &program))
-        .await
-        .map_err(io_error)?
+    blocking(move || editors::keep_program(&store, &program))
+        .await?
         .map_err(io_error)
 }
 
@@ -131,7 +127,7 @@ pub async fn open_in_editor<R: Runtime>(
     let file = openable(&app, path).await?;
     let install = install_dir(&app);
     let store = picked_program_file(&app);
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking(move || {
         let picked = match editor {
             EditorPick::Other { .. } => Some(
                 store
@@ -157,8 +153,7 @@ pub async fn open_in_editor<R: Runtime>(
             steam_replaces: editors::steam_replaces(&file, install.as_deref()),
         })
     })
-    .await
-    .map_err(io_error)?
+    .await?
 }
 
 fn install_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {

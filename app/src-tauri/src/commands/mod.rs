@@ -19,6 +19,7 @@ pub mod paint;
 pub mod pre_ftl;
 pub mod precursor;
 pub mod prepare;
+pub mod problem_report;
 pub mod scenario;
 pub mod session;
 pub mod update;
@@ -41,12 +42,15 @@ pub use paint::*;
 pub use pre_ftl::*;
 pub use precursor::*;
 pub use prepare::*;
+pub use problem_report::*;
 pub use scenario::*;
 pub use session::*;
 pub use update::*;
 
 use std::ops::Deref;
-use std::sync::{Arc, MutexGuard};
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Instant;
 
 use sgf_core::message::Message;
 use sgf_core::ops::SystemRadii;
@@ -54,15 +58,16 @@ use sgf_core::session::Session;
 use sgf_core::views::{Capabilities, ErrorKind, Progress, ProgressPhase, SgfError};
 use sgf_gamedata::construction::ring_world::ring_world_types;
 use sgf_gamedata::{GameData, LoadError};
-use tauri::{AppHandle, Emitter, Manager, Runtime, State};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::known_problems;
-use crate::state::{AppState, GameDataState, relock};
+use crate::state::{GameDataState, Held, held};
+use crate::{known_problems, log};
 
 pub const PROGRESS_EVENT: &str = "sgf://progress";
 pub const GAME_DATA_CHANGED_EVENT: &str = "sgf://gamedata-changed";
 pub const DOCUMENT_CHANGED_EVENT: &str = "sgf://document-changed";
 pub const KNOWN_PROBLEMS_CHANGED_EVENT: &str = "sgf://known-problems-changed";
+pub const CRASHED_EVENT: &str = "sgf://crashed";
 
 /// Progress fractions: `START` and `DONE` bracket every job, and an open validates from
 /// `VALIDATE_AT`. A game data load reports its own fractions.
@@ -91,7 +96,7 @@ pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Ses
 
 /// [`fit_to_game_data`] for the open session, once game data has loaded, unloaded or reloaded.
 pub(crate) fn refit_open_session<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(session) = lock(&app.state::<AppState>()).as_mut() {
+    if let Some(session) = held(app).as_mut() {
         fit_to_game_data(app, session);
     }
 }
@@ -126,15 +131,48 @@ async fn with_scenario<R: Runtime, T: Send + 'static>(
     .await
 }
 
+/// Run `f` on the blocking pool. A panic in it, which the log holds, answers the caller with the
+/// one message for them all.
+async fn blocking<T: Send + 'static>(
+    f: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, SgfError> {
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .map_err(|_| SgfError::new(ErrorKind::Io, Message::new("errors.app.crashed")))
+}
+
+/// Await `work`, and log `what` with how long it took and how it ended, by `outcome` when it
+/// answers.
+async fn timed<R: Runtime, T>(
+    app: &AppHandle<R>,
+    what: String,
+    work: impl Future<Output = Result<T, SgfError>>,
+    outcome: impl FnOnce(&T) -> &'static str,
+) -> Result<T, SgfError> {
+    let started = Instant::now();
+    let result = work.await;
+    let ended = match &result {
+        Ok(answer) => outcome(answer).to_owned(),
+        Err(e) => format!("failed: {e}"),
+    };
+    let took = started.elapsed().as_secs_f64();
+    log::note(app, &format!("{what}, {took:.1} s: {ended}"));
+    result
+}
+
+/// The name of the file at `path`, for the log.
+fn file_name(path: impl AsRef<Path>) -> String {
+    let name = path.as_ref().file_name();
+    name.map_or_else(String::new, |name| name.to_string_lossy().into_owned())
+}
+
 /// Run `f` over the open session on the blocking pool, so neither the main thread nor an
 /// async worker waits on the session lock. `f` holds the lock and may release it early.
 async fn with_session<R: Runtime, T: Send + 'static>(
     app: AppHandle<R>,
-    f: impl FnOnce(MutexGuard<'_, Option<Session>>) -> Result<T, SgfError> + Send + 'static,
+    f: impl FnOnce(Held<'_>) -> Result<T, SgfError> + Send + 'static,
 ) -> Result<T, SgfError> {
-    tauri::async_runtime::spawn_blocking(move || f(lock(&app.state::<AppState>())))
-        .await
-        .map_err(io_error)?
+    blocking(move || f(held(&app))).await?
 }
 
 /// [`with_session`] for a command that only reads the open session: `f` runs on it, and with
@@ -147,7 +185,7 @@ async fn with_open<R: Runtime, T: Send + 'static>(
 }
 
 /// [`with_open`] for a command that changes the open session.
-async fn with_open_mut<R: Runtime, T: Send + 'static>(
+pub async fn with_open_mut<R: Runtime, T: Send + 'static>(
     app: AppHandle<R>,
     f: impl FnOnce(&mut Session) -> Result<T, SgfError> + Send + 'static,
 ) -> Result<T, SgfError> {
@@ -158,7 +196,7 @@ async fn with_open_mut<R: Runtime, T: Send + 'static>(
 }
 
 /// The open session, for a command that lets the lock go before it is done with the document.
-fn opened(guard: &Option<Session>) -> Result<&Session, SgfError> {
+fn opened<'a>(guard: &'a Held<'_>) -> Result<&'a Session, SgfError> {
     guard.as_ref().ok_or_else(SgfError::no_session)
 }
 
@@ -174,10 +212,6 @@ fn require<S: Deref<Target = Session>>(
         return Err(SgfError::new(ErrorKind::Op, Message::new(refusal)));
     }
     Ok(session)
-}
-
-fn lock<'a>(state: &'a State<'_, AppState>) -> MutexGuard<'a, Option<Session>> {
-    relock(&state.0)
 }
 
 fn load_error(e: LoadError) -> SgfError {

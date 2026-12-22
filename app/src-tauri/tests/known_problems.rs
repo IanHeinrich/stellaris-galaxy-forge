@@ -11,6 +11,7 @@ use sgf_app_lib::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
 use sgf_app_lib::known_problems::{
     Body, Failed, KnownProblemsState, Origin, Pending, Reply, Source, look_again,
 };
+use sgf_app_lib::log::{Log, start_in};
 use sgf_core::message::Message;
 use sgf_core::views::{EditResult, ErrorKind, OpenResult};
 use tauri::test::MockRuntime;
@@ -250,6 +251,31 @@ fn an_edit_turned_off_stays_off_in_a_copy_of_a_backup() {
     let args = json!({ "path": path, "backup": backup });
     invoke::<OpenResult>(&app.w, "open_backup_copy", args).expect("open a copy");
     assert!(app.is_off());
+}
+
+#[test]
+fn a_list_in_force_is_logged_with_what_it_turns_off_and_what_was_skipped() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = off(json!({ "ops": ["MoveSystem", "MoveGalaxy"] }));
+    let app = App::new(dir.path(), [Answer::Text(text)]);
+    start_in(app.w.app_handle(), dir.path().join("logs"), None);
+    app.allow(true);
+    wait("change", || app.events() == 1);
+
+    let log = app.w.state::<Log>().recent();
+    let entry = log.last().expect("an entry");
+    assert!(
+        entry.ends_with(
+            "Known problems: 1 in the list, skipped MoveGalaxy of entry 0; off: Moving a system"
+        ),
+        "{log:?}"
+    );
+    let report: String =
+        invoke(&app.w, "problem_report", json!({ "language": "en" })).expect("a report");
+    assert!(
+        report.contains("- Known problems: off: Moving a system\n"),
+        "{report}"
+    );
 }
 
 #[test]

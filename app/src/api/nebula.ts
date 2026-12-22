@@ -2,7 +2,7 @@
  * Placing a nebula.
  * Command and argument names match `app/src-tauri/src/commands/nebula.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EditResult } from "../generated/EditResult";
 
 /**

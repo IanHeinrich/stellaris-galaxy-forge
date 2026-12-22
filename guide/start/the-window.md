@@ -99,7 +99,9 @@ guide in your browser. "Check for updates…" looks for a new release, and
 "Releases page" opens the downloads on GitHub. "Check for updates at
 start" looks for one each time the app starts, and also lets the app
 download a short list of edits known to be broken. See
-[Install and update](install-and-update.md#update-the-app).
+[Install and update](install-and-update.md#update-the-app). "Report a
+problem" shows a report you can copy when something goes wrong. See
+[Report a bug](../reference/troubleshooting.md#report-a-bug).
 
 Under "Script files", the Help menu shows which editor opens script
 files. "Change editor…" picks another one, and "Forget editor" makes

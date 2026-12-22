@@ -68,3 +68,11 @@ it("asks the document's capabilities, not its kind, outside the kind table", () 
     [],
   );
 });
+
+it("calls the shell through api/invoke.ts, which logs what fails", () => {
+  const direct = Object.entries(SOURCES)
+    .filter(([file]) => file !== "api/invoke.ts")
+    .filter(([, source]) => /from\s*["']@tauri-apps\/api\/core["']/.test(source))
+    .map(([file]) => `app/src/${file}`);
+  expect(direct, "Import `invoke` from api/invoke.ts in these files").toEqual([]);
+});

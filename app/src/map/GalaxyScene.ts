@@ -9,6 +9,7 @@ import { InteractionController } from "./interaction/InteractionController";
 import { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
 import { layersFor } from "./layers/registry";
+import { runEach } from "./mapFailure";
 import { EMPTY_CONTEXT, renderContext, sameContext, type RenderContext } from "./RenderContext";
 import type { Scene } from "./Scene";
 import { selectionFrame, type Frame } from "./selectionFrame";
@@ -60,7 +61,12 @@ export class GalaxyScene implements Scene, MapView {
         for (const layer of this.layers) layer.onDrawn?.(change);
       }),
     );
-    this.cleanups.push(bindViewState(this));
+    try {
+      this.cleanups.push(bindViewState(this));
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
   activate(): void {
@@ -73,9 +79,11 @@ export class GalaxyScene implements Scene, MapView {
   }
 
   dispose(): void {
-    for (const c of this.cleanups.splice(0)) c();
-    for (const layer of this.layers.splice(0)) layer.destroy();
-    this.root.destroy();
+    runEach([
+      ...this.cleanups.splice(0),
+      ...this.layers.splice(0).map((layer) => () => layer.destroy()),
+      () => this.root.destroy(),
+    ]);
   }
 
   /** Instantiates the layers the open document can answer for, leaving the set alone when it stands. */
