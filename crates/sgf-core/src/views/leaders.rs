@@ -53,13 +53,15 @@ pub struct LeaderDesign {
     pub clothes: Option<u32>,
 }
 
-/// Where a leader is assigned: the save's `location`.
+/// Where a leader is assigned: the save's `location`, with the planet or the arkship a colony
+/// stands on in place of the colony a 4.x governor's names.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LeaderPosting {
     /// The `type` as the save writes it: `ship`, `planet`, `army`, `empire`, `federation`, …
     pub kind: String,
-    /// `None` for the null id, which the galactic community's envoys have.
+    /// `None` for the null id, which the galactic community's envoys have, and for a colony the
+    /// save does not hold.
     pub id: Option<u32>,
     /// The name of a ship, a planet, an army or an empire.
     pub name: Option<NameTemplate>,

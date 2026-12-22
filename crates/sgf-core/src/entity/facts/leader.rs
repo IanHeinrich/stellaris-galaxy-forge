@@ -18,6 +18,8 @@ use crate::projections::read;
 use crate::views::leaders::{LeaderDesign, LeaderPosting, LeaderView};
 
 const ENVOY: &str = "envoy";
+const PLANET: &str = "planet";
+const SHIP: &str = "ship";
 /// The format of a name of two parts, as a 4.x save writes it.
 const TWO_NAMES: &str = "%LEADER_2%";
 
@@ -127,20 +129,46 @@ fn posting(doc: &Document, node: &Node, src: &[u8]) -> Option<LeaderPosting> {
     let location = node.find(keys::LOCATION, src)?;
     let kind = owned_text(location, keys::TYPE, src)?;
     let id = reference(location, keys::ID, src);
+    // In a 4.x save, the only one with colonies, a leader posted to a planet names its colony.
+    if kind == PLANET && doc.index().section(keys::COLONY).is_some() {
+        let (kind, id) = id.and_then(|id| carrier(doc, id)).unzip();
+        return Some(posted(doc, kind.unwrap_or_else(|| PLANET.to_owned()), id));
+    }
+    Some(posted(doc, kind, id))
+}
+
+/// What colony `id` stands on: a `planet` or, for an arkship's, a `ship`, and its id. `None` when
+/// the save does not hold the colony or what carries it.
+fn carrier(doc: &Document, id: u32) -> Option<(String, u32)> {
+    let (colony, src) = other(doc, EntityAddr::new(EntityKind::Colony, id))?;
+    let carrier = colony.find(keys::CARRIER, src)?;
+    let kind = owned_text(carrier, keys::TYPE, src)?;
+    let id = reference(carrier, keys::REFERENCE, src)?;
+    let of = match kind.as_str() {
+        PLANET => EntityKind::Planet,
+        SHIP => EntityKind::Ship,
+        _ => return None,
+    };
+    other(doc, EntityAddr::new(of, id))?;
+    Some((kind, id))
+}
+
+/// The posting to entity `id` of the table `kind` names, with its name where it has one.
+fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
     let named = |of: EntityKind| {
         let (node, src) = other(doc, EntityAddr::new(of, id?))?;
         Some(read::name(&node, src))
     };
     let name = match kind.as_str() {
-        "ship" => named(EntityKind::Ship),
-        "planet" => named(EntityKind::Planet),
+        SHIP => named(EntityKind::Ship),
+        PLANET => named(EntityKind::Planet),
         "empire" => named(EntityKind::Country),
         "army" => id
             .and_then(|id| row(doc, SavedTable::Army, id))
             .map(|army| read::name(&army.node, army.src)),
         _ => None,
     };
-    Some(LeaderPosting { kind, id, name })
+    LeaderPosting { kind, id, name }
 }
 
 /// The living row `id` of `table`; `None` for one that will not parse too.

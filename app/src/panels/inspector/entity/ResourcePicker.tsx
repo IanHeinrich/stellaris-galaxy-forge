@@ -18,6 +18,7 @@ function resourceItem(row: ResourcePickRow): PickerItem {
     label: row.name,
     effects: [],
     description: null,
+    line: "",
     art: <ResourceIcon amount={row} />,
     buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
   };
@@ -57,5 +58,4 @@ export const RESOURCE_PICKER: PickerKind<
   sections: (rows, _chip, query) => resourcePickSections(rows, query),
   item: resourceItem,
   onAdd: (row) => useResourcePickerStore.getState().pick(row),
-  useCard: (row) => (row === undefined ? undefined : { label: row.name, effects: [] }),
 };

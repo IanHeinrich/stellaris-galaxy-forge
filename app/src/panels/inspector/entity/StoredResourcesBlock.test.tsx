@@ -162,6 +162,7 @@ describe("the Add resource picker", () => {
       html.indexOf('aria-label="Add Dilithium"'),
     );
     expect(html).not.toContain('aria-label="Add Minerals"');
+    expect(html).not.toContain("No effect");
 
     drawnButton("Add Zro").onClick();
     expect(useResourcePickerStore.getState().target).toBeNull();

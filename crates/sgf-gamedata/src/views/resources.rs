@@ -11,7 +11,7 @@ pub struct StrategicResourceView {
     pub key: String,
     /// Its localised name, or the key made readable.
     pub name: String,
-    /// A `sprite:` texture key; `None` when the install has no icon for it.
+    /// A texture key; `None` when the install has no icon for it.
     pub icon: Option<String>,
     /// How much an empire can store before what raises it; `None` for no limit.
     pub max: Option<f64>,

@@ -9,7 +9,7 @@ export type StrategicResourceView = { key: string,
  */
 name: string, 
 /**
- * A `sprite:` texture key; `None` when the install has no icon for it.
+ * A texture key; `None` when the install has no icon for it.
  */
 icon: string | null, 
 /**

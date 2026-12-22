@@ -1379,6 +1379,12 @@ for planets or deposits.
   (`councilor_defense`). `location` is the leader's posting: a `type`
   (`ship`, `planet`, `army`, and for envoys `empire`, `federation` and
   others) and an `id`.
+- From 4.x a `type=planet` posting's `id` is a colony's, whose `governor` is
+  the leader. The same number is often another planet's: in the 4.6 sample
+  governor 86 is posted to 553648128, a colony on planet 3 and also the id
+  of the system's star. `colony.<id>.carrier={ type=planet reference=<id> }`
+  names the planet, and `type=ship` the arkship a nomad colony stands on. A
+  3.x save has no `colony` table, and there the `id` is the planet's.
 - A country's `ruler` is its ruler, and `government/heir` the heir.
 
 ## Flags
@@ -1749,7 +1755,7 @@ for planets or deposits.
 Id-keyed tables cross-reference each other, often in both directions.
 
 - `planet.deposits={ ids }` ↔ `deposit.<id>.deposit_holder={ type=0 id=<planet> }`.
-- `planet.colony=<id>` ↔ `colony.<id>`. 4.x moved pops, districts,
+- `planet.colony=<id>` ↔ `colony.<id>.carrier.reference`. 4.x moved pops, districts,
   buildings and jobs from planets into `colony`.
 - `colony.pop_groups` ↔ `pop_groups.<id>.planet`, and
   `pop_groups.<id>.planet` holds the colony id, not the planet's.

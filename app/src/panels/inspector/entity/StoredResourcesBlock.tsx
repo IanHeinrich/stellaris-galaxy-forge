@@ -32,7 +32,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     }
   };
   return (
-    <EditBlock title={t("entity.stored.title")}>
+    <EditBlock className="long-labels" title={t("entity.stored.title")}>
       {rows.map((row) => (
         <EditRow key={row.resource} label={row.name} lead={<ResourceIcon amount={row} />}>
           <TextField

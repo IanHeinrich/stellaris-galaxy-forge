@@ -31,10 +31,13 @@ impl GameData {
         .find(|name| self.sprites.get(name).is_some())
     }
 
-    /// The `sprite:` texture key of `resource`'s icon, as [`Self::resource_icon`] finds it.
+    /// The texture key of `resource`'s icon: the sprite [`Self::resource_icon`] finds, else the
+    /// file named after it, which is all the install has for some, such as `advanced_logic`.
     pub(crate) fn resource_icon_key(&self, resource: &str) -> Option<String> {
-        let sprite = self.resource_icon(resource)?;
-        Some(TextureKey::sprite(&sprite, None)?.to_string())
+        match self.resource_icon(resource) {
+            Some(sprite) => Some(TextureKey::sprite(&sprite, None)?.to_string()),
+            None => self.icon_key(&format!("gfx/interface/icons/resources/{resource}.dds")),
+        }
     }
 
     /// One entry per resource any deposit produces, sorted by resource;

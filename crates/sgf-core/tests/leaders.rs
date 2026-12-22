@@ -1,14 +1,17 @@
 //! An empire's leaders on the sample saves: whom the list holds, in which order, and what it
 //! says of each.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use sgf_core::entity::views::EntityKind;
-use sgf_core::entity::{EntityError, get_leaders};
+use sgf_core::cst::{self, Node};
+use sgf_core::entity::views::{EntityAddr, EntityKind};
+use sgf_core::entity::{EntityError, get_entity, get_leaders};
 use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::LocalisedNames;
+use sgf_core::scan::Entity;
 use sgf_core::session::Session;
-use sgf_core::views::leaders::LeaderView;
+use sgf_core::views::leaders::{LeaderPosting, LeaderView};
 
 use crate::common;
 use common::fixture::GRAMMAR;
@@ -109,6 +112,104 @@ fn only_a_leader_whose_names_are_whole_can_be_renamed() {
         name: "Ada".to_owned(),
     };
     assert!(session.apply(rename).is_err());
+}
+
+/// The governor and the carrier, its `type` and `reference`, of each colony that has a governor.
+fn governed(session: &Session) -> Vec<(u32, String, u32)> {
+    let src = session.doc().original();
+    let colonies = session.doc().index().entities("colony");
+    let governed = |colony: &Entity| {
+        let bytes = colony.stmt.slice(src);
+        let root = cst::parse(bytes, 0).expect("parse a colony");
+        let colony = root.children().first()?;
+        let id = |node: &Node, key: &str| -> Option<u32> {
+            node.find(key, bytes)?.scalar_str(bytes)?.parse().ok()
+        };
+        let governor = id(colony, "governor").filter(|&id| id != u32::MAX)?;
+        let carrier = colony.find("carrier", bytes)?;
+        let kind = carrier.find("type", bytes)?.scalar_str(bytes)?;
+        Some((governor, kind.to_owned(), id(carrier, "reference")?))
+    };
+    colonies.iter().filter_map(governed).collect()
+}
+
+/// A 4.x leader's posting to a planet names a colony, which may stand on an arkship.
+#[test]
+fn a_governor_is_posted_to_what_carries_the_colony() {
+    let mut carriers = BTreeSet::new();
+    for (sample, session) in [("4.4", open()), ("4.5", open_4_5()), ("4.6", open_4_6())] {
+        let postings: BTreeMap<u32, LeaderPosting> = session
+            .graph()
+            .countries
+            .iter()
+            .flat_map(|country| leaders(&session, country.id))
+            .filter_map(|leader| Some((leader.id, leader.posting?)))
+            .collect();
+        let governed = governed(&session);
+        assert!(!governed.is_empty(), "{sample}");
+        for (governor, kind, id) in governed {
+            let posting = &postings[&governor];
+            assert_eq!(
+                (&posting.kind, posting.id),
+                (&kind, Some(id)),
+                "{sample}: governor {governor}"
+            );
+            let addr = EntityAddr::new(
+                match kind.as_str() {
+                    "planet" => EntityKind::Planet,
+                    "ship" => EntityKind::Ship,
+                    _ => panic!("a colony on a {kind}"),
+                },
+                id,
+            );
+            let page = get_entity(session.doc(), addr, &[]).expect("the app can open it");
+            assert_eq!(posting.name, page.name, "{sample}: governor {governor}");
+            carriers.insert(kind);
+        }
+    }
+    assert_eq!(carriers.len(), 2, "a governor of each: {carriers:?}");
+}
+
+fn posting(session: &Session, leader: u32) -> LeaderPosting {
+    leaders(session, PLAYER)
+        .into_iter()
+        .find(|l| l.id == leader)
+        .and_then(|l| l.posting)
+        .expect("a posting")
+}
+
+/// The 4.6 player's governor, of colony 553648128 on planet 3. Planet 553648128 is the star.
+#[test]
+fn a_posting_that_leads_nowhere_has_no_name() {
+    const GOVERNOR: u32 = 86;
+    let at = posting(&open_4_6(), GOVERNOR);
+    assert_eq!(at.id, Some(3));
+    assert_eq!(at.name.expect("a name").key, "SPEC_Korinth_planet");
+
+    let nowhere = LeaderPosting {
+        kind: "planet".to_owned(),
+        id: None,
+        name: None,
+    };
+    let carrier = "\n\t\tcarrier=\n\t\t{\n\t\t\ttype=planet\n\t\t\treference=3\n";
+    // Planet slot 3 of another generation, which the save does not hold.
+    let other = carrier.replace("=3\n", "=16777219\n");
+    let colony = |id: u32| format!("\n\t\t\ttype=planet\n\t\t\tassignment=none\n\t\t\tid={id}\n");
+    for (what, from, to) in [
+        ("no such planet", carrier.to_owned(), other),
+        ("no such colony", colony(553_648_128), colony(0)),
+    ] {
+        let session = common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
+            assert!(gamestate.contains(&from), "{what}");
+            *gamestate = gamestate.replacen(&from, &to, 1);
+        });
+        assert_eq!(posting(&session, GOVERNOR), nowhere, "{what}");
+    }
+
+    // A 3.x save has no colonies, and there the id is the planet's.
+    let ruler = posting(&open_3_4(), 0);
+    assert_eq!((ruler.kind.as_str(), ruler.id), ("planet", Some(3)));
+    assert_eq!(ruler.name.expect("a name").key, "NAME_Earth");
 }
 
 /// The legendary paragon of the 4.4 sample's empire 16777220.

@@ -2,7 +2,8 @@
 import type { NameTemplate } from "./NameTemplate";
 
 /**
- * Where a leader is assigned: the save's `location`.
+ * Where a leader is assigned: the save's `location`, with the planet or the arkship a colony
+ * stands on in place of the colony a 4.x governor's names.
  */
 export type LeaderPosting = { 
 /**
@@ -10,7 +11,8 @@ export type LeaderPosting = {
  */
 kind: string, 
 /**
- * `None` for the null id, which the galactic community's envoys have.
+ * `None` for the null id, which the galactic community's envoys have, and for a colony the
+ * save does not hold.
  */
 id: number | null, 
 /**
