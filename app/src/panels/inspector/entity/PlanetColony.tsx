@@ -39,7 +39,15 @@ export function CountryLink({ id }: { id: number }) {
   );
 }
 
-/** A save colony's facts, and its removal where the page offers it. */
+function CivilisationRemoval({ system, country }: { system: number; country: number }) {
+  const name = useCountryLabel(country);
+  return <RemovalAction target={{ kind: "civilisation", system, country, name }} />;
+}
+
+/**
+ * A save colony's facts, and its removal where the page offers it: a pre-FTL homeworld's takes the
+ * civilisation with it.
+ */
 export function PlanetColony({ read, offers }: PlanetSectionProps) {
   const colonyTypes = usePlanetDataStore((s) => s.colonyTypes);
   const names = useGameDataStore((s) => s.names);
@@ -48,6 +56,7 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
   const page = read.page;
   const colony = page?.colony ?? null;
   if (page === null || colony === null || page.owner === null) return null;
+  const civilisation = offers.removeCivilisation && read.summary.pre_ftl && read.summary.capital;
   const designation = colony.final_designation ?? colony.designation;
   const type = designation === null ? undefined : colonyTypes.get(designation);
   const split = colony.species.map((s) =>
@@ -91,15 +100,19 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
           #{colony.id}
         </LinkRow>
       </Properties>
-      {offers.pageRemoval && (
-        <RemovalAction
-          target={{
-            kind: "colony",
-            system: read.details.id,
-            id: read.summary.id,
-            name: bodyName(read.summary, names),
-          }}
-        />
+      {civilisation ? (
+        <CivilisationRemoval system={read.details.id} country={page.owner} />
+      ) : (
+        offers.pageRemoval && (
+          <RemovalAction
+            target={{
+              kind: "colony",
+              system: read.details.id,
+              id: read.summary.id,
+              name: bodyName(read.summary, names),
+            }}
+          />
+        )
       )}
     </Section>
   );

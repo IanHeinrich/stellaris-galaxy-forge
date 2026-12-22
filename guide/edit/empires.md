@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -208,9 +208,29 @@ The Map knowledge block shows how many systems the empire knows and how
 many bodies it has surveyed. See
 [Surveys and map knowledge](surveys.md).
 
-## See a pre-FTL civilisation's age
+## Change a pre-FTL civilisation's age
 
-A pre-FTL civilisation's page shows its age, such as Stone Age.
+Open the civilisation's page and pick an age in the Pre-FTL civilisation
+block. The list comes from your game data, so it has the ages your mods
+add. Load the [game data](../start/game-data.md) first.
+
+To change several at once, select the systems with their homeworlds and
+pick an age under Set for all. The block shows how many civilisations are
+in the selection, and one undo puts them all back.
+
+The planet's old buildings stay until the civilisation next advances.
+
+## Remove a pre-FTL civilisation
+
+In a Stellaris 4.x save, click Remove civilisation on the civilisation's
+page or in the Colony section of its homeworld. Its colonies, pops and
+fleets go with it. Galaxy Forge asks whether to keep the homeworld as it is
+or leave a tomb world. An artificial homeworld, such as a habitat, can only
+be kept. Galaxy Forge can't yet remove a civilisation that has a colony on
+a ring world segment.
+
+Without game data loaded, the planet stays as it is. An observation post
+over the planet stays too.
 
 ## Change the L-Gate outcome
 

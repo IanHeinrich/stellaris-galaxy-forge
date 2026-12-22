@@ -438,6 +438,7 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
             set_system_owner: false,
             edit_fleets: false,
             leader_roster: false,
+            remove_pre_ftl: false,
             bulk_add_systems: false,
             nebula_turbulence: false,
             deposits: false,

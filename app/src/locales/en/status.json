@@ -9,6 +9,7 @@
   },
   "status.cloud_save.title": "Steam Cloud save",
   "status.copy.name": "{file}, replaced {when}",
+  "status.deletion.cancel": "Cancel",
   "status.deletion.failed": "{stem}: {why}",
   "status.deletion.unreadable": "Couldn't read {name}, so nothing was deleted",
   "status.deletion.unreadable_colony": "Couldn't read {name}, so nothing was removed",
