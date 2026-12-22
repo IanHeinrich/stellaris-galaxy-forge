@@ -1,5 +1,7 @@
 //! An empire's leaders as its page lists them.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -28,6 +30,8 @@ pub struct LeaderView {
     pub hired: Option<GameDate>,
     /// In file order; in a 3.x save that keeps them by role, those of the leader's class.
     pub traits: Vec<String>,
+    /// The trait picks waiting for the player in the game.
+    pub trait_picks: u32,
     pub portrait: String,
     pub gender: Option<String>,
     pub species: Option<u32>,
@@ -40,6 +44,32 @@ pub struct LeaderView {
     pub posting: Option<LeaderPosting>,
     /// The names in the leader's `flags`, in file order.
     pub flags: Vec<String>,
+    /// The leader's portrait, which sgf-gamedata resolves from the install; `None` without game
+    /// data, and for a leader with no portrait to draw.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub face: Option<LeaderFace>,
+}
+
+/// A leader's portrait as it is drawn.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LeaderFace {
+    /// A `portrait:` texture key.
+    pub key: String,
+    /// Whether the save and the install settle the whole portrait. When they do not, the game
+    /// picks among several and this is one of them.
+    pub exact: bool,
+}
+
+/// What an empire's leaders dress by beside what each [`LeaderView`] says.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LeaderEmpire {
+    /// `government.type`, such as `gov_star_empire`.
+    pub government: Option<String>,
+    pub authority: Option<String>,
+    /// The `class` of each species its leaders are of, by the species' id.
+    pub species_classes: BTreeMap<u32, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

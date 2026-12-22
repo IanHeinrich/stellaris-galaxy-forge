@@ -9,11 +9,10 @@ use sgf_core::cst::Node;
 
 use crate::Diagnostic;
 use crate::install::layers::Layout;
-use crate::install::script::{self, Def, ParsedDir, Variables, whole};
+use crate::install::script::{Def, ParsedDir, Variables, whole};
 use crate::registries::registry::InOrder;
 
 pub(crate) const DIR: &str = "common/leader_classes";
-pub(crate) const SELECTORS_DIR: &str = "gfx/portraits/asset_selectors";
 
 pub type LeaderClasses = InOrder<LeaderClassDef>;
 
@@ -40,16 +39,9 @@ pub struct Backgrounds {
 pub(crate) fn load(
     layout: &Layout,
     globals: &Arc<Variables>,
+    selectors: &BTreeMap<String, Def>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> LeaderClasses {
-    // Vanilla repeats its clothes and hair selectors, which is no one's mistake to report.
-    let mut parsing = Vec::new();
-    let selectors = script::parse_dir(layout, SELECTORS_DIR, globals, &mut parsing);
-    diagnostics.extend(
-        parsing
-            .into_iter()
-            .filter(|d| !matches!(d, Diagnostic::Override { .. })),
-    );
     ParsedDir::load(layout, DIR, diagnostics)
         .into_defs_in_order(globals, diagnostics)
         .into_iter()
@@ -57,7 +49,7 @@ pub(crate) fn load(
             let class = LeaderClassDef {
                 key: key.clone(),
                 icon_frame: def.number("icon").map_or(1, whole),
-                backgrounds: backgrounds(&key, &def, &selectors),
+                backgrounds: backgrounds(&key, &def, selectors),
                 source: def.file,
             };
             (key, class)

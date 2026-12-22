@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave leader #687865873 Spark of genius
+inverse: RemoveLeaderTrait { leader: 687865873, trait: "leader_trait_spark_of_genius" }
+
+--- gamestate
++++ gamestate
+@@ -955288,6 +955288,7 @@
+ 		}
+ 		traits="leader_trait_adaptable"
+ 		traits="leader_trait_roamer"
++		traits="leader_trait_spark_of_genius"
+ 		level=2
+ 		bonus_skill_level=0
+ 	}

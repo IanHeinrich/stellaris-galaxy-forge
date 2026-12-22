@@ -18,6 +18,7 @@ use sgf_core::views::{
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;
+use sgf_gamedata::leader_offer;
 use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
@@ -86,14 +87,20 @@ pub async fn get_stored_resources<R: Runtime>(
 }
 
 /// The living leaders save country `id` owns: its ruler, its council, the others and its
-/// envoys, each by level and then name; `not_found` on a scenario.
+/// envoys, each by level and then name, with the portrait to draw them with when game data is
+/// loaded; `not_found` on a scenario.
 #[tauri::command]
 pub async fn get_leaders<R: Runtime>(
     app: AppHandle<R>,
     id: u32,
 ) -> Result<Vec<LeaderView>, SgfError> {
-    with_open(app, move |session| {
-        Ok(entity::get_leaders(session.doc(), session.graph(), id)?)
+    with_open(app.clone(), move |session| {
+        let mut leaders = entity::get_leaders(session.doc(), session.graph(), id)?;
+        if let Some(gd) = app.state::<GameDataState>().loaded() {
+            let empire = entity::get_leader_empire(session.doc(), id, &leaders);
+            gd.resolve_leader_faces(&mut leaders, &empire);
+        }
+        Ok(leaders)
     })
     .await
 }
@@ -118,6 +125,29 @@ pub async fn get_government<R: Runtime>(
             Some(gd) => gd.government_view(held, &save),
             None => GovernmentView::without_game_data(held),
         }))
+    })
+    .await
+}
+
+/// The op that sets leader `leader` of country `country` to `level`, for `apply_op`. With game data
+/// loaded it carries the first of the trait picks a raise brings, rolled the same each time: see
+/// `leader_offer::leader_level_op`. What the op refuses is found when it is applied.
+#[tauri::command]
+pub async fn leader_level_op<R: Runtime>(
+    app: AppHandle<R>,
+    country: u32,
+    leader: u32,
+    level: u32,
+) -> Result<Op, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(leader_offer::leader_level_op(
+            gd.as_deref(),
+            session,
+            country,
+            leader,
+            level,
+        )?)
     })
     .await
 }

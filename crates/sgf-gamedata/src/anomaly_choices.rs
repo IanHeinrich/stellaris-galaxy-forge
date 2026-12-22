@@ -83,6 +83,8 @@ impl Subject for SurveyedBody<'_> {
             | Condition::Exists(_)
             | Condition::InsideNebula(_)
             | Condition::StarClass(_)
+            | Condition::Is(..)
+            | Condition::Scoped(..)
             | Condition::Unknown(_) => None,
             _ => self.body.leaf(leaf),
         }

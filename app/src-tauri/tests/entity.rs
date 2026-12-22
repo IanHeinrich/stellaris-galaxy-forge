@@ -126,13 +126,22 @@ fn leaders_read_as_an_edit_left_them() {
     let ruler = read(0).expect("the player").remove(0);
     assert!(ruler.ruler);
     assert_eq!((ruler.level, ruler.age), (1, 34));
-    let op = json!({ "type": "SetLeaderLevel", "leader": ruler.id, "level": 5 });
+    assert_eq!(ruler.face, None, "no game data to draw one from");
+    // The ruler has an offer of the game's own, so this one needs no game data to bring picks.
+    assert_eq!(ruler.trait_picks, 1);
+    let asked = json!({ "country": 0, "leader": ruler.id, "level": 5 });
+    let op: serde_json::Value = invoke(&w, "leader_level_op", asked).expect("the op");
+    assert_eq!(
+        op,
+        json!({ "type": "SetLeaderLevel", "leader": ruler.id, "level": 5 })
+    );
     let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("raise");
     assert_eq!(
         edit["touched_entities"],
         json!([{ "kind": "country", "id": 0 }, { "kind": "leader", "id": ruler.id }])
     );
-    assert_eq!(read(0).expect("the player")[0].level, 5);
+    let raised = read(0).expect("the player").remove(0);
+    assert_eq!((raised.level, raised.trait_picks), (5, 5));
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
@@ -162,6 +171,23 @@ fn a_government_reads_as_an_edit_left_it() {
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// With game data loaded, an empire's leaders read with the portrait each is drawn with.
+#[test]
+fn leaders_read_with_their_portraits_once_game_data_is_loaded() {
+    let Some(w) = common::game_data_webview() else {
+        return;
+    };
+    open(&w, SAMPLE_45);
+    let leaders: Vec<LeaderView> =
+        invoke(&w, "get_leaders", json!({ "id": 0 })).expect("the player");
+    for leader in &leaders {
+        let face = leader.face.as_ref().expect(&leader.portrait);
+        assert!(face.key.starts_with("portrait:"), "{}", face.key);
+    }
+    let ruler = leaders[0].face.as_ref().expect("the ruler's face");
+    assert!(ruler.exact, "made in the empire creator");
 }
 
 /// A save body its system's details don't list reads alone, with its moons, in the system it

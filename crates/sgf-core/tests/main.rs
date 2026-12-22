@@ -3,6 +3,8 @@
 mod common;
 
 mod archive;
+mod backup_records;
+mod backups;
 mod cepheus;
 mod constants;
 mod cst;
@@ -39,6 +41,7 @@ mod marauders;
 mod op_descriptions;
 mod op_kinds;
 mod op_sequences;
+mod op_sequences_empires;
 mod ops_add_body;
 mod ops_add_habitat;
 mod ops_add_megastructure;
@@ -85,6 +88,7 @@ mod ops_history;
 mod ops_lane_lengths;
 mod ops_lanes;
 mod ops_leader;
+mod ops_leader_traits;
 mod ops_lgate;
 mod ops_map_colors;
 mod ops_move_fleet;

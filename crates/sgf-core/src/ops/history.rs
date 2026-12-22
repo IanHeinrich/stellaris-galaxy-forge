@@ -2,6 +2,7 @@
 //! and re-project the touched systems; they never re-run an op.
 
 use crate::document::Document;
+use crate::message::Message;
 use crate::ops::{Applied, MetaEdit, OpError, Recorded, refresh, slots};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::GalaxyGraph;
@@ -73,6 +74,14 @@ impl History {
     /// Applied ops waiting to be undone.
     pub fn undo_len(&self) -> usize {
         self.undo.len()
+    }
+
+    /// The descriptions of the applied ops after the first `depth`, oldest first.
+    pub fn applied_from(&self, depth: usize) -> impl Iterator<Item = &Message> {
+        self.undo
+            .iter()
+            .skip(depth)
+            .map(|applied| &applied.description)
     }
 
     /// The change log: applied ops oldest first, then undone ops next-to-redo first.

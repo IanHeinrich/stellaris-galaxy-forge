@@ -1,7 +1,7 @@
 //! Static galaxy scenario files: saving and the file changed on disk, telling a scenario
 //! from a save, and the listings of scenarios and their siblings.
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use sgf_core::document::{self, Document};
@@ -35,13 +35,6 @@ fn saving_an_untouched_scenario_is_byte_identical_and_writes_nothing_twice() {
     assert_eq!(std::fs::read(&path).unwrap(), original);
 }
 
-/// A session on a copy of the grammar fixture in `dir`, opened from that copy.
-fn open_copy(dir: &Path) -> (Session, PathBuf) {
-    let path = dir.join("scenario_grammar.txt");
-    std::fs::write(&path, GRAMMAR.bytes()).unwrap();
-    (Session::open(&path).expect("open the copy"), path)
-}
-
 /// What Stellaris does to the file behind the editor's back: new bytes and an mtime set
 /// outright, so the change shows whatever the clock's resolution.
 fn write_outside(path: &Path) -> Vec<u8> {
@@ -57,7 +50,7 @@ fn write_outside(path: &Path) -> Vec<u8> {
 #[test]
 fn saving_in_place_over_a_file_changed_on_disk_is_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, path) = open_copy(dir.path());
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
     let outside = write_outside(&path);
 
     for refused in [session.save_to(None), session.save_as(&path)] {
@@ -76,7 +69,7 @@ fn saving_in_place_over_a_file_changed_on_disk_is_refused() {
 #[test]
 fn a_forced_save_writes_over_the_changed_file_and_keeps_it_as_the_backup() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, path) = open_copy(dir.path());
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
     let outside = write_outside(&path);
 
     let outcome = session
@@ -94,7 +87,7 @@ fn a_forced_save_writes_over_the_changed_file_and_keeps_it_as_the_backup() {
 #[test]
 fn saving_in_place_twice_with_nothing_else_writing_is_not_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, _) = open_copy(dir.path());
+    let (mut session, _) = GRAMMAR.open_copy(dir.path());
     for x in [12.5, 30.0] {
         session
             .apply(Op::MoveSystem {
@@ -112,7 +105,7 @@ fn saving_in_place_twice_with_nothing_else_writing_is_not_refused() {
 #[test]
 fn saving_as_another_path_ignores_a_change_to_the_opened_file() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, path) = open_copy(dir.path());
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
     let outside = write_outside(&path);
     let other = dir.path().join("elsewhere.txt");
 
@@ -131,7 +124,7 @@ fn saving_as_another_path_ignores_a_change_to_the_opened_file() {
 #[test]
 fn a_file_written_by_something_else_is_changed_on_disk() {
     let dir = tempfile::tempdir().unwrap();
-    let (session, path) = open_copy(dir.path());
+    let (session, path) = GRAMMAR.open_copy(dir.path());
     assert_eq!(session.disk_change(), DiskChange::Unchanged);
 
     write_outside(&path);
@@ -141,7 +134,7 @@ fn a_file_written_by_something_else_is_changed_on_disk() {
 #[test]
 fn the_sessions_own_saves_leave_the_file_unchanged_on_disk() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, _) = open_copy(dir.path());
+    let (mut session, _) = GRAMMAR.open_copy(dir.path());
     session
         .apply(Op::MoveSystem {
             system: 2,
@@ -161,7 +154,7 @@ fn the_sessions_own_saves_leave_the_file_unchanged_on_disk() {
 #[test]
 fn a_forced_save_over_a_changed_file_leaves_it_unchanged_on_disk() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut session, path) = open_copy(dir.path());
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
     write_outside(&path);
     session
         .save_to_with(None, FORCE, |_| {})
@@ -172,7 +165,7 @@ fn a_forced_save_over_a_changed_file_leaves_it_unchanged_on_disk() {
 #[test]
 fn a_file_moved_or_deleted_is_gone_and_one_renamed_over_it_is_changed() {
     let dir = tempfile::tempdir().unwrap();
-    let (session, path) = open_copy(dir.path());
+    let (session, path) = GRAMMAR.open_copy(dir.path());
     let aside = dir.path().join("aside.txt");
     std::fs::rename(&path, &aside).unwrap();
     assert_eq!(session.disk_change(), DiskChange::Gone);

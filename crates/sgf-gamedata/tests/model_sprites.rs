@@ -2,6 +2,7 @@
 //! hand-written install. `model_sprites_install` bakes the real install's.
 
 use crate::common;
+use crate::common::meshes::{MeshData, cuboid, mesh_file, solid};
 
 use image::RgbaImage;
 use sgf_gamedata::GameData;
@@ -125,42 +126,6 @@ const MESHES: &str = "objectTypes = {
 }
 ";
 
-/// One mesh of a shape the test writes: its vertices, triangles, shader and diffuse map.
-struct MeshData {
-    positions: Vec<[f32; 3]>,
-    triangles: Vec<[i32; 3]>,
-    shader: &'static str,
-    diffuse: Option<&'static str>,
-}
-
-/// A box `2x` world units along model X, `2y` along Y and `2z` along Z, centred on the origin,
-/// its faces wound counter-clockwise seen from outside, as the game's meshes are.
-fn cuboid(x: f32, y: f32, z: f32) -> MeshData {
-    let positions = (0..8)
-        .map(|i| {
-            let pick = |bit: u32, v: f32| if i & bit == 0 { -v } else { v };
-            [pick(1, x), pick(2, y), pick(4, z)]
-        })
-        .collect();
-    let faces: [[i32; 4]; 6] = [
-        [0, 1, 3, 2],
-        [4, 6, 7, 5],
-        [0, 4, 5, 1],
-        [2, 3, 7, 6],
-        [0, 2, 6, 4],
-        [1, 5, 7, 3],
-    ];
-    MeshData {
-        positions,
-        triangles: faces
-            .iter()
-            .flat_map(|[a, b, c, d]| [[*a, *c, *b], [*a, *d, *c]])
-            .collect(),
-        shader: "PdxMeshStandard",
-        diffuse: None,
-    }
-}
-
 /// A sphere of `radius` world units about the origin, wound as [`cuboid`] is.
 fn sphere(radius: f32, shader: &'static str, diffuse: Option<&'static str>) -> MeshData {
     const RINGS: i32 = 12;
@@ -194,54 +159,8 @@ fn sphere(radius: f32, shader: &'static str, diffuse: Option<&'static str>) -> M
         triangles,
         shader,
         diffuse,
+        spine: None,
     }
-}
-
-/// A binary `.mesh` file of `shapes`, each a name and its meshes.
-fn mesh_file(shapes: &[(&str, Vec<MeshData>)]) -> Vec<u8> {
-    let mut mesh = b"@@b@".to_vec();
-    let object = |mesh: &mut Vec<u8>, depth: usize, name: &str| {
-        mesh.extend(std::iter::repeat_n(b'[', depth));
-        mesh.extend(name.as_bytes());
-        mesh.push(0);
-    };
-    let header = |mesh: &mut Vec<u8>, name: &str, kind: u8, count: usize| {
-        mesh.push(b'!');
-        mesh.push(name.len() as u8);
-        mesh.extend(name.as_bytes());
-        mesh.push(kind);
-        mesh.extend((count as u32).to_le_bytes());
-    };
-    let floats = |mesh: &mut Vec<u8>, name: &str, values: &[f32]| {
-        header(mesh, name, b'f', values.len());
-        mesh.extend(values.iter().flat_map(|v| v.to_le_bytes()));
-    };
-    let text = |mesh: &mut Vec<u8>, name: &str, value: &str| {
-        header(mesh, name, b's', 1);
-        mesh.extend((value.len() as u32 + 1).to_le_bytes());
-        mesh.extend(value.as_bytes());
-        mesh.push(0);
-    };
-    object(&mut mesh, 1, "object");
-    for (name, meshes) in shapes {
-        object(&mut mesh, 2, name);
-        for data in meshes {
-            let count = data.positions.len();
-            object(&mut mesh, 3, "mesh");
-            floats(&mut mesh, "p", data.positions.as_flattened());
-            floats(&mut mesh, "n", &[0.0, 1.0, 0.0].repeat(count));
-            floats(&mut mesh, "u0", &[0.5, 0.5].repeat(count));
-            let tri = data.triangles.as_flattened();
-            header(&mut mesh, "tri", b'i', tri.len());
-            mesh.extend(tri.iter().flat_map(|v| v.to_le_bytes()));
-            object(&mut mesh, 4, "material");
-            text(&mut mesh, "shader", data.shader);
-            if let Some(diffuse) = data.diffuse {
-                text(&mut mesh, "diff", diffuse);
-            }
-        }
-    }
-    mesh
 }
 
 /// A box 40 world units along model X, 6 along Y and 10 along Z, centred on the origin.
@@ -343,11 +262,6 @@ fn mirrored_mesh() -> Vec<u8> {
 fn tested_mesh() -> Vec<u8> {
     let shell = sphere(15.0, "PdxMeshAlphaBlend", Some("blue_faint.dds"));
     mesh_file(&[("testedShape", vec![red_box(), shell])])
-}
-
-/// A 4×4 texture of one colour.
-fn solid(texel: [u8; 4]) -> Vec<u8> {
-    common::dds(4, &[vec![texel; 16]])
 }
 
 pub(crate) fn boxes() -> (TempDir, GameData) {

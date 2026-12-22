@@ -101,6 +101,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_stored_resources,
             commands::get_leaders,
             commands::get_government,
+            commands::leader_level_op,
             commands::get_unlisted_body,
             commands::planet_move_targets,
             commands::planet_move_check,

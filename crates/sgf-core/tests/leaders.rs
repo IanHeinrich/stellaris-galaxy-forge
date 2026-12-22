@@ -6,12 +6,12 @@ use std::fmt::Write as _;
 
 use sgf_core::cst::{self, Node};
 use sgf_core::entity::views::{EntityAddr, EntityKind};
-use sgf_core::entity::{EntityError, get_entity, get_leaders};
+use sgf_core::entity::{EntityError, get_entity, get_leader_empire, get_leaders};
 use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::scan::Entity;
 use sgf_core::session::Session;
-use sgf_core::views::leaders::{LeaderPosting, LeaderView};
+use sgf_core::views::leaders::{LeaderEmpire, LeaderPosting, LeaderView};
 
 use crate::common;
 use common::fixture::GRAMMAR;
@@ -79,6 +79,7 @@ fn others_go_by_level_and_then_by_the_name_the_install_gives() {
         .apply(Op::SetLeaderLevel {
             leader: last,
             level: 4,
+            offer: Vec::new(),
         })
         .expect("raise");
     assert_eq!(ids(&session)[0], last);
@@ -246,6 +247,30 @@ fn a_dead_leader_and_one_the_country_does_not_own_are_left_out() {
         gamestate.replace_range(start..end, &format!("\n\t{SCIENTIST}=none"));
     });
     assert_eq!(leaders(&tombstone, PLAYER), left);
+}
+
+#[test]
+fn what_leaders_dress_by_is_their_government_and_the_class_of_their_species() {
+    for (session, government, authority) in [
+        (
+            open_3_4(),
+            "gov_representative_democracy",
+            "auth_democratic",
+        ),
+        (open_4_6(), "gov_theocratic_oligarchy", "auth_oligarchic"),
+    ] {
+        let leaders = leaders(&session, PLAYER);
+        let empire = get_leader_empire(session.doc(), PLAYER, &leaders);
+        assert_eq!(empire.government.as_deref(), Some(government));
+        assert_eq!(empire.authority.as_deref(), Some(authority));
+        let species: BTreeSet<u32> = leaders.iter().filter_map(|l| l.species).collect();
+        assert!(!species.is_empty());
+        for id in &species {
+            assert_eq!(empire.species_classes[id], "HUM");
+        }
+    }
+    let none = get_leader_empire(open().doc(), 999_999, &[]);
+    assert_eq!(none, LeaderEmpire::default());
 }
 
 #[test]

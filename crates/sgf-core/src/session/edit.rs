@@ -31,9 +31,7 @@ impl Session {
             &before,
             false,
         );
-        if self.saved_at.is_some_and(|at| at > self.history.undo_len()) {
-            self.saved_at = None;
-        }
+        self.journal.applied();
         let in_place = in_place(&applied.op);
         self.history.push(applied);
         Ok(self.finish(result, in_place))
@@ -51,6 +49,7 @@ impl Session {
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, true);
+        self.journal.undid(seq - 1, &applied.description);
         let in_place = in_place(&applied.op);
         Ok(Some(self.finish(result, in_place)))
     }
@@ -67,6 +66,7 @@ impl Session {
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, false);
+        self.journal.redid();
         let in_place = in_place(&applied.op);
         Ok(Some(self.finish(result, in_place)))
     }

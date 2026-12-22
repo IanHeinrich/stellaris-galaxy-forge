@@ -26,6 +26,8 @@ pub mod initializer_placements;
 pub mod initializers;
 pub mod install;
 pub mod layouts;
+pub(crate) mod leader_faces;
+pub mod leader_offer;
 pub mod loc;
 pub mod megastructure_views;
 pub mod menu;
@@ -76,7 +78,7 @@ use registries::registry::FromDef;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
-    planet_lists, registry, section_templates, star_names, starbase_levels,
+    planet_lists, portraits, registry, section_templates, star_names, starbase_levels,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -97,7 +99,7 @@ pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::council_positions::CouncilPositions;
 pub use registries::country_types::CountryTypes;
-pub use registries::defines::{DepositDefines, GraphicsDefines, SettingRange};
+pub use registries::defines::{DepositDefines, GraphicsDefines, LeaderPicks, SettingRange};
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
@@ -113,6 +115,7 @@ pub use registries::megastructures::MegastructureTypes;
 pub use registries::planet_classes::PlanetClasses;
 pub use registries::planet_lists::PlanetLists;
 pub use registries::planet_modifiers::PlanetModifiers;
+pub use registries::portraits::Portraits;
 pub use registries::precursors::PrecursorCivilizations;
 pub use registries::registry::Registry;
 pub use registries::scripted_triggers::ScriptedTriggers;
@@ -194,6 +197,8 @@ pub struct GameData {
     pub leader_tiers: Arc<LeaderTiers>,
     /// The traits of `common/traits` a leader can have, in definition order.
     pub leader_traits: Arc<LeaderTraits>,
+    /// `gfx/portraits`: the portraits, their groups and what their asset selectors dress them in.
+    pub portraits: Arc<Portraits>,
     /// `common/governments/councilors`: the seats of a council, in definition order.
     pub council_positions: Arc<CouncilPositions>,
     /// `common/ethics`, in definition order.
@@ -215,6 +220,8 @@ pub struct GameData {
     pub system_radii: SystemRadii,
     /// `NGameplay`'s range for each galaxy setting with a slider, by the key a save writes.
     pub setting_ranges: Arc<BTreeMap<String, SettingRange>>,
+    /// `NGameplay`'s rules for the traits a leader is offered with a level.
+    pub leader_picks: LeaderPicks,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     pub loc: Arc<Localisation>,
@@ -554,7 +561,9 @@ impl GameData {
         meter.step("strategic_resources");
         let strategic_resources = registry::load_in_order(&layout, &vars, &mut diagnostics);
         meter.step("leaders");
-        let leader_classes = leader_classes::load(&layout, &vars, &mut diagnostics);
+        let selectors = portraits::selectors(&layout, &vars, &mut diagnostics);
+        let leader_classes = leader_classes::load(&layout, &vars, &selectors, &mut diagnostics);
+        let portraits = Portraits::load(&layout, &selectors, &mut diagnostics);
         let leader_tiers = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let named_colors = registry::load(&layout, &vars, &mut diagnostics);
         let leader_traits = leader_traits::load(
@@ -585,6 +594,7 @@ impl GameData {
         let system_radii = registries::defines::system_radii(&define_files);
         let setting_ranges = registries::defines::setting_ranges(&define_files);
         let ethic_points = registries::defines::ethic_points(&define_files);
+        let leader_picks = LeaderPicks::load(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -630,6 +640,7 @@ impl GameData {
             leader_classes: Arc::new(leader_classes),
             leader_tiers: Arc::new(leader_tiers),
             leader_traits: Arc::new(leader_traits),
+            portraits: Arc::new(portraits),
             council_positions: Arc::new(council_positions),
             ethics: Arc::new(ethics),
             authorities: Arc::new(authorities),
@@ -641,6 +652,7 @@ impl GameData {
             deposit_defines: Arc::new(deposit_defines),
             system_radii,
             setting_ranges: Arc::new(setting_ranges),
+            leader_picks,
             scripted_triggers: Arc::new(scripted_triggers),
             loc: Arc::default(),
             diagnostics,

@@ -36,6 +36,14 @@ impl Case {
     }
 }
 
+/// The folder `path` is in; the working folder for a bare file name.
+pub(crate) fn folder_of(path: &Path) -> &Path {
+    match path.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder,
+        _ => Path::new("."),
+    }
+}
+
 /// `a` and `b` are one file, by where each really is when both exist and as written otherwise.
 pub fn same_file(a: &Path, b: &Path) -> bool {
     match (a.canonicalize(), b.canonicalize()) {
