@@ -40,6 +40,7 @@ pub(crate) fn plan_strip(
     spec: &SystemSpec,
 ) -> Result<Planned, OpError> {
     check_added(s, id)?;
+    check_outpost(s, id)?;
     check_contents(spec)?;
     check_capped(s, spec, Some(id))?;
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
@@ -77,6 +78,16 @@ pub(crate) fn plan_strip(
             .arg("bodies", bodies(spec, body_count(spec))),
         inverse,
     })
+}
+
+/// Refuse a system an empire's outpost stands in, which orbits the star a reroll takes away.
+fn check_outpost(s: &Session, id: u32) -> Result<(), OpError> {
+    let first = s.graph.systems.get(&id).and_then(|s| s.first_starbase);
+    let station = first.and_then(|starbase| s.graph.owners.stations.get(&starbase));
+    match station.and_then(|station| station.fleet) {
+        Some(fleet) => Err(OpError::HoldsFleet { system: id, fleet }),
+        None => Ok(()),
+    }
 }
 
 /// How many bodies `spec` writes: its star, its planets and their moons.

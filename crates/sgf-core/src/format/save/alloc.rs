@@ -271,6 +271,15 @@ pub(crate) struct SlotTable {
 }
 
 impl SlotTable {
+    /// `table`, for rows that are only ever appended.
+    pub fn of(doc: &Document, table: impl Into<Table>) -> Result<Self, OpError> {
+        let table = table.into();
+        let missing = || OpError::MissingKey(table.section());
+        let (index, key) = table.loaded(doc)?.ok_or_else(missing)?;
+        let section = index.section(key).ok_or_else(missing)?;
+        Self::read(doc, table, section.value, index.entities(key)).ok_or_else(missing)
+    }
+
     /// `planets.planet`.
     pub fn planets(doc: &Document) -> Result<Self, OpError> {
         let missing = || OpError::MissingKey(keys::PLANETS);

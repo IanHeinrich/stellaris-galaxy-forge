@@ -2,6 +2,8 @@
 
 use crate::cst::Node;
 use crate::document::Document;
+use crate::entity::address;
+use crate::entity::views::EntityKind;
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
@@ -15,7 +17,7 @@ pub(crate) const IDLE: &str = "move_idle";
 /// `movement_manager.coordinate` names, and the point when it writes one. `None` for a fleet
 /// the save does not hold, or one whose coordinate names no system.
 pub(crate) fn position(doc: &Document, fleet: u32) -> Option<(u32, Option<(f64, f64)>)> {
-    let anchor = record(doc, keys::FLEET, fleet)?;
+    let anchor = record(doc, EntityKind::Fleet, fleet)?;
     let (node, src) = entity_at(doc, anchor).ok()??;
     let movement = node.find(keys::MOVEMENT_MANAGER, src)?;
     Some((
@@ -27,7 +29,7 @@ pub(crate) fn position(doc: &Document, fleet: u32) -> Option<(u32, Option<(f64, 
 /// The planet fleet `fleet` orbits, from the bytes now standing for it: its
 /// `movement_manager.orbit.orbitable.planet`. `None` for a fleet that orbits no planet.
 pub(crate) fn orbited_planet(doc: &Document, fleet: u32) -> Option<u32> {
-    let anchor = record(doc, keys::FLEET, fleet)?;
+    let anchor = record(doc, EntityKind::Fleet, fleet)?;
     let (node, src) = entity_at(doc, anchor).ok()??;
     orbited(node.find(keys::MOVEMENT_MANAGER, src)?, src)
 }
@@ -78,11 +80,13 @@ pub(crate) fn movement(fleet: &Node, src: &[u8], system: u32) -> Movement {
     }
 }
 
-/// The statement of entity `id` of the top-level table `section`; `None` for one the save
-/// does not hold or holds as a tombstone.
-pub(crate) fn record(doc: &Document, section: &str, id: u32) -> Option<Anchor> {
-    doc.index()
-        .entity(section, u64::from(id))
-        .filter(|e| matches!(e.value, Value::Block { .. }))
-        .map(|e| Anchor::Original(e.stmt))
+/// The statement of entity `id` of `kind`, whose table is a top-level section: one an op added,
+/// or the one loaded; `None` for one the save does not hold or was opened with as a tombstone.
+pub(crate) fn record(doc: &Document, kind: EntityKind, id: u32) -> Option<Anchor> {
+    doc.added().get(kind, id).or_else(|| {
+        doc.index()
+            .entity(address(kind).section, u64::from(id))
+            .filter(|e| matches!(e.value, Value::Block { .. }))
+            .map(|e| Anchor::Original(e.stmt))
+    })
 }

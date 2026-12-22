@@ -243,8 +243,7 @@ fn entry(indent: &[u8], e: &Entry<'_>) -> Vec<u8> {
     }
     w.coordinate(1, e.at, e.system, None);
     w.pair(1, keys::ORBIT, &coord(e.orbit));
-    // The game writes the date after three tabs.
-    w.pair(1, keys::LAST_BOMBARDMENT, &format!("\t\t\t{NULL_DATE}"));
+    w.date(1, keys::LAST_BOMBARDMENT, NULL_DATE);
     if let Some(parent) = e.moon_of {
         w.pair(1, keys::MOON_OF, &parent.to_string());
     }

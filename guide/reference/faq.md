@@ -108,7 +108,7 @@ there. See [System heights](../edit/heights.md).
 
 ## Can I give systems to an empire?
 
-Yes, in a save, if another empire owns the system now. See
+Yes, in a save. You can also make a system unowned. See
 [Give a system to another empire](../edit/empires.md#give-a-system-to-another-empire).
 
 ## Does it work with older versions of Stellaris?

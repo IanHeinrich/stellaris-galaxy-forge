@@ -1,5 +1,5 @@
-//! The systems, planets, deposits, dig sites, wormholes and megastructures a save gained
-//! after it was opened.
+//! The systems, planets, deposits, dig sites, wormholes, megastructures and outposts a save
+//! gained after it was opened.
 //!
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
@@ -35,12 +35,15 @@ pub(crate) enum Table {
 }
 
 impl Table {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 12] = [
         Self::Entity(EntityKind::System),
         Self::Entity(EntityKind::Planet),
         Self::Entity(EntityKind::Deposit),
         Self::Entity(EntityKind::Wormhole),
         Self::Entity(EntityKind::Megastructure),
+        Self::Entity(EntityKind::Fleet),
+        Self::Entity(EntityKind::Ship),
+        Self::Entity(EntityKind::Starbase),
         Self::AmbientObject,
         Self::DigSite,
         Self::Bypass,

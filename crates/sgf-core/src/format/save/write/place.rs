@@ -183,6 +183,19 @@ pub(crate) mod planet {
         before: &[keys::PLANET_ORBITALS],
         last: false,
     };
+    pub(crate) const CONTROLLER: Place = Place {
+        key: keys::CONTROLLER,
+        after: &[keys::OWNER, keys::LAST_BOMBARDMENT],
+        before: &[keys::MOON_OF, keys::MOONS, keys::PLANET_ORBITALS],
+        last: false,
+    };
+    /// The fleet of the starbase orbiting the planet.
+    pub(crate) const ORBITAL_DEFENCE: Place = Place {
+        key: keys::ORBITAL_DEFENCE,
+        after: &[keys::SHIPCLASS_ORBITAL_STATION, keys::PLANET_ORBITALS],
+        before: &[keys::BOMBARDMENT_DAMAGE],
+        last: false,
+    };
     pub(crate) const ANOMALY: Place = Place {
         key: keys::ANOMALY,
         after: &[keys::PLANET_ORBITALS],

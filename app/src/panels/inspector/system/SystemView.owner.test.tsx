@@ -6,6 +6,7 @@ vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
+import { confirm } from "@tauri-apps/plugin-dialog";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
@@ -49,6 +50,7 @@ const COUNTRIES = [
 ];
 
 const OWNER = escaped(t("core.field.owner"));
+const UNOWNED = t("entity.empire_field.unowned");
 const hasRow = (html: string) => html.includes(`<span class="edit-label">${OWNER}</span>`);
 
 /** Opens the system under test, owned by `owner`. */
@@ -87,11 +89,8 @@ describe("the Owner row", () => {
     );
   });
 
-  it("is left out of a scenario, an unowned system and a save that can't change owners", async () => {
+  it("is left out of a scenario and a save that can't change owners", async () => {
     await openOwned("scenario", 0);
-    expect(hasRow(draw())).toBe(false);
-
-    await openOwned("save", null);
     expect(hasRow(draw())).toBe(false);
 
     await openOwned("save", 0);
@@ -106,11 +105,33 @@ describe("the Owner row", () => {
     await openOwned("save", 0);
     draw();
     expect(combo().items.map((item) => item.label)).toEqual([
+      UNOWNED,
       "Blorg Commonality",
       "Azizians",
       "Tzynn Empire",
       "Ancient Keepers",
     ]);
+  });
+
+  it("shows an unowned system as Unowned, and offers only the empires", async () => {
+    await openOwned("save", null);
+    const row = editRow(await drawAnswered(), OWNER);
+    expect(row).toContain(`value="${UNOWNED}"`);
+    expect(row).not.toContain("disabled");
+    expect(combo().items.map((item) => item.label)).toEqual([
+      "Blorg Commonality",
+      "Terran Federation",
+      "Azizians",
+      "Tzynn Empire",
+      "Ancient Keepers",
+    ]);
+  });
+
+  it("asks the core nothing about an unowned system until an empire is picked", async () => {
+    mockedIpc.checkOp.mockResolvedValue(detail("it has no outpost design"));
+    await openOwned("save", null);
+    expect(editRow(await drawAnswered(), OWNER)).not.toContain("disabled");
+    expect(mockedIpc.checkOp).not.toHaveBeenCalled();
   });
 
   it("goes by the install's country types where it has them", async () => {
@@ -133,7 +154,7 @@ describe("the Owner row", () => {
     });
     await openOwned("save", 0);
     draw();
-    expect(combo().items.map((item) => item.label)).toEqual(["Ancient Keepers"]);
+    expect(combo().items.map((item) => item.label)).toEqual([UNOWNED, "Ancient Keepers"]);
   });
 
   it("sends the one op when an empire is picked", async () => {
@@ -147,6 +168,31 @@ describe("the Owner row", () => {
       system: SYSTEM,
       country: 2,
     });
+  });
+
+  it("makes the system unowned without a question", async () => {
+    await openOwned("save", 0);
+    draw();
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    combo().onPick(combo().items[0].key);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
+      type: "SetSystemOwner",
+      system: SYSTEM,
+      country: null,
+    });
+  });
+
+  it("disables only Unowned, with its reason, where the core refuses only that", async () => {
+    mockedIpc.checkOp.mockImplementation(async (op) =>
+      op.type === "SetSystemOwner" && op.country === null ? detail("it has a colony") : null,
+    );
+    await openOwned("save", 0);
+    expect(editRow(await drawAnswered(), OWNER)).not.toContain("disabled");
+    const [unowned, ...empires] = combo().items;
+    expect(unowned).toMatchObject({ label: UNOWNED, disabledReason: "it has a colony" });
+    expect(empires.every((item) => item.disabledReason === undefined)).toBe(true);
   });
 
   it("leaves the reason a pick was refused for the status bar", async () => {
@@ -164,11 +210,10 @@ describe("the Owner row", () => {
     const row = editRow(await drawAnswered(), OWNER);
     expect(row).toContain("disabled");
     expect(row).toContain('title="not this system"');
-    expect(mockedIpc.checkOp).toHaveBeenCalledExactlyOnceWith({
-      type: "SetSystemOwner",
-      system: SYSTEM,
-      country: 2,
-    });
+    expect(mockedIpc.checkOp.mock.calls.map(([op]) => op)).toEqual([
+      { type: "SetSystemOwner", system: SYSTEM, country: 2 },
+      { type: "SetSystemOwner", system: SYSTEM, country: null },
+    ]);
 
     mockedIpc.checkOp.mockResolvedValue(null);
     mockedIpc.applyOp.mockResolvedValue(editResult());

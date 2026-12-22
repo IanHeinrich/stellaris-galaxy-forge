@@ -376,6 +376,29 @@ for planets or deposits.
 - A body with no colony loses `controller`, and its place in the country's
   `controlled_planets`, with its last station fleet. It keeps them while
   either `shipclass_orbital_station` or `orbital_defence` names another.
+- An outpost is a row in each of three tables. The starbase has
+  `level="starbase_level_outpost"`, the null id for both its queues, an empty
+  `orbitals` and its ship in `station`. The ship names the `fleet`, and the
+  fleet, of `ship_class=shipclass_starbase`, lists the ship. A 4.6 starbase
+  also writes `design_required_components`, the number of
+  `required_component` lines in its design, which is 3 for an outpost.
+- An outpost stands at (d, −d) from its star, with d = 11.7 + 0.33 × the
+  star's `planet_size`, on all 116 outposts of the 4.4, 4.5 and 4.6 samples
+  and a 4.6.2 save. The ship and the fleet repeat the coordinate, and the
+  fleet's `movement_manager` is `move_idle` in orbit of the star. The star is
+  the first `planet` the system lists. It names the owner in `controller` and
+  the fleet in `orbital_defence`, and the owner lists the star in
+  `controlled_planets` and the fleet in `owned_fleets` and
+  `sensor_range_fleets`.
+- An outpost's starbase and ship name the design of the owner's
+  `ship_design_collection` whose `ship_size` is `starbase_outpost`. The ship
+  writes the design's sections, with a `weapon` for each component in no
+  utility slot. Nomad empires have no such design in the 4.6 sample, and
+  neither does one 4.5 country. The game works out the ship's maximum hull,
+  shields and armour on load.
+- A fleet says it is a station in `properties` from 4.5 and in `settings`
+  before that. Fleet and ship coordinates end with `randomized=no` in 4.6
+  and not in 4.4 or 4.5.
 - Fleets orbiting a starbase that goes keep naming it in
   `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
   4.6.2, without harm, so the editor leaves them.

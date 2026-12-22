@@ -1,24 +1,28 @@
 //! `SetSystemOwner`: a save system handed from the empire holding its first starbase to
-//! another. The system's owner is read through that starbase's fleet, so the fleets carry the
-//! ownership, and what the empire holds on the system's bodies goes with them. The game
-//! reassigns the sector and the megastructures from there.
+//! another, taken from it, or given to an empire that builds an outpost there. The system's
+//! owner is read through that starbase's fleet, so the fleets carry the ownership, and what the
+//! empire holds on the system's bodies goes with them. The game reassigns the sector and the
+//! megastructures from there.
 
 use std::collections::BTreeMap;
 
 use crate::format::save::read_spec::bodies as listed;
+use crate::format::save::write::delete_fleet::{FleetDeletion, counts, remove};
 use crate::format::save::write::fleets::stationed;
-use crate::format::save::write::id_list::{Emptied, append, items, unlist};
+use crate::format::save::write::id_list::{Emptied, append, held, missing, unlist};
 use crate::format::save::write::leaders::{Leave, unassign};
+use crate::format::save::write::outpost;
 use crate::format::save::write::place::{country as at, insert_key};
 use crate::format::save::write::restore::{
     Saved, country_edit, entry, item_index, live, locate, queue_index,
 };
+use crate::format::save::write::system_kept::CAPITAL;
 use crate::format::save::write::teardown::{
     list_fleets, some_id, some_ids, starbase_queues, unlist_fleet,
 };
 use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
 use crate::keys;
-use crate::message::Message;
+use crate::message::{Message, MessageList};
 use crate::ops::rules::{named, named_country, with_parts};
 use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
 use crate::overlay::Anchor;
@@ -28,29 +32,99 @@ pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
     system: u32,
-    country: u32,
+    country: Option<u32>,
 ) -> Result<Planned, OpError> {
     let node = s
         .graph
         .systems
         .get(&system)
         .ok_or(OpError::UnknownSystem(system))?;
-    if live(&s.doc, SavedTable::Country, country)?.is_none() {
+    if let Some(country) = country
+        && live(&s.doc, SavedTable::Country, country)?.is_none()
+    {
         return Err(OpError::UnknownCountry(country));
     }
-    let owner = s.graph.owners.system(node.first_starbase, None);
-    let from = owner.ok_or_else(|| OpError::SystemOwnerKept {
-        system,
-        reason: Message::new("errors.reason.no_starbase"),
-    })?;
-    if from == country {
-        return Err(OpError::unchanged(
+    match (s.graph.owners.system(node.first_starbase, None), country) {
+        (None, None) => Err(OpError::unchanged(
+            Message::new("errors.unchanged.system_unowned").arg("system", named(&s.graph, system)),
+        )),
+        (Some(from), Some(to)) if from == to => Err(OpError::unchanged(
             Message::new("errors.unchanged.system_owner")
                 .arg("system", named(&s.graph, system))
                 .arg("empire", named_country(&s.graph, from)),
-        ));
+        )),
+        (Some(from), Some(to)) => plan_hand_over(plan, s, system, from, to),
+        (Some(from), None) => plan_take(plan, s, system, from),
+        (None, Some(to)) => plan_give(plan, s, system, to),
     }
+}
 
+/// Give system `system`, which no empire owns, to `to` with an outpost of its own.
+fn plan_give(plan: &mut Plan, s: &Session, system: u32, to: u32) -> Result<Planned, OpError> {
+    let mut saved = Saved::default();
+    outpost::build(plan, s, &mut saved, system, to)?;
+    let description = Message::new("ops.gave_system")
+        .arg("system", named(&s.graph, system))
+        .arg("to", named_country(&s.graph, to));
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+/// Take system `system` from `from`, whose starbases and stations there go.
+fn plan_take(plan: &mut Plan, s: &Session, system: u32, from: u32) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    let kept = |reason: &'static str| OpError::SystemOwnerKept {
+        system,
+        reason: Message::new(reason),
+    };
+    let holdings = Holdings::read(s, system, from)?;
+    if !holdings.colonies.is_empty() {
+        return Err(kept("errors.reason.has_colony"));
+    }
+    let going = FleetDeletion::read(s, &holdings.fleets)?;
+    if going.carries_capital(doc)? {
+        return Err(kept(CAPITAL));
+    }
+    let mut saved = Saved::default();
+    let freed = going.write(plan, s, &mut saved)?;
+    for planet in holdings.planets() {
+        if freed.contains(&planet) {
+            continue;
+        }
+        let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
+        saved.keep(doc, SavedTable::Planet, planet, anchor)?;
+        remove(plan.edit_planet(doc, planet, system)?, keys::CONTROLLER)?;
+        let edit = country_edit(plan, doc, &mut saved, from)?;
+        unlist(edit, keys::CONTROLLED_PLANETS, &[planet], Emptied::Keep)?;
+    }
+    plan.stale(Subject::System(system));
+
+    let starbases = going.starbase_count();
+    let mut parts = counts([
+        (starbases, "counts.starbase"),
+        (holdings.fleets.len() - starbases, "counts.station"),
+    ]);
+    parts.extend(going.aboard());
+    let description = Message::new("ops.took_system")
+        .arg("system", named(&s.graph, system))
+        .arg("from", named_country(&s.graph, from))
+        .arg("what", MessageList::and(parts));
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+/// Hand system `system` from `from` to `country` with what `from` holds there.
+fn plan_hand_over(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    from: u32,
+    country: u32,
+) -> Result<Planned, OpError> {
     let holdings = Holdings::read(s, system, from)?;
     let mut saved = Saved::default();
     holdings.leave(plan, s, &mut saved)?;
@@ -279,7 +353,7 @@ impl Holdings {
         {
             return Ok(());
         }
-        let owned = ids(edit, keys::OWNED_PLANETS)?;
+        let owned = held(edit, keys::OWNED_PLANETS)?;
         match owned.into_iter().find(|id| !self.colonies.contains(id)) {
             Some(kept) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
             None => edit.bytes().remove_statement(line),
@@ -388,21 +462,4 @@ impl Holdings {
         }
         Ok(())
     }
-}
-
-/// The ids the country's list `key` holds; none when it has no such list.
-fn ids(edit: &Edit, key: &str) -> Result<Vec<u32>, OpError> {
-    let list = edit.entity()?.find(key, &edit.buf);
-    let ids = list.map(|list| items(edit, list)).unwrap_or_default();
-    Ok(ids.into_iter().map(|(id, _)| id).collect())
-}
-
-/// Those of `ids` the country's list `key` does not hold.
-fn missing(edit: &Edit, key: &str, new: &[u32]) -> Result<Vec<u32>, OpError> {
-    let held = ids(edit, key)?;
-    Ok(new
-        .iter()
-        .copied()
-        .filter(|id| !held.contains(id))
-        .collect())
 }

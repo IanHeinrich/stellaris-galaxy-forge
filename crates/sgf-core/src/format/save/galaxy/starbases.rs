@@ -23,7 +23,7 @@ pub(crate) fn station_ship(
     doc: &Document,
     ship: u32,
 ) -> Result<Option<(Node, &[u8])>, ProjectionError> {
-    match record(doc, keys::SHIPS, ship) {
+    match record(doc, EntityKind::Ship, ship) {
         Some(anchor) => read::current_entity(doc, keys::SHIPS, u64::from(ship), anchor),
         None => Ok(None),
     }
@@ -70,6 +70,13 @@ pub(super) fn refresh_owners(
         owners.sectors = sector_owners(doc)?;
     }
     let mut stale = ids_in(doc, touched, keys::STARBASE_MGR);
+    // An added row taken back leaves no id in its slot.
+    if records_in(doc, touched, keys::STARBASE_MGR).any(Anchor::is_inserted)
+        && let Some(loaded) = doc.inner_index(keys::STARBASE_MGR)?
+    {
+        let known = owners.stations.keys().copied();
+        stale.extend(known.filter(|&id| loaded.entity(keys::STARBASES, u64::from(id)).is_none()));
+    }
     let ships = ids_in(doc, touched, keys::SHIPS);
     stale.extend(
         owners

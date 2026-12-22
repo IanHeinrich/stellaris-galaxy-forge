@@ -194,7 +194,7 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_6(Op::DeleteSystem { system: 516 }),
         Example::save(Op::SetSystemOwner {
             system: 718,
-            country: 1,
+            country: Some(1),
         }),
         Example::each_added(
             Op::RenameSystem {

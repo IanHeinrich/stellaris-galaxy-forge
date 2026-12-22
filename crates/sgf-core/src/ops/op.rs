@@ -241,29 +241,48 @@ pub enum Op {
     DeleteSystem {
         system: u32,
     },
-    /// A save system handed to another empire. The empire holding its first starbase hands over
-    /// what it holds there: the starbases' and orbital stations' fleets, out of its `owned_fleets`
-    /// and `sensor_range_fleets` and into `country`'s, the last only for a fleet it listed there
-    /// itself; its colonies, by the planet's `owner` and `controller`, both countries'
-    /// `owned_planets`, `controlled_colonies` and `controlled_planets`, and the garrison armies;
-    /// the uncolonised bodies it controls; and the construction queues it owns at any of them, with
-    /// the `paying_country` of the items it queued there. The governors of those colonies and the
+    /// A save system handed to another empire, given to one where none owns it, or left to no
+    /// empire with a `country` of `None`. A system is owned by the empire holding its first
+    /// starbase.
+    ///
+    /// To hand it over, the owner gives `country` what it holds there: the starbases' and
+    /// orbital stations' fleets, out of its `owned_fleets` and `sensor_range_fleets` and into
+    /// `country`'s, the last only for a fleet it listed there itself; its colonies, by the
+    /// planet's `owner` and `controller`, both countries' `owned_planets`,
+    /// `controlled_colonies` and `controlled_planets`, and the garrison armies; the uncolonised
+    /// bodies it controls; and the construction queues it owns at any of them, with the
+    /// `paying_country` of the items it queued there. The governors of those colonies and the
     /// leaders of those armies stay with it, posted nowhere, and keep a council seat. When its
     /// capital is handed over, the first colony left in its `owned_planets` takes the capital's
     /// place; with none left it loses its `capital`, and the game removes it within a day. A
-    /// `country` without a `capital` gets the first colony it is handed as one. A colony another
-    /// empire occupies goes to `country` too, leaves the occupier's lists and has its queues
-    /// enabled, while the occupying armies are left to the game, which removes them on load. The
-    /// game brings the sectors, the megastructures and the countries' `owned_megastructures` into
-    /// line itself, so they are not written. Mobile fleets and what any other country holds in the
-    /// system stay as they are, and so do military stations that are no starbase's, such as a
-    /// marauder clan's void dwellings: fleets of `shipclass_military_station` that stay with their
-    /// country. A system where no empire holds the first starbase is refused. The inverse is the
-    /// [`Op::RestoreEntities`] that writes back every entity it rewrote. Save documents from
-    /// Stellaris 4 only.
+    /// `country` without a `capital` gets the first colony it is handed as one. A colony
+    /// another empire occupies goes to `country` too, leaves the occupier's lists and has its
+    /// queues enabled, while the occupying armies are left to the game, which removes them on
+    /// load. The game brings the sectors, the megastructures and the countries'
+    /// `owned_megastructures` into line itself, so they are not written. Mobile fleets and what
+    /// any other country holds in the system stay as they are, and so do military stations that
+    /// are no starbase's, such as a marauder clan's void dwellings: fleets of
+    /// `shipclass_military_station` that stay with their country.
+    ///
+    /// To leave it to no empire, the op takes what the owner holds there: its starbases and
+    /// orbital stations go as [`Op::DeleteFleet`] takes them, which leaves the null id in the
+    /// system's first place for a starbase and the owner in its `previous_owner`, and every
+    /// body it still controls loses its `controller`. The sector and the megastructures are the
+    /// game's to bring into line. A system where the owner has a colony, occupied or not, or
+    /// its capital arkship is refused.
+    ///
+    /// To give `country` a system no empire owns, the op builds it an outpost to its own
+    /// outpost design: a starbase, first in the system's `starbases`, with its station ship and
+    /// fleet beside the star, the first body the system lists. The star names the country as
+    /// its `controller` and the fleet as its `orbital_defence`, and the country lists both. The
+    /// ship takes its hull, shields and armour from another outpost of the empire, and the game
+    /// works out their maximums. An empire with no outpost design is refused.
+    ///
+    /// The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote and
+    /// takes out those it added. Save documents from Stellaris 4 only.
     SetSystemOwner {
         system: u32,
-        country: u32,
+        country: Option<u32>,
     },
     /// A system's name. In a scenario, the `name` of its `system` statement; empty takes
     /// the statement away, and the game names the system. In a save, only a system

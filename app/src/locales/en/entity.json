@@ -371,6 +371,7 @@
   "entity.system_field.find_hint": "Type to find a system to move this planet to",
   "entity.system_field.more": "Type to find more…",
   "entity.system_field.empty": "No system matches",
+  "entity.empire_field.unowned": "Unowned",
   "entity.empire_field.find_hint": "Find an empire by name",
   "entity.empire_field.more": "Keep typing to narrow the list",
   "entity.empire_field.empty": "No empire matches",
