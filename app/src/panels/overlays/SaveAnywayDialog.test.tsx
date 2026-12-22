@@ -52,6 +52,17 @@ describe("the Save anyway dialog", () => {
     expect(renderToStaticMarkup(<SaveAnywayDialog />)).toBe("");
   });
 
+  it("gives what follows the question a paragraph each, with the same arguments", () => {
+    ask({
+      question: "status.restore.question",
+      more: ["status.restore.loses_edits"],
+      args: { file: "a.sav", when: "today" },
+    });
+    expect(renderToStaticMarkup(<SaveAnywayDialog />)).toContain(
+      "a.sav goes back to the version replaced today.\n\nYour unsaved changes to this file are lost.",
+    );
+  });
+
   it("shows the question with its findings a line each, and focuses Cancel", () => {
     ask();
     const html = renderToStaticMarkup(<SaveAnywayDialog />);

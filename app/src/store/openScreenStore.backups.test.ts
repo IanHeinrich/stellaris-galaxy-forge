@@ -16,7 +16,7 @@ import { useLayoutStore } from "./layoutStore";
 import { showFileBackups } from "./openScreenStore";
 import { listed, screen } from "./openScreenStore.fixture";
 import { useRecentsStore } from "./recentsStore";
-import { edit, listen, resetSession, session } from "./sessionFixture";
+import { answers, asked, edit, listen, resetSession, session, wording } from "./sessionFixture";
 
 const FILE = campaignSave().path;
 const OTHER = "C:/saves/void/2300.01.01.sav";
@@ -32,8 +32,8 @@ const RESTORED: OpenResult = {
   },
 };
 
-/** What the confirmation asked, as one text. */
-const asked = () => String(mockedIpc.confirm.mock.calls[0][0]);
+/** What the last restore asked, as one text. */
+const question = () => wording(asked.at(-1)!).question;
 
 /** An answer a test lands when it is ready to. */
 function later<T>(): { promise: Promise<T>; land(value: T): void } {
@@ -44,6 +44,8 @@ function later<T>(): { promise: Promise<T>; land(value: T): void } {
 
 beforeEach(() => {
   resetSession();
+  answers.saveAnyway = true;
+  asked.length = 0;
   mockedIpc.listCampaigns.mockResolvedValue([TERRAN]);
   mockedIpc.listCampaignSaves.mockResolvedValue([campaignSave()]);
   mockedIpc.listScenarios.mockResolvedValue(listed([]));
@@ -82,10 +84,11 @@ describe("a restore the player refuses or that has to wait", () => {
   beforeEach(() => screen().showBackups(FILE));
 
   it("writes nothing and says nothing after Cancel", async () => {
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await screen().restore(BACKUP);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
+    expect(asked[0].focus).toBe("cancel");
     expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
     expect(screen().backups?.note).toBeNull();
     expect(session()).toMatchObject({ saving: false, checkingSave: false });
@@ -97,10 +100,9 @@ describe("a restore the player refuses or that has to wait", () => {
     mockedIpc.save.mockReturnValueOnce(save.promise);
     const saving = session().save();
     await until(() => expect(mockedIpc.save).toHaveBeenCalled());
-    mockedIpc.confirm.mockClear();
 
     await screen().restore(BACKUP);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
     expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
     save.land(saveResult({ dirty: false }));
     await saving;
@@ -109,14 +111,13 @@ describe("a restore the player refuses or that has to wait", () => {
   it("holds a save off while it asks and while it writes", async () => {
     await session().openSave(OPEN_RESULT.path);
     await edit();
-    const answer = later<boolean>();
-    mockedIpc.confirm.mockReturnValueOnce(answer.promise);
+    answers.saveAnyway = null;
     const written = later<{ written: boolean; opened: null }>();
     mockedIpc.restoreBackup.mockReturnValueOnce(written.promise);
     const restoring = screen().restore(BACKUP);
-    await until(() => expect(mockedIpc.confirm).toHaveBeenCalled());
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
     await session().save();
-    answer.land(true);
+    session().answerSaveAnyway(true);
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
     listen.progress?.({ phase: "write", fraction: 0.5 });
     expect(session()).toMatchObject({ saving: true, progress: { fraction: 0.5 } });
@@ -163,15 +164,10 @@ describe("a restore", () => {
     mockedIpc.listCampaignSaves.mockResolvedValue([older]);
     await screen().restore(BACKUP);
 
-    expect(asked()).toMatch(
+    expect(question()).toMatch(
       /^2206\.11\.16\.sav goes back to the version replaced .*2020.*\.\n\nThe file as it is now becomes a backup, so you can restore it again\.$/,
     );
-    expect(mockedIpc.confirm.mock.calls[0][1]).toEqual({
-      title: "Restore this backup?",
-      kind: "warning",
-      okLabel: "Restore",
-      cancelLabel: "Cancel",
-    });
+    expect(wording(asked[0])).toMatchObject({ title: "Restore this backup?", ok: "Restore" });
     expect(mockedIpc.restoreBackup).toHaveBeenCalledExactlyOnceWith(FILE, BACKUP.path, false);
     expect(screen().backups?.rows).toEqual([UNDO, BACKUP]);
     expect(screen().backups?.note?.message).toMatch(
@@ -199,17 +195,17 @@ describe("a restore", () => {
     mockedIpc.missingPaths.mockResolvedValue([FILE]);
     await screen().restore(BACKUP);
 
-    expect(asked()).toContain("Stellaris is running and can save over this file.");
-    expect(asked()).toContain("In Steam's cloud folder:");
-    expect(asked()).not.toContain("becomes a backup");
-    expect(asked()).not.toContain("Save anyway?");
+    expect(question()).toContain("Stellaris is running and can save over this file.");
+    expect(question()).toContain("In Steam's cloud folder:");
+    expect(question()).not.toContain("becomes a backup");
+    expect(question()).not.toContain("Save anyway?");
   });
 
   it("gives a scenario no warning of the game, which only reads it", async () => {
     await screen().showBackups("C:/mods/a/map/setup_scenarios/a.txt");
     mockedIpc.stellarisPid.mockResolvedValue(42);
     await screen().restore(backupRow([], { holds: { kind: "scenario" } }));
-    expect(asked()).not.toContain("Stellaris is running");
+    expect(question()).not.toContain("Stellaris is running");
   });
 
   it("leaves another open document and its edits alone", async () => {
@@ -219,7 +215,7 @@ describe("a restore", () => {
     await screen().showBackups(OTHER);
     await screen().restore(BACKUP);
 
-    expect(asked()).not.toContain("unsaved changes");
+    expect(question()).not.toContain("unsaved changes");
     expect(mockedIpc.restoreBackup).toHaveBeenCalledWith(OTHER, BACKUP.path, false);
     expect(session().dirty).toBe(true);
     expect(useGalaxyStore.getState().galaxy).toBe(galaxy);
@@ -238,7 +234,7 @@ describe("restoring the open file", () => {
     useEditorStore.setState({ selection: [2, 3] });
     await screen().restore(BACKUP);
 
-    expect(asked()).toContain("Your unsaved changes to this file are lost.");
+    expect(question()).toContain("Your unsaved changes to this file are lost.");
     expect(mockedIpc.restoreBackup.mock.calls[0][2]).toBe(true);
     expect(session()).toMatchObject({ status: "ready", dirty: false, lastSave: null });
     expect(useGalaxyStore.getState().systems.has(3)).toBe(false);

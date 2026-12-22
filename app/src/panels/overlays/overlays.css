@@ -708,13 +708,13 @@
   white-space: pre-line;
 }
 
-/* A short dialog: a title, a few lines and a row of buttons. */
-/* Over the bars and the dock too, so nothing is edited or opened while a save is asking. */
+/* Over the bars and the dock too, so nothing is edited or opened while a save or a restore is asking. */
 .launch.over-window {
   position: fixed;
   z-index: 9;
 }
 
+/* A short dialog: a title, a few lines and a row of buttons. */
 .notice-dialog {
   width: min(420px, 100%);
   display: flex;

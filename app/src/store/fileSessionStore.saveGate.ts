@@ -177,7 +177,7 @@ function listed(findings: Issue[]): string {
   return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
 }
 
-type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "args"> &
+type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" | "args"> &
   Partial<Pick<SaveAnywayPrompt, "ok" | "focus">>;
 
 /**
@@ -185,7 +185,7 @@ type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "args"> 
  * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
  * another document or a reload of this one does.
  */
-function askSaveAnyway(
+export function askSaveAnyway(
   { getState, setState, subscribe }: SessionApi,
   asking: SaveAnywayQuestion,
 ): Promise<boolean> {

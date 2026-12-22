@@ -56,7 +56,6 @@
   },
   "status.remove.title_added": "Delete added systems",
   "status.remove.title_systems": "Delete systems",
-  "status.restore.cancel": "Cancel",
   "status.restore.done": "Restored {file} to the version replaced {when}.",
   "status.restore.game_running": "Stellaris is running and can save over this file. Quit to the main menu or close Stellaris before you play it.",
   "status.restore.gone": "This backup is no longer there, so nothing was changed.",

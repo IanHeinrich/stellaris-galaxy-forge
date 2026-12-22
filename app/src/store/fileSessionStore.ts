@@ -75,10 +75,13 @@ export interface ChangedOnDiskPrompt {
   resolve(answer: ChangedOnDiskAnswer): void;
 }
 
-/** A save waiting for the user to agree to a warning; `resolve` hands the answer back to the save. */
+/** A save or a restore waiting for the user to agree; `resolve` hands the answer back to it. */
 export interface SaveAnywayPrompt {
   title: MessageKey;
   question: MessageKey;
+  /** What follows the question, a paragraph each. */
+  more?: MessageKey[];
+  /** The arguments of `question` and `more`. */
   args?: MessageArgs;
   /** What the button that agrees reads. */
   ok: MessageKey;

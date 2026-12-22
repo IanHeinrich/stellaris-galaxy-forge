@@ -1,15 +1,14 @@
-import { confirm } from "@tauri-apps/plugin-dialog";
 import { isSgfError } from "../api/errors";
 import * as ipc from "../api/ipc";
 import type { BackupRow } from "../generated/BackupRow";
-import { t } from "../lib/i18n";
+import { t, type MessageKey } from "../lib/i18n";
 import { backupMeta } from "../lib/openRows";
 import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
 import { formatDayTime } from "../lib/text";
 import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
-import { checkSave } from "./fileSessionStore.saveGate";
+import { askSaveAnyway, checkSave, type SessionApi } from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
 import { recentSubtitle, useRecentsStore } from "./recentsStore";
 
@@ -30,7 +29,7 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
   if (writing(session.getState()) || session.getState().checkingSave) return null;
   const { status, dirty, path: open } = session.getState();
   const discard = status === "ready" && dirty && open !== null && samePath(open, path);
-  const agreed = await checkSave(session, () => confirmRestore(path, backup, discard));
+  const agreed = await checkSave(session, () => confirmRestore(session, path, backup, discard));
   if (!agreed || writing(session.getState())) return null;
   const file = fileName(path);
   const meta = backupMeta(backup);
@@ -66,28 +65,28 @@ function writing({ status, saving }: FileSessionState): boolean {
 }
 
 /** Asks before a restore, saying what goes back, what is lost, and what else can write the file. */
-async function confirmRestore(path: string, backup: BackupRow, discard: boolean): Promise<boolean> {
+async function confirmRestore(
+  session: SessionApi,
+  path: string,
+  backup: BackupRow,
+  discard: boolean,
+): Promise<boolean> {
   const [missing, pid, cloud] = await Promise.all([
     ipc.missingPaths([path]).catch(() => []),
     backupMeta(backup) !== null ? ipc.stellarisPid().catch(() => null) : null,
     ipc.isCloudSave(path).catch(() => false),
   ]);
-  const lines = [
-    t("status.restore.question", { file: fileName(path), when: replacedAt(backup) }),
-    ...(missing.length === 0 ? [t("status.restore.keeps_current")] : []),
-    ...(discard ? [t("status.restore.loses_edits")] : []),
-    ...(pid !== null ? [t("status.restore.game_running")] : []),
-    ...(cloud ? [t(CLOUD_TITLE)] : []),
+  const more: MessageKey[] = [
+    ...(missing.length === 0 ? (["status.restore.keeps_current"] as const) : []),
+    ...(discard ? (["status.restore.loses_edits"] as const) : []),
+    ...(pid !== null ? (["status.restore.game_running"] as const) : []),
+    ...(cloud ? [CLOUD_TITLE] : []),
   ];
-  return askRestore(t("status.restore.title"), lines.join("\n\n"));
-}
-
-/** Shows `text` under `title`, offering Restore and Cancel; resolves true for Restore. */
-function askRestore(title: string, text: string): Promise<boolean> {
-  return confirm(text, {
-    title,
-    kind: "warning",
-    okLabel: t("status.restore.ok"),
-    cancelLabel: t("status.restore.cancel"),
+  return askSaveAnyway(session, {
+    title: "status.restore.title",
+    question: "status.restore.question",
+    more,
+    args: { file: fileName(path), when: replacedAt(backup) },
+    ok: "status.restore.ok",
   });
 }
