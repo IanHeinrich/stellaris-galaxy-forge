@@ -86,7 +86,7 @@ pub enum ParagonRefusal {
     Ship,
     /// Hiring them starts a story: an event, a chain of them, a situation or a project.
     Story,
-    /// Hiring them sets a variable or adds a deposit, which their traits read.
+    /// Hiring them sets a variable or adds a deposit, for their traits or stories to read.
     State,
     /// Their species or portrait depends on the game.
     LooksVary,

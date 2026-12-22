@@ -4,6 +4,7 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use sgf_core::cst::Node;
 
@@ -130,6 +131,8 @@ pub(crate) struct Made {
     pub flags: Vec<String>,
     /// The global event target that names them.
     pub target: Option<String>,
+    /// The [`At::branch`] they are made in.
+    branch: usize,
     /// Something about them is rolled, or depends on a condition.
     pub unsure: bool,
     /// They are made in the empire itself, where a ship or an army was put away.
@@ -141,6 +144,19 @@ pub(crate) struct Made {
 }
 
 impl Made {
+    /// Whether `other` is this same leader, whatever branches the two are made in.
+    fn alike(&self, other: &Self) -> bool {
+        let unplaced = |made: &Self| {
+            let mut made = made.clone();
+            made.branch = 0;
+            made.species
+                .iter_mut()
+                .for_each(|species| species.branch = 0);
+            made
+        };
+        unplaced(self) == unplaced(other)
+    }
+
     /// The class and portrait of each species they may be of, each once.
     pub fn looks(&self) -> Vec<(Option<&str>, Option<&str>)> {
         let mut looks = Vec::new();
@@ -162,7 +178,8 @@ pub(crate) struct Hire {
     wanted: Vec<String>,
     /// It gives a ship, or puts the leader aboard one.
     pub ship: bool,
-    /// It fires an event, or starts a chain, a situation or a project.
+    /// It fires an event, but for one that only sets flags at once, or starts a chain, a
+    /// situation or a project.
     pub story: bool,
     /// It sets a variable or adds a deposit.
     pub state: bool,
@@ -198,9 +215,8 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
             let Some(id) = event.find("id", src).and_then(|id| id.scalar_str(src)) else {
                 continue;
             };
-            let wins = (gd.scripts.event(id)).is_some_and(|loc| {
-                loc.file == *file && event.span().range().contains(&loc.offset)
-            });
+            let wins = (gd.scripts.event(id))
+                .is_some_and(|loc| loc.file == *file && event.span().range().contains(&loc.offset));
             if !wins || hires.is_empty() {
                 continue;
             }
@@ -241,15 +257,16 @@ pub(crate) fn flags_minding_ethics(gd: &GameData) -> HashSet<String> {
             continue;
         };
         let script = script_of(gd, &parsed);
-        walk::scan(&script, event, Some(&gd.scripts), &mut |statement| {
-            match (statement.key, statement.value) {
-                ("NOT" | "NOR", _) => Scan::Skip,
-                ("has_leader_flag", Some(flag)) => {
-                    flags.insert(flag.to_owned());
-                    Scan::Skip
-                }
-                _ => Scan::Enter,
+        walk::scan(&script, event, Some(&gd.scripts), &mut |statement| match (
+            statement.key,
+            statement.value,
+        ) {
+            ("NOT" | "NOR", _) => Scan::Skip,
+            ("has_leader_flag", Some(flag)) => {
+                flags.insert(flag.to_owned());
+                Scan::Skip
             }
+            _ => Scan::Enter,
         });
     }
     flags
@@ -278,15 +295,16 @@ fn turned_away(gd: &GameData, parsed: &ParsedScript, event: &Node) -> Vec<String
     let script = script_of(gd, parsed);
     let mut flags = Vec::new();
     for option in tagged(event, DISMISS, &parsed.src) {
-        walk::scan(&script, option, Some(&gd.scripts), &mut |statement| {
-            match (statement.key, statement.value) {
-                ("remove_global_flag", Some(flag)) if !named_by_scope(flag) => {
-                    once(&mut flags, flag.to_owned());
-                    Scan::Skip
-                }
-                (key, _) if is_guard(key) => Scan::Skip,
-                _ => Scan::Enter,
+        walk::scan(&script, option, Some(&gd.scripts), &mut |statement| match (
+            statement.key,
+            statement.value,
+        ) {
+            ("remove_global_flag", Some(flag)) if !named_by_scope(flag) => {
+                once(&mut flags, flag.to_owned());
+                Scan::Skip
             }
+            (key, _) if is_guard(key) => Scan::Skip,
+            _ => Scan::Enter,
         });
     }
     flags
@@ -374,10 +392,7 @@ fn maker(
         .iter()
         .flat_map(|target| gd.scripts.references(target))
         .map(|site| site.owner.as_str());
-    in_file
-        .chain(elsewhere)
-        .take(MAKERS)
-        .find_map(&mut makes)
+    in_file.chain(elsewhere).take(MAKERS).find_map(&mut makes)
 }
 
 /// What every block of event `id` leaves.
@@ -433,6 +448,8 @@ struct World {
     targets: HashMap<String, Thing>,
     last_species: Vec<usize>,
     last_leader: Option<usize>,
+    /// How many branches were walked.
+    branches: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -474,6 +491,11 @@ impl At {
     fn conditional(self) -> bool {
         self.branch != 0
     }
+
+    /// Whether what stands here may not happen to something made in branch `made`.
+    fn conditional_for(self, made: usize) -> bool {
+        self.conditional() && self.branch != made
+    }
 }
 
 struct Reader<'a> {
@@ -483,7 +505,6 @@ struct Reader<'a> {
     hire: Option<Hire>,
     /// The leaders made as they stood before that option.
     offered: Vec<Made>,
-    branches: usize,
     /// A ship or an army was put away.
     put_away: bool,
 }
@@ -513,16 +534,15 @@ impl<'a> Reader<'a> {
             world,
             hire: None,
             offered: Vec::new(),
-            branches: 0,
             put_away: false,
         }
     }
 
     /// `at` in a branch of its own.
     fn sometimes(&mut self, at: &At) -> At {
-        self.branches += 1;
+        self.world.branches += 1;
         At {
-            branch: self.branches,
+            branch: self.world.branches,
             ..*at
         }
     }
@@ -542,7 +562,8 @@ impl<'a> Reader<'a> {
         let mut made = self.world.leaders[index].clone();
         if let Some(offered) = self.offered.get(index) {
             let others = self.offered.iter();
-            for other in others.filter(|other| other.name == offered.name && *other != offered) {
+            for other in others.filter(|other| other.name == offered.name && !other.alike(offered))
+            {
                 made.unsure = true;
                 made.species.extend(other.species.iter().cloned());
             }
@@ -556,9 +577,9 @@ impl<'a> Reader<'a> {
         if let Some(target) = target_name(key) {
             return Some(match self.world.targets.get(target) {
                 Some(Thing::Leader(leader)) => Scope::Leader(*leader),
-                Some(Thing::Species(species)) => species.last().map_or(Scope::Other, |last| {
-                    Scope::Species(*last)
-                }),
+                Some(Thing::Species(species)) => species
+                    .last()
+                    .map_or(Scope::Other, |last| Scope::Species(*last)),
                 None => Scope::Other,
             });
         }
@@ -624,6 +645,7 @@ impl<'a> Reader<'a> {
     fn create_leader(&mut self, script: &Script<'_>, at: &At, node: &Node) -> usize {
         let mut made = Made {
             level: 1,
+            branch: at.branch,
             in_turn: self.put_away && at.scope == Scope::Empire,
             ..Made::default()
         };
@@ -778,6 +800,7 @@ impl<'a> Reader<'a> {
         let Statement { key, value, node } = *statement;
         let hiring = self.hire.is_some();
         let made = &mut self.world.leaders[leader];
+        let sure = !at.conditional_for(made.branch);
         let fixed = fixed(value.map(str::to_owned));
         let number = || Some(whole(script.number_of(value?)?));
         match key {
@@ -788,29 +811,29 @@ impl<'a> Reader<'a> {
                 };
                 match key {
                     Some(key) if made.traits.contains(&key) => {}
-                    Some(key) if !at.conditional() => made.traits.push(key),
+                    Some(key) if sure => made.traits.push(key),
                     _ => made.unsure = true,
                 }
             }
-            "remove_trait" if !at.conditional() => {
+            "remove_trait" if sure => {
                 made.traits.retain(|held| Some(held.as_str()) != value);
             }
-            "set_age" if !at.conditional() => {
+            "set_age" if sure => {
                 made.ages = number().map(|age| LeaderAges { min: age, max: age });
             }
-            "set_skill" if !at.conditional() => made.level = number().unwrap_or(made.level),
-            "add_skill" if !at.conditional() => made.level += number().unwrap_or(0),
-            "set_immortal" if !at.conditional() => made.immortal = value == Some("yes"),
-            "remove_all_traits" if !at.conditional() => made.traits.clear(),
-            "change_leader_portrait" if !at.conditional() => {
+            "set_skill" if sure => made.level = number().unwrap_or(made.level),
+            "add_skill" if sure => made.level += number().unwrap_or(0),
+            "set_immortal" if sure => made.immortal = value == Some("yes"),
+            "remove_all_traits" if sure => made.traits.clear(),
+            "change_leader_portrait" if sure => {
                 for species in &mut made.species {
                     species.portrait.clone_from(&fixed);
                 }
             }
-            "set_gender" if !at.conditional() => made.gender = fixed,
-            "set_name" if !at.conditional() => made.name = fixed,
-            "change_leader_class" if !at.conditional() => made.class = fixed,
-            "change_background_ethic" if !at.conditional() => made.ethic = fixed,
+            "set_gender" if sure => made.gender = fixed,
+            "set_name" if sure => made.name = fixed,
+            "change_leader_class" if sure => made.class = fixed,
+            "change_background_ethic" if sure => made.ethic = fixed,
             "remove_trait"
             | "remove_all_traits"
             | "set_age"
@@ -823,7 +846,7 @@ impl<'a> Reader<'a> {
             | "change_leader_portrait"
             | "change_background_ethic" => made.unsure = true,
             "set_leader_flag" => match fixed {
-                Some(flag) if !at.conditional() => once(&mut made.flags, flag),
+                Some(flag) if sure => once(&mut made.flags, flag),
                 _ => return false,
             },
             "remove_leader_flag" => made.flags.retain(|held| Some(held.as_str()) != value),
@@ -872,7 +895,9 @@ impl<'a> Reader<'a> {
                 Some(flag) => once(&mut hire.country_flags, flag.to_owned()),
                 None => return false,
             },
-            "remove_country_flag" => hire.country_flags.retain(|held| Some(held.as_str()) != value),
+            "remove_country_flag" => hire
+                .country_flags
+                .retain(|held| Some(held.as_str()) != value),
             _ if STARTS.contains(&key) => hire.story = true,
             _ if key.ends_with("_event") => {
                 let id = script
@@ -929,7 +954,11 @@ impl<'a> Reader<'a> {
 
     fn leave_out(&mut self, at: &At, key: &str, value: Option<&str>) {
         let mut line = said(key, value);
-        if at.conditional() {
+        let conditional = match (&self.hire, at.scope) {
+            (None, Scope::Leader(leader)) => at.conditional_for(self.world.leaders[leader].branch),
+            _ => at.conditional(),
+        };
+        if conditional {
             line.push_str(" behind a condition");
         }
         match (&mut self.hire, at.scope) {
@@ -960,14 +989,7 @@ impl Visitor for Reader<'_> {
     type At = At;
     type Chain = ();
 
-    fn branch(
-        &mut self,
-        script: &Script<'_>,
-        at: &At,
-        _: Branch,
-        node: &Node,
-        _: &mut (),
-    ) -> Flow {
+    fn branch(&mut self, script: &Script<'_>, at: &At, _: Branch, node: &Node, _: &mut ()) -> Flow {
         let at = self.sometimes(at);
         walk::block(self, script, &at, node);
         Flow::Go
@@ -1045,8 +1067,8 @@ impl Reader<'_> {
         }
         if let Some(scope) = self.scope_of(at, key) {
             if node.scalar_span().is_none() {
-                let hands_over = scope == Scope::Other
-                    && node.find("set_owner", script.src()).is_some();
+                let hands_over =
+                    scope == Scope::Other && node.find("set_owner", script.src()).is_some();
                 if hands_over {
                     self.leader_named(key);
                 }
@@ -1054,7 +1076,7 @@ impl Reader<'_> {
             }
             return;
         }
-        let scripts = std::sync::Arc::clone(&self.gd.scripts);
+        let scripts = Arc::clone(&self.gd.scripts);
         if walk::follow(self, &scripts, script, at, key, node) {
             return;
         }
