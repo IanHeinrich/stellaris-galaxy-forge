@@ -98,20 +98,22 @@ impl Unrecorded {
         })
     }
 
-    /// Keep it in the file at `records`, and drop the records of the same file's backups that
-    /// are gone. An error leaves the file as it was and says nothing of the save, which has
-    /// landed.
+    /// Keep it in the file at `records`, with the records of the same file's backups that were
+    /// renamed moved to their new names and those of backups that are gone dropped. An error
+    /// leaves the file as it was and says nothing of the save, which has landed.
     pub fn write(self, records: &Path) -> io::Result<()> {
         let _rewriting = rewriting();
         let mut all = read(records)?;
-        let forgot = forget_gone(&mut all, &self.path);
+        let made = self.made.is_some();
         if let Some(made) = self.made {
             all.retain(|stored| !same(&stored.backup, &made.backup));
             all.push(made);
-            all.drain(..all.len().saturating_sub(RECORDS));
-        } else if !forgot {
+        }
+        // After the new one is in, because its backup may have been renamed since the save.
+        if !follow_backups(&mut all, &self.path) && !made {
             return Ok(());
         }
+        all.drain(..all.len().saturating_sub(RECORDS));
         write(records, &all)
     }
 }
@@ -122,13 +124,13 @@ pub fn record(records: &Path, outcome: &SaveOutcome) -> io::Result<()> {
 }
 
 /// The records in the file at `records` of the backups of the file at `path`, those of
-/// backups that are gone being dropped from it.
+/// backups that were renamed or are gone being moved or dropped in it.
 pub(super) fn of(records: &Path, path: &Path) -> Known {
     let _rewriting = rewriting();
     let Ok(mut all) = read(records) else {
         return Known::default();
     };
-    if forget_gone(&mut all, path) {
+    if follow_backups(&mut all, path) {
         let _ = write(records, &all);
     }
     let file = key(path);
@@ -151,18 +153,46 @@ impl Stored {
             Err(e) => e.kind() != io::ErrorKind::NotFound,
         }
     }
+
+    /// The [`key`] of the backup since [`super::keep`] renamed it; `None` when it did not.
+    fn moved(&self) -> Option<String> {
+        let renames = [true, false].map(|keep| super::renamed(Path::new(&self.backup), keep));
+        let is_it = |to: &PathBuf| fs::metadata(to).is_ok_and(|meta| meta.len() == self.size);
+        let to = renames.into_iter().flatten().find(is_it)?;
+        Some(to.to_string_lossy().into_owned())
+    }
 }
 
-/// Drop the records of `path`'s backups that are gone; whether there were any. A folder that
-/// is away, as on a drive not plugged in, says nothing of its backups.
-fn forget_gone(all: &mut Vec<Stored>, path: &Path) -> bool {
+/// Move the records of `path`'s backups that were kept or let go since to the names they have
+/// now, and drop those of backups that are gone; whether there were any. Found by looking and
+/// not told by the rename, so one still to be written, or one renamed by hand, follows too. A
+/// folder that is away, as on a drive not plugged in, says nothing of its backups.
+fn follow_backups(all: &mut Vec<Stored>, path: &Path) -> bool {
     if !paths::folder_of(path).is_dir() {
         return false;
     }
     let file = key(path);
-    let before = all.len();
-    all.retain(|stored| !stored.is_of(&file) || stored.stands());
-    all.len() < before
+    let standing: Vec<String> = all
+        .iter()
+        .filter(|stored| stored.is_of(&file) && stored.stands())
+        .map(|stored| stored.backup.clone())
+        .collect();
+    let stands = |backup: &str| standing.iter().any(|other| same(other, backup));
+    let mut changed = false;
+    all.retain_mut(|stored| {
+        if !stored.is_of(&file) || stands(&stored.backup) {
+            return true;
+        }
+        changed = true;
+        match stored.moved().filter(|to| !stands(to)) {
+            Some(to) => {
+                stored.backup = to;
+                true
+            }
+            None => false,
+        }
+    });
+    changed
 }
 
 /// `path` in the file system's spelling of its folder, so a file reached another way finds

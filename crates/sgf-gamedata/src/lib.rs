@@ -82,8 +82,8 @@ use registries::species_classes::LeaderAges;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
-    planet_lists, portraits, registry, section_templates, star_names, starbase_levels,
-    strategic_resources,
+    planet_lists, portraits, pre_ftl_ages, registry, section_templates, star_names,
+    starbase_levels, strategic_resources,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -122,6 +122,7 @@ pub use registries::planet_classes::PlanetClasses;
 pub use registries::planet_lists::PlanetLists;
 pub use registries::planet_modifiers::PlanetModifiers;
 pub use registries::portraits::Portraits;
+pub use registries::pre_ftl_ages::PreFtlAges;
 pub use registries::precursors::PrecursorCivilizations;
 pub use registries::registry::Registry;
 pub use registries::scripted_triggers::ScriptedTriggers;
@@ -195,6 +196,8 @@ pub struct GameData {
     pub galaxy_sizes: Arc<GalaxySizes>,
     /// `common/precursor_civilizations`: the star flags that mark each precursor's region.
     pub precursors: Arc<PrecursorCivilizations>,
+    /// `common/technology_ages/preftl`: the ages of a pre-FTL civilisation, first to last.
+    pub pre_ftl_ages: Arc<PreFtlAges>,
     /// `common/strategic_resources`: what an empire can store, in definition order.
     pub strategic_resources: Arc<StrategicResources>,
     /// `common/leader_classes`, in definition order.
@@ -572,6 +575,7 @@ impl GameData {
         let galaxy_sizes = GalaxySizes::load(&layout, &mut diagnostics);
         meter.step("precursors");
         let precursors = PrecursorCivilizations::load(&layout, &mut diagnostics);
+        let pre_ftl_ages = pre_ftl_ages::load(&layout, &vars, &mut diagnostics);
         meter.step("strategic_resources");
         let strategic_resources = strategic_resources::load(&layout, &vars, &mut diagnostics);
         meter.step("leaders");
@@ -652,6 +656,7 @@ impl GameData {
             galaxy_shapes: Arc::new(galaxy_shapes),
             galaxy_sizes: Arc::new(galaxy_sizes),
             precursors: Arc::new(precursors),
+            pre_ftl_ages: Arc::new(pre_ftl_ages),
             strategic_resources: Arc::new(strategic_resources),
             leader_classes: Arc::new(leader_classes),
             leader_tiers: Arc::new(leader_tiers),

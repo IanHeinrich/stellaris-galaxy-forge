@@ -347,3 +347,71 @@ fn the_installed_games_scripts_are_read_whole() {
     assert_eq!(world.deposits, ["d_metal_boneyard"]);
     assert_eq!(world.flags.len(), 2);
 }
+
+const AGES: &str = "common/technology_ages/preftl/preftl_ages.txt";
+
+/// A mod's age stands where its `next_age` puts it, not where its file does, and one no age leads
+/// to is still listed.
+#[test]
+fn the_ages_are_listed_in_the_order_each_leads_to_the_next() {
+    let base = "# The ages.\nbronze_age = {\n\tnext_age = iron_age\n}\nstone_age = {\n\tnext_age = bronze_age\n}\niron_age = {\n}\n";
+    let (_dir, gd) = common::hand_written(&[(AGES, base)]);
+    assert_eq!(
+        gd.pre_ftl_age_keys(),
+        ["stone_age", "bronze_age", "iron_age"]
+    );
+
+    let copper = "copper_age = {\n\tnext_age = bronze_age\n}\nstone_age = {\n\tnext_age = copper_age\n}\nloop_age = {\n\tnext_age = loop_age\n}\nlost_age = {\n\tnext_age = no_such_age\n}\n";
+    let (_dir, gd) = common::hand_written_with_mods(
+        &[(AGES, base)],
+        &[(
+            "copper",
+            &[("common/technology_ages/preftl/z_copper.txt", copper)],
+        )],
+    );
+    assert_eq!(
+        gd.pre_ftl_age_keys(),
+        [
+            "stone_age",
+            "copper_age",
+            "bronze_age",
+            "iron_age",
+            "lost_age",
+            "loop_age"
+        ]
+    );
+}
+
+/// A mod's age that joins the chain partway, with no age leading to it, stands before the one it
+/// leads to.
+#[test]
+fn an_age_joining_the_chain_partway_stands_before_the_age_it_leads_to() {
+    let ages = "stone_age = {\n\tnext_age = bronze_age\n}\nbronze_age = {\n\tnext_age = iron_age\n}\niron_age = {\n}\ncopper_age = {\n\tnext_age = bronze_age\n}\n";
+    let (_dir, gd) = common::hand_written(&[(AGES, ages)]);
+    assert_eq!(
+        gd.pre_ftl_age_keys(),
+        ["stone_age", "copper_age", "bronze_age", "iron_age"]
+    );
+}
+
+#[test]
+fn the_installed_game_has_ten_ages_from_stone_to_early_space() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    assert_eq!(
+        gd.pre_ftl_age_keys(),
+        [
+            "stone_age",
+            "bronze_age",
+            "iron_age",
+            "late_medieval_age",
+            "renaissance_age",
+            "steam_age",
+            "industrial_age",
+            "machine_age",
+            "atomic_age",
+            "early_space_age"
+        ]
+    );
+}

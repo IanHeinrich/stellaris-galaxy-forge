@@ -87,7 +87,9 @@ save or scenario beside it. You can also
 1. Close the file in Galaxy Forge.
 2. Run `sgf backups game.sav`. It lists the backups, newest first. Each
    line has the backup's file name, when it was replaced, the in-game date
-   and the size. The earliest one is marked `original`.
+   and the size. The earliest one is marked `original`. One you
+   [protected in the app](../safety/saving.md#keep-one-from-being-deleted)
+   is marked `never deleted`.
 3. Run `sgf restore game.sav <backup>` with the file name of the backup
    you want.
 

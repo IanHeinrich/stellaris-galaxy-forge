@@ -149,6 +149,7 @@ function armGameDataCommands(): void {
   });
   mockedIpc.getPlanetClasses.mockResolvedValue([planetClassView("pc_continental", false)]);
   mockedIpc.getPrecursors.mockResolvedValue(PRECURSORS);
+  mockedIpc.getPreFtlAges.mockResolvedValue([]);
   mockedIpc.getTerraformCandidates.mockResolvedValue([]);
   mockedIpc.getDeposits.mockResolvedValue([
     {

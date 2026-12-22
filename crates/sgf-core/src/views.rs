@@ -145,6 +145,10 @@ pub struct Capabilities {
     pub edit_fleets: bool,
     /// An empire's leaders can be hired, added, dismissed and moved to another empire.
     pub leader_roster: bool,
+    /// A pre-FTL civilisation can be moved to another age.
+    pub pre_ftl_ages: bool,
+    /// A pre-FTL civilisation can be taken out of the galaxy.
+    pub remove_pre_ftl: bool,
     /// Systems can be added many at once, a shape's as one step: a scenario's as statements,
     /// a 4.x save's rolled together.
     pub bulk_add_systems: bool,
@@ -685,6 +689,9 @@ pub struct GalaxyDelta {
     /// Countries re-projected by an op; the app replaces its copy of each.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub countries: Vec<CountryNode>,
+    /// Countries the document no longer holds; the app drops each.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed_countries: Vec<u32>,
 }
 
 /// One line of the change log.
@@ -886,6 +893,8 @@ impl From<document::Error> for SgfError {
             | document::Error::CopyOverOriginal { .. }
             | document::Error::BackupName { .. }
             | document::Error::NotABackup { .. }
+            | document::Error::NoBackup { .. }
+            | document::Error::BackupNameTaken { .. }
             | document::Error::BackupUnreadable { .. } => Self::new(ErrorKind::Io, e.message()),
             document::Error::UnsavedEdits => Self::new(ErrorKind::Op, e.message()),
             document::Error::ChangedOnDisk { .. } => {

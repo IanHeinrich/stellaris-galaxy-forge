@@ -3,6 +3,7 @@ import type { BackupCause } from "../../generated/BackupCause";
 import type { BackupMark } from "../../generated/BackupMark";
 import type { BackupRecord } from "../../generated/BackupRecord";
 import type { BackupRow } from "../../generated/BackupRow";
+import { BACKUP_CAP } from "../../generated/constants";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import { t, type MessageKey } from "../../lib/i18n";
 import { displayNameIn } from "../../lib/names";
@@ -15,6 +16,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { ChangeList } from "../ChangeList";
+import { ToggleField } from "../EditField";
 import { Twisty } from "../Twisty";
 import { Block, Warning } from "./detailParts";
 
@@ -43,6 +45,9 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
   return (
     <div ref={top}>
       <Block title={t("file.backups.title", { count: String(rows.length) })}>
+        {rows.some(prunable) && (
+          <p className="od-soft">{t("file.backups.never_delete_help", { cap: BACKUP_CAP })}</p>
+        )}
         {note !== null &&
           (note.refused ? (
             <Warning>{note.message}</Warning>
@@ -51,8 +56,8 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
           ))}
         {rows.length === 0 && note === null && <p className="od-soft">{t("file.backups.none")}</p>}
         <ul className="od-backups">
-          {rows.map((row) => (
-            <Backup key={row.path} row={row} meta={meta} />
+          {rows.map((row, i) => (
+            <Backup key={rowKey(rows, i)} row={row} meta={meta} />
           ))}
         </ul>
       </Block>
@@ -60,10 +65,25 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
   );
 }
 
+/** Whether saving could ever delete the backup, which it never does the marked one. */
+function prunable(row: BackupRow): boolean {
+  return row.mark === null;
+}
+
+/** What tells a backup from the others while its path changes, so its checkbox keeps the focus. */
+function rowKey(rows: readonly BackupRow[], i: number): string {
+  const name = (row: BackupRow) => row.file_name.replace(/-kept$/i, "");
+  const own = name(rows[i]);
+  // A copy made by hand can leave a backup under both names.
+  const older = rows.slice(i + 1).filter((row) => name(row) === own);
+  return `${own} ${older.length}`;
+}
+
 function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
   const t = useT();
   const writing = useFileSessionStore((s) => s.saving || savesHeld(s));
   const restore = useOpenScreenStore((s) => s.restore);
+  const keep = useOpenScreenStore((s) => s.keep);
   return (
     <li>
       <div className="od-replaced">
@@ -72,11 +92,21 @@ function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
       </div>
       <Holds row={row} meta={meta} />
       <Before record={row.record} />
-      {row.holds.kind !== "unreadable" && (
-        <button type="button" disabled={writing} onClick={() => void restore(row)}>
-          {t("file.backups.restore")}
-        </button>
-      )}
+      <div className="od-backup-actions">
+        {row.holds.kind !== "unreadable" && (
+          <button type="button" disabled={writing} onClick={() => void restore(row)}>
+            {t("file.backups.restore")}
+          </button>
+        )}
+        {prunable(row) && (
+          <ToggleField
+            label={t("file.backups.never_delete")}
+            checked={row.kept}
+            disabledReason={writing ? t("file.backups.never_delete_waits") : undefined}
+            onChange={(checked) => void keep(row, checked)}
+          />
+        )}
+      </div>
     </li>
   );
 }

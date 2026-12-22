@@ -114,10 +114,10 @@ impl Session {
                     delta.global_flags = Some(self.graph.global_flags.clone());
                 }
                 Subject::Settings => delta.settings.clone_from(&self.graph.settings),
-                Subject::Country(id) => {
-                    let country = self.graph.countries.iter().find(|c| c.id == id);
-                    delta.countries.extend(country.cloned());
-                }
+                Subject::Country(id) => match self.graph.countries.iter().find(|c| c.id == id) {
+                    Some(country) => delta.countries.push(country.clone()),
+                    None => delta.removed_countries.push(id),
+                },
                 subject => {
                     for id in subject.systems() {
                         if !listed.insert(id) {

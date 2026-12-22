@@ -70,6 +70,7 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ("get_initializers", json!({})),
         ("get_galaxy_shapes", json!({})),
         ("get_precursors", json!({})),
+        ("get_pre_ftl_ages", json!({})),
         ("get_map_colors", json!({})),
         ("get_planet_classes", json!({})),
         ("get_terraform_candidates", json!({})),

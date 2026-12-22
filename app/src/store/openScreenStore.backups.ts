@@ -1,7 +1,10 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { BackupRow } from "../generated/BackupRow";
-import { restoreBackup, type RestoreNote } from "./fileSessionStore.restore";
+import { fileName } from "../lib/paths";
+import { useFileSessionStore } from "./fileSessionStore";
+import { refusal, restoreBackup, type RestoreNote } from "./fileSessionStore.restore";
+import { savesHeld } from "./fileSessionStore.saveGate";
 import type { OpenScreenState } from "./openScreenStore";
 
 /** The backups of the file the details pane shows. */
@@ -9,21 +12,34 @@ export interface ShownBackups {
   path: string;
   /** Newest first; null until they are read. */
   rows: BackupRow[] | null;
-  /** How the last restore of the file ended, until another file is shown. */
+  /** How the last restore of the file ended or why a backup could not be kept, until another file is shown. */
   note: RestoreNote | null;
   /** File → Backups… asked for them, so they come into view and an empty list says so. */
   wanted: boolean;
 }
 
-type BackupActions = Pick<OpenScreenState, "showBackups" | "rereadBackups" | "restore">;
+type BackupActions = Pick<OpenScreenState, "showBackups" | "rereadBackups" | "restore" | "keep">;
 
-/** Listing a file's backups and putting one back; `rereadLists` reads what the screen lists again. */
+/**
+ * Listing a file's backups, putting one back and keeping one from being deleted; `rereadLists`
+ * reads what the screen lists again.
+ */
 export function backupActions(
   { getState: get, setState: set }: Pick<StoreApi<OpenScreenState>, "getState" | "setState">,
   rereadLists: () => Promise<void>,
 ): BackupActions {
   /** Counts the reads, so the answer of any but the last is dropped. */
   let reads = 0;
+  /** The paths of the backups being renamed, none of which is renamed again or restored until it is. */
+  const renaming = new Set<string>();
+
+  /** Changes the row of the backup at `path` in its place. */
+  function setRow(path: string, change: Partial<BackupRow>): void {
+    const { backups } = get();
+    if (backups === null || backups.rows === null) return;
+    const rows = backups.rows.map((row) => (row.path === path ? { ...row, ...change } : row));
+    set({ backups: { ...backups, rows } });
+  }
 
   return {
     async showBackups(path) {
@@ -48,12 +64,35 @@ export function backupActions(
 
     async restore(backup) {
       const shown = get().backups;
-      if (shown === null) return;
+      if (shown === null || renaming.has(backup.path)) return;
       const note = await restoreBackup(shown.path, backup);
       if (note === null) return;
       const { backups } = get();
       if (backups?.path === shown.path) set({ backups: { ...backups, note } });
       await Promise.all([rereadLists(), get().rereadBackups()]);
+    },
+
+    async keep({ path }, keep) {
+      const shown = get().backups;
+      const session = useFileSessionStore.getState();
+      if (shown === null || session.saving || savesHeld(session) || renaming.has(path)) return;
+      renaming.add(path);
+      setRow(path, { kept: keep });
+      let refused: RestoreNote | null = null;
+      try {
+        const renamed = await ipc.keepBackup(path, keep);
+        setRow(path, { path: renamed, file_name: fileName(renamed), kept: keep });
+      } catch (e) {
+        setRow(path, { kept: !keep });
+        refused = refusal(e);
+      } finally {
+        renaming.delete(path);
+      }
+      const { backups } = get();
+      if (backups?.path === shown.path && (refused !== null || backups.note?.refused)) {
+        set({ backups: { ...backups, note: refused } });
+      }
+      await get().rereadBackups();
     },
   };
 }

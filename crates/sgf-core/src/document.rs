@@ -69,6 +69,14 @@ pub enum Error {
         path: PathBuf,
         backup: PathBuf,
     },
+    /// The file at `path` was to be kept from pruning, or let go, and is no backup.
+    NoBackup {
+        path: PathBuf,
+    },
+    /// A backup was to take the name `path`, which another one has.
+    BackupNameTaken {
+        path: PathBuf,
+    },
     /// The backup at `path` was to be put back and is damaged, so nothing was written.
     BackupUnreadable {
         path: PathBuf,
@@ -114,6 +122,12 @@ impl Error {
             Self::NotABackup { path, backup } => Message::new("errors.document.not_a_backup")
                 .arg("path", path.display().to_string())
                 .arg("backup", backup.display().to_string()),
+            Self::NoBackup { path } => {
+                Message::new("errors.document.no_backup").arg("path", path.display().to_string())
+            }
+            Self::BackupNameTaken { path } => {
+                Message::new("errors.document.backup_name_taken").arg("name", backup::name_of(path))
+            }
             Self::BackupUnreadable { path, detail } => {
                 Message::new("errors.document.backup_unreadable")
                     .arg("backup", backup::name_of(path))
