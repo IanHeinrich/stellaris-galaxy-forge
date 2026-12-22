@@ -2,6 +2,8 @@
 //! `common/inline_scripts`, its parameters put in, in place of the call.
 
 use std::borrow::Cow;
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -12,6 +14,44 @@ use crate::install::script::{Def, written};
 
 /// How deep [`expand`] follows a script that calls another.
 pub(crate) const MAX_DEPTH: usize = 4;
+
+/// The scripts of `common/inline_scripts`, each read once however many calls name it.
+pub(crate) struct ScriptFiles<'l> {
+    layout: &'l Layout,
+    held: RefCell<HashMap<String, Option<ScriptFile>>>,
+}
+
+type ScriptFile = (PathBuf, Arc<[u8]>);
+
+impl<'l> ScriptFiles<'l> {
+    pub(crate) fn new(layout: &'l Layout) -> Self {
+        Self {
+            layout,
+            held: RefCell::default(),
+        }
+    }
+
+    fn get(&self, script: &str) -> Option<ScriptFile> {
+        let mut held = self.held.borrow_mut();
+        if let Some(read) = held.get(script) {
+            return read.clone();
+        }
+        let read = self.read(script);
+        held.insert(script.to_owned(), read.clone());
+        read
+    }
+
+    /// A script's file and text, without the byte order mark that would join the first key of
+    /// the text put in place of a call.
+    fn read(&self, script: &str) -> Option<ScriptFile> {
+        let file = self
+            .layout
+            .resolve_file(&format!("common/inline_scripts/{script}.txt"))?;
+        let raw = std::fs::read(&file).ok()?;
+        let text = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&raw);
+        Some((file, text.into()))
+    }
+}
 
 /// The text one `inline_script` call reads, its parameters put in.
 pub(crate) struct ScriptText {
@@ -24,7 +64,7 @@ pub(crate) struct ScriptText {
 /// The text `call` reads: `inline_script = name`, or `inline_script = { script = name … }`
 /// with each other scalar of the block a parameter. A quoted value goes in without its quotes,
 /// so a parameter can carry a block of script. `None` when the install has no such script.
-pub(crate) fn read(call: &Node, src: &[u8], layout: &Layout) -> Option<ScriptText> {
+pub(crate) fn read(call: &Node, src: &[u8], scripts: &ScriptFiles<'_>) -> Option<ScriptText> {
     let args = call.children();
     let (script, params): (&str, Vec<(&str, Cow<str>)>) = match call.scalar_str(src) {
         Some(script) => (script, Vec::new()),
@@ -36,8 +76,7 @@ pub(crate) fn read(call: &Node, src: &[u8], layout: &Layout) -> Option<ScriptTex
                 .collect(),
         ),
     };
-    let file = layout.resolve_file(&format!("common/inline_scripts/{script}.txt"))?;
-    let raw = std::fs::read(&file).ok()?;
+    let (file, raw) = scripts.get(script)?;
     Some(ScriptText {
         script: script.to_owned(),
         file,
@@ -48,13 +87,13 @@ pub(crate) fn read(call: &Node, src: &[u8], layout: &Layout) -> Option<ScriptTex
 /// `def` with every `inline_script` its block calls, at any depth, read in place of the call,
 /// and the calls those scripts make in turn, [`MAX_DEPTH`] deep. `None` when it calls none the
 /// install has, or when the text does not parse once the scripts are in.
-pub(crate) fn expand(def: &Def, layout: &Layout) -> Option<Def> {
+pub(crate) fn expand(def: &Def, scripts: &ScriptFiles<'_>) -> Option<Def> {
     let mut replaced = 0;
     let text = splice(
         &def.node,
         &def.src,
         def.node.span().range(),
-        layout,
+        scripts,
         1,
         &mut replaced,
     );
@@ -75,6 +114,21 @@ pub(crate) fn expand(def: &Def, layout: &Layout) -> Option<Def> {
     })
 }
 
+/// The root and text of a file parsed as `root` from `src`, expanded as [`expand`] does a
+/// definition.
+pub(crate) fn expand_file(
+    root: &Node,
+    src: &[u8],
+    scripts: &ScriptFiles<'_>,
+) -> Option<(Node, Arc<[u8]>)> {
+    let mut replaced = 0;
+    let text = splice(root, src, 0..src.len(), scripts, 1, &mut replaced);
+    if replaced == 0 {
+        return None;
+    }
+    Some((cst::parse_script(&text, 0).ok()?, text.into()))
+}
+
 /// `src[range]`, which `node` spans, with each call below `node` replaced by its script's
 /// text, expanded in turn while `depth` is below [`MAX_DEPTH`]. `replaced` counts the calls
 /// replaced.
@@ -82,7 +136,7 @@ fn splice(
     node: &Node,
     src: &[u8],
     range: std::ops::Range<usize>,
-    layout: &Layout,
+    scripts: &ScriptFiles<'_>,
     depth: usize,
     replaced: &mut usize,
 ) -> Vec<u8> {
@@ -91,13 +145,13 @@ fn splice(
     let mut out = Vec::with_capacity(range.len());
     let mut from = range.start;
     for call in calls {
-        let Some(script) = read(call, src, layout) else {
+        let Some(script) = read(call, src, scripts) else {
             continue;
         };
         let span = call.span();
         out.extend_from_slice(&src[from..span.start]);
         out.extend(if depth < MAX_DEPTH {
-            expand_text(script.text, layout, depth + 1, replaced)
+            expand_text(script.text, scripts, depth + 1, replaced)
         } else {
             script.text
         });
@@ -109,11 +163,16 @@ fn splice(
 }
 
 /// A script's `text` with the calls it makes expanded; as it is when it does not parse.
-fn expand_text(text: Vec<u8>, layout: &Layout, depth: usize, replaced: &mut usize) -> Vec<u8> {
+fn expand_text(
+    text: Vec<u8>,
+    scripts: &ScriptFiles<'_>,
+    depth: usize,
+    replaced: &mut usize,
+) -> Vec<u8> {
     let Ok(root) = cst::parse_script(&text, 0) else {
         return text;
     };
-    splice(&root, &text, 0..text.len(), layout, depth, replaced)
+    splice(&root, &text, 0..text.len(), scripts, depth, replaced)
 }
 
 /// Each `inline_script` statement below `node`, in order, none inside another.

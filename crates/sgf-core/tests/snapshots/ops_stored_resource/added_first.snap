@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set Test Empire #0's a_mod_resource from 0 to 1
+inverse: SetStoredResource { country: 0, resource: "a_mod_resource", amount: 0.0, after: [] }
+
+--- gamestate
++++ gamestate
+@@ -417985,6 +417985,7 @@
+ 			{
+ 				resources=
+ 				{
++					a_mod_resource=1
+ 					energy=1073.44898
+ 					minerals=781.52136
+ 					food=676.82224

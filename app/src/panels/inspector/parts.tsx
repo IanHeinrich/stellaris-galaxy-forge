@@ -15,7 +15,7 @@ import {
 import { ENTER, SPACE } from "../keys";
 import { LockGlyph } from "../Glyph";
 import { Twisty } from "../Twisty";
-import { SourceChip } from "../parts";
+import { Icon, SourceChip } from "../parts";
 import { useOwnerCss } from "./ownerCss";
 import { Hinted } from "./states";
 
@@ -178,6 +178,41 @@ export function PropertyRow({
 
 export function Properties({ children, mono }: { children: ReactNode; mono?: boolean }) {
   return <div className={`ins-kv${mono ? " mono" : ""}`}>{children}</div>;
+}
+
+/**
+ * The card that heads a page, across the width of the pane: what it is about by name and id, any
+ * `badges` after them, and `children` under them, over the game's art where the page has some.
+ */
+export function PageHead({
+  name,
+  id,
+  badges,
+  backdrop,
+  bar,
+  children,
+}: {
+  name: string;
+  id: number;
+  badges?: ReactNode;
+  /** The texture key of the art behind the card. */
+  backdrop?: string | null;
+  /** The texture key of the strip along its foot. */
+  bar?: string | null;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={backdrop == null ? "page-head" : "page-head art"}>
+      {backdrop != null && <Icon className="page-head-art" keys={[backdrop]} />}
+      <div className="ins-head">
+        <span className="name">{name}</span>
+        <span className="muted mono">#{id}</span>
+        {badges}
+      </div>
+      {children !== undefined && <div className="page-head-lines">{children}</div>}
+      {bar != null && <Icon className="page-head-bar" keys={[bar]} />}
+    </div>
+  );
 }
 
 export function Empty({ children }: { children: ReactNode }) {

@@ -1,0 +1,22 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the age of leader #687865873 from 37 to 0
+inverse: RestoreEntities "Undid: Set the age of leader #687865873 from 37 to 0"
+  Leader 687865873 (969 bytes)
+
+--- gamestate
++++ gamestate
+@@ -955272,9 +955272,9 @@
+ 			id=654311426
+ 			position=0
+ 		}
+-		date=		"2200.01.01"
++		date=		"2206.11.16"
+ 		recruitment_date=		"2200.01.01"
+-		age=31
++		age=0
+ 		variables=
+ 		{
+ 			leader_pending_negative_traits_unmodified=3
