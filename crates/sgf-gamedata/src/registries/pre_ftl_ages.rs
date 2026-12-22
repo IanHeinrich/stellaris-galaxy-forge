@@ -1,7 +1,7 @@
 //! `common/technology_ages/preftl`: the ages a pre-FTL civilisation goes through, from the first
 //! to the last. The game follows `next_age` from one to the next and numbers them that way.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::Diagnostic;
@@ -42,21 +42,19 @@ pub(crate) fn load(
         .iter()
         .partition(|age| !followers.contains(age.key.as_str()));
     let mut listed = HashSet::new();
-    let mut ordered = VecDeque::new();
-    // Last chain first, each put ahead of what is listed, so that one joining another partway
-    // comes before the age it leads to.
-    let mut heads = starts;
-    heads.extend(rest);
-    for head in heads.into_iter().rev() {
-        let mut next = Some(head);
+    let mut chain = |start| {
+        let mut next = Some(start);
         let mut chain = Vec::new();
-        while let Some(age) = next.filter(|age| listed.insert(age.key.as_str())) {
+        while let Some(age) = next.filter(|age: &&PreFtlAgeDef| listed.insert(age.key.as_str())) {
             chain.push((age.key.clone(), age.clone()));
             next = age.next.as_deref().and_then(|key| ages.get(key));
         }
-        for age in chain.into_iter().rev() {
-            ordered.push_front(age);
-        }
-    }
-    ordered.into_iter().collect()
+        chain
+    };
+    // The last chain is read first, so that one joining another partway stands before the age it
+    // leads to.
+    let mut chains: Vec<_> = starts.into_iter().rev().map(&mut chain).collect();
+    chains.reverse();
+    chains.extend(rest.into_iter().map(chain));
+    chains.into_iter().flatten().collect()
 }

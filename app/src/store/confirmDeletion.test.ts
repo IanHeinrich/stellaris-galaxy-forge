@@ -279,7 +279,7 @@ describe("removing a civilisation whose planet can become a tomb world", () => {
     expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(true);
 
     expect(mockedIpc.message).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("Its planet can stay as it is, or become a tomb world."),
+      expect.stringContaining("Its homeworld can stay as it is, or become a tomb world."),
       {
         title: "Kel Tribes",
         kind: "warning",
