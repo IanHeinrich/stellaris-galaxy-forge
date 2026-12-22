@@ -773,9 +773,23 @@ pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
     version_numbers(&version(doc)).ge([4, 6])
 }
 
-/// Whether the save's version ends an orbit line's coordinate with `randomized=no`, as 3.x
-/// and 4.6 saves do and 4.4 and 4.5 saves don't.
-pub(crate) fn writes_line_randomized(doc: &Document) -> bool {
+/// Whether the save's version has a starbase write its `design_required_components`, as 4.6
+/// does.
+pub(crate) fn writes_required_components(doc: &Document) -> bool {
+    version_numbers(&version(doc)).ge([4, 6])
+}
+
+/// The block of a fleet that says it is a station: `properties` from 4.5, `settings` before.
+pub(crate) fn fleet_kind_block(doc: &Document) -> &'static str {
+    match version_numbers(&version(doc)).ge([4, 5]) {
+        true => keys::PROPERTIES,
+        false => keys::SETTINGS,
+    }
+}
+
+/// Whether the save's version ends the coordinate of an orbit line, a fleet or a ship with
+/// `randomized=no`, as 3.x and 4.6 saves do and 4.4 and 4.5 saves don't.
+pub(crate) fn writes_randomized(doc: &Document) -> bool {
     let version = version(doc);
     let mut numbers = version_numbers(&version);
     match numbers.next() {

@@ -1,5 +1,5 @@
-//! The systems, planets, deposits, dig sites, wormholes and megastructures a save gained
-//! after it was opened.
+//! The systems, planets, deposits, dig sites, wormholes, megastructures and outposts a save
+//! gained after it was opened, each outpost with its construction queue.
 //!
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
@@ -23,8 +23,8 @@ use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
 
 /// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
-/// the dig sites of `archaeological_sites.sites`, the bypasses and the orbit lines, which the
-/// inspector does not address.
+/// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
+/// of `construction.queue_mgr.queues`, which the inspector does not address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Table {
     Entity(EntityKind),
@@ -32,19 +32,24 @@ pub(crate) enum Table {
     DigSite,
     Bypass,
     OrbitalLine,
+    ConstructionQueue,
 }
 
 impl Table {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 13] = [
         Self::Entity(EntityKind::System),
         Self::Entity(EntityKind::Planet),
         Self::Entity(EntityKind::Deposit),
         Self::Entity(EntityKind::Wormhole),
         Self::Entity(EntityKind::Megastructure),
+        Self::Entity(EntityKind::Fleet),
+        Self::Entity(EntityKind::Ship),
+        Self::Entity(EntityKind::Starbase),
         Self::AmbientObject,
         Self::DigSite,
         Self::Bypass,
         Self::OrbitalLine,
+        Self::ConstructionQueue,
     ];
 
     /// The top-level section the table's entities stand in.
@@ -55,11 +60,12 @@ impl Table {
             Self::DigSite => keys::ARCHAEOLOGICAL_SITES,
             Self::Bypass => keys::BYPASSES,
             Self::OrbitalLine => keys::ORBITAL_LINE,
+            Self::ConstructionQueue => keys::CONSTRUCTION,
         }
     }
 
-    /// The top-level section, and the key the rows stand under inside it when the section
-    /// is only their container.
+    /// The section [`Document::index`] or [`Document::inner_index`] knows the rows by, and the
+    /// key they stand under inside it when the section is only their container.
     fn path(self) -> (&'static str, Option<&'static str>) {
         match self {
             Self::Entity(kind) => {
@@ -67,6 +73,7 @@ impl Table {
                 (address.section, address.inner)
             }
             Self::DigSite => (keys::ARCHAEOLOGICAL_SITES, Some(keys::SITES)),
+            Self::ConstructionQueue => (keys::QUEUE_MGR, Some(keys::QUEUES)),
             Self::AmbientObject | Self::Bypass | Self::OrbitalLine => (self.section(), None),
         }
     }
@@ -204,8 +211,10 @@ impl Added {
             {
                 self.appended.insert(slot, entry);
             }
-            // A system is only ever inserted: none is written over another's slot.
-            if table == Table::Entity(EntityKind::System) && !slot.is_inserted() {
+            // A system is only ever inserted: none is written over another's slot. So is a
+            // queue, and what else stands in `construction` is an item.
+            let inserted = [Table::Entity(EntityKind::System), Table::ConstructionQueue];
+            if inserted.contains(&table) && !slot.is_inserted() {
                 continue;
             }
             let Some(id) = entity_id(bytes) else {

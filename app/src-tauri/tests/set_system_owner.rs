@@ -12,7 +12,7 @@ fn a_system_is_handed_over_and_back() {
     let w = opened(SAMPLE_45);
     let op = Op::SetSystemOwner {
         system: 174,
-        country: 0,
+        country: Some(0),
     };
     let owners = |edit: &EditResult| -> Vec<(u32, Option<u32>)> {
         let systems = edit.delta.systems.iter();

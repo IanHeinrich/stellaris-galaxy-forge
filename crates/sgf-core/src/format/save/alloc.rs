@@ -6,9 +6,11 @@
 //! `slot | generation << 24`, the table is sorted by slot, and a dead slot keeps its last
 //! id as a tombstone, `<id>=none`. A new entity takes the lowest dead slot one generation
 //! on, written in place of its tombstone, and once none is left the slot past the highest
-//! at generation 0, at the end of the table. Construction queues need no allocator: the
-//! game builds them on load. A megastructure only ever takes the slot past the highest: a
-//! dead slot's old id may be named in the save's record of destroyed structures.
+//! at generation 0, at the end of the table. An added body gets no
+//! construction queue, because the game builds the missing one on load. An outpost gets one,
+//! because the game builds a starbase's with no owner. A megastructure only ever takes the
+//! slot past the highest: a dead slot's old id may be named in the save's record of destroyed
+//! structures. An outpost's four rows are only ever appended too.
 //!
 //! Every rule reads the table as it stands now, so a second add takes nothing the first
 //! one took, and a tombstone a removal wrote, into an appended slot or one the file held,
@@ -271,68 +273,41 @@ pub(crate) struct SlotTable {
 }
 
 impl SlotTable {
+    /// `table` as it stands.
+    pub fn of(doc: &Document, table: impl Into<Table>) -> Result<Self, OpError> {
+        let table = table.into();
+        let missing = || OpError::MissingKey(table.section());
+        let (index, key) = table.loaded(doc)?.ok_or_else(missing)?;
+        let section = index.section(key).ok_or_else(missing)?;
+        Self::read(doc, table, section.value, index.entities(key)).ok_or_else(missing)
+    }
+
     /// `planets.planet`.
     pub fn planets(doc: &Document) -> Result<Self, OpError> {
-        let missing = || OpError::MissingKey(keys::PLANETS);
-        let inner = doc.inner_index(keys::PLANETS)?.ok_or_else(missing)?;
-        let section = inner.section(keys::PLANET).ok_or_else(missing)?;
-        Self::read(
-            doc,
-            EntityKind::Planet,
-            section.value,
-            inner.entities(keys::PLANET),
-        )
-        .ok_or_else(missing)
+        Self::of(doc, EntityKind::Planet)
     }
 
     /// The top-level `deposit` table.
     pub fn deposits(doc: &Document) -> Result<Self, OpError> {
-        let missing = || OpError::MissingKey(keys::DEPOSIT);
-        let section = doc.index().section(keys::DEPOSIT).ok_or_else(missing)?;
-        let entities = doc.index().entities(keys::DEPOSIT);
-        Self::read(doc, EntityKind::Deposit, section.value, entities).ok_or_else(missing)
+        Self::of(doc, EntityKind::Deposit)
     }
 
     /// The top-level `megastructures` table, which the game does not keep sorted.
     pub fn megastructures(doc: &Document) -> Result<Self, OpError> {
-        let missing = || OpError::MissingKey(keys::MEGASTRUCTURES);
-        let section = doc
-            .index()
-            .section(keys::MEGASTRUCTURES)
-            .ok_or_else(missing)?;
-        let entities = doc.index().entities(keys::MEGASTRUCTURES);
-        Self::read(doc, EntityKind::Megastructure, section.value, entities).ok_or_else(missing)
+        Self::of(doc, EntityKind::Megastructure)
     }
 
     /// The top-level `ambient_object` table.
     pub fn ambient_objects(doc: &Document) -> Result<Self, OpError> {
-        let missing = || OpError::MissingKey(keys::AMBIENT_OBJECT);
-        let section = doc
-            .index()
-            .section(keys::AMBIENT_OBJECT)
-            .ok_or_else(missing)?;
-        let entities = doc.index().entities(keys::AMBIENT_OBJECT);
-        Self::read(doc, Table::AmbientObject, section.value, entities).ok_or_else(missing)
+        Self::of(doc, Table::AmbientObject)
     }
 
     /// The top-level `orbital_line` table, which a 3.4 save lacks.
     pub fn orbital_lines(doc: &Document) -> Result<Self, OpError> {
-        let missing = || OpError::MissingKey(keys::ORBITAL_LINE);
-        let section = doc
-            .index()
-            .section(keys::ORBITAL_LINE)
-            .ok_or_else(missing)?;
-        let entities = doc.index().entities(keys::ORBITAL_LINE);
-        Self::read(doc, Table::OrbitalLine, section.value, entities).ok_or_else(missing)
+        Self::of(doc, Table::OrbitalLine)
     }
 
-    fn read(
-        doc: &Document,
-        table: impl Into<Table>,
-        value: Value,
-        entities: &[Entity],
-    ) -> Option<Self> {
-        let table = table.into();
+    fn read(doc: &Document, table: Table, value: Value, entities: &[Entity]) -> Option<Self> {
         let Value::Block { close, .. } = value else {
             return None;
         };
@@ -492,7 +467,7 @@ impl SlotTable {
     fn tombstone_id(&self, id: u32) -> u32 {
         match self.table {
             Table::AmbientObject | Table::DigSite | Table::Bypass | Table::OrbitalLine => id,
-            Table::Entity(_) => tombstone_id(id),
+            Table::Entity(_) | Table::ConstructionQueue => tombstone_id(id),
         }
     }
 }

@@ -12,33 +12,48 @@ import { useOpCheck } from "../../useOpCheck";
 import { EmpireField } from "../EmpireField";
 import { useEmpireChoice, useEmpireGroups } from "../useEmpireChoices";
 
-function OwnerRow({ system, owner }: { system: number; owner: number }) {
+function OwnerRow({ system, owner }: { system: number; owner: number | null }) {
   const t = useT();
-  const country = useGalaxyStore((s) => s.countries.get(owner));
+  const countries = useGalaxyStore((s) => s.countries);
   const types = useGameDataStore((s) => s.countryTypes);
   const ownerName = useCountryName(owner) ?? "";
   const choice = useEmpireChoice();
   const rows = newOwnerRows(useEmpireGroups(), types, owner);
-  // The core refuses for what the system is, so one empire's answer is every empire's.
+  // An owned system is refused for what it is, so one empire's answer is every empire's. An
+  // unowned one needs an outpost the empire can build, so only the pick itself can tell.
   const check: Op | null =
-    rows.length === 0 ? null : { type: "SetSystemOwner", system, country: rows[0].id };
+    owner === null || rows.length === 0
+      ? null
+      : { type: "SetSystemOwner", system, country: rows[0].id };
   const refusal = useOpCheck(check, null);
+  const unownedRefusal = useOpCheck(
+    owner === null ? null : { type: "SetSystemOwner", system, country: null },
+    null,
+  );
   return (
     <EmpireField
       label={t("core.field.owner")}
       empires={rows.map((row) => choice(row.id, row.name, row.country))}
-      current={choice(owner, ownerName, country)}
+      current={owner === null ? null : choice(owner, ownerName, countries.get(owner))}
+      unowned={
+        owner === null
+          ? undefined
+          : {
+              disabledReason: unownedRefusal ?? undefined,
+              onPick: () => void giveSystem(system, null),
+            }
+      }
       disabledReason={refusal ?? undefined}
       onPick={(country) => void giveSystem(system, country)}
     />
   );
 }
 
-/** Who owns the system, as a field that hands it to another empire; nothing where none owns it. */
+/** Who owns the system, as a field that gives it to an empire or makes it unowned. */
 export function OwnerBlock({ system }: { system: SystemNode }) {
   const t = useT();
   const editable = useCanEdit("set_system_owner");
-  if (!editable || system.owner === null) return null;
+  if (!editable) return null;
   return (
     <EditBlock title={t("entity.country.empire")}>
       <OwnerRow system={system.id} owner={system.owner} />

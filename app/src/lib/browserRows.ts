@@ -166,12 +166,12 @@ export function countryRows(groups: readonly EmpireGroup[]): CountryRow[] {
     .filter((row): row is CountryRow => row.country !== null);
 }
 
-/** The countries a system `owner` holds can go to, in the order of `groups`: those the game
- * paints a territory for. */
+/** The countries a system can go to from `owner`, null for an unowned one, in the order of
+ * `groups`: those the game paints a territory for. */
 export function newOwnerRows(
   groups: readonly EmpireGroup[],
   types: CountryTypes,
-  owner: number,
+  owner: number | null,
 ): CountryRow[] {
   return countryRows(groups).filter((row) => row.id !== owner && drawsBorders(row.country, types));
 }

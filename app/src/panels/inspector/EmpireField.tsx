@@ -1,5 +1,5 @@
 import { useT } from "../../store/languageStore";
-import { ComboEditRow } from "../ComboField";
+import { ComboEditRow, type ComboItem } from "../ComboField";
 import { Emblem } from "../Emblem";
 
 /** An empire the field offers: its name, and what its emblem is drawn from. */
@@ -12,41 +12,63 @@ export interface EmpireChoice {
   color: string;
 }
 
+/** The choice of no empire, for a field that offers it. */
+export interface UnownedChoice {
+  /** Why it can't be picked, while the empires can. */
+  disabledReason?: string;
+  onPick: () => void;
+}
+
+const UNOWNED = "unowned";
+
 /**
  * An empire picked by name from `empires`, in their order, each beside its flag.
- * `current` is the empire that holds it now, null for none.
+ * `current` is the empire that holds it now, null for none. `unowned`, where given, is listed
+ * before the empires.
  */
 export function EmpireField({
   label,
   empires,
   current,
   none,
+  unowned,
   disabledReason,
   onPick,
 }: {
   label: string;
   empires: readonly EmpireChoice[];
   current: EmpireChoice | null;
-  /** What it shows while `current` is null, in place of "no owner". */
+  /** What it shows while `current` is null, in place of "Unowned". */
   none?: string;
+  unowned?: UnownedChoice;
   disabledReason?: string;
   onPick: (id: number) => void;
 }) {
   const t = useT();
+  const items: ComboItem[] = empires.map(({ id, name, flagKey, color }) => ({
+    key: String(id),
+    label: name,
+    icon: <Emblem flagKey={flagKey} color={color} />,
+  }));
+  if (unowned !== undefined) {
+    items.unshift({
+      key: UNOWNED,
+      label: t("entity.empire_field.unowned"),
+      icon: null,
+      disabledReason: unowned.disabledReason,
+      passedOver: true,
+    });
+  }
   return (
     <ComboEditRow
       label={label}
-      value={current?.name ?? none ?? t("entity.system_field.no_owner")}
-      items={empires.map(({ id, name, flagKey, color }) => ({
-        key: String(id),
-        label: name,
-        icon: <Emblem flagKey={flagKey} color={color} />,
-      }))}
+      value={current?.name ?? none ?? t("entity.empire_field.unowned")}
+      items={items}
       disabledReason={disabledReason}
       title={t("entity.empire_field.find_hint")}
       more={t("entity.empire_field.more")}
       empty={t("entity.empire_field.empty")}
-      onPick={(key) => onPick(Number(key))}
+      onPick={(key) => (key === UNOWNED ? unowned?.onPick() : onPick(Number(key)))}
     />
   );
 }

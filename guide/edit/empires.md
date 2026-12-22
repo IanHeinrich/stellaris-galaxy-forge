@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire or make it unowned, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -133,15 +133,27 @@ Before you give a system away, check what goes with it. The empire's
 colonies, stations, armies and megastructures there change owner too. If
 its capital is there, another of its colonies becomes the capital.
 
-Select the system and type the other empire's name in the Owner field on
-the Inspector's Overview tab.
+To change a system's owner, select the system and type the other empire's
+name in the Owner field on the Inspector's Overview tab.
 
 The app asks first when the empire has no colonies anywhere else, because
 the game removes an empire that has no colonies. If it's the empire you
 play as, the game says it was destroyed when you load the save. You can
 then continue as another empire or as an observer.
 
-A system without an owner can't be given to an empire.
+You can give an unowned system to an empire in the same way. This builds
+an outpost there for the empire.
+
+Nomadic empires don't keep systems in Stellaris 4.6. In our test the game
+removed a nomadic empire's new outpost within a few months.
+
+## Make a system unowned
+
+Making a system unowned removes its starbase and stations. You can't do
+it while the system has a colony.
+
+To remove a system's owner, select the system, click the Owner field on
+the Inspector's Overview tab and pick Unowned at the top of the list.
 
 ## Survey or reveal the galaxy for an empire
 

@@ -5,6 +5,7 @@
 //! the game nests blocks.
 
 pub mod megastructure;
+pub(crate) mod outpost;
 pub mod system;
 
 use crate::keys;
@@ -220,6 +221,13 @@ impl Lines {
 
     pub(crate) fn pair(&mut self, depth: usize, key: &str, value: &str) {
         self.line(depth, &format!("{key}={value}"));
+    }
+
+    /// `key=` and `date`, quoted, after as many tabs as the line itself opens with, as the game
+    /// writes a date.
+    pub(crate) fn date(&mut self, depth: usize, key: &str, date: &str) {
+        let indent = self.indent(depth);
+        self.pair(depth, key, &format!("{indent}{date}"));
     }
 
     /// `key=` and the opening brace below it.
