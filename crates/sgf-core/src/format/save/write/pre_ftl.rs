@@ -1,6 +1,6 @@
 //! A pre-FTL country whose homeworld's system is deleted, which goes as the game's
-//! `remove_system` leaves it after a month: a tombstone in `country`, its leaders, its
-//! situations and the spy networks on it or of it tombstones too, and the other countries'
+//! `remove_system` leaves it after a month: a tombstone in `country`, its leaders, its council
+//! seats, its situations and the spy networks on it or of it tombstones too, and the other countries'
 //! relations with it gone. Their intel on it is the game's to let stand.
 
 use crate::cst::Node;
@@ -22,8 +22,8 @@ use crate::scan::Index;
 use crate::session::Session;
 
 /// Take out what goes with country `country`, a pre-FTL country whose homeworld is gone: its
-/// leaders but those `going` takes with their fleets, its situations and spy networks, and the
-/// other countries' relations with it.
+/// leaders but those `going` takes with their fleets, its council seats, situations and spy
+/// networks, and the other countries' relations with it.
 pub(crate) fn drop_dependents(
     plan: &mut Plan,
     s: &Session,
@@ -37,6 +37,20 @@ pub(crate) fn drop_dependents(
     owned.retain(|&leader| !going.takes_leader(leader));
     let led = leaders(doc, &owned)?;
     drop_leaders(plan, s, saved, &led)?;
+    let seats = naming(
+        doc,
+        SavedTable::CouncilPosition,
+        doc.inner_index(keys::COUNCIL_POSITIONS)?,
+        keys::COUNCIL_POSITIONS,
+        country,
+        &[keys::COUNTRY],
+    )?;
+    // A seat whose leader went has been edited above, so its tombstone goes over that.
+    for (table, id, anchor) in seats {
+        saved.keep(doc, table, id, anchor)?;
+        let bytes = tombstoned(doc, anchor, id)?;
+        plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
+    }
     let mut dead = naming(
         doc,
         SavedTable::Situation,

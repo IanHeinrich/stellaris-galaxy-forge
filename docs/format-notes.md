@@ -1598,6 +1598,12 @@ for planets or deposits.
   countries' `relation` with it are gone. The planet keeps its
   `original_owner` and, in the game's own save, a `colony` naming the
   tombstone, which the editor takes out.
+- The game clears two things itself in the first month, so the editor
+  leaves them. An empire's `espionage_manager.spy_networks` still lists its
+  network in a removed civilisation: 38 such ids in an edited 4.6.2 save
+  were all gone a month later. A colony's `final_designation` names the old
+  age, `col_pre_ftl_steam`, until the month turns, and the planet's window
+  shows it as the heading until then.
 
 ## Flags
 

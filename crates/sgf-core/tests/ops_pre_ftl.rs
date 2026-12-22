@@ -390,6 +390,34 @@ fn is_dead(session: &Session, section: &str, id: u32) -> bool {
     rows.contains(&format!("\n\t{id}=none"))
 }
 
+/// The country each live council seat of `session` belongs to.
+fn seated(session: &Session) -> Vec<String> {
+    let text = common::text(session);
+    let from = text.find("\ncouncil_positions=\n{").expect("the seats");
+    let rows = &text[from..];
+    rows[..rows.find("\n}").expect("their end")]
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("country="))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// A hive mind has council seats, with a leader on some, which go with it.
+#[test]
+fn a_civilisations_council_seats_go_with_it() {
+    for country in [HIVE_4_5.0, SPACE_4_5.0] {
+        let mut session = open_4_5();
+        let id = country.to_string();
+        let before = seated(&session);
+        let own = before.iter().filter(|seat| **seat == id).count();
+        assert!(own > 0, "{country} has seats");
+        consistent_step(&mut session, "seats", remove(country));
+        let after = seated(&session);
+        assert_eq!(after.len(), before.len() - own);
+        assert!(!after.contains(&id), "{country} is still seated");
+    }
+}
+
 /// A civilisation of the early space age can have a station in orbit: it goes, its system's
 /// `fleet_presence` with it.
 #[test]
