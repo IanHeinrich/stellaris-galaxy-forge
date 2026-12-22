@@ -12,6 +12,7 @@ use crate::common;
 use crate::ops_remove_planet::footprint;
 use common::diff::round_trip_step;
 use common::edit::{insert_after, planet_text, replace_once};
+use common::references::{check, described};
 use common::{
     assert_refusals, current, entity_text, from_text, holds, open, open_4_5, open_4_6, open_edited,
     planet_ids, text, warm,
@@ -437,6 +438,20 @@ fn the_details_a_handover_changes_are_the_ones_it_names() {
         let redone = session.redo().expect(name).expect("an edit");
         assert_eq!(redone.details_stale, result.details_stale, "{name}");
         assert_fresh(&session, name);
+    }
+}
+
+/// The save's cross-references hold as well after a handover as before it.
+#[test]
+fn a_handover_breaks_no_reference() {
+    for case in &CASES {
+        let mut session = case.session();
+        let findings = |session: &Session| described(&check(text(session).as_bytes()));
+        let before = findings(&session);
+        session.apply(case.op()).expect(case.name);
+        let mut added = findings(&session);
+        added.retain(|finding| !before.contains(finding));
+        assert_eq!(added, [], "{}", case.name);
     }
 }
 

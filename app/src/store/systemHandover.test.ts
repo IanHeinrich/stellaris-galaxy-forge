@@ -25,7 +25,15 @@ function owned(colonies: number, here: number): void {
       owner: 3,
     }),
     countries: new Map([
-      [3, countryNode({ id: 3, name: name("Blorg Commonality"), name_key: "Blorg Commonality", colony_count: colonies })],
+      [
+        3,
+        countryNode({
+          id: 3,
+          name: name("Blorg Commonality"),
+          name_key: "Blorg Commonality",
+          colony_count: colonies,
+        }),
+      ],
     ]),
   });
   const planets = [
