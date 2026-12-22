@@ -18,9 +18,17 @@ import { scrollParents } from "../scrollParents";
 import "../panels.css";
 import "./inspector.css";
 
+/** Lines of the game's text under one heading. */
+export interface CardSection {
+  heading: string | null;
+  lines: readonly string[];
+}
+
 /** What a card shows of a row. */
 export interface CardItem {
   label: string;
+  /** What it does, by where that applies, with the game's icon and colour markup. */
+  sections?: readonly CardSection[];
   /** What it gives, a line each; empty for nothing. */
   effects: readonly string[];
   /** What kind of thing it is, under its name. */
@@ -48,7 +56,7 @@ export function EffectSummary({ effects }: { effects: readonly string[] }) {
 }
 
 /**
- * What the card says of a row: its name, its category, every effect, its note, then its
+ * What the card says of a row: its name, its category, its sections, every effect, its note, then its
  * description where it has a place for one.
  */
 function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
@@ -61,6 +69,22 @@ function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
       </span>
       {item.category !== undefined && (
         <span className="dp-card-category muted">{item.category}</span>
+      )}
+      {item.sections !== undefined && item.sections.length > 0 && (
+        <div className="dp-card-sections">
+          {item.sections.map(({ heading, lines }, i) => (
+            <div key={i}>
+              {heading !== null && <span className="muted">{heading}</span>}
+              <ul className="dp-card-effects">
+                {lines.map((line, j) => (
+                  <li key={j}>
+                    <GameText text={line} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
       {item.effects.length > 0 && (
         <ul className="dp-card-effects">

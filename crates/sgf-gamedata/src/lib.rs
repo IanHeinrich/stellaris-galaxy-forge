@@ -134,6 +134,7 @@ pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
 pub use registries::strategic_resources::StrategicResources;
 pub use registries::terraform_links::TerraformLinks;
+pub use registries::trait_effects::ScriptValues;
 pub use reload::RegistryKind;
 pub use resolver::{export_resolvers, resolver};
 pub use scripts::ScriptIndex;
@@ -237,6 +238,8 @@ pub struct GameData {
     pub leader_ages: LeaderAges,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
+    /// `common/script_values`, which a leader trait scales what it does by.
+    pub script_values: Arc<ScriptValues>,
     pub loc: Arc<Localisation>,
     pub diagnostics: Vec<Diagnostic>,
     /// What finding the mods raised, which a reread through the same layout keeps.
@@ -591,6 +594,7 @@ impl GameData {
             &named_colors,
             &mut diagnostics,
         );
+        let script_values = registry::load(&layout, &vars, &mut diagnostics);
         let council_positions = council_positions::load(&layout, &vars, &mut diagnostics);
         meter.step("governments");
         let ethics = registry::load_in_order(&layout, &vars, &mut diagnostics);
@@ -677,6 +681,7 @@ impl GameData {
             leader_picks,
             leader_ages,
             scripted_triggers: Arc::new(scripted_triggers),
+            script_values: Arc::new(script_values),
             loc: Arc::default(),
             diagnostics,
             discovery,

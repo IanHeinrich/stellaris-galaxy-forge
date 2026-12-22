@@ -50,3 +50,4 @@ pub mod starbase_levels;
 pub mod static_modifiers;
 pub mod strategic_resources;
 pub mod terraform_links;
+pub mod trait_effects;

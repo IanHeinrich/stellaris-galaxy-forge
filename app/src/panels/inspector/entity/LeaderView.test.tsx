@@ -70,6 +70,8 @@ const trait = (
   replaces: [],
   opposites: [],
   dlcs: [],
+  effects: [],
+  unlisted: [],
   gain_effect: false,
   icon: `leader_trait:leader_trait_${key}`,
   source: null,
@@ -78,6 +80,42 @@ const trait = (
 const RESILIENT = trait("resilient", "Resilient", {
   description: "This leader is seldom ill.",
   kind: "veteran",
+  classes: ["scientist", "official"],
+  effects: [
+    {
+      heading: "This Leader",
+      who: [],
+      except: ["nomadic"],
+      per_level: false,
+      classes: ["scientist", "official"],
+      lines: ["+20 Leader Lifespan"],
+    },
+    {
+      heading: "Planet Governor Effects",
+      who: [],
+      except: [],
+      per_level: false,
+      classes: ["official"],
+      lines: ["+1 Stability"],
+    },
+    {
+      heading: "Council Effects",
+      who: ["ruler", "gestalt"],
+      except: [],
+      per_level: true,
+      classes: ["scientist"],
+      lines: ["Unity: §G+5%§!"],
+    },
+    {
+      heading: null,
+      who: ["ruler"],
+      except: [],
+      per_level: false,
+      classes: ["scientist"],
+      lines: ["+1 Envoy"],
+    },
+  ],
+  unlisted: ["scientist"],
 });
 const TRAITS = [
   RESILIENT,
@@ -87,6 +125,7 @@ const TRAITS = [
     opposites: ["leader_trait_stubborn", "leader_trait_stubborn_2"],
     dlcs: ["Galactic Paragons"],
     gain_effect: true,
+    unlisted: ["scientist"],
   }),
   trait("stubborn", "Stubborn", { kind: "negative", opposites: [RESILIENT.key] }),
   trait("stubborn_2", "Stubborn II", {
@@ -421,13 +460,25 @@ describe("a leader's page", () => {
     expect(block(empirePage())).toContain("Haghonon Councilor research · Ship Level 7 · age 43");
   });
 
-  it("describes a trait in the hover card, by its kind and the game's text", async () => {
+  it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {
     await reads(LEADERS);
     hover.shown = true;
     pageOf(COUNCILLOR.id);
     expect(lastDrawn((el) => el.type === HoverCard, "the trait's card").item).toMatchObject({
       label: "Resilient",
       category: "Veteran trait",
+      sections: [
+        {
+          heading: "This Leader · Except for nomadic empires",
+          lines: ["+20 Leader Lifespan"],
+        },
+        {
+          heading: "Council Effects · As ruler · For gestalt empires · For each leader level",
+          lines: ["Unity: §G+5%§!"],
+        },
+        { heading: "As ruler", lines: ["+1 Envoy"] },
+      ],
+      note: "Has other effects that depend on the empire or the game.",
       description: "This leader is seldom ill.",
     });
   });
@@ -478,7 +529,9 @@ describe("a leader's traits", () => {
       label: "Resilient II",
       category: "Veteran trait",
       effects: ["Excludes Stubborn", "The game offers it only with Galactic Paragons"],
-      note: "Adding it here skips what the game does when a leader gains this trait.",
+      note:
+        "Has other effects that depend on the empire or the game.\n" +
+        "Adding it here skips what the game does when a leader gains this trait.",
     });
 
     useTraitPickerStore.getState().setChip("negative");

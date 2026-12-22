@@ -11,6 +11,7 @@ use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_tiers::LeaderTierDef;
 use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
 use crate::textures::TextureKey;
+use crate::views::trait_effects::{Headings, TraitEffectsView};
 
 const CLASS_ICONS: &str = "GFX_leader_icons_medium";
 const CIVIC_ICONS: &str = "gfx/interface/icons/governments/civics";
@@ -64,6 +65,11 @@ pub struct LeaderTraitView {
     pub opposites: Vec<String>,
     /// The DLC the game needs before it offers it, by name.
     pub dlcs: Vec<String>,
+    /// What it does, by where that applies, in the order the game's tooltip has it.
+    pub effects: Vec<TraitEffectsView>,
+    /// The leader classes it has effects for that `effects` leaves out, because they depend on
+    /// more of the empire or the game than is judged.
+    pub unlisted: Vec<String>,
     /// Whether the game runs an effect when a leader gains it, such as adding to their age.
     pub gain_effect: bool,
     /// A `leader_trait:` texture key, whose image is the finished icon; `None` when the
@@ -151,15 +157,17 @@ impl GameData {
 
     /// Every trait a leader can have, in definition order.
     pub fn leader_trait_views(&self) -> Vec<LeaderTraitView> {
+        let headings = self.trait_headings();
         self.leader_traits
             .iter()
-            .map(|def| self.leader_trait_view(def))
+            .map(|def| self.leader_trait_view(def, &headings))
             .collect()
     }
 
-    fn leader_trait_view(&self, def: &LeaderTraitDef) -> LeaderTraitView {
+    fn leader_trait_view(&self, def: &LeaderTraitDef, headings: &Headings) -> LeaderTraitView {
         let chain = self.leader_traits.chain(&def.key);
         let tier = self.leader_traits.tier(def);
+        let (effects, unlisted) = self.trait_effects(def, headings);
         let desc = |def: &&LeaderTraitDef| self.loc.description(&format!("{}_desc", def.key));
         LeaderTraitView {
             key: def.key.clone(),
@@ -184,6 +192,8 @@ impl GameData {
                 .cloned()
                 .collect(),
             dlcs: def.dlcs.clone(),
+            effects,
+            unlisted,
             gain_effect: def.gain_effect,
             icon: self.leader_trait_icon(def),
             source: self.layout.mod_of(&def.source),

@@ -15,6 +15,7 @@ use crate::install::script::{Def, ParsedDir, Variables, list_items};
 use crate::registries::named_colors::NamedColors;
 use crate::registries::registry::InOrder;
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::registries::trait_effects::TraitEffects;
 use crate::weight::Weight;
 
 pub(crate) const DIR: &str = "common/traits";
@@ -43,6 +44,8 @@ pub struct LeaderTraitDef {
     /// Whether it has an `on_gained_effect`.
     pub gain_effect: bool,
     pub pick: TraitPick,
+    /// What it does.
+    pub effects: TraitEffects,
     /// Its icon from the bottom up, as a leader looks who is neither ruler nor councillor.
     pub icon: Vec<IconLayer>,
     /// The definition file it was read from.
@@ -165,6 +168,7 @@ fn read(
             .find("on_gained_effect", &def.src)
             .is_some_and(|effect| !effect.children().is_empty()),
         pick,
+        effects: TraitEffects::read(&def),
         icon,
         key,
         source: def.file,

@@ -35,6 +35,29 @@ describe("a hover card", () => {
     expect(html).not.toMatch(/[£§]/);
   });
 
+  it("lists what it does under each heading, with the game's colours", () => {
+    const html = renderToStaticMarkup(
+      <HoverCard
+        id="card"
+        rowId="row"
+        item={{
+          label: "Resilient",
+          sections: [
+            { heading: "This Leader", lines: ["+20 Leader Lifespan", "Lifespan: §GImmortal§!"] },
+            { heading: null, lines: ["A note"] },
+          ],
+          effects: [],
+        }}
+      />,
+    );
+    expect(html).toContain(
+      '<div class="dp-card-sections"><div><span class="muted">This Leader</span>' +
+        '<ul class="dp-card-effects"><li>+20 Leader Lifespan</li>' +
+        '<li>Lifespan: <span class="gt-G">Immortal</span></li></ul></div>' +
+        '<div><ul class="dp-card-effects"><li>A note</li></ul></div></div>',
+    );
+  });
+
   it("still says when a card has no description", () => {
     const html = renderToStaticMarkup(
       <HoverCard id="card" rowId="row" item={{ label: "Vein", effects: [], description: null }} />,
