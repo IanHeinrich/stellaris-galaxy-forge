@@ -24,6 +24,7 @@ use crate::format::save::ring_world;
 use crate::format::save::write::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
 use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::flags::drop_flags;
+use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_planets};
 use crate::format::save::write::megastructure_links::rows_on;
@@ -31,7 +32,7 @@ use crate::format::save::write::planet_entry::{
     PlanetEntry, and_its_moons, named_planet, named_planet_as,
 };
 use crate::format::save::write::planet_entry::{is_star, role, star_refused};
-use crate::format::save::write::restore::{Gone, Saved, country_edit, tombstone_planets};
+use crate::format::save::write::restore::{Saved, country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, some_id};
 use crate::format::save::write::{add_body, anomaly};
 use crate::format::save::{entity_at, planet_entity, planet_statement, system_statement};
@@ -221,7 +222,7 @@ impl Deletion {
         system_flags: &[&str],
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved, Gone::default())?;
+        self.write_dependents(plan, s, saved)?;
         // A site goes as `RemoveDigSite` takes it, the entry alone: the game drops an
         // excavating fleet's order on its first day.
         for (anchor, _) in &self.sites {
@@ -236,6 +237,9 @@ impl Deletion {
             system_statement(doc, self.system).ok_or(OpError::UnknownSystem(self.system))?;
         saved.keep(doc, SavedTable::System, self.system, anchor)?;
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
+        let ships = ships_of(self.dead());
+        let (fleets, but) = (self.gone_fleets(), Some(self.system));
+        leave_systems(plan, s, saved, &fleets, (&ships, &[]), but)?;
         self.write_parents(plan, s, saved)?;
         let last_habitat = self.last_habitat(s)?;
         drop_flags(plan.edit(doc, self.system)?, |flag| {
@@ -244,18 +248,16 @@ impl Deletion {
         tombstone_planets(plan, doc, saved, self.system, &self.bodies)
     }
 
-    /// Write the colonies, the stations and the controllers' `controlled_planets`, leaving
-    /// alone what `gone` takes whole.
+    /// Write the colonies, the stations and the controllers' `controlled_planets`.
     pub(crate) fn write_dependents(
         &self,
         plan: &mut Plan,
         s: &Session,
         saved: &mut Saved,
-        gone: Gone,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
         for teardown in &self.teardowns {
-            teardown.write_dependents(plan, s, saved, gone)?;
+            teardown.write_dependents(plan, s, saved)?;
         }
         for station in &self.stations {
             station.write(plan, s, saved)?;

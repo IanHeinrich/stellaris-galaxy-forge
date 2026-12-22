@@ -1,0 +1,329 @@
+//! `MoveFleet`, which inverts to `RestoreEntities`: a fleet stood at a point of a system with
+//! its ships, parked as the game leaves an idle one.
+//!
+//! An order would send the fleet on from there, and `auto_movement` or a scripted patrol back
+//! to where it came from: the game plots a path home for a guardian it moves with either
+//! standing. So each goes with the path and target. A fleet in hyperspace stands at a point of
+//! the galaxy's own frame, with a date it returns on, and comes out as one that never left.
+
+use crate::NULL_ID;
+use crate::cst::Node;
+use crate::emit::{Lines, inline, rounded};
+use crate::format::save::galaxy::fleets::position;
+use crate::format::save::write::add_megastructure::same_point;
+use crate::format::save::write::fleet_teardown::leave_sites;
+use crate::format::save::write::fleets::{IDLE, move_fleet, named_fleet, present_fleets};
+use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::place;
+use crate::format::save::write::planet_entry::named_planet;
+use crate::format::save::write::restore::{Saved, live};
+use crate::format::save::write::teardown::{some_id, some_ids};
+use crate::format::save::{planet_entity, planet_system, system_statement};
+use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::{named, polar};
+use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
+use crate::projections::read;
+use crate::session::Session;
+
+pub(crate) fn plan_move(
+    plan: &mut Plan,
+    s: &Session,
+    fleet: u32,
+    to: u32,
+    at: (f64, f64),
+    body: Option<u32>,
+) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
+        table: SavedTable::Fleet,
+        id: fleet,
+    })?;
+    let entry = system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
+    if !(at.0.is_finite() && at.1.is_finite()) {
+        return Err(OpError::NotFinite);
+    }
+    if let Some(body) = body {
+        let (node, src) = planet_entity(doc, body)?;
+        if planet_system(&node, src, body)? != to {
+            return Err(OpError::NotABody { body, system: to });
+        }
+    }
+    let Some((from, Some(point))) = position(doc, fleet) else {
+        let reason = "missing movement_manager.coordinate";
+        return Err(Subject::Record(found.anchor).parse_error(0, reason));
+    };
+    let at = (rounded(at.0), rounded(at.1));
+    let stays = from == to && same_point(point, at);
+    let ships = some_ids(&found.node, keys::SHIPS, found.src);
+
+    let mut saved = Saved::default();
+    saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
+    if !stays {
+        for &ship in &ships {
+            if let Some(ship_found) = live(doc, SavedTable::Ship, ship)? {
+                saved.keep(doc, SavedTable::Ship, ship, ship_found.anchor)?;
+            }
+        }
+        let step = (at.0 - point.0, at.1 - point.1);
+        move_fleet(plan, s, fleet, [from, to], Some(step))?;
+        if from == NULL_ID {
+            leave_hyperspace(plan, s, fleet, &ships, to)?;
+        }
+    }
+    let parked = park(plan.edit_record(doc, found.anchor)?, body)?;
+    let left = leave_sites(plan, s, &mut saved, fleet)?;
+    let listed = present_fleets(s, to)?.contains(&fleet);
+    if stays && listed && !parked && !left {
+        return Err(OpError::Unchanged(
+            Message::new("errors.unchanged.fleet_there").arg("fleet", fleet.to_string()),
+        ));
+    }
+
+    let leaves = system_statement(doc, from).filter(|_| from != to);
+    let mut colonies = Vec::new();
+    for &ship in &ships {
+        colonies.extend(
+            live(doc, SavedTable::Ship, ship)?
+                .and_then(|ship| some_id(&ship.node, keys::COLONY, ship.src)),
+        );
+    }
+    let mut carried = Vec::new();
+    if let Some(anchor) = leaves {
+        saved.keep(doc, SavedTable::System, from, anchor)?;
+        let edit = plan.edit(doc, from)?;
+        unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
+        unlist(edit, keys::SHIP_COLONIES, &colonies, Emptied::Drop)?;
+        for place in [
+            &place::system::AURA_PRESENCE,
+            &place::system::FTL_INHIBITOR_PRESENCE,
+        ] {
+            let mut here = read::ids(edit.entity()?, place.key, &edit.buf);
+            here.retain(|ship| ships.contains(ship));
+            unlist(edit, place.key, &here, Emptied::Drop)?;
+            carried.push((place, here));
+        }
+    }
+    if !listed {
+        saved.keep(doc, SavedTable::System, to, entry)?;
+        let edit = plan.edit(doc, to)?;
+        append(edit, &place::system::FLEET_PRESENCE, &[fleet])?;
+        for (place, here) in &carried {
+            append(edit, place, here)?;
+        }
+        append(edit, &place::system::SHIP_COLONIES, &colonies)?;
+    }
+    plan.stale(Subject::System(to));
+
+    let name = named_fleet(&found.node, found.src, fleet);
+    let system = named(&s.graph, to);
+    let moved = match (stays, from == to) {
+        (true, _) => Message::new("ops.parked_fleet")
+            .arg("fleet", name)
+            .arg("system", system),
+        (false, true) => Message::new("ops.moved_fleet_in_system")
+            .arg("fleet", name)
+            .arg("system", system)
+            .arg("from", polar(point))
+            .arg("to", polar(at)),
+        (false, false) if leaves.is_some() => Message::new("ops.moved_fleet")
+            .arg("fleet", name)
+            .arg("from", named(&s.graph, from))
+            .arg("to", system),
+        (false, false) => Message::new("ops.moved_fleet_from_hyperspace")
+            .arg("fleet", name)
+            .arg("to", system),
+    };
+    let description = match body {
+        Some(body) => Message::new("ops.in_orbit_of")
+            .arg("edit", moved)
+            .arg("body", named_planet(s, body)?),
+        None => moved,
+    };
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+/// Give the fleet the shape of an idle one: `move_idle`, no path, target, order, patrol or
+/// return from hyperspace, and `body` as what it orbits. Returns whether any of it changed.
+fn park(edit: &mut Edit, body: Option<u32>) -> Result<bool, OpError> {
+    let before = edit.splices.len();
+    let fleet = edit.entity()?.clone();
+    for key in [
+        keys::CURRENT_ORDER,
+        keys::ORDER,
+        keys::AUTO_MOVEMENT,
+        keys::ACTIONS,
+        keys::RETURN_DATE,
+    ] {
+        remove_all(edit, &fleet, key);
+    }
+    // 4.4 writes what later versions write in `properties` in `settings`.
+    for block in [keys::PROPERTIES, keys::SETTINGS] {
+        if let Some(block) = fleet.find(block, &edit.buf).cloned() {
+            remove_all(edit, &block, keys::ACTION_INITIALIZED);
+            remove_all(edit, &block, keys::MIA);
+        }
+    }
+    if let Some(mia) = fleet.find(keys::MIA_FROM, &edit.buf) {
+        nowhere(edit, mia);
+    }
+    let find = |edit: &Edit, key: &'static str| {
+        fleet
+            .find(keys::MOVEMENT_MANAGER, &edit.buf)
+            .and_then(|movement| movement.find(key, &edit.buf))
+            .cloned()
+            .ok_or_else(|| edit.parse_error(0, format!("missing movement_manager.{key}")))
+    };
+    let target = find(edit, keys::TARGET)?;
+    match (target.children(), target.find(keys::COORDINATE, &edit.buf)) {
+        ([_], Some(coordinate)) => nowhere(edit, coordinate),
+        _ => {
+            let here = find(edit, keys::COORDINATE)?;
+            let randomized = here.find(keys::RANDOMIZED, &edit.buf).is_some();
+            let mut w = Lines::new(&edit.indent(target.span().start));
+            w.open(0, keys::TARGET);
+            w.open(1, keys::COORDINATE);
+            w.pair(2, keys::X, "0");
+            w.pair(2, keys::Y, "0");
+            w.pair(2, keys::ORIGIN, &NULL_ID.to_string());
+            if randomized {
+                w.pair(2, keys::RANDOMIZED, "no");
+            }
+            w.close(1);
+            w.close(0);
+            replace(edit, &target, w);
+        }
+    }
+    let target_coordinate = find(edit, keys::TARGET_COORDINATE)?;
+    nowhere(edit, &target_coordinate);
+    let state = find(edit, keys::STATE)?;
+    set(edit, &state, IDLE);
+    let path = find(edit, keys::PATH)?;
+    for step in path.children() {
+        if step.key_str(&edit.buf) != Some(keys::DATE) {
+            edit.bytes().remove_statement(step.span());
+        }
+    }
+    orbit(edit, &find(edit, keys::ORBIT)?, body);
+    Ok(edit.splices.len() > before)
+}
+
+/// Make `orbit`, a fleet's `movement_manager.orbit`, name planet `body`, or nothing.
+fn orbit(edit: &mut Edit, orbit: &Node, body: Option<u32>) {
+    let planet = orbit
+        .find(keys::ORBITABLE, &edit.buf)
+        .and_then(|orbitable| orbitable.find(keys::PLANET, &edit.buf));
+    match (body, planet) {
+        (None, _) => {
+            for child in orbit.children() {
+                edit.bytes().remove_statement(child.span());
+            }
+        }
+        (Some(body), Some(planet)) => set(edit, planet, &body.to_string()),
+        (Some(body), None) => {
+            let mut w = Lines::new(&edit.indent(orbit.span().start));
+            w.open(0, keys::ORBIT);
+            w.open(1, keys::ORBITABLE);
+            w.pair(2, keys::PLANET, &body.to_string());
+            w.close(1);
+            w.pair(1, keys::INDEX, "0");
+            w.close(0);
+            replace(edit, orbit, w);
+        }
+    }
+}
+
+/// Make the coordinates of a fleet and its ships, which stood in the galaxy's frame, a
+/// system's: [`move_fleet`] has moved them, and this drops the height they had there. The
+/// fleet's `combat.coordinate`, left at the system it went missing from, goes to `to`.
+fn leave_hyperspace(
+    plan: &mut Plan,
+    s: &Session,
+    fleet: u32,
+    ships: &[u32],
+    to: u32,
+) -> Result<(), OpError> {
+    let doc = &s.doc;
+    if let Some(found) = live(doc, SavedTable::Fleet, fleet)? {
+        let edit = plan.edit_record(doc, found.anchor)?;
+        level(edit, &[keys::MOVEMENT_MANAGER, keys::COORDINATE])?;
+        let combat = found
+            .node
+            .find(keys::COMBAT, found.src)
+            .and_then(|combat| combat.find(keys::COORDINATE, found.src));
+        if let Some(combat) = combat {
+            let origin = read::scalar_u32(combat, keys::ORIGIN, found.src);
+            for (key, value) in [(keys::X, "0"), (keys::Y, "0")] {
+                if let Some(axis) = combat.find(key, found.src) {
+                    set(edit, axis, value);
+                }
+            }
+            if origin != Some(NULL_ID)
+                && let Some(origin) = combat.find(keys::ORIGIN, found.src)
+            {
+                set(edit, origin, &to.to_string());
+            }
+        }
+    }
+    for &ship in ships {
+        if let Some(found) = live(doc, SavedTable::Ship, ship)? {
+            let edit = plan.edit_record(doc, found.anchor)?;
+            level(edit, &[keys::COORDINATE])?;
+            level(edit, &[keys::TARGET_COORDINATE])?;
+        }
+    }
+    Ok(())
+}
+
+/// Take the galaxy's `visual_height` and `randomized=yes` off the coordinate at `path`.
+fn level(edit: &mut Edit, path: &[&str]) -> Result<(), OpError> {
+    let mut node = Some(edit.entity()?);
+    for key in path {
+        node = node.and_then(|node| node.find(key, &edit.buf));
+    }
+    if let Some(node) = node.cloned() {
+        unscattered(edit, &node);
+    }
+    Ok(())
+}
+
+fn unscattered(edit: &mut Edit, coordinate: &Node) {
+    remove_all(edit, coordinate, keys::VISUAL_HEIGHT);
+    if let Some(randomized) = coordinate.find(keys::RANDOMIZED, &edit.buf) {
+        set(edit, randomized, "no");
+    }
+}
+
+/// Make `coordinate` the one the game writes for no place: the centre of no system.
+fn nowhere(edit: &mut Edit, coordinate: &Node) {
+    let null = NULL_ID.to_string();
+    for (key, value) in [(keys::X, "0"), (keys::Y, "0"), (keys::ORIGIN, &null)] {
+        if let Some(scalar) = coordinate.find(key, &edit.buf) {
+            set(edit, scalar, value);
+        }
+    }
+    unscattered(edit, coordinate);
+}
+
+/// Write `value` over the scalar `node` when it holds another.
+fn set(edit: &mut Edit, node: &Node, value: &str) {
+    if let Some(span) = node.scalar_span().filter(|&span| edit.text(span) != value) {
+        edit.replace_span(span, value);
+    }
+}
+
+fn remove_all(edit: &mut Edit, block: &Node, key: &str) {
+    let spans: Vec<_> = block.find_all(key, &edit.buf).map(Node::span).collect();
+    for span in spans {
+        edit.bytes().remove_statement(span);
+    }
+}
+
+fn replace(edit: &mut Edit, statement: &Node, lines: Lines) {
+    let span = statement.span();
+    let text = inline(&edit.indent(span.start), &lines.into_bytes());
+    edit.bytes().replace_statement(span, &text);
+}

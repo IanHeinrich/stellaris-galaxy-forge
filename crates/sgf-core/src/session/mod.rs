@@ -29,7 +29,7 @@ pub use crate::ops::Created;
 use crate::ops::history::History;
 use crate::ops::{Op, OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
-    BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline,
+    BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
 };
 use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
@@ -84,6 +84,8 @@ pub struct OpResult {
     pub keeps_bodies: bool,
     /// See [`crate::ops::OpReach::reclassifies`].
     pub reclassifies: bool,
+    /// The whole waystation list when the op changed it, `None` when it stands as before.
+    pub waystations: Option<Vec<Waystation>>,
     /// The whole wayline list when the op changed it, `None` when it stands as before.
     pub waylines: Option<Vec<Wayline>>,
     /// The whole bypass link list when the op changed it, `None` when it stands as before.

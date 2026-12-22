@@ -464,6 +464,7 @@ impl Document {
     ) -> Result<Option<Vec<u8>>, OverlayError> {
         let anchor = anchor.into();
         self.in_bounds(anchor)?;
+        self.forget(anchor);
         self.overlay.replace(anchor, bytes)
     }
 
@@ -475,7 +476,16 @@ impl Document {
 
     /// Undo helper: put back `prev` or remove the slot when `None`. See [`Overlay::restore`].
     pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Vec<u8>>) {
-        self.overlay.restore(anchor.into(), prev);
+        let anchor = anchor.into();
+        self.forget(anchor);
+        self.overlay.restore(anchor, prev);
+    }
+
+    /// Drop what is kept of the bytes standing for `anchor`, which are about to change.
+    fn forget(&mut self, anchor: Anchor) {
+        if let Body::Save { extras, .. } = &mut self.body {
+            extras.forget(anchor);
+        }
     }
 
     /// The current bytes as a sequence of slices to stream to the writer: original gaps

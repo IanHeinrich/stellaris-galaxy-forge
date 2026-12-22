@@ -11,6 +11,7 @@ use sgf_core::session::{SaveConsent, Session};
 
 use crate::common::references::{BROKEN, MISMATCH, entity, patch};
 use crate::common::{SAMPLE, SAMPLE_4_5, SAMPLE_4_6, files_in};
+use crate::ops_move_fleet::{ARMADA, go};
 
 /// A copy of the 4.4 sample in `dir`, opened from that copy.
 fn open_copy(dir: &Path) -> (Session, PathBuf) {
@@ -301,4 +302,25 @@ fn a_link_an_op_leaves_to_the_game_saves_without_a_word() {
         .expect("a pair");
 
     session.save_to(None).expect("save in place");
+}
+
+/// A mining station moved away, its new system deleted under it, an armada deleted and the
+/// date moved.
+#[test]
+fn fleet_and_date_edits_save_without_a_word() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("4.6-day-one.sav");
+    std::fs::copy(SAMPLE_4_6, &path).unwrap();
+    let mut session = Session::open(&path).expect("open the copy");
+    for op in [
+        go(299, 12, (40.0, 0.0), None),
+        Op::DeleteSystem { system: 12 },
+        Op::DeleteFleet { fleet: ARMADA },
+        Op::SetDate {
+            date: "2300.01.01".parse().expect("a date"),
+        },
+    ] {
+        session.apply(op).expect("an edit");
+        session.save_to(None).expect("save in place");
+    }
 }

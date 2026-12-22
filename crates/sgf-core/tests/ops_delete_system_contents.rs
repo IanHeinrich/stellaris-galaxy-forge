@@ -270,24 +270,58 @@ fn what_names_it_goes_with_it() {
     snapshot_step(&mut session, "waystation", delete(TWO_STARBASES));
 }
 
-/// A colony's army aboard a ship elsewhere leaves the ship's `army`, and an army aboard a
-/// ship that goes goes with it.
+/// The app hears of the stations a network has left, on undo and redo too, though the one
+/// that goes ran no wayline.
+#[test]
+fn the_other_stations_of_a_network_hear_of_it() {
+    let mut session = open_4_6_edited(|text| {
+        insert_after(
+            text,
+            &["\nwaystation_networks=\n{\n"],
+            "\t0=\n\t{\n\t\twaystations=\n\t\t{\n\t\t\t6 13 45 \n\t\t}\n\t}\n",
+        );
+    });
+    let whole = session.graph().waystations.clone();
+    let rest: Vec<_> = whole
+        .iter()
+        .filter(|station| station.system != TWO_STARBASES)
+        .cloned()
+        .collect();
+    assert_eq!((whole.len(), rest.len()), (3, 2));
+    let applied = session.apply(delete(TWO_STARBASES)).expect("delete");
+    let delta = session.edit_result(applied).delta;
+    assert_eq!(delta.waystations, Some(rest.clone()));
+    assert_eq!(delta.waylines, None);
+    let undone = session.undo().expect("undo").expect("an op");
+    assert_eq!(session.edit_result(undone).delta.waystations, Some(whole));
+    let redone = session.redo().expect("redo").expect("an op");
+    assert_eq!(session.edit_result(redone).delta.waystations, Some(rest));
+}
+
+/// The colonies of arkships in the system that are no capital go with them. The 4.5 sample
+/// has two, and only a 4.6 save takes the deletion.
+#[test]
+fn arkships_colonies_go() {
+    let mut session = common::open_edited_sample(common::SAMPLE_4_5, |_, meta| {
+        *meta = meta.replacen("v4.5", "v4.6", 1);
+    });
+    let result = snapshot_step(&mut session, "arkships", delete(239));
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets"
+    );
+    let text = common::text(&session);
+    assert!(text.contains("\n\t28=none\n\t29=none\n"));
+}
+
+/// An army aboard a ship that goes goes with it.
 #[test]
 fn armies_aboard_ships_go() {
     let mut session = open_4_6_edited(|text| {
-        insert_after(text, &["\narmy=\n{\n", "\n\t240=\n\t{\n"], "\t\tship=653\n");
         insert_after(
             text,
             &["\nships=\n{\n", "\n\t653=\n\t{\n"],
-            "\t\tarmy=\n\t\t{\n\t\t\t240 \n\t\t}\n",
-        );
-    });
-    snapshot_step(&mut session, "colony_army_aboard", delete(HOMEWORLD));
-    let mut session = open_4_6_edited(|text| {
-        insert_after(
-            text,
-            &["\nships=\n{\n", "\n\t653=\n\t{\n"],
-            "\t\tarmy=\n\t\t{\n\t\t\t164 \n\t\t}\n",
+            "\t\tarmy=164\n",
         );
     });
     let result = consistent_step(&mut session, "carried", delete(12));
@@ -306,6 +340,29 @@ fn a_colony_with_no_owner_goes() {
         "",
     );
     consistent_step(&mut session, "ownerless", delete(HOMEWORLD));
+}
+
+/// A fleet's template goes with it and leaves its owner's `fleet_template_manager`, as the game
+/// takes one.
+#[test]
+fn a_fleets_template_goes_with_it() {
+    let mut session = open_4_6();
+    let before = common::text(&session);
+    let templates = |text: &str| {
+        let at = text.find("\nfleet_template=\n").expect("the templates");
+        let end = at + text[at..].find("\n}\n").expect("their end");
+        text[at..end].to_owned()
+    };
+    let block = templates(&before);
+    let at = block.find("\t\tfleet=130\n").expect("its template");
+    let id = block[..at].rsplit('\t').nth(1).expect("its id");
+    let id = id.split('=').next().expect("its id").to_owned();
+    consistent_step(&mut session, "template", delete(12));
+    let after = common::text(&session);
+    assert!(
+        templates(&after).contains(&format!("\n\t{id}=none\n")),
+        "{id}"
+    );
 }
 
 /// A megastructure the pre-FTL country owns goes with the country, which no edit of its

@@ -7,7 +7,7 @@ use crate::keys;
 use crate::library;
 use crate::ops::Subject;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{BypassLink, Wayline};
+use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
 use crate::views::{
     Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveReply, SaveResult, SgfError,
 };
@@ -36,6 +36,7 @@ impl Session {
             entry: result.entry,
             delta: self.delta(
                 &result.subjects,
+                result.waystations,
                 result.waylines,
                 result.bypasses,
                 result.renumbered,
@@ -84,11 +85,13 @@ impl Session {
     fn delta(
         &self,
         subjects: &[Subject],
+        waystations: Option<Vec<Waystation>>,
         waylines: Option<Vec<Wayline>>,
         bypasses: Option<Vec<BypassLink>>,
         renumbered: Vec<(u32, Option<u32>)>,
     ) -> GalaxyDelta {
         let mut delta = GalaxyDelta {
+            waystations,
             waylines,
             bypasses,
             renumbered,

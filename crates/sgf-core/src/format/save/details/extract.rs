@@ -490,8 +490,7 @@ pub(super) fn sites(
 
 /// A fleet the system lists but the `fleet` table lacks is still present, as an empty one.
 fn fleet_summary(
-    index: &Index,
-    src: &[u8],
+    doc: &Document,
     fleet: u32,
     owner: Option<u32>,
     ship_sizes: &HashMap<u32, String>,
@@ -510,10 +509,10 @@ fn fleet_summary(
         order: None,
         works: Vec::new(),
     };
-    let Some(entity) = index.entity(keys::FLEET, u64::from(fleet)) else {
+    let Some(anchor) = fleets::record(doc, keys::FLEET, fleet) else {
         return Ok(summary);
     };
-    let Some(node) = read::entity_node(entity, src, keys::FLEET)? else {
+    let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet), anchor)? else {
         return Ok(summary);
     };
     let facts = facts::fleet::read(&node, src);
@@ -537,7 +536,7 @@ fn fleet_summary(
     if summary.military_power == 0.0 {
         summary.planet_killer = ships
             .iter()
-            .any(|&ship| carries_planet_killer(index, src, ship));
+            .any(|&ship| carries_planet_killer(doc.index(), doc.original(), ship));
     }
     Ok(summary)
 }
@@ -561,8 +560,9 @@ pub(super) fn present(
     ship_sizes: &HashMap<u32, String>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
-    // Ops write only fleet and ship positions, never the fields read here, so these tables
-    // are read from the original bytes even when a system's own entry has moved to the overlay.
+    // Of what is read here from the starbase and ship tables, ops write only a ship's
+    // position, so both are read from the original bytes even when a system's own entry has
+    // moved to the overlay.
     let src = doc.original();
     let index = doc.index();
     let stations = read::stations(doc)?;
@@ -628,7 +628,7 @@ pub(super) fn present(
             let owner = countries.fleet_owner.get(&fleet).copied();
             details
                 .fleets
-                .push(fleet_summary(index, src, fleet, owner, ship_sizes)?);
+                .push(fleet_summary(doc, fleet, owner, ship_sizes)?);
         }
     }
     Ok(())

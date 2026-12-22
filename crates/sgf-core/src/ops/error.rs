@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::date::GameDate;
 use crate::document;
 use crate::format::save::write::planet_modifier::MAX_MODIFIER_COPIES;
 use crate::message::Message;
@@ -53,6 +54,10 @@ pub enum OpError {
     },
     InvalidWeight {
         weight: f64,
+        reason: Message,
+    },
+    DateRefused {
+        date: GameDate,
         reason: Message,
     },
     ScriptedSpawn(u32),
@@ -223,6 +228,14 @@ pub enum OpError {
         system: u32,
         body: u32,
     },
+    HoldsFleet {
+        system: u32,
+        fleet: u32,
+    },
+    FleetKept {
+        fleet: u32,
+        reason: Message,
+    },
     MegastructurePlanet(u32),
     RingSegment(u32),
     MegastructureClass(u32),
@@ -326,6 +339,7 @@ impl OpError {
             | Self::InvalidLength { .. }
             | Self::InvalidRadius { .. }
             | Self::InvalidWeight { .. }
+            | Self::DateRefused { .. }
             | Self::ScriptedSpawn { .. }
             | Self::WeightAndScript { .. }
             | Self::InvalidSeatName { .. }
@@ -400,6 +414,8 @@ impl OpError {
             | Self::AlreadyInSystem { .. }
             | Self::NoBodies { .. }
             | Self::HoldsBody { .. }
+            | Self::HoldsFleet { .. }
+            | Self::FleetKept { .. }
             | Self::MegastructurePlanet { .. }
             | Self::RingSegment { .. }
             | Self::MegastructureClass { .. }
@@ -493,6 +509,9 @@ impl OpError {
                 .arg("reason", reason.clone()),
             Self::InvalidWeight { weight, reason } => Message::new("errors.op.invalid_weight")
                 .arg("weight", weight.to_string())
+                .arg("reason", reason.clone()),
+            Self::DateRefused { date, reason } => Message::new("errors.op.date_refused")
+                .arg("date", date.to_string())
                 .arg("reason", reason.clone()),
             Self::ScriptedSpawn(system) => {
                 Message::new("errors.op.scripted_spawn").arg("system", id(system))
@@ -749,6 +768,12 @@ impl OpError {
             Self::HoldsBody { system, body } => Message::new("errors.op.holds_body")
                 .arg("system", id(system))
                 .arg("body", id(body)),
+            Self::HoldsFleet { system, fleet } => Message::new("errors.op.holds_fleet")
+                .arg("system", id(system))
+                .arg("fleet", id(fleet)),
+            Self::FleetKept { fleet, reason } => Message::new("errors.op.fleet_kept")
+                .arg("fleet", id(fleet))
+                .arg("reason", reason.clone()),
             Self::MegastructurePlanet(body) => {
                 Message::new("errors.op.megastructure_planet").arg("body", id(body))
             }
