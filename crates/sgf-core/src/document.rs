@@ -168,7 +168,7 @@ enum Body {
         /// The systems, planets and deposits an op wrote.
         added: Added,
         /// See [`Self::anomaly_finders`] and [`Self::clearing_cost`].
-        extras: PlanetExtras,
+        extras: Box<PlanetExtras>,
     },
     Scenario(Box<ScenarioIndex>),
 }
@@ -264,7 +264,7 @@ impl Document {
             body: Body::Save {
                 nebulae,
                 added: Added::new(),
-                extras: PlanetExtras::default(),
+                extras: Box::default(),
             },
             inner: inner_cells(),
         })
@@ -427,6 +427,15 @@ impl Document {
         match &self.body {
             Body::Save { extras, .. } => extras.anomaly_finders(self, planet),
             Body::Scenario(_) => Vec::new(),
+        }
+    }
+
+    /// Whether a country other than `country` lists planet `planet` in its
+    /// `surveyed_deposit_holders`. False for a scenario.
+    pub(crate) fn surveyed_by_another(&self, country: u32, planet: u32) -> bool {
+        match &self.body {
+            Body::Save { extras, .. } => extras.surveyed_by_another(self, country, planet),
+            Body::Scenario(_) => false,
         }
     }
 

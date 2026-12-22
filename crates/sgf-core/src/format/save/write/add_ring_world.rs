@@ -22,7 +22,7 @@ use crate::format::save::write::planet_entry::{body_is_star, named_entity};
 use crate::format::save::write::shared::check_culture;
 use crate::format::save::write::spawned_planet::{self, Spawned};
 use crate::format::save::write::teardown::some_id;
-use crate::format::save::write::variables;
+use crate::format::save::write::{surveys, variables};
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
@@ -216,6 +216,7 @@ pub(crate) fn plan_remove(
         planets.free(plan, doc, Subject::Planet { id, system }, id, slot)?;
     }
     planets.settle(plan, doc)?;
+    surveys::forget(plan, doc, &written.planets)?;
     let mut tied: Vec<Tied> = Vec::new();
     for &id in &written.rows {
         if doc.added().get(EntityKind::Megastructure, id).is_none() {

@@ -392,7 +392,8 @@ fn the_ops_that_write_an_initializer_stale_the_systems_details() {
 }
 
 /// Every op that writes whole entries is refused on the 3.4 sample, with nothing written,
-/// and no other op is refused for its version but `DeleteSystem`, which needs 4.6. The
+/// and no other op is refused for its version but `DeleteSystem`, which needs 4.6, and the
+/// survey ops, which need the list 3.10 brought in. The
 /// capabilities of those ops are off there.
 #[test]
 fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
@@ -417,7 +418,8 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
                     | OpError::UnknownVersion(_)
                     | OpError::VersionBefore { .. }
             );
-            assert_eq!(refused, name == "DeleteSystem", "{name}: {error:?}");
+            let names_its_own = ["DeleteSystem", "SetSurveyed", "SetSurveyedBodies"];
+            assert_eq!(refused, names_its_own.contains(&name), "{name}: {error:?}");
         }
     }
     let four = Capabilities::of(common::open().doc());

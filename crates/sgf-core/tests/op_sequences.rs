@@ -61,12 +61,14 @@ enum Kind {
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
+    SetSurveyed,
+    AddVisitedSystem,
     SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 39] = [
+const KINDS: [Kind; 41] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -105,6 +107,8 @@ const KINDS: [Kind; 39] = [
     Kind::SetEmpireEthics,
     Kind::AddCivic,
     Kind::RemoveCivic,
+    Kind::SetSurveyed,
+    Kind::AddVisitedSystem,
     Kind::SetDate,
 ];
 
@@ -469,6 +473,16 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             system: *pick(&added, a)?,
         },
         Kind::DeleteSystem => Op::DeleteSystem { system },
+        Kind::SetSurveyed => Op::SetSurveyed {
+            country: pick(&graph.countries, b / 2)?.id,
+            body: sample.body(session, &ANY_BODY, a, any)?.0,
+            surveyed: b % 2 == 0,
+            marks: None,
+        },
+        Kind::AddVisitedSystem => Op::AddVisitedSystem {
+            country: pick(&graph.countries, b)?.id,
+            system,
+        },
         Kind::MoveFleet => Op::MoveFleet {
             fleet: *pick(&sample.fleets, b)?,
             system,
