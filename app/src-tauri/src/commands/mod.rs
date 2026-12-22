@@ -52,11 +52,13 @@ use sgf_gamedata::construction::ring_world::ring_world_types;
 use sgf_gamedata::{GameData, LoadError};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 
+use crate::known_problems;
 use crate::state::{AppState, GameDataState, relock};
 
 pub const PROGRESS_EVENT: &str = "sgf://progress";
 pub const GAME_DATA_CHANGED_EVENT: &str = "sgf://gamedata-changed";
 pub const DOCUMENT_CHANGED_EVENT: &str = "sgf://document-changed";
+pub const KNOWN_PROBLEMS_CHANGED_EVENT: &str = "sgf://known-problems-changed";
 
 /// Progress fractions: `START` and `DONE` bracket every job, and an open validates from
 /// `VALIDATE_AT`. A game data load reports its own fractions.
@@ -65,7 +67,8 @@ const DONE: f64 = 1.0;
 const VALIDATE_AT: f64 = 0.9;
 
 /// Fit `session` to the loaded game data: systems sized by its defines, and stars and ring
-/// worlds as the install names them, or vanilla's sizes and the key rules without any.
+/// worlds as the install names them, or vanilla's sizes and the key rules without any. The
+/// edits known to be broken in its version are turned off.
 pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Session) {
     let gd = app.state::<GameDataState>().loaded();
     session.set_radii(
@@ -79,6 +82,7 @@ pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Ses
     );
     session.set_names(gd.as_ref().map(|gd| gd.session_names()).unwrap_or_default());
     session.set_ring_world_types(gd.map(|gd| ring_world_types(&gd)).unwrap_or_default());
+    known_problems::fit(app, session);
 }
 
 /// [`fit_to_game_data`] for the open session, once game data has loaded, unloaded or reloaded.

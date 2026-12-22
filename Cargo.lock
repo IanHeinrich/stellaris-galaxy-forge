@@ -3784,6 +3784,8 @@ name = "sgf-app"
 version = "0.31.2"
 dependencies = [
  "notify-debouncer-mini",
+ "reqwest",
+ "rustls",
  "serde",
  "serde_json",
  "sgf-core",

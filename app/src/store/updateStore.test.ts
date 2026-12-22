@@ -8,9 +8,10 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import { confirm } from "@tauri-apps/plugin-dialog";
-import { onUpdateProgress } from "../api/events";
+import { onKnownProblemsChanged, onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
 import { useFileSessionStore } from "./fileSessionStore";
+import { opCheckKey, useOpCheckStore } from "./opCheckStore";
 import { PREF_KEYS } from "./prefKeys";
 import { readPref } from "./prefs";
 import { updateReady, useUpdateStore } from "./updateStore";
@@ -22,6 +23,9 @@ const mocked = {
   installUpdate: vi.mocked(ipc.installUpdate),
   appVersion: vi.mocked(ipc.appVersion),
   openUrl: vi.mocked(ipc.openUrl),
+  allowKnownProblems: vi.mocked(ipc.allowKnownProblems),
+  checkOp: vi.mocked(ipc.checkOp),
+  onKnownProblemsChanged: vi.mocked(onKnownProblemsChanged),
   onUpdateProgress: vi.mocked(onUpdateProgress),
   confirm: vi.mocked(confirm),
 };
@@ -297,7 +301,7 @@ describe("the releases page", () => {
 });
 
 describe("the check at start", () => {
-  it("does nothing at all in a dev build, which has no bundle to replace", async () => {
+  it("checks for no update in a dev build, which has no bundle to replace", async () => {
     vi.stubEnv("DEV", true);
 
     await update().start();
@@ -337,6 +341,41 @@ describe("the check at start", () => {
 
     expect(update().version).toBe("0.5.1");
     expect(mocked.checkForUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])("tells the shell the setting is %s, dev build or not", async (on) => {
+    for (const dev of [true, false]) {
+      vi.stubEnv("DEV", dev);
+      mocked.allowKnownProblems.mockClear();
+      mocked.allowKnownProblems.mockResolvedValueOnce();
+      useUpdateStore.setState({ checkAtStart: on });
+
+      await update().start();
+
+      await until(() => expect(mocked.allowKnownProblems.mock.calls).toEqual([[on]]));
+    }
+  });
+
+  it("tells the shell each change of the setting", () => {
+    update().setCheckAtStart(false);
+    update().setCheckAtStart(true);
+
+    expect(mocked.allowKnownProblems.mock.calls).toEqual([[false], [true]]);
+  });
+
+  it("clears what the core said of an op when the known problems change", async () => {
+    vi.stubEnv("DEV", true);
+    mocked.checkOp.mockResolvedValue(null);
+    const op = { type: "DeleteBody", body: 99 } as const;
+    await update().start();
+    await until(() => expect(mocked.onKnownProblemsChanged).toHaveBeenCalled());
+    useOpCheckStore.getState().ask(op, 140, 0);
+    const held = () => useOpCheckStore.getState().answers.has(opCheckKey(op, 140));
+    await until(() => expect(held()).toBe(true));
+
+    mocked.onKnownProblemsChanged.mock.calls[0][0]();
+
+    expect(held()).toBe(false);
   });
 
   it("remembers the preference the menu sets", () => {
