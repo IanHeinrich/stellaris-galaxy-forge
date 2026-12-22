@@ -46,6 +46,8 @@ function slotLines(
   kind: NameIconKind,
 ): MapTooltipLine[] {
   switch (kind) {
+    case "guardians":
+      return s.guardians?.fleets.map((f) => ctx.templateName(f)) ?? [];
     case "megastructures":
       return megastructureLines(ctx, shownMegastructures(s.megastructures));
     case "bypass":

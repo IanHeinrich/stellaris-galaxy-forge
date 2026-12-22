@@ -87,6 +87,29 @@ A version of the editor before 0.27.4 gave this wormhole pair or gateway
 an id the game already uses, and the game crashes while it loads the
 save. The issue names the wormhole pair or the gateway.
 
+## Links inside the save
+
+A save names its planets, fleets, colonies and wormholes by number in many
+places, and those places have to agree.
+
+### Broken link in the save
+
+Don't play this save. Undo your last edit, or
+[restore a backup](saving.md#restore-the-original). The save skips a
+system's number, names something that is not there, or has two parts that
+disagree, in a way that can crash the game or break a wormhole. If you
+didn't expect it, [report a bug](../reference/troubleshooting.md#report-a-bug) with the save
+you opened.
+
+### Links in the save disagree
+
+Keep a backup of the save you opened before you play this one. One part of
+the save names something that is not there, or two parts disagree.
+This is rare in saves Stellaris wrote, and the game may cope with it.
+If you didn't expect this,
+[report a bug](../reference/troubleshooting.md#report-a-bug) with that
+save and the issue's text.
+
 ## Positions and space
 
 ### System far outside the galaxy edge

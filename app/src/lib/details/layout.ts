@@ -138,6 +138,7 @@ export const NO_MARKS: BodyMarks = Object.freeze({
     bypasses: NONE,
     sites: NONE,
     anomaly: null,
+    guardians: null,
   }),
   slots: NONE,
 });

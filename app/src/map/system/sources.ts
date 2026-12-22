@@ -2,9 +2,11 @@ import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import type { BeltKindView } from "../../generated/BeltKindView";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { DocumentKind } from "../../generated/DocumentKind";
+import type { MapColor } from "../../generated/MapColor";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { NameTemplate } from "../../generated/NameTemplate";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
+import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { StarClassView } from "../../generated/StarClassView";
 import type { SystemDetails } from "../../generated/SystemDetails";
@@ -86,6 +88,10 @@ export interface SystemSources extends SceneSubject {
   readonly megastructureTypes: ReadonlyMap<string, MegastructureView>;
   /** Each starbase level the game data defines, for the model its station draws. */
   readonly starbaseLevels: ReadonlyMap<string, StarbaseLevelView>;
+  /** Each ship size the game data defines, for the icon a fleet shows. */
+  readonly shipSizes: ReadonlyMap<string, ShipSizeView>;
+  /** The game's named map colours, for a fleet's owner that paints no territory. */
+  readonly mapColors: ReadonlyMap<string, MapColor>;
   /** Each ambient object the game data defines, once read, for the model a placed one draws. */
   readonly ambientObjectTypes: ReadonlyMap<string, AmbientObjectView>;
   /**
@@ -99,10 +105,10 @@ export interface SystemSources extends SceneSubject {
   readonly resourceIcons: ReadonlyMap<string, string>;
   /**
    * Which of the scene's switches are on: names, resources, clouds, wormholes, orbit radii, and
-   * megastructures and starbases.
+   * megastructures, starbases and fleets.
    */
   readonly sceneLayers: Readonly<Record<SceneLayerId, boolean>>;
-  /** Who owns what, for the colour a colonised body's plate shows. */
+  /** Who owns what, for the colour a colonised body's plate and a fleet show. */
   readonly ownership: Ownership;
   /** Each country, for the flag a colonised body's name shows with details on. */
   readonly countries: ReadonlyMap<number, CountryNode>;
@@ -139,6 +145,8 @@ export const NO_SOURCES: SystemSources = Object.freeze({
   bypassKinds: new Map(),
   megastructureTypes: new Map<string, MegastructureView>(),
   starbaseLevels: new Map<string, StarbaseLevelView>(),
+  shipSizes: new Map<string, ShipSizeView>(),
+  mapColors: new Map<string, MapColor>(),
   ambientObjectTypes: NO_AMBIENT_OBJECT_TYPES,
   rolledLayout: false,
   gameDataReady: false,
@@ -180,6 +188,8 @@ export const sameSources = sameFields<SystemSources>({
   bypassKinds: true,
   megastructureTypes: true,
   starbaseLevels: true,
+  shipSizes: true,
+  mapColors: true,
   ambientObjectTypes: true,
   rolledLayout: true,
   gameDataReady: true,
@@ -280,6 +290,8 @@ export const SOURCE_FOLLOWS: readonly SourceFollow[] = [
       (s) => s.bypasses,
       (s) => s.megastructureTypes,
       (s) => s.starbaseLevels,
+      (s) => s.shipSizes,
+      (s) => s.mapColors,
       (s) => s.ambientObjects,
     ],
     refresh,
@@ -327,6 +339,8 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     bypassKinds: data.bypasses,
     megastructureTypes: data.megastructureTypes,
     starbaseLevels: data.starbaseLevels,
+    shipSizes: data.shipSizes,
+    mapColors: data.mapColors,
     ambientObjectTypes: data.ambientObjects ?? NO_AMBIENT_OBJECT_TYPES,
     rolledLayout: capabilities.rolled_layout,
     gameDataReady: ready,

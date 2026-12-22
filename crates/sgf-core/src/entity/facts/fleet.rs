@@ -29,6 +29,11 @@ pub(crate) struct FleetFacts {
     /// `mia_from.origin`: the system the fleet is missing from.
     pub mia_from: Option<u32>,
     pub flags: u32,
+    /// `is_boss`: a guardian.
+    pub boss: bool,
+    pub station: bool,
+    /// `movement_manager.coordinate.origin`; `None` between two systems.
+    pub system: Option<u32>,
 }
 
 /// The fleet's current order: the order's own key and, where the shape is common to
@@ -58,11 +63,36 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> FleetFacts {
             .find(keys::MIA_FROM, src)
             .and_then(|mia| reference(mia, keys::ORIGIN, src)),
         flags: count(node, keys::FLAGS, src),
+        boss: set(node, keys::IS_BOSS, src),
+        station: set(node, keys::STATION, src),
+        system: node
+            .find(keys::MOVEMENT_MANAGER, src)
+            .and_then(|movement| read::origin(movement, src))
+            .filter(|&id| id != crate::NULL_ID),
     }
+}
+
+/// Whether the fleet has `key` set to yes: on itself as 3.x writes `station`, in `settings`, or
+/// in `properties`, where 4.5 moved some of the settings.
+fn set(node: &Node, key: &str, src: &[u8]) -> bool {
+    let blocks = [keys::SETTINGS, keys::PROPERTIES].map(|block| node.find(block, src));
+    [Some(node), blocks[0], blocks[1]]
+        .into_iter()
+        .flatten()
+        .any(|block| read::scalar(block, key, src) == Some("yes"))
 }
 
 pub(crate) fn sheet(facts: &FleetFacts) -> Sheet {
     let mut sheet = Sheet::default();
+    // A station's starbase or planet page says where it is, and a guardian's station has neither.
+    if let Some(system) = facts.system.filter(|_| facts.boss || !facts.station) {
+        sheet.reference(
+            "core.field.system",
+            EntityKind::System,
+            system,
+            &[keys::MOVEMENT_MANAGER, keys::COORDINATE, keys::ORIGIN],
+        );
+    }
     sheet.fact(
         "core.field.ship_class",
         &facts.ship_class,

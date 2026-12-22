@@ -3,6 +3,8 @@ import type { Op } from "../../../generated/Op";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { empireGroups, newOwnerRows } from "../../../lib/browserRows";
 import { empireFlagKey } from "../../../lib/details/fleets";
+import { ownerSwatch } from "../../../lib/ownership";
+import { toCss } from "../../../lib/visual/color";
 import { rowLookups, useCountryName } from "../../../store/browserRows";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -13,7 +15,6 @@ import { giveSystem } from "../../../store/systemHandover";
 import { EditBlock } from "../../EditField";
 import { useOpCheck } from "../../useOpCheck";
 import { EmpireField, type EmpireChoice } from "../EmpireField";
-import { ownerCss } from "../ownerCss";
 
 function OwnerRow({ system, owner }: { system: number; owner: number }) {
   const t = useT();
@@ -28,7 +29,7 @@ function OwnerRow({ system, owner }: { system: number; owner: number }) {
     id,
     name,
     flagKey: empireFlagKey(country),
-    color: ownerCss(id, { countries, mapColors, table: ownership.table }),
+    color: toCss(ownerSwatch(id, ownership, countries, mapColors)),
   });
   const rows = useTextMemo(
     () =>

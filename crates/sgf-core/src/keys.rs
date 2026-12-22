@@ -156,10 +156,12 @@ save_keys! {
     INITIALIZER = "initializer",
     INIT_PARENT = "init_parent",
     INNER_RADIUS = "inner_radius",
+    IS_BOSS = "is_boss",
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
     KEY = "key",
+    KILLED = "killed",
     LAST_BOMBARDMENT = "last_bombardment",
     LAST_CREATED_AMBIENT_OBJECT = "last_created_ambient_object",
     LAST_CREATED_SYSTEM = "last_created_system",
@@ -357,6 +359,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
+    // Written from 4.6, on a deposit kept without a holder.
+    KILLED,
     EXPERIENCE,
     // Written on what the 4.6 sample's galaxy has none of.
     DISABLED,

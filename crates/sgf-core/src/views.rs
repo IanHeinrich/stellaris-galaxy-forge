@@ -440,15 +440,17 @@ pub struct SearchHit {
     /// nothing locates the hit, such as a country with no capital.
     pub position: Option<[f64; 2]>,
     /// For a system found by what it holds rather than its name, the thing matched: an
-    /// initializer or flag key, a special kind (`Enclave`), a bypass (`L-Gate`), or a
-    /// planet class, localised when the resolver knows it. `None` for a name match.
+    /// initializer or flag key, a special kind (`Enclave`), a guardian fleet, a bypass
+    /// (`L-Gate`), or a planet class, localised when the resolver knows it. `None` for a name
+    /// match.
     pub matched_on: Option<String>,
     /// When [`Self::matched_on`] is a bypass, its key (`wormhole`, `gateway`, `l_gate`, or
     /// the kind the save names), for the app to label.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub matched_bypass: Option<String>,
-    /// When [`Self::matched_on`] is a special kind, its label, for the app to show.
+    /// When [`Self::matched_on`] is a special kind or a guardian, its label, for the app to
+    /// show.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub matched_special: Option<Message>,

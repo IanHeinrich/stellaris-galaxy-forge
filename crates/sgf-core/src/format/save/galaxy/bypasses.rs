@@ -1,13 +1,13 @@
 //! Reading a save's `bypasses` table through the systems that own each bypass.
 
 use crate::format::save::added::{row, rows, statements};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
-use crate::format::save::alloc::SLOT_MASK;
+use crate::format::save::alloc;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, ProjectionError, SystemNode};
@@ -218,12 +218,11 @@ pub(crate) fn shared_slots(
     doc: &Document,
     systems: &HashMap<u32, SystemNode>,
 ) -> Result<Vec<SharedSlot>, ProjectionError> {
-    let mut by_slot: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
-    for (id, _) in statements(doc, Table::Bypass)? {
-        by_slot.entry(id & SLOT_MASK).or_default().push(id);
-    }
+    let ids = statements(doc, Table::Bypass)?
+        .into_iter()
+        .map(|(id, _)| id);
     let mut found = Vec::new();
-    for ids in by_slot.into_values().filter(|ids| ids.len() > 1) {
+    for ids in alloc::shared_slots(ids) {
         let mut live = Vec::new();
         for id in ids {
             if let Some(row) = row(doc, Table::Bypass, id)? {

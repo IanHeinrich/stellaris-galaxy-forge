@@ -5,6 +5,7 @@ expression: report(&view)
 fleet 801 at []
 label: PREFIX_NAME_FORMAT
 bytes: 3272 dirty: false span: 19022860..19026132
+= System: 537 -> system 537 @movement_manager.coordinate.origin
 = Ship class: shipclass_colonizer @ship_class
 = Hit points: 500 @hit_points
 = Order: colonize_planet_order -> planet 254 @current_order

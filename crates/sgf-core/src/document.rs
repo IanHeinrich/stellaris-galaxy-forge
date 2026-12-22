@@ -170,7 +170,7 @@ fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
 /// The statements inside a top-level block section, indexed as if they were a file, so
 /// `planets.planet` and `starbase_mgr.starbases` expose their entities. `None` when the
 /// section is absent.
-fn scan_inner(
+pub(crate) fn scan_inner(
     index: &Index,
     src: &[u8],
     section: &'static str,

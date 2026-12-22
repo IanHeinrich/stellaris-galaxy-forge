@@ -284,6 +284,10 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- A fleet's in-system axes run the way the galaxy's do. For a fleet
+  leaving its system, the bearing from the centre to the first node of
+  `movement_manager.path` is the galaxy bearing to the next system (all 61
+  such fleets in the 3.4, 4.4, 4.5 and 4.6.2 saves measured).
 - Any fleet parked at a body names it in
   `movement_manager.orbit.orbitable.planet` and has `state=move_idle`.
   Its `movement_manager.coordinate` stands at a fixed offset from the
@@ -373,11 +377,16 @@ for planets or deposits.
 - A removed system's `<id>=none` is not a gap. Its id must leave every
   `clusters` block's `objects`, or the game crashes on load. Tested on
   4.6.0 only.
-- 4.6.0's `remove_system` at once tombstones the system and its planets
-  and cuts its lanes and bypass links, but leaves its starbases, fleets,
-  colonies and megastructures live with their owners' lists. Reloading
-  that state crashes when a normal empire's starbase, stations or owned
-  megastructure are left. A month on, the game has tombstoned or erased
+- 4.6.0's `remove_system` does not tombstone the system at once. In eight
+  saves made the same day, the system and all its planets are still live
+  entries. The system has lost its lanes and left its sector and the
+  `clusters`, the natural wormhole had lost its bypass row, and colonised
+  planets have lost their `colony` key and left their owners'
+  `owned_planets`. The starbases, fleets, colonies and megastructures are
+  still live. Reloading that state crashes about a month in when a normal
+  empire's starbase, stations and owned megastructure are left. Which of
+  the three does it is not known. A month on, the system and its planets
+  are `<id>=none`, and the game has tombstoned or erased
   the colony and its pops, jobs, districts, armies and queues, every
   starbase with its station ship and fleet, every fleet in the system with
   its ships and their leaders, each megastructure row and its bypass, a
@@ -1846,7 +1855,7 @@ Id-keyed tables cross-reference each other, often in both directions.
 
 These are the shape changes seen in the 4.5 sample save
 (`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads none of them. The save loads, validates and round-trips
+reads only `station` among them. The save loads, validates and round-trips
 byte-identically with no change to the reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
@@ -1855,7 +1864,9 @@ byte-identically with no change to the reader.
   script-spawned systems 590 to 600. A swap trades two systems' `arm`
   values, because the arm belongs to the place.
 - The `galaxy.design` block is gone.
-- `fleet.<id>.settings` is renamed `properties`.
+- `fleet.<id>.station` and `mobile` move from `settings` to a new
+  `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
+  `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
 
 ## Save locations

@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import type { CapabilityFlag } from "../../lib/capabilities";
 import { documentCapabilities, supports } from "../../lib/capabilities";
 import { useEditorStore } from "../../store/editorStore";
@@ -23,7 +23,7 @@ import { Hinted } from "./states";
 export function Swatch({ owner }: { owner: number | null }) {
   const css = useOwnerCss(owner);
   if (css === null) return null;
-  return <span className="swatch" style={{ background: css }} />;
+  return <span className="swatch dot" style={{ background: css }} />;
 }
 
 /** A section's or a group's title, with its card on hover where it has a `hint`. */
@@ -74,8 +74,17 @@ export function Section({
   const fallback = startClosed || folded;
   const collapsed = useInspectorStore((s) => s.sections[id] ?? fallback);
   const toggleSection = useInspectorStore((s) => s.toggleSection);
+  const head = useRef<HTMLButtonElement>(null);
+  const sought = useInspectorStore((s) => s.reveal === id);
+  const revealed = useInspectorStore((s) => s.revealed);
+  useEffect(() => {
+    if (!sought) return;
+    head.current?.scrollIntoView({ block: "start" });
+    revealed();
+  }, [sought, revealed]);
   const header = (
     <button
+      ref={head}
       type="button"
       className="ins-sec"
       aria-expanded={!collapsed}

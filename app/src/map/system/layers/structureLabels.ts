@@ -19,7 +19,6 @@ import {
   RESOURCE_GAP_PX,
   type Plate,
 } from "./plate";
-import { STRUCTURE_ICON_PX } from "./StructuresLayer";
 
 /**
  * A megastructure's or a starbase's name on a plate and what it produces under it, either of
@@ -70,9 +69,11 @@ export function structureSlot(index: number): number {
 
 /** Whether `a` and `b` show the same structure plates and rows, wherever each stands. */
 export function platedAlike(a: readonly SceneStructure[], b: readonly SceneStructure[]): boolean {
+  const labelled = (s: SceneStructure) => s.named || s.resources.length > 0;
+  const [was, now] = [a.filter(labelled), b.filter(labelled)];
   return (
-    a.length === b.length &&
-    a.every((s, i) => s.kind === b[i].kind && s.id === b[i].id && s.plate === b[i].plate)
+    was.length === now.length &&
+    was.every((s, i) => s.kind === now[i].kind && s.id === now[i].id && s.plate === now[i].plate)
   );
 }
 
@@ -82,12 +83,12 @@ export function platedAlike(a: readonly SceneStructure[], b: readonly SceneStruc
  */
 export function structureReach(s: SceneStructure, cam: Camera): number {
   const model = shownModel(s, cam.scale);
-  return model ? model.below * cam.scale : STRUCTURE_ICON_PX / 2;
+  return model ? model.below * cam.scale : s.iconPx / 2;
 }
 
 /**
- * A structure's name on a body's snug plate when `named`, and under it what it produces when
- * `details`; null when it shows neither.
+ * A structure's name on a body's snug plate when `named` and the structure takes one, and under it
+ * what it produces when `details`; null when it shows neither.
  */
 export function structureBlock(
   structure: SceneStructure,
@@ -97,9 +98,9 @@ export function structureBlock(
   holder: Container,
 ): StructureBlock | null {
   const rows = details ? structure.resources : [];
-  if ((!named || structure.name === "") && rows.length === 0) return null;
-  const own =
-    named && structure.name !== "" ? nameplate(structure.name, PLANET_STYLE, false, null) : null;
+  const plated = named && structure.named && structure.name !== "";
+  if (!plated && rows.length === 0) return null;
+  const own = plated ? nameplate(structure.name, PLANET_STYLE, false, null) : null;
   if (own) holder.addChild(own.plate.g, own.name);
   let resources: LabelRow | null = null;
   let reach: ResourceReach = { half: 0, height: 0 };

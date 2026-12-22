@@ -15,6 +15,7 @@ import {
   type Entry,
 } from "./inspectorStore";
 import { openCountry, openSystem } from "./commands";
+import { DOCUMENT_SCOPED } from "./resetScopes";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -337,5 +338,43 @@ describe("opening a system's page", () => {
     openSystem(12);
     expect(useEditorStore.getState().focus?.id).toBe(12);
     await until(() => expect(useEditorStore.getState().selection).toEqual([12]));
+  });
+});
+
+describe("a section asked for by name", () => {
+  const FLEETS = "system.military";
+
+  /** The section asked for on Sol's page while nothing shows it. */
+  function asked(): void {
+    useInspectorStore.setState(useInspectorStore.getInitialState());
+    inspector().setRoot(SOL);
+    inspector().showSystemSection(FLEETS);
+    expect(inspector().reveal).toBe(FLEETS);
+  }
+
+  it("is forgotten by whatever goes elsewhere before it shows", () => {
+    const elsewhere: Record<string, () => void> = {
+      "another system": () => inspector().setRoot(ALPHARD),
+      "a page below": () => inspector().open(EARTH),
+      "a page from outside": () => inspector().openPage(EARTH),
+      "a click in the system view": () => inspector().openFromMap(EARTH),
+      "a click on empty space": () => inspector().popTo(0),
+      "another tab": () => inspector().setTab("data"),
+      "the galaxy's page": () => inspector().showGalaxy(),
+      "the page's system deleted": () => inspector().renumber([[452, null]]),
+      "another document": () => DOCUMENT_SCOPED.forEach((reset) => reset()),
+    };
+    for (const [how, go] of Object.entries(elsewhere)) {
+      asked();
+      go();
+      expect(inspector().reveal, how).toBeNull();
+    }
+  });
+
+  it("is kept while its page only takes a new label or id", () => {
+    asked();
+    inspector().setRoot({ ...SOL, label: "Sol Prime" });
+    inspector().renumber([[452, 7]]);
+    expect(inspector().reveal).toBe(FLEETS);
   });
 });
