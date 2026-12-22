@@ -285,14 +285,14 @@ fn a_link_an_op_leaves_to_the_game_saves_without_a_word() {
         .into_iter()
         .find(|&system| session.apply(Op::DeleteSystem { system }).is_ok());
     assert!(deleted.is_some(), "a nebula's system is deleted");
-    let ends: Vec<u32> = session.graph().systems.keys().copied().take(2).collect();
-    session
-        .apply(Op::AddWormholePair {
-            a: ends[0],
-            b: ends[1],
-            at: None,
-        })
-        .expect("a pair");
+    let mut systems: Vec<u32> = session.graph().systems.keys().copied().collect();
+    systems.sort_unstable();
+    let paired = systems.windows(2).find(|ends| {
+        let (a, b) = (ends[0], ends[1]);
+        let pair = Op::AddWormholePair { a, b, at: None };
+        session.apply(pair).is_ok()
+    });
+    assert!(paired.is_some(), "a pair of systems takes a wormhole");
 
     session.save_to(None).expect("save in place");
 }
