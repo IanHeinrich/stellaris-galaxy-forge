@@ -7,6 +7,7 @@ use std::cell::Cell;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
+use sgf_core::date::GameDate;
 use sgf_core::entity::{PlanetPage, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
@@ -50,11 +51,12 @@ enum Kind {
     MoveFleet,
     DeleteFleet,
     RenameEmpire,
+    SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 30] = [
+const KINDS: [Kind; 31] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -85,6 +87,7 @@ const KINDS: [Kind; 30] = [
     Kind::MoveFleet,
     Kind::DeleteFleet,
     Kind::RenameEmpire,
+    Kind::SetDate,
 ];
 
 type Step = (Kind, u32, u32);
@@ -423,6 +426,9 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         },
         Kind::DeleteFleet => Op::DeleteFleet {
             fleet: *pick(&sample.fleets, b)?,
+        },
+        Kind::SetDate => Op::SetDate {
+            date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
         },
         Kind::RenameEmpire => {
             let empires: Vec<u32> = graph

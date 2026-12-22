@@ -71,7 +71,7 @@ pub(crate) fn plan_add(
         .filter(|f| !read::has_flag(&node, src, &f.flag))
         .collect();
     let today = if lacked.iter().any(|f| f.date.is_none()) {
-        today(&s.doc)?
+        today(&s.doc)?.hours().to_string()
     } else {
         String::new()
     };

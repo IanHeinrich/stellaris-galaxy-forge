@@ -2,7 +2,7 @@
 //! and re-project the touched systems; they never re-run an op.
 
 use crate::document::Document;
-use crate::ops::{Applied, MetaEdit, OpError, refresh, slots};
+use crate::ops::{Applied, MetaEdit, OpError, Recorded, refresh, slots};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::views::{HistoryEntry, HistoryView};
@@ -56,8 +56,11 @@ impl History {
             return Ok(None);
         };
         let slots = slots(&applied.before);
-        let replayed = replay_after(doc, &applied);
-        if let Err(e) = replayed.and_then(|()| refresh(doc, graph, &applied.touched, &slots)) {
+        if let Err(e) = replay_after(doc, &applied) {
+            self.redo.push(applied);
+            return Err(e);
+        }
+        if let Err(e) = refresh(doc, graph, &applied.touched, &slots) {
             restore_before(doc, &applied.before, applied.meta.as_ref());
             let _ = refresh(doc, graph, &applied.touched, &slots);
             self.redo.push(applied);
@@ -100,24 +103,23 @@ impl History {
 /// rewrote.
 pub(super) fn restore_before(
     doc: &mut Document,
-    before: &[(Anchor, Option<Vec<u8>>)],
+    before: &[(Anchor, Recorded)],
     meta: Option<&MetaEdit>,
 ) {
     for (anchor, prev) in before.iter().rev() {
-        doc.restore(*anchor, prev.clone());
+        prev.restore(doc, *anchor);
     }
     if let Some(meta) = meta {
         doc.restore_meta(meta.before.clone());
     }
 }
 
+/// Put back what an op wrote. On an error the document holds what it did before the call.
 fn replay_after(doc: &mut Document, applied: &Applied) -> Result<(), OpError> {
-    for (anchor, bytes) in &applied.after {
-        match bytes {
-            Some(bytes) => {
-                doc.replace(*anchor, bytes.clone())?;
-            }
-            None => doc.restore(*anchor, None),
+    for (done, (anchor, recorded)) in applied.after.iter().enumerate() {
+        if let Err(e) = recorded.replay(doc, *anchor) {
+            restore_before(doc, &applied.before[..done], None);
+            return Err(e.into());
         }
     }
     if let Some(meta) = &applied.meta {

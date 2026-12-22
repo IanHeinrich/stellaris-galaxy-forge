@@ -16,7 +16,6 @@ pub mod system_spec;
 pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
-pub use write::flags::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;
@@ -32,8 +31,8 @@ use crate::format::save::write::{
     empire_name, event_target, flag, flags, lanes, lgate, map_colors, move_fleet,
     move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
     planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
-    rename_planet, rename_system, replace_system, restore, set_megastructure_type, spawned_planet,
-    star_class, swap_system, system_height, wormhole, wormhole_pair,
+    rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
+    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -286,6 +285,7 @@ impl Format for Save {
                 found_by,
             } => anomaly::plan_add(plan, s, *body, category, found_by.as_deref()),
             Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
             }

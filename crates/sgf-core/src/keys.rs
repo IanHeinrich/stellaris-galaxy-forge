@@ -372,6 +372,12 @@ pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
 /// save-key test cannot look for it.
 pub(crate) const TERRAFORM_PROCESS: &str = "terraform_process";
 
+/// A notification still on screen, which the 4.6 sample alone has one of.
+pub(crate) const MESSAGE: &str = "message";
+/// The day a pop faction last lost its right to form, counted as [`crate::date::GameDate::days`]
+/// counts; seen from 4.5.2 on, and no sample save has a faction.
+pub(crate) const UNFORMABLE_SINCE: &str = "unformable_since";
+
 /// A construction ship's order to start a megastructure, which no sample save's fleet holds.
 pub(crate) const BUILD_MEGASTRUCTURE_FLEET_ORDER: &str = "build_megastructure_fleet_order";
 

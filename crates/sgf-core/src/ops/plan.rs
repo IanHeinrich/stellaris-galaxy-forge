@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 
 use super::edit::{BufEdit, Edit, Splice, load, owns_line, parsed, splice, spliced};
+use super::values::{Recorded, Values, write_values};
 use super::{Applied, Created, MetaEdit, Op, OpError, ParseAt, Subject, refresh, rollback};
 use crate::Span;
 use crate::cst::{self, Node};
@@ -59,6 +60,8 @@ impl Emitted {
 /// plus the statements it emits whole and the save's `meta` it rewrites.
 pub(crate) struct Plan {
     edits: BTreeMap<Subject, Edit>,
+    /// See [`Self::rewrite`].
+    rewrites: Vec<(Anchor, Values)>,
     emits: Vec<(Emitted, usize, Vec<u8>)>,
     meta: Option<Meta>,
     /// The slot of a statement an earlier op rewrote, which its erasure's line replaces.
@@ -75,6 +78,7 @@ impl Plan {
     pub(crate) fn new() -> Self {
         Self {
             edits: BTreeMap::new(),
+            rewrites: Vec::new(),
             emits: Vec::new(),
             meta: None,
             absorbed: BTreeMap::new(),
@@ -100,6 +104,15 @@ impl Plan {
     /// site's entry stands outside the planet it belongs to.
     pub fn stale(&mut self, subject: Subject) {
         self.stales.push(subject);
+    }
+
+    /// Write `values` into the bytes standing at `anchor`, unparsed: for an op that edits the
+    /// whole document in one pass, which names the entities it touched through
+    /// [`Self::stale`]. No other edit of the plan may reach the same bytes. The op's record
+    /// keeps the values rather than the slot's bytes.
+    pub fn rewrite(&mut self, anchor: Anchor, mut values: Values) {
+        values.shrink();
+        self.rewrites.push((anchor, values));
     }
 
     /// The edit for system `id`, loading and parsing its entity on first use.
@@ -287,17 +300,29 @@ impl Plan {
         for (subject, stmt, new_buf) in replacements {
             let replaced = match self.absorbed.get(&subject) {
                 Some(&inner) => absorb(&mut session.doc, inner).map(|prev| {
-                    before.push((inner, Some(prev)));
-                    after.push((inner, None));
+                    before.push((inner, Recorded::Slot(Some(prev))));
+                    after.push((inner, Recorded::Slot(None)));
                 }),
                 None => Ok(()),
             }
             .and_then(|()| session.doc.replace(stmt, new_buf.clone()));
             match replaced {
                 Ok(prev) => {
-                    before.push((stmt, prev));
-                    after.push((stmt, Some(new_buf)));
+                    before.push((stmt, Recorded::Slot(prev)));
+                    after.push((stmt, Recorded::Slot(Some(new_buf))));
                     touched.push(subject);
+                }
+                Err(e) => {
+                    rollback(session, &before, &touched, None);
+                    return Err(e.into());
+                }
+            }
+        }
+        for (anchor, values) in self.rewrites {
+            match write_values(&mut session.doc, anchor, &values) {
+                Ok(displaced) => {
+                    before.push((anchor, displaced));
+                    after.push((anchor, Recorded::Values(values)));
                 }
                 Err(e) => {
                     rollback(session, &before, &touched, None);
@@ -308,8 +333,8 @@ impl Plan {
         for (what, at, bytes) in self.emits {
             match session.doc.insert(at, bytes.clone()) {
                 Ok(anchor) => {
-                    before.push((anchor, None));
-                    after.push((anchor, Some(bytes)));
+                    before.push((anchor, Recorded::Slot(None)));
+                    after.push((anchor, Recorded::Slot(Some(bytes))));
                     touched.push(what.subject(anchor));
                 }
                 Err(e) => {
@@ -369,7 +394,7 @@ fn absorb(doc: &mut Document, inner: Anchor) -> Result<Vec<u8>, OverlayError> {
 }
 
 /// The slots a record of displaced bytes names.
-pub(crate) fn slots(before: &[(Anchor, Option<Vec<u8>>)]) -> Vec<Anchor> {
+pub(crate) fn slots(before: &[(Anchor, Recorded)]) -> Vec<Anchor> {
     before.iter().map(|(anchor, _)| *anchor).collect()
 }
 

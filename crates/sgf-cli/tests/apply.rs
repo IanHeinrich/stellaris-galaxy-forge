@@ -106,6 +106,11 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         ),
         (
             SAMPLE_4_5,
+            vec![json!({ "type": "SetDate", "date": "2300.01.01" })],
+            vec!["Moved the date from 2201.03.25 to 2300.01.01"],
+        ),
+        (
+            SAMPLE_4_5,
             vec![
                 json!({ "type": "AddDeposit", "body": 3, "kind": "d_minerals_3" }),
                 json!({ "type": "AddDeposit", "body": 0, "kind": "d_energy_2" }),
