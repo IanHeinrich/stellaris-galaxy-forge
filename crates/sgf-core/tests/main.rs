@@ -135,6 +135,8 @@ mod overlay_model;
 mod placements;
 mod planet_page;
 mod prepare_zones;
+mod references;
+mod references_links;
 mod save_queries;
 mod save_write;
 mod scenario;

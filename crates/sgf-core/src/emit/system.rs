@@ -504,7 +504,7 @@ pub struct WormholeEnd {
 }
 
 /// `owner.type` of a bypass whose owner is a `natural_wormholes` row.
-const NATURAL_WORMHOLE_OWNER: &str = "7";
+pub(crate) const NATURAL_WORMHOLE_OWNER: &str = "7";
 
 pub fn natural_wormhole_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
     let mut w = Lines::new(indent);

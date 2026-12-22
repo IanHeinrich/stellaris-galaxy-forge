@@ -16,7 +16,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The `movement_manager.state` of a fleet that stands still.
-const IDLE: &str = "move_idle";
+pub(crate) const IDLE: &str = "move_idle";
 
 /// Whether fleet `fleet` is a fleet of the save standing in system `from`: its
 /// `movement_manager.coordinate` names `from`. A station fleet that is gone, or stands

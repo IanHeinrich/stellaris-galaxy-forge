@@ -43,6 +43,7 @@ save_keys! {
     BYPASSES = "bypasses",
     CACHED_DISABLED_SHIPS = "cached_disabled_ships",
     CAPITAL = "capital",
+    CARRIER = "carrier",
     CARRIER_BINARY_FLAGS = "carrier_binary_flags",
     CATEGORY = "category",
     CLUES = "clues",
@@ -136,6 +137,7 @@ save_keys! {
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
     KEY = "key",
+    KILLED = "killed",
     LAST_BOMBARDMENT = "last_bombardment",
     LAST_CREATED_AMBIENT_OBJECT = "last_created_ambient_object",
     LAST_CREATED_SYSTEM = "last_created_system",
@@ -215,6 +217,7 @@ save_keys! {
     RANDOMIZED = "randomized",
     RANDOM_ALLOWED = "random_allowed",
     RANDOM_NAME_DATABASE = "random_name_database",
+    REFERENCE = "reference",
     RELATION = "relation",
     RELATIONS_MANAGER = "relations_manager",
     REQUIRED_DLCS = "required_dlcs",
@@ -313,6 +316,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
+    // Written from 4.6, on a deposit kept without a holder.
+    KILLED,
     // Written on what the 4.6 sample's galaxy has none of.
     PICTURE,
     RUINED_ORBITAL_RING_PLANET,

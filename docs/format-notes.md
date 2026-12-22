@@ -263,11 +263,16 @@ for planets or deposits.
 - A removed system's `<id>=none` is not a gap. Its id must leave every
   `clusters` block's `objects`, or the game crashes on load. Tested on
   4.6.0 only.
-- 4.6.0's `remove_system` at once tombstones the system and its planets
-  and cuts its lanes and bypass links, but leaves its starbases, fleets,
-  colonies and megastructures live with their owners' lists. Reloading
-  that state crashes when a normal empire's starbase, stations or owned
-  megastructure are left. A month on, the game has tombstoned or erased
+- 4.6.0's `remove_system` does not tombstone the system at once. In eight
+  saves made the same day, the system and all its planets are still live
+  entries. The system has lost its lanes and left its sector and the
+  `clusters`, the natural wormhole had lost its bypass row, and colonised
+  planets have lost their `colony` key and left their owners'
+  `owned_planets`. The starbases, fleets, colonies and megastructures are
+  still live. Reloading that state crashes about a month in when a normal
+  empire's starbase, stations and owned megastructure are left. Which of
+  the three does it is not known. A month on, the system and its planets
+  are `<id>=none`, and the game has tombstoned or erased
   the colony and its pops, jobs, districts, armies and queues, every
   starbase with its station ship and fleet, every fleet in the system with
   its ships and their leaders, each megastructure row and its bypass, a

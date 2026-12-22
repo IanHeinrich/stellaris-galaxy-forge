@@ -238,6 +238,18 @@ const COPY: Record<AppIssueCode, IssueKeys> = {
     fix: "issues.bypass_slot_shared.fix",
     detail: true,
   },
+  reference_broken: {
+    title: "issues.reference_broken.title",
+    why: "issues.reference_broken.why",
+    fix: "issues.reference_broken.fix",
+    detail: true,
+  },
+  reference_mismatch: {
+    title: "issues.reference_mismatch.title",
+    why: "issues.reference_mismatch.why",
+    fix: "issues.reference_mismatch.fix",
+    detail: true,
+  },
 };
 
 export const ISSUE_CODES = Object.keys(COPY) as AppIssueCode[];
