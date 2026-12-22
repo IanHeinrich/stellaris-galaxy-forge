@@ -4,15 +4,16 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import type { DocumentChanged } from "../generated/DocumentChanged";
+import type { EditResult } from "../generated/EditResult";
 import type { OpenResult } from "../generated/OpenResult";
 import { useEditorStore } from "./editorStore";
 import { diskChangeShown } from "./fileSessionStore.refresh";
-import { OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
+import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { edit, resetSession, session } from "./sessionFixture";
 import { useToolStore } from "./toolStore";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import { later, until } from "../test/wait";
 import { detail } from "../test/builders";
 
 let heard: ((changed: DocumentChanged) => void) | null = null;
@@ -201,5 +202,49 @@ describe("a save", () => {
 
     expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
     expect(diskChangeShown(session())).toBe("banner");
+  });
+
+  it("Reload waits for an edit still being applied, then says what reloading drops", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    await session().noteDiskChange(changed({ path: OPEN_RESULT.path }));
+    const applied = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
+    const move = { type: "MoveSystem", system: 0, x: 1, y: 1 } as const;
+    const editing = useEditorStore.getState().applyOp(move);
+    const reloading = session().answerDiskChange("reload");
+    applied.land(editResult());
+    await Promise.all([editing, reloading]);
+
+    expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
+    expect(session()).toMatchObject({ dirty: true, rereading: false });
+    expect(diskChangeShown(session())).toBe("banner");
+
+    mockedIpc.reloadDocument.mockResolvedValueOnce(OPEN_RESULT);
+    await session().answerDiskChange("reload");
+    expect(mockedIpc.reloadDocument).toHaveBeenCalledExactlyOnceWith(true);
+    expect(session().dirty).toBe(false);
+  });
+
+  it("Reload leaves a document opened while it waited alone", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    await session().noteDiskChange(changed({ path: OPEN_RESULT.path }));
+    const reloading = session().answerDiskChange("reload");
+    const opening = openScenario();
+    await Promise.all([reloading, opening]);
+
+    expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
+    expect(session()).toMatchObject({ path: SCENARIO_RESULT.path, rereading: false });
+  });
+
+  it("Not now takes back a Reload still waiting, and saves go on", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    await session().noteDiskChange(changed({ path: OPEN_RESULT.path }));
+    const reloading = session().answerDiskChange("reload");
+    await session().answerDiskChange("keep");
+    await reloading;
+
+    expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
+    expect(session().rereading).toBe(false);
+    expect(diskChangeShown(session())).toBe("badge");
   });
 });

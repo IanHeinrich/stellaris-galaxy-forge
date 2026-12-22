@@ -1,6 +1,7 @@
 import type { Progress } from "../../generated/Progress";
 import { t, type MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
+import { documentLoading } from "../../store/fileSessionStore.saveGate";
 import { useT } from "../../store/languageStore";
 import { Dialog } from "../Dialog";
 import "./loading.css";
@@ -27,11 +28,11 @@ function phaseLabel(progress: Progress): string {
  */
 export function LoadingOverlay() {
   const t = useT();
-  const status = useFileSessionStore((s) => s.status);
+  const loading = useFileSessionStore(documentLoading);
   const settling = useFileSessionStore((s) => s.settling);
   const name = useFileSessionStore((s) => s.loadingName);
   const progress = useFileSessionStore((s) => s.progress);
-  if (status !== "loading" && !settling) return null;
+  if (!loading && !settling) return null;
 
   const title =
     name === null ? t("overlays.loading.opening") : t("overlays.loading.opening_named", { name });

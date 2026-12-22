@@ -3,7 +3,7 @@ import { PAINT_NOTICE_WHY } from "../../lib/paintCopy";
 import { useFileSessionStore, usePaintLayer } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
 import { usePaintModStore } from "../../store/paintModStore";
-import "./chrome.css";
+import { NoticeBar } from "./NoticeBar";
 import { PaintModStatus } from "./PaintModStatus";
 
 /** One row under the top bar for a scenario outside the mod, until the user says it is not for them. */
@@ -19,16 +19,13 @@ export function PaintNotice() {
   if (!ready || !target || paint || dismissed) return null;
 
   return (
-    <div className="paint-notice" role="status">
-      <span>{t(PAINT_NOTICE_WHY)}</span>
-      <PaintModStatus />
-      <span className="spacer" />
+    <NoticeBar role="status" text={t(PAINT_NOTICE_WHY)} aside={<PaintModStatus />}>
       <button type="button" disabled={dir === null} onClick={() => void saveIntoPaintMod()}>
         {t("chrome.file.save_into_paint_mod")}
       </button>
       <button type="button" className="link" onClick={dismissNotice}>
         {t("chrome.paint_notice.not_for_me")}
       </button>
-    </div>
+    </NoticeBar>
   );
 }

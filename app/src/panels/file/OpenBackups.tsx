@@ -5,12 +5,12 @@ import type { BackupRecord } from "../../generated/BackupRecord";
 import type { BackupRow } from "../../generated/BackupRow";
 import { BACKUP_CAP } from "../../generated/constants";
 import type { SaveMeta } from "../../generated/SaveMeta";
+import { replacedAt } from "../../lib/backups";
 import { t, type MessageKey } from "../../lib/i18n";
 import { displayNameIn } from "../../lib/names";
 import { backupMeta } from "../../lib/openRows";
 import { formatSize } from "../../lib/text";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { replacedAt } from "../../store/fileSessionStore.restore";
 import { savesHeld } from "../../store/fileSessionStore.saveGate";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
@@ -83,6 +83,7 @@ function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
   const t = useT();
   const writing = useFileSessionStore((s) => s.saving || savesHeld(s));
   const restore = useOpenScreenStore((s) => s.restore);
+  const openCopy = useOpenScreenStore((s) => s.openCopy);
   const keep = useOpenScreenStore((s) => s.keep);
   return (
     <li>
@@ -94,9 +95,14 @@ function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
       <Before record={row.record} />
       <div className="od-backup-actions">
         {row.holds.kind !== "unreadable" && (
-          <button type="button" disabled={writing} onClick={() => void restore(row)}>
-            {t("file.backups.restore")}
-          </button>
+          <>
+            <button type="button" disabled={writing} onClick={() => void restore(row)}>
+              {t("file.backups.restore")}
+            </button>
+            <button type="button" disabled={writing} onClick={() => void openCopy(row)}>
+              {t("file.backups.open_copy")}
+            </button>
+          </>
         )}
         {prunable(row) && (
           <ToggleField

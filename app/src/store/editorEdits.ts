@@ -14,6 +14,7 @@ import {
 } from "../lib/renumber";
 import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
+import { editsSettled, enqueue } from "./editQueue";
 import type { EditorState } from "./editorStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
@@ -365,15 +366,6 @@ export function nearestSystem(
   return best;
 }
 
-let edits: Promise<unknown> = Promise.resolve();
-
-/** Runs edits one at a time, so their results apply in the order they were asked for. */
-function enqueue<T>(run: () => Promise<T>): Promise<T> {
-  const next = edits.then(run, run);
-  edits = next.catch(() => undefined);
-  return next;
-}
-
 /** The reclassification that still counts; a later edit's takes it over. */
 const reclassification = latest();
 
@@ -386,7 +378,7 @@ export function forgetReclassify(): void {
 async function reclassify(): Promise<void> {
   const mine = reclassification.next();
   // It reads the whole galaxy, so it waits outside the queue and a run of edits reclassifies once.
-  await edits;
+  await editsSettled();
   const alive = () => reclassification.is(mine);
   if (!alive()) return;
   const data = useGameDataStore.getState();

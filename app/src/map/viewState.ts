@@ -255,7 +255,7 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
   }),
   follows(
     useFileSessionStore,
-    [(s) => s.painted, (s) => s.paintChosen, (s) => s.path],
+    [(s) => s.painted, (s) => s.paintChosen, (s) => s.path, (s) => s.copy],
     (_s, view) => view.refreshContext(),
   ),
   follows(usePaintModStore, [(s) => s.paintMod], (_s, view) => view.refreshContext()),

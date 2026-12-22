@@ -82,7 +82,7 @@ pub async fn check_document_on_disk<R: Runtime>(
         .map_err(io_error)
 }
 
-fn any_session(_: Option<&Session>) -> Result<(), SgfError> {
+pub(super) fn any_session(_: Option<&Session>) -> Result<(), SgfError> {
     Ok(())
 }
 
@@ -229,7 +229,7 @@ pub async fn preview_export<R: Runtime>(
 /// Build a session off the main thread, report it and make it the open one, unless `replaces`
 /// refuses the session open by then. The build returns the session and any issues of its own to
 /// list after the session's.
-async fn install<R: Runtime>(
+pub(super) async fn install<R: Runtime>(
     app: AppHandle<R>,
     replaces: fn(Option<&Session>) -> Result<(), SgfError>,
     build: impl FnOnce(Option<Arc<GameData>>) -> Result<(Session, Vec<Issue>), SgfError>

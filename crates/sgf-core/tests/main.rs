@@ -3,6 +3,7 @@
 mod common;
 
 mod archive;
+mod backup_copies;
 mod backup_keep;
 mod backup_records;
 mod backups;

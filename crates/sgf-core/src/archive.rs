@@ -512,7 +512,7 @@ pub fn write_sav<'a>(
     pieces: impl Iterator<Item = &'a [u8]>,
     meta: &[u8],
 ) -> Result<Option<PathBuf>, Error> {
-    write_sav_with(path, pieces, meta, |_, _| Ok(()), |_| {})
+    write_sav_with(path, pieces, meta, None, |_, _| Ok(()), |_| {})
 }
 
 /// Write a `.sav` from `pieces` (concatenated into `gamestate`) and `meta`.
@@ -520,8 +520,8 @@ pub fn write_sav<'a>(
 /// The archive is built in a temp file beside `path` and read back from disk: both members
 /// must inflate to exactly the bytes meant, and `check` must pass the `gamestate` and `meta`
 /// read back. Only then is a file already at `path` copied to
-/// `<file name>.bak-YYYYmmdd-HHMMSS` and replaced by the temp file in one step. Returns the
-/// backup path.
+/// `<file name>.bak-YYYYmmdd-HHMMSS` and replaced by the temp file in one step. Making room for
+/// that backup leaves the one at `spare`. Returns the new backup's path.
 ///
 /// `progress` gets the fraction done about once per megabyte, writing taking the first three
 /// quarters and reading back most of the rest, then `1.0` once the file is in place.
@@ -529,6 +529,7 @@ pub fn write_sav_with<'a>(
     path: impl AsRef<Path>,
     pieces: impl Iterator<Item = &'a [u8]>,
     meta: &[u8],
+    spare: Option<&Path>,
     check: impl FnOnce(&[u8], &[u8]) -> Result<(), Message>,
     progress: impl FnMut(f64),
 ) -> Result<Option<PathBuf>, Error> {
@@ -554,17 +555,18 @@ pub fn write_sav_with<'a>(
         let written_meta = read_back(zip.by_name("meta").map_err(said)?, &[meta], &mut |_| {})?;
         check(&gamestate, &written_meta)
     };
-    streamed(path, pieces, None, progress, body, verify)
+    streamed(path, pieces, spare, progress, body, verify)
 }
 
 /// Write a scenario script from `pieces` as plain text.
 ///
 /// The text is built in a temp file beside `path`, read back, and put in place under the
-/// same rule as [`write_sav_with`], `check` taking the text read back. Returns the backup
-/// path.
+/// same rule as [`write_sav_with`], `spare` with it, `check` taking the text read back.
+/// Returns the backup path.
 pub fn write_text_with<'a>(
     path: impl AsRef<Path>,
     pieces: impl Iterator<Item = &'a [u8]>,
+    spare: Option<&Path>,
     check: impl FnOnce(&[u8]) -> Result<(), Message>,
     progress: impl FnMut(f64),
 ) -> Result<Option<PathBuf>, Error> {
@@ -577,7 +579,7 @@ pub fn write_text_with<'a>(
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
         check(&read_back(file, pieces, progress)?)
     };
-    streamed(path, pieces, None, progress, body, verify)
+    streamed(path, pieces, spare, progress, body, verify)
 }
 
 /// Write `bytes`, those of `backup`, to `path` as they are, under the same rule as

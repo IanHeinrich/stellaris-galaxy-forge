@@ -8,7 +8,7 @@ import type { OpenResult } from "../generated/OpenResult";
 import { recentKey } from "../lib/openRows";
 import { backupRow, campaignSave, detail, saveMeta, TERRAN } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import { later, until } from "../test/wait";
 import { useEditorStore } from "./editorStore";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -35,13 +35,6 @@ const RESTORED: OpenResult = {
 
 /** What the last restore asked, as one text. */
 const question = () => wording(asked.at(-1)!).question;
-
-/** An answer a test lands when it is ready to. */
-function later<T>(): { promise: Promise<T>; land(value: T): void } {
-  let land: (value: T) => void = () => undefined;
-  const promise = new Promise<T>((resolve) => (land = resolve));
-  return { promise, land };
-}
 
 beforeEach(() => {
   resetSession();
@@ -351,6 +344,71 @@ describe("restoring the open file", () => {
   });
 });
 
+describe("Open a copy", () => {
+  beforeEach(async () => {
+    await screen().showBackups(FILE);
+    mockedIpc.openBackupCopy.mockResolvedValue({ ...OPEN_RESULT, path: null });
+  });
+
+  it("opens the backup of the shown file and puts the screen away", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    useLayoutStore.getState().showOpenDialog();
+    await screen().openCopy(BACKUP);
+
+    expect(mockedIpc.openBackupCopy).toHaveBeenCalledExactlyOnceWith(FILE, BACKUP.path);
+    expect(session().copy).toEqual({ file: FILE, backup: BACKUP });
+    expect(useLayoutStore.getState().openDialog).toBe(false);
+    expect(screen().busy).toBeNull();
+  });
+
+  it("leaves the screen as it was when the player keeps their unsaved changes", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    await edit();
+    useLayoutStore.getState().showOpenDialog();
+    mockedIpc.confirm.mockResolvedValueOnce(false);
+    await screen().openCopy(BACKUP);
+
+    expect(mockedIpc.openBackupCopy).not.toHaveBeenCalled();
+    expect(useLayoutStore.getState().openDialog).toBe(true);
+    expect(screen()).toMatchObject({ busy: null, backups: { note: null } });
+  });
+
+  it("waits while the backup is being renamed, and while another document opens", async () => {
+    const renamed = later<string>();
+    mockedIpc.keepBackup.mockReturnValueOnce(renamed.promise);
+    const keeping = screen().keep(BACKUP, true);
+    await screen().openCopy({ ...BACKUP, kept: true });
+    renamed.land(`${BACKUP.path}-kept`);
+    await keeping;
+
+    const opened = later<OpenResult>();
+    mockedIpc.openBackupCopy.mockReturnValueOnce(opened.promise);
+    const opening = screen().openCopy(UNDO);
+    await until(() => expect(mockedIpc.openBackupCopy).toHaveBeenCalled());
+    await screen().openCopy(BACKUP);
+    opened.land({ ...OPEN_RESULT, path: null });
+    await opening;
+    expect(mockedIpc.openBackupCopy).toHaveBeenCalledExactlyOnceWith(FILE, UNDO.path);
+  });
+
+  it("says why a damaged one did not open, and lists again once one is gone", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    useLayoutStore.getState().showOpenDialog();
+    mockedIpc.openBackupCopy.mockRejectedValueOnce({ kind: "io", message: detail("Damaged.") });
+    await screen().openCopy(BACKUP);
+    expect(screen().backups?.note).toEqual({ message: "Damaged.", refused: true });
+    expect(session()).toMatchObject({ status: "ready", path: OPEN_RESULT.path, copy: null });
+    expect(useLayoutStore.getState().openDialog).toBe(true);
+    expect(screen().busy).toBeNull();
+
+    mockedIpc.openBackupCopy.mockRejectedValueOnce({ kind: "not_found", message: detail("No.") });
+    mockedIpc.listBackups.mockResolvedValue([]);
+    await screen().openCopy(BACKUP);
+    const message = "This backup is no longer there, so nothing was changed.";
+    expect(screen().backups).toMatchObject({ rows: [], note: { message, refused: true } });
+  });
+});
+
 describe("Never delete", () => {
   const KEPT = `${BACKUP.path}-kept`;
   const kept = () => screen().backups?.rows?.map((row) => [row.path, row.kept]);
@@ -482,7 +540,10 @@ describe("File > Backups…", () => {
     expect(useRecentsStore.getState().recents.map((r) => r.path)).toEqual([OPEN_RESULT.path]);
   });
 
-  it("does nothing for a document that was never saved", () => {
+  it("does nothing for a document that was never saved, or a copy of a backup", async () => {
+    showFileBackups();
+    mockedIpc.openBackupCopy.mockResolvedValue({ ...OPEN_RESULT, path: null });
+    await session().openCopy(FILE, BACKUP);
     showFileBackups();
     expect(useLayoutStore.getState().openDialog).toBe(false);
   });

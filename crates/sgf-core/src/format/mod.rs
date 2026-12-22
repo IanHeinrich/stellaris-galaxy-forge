@@ -61,13 +61,15 @@ pub(crate) trait Format: Sync {
         Ok(None)
     }
 
-    /// Write the document's current bytes to `path`, returning the backup it displaced. What
+    /// Write the document's current bytes to `path`, returning the backup it displaced; making
+    /// room for that one leaves the backup at `spare`. What
     /// `review` finds in the file read back holds it from replacing anything; a format without
     /// [`Self::references`] asks it nothing.
     fn save(
         &self,
         doc: &Document,
         path: &Path,
+        spare: Option<&Path>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error>;
