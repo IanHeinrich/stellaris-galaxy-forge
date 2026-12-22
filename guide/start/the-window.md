@@ -64,7 +64,8 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
 ![The File menu with Open recent at the top and Close at the bottom](../images/start/file-menu.png)
 
-- Open recent lists the last four files you opened.
+- Open recent lists the last four files you opened, or saved under a new
+  name.
 - "New scenario…" starts a scenario from a blank map or a save. See
   [Make a scenario](../scenario/make-a-scenario.md).
 - "Open…" (<kbd>Ctrl</kbd>+<kbd>O</kbd>) brings back the

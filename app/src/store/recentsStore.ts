@@ -4,6 +4,7 @@ import type { SaveMeta } from "../generated/SaveMeta";
 import { PREF_KEYS } from "./prefKeys";
 import { prefField } from "./prefs";
 import { DOCUMENT_KINDS, isDocumentKind } from "../lib/documentKinds";
+import { samePath } from "../lib/paths";
 
 /** One document recently opened, either kind, for the Open screen and the File menu. */
 export interface RecentDoc {
@@ -71,7 +72,7 @@ export const useRecentsStore = create<RecentsState>((set, get) => ({
   recents: loadRecents(),
 
   noteOpened(doc) {
-    const rest = get().recents.filter((r) => r.path !== doc.path);
+    const rest = get().recents.filter((r) => !samePath(r.path, doc.path));
     const recents = [{ ...doc, openedAt: Date.now() }, ...rest].slice(0, RECENTS_CAP);
     set({ recents });
     RECENTS.save(recents);
