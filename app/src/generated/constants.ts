@@ -24,6 +24,9 @@ export const TOP_LEADER_LEVEL = 10;
 /** The most systems one shape adds to a save. */
 export const SAVE_SHAPE_CAP = 200;
 
+/** How many backups of a file saving leaves, besides those the player protects. */
+export const BACKUP_CAP = 8;
+
 /** The id a save writes where an entity names none. */
 export const NULL_ID = 4294967295;
 

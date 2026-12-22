@@ -988,6 +988,7 @@ export function backupRow(edits: string[] = [], over: Partial<BackupRow> = {}): 
     replaced: "2020-12-08T20:40:00",
     size: 3 << 20,
     holds: { kind: "save", meta: saveMeta({ name: "Terran Federation" }) },
+    kept: false,
     mark: null,
     record: { cause: { kind: "edits" }, changes: edits.map(detail), more: 0 },
     ...over,

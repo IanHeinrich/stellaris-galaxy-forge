@@ -13,10 +13,11 @@ pub mod paint;
 pub mod references;
 pub mod spec;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Debug;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
+use std::time::SystemTime;
 
 use sgf_core::archive::{self, MetaFlag};
 use sgf_core::document::Document;
@@ -138,6 +139,18 @@ pub fn files_in(dir: &Path, prefix: &str) -> BTreeSet<String> {
         .unwrap()
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
         .filter(|name| name.starts_with(prefix))
+        .collect()
+}
+
+/// Every file in `dir`: its bytes and when it was last written.
+pub fn contents(dir: &Path) -> BTreeMap<String, (Vec<u8>, SystemTime)> {
+    files_in(dir, "")
+        .into_iter()
+        .map(|name| {
+            let path = dir.join(&name);
+            let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+            (name, (std::fs::read(&path).unwrap(), modified))
+        })
         .collect()
 }
 

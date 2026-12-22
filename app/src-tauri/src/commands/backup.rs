@@ -1,4 +1,4 @@
-//! The backups beside a saved file: listing them and putting one back.
+//! The backups beside a saved file: listing them, putting one back and keeping one.
 
 use std::path::Path;
 
@@ -66,6 +66,22 @@ pub async fn restore_backup<R: Runtime>(
     }
     progress(&app, ProgressPhase::Done, DONE);
     Ok(restored)
+}
+
+/// Keep `backup` whatever a save prunes, or let it be pruned again, by its name; its path from
+/// then on. Holds the session lock as a save does, so that no save is making or pruning
+/// backups meanwhile, nor about to record the one renamed.
+#[tauri::command]
+pub async fn keep_backup<R: Runtime>(
+    app: AppHandle<R>,
+    backup: String,
+    keep: bool,
+) -> Result<String, SgfError> {
+    with_session(app, move |_held| {
+        let renamed = backup::keep(Path::new(&backup), keep)?;
+        Ok(renamed.to_string_lossy().into_owned())
+    })
+    .await
 }
 
 /// Whether `session`'s own file is the one at `path`.

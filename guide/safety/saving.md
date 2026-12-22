@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
 description: Save your edits, see the backups Galaxy Forge keeps, and put one of them back.
-aliases: [save, save as, backup, backups, bak, restore, restore a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
+aliases: [save, save as, backup, backups, bak, restore, restore a backup, never delete, protect a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
 ---
 # Save, back up and restore
 
@@ -97,6 +97,19 @@ file with a backup's name, but you have to save it under another name.
   and four spread across the rest.
 - The earliest is never removed to make room. It stays until you move
   or delete it.
+
+### Keep one from being deleted
+
+To protect a backup, tick "Never delete" on it in the
+[list on the Open screen](#restore-a-backup). Saving then never deletes
+it. It doesn't count towards the eight, and you can restore it like any
+other. Galaxy Forge adds `-kept` to the end of its file name.
+
+If you untick the box, a later save can delete the backup. To delete a
+protected one yourself, remove the file from its folder.
+
+The backup marked Original or Earliest has no box, because saving never
+deletes it.
 
 ## Restore a backup
 

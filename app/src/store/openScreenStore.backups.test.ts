@@ -351,6 +351,83 @@ describe("restoring the open file", () => {
   });
 });
 
+describe("Never delete", () => {
+  const KEPT = `${BACKUP.path}-kept`;
+  const kept = () => screen().backups?.rows?.map((row) => [row.path, row.kept]);
+
+  beforeEach(async () => {
+    mockedIpc.listBackups.mockResolvedValue([UNDO, BACKUP]);
+    await screen().showBackups(FILE);
+  });
+
+  it("ticks the box at once, then takes the backup's new name where it stands", async () => {
+    const renamed = later<string>();
+    mockedIpc.keepBackup.mockReturnValueOnce(renamed.promise);
+    const listing = later<BackupRow[]>();
+    mockedIpc.listBackups.mockReturnValueOnce(listing.promise);
+    const keeping = screen().keep(BACKUP, true);
+    expect(kept()).toEqual([
+      [UNDO.path, false],
+      [BACKUP.path, true],
+    ]);
+    await screen().keep(BACKUP, false);
+    expect(mockedIpc.keepBackup).toHaveBeenCalledExactlyOnceWith(BACKUP.path, true);
+
+    renamed.land(KEPT);
+    await until(() => expect(kept()?.[1]).toEqual([KEPT, true]));
+    expect(screen().backups?.rows?.[1].file_name).toBe(`${BACKUP.file_name}-kept`);
+    const listed = { ...BACKUP, path: KEPT, kept: true };
+    listing.land([UNDO, listed]);
+    await keeping;
+    expect(screen().backups).toMatchObject({ rows: [UNDO, listed], note: null });
+
+    mockedIpc.keepBackup.mockResolvedValueOnce(BACKUP.path);
+    await screen().keep(listed, false);
+    expect(mockedIpc.keepBackup).toHaveBeenLastCalledWith(KEPT, false);
+  });
+
+  it("unticks the box and says why when the backup could not be renamed", async () => {
+    mockedIpc.keepBackup.mockRejectedValueOnce({ kind: "io", message: detail("Taken.") });
+    await screen().keep(BACKUP, true);
+    expect(kept()?.[1]).toEqual([BACKUP.path, false]);
+    expect(screen().backups?.note).toEqual({ message: "Taken.", refused: true });
+
+    mockedIpc.keepBackup.mockResolvedValueOnce(KEPT);
+    await screen().keep(BACKUP, true);
+    expect(screen().backups?.note).toBeNull();
+  });
+
+  it("lists again once the backup turns out to be gone", async () => {
+    const why = detail("The system cannot find the file specified. (os error 2)");
+    mockedIpc.keepBackup.mockRejectedValueOnce({ kind: "not_found", message: why });
+    mockedIpc.listBackups.mockResolvedValue([UNDO]);
+    await screen().keep(BACKUP, true);
+
+    const message = "This backup is no longer there, so nothing was changed.";
+    expect(screen().backups).toMatchObject({ rows: [UNDO], note: { message, refused: true } });
+  });
+
+  it("says nothing over another file's backups", async () => {
+    const renamed = later<string>();
+    mockedIpc.keepBackup.mockReturnValueOnce(renamed.promise);
+    const keeping = screen().keep(BACKUP, true);
+    await screen().showBackups(OTHER);
+    renamed.land(KEPT);
+    await keeping;
+    expect(screen().backups).toMatchObject({ path: OTHER, rows: [UNDO, BACKUP], note: null });
+  });
+
+  it("does nothing while a restore is asking", async () => {
+    answers.saveAnyway = null;
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
+    await screen().keep(BACKUP, true);
+    expect(mockedIpc.keepBackup).not.toHaveBeenCalled();
+    session().answerSaveAnyway(false);
+    await restoring;
+  });
+});
+
 describe("File > Backups…", () => {
   it("shows the Open screen on the open file, with the details over a narrow list", async () => {
     await session().openSave(OPEN_RESULT.path);
