@@ -7,6 +7,7 @@
 //! needs the install's definitions and belongs to the app.
 
 pub(crate) mod fleet;
+pub(crate) mod leader;
 pub(crate) mod megastructure;
 pub(crate) mod planet;
 pub(crate) mod starbase;
@@ -147,7 +148,8 @@ fn owned(path: &[&str]) -> Vec<String> {
 }
 
 /// The Overview and Contents of `addr`'s root level, empty for a kind with no curated
-/// view of its own (country, colony, ship, pop group, sector, deposit), which open on Data.
+/// view of its own (country, colony, ship, pop group, sector, deposit, leader), which open on
+/// Data.
 pub(crate) fn sheet(doc: &Document, addr: EntityAddr, node: &Node, src: &[u8]) -> Sheet {
     match addr.kind {
         EntityKind::System => system::sheet(&system::read(node, src)),

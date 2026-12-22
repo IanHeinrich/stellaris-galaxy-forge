@@ -5,6 +5,7 @@ import {
   displayName,
   displayNameExpr,
   displayTemplate,
+  leaderName,
   stripped,
   templateKey,
   templateKeys,
@@ -141,6 +142,26 @@ describe("displayTemplate", () => {
     requestName.mockClear();
     expect(displayTemplate(PLANET_III)).toBe("");
     expect(requestName).toHaveBeenCalledWith(PLANET_III);
+  });
+});
+
+describe("leaderName", () => {
+  const JIAO = template("%LEADER_2%", {
+    "1": plain("HUMAN1_CHR_Jiao"),
+    "2": plain("HUMAN1_CHR_He"),
+  });
+
+  it("shows the text the backend resolved with game data", () => {
+    ready([[templateKey(JIAO), "Jiao He"]]);
+    expect(leaderName({ id: 5, name: JIAO })).toBe("Jiao He");
+  });
+
+  it("reads the name in each key without game data, and gives the id where no key has one", () => {
+    expect(leaderName({ id: 5, name: JIAO })).toBe("Jiao He");
+    expect(leaderName({ id: 5, name: plain("TOX4_CHA_from_the_Mire") })).toBe("from the Mire");
+    expect(leaderName({ id: 5, name: literal("ADA_1") })).toBe("ADA_1");
+    expect(leaderName({ id: 5, name: plain("PRESCRIPTED_ruler_name_humans1") })).toBe("Leader #5");
+    expect(requestName).not.toHaveBeenCalled();
   });
 });
 

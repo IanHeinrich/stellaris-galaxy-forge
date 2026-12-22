@@ -1,0 +1,19 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Raised leader #587202589 from level 1 to 3
+inverse: RestoreEntities "Undid: Raised leader #587202589 from level 1 to 3"
+  Leader 587202589 (875 bytes)
+
+--- gamestate
++++ gamestate
+@@ -693307,7 +693307,7 @@
+ 		}
+ 		available_trait="leader_trait_spycraft"
+ 		available_trait="leader_trait_politician"
+-		level=1
++		level=3
+ 		bonus_skill_level=0
+ 	}
+ 	301989918=

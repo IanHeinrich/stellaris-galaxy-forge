@@ -73,8 +73,8 @@ use registries::planet_classes::PlanetClassDef;
 use registries::registry::FromDef;
 use registries::star_classes::StarClass;
 use registries::{
-    ambient_objects, colors, flags, gfx, planet_lists, registry, section_templates, star_names,
-    starbase_levels,
+    ambient_objects, colors, council_positions, flags, gfx, leader_classes, leader_traits,
+    planet_lists, registry, section_templates, star_names, starbase_levels,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -91,6 +91,7 @@ pub use registries::asteroid_belts::AsteroidBelts;
 pub use registries::bypasses::Bypasses;
 pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
+pub use registries::council_positions::CouncilPositions;
 pub use registries::country_types::CountryTypes;
 pub use registries::defines::{DepositDefines, GraphicsDefines};
 pub use registries::deposit_categories::DepositCategories;
@@ -100,6 +101,9 @@ pub use registries::flags::Flags;
 pub use registries::galaxy_shapes::GalaxyShapes;
 pub use registries::gfx::Sprites;
 pub use registries::graphical_cultures::GraphicalCultures;
+pub use registries::leader_classes::LeaderClasses;
+pub use registries::leader_tiers::LeaderTiers;
+pub use registries::leader_traits::LeaderTraits;
 pub use registries::megastructures::MegastructureTypes;
 pub use registries::planet_classes::PlanetClasses;
 pub use registries::planet_lists::PlanetLists;
@@ -112,6 +116,7 @@ pub use registries::ship_sizes::ShipSizes;
 pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
+pub use registries::strategic_resources::StrategicResources;
 pub use registries::terraform_links::TerraformLinks;
 pub use reload::RegistryKind;
 pub use resolver::{export_resolvers, resolver};
@@ -175,6 +180,16 @@ pub struct GameData {
     pub galaxy_sizes: Arc<GalaxySizes>,
     /// `common/precursor_civilizations`: the star flags that mark each precursor's region.
     pub precursors: Arc<PrecursorCivilizations>,
+    /// `common/strategic_resources`: what an empire can store, in definition order.
+    pub strategic_resources: Arc<StrategicResources>,
+    /// `common/leader_classes`, in definition order.
+    pub leader_classes: Arc<LeaderClasses>,
+    /// `common/leader_tiers`, in definition order.
+    pub leader_tiers: Arc<LeaderTiers>,
+    /// The traits of `common/traits` a leader can have, in definition order.
+    pub leader_traits: Arc<LeaderTraits>,
+    /// `common/governments/councilors`: the seats of a council, in definition order.
+    pub council_positions: Arc<CouncilPositions>,
     /// Every flag the scripts set, test or remove, by level and name.
     pub flag_catalogue: Arc<FlagCatalogue>,
     pub border: Arc<GraphicsDefines>,
@@ -518,6 +533,20 @@ impl GameData {
         let galaxy_sizes = GalaxySizes::load(&layout, &mut diagnostics);
         meter.step("precursors");
         let precursors = PrecursorCivilizations::load(&layout, &mut diagnostics);
+        meter.step("strategic_resources");
+        let strategic_resources = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        meter.step("leaders");
+        let leader_classes = leader_classes::load(&layout, &vars, &mut diagnostics);
+        let leader_tiers = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        let named_colors = registry::load(&layout, &vars, &mut diagnostics);
+        let leader_traits = leader_traits::load(
+            &layout,
+            &vars,
+            &scripted_triggers,
+            &named_colors,
+            &mut diagnostics,
+        );
+        let council_positions = council_positions::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
@@ -572,6 +601,11 @@ impl GameData {
             galaxy_shapes: Arc::new(galaxy_shapes),
             galaxy_sizes: Arc::new(galaxy_sizes),
             precursors: Arc::new(precursors),
+            strategic_resources: Arc::new(strategic_resources),
+            leader_classes: Arc::new(leader_classes),
+            leader_tiers: Arc::new(leader_tiers),
+            leader_traits: Arc::new(leader_traits),
+            council_positions: Arc::new(council_positions),
             flag_catalogue: Arc::new(flag_catalogue),
             border: Arc::new(border),
             deposit_defines: Arc::new(deposit_defines),

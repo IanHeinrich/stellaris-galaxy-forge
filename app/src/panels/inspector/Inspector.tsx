@@ -3,9 +3,10 @@ import { documentCapabilities, supports } from "../../lib/capabilities";
 import { t, type MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import type { CountryNode } from "../../generated/CountryNode";
+import type { LeaderView } from "../../generated/LeaderView";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import { bodyName } from "../../lib/details/labels";
-import { laneLabel, nebulaNameIn, templateName, type Names } from "../../lib/names";
+import { laneLabel, leaderName, nebulaNameIn, templateName, type Names } from "../../lib/names";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
@@ -16,6 +17,7 @@ import { useEntityStore, viewKey } from "../../store/entityStore";
 import {
   entityAddr,
   GALAXY_ENTRY,
+  leaderEntry,
   systemTabsOf,
   tabsFor,
   useInspectorStore,
@@ -38,19 +40,23 @@ const TAB_LABELS: Record<InspectorTab, MessageKey> = {
   source: "inspector.tabs.source",
 };
 
-/** What a crumb reads its name from: the galaxy's countries, the save bodies' pages as read. */
+/** What a crumb reads its name from: the galaxy's countries, the save bodies' pages and the leaders as read. */
 interface CrumbNames {
   selectedBodies: number;
   countries: ReadonlyMap<number, CountryNode>;
   pages: ReadonlyMap<number, PlanetPage>;
+  leaders: ReadonlyMap<number, readonly LeaderView[]>;
   names: Names;
 }
 
 /**
- * What a crumb reads: a country's or a save body's name as it stands now, since a rename happens
+ * What a crumb reads: a country's, a save body's or a leader's name as it stands now, since a rename happens
  * with its page open, how many bodies are selected, and any other page's label as it was opened.
  */
-function crumbLabel(entry: Entry, { countries, pages, names, selectedBodies }: CrumbNames): string {
+function crumbLabel(
+  entry: Entry,
+  { countries, pages, leaders, names, selectedBodies }: CrumbNames,
+): string {
   if (entry.ref.kind === "bodies" && selectedBodies > 0) {
     return t("inspector.crumbs.n_selected", { n: selectedBodies });
   }
@@ -62,16 +68,68 @@ function crumbLabel(entry: Entry, { countries, pages, names, selectedBodies }: C
     const page = pages.get(entry.ref.id);
     return page === undefined ? entry.label : bodyName(page, names);
   }
+  if (entry.ref.kind === "leader") {
+    const { country, id } = entry.ref;
+    const leader = leaders.get(country)?.find((each) => each.id === id);
+    return leader === undefined ? entry.label : leaderName(leader);
+  }
   return entry.label;
 }
 
-export function Breadcrumb() {
+/** The page before and after the one on top, in the order its list had when it was opened. */
+interface Siblings {
+  previous: { label: string; entry: Entry | undefined };
+  next: { label: string; entry: Entry | undefined };
+}
+
+/**
+ * The leaders before and after the one `entry` shows, passing over those gone since. The order
+ * stays the one their empire's page had, since an edit to a level moves a leader in the list.
+ */
+function useSiblings({ ref, order }: Entry): Siblings | undefined {
+  const t = useT();
+  const leaders = useEntityStore((s) =>
+    ref.kind === "leader" ? s.leaders.get(ref.country) : undefined,
+  );
+  if (ref.kind !== "leader" || leaders === undefined) return undefined;
+  const byId = new Map(leaders.map((leader) => [leader.id, leader]));
+  const listed = (order ?? [...byId.keys()]).flatMap((id) => byId.get(id) ?? []);
+  const at = listed.findIndex((leader) => leader.id === ref.id);
+  if (at < 0) return undefined;
+  const entryAt = (i: number) =>
+    i in listed ? leaderEntry(ref.country, listed[i].id, leaderName(listed[i])) : undefined;
+  return {
+    previous: { label: t("inspector.crumbs.previous_leader"), entry: entryAt(at - 1) },
+    next: { label: t("inspector.crumbs.next_leader"), entry: entryAt(at + 1) },
+  };
+}
+
+/** One of the breadcrumb's arrows. It keeps the focus at the end of the list, so it is never `disabled`. */
+function StepButton({ to, glyph }: { to: Siblings["next"]; glyph: string }) {
+  const step = useInspectorStore((s) => s.step);
+  const { label, entry } = to;
+  return (
+    <button
+      type="button"
+      className="ins-step"
+      aria-label={label}
+      title={label}
+      aria-disabled={entry === undefined}
+      onClick={() => entry !== undefined && step(entry)}
+    >
+      {glyph}
+    </button>
+  );
+}
+
+export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
   const stack = useInspectorStore((s) => s.stack);
   const countries = useGalaxyStore((s) => s.countries);
   const pages = useEntityStore((s) => s.pages);
+  const leaders = useEntityStore((s) => s.leaders);
   const names = useGameDataStore((s) => s.names);
   const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
-  const named: CrumbNames = { countries, pages, names, selectedBodies };
+  const named: CrumbNames = { countries, pages, leaders, names, selectedBodies };
   const popTo = useInspectorStore((s) => s.popTo);
   const home = useInspectorStore((s) => s.home);
   const back = useInspectorStore((s) => s.back);
@@ -79,7 +137,7 @@ export function Breadcrumb() {
   const t = useT();
   if (stack.length === 1 && stack[0].ref.kind === "galaxy") return null;
   return (
-    <div className="ins-crumbs">
+    <div className={siblings === undefined ? "ins-crumbs" : "ins-crumbs stepped"}>
       {stack.length > 1 && (
         <button
           type="button"
@@ -91,22 +149,30 @@ export function Breadcrumb() {
           ‹
         </button>
       )}
-      <button type="button" className="link" onClick={() => home() || void select(null)}>
-        {t("inspector.crumbs.galaxy")}
-      </button>
-      {stack.map((entry, i) =>
-        entry.ref.kind === "galaxy" ? null : (
-          <span key={`${entry.label}-${i}`}>
-            <span className="sep">›</span>
-            {i === stack.length - 1 ? (
-              <span className="here">{crumbLabel(entry, named)}</span>
-            ) : (
-              <button type="button" className="link" onClick={() => popTo(i)}>
-                {crumbLabel(entry, named)}
-              </button>
-            )}
-          </span>
-        ),
+      <span className="ins-path">
+        <button type="button" className="link" onClick={() => home() || void select(null)}>
+          {t("inspector.crumbs.galaxy")}
+        </button>
+        {stack.map((entry, i) =>
+          entry.ref.kind === "galaxy" ? null : (
+            <span key={`${entry.label}-${i}`}>
+              <span className="sep">›</span>
+              {i === stack.length - 1 ? (
+                <span className="here">{crumbLabel(entry, named)}</span>
+              ) : (
+                <button type="button" className="link" onClick={() => popTo(i)}>
+                  {crumbLabel(entry, named)}
+                </button>
+              )}
+            </span>
+          ),
+        )}
+      </span>
+      {siblings !== undefined && (
+        <span className="ins-steps">
+          <StepButton to={siblings.previous} glyph="↑" />
+          <StepButton to={siblings.next} glyph="↓" />
+        </span>
       )}
     </div>
   );
@@ -173,6 +239,7 @@ export function Inspector() {
   const entry = stack[stack.length - 1];
   const t = useT();
   const hasContents = useHasContents(entry.ref);
+  const siblings = useSiblings(entry);
   const capabilities = useFileSessionStore(documentCapabilities);
   const gameData = useGameDataStore((s) => s.status === "ready");
   const { scripts, data } = systemTabsOf(capabilities, gameData);
@@ -214,7 +281,7 @@ export function Inspector() {
     <div className="inspector">
       <TabStrip tabs={tabs} />
       <div className="ins-body">
-        <Breadcrumb />
+        <Breadcrumb siblings={siblings} />
         <Body entry={entry} />
       </div>
     </div>

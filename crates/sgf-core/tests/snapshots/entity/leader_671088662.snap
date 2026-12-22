@@ -1,0 +1,37 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+leader 671088662 at []
+label: PRESCRIPTED_ruler_name_humans1
+bytes: 816 dirty: false span: 12046014..12046830
+  name = block[1] @16..95
+  species = Int 2868903937 @98..116
+  portrait = Quoted human @119..135
+  gender = Ident female @138..151
+  country = Int 0 @154..163
+  creator = Int 0 @166..175
+  class = Quoted official @178..194
+  tier = Quoted leader_tier_default @197..223
+  experience = Decimal 657.2 @226..242
+  date = Date 2200.01.01 @245..264
+  recruitment_date = Date 2200.01.01 @267..298
+  age = Int 31 @301..307
+  variables = block[1] @310..375
+  variables.leader_pending_negative_traits_unmodified = Int 4 @328..371
+  job = Quoted biologist @378..393
+  ethic = Quoted ethic_egalitarian @396..421
+  background_planet = block[2] @424..480
+  background_planet.type = Ident planet @450..461
+  background_planet.reference = Int 3 @465..476
+  design = block[8] @483..741
+  design.gender = Ident female @498..511
+  design.portrait = Quoted human_female_05 @604..630
+  design.texture = Int 0 @634..643
+  design.attachment = Int 1 @647..659
+  design.clothes = Int 0 @663..672
+  design.trait = Quoted trait_ruler_eye_for_talent @676..710
+  design.leader_class = Quoted official @714..737
+  traits = Quoted trait_ruler_eye_for_talent_2 @744..781
+  level = Int 2 @784..791
+  bonus_skill_level = Int 0 @794..813
