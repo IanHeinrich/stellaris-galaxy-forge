@@ -62,6 +62,17 @@
     "other": "The player's seat is on {n} systems: the player starts on only one."
   },
   "validation.position_range": "system {system} position was a range and will be fixed on move",
+  "validation.references.counter": "last_created_system is {counter}, below the highest system id, {highest}.",
+  "validation.references.disagree": "{holder}: {key} names {target}, whose {back} names {other}.",
+  "validation.references.disagree_none": "{holder}: {key} names {target}, which has no {back}.",
+  "validation.references.duplicate_id": "{table} holds id {id} more than once.",
+  "validation.references.listed_twice": "{target} is listed in {list} by {holders}.",
+  "validation.references.missing": "{holder}: {key} names {target}, which the save does not hold.",
+  "validation.references.orphan": "No {table} entry lists {target} in {list}.",
+  "validation.references.shared_slot": "{table} holds the live ids {ids}, which share one slot.",
+  "validation.references.system_gap": "galactic_object has no entry for id {id}, though it holds ids up to {last}.",
+  "validation.references.system_gap_range": "galactic_object has no entries for ids {id} to {to}, though it holds ids up to {last}.",
+  "validation.references.unlisted": "{holder}: {key} names {target}, which does not list it in {list}.",
   "validation.rolled_near_seat": {
     "one": "Within {n} hyperlane jump of a seat, the game fills {systems} at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital.",
     "other": "Within {n} hyperlane jumps of a seat, the game fills {systems} at random. Nothing keeps leviathans, marauder homes or L-Gates away from a capital."

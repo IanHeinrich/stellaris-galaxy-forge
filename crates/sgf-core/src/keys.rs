@@ -158,6 +158,7 @@ save_keys! {
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
     KEY = "key",
+    KILLED = "killed",
     LAST_BOMBARDMENT = "last_bombardment",
     LAST_CREATED_AMBIENT_OBJECT = "last_created_ambient_object",
     LAST_CREATED_SYSTEM = "last_created_system",
@@ -353,6 +354,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
+    // Written from 4.6, on a deposit kept without a holder.
+    KILLED,
     EXPERIENCE,
     // Written on what the 4.6 sample's galaxy has none of.
     HEIR,

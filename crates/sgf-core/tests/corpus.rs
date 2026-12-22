@@ -10,8 +10,9 @@ use sgf_core::document::Document;
 use sgf_core::export::policy::{Category, classify};
 use sgf_core::export::{self, ScenarioProfile};
 use sgf_core::ops::{Op, OpError};
+use sgf_core::scan;
 use sgf_core::session::Session;
-use sgf_core::validate::IssueCode;
+use sgf_core::validate::{IssueCode, references};
 use sgf_core::views::Capabilities;
 
 mod common;
@@ -58,7 +59,7 @@ fn corpus_round_trips_within_budget() {
     };
     let note = format!(" (open budget {budget} ms)");
     println!(
-        "{:<40} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}{note}",
+        "{:<40} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}{note}",
         "file",
         "MB",
         "systems",
@@ -68,6 +69,7 @@ fn corpus_round_trips_within_budget() {
         "parse",
         "open",
         "validate",
+        "refs",
         "details",
         "save",
         "date",
@@ -112,6 +114,8 @@ fn corpus_round_trips_within_budget() {
         session.validate();
         let validate_ms = t.elapsed().as_millis();
 
+        let refs_ms = assert_holds_every_reference(&name, &raw.gamestate);
+
         let t = Instant::now();
         session.details().expect("details");
         let details_ms = t.elapsed().as_millis();
@@ -144,7 +148,7 @@ fn corpus_round_trips_within_budget() {
         );
 
         println!(
-            "{:<40} {:>8.1} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}",
+            "{:<40} {:>8.1} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}",
             name,
             size_mb,
             systems,
@@ -154,6 +158,7 @@ fn corpus_round_trips_within_budget() {
             parse_ms,
             open_ms,
             validate_ms,
+            refs_ms,
             details_ms,
             save_ms,
             date_ms,
@@ -252,6 +257,7 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
                     .unwrap_or_else(|e| panic!("{name}: add: {e}"));
                 let add_ms = t.elapsed().as_millis();
                 let added = common::current(session);
+                assert_holds_every_reference(name, &added);
                 let t = Instant::now();
                 session
                     .apply(Op::RemoveSystem { system: id })
@@ -276,6 +282,18 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
         }
     }
     panic!("{name}: no room one jump from system 0");
+}
+
+/// Check the references of `gamestate`: a save the game wrote, and one the editor added to,
+/// breaks no rule. Returns how long the check took once the save was indexed, in ms.
+fn assert_holds_every_reference(name: &str, gamestate: &[u8]) -> u128 {
+    let index = scan::scan(gamestate).expect("scan");
+    let t = Instant::now();
+    let findings = references::check(gamestate, &index).expect("check the references");
+    let ms = t.elapsed().as_millis();
+    let messages: Vec<String> = findings.iter().map(|i| i.message.to_string()).collect();
+    assert!(messages.is_empty(), "{name}: {messages:#?}");
+    ms
 }
 
 #[test]

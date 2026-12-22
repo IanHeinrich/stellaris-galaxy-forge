@@ -106,5 +106,11 @@
   "issues.bodies_overlap.fix": "Open the system view and drag one along its orbit, or type a new angle on its planet page.",
   "issues.bypass_slot_shared.title": "Wormhole or gateway the game cannot load",
   "issues.bypass_slot_shared.why": "A version of the editor before 0.27.4 gave this wormhole pair or gateway an id the game already uses. The game crashes while it loads the save.",
-  "issues.bypass_slot_shared.fix": "For a wormhole pair, click Renumber, which writes the pair again at the same places with new ids. Delete a gateway or hyper relay and add it again. The editor cannot repair any other kind yet."
+  "issues.bypass_slot_shared.fix": "For a wormhole pair, click Renumber, which writes the pair again at the same places with new ids. Delete a gateway or hyper relay and add it again. The editor cannot repair any other kind yet.",
+  "issues.reference_broken.title": "Broken link in the save",
+  "issues.reference_broken.why": "The save skips a system's number, names something that is not there, or has two parts that disagree, in a way that can crash the game or break a wormhole.",
+  "issues.reference_broken.fix": "Don't play this save. Undo your last edit, or restore a backup. If you didn't expect it, report a bug with the save you opened.",
+  "issues.reference_mismatch.title": "Links in the save disagree",
+  "issues.reference_mismatch.why": "One part of the save names something that is not there, or two parts disagree. This is rare in saves Stellaris wrote, and the game may cope with it.",
+  "issues.reference_mismatch.fix": "Keep a backup of the save you opened before you play this one. If you didn't expect this, report a bug with that save and the issue's text."
 }
