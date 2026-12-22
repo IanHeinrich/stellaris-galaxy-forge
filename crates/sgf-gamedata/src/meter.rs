@@ -36,6 +36,7 @@ pub const STEPS: &[(&str, Phase, u32)] = &[
     ("precursors", Phase::Definitions, 1),
     ("strategic_resources", Phase::Definitions, 1),
     ("leaders", Phase::Definitions, 12),
+    ("governments", Phase::Definitions, 4),
     ("flag_catalogue", Phase::Definitions, 28),
     ("sprites", Phase::Definitions, 36),
     ("colors", Phase::Definitions, 5),

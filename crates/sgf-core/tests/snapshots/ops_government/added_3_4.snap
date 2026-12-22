@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the civic civic_technocracy to empire #0
+inverse: RemoveCivic { country: 0, civic: "civic_technocracy", seat: None }
+
+--- gamestate
++++ gamestate
+@@ -597814,6 +597814,7 @@
+ 			civics={
+ 				"civic_beacon_of_liberty"
+ 				"civic_idealistic_foundation"
++				"civic_technocracy"
+ 			}
+ 			origin="origin_default"
+ 		}

@@ -16,10 +16,12 @@ import type { BodyRole } from "../generated/BodyRole";
 import type { CountryNode } from "../generated/CountryNode";
 import type { Flag } from "../generated/Flag";
 import type { ExportReport } from "../generated/ExportReport";
+import type { EmpireGovernment } from "../generated/EmpireGovernment";
 import type { FleetSummary } from "../generated/FleetSummary";
 import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { HistoryEntry } from "../generated/HistoryEntry";
+import type { GovernmentView } from "../generated/GovernmentView";
 import type { InitPlanetView } from "../generated/InitPlanetView";
 import type { Issue } from "../generated/Issue";
 import type { MegastructureFit } from "../generated/MegastructureFit";
@@ -1165,4 +1167,25 @@ export function starType(key: string, usual = true): StarType {
 /** A message whose text is shown as it is: an error, an issue, a label or a diagnostic. */
 export function detail(text: string): MessageRef {
   return msg("core.text", { text });
+}
+
+/** An empire's government: a democracy of two ethics, no civic judged. */
+export function governmentView(over: Partial<EmpireGovernment> = {}): GovernmentView {
+  return {
+    held: {
+      authority: "auth_democratic",
+      ethics: ["ethic_militarist", "ethic_xenophile"],
+      gestalt: false,
+      civics: [],
+      origin: "origin_default",
+      seats: [],
+      country_type: "default",
+      nomadic: false,
+      graphical_culture: null,
+      founder: null,
+      ...over,
+    },
+    ethic_points: 3,
+    civics: [],
+  };
 }

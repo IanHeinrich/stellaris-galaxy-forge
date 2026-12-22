@@ -24,6 +24,7 @@ use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
+use crate::views::government::EmpireGovernment;
 use crate::views::leaders::LeaderView;
 use crate::views::{ErrorKind, SgfError};
 
@@ -214,6 +215,21 @@ pub fn get_leaders(
         doc,
         &graph.names,
         statement,
+        current,
+    ))
+}
+
+/// The government and ethics of save country `id`, read from its current bytes; `None` for a
+/// country without them, such as a space creature. A scenario holds no countries, so there
+/// every id is [`EntityError::NotFound`].
+pub fn get_government(doc: &Document, id: u32) -> Result<Option<EmpireGovernment>, EntityError> {
+    let addr = EntityAddr::new(EntityKind::Country, id);
+    let located = address::locate(doc, addr)?;
+    let current = doc.current(located.anchor)?;
+    let root = parse(doc, addr, current)?;
+    Ok(facts::government::of_country(
+        doc,
+        first_statement(addr, &root)?,
         current,
     ))
 }

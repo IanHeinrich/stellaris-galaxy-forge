@@ -201,6 +201,9 @@ function armGameDataCommands(): void {
   mockedIpc.getLeaderTraits.mockResolvedValue([]);
   mockedIpc.getLeaderTiers.mockResolvedValue([]);
   mockedIpc.getCouncilPositions.mockResolvedValue([]);
+  mockedIpc.getEthics.mockResolvedValue([]);
+  mockedIpc.getAuthorities.mockResolvedValue([]);
+  mockedIpc.getCivics.mockResolvedValue([]);
   mockedIpc.getLgateOutcomeMods.mockResolvedValue([]);
 }
 

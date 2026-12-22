@@ -124,6 +124,19 @@ pub(super) fn examples() -> Vec<Example> {
             leader: 687_865_873,
             name: "Ada Lovelace".to_owned(),
         }),
+        Example::save(Op::SetEmpireEthics {
+            country: 0,
+            ethics: crate::common::names(&["ethic_fanatic_pacifist", "ethic_xenophile"]),
+        }),
+        Example::save(Op::AddCivic {
+            country: 0,
+            civic: "civic_technocracy".to_owned(),
+        }),
+        Example::save(Op::RemoveCivic {
+            country: 0,
+            civic: "civic_idealistic_foundation".to_owned(),
+            seat: None,
+        }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
         }),

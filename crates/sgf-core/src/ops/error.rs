@@ -111,6 +111,7 @@ pub enum OpError {
     DuplicatePlanet(u32),
     ZeroPlanetSize,
     ZeroLeaderLevel,
+    NoEthics,
     ModifierPresent(u32, String),
     ModifierAbsent(u32, String),
     ModifierDays,
@@ -120,6 +121,11 @@ pub enum OpError {
     UnknownCountry(u32),
     NoMapColors(u32),
     NoStoredResources(u32),
+    NoEthos(u32),
+    NoGovernment(u32),
+    CivicPresent(u32, String),
+    CivicAbsent(u32, String),
+    StandardSeat(String),
     VersionTooOld(String),
     VersionBefore {
         needed: (u32, u32),
@@ -378,6 +384,7 @@ impl OpError {
             | Self::DuplicatePlanet { .. }
             | Self::ZeroPlanetSize { .. }
             | Self::ZeroLeaderLevel { .. }
+            | Self::NoEthics
             | Self::ModifierPresent { .. }
             | Self::ModifierAbsent { .. }
             | Self::ModifierDays { .. }
@@ -386,6 +393,11 @@ impl OpError {
             | Self::AnomalyAbsent { .. }
             | Self::NoMapColors { .. }
             | Self::NoStoredResources { .. }
+            | Self::NoEthos { .. }
+            | Self::NoGovernment { .. }
+            | Self::CivicPresent { .. }
+            | Self::CivicAbsent { .. }
+            | Self::StandardSeat { .. }
             | Self::VersionTooOld { .. }
             | Self::VersionBefore { .. }
             | Self::UnknownVersion { .. }
@@ -606,6 +618,7 @@ impl OpError {
             }
             Self::ZeroPlanetSize => Message::new("errors.op.zero_planet_size"),
             Self::ZeroLeaderLevel => Message::new("errors.op.zero_leader_level"),
+            Self::NoEthics => Message::new("errors.op.no_ethics"),
             Self::ModifierPresent(body, modifier) => Message::new("errors.op.modifier_present")
                 .arg("body", id(body))
                 .arg("modifier", modifier),
@@ -631,6 +644,19 @@ impl OpError {
             Self::NoStoredResources(country) => {
                 Message::new("errors.op.no_stored_resources").arg("country", id(country))
             }
+            Self::NoEthos(country) => {
+                Message::new("errors.op.no_ethos").arg("country", id(country))
+            }
+            Self::NoGovernment(country) => {
+                Message::new("errors.op.no_government").arg("country", id(country))
+            }
+            Self::CivicPresent(country, civic) => Message::new("errors.op.civic_present")
+                .arg("country", id(country))
+                .arg("civic", civic),
+            Self::CivicAbsent(country, civic) => Message::new("errors.op.civic_absent")
+                .arg("country", id(country))
+                .arg("civic", civic),
+            Self::StandardSeat(seat) => Message::new("errors.op.standard_seat").arg("seat", seat),
             Self::VersionTooOld(version) => {
                 Message::new("errors.op.version_too_old").arg("version", version)
             }

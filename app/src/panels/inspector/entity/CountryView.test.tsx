@@ -127,7 +127,6 @@ describe("an empire's Overview", () => {
     expect(html.indexOf("Map colours")).toBeLessThan(html.indexOf("About"));
     expect(html).toContain('title="Select the capital system"');
     expect(html).toContain("2 systems");
-    expect(html).toContain('class="ins-locked"');
     expect(html).toContain("editable · plain text is information");
   });
 
