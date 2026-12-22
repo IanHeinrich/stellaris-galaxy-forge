@@ -127,8 +127,11 @@ fn it_leaves_its_dig_site_and_its_rift() {
     );
     let text = common::text(&session);
     assert!(!text.contains("excavator_fleet=3\n"));
-    assert!(!text.contains("explorer_fleet=3\n"));
+    assert!(text.contains(IDLE_RIFT));
 }
+
+/// The rift of [`at_work`] with nobody exploring it: its next chapter waits for a new fleet.
+pub(crate) const IDLE_RIFT: &str = "\t\t\texplorer_fleet=4294967295\n\t\t\tleader=4294967295\n\t\t\texplorer=4294967295\n\t\t\tclues=1\n\t\t\tevent_choice=\"astral_rift.1905\"\n\t\t\tstatus=waiting_for_explorer\n\t\t\ttype=\"volcano\"\n";
 
 /// The 4.6 sample with fleet `fleet` digging at a site and exploring a rift.
 pub(crate) fn at_work(fleet: u32) -> Session {
@@ -136,10 +139,20 @@ pub(crate) fn at_work(fleet: u32) -> Session {
         let site = ["\narchaeological_sites=\n", "excavator_fleet="];
         insert_after(text, &site, &format!("{fleet}\n\t\t\tsgf_was="));
         let row = format!(
-            "\t\t0=\n\t\t{{\n\t\t\ttype=\"rift_1\"\n\t\t\tcoordinate=\n\t\t\t{{\n\t\t\t\tx=10\n\t\t\t\ty=10\n\t\t\t\torigin={HOME}\n\t\t\t}}\n\t\t\texplorer_fleet={fleet}\n\t\t}}\n"
+            "\t\t0=\n\t\t{{\n\t\t\tcoordinate=\n\t\t\t{{\n\t\t\t\tx=10\n\t\t\t\ty=10\n\t\t\t\torigin={HOME}\n\t\t\t}}\n\t\t\texplorer_fleet={fleet}\n\t\t\tleader=67108889\n\t\t\texplorer=0\n\t\t\tclues=1\n\t\t\tevent_choice=\"astral_rift.1905\"\n\t\t\tstatus=in_progress\n\t\t\ttype=\"volcano\"\n\t\t}}\n"
         );
         insert_after(text, &["\nastral_rifts=\n{\n", "\trifts=\n\t{\n"], &row);
     })
+}
+
+/// The system an arkship stands in lists the colony aboard.
+#[test]
+fn an_arkships_colony_moves_with_it() {
+    let mut session = open_4_5();
+    round_trip_step(&mut session, "arkship", go(331, 216, (20.0, 20.0), None));
+    let listed = |colony: u32| format!("\t\tship_colonies=\n\t\t{{\n\t\t\t{colony} \n\t\t}}\n");
+    assert!(system_text(&session, 239).contains(&listed(29)));
+    assert!(system_text(&session, 216).contains(&listed(28)));
 }
 
 /// The fleet goes on taking edits where it stands, and so do both systems and its owner.
@@ -178,7 +191,7 @@ fn it_can_be_edited_again() {
         &mut session,
         [(
             Op::RemoveSystem { system: 600 },
-            "system 600 holds fleet 170 from the save; move it out first",
+            "system 600 holds fleet 170 from the save; move or delete it first",
         )],
     );
     round_trip_step(

@@ -270,19 +270,25 @@ fn what_names_it_goes_with_it() {
     snapshot_step(&mut session, "waystation", delete(TWO_STARBASES));
 }
 
-/// A colony's army aboard a ship elsewhere leaves the ship's `army`, and an army aboard a
-/// ship that goes goes with it.
+/// The colonies of arkships in the system that are no capital go with them. The 4.5 sample
+/// has two, and only a 4.6 save takes the deletion.
+#[test]
+fn arkships_colonies_go() {
+    let mut session = common::open_edited_sample(common::SAMPLE_4_5, |_, meta| {
+        *meta = meta.replacen("v4.5", "v4.6", 1);
+    });
+    let result = snapshot_step(&mut session, "arkships", delete(239));
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets"
+    );
+    let text = common::text(&session);
+    assert!(text.contains("\n\t28=none\n\t29=none\n"));
+}
+
+/// An army aboard a ship that goes goes with it.
 #[test]
 fn armies_aboard_ships_go() {
-    let mut session = open_4_6_edited(|text| {
-        insert_after(text, &["\narmy=\n{\n", "\n\t240=\n\t{\n"], "\t\tship=653\n");
-        insert_after(
-            text,
-            &["\nships=\n{\n", "\n\t653=\n\t{\n"],
-            "\t\tarmy=\n\t\t{\n\t\t\t240 \n\t\t}\n",
-        );
-    });
-    snapshot_step(&mut session, "colony_army_aboard", delete(HOMEWORLD));
     let mut session = open_4_6_edited(|text| {
         insert_after(
             text,

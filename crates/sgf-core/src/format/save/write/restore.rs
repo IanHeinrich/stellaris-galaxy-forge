@@ -99,14 +99,13 @@ fn planet_origin(bytes: &[u8], id: u32) -> Option<u32> {
 }
 
 /// What a system's deletion takes whole, which the shared writers leave alone rather than
-/// edit before it becomes a tombstone: the system, its planets and the bypasses and ships it
-/// takes. A country that goes with it is written last, over whatever the writers edited.
+/// edit before it becomes a tombstone: the system, its planets and the bypasses it takes. A
+/// country that goes with it is written last, over whatever the writers edited.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Gone<'a> {
     pub(crate) system: Option<u32>,
     pub(crate) planets: &'a [u32],
     pub(crate) bypasses: &'a [u32],
-    pub(crate) ships: &'a [u32],
 }
 
 /// The whole statement of each entity an op rewrites, as it stood before, keyed by table

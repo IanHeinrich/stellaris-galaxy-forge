@@ -3,13 +3,13 @@
 use std::collections::BTreeSet;
 
 use sgf_core::ops::Op;
-use sgf_core::session::{OpResult, Session};
+use sgf_core::session::Session;
 
 use crate::common;
-use crate::ops_delete_system::{TWO_STARBASES, delete};
-use crate::ops_move_fleet::{AMOEBAS, ARMADA, DRAKE, HOME, OLD, OUTPOST, at_work, go};
+use crate::ops_delete_system::{TWO_STARBASES, delete, open_4_6_edited};
+use crate::ops_move_fleet::{AMOEBAS, ARMADA, DRAKE, HOME, IDLE_RIFT, OLD, OUTPOST, at_work, go};
 use common::diff::{plain_report, round_trip, round_trip_step, snapshot_step};
-use common::edit::{planet_text, system_text};
+use common::edit::{insert_after, planet_text, system_text};
 use common::{assert_refusals, current, holds, open_3_4, open_4_5, open_4_6};
 
 /// The Elderly Tiyanki.
@@ -18,6 +18,9 @@ const TIYANKI: u32 = 191;
 const SHIP: u32 = 3;
 /// The 4.5 sample's transport 2281, carrying army 378, whose general is leader 74.
 const TRANSPORT: u32 = 521;
+/// An arkship of the 4.5 sample that is no capital: ship 2010 and starbase 55 in system 239,
+/// with colony 28 aboard.
+const ARKSHIP: u32 = 331;
 
 fn delete_fleet(fleet: u32) -> Op {
     Op::DeleteFleet { fleet }
@@ -77,6 +80,17 @@ fn naming(text: &str, id: u32, words: &[&str]) -> Vec<String> {
     paths.into_iter().collect()
 }
 
+/// An arkship's colony goes with it, with its pops, jobs, districts and buildings.
+#[test]
+fn an_arkships_colony_goes_with_it() {
+    let mut session = open_4_5();
+    let result = snapshot_step(&mut session, "arkship", delete_fleet(ARKSHIP));
+    assert_eq!(
+        result.entry.description.to_string(),
+        "Deleted fleet #331, with 1 starbase, 1 colony and 1 leader"
+    );
+}
+
 /// Nothing names what went but what is the game's to clear.
 #[test]
 fn nothing_names_what_went() {
@@ -112,6 +126,26 @@ fn nothing_names_what_went() {
                 (74, ["leader", "council"], vec![]),
             ],
         ),
+        (
+            open_4_5(),
+            ARKSHIP,
+            vec![
+                // Planet 28, which the arkship's empire controls too.
+                (
+                    28,
+                    ["colon", "planets"],
+                    vec![
+                        "country.controlled_planets",
+                        "country.pops_ethics_on_colonies.colony.colony",
+                    ],
+                ),
+                (
+                    2010,
+                    ["ship", "presence"],
+                    vec!["country.ship_design_collection.ship_design"],
+                ),
+            ],
+        ),
     ] {
         let before = common::text(&session);
         session.apply(delete_fleet(fleet)).expect("delete");
@@ -123,25 +157,12 @@ fn nothing_names_what_went() {
     }
 }
 
-/// Apply `op`, undo it and redo it, but for the owner of a system that lost its starbase,
-/// which the session's galaxy does not read again.
-fn starbase_step(session: &mut Session, op: Op) -> OpResult {
-    let before = current(session);
-    let result = session.apply(op).expect("apply");
-    let after = current(session);
-    session.undo().expect("undo").expect("an op");
-    assert!(holds(session, &before), "undo is not byte-identical");
-    session.redo().expect("redo").expect("an op");
-    assert!(holds(session, &after), "redo wrote different bytes");
-    result
-}
-
 /// A starbase goes with its fleet, in a system with no colony and in one with one.
 #[test]
 fn a_starbases_fleet_takes_the_starbase() {
     for (name, fleet) in [("outpost", OUTPOST), ("colonised_system", 25)] {
         let mut session = open_4_6();
-        let result = starbase_step(&mut session, delete_fleet(fleet));
+        let result = round_trip_step(&mut session, name, delete_fleet(fleet));
         common::snapshot(name, &plain_report(&session, &result));
     }
 }
@@ -165,14 +186,14 @@ fn a_system_of_two_starbases_loses_either() {
     let after = |list: &str| (list.to_owned(), Some("251658242".to_owned()));
     let mut session = open_4_6();
     assert_eq!(starbases(&session, TWO_STARBASES), before("6 5"));
-    starbase_step(&mut session, delete_fleet(17));
+    round_trip_step(&mut session, "starbase", delete_fleet(17));
     assert_eq!(starbases(&session, TWO_STARBASES), before("6"));
-    starbase_step(&mut session, delete_fleet(18));
+    round_trip_step(&mut session, "starbase", delete_fleet(18));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295"));
     let mut session = open_4_6();
-    starbase_step(&mut session, delete_fleet(18));
+    round_trip_step(&mut session, "starbase", delete_fleet(18));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295 5"));
-    starbase_step(&mut session, delete_fleet(17));
+    round_trip_step(&mut session, "starbase", delete_fleet(17));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295"));
 }
 
@@ -181,7 +202,7 @@ fn a_system_of_two_starbases_loses_either() {
 fn a_moved_starbase_goes_too() {
     let mut session = open_4_6();
     round_trip_step(&mut session, "moved", go(OUTPOST, 465, (40.0, 0.0), None));
-    starbase_step(&mut session, delete_fleet(OUTPOST));
+    round_trip_step(&mut session, "starbase", delete_fleet(OUTPOST));
     assert_eq!(starbases(&session, 402).0, "4294967295");
     assert!(!planet_text(&session, 82).contains("orbital_defence="));
 }
@@ -194,13 +215,50 @@ fn a_station_leaves_its_planet() {
     assert!(!planet_text(&session, 10).contains("shipclass_orbital_station="));
 }
 
+/// An astral rift's research station leaves the rift with no station and no owner.
+#[test]
+fn a_station_leaves_its_rift() {
+    let mut session = open_4_6_edited(|text| {
+        let row = "\t\t0=\n\t\t{\n\t\t\towner=0\n\t\t\tshipclass_orbital_station=299\n\t\t}\n";
+        insert_after(text, &["\nastral_rifts=\n{\n", "\trifts=\n\t{\n"], row);
+    });
+    round_trip_step(&mut session, "rift", delete_fleet(299));
+    let left = "\t\t0=\n\t\t{\n\t\t\towner=4294967295\n\t\t\tshipclass_orbital_station=4294967295\n\t\t}\n";
+    assert!(common::text(&session).contains(left));
+}
+
+/// The waylines of a waystation end with it, and come back when it does.
+#[test]
+fn a_waystations_waylines_end_with_it() {
+    let mut session = open_4_6_edited(|text| {
+        insert_after(
+            text,
+            &["\nwaystation_networks=\n{\n"],
+            "\t0=\n\t{\n\t\twaystations=\n\t\t{\n\t\t\t3 45 \n\t\t}\n\t}\n",
+        );
+    });
+    let stations = |session: &Session| {
+        let graph = session.graph();
+        (graph.waystations.len(), graph.waylines.len())
+    };
+    assert_eq!(stations(&session), (2, 1));
+    let result = session.apply(delete_fleet(OUTPOST)).expect("delete");
+    let delta = session.edit_result(result).delta;
+    assert_eq!(delta.waylines, Some(vec![]));
+    assert_eq!(stations(&session), (1, 0));
+    let undone = session.undo().expect("undo").expect("an op");
+    let delta = session.edit_result(undone).delta;
+    assert_eq!(delta.waylines.map(|lines| lines.len()), Some(1));
+    assert_eq!(stations(&session), (2, 1));
+}
+
 #[test]
 fn it_leaves_its_dig_site_and_its_rift() {
     let mut session = at_work(ARMADA);
     round_trip_step(&mut session, "sites", delete_fleet(ARMADA));
     let text = common::text(&session);
     assert!(!text.contains("excavator_fleet=3\n"));
-    assert!(!text.contains("explorer_fleet=3\n"));
+    assert!(text.contains(IDLE_RIFT));
 }
 
 /// Its system, its owner and its owner's other fleets go on taking edits.
@@ -238,7 +296,7 @@ fn refusals() {
             (delete_fleet(9_999), "fleet 9999 does not exist"),
             (
                 delete_fleet(4),
-                "fleet 4 cannot be deleted: it has a colony aboard",
+                "fleet 4 cannot be deleted: it holds an empire's capital",
             ),
         ],
     );

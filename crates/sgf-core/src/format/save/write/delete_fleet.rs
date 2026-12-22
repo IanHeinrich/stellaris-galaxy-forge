@@ -24,6 +24,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
     IdLines, Saved, country_edit, live, live_where, tombstone_all,
 };
+use crate::format::save::write::system_kept::{CAPITAL, carries_capital};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id};
 use crate::format::save::{planet_system, system_statement};
 use crate::keys;
@@ -33,9 +34,6 @@ use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
-/// `carrier.type` of a colony aboard a ship.
-const SHIP_CARRIER: &str = "ship";
-
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
@@ -43,6 +41,14 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         id: fleet,
     })?;
     let starbase = StarbaseTeardown::of_fleet(doc, fleet)?;
+    if let Some(starbase) = &starbase
+        && carries_capital(doc, starbase)?
+    {
+        return Err(OpError::FleetKept {
+            fleet,
+            reason: Message::new(CAPITAL),
+        });
+    }
     let dead = match &starbase {
         Some(starbase) => starbase.dead.clone(),
         None => fleet_records(doc, fleet)?,
@@ -52,15 +58,15 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         .filter(|(table, _, _)| *table == SavedTable::Ship)
         .map(|&(_, id, _)| id)
         .collect();
-    check_colonies(doc, fleet, &ships)?;
     let going = FleetTeardown::read(s, &[fleet], ships, &[])?;
 
     let mut saved = Saved::default();
     tombstone_all(plan, doc, &mut saved, &dead)?;
     going.write(plan, s, &mut saved)?;
     leave_sites(plan, s, &mut saved, fleet)?;
-    leave_system(plan, s, &mut saved, fleet, &going.ships)?;
+    leave_system(plan, s, &mut saved, fleet, &going)?;
     leave_bodies(plan, doc, &mut saved, fleet)?;
+    leave_rifts(plan, doc, &mut saved, fleet)?;
     if let Some(starbase) = &starbase {
         let ids = [starbase.starbase];
         leave_starbases(plan, doc, &mut saved, ids[0], going.owner(fleet))?;
@@ -72,6 +78,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
     let parts: Vec<Message> = [
         (usize::from(starbase.is_some()), "counts.starbase"),
         (if ships > 1 { ships } else { 0 }, "counts.ship"),
+        (going.colony_count(), "counts.colony"),
         (going.army_count(), "counts.army"),
         (going.leader_count(), "counts.leader"),
     ]
@@ -85,40 +92,14 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
     })
 }
 
-/// Refuse a fleet with a colony aboard one of `ships`, as every arkship has one: the colony
-/// would be left with no body, which the game crashes on, and a capital arkship's empire with
-/// no capital.
-fn check_colonies(doc: &Document, fleet: u32, ships: &[u32]) -> Result<(), OpError> {
-    let lines = IdLines::new(keys::REFERENCE, ships);
-    let aboard = live_where(
-        doc,
-        SavedTable::Colony,
-        Some(doc.index()),
-        keys::COLONY,
-        |bytes| lines.found_in(bytes),
-        |colony, src| {
-            colony.find(keys::CARRIER, src).is_some_and(|carrier| {
-                read::scalar(carrier, keys::TYPE, src) == Some(SHIP_CARRIER)
-                    && some_id(carrier, keys::REFERENCE, src).is_some_and(|id| ships.contains(&id))
-            })
-        },
-    )?;
-    match aboard.is_empty() {
-        true => Ok(()),
-        false => Err(OpError::FleetKept {
-            fleet,
-            reason: Message::new("errors.reason.colony_aboard"),
-        }),
-    }
-}
-
-/// Take the fleet and `ships` out of the lists of the system the fleet stands in.
+/// Take the fleet, its ships and the colonies aboard out of the lists of the system the fleet
+/// stands in.
 fn leave_system(
     plan: &mut Plan,
     s: &Session,
     saved: &mut Saved,
     fleet: u32,
-    ships: &[u32],
+    going: &FleetTeardown,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     let Some((system, _)) = position(doc, fleet) else {
@@ -130,8 +111,14 @@ fn leave_system(
     saved.keep(doc, SavedTable::System, system, anchor)?;
     let edit = plan.edit(doc, system)?;
     unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
-    unlist(edit, keys::AURA_PRESENCE, ships, Emptied::Drop)?;
-    unlist(edit, keys::FTL_INHIBITOR_PRESENCE, ships, Emptied::Drop)?;
+    unlist(edit, keys::AURA_PRESENCE, &going.ships, Emptied::Drop)?;
+    unlist(
+        edit,
+        keys::FTL_INHIBITOR_PRESENCE,
+        &going.ships,
+        Emptied::Drop,
+    )?;
+    unlist(edit, keys::SHIP_COLONIES, &going.colonies(), Emptied::Drop)?;
     Ok(())
 }
 
@@ -171,6 +158,33 @@ fn leave_bodies(
                 unlist(edit, keys::CONTROLLED_PLANETS, &[body.id], Emptied::Keep)?;
             }
         }
+    }
+    Ok(())
+}
+
+/// Leave each astral rift the fleet is the station of with no station and no owner, who holds
+/// a rift only through its station.
+fn leave_rifts(
+    plan: &mut Plan,
+    doc: &Document,
+    saved: &mut Saved,
+    fleet: u32,
+) -> Result<(), OpError> {
+    const STATION: &str = keys::SHIPCLASS_ORBITAL_STATION;
+    let lines = IdLines::new(STATION, &[fleet]);
+    let rifts = live_where(
+        doc,
+        SavedTable::AstralRift,
+        doc.inner_index(keys::ASTRAL_RIFTS)?,
+        keys::RIFTS,
+        |bytes| lines.found_in(bytes),
+        |rift, src| some_id(rift, STATION, src) == Some(fleet),
+    )?;
+    for (id, rift) in rifts {
+        saved.keep(doc, SavedTable::AstralRift, id, rift.anchor)?;
+        let edit = plan.edit_record(doc, rift.anchor)?;
+        edit.set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
+        edit.set_scalar(&[STATION], NULL_ID.to_string())?;
     }
     Ok(())
 }

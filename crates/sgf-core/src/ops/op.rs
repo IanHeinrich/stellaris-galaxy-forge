@@ -214,11 +214,11 @@ pub enum Op {
     /// lowered past it) and the countries' anomaly lists. Every id the file held stays as it
     /// is, and a system added later takes the id past the last, never the tombstone's. What
     /// stands in it goes first: each colony as [`Op::RemoveColony`] takes one, an ownerless one
-    /// too, its armies aboard a ship elsewhere leaving the ship's `army`; each station; each
-    /// starbase with its station ship, fleet and queues, out of waystation networks; every
-    /// other fleet in it with its ships, its template, the armies aboard them and the
-    /// leaders of both, who leave `owned_leaders` and any council seat; each fleet out of its owner's
-    /// `owned_fleets` and `sensor_range_fleets`; each megastructure row as [`Op::DeleteMegastructure`] takes one;
+    /// too; each station; each starbase with its station ship, fleet and queues, out of waystation
+    /// networks; every other fleet in it with its ships, its template, the armies and colonies
+    /// aboard them and the leaders of ships and armies, who leave `owned_leaders` and any council
+    /// seat; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`; each
+    /// megastructure row as [`Op::DeleteMegastructure`] takes one;
     /// each natural wormhole with its other end, and a shroud tunnel's one end, their rows
     /// emptied; each dig site on its planets, astral rift in it and psionic aura it is the
     /// source of as tombstones, an aura leaving its country's list and the other systems in it;
@@ -768,14 +768,16 @@ pub enum Op {
     /// `body` when given. It is left as the game leaves an idle fleet: `move_idle`, with no
     /// path, target or order. Its patrol (`auto_movement`) and its script's `actions` go too,
     /// because the game sends a fleet home for either, and a dig site or an astral rift it
-    /// works holds no fleet. The fleet's coordinate and each ship's `coordinate` and
+    /// works holds no fleet, a rift still being explored keeping its progress for the next
+    /// explorer. The fleet's coordinate and each ship's `coordinate` and
     /// `target_coordinate` take the point, the ships keeping their places about the fleet, and
     /// `combat.coordinate` the system. The fleet leaves the old system's `fleet_presence` for
     /// the new one's, and its ships the old one's `aura_presence` and `ftl_inhibitor_presence`
-    /// for the new one's. A fleet missing in action comes back from hyperspace, its
-    /// `return_date` and `mia_from` cleared. Any fleet moves, a station's, a starbase's and one
-    /// in combat among them, and a starbase whose fleet moves stays in its system's list. A
-    /// fleet or system the save lacks, a point that is not finite, a body of another system and
+    /// for the new one's, as a colony aboard does `ship_colonies`. A fleet missing in action
+    /// comes back from hyperspace, its `return_date` and `mia_from` cleared. Any fleet moves, a
+    /// station's, a starbase's and one in combat among them, and a starbase whose fleet moves stays
+    /// in its system's list. A fleet or system the save lacks, a point that is not finite, a body
+    /// of another system and
     /// a fleet already parked there are refused. The inverse is the [`Op::RestoreEntities`]
     /// that writes back every entity it rewrote. Stellaris 4.x save documents only.
     MoveFleet {
@@ -788,17 +790,20 @@ pub enum Op {
     },
     /// A save fleet deleted as [`Op::DeleteSystem`] takes one in its system: the fleet, its
     /// ships, its template, the armies aboard and the leaders of both become tombstones, and
-    /// leave their countries' lists. The fleet leaves its system's `fleet_presence` and its
-    /// ships `aura_presence` and `ftl_inhibitor_presence`, and a dig site or an astral rift it
-    /// works holds no fleet. A starbase whose station is one of the ships goes too, with its
+    /// leave their countries' lists. A colony aboard goes as [`Op::RemoveColony`] takes one.
+    /// The fleet leaves its system's `fleet_presence`, its ships `aura_presence` and
+    /// `ftl_inhibitor_presence` and the colony `ship_colonies`, and a dig site or an astral
+    /// rift it works holds no fleet, a rift still being explored keeping its progress for the
+    /// next explorer. A starbase whose station is one of the ships goes too, with its
     /// queues, as the game removes an outpost: out of waystation networks and out of the
     /// system's `starbases`, where the first place holds the null id and `previous_owner` its
     /// owner. A body the fleet was the station or the starbase of loses `orbital_defence` or
     /// `shipclass_orbital_station` and, when it has no colony and no other station, its
-    /// controller. The owner, a guardian's country included, other fleets' orders and saved
-    /// event targets are left for the game. Any fleet goes, an empire's only one and one in
-    /// combat among them, but one with a colony aboard, as every arkship has, is refused,
-    /// because the game crashes on a colony with no body, and so is a fleet the save lacks.
+    /// controller. An astral rift it was the station of loses its station and its owner. The
+    /// owner, a guardian's country included, other fleets' orders, those orbiting the starbase
+    /// and saved event targets are left for the game. Any fleet goes, an empire's only one and
+    /// one in combat among them, but the arkship that is an empire's capital is refused,
+    /// because it leaves the empire with no valid capital, and so is a fleet the save lacks.
     /// The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote.
     /// Stellaris 4.x save documents only.
     DeleteFleet {

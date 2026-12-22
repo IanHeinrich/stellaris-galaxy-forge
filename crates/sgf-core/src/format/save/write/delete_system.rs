@@ -5,10 +5,11 @@
 //! `clusters`, where a game loading it left in crashes. What stood in it goes first, each
 //! thing as the game takes it: its colonies as `RemoveColony` takes one, its stations, its
 //! starbases with their fleets and queues, its other fleets with their ships, their templates,
-//! the armies aboard them and the leaders of both, its megastructures as `DeleteMegastructure` takes a row, a
-//! natural wormhole with its other end, a pre-FTL country whose homeworld it holds, its dig
-//! sites, a psionic aura or astral rift it is the source of, and its id from its sector, the
-//! anomaly lists, cosmic storms and waystation networks. Everything else that names the
+//! the armies and colonies aboard them and the leaders of ships and armies, its
+//! megastructures as `DeleteMegastructure` takes a row, a natural wormhole with its other end, a
+//! pre-FTL country whose homeworld it holds, its dig sites, a psionic aura or astral rift it is the
+//! source of, and its id from its sector, the anomaly lists, cosmic storms and waystation networks.
+//! Everything else that names the
 //! system or its planets is the game's to clear or lets stand: deposits' holders, survey
 //! lists, fleets elsewhere on their way there, saved event targets, a sector's capital, the
 //! rim, a nebula's member lines and the hyperlane and bypass lists among it. A system added
@@ -73,7 +74,6 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<P
         system: Some(system),
         planets: &planets,
         bypasses: &contents.bypasses,
-        ships: &contents.going.ships,
     };
 
     let removed = BTreeSet::from([system]);
@@ -306,7 +306,7 @@ impl Contents {
         gone: Gone,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.deletion.write_dependents(plan, s, saved, gone)?;
+        self.deletion.write_dependents(plan, s, saved)?;
         for starbase in &self.starbases {
             tombstone_all(plan, doc, saved, &starbase.dead)?;
         }
@@ -360,6 +360,7 @@ impl Contents {
     fn what(&self, edit: Message) -> Message {
         let starbases = self.starbases.len() + self.deletion.ring_starbases().len();
         let fleets = self.fleets.len() + self.deletion.station_count();
+        let colonies = self.deletion.teardowns.len() + self.going.colony_count();
         let tunnels = self
             .ends
             .iter()
@@ -367,7 +368,7 @@ impl Contents {
             .count();
         let pairs = (self.ends.len() - tunnels).div_ceil(2);
         let parts: Vec<Message> = [
-            (self.deletion.teardowns.len(), "counts.colony"),
+            (colonies, "counts.colony"),
             (starbases, "counts.starbase"),
             (fleets, "counts.fleet"),
             (self.rows.len(), "counts.megastructure"),

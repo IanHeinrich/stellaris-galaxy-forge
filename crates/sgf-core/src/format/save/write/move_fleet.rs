@@ -17,7 +17,7 @@ use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::restore::{Saved, live};
-use crate::format::save::write::teardown::some_ids;
+use crate::format::save::write::teardown::{some_id, some_ids};
 use crate::format::save::{planet_entity, planet_system, system_statement};
 use crate::keys;
 use crate::message::Message;
@@ -81,11 +81,19 @@ pub(crate) fn plan_move(
     }
 
     let leaves = system_statement(doc, from).filter(|_| from != to);
+    let mut colonies = Vec::new();
+    for &ship in &ships {
+        colonies.extend(
+            live(doc, SavedTable::Ship, ship)?
+                .and_then(|ship| some_id(&ship.node, keys::COLONY, ship.src)),
+        );
+    }
     let mut carried = Vec::new();
     if let Some(anchor) = leaves {
         saved.keep(doc, SavedTable::System, from, anchor)?;
         let edit = plan.edit(doc, from)?;
         unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
+        unlist(edit, keys::SHIP_COLONIES, &colonies, Emptied::Drop)?;
         for place in [
             &place::system::AURA_PRESENCE,
             &place::system::FTL_INHIBITOR_PRESENCE,
@@ -103,6 +111,7 @@ pub(crate) fn plan_move(
         for (place, here) in &carried {
             append(edit, place, here)?;
         }
+        append(edit, &place::system::SHIP_COLONIES, &colonies)?;
     }
     plan.stale(Subject::System(to));
 

@@ -47,7 +47,6 @@ save_keys! {
     BYPASSES = "bypasses",
     CACHED_DISABLED_SHIPS = "cached_disabled_ships",
     CAPITAL = "capital",
-    CARRIER = "carrier",
     CARRIER_BINARY_FLAGS = "carrier_binary_flags",
     CATEGORY = "category",
     CLUES = "clues",
@@ -227,7 +226,6 @@ save_keys! {
     RANDOMIZED = "randomized",
     RANDOM_ALLOWED = "random_allowed",
     RANDOM_NAME_DATABASE = "random_name_database",
-    REFERENCE = "reference",
     RELATION = "relation",
     RELATIONS_MANAGER = "relations_manager",
     REQUIRED_DLCS = "required_dlcs",
@@ -249,6 +247,7 @@ save_keys! {
     SHIP = "ship",
     SHIPCLASS_ORBITAL_STATION = "shipclass_orbital_station",
     SHIPS = "ships",
+    SHIP_COLONIES = "ship_colonies",
     SHIPYARD_BUILD_QUEUE = "shipyard_build_queue",
     SHIP_CLASS = "ship_class",
     SHIP_DESIGN = "ship_design",
@@ -341,6 +340,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     RETURN_DATE,
     // Written on a system an empire has lost, which no 4.x sample has.
     PREVIOUS_OWNER,
+    // Written on a system with an arkship in it, which 4.4 has none of.
+    SHIP_COLONIES,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -354,6 +355,10 @@ pub(crate) const CLAIMS: &str = "claims";
 pub(crate) const ASTRAL_RIFTS: &str = "astral_rifts";
 /// The fleet exploring an astral rift, which no sample save has.
 pub(crate) const EXPLORER_FLEET: &str = "explorer_fleet";
+/// The country of that fleet.
+pub(crate) const EXPLORER: &str = "explorer";
+/// How far an astral rift's exploration is, `in_progress` with a fleet at it.
+pub(crate) const STATUS: &str = "status";
 /// Written on a system in a psionic aura, which no sample save's system is.
 pub(crate) const PSIONIC_AURA: &str = "psionic_aura";
 /// The system a psionic aura is in; no sample save has an aura.

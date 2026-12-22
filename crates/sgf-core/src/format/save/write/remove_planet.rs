@@ -31,7 +31,7 @@ use crate::format::save::write::planet_entry::{
     PlanetEntry, and_its_moons, named_planet, named_planet_as,
 };
 use crate::format::save::write::planet_entry::{is_star, role, star_refused};
-use crate::format::save::write::restore::{Gone, Saved, country_edit, tombstone_planets};
+use crate::format::save::write::restore::{Saved, country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, some_id};
 use crate::format::save::write::{add_body, anomaly};
 use crate::format::save::{entity_at, planet_entity, planet_statement, system_statement};
@@ -221,7 +221,7 @@ impl Deletion {
         system_flags: &[&str],
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved, Gone::default())?;
+        self.write_dependents(plan, s, saved)?;
         // A site goes as `RemoveDigSite` takes it, the entry alone: the game drops an
         // excavating fleet's order on its first day.
         for (anchor, _) in &self.sites {
@@ -244,18 +244,16 @@ impl Deletion {
         tombstone_planets(plan, doc, saved, self.system, &self.bodies)
     }
 
-    /// Write the colonies, the stations and the controllers' `controlled_planets`, leaving
-    /// alone what `gone` takes whole.
+    /// Write the colonies, the stations and the controllers' `controlled_planets`.
     pub(crate) fn write_dependents(
         &self,
         plan: &mut Plan,
         s: &Session,
         saved: &mut Saved,
-        gone: Gone,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
         for teardown in &self.teardowns {
-            teardown.write_dependents(plan, s, saved, gone)?;
+            teardown.write_dependents(plan, s, saved)?;
         }
         for station in &self.stations {
             station.write(plan, s, saved)?;

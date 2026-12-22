@@ -51,6 +51,13 @@ pub(crate) mod system {
         before: &[keys::INNER_RADIUS],
         last: false,
     };
+    /// The colonies aboard the ships in the system.
+    pub(crate) const SHIP_COLONIES: Place = Place {
+        key: keys::SHIP_COLONIES,
+        after: &[keys::COLONIES, keys::INDEX],
+        before: &[keys::STORM],
+        last: false,
+    };
     pub(crate) const PREVIOUS_OWNER: Place = Place {
         key: keys::PREVIOUS_OWNER,
         after: &[],

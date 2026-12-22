@@ -1,5 +1,5 @@
-//! What goes with a fleet besides its own record and its ships': its template, the armies
-//! aboard, the leaders of both, and its place in its owner's lists.
+//! What goes with a fleet besides its own record and its ships': its template, the armies and
+//! the colonies aboard, the leaders of ships and armies, and its place in its owner's lists.
 
 use std::collections::BTreeMap;
 
@@ -11,7 +11,7 @@ use crate::format::save::write::leaders::{drop_leaders, leaders, ship_leaders};
 use crate::format::save::write::restore::{
     Found, IdLines, Saved, country_edit, live, live_where, tombstone_all,
 };
-use crate::format::save::write::teardown::{some_id, unlist_fleet};
+use crate::format::save::write::teardown::{Teardown, some_id, unlist_fleet};
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::overlay::Anchor;
@@ -31,6 +31,8 @@ pub(crate) struct FleetTeardown {
     templates: Vec<(Dead, Option<u32>)>,
     /// The armies aboard the ships, each with its owner.
     carried: Vec<(Dead, Option<u32>)>,
+    /// The colonies aboard the ships, as every arkship has one.
+    colonies: Vec<Teardown>,
     /// The leaders of the ships and of those armies, each with its statement and country.
     leaders: Vec<(u32, Anchor, Option<u32>)>,
 }
@@ -53,7 +55,16 @@ impl FleetTeardown {
                 templates.push((dead, owners.get(&fleet).copied()));
             }
         }
-        let carried = carried(doc, &ships, colonies_armies)?;
+        let mut colonies = Vec::new();
+        for &ship in &ships {
+            let fleet = live(doc, SavedTable::Ship, ship)?
+                .and_then(|found| some_id(&found.node, keys::FLEET, found.src));
+            let owner = fleet.and_then(|fleet| owners.get(&fleet).copied());
+            colonies.extend(Teardown::aboard(doc, ship, owner)?);
+        }
+        let mut theirs = colonies_armies.to_vec();
+        theirs.extend(colonies.iter().flat_map(|colony| &colony.armies));
+        let carried = carried(doc, &ships, &theirs)?;
         let mut led = ship_leaders(doc, &ships)?;
         for &((_, army, _), _) in &carried {
             if let Some(found) = live(doc, SavedTable::Army, army)? {
@@ -64,6 +75,7 @@ impl FleetTeardown {
             owners,
             templates,
             carried,
+            colonies,
             leaders: leaders(doc, &led)?,
             ships,
         })
@@ -77,12 +89,21 @@ impl FleetTeardown {
         self.carried.len()
     }
 
+    pub(crate) fn colony_count(&self) -> usize {
+        self.colonies.len()
+    }
+
+    /// The colonies aboard, which their system lists in `ship_colonies`.
+    pub(crate) fn colonies(&self) -> Vec<u32> {
+        self.colonies.iter().map(|colony| colony.colony).collect()
+    }
+
     pub(crate) fn leader_count(&self) -> usize {
         self.leaders.len()
     }
 
-    /// Tombstone the templates, armies and leaders, and take them and the fleets out of the
-    /// countries' lists. The fleets' and ships' own tombstones are the caller's.
+    /// Tombstone the templates, armies, colonies and leaders, and take them and the fleets out
+    /// of the countries' lists. The fleets' and ships' own tombstones are the caller's.
     pub(crate) fn write(
         &self,
         plan: &mut Plan,
@@ -105,6 +126,9 @@ impl FleetTeardown {
                 let edit = country_edit(plan, doc, saved, owner)?;
                 unlist(edit, keys::OWNED_ARMIES, &[dead.1], Emptied::Keep)?;
             }
+        }
+        for colony in &self.colonies {
+            colony.write_dependents(plan, s, saved)?;
         }
         drop_leaders(plan, s, saved, &self.leaders)
     }
@@ -172,8 +196,13 @@ fn carried(
     Ok(carried)
 }
 
+/// The `status` of an astral rift no fleet explores, whatever chapters are behind it.
+const WAITING: &str = "waiting_for_explorer";
+/// The statuses of an astral rift a fleet is exploring.
+const EXPLORING: [&str; 2] = ["in_progress", "event_choice"];
+
 /// Write the null id over fleet `fleet` in the dig site it excavates and the astral rift it
-/// explores, as each stands with nobody at work.
+/// explores. A rift it was still exploring keeps its progress and waits for another explorer.
 pub(crate) fn leave_sites(
     plan: &mut Plan,
     s: &Session,
@@ -207,8 +236,15 @@ pub(crate) fn leave_sites(
         )?;
         for (id, found) in named {
             saved.keep(doc, table, id, found.anchor)?;
-            plan.edit_record(doc, found.anchor)?
-                .set_scalar(&[key], NULL_ID.to_string())?;
+            let edit = plan.edit_record(doc, found.anchor)?;
+            edit.set_scalar(&[key], NULL_ID.to_string())?;
+            let exploring = read::scalar(&found.node, keys::STATUS, found.src)
+                .is_some_and(|status| EXPLORING.contains(&status));
+            if table == SavedTable::AstralRift && exploring {
+                edit.set_scalar(&[keys::LEADER], NULL_ID.to_string())?;
+                edit.set_scalar(&[keys::EXPLORER], NULL_ID.to_string())?;
+                edit.set_scalar(&[keys::STATUS], WAITING.to_owned())?;
+            }
             left = true;
         }
     }

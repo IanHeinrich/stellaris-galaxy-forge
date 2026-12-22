@@ -292,8 +292,30 @@ for planets or deposits.
 - A body with no colony loses `controller`, and its place in the country's
   `controlled_planets`, with its last station fleet. It keeps them while
   either `shipclass_orbital_station` or `orbital_defence` names another.
+- Fleets orbiting a starbase that goes keep naming it in
+  `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
+  4.6.2, without harm, so the editor leaves them.
+- An arkship is a ship with a colony aboard and a starbase whose station it
+  is. The ship holds `colony`, `build_queue` and `colonize_date` as a planet
+  does, and the colony names it in `carrier={ type=ship reference=<ship> }`.
+  The colony is in its owner's `owned_planets` and `controlled_colonies`, and
+  nothing of it is in `controlled_planets`. The system the ship stands in
+  lists it in `ship_colonies`, after `index`, and not in `colonies`. A
+  starbase of type `sarkship_capital` is its empire's capital. The others
+  seen are `sarkship_military` and `sarkship_scientific`.
 - A dig site nobody digs has the null id in `excavator_fleet`, and an
   astral rift nobody explores has it in `explorer_fleet`.
+- An astral rift being explored has `status=in_progress`, or `event_choice`
+  while a chapter's event waits for an answer, and names the fleet, its
+  leader and its country in `explorer_fleet`, `leader` and `explorer`. In
+  two games a rift left halfway has `status=waiting_for_explorer` and the
+  null id in all three, with its `log`, `clues`, `events` and `event_choice`
+  kept. An `aborted` rift keeps `leader` and `explorer`. When the game loses
+  the fleet it leaves the rift `in_progress` naming it, and the rift gets no
+  further: one stood still from 2406 to 2464. The editor writes the
+  waiting shape, which has not been tried in game.
+- An astral rift has an `owner` only while `shipclass_orbital_station` names
+  a station. In every save here the two are null together.
 - Planets, deposits and construction queues are slot tables. An id is
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it
