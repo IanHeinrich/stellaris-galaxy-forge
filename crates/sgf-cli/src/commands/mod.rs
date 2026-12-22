@@ -4,6 +4,7 @@ pub mod add_body;
 pub mod add_megastructure;
 pub mod add_system;
 pub mod apply;
+pub mod check;
 pub mod copy_planet;
 pub mod details;
 pub mod export;
@@ -35,6 +36,8 @@ pub type Run = Result<Outcome, Box<dyn std::error::Error>>;
 pub enum Outcome {
     Ok,
     Failed,
+    /// `check` has no verdict: a file could not be read as a save.
+    Unreadable,
 }
 
 impl From<Outcome> for ExitCode {
@@ -42,6 +45,7 @@ impl From<Outcome> for ExitCode {
         match outcome {
             Outcome::Ok => Self::SUCCESS,
             Outcome::Failed => Self::FAILURE,
+            Outcome::Unreadable => Self::from(2),
         }
     }
 }
@@ -64,17 +68,33 @@ pub fn saves_only(command: &str, path: &Path) -> Option<Outcome> {
 
 /// Print every issue and the summary line; returns the number of errors.
 pub fn print_issues(issues: &[Issue]) -> usize {
-    let (mut errors, mut warnings, mut notes) = (0, 0, 0);
     for issue in issues {
-        match issue.severity {
-            Severity::Error => errors += 1,
-            Severity::Warning => warnings += 1,
-            Severity::Info => notes += 1,
-        }
-        println!("{} {}: {}", issue.severity, issue.code, issue.message);
+        println!("{}", issue_line(issue));
     }
-    println!("validate: {warnings} warning(s), {errors} error(s), {notes} note(s)");
-    errors
+    println!("validate: {}", tally(issues));
+    errors(issues)
+}
+
+pub fn issue_line(issue: &Issue) -> String {
+    format!("{} {}: {}", issue.severity, issue.code, issue.message)
+}
+
+pub fn errors(issues: &[Issue]) -> usize {
+    count(issues, Severity::Error)
+}
+
+/// How many issues there are of each severity.
+pub fn tally(issues: &[Issue]) -> String {
+    format!(
+        "{} warning(s), {} error(s), {} note(s)",
+        count(issues, Severity::Warning),
+        errors(issues),
+        count(issues, Severity::Info)
+    )
+}
+
+fn count(issues: &[Issue], severity: Severity) -> usize {
+    issues.iter().filter(|i| i.severity == severity).count()
 }
 
 pub fn join<T: ToString>(items: impl IntoIterator<Item = T>) -> String {
