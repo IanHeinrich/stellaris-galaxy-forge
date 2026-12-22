@@ -246,8 +246,8 @@ pub enum Op {
     /// leaders of those armies stay with it, posted nowhere, and keep a council seat. When its
     /// capital is handed over, the first colony left in its `owned_planets` takes the capital's
     /// place. A colony another empire occupies goes to `country` too, leaves the occupier's lists
-    /// and has its queues enabled, while the occupying armies stay; that has not been tried in
-    /// game. The game brings the sectors, the megastructures and the countries'
+    /// and has its queues enabled, while the occupying armies are left to the game, which removes
+    /// them on load. The game brings the sectors, the megastructures and the countries'
     /// `owned_megastructures` into line itself, so they are not written. Mobile fleets and what any
     /// other country holds in the system stay as they are, and so do military stations that are no
     /// starbase's, such as a marauder clan's void dwellings: fleets of `shipclass_military_station`
