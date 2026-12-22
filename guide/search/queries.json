@@ -437,5 +437,7 @@
   {"q": "language", "expect": "start/game-data#language"},
   {"q": "chinese", "expect": "start/game-data"},
   {"q": "translation", "expect": "start/game-data"},
-  {"q": "change language", "expect": "start/game-data#language"}
+  {"q": "change language", "expect": "start/game-data#language"},
+  {"q": "check a save", "expect": "reference/command-line#check-a-save"},
+  {"q": "sgf check", "expect": "reference/command-line#check-a-save"}
 ]
