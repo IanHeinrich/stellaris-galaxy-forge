@@ -31,7 +31,7 @@ pub(crate) fn stationed(s: &Session, fleet: u32, from: u32) -> bool {
 pub(crate) fn parked(s: &Session, system: u32, bodies: &[u32]) -> Result<Vec<(u32, u32)>, OpError> {
     let mut parked = Vec::new();
     for fleet in present_fleets(s, system)? {
-        let Some(anchor) = record(&s.doc, keys::FLEET, fleet) else {
+        let Some(anchor) = record(&s.doc, EntityKind::Fleet, fleet) else {
             continue;
         };
         let Ok(Some((node, src))) = entity_at(&s.doc, anchor) else {
@@ -106,7 +106,7 @@ pub(crate) fn move_fleet(
     [from, to]: [u32; 2],
     step: Option<(f64, f64)>,
 ) -> Result<(), OpError> {
-    let Some(anchor) = record(&s.doc, keys::FLEET, fleet) else {
+    let Some(anchor) = record(&s.doc, EntityKind::Fleet, fleet) else {
         return Ok(());
     };
     let edit = plan.edit_record(&s.doc, anchor)?;
@@ -120,7 +120,7 @@ pub(crate) fn move_fleet(
     shift(edit, &[keys::COMBAT, keys::COORDINATE], systems, None)?;
     let ships = read::ids(edit.entity()?, keys::SHIPS, &edit.buf);
     for ship in ships {
-        let Some(anchor) = record(&s.doc, keys::SHIPS, ship) else {
+        let Some(anchor) = record(&s.doc, EntityKind::Ship, ship) else {
             continue;
         };
         let edit = plan.edit_record(&s.doc, anchor)?;

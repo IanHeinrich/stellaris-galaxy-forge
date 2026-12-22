@@ -10,7 +10,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
-use crate::format::save::alloc::{self, SlotTable};
+use crate::format::save::alloc::{self, SlotTable, TableEnd};
 use crate::format::save::galaxy::bypasses::NATURAL;
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
 use crate::format::save::{
@@ -19,10 +19,10 @@ use crate::format::save::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::{
-    Edit, Op, OpError, Plan, Planned, SavedEntity, SavedTable, Subject, restored_inverse,
+    Edit, Emitted, Op, OpError, Plan, Planned, SavedEntity, SavedTable, Subject, restored_inverse,
 };
 use crate::overlay::Anchor;
-use crate::scan::{self, Index, Value};
+use crate::scan::Index;
 use crate::session::Session;
 
 pub(crate) fn plan_restore(
@@ -38,7 +38,25 @@ pub(crate) fn plan_restore(
         if !holds(table, id, text) {
             return Err(OpError::EntityMismatch { table, id });
         }
-        let anchor = locate(&s.doc, table, id)?.ok_or(OpError::UnknownEntity { table, id })?;
+        let found = locate(&s.doc, table, id)?;
+        if let Some(rows) = appended_table(table) {
+            // A row an op added goes with the slot it was inserted in, and comes back in another.
+            if text.is_empty() {
+                let anchor = found
+                    .filter(|anchor| anchor.is_inserted())
+                    .ok_or(OpError::UnknownEntity { table, id })?;
+                saved.keep(&s.doc, table, id, anchor)?;
+                plan.erase(&s.doc, Subject::Record(anchor), anchor)?;
+                continue;
+            }
+            if found.is_none() {
+                let at = TableEnd::of(&s.doc, rows)?.at();
+                plan.emit(Emitted::Record, at, text.clone().into_bytes());
+                saved.absent(table, id);
+                continue;
+            }
+        }
+        let anchor = found.ok_or(OpError::UnknownEntity { table, id })?;
         let subject = match table {
             SavedTable::System => Subject::System(id),
             SavedTable::Country => Subject::Country(id),
@@ -63,7 +81,7 @@ pub(crate) fn plan_restore(
 
 /// Whether `text` is one statement standing for entity `id` of `table`: the entity or its
 /// tombstone, the dead megastructure table or the clusters whole, or nothing for a bypass or
-/// natural wormhole row a deletion emptied.
+/// natural wormhole row a deletion emptied and for a row an op added.
 fn holds(table: SavedTable, id: u32, text: &str) -> bool {
     match table {
         SavedTable::DeadMegastructures => {
@@ -73,6 +91,7 @@ fn holds(table: SavedTable, id: u32, text: &str) -> bool {
             id == 0 && statement_key(text, false).as_deref() == Some(keys::CLUSTERS)
         }
         SavedTable::Bypass | SavedTable::NaturalWormhole if text.is_empty() => true,
+        _ if text.is_empty() && appended_table(table).is_some() => true,
         _ => statement_key(text, true).and_then(|key| key.parse().ok()) == Some(id),
     }
 }
@@ -125,6 +144,11 @@ impl Saved {
             vacant.insert(String::from_utf8_lossy(doc.current(anchor)?).into_owned());
         }
         Ok(())
+    }
+
+    /// Have the inverse take out entity `id` of `table`, which the op adds.
+    pub(crate) fn absent(&mut self, table: SavedTable, id: u32) {
+        self.0.insert((table, id), String::new());
     }
 
     /// The inverse that undoes the edit described as `description`.
@@ -182,15 +206,14 @@ pub(crate) fn locate(
             }
             return Ok(SlotTable::planets(doc)?.dead_slot(id));
         }
-        SavedTable::Starbase => {
-            let inner = doc.inner_index(keys::STARBASE_MGR)?;
-            return Ok(inner.and_then(|i| entry(i, keys::STARBASES, id)));
-        }
+        SavedTable::Fleet => return locate_appended(doc, EntityKind::Fleet.into(), id),
+        SavedTable::Ship => return locate_appended(doc, EntityKind::Ship.into(), id),
+        SavedTable::Starbase => return locate_appended(doc, EntityKind::Starbase.into(), id),
         SavedTable::ConstructionQueue => {
-            return Ok(queue_index(doc).and_then(|i| entry(&i, keys::QUEUES, id)));
+            return locate_appended(doc, Table::ConstructionQueue, id);
         }
         SavedTable::ConstructionItem => {
-            return Ok(item_index(doc).and_then(|i| entry(&i, keys::ITEMS, id)));
+            return inner_entry(doc, keys::ITEM_MGR, keys::ITEMS, id);
         }
         SavedTable::Megastructure => {
             return Ok(doc
@@ -242,8 +265,6 @@ pub(crate) fn locate(
         SavedTable::Zone => keys::ZONES,
         SavedTable::Building => keys::BUILDINGS,
         SavedTable::Army => keys::ARMY,
-        SavedTable::Fleet => keys::FLEET,
-        SavedTable::Ship => keys::SHIPS,
         SavedTable::Leader => keys::LEADERS,
         SavedTable::Sector => keys::SECTORS,
         SavedTable::SpyNetwork => keys::SPY_NETWORKS,
@@ -251,6 +272,36 @@ pub(crate) fn locate(
         SavedTable::FleetTemplate => keys::FLEET_TEMPLATE,
     };
     Ok(entry(doc.index(), section, id))
+}
+
+/// The table of `table` when an outpost adds a row to it, which its undo takes out whole.
+fn appended_table(table: SavedTable) -> Option<Table> {
+    match table {
+        SavedTable::Fleet => Some(EntityKind::Fleet.into()),
+        SavedTable::Ship => Some(EntityKind::Ship.into()),
+        SavedTable::Starbase => Some(EntityKind::Starbase.into()),
+        SavedTable::ConstructionQueue => Some(Table::ConstructionQueue),
+        _ => None,
+    }
+}
+
+/// Where row `id` of `table` stands: one an op added, one the file held, or the tombstone of an
+/// added one.
+fn locate_appended(doc: &Document, table: Table, id: u32) -> Result<Option<Anchor>, OpError> {
+    if let Some(anchor) = doc.added().get(table, id) {
+        return Ok(Some(anchor));
+    }
+    let Some((index, key)) = table.loaded(doc)? else {
+        return Ok(None);
+    };
+    if let Some(anchor) = entry(index, key, id) {
+        return Ok(Some(anchor));
+    }
+    if index.section(key).is_none() {
+        return Ok(None);
+    }
+    let rows = alloc::appended(doc, TableEnd::of(doc, table)?.at());
+    Ok(rows.iter().find(|row| row.id == id).map(|row| row.anchor))
 }
 
 /// The statement of row `id` under `key` in the top-level section `section`.
@@ -355,28 +406,6 @@ pub(crate) fn tombstoned(doc: &Document, anchor: Anchor, id: u32) -> Result<Vec<
         &current[span.end..],
     ]
     .concat())
-}
-
-/// `construction.queue_mgr`, scanned so that its `queues` expose their entities.
-pub(crate) fn queue_index(doc: &Document) -> Option<Index> {
-    construction_part(doc, keys::QUEUE_MGR)
-}
-
-/// `construction.item_mgr`, scanned so that its `items` expose their entities.
-pub(crate) fn item_index(doc: &Document) -> Option<Index> {
-    construction_part(doc, keys::ITEM_MGR)
-}
-
-fn construction_part(doc: &Document, key: &str) -> Option<Index> {
-    let src = doc.original();
-    let Value::Block { open, close } = doc.index().section(keys::CONSTRUCTION)?.value else {
-        return None;
-    };
-    let inner = scan::scan_range(src, open + 1..close).ok()?;
-    let Value::Block { open, close } = inner.section(key)?.value else {
-        return None;
-    };
-    scan::scan_range(src, open + 1..close).ok()
 }
 
 /// The edit for country `country`, its statement kept for the inverse.

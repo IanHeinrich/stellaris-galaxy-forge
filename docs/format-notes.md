@@ -376,6 +376,43 @@ for planets or deposits.
 - A body with no colony loses `controller`, and its place in the country's
   `controlled_planets`, with its last station fleet. It keeps them while
   either `shipclass_orbital_station` or `orbital_defence` names another.
+- An outpost is a row in each of four tables. The starbase has
+  `level="starbase_level_outpost"`, a queue in `build_queue`, the null id for
+  `shipyard_build_queue`, an empty `orbitals` and its ship in `station`. The
+  ship names the `fleet`, and the fleet, of `ship_class=shipclass_starbase`,
+  lists the ship. The queue is a row of `construction.queue_mgr.queues` with
+  `owner=<country>`, `location={ type=0 id=<ship> }`, `simultaneous=1` and
+  `type=starbase`, the same in 4.4, 4.5 and 4.6. A 4.6 starbase also writes
+  `design_required_components`, the number of `required_component` lines in
+  its design, which is 3 for an outpost.
+- An outpost stands at (d, −d) from its star, with d = 11.7 + 0.33 × the
+  star's `planet_size`, on all 116 outposts of the 4.4, 4.5 and 4.6 samples
+  and a 4.6.2 save. The ship and the fleet repeat the coordinate, and the
+  fleet's `movement_manager` is `move_idle` in orbit of the star. The star is
+  the first `planet` the system lists. It names the owner in `controller` and
+  the fleet in `orbital_defence`, and the owner lists the star in
+  `controlled_planets` and the fleet in `owned_fleets` and
+  `sensor_range_fleets`.
+- The game builds a missing queue on load, but gives a starbase's
+  `owner=4294967295` and never corrects it. The outpost's upgrade button then
+  says "You are not the owner" for good (4.6.2), so the editor writes the
+  queue.
+- An outpost's starbase and ship name a `ship_design` row of their own, which
+  no country lists. All 116 outposts above have one each. The editor names the
+  design in the owner's `ship_design_collection` whose `ship_size` is
+  `starbase_outpost`, and 4.6.2 replaces it with a copy on load. The ship
+  writes the design's sections, with a `weapon` for each component in no
+  utility slot. Nomad empires have no such design in the 4.6 sample, and
+  neither does one 4.5 country. The game works out the ship's maximum hull,
+  shields and armour on load.
+- A nomadic empire doesn't keep a system in 4.6.2, whose scripts say "Nomads
+  cannot own systems at all". An AI nomad's outpost with its queue was gone
+  within 100 days. The game deleted all four rows and wrote the empire as the
+  system's `previous_owner`. One with an ownerless queue was still there after
+  150 days. The game paints no border for a nomadic empire.
+- A fleet says it is a station in `properties` from 4.5 and in `settings`
+  before that. Fleet and ship coordinates end with `randomized=no` in 4.6
+  and not in 4.4 or 4.5.
 - Fleets orbiting a starbase that goes keep naming it in
   `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
   4.6.2, without harm, so the editor leaves them.

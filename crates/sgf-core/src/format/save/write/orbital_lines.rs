@@ -19,7 +19,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::{
-    entity, planet_entity, planet_system, system_statement, writes_line_randomized,
+    entity, planet_entity, planet_system, system_statement, writes_randomized,
 };
 use crate::keys;
 use crate::message::Message;
@@ -74,7 +74,7 @@ pub(crate) fn plan_add(
         moon_of: around,
         at: coordinate.at,
         origin: coordinate.origin,
-        randomized: writes_randomized(&s.doc)?,
+        randomized: row_randomized(&s.doc)?,
     };
     let text = |indent: &[u8]| orbital_line_entry(indent, &entry);
     write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
@@ -202,14 +202,14 @@ fn slot_back(doc: &Document, table: &mut SlotTable, id: u32) -> Result<Slot, OpE
 
 /// Whether a new entry ends its coordinate with `randomized=no`: as the table's first live
 /// entry does, or as the save's version writes it when the table holds none.
-fn writes_randomized(doc: &Document) -> Result<bool, OpError> {
+fn row_randomized(doc: &Document) -> Result<bool, OpError> {
     let first = rows(doc, Table::OrbitalLine)?.into_iter().next();
     Ok(match first {
         Some(row) => row
             .node
             .find(keys::COORDINATE, row.src)
             .is_some_and(|c| c.find(keys::RANDOMIZED, row.src).is_some()),
-        None => writes_line_randomized(doc),
+        None => writes_randomized(doc),
     })
 }
 

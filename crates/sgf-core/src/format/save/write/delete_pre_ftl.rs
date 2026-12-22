@@ -7,7 +7,7 @@ use crate::NULL_ID;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
-use crate::format::save::write::delete_fleet::GoneFleets;
+use crate::format::save::write::delete_fleet::FleetDeletion;
 use crate::format::save::write::deposits;
 use crate::format::save::write::flags::{add_flags, today};
 use crate::format::save::write::place;
@@ -60,12 +60,12 @@ pub(crate) fn plan_delete(
     let mut fleets = read::owned_fleets(&found.node, found.src);
     fleets.retain(|fleet| *fleet != NULL_ID && !rings.contains(fleet));
     let armies: Vec<u32> = teardowns.iter().flat_map(|t| t.armies.clone()).collect();
-    let gone = GoneFleets::read(s, fleets, &armies)?;
+    let gone = FleetDeletion::read(s, fleets, &armies)?;
 
     let mut saved = Saved::default();
-    let aboard = (gone.going.ships.as_slice(), &*gone.going.colonies());
+    let aboard = (gone.with.ships.as_slice(), &*gone.with.colonies());
     remove_colonies(plan, s, &mut saved, &teardowns, &gone.fleets, aboard)?;
-    gone.write(plan, s, &mut saved, Some(country))?;
+    gone.write_beside(plan, s, &mut saved, Some(country))?;
     let ruined = match (leave, homeworld) {
         (PreFtlRemains::TombWorld(world), Some(planet)) => Some((world, planet)),
         _ => None,
@@ -74,7 +74,7 @@ pub(crate) fn plan_delete(
         Some((world, planet)) => ruin(plan, s, planet, world)?,
         None => Vec::new(),
     };
-    drop_dependents(plan, s, &mut saved, country, &gone.going)?;
+    drop_dependents(plan, s, &mut saved, country, &gone.with)?;
     tombstone_country(plan, doc, &mut saved, country)?;
 
     let named = named_country(&s.graph, country);

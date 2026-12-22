@@ -1,0 +1,375 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
+details stale: [0]
+inverse: Undid: Gave Haftorang #0 to Red Giant Empire #0 with a new outpost
+
+  System: 0
+  Planet: 351
+  Country: 0
+  Starbase: 47
+  Fleet: 343
+  Ship: 1984
+  ConstructionQueue: 106
+
+--- gamestate
++++ gamestate
+@@ -18775,11 +18775,15 @@
+ 			resource_region_exotic_gases_rich=62808000
+ 		}
+ 		initializer="ai_system_02"
++		fleet_presence=
++		{
++			343 
++		}
+ 		inner_radius=169.52
+ 		outer_radius=269.52
+ 		starbases=
+ 		{
+-			4294967295 
++			47 
+ 		}
+ 		sector=4294967295
+ 		index=37
+@@ -60389,6 +60393,23 @@
+ 			{
+ 			}
+ 		}
++		47=
++		{
++			level="starbase_level_outpost"
++			build_queue=106
++			shipyard_build_queue=4294967295
++			ship_design_implementation=
++			{
++				design=33
++				upgrade=4294967295
++				growth_stage=0
++			}
++			design_required_components=3
++			station=1984
++			orbitals=
++			{
++			}
++		}
+ 	}
+ }
+ colony=
+@@ -83204,9 +83225,11 @@
+ 			}
+ 			orbit=0
+ 			last_bombardment=			"0.01.01"
++			controller=0
+ 			planet_orbitals=
+ 			{
+ 			}
++			orbital_defence=343
+ 			bombardment_damage=0
+ 			entity=0
+ 			deposits=
+@@ -393050,7 +393073,7 @@
+ 		}
+ 		sensor_range_fleets=
+ 		{
+-			0 1 2 3 295 296 297 298 299 
++			0 1 2 3 295 296 297 298 299 343 
+ 		}
+ 		faction=
+ 		{
+@@ -393269,7 +393292,7 @@
+ 		}
+ 		controlled_planets=
+ 		{
+-			3 553648128 9 5 4 10 
++			3 553648128 9 5 4 10 351 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -393615,6 +393638,10 @@
+ 					fleet=299
+ 				}
+  
++				{
++					fleet=343
++				}
++ 
+ 			}
+ 		}
+ 		customization="default"
+@@ -437835,6 +437862,17 @@
+ 				simultaneous=1
+ 				type=starbase
+ 			}
++			106=
++			{
++				owner=0
++				location=
++				{
++					type=0
++					id=1984
++				}
++				simultaneous=1
++				type=starbase
++			}
+ 		}
+ 	}
+ 	item_mgr=
+@@ -658629,6 +658667,90 @@
+ 		construction_date=		"2200.01.01"
+ 		maturation_date=		"0.01.01"
+ 	}
++	1984=
++	{
++		fleet=343
++		name=
++		{
++			key="STARBASE_STATION_NAME_FORMAT_NON_PRIMARY"
++			variables=
++			{
++				
++				{
++					key="PLANET"
++					value=
++					{
++						key="STAR_NAME_1_OF_1"
++						variables=
++						{
++							
++							{
++								key="NAME"
++								value=
++								{
++									key="Haftorang"
++								}
++							}
++ 
++						}
++					}
++				}
++ 
++			}
++		}
++		reserve=0
++		ship_design_implementation=
++		{
++			design=33
++			upgrade=4294967295
++			growth_stage=0
++		}
++		graphical_culture="mammalian_01"
++		section=
++		{
++			design="OUTPOST_STARBASE_SECTION"
++			slot="core"
++			weapon=
++			{
++				index=2
++				template="MEDIUM_RED_LASER"
++				component_slot="MEDIUM_GUN_01"
++				targeting_module=
++				{
++				}
++			}
++		}
++		coordinate=
++		{
++			x=18.96
++			y=-18.96
++			origin=0
++			randomized=no
++		}
++		target_coordinate=
++		{
++			x=18.96
++			y=-18.96
++			origin=0
++			randomized=no
++		}
++		post_move_angle=0.78519
++		hitpoints=5000
++		rotation=0.78519
++		forward_x=-0.70696
++		forward_y=0.70726
++		upgrade_progress=0
++		next_weapon_index=3
++		created_this_update=no
++		targeting_module=
++		{
++		}
++		combat_action=1
++		disable_at_health=0
++		enable_at_health=0.05
++		construction_date=		"2200.01.01"
++		maturation_date=		"0.01.01"
++	}
+ }
+ fleet=
+ {
+@@ -720817,6 +720939,165 @@
+ 		cached_combined_removed_ships=0
+ 		commanding_armada=none
+ 	}
++	343=
++	{
++		name=
++		{
++			key="shipclass_starbase_name"
++			variables=
++			{
++				
++				{
++					key="PLANET"
++					value=
++					{
++						key="STAR_NAME_1_OF_1"
++						variables=
++						{
++							
++							{
++								key="NAME"
++								value=
++								{
++									key="Haftorang"
++								}
++							}
++ 
++						}
++					}
++				}
++ 
++			}
++		}
++		ships=
++		{
++			1984 
++		}
++		combat=
++		{
++			coordinate=
++			{
++				x=0
++				y=0
++				origin=0
++				randomized=no
++			}
++			formation_pos=
++			{
++				x=0
++				y=0
++				speed=0
++				rotation=0
++				forward_x=0
++				forward_y=0
++			}
++			formation=
++			{
++				root=-1
++			}
++			start_coordinate=
++			{
++				x=0
++				y=0
++				origin=4294967295
++				randomized=no
++			}
++			start_date=			"0.01.01"
++		}
++		fleet_stats=
++		{
++			combat_stats=
++			{
++				fleet=
++				{
++				}
++				date=				"0.01.01"
++			}
++		}
++		ground_support_stance="selective"
++		ship_class=shipclass_starbase
++		space_fauna_growth_stance=excessive
++		mia_from=
++		{
++			x=0
++			y=0
++			origin=4294967295
++			randomized=no
++		}
++		movement_manager=
++		{
++			formation=
++			{
++				scale=1
++				angle=0.78519
++				type=circle
++			}
++			coordinate=
++			{
++				x=18.96
++				y=-18.96
++				origin=0
++				randomized=no
++			}
++			target=
++			{
++				coordinate=
++				{
++					x=0
++					y=0
++					origin=4294967295
++					randomized=no
++				}
++			}
++			target_coordinate=
++			{
++				x=0
++				y=0
++				origin=4294967295
++				randomized=no
++			}
++			state=move_idle
++			path=
++			{
++				date=				"0.01.01"
++			}
++			orbit=
++			{
++				orbitable=
++				{
++					planet=351
++				}
++				index=-1
++			}
++			last_ftl_jump=
++			{
++				from=
++				{
++					x=0
++					y=0
++					origin=4294967295
++					randomized=no
++				}
++				fleet=4294967295
++				jump_method=jump_count
++				bypass_from=4294967295
++				bypass_to=4294967295
++			}
++		}
++		properties=
++		{
++			station=yes
++			weapon=yes
++			valid_for_combat=yes
++			orbital_station=yes
++		}
++		hit_points=5000.00000
++		cached_killed_ships=0
++		cached_disabled_ships=0
++		cached_disengaged_ships=0
++		cached_combined_removed_ships=0
++		commanding_armada=none
++	}
+ }
+ fleet_template=
+ {

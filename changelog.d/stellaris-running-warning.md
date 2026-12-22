@@ -6,3 +6,5 @@
 ### Changed
 
 - The Steam Cloud warning's buttons now read "Save anyway" and "Cancel".
+- Pressing Enter on a "Save anyway" warning about Steam Cloud, a running
+  Stellaris or links that disagree now cancels the save.

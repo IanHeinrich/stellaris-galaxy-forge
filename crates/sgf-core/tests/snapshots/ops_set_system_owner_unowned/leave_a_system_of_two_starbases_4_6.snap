@@ -1,0 +1,128 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Took Dmaxi #67 from empire #251658242, deleting 2 starbases and 3 stations
+details stale: [67]
+inverse: Undid: Took Dmaxi #67 from empire #251658242, deleting 2 starbases and 3 stations
+
+  System: 67
+  Planet: 104 106 108 110
+  Country: 251658242
+  Starbase: 5 6
+  Fleet: 17 18 317 318 319
+  Ship: 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 1958 1959 1960
+  ConstructionQueue: 14 15
+@@ -23557,21 +23557,10 @@
+ 		initializer="fallen_shielded_1"
+ 		init_parent=196
+-		fleet_presence=
+-		{
+-			17 18 317 318 319 
+-		}
+-		aura_presence=
+-		{
+-			54 
+-		}
+-		ftl_inhibitor_presence=
+-		{
+-			54 
+-		}
+ 		inner_radius=185
+ 		outer_radius=285
++		previous_owner=251658242
+ 		starbases=
+ 		{
+-			6 5 
++			4294967295 
+ 		}
+ 		sector=4294967295
+@@ -69503,10 +69457,7 @@
+ 			orbit=0
+ 			last_bombardment=			"0.01.01"
+-			controller=251658242
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=319
+-			orbital_defence=18
+ 			bombardment_damage=0
+ 			entity=0
+@@ -69603,5 +69554,4 @@
+ 			orbit=70
+ 			last_bombardment=			"0.01.01"
+-			controller=251658242
+ 			moons=
+ 			{
+@@ -69611,5 +69561,4 @@
+ 			{
+ 			}
+-			orbital_defence=17
+ 			bombardment_damage=0
+ 			flags=
+@@ -69731,9 +69680,7 @@
+ 			orbit=95
+ 			last_bombardment=			"0.01.01"
+-			controller=251658242
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=318
+ 			bombardment_damage=0
+ 			entity=2
+@@ -69828,5 +69775,4 @@
+ 			orbit=140
+ 			last_bombardment=			"0.01.01"
+-			controller=251658242
+ 			moons=
+ 			{
+@@ -69836,5 +69782,4 @@
+ 			{
+ 			}
+-			shipclass_orbital_station=317
+ 			bombardment_damage=0
+ 			entity=3
+@@ -399420,5 +399365,5 @@
+ 		sensor_range_fleets=
+ 		{
+-			7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 82 83 84 85 86 87 128 129 131 132 145 147 154 160 168 169 171 173 176 177 178 179 180 181 182 183 184 189 190 192 220 221 222 223 291 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 
++			7 8 9 10 11 12 13 14 15 16 19 20 21 22 23 24 25 26 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 82 83 84 85 86 87 128 129 131 132 145 147 154 160 168 169 171 173 176 177 178 179 180 181 182 183 184 189 190 192 220 221 222 223 291 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 320 321 322 
+ 		}
+ 		faction=
+@@ -399603,5 +399548,5 @@
+ 		controlled_planets=
+ 		{
+-			71 72 65 82 96 106 104 114 112 122 120 132 130 147 141 161 160 178 177 4934 136 167 164 116 73 153 70 155 68 110 108 158 
++			71 72 65 82 96 114 112 122 120 132 130 147 141 161 160 178 177 4934 136 167 164 116 73 153 70 155 68 158 
+ 		}
+ 		ship_design_collection=
+@@ -400132,12 +400077,4 @@
+  
+ 				{
+-					fleet=17
+-				}
+- 
+-				{
+-					fleet=18
+-				}
+- 
+-				{
+ 					fleet=19
+ 				}
+@@ -400244,16 +400181,4 @@
+  
+ 				{
+-					fleet=317
+-				}
+- 
+-				{
+-					fleet=318
+-				}
+- 
+-				{
+-					fleet=319
+-				}
+- 
+-				{
+ 					fleet=320
+ 				}

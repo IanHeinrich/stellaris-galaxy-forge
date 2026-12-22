@@ -30,6 +30,23 @@ pub(crate) fn items(edit: &Edit, block: &Node) -> Vec<(u32, Span)> {
         .collect()
 }
 
+/// The ids the entity's list `key` holds; none when it has no such list.
+pub(crate) fn held(edit: &Edit, key: &str) -> Result<Vec<u32>, OpError> {
+    let list = edit.entity()?.find(key, &edit.buf);
+    let ids = list.map(|list| items(edit, list)).unwrap_or_default();
+    Ok(ids.into_iter().map(|(id, _)| id).collect())
+}
+
+/// Those of `ids` the entity's list `key` does not hold.
+pub(crate) fn missing(edit: &Edit, key: &str, ids: &[u32]) -> Result<Vec<u32>, OpError> {
+    let held = held(edit, key)?;
+    Ok(ids
+        .iter()
+        .copied()
+        .filter(|id| !held.contains(id))
+        .collect())
+}
+
 /// Take `ids` out of the entity's list `key`, which may be missing. Returns how many items
 /// went.
 pub(crate) fn unlist(

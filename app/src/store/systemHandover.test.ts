@@ -73,6 +73,13 @@ describe("giving a system away", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(OP);
   });
 
+  it("makes a system unowned without a question", async () => {
+    owned(1, 1);
+    expect(await giveSystem(SYS, null)).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({ ...OP, country: null });
+  });
+
   it("gives nothing when the user says no", async () => {
     owned(1, 1);
     vi.mocked(confirm).mockResolvedValue(false);

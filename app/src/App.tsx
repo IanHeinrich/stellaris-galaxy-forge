@@ -36,6 +36,7 @@ import { AddMegastructureDialog } from "./panels/overlays/AddMegastructureDialog
 import { AddAmbientObjectDialog } from "./panels/overlays/AddAmbientObjectDialog";
 import { SaveIssuesDialog } from "./panels/overlays/SaveIssuesDialog";
 import { ChangedOnDiskDialog } from "./panels/overlays/ChangedOnDiskDialog";
+import { SaveAnywayDialog } from "./panels/overlays/SaveAnywayDialog";
 import { EditorChooser } from "./panels/overlays/EditorChooser";
 import { UpdateBadge } from "./panels/chrome/UpdateBadge";
 import { UpdateDialog } from "./panels/overlays/UpdateDialog";
@@ -209,6 +210,7 @@ function App() {
           <AddAmbientObjectDialog />
           <SaveIssuesDialog />
           <ChangedOnDiskDialog />
+          <SaveAnywayDialog />
           <OpenModeDialog />
           <OpenScenarioDialog />
           <UpdateDialog />

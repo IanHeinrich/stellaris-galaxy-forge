@@ -17,6 +17,7 @@ use common::{
 };
 
 pub(crate) fn hand(system: u32, country: u32) -> Op {
+    let country = Some(country);
     Op::SetSystemOwner { system, country }
 }
 
@@ -519,23 +520,11 @@ fn a_pre_ftl_world_stays_its_own_countrys() {
 
 #[test]
 fn a_handover_that_cannot_be_written_is_refused() {
-    let unowned = |session: &Session| {
-        let mut systems: Vec<_> = session.graph().systems.values().collect();
-        systems.sort_unstable_by_key(|system| system.id);
-        let free = systems.into_iter().find(|system| system.owner.is_none());
-        free.expect("an unowned system").id
-    };
-    let mut session = open();
-    let free = unowned(&session);
     assert_refusals(
-        &mut session,
+        &mut open(),
         [
             (hand(9999, 1), "system 9999 does not exist"),
             (hand(718, 9999), "country 9999 does not exist"),
-            (
-                hand(free, 1),
-                &format!("system {free} cannot change hands: no empire has a starbase in it"),
-            ),
             (hand(718, 3), "Roschon #718 is already empire #3's"),
         ],
     );

@@ -26,6 +26,8 @@ number of ethics or civics.
 
 - Ethics: `SetEmpireEthics`
 - Civics: `AddCivic`, `RemoveCivic`
+- A pre-FTL civilisation's age, which brings its civics and government:
+  `SetPreFtlAge`
 
 ## Empire names, flags and colours
 
@@ -50,6 +52,7 @@ owned. A colony is linked to many parts of a save, so an edit that removes or
 moves one can crash the game.
 
 - Removing a colony: `RemoveColony`
+- Removing a pre-FTL civilisation, with its colonies: `DeletePreFtl`
 - Deleting a planet or moon: `DeleteBody`
 - Deleting a system: `DeleteSystem`
 - Giving a system to another empire: `SetSystemOwner`
@@ -115,7 +118,8 @@ reinforcement.
 
 - Moving a fleet: `MoveFleet`
 - Deleting a fleet: `DeleteFleet`
-- Edits that take or hand over fleets: `DeleteSystem`, `SetSystemOwner`
+- Edits that take or hand over fleets: `DeleteSystem`, `SetSystemOwner`,
+  `DeletePreFtl`
 
 ## Wormholes, gateways, hyper relays and the L-Cluster
 
@@ -137,6 +141,8 @@ reworked, or changes to dig sites, anomalies, situations or relics.
 - Precursors: `AddPrecursor`, `RemovePrecursor`
 - Anomalies: `AddAnomaly`, `RemoveAnomaly`
 - Dig sites: `AddDigSite`, `RemoveDigSite`
+- A pre-FTL civilisation's age, with the situation that counts to the next:
+  `SetPreFtlAge`
 - What events look for: `AddFlag`, `RemoveFlag`, `AddEventTarget`
 
 ## Surveys, exploration and intel

@@ -191,7 +191,7 @@ fn it_can_be_edited_again() {
         &mut session,
         [(
             Op::RemoveSystem { system: 600 },
-            "system 600 holds fleet 170 from the save; move or delete it first",
+            "system 600 holds fleet 170; move or delete it first",
         )],
     );
     consistent_step(

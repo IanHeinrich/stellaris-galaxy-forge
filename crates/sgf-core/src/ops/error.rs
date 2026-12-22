@@ -268,9 +268,15 @@ pub enum OpError {
         reason: Message,
     },
     SystemOwnerKept {
-        system: u32,
+        system: Message,
         reason: Message,
     },
+    SystemHasColony(Message),
+    NoOutpostDesign {
+        empire: Message,
+        system: Message,
+    },
+    HoldsOutpost(Message),
     PlanetKept {
         body: u32,
         reason: Message,
@@ -458,6 +464,9 @@ impl OpError {
             | Self::NoColony { .. }
             | Self::SystemKept { .. }
             | Self::SystemOwnerKept { .. }
+            | Self::SystemHasColony { .. }
+            | Self::NoOutpostDesign { .. }
+            | Self::HoldsOutpost { .. }
             | Self::PlanetKept { .. }
             | Self::ColonyKept { .. }
             | Self::MegastructureKept { .. }
@@ -864,8 +873,17 @@ impl OpError {
                 .arg("system", id(system))
                 .arg("reason", reason.clone()),
             Self::SystemOwnerKept { system, reason } => Message::new("errors.op.system_owner_kept")
-                .arg("system", id(system))
+                .arg("system", system.clone())
                 .arg("reason", reason.clone()),
+            Self::SystemHasColony(system) => {
+                Message::new("errors.op.system_has_colony").arg("system", system.clone())
+            }
+            Self::NoOutpostDesign { empire, system } => Message::new("errors.op.no_outpost_design")
+                .arg("empire", empire.clone())
+                .arg("system", system.clone()),
+            Self::HoldsOutpost(system) => {
+                Message::new("errors.op.holds_outpost").arg("system", system.clone())
+            }
             Self::PlanetKept { body, reason } => Message::new("errors.op.planet_kept")
                 .arg("body", id(body))
                 .arg("reason", reason.clone()),

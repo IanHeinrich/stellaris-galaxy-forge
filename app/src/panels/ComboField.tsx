@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { comboMatches } from "./comboMatches";
+import { comboMatches, firstHighlight } from "./comboMatches";
 import { EditRow } from "./EditField";
 import { listStep } from "./gridKeys";
 import { ENTER, ESCAPE } from "./keys";
@@ -21,6 +21,10 @@ export interface ComboItem {
   icon?: ReactNode;
   detail?: ReactNode;
   aside?: ReactNode;
+  /** Set when the row cannot be picked: it shows disabled, and says why on hover. */
+  disabledReason?: string;
+  /** Set when the highlight starts below this row, so Enter takes it only once it is chosen. */
+  passedOver?: boolean;
 }
 
 /** How many rows the list shows before it asks for more letters. */
@@ -73,7 +77,7 @@ export function ComboField({
   onPick: (key: string) => void;
 }) {
   const [query, setQuery] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
+  const [moved, setMoved] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (onSought === undefined) return;
@@ -85,11 +89,13 @@ export function ComboField({
   const open = query !== null && !disabled;
   const matches = open ? comboMatches(items, query) : [];
   const shown = matches.slice(0, ROWS_SHOWN);
+  const active = moved ?? firstHighlight(shown);
   const highlighted = shown[Math.min(active, shown.length - 1)] ?? null;
   const optionId = (i: number) => `${id}-${i}`;
 
   const close = () => setQuery(null);
   const pick = (item: ComboItem) => {
+    if (item.disabledReason !== undefined) return;
     close();
     input.current?.blur();
     onPick(item.key);
@@ -103,7 +109,7 @@ export function ComboField({
       close();
       input.current?.blur();
     } else if (!open || shown.length === 0) return;
-    else if (to !== null) setActive(to);
+    else if (to !== null) setMoved(to);
     else if (e.key === ENTER && highlighted !== null) pick(highlighted);
     else return;
     e.preventDefault();
@@ -134,11 +140,11 @@ export function ComboField({
           value={query ?? value}
           onFocus={() => {
             setQuery("");
-            setActive(0);
+            setMoved(null);
           }}
           onChange={(e) => {
             setQuery(e.target.value);
-            setActive(0);
+            setMoved(null);
           }}
           onBlur={close}
           onKeyDown={onKeyDown}
@@ -160,8 +166,10 @@ export function ComboField({
               id={optionId(i)}
               role="option"
               aria-selected={item === highlighted}
+              aria-disabled={item.disabledReason !== undefined || undefined}
+              title={item.disabledReason}
               className={item === highlighted ? "combo-option active" : "combo-option"}
-              onMouseMove={item === highlighted ? undefined : () => setActive(i)}
+              onMouseMove={item === highlighted ? undefined : () => setMoved(i)}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(item);

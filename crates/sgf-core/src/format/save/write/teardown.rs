@@ -8,17 +8,19 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::{Lines, inline};
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{Table, rows_where};
 use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
-    Found, IdLines, Saved, country_edit, entry, live, queue_index, tombstone_all,
+    Found, IdLines, Saved, country_edit, live, tombstone_all,
 };
-use crate::format::save::{entity_at, planet_statement, system_statement};
+use crate::format::save::{planet_statement, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -266,8 +268,6 @@ impl Teardown {
         countries.sort_unstable();
         countries.dedup();
 
-        let queues = queue_index(doc);
-        let queue = |id: u32| queues.as_ref().and_then(|q| entry(q, keys::QUEUES, id));
         let mut orphaned = Vec::new();
         for id in [
             some_id(node, keys::BUILD_QUEUE, src),
@@ -276,12 +276,13 @@ impl Teardown {
         .into_iter()
         .flatten()
         {
-            let Some(anchor) = queue(id) else { continue };
-            let found = entity_at(doc, anchor)
-                .map_err(|e| Subject::Record(anchor).parse_error(e.offset, e.reason))?;
-            let Some((q, qsrc)) = found else { continue };
-            if read::scalar_u32(&q, keys::OWNER, qsrc).is_some_and(|o| countries.contains(&o)) {
-                orphaned.push((id, anchor));
+            let Some(queue) = live(doc, SavedTable::ConstructionQueue, id)? else {
+                continue;
+            };
+            if read::scalar_u32(&queue.node, keys::OWNER, queue.src)
+                .is_some_and(|o| countries.contains(&o))
+            {
+                orphaned.push((id, queue.anchor));
             }
         }
 
@@ -525,28 +526,16 @@ pub(crate) fn starbase_queues(node: &Node, src: &[u8]) -> Vec<u32> {
 
 /// The starbase whose station is one of `ships`.
 fn station_of(doc: &Document, ships: &[u32]) -> Result<Option<Station>, OpError> {
-    let Some(inner) = doc.inner_index(keys::STARBASE_MGR)? else {
-        return Ok(None);
-    };
     let lines = IdLines::new(keys::STATION, ships);
-    let src = doc.original();
-    for starbase in inner.entities(keys::STARBASES) {
-        let Ok(id) = u32::try_from(starbase.id) else {
-            continue;
-        };
-        let bytes = starbase.stmt.slice(src);
-        if !lines.found_in(bytes) {
-            continue;
-        }
-        let anchor = Anchor::Original(starbase.stmt);
-        let Ok(Some((node, src))) = entity_at(doc, anchor) else {
-            continue;
-        };
-        if some_id(&node, keys::STATION, src).is_some_and(|station| ships.contains(&station)) {
-            return Ok(Some(Station::read(id, anchor, &node, src)));
-        }
-    }
-    Ok(None)
+    let starbases = rows_where(doc, Table::Entity(EntityKind::Starbase), |bytes| {
+        lines.found_in(bytes)
+    })?;
+    Ok(starbases
+        .iter()
+        .find(|row| {
+            some_id(&row.node, keys::STATION, row.src).is_some_and(|ship| ships.contains(&ship))
+        })
+        .map(|row| Station::read(row.id, row.anchor, &row.node, row.src)))
 }
 
 /// Take fleet `fleet` out of the country's `fleets_manager.owned_fleets` and

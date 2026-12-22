@@ -43,52 +43,40 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         table: SavedTable::Fleet,
         id: fleet,
     })?;
-    let gone = GoneFleets::read(s, vec![fleet], &[])?;
-    for (starbase, _) in &gone.starbases {
-        if carries_capital(doc, starbase)? {
-            return Err(OpError::FleetKept {
-                fleet,
-                reason: Message::new(CAPITAL),
-            });
-        }
+    let going = FleetDeletion::read(s, vec![fleet], &[])?;
+    if going.carries_capital(doc)? {
+        return Err(OpError::FleetKept {
+            fleet,
+            reason: Message::new(CAPITAL),
+        });
     }
-    let going = &gone.going;
-
     let mut saved = Saved::default();
-    let aboard = (going.ships.as_slice(), &*going.colonies());
-    leave_systems(plan, s, &mut saved, &[fleet], aboard, None)?;
-    gone.write(plan, s, &mut saved, None)?;
+    going.write(plan, s, &mut saved)?;
 
     let named = named_fleet(&found.node, found.src, fleet);
-    let ships = going.ships.len();
-    let parts: Vec<Message> = [
-        (gone.starbases.len(), "counts.starbase"),
+    let ships = going.with.ships.len();
+    let mut parts = counts([
+        (going.starbase_count(), "counts.starbase"),
         (if ships > 1 { ships } else { 0 }, "counts.ship"),
-        (going.colony_count(), "counts.colony"),
-        (going.army_count(), "counts.army"),
-        (going.leader_count(), "counts.leader"),
-    ]
-    .into_iter()
-    .filter(|&(n, _)| n > 0)
-    .map(|(n, key)| Message::new(key).count(n))
-    .collect();
+    ]);
+    parts.extend(going.aboard());
     Ok(Planned {
         description: with_parts(Message::new("ops.deleted").arg("what", &named), parts),
         inverse: saved.inverse(Message::new("ops.restored").arg("what", named)),
     })
 }
 
-/// Fleets that go, with the starbases whose stations are among their ships.
-pub(crate) struct GoneFleets {
+/// Fleets a deletion takes at once, with what goes with them.
+pub(crate) struct FleetDeletion {
     pub(crate) fleets: Vec<u32>,
-    /// Each starbase with the fleet of its station.
-    starbases: Vec<(StarbaseTeardown, u32)>,
-    /// The starbases, the fleets and their ships.
+    /// The starbases whose stations are among their ships, each with its fleet.
+    starbases: Vec<(u32, StarbaseTeardown)>,
+    /// The fleets, their ships and the starbases with their queues.
     dead: Vec<Dead>,
-    pub(crate) going: FleetTeardown,
+    pub(crate) with: FleetTeardown,
 }
 
-impl GoneFleets {
+impl FleetDeletion {
     /// What goes with `fleets`, but the armies of `colonies_armies`, which go with their
     /// colonies.
     pub(crate) fn read(
@@ -102,68 +90,114 @@ impl GoneFleets {
         for &fleet in &fleets {
             match StarbaseTeardown::of_fleet(doc, fleet)? {
                 Some(starbase) => {
-                    dead.extend(starbase.dead.iter().copied());
-                    starbases.push((starbase, fleet));
+                    dead.extend_from_slice(&starbase.dead);
+                    starbases.push((fleet, starbase));
                 }
                 None => dead.extend(fleet_records(doc, fleet)?),
             }
         }
-        let going = FleetTeardown::read(s, &fleets, ships_of(&dead), colonies_armies)?;
         Ok(Self {
+            with: FleetTeardown::read(s, &fleets, ships_of(&dead), colonies_armies)?,
             fleets,
             starbases,
             dead,
-            going,
         })
     }
 
-    /// Write the removal but for the lists of the systems the fleets stand in. The system of a
-    /// starbase keeps its owner as `previous_owner`, unless that is `country`, which goes too.
+    /// Whether an empire's capital is aboard one of the starbases.
+    pub(crate) fn carries_capital(&self, doc: &Document) -> Result<bool, OpError> {
+        for (_, starbase) in &self.starbases {
+            if carries_capital(doc, starbase)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn starbase_count(&self) -> usize {
+        self.starbases.len()
+    }
+
+    /// The colonies, armies and leaders that go, for the description.
+    pub(crate) fn aboard(&self) -> Vec<Message> {
+        counts([
+            (self.with.colony_count(), "counts.colony"),
+            (self.with.army_count(), "counts.army"),
+            (self.with.leader_count(), "counts.leader"),
+        ])
+    }
+
+    /// Write the deletion. Returns the bodies whose controller went with their station.
     pub(crate) fn write(
         &self,
         plan: &mut Plan,
         s: &Session,
         saved: &mut Saved,
+    ) -> Result<Vec<u32>, OpError> {
+        let aboard = (self.with.ships.as_slice(), &*self.with.colonies());
+        leave_systems(plan, s, saved, &self.fleets, aboard, None)?;
+        self.write_beside(plan, s, saved, None)
+    }
+
+    /// [`Self::write`] but for the lists of the systems the fleets stand in, which the caller
+    /// writes. The system of a starbase keeps its owner as `previous_owner`, unless that is
+    /// `country`, which goes too.
+    pub(crate) fn write_beside(
+        &self,
+        plan: &mut Plan,
+        s: &Session,
+        saved: &mut Saved,
         country: Option<u32>,
-    ) -> Result<(), OpError> {
+    ) -> Result<Vec<u32>, OpError> {
         let doc = &s.doc;
         tombstone_all(plan, doc, saved, &self.dead)?;
-        self.going.write(plan, s, saved)?;
+        self.with.write(plan, s, saved)?;
         for &fleet in &self.fleets {
             leave_sites(plan, s, saved, fleet)?;
         }
-        leave_bodies(plan, doc, saved, &self.fleets, &[])?;
+        let freed = leave_bodies(plan, doc, saved, &self.fleets, &[])?;
         leave_rifts(plan, doc, saved, &self.fleets)?;
         let owned: BTreeMap<u32, Option<u32>> = self
             .starbases
             .iter()
-            .map(|(starbase, fleet)| {
-                let owner = self.going.owner(*fleet).filter(|&id| Some(id) != country);
+            .map(|(fleet, starbase)| {
+                let owner = self.with.owner(*fleet).filter(|&id| Some(id) != country);
                 (starbase.starbase, owner)
             })
             .collect();
         leave_starbases(plan, doc, saved, &owned, None)?;
         let ids: Vec<u32> = owned.into_keys().collect();
-        leave_networks(plan, doc, saved, &networks(doc, &ids)?, &ids)
+        leave_networks(plan, doc, saved, &networks(doc, &ids)?, &ids)?;
+        Ok(freed)
     }
+}
+
+/// A message counting each of `parts` there is one of.
+pub(crate) fn counts<const N: usize>(parts: [(usize, &'static str); N]) -> Vec<Message> {
+    parts
+        .into_iter()
+        .filter(|&(n, _)| n > 0)
+        .map(|(n, key)| Message::new(key).count(n))
+        .collect()
 }
 
 /// Take the names of `fleets` off each body one is the starbase or the station of, wherever the
 /// fleet stands now, and the controller it gave the body. The bodies of `but` are left to a
-/// caller that deletes them.
+/// caller that deletes them. Returns the bodies left with no controller.
 pub(crate) fn leave_bodies(
     plan: &mut Plan,
     doc: &Document,
     saved: &mut Saved,
     fleets: &[u32],
     but: &[u32],
-) -> Result<(), OpError> {
+) -> Result<Vec<u32>, OpError> {
     const STATIONS: [&str; 2] = [keys::ORBITAL_DEFENCE, keys::SHIPCLASS_ORBITAL_STATION];
     let goes = |station: Option<u32>| station.is_some_and(|id| fleets.contains(&id));
     let lines = STATIONS.map(|key| IdLines::new(key, fleets));
     let bodies = rows_where(doc, Table::Entity(EntityKind::Planet), |bytes| {
         lines.iter().any(|lines| lines.found_in(bytes))
     })?;
+    let mut freed = Vec::new();
     for body in bodies {
         let stations = STATIONS.map(|key| some_id(&body.node, key, body.src));
         if but.contains(&body.id) || !stations.into_iter().any(goes) {
@@ -182,13 +216,14 @@ pub(crate) fn leave_bodies(
         }
         if let Some(country) = controller {
             remove(edit, keys::CONTROLLER)?;
+            freed.push(body.id);
             if live(doc, SavedTable::Country, country)?.is_some() {
                 let edit = country_edit(plan, doc, saved, country)?;
                 unlist(edit, keys::CONTROLLED_PLANETS, &[body.id], Emptied::Keep)?;
             }
         }
     }
-    Ok(())
+    Ok(freed)
 }
 
 /// Leave each astral rift one of `fleets` is the station of with no station and no owner, who
@@ -220,7 +255,7 @@ pub(crate) fn leave_rifts(
 
 /// Take the statement `key` out, unless an earlier writer of the plan has: a colony's planet
 /// loses its `orbital_defence` with the colony.
-fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
+pub(crate) fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
     let span = edit.entity()?.find(key, &edit.buf).map(|node| node.span());
     let taken = |span: &Span| {
         let mut ranges = edit.splices.iter().map(|(range, _)| range);

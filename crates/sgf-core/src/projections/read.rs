@@ -9,6 +9,8 @@ use std::str::FromStr;
 
 use crate::cst::{self, Node};
 use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{Row, Table, rows};
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
@@ -396,17 +398,7 @@ pub(crate) struct RawStation {
 /// Starbase id → its entry as it now stands, from `starbase_mgr.starbases`.
 pub(crate) fn stations(doc: &Document) -> Result<HashMap<u32, RawStation>, ProjectionError> {
     let mut stations = HashMap::new();
-    let Some(inner) = doc.inner_index(keys::STARBASE_MGR)? else {
-        return Ok(stations);
-    };
-    for entity in inner.entities(keys::STARBASES) {
-        let anchor = Anchor::Original(entity.stmt);
-        let Some((node, src)) = current_entity(doc, keys::STARBASE_MGR, entity.id, anchor)? else {
-            continue;
-        };
-        let Ok(id) = u32::try_from(entity.id) else {
-            continue;
-        };
+    for Row { id, node, src, .. } in rows(doc, Table::Entity(EntityKind::Starbase))? {
         stations.insert(
             id,
             RawStation {

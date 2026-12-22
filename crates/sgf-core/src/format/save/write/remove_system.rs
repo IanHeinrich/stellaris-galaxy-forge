@@ -52,6 +52,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<P
     for &id in ids {
         check_added(s, id)?;
         check_own_bodies(s, id)?;
+        check_outpost(s, id)?;
         check_own_fleets(s, id)?;
     }
     let removed: BTreeSet<u32> = ids.iter().copied().collect();
@@ -130,6 +131,16 @@ fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
             body: planet,
         }),
         None => Ok(()),
+    }
+}
+
+/// Refuse a system an empire's outpost holds: its fleet orbits the star, which would be gone,
+/// wherever that fleet has been moved to.
+pub(crate) fn check_outpost(s: &Session, id: u32) -> Result<(), OpError> {
+    let first = s.graph.systems.get(&id).and_then(|s| s.first_starbase);
+    match first.is_some_and(|starbase| s.graph.owners.stations.contains_key(&starbase)) {
+        true => Err(OpError::HoldsOutpost(named(&s.graph, id))),
+        false => Ok(()),
     }
 }
 
