@@ -15,7 +15,8 @@ A star's page has its type, size and landscape to edit: see
 
 Deposits, modifiers, anomalies and archaeological sites are on
 [Deposits and modifiers](deposits-and-modifiers.md). A planet's colony
-is on [Colonies and deleting planets](colonies.md).
+is on [Colonies and deleting planets](colonies.md), and the empires that
+surveyed it are on [Surveys and map knowledge](../edit/surveys.md).
 
 <Annotated :marks="[
   { n: 1, box: [8, 86, 330, 85], label: 'Name, size and class' },

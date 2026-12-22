@@ -146,6 +146,14 @@ anomalies: boolean,
  */
 dig_sites: boolean, 
 /**
+ * A body can be surveyed for a country, and its survey taken off again.
+ */
+surveys: boolean, 
+/**
+ * Systems can be revealed to a country.
+ */
+reveal_systems: boolean, 
+/**
  * A leader's traits can be added and removed.
  */
 leader_traits: boolean, 

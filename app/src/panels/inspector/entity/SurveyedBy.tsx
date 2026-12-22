@@ -1,12 +1,13 @@
-import { useCountryName } from "../../../store/browserRows";
+import { useCountryLabel, useCountryName } from "../../../store/browserRows";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
 import { surveyBody } from "../../../store/surveys";
 import { EditBlock, EditNote } from "../../EditField";
 import { Emblem } from "../../Emblem";
+import { Chip } from "../../parts";
 import { EmpireField } from "../EmpireField";
 import { useEmpireChoice, useEmpireChoices } from "../useEmpireChoices";
-import { CountryLink, useCountryLabel } from "./PlanetColony";
+import { CountryLink } from "./PlanetColony";
 import { RemoveButton } from "./RowParts";
 
 /** One empire that surveyed body `body`: its flag, its name opening its page, and its ✕. */
@@ -16,18 +17,18 @@ function Surveyor({ body, id }: { body: number; id: number }) {
   const country = useGalaxyStore((s) => s.countries.get(id));
   const { flagKey, color } = useEmpireChoice()(id, name, country);
   return (
-    <span className="chip pl-surveyor">
+    <Chip>
       <Emblem flagKey={flagKey} color={color} />
       <CountryLink id={id} />
       <RemoveButton
-        className="pl-dep-remove"
+        className="flag-remove"
         remove={{
           title: t("entity.surveys.remove_title"),
           label: t("entity.surveys.remove_label", { name }),
           run: () => void surveyBody(id, body, false),
         }}
       />
-    </span>
+    </Chip>
   );
 }
 

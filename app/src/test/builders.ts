@@ -933,6 +933,7 @@ export function planetPage(over: Partial<PlanetPage> = {}): PlanetPage {
     planet_modifiers: [],
     timed_modifiers: [],
     surveyed_by: null,
+    surveyors: [],
     station: null,
     owner: null,
     controller: null,

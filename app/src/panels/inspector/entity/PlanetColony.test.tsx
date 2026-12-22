@@ -61,6 +61,7 @@ describe("a colony's page", () => {
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
+      'class="edit-field edit-text combo-box"',
       'class="edit-field edit-key-sample"',
     ]);
     expect(html).toMatch(/<input type="text" aria-label="Name"/);

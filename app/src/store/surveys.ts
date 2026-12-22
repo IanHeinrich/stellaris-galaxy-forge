@@ -17,9 +17,7 @@ export function surveySystems(
   systems: readonly number[],
   surveyed: boolean,
 ): Promise<boolean> {
-  return useEditorStore
-    .getState()
-    .applyOp(() => ipc.surveyOp(country, [...systems], surveyed));
+  return useEditorStore.getState().applyOp(() => ipc.surveyOp(country, [...systems], surveyed));
 }
 
 export function surveyGalaxy(country: number): Promise<boolean> {

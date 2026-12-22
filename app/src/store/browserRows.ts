@@ -3,7 +3,7 @@ import { templateName } from "../lib/names";
 import { centralOwnedSystems, systemNameOf, useGalaxyStore, type Systems } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useOwnership } from "./ownership";
-import { useTextMemo } from "./languageStore";
+import { useT, useTextMemo } from "./languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
 export { issueGroups, issueTitle } from "../lib/browserRows";
@@ -42,6 +42,15 @@ export function useCountryName(id: number | null): string | null {
   if (id === null) return null;
   const country = countries.get(id);
   return country ? templateName(country) : `#${id}`;
+}
+
+/** Country `id`'s name, or its kind and id for one the galaxy doesn't list. */
+export function useCountryLabel(id: number): string {
+  const country = useGalaxyStore((s) => s.countries.get(id));
+  const t = useT();
+  return country === undefined
+    ? t("core.entity_hash.country", { id: String(id) })
+    : templateName(country);
 }
 
 /** What a panel that mirrors the whole galaxy reads: every load and every delta bumps it. */

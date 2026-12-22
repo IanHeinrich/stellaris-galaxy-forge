@@ -410,7 +410,7 @@
   "entity.surveys.choose": "Choose…",
   "entity.surveys.remove_title": "Remove this empire's survey",
   "entity.surveys.remove_label": "Remove the survey by {name}",
-  "entity.surveys.owned": "{empire} owns this system, so in the game it counts every body here as surveyed.",
+  "entity.surveys.owned": "{empire} owns this system, so the game counts every body here as surveyed by it.",
   "entity.surveys.anomaly_waits": "An empire you add here doesn't find the anomaly.",
   "entity.system_field.reading_targets": "Reading where this planet can move…",
   "entity.system_field.targets_failed": "Couldn't read where this planet can move",

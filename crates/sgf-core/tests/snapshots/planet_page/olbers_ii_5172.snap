@@ -159,6 +159,9 @@ expression: value
     }
   ],
   "surveyed_by": 16777221,
+  "surveyors": [
+    16777221
+  ],
   "station": null,
   "owner": null,
   "controller": null,

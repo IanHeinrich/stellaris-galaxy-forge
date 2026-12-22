@@ -5,7 +5,7 @@ use sgf_core::entity::PlanetPage;
 use sgf_core::ops::Op;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leaders::LeaderView;
-use sgf_core::views::{ErrorKind, SearchHit, SearchKind, SearchResult};
+use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
 use sgf_gamedata::views::{CivicFit, GovernmentView};
 
 use crate::common;
@@ -145,6 +145,28 @@ fn leaders_read_as_an_edit_left_them() {
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// What an empire knows of the map follows the edit that surveys whole systems, whose op the
+/// session builds; a scenario holds no empires.
+#[test]
+fn map_knowledge_reads_as_a_survey_left_it() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| invoke::<MapKnowledge>(&w, "get_map_knowledge", json!({ "id": id }));
+    let before = read(0).expect("the player");
+    let asked = json!({ "country": 0, "systems": [1, 12], "surveyed": true });
+    let op: serde_json::Value = invoke(&w, "survey_op", asked.clone()).expect("the op");
+    assert_eq!(op["type"], "SetSurveyedBodies");
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("survey");
+    let touched = edit["touched_entities"].as_array().expect("entities");
+    assert!(touched.contains(&json!({ "kind": "country", "id": 0 })));
+    let after = read(0).expect("the player");
+    assert!(after.bodies_surveyed > before.bodies_surveyed);
+    assert_eq!(after.systems_visited, before.systems_visited);
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
+    assert_eq!(kind(invoke::<Op>(&w, "survey_op", asked)), ErrorKind::Op);
 }
 
 /// An empire's government follows an edit, with no word on whether a civic fits without game

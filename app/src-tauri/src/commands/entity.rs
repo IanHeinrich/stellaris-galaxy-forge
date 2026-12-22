@@ -14,7 +14,8 @@ use sgf_core::session::SessionError;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{
-    MapKnowledge, OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
+    MapKnowledge, OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError,
+    SystemDetail,
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;

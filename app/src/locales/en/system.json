@@ -277,10 +277,10 @@
     "other": "Remove the empire's surveys from every planet, moon and star in the {n} systems"
   },
   "system.surveys.reveal": "Reveal to {empire}",
-  "system.surveys.owned": "{empire} owns this system, so in the game it counts every body here as surveyed.",
+  "system.surveys.owned": "{empire} owns this system, so the game counts every body here as surveyed by it.",
   "system.surveys.owned_some": {
-    "one": "{empire} owns {n} of these systems. In the game it counts every body there as surveyed.",
-    "other": "{empire} owns {n} of these systems. In the game it counts every body there as surveyed."
+    "one": "{empire} owns {n} of these systems, and the game counts every body in it as surveyed by the empire.",
+    "other": "{empire} owns {n} of these systems, and the game counts every body in them as surveyed by the empire."
   },
   "system.tabs.contents_failed": "The contents could not be read: {error}",
   "system.tabs.military_fleets": "Military fleets",

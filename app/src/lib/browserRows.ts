@@ -173,9 +173,7 @@ export function newOwnerRows(
   types: CountryTypes,
   owner: number,
 ): CountryRow[] {
-  return countryRows(groups).filter(
-    (row) => row.id !== owner && drawsBorders(row.country, types),
-  );
+  return countryRows(groups).filter((row) => row.id !== owner && drawsBorders(row.country, types));
 }
 
 /** Country id → the special system the save puts it in, for a country that holds none itself. */

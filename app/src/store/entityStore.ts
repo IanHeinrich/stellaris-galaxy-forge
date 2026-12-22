@@ -269,12 +269,7 @@ const knowledgeReads = entityReads(
   knowledgeKey,
   (country, read) => {
     const state = useEntityStore.getState();
-    const [knowledge, staleKnowledge] = fresh(
-      state.knowledge,
-      state.staleKnowledge,
-      country,
-      read,
-    );
+    const [knowledge, staleKnowledge] = fresh(state.knowledge, state.staleKnowledge, country, read);
     return { knowledge, staleKnowledge };
   },
 );

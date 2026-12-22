@@ -1,7 +1,7 @@
 import { bodyName } from "../../../lib/details/labels";
 import { capabilityFor } from "../../../lib/entities";
 import { templateName } from "../../../lib/names";
-import { useGalaxyStore } from "../../../store/galaxyStore";
+import { useCountryLabel } from "../../../store/browserRows";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
@@ -21,15 +21,6 @@ export function CountryRow({ label, id }: { label: string; id: number }) {
       </span>
     </PropertyRow>
   );
-}
-
-/** Country `id`'s name, or its kind and id for one the galaxy doesn't list. */
-export function useCountryLabel(id: number): string {
-  const country = useGalaxyStore((s) => s.countries.get(id));
-  const t = useT();
-  return country === undefined
-    ? t("core.entity_hash.country", { id: String(id) })
-    : templateName(country);
 }
 
 /** Country `id`'s name, opening its page. */

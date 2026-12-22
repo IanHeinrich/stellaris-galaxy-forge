@@ -40,7 +40,11 @@ fn a_page_lists_every_empire_whose_list_holds_the_body_as_edits_leave_the_lists(
     let result = session.apply(survey(749, true)).expect("survey");
     let edit = session.edit_result(result);
     let country = EntityAddr::new(EntityKind::Country, PLAYER);
-    assert_eq!(edit.touched_entities, [country], "the planet names country 17");
+    assert_eq!(
+        edit.touched_entities,
+        [country],
+        "the planet names country 17"
+    );
     assert_eq!(surveyors(&session, 749), [&[PLAYER], &opened[..]].concat());
     session.undo().expect("undo");
     assert_eq!(surveyors(&session, 749), opened);
@@ -127,8 +131,13 @@ fn surveying_systems_takes_every_body_they_list() {
     let unknown = session.survey_op(PLAYER, &[999_999], true);
     assert!(matches!(unknown, Err(OpError::UnknownSystem(999_999))));
     let scenario = common::examples::scenario();
-    let refused = scenario.survey_op(PLAYER, &[0], true).expect_err("a scenario");
-    assert!(matches!(refused, OpError::Unsupported { .. }), "{refused:?}");
+    let refused = scenario
+        .survey_op(PLAYER, &[0], true)
+        .expect_err("a scenario");
+    assert!(
+        matches!(refused, OpError::Unsupported { .. }),
+        "{refused:?}"
+    );
 }
 
 #[test]
@@ -136,46 +145,4 @@ fn the_galaxy_names_its_player() {
     assert_eq!(GalaxyView::from(open_4_5().graph()).player_country, Some(0));
     let scenario = common::examples::scenario();
     assert_eq!(GalaxyView::from(scenario.graph()).player_country, None);
-}
-
-// PROBE
-#[test]
-fn probe_times() {
-    let Ok(path) = std::env::var("SGF_PROBE") else { return };
-    let clock = std::time::Instant::now;
-    let mut session = Session::open(&path).expect("open");
-    session.warm_details().expect("details");
-    println!("{path}: {:?} countries {}", knowledge(&session, PLAYER), session.graph().countries.len());
-    let ids: Vec<u32> = session.graph().order.iter().flat_map(|&s| common::planet_ids(&session, s)).take(40).collect();
-    for (i, &id) in ids.iter().enumerate() {
-        let at = clock();
-        let page = get_planet_page(session.doc(), id).unwrap();
-        if i < 3 || i == 39 { println!("page {i}: {:?}, {} surveyors", at.elapsed(), page.surveyors.len()); }
-    }
-    let at = clock();
-    knowledge(&session, PLAYER);
-    println!("knowledge {:?}", at.elapsed());
-    let systems = session.graph().order.clone();
-    let at = clock();
-    let op = session.survey_op(PLAYER, &systems, true).unwrap();
-    println!("survey_op {:?}", at.elapsed());
-    let at = clock();
-    let result = session.apply(op).unwrap();
-    println!("apply {:?} {}", at.elapsed(), result.entry.description);
-    let at = clock();
-    let edit = session.edit_result(result);
-    println!("edit_result {:?}, touched {}, stale {}, systems {}", at.elapsed(), edit.touched_entities.len(), edit.details_stale.len(), edit.delta.systems.len());
-    let at = clock();
-    get_planet_page(session.doc(), ids[0]).unwrap();
-    println!("page after {:?}", at.elapsed());
-    let at = clock();
-    knowledge(&session, PLAYER);
-    println!("knowledge after {:?}", at.elapsed());
-    let at = clock();
-    let result = session.apply(Op::AddVisitedSystems { country: PLAYER, systems }).unwrap();
-    println!("reveal {:?} {}", at.elapsed(), result.entry.description);
-    let at = clock();
-    session.undo().unwrap();
-    session.undo().unwrap();
-    println!("two undos {:?}", at.elapsed());
 }

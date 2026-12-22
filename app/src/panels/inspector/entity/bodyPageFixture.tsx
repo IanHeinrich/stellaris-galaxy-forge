@@ -145,6 +145,7 @@ export const OLBERS = planetPage({
   id: WORLD,
   class: "pc_arctic",
   surveyed_by: EMPIRE,
+  surveyors: [EMPIRE],
   deposits: [
     { id: 1, kind: "d_massive_glacier", swap_type: "d_crystalline_caverns" },
     { id: 2, kind: "d_frozen_gas_lake", swap_type: null },

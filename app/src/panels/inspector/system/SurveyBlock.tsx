@@ -64,11 +64,7 @@ function SurveyFields({
         </>
       )}
       {reveals && (
-        <button
-          type="button"
-          className="edit-wide"
-          onClick={() => void revealSystems(id, systems)}
-        >
+        <button type="button" className="edit-wide" onClick={() => void revealSystems(id, systems)}>
           {t("system.surveys.reveal", { empire: name })}
         </button>
       )}

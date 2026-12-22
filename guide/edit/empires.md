@@ -143,6 +143,12 @@ then continue as another empire or as an observer.
 
 A system without an owner can't be given to an empire.
 
+## Survey or reveal the galaxy for an empire
+
+The Map knowledge block shows how many systems the empire knows and how
+many bodies it has surveyed. See
+[Surveys and map knowledge](surveys.md).
+
 ## See a pre-FTL civilisation's age
 
 A pre-FTL civilisation's page shows its age, such as Stone Age.

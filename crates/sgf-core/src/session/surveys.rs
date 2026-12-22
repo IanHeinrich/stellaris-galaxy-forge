@@ -44,12 +44,7 @@ impl Session {
     /// The op that surveys every body of `systems` for `country`, or takes its survey off them:
     /// [`Op::SetSurveyed`] for a single body, which it names, else [`Op::SetSurveyedBodies`].
     /// Save documents only.
-    pub fn survey_op(
-        &self,
-        country: u32,
-        systems: &[u32],
-        surveyed: bool,
-    ) -> Result<Op, OpError> {
+    pub fn survey_op(&self, country: u32, systems: &[u32], surveyed: bool) -> Result<Op, OpError> {
         let many = |bodies| Op::SetSurveyedBodies {
             country,
             bodies,

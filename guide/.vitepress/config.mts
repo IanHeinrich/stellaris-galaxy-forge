@@ -118,6 +118,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Stars', link: '/edit/stars' },
       { text: 'Empires and the L-Gate', link: '/edit/empires' },
       { text: 'Precursors', link: '/edit/precursors' },
+      { text: 'Surveys and map knowledge', link: '/edit/surveys' },
       { text: 'Game setup and difficulty', link: '/edit/game-setup' },
       { text: 'Flags and precursor regions', link: '/edit/flags' },
       { text: 'Wormholes', link: '/edit/wormholes' }
