@@ -51,7 +51,7 @@ for clicks and drags too. <kbd>Option</kbd> is <kbd>Alt</kbd>.
 | --- | --- |
 | <kbd>V</kbd>, <kbd>C</kbd>, <kbd>X</kbd> | Select, Connect lanes, Cut lanes |
 | <kbd>B</kbd>, <kbd>E</kbd> | Paint systems, Erase systems, in a scenario |
-| <kbd>O</kbd> | Draw shapes, in a scenario. <kbd>Enter</kbd> places the pending shape, and <kbd>Esc</kbd> drops it |
+| <kbd>O</kbd> | Draw shapes. <kbd>Enter</kbd> places the pending shape, and <kbd>Esc</kbd> drops it |
 | <kbd>H</kbd> | Height brush, in a save |
 | <kbd>R</kbd> | Spread systems |
 | <kbd>G</kbd> | Flag brush, in a save |

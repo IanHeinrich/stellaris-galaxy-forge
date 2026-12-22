@@ -47,21 +47,21 @@ pub async fn restore_backup<R: Runtime>(
         let (path, backup) = (Path::new(&path), Path::new(&backup));
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let records = task_app.state::<BackupRecords>();
-        let Some(session) = guard.as_mut().filter(|session| holds(session, path)) else {
-            let outcome = backup::restore(path, backup, report)?;
-            records.record(&outcome);
-            return Ok(Restored {
-                written: outcome.written,
-                opened: None,
-            });
+        let (outcome, own) = match guard.as_mut() {
+            Some(session) if holds(session, path) => {
+                (session.restore(backup, discard, report)?, Some(session))
+            }
+            Some(session) => (session.restore_other(path, backup, report)?, None),
+            None => (backup::restore(path, backup, report)?, None),
         };
-        let outcome = session.restore(backup, discard, report)?;
         records.record(&outcome);
-        let opened = session.open_result()?;
-        guard.reread();
+        let opened = own.map(|session| session.open_result()).transpose()?;
+        if opened.is_some() {
+            guard.reread();
+        }
         Ok(Restored {
             written: outcome.written,
-            opened: Some(opened),
+            opened,
         })
     });
     let restored = timed(&app, what, work, |_| "done").await?;

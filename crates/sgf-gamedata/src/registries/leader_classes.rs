@@ -24,6 +24,8 @@ pub struct LeaderClassDef {
     pub backgrounds: Backgrounds,
     /// `can_have_traits`, which an envoy class writes `no` for.
     pub traited: bool,
+    /// `replaces_old_class`: the classes of older versions that are this one now.
+    pub replaces: Vec<String>,
     /// `can_research_tech`, whose assignment the game's texts call a science ship.
     pub researches: bool,
     /// `can_crew_cultural_envoy`.
@@ -42,6 +44,14 @@ pub struct Backgrounds {
     pub flagged: Vec<(String, String)>,
 }
 
+impl LeaderClasses {
+    /// The class called `key`, or the one that replaces it.
+    pub(crate) fn current(&self, key: &str) -> Option<&LeaderClassDef> {
+        let replaces = |class: &&LeaderClassDef| class.replaces.iter().any(|old| old == key);
+        self.get(key).or_else(|| self.iter().find(replaces))
+    }
+}
+
 pub(crate) fn load(
     layout: &Layout,
     globals: &Arc<Variables>,
@@ -57,6 +67,9 @@ pub(crate) fn load(
                 icon_frame: def.number("icon").map_or(1, whole),
                 backgrounds: backgrounds(&key, &def, selectors),
                 traited: def.scalar("can_have_traits") != Some("no"),
+                replaces: (def.node.find_all("replaces_old_class", &def.src))
+                    .filter_map(|old| Some(old.scalar_str(&def.src)?.to_owned()))
+                    .collect(),
                 researches: def.flag("can_research_tech"),
                 crews_envoys: def.flag("can_crew_cultural_envoy"),
                 source: def.file,

@@ -56,6 +56,12 @@ describe("noteOpened", () => {
     expect(recents().recents).toHaveLength(2);
   });
 
+  it("lists a file once however its path is written, as it was opened last", () => {
+    recents().noteOpened(SAVE);
+    recents().noteOpened({ ...SAVE, path: "C:\\saves\\A.sav" });
+    expect(recents().recents.map((r) => r.path)).toEqual(["C:\\saves\\A.sav"]);
+  });
+
   it("caps the list at 10", () => {
     for (let i = 0; i < 15; i++) {
       recents().noteOpened({ ...SAVE, path: `C:/saves/${i}.sav` });

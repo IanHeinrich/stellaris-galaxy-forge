@@ -105,10 +105,16 @@ Add, and they join with their own portrait, level and traits. One who died
 or left can be added again. When a paragon already serves another empire,
 click Move here to bring them over.
 
+Some paragons start a story when the game hires them. You can add them, but
+their story won't start, and their row says so before you click Add. The
+game can still bring a second Zadigal or Captain Ness through their own
+stories. If an empire has already found Keides's capsule, leave him to the
+game, because adding him stops his story there.
+
 A greyed paragon can't be added, and its row says why. Most of those come
-with a ship of their own or start a story when the game hires them. Point
-at a paragon to read their biography, or at one of the icons to see which
-trait it is and what it does. To list only paragons, click Paragons above the list.
+with a ship of their own. Point at a paragon to read their biography, or at
+one of the icons to see which trait it is and what it does. To list only
+paragons, click Paragons above the list.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they
@@ -209,6 +215,8 @@ Use the Territory tool to redraw borders, as a peace deal does.
 Marked systems get green stripes and a green outline on the map. Systems
 becoming unowned get red ones, with stripes that lean the other way. The
 borders change when you confirm.
+
+![The Territory tool with eight systems marked: six striped green for Test Empire and two striped red to become unowned](../images/edit/territory-marks.png)
 
 Press <kbd>Esc</kbd> to clear the marks. They also go when you switch to
 another tool.

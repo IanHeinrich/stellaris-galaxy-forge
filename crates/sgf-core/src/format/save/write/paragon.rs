@@ -1,5 +1,5 @@
 //! `AddParagon`: a named leader the game's scripts make once, with the species, the event target
-//! and the global flags the scripts leave beside them.
+//! and the flags that go beside them.
 
 use std::slice;
 
@@ -7,6 +7,7 @@ use crate::emit::leader::{ParagonLines, species_entry};
 use crate::entity::facts::paragon::presence;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::leader_roster::{Leader, check_new, write_new};
+use crate::format::save::write::place;
 use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{event_target, flags};
@@ -51,6 +52,14 @@ pub(crate) fn plan_add(
             flags::plan_add(plan, s, FlagHolder::Galaxy, flag, None)?;
             held.push(flag);
         }
+    }
+    if !paragon.country_flags.is_empty() {
+        let today = flags::set_today(doc)?;
+        let new = (paragon.country_flags.iter())
+            .map(|flag| (flag.as_str(), today.clone()))
+            .collect();
+        let edit = plan.edit_country(doc, country)?;
+        flags::add_missing(edit, new, &place::country::FLAGS)?;
     }
 
     let description = Message::new("ops.added_paragon")
@@ -113,7 +122,7 @@ fn check_rest(paragon: &NewParagon) -> Result<(), OpError> {
     if let Some(name) = &paragon.event_target {
         check_text("errors.what.event_target_name", name, Form::Bare)?;
     }
-    for flag in &paragon.global_flags {
+    for flag in paragon.global_flags.iter().chain(&paragon.country_flags) {
         check_text("errors.what.flag", flag, Form::Bare)?;
     }
     Ok(())

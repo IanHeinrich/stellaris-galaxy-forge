@@ -49,10 +49,10 @@ window, click Details to see them.
 
 ## Reopen a recent file
 
-The Recent list holds the last 10 files you opened. The All tab shows
-the 5 you opened most recently, and "Show all" switches to the Recent
-tab. Clear empties the list. Files that are no longer there are removed
-from it.
+The Recent list holds the last 10 files you opened, or saved under a new
+name. The All tab shows the 5 most recent, and "Show all" switches to the
+Recent tab. Clear empties the list. Files that are no longer there are
+removed from it.
 
 ## Open any other file
 

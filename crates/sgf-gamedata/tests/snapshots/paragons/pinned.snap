@@ -48,6 +48,7 @@ expression: pinned
             ],
             event_target: None,
             global_flags: [],
+            country_flags: [],
         },
         false,
         [
@@ -103,6 +104,7 @@ expression: pinned
             ],
             event_target: None,
             global_flags: [],
+            country_flags: [],
         },
         false,
         [],
@@ -152,6 +154,7 @@ expression: pinned
             flags: [],
             event_target: None,
             global_flags: [],
+            country_flags: [],
         },
         false,
         [],
@@ -201,6 +204,7 @@ expression: pinned
             flags: [],
             event_target: None,
             global_flags: [],
+            country_flags: [],
         },
         false,
         [],
@@ -256,8 +260,320 @@ expression: pinned
             global_flags: [
                 "willpower_militarist_leader",
             ],
+            country_flags: [],
         },
         true,
         [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_legendary",
+            portrait: "aqu_machine",
+            name: NameTemplate {
+                key: "NAME_CaptainNess",
+                literal: false,
+                variables: [],
+            },
+            age: 27,
+            level: 10,
+            gender: Some(
+                "female",
+            ),
+            traits: [
+                "subclass_commander_admiral",
+                "leader_trait_pirate_queen",
+                "leader_trait_aggressive",
+                "leader_trait_trickster",
+                "leader_trait_corsair_2",
+                "leader_trait_wrecker_2",
+                "leader_trait_destructive_2",
+                "leader_trait_victory_or_death_2",
+            ],
+            ethic: Some(
+                "ethic_militarist",
+            ),
+            species: ParagonSpecies {
+                class: "PARAGON",
+                name_list: Some(
+                    "PRT1",
+                ),
+                traits: [],
+            },
+            custom_description: Some(
+                "captain_ness_leader_desc",
+            ),
+            custom_catch_phrase: Some(
+                "captain_ness_leader_catch_phrase",
+            ),
+            immortal: true,
+            event_leader: false,
+            hide_age: true,
+            flags: [
+                "immune_to_negative_traits",
+                "leader_death_events_blocked",
+            ],
+            event_target: None,
+            global_flags: [],
+            country_flags: [],
+        },
+        false,
+        [
+            "change_background_job captain",
+            "fire_on_action",
+            "give_specimen",
+            "set_country_flag unlocked_pirate_raid_cb",
+        ],
+    ),
+    (
+        NewParagon {
+            class: "scientist",
+            tier: "leader_tier_legendary",
+            portrait: "paragon_exakeides_artifact_1",
+            name: NameTemplate {
+                key: "NAME_Exakeides",
+                literal: false,
+                variables: [],
+            },
+            age: 20,
+            level: 1,
+            gender: Some(
+                "male",
+            ),
+            traits: [
+                "leader_trait_legendary_far_from_home",
+            ],
+            ethic: None,
+            species: ParagonSpecies {
+                class: "HUM",
+                name_list: Some(
+                    "PRT1",
+                ),
+                traits: [
+                    "trait_enduring",
+                    "trait_quick_learners",
+                    "trait_erudite",
+                ],
+            },
+            custom_description: Some(
+                "desc_exakeides",
+            ),
+            custom_catch_phrase: Some(
+                "keides_catch_phrase",
+            ),
+            immortal: false,
+            event_leader: true,
+            hide_age: false,
+            flags: [
+                "exakeides",
+                "immune_to_negative_traits",
+            ],
+            event_target: Some(
+                "legendary_lost_leader",
+            ),
+            global_flags: [
+                "frozen_legendary_leader_found",
+            ],
+            country_flags: [
+                "leader_visited_1st_system",
+                "leader_visited_2nd_system",
+                "leader_visited_3rd_system",
+            ],
+        },
+        false,
+        [
+            "change_background_ethic ethic_xenophile behind a condition",
+            "change_background_ethic ethic_xenophobe behind a condition",
+            "change_background_ethic ethic_militarist behind a condition",
+            "change_background_ethic ethic_pacifist behind a condition",
+            "change_background_ethic ethic_egalitarian behind a condition",
+            "change_background_ethic ethic_authoritarian behind a condition",
+            "change_background_ethic ethic_spiritualist behind a condition",
+            "change_background_ethic ethic_materialist behind a condition",
+        ],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_legendary",
+            portrait: "exd4_leader",
+            name: NameTemplate {
+                key: "NAME_Formless_leader",
+                literal: false,
+                variables: [],
+            },
+            age: 36,
+            level: 10,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "leader_trait_spacebender",
+                "subclass_commander_admiral",
+                "leader_trait_psionic",
+                "leader_trait_venerated_2",
+                "leader_trait_scout_2",
+                "leader_trait_commanding_presence_2",
+                "leader_trait_energy_weapon_specialist",
+            ],
+            ethic: Some(
+                "ethic_xenophile",
+            ),
+            species: ParagonSpecies {
+                class: "EXD",
+                name_list: Some(
+                    "Extradimensional",
+                ),
+                traits: [
+                    "trait_enduring",
+                ],
+            },
+            custom_description: Some(
+                "formless_leader_desc",
+            ),
+            custom_catch_phrase: Some(
+                "formless_leader_catch_phrase",
+            ),
+            immortal: true,
+            event_leader: false,
+            hide_age: true,
+            flags: [
+                "is_in_recruit_window",
+                "immune_to_negative_traits",
+            ],
+            event_target: Some(
+                "formless_leader",
+            ),
+            global_flags: [],
+            country_flags: [],
+        },
+        false,
+        [
+            "set_faction_hostility",
+            "set_country_flag allied_with_formless",
+            "set_country_flag picked_formless_reward_path",
+            "set_country_flag returned_to_form_achievement",
+        ],
+    ),
+    (
+        NewParagon {
+            class: "scientist",
+            tier: "leader_tier_renowned",
+            portrait: "par_renown_18",
+            name: NameTemplate {
+                key: "NAME_nomadic_naturalist",
+                literal: false,
+                variables: [],
+            },
+            age: 50,
+            level: 4,
+            gender: Some(
+                "male",
+            ),
+            traits: [
+                "subclass_scientist_scholar",
+                "leader_trait_roamer",
+                "leader_trait_meticulous",
+                "leader_trait_observant",
+                "leader_trait_lawless",
+                "leader_trait_nomadic_naturalist",
+            ],
+            ethic: Some(
+                "ethic_materialist",
+            ),
+            species: ParagonSpecies {
+                class: "AVI",
+                name_list: None,
+                traits: [
+                    "trait_enduring",
+                ],
+            },
+            custom_description: Some(
+                "DESC_nomadic_naturalist",
+            ),
+            custom_catch_phrase: Some(
+                "catch_phrase_nomadic_naturalist",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "nomadic_naturalist",
+            ],
+            event_target: Some(
+                "nomadic_naturalist",
+            ),
+            global_flags: [
+                "nomadic_naturalist",
+                "hired_nomadic_paragon_3",
+            ],
+            country_flags: [],
+        },
+        false,
+        [
+            "add_research_option tech_alien_life_studies behind a condition",
+            "add_tech_progress behind a condition",
+            "set_country_flag hired_nomadic_naturalist",
+        ],
+    ),
+    (
+        NewParagon {
+            class: "official",
+            tier: "leader_tier_legendary",
+            portrait: "par_renown_19",
+            name: NameTemplate {
+                key: "NAME_nomadic_princess",
+                literal: false,
+                variables: [],
+            },
+            age: 17,
+            level: 4,
+            gender: Some(
+                "female",
+            ),
+            traits: [
+                "subclass_official_delegate",
+                "leader_trait_politician",
+                "trait_ruler_architectural_sense",
+                "leader_trait_reformer",
+                "leader_trait_amnesiac",
+            ],
+            ethic: Some(
+                "ethic_xenophile",
+            ),
+            species: ParagonSpecies {
+                class: "FUN",
+                name_list: None,
+                traits: [
+                    "trait_enduring",
+                ],
+            },
+            custom_description: Some(
+                "DESC_nomadic_princess",
+            ),
+            custom_catch_phrase: Some(
+                "catch_phrase_nomadic_princess",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "nomadic_princess",
+            ],
+            event_target: Some(
+                "nomadic_princess",
+            ),
+            global_flags: [
+                "nomadic_princess",
+                "hired_nomadic_paragon_6",
+            ],
+            country_flags: [],
+        },
+        false,
+        [
+            "set_country_flag hired_nomadic_princess",
+        ],
     ),
 ]
