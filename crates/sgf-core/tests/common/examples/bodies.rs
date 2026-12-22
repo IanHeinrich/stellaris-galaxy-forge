@@ -37,6 +37,9 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetLGateOutcome {
             outcome: LGateOutcome::LDrakes,
         }),
+        Example::save_4_5(Op::SetDate {
+            date: "2301.03.25".parse().expect("a date"),
+        }),
         Example::save(Op::SetStarClass {
             system: 1,
             class: "sc_pulsar".to_owned(),

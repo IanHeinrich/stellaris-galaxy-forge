@@ -59,6 +59,8 @@ impl Emitted {
 /// plus the statements it emits whole and the save's `meta` it rewrites.
 pub(crate) struct Plan {
     edits: BTreeMap<Subject, Edit>,
+    /// See [`Self::rewrite`].
+    rewrites: Vec<(Anchor, Vec<u8>)>,
     emits: Vec<(Emitted, usize, Vec<u8>)>,
     meta: Option<Meta>,
     /// The slot of a statement an earlier op rewrote, which its erasure's line replaces.
@@ -75,6 +77,7 @@ impl Plan {
     pub(crate) fn new() -> Self {
         Self {
             edits: BTreeMap::new(),
+            rewrites: Vec::new(),
             emits: Vec::new(),
             meta: None,
             absorbed: BTreeMap::new(),
@@ -100,6 +103,13 @@ impl Plan {
     /// site's entry stands outside the planet it belongs to.
     pub fn stale(&mut self, subject: Subject) {
         self.stales.push(subject);
+    }
+
+    /// Write `bytes` in place of what stands at `anchor`, unparsed: for an op that edits the
+    /// whole document in one pass, which names the entities it touched through
+    /// [`Self::stale`]. No other edit of the plan may reach the same bytes.
+    pub fn rewrite(&mut self, anchor: Anchor, bytes: Vec<u8>) {
+        self.rewrites.push((anchor, bytes));
     }
 
     /// The edit for system `id`, loading and parsing its entity on first use.
@@ -298,6 +308,18 @@ impl Plan {
                     before.push((stmt, prev));
                     after.push((stmt, Some(new_buf)));
                     touched.push(subject);
+                }
+                Err(e) => {
+                    rollback(session, &before, &touched, None);
+                    return Err(e.into());
+                }
+            }
+        }
+        for (anchor, bytes) in self.rewrites {
+            match session.doc.replace(anchor, bytes.clone()) {
+                Ok(prev) => {
+                    before.push((anchor, prev));
+                    after.push((anchor, Some(bytes)));
                 }
                 Err(e) => {
                     rollback(session, &before, &touched, None);

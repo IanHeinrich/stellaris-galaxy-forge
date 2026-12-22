@@ -6,6 +6,7 @@
 pub mod archive;
 mod backup;
 pub mod cst;
+pub mod date;
 pub mod document;
 pub mod emit;
 pub mod entity;

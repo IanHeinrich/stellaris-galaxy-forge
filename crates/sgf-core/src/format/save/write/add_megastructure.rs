@@ -170,7 +170,14 @@ pub(crate) fn plan_add(
         (Some(planet), Some(host)) => {
             let name = NameTemplate::plain(&planet.name);
             let at = Spawned::round(host, planet, &name, normalised(planet.at.angle));
-            let (planet_id, reached) = add_round(plan, s, system, &stored, &at, &today(&s.doc)?)?;
+            let (planet_id, reached) = add_round(
+                plan,
+                s,
+                system,
+                &stored,
+                &at,
+                &today(&s.doc)?.hours().to_string(),
+            )?;
             Some((planet_id, name, reached))
         }
         _ => None,
@@ -210,7 +217,7 @@ pub(crate) fn plan_add(
                 // The game sets a ruined Orbital Ring's flag when it makes the galaxy.
                 let date = match flag == keys::RUINED_ORBITAL_RING_PLANET {
                     true => day_one(&s.doc),
-                    false => today(&s.doc)?,
+                    false => today(&s.doc)?.hours().to_string(),
                 };
                 Ok((flag.as_str(), date))
             })

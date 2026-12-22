@@ -94,6 +94,41 @@ examples from the sample saves in `testdata/`. The install is covered in
   `base` variable of `%ACRONYM%` renders as the initials of the
   capitalised words, so "United Nations of Earth" becomes "UNE".
 
+## Dates
+
+- The game's years have twelve months of 30 days, so 360 days.
+- The current date is `date` at the top of `gamestate`, and `meta`
+  repeats it.
+- Most dates are quoted, `"2206.11.16"`, as the value of a key or an item
+  of a list such as `diplo_action_dates`. The month and day always have
+  two digits, and the year has no leading zeros. A year can be negative:
+  a 4.5.1 save has the leader birthday `"-124416.06.28"`. 4.x saves
+  put tabs between many a key's `=` and its date, as in
+  `date=\t\t"2200.01.01"`; 3.4 doesn't.
+- A number in a `flags` block counts hours from `-5070.07.21`, so
+  `2200.01.01` is `62808000` and each day adds 24. The `flag_days` beside
+  a `flag_date` is a countdown.
+- No other number is a date. Countdowns are in days and count down as the
+  game runs, such as `days_left`, a `timed_modifier`'s `days`, a
+  leader's `cooldown` and `lock_remaining_days`. `mid_game_start`,
+  `end_game_start` and `victory_year` in `galaxy` are years after 2200.
+- Three quoted dates mean "never":
+  - `"0.01.01"`, such as the `last_bombardment` of a planet never
+    bombarded. A 4.5.1 save at 2475 holds 33,124 of them.
+  - `"-5070.07.21"`, hour 0, such as an unused astral action. The same
+    save holds 28,996.
+  - `"9999.01.01"`, the `return_date` of a fleet that isn't coming back.
+- A leader's `age` is the age on the day in its `date`, so the age now is
+  `age` and the whole years since then. A hired leader has `age=0` and
+  its birthday in `date`.
+- The game counts `years_passed` from 2200, not from a date in the save.
+  In a 4.6.2 save moved 98 years on to 2299.12.28, with every date and
+  flag, `years_passed > 98` was true and the leaders kept their ages.
+- A name the player typed can read as a date. Names and other text stand
+  under `name`, `key`, `value`, `effect`, `origin` and `original_owner`,
+  and under keys ending in `_name`, `_names`, `_variables`, `_text` and
+  `_bio`. No date has been seen under any of these.
+
 ## Top-level sections (by bytes)
 
 A brace scan that ignores braces inside quotes, and doesn't take `\"`
