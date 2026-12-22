@@ -11,8 +11,8 @@ above it, the tool strip is on the left and the dock is on the right.
 <Annotated :legend="false" :marks="[
   { n: 1, box: [40, 12, 340, 32], label: 'Menus' },
   { n: 2, box: [380, 12, 66, 32], label: 'Search' },
-  { n: 3, box: [933, 6, 505, 44], label: 'Layer buttons and the Layers menu' },
-  { n: 4, box: [2, 58, 36, 130], label: 'Tool strip' },
+  { n: 3, box: [959, 5, 480, 44], label: 'Layer buttons and the Layers menu' },
+  { n: 4, box: [2, 57, 34, 272], label: 'Tool strip' },
   { n: 5, x: 330, y: 560, label: 'Map' },
   { n: 6, box: [1248, 55, 336, 50], label: 'Dock tabs' },
   { n: 7, box: [1248, 110, 336, 855], label: 'Inspector' },
@@ -33,9 +33,9 @@ above it, the tool strip is on the left and the dock is on the right.
    [Search](../map/search.md).
 3. The layer buttons switch the main layers on and off. The Layers menu
    at the end lists every layer. See [Layers](../map/layers.md).
-4. The tool strip: Select, Connect lanes and Cut lanes. A save adds the
-   Height brush and Territory, and a scenario adds Paint systems, Erase
-   systems and Draw shapes. See [Brushes and symmetry](../edit/brushes.md),
+4. The tool strip: Select, Draw shapes, Connect lanes, Cut lanes and
+   Spread systems. A save adds the Height brush, the Flag brush and
+   Territory. A scenario adds Paint systems and Erase systems. See [Brushes and symmetry](../edit/brushes.md),
    [Draw shapes of systems](../edit/shapes.md) and
    [Give several systems at once](../edit/empires.md#give-several-systems-at-once).
 5. The map. See [Move around the map](../map/navigate.md).
@@ -64,7 +64,8 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
 ![The File menu with Open recent at the top and Close at the bottom](../images/start/file-menu.png)
 
-- Open recent lists the last four files you opened.
+- Open recent lists the last four files you opened, or saved under a new
+  name.
 - "New scenario…" starts a scenario from a blank map or a save. See
   [Make a scenario](../scenario/make-a-scenario.md).
 - "Open…" (<kbd>Ctrl</kbd>+<kbd>O</kbd>) brings back the

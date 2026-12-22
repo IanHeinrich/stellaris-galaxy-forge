@@ -23,6 +23,7 @@ import {
   withPaintMod,
   wording,
 } from "./sessionFixture";
+import { useRecentsStore } from "./recentsStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
@@ -81,6 +82,23 @@ describe("save", () => {
     expect(state.progress).toBeNull();
     expect(state.dirty).toBe(false);
     expect(listen.unlisten).toHaveBeenCalledTimes(2);
+  });
+
+  it("lists the file in Recent once it is saved under another name", async () => {
+    const recents = () => useRecentsStore.getState().recents.map((r) => r.path);
+    mockedIpc.save.mockResolvedValueOnce(saveResult());
+    await session().save();
+    expect(recents()).toEqual([OPEN_RESULT.path]);
+
+    const to = "C:/saves/test/renamed.sav";
+    mockedIpc.saveDialog.mockResolvedValue(to);
+    mockedIpc.saveAs.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
+    await session().saveAs();
+    expect(recents()).toEqual([OPEN_RESULT.path]);
+
+    mockedIpc.saveAs.mockResolvedValueOnce(saveResult({ path: to }));
+    await session().saveAs();
+    expect(recents()).toEqual([to, OPEN_RESULT.path]);
   });
 
   it("saveAs cancelled calls no ipc", async () => {
