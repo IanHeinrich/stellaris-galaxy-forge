@@ -1,7 +1,6 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { BackupRow } from "../generated/BackupRow";
-import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
 import { useFileSessionStore } from "./fileSessionStore";
 import { refusal, restoreBackup, type RestoreNote } from "./fileSessionStore.restore";
@@ -81,26 +80,16 @@ export function backupActions(
       const { backups: shown, busy } = get();
       if (shown === null || busy !== null || renaming.has(backup.path)) return;
       set({ busy: shown.path, rowError: null });
-      const session = useFileSessionStore;
-      const outcome = await session
-        .getState()
-        .openCopy(shown.path, backup)
-        .finally(() => set({ busy: null }));
-      if (outcome === "cancelled") return;
-      if (outcome === "opened") {
-        useLayoutStore.getState().hideOpenDialog();
-        return;
+      try {
+        const opened = await useFileSessionStore.getState().openCopy(shown.path, backup);
+        if (opened) useLayoutStore.getState().hideOpenDialog();
+      } catch (e) {
+        const { backups } = get();
+        if (backups?.path === shown.path) set({ backups: { ...backups, note: refusal(e) } });
+        await get().rereadBackups();
+      } finally {
+        set({ busy: null });
       }
-      const { error, errorKind } = session.getState();
-      const message =
-        errorKind === "not_found"
-          ? t("status.restore.gone")
-          : (error ?? t("status.open.another_opening"));
-      const { backups } = get();
-      if (backups?.path === shown.path) {
-        set({ backups: { ...backups, note: { message, refused: true } } });
-      }
-      await get().rereadBackups();
     },
 
     async keep({ path }, keep) {

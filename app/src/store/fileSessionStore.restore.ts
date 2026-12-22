@@ -8,7 +8,13 @@ import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
 import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
-import { askSaveAnyway, checkSave, savesHeld, type SessionApi } from "./fileSessionStore.saveGate";
+import {
+  askSaveAnyway,
+  checkSave,
+  documentLoading,
+  savesHeld,
+  type SessionApi,
+} from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
 import { useLayoutStore } from "./layoutStore";
 import { recentText, useRecentsStore } from "./recentsStore";
@@ -87,8 +93,8 @@ export function refusal(e: unknown): RestoreNote {
   return { message: gone ? t("status.restore.gone") : ipc.errorMessage(e), refused: true };
 }
 
-function writing({ status, saving }: FileSessionState): boolean {
-  return saving || status === "loading";
+function writing(state: FileSessionState): boolean {
+  return state.saving || documentLoading(state);
 }
 
 /** Asks before a restore, saying what goes back, what is lost, and what else can write the file. */

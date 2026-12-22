@@ -64,8 +64,15 @@ impl Session {
         backup: impl AsRef<Path>,
     ) -> Result<Self, document::Error> {
         let backup = BackupFile::read(path.as_ref(), backup.as_ref())?;
-        let origin = Origin::Backup(backup::name_of(&backup.path));
-        Self::from_backup(&backup, origin)
+        Self::from_backup(&backup, Origin::Backup(backup.path.clone()))
+    }
+
+    /// The backup this is a copy of, as it is named now, which writing the copy leaves in place.
+    fn copied_backup(&self) -> Option<PathBuf> {
+        match &self.origin {
+            Origin::Backup(path) => Some(backup::standing(path)),
+            Origin::File(_) | Origin::New => None,
+        }
     }
 
     fn from_backup(backup: &BackupFile, origin: Origin) -> Result<Self, document::Error> {
@@ -124,7 +131,10 @@ impl Session {
             .doc
             .is_dirty()
             .then(|| Box::new(review) as Box<Review<'_>>);
-        let mut outcome = self.doc.save_reviewed(path, review, progress)?;
+        let spare = self.copied_backup();
+        let mut outcome = self
+            .doc
+            .save_reviewed(path, spare.as_deref(), review, progress)?;
         self.agreed_links.extend(agreed.iter().cloned());
         outcome.findings = agreed;
         outcome.cause = cause;
@@ -170,7 +180,10 @@ impl Session {
                 path: path.to_path_buf(),
             });
         }
-        let mut outcome = self.doc.save_as_with(path, progress)?;
+        let spare = self.copied_backup();
+        let mut outcome = self
+            .doc
+            .save_reviewed(path, spare.as_deref(), None, progress)?;
         outcome.cause = BackupCause::SaveAs {
             from: self.file_name(),
         };

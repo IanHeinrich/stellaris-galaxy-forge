@@ -110,8 +110,8 @@ enum Origin {
     File(PathBuf),
     /// Nowhere: it is a new document, never saved.
     New,
-    /// The backup of this file name, which is only read.
-    Backup(String),
+    /// The backup at this path, which is only read.
+    Backup(PathBuf),
 }
 
 #[derive(Debug, Clone)]
@@ -160,9 +160,8 @@ impl Session {
     /// of one; `None` for a new document.
     pub(crate) fn file_name(&self) -> Option<String> {
         match &self.origin {
-            Origin::File(path) => Some(backup::name_of(path)),
+            Origin::File(path) | Origin::Backup(path) => Some(backup::name_of(path)),
             Origin::New => None,
-            Origin::Backup(name) => Some(name.clone()),
         }
     }
 

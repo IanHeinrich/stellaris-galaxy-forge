@@ -3,21 +3,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/ipc");
 vi.mock("../api/events");
 
+import type { EditResult } from "../generated/EditResult";
+import type { Op } from "../generated/Op";
 import type { OpenResult } from "../generated/OpenResult";
+import type { Restored } from "../generated/Restored";
 import { documentName } from "../lib/backups";
 import { backupRow, detail, paintModView } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
-import { restoreCopy } from "./fileSessionStore.restore";
+import { restoreBackup, restoreCopy } from "./fileSessionStore.restore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
 import { useEditorStore } from "./editorStore";
+import { useGalaxyStore } from "./galaxyStore";
 import { useLayoutStore } from "./layoutStore";
 import { useRecentsStore } from "./recentsStore";
 import {
   answers,
   asked,
   edit,
+  listen,
   resetSession,
   session,
   withIssues,
@@ -28,7 +33,15 @@ import {
 const FILE = OPEN_RESULT.path;
 const BACKUP = backupRow(["Moved Sol"]);
 const SCENARIO_BACKUP = backupRow([], { holds: { kind: "scenario" } });
+const MOVE: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
 const RESTORED_NAME = "C:/saves/test/2206.11.16 restored.sav";
+
+/** A shell command that answers when the test lets it. */
+function later<T>() {
+  let land: (answer: T) => void = () => undefined;
+  const promise = new Promise<T>((resolve) => (land = resolve));
+  return { promise, land };
+}
 
 const recents = () => useRecentsStore.getState().recents.map((r) => r.path);
 
@@ -47,7 +60,7 @@ beforeEach(() => {
 
 describe("a copy of a backup", () => {
   it("opens clean, named for its file and version, and is not listed in Recent", async () => {
-    expect(await openCopy()).toBe("opened");
+    expect(await openCopy()).toBe(true);
 
     expect(mockedIpc.openBackupCopy).toHaveBeenCalledExactlyOnceWith(FILE, BACKUP.path);
     expect(session()).toMatchObject({
@@ -67,11 +80,11 @@ describe("a copy of a backup", () => {
     await session().openSave(FILE);
     await edit();
     mockedIpc.confirm.mockResolvedValueOnce(false);
-    expect(await openCopy()).toBe("cancelled");
+    expect(await openCopy()).toBe(false);
     expect(session()).toMatchObject({ path: FILE, dirty: true });
 
     mockedIpc.confirm.mockResolvedValueOnce(true);
-    expect(await openCopy()).toBe("opened");
+    expect(await openCopy()).toBe(true);
     await edit();
     mockedIpc.confirm.mockResolvedValueOnce(false);
     await session().close();
@@ -85,7 +98,7 @@ describe("a copy of a backup", () => {
     await session().openSave(FILE);
     for (const busy of ["saving", "checkingSave", "rereading"] as const) {
       useFileSessionStore.setState({ [busy]: true });
-      expect(await openCopy()).toBe("cancelled");
+      expect(await openCopy()).toBe(false);
       useFileSessionStore.setState({ [busy]: false });
     }
     expect(mockedIpc.openBackupCopy).not.toHaveBeenCalled();
@@ -104,6 +117,59 @@ describe("a copy of a backup", () => {
     expect(getPaintLayer()).toBe(true);
     await openCopy({ ...SCENARIO_RESULT, path: "C:/elsewhere/my_galaxy.txt" });
     expect(getPaintLayer()).toBe(false);
+  });
+});
+
+describe("a copy that can't be opened", () => {
+  const why = { kind: "io", message: detail("Damaged.") };
+
+  it("leaves the open document, its edits and its undo history as they were", async () => {
+    await session().openSave(FILE);
+    await edit();
+    const { history } = useEditorStore.getState();
+    const galaxy = useGalaxyStore.getState().galaxy;
+    const before = { ...session() };
+    mockedIpc.openBackupCopy.mockRejectedValueOnce(why);
+    await expect(session().openCopy(FILE, BACKUP)).rejects.toBe(why);
+
+    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(mockedIpc.closeDocument).not.toHaveBeenCalled();
+    expect({ ...session() }).toEqual(before);
+    expect(useEditorStore.getState().history).toBe(history);
+    expect(useGalaxyStore.getState().galaxy).toBe(galaxy);
+    await edit();
+    expect(session().dirty).toBe(true);
+  });
+
+  it("leaves nothing open when nothing was", async () => {
+    mockedIpc.openBackupCopy.mockRejectedValueOnce(why);
+    await expect(session().openCopy(FILE, BACKUP)).rejects.toBe(why);
+    expect(session()).toMatchObject({ status: "empty", loadingName: null, progress: null });
+  });
+
+  it("shows its progress and lets nothing else open until it is answered", async () => {
+    await session().openSave(FILE);
+    mockedIpc.openDocument.mockClear();
+    const opened = later<OpenResult>();
+    mockedIpc.openBackupCopy.mockReturnValueOnce(opened.promise);
+    const opening = session().openCopy(FILE, BACKUP);
+    await until(() => expect(mockedIpc.openBackupCopy).toHaveBeenCalled());
+    listen.progress?.({ phase: "read", fraction: 0.5 });
+
+    expect(session()).toMatchObject({ status: "ready", path: FILE });
+    expect(session().loadingName).toMatch(/^2206\.11\.16\.sav, replaced /);
+    expect(session().progress?.fraction).toBe(0.5);
+    expect(await session().openSave(FILE)).toBe(false);
+    expect(await openCopy()).toBe(false);
+    await session().save();
+    expect(await restoreBackup(FILE, BACKUP)).toBeNull();
+    expect(mockedIpc.openDocument).not.toHaveBeenCalled();
+    expect(mockedIpc.save).not.toHaveBeenCalled();
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+
+    opened.land({ ...OPEN_RESULT, path: null });
+    expect(await opening).toBe(true);
+    expect(session()).toMatchObject({ path: null, progress: null, loadingName: null });
   });
 });
 
@@ -236,18 +302,22 @@ describe("Restore this version…", () => {
 
   it("asks before it closes an edit made while the file was being written", async () => {
     await openCopy();
-    let land: () => void = () => undefined;
-    mockedIpc.restoreBackup.mockReturnValueOnce(
-      new Promise((resolve) => (land = () => resolve({ written: true, opened: null }))),
-    );
+    const restored = later<Restored>();
+    const applied = later<EditResult>();
+    mockedIpc.restoreBackup.mockReturnValueOnce(restored.promise);
+    mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
     const restoring = restoreCopy();
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
-    await edit();
+    const editing = useEditorStore.getState().applyOp(MOVE);
     mockedIpc.confirm.mockResolvedValueOnce(false);
-    land();
-    await restoring;
+    // The shell answers the edit only once the restore lets go of the session.
+    restored.land({ written: true, opened: null });
+    await until(() => expect(session().saving).toBe(false));
+    applied.land(editResult());
+    await Promise.all([restoring, editing]);
 
     expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(mockedIpc.openDocument).not.toHaveBeenCalled();
     expect(session()).toMatchObject({ path: null, dirty: true });
     expect(session().notice).toMatch(/^Restored /);
   });

@@ -356,6 +356,7 @@ pub fn write_scenario(path: &Path, text: &[u8]) -> Result<SaveOutcome, document:
         archive::write_text_with(
             path,
             std::iter::once(text),
+            None,
             crate::format::scenario::check_written,
             |_| {},
         )

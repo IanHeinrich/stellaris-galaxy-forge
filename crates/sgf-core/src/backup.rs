@@ -234,17 +234,11 @@ impl BackupFile {
             path: path.to_path_buf(),
             backup: backup.to_path_buf(),
         })?;
-        let read = |path: PathBuf| fs::read(&path).map(|bytes| (path, bytes));
-        let (path, bytes) = read(backup.to_path_buf())
-            .or_else(|e| match other_name(backup) {
-                Some(other) if e.kind() == io::ErrorKind::NotFound => read(other).map_err(|_| e),
-                _ => Err(e),
-            })
-            .map_err(|source| document::Error::Io {
-                path: backup.to_path_buf(),
-                source,
-            })?;
-        Ok(Self { path, bytes, stamp })
+        let path = standing(backup);
+        match fs::read(&path) {
+            Ok(bytes) => Ok(Self { path, bytes, stamp }),
+            Err(source) => Err(document::Error::Io { path, source }),
+        }
     }
 
     /// The refusal of this backup, which `detail` says what is wrong with.
@@ -498,10 +492,16 @@ fn renamed(backup: &Path, keep: bool) -> Option<PathBuf> {
     Some(backup.with_file_name(format!("{}{mark}", named.unmarked)))
 }
 
-/// The name [`keep`] gives `backup`, or gives it back once it is let go.
-fn other_name(backup: &Path) -> Option<PathBuf> {
-    let kept = split(backup.file_name()?)?.kept;
-    renamed(backup, !kept)
+/// The path `backup` has now: the one [`keep`] gave it, or gave back, when only that is there.
+pub(crate) fn standing(backup: &Path) -> PathBuf {
+    let other = || {
+        let kept = split(backup.file_name()?)?.kept;
+        renamed(backup, !kept).filter(|other| other.exists())
+    };
+    match backup.exists() {
+        true => backup.to_path_buf(),
+        false => other().unwrap_or_else(|| backup.to_path_buf()),
+    }
 }
 
 /// A backup's file name read apart.

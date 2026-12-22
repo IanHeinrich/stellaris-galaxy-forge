@@ -28,13 +28,14 @@ import {
 } from "../lib/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName } from "../lib/paths";
+import { editsSettled } from "./editQueue";
 import {
   followDiskChanges,
   refreshActions,
   type DiskChangeAnswer,
   type DiskChangeNote,
 } from "./fileSessionStore.refresh";
-import { saveGateActions, savesHeld } from "./fileSessionStore.saveGate";
+import { documentLoading, saveGateActions, savesHeld } from "./fileSessionStore.saveGate";
 import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./fileSessionStore.writes";
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
@@ -115,7 +116,10 @@ export interface PausedSave {
 export interface FileSessionState {
   status: Status;
   progress: Progress | null;
-  /** What is opening, named for the loading overlay; null unless a document is loading or settling. */
+  /**
+   * What is opening, named for the loading overlay; null unless a document is loading or settling.
+   * A copy of a backup loads while the open document stays as it is.
+   */
   loadingName: string | null;
   /** True once the galaxy has loaded but a scenario's owners pass hasn't landed yet. */
   settling: boolean;
@@ -187,8 +191,12 @@ export interface FileSessionState {
   openScenario(path: string, profile?: ScenarioProfile): Promise<boolean>;
   /** Opens the save at `path` as a new, unsaved scenario under `profile`; the save itself is untouched. */
   openScenarioFrom(path: string, profile?: ScenarioProfile): Promise<boolean>;
-  /** Opens `backup` of the file at `path` as a copy with no file of its own; the backup is only read. */
-  openCopy(path: string, backup: BackupRow): Promise<OpenOutcome>;
+  /**
+   * Opens `backup` of the file at `path` as a copy with no file of its own; the backup is only
+   * read. Resolves false when nothing was tried: the player kept their edits, or a save or another
+   * open was under way. Rejects when the backup can't be opened, leaving what is open as it was.
+   */
+  openCopy(path: string, backup: BackupRow): Promise<boolean>;
   /** Starts an empty, unsaved scenario, written under `profile`; left out, a plain one. */
   newScenario(
     name: string,
@@ -243,7 +251,10 @@ export interface FileSessionState {
   refreshExport(): Promise<void>;
   /** Answers the pending export: writes the scenario under `profile`, or cancels on null. */
   confirmExport(profile: ScenarioProfile | null): Promise<void>;
-  /** Resolves true when it is safe to discard the session: not dirty, or the user confirmed. */
+  /**
+   * Resolves true when it is safe to discard the session, once every edit asked for has landed:
+   * not dirty, or the user confirmed.
+   */
   confirmDiscard(): Promise<boolean>;
   /** Answers the dialog a save raised over its issues. */
   answerSaveIssues(answer: SaveIssuesAnswer): void;
@@ -330,13 +341,19 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   },
 
   async openCopy(path, backup) {
-    if (get().saving || savesHeld(get()) || !(await get().confirmDiscard())) return "cancelled";
+    if (get().saving || savesHeld(get()) || !(await get().confirmDiscard())) return false;
+    if (get().saving || savesHeld(get())) return false;
     const copy = { file: path, backup };
-    const opened = await openDocument(null, () => ipc.openBackupCopy(path, backup.path), {
-      name: documentName({ path: null, title: null, copy }),
-      copy,
-    });
-    return opened ? "opened" : "failed";
+    const name = documentName({ path: null, title: null, copy });
+    set({ loadingName: name });
+    let result: OpenResult;
+    try {
+      // The shell keeps the open document when this fails, so it is only left once this lands.
+      result = await reportingProgress(() => ipc.openBackupCopy(path, backup.path));
+    } finally {
+      set({ loadingName: null, progress: null });
+    }
+    return openDocument(null, async () => result, { name, copy });
   },
 
   async newScenario(name, radius, coreRadius, profile = "plain") {
@@ -420,6 +437,8 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   },
 
   async confirmDiscard() {
+    // An edit the shell has yet to answer is not in `dirty`.
+    await editsSettled();
     if (!get().dirty) return true;
     return confirm(t("status.discard.question"), {
       title: documentName(get()),
@@ -482,6 +501,19 @@ export function isSavePath(path: string): boolean {
 /** The open a late answer still belongs to; a newer open leaves the older one's to nobody. */
 let opens = 0;
 
+/** Runs `load`, the shell reading a document, with its progress on the session. */
+async function reportingProgress(load: () => Promise<OpenResult>): Promise<OpenResult> {
+  const { getState, setState } = useFileSessionStore;
+  const unlisten = await onProgress((progress) => {
+    if (documentLoading(getState())) setState({ progress });
+  });
+  try {
+    return await load();
+  } finally {
+    unlisten();
+  }
+}
+
 /** What an open says of its document beyond its bytes: the name it loads under, and its profile. */
 interface OpenOptions {
   /** Named for the loading overlay; left out, the file's own name. */
@@ -505,15 +537,11 @@ async function openDocument(
 ): Promise<boolean> {
   const { getState, setState } = useFileSessionStore;
   // One document opens at a time: a second ask is refused rather than queued behind it.
-  if (getState().status === "loading") return false;
+  if (documentLoading(getState())) return false;
   const mine = ++opens;
   setState({ ...INITIAL, status: "loading", path, loadingName: name ?? (fileName(path) || null) });
-  let unlisten: (() => void) | null = null;
   try {
-    unlisten = await onProgress((progress) => {
-      if (getState().status === "loading") setState({ progress });
-    });
-    const result = await load();
+    const result = await reportingProgress(load);
     // What the document supports settles before the galaxy lands: the map reads it as it loads.
     setState({
       status: "ready",
@@ -575,8 +603,6 @@ async function openDocument(
       path,
     });
     return false;
-  } finally {
-    unlisten?.();
   }
 }
 

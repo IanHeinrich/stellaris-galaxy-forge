@@ -399,10 +399,14 @@ describe("Open a copy", () => {
   });
 
   it("says why a damaged one did not open, and lists again once one is gone", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    useLayoutStore.getState().showOpenDialog();
     mockedIpc.openBackupCopy.mockRejectedValueOnce({ kind: "io", message: detail("Damaged.") });
     await screen().openCopy(BACKUP);
     expect(screen().backups?.note).toEqual({ message: "Damaged.", refused: true });
-    expect(session().copy).toBeNull();
+    expect(session()).toMatchObject({ status: "ready", path: OPEN_RESULT.path, copy: null });
+    expect(useLayoutStore.getState().openDialog).toBe(true);
+    expect(screen().busy).toBeNull();
 
     mockedIpc.openBackupCopy.mockRejectedValueOnce({ kind: "not_found", message: detail("No.") });
     mockedIpc.listBackups.mockResolvedValue([]);

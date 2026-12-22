@@ -4,10 +4,12 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import type { Capabilities } from "../generated/Capabilities";
+import type { EditResult } from "../generated/EditResult";
+import type { Op } from "../generated/Op";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
-import { OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
+import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
 import { laneCount, useGalaxyStore } from "./galaxyStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGameDataStore } from "./gameDataStore";
@@ -316,6 +318,31 @@ describe("close", () => {
     expect(mockedIpc.closeDocument).toHaveBeenCalledTimes(closed ? 1 : 0);
     expect(session().status).toBe(closed ? "empty" : "ready");
     expect(useGalaxyStore.getState().galaxy === null).toBe(closed);
+  });
+});
+
+describe("an edit the shell has yet to answer", () => {
+  beforeEach(async () => {
+    await session().openSave(OPEN_RESULT.path);
+  });
+
+  it.each([
+    ["close", () => session().close()],
+    ["reload", () => session().reload()],
+    ["opening another file", () => session().openScenario("C:/mods/other.txt")],
+    ["quitting", () => session().confirmDiscard()],
+  ])("is asked about by %s", async (_case, leave) => {
+    let answer: (result: EditResult) => void = () => undefined;
+    mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    mockedIpc.confirm.mockResolvedValueOnce(false);
+    const op: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
+    const editing = useEditorStore.getState().applyOp(op);
+    const leaving = leave();
+    answer(editResult());
+    await Promise.all([editing, leaving]);
+
+    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(session()).toMatchObject({ status: "ready", path: OPEN_RESULT.path, dirty: true });
   });
 });
 

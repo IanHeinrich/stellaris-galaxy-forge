@@ -149,6 +149,26 @@ fn a_backup_renamed_since_it_was_listed_is_found_under_its_other_name() {
 }
 
 #[test]
+fn a_renamed_backup_that_cannot_be_read_is_not_said_to_be_gone() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut session, path) = GRAMMAR.open_copy(dir.path());
+    let loose = save_over(&mut session);
+    let kept = backup::keep(&loose, true).expect("keep");
+    // A folder is there and never reads as a file, on any platform.
+    std::fs::remove_file(&kept).unwrap();
+    std::fs::create_dir(&kept).unwrap();
+
+    let refused = Session::open_copy(&path, &loose);
+
+    assert!(
+        matches!(&refused, Err(document::Error::Io { path, source })
+            if *path == kept && source.kind() != std::io::ErrorKind::NotFound),
+        "{:?}",
+        refused.err()
+    );
+}
+
+#[test]
 fn a_backup_of_a_file_that_is_gone_opens_and_a_damaged_one_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let (mut session, path) = open_copy(dir.path());
