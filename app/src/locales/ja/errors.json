@@ -1479,10 +1479,6 @@
     "text": "リングワールドの区画のため、代わりにリングワールド全体を削除してください",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "リングワールドの区画から植民地を削除することは、ゲーム内で未検証です",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "エディターが書き込まない形式で書かれているため、そのままになります",
     "from": "bc6ed3d0"

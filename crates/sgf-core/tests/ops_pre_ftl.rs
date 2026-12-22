@@ -22,11 +22,9 @@ use common::{
 /// Of the 4.4 sample: an industrial country and one still in the Stone Age.
 const INDUSTRIAL_4_4: u32 = 41;
 const STONE_4_4: (u32, u32) = (43, 2061);
-/// Of the 4.5 sample: two hive minds, one in the Stone Age, and their homeworlds; and the
-/// country on a segment of a shattered ring.
+/// Of the 4.5 sample: two hive minds, one in the Stone Age, and their homeworlds.
 const HIVE_4_5: (u32, u32) = (36, 1383);
 const ATOMIC_4_5: (u32, u32) = (37, 1417);
-const RING_4_5: (u32, u32) = (42, 2447);
 /// Of the 4.6 sample.
 const STEAM_4_6: (u32, u32) = (234_881_050, 1170);
 /// Of the 4.5 sample, in the early space age: the country, its homeworld and their system; and
@@ -522,10 +520,10 @@ fn every_civilisation_of_the_samples_takes_both() {
             let next = AGES.iter().find(|next| **next != age).expect("another");
             aged.apply(set(id, next, None, stone()))
                 .unwrap_or_else(|e| panic!("{label} {id}: {e}"));
-            match removed.apply(nuke(id)) {
-                Ok(_) => assert_eq!(country(&removed, id), None),
-                Err(e) => assert!(e.to_string().contains("ring world"), "{label} {id}: {e}"),
-            }
+            removed
+                .apply(nuke(id))
+                .unwrap_or_else(|e| panic!("{label} {id}: {e}"));
+            assert_eq!(country(&removed, id), None);
         }
         for (what, session) in [("aged", aged), ("removed", removed)] {
             assert_consistent(&session, &format!("{label} {what}"));
@@ -554,14 +552,6 @@ fn what_would_not_read_back_is_refused() {
             (remove(999_999), "country 999999 does not exist"),
             (remove(PLAYER), "country 0 is not a pre-FTL civilisation"),
         ],
-    );
-    common::assert_refusals(
-        &mut open_4_5(),
-        [(
-            remove(RING_4_5.0),
-            "the colony on planet 2447 cannot be removed: removing a colony from a ring world section \
-         hasn't been tested in game",
-        )],
     );
     let mut old = open_3_4();
     let refusal = old.apply(remove(PLAYER)).expect_err("a 3.4 save");

@@ -1515,10 +1515,6 @@
     "text": "jest segmentem świata pierścieniowego, więc usuń zamiast tego cały świat pierścieniowy",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "usuwanie kolonii z segmentu świata pierścieniowego nie zostało przetestowane w grze",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "ma postać, której edytor nie zapisuje, więc zostaje bez zmian",
     "from": "bc6ed3d0"

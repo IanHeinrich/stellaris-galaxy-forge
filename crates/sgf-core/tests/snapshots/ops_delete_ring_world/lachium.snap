@@ -53,7 +53,13 @@ inverse: Restored the ring world in Lachium #203
 -		}
  		storm=4294967295
  	}
-@@ -600803,17 +600034,17 @@
+@@ -600616,5 +599847,4 @@
+ 			synced_random_count=2603530481
+ 		}
+-		capital=25
+ 		founder_species_ref=52
+ 		ethos=
+@@ -600803,17 +600033,17 @@
  		owned_armies=
  		{
 -			331 332 
@@ -75,14 +81,14 @@ inverse: Restored the ring world in Lachium #203
 +			
  		}
  		ship_design_collection=
-@@ -621248,5 +620479,5 @@
+@@ -621248,5 +620478,5 @@
  			124=
  			{
 -				owner=42
 +				owner=4294967295
  				location=
  				{
-@@ -621259,5 +620490,5 @@
+@@ -621259,5 +620489,5 @@
  			125=
  			{
 -				owner=42
