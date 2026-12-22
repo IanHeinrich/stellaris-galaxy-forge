@@ -540,8 +540,10 @@ for planets or deposits.
   `construction.item_mgr.items` by `planet=<colony>` inside the item's
   `buildable_*` block, and its queues are the planet's `build_queue` and
   the colony's `army_build_queue`. A queue lists its items in `items`.
-  When the capital's colony is destroyed the game writes the first colony
-  left in `owned_planets` as the new `capital`. It does not repair one that
+  When the capital's colony is destroyed the game makes the colony with
+  the highest `num_sapient_pops` the new `capital`, and gives its sector's
+  `local_capital` a live colony. A sector naming a dead one is rebuilt
+  within a day of loading. It does not repair a `capital` that
   names a dead colony: two months later the key was unchanged (4.4 save in
   4.6.2). The editor leaves a species' `home_planet` and the items in queues
   it leaves without an owner for the game. That has not been tried in game.

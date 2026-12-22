@@ -46,8 +46,8 @@ back.
 ## Capitals and home planets
 
 You can delete a capital, home planet, habitat or occupied planet, or
-remove its colony. When an empire loses its capital, the first colony it
-still has becomes the new one. Galaxy Forge leaves the species' home
+remove its colony. When an empire loses its capital, its colony with
+the most pops becomes the new one, as in the game. Galaxy Forge leaves the species' home
 planet for the game to sort out. Anything the colony was building stays
 in the construction queue.
 

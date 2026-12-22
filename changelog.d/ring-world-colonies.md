@@ -6,5 +6,6 @@
 
 ### Fixed
 
-- Removing an empire's capital makes the first colony it still has its
-  new capital. The save used to go on naming the colony that was gone.
+- Removing an empire's capital makes its colony with the most pops the
+  new capital, as in the game. The save used to go on naming the colony
+  that was gone.

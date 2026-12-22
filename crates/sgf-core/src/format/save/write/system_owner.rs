@@ -313,7 +313,7 @@ impl Holdings {
     /// Take the holdings out of the lists of the owner and of any empire occupying a colony.
     fn leave(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
         let edit = country_edit(plan, &s.doc, saved, self.owner)?;
-        move_capital(edit, &self.colonies)?;
+        move_capital(&s.doc, edit, &self.colonies)?;
         unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
         unlist(edit, keys::OWNED_PLANETS, &self.colonies, Emptied::Keep)?;
         unlist(

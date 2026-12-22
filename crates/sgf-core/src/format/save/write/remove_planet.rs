@@ -11,8 +11,8 @@
 //! controller, colonisation date and orbital defence; the colony, its pops, jobs,
 //! districts, zones, buildings, defence armies and orbital ring become tombstones and leave
 //! the lists of the owner, of an occupier and of the armies' owners; and their queues at the
-//! planet are left with no owner. A country whose capital it was gets the first colony it keeps
-//! as its capital. A species' home planet and construction items naming the colony are left for
+//! planet are left with no owner. A country whose capital it was gets the colony with the most
+//! pops of those it keeps. A species' home planet and construction items naming the colony are left for
 //! the game. A colonised body is never
 //! deleted with its colony standing: the game crashes on load when a colony's planet is gone.
 

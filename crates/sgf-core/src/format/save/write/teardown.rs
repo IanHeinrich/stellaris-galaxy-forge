@@ -392,7 +392,7 @@ impl Teardown {
         for &country in &self.countries {
             let edit = country_edit(plan, doc, saved, country)?;
             if some_id(edit.entity()?, keys::CAPITAL, &edit.buf) == Some(self.colony) {
-                move_capital(edit, going)?;
+                move_capital(doc, edit, going)?;
             }
             unlist(edit, keys::OWNED_PLANETS, &[self.colony], Emptied::Keep)?;
             unlist(
@@ -413,10 +413,10 @@ impl Teardown {
     }
 }
 
-/// Give a country the first colony it keeps as its capital, when the one it has is one of
-/// `going`, which its `owned_planets` still lists. One left with no colony names no capital, as
-/// no country without colonies does.
-pub(crate) fn move_capital(edit: &mut Edit, going: &[u32]) -> Result<(), OpError> {
+/// Give a country the colony with the most pops of those it keeps as its capital, as the game
+/// does, when the one it has is one of `going`, which its `owned_planets` still lists. One left
+/// with no colony names no capital, as no country without colonies does.
+pub(crate) fn move_capital(doc: &Document, edit: &mut Edit, going: &[u32]) -> Result<(), OpError> {
     let entity = edit.entity()?;
     let Some(line) = entity.find(keys::CAPITAL, &edit.buf).map(Node::span) else {
         return Ok(());
@@ -425,8 +425,17 @@ pub(crate) fn move_capital(edit: &mut Edit, going: &[u32]) -> Result<(), OpError
         return Ok(());
     }
     let owned = some_ids(entity, keys::OWNED_PLANETS, &edit.buf);
-    match owned.into_iter().find(|id| !going.contains(id)) {
-        Some(kept) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
+    let mut kept: Option<(u32, u32)> = None;
+    for id in owned.into_iter().filter(|id| !going.contains(id)) {
+        let pops = live(doc, SavedTable::Colony, id)?
+            .and_then(|colony| read::scalar_u32(&colony.node, keys::NUM_SAPIENT_POPS, colony.src))
+            .unwrap_or(0);
+        if kept.is_none_or(|(_, most)| pops > most) {
+            kept = Some((id, pops));
+        }
+    }
+    match kept {
+        Some((kept, _)) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
         None => edit.bytes().remove_statement(line),
     }
     Ok(())

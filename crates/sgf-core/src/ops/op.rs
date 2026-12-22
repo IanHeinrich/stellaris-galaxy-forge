@@ -1227,7 +1227,7 @@ pub enum Op {
     /// `colonies`, and the owner's colony, planet, army and fleet lists lose what went, as
     /// do an occupier's and the armies' owners'. Their queues at the planet are left with no
     /// owner, as the game leaves them, and the items in them stay. A country whose
-    /// `capital` it was gets the first colony it keeps as its capital. A species'
+    /// `capital` it was gets the colony with the most pops of those it keeps. A species'
     /// `home_planet` is left for the game. Refused for an army aboard a ship and a
     /// megastructure on or around the planet. The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote. Stellaris 4.x
     /// save documents only.

@@ -14,7 +14,7 @@ use crate::ops_remove_planet::footprint;
 use common::diff::{round_trip, snapshot_step};
 use common::edit::{insert_after, megastructure_row, open_4_5_edited, system_text};
 use common::examples::titanic_ring;
-use common::{assert_refusals, current, entity_text, open, open_4_5, reopened};
+use common::{assert_refusals, current, entity_text, open, open_4_5, open_edited_sample, reopened};
 
 /// Lachium, 4.5: two ruined sections, six segments with colony 25 of pre-FTL country 42 on
 /// planet 2447, and the Interloper at orbit 40, which is no segment.
@@ -151,17 +151,23 @@ fn a_fallen_empires_home_ring_goes_with_its_colonies() {
 }
 
 /// Planets 625, 628 and 631 hold colonies 20, 21 and 22 of the fallen empire, 20 its capital;
-/// its last colony, 23, is in another system.
+/// its last colony, 23, is in another system and given more pops than 21 or 22.
 #[test]
-fn a_segment_outlives_its_colony_and_the_capital_moves_on() {
-    let mut session = open();
+fn a_segment_outlives_its_colony_and_the_capital_moves_to_the_most_pops() {
+    let mut session = open_edited_sample(common::SAMPLE, |text, _| {
+        let colony = text.find("\ncolony=").expect("colonies");
+        let last = colony + text[colony..].find("\n\t23=\n").expect("colony 23");
+        let pops = "num_sapient_pops=1000\n";
+        let at = last + text[last..].find(pops).expect("its pops");
+        text.replace_range(at..at + pops.len(), "num_sapient_pops=9000\n");
+    });
     let capital = |session: &Session| {
         let text = entity_text(session, EntityKind::Country, 15);
         let line = text.lines().find(|line| line.starts_with("\t\tcapital="));
         line.map(|line| line.trim().to_owned())
     };
     assert_eq!(capital(&session).as_deref(), Some("capital=20"));
-    for (body, left) in [(628, 20), (625, 22), (631, 23)] {
+    for (body, left) in [(628, 20), (625, 23), (631, 23)] {
         session.apply(Op::RemoveColony { body }).expect("remove");
         assert_eq!(capital(&session), Some(format!("capital={left}")), "{body}");
         let text = entity_text(&session, EntityKind::Planet, body);
