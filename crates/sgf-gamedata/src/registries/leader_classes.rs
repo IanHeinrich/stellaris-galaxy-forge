@@ -22,6 +22,8 @@ pub struct LeaderClassDef {
     /// `icon`: the frame of the class icon sheets, counted from 1.
     pub icon_frame: u32,
     pub backgrounds: Backgrounds,
+    /// `can_have_traits`, which an envoy class writes `no` for.
+    pub traited: bool,
     /// The definition file it was read from.
     pub source: PathBuf,
 }
@@ -50,6 +52,7 @@ pub(crate) fn load(
                 key: key.clone(),
                 icon_frame: def.number("icon").map_or(1, whole),
                 backgrounds: backgrounds(&key, &def, selectors),
+                traited: def.scalar("can_have_traits") != Some("no"),
                 source: def.file,
             };
             (key, class)

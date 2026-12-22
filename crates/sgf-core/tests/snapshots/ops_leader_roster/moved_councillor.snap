@@ -1,0 +1,75 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved leader #654311435 from empire #1 to empire #0
+inverse: RestoreEntities "Undid: Moved leader #654311435 from empire #1 to empire #0"
+  Country 0 (89103 bytes)
+  Country 1 (95182 bytes)
+  Ship 7 (1438 bytes)
+  Leader 654311435 (960 bytes)
+  CouncilPosition 35 (73 bytes)
+
+--- gamestate
++++ gamestate
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 654311435 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -544925,7 +544925,7 @@
+ 		starting_system=99
+ 		owned_leaders=
+ 		{
+-			905969679 822083597 654311436 654311435 687865866 203 199 200 
++			905969679 822083597 654311436 687865866 203 199 200 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -954883,25 +954883,11 @@
+ 		species=2
+ 		portrait="humanoid_hp_14"
+ 		gender=female
+-		country=1
++		country=0
+ 		creator=1
+ 		class="scientist"
+ 		tier="leader_tier_default"
+ 		experience=315
+-		location=
+-		{
+-			type=ship
+-			assignment=none
+-			id=7
+-			position=0
+-		}
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=35
+-			position=0
+-		}
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=33
+@@ -979776,7 +979762,6 @@
+ 		forward_y=0.01273
+ 		upgrade_progress=0
+ 		created_this_update=no
+-		leader=654311435
+ 		targeting_module=
+ 		{
+ 		}
+@@ -1818669,7 +1818654,6 @@
+ 		{
+ 			country=1
+ 			type="councilor_research"
+-			leader=654311435
+ 		}
+ 		36=
+ 		{

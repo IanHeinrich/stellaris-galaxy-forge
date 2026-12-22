@@ -183,7 +183,7 @@ fn a_preview_describes_without_deleting() {
 /// a tombstone, as the game leaves them a month on.
 #[test]
 fn a_pre_ftl_countrys_relations_and_spy_networks_go() {
-    let relation = "\t\t\trelation=\n\t\t\t{\n\t\t\t\towner=251658242\n\t\t\t\tcountry=234881050\n\t\t\t\tcontact=yes\n\t\t\t}\n";
+    let relation = "\t\t\trelation=\n\t\t\t{\n\t\t\t\towner=251658242\n\t\t\t\tcountry=234881050\n\t\t\t\tcontact=yes\n\t\t\t\tforeign_envoys=\n\t\t\t\t{\n\t\t\t\t\t234881082 \n\t\t\t\t}\n\t\t\t}\n";
     let network = "\nspy_networks=\n{\n\t0=\n\t{\n\t\towner=17\n\t\ttarget=";
     let mut session = open_4_6_edited(|text| {
         common::edit::insert_after(text, &["\t\trelations_manager=\n\t\t{\n"], relation);

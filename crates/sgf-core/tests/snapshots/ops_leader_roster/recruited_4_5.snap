@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Hired leader #143 for Test Empire #0
+inverse: RestoreEntities "Undid: Hired leader #143 for Test Empire #0"
+  Country 0 (76817 bytes)
+  Leader 143 (560 bytes)
+
+--- gamestate
++++ gamestate
+@@ -417928,7 +417928,7 @@
+ 		starting_system=169
+ 		owned_leaders=
+ 		{
+-			587202589 385875995 452984858 452984857 452984856 154 
++			587202589 385875995 452984858 452984857 452984856 154 143 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -418003,7 +418003,7 @@
+ 				enabled=yes
+ 				leaders=
+ 				{
+-					142 143 144 145 146 147 148 149 150 151 152 153 
++					142 153 144 145 146 147 148 149 150 151 152 
+ 				}
+ 			}
+ 			standard_diplomacy_module=
+@@ -698596,7 +698596,7 @@
+ 		tier="leader_tier_default"
+ 		date_added=		"2200.01.01"
+ 		date=		"2167.01.01"
+-		recruitment_date=		"0.01.01"
++		recruitment_date=		"2201.03.25"
+ 		age=0
+ 		variables=
+ 		{

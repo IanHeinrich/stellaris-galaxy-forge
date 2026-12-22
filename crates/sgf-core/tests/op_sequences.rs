@@ -65,13 +65,17 @@ pub enum Kind {
     RemoveLeaderTrait,
     SetPreFtlAge,
     DeletePreFtl,
+    RecruitLeader,
+    AddLeader,
+    RemoveLeader,
+    SetLeaderEmpire,
     SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough, and `SetSystemOwner` three times because it hands over, gives and
 /// takes away a system.
-const KINDS: [Kind; 48] = [
+const KINDS: [Kind; 52] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -119,6 +123,10 @@ const KINDS: [Kind; 48] = [
     Kind::RemoveLeaderTrait,
     Kind::SetPreFtlAge,
     Kind::DeletePreFtl,
+    Kind::RecruitLeader,
+    Kind::AddLeader,
+    Kind::RemoveLeader,
+    Kind::SetLeaderEmpire,
     Kind::SetDate,
 ];
 
@@ -511,6 +519,9 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         | Kind::RemoveLeaderTrait
         | Kind::SetPreFtlAge
         | Kind::DeletePreFtl => return op_sequences_empires::op(session, (kind, a, b)),
+        Kind::RecruitLeader | Kind::AddLeader | Kind::RemoveLeader | Kind::SetLeaderEmpire => {
+            return op_sequences_empires::op(session, (kind, a, b));
+        }
     })
 }
 

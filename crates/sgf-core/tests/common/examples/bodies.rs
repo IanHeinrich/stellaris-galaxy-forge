@@ -181,6 +181,18 @@ pub(super) fn examples() -> Vec<Example> {
             leader: 687_865_873,
             r#trait: "leader_trait_roamer".to_owned(),
         }),
+        Example::save(Op::RecruitLeader { leader: 16_777_268 }),
+        Example::save(Op::AddLeader {
+            country: 0,
+            leader: Box::new(crate::common::new_leader(2_868_903_937)),
+        }),
+        Example::save(Op::RemoveLeader {
+            leader: 687_865_873,
+        }),
+        Example::save(Op::SetLeaderEmpire {
+            leader: 687_865_873,
+            country: 1,
+        }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
         }),

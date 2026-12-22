@@ -1,0 +1,347 @@
+//! `RecruitLeader`, `AddLeader`, `RemoveLeader` and `SetLeaderEmpire`: which leaders an empire
+//! has. Its `owned_leaders` lists them, and its `standard_leader_module` those it may hire; both
+//! are ids of the top-level `leaders`.
+
+use crate::cst::Node;
+use crate::document::Document;
+use crate::emit::leader::leader_entry;
+use crate::emit::quoted;
+use crate::entity::facts::leader::{died, leader_name};
+use crate::entity::facts::leader_roster::{pool, species_row};
+use crate::entity::views::EntityKind;
+use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
+use crate::format::save::write::flags::today;
+use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
+use crate::format::save::write::leader_edits::{check_fits, check_trait};
+use crate::format::save::write::leader_release::{Going, forget_saved, release};
+use crate::format::save::write::leaders::is_post;
+use crate::format::save::write::restore::{
+    Found, Saved, country_edit, live, locate, take_out, tombstone_all,
+};
+use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::teardown::{some_id, some_ids};
+use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::{Form, check_text, named_country, named_leader};
+use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable};
+use crate::overlay::Anchor;
+use crate::projections::name::NameTemplate;
+use crate::session::Session;
+use crate::views::leader_roster::{LeaderBackground, NewLeader};
+
+pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    let candidate = Leader::living(s, leader)?;
+    let mut saved = Saved::default();
+    let country = candidate
+        .of_country(doc, |node, src| {
+            let listed = pool(node, src).map(Node::children).unwrap_or_default();
+            listed.iter().any(|item| own_id(item, src) == Some(leader))
+        })?
+        .ok_or_else(|| kept(leader, "errors.reason.no_candidate"))?;
+    let today = quoted(&today(doc)?.to_string());
+
+    let edit = country_edit(plan, doc, &mut saved, country)?;
+    leave_pool(edit, leader)?;
+    join(edit, country, leader)?;
+    saved.keep(doc, SavedTable::Leader, leader, candidate.found.anchor)?;
+    plan.edit_record(doc, candidate.found.anchor)?
+        .set_scalar(&[keys::RECRUITMENT_DATE], today)?;
+
+    let description = Message::new("ops.recruited_leader")
+        .arg("leader", candidate.named)
+        .arg("empire", named_country(&s.graph, country));
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+pub(crate) fn plan_add(
+    plan: &mut Plan,
+    s: &Session,
+    country: u32,
+    leader: &NewLeader,
+) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    check_new(doc, leader)?;
+    if live(doc, SavedTable::Country, country)?.is_none() {
+        return Err(OpError::UnknownCountry(country));
+    }
+    let today = today(doc)?;
+    let mut table = SlotTable::leaders(doc)?;
+    let slot = table.take();
+    let id = slot.id();
+    let entry = |indent: &[u8]| leader_entry(indent, id, country, today, leader);
+    write_slot(plan, doc, slot, &mut table, Emitted::Record, entry)?;
+    join(plan.edit_country(doc, country)?, country, id)?;
+    alloc::counter(doc, keys::LAST_CREATED_LEADER)?.set(plan, doc, id)?;
+    Ok(Planned {
+        description: Message::new("ops.added_leader")
+            .arg("leader", named_leader(&s.graph.names, &leader.name, id))
+            .arg("empire", named_country(&s.graph, country)),
+        inverse: Op::RemoveLeader { leader: id },
+    })
+}
+
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    let gone = Leader::living(s, leader)?;
+    let country = gone.owner(doc)?;
+    let mut saved = Saved::default();
+    release(
+        plan,
+        s,
+        &mut saved,
+        &[(leader, Some(country))],
+        Going::Alone,
+    )?;
+    forget_saved(plan, doc, &mut saved, &[leader])?;
+    let anchor = gone.found.anchor;
+    let description = Message::new("ops.dismissed_leader")
+        .arg("leader", &gone.named)
+        .arg("empire", named_country(&s.graph, country));
+    if doc.added().get(EntityKind::Leader, leader).is_some() {
+        give_back(plan, doc, &mut saved, leader, anchor)?;
+    } else {
+        let dead = (SavedTable::Leader, leader, anchor);
+        tombstone_all(plan, doc, &mut saved, &[dead])?;
+    }
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+pub(crate) fn plan_set_empire(
+    plan: &mut Plan,
+    s: &Session,
+    leader: u32,
+    country: u32,
+) -> Result<Planned, OpError> {
+    let doc = &s.doc;
+    let moved = Leader::living(s, leader)?;
+    let from = moved.owner(doc)?;
+    if live(doc, SavedTable::Country, country)?.is_none() {
+        return Err(OpError::UnknownCountry(country));
+    }
+    if from == country {
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.leader_empire")
+                .arg("leader", moved.named)
+                .arg("empire", named_country(&s.graph, country)),
+        ));
+    }
+    let mut saved = Saved::default();
+    release(plan, s, &mut saved, &[(leader, Some(from))], Going::Alone)?;
+    join(
+        country_edit(plan, doc, &mut saved, country)?,
+        country,
+        leader,
+    )?;
+    let Found { anchor, node, src } = &moved.found;
+    saved.keep(doc, SavedTable::Leader, leader, *anchor)?;
+    let edit = plan.edit_record(doc, *anchor)?;
+    edit.set_scalar(&[keys::COUNTRY], country.to_string())?;
+    // `release` takes the others.
+    let envoy = node
+        .find(keys::LOCATION, src)
+        .filter(|location| !is_post(location, src));
+    if let Some(location) = envoy {
+        edit.bytes().remove_statement(location.span());
+    }
+
+    let description = Message::new("ops.moved_leader")
+        .arg("leader", moved.named)
+        .arg("from", named_country(&s.graph, from))
+        .arg("to", named_country(&s.graph, country));
+    Ok(Planned {
+        inverse: saved.undoing(&description),
+        description,
+    })
+}
+
+/// A living leader of the save, and what a description calls them.
+struct Leader<'d> {
+    id: u32,
+    found: Found<'d>,
+    named: Message,
+}
+
+impl<'d> Leader<'d> {
+    fn living(s: &'d Session, id: u32) -> Result<Self, OpError> {
+        let found = live(&s.doc, SavedTable::Leader, id)?
+            .filter(|found| !died(&found.node, found.src))
+            .ok_or(OpError::UnknownEntity {
+                table: SavedTable::Leader,
+                id,
+            })?;
+        let name = leader_name(&found.node, found.src);
+        Ok(Self {
+            id,
+            named: named_leader(&s.graph.names, &name, id),
+            found,
+        })
+    }
+
+    /// The country the leader names, when `holds` accepts it: a leader names the country whose
+    /// `owned_leaders` or pool lists them.
+    fn of_country(
+        &self,
+        doc: &Document,
+        holds: impl Fn(&Node, &[u8]) -> bool,
+    ) -> Result<Option<u32>, OpError> {
+        let Some(id) = some_id(&self.found.node, keys::COUNTRY, self.found.src) else {
+            return Ok(None);
+        };
+        let country = live(doc, SavedTable::Country, id)?;
+        Ok(country
+            .filter(|country| holds(&country.node, country.src))
+            .map(|_| id))
+    }
+
+    fn owner(&self, doc: &Document) -> Result<u32, OpError> {
+        self.of_country(doc, |node, src| {
+            some_ids(node, keys::OWNED_LEADERS, src).contains(&self.id)
+        })?
+        .ok_or_else(|| kept(self.id, "errors.reason.no_leaders_empire"))
+    }
+}
+
+fn kept(leader: u32, reason: &'static str) -> OpError {
+    OpError::LeaderKept {
+        leader,
+        reason: Message::new(reason),
+    }
+}
+
+/// Put `leader` last among the leaders of country `country`, which `edit` holds.
+fn join(edit: &mut Edit, country: u32, leader: u32) -> Result<(), OpError> {
+    let list = edit.entity()?.find(keys::OWNED_LEADERS, &edit.buf).cloned();
+    let list = list.ok_or(OpError::NoOwnedLeaders(country))?;
+    append_in(edit, &list, keys::OWNED_LEADERS, &[leader])
+}
+
+/// Take `leader` out of the country's pool, whose last leader takes the place left, as the game
+/// keeps it. The list goes with its last id.
+fn leave_pool(edit: &mut Edit, leader: u32) -> Result<(), OpError> {
+    let Some(pool) = pool(edit.entity()?, &edit.buf).cloned() else {
+        return Ok(());
+    };
+    let listed = items(edit, &pool);
+    let place = listed.iter().find(|&&(id, _)| id == leader);
+    if let (Some(&(_, place)), Some(&(last, _))) = (place, listed.last()) {
+        if last != leader {
+            edit.replace_span(place, last.to_string());
+        }
+        unlist_in(edit, &pool, &[last], Emptied::Drop);
+    }
+    Ok(())
+}
+
+/// Give back the slot an add took for `leader` at `anchor`, and the count of leaders made.
+fn give_back(
+    plan: &mut Plan,
+    doc: &Document,
+    saved: &mut Saved,
+    leader: u32,
+    anchor: Anchor,
+) -> Result<(), OpError> {
+    let highest = SlotTable::leaders(doc)?.next_appended() == (leader & SLOT_MASK) + 1;
+    if highest || alloc::tombstone_id(leader) != leader {
+        saved.keep(doc, SavedTable::Leader, leader, anchor)?;
+        take_out(plan, doc, leader, anchor)?;
+    } else {
+        tombstone_all(plan, doc, saved, &[(SavedTable::Leader, leader, anchor)])?;
+    }
+    let counter = alloc::counter(doc, keys::LAST_CREATED_LEADER)?;
+    if counter.last == leader {
+        let table = SavedTable::LastCreatedLeader;
+        if let Some(anchor) = locate(doc, table, 0)? {
+            saved.keep(doc, table, 0, anchor)?;
+        }
+        let last = last_made(doc, &counter, leader);
+        counter.set(plan, doc, last)?;
+    }
+    Ok(())
+}
+
+/// The leader to call the last made once `leader` goes: the added one in the highest slot, else
+/// the one the file held. An add takes the lowest dead slot, so after a dismissal a later one
+/// may stand in a lower slot than an earlier one, and the count then names the earlier.
+fn last_made(doc: &Document, counter: &Counter, leader: u32) -> u32 {
+    doc.added()
+        .entries(EntityKind::Leader)
+        .map(|(id, _)| id)
+        .filter(|&id| id != leader)
+        .max_by_key(|id| id & SLOT_MASK)
+        .unwrap_or_else(|| counter.loaded(doc))
+}
+
+fn check_new(doc: &Document, leader: &NewLeader) -> Result<(), OpError> {
+    check_words(&leader.name)?;
+    let one = |what, text| (what, Some(text));
+    for (what, text) in [
+        one("errors.what.leader_class", &leader.class),
+        one("errors.what.portrait", &leader.portrait),
+        ("errors.what.leader_gender", leader.gender.as_ref()),
+        ("errors.what.leader_tier", leader.tier.as_ref()),
+        ("errors.what.leader_ethic", leader.ethic.as_ref()),
+        ("errors.what.leader_job", leader.job.as_ref()),
+        ("errors.what.leader_job", leader.background_stratum.as_ref()),
+        (
+            "errors.what.leader_description",
+            leader.custom_description.as_ref(),
+        ),
+        (
+            "errors.what.leader_description",
+            leader.custom_catch_phrase.as_ref(),
+        ),
+        (
+            "errors.what.portrait",
+            leader.design.as_ref().map(|design| &design.portrait),
+        ),
+    ] {
+        if let Some(text) = text {
+            check_text(what, text, Form::Bare)?;
+        }
+    }
+    for key in &leader.traits {
+        check_trait(key)?;
+    }
+    for flag in &leader.flags {
+        check_text("errors.what.flag", flag, Form::Bare)?;
+    }
+    if leader.level == 0 {
+        return Err(OpError::ZeroLeaderLevel);
+    }
+    check_fits("errors.what.leader_level", i64::from(leader.level))?;
+    check_fits("errors.what.leader_age", i64::from(leader.age))?;
+    if species_row(doc, leader.species).is_none() {
+        return Err(OpError::UnknownSpecies(leader.species));
+    }
+    let unknown = match leader.background {
+        Some(LeaderBackground::Planet { planet }) => {
+            (SavedTable::Planet, planet, OpError::UnknownPlanet(planet))
+        }
+        Some(LeaderBackground::Ship { ship }) => {
+            let table = SavedTable::Ship;
+            (table, ship, OpError::UnknownEntity { table, id: ship })
+        }
+        None => return Ok(()),
+    };
+    match live(doc, unknown.0, unknown.1)? {
+        Some(_) => Ok(()),
+        None => Err(unknown.2),
+    }
+}
+
+/// Refuse a name with an empty part, or one that cannot be quoted.
+fn check_words(name: &NameTemplate) -> Result<(), OpError> {
+    check_text("errors.what.name", &name.key, Form::Quoted)?;
+    for variable in &name.variables {
+        check_text("errors.what.name_variable", &variable.name, Form::Quoted)?;
+        check_words(&variable.value)?;
+    }
+    Ok(())
+}

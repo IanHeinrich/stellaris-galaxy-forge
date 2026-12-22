@@ -1,0 +1,86 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added leader #16777394 to empire #0
+inverse: RemoveLeader { leader: 16777394 }
+
+--- gamestate
++++ gamestate
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 16777394 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -963430,7 +963430,57 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	178=none
++	16777394=
++	{
++		name=
++		{
++			full_names=
++			{
++				key="%LEADER_2%"
++				variables=
++				{
++					
++					{
++						key="1"
++						value=
++						{
++							key="HUMAN1_CHR_Guo"
++						}
++					}
++ 
++					{
++						key="2"
++						value=
++						{
++							key="HUMAN1_CHR_Ouyang"
++						}
++					}
++ 
++				}
++			}
++			use_full_regnal_name=yes
++		}
++		species=2868903937
++		portrait="human"
++		gender=female
++		country=0
++		creator=0
++		class="scientist"
++		tier="leader_tier_default"
++		date=		"2206.11.16"
++		recruitment_date=		"2206.11.16"
++		age=34
++		job="physicist"
++		ethic="ethic_egalitarian"
++		background_planet=
++		{
++			type=planet
++			reference=3
++		}
++		traits="leader_trait_adaptable"
++		level=1
++		bonus_skill_level=0
++	}
+ 	179=none
+ 	180=none
+ 	181=none
+@@ -1450994,7 +1451044,7 @@
+ }
+ last_created_fleet=808
+ last_created_ship=2877
+-last_created_leader=634
++last_created_leader=16777394
+ last_created_army=468
+ last_created_design=16777316
+ army=

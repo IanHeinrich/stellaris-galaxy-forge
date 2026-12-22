@@ -1,0 +1,68 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved leader #16777280 from empire #16777223 to empire #0
+inverse: RestoreEntities "Undid: Moved leader #16777280 from empire #16777223 to empire #0"
+  Country 0 (89103 bytes)
+  Country 16777223 (105767 bytes)
+  Leader 16777280 (913 bytes)
+  Federation 0 (2594 bytes)
+
+--- gamestate
++++ gamestate
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 16777280 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -590135,7 +590135,6 @@
+ 				"civic_mining_guilds"
+ 			}
+ 			origin="origin_common_ground"
+-			heir=16777280
+ 			council_positions=
+ 			{
+ 				49 50 51 
+@@ -591378,7 +591377,7 @@
+ 		starting_system=590
+ 		owned_leaders=
+ 		{
+-			16777261 47 48 49 50 261 16777280 255 259 546 547 
++			16777261 47 48 49 50 261 255 259 546 547 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -954199,7 +954198,7 @@
+ 			}
+ 			envoy=
+ 			{
+-				472 476 16777280 
++				472 476 
+ 			}
+ 			levels=1
+ 			perks=
+@@ -957674,18 +957673,11 @@
+ 		}
+ 		species=16777224
+ 		portrait="aqu3"
+-		country=16777223
++		country=0
+ 		creator=16777223
+ 		class="official"
+ 		tier="leader_tier_default"
+ 		experience=110.3
+-		location=
+-		{
+-			type=federation
+-			assignment=federation
+-			id=0
+-			position=0
+-		}
+ 		date=		"2182.02.06"
+ 		recruitment_date=		"2200.02.06"
+ 		age=0

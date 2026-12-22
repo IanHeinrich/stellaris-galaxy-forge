@@ -277,7 +277,8 @@ pub struct Document {
 
 /// An empty cell for each section [`Document::inner_index`] answers for: those an entity
 /// address is reached through, `archaeological_sites`, which only a projection reads, the
-/// tables a system's deletion takes rows out of, and the queues and items of `construction`.
+/// tables a system's deletion takes rows out of or a leader's names the leader in, and the
+/// queues and items of `construction`.
 fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
     inner_sections()
         .chain([
@@ -287,6 +288,8 @@ fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
             keys::STORMS,
             keys::PSIONIC_AURAS,
             keys::ASTRAL_RIFTS,
+            keys::FIRST_CONTACTS,
+            keys::IDEOLOGIES,
             keys::QUEUE_MGR,
             keys::ITEM_MGR,
         ])

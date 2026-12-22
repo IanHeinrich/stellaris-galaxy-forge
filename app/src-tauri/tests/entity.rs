@@ -4,6 +4,7 @@ use serde_json::json;
 use sgf_core::entity::PlanetPage;
 use sgf_core::ops::Op;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
+use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
 use sgf_gamedata::views::{CivicFit, GovernmentView};
@@ -219,6 +220,102 @@ fn leaders_read_with_their_portraits_once_game_data_is_loaded() {
     }
     let ruler = leaders[0].face.as_ref().expect("the ruler's face");
     assert!(ruler.exact, "made in the empire creator");
+
+    let pool: LeaderCandidates =
+        invoke(&w, "get_leader_candidates", json!({ "id": 0 })).expect("the player");
+    assert!(!pool.leaders.is_empty());
+    for leader in &pool.leaders {
+        let face = leader.face.as_ref().expect(&leader.portrait);
+        assert!(face.key.starts_with("portrait:"), "{}", face.key);
+    }
+}
+
+/// A leader rolled for an empire is the same for the same seed, and `AddLeader` takes it as it is.
+/// Rolling one needs game data and an empire.
+#[test]
+fn a_rolled_leader_joins_the_empire() {
+    let roll = |w: &tauri::WebviewWindow<tauri::test::MockRuntime>, id: u32, class: &str| {
+        let asked = json!({ "id": id, "class": class, "seed": 7 });
+        invoke::<Option<NewLeader>>(w, "roll_new_leader", asked)
+    };
+    let w = opened(SAMPLE_45);
+    let refused = roll(&w, 0, "scientist").expect_err("no game data");
+    assert!(refused.message.to_string().contains("game data"));
+
+    let Some((w, _)) = common::with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let rolled = roll(&w, 0, "scientist").expect("the player");
+    assert_eq!(rolled, roll(&w, 0, "scientist").expect("the player"));
+    let leader = rolled.expect("a scientist");
+    let op = json!({ "type": "AddLeader", "country": 0, "leader": leader });
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("add");
+    let leaders: Vec<LeaderView> =
+        invoke(&w, "get_leaders", json!({ "id": 0 })).expect("the player");
+    let added = leaders
+        .iter()
+        .find(|each| json!(each.id) == edit["touched_entities"][1]["id"])
+        .expect("the new leader");
+    assert_eq!((added.class.as_str(), added.level), ("scientist", 1));
+    assert_eq!((added.age, &added.traits), (leader.age, &leader.traits));
+
+    assert_eq!(roll(&w, 0, "no_such_class").expect("the player"), None);
+    assert_eq!(kind(roll(&w, 999_999, "scientist")), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(roll(&w, 0, "scientist")), ErrorKind::NotFound);
+}
+
+/// An empire's candidates and leaders follow an edit, which reports a leader it adds by id; a
+/// scenario holds no empires.
+#[test]
+fn candidates_and_a_new_leader_read_as_an_edit_left_them() {
+    let w = opened(SAMPLE_45);
+    let apply = |op: serde_json::Value| -> serde_json::Value {
+        invoke(&w, "apply_op", json!({ "op": op })).expect("applies")
+    };
+    let pool =
+        |id: u32| invoke::<LeaderCandidates>(&w, "get_leader_candidates", json!({ "id": id }));
+    let candidates = pool(0).expect("the player").leaders;
+    let hired = candidates[0].id;
+    apply(json!({ "type": "RecruitLeader", "leader": hired }));
+    let left = pool(0).expect("the player").leaders;
+    assert_eq!(left.len(), candidates.len() - 1);
+    assert!(left.iter().all(|leader| leader.id != hired));
+
+    let from = &candidates[0];
+    let edit = apply(json!({ "type": "AddLeader", "country": 0, "leader": {
+        "class": "official",
+        "species": from.species,
+        "portrait": from.portrait,
+        "name": { "key": "Ada", "literal": true, "variables": [] },
+        "age": 30,
+        "level": 1,
+    } }));
+    let added = edit["touched_entities"][1].clone();
+    assert_eq!(added["kind"], "leader");
+    let leaders: Vec<LeaderView> =
+        invoke(&w, "get_leaders", json!({ "id": 0 })).expect("the player");
+    let ada = leaders.iter().find(|leader| leader.name.key == "Ada");
+    assert_eq!(json!(ada.expect("the new leader").id), added["id"]);
+
+    // The app follows a moved leader's page by the empires an edit and its undo name.
+    let op = json!({ "type": "SetLeaderEmpire", "leader": added["id"], "country": 1 });
+    let edit = apply(op);
+    let undone: serde_json::Value = invoke(&w, "undo", json!({})).expect("undo");
+    for result in [edit, undone] {
+        let touched = result["touched_entities"].as_array().expect("entities");
+        for addr in [
+            json!({ "kind": "country", "id": 0 }),
+            json!({ "kind": "country", "id": 1 }),
+            added.clone(),
+        ] {
+            assert!(touched.contains(&addr), "{addr} in {touched:?}");
+        }
+    }
+
+    assert_eq!(kind(pool(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(pool(0)), ErrorKind::NotFound);
 }
 
 /// A save body its system's details don't list reads alone, with its moons, in the system it

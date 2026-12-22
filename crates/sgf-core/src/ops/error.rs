@@ -112,6 +112,12 @@ pub enum OpError {
     DuplicatePlanet(u32),
     ZeroPlanetSize,
     ZeroLeaderLevel,
+    LeaderKept {
+        leader: u32,
+        reason: Message,
+    },
+    NoOwnedLeaders(u32),
+    UnknownSpecies(u32),
     NoEthics,
     ModifierPresent(u32, String),
     ModifierAbsent(u32, String),
@@ -345,6 +351,7 @@ impl OpError {
             | Self::UnknownEventTarget { .. }
             | Self::UnknownWormhole { .. }
             | Self::UnknownBelt { .. }
+            | Self::UnknownSpecies { .. }
             | Self::UnknownEntity { .. } => ErrorKind::NotFound,
             Self::Parse { .. }
             | Self::Overlay { .. }
@@ -400,6 +407,8 @@ impl OpError {
             | Self::DuplicatePlanet { .. }
             | Self::ZeroPlanetSize { .. }
             | Self::ZeroLeaderLevel { .. }
+            | Self::LeaderKept { .. }
+            | Self::NoOwnedLeaders { .. }
             | Self::NoEthics
             | Self::ModifierPresent { .. }
             | Self::ModifierAbsent { .. }
@@ -639,6 +648,15 @@ impl OpError {
             }
             Self::ZeroPlanetSize => Message::new("errors.op.zero_planet_size"),
             Self::ZeroLeaderLevel => Message::new("errors.op.zero_leader_level"),
+            Self::LeaderKept { leader, reason } => Message::new("errors.op.leader_kept")
+                .arg("leader", id(leader))
+                .arg("reason", reason.clone()),
+            Self::NoOwnedLeaders(country) => {
+                Message::new("errors.op.no_owned_leaders").arg("country", id(country))
+            }
+            Self::UnknownSpecies(species) => {
+                Message::new("errors.op.unknown_species").arg("species", id(species))
+            }
             Self::NoEthics => Message::new("errors.op.no_ethics"),
             Self::ModifierPresent(body, modifier) => Message::new("errors.op.modifier_present")
                 .arg("body", id(body))

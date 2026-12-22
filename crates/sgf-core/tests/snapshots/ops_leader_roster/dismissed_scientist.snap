@@ -1,0 +1,117 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Dismissed leader #687865873 from empire #0
+inverse: RestoreEntities "Undid: Dismissed leader #687865873 from empire #0"
+  Country 0 (89103 bytes)
+  Ship 1 (1054 bytes)
+  Leader 687865873 (969 bytes)
+  CouncilPosition 654311426 (80 bytes)
+
+--- gamestate
++++ gamestate
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 822083600 190 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -955220,77 +955220,7 @@
+ 		level=2
+ 		bonus_skill_level=0
+ 	}
+-	687865873=
+-	{
+-		name=
+-		{
+-			full_names=
+-			{
+-				key="%LEADER_2%"
+-				variables=
+-				{
+-					
+-					{
+-						key="1"
+-						value=
+-						{
+-							key="HUMAN1_CHR_Guo"
+-						}
+-					}
+- 
+-					{
+-						key="2"
+-						value=
+-						{
+-							key="HUMAN1_CHR_Ouyang"
+-						}
+-					}
+- 
+-				}
+-			}
+-			use_full_regnal_name=yes
+-		}
+-		species=2868903937
+-		portrait="human"
+-		gender=male
+-		country=0
+-		creator=0
+-		class="scientist"
+-		tier="leader_tier_default"
+-		experience=723
+-		location=
+-		{
+-			type=ship
+-			assignment=none
+-			id=1
+-			position=0
+-		}
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=654311426
+-			position=0
+-		}
+-		date=		"2200.01.01"
+-		recruitment_date=		"2200.01.01"
+-		age=31
+-		variables=
+-		{
+-			leader_pending_negative_traits_unmodified=3
+-		}
+-		job="foundry"
+-		ethic="ethic_egalitarian"
+-		background_planet=
+-		{
+-			type=planet
+-			reference=3
+-		}
+-		traits="leader_trait_adaptable"
+-		traits="leader_trait_roamer"
+-		level=2
+-		bonus_skill_level=0
+-	}
++	687865873=none
+ 	654311442=
+ 	{
+ 		name=
+@@ -979187,7 +979117,6 @@
+ 		forward_y=0.70345
+ 		upgrade_progress=0
+ 		created_this_update=no
+-		leader=687865873
+ 		targeting_module=
+ 		{
+ 		}
+@@ -1818471,7 +1818400,6 @@
+ 		{
+ 			country=0
+ 			type="councilor_research"
+-			leader=687865873
+ 		}
+ 		654311427=
+ 		{

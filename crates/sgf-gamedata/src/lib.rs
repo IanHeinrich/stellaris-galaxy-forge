@@ -28,6 +28,7 @@ pub mod install;
 pub mod layouts;
 pub(crate) mod leader_faces;
 pub mod leader_offer;
+pub mod leader_roll;
 pub mod loc;
 pub mod megastructure_views;
 pub mod menu;
@@ -76,6 +77,7 @@ use registries::megastructure_offers;
 use registries::megastructures::{self, MegastructureDef, Placement, Unsupported};
 use registries::planet_classes::PlanetClassDef;
 use registries::registry::FromDef;
+use registries::species_classes::LeaderAges;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
@@ -227,6 +229,8 @@ pub struct GameData {
     pub setting_ranges: Arc<BTreeMap<String, SettingRange>>,
     /// `NGameplay`'s rules for the traits a leader is offered with a level.
     pub leader_picks: LeaderPicks,
+    /// `NGameplay`'s ages of a new leader whose species sets none.
+    pub leader_ages: LeaderAges,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     pub loc: Arc<Localisation>,
@@ -260,6 +264,8 @@ pub struct GameData {
     /// The portrait of each ambient object's model by its entity, for the entities that have
     /// one, worked out the first time the ambient objects are asked for.
     ambient_portraits: Arc<OnceLock<HashMap<String, String>>>,
+    /// What only the roll of a new leader reads, read the first time one is rolled.
+    recruits: Arc<OnceLock<leader_roll::Recruits>>,
     /// `common/planet_classes` as read, before [`GameData::derive`] marks them.
     read_classes: Arc<PlanetClasses>,
     /// `common/megastructures` as parsed, which [`GameData::derive`] reads the types from.
@@ -601,6 +607,7 @@ impl GameData {
         let setting_ranges = registries::defines::setting_ranges(&define_files);
         let ethic_points = registries::defines::ethic_points(&define_files);
         let leader_picks = LeaderPicks::load(&define_files);
+        let leader_ages = registries::defines::leader_ages(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -660,6 +667,7 @@ impl GameData {
             system_radii,
             setting_ranges: Arc::new(setting_ranges),
             leader_picks,
+            leader_ages,
             scripted_triggers: Arc::new(scripted_triggers),
             loc: Arc::default(),
             diagnostics,
@@ -674,6 +682,7 @@ impl GameData {
             ruins: Arc::default(),
             ambient_placed: Arc::default(),
             ambient_portraits: Arc::default(),
+            recruits: Arc::default(),
             read_classes: planet_classes,
             megastructure_defs: Arc::new(megastructure_defs),
             vanilla_megastructures: Arc::new(vanilla_megastructures),

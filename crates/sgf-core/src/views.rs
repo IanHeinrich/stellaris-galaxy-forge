@@ -9,6 +9,7 @@
 
 pub mod details;
 pub mod government;
+pub mod leader_roster;
 pub mod leaders;
 
 use serde::{Deserialize, Serialize};
@@ -142,6 +143,8 @@ pub struct Capabilities {
     pub set_date: bool,
     /// A fleet can be moved, within its system or to another, and deleted.
     pub edit_fleets: bool,
+    /// An empire's leaders can be hired, added, dismissed and moved to another empire.
+    pub leader_roster: bool,
     /// Systems can be added many at once, a shape's as one step: a scenario's as statements,
     /// a 4.x save's rolled together.
     pub bulk_add_systems: bool,

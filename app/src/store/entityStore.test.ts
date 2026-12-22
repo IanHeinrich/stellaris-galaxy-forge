@@ -193,3 +193,19 @@ describe("clear", () => {
     expect(entities().views.size).toBe(0);
   });
 });
+
+it("keeps an empire's unread leaders stale when game data loads", async () => {
+  vi.mocked(ipc.getLeaders).mockResolvedValue([]);
+  entities().requestLeaders(1);
+  await until(() => expect(entities().leaders.has(1)).toBe(true));
+  entities().noteEdit(
+    editResult({
+      touched_entities: [
+        { kind: "leader", id: 11 },
+        { kind: "country", id: 2 },
+      ],
+    }),
+  );
+  entities().noteGameData();
+  expect([...entities().staleLeaders].sort()).toEqual([1, 2]);
+});

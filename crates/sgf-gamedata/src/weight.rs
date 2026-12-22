@@ -24,7 +24,7 @@ pub struct WeightModifier {
     pub when: Condition,
     pub factor: Option<f64>,
     pub add: Option<f64>,
-    /// Replaces the weight so far.
+    /// `weight` or `set`, which replaces the weight so far.
     pub weight: Option<f64>,
 }
 
@@ -50,10 +50,10 @@ impl Weight {
             modifiers: node
                 .find_all("modifier", src)
                 .map(|m| WeightModifier {
-                    when: Condition::of_def_without(m, def, &["factor", "add", "weight"]),
+                    when: Condition::of_def_without(m, def, &["factor", "add", "weight", "set"]),
                     factor: number(m, "factor"),
                     add: number(m, "add"),
-                    weight: number(m, "weight"),
+                    weight: number(m, "weight").or_else(|| number(m, "set")),
                 })
                 .collect(),
         })

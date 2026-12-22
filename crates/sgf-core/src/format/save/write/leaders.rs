@@ -1,13 +1,13 @@
-//! A leader who goes as the game takes one whose ship or country is gone: a tombstone in
-//! `leaders`, out of the country's `owned_leaders`, and off any council position. And one
-//! who only leaves a post.
+//! A leader who goes as the game takes one whose ship or country is gone, and one who only
+//! leaves a post.
 
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::write::id_list::{Emptied, drop_statements_naming, own_id, unlist};
+use crate::format::save::write::id_list::{drop_statements_naming, own_id};
+use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::restore::{
-    IdLines, Saved, country_edit, live, live_where, locate, tombstone_all,
+    IdLines, Saved, live, live_where, locate, tombstone_all,
 };
 use crate::format::save::write::teardown::some_id;
 use crate::keys;
@@ -39,34 +39,25 @@ pub(crate) fn leaders(
     Ok(found)
 }
 
-/// Tombstone each of `leaders`, take it out of its country's `owned_leaders` and take its
-/// `leader` line off each council position naming it.
+/// Take each of `leaders`, who go with the ship, army or country they serve, out of what
+/// names them, and leave their tombstones. Their post is the caller's.
 pub(crate) fn drop_leaders(
     plan: &mut Plan,
     s: &Session,
     saved: &mut Saved,
     leaders: &[(u32, Anchor, Option<u32>)],
 ) -> Result<(), OpError> {
-    let doc = &s.doc;
-    let dead: Vec<_> = leaders
-        .iter()
-        .map(|&(id, anchor, _)| (SavedTable::Leader, id, anchor))
-        .collect();
-    tombstone_all(plan, doc, saved, &dead)?;
-    let mut countries: Vec<u32> = leaders.iter().filter_map(|&(_, _, c)| c).collect();
-    countries.sort_unstable();
-    countries.dedup();
-    for country in countries {
-        let ids: Vec<u32> = leaders
-            .iter()
-            .filter(|&&(_, _, c)| c == Some(country))
-            .map(|&(id, _, _)| id)
-            .collect();
-        let edit = country_edit(plan, doc, saved, country)?;
-        unlist(edit, keys::OWNED_LEADERS, &ids, Emptied::Keep)?;
+    if leaders.is_empty() {
+        return Ok(());
     }
+    let (going, dead): (Vec<_>, Vec<_>) = leaders
+        .iter()
+        .map(|&(id, anchor, country)| ((id, country), (SavedTable::Leader, id, anchor)))
+        .unzip();
+    release(plan, s, saved, &going, Going::WithPost)?;
     let ids: Vec<u32> = leaders.iter().map(|&(id, _, _)| id).collect();
-    leave_council(plan, doc, saved, &ids)
+    forget_saved(plan, &s.doc, saved, &ids)?;
+    tombstone_all(plan, &s.doc, saved, &dead)
 }
 
 /// Which posts [`unassign`] takes a leader off.
@@ -111,10 +102,7 @@ pub(crate) fn unassign(
         let Some(leader) = live(doc, SavedTable::Leader, id)? else {
             continue;
         };
-        let posted = |location: &&Node| {
-            let kind = read::text(location, keys::TYPE, leader.src);
-            POSTINGS.iter().any(|&(posting, ..)| posting == kind)
-        };
+        let posted = |location: &&Node| is_post(location, leader.src);
         let posting = leader.node.find(keys::LOCATION, leader.src);
         let seat = leader.node.find(keys::COUNCIL_LOCATION, leader.src);
         let gone: Vec<Span> = [
@@ -135,6 +123,12 @@ pub(crate) fn unassign(
         }
     }
     Ok(())
+}
+
+/// Whether the leader's `location` is a post [`unassign`] takes them off, not an envoy's.
+pub(crate) fn is_post(location: &Node, src: &[u8]) -> bool {
+    let kind = read::scalar(location, keys::TYPE, src);
+    POSTINGS.iter().any(|&(posting, ..)| Some(posting) == kind)
 }
 
 /// Take the `leader` line naming one of `leaders` off each council position, as the game

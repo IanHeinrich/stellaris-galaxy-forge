@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -80,6 +80,28 @@ Some traits do something at the moment a leader gains them, such as making
 the leader older. Adding one here skips that, and its card says so.
 
 Envoys have no traits. You need a save from Stellaris 4.0 or later.
+
+### Hire, add, dismiss or move a leader
+
+You need your Stellaris install loaded to hire or add a leader, and a save
+from Stellaris 4.0 or later for all four.
+
+Click Add leader at the foot of the Leaders section. New leader has a row
+for each class. Click Add, and a level 1 leader of the empire's main species
+joins with a name, age and starting trait of their own. The leader's page
+opens, where you can change all of these.
+
+Candidates lists the leaders the empire could hire in the game right now.
+Click Hire to take one on. Stellaris rolls new candidates every few years,
+so the list can be empty until then.
+
+To move a leader, pick another empire in the Empire field on their page.
+To dismiss one, click Dismiss at the foot of their page. Either way they
+leave their post and their council seat. If the leader was the ruler, the
+heir takes over, or Stellaris makes a new ruler.
+
+You can't add, dismiss or move an envoy. Stellaris gives each empire a set
+number of them, and puts the number right within a day of loading the save.
 
 ## Government, ethics and civics
 

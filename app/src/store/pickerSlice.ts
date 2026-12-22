@@ -16,9 +16,14 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   added: string | null;
   /**
    * What the picker offers, read for the body and the game data `body` names; `null` until the
-   * list for the body last asked about lands.
+   * list for the body last asked about lands. `failed` where it couldn't be read, its list empty.
    */
-  choices: { body: string; list: T[] } | null;
+  choices: { body: string; list: T[]; failed?: true } | null;
+  /**
+   * An add takes its row out of the list, and the next row takes its place: the list stays up while
+   * a target's is read again, and a held Enter adds once.
+   */
+  addTakesRow: boolean;
   /** The `body` of the list being read; a reply for any other is dropped. */
   reading: string | null;
   setQuery(query: string): void;
@@ -28,8 +33,14 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   /**
    * Reads the list for `key` at game data `version` with `read`, unless it is held or asked, and
    * resolves to it; rejects when that read failed, though the picker then shows an empty list.
+   * With `keepList`, the list held stays up until the new one lands.
    */
-  choicesFor(key: string, version: number, read: () => Promise<T[]>): Promise<T[]>;
+  choicesFor(
+    key: string,
+    version: number,
+    read: () => Promise<T[]>,
+    keepList?: boolean,
+  ): Promise<T[]>;
   /** Reads what the picker offers `target`, without opening, and resolves to it as `choicesFor` does. */
   load(target: G): Promise<T[]>;
   close(): void;
@@ -44,6 +55,8 @@ export interface ChoicesSource<T, G extends PickTarget = PickerTarget> {
   read(target: G): Promise<T[]>;
   /** Names the list in the warning when it cannot be read. */
   loggedAs: string;
+  /** See `PickerState.addTakesRow`; false when left out. */
+  addTakesRow?: boolean;
 }
 
 /** A closed picker's state, its search and chip cleared. */
@@ -58,9 +71,13 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
   const closed = { ...PICKER_CLOSED, chip: "All" as C };
   /** The read of the list last asked for, whose `body` the state's `reading` or `choices` names. */
   let asked: { body: string; list: Promise<T[]> } | null = null;
+  const addTakesRow = source.addTakesRow === true;
+  /** The `key` of the target `load` last read for. */
+  let loaded: string | null = null;
   return {
     ...closed,
     choices: null,
+    addTakesRow,
     reading: null,
     setQuery: (query: string) => set({ query }),
     setChip: (chip: C) => set({ chip }),
@@ -71,27 +88,32 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
       else if (was !== target) set({ target });
     },
 
-    choicesFor(key: string, version: number, read: () => Promise<T[]>) {
+    choicesFor(key: string, version: number, read: () => Promise<T[]>, keepList = false) {
       const body = `${version}|${key}`;
       const { choices, reading } = get();
       if (asked?.body === body && (choices?.body === body || reading === body)) return asked.list;
       if (choices?.body === body) return Promise.resolve(choices.list);
-      set({ choices: null, reading: body });
-      const land = (list: T[]) => {
-        if (get().reading === body) set({ choices: { body, list }, reading: null });
+      set(keepList ? { reading: body } : { choices: null, reading: body });
+      const land = (choices: { body: string; list: T[]; failed?: true }) => {
+        if (get().reading === body) set({ choices, reading: null });
       };
       const list = read();
       asked = { body, list };
-      list.then(land, (e: unknown) => {
-        console.warn(source.loggedAs, errorMessage(e));
-        land([]);
-      });
+      list.then(
+        (read) => land({ body, list: read }),
+        (e: unknown) => {
+          console.warn(source.loggedAs, errorMessage(e));
+          land({ body, list: [], failed: true });
+        },
+      );
       return list;
     },
 
     load(target: G) {
       const { version } = useGameDataStore.getState();
-      return get().choicesFor(source.keyOf(target), version, () => source.read(target));
+      const keepList = addTakesRow && loaded === target.key;
+      loaded = target.key;
+      return get().choicesFor(source.keyOf(target), version, () => source.read(target), keepList);
     },
 
     close() {

@@ -1,0 +1,110 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Dismissed leader #16777280 from empire #16777223
+inverse: RestoreEntities "Undid: Dismissed leader #16777280 from empire #16777223"
+  Country 16777223 (105767 bytes)
+  Leader 16777280 (913 bytes)
+  Federation 0 (2594 bytes)
+
+--- gamestate
++++ gamestate
+@@ -590135,7 +590135,6 @@
+ 				"civic_mining_guilds"
+ 			}
+ 			origin="origin_common_ground"
+-			heir=16777280
+ 			council_positions=
+ 			{
+ 				49 50 51 
+@@ -591378,7 +591377,7 @@
+ 		starting_system=590
+ 		owned_leaders=
+ 		{
+-			16777261 47 48 49 50 261 16777280 255 259 546 547 
++			16777261 47 48 49 50 261 255 259 546 547 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -954199,7 +954198,7 @@
+ 			}
+ 			envoy=
+ 			{
+-				472 476 16777280 
++				472 476 
+ 			}
+ 			levels=1
+ 			perks=
+@@ -957643,70 +957642,7 @@
+ 		level=2
+ 		bonus_skill_level=0
+ 	}
+-	16777280=
+-	{
+-		name=
+-		{
+-			full_names=
+-			{
+-				key="%LEADER_1%"
+-				variables=
+-				{
+-					
+-					{
+-						key="1"
+-						value=
+-						{
+-							key="AQUATIC2_CHR_Mean"
+-						}
+-					}
+- 
+-					{
+-						key="2"
+-						value=
+-						{
+-							key="AQUATIC2_CHR_Ingela"
+-						}
+-					}
+- 
+-				}
+-			}
+-		}
+-		species=16777224
+-		portrait="aqu3"
+-		country=16777223
+-		creator=16777223
+-		class="official"
+-		tier="leader_tier_default"
+-		experience=110.3
+-		location=
+-		{
+-			type=federation
+-			assignment=federation
+-			id=0
+-			position=0
+-		}
+-		date=		"2182.02.06"
+-		recruitment_date=		"2200.02.06"
+-		age=0
+-		variables=
+-		{
+-			heir_age_mod=0
+-			leader_pending_negative_traits_unmodified=4
+-		}
+-		job="noble"
+-		ethic="ethic_materialist"
+-		background_planet=
+-		{
+-			type=planet
+-			reference=123
+-		}
+-		traits="leader_trait_politician"
+-		traits="trait_ruler_fertility_preacher"
+-		traits="trait_imperial_heir"
+-		level=2
+-		bonus_skill_level=0
+-	}
++	16777280=none
+ 	65=
+ 	{
+ 		name=

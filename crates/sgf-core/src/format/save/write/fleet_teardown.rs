@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
+use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::galaxy::fleets::position;
 use crate::format::save::system_statement;
@@ -285,17 +286,26 @@ pub(crate) fn leave_sites(
             saved.keep(doc, table, id, found.anchor)?;
             let edit = plan.edit_record(doc, found.anchor)?;
             edit.set_scalar(&[key], NULL_ID.to_string())?;
-            let exploring = read::scalar(&found.node, keys::STATUS, found.src)
-                .is_some_and(|status| EXPLORING.contains(&status));
-            if table == SavedTable::AstralRift && exploring {
-                edit.set_scalar(&[keys::LEADER], NULL_ID.to_string())?;
-                edit.set_scalar(&[keys::EXPLORER], NULL_ID.to_string())?;
-                edit.set_scalar(&[keys::STATUS], WAITING.to_owned())?;
+            if table == SavedTable::AstralRift && explored(&found.node, found.src) {
+                stop_exploring(edit)?;
             }
             left = true;
         }
     }
     Ok(left)
+}
+
+/// Whether a fleet is exploring astral rift `rift`.
+pub(crate) fn explored(rift: &Node, src: &[u8]) -> bool {
+    read::scalar(rift, keys::STATUS, src).is_some_and(|status| EXPLORING.contains(&status))
+}
+
+/// Take the leader and the country off an astral rift, which waits for another explorer. Its
+/// `explorer_fleet` is the caller's.
+pub(crate) fn stop_exploring(edit: &mut Edit) -> Result<(), OpError> {
+    edit.set_scalar(&[keys::LEADER], NULL_ID.to_string())?;
+    edit.set_scalar(&[keys::EXPLORER], NULL_ID.to_string())?;
+    edit.set_scalar(&[keys::STATUS], WAITING.to_owned())
 }
 
 /// The waystation networks, which no op but a deletion writes, listing one of `starbases`.

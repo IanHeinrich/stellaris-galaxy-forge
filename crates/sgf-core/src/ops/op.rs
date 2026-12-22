@@ -11,6 +11,7 @@ use crate::message::Message;
 use crate::ops::OpError;
 use crate::ops::payload::*;
 use crate::projections::galaxy::{LGateOutcome, SpawnScript};
+use crate::views::leader_roster::NewLeader;
 use crate::views::{DocumentKind, FlagValue, OrbitPlacement};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, IntoStaticStr, VariantNames)]
@@ -218,14 +219,17 @@ pub enum Op {
     /// stands in it goes first: each colony as [`Op::RemoveColony`] takes one, an ownerless one
     /// too; each station; each starbase with its station ship, fleet and queues, out of waystation
     /// networks; every other fleet in it with its ships, its template, the armies and colonies
-    /// aboard them and the leaders of ships and armies, who leave `owned_leaders` and any council
-    /// seat; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`,
-    /// and out of a system elsewhere it stands in, or whose body, starbase place or astral rift
-    /// it is the station of, as [`Op::DeleteFleet`] takes it; each
+    /// aboard them and the leaders of ships and armies, who leave what [`Op::RemoveLeader`] takes
+    /// one from; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`, out of
+    /// the dig site or astral rift it works in another system, and out of a system elsewhere it
+    /// stands in, or whose body, starbase place or astral rift it is the station of, as
+    /// [`Op::DeleteFleet`] takes it; each
     /// megastructure row as [`Op::DeleteMegastructure`] takes one;
     /// each natural wormhole with its other end, and a shroud tunnel's one end, their rows
     /// emptied; each dig site on its planets, astral rift in it and psionic aura it is the
-    /// source of as tombstones, an aura leaving its country's list and the other systems in it;
+    /// source of as tombstones, an aura leaving its country's list and the other systems in it,
+    /// and a fleet exploring the rift coming back as [`Op::RemoveLeader`] brings one back,
+    /// which is not to here;
     /// and a pre-FTL country whose homeworld it holds, with its leaders, situations, spy
     /// networks and the other countries' relations with it. What else names the system is
     /// left for the game, as 4.6.0 leaves it: deposits, survey lists, intel, saved event
@@ -799,6 +803,61 @@ pub enum Op {
         leader: u32,
         r#trait: String,
     },
+    /// A candidate hired: out of the pool of the empire that has them as one, whose last
+    /// candidate takes the place left, onto the end of its `owned_leaders`, with the save's date
+    /// as `recruitment_date`, as the game hires one. An empire at its leader cap is not refused,
+    /// because the game keeps the leaders over it. A leader the save does not hold or keeps as
+    /// dead and one in no pool are refused. The inverse is the [`Op::RestoreEntities`] that writes
+    /// both entities back. Stellaris 4.x save documents only.
+    RecruitLeader {
+        leader: u32,
+    },
+    /// A new leader last in an empire's `owned_leaders`, hired on the save's date and posted
+    /// nowhere, written as the game writes one it makes. They take the lowest dead slot of the
+    /// `leaders` table one generation on, or past the highest, and `last_created_leader` takes
+    /// their id. Everything written is in `leader`, whose keys are written as given: only an empty
+    /// one or one that cannot be written, a level of 0, a number past 32 bits with a sign, and a
+    /// species, planet or ship the save does not hold are refused, and so is a country without
+    /// `owned_leaders`. The inverse is [`Op::RemoveLeader`]. Stellaris 4.x save documents only.
+    AddLeader {
+        country: u32,
+        leader: Box<NewLeader>,
+    },
+    /// A leader an empire owns dismissed. Their entry becomes a tombstone, and they leave
+    /// `owned_leaders`, their council seat, and the ship, army or colony they lead; an empire
+    /// losing its `ruler` or `heir` loses that line, and the heir takes over on the first day, or
+    /// the game makes a new ruler. An envoy leaves the relations, spy network, federation,
+    /// galactic community and shroud patron they are at, an advocate their ideology, and a first
+    /// contact under way waits for another. An astral rift the leader is exploring keeps its
+    /// progress and waits for another explorer. Its fleet, which the game would keep missing in
+    /// action until 9999, comes back idle to the point it went missing from, to its owner's
+    /// capital, a planet or an arkship, when that names no system the save holds, and with neither
+    /// to the centre of the system nearest to where it is missing. The top-level `saved_leaders`
+    /// get the null id for them. What else names them is left, as the game leaves it for a leader
+    /// who dies: saved event targets, the scopes of events under way, finished rifts, dig sites
+    /// and first contacts, and a country's own `saved_leaders`. A leader the save does not hold or
+    /// keeps as dead and one no empire owns, such as a candidate, are refused. The inverse is the
+    /// [`Op::RestoreEntities`] that writes back every entity it rewrote.
+    ///
+    /// A leader [`Op::AddLeader`] added since the file was opened gives their slot back: a dead
+    /// one they took gets its tombstone back, and one past the end of the table goes with them
+    /// when no other follows it. `last_created_leader` goes back to the leader added in the
+    /// highest slot, which after a dismissal may not be the last one added. Stellaris 4.x save
+    /// documents only.
+    RemoveLeader {
+        leader: u32,
+    },
+    /// A leader an empire owns moved to `country`, ruler and heir included: they leave what
+    /// [`Op::RemoveLeader`] takes a leader from, but `saved_leaders`, and go last in the new
+    /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
+    /// species, traits and flags stay. A leader the save does not hold or keeps as dead, one no
+    /// empire owns, a country without `owned_leaders` and the empire that has them already are
+    /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
+    /// rewrote. Stellaris 4.x save documents only.
+    SetLeaderEmpire {
+        leader: u32,
+        country: u32,
+    },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
     /// must be the number of systems the save holds, and takes that number when the counter
@@ -1135,7 +1194,8 @@ pub enum Op {
     /// system's `starbases`, where the first place holds the null id and `previous_owner` its
     /// owner. A body the fleet was the station or the starbase of loses `orbital_defence` or
     /// `shipclass_orbital_station` and, when it has no colony and no other station, its
-    /// controller. An astral rift it was the station of loses its station and its owner. The
+    /// controller. A leader who goes leaves what [`Op::RemoveLeader`] takes one from. An astral
+    /// rift it was the station of loses its station and its owner. The
     /// owner, a guardian's country included, other fleets' orders, those orbiting the starbase
     /// and saved event targets are left for the game. Any fleet goes, an empire's only one and
     /// one in combat among them, but the arkship that is an empire's capital is refused,
@@ -1274,7 +1334,8 @@ pub enum Op {
     /// Save entities written back whole, each over whatever stands for it now: what
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
     /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
-    /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`] and [`Op::DeleteFleet`] invert to.
+    /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`], [`Op::DeleteFleet`],
+    /// [`Op::RemoveLeader`] and [`Op::SetLeaderEmpire`] invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1890,7 +1951,11 @@ impl Op {
             Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. }
             | Self::AddLeaderTrait { .. }
-            | Self::RemoveLeaderTrait { .. } => OpReach::of(SAVE).whole_entries(),
+            | Self::RemoveLeaderTrait { .. }
+            | Self::RecruitLeader { .. }
+            | Self::AddLeader { .. }
+            | Self::RemoveLeader { .. }
+            | Self::SetLeaderEmpire { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {
                 OpReach::of(SAVE).details(InPlace)
