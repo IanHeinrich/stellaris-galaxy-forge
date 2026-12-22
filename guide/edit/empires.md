@@ -144,6 +144,9 @@ then continue as another empire or as an observer.
 You can give an unowned system to an empire in the same way. This builds
 an outpost there for the empire.
 
+Nomadic empires don't keep systems in Stellaris 4.6. In our test the game
+removed a nomadic empire's new outpost within a few months.
+
 ## Make a system unowned
 
 Making a system unowned removes its starbase and stations. You can't do
