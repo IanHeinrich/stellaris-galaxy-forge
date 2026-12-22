@@ -641,6 +641,11 @@
   background: var(--bg-panel);
 }
 
+.combo-option[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .combo-icon {
   display: inline-flex;
   align-items: center;

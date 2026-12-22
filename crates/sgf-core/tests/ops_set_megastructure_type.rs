@@ -255,7 +255,7 @@ fn a_row_in_a_system_handed_over_marks_the_receiver() {
     session
         .apply(Op::SetSystemOwner {
             system: 174,
-            country: receiver,
+            country: Some(receiver),
         })
         .expect("hand over");
     let loser = country(&session, 11);

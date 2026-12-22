@@ -75,7 +75,7 @@ impl DetailsProjection {
         let countries = extract::countries(&read::countries(doc)?, graph.owners.fleet_owners());
         let deposit_kind = extract::deposit_kinds(doc)?;
         let colony_pops = extract::colony_pops(index, src)?;
-        let ship_sizes = extract::ship_sizes(index, src)?;
+        let ship_sizes = extract::ship_sizes(doc)?;
 
         let mut by_system: HashMap<u32, RawSystemDetails> = graph
             .systems

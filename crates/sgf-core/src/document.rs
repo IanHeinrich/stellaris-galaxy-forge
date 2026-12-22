@@ -262,8 +262,8 @@ pub struct Document {
 }
 
 /// An empty cell for each section [`Document::inner_index`] answers for: those an entity
-/// address is reached through, `archaeological_sites`, which only a projection reads, and
-/// the tables a system's deletion takes rows out of.
+/// address is reached through, `archaeological_sites`, which only a projection reads, the
+/// tables a system's deletion takes rows out of, and the queues and items of `construction`.
 fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
     inner_sections()
         .chain([
@@ -273,6 +273,8 @@ fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
             keys::STORMS,
             keys::PSIONIC_AURAS,
             keys::ASTRAL_RIFTS,
+            keys::QUEUE_MGR,
+            keys::ITEM_MGR,
         ])
         .map(|name| (name, OnceLock::new()))
         .collect()
@@ -488,8 +490,9 @@ impl Document {
 
     /// The body of a section whose entities sit one level deeper than the index records
     /// (`planets.planet`), indexed as if it were a file; `None` when the document has no
-    /// such section. A section is scanned on the first call for it and kept, because no
-    /// op rewrites one, and one that will not scan fails only its own callers.
+    /// such section. `queue_mgr` and `item_mgr` stand inside `construction`. A section is
+    /// scanned on the first call for it and kept, because no op rewrites one, and one that
+    /// will not scan fails only its own callers.
     pub(crate) fn inner_index(&self, section: &str) -> Result<Option<&Index>, ProjectionError> {
         let Some((name, cell)) = self.inner.get_key_value(section) else {
             return Ok(None);
@@ -497,7 +500,16 @@ impl Document {
         if let Some(scanned) = cell.get() {
             return Ok(scanned.as_ref());
         }
-        let scanned = scan_inner(&self.index, &self.original, name)?;
+        let scan = |index| scan_inner(index, &self.original, name);
+        let scanned = match *name {
+            keys::QUEUE_MGR | keys::ITEM_MGR => {
+                match scan_inner(&self.index, &self.original, keys::CONSTRUCTION)? {
+                    Some(construction) => scan(&construction)?,
+                    None => None,
+                }
+            }
+            _ => scan(&self.index)?,
+        };
         Ok(cell.get_or_init(|| scanned).as_ref())
     }
 

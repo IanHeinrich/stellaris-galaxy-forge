@@ -48,6 +48,7 @@ pub enum Kind {
     RenameSystem,
     RemoveSystem,
     DeleteSystem,
+    SetSystemOwner,
     MoveFleet,
     DeleteFleet,
     RenameEmpire,
@@ -66,8 +67,9 @@ pub enum Kind {
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
-/// find one often enough.
-const KINDS: [Kind; 43] = [
+/// find one often enough, and `SetSystemOwner` three times because it hands over, gives and
+/// takes away a system.
+const KINDS: [Kind; 46] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -96,6 +98,9 @@ const KINDS: [Kind; 43] = [
     Kind::RenameSystem,
     Kind::RemoveSystem,
     Kind::DeleteSystem,
+    Kind::SetSystemOwner,
+    Kind::SetSystemOwner,
+    Kind::SetSystemOwner,
     Kind::MoveFleet,
     Kind::DeleteFleet,
     Kind::RenameEmpire,
@@ -453,6 +458,21 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             system: *pick(&added, a)?,
         },
         Kind::DeleteSystem => Op::DeleteSystem { system },
+        Kind::SetSystemOwner => {
+            let of = |owned: bool| -> Vec<u32> {
+                let systems = systems.iter().copied();
+                systems
+                    .filter(|id| graph.systems[id].owner.is_some() == owned)
+                    .collect()
+            };
+            let country = pick(&graph.countries, b / 4)?.id;
+            let (system, country) = match b % 4 {
+                0 | 1 => (*pick(&of(true), a)?, None),
+                2 => (*pick(&of(true), a)?, Some(country)),
+                _ => (*pick(&of(false), a)?, Some(country)),
+            };
+            Op::SetSystemOwner { system, country }
+        }
         Kind::SetSurveyed => Op::SetSurveyed {
             country: pick(&graph.countries, b / 2)?.id,
             body: sample.body(session, &ANY_BODY, a, any)?.0,
