@@ -277,7 +277,7 @@
   {"q": "edits gone", "expect": "reference/troubleshooting#my-edits-are-gone-when-i-load-the-save"},
   {"q": "report bug", "expect": "reference/troubleshooting#report-a-bug"},
   {"q": "report a problem", "expect": "reference/troubleshooting#report-a-bug"},
-  {"q": "log folder", "expect": "reference/troubleshooting#what-the-report-contains"},
+  {"q": "log folder", "expect": "reference/troubleshooting#report-a-bug"},
   {"q": "what does the report contain", "expect": "reference/troubleshooting#what-the-report-contains"},
   {"q": "stopped working", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
   {"q": "galaxy forge hit a problem", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
