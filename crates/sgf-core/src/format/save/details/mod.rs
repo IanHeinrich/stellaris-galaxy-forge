@@ -72,7 +72,7 @@ impl DetailsProjection {
     ) -> Result<Self, ProjectionError> {
         let src = doc.original();
         let index = doc.index();
-        let countries = extract::countries(&read::countries(index, src)?);
+        let countries = extract::countries(&read::countries(doc)?, graph.owners.fleet_owners());
         let deposit_kind = extract::deposit_kinds(doc)?;
         let colony_pops = extract::colony_pops(index, src)?;
         let ship_sizes = extract::ship_sizes(index, src)?;

@@ -5,9 +5,10 @@
 //! Built once at load by [`GalaxyGraph::build`]. One system is re-extracted after an op
 //! through [`GalaxyGraph::refresh_system`], the nebulae with their membership through
 //! [`GalaxyGraph::refresh_nebulae`], the bypass links through
-//! [`GalaxyGraph::refresh_bypasses`], the L-Gate through [`GalaxyGraph::refresh_lgate`] and
-//! one country through [`GalaxyGraph::refresh_country`]; all run the same extraction as
-//! the build, so ops need no incremental bookkeeping.
+//! [`GalaxyGraph::refresh_bypasses`], the L-Gate through [`GalaxyGraph::refresh_lgate`],
+//! one country through [`GalaxyGraph::refresh_country`] and who owns each system through
+//! [`GalaxyGraph::refresh_owners`]; all run the same extraction as the build, so ops need no
+//! incremental bookkeeping.
 
 pub(crate) mod bodies;
 pub(crate) mod bypasses;
@@ -25,7 +26,8 @@ use crate::archive;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::planet_statement;
-use crate::projections::galaxy::{Galaxy, GalaxyGraph, GameSetup, ProjectionError};
+use crate::ops::Subject;
+use crate::projections::galaxy::{Galaxy, GalaxyGraph, GameSetup, Owners, ProjectionError};
 use crate::projections::read;
 use crate::scan::{Index, Section, Value};
 use crate::views::{DocumentKind, Flag};
@@ -35,15 +37,13 @@ impl Galaxy {
     /// Project the galaxy from indexed bytes; `src` is what `index` was scanned over, so
     /// a document with edits must pass its current bytes and index, not the originals.
     ///
-    /// `sector_owner` and `starbase_owner` resolve each system's owner; a document
-    /// without empires has neither and passes empty maps. `planets`, the inner index of
-    /// the `planets` section over the same `src`, gives each system its bodies.
-    pub fn build(
+    /// `owners` resolves each system's owner. `planets`, the inner index of the `planets`
+    /// section over the same `src`, gives each system its bodies.
+    pub(crate) fn build(
         index: &Index,
         planets: Option<&Index>,
         src: &[u8],
-        sector_owner: &HashMap<u32, u32>,
-        starbase_owner: &HashMap<u32, u32>,
+        owners: &Owners,
     ) -> Result<Self, ProjectionError> {
         let mut systems = HashMap::new();
         let mut order = Vec::new();
@@ -62,7 +62,7 @@ impl Galaxy {
                     starbase_system.entry(starbase).or_insert(id);
                 }
             }
-            let mut system = systems::extract(id, &node, src, sector_owner, starbase_owner)?;
+            let mut system = systems::extract(id, &node, src, owners)?;
             system.bodies = Some(
                 bodies::planet_ids(&node, src)
                     .into_iter()
@@ -141,22 +141,20 @@ impl Galaxy {
 }
 
 impl GalaxyGraph {
-    /// Project the galaxy from the document's original bytes.
-    ///
-    /// Built at load, before any edit: the overlay is ignored. After an op, the op
-    /// refreshes the systems it touched with [`GalaxyGraph::refresh_system`].
+    /// Project the galaxy from a freshly indexed document, one no op has edited: the
+    /// countries, sectors, starbases and stations are read from the current bytes and the
+    /// rest from the original ones, so an edited document would project a mix of the two.
+    /// After an op, the format's refresh brings what it touched up to date.
     pub fn build(doc: &Document) -> Result<Self, ProjectionError> {
         let src = doc.original();
         let index = doc.index();
 
-        let raw_countries = read::countries(index, src)?;
-        let fleet_owner = starbases::fleet_owners(&raw_countries);
-        let sector_owner = systems::sector_owners(index, src)?;
-        let starbase_owner = starbases::starbase_owners(doc, &fleet_owner)?;
+        let raw_countries = read::countries(doc)?;
+        let owners = starbases::owners(doc, &raw_countries)?;
         let (mut countries, capitals) = countries::extract(raw_countries);
 
         let planets = doc.inner_index(keys::PLANETS)?;
-        let galaxy = Galaxy::build(index, planets, src, &sector_owner, &starbase_owner)?;
+        let galaxy = Galaxy::build(index, planets, src, &owners)?;
 
         let wanted = capitals
             .values()
@@ -164,18 +162,15 @@ impl GalaxyGraph {
             .filter(|&c| c != NULL_ID)
             .collect();
         let colony_system = countries::colony_systems(doc, &wanted)?;
-        let mut owned: HashMap<u32, u32> = HashMap::new();
-        for owner in galaxy.systems.values().filter_map(|s| s.owner) {
-            *owned.entry(owner).or_default() += 1;
-        }
         for country in &mut countries {
             country.capital_system = capitals
                 .get(&country.id)
                 .and_then(|colony| colony_system.get(colony).copied());
-            country.system_count = owned.get(&country.id).copied().unwrap_or(0);
         }
 
-        Ok(Self::new(galaxy, countries, sector_owner, starbase_owner))
+        let mut graph = Self::new(galaxy, countries, owners);
+        graph.assign_owners();
+        Ok(graph)
     }
 
     /// Re-extract one system from `node`, the CST of its `galactic_object` entity as
@@ -187,8 +182,7 @@ impl GalaxyGraph {
         src: &[u8],
     ) -> Result<(), ProjectionError> {
         let entity = system_entity(id, node, src)?;
-        let mut refreshed =
-            systems::extract(id, entity, src, &self.sector_owner, &self.starbase_owner)?;
+        let mut refreshed = systems::extract(id, entity, src, &self.owners)?;
         if let Some(previous) = self.systems.get_mut(&id) {
             refreshed.nebula = previous.nebula;
             refreshed.bodies = previous.bodies.take();
@@ -267,7 +261,7 @@ impl GalaxyGraph {
 
     /// Re-read country `id` from `node`, its `<id>=` entity node as it now stands. One the
     /// graph had dropped as a tombstone goes back in file order, its capital's system read
-    /// from the planets.
+    /// from the planets. [`Self::refresh_owners`] follows it.
     pub(crate) fn refresh_country(
         &mut self,
         doc: &Document,
@@ -275,7 +269,10 @@ impl GalaxyGraph {
         node: &Node,
         src: &[u8],
     ) -> Result<(), ProjectionError> {
-        let raw = read::country(id, node, src);
+        let mut raw = read::country(id, node, src);
+        self.owners
+            .fleets
+            .insert(id, std::mem::take(&mut raw.owned_fleets));
         if self.countries.iter().any(|c| c.id == id) {
             countries::refresh(&mut self.countries, raw);
             return Ok(());
@@ -291,12 +288,6 @@ impl GalaxyGraph {
                 .get(&capital)
                 .copied();
         }
-        let owned = self
-            .systems
-            .values()
-            .filter(|s| s.owner == Some(id))
-            .count();
-        country.system_count = u32::try_from(owned).unwrap_or(u32::MAX);
         let at = |country: u32| {
             doc.index()
                 .entity(keys::COUNTRY, u64::from(country))
@@ -315,6 +306,23 @@ impl GalaxyGraph {
     /// Forget country `id`, which the document now holds as a tombstone.
     pub(crate) fn drop_country(&mut self, id: u32) {
         self.countries.retain(|country| country.id != id);
+        self.owners.fleets.remove(&id);
+    }
+
+    /// Bring every system's owner and every country's system count up to date with an edit
+    /// of `touched`, once its systems and countries are read again. Returns the systems whose
+    /// owner changed and the countries whose count did.
+    pub(crate) fn refresh_owners(
+        &mut self,
+        doc: &Document,
+        touched: &[Subject],
+    ) -> Result<Vec<Subject>, ProjectionError> {
+        starbases::refresh_owners(&mut self.owners, doc, touched)?;
+        let (systems, countries) = self.assign_owners();
+        let systems = systems.into_iter().map(Subject::System);
+        Ok(systems
+            .chain(countries.into_iter().map(Subject::Country))
+            .collect())
     }
 }
 

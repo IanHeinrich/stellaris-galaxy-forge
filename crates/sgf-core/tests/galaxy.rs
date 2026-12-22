@@ -170,35 +170,72 @@ fn projection_matches_the_measured_facts() {
     assert_eq!(flag_counts.get("marauder_system").copied().unwrap_or(0), 6);
     assert!(!zero.initializer.is_empty());
 
-    // Cross-check `owner` against the `sectors` section read independently: every system
-    // listed under a sector with an `owner` keeps that owner; the marauder systems, which
-    // have a null sector, are owned through their starbase.
-    let mut sector_owner_of: HashMap<u32, u32> = HashMap::new();
-    for entity in doc.index().entities("sectors") {
-        let root = cst::parse(entity.stmt.slice(doc.original()), entity.stmt.start).unwrap();
-        let Some(node) = root.children().first() else {
-            continue;
-        };
-        let owner = node
-            .find("owner", doc.original())
-            .and_then(|n| n.scalar_str(doc.original()))
-            .and_then(|s| s.parse::<u32>().ok());
-        let Some(owner) = owner else {
-            continue;
-        };
-        if let Some(systems) = node.find("systems", doc.original()) {
-            for id in systems
-                .children()
-                .iter()
-                .filter(|c| c.key.is_none())
-                .filter_map(|c| c.scalar_str(doc.original())?.parse::<u32>().ok())
-            {
-                sector_owner_of.insert(id, owner);
-            }
-        }
+    // Cross-check `owner` against the tables read independently: a system belongs to the
+    // country listing the fleet of its first starbase's station, and one whose starbase no
+    // country runs to its sector's owner.
+    let src = doc.original();
+    let rows = |section: &str| -> Vec<(u32, cst::Node)> {
+        let entities = doc.index().entities(section).iter();
+        let parsed = entities.filter_map(|entity| {
+            let root = cst::parse(entity.stmt.slice(src), entity.stmt.start).unwrap();
+            Some((
+                u32::try_from(entity.id).ok()?,
+                root.children().first()?.clone(),
+            ))
+        });
+        parsed.collect()
+    };
+    let number = |node: &cst::Node, key: &str| -> Option<u32> {
+        node.find(key, src)?.scalar_str(src)?.parse().ok()
+    };
+    let mut fleet_owner: HashMap<u32, u32> = HashMap::new();
+    for (id, country) in rows("country") {
+        let manager = country.find("fleets_manager", src);
+        let owned = manager.and_then(|manager| manager.find("owned_fleets", src));
+        let fleets = owned.into_iter().flat_map(|owned| owned.children());
+        fleet_owner.extend(fleets.filter_map(|entry| Some((number(entry, "fleet")?, id))));
     }
-    for (id, owner) in &sector_owner_of {
-        assert_eq!(g.systems[id].owner, Some(*owner), "system {id}");
+    let ship_fleet: HashMap<u32, u32> = rows("ships")
+        .iter()
+        .filter_map(|(id, ship)| Some((*id, number(ship, "fleet")?)))
+        .collect();
+    let starbases = doc.index().section("starbase_mgr").expect("the starbases");
+    let starbases = cst::parse(starbases.stmt.slice(src), starbases.stmt.start).unwrap();
+    let starbases = starbases.children()[0].find("starbases", src);
+    let starbase_owner: HashMap<u32, u32> = starbases
+        .expect("the starbases")
+        .children()
+        .iter()
+        .filter_map(|starbase| {
+            let fleet = ship_fleet.get(&number(starbase, "station")?)?;
+            let id = starbase.key_str(src)?.parse().ok()?;
+            Some((id, *fleet_owner.get(fleet)?))
+        })
+        .collect();
+    let sector_owner: HashMap<u32, u32> = rows("sectors")
+        .iter()
+        .filter_map(|(id, sector)| Some((*id, number(sector, "owner")?)))
+        .collect();
+    // The systems of a sector with an owner.
+    let mut sector_owner_of: HashMap<u32, u32> = HashMap::new();
+    for (id, system) in rows("galactic_object") {
+        let first = system.find("starbases", src).and_then(|list| {
+            list.children()
+                .first()?
+                .scalar_str(src)?
+                .parse::<u32>()
+                .ok()
+        });
+        let by_starbase = first.and_then(|first| starbase_owner.get(&first).copied());
+        let by_sector = number(&system, "sector").and_then(|s| sector_owner.get(&s).copied());
+        assert_eq!(
+            g.systems[&id].owner,
+            by_starbase.or(by_sector),
+            "system {id}"
+        );
+        if let Some(owner) = by_sector {
+            sector_owner_of.insert(id, owner);
+        }
     }
     let country_type: HashMap<u32, &str> = g
         .countries

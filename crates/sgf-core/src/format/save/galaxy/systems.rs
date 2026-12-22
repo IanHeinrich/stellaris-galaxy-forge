@@ -3,11 +3,13 @@
 use std::collections::HashMap;
 
 use crate::cst::Node;
+use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{Table, rows};
 use crate::format::scenario::FeLinkFlags;
 use crate::format::scenario::marauder;
-use crate::projections::galaxy::{Lane, ProjectionError, SystemNode};
+use crate::projections::galaxy::{Lane, Owners, ProjectionError, SystemNode};
 use crate::projections::read;
-use crate::scan::Index;
 use crate::{as_u32, keys};
 
 /// The modifier a turbulent nebula member carries.
@@ -22,8 +24,7 @@ pub(super) fn extract(
     id: u32,
     node: &Node,
     src: &[u8],
-    sector_owner: &HashMap<u32, u32>,
-    starbase_owner: &HashMap<u32, u32>,
+    owners: &Owners,
 ) -> Result<SystemNode, ProjectionError> {
     let field = |reason: String| ProjectionError::EntityField {
         section: keys::GALACTIC_OBJECT,
@@ -32,13 +33,8 @@ pub(super) fn extract(
     };
     let (x, y) = read::coordinate(node, src).map_err(field)?;
     let flags = read::entity_flags(node, src);
-    let owner = read::scalar_u32(node, keys::SECTOR, src)
-        .and_then(|s| sector_owner.get(&s).copied())
-        .or_else(|| {
-            read::ids(node, keys::STARBASES, src)
-                .first()
-                .and_then(|first| starbase_owner.get(first).copied())
-        });
+    let first_starbase = read::ids(node, keys::STARBASES, src).first().copied();
+    let sector = read::scalar_u32(node, keys::SECTOR, src);
     let mut lanes = Vec::new();
     if let Some(hyperlane) = node.find(keys::HYPERLANE, src) {
         for entry in hyperlane.children() {
@@ -82,7 +78,9 @@ pub(super) fn extract(
         position_range: false,
         effect_blocks: 0,
         flags,
-        owner,
+        owner: owners.system(first_starbase, sector),
+        first_starbase,
+        sector,
         added: false,
         turbulent: timed_modifiers(node, src).any(|m| m == TURBULENT_NEBULA),
     })
@@ -95,22 +93,10 @@ pub(crate) fn timed_modifiers<'a>(node: &'a Node, src: &'a [u8]) -> impl Iterato
         .map(|m| m.trim_matches('"'))
 }
 
-/// Sector id → owning country id, from the top-level `sectors` section.
-pub(super) fn sector_owners(
-    index: &Index,
-    src: &[u8],
-) -> Result<HashMap<u32, u32>, ProjectionError> {
-    let mut sector_owner = HashMap::new();
-    for entity in index.entities(keys::SECTORS) {
-        let Some(node) = read::entity_node(entity, src, keys::SECTORS)? else {
-            continue;
-        };
-        let Ok(id) = u32::try_from(entity.id) else {
-            continue;
-        };
-        if let Some(owner) = read::scalar_u32(&node, keys::OWNER, src) {
-            sector_owner.insert(id, owner);
-        }
-    }
-    Ok(sector_owner)
+/// Sector id → owning country id, from the top-level `sectors` section as it now stands.
+pub(super) fn sector_owners(doc: &Document) -> Result<HashMap<u32, u32>, ProjectionError> {
+    Ok(rows(doc, Table::Entity(EntityKind::Sector))?
+        .iter()
+        .filter_map(|row| Some((row.id, read::scalar_u32(&row.node, keys::OWNER, row.src)?)))
+        .collect())
 }

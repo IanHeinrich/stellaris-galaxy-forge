@@ -10,6 +10,7 @@ mod countries;
 mod header;
 mod lgate;
 mod nebulae;
+mod owners;
 mod spawn;
 mod systems;
 mod waylines;
@@ -34,6 +35,7 @@ pub use countries::{CountryNode, FlagRef};
 pub use lgate::{LGate, LGateOutcome};
 pub(crate) use nebulae::nearest_prospective;
 pub use nebulae::{Nebula, Turbulence};
+pub(crate) use owners::{Owners, Station};
 pub use spawn::{PaintSpawnKind, SpawnModifier, SpawnScript};
 pub(crate) use systems::draw_scenario_stars;
 pub use systems::{Lane, StarClasses, SystemBody, SystemNode, lane_length};
@@ -214,12 +216,8 @@ pub struct GalaxyGraph {
     pub baseline_components: usize,
     /// System id → index of the component it belonged to at build (`components()` order).
     pub baseline_component: HashMap<u32, usize>,
-    /// Sector id → owning country id, from the top-level `sectors` section. Used to resolve
-    /// `SystemNode::owner` at build and in `refresh_system`.
-    pub(crate) sector_owner: HashMap<u32, u32>,
-    /// Starbase id → the country running it (`starbases::starbase_owners`); a system with
-    /// no sector owner belongs to whoever runs its first starbase.
-    pub(crate) starbase_owner: HashMap<u32, u32>,
+    /// What `SystemNode::owner` resolves through.
+    pub(crate) owners: Owners,
 }
 
 /// A name key as the UI shows it until real localisation exists: key prefix dropped,
@@ -426,19 +424,13 @@ impl Galaxy {
 impl GalaxyGraph {
     /// The graph a format projected, with the components as they stand counted as the
     /// baseline the validator measures later separations against.
-    pub(crate) fn new(
-        galaxy: Galaxy,
-        countries: Vec<CountryNode>,
-        sector_owner: HashMap<u32, u32>,
-        starbase_owner: HashMap<u32, u32>,
-    ) -> Self {
+    pub(crate) fn new(galaxy: Galaxy, countries: Vec<CountryNode>, owners: Owners) -> Self {
         let mut graph = Self {
             galaxy,
             countries,
             baseline_components: 0,
             baseline_component: HashMap::new(),
-            sector_owner,
-            starbase_owner,
+            owners,
         };
         let components = graph.components();
         graph.baseline_components = components.len();
@@ -448,7 +440,34 @@ impl GalaxyGraph {
 
     /// Wrap a galaxy from a document that carries no empires.
     pub fn from_galaxy(galaxy: Galaxy) -> Self {
-        Self::new(galaxy, Vec::new(), HashMap::new(), HashMap::new())
+        Self::new(galaxy, Vec::new(), Owners::default())
+    }
+
+    /// Resolve every system's owner and every country's system count again, once the systems
+    /// or what they resolve through changed. Returns the systems whose owner changed and the
+    /// countries whose count did.
+    pub(crate) fn assign_owners(&mut self) -> (Vec<u32>, Vec<u32>) {
+        let mut systems = Vec::new();
+        let mut owned: HashMap<u32, u32> = HashMap::new();
+        for system in self.galaxy.systems.values_mut() {
+            let owner = self.owners.system(system.first_starbase, system.sector);
+            if system.owner != owner {
+                system.owner = owner;
+                systems.push(system.id);
+            }
+            if let Some(owner) = owner {
+                *owned.entry(owner).or_default() += 1;
+            }
+        }
+        let mut countries = Vec::new();
+        for country in &mut self.countries {
+            let count = owned.get(&country.id).copied().unwrap_or(0);
+            if country.system_count != count {
+                country.system_count = count;
+                countries.push(country.id);
+            }
+        }
+        (systems, countries)
     }
 
     /// Systems no longer connected to the bulk of the component they were in at build:

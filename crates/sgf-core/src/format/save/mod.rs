@@ -22,7 +22,6 @@ pub use write::megastructure_links::BYPASS_KINDS;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::Span;
 use crate::archive;
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document};
@@ -171,6 +170,7 @@ impl Format for Save {
                 );
             }
         }
+        subjects.extend(graph.refresh_owners(doc, touched)?);
         // A member's modifiers alone can change how turbulent its nebula reads, and the
         // map only takes the nebulae again when a subject names one.
         let turbulence = graph.refresh_turbulence();
@@ -576,16 +576,23 @@ impl Format for Save {
 /// Whether `touched` names a row of `bypasses` or `natural_wormholes`, which the graph's
 /// bypass links are read from.
 fn writes_bypasses(doc: &Document, touched: &[Subject]) -> bool {
-    let tables: Vec<Span> = [keys::BYPASSES, keys::NATURAL_WORMHOLES]
+    [keys::BYPASSES, keys::NATURAL_WORMHOLES]
         .into_iter()
-        .filter_map(|key| doc.index().section(key))
-        .map(|section| section.stmt)
-        .collect();
-    touched.iter().any(|subject| match subject {
-        Subject::Record(anchor) => tables
-            .iter()
-            .any(|table| (table.start..table.end).contains(&anchor.start())),
-        _ => false,
+        .any(|key| records_in(doc, touched, key).next().is_some())
+}
+
+/// The records of the top-level section `section` among `touched`.
+pub(crate) fn records_in(
+    doc: &Document,
+    touched: &[Subject],
+    section: &str,
+) -> impl Iterator<Item = Anchor> {
+    let table = doc.index().section(section).map(|section| section.stmt);
+    touched.iter().filter_map(move |subject| match *subject {
+        Subject::Record(anchor) => table
+            .is_some_and(|table| (table.start..table.end).contains(&anchor.start()))
+            .then_some(anchor),
+        _ => None,
     })
 }
 

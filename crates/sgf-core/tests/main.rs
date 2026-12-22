@@ -144,6 +144,7 @@ mod scenario_paint_refusals;
 mod scenario_paint_weights;
 mod scenario_provenance;
 mod search;
+mod system_owner;
 mod user_dir;
 mod validator;
 mod waylines;
