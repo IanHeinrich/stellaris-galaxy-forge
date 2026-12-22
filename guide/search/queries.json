@@ -457,6 +457,18 @@
   {"q": "chinese", "expect": "start/game-data"},
   {"q": "translation", "expect": "start/game-data"},
   {"q": "change language", "expect": "start/game-data#language"},
+  {"q": "change difficulty", "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"},
+  {"q": "difficulty mid game", "expect": "edit/game-setup"},
+  {"q": "scaling difficulty", "expect": "edit/game-setup#difficulty-and-ai-aggressiveness"},
+  {"q": "change crisis", "expect": "edit/game-setup#crisis-type-and-strength"},
+  {"q": "crisis strength", "expect": "edit/game-setup#crisis-type-and-strength"},
+  {"q": "crisis type", "expect": "edit/game-setup#crisis-type-and-strength"},
+  {"q": "victory year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
+  {"q": "end game year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
+  {"q": "change mid-game start year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
+  {"q": "game settings", "expect": "edit/game-setup"},
+  {"q": "cosmic storms", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
+  {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"}
 ]

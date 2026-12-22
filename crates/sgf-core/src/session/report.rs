@@ -94,6 +94,7 @@ impl Session {
                     delta.lgate = self.graph.lgate;
                     delta.global_flags = Some(self.graph.global_flags.clone());
                 }
+                Subject::Settings => delta.settings.clone_from(&self.graph.settings),
                 Subject::Country(id) => {
                     let country = self.graph.countries.iter().find(|c| c.id == id);
                     delta.countries.extend(country.cloned());

@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set difficulty to cadet
+inverse: RestoreGalaxySetting { description: "Set difficulty to cadet", key: "difficulty", text: Some("commodore") }
+
+--- gamestate
++++ gamestate
+@@ -1562835,7 +1562835,7 @@
+ 	random_advanced_empires=no
+ 	core_radius=112.5
+ 	player_locations=normal
+-	difficulty=commodore
++	difficulty=cadet
+ 	aggressiveness=normal
+ 	crisis_type=all
+ 	scaling=scaling_off
