@@ -24,7 +24,7 @@
   "status.flag_picker.added_to": "Added {name} to {holders}",
   "status.game_running.question": "Stellaris can save over this file while it runs and undo your edits. Quit to the main menu or close Stellaris before you play it. Save anyway?",
   "status.game_running.title": "Stellaris is running",
-  "status.handover.last_colony": "{empire} has no colonies outside {system}. The game removes an empire that has no colonies. Give the system away anyway?",
+  "status.handover.last_colony": "{empire} has no colonies outside {system}. The game removes an empire that has no colonies. If you play as {empire}, you will have to continue as another empire. Give the system away anyway?",
   "status.handover.unreadable": "Couldn't read {name}, so it wasn't given away",
   "status.nebula.delete_question": {
     "one": "Delete {name}? {n} system will leave it.",

@@ -74,7 +74,9 @@ Select the system and type the other empire's name in the Owner field on
 the Inspector's Overview tab.
 
 The app asks first when the empire has no colonies anywhere else, because
-the game removes an empire that has no colonies.
+the game removes an empire that has no colonies. If it's the empire you
+play as, the game says it was destroyed when you load the save. You can
+then continue as another empire or as an observer.
 
 A system without an owner can't be given to an empire.
 
