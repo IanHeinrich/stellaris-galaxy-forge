@@ -122,7 +122,11 @@ impl Subject for NewBody<'_> {
             Condition::HasDeposit(key) => Some(self.deposits.iter().any(|d| d == key)),
             Condition::HasModifier(_) | Condition::PlanetFlag(_) => Some(false),
             Condition::Modifiers(cmp, n) => Some(cmp.holds(0.0, *n)),
-            Condition::Unknown(key) if NEVER_ON_A_NEW_BODY.contains(&key.as_str()) => Some(false),
+            Condition::Unknown(_) | Condition::Is(..) | Condition::Scoped(..)
+                if NEVER_ON_A_NEW_BODY.contains(&leaf.key()) =>
+            {
+                Some(false)
+            }
             _ => None,
         }
     }

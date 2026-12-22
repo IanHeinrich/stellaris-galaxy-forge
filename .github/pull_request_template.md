@@ -32,6 +32,7 @@ Tick the ones this change touches; the game is the oracle for anything it reads.
 - [ ] An empire's stored resources load as set: one raised, one it never held, one below 0 and one taken away. A month passes cleanly
 - [ ] An empire given new ethics shows them, a civic added that doesn't fit shows as inactive, and a civic with a councillor removed is gone: its council seat is gone too, its leader is free, and a month passes cleanly
 - [ ] A renamed ruler and a renamed leader show their new names, a leader given a new age or level shows it, one with frozen ageing too, and all hold after a month and a save
+- [ ] A trait added to a leader and one removed show in the leader's window, and a raised level's trait picks are offered there and can be taken
 - [ ] An added system loads with its bodies, names and lanes; it can be surveyed, claimed and colonised, and survives a save and reload
 - [ ] With the middle one of three added systems removed, the save loads, the renumbered system keeps its lanes and bodies, and it survives a save and reload
 - [ ] In one 4.6 save the app wrote: a system the save already had deleted, one with a single lane and one in a nebula. The save loads, the systems and the lanes to them are gone from the galaxy map, and a month passes cleanly after a save and reload

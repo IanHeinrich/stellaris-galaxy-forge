@@ -1405,9 +1405,18 @@ for planets or deposits.
   frozen days is 25 on `2201.12.28`. No sample save has the line.
 - `experience` counts within the level, and the line is left out at 0. The
   game's top level is 10. In 4.6.2 a leader of level 12 loads and works.
-- A higher `level` alone brings no trait picks. The game writes two
-  `available_trait` lines for the offer on the table and counts the picks
-  queued behind it in `available_trait_selections`.
+- A higher `level` alone brings no trait picks. The offer on the table is
+  a run of `available_trait="<key>"` lines straight before the traits, and
+  `available_trait_selections=<n>`, straight before the offer, counts the
+  picks after that one. The line is left out at 0. From level 1 to 5 the
+  game writes an offer of two and `available_trait_selections=3`. In 4.6.2
+  an offer written by hand was taken as the game's own is, and the game
+  rolled the next one, with the veteran classes at the pick for level 4. A
+  count with no offer before it is never rolled.
+- An offer is two traits the leader has no tier of, or more with a bonus,
+  after a higher tier of one they have where there is one. The class's four
+  veteran classes are offered alone, and so are three destiny traits. No
+  offer in the 4.4 to 4.6 saves read held a negative trait.
 - 4.x writes `date=` and `recruitment_date=`, then two tabs, then the
   quoted date.
 - A 4.x name is `name={ full_names={ key="%LEADER_2%" variables={ … } }
@@ -1421,7 +1430,10 @@ for planets or deposits.
 - A ruler made in the empire creator has a `design`, which repeats the name
   and holds the exact `portrait` with its `texture`, `attachment` and
   `clothes`. 3.4 writes `hair` for `attachment`.
-- Traits are `traits="<key>"` lines. 3.4 keeps them in `roles`, a block per
+- Traits are `traits="<key>"` lines straight before `level`. A higher tier
+  is a key of its own that takes the lower one's place. In 4.6.2 the game
+  kept a trait of another class, two that exclude each other and more than
+  a leader usually has. 3.4 keeps them in `roles`, a block per
   class with `trait="<key>"` lines, and has other classes (`governor`,
   `admiral`, `general`, `ruler`).
 - `council_location` names a seat, a row of

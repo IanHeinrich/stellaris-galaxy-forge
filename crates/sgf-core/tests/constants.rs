@@ -19,7 +19,7 @@ use sgf_core::format::scenario::fe_zone::{
 use sgf_core::format::scenario::paint::RESERVED_SEAT_NAMES;
 use sgf_core::format::scenario::placed::STAR_BODY;
 use sgf_core::guides::L_CLUSTER;
-use sgf_core::ops::rules::{FURNACE_ENTITY, GALAXY_REACH, RELAY_RADIUS_FACTOR};
+use sgf_core::ops::rules::{FURNACE_ENTITY, GALAXY_REACH, RELAY_RADIUS_FACTOR, TOP_LEADER_LEVEL};
 use sgf_core::ops::{
     BELT_SCATTER, BULK_ADD_CAP, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, SPAWN_BUFFER,
     STORED_ORBIT_SLACK, SystemRadii,
@@ -97,6 +97,11 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "How far from the centre a new system in a save may be placed, as a share of the galaxy's radius.",
         "GALAXY_REACH",
         GALAXY_REACH.to_string(),
+    );
+    constant(
+        "The highest level the base game gives a leader; it loads one past it.",
+        "TOP_LEADER_LEVEL",
+        TOP_LEADER_LEVEL.to_string(),
     );
     constant(
         "The most systems one shape adds to a save.",

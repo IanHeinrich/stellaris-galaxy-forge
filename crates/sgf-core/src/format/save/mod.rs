@@ -326,9 +326,11 @@ impl Format for Save {
                 amount,
                 after,
             } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
-            Op::SetLeaderLevel { leader, level } => {
-                leader_edits::plan_level(plan, s, *leader, *level)
-            }
+            Op::SetLeaderLevel {
+                leader,
+                level,
+                offer,
+            } => leader_edits::plan_level(plan, s, *leader, *level, offer),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::SetEmpireEthics { country, ethics } => {
@@ -340,6 +342,14 @@ impl Format for Save {
                 civic,
                 seat,
             } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
+            Op::AddLeaderTrait {
+                leader,
+                r#trait,
+                replaces,
+            } => leader_edits::plan_add_trait(plan, s, *leader, r#trait, replaces),
+            Op::RemoveLeaderTrait { leader, r#trait } => {
+                leader_edits::plan_remove_trait(plan, s, *leader, r#trait)
+            }
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
@@ -618,6 +628,7 @@ impl Format for Save {
             modifiers: whole_entries,
             anomalies: whole_entries,
             dig_sites: whole_entries,
+            leader_traits: whole_entries,
             orbit_lines: doc.index().section(keys::ORBITAL_LINE).is_some(),
             add_megastructures: if whole_entries {
                 MegastructureAdds::Rows

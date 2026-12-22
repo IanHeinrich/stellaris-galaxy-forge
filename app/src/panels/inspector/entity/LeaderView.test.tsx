@@ -15,15 +15,19 @@ import type { LeaderView } from "../../../generated/LeaderView";
 import { bindStores } from "../../../store/bindStores";
 import { useEditorStore } from "../../../store/editorStore";
 import { useEntityStore } from "../../../store/entityStore";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
+import { useTraitPickerStore } from "../../../store/traitPickerStore";
+import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { leaderView, name } from "../../../test/builders";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
 import { shown } from "../../../test/elements";
 import { hover } from "../../../test/hoverCard";
 import { mockedIpc } from "../../../test/ipc";
 import { openWith } from "../../../test/session";
+import { flush } from "../../../test/flush";
 import { until } from "../../../test/wait";
 import { TextField } from "../../EditField";
 import { FilterField } from "../../parts";
@@ -48,17 +52,47 @@ const leaderClass = (key: string, label: string): LeaderClassView => ({
   ],
   source: null,
 });
-const RESILIENT: LeaderTraitView = {
-  key: "leader_trait_resilient",
-  name: "Resilient",
-  description: "This leader is seldom ill.",
+const trait = (
+  key: string,
+  label: string,
+  over: Partial<LeaderTraitView> = {},
+): LeaderTraitView => ({
+  key: `leader_trait_${key}`,
+  name: label,
+  description: null,
   classes: ["scientist"],
-  kind: "veteran",
+  kind: "basic",
   tier: null,
   replaces: [],
-  icon: "leader_trait:leader_trait_resilient",
+  opposites: [],
+  dlcs: [],
+  gain_effect: false,
+  icon: `leader_trait:leader_trait_${key}`,
   source: null,
-};
+  ...over,
+});
+const RESILIENT = trait("resilient", "Resilient", {
+  description: "This leader is seldom ill.",
+  kind: "veteran",
+});
+const TRAITS = [
+  RESILIENT,
+  trait("resilient_2", "Resilient II", {
+    kind: "veteran",
+    replaces: [RESILIENT.key],
+    opposites: ["leader_trait_stubborn", "leader_trait_stubborn_2"],
+    dlcs: ["Galactic Paragons"],
+    gain_effect: true,
+  }),
+  trait("stubborn", "Stubborn", { kind: "negative", opposites: [RESILIENT.key] }),
+  trait("stubborn_2", "Stubborn II", {
+    kind: "negative",
+    replaces: ["leader_trait_stubborn"],
+  }),
+  trait("shipwright", "Shipwright", { classes: ["official"] }),
+  trait("gardener", "Gardener", { classes: ["official"], source: "More Traits" }),
+  trait("botanist", "Zealous Botanist", { source: "More Traits" }),
+];
 const GAME_DATA = {
   status: "ready" as const,
   leaderClasses: new Map(
@@ -68,7 +102,7 @@ const GAME_DATA = {
       leaderClass("envoy", "Envoy"),
     ].map((view) => [view.key, view]),
   ),
-  leaderTraits: new Map([[RESILIENT.key, RESILIENT]]),
+  leaderTraits: new Map(TRAITS.map((view) => [view.key, view])),
   leaderTiers: [
     { key: "leader_tier_default", name: "Common", tier: 1, bar: "leader_tier:none" },
     { key: "leader_tier_renowned", name: "Renowned Paragon", tier: 2, bar: "leader_tier:renowned" },
@@ -211,13 +245,15 @@ describe("a leader's page", () => {
 
     const text = shown(html);
     expect(text).toContain("Haghonon #2 Renowned Paragon Scientist Head of Research");
-    expect(text).toMatch(/Traits Resilient From a mod About Class Scientist Posting Ship/);
+    expect(text).toMatch(
+      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship/,
+    );
     expect(text).toContain("Empire Test Empire › Hired 2200.01.01");
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
     expect(html).toContain('src="leader_tier:renowned"');
     expect(numberField("Level").value).toBe(7);
     expect(numberField("Age").value).toBe(43);
-    expect(html).toContain("doesn&#x27;t give trait picks");
+    expect(html).not.toContain("trait pick");
     expect(html).not.toContain("The highest level");
 
     expect(pageOf(RULER.id)).toContain("sprite:bg_ruler");
@@ -227,6 +263,10 @@ describe("a leader's page", () => {
 
   it("sends one op for each field, and none for the value it shows", async () => {
     await reads(LEADERS);
+    const offer = ["leader_trait_shipwright"];
+    mockedIpc.leaderLevelOp.mockImplementation(async (_country, leader, level) => {
+      return { type: "SetLeaderLevel", leader, level, offer };
+    });
     pageOf(COUNCILLOR.id);
     nameField().onCommit("Haghonon ");
     numberField("Level").onCommit(7);
@@ -239,9 +279,49 @@ describe("a leader's page", () => {
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(3));
     expect(mockedIpc.applyOp.mock.calls.map(([op]) => op)).toEqual([
       { type: "RenameLeader", leader: 2, name: "Ada" },
-      { type: "SetLeaderLevel", leader: 2, level: 12 },
+      { type: "SetLeaderLevel", leader: 2, level: 12, offer },
       { type: "SetLeaderAge", leader: 2, age: 60 },
     ]);
+    expect(mockedIpc.leaderLevelOp.mock.calls).toEqual([[EMPIRE.id, 2, 12]]);
+  });
+
+  it("says how many trait picks wait, and that a raise brings none where it can't", async () => {
+    const without = /Raising the level now won't give trait picks/;
+    await reads([
+      { ...COUNCILLOR, trait_picks: 4 },
+      { ...RULER, trait_picks: 1 },
+      leaderView({ id: 9 }),
+    ]);
+    expect(shown(pageOf(COUNCILLOR.id))).toContain("4 trait picks are waiting in the game.");
+    expect(shown(pageOf(RULER.id))).toContain("1 trait pick is waiting in the game.");
+    expect(shown(pageOf(9))).not.toMatch(without);
+    useGameDataStore.setState({ status: "idle" });
+    expect(shown(pageOf(9))).toMatch(without);
+    expect(shown(pageOf(RULER.id))).not.toMatch(without);
+  });
+
+  it("says so when a raise brought no trait picks, until the level changes again", async () => {
+    const without = /Raising the level now won't give trait picks/;
+    await reads([COUNCILLOR]);
+    mockedIpc.leaderLevelOp.mockImplementation(async (_country, leader, level) => {
+      return { type: "SetLeaderLevel", leader, level };
+    });
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    const raise = async (level: number, after: Partial<LeaderView>) => {
+      pageOf(COUNCILLOR.id);
+      const before = mockedIpc.applyOp.mock.calls.length;
+      numberField("Level").onCommit(level);
+      await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(before + 1));
+      await flush();
+      await rereads([{ ...COUNCILLOR, level, ...after }]);
+      return shown(pageOf(COUNCILLOR.id));
+    };
+    expect(await raise(8, {})).toMatch(without);
+    expect(await raise(5, {})).not.toMatch(without);
+    const some = await raise(6, { trait_picks: 1 });
+    expect(some).toContain("1 trait pick is waiting");
+    expect(some).not.toMatch(without);
+    expect(await raise(12, {})).not.toMatch(without);
   });
 
   it("puts a legendary leader before the first background their flags bring, ruler or not", async () => {
@@ -281,7 +361,8 @@ describe("a leader's page", () => {
     expect(() => numberField("Level")).toThrow();
     expect(text).toContain("Class Envoy Level 1 Posting Galactic Community");
     expect(text).not.toContain("Traits");
-    expect(text).not.toContain("trait picks");
+    expect(text).not.toContain("Add trait");
+    expect(text).not.toContain("trait pick");
   });
 
   it("reads without game data, with no icons", async () => {
@@ -291,7 +372,12 @@ describe("a leader's page", () => {
     expect(html).not.toContain("<img");
     const text = shown(html);
     expect(text).toContain("Haghonon #2 Scientist Councilor research");
-    expect(text).toContain("Traits Resilient From a mod About Class Scientist Posting Ship Empire");
+    expect(text).toMatch(/Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist/);
+    expect(drawnButton("Remove Resilient").disabled).toBeUndefined();
+    expect(drawnButton("+ Add trait…")).toMatchObject({
+      disabled: true,
+      title: "Adding a trait needs the game data",
+    });
     expect(text).not.toContain("Hired");
     expect(block(empirePage())).toContain("Haghonon Councilor research · Ship Level 7 · age 43");
   });
@@ -305,6 +391,86 @@ describe("a leader's page", () => {
       category: "Veteran trait",
       description: "This leader is seldom ill.",
     });
+  });
+});
+
+describe("a leader's traits", () => {
+  const LACKING = "leader_trait_from_a_mod";
+  /** The councillor's page with the trait picker open, once its rows are read. */
+  async function openPicker(): Promise<string> {
+    pageOf(COUNCILLOR.id);
+    drawnButton("+ Add trait…").onClick();
+    await until(() => expect(useTraitPickerStore.getState().choices).not.toBeNull());
+    return draw();
+  }
+  const offered = (html: string) => html.match(/(?<=aria-label="Add )[^"]+(?=")/g);
+
+  it("are taken off by the button on each, one the game data doesn't define too", async () => {
+    await reads(LEADERS);
+    pageOf(COUNCILLOR.id);
+    drawnButton("Remove Resilient").onClick();
+    drawnButton("Remove From a mod").onClick();
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(2));
+    expect(mockedIpc.applyOp.mock.calls.map(([op]) => op)).toEqual([
+      { type: "RemoveLeaderTrait", leader: 2, trait: RESILIENT.key },
+      { type: "RemoveLeaderTrait", leader: 2, trait: LACKING },
+    ]);
+  });
+
+  it("are offered by class, then by mod, without those they have, and say what matters", async () => {
+    await reads(LEADERS);
+    const html = await openPicker();
+    expect(offered(html)).toEqual([
+      "traits",
+      "Resilient II",
+      "Stubborn",
+      "Stubborn II",
+      "Shipwright",
+      "Zealous Botanist",
+      "Gardener",
+    ]);
+    const text = shown(html);
+    expect(text).toMatch(/Scientist traits · 3 Resilient II Replaces Resilient Add/);
+    expect(text).toMatch(/Stubborn Excludes Resilient Add Stubborn II Add/);
+    expect(text).toMatch(/Other classes · 1 Shipwright Official Add/);
+    expect(text).toMatch(/More Traits · 2 Zealous Botanist Add Gardener Official Add/);
+    expect(html).not.toContain("No effect");
+    expect(lastDrawn((el) => el.type === HoverCard, "the first row's card").item).toMatchObject({
+      label: "Resilient II",
+      category: "Veteran trait",
+      effects: ["Excludes Stubborn", "The game offers it only with Galactic Paragons"],
+      note: "Adding it here skips what the game does when a leader gains this trait.",
+    });
+
+    useTraitPickerStore.getState().setChip("negative");
+    expect(offered(draw())).toEqual(["traits", "Stubborn", "Stubborn II"]);
+  });
+
+  it("gain a tier in place of the lower one, and the picker stays open", async () => {
+    await reads(LEADERS);
+    await openPicker();
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    drawnButton("Add Resilient II").onClick();
+    await until(() => expect(useTraitPickerStore.getState().added).toBe("Added Resilient II"));
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
+      type: "AddLeaderTrait",
+      leader: 2,
+      trait: "leader_trait_resilient_2",
+      replaces: [RESILIENT.key],
+    });
+    await rereads([{ ...COUNCILLOR, traits: ["leader_trait_resilient_2"] }]);
+    expect(offered(draw())).not.toContain("Resilient");
+  });
+
+  it("can't be changed in a save from before Stellaris 4.0", async () => {
+    useFileSessionStore.setState({
+      capabilities: { ...SAVE_CAPABILITIES, leader_traits: false },
+    });
+    await reads(LEADERS);
+    const html = pageOf(COUNCILLOR.id);
+    expect(shown(html)).toMatch(/Traits Resilient From a mod About/);
+    expect(html).not.toContain("Remove Resilient");
+    expect(html).not.toContain("Add trait");
   });
 });
 

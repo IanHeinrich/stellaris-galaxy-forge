@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -38,17 +38,40 @@ their pages don't have this section.
 
 The Leaders section of an empire's page lists its ruler, its council, its
 other leaders and its envoys. Click a leader to open their page, then type
-a new name, level or age. The page also shows the leader's traits, where
+a new name, level or age, or change their traits. The page also shows where
 they are posted and when they were hired.
 
 To go through the list, use the arrows at the top of a leader's page. They
 open the previous or next leader.
 
-Raising the level here doesn't give the leader any trait picks. You can go
-over 10, the highest level in Stellaris. Lowering the level resets the
-leader's progress towards the next one.
+Raising a leader's level gives them a trait pick for each level gained,
+up to level 10. A note under the level says how many picks are waiting.
+Make them in Stellaris, in the leader's window. Lowering the level takes
+waiting picks back and resets the leader's progress towards the next
+level. Raising it again brings picks again, even for levels whose picks
+the leader has already made.
+
+You can go over 10, the highest level in Stellaris, but those levels bring
+no picks. Picks need a save from Stellaris 4.0 or later. Without the game
+data, a raise brings picks only if some are already waiting.
 
 You can rename an envoy and change their age, but not their level.
+
+### Leader traits
+
+To remove a trait, click the ✕ beside it. To add one, click Add trait and
+pick it from the list. Traits for the leader's class come first, then the
+other classes', then those from your mods.
+
+You can add any trait. In Stellaris 4.6, the game kept a trait of another
+class, two traits that exclude each other and more traits than a leader
+usually has. A higher tier replaces the lower one, so adding Resilient II
+takes Resilient away.
+
+Some traits do something at the moment a leader gains them, such as making
+the leader older. Adding one here skips that, and its card says so.
+
+Envoys have no traits. You need a save from Stellaris 4.0 or later.
 
 ## Government, ethics and civics
 

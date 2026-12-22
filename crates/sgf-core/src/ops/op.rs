@@ -554,15 +554,25 @@ pub enum Op {
         after: Vec<String>,
     },
     /// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts
-    /// within a level; raising it keeps that, and brings no trait picks. A level of 0, one past
-    /// 32 bits with a sign, a leader the save does not hold or keeps as dead and the level it has
-    /// already are refused; one over the game's top level of 10 is not, because the game loads
-    /// it. The inverse is the same op
-    /// with the old level, or the [`Op::RestoreEntities`] that writes the leader back, where that
-    /// would not write the old bytes. Save documents only.
+    /// within a level; raising it keeps that. In a Stellaris 4.x save, and but for an envoy, each
+    /// level up to [`crate::ops::rules::TOP_LEADER_LEVEL`] is a trait pick. A raise adds them to
+    /// the ones waiting: an offer is on the table as `available_trait` lines, and
+    /// `available_trait_selections` counts the picks after it. With no offer there it writes
+    /// `offer` as the first of the picks, and none of them when `offer` is empty. Lowering takes
+    /// as many of the waiting picks back, the offer last. A level of 0, one past 32 bits with a
+    /// sign, a leader the save does not hold or keeps as dead, the level it has already and an
+    /// `offer` with a key that is not an identifier are refused; a level over the top one is not,
+    /// because the game loads it. The inverse is the same op with the old level, or the
+    /// [`Op::RestoreEntities`] that writes the leader back, where that would not write the old
+    /// bytes. Save documents only.
     SetLeaderLevel {
         leader: u32,
         level: u32,
+        /// The traits the leader picks from first; rolled from the install, and by the inverse
+        /// the ones taken back.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<String>>")]
+        offer: Vec<String>,
     },
     /// A living leader's age on the save's date. The save stores the age on the leader's own
     /// `date`, so this writes `age` less the whole years since then, its `days_frozen` not
@@ -622,6 +632,33 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         seat: Option<String>,
+    },
+    /// A trait a living leader gains, as a `traits="…"` line. It takes the place of the first of
+    /// `replaces` the leader has, the others it has going with that one. With none of them it
+    /// goes after the leader's last trait, or before its `level` where the game writes the first.
+    /// The game runs no `on_gained_effect` for it. Whether the leader could gain the trait in the
+    /// game is not asked, because the game keeps and lists one of another class, one whose
+    /// opposite the leader has and one past the usual number. A trait it has already, a key that
+    /// is not an identifier and a leader the save does not hold or keeps as dead are refused. The
+    /// inverse is [`Op::RemoveLeaderTrait`], or this op with the trait replaced, where that
+    /// writes the old bytes, else the [`Op::RestoreEntities`] that writes the leader back.
+    /// Stellaris 4.x save documents only.
+    AddLeaderTrait {
+        leader: u32,
+        r#trait: String,
+        /// The lower tiers of `trait`, held or not; filled from the install.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<String>>")]
+        replaces: Vec<String>,
+    },
+    /// A trait a living leader loses, with every line that names it. One it does not have, a key
+    /// that is not an identifier and a leader the save does not hold or keeps as dead are
+    /// refused. The inverse is [`Op::AddLeaderTrait`] where that writes the old bytes, as for
+    /// the last trait, else the [`Op::RestoreEntities`] that writes the leader back. Stellaris
+    /// 4.x save documents only.
+    RemoveLeaderTrait {
+        leader: u32,
+        r#trait: String,
     },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
@@ -1703,7 +1740,9 @@ impl Op {
             },
             Self::RestoreGalaxySetting { .. } => OpReach::of(SAVE).inverse_only(),
             Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
-            Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
+            Self::AddEventTarget { .. }
+            | Self::AddLeaderTrait { .. }
+            | Self::RemoveLeaderTrait { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {
                 OpReach::of(SAVE).details(InPlace)

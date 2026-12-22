@@ -357,6 +357,33 @@ pub(crate) mod country {
     };
 }
 
+/// The keys of a `leaders` row.
+pub(crate) mod leader {
+    use super::{Place, keys};
+
+    /// How many picks wait behind the offer, straight before it.
+    pub(crate) const AVAILABLE_TRAIT_SELECTIONS: Place = Place {
+        key: keys::AVAILABLE_TRAIT_SELECTIONS,
+        after: &[],
+        before: &[keys::AVAILABLE_TRAIT, keys::TRAITS, keys::LEVEL],
+        last: false,
+    };
+    /// The traits offered, straight before the ones the leader has.
+    pub(crate) const AVAILABLE_TRAIT: Place = Place {
+        key: keys::AVAILABLE_TRAIT,
+        after: &[],
+        before: &[keys::TRAITS, keys::LEVEL],
+        last: false,
+    };
+    /// The game writes every trait straight before the leader's `level`.
+    pub(crate) const TRAITS: Place = Place {
+        key: keys::TRAITS,
+        after: &[],
+        before: &[keys::LEVEL],
+        last: false,
+    };
+}
+
 /// The keys of a `bypasses` row.
 pub(crate) mod bypass {
     use super::{Place, keys};

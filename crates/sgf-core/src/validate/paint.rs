@@ -9,6 +9,7 @@ use crate::format::scenario::fe_zone;
 use crate::format::scenario::header_counts::{HeaderMismatch, for_graph, header_mismatch, is_seat};
 use crate::format::scenario::marauder;
 use crate::message::{Message, MessageList};
+use crate::ops::rules::capitalised;
 use crate::ops::rules::fe_zone::label;
 use crate::projections::galaxy::{GalaxyGraph, PaintSpawnKind, SpawnScript, SystemNode};
 
@@ -269,12 +270,4 @@ pub(super) fn fe_links(g: &GalaxyGraph, issues: &mut Vec<Issue>) {
             }
         }
     }
-}
-
-/// `a` as `A` and `alpha` as `Alpha`, as the Reserved Spawns traits spell them.
-fn capitalised(name: &str) -> String {
-    let mut chars = name.chars();
-    chars.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(chars).collect()
-    })
 }
