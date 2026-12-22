@@ -39,6 +39,24 @@ pub(crate) const SLOT_MASK: u32 = (1 << GENERATION_SHIFT) - 1;
 const LAST_GENERATION: u32 = u32::MAX >> GENERATION_SHIFT;
 const TOMBSTONE: &[u8] = b"none";
 
+/// The ids of `ids` that stand in one slot with another, grouped by slot in slot order,
+/// each group lowest id first. A slot holds one entity at a time, so two live ids in a
+/// group are two entities the game numbers as one.
+pub(crate) fn shared_slots(ids: impl IntoIterator<Item = u32>) -> Vec<Vec<u32>> {
+    let mut by_slot: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for id in ids {
+        by_slot.entry(id & SLOT_MASK).or_default().push(id);
+    }
+    by_slot
+        .into_values()
+        .filter(|ids| ids.len() > 1)
+        .map(|mut ids| {
+            ids.sort_unstable();
+            ids
+        })
+        .collect()
+}
+
 /// A top-level `last_created_*` statement and the id it now holds.
 pub(crate) struct Counter {
     key: &'static str,

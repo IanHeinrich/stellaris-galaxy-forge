@@ -3,6 +3,7 @@
 pub(crate) mod bodies;
 pub(crate) mod bypasses;
 mod paint;
+pub mod references;
 mod scenario;
 
 use std::collections::{BTreeMap, HashSet};
@@ -114,6 +115,12 @@ pub enum IssueCode {
     /// Two live `bypasses` rows share a slot, which an editor before 0.27.4 wrote when it
     /// added a wormhole pair or a megastructure's bypass, and the game crashes loading it.
     BypassSlotShared,
+    /// A cross-reference no longer holds in a way seen to crash the game or to break a
+    /// wormhole: see [`references`].
+    ReferenceBroken,
+    /// A cross-reference no longer holds, and no test in game has shown it to do harm: see
+    /// [`references`].
+    ReferenceMismatch,
 }
 
 impl IssueCode {
@@ -122,7 +129,8 @@ impl IssueCode {
             Self::LaneAsymmetric
             | Self::LaneEndpointMissing
             | Self::LaneSelf
-            | Self::BypassSlotShared => Severity::Error,
+            | Self::BypassSlotShared
+            | Self::ReferenceBroken => Severity::Error,
             Self::SystemIsolated
             | Self::OutOfBounds
             | Self::Disconnected
@@ -146,7 +154,8 @@ impl IssueCode {
             | Self::MarauderHomeDuplicate
             | Self::MarauderBaseOrphan
             | Self::MarauderBasesMissing
-            | Self::BodiesOverlap => Severity::Warning,
+            | Self::BodiesOverlap
+            | Self::ReferenceMismatch => Severity::Warning,
             // The game itself writes duplicate lane entries (708<->154, 401<->521 in the
             // sample), so a duplicate is worth a note, not a fault.
             Self::LaneDuplicate
@@ -197,6 +206,8 @@ impl IssueCode {
             Self::RolledNearSeat => "rolled_near_seat",
             Self::BodiesOverlap => "bodies_overlap",
             Self::BypassSlotShared => "bypass_slot_shared",
+            Self::ReferenceBroken => "reference_broken",
+            Self::ReferenceMismatch => "reference_mismatch",
         }
     }
 }
