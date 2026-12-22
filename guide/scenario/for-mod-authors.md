@@ -146,7 +146,10 @@ Galaxy Forge doesn't fully read these yet:
 - If the file uses `coordinate_transform`, the map shows each system
   where the file puts it, before the transform. Moving a system writes
   a plain position.
-- If a position uses an `@variable`, Galaxy Forge reads it as 0.
+- If a position or a nebula's radius uses an `@variable`, define it in
+  the same file, above the system or nebula. Galaxy Forge doesn't read
+  `common/scripted_variables` here, so it reads such a value as 0 and
+  lists it on the Issues tab. Moving a system replaces the variable with a number.
 - If a position is a `min`/`max` range, the system shows halfway between
   the two. Moving it replaces the range with a single position.
 - `remove_hyperlane` lines are ignored.

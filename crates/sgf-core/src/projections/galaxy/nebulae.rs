@@ -21,6 +21,11 @@ pub struct Nebula {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub turbulence: Option<Turbulence>,
+    /// The first of its position and radius that gives no number, as
+    /// [`SystemNode::position_unread`].
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unread: Option<String>,
 }
 
 /// Whether all, some or none of a nebula's members are turbulent. A nebula with no
