@@ -49,17 +49,8 @@ country_event = {
 		event_target:guest_target = { set_owner = root }
 	}
 }
-country_event = { id = fx.70 option = { name = OK } }
-country_event = {
-	id = fx.71
-	hide_window = yes
-	immediate = { set_country_flag = reward_ready }
-}
 ";
     let events = [
-        hiring("told", "country_event = { id = fx.70 }"),
-        hiring("promised", "country_event = { id = fx.71 days = 90 }"),
-        hiring("sent", "enable_special_project = { name = SENT }"),
         hiring("counting", "set_variable = { which = tally value = 1 }"),
         hiring("adding", "change_variable = { which = tally value = 1 }"),
         hiring("digging", "random_owned_planet = { add_deposit = d_pit }"),
@@ -69,9 +60,6 @@ country_event = {
     let (_dir, gd) = install(&events.concat());
     let views = gd.paragon_views();
     for (key, reason) in [
-        ("told", ParagonRefusal::Story),
-        ("promised", ParagonRefusal::Story),
-        ("sent", ParagonRefusal::Story),
         ("counting", ParagonRefusal::State),
         ("adding", ParagonRefusal::State),
         ("digging", ParagonRefusal::State),
@@ -83,7 +71,7 @@ country_event = {
     ] {
         assert_eq!(refusal(only(&views, key)), Some(reason), "{key}");
     }
-    assert_eq!(views.len(), 11);
+    assert_eq!(views.len(), 8);
 }
 
 #[test]

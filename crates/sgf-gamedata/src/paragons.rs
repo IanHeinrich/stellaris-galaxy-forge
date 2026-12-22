@@ -9,18 +9,21 @@
 //! kept from the player.
 
 mod choices;
+mod gate;
 mod read;
 
 use std::collections::HashSet;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
+use sgf_core::entity::trait_story;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::rng::{GOLDEN, mix};
 use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::install::walk::once;
 use crate::rng::Rng;
 use read::Offered;
 
@@ -68,11 +71,19 @@ pub struct ParagonVersion {
 pub enum ParagonOffer {
     Add {
         paragon: Box<NewParagon>,
+        /// Hiring them starts a story, which adding them does not: an event, a chain of them, a
+        /// situation or a project.
+        story: bool,
         /// They lose heart or leave when the empire's ethics change.
         minds_ethics: bool,
         /// What hiring them does in the game that adding them does not, said as the script says
         /// it, each once. Resources given once and the counts that space the offers go unsaid.
         left_out: Vec<String>,
+        /// Something in `left_out` is more than a flag the story keeps on the empire or the
+        /// galaxy.
+        does_more: bool,
+        /// The game gives them traits it rolls, beside those they are added with.
+        rolls_traits: bool,
     },
     Refused {
         reason: ParagonRefusal,
@@ -88,14 +99,12 @@ pub enum ParagonRefusal {
     ChangesForm,
     /// They come with a ship.
     Ship,
-    /// Hiring them starts a story: an event, a chain of them, a situation or a project.
-    Story,
     /// Hiring them sets a variable or adds a deposit, for their traits or stories to read.
     State,
     /// Their species or portrait depends on the game.
     LooksVary,
-    /// The scripts do not say all of who they are, such as a trait that is rolled or a species
-    /// that is not their own.
+    /// The scripts do not say all of who they are, such as traits that are all rolled or a
+    /// species that is not their own.
     Unreadable,
 }
 
@@ -147,8 +156,8 @@ impl GameData {
             .collect()
     }
 
-    /// Several events may offer the same person: those of one class are one version, and one
-    /// that can be added stands for one that cannot.
+    /// Several events may offer the same person: those of one class are one version, the one an
+    /// add leaves least out of.
     fn read_paragons(&self) -> Vec<Paragon> {
         let minding = read::flags_minding_ethics(self);
         let mut paragons: Vec<Paragon> = Vec::new();
@@ -170,8 +179,11 @@ impl GameData {
             let same = (known.versions.iter_mut()).find(|same| same.class == version.class);
             match same {
                 Some(same) => {
-                    let adds = |offer: &ParagonOffer| matches!(offer, ParagonOffer::Add { .. });
-                    if adds(&version.offer) && !adds(&same.offer) {
+                    let short = |offer: &ParagonOffer| match offer {
+                        ParagonOffer::Add { story, .. } => u8::from(*story),
+                        ParagonOffer::Refused { .. } => 2,
+                    };
+                    if short(&version.offer) < short(&same.offer) {
                         *same = version;
                     }
                 }
@@ -189,6 +201,7 @@ impl GameData {
         minding: &HashSet<String>,
     ) -> Option<Version> {
         let made = &offered.made;
+        let class = made.class.clone()?;
         let tier = made.tier.clone()?;
         let above_first = self.leader_tiers.get(&tier)?.tier > 1;
         let description = made.description.clone().filter(|_| above_first)?;
@@ -200,12 +213,16 @@ impl GameData {
             Ok(paragon) => ParagonOffer::Add {
                 minds_ethics: paragon.flags.iter().any(|flag| minding.contains(flag)),
                 paragon: Box::new(paragon),
+                story: offered.hire.story,
                 left_out: offered.hire.left_out.clone(),
+                does_more: (offered.hire.left_out.iter())
+                    .any(|line| !offered.hire.story || !read::is_story_flag(line)),
+                rolls_traits: made.rolled,
             },
             Err(reason) => ParagonOffer::Refused { reason },
         };
         Some(Version {
-            class: made.class.clone()?,
+            class: (self.leader_classes.current(&class)).map_or(class, |known| known.key.clone()),
             tier,
             portrait,
             hints: ParagonHints {
@@ -227,9 +244,6 @@ impl GameData {
         if hire.ship {
             return Err(ParagonRefusal::Ship);
         }
-        if hire.story {
-            return Err(ParagonRefusal::Story);
-        }
         if hire.state {
             return Err(ParagonRefusal::State);
         }
@@ -238,10 +252,10 @@ impl GameData {
             [(_, Some(portrait))] => (*portrait).to_owned(),
             _ => return Err(ParagonRefusal::LooksVary),
         };
-        let class = made.class.clone().ok_or(ParagonRefusal::Unreadable)?;
-        if made.unsure || self.leader_classes.get(&class).is_none() {
-            return Err(ParagonRefusal::Unreadable);
-        }
+        let class = made.class.as_ref().filter(|_| !made.unsure);
+        let class = class
+            .and_then(|class| self.leader_classes.current(class))
+            .ok_or(ParagonRefusal::Unreadable)?;
         // One name draws the same class and age each time.
         let mut rng = Rng::new((name.bytes()).fold(GOLDEN, |seed, b| mix(seed ^ u64::from(b))));
         let species = ParagonSpecies {
@@ -255,8 +269,15 @@ impl GameData {
             .ages
             .unwrap_or_else(|| self.new_leader_ages(Some(&species.class), &species.traits))
             .draw(&mut rng);
+        let story = trait_story(&made.traits).filter(|_| hire.story);
+        let mut global_flags = hire.global_flags.clone();
+        let mut country_flags = Vec::new();
+        if let Some(story) = story {
+            once(&mut global_flags, story.global_flag.to_owned());
+            country_flags.extend(story.country_flags.map(str::to_owned));
+        }
         Ok(NewParagon {
-            class,
+            class: class.key.clone(),
             tier: made.tier.clone().ok_or(ParagonRefusal::Unreadable)?,
             portrait,
             name: NameTemplate::plain(name),
@@ -273,7 +294,8 @@ impl GameData {
             hide_age: made.hide_age,
             flags: made.flags.clone(),
             event_target: made.target.clone(),
-            global_flags: hire.global_flags.clone(),
+            global_flags,
+            country_flags,
         })
     }
 

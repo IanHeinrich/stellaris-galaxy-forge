@@ -828,7 +828,8 @@ pub enum Op {
     /// paragon's entry has beside them, and as a species of their own, a `species_db` row past
     /// the highest. The global `saved_event_target` named `event_target` names them: the save's
     /// one when it has it, as after they died, else a new one. Each of `global_flags` the save
-    /// lacks is set on its date. `last_created_species_ref` stays, as the game numbers its next
+    /// lacks is set on its date, and so is each of `country_flags` the country lacks, in its
+    /// `flags`. `last_created_species_ref` stays, as the game numbers its next
     /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
     /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
     /// word of the species, the target or a flag that is empty or cannot be written, and a
@@ -869,7 +870,9 @@ pub enum Op {
     /// A leader an empire owns moved to `country`, ruler and heir included: they leave what
     /// [`Op::RemoveLeader`] takes a leader from, but `saved_leaders`, and go last in the new
     /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
-    /// species, traits and flags stay. A leader the save does not hold or keeps as dead, one no
+    /// species, traits and flags stay. When the game starts a story from one of their traits, as
+    /// it does from Keides', the new empire also gets each flag that stops it which the old one
+    /// holds, with its value, and the old one keeps them. A leader the save does not hold or keeps as dead, one no
     /// empire owns, a country without `owned_leaders` and the empire that has them already are
     /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
     /// rewrote. Stellaris 4.x save documents only.

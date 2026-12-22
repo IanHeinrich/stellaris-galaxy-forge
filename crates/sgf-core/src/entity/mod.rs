@@ -32,6 +32,7 @@ use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
+pub use facts::paragon::{TraitStory, trait_story};
 pub use schema::{EntitySchema, FieldSchema, FieldType};
 pub use views::{
     ContentsRow, EntityAddr, EntityKind, EntityNode, EntitySource, EntityView, Fact, NodeValue,

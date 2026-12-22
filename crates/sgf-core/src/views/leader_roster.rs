@@ -127,6 +127,10 @@ pub struct NewParagon {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub global_flags: Vec<String>,
+    /// Flags set on the empire, to keep the game from starting a story about them by halves.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub country_flags: Vec<String>,
 }
 
 /// The row of `species_db` made for a paragon.

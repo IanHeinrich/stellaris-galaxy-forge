@@ -16,7 +16,10 @@ const LOC: &str = "\u{feff}l_english:
  ada_says:0 \"Onward.\"
 ";
 
-const CLASSES: &str = "official = { }\ncommander = { }\nscientist = { }\n";
+const CLASSES: &str = "official = { }
+commander = { replaces_old_class = \"admiral\" replaces_old_class = \"general\" }
+scientist = { }
+";
 const TIERS: &str = "tier_plain = { tier = 1 }\ntier_known = { tier = 2 }\n";
 /// `AQU` needs a DLC, `ROB` is a machine and `HID` is never rolled, so `NOR` is the one normal
 /// class any game can roll.
@@ -25,6 +28,10 @@ HID = { archetype = BIOLOGICAL randomized = no }
 NOR = { archetype = BIOLOGICAL leader_age_min = 30 leader_age_max = 30 }
 ROB = { archetype = ROBOT leader_age_min = 7 leader_age_max = 7 }
 ";
+
+const TRIGGERS: &str = "can_take_ada = { NOT = { has_global_flag = ada_taken } }\n";
+const TRAITS: &str =
+    "subclass_fx = { leader_class = { scientist } leader_trait_type = subclass }\n";
 
 /// `sgf_creator` makes a leader in a country of their own and `sgf_hire` takes on a copy, as
 /// the base game's `ethic_leader_creator` and `ethic_leader_hire_effect` do.
@@ -137,6 +144,8 @@ pub(crate) fn install_with(events: &str, effects: &str) -> (tempfile::TempDir, G
         ("common/leader_classes/00_classes.txt", CLASSES),
         ("common/leader_tiers/00_tiers.txt", TIERS),
         ("common/species_classes/00_classes.txt", SPECIES),
+        ("common/scripted_triggers/00_triggers.txt", TRIGGERS),
+        ("common/traits/00_traits.txt", TRAITS),
         ("common/scripted_effects/00_effects.txt", EFFECTS),
         ("common/scripted_effects/01_more.txt", effects),
         (
@@ -195,12 +204,13 @@ pub(crate) fn only<'v>(views: &'v [ParagonView], key: &str) -> &'v ParagonVersio
     }
 }
 
-fn added(version: &ParagonVersion) -> (&NewParagon, bool, &[String]) {
+pub(crate) fn added(version: &ParagonVersion) -> (&NewParagon, bool, &[String]) {
     match &version.offer {
         ParagonOffer::Add {
             paragon,
             minds_ethics,
             left_out,
+            ..
         } => (paragon, *minds_ethics, left_out),
         ParagonOffer::Refused { reason } => panic!("refused: {reason:?}"),
     }
@@ -266,6 +276,7 @@ fn a_leader_made_by_a_scripted_effect_is_read_whole() {
             flags: texts(&["in_window", "ada_target"]),
             event_target: text("ada_target"),
             global_flags: texts(&["ada_met", "ada_hired"]),
+            country_flags: Vec::new(),
         }
     );
     assert!(!minds_ethics);
@@ -472,6 +483,13 @@ fn the_installs_paragons_are_all_judged() {
         "NAME_tahqeq",
         "NAME_tdec",
     ];
+    const STORIES: [&str; 5] = [
+        "NAME_CaptainNess",
+        "NAME_Exakeides",
+        "NAME_Formless_leader",
+        "NAME_nomadic_naturalist",
+        "NAME_nomadic_princess",
+    ];
     const ADDED: [&str; 28] = [
         "NAME_Apostate",
         "NAME_Baol_leader",
@@ -502,12 +520,9 @@ fn the_installs_paragons_are_all_judged() {
         "ouwron",
         "zulyn",
     ];
-    use ParagonRefusal::{ChangesForm, LooksVary, Ship, State, Story, Unreadable};
-    const REFUSED: [(&str, ParagonRefusal); 19] = [
+    use ParagonRefusal::{ChangesForm, LooksVary, Ship, State, Unreadable};
+    const REFUSED: [(&str, ParagonRefusal); 14] = [
         ("NAME_Astrocreator_Azaryn", Ship),
-        ("NAME_CaptainNess", Story),
-        ("NAME_Exakeides", Story),
-        ("NAME_Formless_leader", Story),
         ("NAME_Gray", ChangesForm),
         ("NAME_PrimalHunter", Ship),
         ("NAME_PrimalRancher", Ship),
@@ -518,14 +533,13 @@ fn the_installs_paragons_are_all_judged() {
         ("NAME_Tuborek", Unreadable),
         ("NAME_nomadic_caregiver", State),
         ("NAME_nomadic_champion", State),
-        ("NAME_nomadic_naturalist", Story),
-        ("NAME_nomadic_princess", Story),
         ("NAME_nomadic_revenant", State),
         ("NAME_survivalist_scru", LooksVary),
         ("NAME_xenophile1", Ship),
     ];
     let expected: BTreeMap<&str, Option<ParagonRefusal>> = (ADDED.into_iter())
         .chain(MIND_ETHICS)
+        .chain(STORIES)
         .map(|key| (key, None))
         .chain(REFUSED.map(|(key, reason)| (key, Some(reason))))
         .collect();
@@ -533,6 +547,7 @@ fn the_installs_paragons_are_all_judged() {
     let views = gd.paragon_views();
     let mut judged = BTreeMap::new();
     let mut mind_ethics = Vec::new();
+    let mut stories = BTreeMap::new();
     for view in &views {
         assert_ne!(view.name, view.key, "their name is localised");
         for version in &view.versions {
@@ -541,7 +556,10 @@ fn the_installs_paragons_are_all_judged() {
             assert!(version.description.is_some(), "{}", view.key);
             if let ParagonOffer::Add {
                 paragon,
+                story,
                 minds_ethics,
+                does_more,
+                rolls_traits,
                 ..
             } = &version.offer
             {
@@ -555,12 +573,24 @@ fn the_installs_paragons_are_all_judged() {
                 if *minds_ethics {
                     mind_ethics.push(view.key.as_str());
                 }
+                if *story {
+                    stories.insert(view.key.as_str(), (*does_more, *rolls_traits));
+                }
             }
         }
     }
     assert_eq!(judged, expected);
     mind_ethics.sort_unstable();
     assert_eq!(mind_ethics, MIND_ETHICS);
+    // What else their rows say: more than the story is left out, and traits are rolled.
+    let notes = [
+        (true, false),
+        (true, true),
+        (true, false),
+        (true, false),
+        (false, false),
+    ];
+    assert_eq!(stories, STORIES.into_iter().zip(notes).collect());
     let sidni = &paragon(&views, "NAME_leader_sidni").versions;
     let classes: Vec<_> = sidni.iter().map(|version| version.class.as_str()).collect();
     assert_eq!(classes, ["official", "commander"]);
@@ -572,6 +602,7 @@ fn the_installs_paragons_are_all_judged() {
         "NAME_tahqeq",
     ]
     .iter()
+    .chain(&STORIES)
     .flat_map(|key| &paragon(&views, key).versions)
     .map(added)
     .collect();

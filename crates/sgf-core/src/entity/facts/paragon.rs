@@ -18,6 +18,35 @@ use crate::views::leader_roster::{ParagonHints, ParagonPresence};
 /// The type of the hidden country a script makes a template in, which no empire has.
 const HIDDEN: &str = "faction";
 
+/// A story the game starts from a trait of the leader it is about, however they joined.
+pub struct TraitStory {
+    pub trait_key: &'static str,
+    /// The flags of an empire each start of it looks for, which stop it. The game sets one as
+    /// that start fires.
+    pub country_flags: [&'static str; 3],
+    /// The flag of the galaxy that keeps the game from offering the leader again.
+    pub global_flag: &'static str,
+}
+
+/// The stories a leader added without theirs would start halfway. Ships entering a system look
+/// for Keides' trait, and fire one of three events of his story for the empire he serves.
+const TRAIT_STORIES: [TraitStory; 1] = [TraitStory {
+    trait_key: "leader_trait_legendary_far_from_home",
+    country_flags: [
+        "leader_visited_1st_system",
+        "leader_visited_2nd_system",
+        "leader_visited_3rd_system",
+    ],
+    global_flag: "frozen_legendary_leader_found",
+}];
+
+/// The story the game starts from one of `traits`.
+pub fn trait_story<T: AsRef<str>>(traits: &[T]) -> Option<&'static TraitStory> {
+    TRAIT_STORIES
+        .iter()
+        .find(|story| traits.iter().any(|key| key.as_ref() == story.trait_key))
+}
+
 /// Where the save has the paragon each of `hints` tells.
 ///
 /// The script that offers one makes a template, which stays when a country hires a copy of it.

@@ -121,6 +121,34 @@ pub(crate) fn add_values(
     write_flags(edit, &lines, place)
 }
 
+/// Give the entity `edit` holds each of `flags` it lacks, each once, as [`add_values`] does.
+pub(crate) fn add_missing(
+    edit: &mut Edit,
+    flags: Vec<(&str, FlagValue)>,
+    place: &Place,
+) -> Result<(), OpError> {
+    let block = edit.entity()?.find(keys::FLAGS, &edit.buf);
+    let mut new: Vec<(&str, FlagValue)> = Vec::new();
+    for (name, value) in flags {
+        let held = block.is_some_and(|block| block.find(name, &edit.buf).is_some());
+        if !held && !new.iter().any(|(set, _)| *set == name) {
+            new.push((name, value));
+        }
+    }
+    add_values(edit, &new, place)
+}
+
+/// The value of a flag the game sets on the save's current date.
+pub(crate) fn set_today(doc: &Document) -> Result<FlagValue, OpError> {
+    let hours = today(doc)?.hours();
+    Ok(match u32::try_from(hours) {
+        Ok(date) => FlagValue::Plain { date },
+        Err(_) => FlagValue::Other {
+            text: hours.to_string(),
+        },
+    })
+}
+
 /// Flag `name` holding `value`, as a statement written where one indented `indent` stands.
 pub(crate) fn flag_text(name: &str, value: FlagValue, indent: &[u8]) -> String {
     NewFlag::of(name, value).text(indent)
@@ -217,15 +245,7 @@ pub(crate) fn plan_add(
             FlagValue::Other { text }
         }
         Some(value) => value,
-        None => {
-            let hours = today(&s.doc)?.hours();
-            match u32::try_from(hours) {
-                Ok(date) => FlagValue::Plain { date },
-                Err(_) => FlagValue::Other {
-                    text: hours.to_string(),
-                },
-            }
-        }
+        None => set_today(&s.doc)?,
     };
     let edit = holder_edit(plan, s, holder)?;
     if !lines(edit, holder, name)?.is_empty() {

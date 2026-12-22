@@ -106,7 +106,6 @@ function traitNames(keys: readonly string[], traits: LeaderTraits): string[] {
 const REFUSALS: Readonly<Record<ParagonRefusal, MessageKey>> = {
   changes_form: "entity.leader_picker.refused_changes_form",
   ship: "entity.leader_picker.refused_ship",
-  story: "entity.leader_picker.refused_story",
   state: "entity.leader_picker.refused_state",
   looks_vary: "entity.leader_picker.refused_looks_vary",
   unreadable: "entity.leader_picker.refused_unreadable",
@@ -141,8 +140,10 @@ function paragonPick(
   }
   const notes: MessageKey[] = [];
   if (state.kind === "gone") notes.push("entity.leader_picker.gone");
+  if (offer.story) notes.push("entity.leader_picker.story");
   if (offer.minds_ethics) notes.push("entity.leader_picker.minds_ethics");
-  if (offer.left_out.length > 0) notes.push("entity.leader_picker.left_out");
+  if (offer.rolls_traits) notes.push("entity.leader_picker.rolls_traits");
+  if (offer.does_more) notes.push("entity.leader_picker.left_out");
   return { act: { kind: "add", paragon: offer.paragon }, notes: notes.map((key) => t(key)) };
 }
 
