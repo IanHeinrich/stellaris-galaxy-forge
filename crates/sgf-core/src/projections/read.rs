@@ -63,6 +63,17 @@ pub(crate) fn ids(node: &Node, key: &str, src: &[u8]) -> Vec<u32> {
         .collect()
 }
 
+/// The fleets the country `node` lists in its `fleets_manager.owned_fleets`.
+pub(crate) fn owned_fleets(node: &Node, src: &[u8]) -> Vec<u32> {
+    node.find(keys::FLEETS_MANAGER, src)
+        .and_then(|manager| manager.find(keys::OWNED_FLEETS, src))
+        .map(Node::children)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| scalar_u32(entry, keys::FLEET, src))
+        .collect()
+}
+
 /// Whether the entity `node` has the flag `flag` in its `flags` block.
 pub(crate) fn has_flag(node: &Node, src: &[u8], flag: &str) -> bool {
     node.find(keys::FLAGS, src)
@@ -349,17 +360,7 @@ pub(crate) fn country(id: u32, node: &Node, src: &[u8]) -> RawCountry {
             file: scalar(layer, keys::FILE, src)?.to_owned(),
         })
     };
-    let owned_fleets = node
-        .find(keys::FLEETS_MANAGER, src)
-        .and_then(|m| m.find(keys::OWNED_FLEETS, src))
-        .map(|owned| {
-            owned
-                .children()
-                .iter()
-                .filter_map(|entry| scalar_u32(entry, keys::FLEET, src))
-                .collect()
-        })
-        .unwrap_or_default();
+    let owned_fleets = owned_fleets(node, src);
     let flags = entity_flags(node, src);
     RawCountry {
         id,

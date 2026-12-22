@@ -1,7 +1,7 @@
-//! The edits of empires and their leaders that `op_sequences` draws.
+//! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
 use sgf_core::entity::{get_government, get_leaders};
-use sgf_core::ops::Op;
+use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
 
 use crate::op_sequences::{Kind, Step, pick};
@@ -22,19 +22,22 @@ const TRAITS: [&str; 4] = [
     "leader_trait_resilient_3",
     "subclass_scientist_explorer",
 ];
+const AGES: [&str; 3] = ["stone_age", "steam_age", "sgf_fuzz_age"];
 
-/// The op `step`, one of an empire or a leader, makes of what `session` holds now, or `None` when
+/// The op `step`, one of a country or a leader, makes of what `session` holds now, or `None` when
 /// it finds no target.
 pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
     let graph = session.graph();
-    let empires = || -> Vec<u32> {
+    let countries = |kind: &str| -> Vec<u32> {
         graph
             .countries
             .iter()
-            .filter(|country| country.country_type == "default")
+            .filter(|country| country.country_type == kind)
             .map(|country| country.id)
             .collect()
     };
+    let empires = || countries("default");
+    let pre_ftls = || countries("primitive");
     let leader = || {
         let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
         pick(&leaders, a / 64).cloned()
@@ -118,6 +121,27 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 r#trait: pick(&leader.traits, b)?.clone(),
             }
         }
-        other => panic!("{other:?} edits no empire or leader"),
+        Kind::SetPreFtlAge => Op::SetPreFtlAge {
+            country: *pick(&pre_ftls(), a)?,
+            age: (*pick(&AGES, b)?).to_owned(),
+            name: None,
+            start: PreFtlAgeStart {
+                cleared_flags: AGES.map(str::to_owned).to_vec(),
+                deposits: vec!["d_minerals_3".to_owned(); b as usize / 3 % 3],
+                ..PreFtlAgeStart::default()
+            },
+        },
+        Kind::DeletePreFtl => Op::DeletePreFtl {
+            country: *pick(&pre_ftls(), a)?,
+            leave: match b % 2 {
+                0 => PreFtlRemains::Planet,
+                _ => PreFtlRemains::TombWorld(TombWorld {
+                    class: None,
+                    deposits: vec!["d_minerals_3".to_owned()],
+                    flags: vec!["fuzz_ruined".to_owned()],
+                }),
+            },
+        },
+        other => panic!("{other:?} edits no country or leader"),
     })
 }

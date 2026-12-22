@@ -175,11 +175,12 @@ The Tauri 2 shell, `sgf-app`.
 | `src/commands/prepare.rs` | Preparing the open scenario for a new game |
 | `src/commands/paint.rs` | A Paint a Galaxy scenario's fallen empire zones and header counts |
 | `src/commands/editors.rs` | Opening script files in the user's editor, and the app's links in the browser |
-| `src/commands/update.rs` | The updater |
+| `src/commands/update.rs` | The updater, and the setting that also lets the list of broken edits be downloaded |
 | `src/editors/` | Which text editors this machine has, and how each opens a file at a line |
 | `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild |
+| `src/known_problems.rs` | Downloading the list of edits known to be broken (`compat/known-problems.json`), keeping its last good copy, and matching it to the installed Stellaris version for the open session |
 | `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, and the document watcher's report |
-| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's folder (`document.rs`) |
+| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version |
 | `tests/` | The commands end to end on the sample save. `constants.rs` writes `app/src/generated/shell.ts`: the event names and the releases and guide URLs |
 
 ### `app/src`
@@ -378,6 +379,17 @@ because the file dialog already asked about overwriting it.
 Game data is watched too: a change under a loaded root rereads the
 registries its folder feeds, each through its loader over the whole
 layout, so override and `replace_path` rules hold as in a full load.
+
+## Edits turned off
+
+`compat/known-problems.json` on `main` lists edits known to be broken, by
+Stellaris, save and app version. The shell downloads it at start, once an
+hour and when the installed Stellaris version changes, if "Check for
+updates at start" is on. The last good copy stays in the app's data
+folder for when a download fails. `Session::apply` refuses an op the list
+turns off. Undo and redo never ask. A debug build downloads nothing; set
+`SGF_KNOWN_PROBLEMS` to a local file to try a list in one.
+`compat/README.md` says how an entry is written.
 
 ## Ownership
 

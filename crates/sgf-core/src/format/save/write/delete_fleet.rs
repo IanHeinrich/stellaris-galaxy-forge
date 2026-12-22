@@ -14,6 +14,7 @@
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
+use crate::Span;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows, rows_where};
@@ -42,7 +43,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         table: SavedTable::Fleet,
         id: fleet,
     })?;
-    let going = FleetDeletion::read(s, &[fleet])?;
+    let going = FleetDeletion::read(s, vec![fleet], &[])?;
     if going.carries_capital(doc)? {
         return Err(OpError::FleetKept {
             fleet,
@@ -67,20 +68,26 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
 
 /// Fleets a deletion takes at once, with what goes with them.
 pub(crate) struct FleetDeletion {
-    fleets: Vec<u32>,
+    pub(crate) fleets: Vec<u32>,
     /// The starbases whose stations are among their ships, each with its fleet.
     starbases: Vec<(u32, StarbaseTeardown)>,
     /// The fleets, their ships and the starbases with their queues.
     dead: Vec<Dead>,
-    with: FleetTeardown,
+    pub(crate) with: FleetTeardown,
 }
 
 impl FleetDeletion {
-    pub(crate) fn read(s: &Session, fleets: &[u32]) -> Result<Self, OpError> {
+    /// What goes with `fleets`, but the armies of `colonies_armies`, which go with their
+    /// colonies.
+    pub(crate) fn read(
+        s: &Session,
+        fleets: Vec<u32>,
+        colonies_armies: &[u32],
+    ) -> Result<Self, OpError> {
         let doc = &s.doc;
         let mut starbases = Vec::new();
         let mut dead = Vec::new();
-        for &fleet in fleets {
+        for &fleet in &fleets {
             match StarbaseTeardown::of_fleet(doc, fleet)? {
                 Some(starbase) => {
                     dead.extend_from_slice(&starbase.dead);
@@ -90,8 +97,8 @@ impl FleetDeletion {
             }
         }
         Ok(Self {
-            fleets: fleets.to_vec(),
-            with: FleetTeardown::read(s, fleets, ships_of(&dead), &[])?,
+            with: FleetTeardown::read(s, &fleets, ships_of(&dead), colonies_armies)?,
+            fleets,
             starbases,
             dead,
         })
@@ -127,20 +134,36 @@ impl FleetDeletion {
         s: &Session,
         saved: &mut Saved,
     ) -> Result<Vec<u32>, OpError> {
+        let aboard = (self.with.ships.as_slice(), &*self.with.colonies());
+        leave_systems(plan, s, saved, &self.fleets, aboard, None)?;
+        self.write_beside(plan, s, saved, None)
+    }
+
+    /// [`Self::write`] but for the lists of the systems the fleets stand in, which the caller
+    /// writes. The system of a starbase keeps its owner as `previous_owner`, unless that is
+    /// `country`, which goes too.
+    pub(crate) fn write_beside(
+        &self,
+        plan: &mut Plan,
+        s: &Session,
+        saved: &mut Saved,
+        country: Option<u32>,
+    ) -> Result<Vec<u32>, OpError> {
         let doc = &s.doc;
         tombstone_all(plan, doc, saved, &self.dead)?;
         self.with.write(plan, s, saved)?;
         for &fleet in &self.fleets {
             leave_sites(plan, s, saved, fleet)?;
         }
-        let aboard = (self.with.ships.as_slice(), &*self.with.colonies());
-        leave_systems(plan, s, saved, &self.fleets, aboard, None)?;
         let freed = leave_bodies(plan, doc, saved, &self.fleets, &[])?;
         leave_rifts(plan, doc, saved, &self.fleets)?;
         let owned: BTreeMap<u32, Option<u32>> = self
             .starbases
             .iter()
-            .map(|(fleet, starbase)| (starbase.starbase, self.with.owner(*fleet)))
+            .map(|(fleet, starbase)| {
+                let owner = self.with.owner(*fleet).filter(|&id| Some(id) != country);
+                (starbase.starbase, owner)
+            })
             .collect();
         leave_starbases(plan, doc, saved, &owned, None)?;
         let ids: Vec<u32> = owned.into_keys().collect();
@@ -230,8 +253,15 @@ pub(crate) fn leave_rifts(
     Ok(())
 }
 
+/// Take the statement `key` out, unless an earlier writer of the plan has: a colony's planet
+/// loses its `orbital_defence` with the colony.
 pub(crate) fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
-    if let Some(span) = edit.entity()?.find(key, &edit.buf).map(|node| node.span()) {
+    let span = edit.entity()?.find(key, &edit.buf).map(|node| node.span());
+    let taken = |span: &Span| {
+        let mut ranges = edit.splices.iter().map(|(range, _)| range);
+        ranges.any(|range| range.start <= span.start && span.end <= range.end)
+    };
+    if let Some(span) = span.filter(|span| !taken(span)) {
         edit.bytes().remove_statement(span);
     }
     Ok(())

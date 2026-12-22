@@ -342,7 +342,7 @@ impl Contents {
             empty_end(plan, s, saved, end, gone)?;
         }
         for &country in &self.countries {
-            drop_dependents(plan, s, saved, country)?;
+            drop_dependents(plan, s, saved, country, &self.going)?;
         }
         tombstone_all(plan, doc, saved, &self.sites)?;
         for &(country, planet) in &self.finders {

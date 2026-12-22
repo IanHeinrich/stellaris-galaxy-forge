@@ -15,7 +15,7 @@ use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable};
+use crate::ops::{Edit, Op, OpError, Plan, Planned, PreFtlGovernment, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
 use crate::views::government::standard_seat;
@@ -210,24 +210,65 @@ fn write_civic(edit: &mut Edit, country: u32, civic: &str) -> Result<(), OpError
         (Some(last), _) => edit.bytes().insert_after(last.statement.end, &text),
         (None, Some(list)) => {
             let span = list.span();
-            let whole = civics_statement(&edit.indent(span.start), &text);
+            let whole = civics_statement(&edit.indent(span.start), &[&text]);
             edit.bytes().replace_statement(span, &whole);
         }
         (None, None) => insert_key(edit, &[keys::GOVERNMENT], &CIVICS, |indent| {
-            civics_statement(indent, &text)
+            civics_statement(indent, &[&text])
         })?,
     }
     Ok(())
 }
 
-/// A `civics` list of the one item `text`, as a statement whose first line takes `indent` from
+/// A `civics` list of the quoted `items`, as a statement whose first line takes `indent` from
 /// the line it is written on.
-fn civics_statement(indent: &[u8], text: &str) -> String {
+fn civics_statement<T: AsRef<str>>(indent: &[u8], items: &[T]) -> String {
     let mut lines = Lines::new(indent);
     lines.open(0, keys::CIVICS);
-    lines.line(1, text);
+    for item in items {
+        lines.line(1, item.as_ref());
+    }
     lines.close(0);
     inline(indent, &lines.into_bytes())
+}
+
+/// Write the type, authority and civics `new` names over the ones of the country's
+/// `government`, when it has one.
+pub(crate) fn write_government(edit: &mut Edit, new: &PreFtlGovernment) -> Result<(), OpError> {
+    const WHAT: &str = "errors.what.civic";
+    for civic in &new.civics {
+        check_text(WHAT, civic, Form::Bare)?;
+    }
+    listed_once(WHAT, &new.civics, String::clone)?;
+    let entity = edit.entity()?.clone();
+    let Some(held) = government(&entity, &edit.buf) else {
+        return Ok(());
+    };
+    for (what, key, value) in [
+        ("errors.what.government", keys::TYPE, &new.kind),
+        ("errors.what.authority", keys::AUTHORITY, &new.authority),
+    ] {
+        if let Some(value) = value {
+            check_text(what, value, Form::Bare)?;
+            if held.find(key, &edit.buf).is_some() {
+                edit.set_scalar(&[keys::GOVERNMENT, key], quoted(value))?;
+            }
+        }
+    }
+    if new.civics.is_empty() || listed(held, keys::CIVICS, &edit.buf) == new.civics {
+        return Ok(());
+    }
+    let items: Vec<String> = new.civics.iter().map(|civic| quoted(civic)).collect();
+    match held.find(keys::CIVICS, &edit.buf).map(Node::span) {
+        Some(span) => {
+            let whole = civics_statement(&edit.indent(span.start), &items);
+            edit.bytes().replace_statement(span, &whole);
+        }
+        None => insert_key(edit, &[keys::GOVERNMENT], &CIVICS, |indent| {
+            civics_statement(indent, &items)
+        })?,
+    }
+    Ok(())
 }
 
 pub(crate) fn plan_remove_civic(

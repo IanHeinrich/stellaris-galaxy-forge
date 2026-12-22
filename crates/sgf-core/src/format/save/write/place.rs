@@ -335,6 +335,12 @@ pub(crate) mod country {
         ],
         last: false,
     };
+    pub(crate) const PREFTL_AGE: Place = Place {
+        key: keys::PREFTL_AGE,
+        after: &[keys::CUSTOMIZATION],
+        before: &[keys::LAST_CHANGED_COUNTRY_TYPE, keys::USABLE_BYPASSES],
+        last: true,
+    };
     /// After its `government_date` and before its `homeworld_name`, which only an empire has.
     pub(crate) const SURVEYED_DEPOSIT_HOLDERS: Place = Place {
         key: keys::SURVEYED_DEPOSIT_HOLDERS,

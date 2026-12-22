@@ -9,6 +9,9 @@ export const GAME_DATA_CHANGED_EVENT = "sgf://gamedata-changed";
 /** Emitted when the open document's file changes on disk, other than by the app's own save. */
 export const DOCUMENT_CHANGED_EVENT = "sgf://document-changed";
 
+/** Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting. */
+export const KNOWN_PROBLEMS_CHANGED_EVENT = "sgf://known-problems-changed";
+
 /** Emitted while an update downloads. */
 export const UPDATE_PROGRESS_EVENT = "sgf://update-progress";
 

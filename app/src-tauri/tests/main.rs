@@ -21,6 +21,7 @@ mod entity;
 mod flags;
 mod gamedata;
 mod handlers;
+mod known_problems;
 mod listing;
 mod megastructure_fits;
 mod move_planet;
