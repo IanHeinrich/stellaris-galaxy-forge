@@ -17,6 +17,11 @@ use crate::views::{Flag, OrbitPlacement};
 pub struct StarBody {
     pub body: u32,
     pub class: String,
+    /// The landscape a body that changes class takes in place of the new class's own. Only
+    /// the inverse fills it, with the one the change took off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
 }
 
 /// What the install says about one planet class, for [`Op::SetBodyClass`].

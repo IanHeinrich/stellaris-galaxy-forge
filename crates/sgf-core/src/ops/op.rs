@@ -355,7 +355,9 @@ pub enum Op {
     /// A save system's `star_class` and the `planet_class` of each of its star bodies,
     /// each written as given. Which bodies are stars and what they become is the caller's
     /// to say from the install's star classes; each must be one the system lists, once.
-    /// The inverse carries the class and body classes displaced. Save documents only.
+    /// A body whose class changes loses its own landscape, its `picture`, as in
+    /// [`Op::SetBodyClass`]. The inverse carries the class, body classes and landscapes
+    /// displaced. Save documents only.
     SetStarClass {
         system: u32,
         class: String,

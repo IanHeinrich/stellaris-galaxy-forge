@@ -123,7 +123,7 @@
   "details.planet_edit.star_edit_hint": "Open this star's page to change its type and size",
   "details.planet_edit.planet_edit_hint": "Open this planet's page to rename it or change its modifiers, deposits and anomaly",
   "details.landscape.default": "{className} (class default)",
-  "details.landscape.title": "Change the picture behind it in the planet view.",
+  "details.landscape.title": "Change the picture behind this body in the planet view.",
   "details.landscape.needs_game_data": "Load game data to pick a landscape.",
   "details.model.default": "Default",
   "details.model.title": "Change how this planet looks. Changing its class in game, by terraforming for example, puts back its class's look.",

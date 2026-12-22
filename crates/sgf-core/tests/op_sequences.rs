@@ -329,6 +329,7 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 bodies: vec![StarBody {
                     body: primary.id,
                     class: body_class.to_owned(),
+                    picture: None,
                 }],
             }
         }

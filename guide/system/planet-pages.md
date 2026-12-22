@@ -56,8 +56,8 @@ the game. In a save, change it in the Landscape field, which stars and
 moons have too. The list has every landscape in the game and your mods,
 such as Junkheap.
 
-The first row goes back to the landscape of the planet's class. A class
-change in Galaxy Forge or the game also goes back to it.
+The first row goes back to the landscape of the planet's class. Changing
+a planet's class or a star's type in Galaxy Forge also goes back to it.
 
 ## Change a planet's class
 

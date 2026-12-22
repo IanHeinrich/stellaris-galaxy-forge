@@ -43,6 +43,7 @@ pub(super) fn examples() -> Vec<Example> {
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
+                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {

@@ -5,12 +5,10 @@
 //! class's numbered models, and an index the new class has no model for goes back to 0.
 
 use crate::NULL_ID;
-use crate::emit::quoted;
 use crate::format::save::write::megastructure_links::names_holder;
-use crate::format::save::write::place;
 use crate::format::save::write::planet_entity::write_entity_name;
 use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_entity, named_planet, write_quoted,
+    PlanetEntry, named_entity, named_planet, write_class,
 };
 use crate::keys;
 use crate::message::Message;
@@ -95,15 +93,12 @@ pub(crate) fn plan_set(
         });
     }
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    edit.set_scalar(&[keys::PLANET_CLASS], quoted(&to.class))?;
+    write_class(edit, &to.class, wanted.picture.as_deref())?;
     if let Some(entity) = entity {
         edit.set_scalar(&[keys::ENTITY], entity.to_string())?;
     }
     if held.entity_name != wanted.entity_name {
         write_entity_name(edit, wanted.entity_name.as_deref())?;
-    }
-    if held.picture != wanted.picture {
-        write_quoted(edit, &place::planet::PICTURE, wanted.picture.as_deref())?;
     }
     Ok(Planned {
         description: Message::new("ops.set_body_class")

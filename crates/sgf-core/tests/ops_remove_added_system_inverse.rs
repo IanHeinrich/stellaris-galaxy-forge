@@ -237,6 +237,7 @@ fn a_moved_and_restyled_system_comes_out_whole() {
                 bodies: vec![sgf_core::ops::StarBody {
                     body: star,
                     class: "pc_m_star".to_owned(),
+                    picture: None,
                 }],
             },
             Op::SetBodySize {

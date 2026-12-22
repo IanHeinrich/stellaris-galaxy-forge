@@ -134,6 +134,16 @@ pub(crate) fn write_quoted(
     Ok(())
 }
 
+/// Make the body's class `class`, and its landscape `picture` or, for `None`, the class's own.
+pub(crate) fn write_class(
+    edit: &mut Edit,
+    class: &str,
+    picture: Option<&str>,
+) -> Result<(), OpError> {
+    edit.set_scalar(&[keys::PLANET_CLASS], quoted(class))?;
+    write_quoted(edit, &place::planet::PICTURE, picture)
+}
+
 /// Set or clear `flag` in the body's `binary_flags`, writing the statement before
 /// `entity_planet_class`, else `coordinate`, when the body has none and taking it out when
 /// only the bit set beside any other is left.
