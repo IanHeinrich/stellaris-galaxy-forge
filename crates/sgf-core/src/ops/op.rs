@@ -354,8 +354,9 @@ pub enum Op {
         outcome: LGateOutcome,
     },
     /// The save's date, in the gamestate and in `meta`, with every dated value moved by the
-    /// same days, so ages, history and deadlines keep their distance from today: each quoted
-    /// date and, in a `flags` block, each hour count. The dates the game writes for "never"
+    /// same days, so ages, history and deadlines keep their distance from today: each date,
+    /// quoted or bare, each hour count in a `flags` block and each pop faction's
+    /// `unformable_since`, a day count. The dates the game writes for "never"
     /// (`0.01.01`, `-5070.07.21` and `9999.01.01`), countdowns in days and the galaxy's years
     /// after 2200 stay, and so does text a player gave that reads as a date. A move that would
     /// put a dated value on one of those three is refused, because undoing it could not tell

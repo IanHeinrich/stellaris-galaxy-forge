@@ -8,6 +8,7 @@ use sgf_core::archive;
 use sgf_core::cst;
 use sgf_core::date::GameDate;
 use sgf_core::lexer::{TokenKind, tokens};
+use sgf_core::message::Message;
 use sgf_core::ops::{FlagHolder, Op};
 use sgf_core::scan::{scan, unquote};
 use sgf_core::session::Session;
@@ -21,6 +22,65 @@ use common::{
     SAMPLE_4_5, assert_refusals, current, from_text, holds, open, open_3_4, open_4_5, open_4_6,
     open_edited_sample, reopened, snapshot,
 };
+
+/// What a late save holds that no sample does: votes in the galactic community, whose dates
+/// are bare, a pop faction's day count, a storm's hash, which is no date, and a notification
+/// whose text gives a date.
+const LATE_GAME: &str = r#"resolution=
+{
+	17=
+	{
+		type="resolution_mutualdefense_renegade_containment"
+		voting=
+		{
+			67=2199.12.02
+			16777218=2200.09.21
+		}
+	}
+}
+pop_factions=
+{
+	50331651=
+	{
+		country=0
+		type="supremacist"
+		unformable_since=792370
+	}
+}
+storms=
+{
+	storms=
+	{
+		3=
+		{
+			hash=792370
+		}
+	}
+}
+message=
+{
+	type="RULER_ELECTED"
+	variables=
+	{
+		
+		{
+			key="TIME"
+			value="2211.01.01"
+		}
+ 
+		{
+			key="LEADER"
+			value="Linntyla"
+		}
+ 
+	}
+	date=	"2201.01.01"
+}
+"#;
+
+fn late_game() -> Session {
+    open_edited_sample(SAMPLE_4_5, |gamestate, _| gamestate.push_str(LATE_GAME))
+}
 
 /// The dates the game writes for "never".
 const NEVER: [&str; 3] = ["0.01.01", "-5070.07.21", "9999.01.01"];
@@ -84,9 +144,9 @@ fn values(bytes: &[u8]) -> Vec<(String, &[u8])> {
     found
 }
 
+/// A date, quoted or bare.
 fn as_date(value: &[u8]) -> Option<GameDate> {
-    let text = std::str::from_utf8(value.strip_prefix(b"\"")?.strip_suffix(b"\"")?).ok()?;
-    text.parse().ok()
+    std::str::from_utf8(unquote(value)).ok()?.parse().ok()
 }
 
 fn as_number(value: &[u8]) -> Option<i64> {
@@ -110,10 +170,12 @@ fn assert_moved(before: &[u8], after: &[u8], days: i64) -> BTreeMap<String, (usi
         let expected = if let Some(date) = as_date(was) {
             let never = NEVER.contains(&date.to_string().as_str());
             let to = date.add_days(if never { 0 } else { days });
-            format!("\"{}\"", to.expect("a date"))
+            shown.replace(&date.to_string(), &to.expect("a date").to_string())
         } else if let Some(hours) = as_number(was).filter(|_| in_flags(path)) {
             let countdown = path.ends_with("/flag_days");
             (hours + if countdown { 0 } else { days * 24 }).to_string()
+        } else if let Some(day) = as_number(was).filter(|_| path.ends_with("/unformable_since")) {
+            (day + days).to_string()
         } else {
             shown.clone().into_owned()
         };
@@ -156,6 +218,7 @@ fn every_dated_value_of_each_sample_moves_a_century_and_back() {
         ("4.5", open_4_5()),
         ("4.6", open_4_6()),
         ("issues", issues_save()),
+        ("late game", late_game()),
     ] {
         let from = today(&session);
         let to = from.add_years(100).expect("a century on");
@@ -325,6 +388,71 @@ fn a_value_after_tabs_moves_and_keeps_them() {
     for bytes in [current(&session), session.doc().meta().to_vec()] {
         let text = String::from_utf8(bytes).expect("utf-8");
         assert!(text.contains("\ndate=\t\t\"2301.03.25\"\n"));
+    }
+}
+
+/// A bare date stays bare, a faction's day count moves by days, and a storm's hash and a
+/// name in a notification stay.
+#[test]
+fn the_dates_of_a_late_game_move_as_they_are_written() {
+    let mut session = open_edited_sample(SAMPLE_4_5, |gamestate, _| {
+        gamestate.push_str(&LATE_GAME.replace("Linntyla", "2211.01.01"));
+    });
+    let before = current(&session);
+    let ended = |session: &Session| {
+        let text = String::from_utf8(current(session)).expect("utf-8");
+        text[text.find("\nresolution=").expect("the tables") + 1..].to_owned()
+    };
+    session.apply(set("2301.03.25")).expect("move the date");
+    let moved = LATE_GAME
+        .replace("67=2199.12.02", "67=2299.12.02")
+        .replace("=2200.09.21", "=2300.09.21")
+        .replace("unformable_since=792370", "unformable_since=828370")
+        .replacen("2211.01.01", "2311.01.01", 1)
+        .replace("Linntyla", "2211.01.01")
+        .replace("date=\t\"2201", "date=\t\"2301");
+    assert_eq!(ended(&session), moved);
+    session.undo().expect("undo").expect("the move");
+    assert!(holds(&session, &before));
+}
+
+/// A record of values alone puts each step back and forward, among whole-row edits of the
+/// same rows, by itself and in a batch.
+#[test]
+fn moves_among_other_edits_undo_and_redo_step_by_step() {
+    let flag = |name: &str| Op::AddFlag {
+        holder: FlagHolder::Country { country: 0 },
+        name: name.to_owned(),
+        value: None,
+    };
+    let mut session = late_game();
+    let mut steps = vec![(current(&session), session.doc().meta().to_vec())];
+    for op in [
+        set("2101.03.25"),
+        flag("sgf_first"),
+        set("2301.03.25"),
+        Op::Batch {
+            description: Message::text("Three edits"),
+            ops: vec![set("2305.01.01"), flag("sgf_second"), set("2205.01.01")],
+        },
+        set("2009.12.30"),
+    ] {
+        session.apply(op).expect("a step");
+        steps.push((current(&session), session.doc().meta().to_vec()));
+    }
+    let stands = |session: &Session, (bytes, meta): &(Vec<u8>, Vec<u8>)| {
+        holds(session, bytes) && session.doc().meta() == meta
+    };
+    for _ in 0..2 {
+        for step in steps.iter().rev().skip(1) {
+            session.undo().expect("undo").expect("a step");
+            assert!(stands(&session, step));
+        }
+        assert!(!session.doc().is_dirty());
+        for step in &steps[1..] {
+            session.redo().expect("redo").expect("a step");
+            assert!(stands(&session, step));
+        }
     }
 }
 

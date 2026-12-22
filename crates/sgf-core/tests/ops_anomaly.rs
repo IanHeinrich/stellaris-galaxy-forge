@@ -116,6 +116,35 @@ fn a_removal_takes_the_key_and_the_planet_from_every_finder() {
     assert_eq!(anomaly(&session, 185), Some(found));
 }
 
+/// The finders are read again from a country's row after each edit, undo and redo of it, once
+/// a move of the date has rewritten every row.
+#[test]
+fn the_finders_follow_each_rewrite_of_a_country() {
+    let mut session = open_4_5();
+    let finders = |session: &Session| {
+        [185, 182].map(|id| anomaly(session, id).map(|anomaly| anomaly.found_by))
+    };
+    let (both, one) = (
+        [Some(vec![16_777_221]), Some(vec![16_777_221])],
+        [None, Some(vec![16_777_221])],
+    );
+    let date = "2301.03.25".parse().expect("a date");
+    session.apply(Op::SetDate { date }).expect("the date");
+    assert_eq!(finders(&session), both);
+    let removed = session.apply(remove(185)).expect("remove");
+    assert_eq!(finders(&session), one);
+    session.apply(removed.inverse).expect("add it back");
+    assert_eq!(finders(&session), both);
+    for expected in [&one, &both, &both] {
+        session.undo().expect("undo").expect("a step");
+        assert_eq!(finders(&session), *expected);
+    }
+    for expected in [&both, &one, &both] {
+        session.redo().expect("redo").expect("a step");
+        assert_eq!(finders(&session), *expected);
+    }
+}
+
 #[test]
 fn the_inverse_of_a_removal_writes_the_file_back() {
     // 7807 is the only planet country 16777220 lists, so its list goes and comes back; 2090 is

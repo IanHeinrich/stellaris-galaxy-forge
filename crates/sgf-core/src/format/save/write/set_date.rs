@@ -16,7 +16,7 @@ use crate::format::save::write::planet_entry::PlanetEntry;
 use crate::keys;
 use crate::lexer::{Token, TokenKind, tokens};
 use crate::message::Message;
-use crate::ops::{Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Op, OpError, Plan, Planned, Subject, Values};
 use crate::overlay::Anchor;
 use crate::scan::unquote;
 use crate::session::Session;
@@ -37,6 +37,9 @@ const TEXT_KEYS: [&[u8]; 6] = [
 ];
 const TEXT_KEY_ENDS: [&[u8]; 5] = [b"_name", b"_names", b"_variables", b"_text", b"_bio"];
 
+/// The `key` of a notification's variable whose `value` is a date, such as an election's.
+const DATE_VARIABLES: [&[u8]; 2] = [b"DATE", b"TIME"];
+
 pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<Planned, OpError> {
     let from = today(&s.doc)?;
     if from == date {
@@ -46,8 +49,8 @@ pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<P
     }
     let shift = Shift::new(from, date);
     let pass = Pass::over(&s.doc, &shift)?;
-    for (anchor, bytes) in pass.rewrites {
-        plan.rewrite(anchor, bytes);
+    for (anchor, values) in pass.rewrites {
+        plan.rewrite(anchor, values);
     }
     for system in pass.systems {
         plan.stale(Subject::System(system));
@@ -79,27 +82,27 @@ pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<P
     })
 }
 
-/// How far the save moves, and what a dated value becomes.
+/// The date the save moves from and to, and what a dated value becomes.
 struct Shift {
+    from: GameDate,
     to: GameDate,
-    days: i64,
     never: Vec<GameDate>,
 }
 
 impl Shift {
     fn new(from: GameDate, to: GameDate) -> Self {
         Self {
+            from,
             to,
-            days: to.days_since(from),
             never: NEVER.iter().filter_map(|date| date.parse().ok()).collect(),
         }
     }
 
-    /// A quoted date moved, with its quotes; `None` for one that means "never" and for any
-    /// other text.
+    /// A date moved, in quotes if it stood in them; `None` for one that means "never" and for
+    /// any other text.
     fn date(&self, token: &[u8]) -> Result<Option<Vec<u8>>, OpError> {
         let text = unquote(token);
-        if !text.last().is_some_and(u8::is_ascii_digit) {
+        if text.len() < 7 || text[text.len() - 3] != b'.' {
             return Ok(None);
         }
         let Some(date) = std::str::from_utf8(text)
@@ -112,36 +115,32 @@ impl Shift {
             return Ok(None);
         }
         let moved = date
-            .add_days(self.days)
+            .add_days(self.to.days_since(self.from))
             .ok_or_else(|| self.refused(Message::new("errors.reason.date_out_of_range")))?;
         if self.never.contains(&moved) {
             return Err(self.lands_on(moved));
         }
-        Ok(Some(format!("\"{moved}\"").into_bytes()))
+        let quote = if text.len() < token.len() { "\"" } else { "" };
+        Ok(Some(format!("{quote}{moved}{quote}").into_bytes()))
     }
 
-    /// A flag's hour count moved; `None` for one that means "never" and for anything but a
-    /// number as the game writes one.
-    fn hours(&self, token: &[u8]) -> Result<Option<Vec<u8>>, OpError> {
-        let Some(hours) = std::str::from_utf8(token)
+    /// A number that counts to a date as `unit` does, moved; `None` for one that means "never"
+    /// and for anything but a number as the game writes one.
+    fn count(&self, token: &[u8], unit: fn(GameDate) -> i64) -> Result<Option<Vec<u8>>, OpError> {
+        let Some(count) = std::str::from_utf8(token)
             .ok()
             .and_then(|text| Some((text, text.parse::<i64>().ok()?)))
-            .filter(|(text, hours)| hours.to_string() == *text)
-            .map(|(_, hours)| hours)
+            .filter(|(text, count)| count.to_string() == *text)
+            .map(|(_, count)| count)
         else {
             return Ok(None);
         };
-        let never = |hours: i64| {
-            self.never
-                .iter()
-                .copied()
-                .find(|date| date.hours() == hours)
-        };
-        if never(hours).is_some() {
+        let never = |count: i64| self.never.iter().copied().find(|date| unit(*date) == count);
+        if never(count).is_some() {
             return Ok(None);
         }
-        let moved = hours
-            .checked_add(self.days * 24)
+        let moved = count
+            .checked_add(unit(self.to) - unit(self.from))
             .ok_or_else(|| self.refused(Message::new("errors.reason.date_out_of_range")))?;
         match never(moved) {
             Some(date) => Err(self.lands_on(date)),
@@ -159,27 +158,6 @@ impl Shift {
             reason,
         }
     }
-}
-
-/// A moved value: where it stands, in the piece of the document being read, and what it
-/// becomes.
-struct Moved {
-    span: Span,
-    text: Vec<u8>,
-}
-
-/// `src`, which stands at `base`, with each of `moved` written, in file order.
-fn written(src: &[u8], base: usize, moved: &[Moved]) -> Vec<u8> {
-    let grown: usize = moved.iter().map(|m| m.text.len()).sum();
-    let mut out = Vec::with_capacity(src.len() + grown);
-    let mut pos = base;
-    for Moved { span, text } in moved {
-        out.extend_from_slice(&src[pos - base..span.start - base]);
-        out.extend_from_slice(text);
-        pos = span.end;
-    }
-    out.extend_from_slice(&src[pos - base..]);
-    out
 }
 
 /// Where the bytes being read stand: in the file as loaded between two slots, counted in
@@ -217,12 +195,15 @@ impl Key<'_> {
 struct Block<'d> {
     key: Option<Key<'d>>,
     in_flags: bool,
+    /// Whether it is a notification's variable whose `value` is a date.
+    dates: bool,
 }
 
-/// A statement whose values may share a slot, with those found in it outside any slot.
+/// A statement whose values may share a slot, with those found in it outside any slot, at
+/// their places in the file as loaded.
 struct Open<'d> {
     key: Key<'d>,
-    moved: Vec<Moved>,
+    moved: Values,
 }
 
 /// One pass over the document, and what it found.
@@ -241,8 +222,8 @@ struct Pass<'d> {
     has_rows: bool,
     /// The outermost `<id>={ … }` row, and how many blocks it stands in.
     row: Option<(Open<'d>, usize)>,
-    in_slot: Vec<Moved>,
-    rewrites: Vec<(Anchor, Vec<u8>)>,
+    in_slot: Values,
+    rewrites: Vec<(Anchor, Values)>,
     systems: BTreeSet<u32>,
     planets: BTreeSet<u32>,
     countries: BTreeSet<u32>,
@@ -262,7 +243,7 @@ impl<'d> Pass<'d> {
             section: None,
             has_rows: false,
             row: None,
-            in_slot: Vec::new(),
+            in_slot: Values::default(),
             rewrites: Vec::new(),
             systems: BTreeSet::new(),
             planets: BTreeSet::new(),
@@ -277,7 +258,7 @@ impl<'d> Pass<'d> {
             pass.read(Piece::Slot, bytes, 0)?;
             let moved = std::mem::take(&mut pass.in_slot);
             if !moved.is_empty() {
-                pass.rewrites.push((anchor, written(bytes, 0, &moved)));
+                pass.rewrites.push((anchor, moved));
             }
             pos = anchor.end();
             gap += 1;
@@ -317,7 +298,7 @@ impl<'d> Pass<'d> {
                         self.has_rows = false;
                         self.section = Some(Open {
                             key,
-                            moved: Vec::new(),
+                            moved: Values::default(),
                         });
                     }
                     self.key = Some(key);
@@ -347,7 +328,7 @@ impl<'d> Pass<'d> {
             && self.row.is_none()
             && key.id().is_some()
         {
-            let moved = Vec::new();
+            let moved = Values::default();
             self.has_rows = true;
             self.row = Some((Open { key, moved }, self.blocks.len()));
         }
@@ -355,6 +336,7 @@ impl<'d> Pass<'d> {
             key: key.or(around.and_then(|block| block.key)),
             in_flags: around.is_some_and(|block| block.in_flags)
                 || key.is_some_and(|key| key.text == keys::FLAGS.as_bytes()),
+            dates: false,
         });
     }
 
@@ -383,33 +365,55 @@ impl<'d> Pass<'d> {
         if moved.is_empty() {
             return;
         }
-        let src = self.doc.original();
         let span = Span::new(key.at, end);
         let clear = matches!(key.piece, Piece::Gap(_))
             && key.piece == self.piece
             && !self.doc.overlay().has_insert_within(span);
         if whole && clear {
-            let bytes = written(span.slice(src), span.start, &moved);
-            self.rewrites.push((Anchor::Original(span), bytes));
+            let values = moved.relative_to(span.start);
+            self.rewrites.push((Anchor::Original(span), values));
         } else {
-            let values = moved.into_iter();
-            self.rewrites
-                .extend(values.map(|m| (Anchor::Original(m.span), m.text)));
+            for (span, text) in moved.iter() {
+                self.alone(span, text);
+            }
         }
     }
 
-    /// The value of `key`: a date in quotes, or an hour count in a `flags` block.
+    /// Write the value at `span` of the file as loaded into a slot of its own.
+    fn alone(&mut self, span: Span, text: &[u8]) {
+        let values = Values::one(Span::new(0, span.len()), text);
+        self.rewrites.push((Anchor::Original(span), values));
+    }
+
+    /// The value of `key`: a date, an hour count in a `flags` block, or a day count.
     fn value(&mut self, key: Key<'d>, token: Token) -> Result<(), OpError> {
         let bytes = self.bytes(token);
-        let text = match token.kind {
-            TokenKind::Scalar { quoted: true } if !key.names_text() => self.shift.date(bytes)?,
-            TokenKind::Scalar { quoted: false }
-                if key.text != keys::FLAG_DAYS.as_bytes()
-                    && self.blocks.last().is_some_and(|block| block.in_flags) =>
-            {
-                self.shift.hours(bytes)?
+        let in_message = self
+            .section
+            .as_ref()
+            .is_some_and(|section| section.key.text == keys::MESSAGE.as_bytes());
+        let (mut in_flags, mut dates) = (false, false);
+        if let Some(block) = self.blocks.last_mut() {
+            if in_message && key.text == keys::KEY.as_bytes() {
+                block.dates = DATE_VARIABLES.contains(&unquote(bytes));
             }
-            _ => None,
+            (in_flags, dates) = (block.in_flags, block.dates);
+        }
+        let text = match token.kind {
+            _ if key.names_text() && !(dates && key.text == keys::VALUE.as_bytes()) => None,
+            TokenKind::Scalar { quoted: false } if in_flags => {
+                if key.text == keys::FLAG_DAYS.as_bytes() {
+                    None
+                } else {
+                    self.shift.count(bytes, GameDate::hours)?
+                }
+            }
+            TokenKind::Scalar { quoted: false }
+                if key.text == keys::UNFORMABLE_SINCE.as_bytes() =>
+            {
+                self.shift.count(bytes, GameDate::days)?
+            }
+            _ => self.shift.date(bytes)?,
         };
         self.found(token, text);
         Ok(())
@@ -417,7 +421,7 @@ impl<'d> Pass<'d> {
 
     /// An item of a list, which its block's key names.
     fn item(&mut self, token: Option<Token>) -> Result<(), OpError> {
-        let Some(token) = token.filter(|t| t.kind == TokenKind::Scalar { quoted: true }) else {
+        let Some(token) = token else {
             return Ok(());
         };
         let key = self.blocks.last().and_then(|block| block.key);
@@ -433,19 +437,12 @@ impl<'d> Pass<'d> {
             return;
         };
         self.touch();
-        let moved = Moved {
-            span: token.span,
-            text,
-        };
         match (self.piece, &mut self.row, &mut self.section) {
-            (Piece::Slot, ..) => self.in_slot.push(moved),
+            (Piece::Slot, ..) => self.in_slot.push(token.span, &text),
             (Piece::Gap(_), Some((open, _)), _) | (Piece::Gap(_), None, Some(open)) => {
-                open.moved.push(moved);
+                open.moved.push(token.span, &text);
             }
-            (Piece::Gap(_), None, None) => {
-                let value = (Anchor::Original(moved.span), moved.text);
-                self.rewrites.push(value);
-            }
+            (Piece::Gap(_), None, None) => self.alone(token.span, &text),
         }
     }
 
