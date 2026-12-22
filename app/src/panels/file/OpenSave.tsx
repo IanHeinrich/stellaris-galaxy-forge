@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { openRoute } from "./openRoute";
@@ -54,6 +47,8 @@ function screenLists(s: OpenScreenState) {
     missing: s.missing,
     busy: s.busy,
     rowError: s.rowError,
+    selected: s.selected,
+    sheet: s.sheet,
   };
 }
 
@@ -70,11 +65,11 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
   const recents = useRecentsStore((s) => s.recents);
   const lists = useOpenScreenStore(useShallow(screenLists));
   const actions = useOpenScreenStore.getState();
-  const [selected, setSelected] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const rows = useRef(new Map<string, HTMLDivElement>());
   const firstPress = useRef<string | null>(null);
   const focusWithin = useRef(false);
+  const closeSheet = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     void useOpenScreenStore.getState().load();
@@ -92,7 +87,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
   const sections = openSections(lists, recents);
   const tabs = openTabs(lists, recents);
   const walk = navigableRows(sections);
-  const current = selectedRow(walk, selected);
+  const current = selectedRow(walk, lists.selected);
   const activeKey = current?.key;
   useDetailsFor(current, lists);
 
@@ -122,7 +117,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
 
   const pickTab = (tab: Tab["id"]) => {
     actions.setTab(tab);
-    setSelected(null);
+    actions.select(null);
   };
 
   const activate = (row: Row | undefined, shift: boolean) => {
@@ -152,12 +147,16 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
     const tab = tabOfKey(e);
     const onControl = e.target !== field.current && e.target !== e.currentTarget;
     const enter = OPEN_KEYS.open.matches(e) || OPEN_KEYS.asScenario.matches(e);
-    if (tab !== null && tab <= OPEN_TABS.length) {
+    // Only a window too narrow for the pane draws the sheet's button, so elsewhere Esc closes the screen.
+    if (OPEN_KEYS.close.matches(e) && lists.sheet && closeSheet.current?.offsetParent) {
+      e.stopPropagation();
+      actions.setSheet(false);
+    } else if (tab !== null && tab <= OPEN_TABS.length) {
       e.preventDefault();
       pickTab(OPEN_TABS[tab - 1]);
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setSelected(steppedKey(walk, current?.key ?? null, e.key === "ArrowDown" ? 1 : -1));
+      actions.select(steppedKey(walk, current?.key ?? null, e.key === "ArrowDown" ? 1 : -1));
     } else if (enter && !onControl) {
       e.preventDefault();
       activate(current, OPEN_KEYS.asScenario.matches(e));
@@ -172,7 +171,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
     const result = pressRow(walk, row, e.detail, firstPress.current);
     if (result.select !== null) {
       firstPress.current = result.select;
-      setSelected(result.select);
+      actions.select(result.select);
     }
     if (result.toggle !== null && idle) void actions.toggle(result.toggle);
     if (result.activate) activate(result.activate, e.shiftKey);
@@ -207,7 +206,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
           aria-activedescendant={current ? `open-row-${current.key}` : undefined}
           onChange={(e) => {
             actions.setFilter(e.currentTarget.value);
-            setSelected(null);
+            actions.select(null);
           }}
         />
       </div>
@@ -240,7 +239,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
             ))}
           </div>
         </TabPanel>
-        <OpenDetails row={current} />
+        <OpenDetails row={current} sheet={lists.sheet} closeSheet={closeSheet} />
       </div>
       <OpenFooter
         row={current}

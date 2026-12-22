@@ -124,7 +124,7 @@ export function followDiskChanges(note: (changed: DocumentChanged) => void): voi
  * history, the issues and what was read from the old bytes are dropped. Prepare's choices stay
  * and its preview follows the cleared history.
  */
-function keepView({ setState }: SessionApi, result: OpenResult): void {
+export function keepView({ setState }: SessionApi, result: OpenResult): void {
   const ids = new Set(result.galaxy.systems.map((s) => s.id));
   const editor = useEditorStore.getState();
   const selection = editor.selection.filter((id) => ids.has(id));

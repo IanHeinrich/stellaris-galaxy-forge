@@ -1025,3 +1025,44 @@ button.link.snippet-more .tri {
   border-radius: 3px;
   white-space: nowrap;
 }
+
+.change-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.change-list li {
+  display: flex;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.change-list li[role="button"] {
+  cursor: pointer;
+}
+
+.change-list li[role="button"]:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.change-list li.current {
+  background: var(--accent-bg-strong);
+  cursor: default;
+}
+
+.change-list li.undone {
+  color: var(--fg-muted);
+}
+
+.change-list li > .muted {
+  flex: none;
+}
+
+.change-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

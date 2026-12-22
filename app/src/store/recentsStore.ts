@@ -4,6 +4,7 @@ import type { SaveMeta } from "../generated/SaveMeta";
 import { PREF_KEYS } from "./prefKeys";
 import { prefField } from "./prefs";
 import { DOCUMENT_KINDS, isDocumentKind } from "../lib/documentKinds";
+import { samePath } from "../lib/paths";
 
 /** One document recently opened, either kind, for the Open screen and the File menu. */
 export interface RecentDoc {
@@ -21,6 +22,8 @@ export interface RecentsState {
   recents: RecentDoc[];
   /** Records a document as just opened: dedupes by path, newest first, capped. */
   noteOpened(doc: Omit<RecentDoc, "openedAt">): void;
+  /** Puts `subtitle` on the listed document at `path`, once its file holds another version. */
+  restate(path: string, subtitle: string): void;
   forget(path: string): void;
   /** Removes every listed path in one write. */
   forgetAll(paths: string[]): void;
@@ -58,6 +61,12 @@ export const useRecentsStore = create<RecentsState>((set, get) => ({
   noteOpened(doc) {
     const rest = get().recents.filter((r) => r.path !== doc.path);
     const recents = [{ ...doc, openedAt: Date.now() }, ...rest].slice(0, RECENTS_CAP);
+    set({ recents });
+    RECENTS.save(recents);
+  },
+
+  restate(path, subtitle) {
+    const recents = get().recents.map((r) => (samePath(r.path, path) ? { ...r, subtitle } : r));
     set({ recents });
     RECENTS.save(recents);
   },

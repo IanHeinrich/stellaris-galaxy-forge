@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from "react";
+import type { BackupCause } from "../../generated/BackupCause";
+import type { BackupMark } from "../../generated/BackupMark";
+import type { BackupRecord } from "../../generated/BackupRecord";
+import type { BackupRow } from "../../generated/BackupRow";
+import type { SaveMeta } from "../../generated/SaveMeta";
+import { t, type MessageKey } from "../../lib/i18n";
+import { displayNameIn } from "../../lib/names";
+import { backupMeta } from "../../lib/openRows";
+import { samePath } from "../../lib/paths";
+import { formatSize } from "../../lib/text";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { replacedAt } from "../../store/fileSessionStore.restore";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { useT } from "../../store/languageStore";
+import { useOpenScreenStore } from "../../store/openScreenStore";
+import { ChangeList } from "../ChangeList";
+import { Twisty } from "../Twisty";
+import { Block, Warning } from "./detailParts";
+
+/**
+ * The backups of the file at `path`, whose header is `meta`, newest first; nothing for a file
+ * without any.
+ */
+export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | null }) {
+  const t = useT();
+  const backups = useOpenScreenStore((s) => s.backups);
+  const wanted = useOpenScreenStore((s) => s.backupsWanted);
+  const top = useRef<HTMLDivElement>(null);
+  const shown = backups !== null && samePath(backups.path, path) ? backups : null;
+  const rows = shown?.rows ?? [];
+  const note = shown?.note ?? null;
+  const reveal = wanted && rows.length > 0;
+
+  useEffect(() => {
+    if (!reveal) return;
+    top.current?.scrollIntoView();
+    useOpenScreenStore.setState({ backupsWanted: false });
+  }, [reveal]);
+
+  if (rows.length === 0 && note === null) return null;
+  return (
+    <div ref={top}>
+      <Block title={t("file.backups.title", { count: String(rows.length) })}>
+        {note !== null &&
+          (note.refused ? (
+            <Warning>{note.message}</Warning>
+          ) : (
+            <p className="od-soft">{note.message}</p>
+          ))}
+        <ul className="od-backups">
+          {rows.map((row) => (
+            <Backup key={row.path} row={row} meta={meta} />
+          ))}
+        </ul>
+      </Block>
+    </div>
+  );
+}
+
+function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
+  const t = useT();
+  const writing = useFileSessionStore((s) => s.saving || s.checkingSave);
+  const restore = useOpenScreenStore((s) => s.restore);
+  return (
+    <li>
+      <div className="od-replaced">
+        <span title={row.file_name}>{t("file.backups.replaced", { when: replacedAt(row) })}</span>
+        {row.mark !== null && <MarkBadge mark={row.mark} />}
+      </div>
+      <Holds row={row} meta={meta} />
+      <Before record={row.record} />
+      {row.holds.kind !== "unreadable" && (
+        <button type="button" disabled={writing} onClick={() => void restore(row)}>
+          {t("file.backups.restore")}
+        </button>
+      )}
+    </li>
+  );
+}
+
+const MARKS: Record<BackupMark, { label: MessageKey; title?: MessageKey }> = {
+  original: { label: "file.backups.original" },
+  earliest: { label: "file.backups.earliest", title: "file.backups.earliest_title" },
+};
+
+function MarkBadge({ mark }: { mark: BackupMark }) {
+  const t = useT();
+  const { label, title } = MARKS[mark];
+  return (
+    <span className="od-badge" title={title && t(title)}>
+      {t(label)}
+    </span>
+  );
+}
+
+/** What the backup holds, its empire only when it is not the one of the file's own `meta`. */
+function Holds({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
+  const t = useT();
+  const names = useGameDataStore((s) => s.names);
+  const held = backupMeta(row);
+  const facts: string[] = [];
+  if (row.holds.kind === "unreadable") facts.push(t("file.backups.unreadable"));
+  if (held !== null) {
+    if (meta !== null && held.name !== meta.name) facts.push(displayNameIn(names, held.name));
+    facts.push(held.date);
+  }
+  facts.push(formatSize(row.size));
+  return <div className="od-soft">{facts.filter(Boolean).join(" · ")}</div>;
+}
+
+/** What the save that replaced a backup did: why it wrote over the file, then its edits. */
+function Before({ record }: { record: BackupRecord | null }) {
+  const t = useT();
+  const [all, setAll] = useState(false);
+  const why = record === null ? null : reason(record.cause);
+  const changes = record?.changes ?? [];
+  const count = changes.length + (record?.more ?? 0);
+  if (why === null && count === 0) {
+    return <p className="od-soft od-unrecorded">{t("file.backups.not_recorded")}</p>;
+  }
+  const edits = changes.map((edit) => t("file.backups.edit", { edit })).join(" ");
+  return (
+    <>
+      {why !== null && <p>{why}</p>}
+      {count > 0 && <p className="od-before">{t("file.backups.before", { edits })}</p>}
+      {count > 1 && (
+        <button type="button" className="link" aria-expanded={all} onClick={() => setAll(!all)}>
+          <Twisty open={all} />
+          {t("file.backups.edits", { n: count })}
+        </button>
+      )}
+      {all && (
+        <ChangeList changes={changes.map((description, i) => ({ seq: i + 1, description }))} />
+      )}
+      {all && record !== null && record.more > 0 && (
+        <p className="od-soft">{t("file.backups.more_edits", { n: record.more })}</p>
+      )}
+    </>
+  );
+}
+
+/** Why a file was written over, when it was more than its own edits being saved. */
+function reason(cause: BackupCause): string | null {
+  switch (cause.kind) {
+    case "edits":
+      return null;
+    case "save_as":
+      return cause.from === null
+        ? t("file.backups.saved_over_new")
+        : t("file.backups.saved_over_from", { file: cause.from });
+    case "overwrite":
+      return t("file.backups.overwritten");
+    case "restore":
+      return t("file.backups.before_restore", { when: replacedAt(cause) });
+  }
+}

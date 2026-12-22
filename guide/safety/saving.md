@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
-description: Save your edits, find the backups Galaxy Forge keeps, and put the original save back.
-aliases: [save, save as, backup, bak, restore, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
+description: Save your edits, see the backups Galaxy Forge keeps, and put one of them back.
+aliases: [save, save as, backup, backups, bak, restore, restore a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
 ---
 # Save, back up and restore
 
@@ -98,7 +98,37 @@ file with a backup's name, but you have to save it under another name.
 - The earliest is never removed to make room. It stays until you move
   or delete it.
 
-## Restore the original
+## Restore a backup
 
-Move the edited `.sav` somewhere else. Then copy the earliest backup and
-rename the copy to `<name>.sav`.
+1. With the file open, choose File → "Backups…". For any other file,
+   choose File → Open… and select the file. The backups are at the bottom
+   of the details on the right. In a narrow window, click Details to see
+   them.
+2. Find the version you want. Each backup shows when it was replaced, the
+   in-game date it holds, and the edits you saved over it. Click
+   "2 edits" to see every one of them.
+3. Click "Restore…" under it, and Restore to confirm.
+
+The file you restored over becomes a backup itself, so you can restore it
+again. If the file is open with unsaved changes, those are lost, and
+Galaxy Forge says so before you confirm. Undo starts again from the
+restored file.
+
+If Stellaris is running, quit to the main menu or close it before you
+play the restored save. Stellaris can save over the file while it runs.
+
+- "Edits not recorded" means Galaxy Forge has no list of edits for that
+  backup, because an older version or another computer made it. You can
+  still restore it.
+- "Can't be read" means the backup is damaged. Galaxy Forge doesn't
+  restore it.
+- If you deleted or moved the open file, File → "Backups…" still lists
+  its backups, and restoring one puts the file back.
+
+You can also [restore a backup from the command line](../reference/command-line.md#restore-a-backup).
+
+### Restore the original
+
+The backup marked Original is the file as it was before Galaxy Forge
+first saved over it. Restore it as you would any other. A backup marked
+Earliest is the oldest one left, when the original has been removed.

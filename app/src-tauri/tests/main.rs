@@ -8,6 +8,7 @@ mod add_megastructure;
 mod add_ring_world;
 mod add_system;
 mod ambient_object;
+mod backups;
 mod built_system;
 mod capabilities;
 mod constants;

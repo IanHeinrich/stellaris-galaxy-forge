@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { CampaignListing } from "../../generated/CampaignListing";
 import type { EmpireCount } from "../../generated/EmpireCount";
@@ -17,11 +17,13 @@ import {
   recentLine,
   scalingKey,
   crisisTypeName,
+  backedUpFile,
   detailsSave,
   rangeText,
   recentTarget,
   timesText,
   type LatestRow,
+  type OpenLists,
   type Row,
 } from "../../lib/openRows";
 import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
@@ -35,6 +37,9 @@ import { detailsKey, useOpenScreenStore } from "../../store/openScreenStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import type { RecentDoc } from "../../store/recentsStore";
 import { useNamed } from "../useNamed";
+import { Block, Warning } from "./detailParts";
+import { OpenBackups } from "./OpenBackups";
+import { OPEN_KEYS } from "./openKeys";
 import { EmpireMark, IRONMAN_TITLE } from "./OpenRows";
 import { useForPaint } from "./useForPaint";
 
@@ -84,19 +89,6 @@ function Facts({ facts }: { facts: Fact[] }) {
       ))}
     </dl>
   );
-}
-
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="od-block">
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-function Warning({ children }: { children: ReactNode }) {
-  return <p className="od-warn">{children}</p>;
 }
 
 function VersionBadge({ version }: { version: string }) {
@@ -487,6 +479,13 @@ function LatestDetails({ row }: { row: LatestRow }) {
   return <CampaignDetails campaign={row.campaign} empire={row.empire} />;
 }
 
+/** The header of the save `row` stands for, as far as it has been read. */
+function rowMeta(row: Row | undefined, lists: OpenLists): SaveMeta | null {
+  const file = detailsSave(row, lists);
+  if (file === null && row?.kind === "latest") return row.campaign.meta;
+  return file?.meta ?? null;
+}
+
 function RowDetails({ row }: { row: Row }) {
   switch (row.kind) {
     case "latest":
@@ -502,16 +501,49 @@ function RowDetails({ row }: { row: Row }) {
   }
 }
 
-/** What the selected row is, at more length than its row has room for. */
-export function OpenDetails({ row }: { row: Row | undefined }) {
+/**
+ * What the selected row is, at more length than its row has room for, and its file's backups.
+ * Where the pane has no room it shows only while `sheet`, over the list; `closeSheet` is then the
+ * button that puts it away.
+ */
+export function OpenDetails({
+  row,
+  sheet = false,
+  closeSheet,
+}: {
+  row: Row | undefined;
+  sheet?: boolean;
+  closeSheet?: RefObject<HTMLButtonElement | null>;
+}) {
   const t = useT();
+  const setSheet = useOpenScreenStore((s) => s.setSheet);
+  const meta = useOpenScreenStore((s) => rowMeta(row, s));
+  const file = backedUpFile(row);
   return (
-    <aside className="open-details" aria-label={t("file.details.label")}>
+    <aside
+      className={sheet ? "open-details sheet" : "open-details"}
+      aria-label={t("file.details.label")}
+    >
+      {sheet && (
+        <div className="open-sheet-head">
+          <h2>{t("file.details.label")}</h2>
+          <button
+            ref={closeSheet}
+            type="button"
+            className="icon"
+            title={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
+            onClick={() => setSheet(false)}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {row ? (
         <RowDetails row={row} />
       ) : (
         <p className="od-soft">{t("file.details.nothing_selected")}</p>
       )}
+      {file !== null && <OpenBackups path={file} meta={meta} />}
     </aside>
   );
 }

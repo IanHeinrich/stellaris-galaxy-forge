@@ -12,6 +12,7 @@
   "chrome.file.new_scenario": "New scenario…",
   "chrome.file.open": "Open…",
   "chrome.file.reload": "Reload from disk",
+  "chrome.file.backups": "Backups…",
   "chrome.file.save": "Save",
   "chrome.file.save_as": "Save as…",
   "chrome.file.save_into_paint_mod": "Save into the Paint a Galaxy mod…",

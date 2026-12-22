@@ -25,7 +25,7 @@ import { issuesDocument, useIssuesStore } from "./issuesStore";
 import { useLayoutStore } from "./layoutStore";
 import { useLGateStore } from "./lgateStore";
 import { useMapChromeStore } from "./mapChromeStore";
-import { rereadOpenScreen } from "./openScreenStore";
+import { rereadOpenScreen, startOpenScreen } from "./openScreenStore";
 import { usePaintModStore } from "./paintModStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
 import { galaxyShown, outcomeInView, usePrepareStore } from "./prepareStore";
@@ -641,6 +641,7 @@ function followSession(): void {
       useGameDataStore.getState().onDocumentClosed();
     }
     if (state.status !== "ready") useLayoutStore.getState().hideOpenDialog();
+    if (state.status === "empty") startOpenScreen();
     useEditorStore.getState().resetSession();
     useMapChromeStore.getState().clearOverlays();
     if (state.status === "ready") {

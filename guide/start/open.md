@@ -43,6 +43,10 @@ date underneath.
 
 ![The dialog a save opens with, offering Edit as save or Edit as scenario, with the Paint a Galaxy checkbox ticked](../images/start/open-mode.png)
 
+The details also list the file's backups, once it has any. See
+[Restore a backup](../safety/saving.md#restore-a-backup). In a narrow
+window, click Details to see them.
+
 ## Reopen a recent file
 
 The Recent list holds the last 10 files you opened. The All tab shows

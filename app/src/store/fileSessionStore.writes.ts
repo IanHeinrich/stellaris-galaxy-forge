@@ -186,31 +186,43 @@ function noteSavedIntoPaintMod({ getState }: SessionApi): void {
  */
 type WriteFailure = "failed" | "changed_on_disk";
 
-/**
- * Runs `write`, reporting its progress until it settles; `settle` says what its result changes.
- * Resolves the result once `write` answered, so a caller can act on a save that actually happened.
- */
-async function runWrite<T extends object>(
+/** Runs `write` with the session marked as saving, reporting its progress until it settles. */
+export async function whileSaving<T>(
   { getState, setState }: SessionApi,
   write: () => Promise<T>,
-  settle: (result: T) => Partial<FileSessionState>,
-): Promise<T | WriteFailure> {
+): Promise<T> {
   setState({ saving: true });
   let unlisten: (() => void) | null = null;
   try {
     unlisten = await onProgress((progress) => {
       if (getState().saving) setState({ progress });
     });
-    const result = await write();
-    setState({ ...settle(result), error: null, errorKind: null });
-    return result;
-  } catch (e) {
-    if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
-    setState({ error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null });
-    return "failed";
+    return await write();
   } finally {
     unlisten?.();
     setState({ saving: false, progress: null });
+  }
+}
+
+/**
+ * Runs `write` as `whileSaving` does; `settle` says what its result changes. Resolves the result
+ * once `write` answered, so a caller can act on a save that actually happened.
+ */
+async function runWrite<T extends object>(
+  session: SessionApi,
+  write: () => Promise<T>,
+  settle: (result: T) => Partial<FileSessionState>,
+): Promise<T | WriteFailure> {
+  try {
+    return await whileSaving(session, async () => {
+      const result = await write();
+      session.setState({ ...settle(result), error: null, errorKind: null });
+      return result;
+    });
+  } catch (e) {
+    if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
+    session.setState({ error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null });
+    return "failed";
   }
 }
 

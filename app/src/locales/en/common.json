@@ -1,4 +1,5 @@
 {
+  "common.time.day_and_time": "{day}, {time}",
   "common.time.just_now": "just now",
   "common.game_data_phase.discover": "finding Stellaris",
   "common.game_data_phase.definitions": "reading definitions",

@@ -78,7 +78,8 @@ towards the exit code.
 ## Restore a backup
 
 Galaxy Forge keeps [backups](../safety/saving.md#find-the-backups) of a
-save or scenario beside it.
+save or scenario beside it. You can also
+[restore one in the app](../safety/saving.md#restore-a-backup).
 
 1. Close the file in Galaxy Forge.
 2. Run `sgf backups game.sav`. It lists the backups, newest first. Each

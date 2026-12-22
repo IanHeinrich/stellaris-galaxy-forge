@@ -165,6 +165,7 @@ The Tauri 2 shell, `sgf-app`.
 | --- | --- |
 | `src/commands/mod.rs` | What the command modules share: running a closure over the open session off the caller's thread (`with_session`, `with_open`, `with_open_mut`), `require`, which refuses a command when the open document's `Capabilities` lack what it needs, and `game_data`, which refuses one that needs game data when none is loaded. Also the event names and `fit_to_game_data`, which sizes the open session by the loaded defines |
 | `src/commands/session.rs` | Opening, reloading, editing, undoing and saving the one open document, exporting a scenario, and checking the file on disk |
+| `src/commands/backup.rs` | Listing a file's backups and restoring one, over the open session when the file is its own |
 | `src/commands/listing.rs` | The save, campaign and scenario listings |
 | `src/commands/entity.rs` | Reading the open document: a system, one entity, search, where a save's planets can move, and copies of them to paste |
 | `src/commands/scenario.rs` | What the loaded scripts say about a scenario's systems: owners, bypasses, details and rolls |
@@ -177,7 +178,7 @@ The Tauri 2 shell, `sgf-app`.
 | `src/commands/editors.rs` | Opening script files in the user's editor, and the app's links in the browser |
 | `src/commands/update.rs` | The updater |
 | `src/editors/` | Which text editors this machine has, and how each opens a file at a line |
-| `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild |
+| `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
 | `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, and the document watcher's report |
 | `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's folder (`document.rs`) |
 | `tests/` | The commands end to end on the sample save. `constants.rs` writes `app/src/generated/shell.ts`: the event names and the releases and guide URLs |
@@ -199,7 +200,8 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/` | Zustand stores, one per concern: session, editor, galaxy, game data and so on |
 | `store/editorStore.*.ts` | The editor's actions, split by subject (nebulae, lanes, brush, ...) |
 | `store/editorEdits.ts` | The queue every edit runs through. `symmetricEdits.ts` widens an edit under symmetry |
-| `store/fileSessionStore.*.ts` | `saveGate.ts` asks the questions before a save. `writes.ts` writes the files |
+| `store/fileSessionStore.*.ts` | `saveGate.ts` asks the questions before a save. `writes.ts` writes the files, and `restore.ts` puts a backup back |
+| `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
 | `lib/` | Pure helpers over the generated types: `geometry/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |

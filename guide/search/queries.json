@@ -68,6 +68,9 @@
   {"q": "another program saved the file", "expect": "safety/saving#when-the-file-changes-on-disk"},
   {"q": "keep my changes", "expect": "safety/saving#when-the-file-changes-on-disk"},
   {"q": "restore original save", "expect": "safety/saving#restore-the-original"},
+  {"q": "restore a backup", "expect": "safety/saving#restore-a-backup"},
+  {"q": "edits not recorded", "expect": "safety/saving#restore-a-backup"},
+  {"q": "go back to an earlier version", "expect": "safety/saving"},
   {"q": "undo", "expect": "safety/undo"},
   {"q": "3.14", "expect": "reference/versions"},
   {"q": "colour", "expect": "edit/empires#change-an-empire-s-map-colours"},
@@ -487,6 +490,5 @@
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
-  {"q": "restore a backup", "expect": "reference/command-line#restore-a-backup"},
   {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"}
 ]

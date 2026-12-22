@@ -366,45 +366,10 @@
   margin: 0 0 4px;
 }
 
-.history-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.history .change-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-}
-
-.history-list li {
-  display: flex;
-  gap: 6px;
-  padding: 2px 4px;
-  border-radius: 3px;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-
-.history-list li:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.history-list li.current {
-  background: var(--accent-bg-strong);
-  cursor: default;
-}
-
-.history-list li.undone {
-  color: var(--fg-muted);
-}
-
-.history-label {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.history-list li > .muted {
-  flex: none;
 }
 
 .watch-add {

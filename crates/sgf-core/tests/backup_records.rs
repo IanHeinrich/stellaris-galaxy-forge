@@ -1,7 +1,7 @@
 //! What a save changed since the last, and the records of it kept against the backups.
 use std::path::{Path, PathBuf};
 
-use sgf_core::backup::{self, BackupCause, BackupMark, BackupRecord};
+use sgf_core::backup::{self, BackupCause, BackupMark, BackupRecord, Unrecorded};
 use sgf_core::document::SaveOutcome;
 use sgf_core::ops::Op;
 use sgf_core::session::{SaveConsent, Session};
@@ -254,6 +254,28 @@ fn the_earliest_backup_is_the_original_unless_its_record_says_older_ones_went() 
         backup::list(&on.path, None)[0].path,
         second.to_string_lossy()
     );
+}
+
+#[test]
+fn a_record_written_after_a_later_save_still_says_its_backup_was_the_first() {
+    let mut on = Recorded::new();
+    let [first, second] = ["Kel", "Vega"].map(|name| {
+        rename(&mut on.session, name);
+        let outcome = on.session.save_to(None).expect("save");
+        Unrecorded::of(&outcome).expect("its record")
+    });
+    for record in [first, second] {
+        record.write(&on.records).expect("record");
+    }
+
+    assert_eq!(
+        on.causes(),
+        [Some(BackupCause::Edits), Some(BackupCause::Edits)]
+    );
+    let mark = || backup::list(&on.path, Some(&on.records)).pop().unwrap();
+    assert_eq!(mark().mark, Some(BackupMark::Original));
+    std::fs::remove_file(mark().path).unwrap();
+    assert_eq!(mark().mark, Some(BackupMark::Earliest));
 }
 
 #[test]
