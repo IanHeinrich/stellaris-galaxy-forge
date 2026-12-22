@@ -488,9 +488,10 @@ pub(super) fn sites(
     Ok(())
 }
 
-/// A fleet the system lists but the `fleet` table lacks is still present, as an empty one.
+/// A fleet system `system` lists but the `fleet` table lacks is still present, as an empty one.
 fn fleet_summary(
     doc: &Document,
+    system: u32,
     fleet: u32,
     owner: Option<u32>,
     ship_sizes: &HashMap<u32, String>,
@@ -508,6 +509,11 @@ fn fleet_summary(
         ship_sizes: Vec::new(),
         order: None,
         works: Vec::new(),
+        at: None,
+        heading: None,
+        boss: false,
+        station: false,
+        orbits: None,
     };
     let Some(anchor) = fleets::record(doc, keys::FLEET, fleet) else {
         return Ok(summary);
@@ -515,7 +521,10 @@ fn fleet_summary(
     let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet), anchor)? else {
         return Ok(summary);
     };
+    place(&mut summary, fleets::movement(&node, src, system));
     let facts = facts::fleet::read(&node, src);
+    summary.boss = facts.boss;
+    summary.station = facts.station;
     summary.name = facts.name;
     summary.name_key = facts.name_key;
     summary.military = facts.military;
@@ -539,6 +548,29 @@ fn fleet_summary(
             .any(|&ship| carries_planet_killer(doc.index(), doc.original(), ship));
     }
     Ok(summary)
+}
+
+fn place(summary: &mut FleetSummary, movement: fleets::Movement) {
+    summary.at = movement.at;
+    summary.heading = movement.heading;
+    summary.orbits = movement.orbits;
+}
+
+/// Read again where each of system `id`'s fleets stands, from the bytes now standing for it.
+pub(super) fn refresh_fleets(
+    doc: &Document,
+    id: u32,
+    details: &mut RawSystemDetails,
+) -> Result<(), ProjectionError> {
+    for fleet in &mut details.fleets {
+        let Some(anchor) = fleets::record(doc, keys::FLEET, fleet.id) else {
+            continue;
+        };
+        if let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet.id), anchor)? {
+            place(fleet, fleets::movement(&node, src, id));
+        }
+    }
+    Ok(())
 }
 
 /// Whether the ship entity's text names a `PLANET_KILLER` component slot.
@@ -628,7 +660,7 @@ pub(super) fn present(
             let owner = countries.fleet_owner.get(&fleet).copied();
             details
                 .fleets
-                .push(fleet_summary(doc, fleet, owner, ship_sizes)?);
+                .push(fleet_summary(doc, id, fleet, owner, ship_sizes)?);
         }
     }
     Ok(())

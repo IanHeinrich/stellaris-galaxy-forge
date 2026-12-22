@@ -5,7 +5,8 @@ import { PICK_RADIUS_PX } from "../picking/zones";
 import { sameHandle, type HandleRef } from "./drag";
 import type { Exit, SceneBody, SceneHandle, SceneWormhole, SystemContext } from "./context";
 import type { SceneStructure, StructureKind } from "./structures";
-import { drawnDisc, drawnWormhole, exitCentre, shownModel } from "./geometry";
+import { onCount } from "./fleetGroups";
+import { drawnDisc, drawnPoint, drawnWormhole, exitCentre, shownModel } from "./geometry";
 
 const centre: Pt = { x: 0, y: 0 };
 
@@ -14,7 +15,7 @@ export type IdKind = "body" | "wormhole" | "exit" | StructureKind;
 
 /**
  * What the pointer can rest on in the scene: a body, a wormhole, a hyperlane arrow, a
- * megastructure, a starbase or a handle.
+ * megastructure, a starbase, an ambient object, a fleet, a count of fleets or a handle.
  */
 export type SceneTarget =
   | { readonly kind: IdKind; readonly id: number }
@@ -130,6 +131,35 @@ function structureOnModel(
   return best;
 }
 
+/** How far the world point `at` is from where `s` is drawn, in screen pixels. */
+function pxFrom(s: SceneStructure, cam: Camera, at: Pt): number {
+  const point = drawnPoint(s, cam.scale);
+  return Math.hypot(point.x - at.x, point.y - at.y) * cam.scale;
+}
+
+/** A structure under the pointer, and how far its middle is from it, in screen pixels. */
+interface Near {
+  readonly target: { readonly kind: StructureKind; readonly id: number };
+  readonly px: number;
+}
+
+const isFleet = (s: SceneStructure): boolean => s.kind === "fleet" || s.kind === "fleet_group";
+
+/**
+ * The fleet, or the count of several, whose drawn icon or number the world point `at` is on: the
+ * nearest, or the one drawn last of a tie.
+ */
+function pickFleet(structures: readonly SceneStructure[], cam: Camera, at: Pt): Near | null {
+  let best: Near | null = null;
+  for (const s of structures) {
+    if (!isFleet(s)) continue;
+    const px = pxFrom(s, cam, at);
+    const on = px <= s.iconPx / 2 || onCount(s, cam.scale, at);
+    if (on && px <= (best?.px ?? Infinity)) best = { target: { kind: s.kind, id: s.id }, px };
+  }
+  return best;
+}
+
 /** Whether the world point `at` is on the drawn disc of `body`, the floor left out. */
 function onDisc(bodies: readonly SceneBody[], body: number | null, cam: Camera, at: Pt): boolean {
   const found = body === null ? undefined : bodies.find((b) => b.placement.id === body);
@@ -139,24 +169,18 @@ function onDisc(bodies: readonly SceneBody[], body: number | null, cam: Camera, 
 }
 
 /**
- * The megastructure or starbase whose model covers the world point `at`, or whose point is within
- * the pick radius of it; the nearest point wins.
+ * The structure whose model covers the world point `at`, or whose point is within the pick radius
+ * of it; the nearest point wins.
  */
-export function pickStructure(
-  structures: readonly SceneStructure[],
-  cam: Camera,
-  at: Pt,
-): SceneTarget | null {
-  let best: SceneStructure | null = null;
-  let bestPx = Infinity;
+function nearestStructure(structures: readonly SceneStructure[], cam: Camera, at: Pt): Near | null {
+  let best: Near | null = null;
   for (const s of structures.filter(pickable)) {
-    const px = Math.hypot(s.x - at.x, s.y - at.y) * cam.scale;
-    if ((px <= PICK_RADIUS_PX || onModel(s, at, cam)) && px < bestPx) {
-      best = s;
-      bestPx = px;
+    const px = pxFrom(s, cam, at);
+    if ((px <= PICK_RADIUS_PX || onModel(s, at, cam)) && px < (best?.px ?? Infinity)) {
+      best = { target: { kind: s.kind, id: s.id }, px };
     }
   }
-  return best === null ? null : { kind: best.kind, id: best.id };
+  return best;
 }
 
 /**
@@ -201,14 +225,20 @@ export function pickHandle(
 }
 
 /**
- * What the world point `at` is over. A wormhole, one of the `shown` band's handles or a hyperlane
- * arrow comes first where a structure's model covers the point, then the plate `plateAt` finds
- * there, then the disc of the body the structure stands on, then the model, which is drawn over
- * the bodies. Elsewhere: a body's disc, the plate `plateAt` finds, a wormhole, a handle, an
- * arrow, or a megastructure or starbase near its point.
+ * What the world point `at` is over. A wormhole, one of the `shown` band's handles, a hyperlane
+ * arrow and then the plate `plateAt` finds there come first where a fleet's icon or a structure's
+ * model covers the point. Next is a count of fleets, whose number stands well off its middle, or a
+ * fleet, unless the middle of a body or of another structure is nearer than the fleet's. Next is
+ * the disc of the body a covering structure stands on, then that structure, which is drawn over the
+ * bodies.
+ * Elsewhere: a body's disc, the plate `plateAt` finds, a wormhole, a handle, an arrow, or a
+ * structure near its point.
  */
 export function pickTarget(
-  ctx: Pick<SystemContext, "bodies" | "wormholes" | "handles" | "exits" | "structures">,
+  ctx: Pick<
+    SystemContext,
+    "bodies" | "bodyById" | "wormholes" | "handles" | "exits" | "structures"
+  >,
   cam: Camera,
   at: Pt,
   plateAt: () => SceneTarget | null,
@@ -222,6 +252,16 @@ export function pickTarget(
     const exit = pickExit(ctx.exits, cam, at);
     return exit === null ? null : { kind: "exit", id: exit };
   };
+  const bodyAt = pickBody(ctx.bodies, cam, at);
+  const fleet = pickFleet(ctx.structures, cam, at);
+  if (fleet !== null) {
+    const body = bodyAt === null ? undefined : ctx.bodyById.get(bodyAt)?.placement;
+    const bodyPx = body ? Math.hypot(body.x - at.x, body.y - at.y) * cam.scale : Infinity;
+    const fixed = ctx.structures.filter((s) => !isFleet(s));
+    const fixedPx = nearestStructure(fixed, cam, at)?.px ?? Infinity;
+    const yields = fleet.target.kind === "fleet" && Math.min(bodyPx, fixedPx) < fleet.px;
+    if (!yields) return others() ?? plateAt() ?? fleet.target;
+  }
   const covering = structureOnModel(ctx.structures, cam, at);
   if (covering !== null) {
     const under = onDisc(ctx.bodies, covering.on, cam, at) ? covering.on : null;
@@ -230,9 +270,8 @@ export function pickTarget(
     return others() ?? plateAt() ?? own;
   }
   // A disc wins over a plate drawn across it, so a body under another's plate stays pickable.
-  const body = pickBody(ctx.bodies, cam, at);
-  if (body !== null) return { kind: "body", id: body };
-  return plateAt() ?? others() ?? pickStructure(ctx.structures, cam, at);
+  if (bodyAt !== null) return { kind: "body", id: bodyAt };
+  return plateAt() ?? others() ?? nearestStructure(ctx.structures, cam, at)?.target ?? null;
 }
 
 /** A shown plate: its top-left in world units and its size in screen pixels. */

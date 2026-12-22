@@ -316,6 +316,10 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- A fleet's in-system axes run the way the galaxy's do. For a fleet
+  leaving its system, the bearing from the centre to the first node of
+  `movement_manager.path` is the galaxy bearing to the next system (all 61
+  such fleets in the 3.4, 4.4, 4.5 and 4.6.2 saves measured).
 - Any fleet parked at a body names it in
   `movement_manager.orbit.orbitable.planet` and has `state=move_idle`.
   Its `movement_manager.coordinate` stands at a fixed offset from the
@@ -1813,7 +1817,7 @@ Id-keyed tables cross-reference each other, often in both directions.
 
 These are the shape changes seen in the 4.5 sample save
 (`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads none of them. The save loads, validates and round-trips
+reads only `station` among them. The save loads, validates and round-trips
 byte-identically with no change to the reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
@@ -1822,7 +1826,9 @@ byte-identically with no change to the reader.
   script-spawned systems 590 to 600. A swap trades two systems' `arm`
   values, because the arm belongs to the place.
 - The `galaxy.design` block is gone.
-- `fleet.<id>.settings` is renamed `properties`.
+- `fleet.<id>.station` and `mobile` move from `settings` to a new
+  `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
+  `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
 
 ## Save locations

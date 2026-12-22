@@ -350,6 +350,11 @@ export interface InspectorState {
    */
   groups: Record<string, boolean>;
   /**
+   * The section to scroll to once it is on the page; null when none is asked for, or the reader has
+   * gone elsewhere since.
+   */
+  reveal: string | null;
+  /**
    * The class picked in each body page's class list, by page, for this session; a page not here
    * shows Any.
    */
@@ -405,6 +410,13 @@ export interface InspectorState {
    * first. The tab stays, for the next entity that offers it.
    */
   showGalaxy(open?: string): void;
+  /**
+   * Shows the page the stack is rooted on, the system's own in a system view, on its Overview with
+   * `section` opened and scrolled to.
+   */
+  showSystemSection(section: string): void;
+  /** The section named by `reveal` has been scrolled to, or is no longer wanted. */
+  revealed(): void;
   /** Closes section `key`, as a click on its header would. */
   closeSection(key: string): void;
   toggleSection(key: string, fallback: boolean): void;
@@ -475,11 +487,25 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   return false;
 }
 
+/** The inspector on `stack`, with the tab its top page offers and no section sought. */
+function goTo(stack: Entry[], tab: InspectorTab): Pick<InspectorState, "stack" | "tab" | "reveal"> {
+  return { stack, tab: tabFor(stack[stack.length - 1].ref, tab), reveal: null };
+}
+
+/** `sections` with `key` open, saved where it was not. */
+function opened(sections: Record<string, boolean>, key: string): Record<string, boolean> {
+  if (sections[key] === false) return sections;
+  const next = { ...sections, [key]: false };
+  SECTIONS.save(next);
+  return next;
+}
+
 export const useInspectorStore = create<InspectorState>((set, get) => ({
   stack: [GALAXY_ENTRY],
   tab: "overview",
   sections: SECTIONS.read(),
   groups: {},
+  reveal: null,
   classPicks: {},
 
   setRoot(entry) {
@@ -488,7 +514,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       if (stack[0].label !== entry.label) set({ stack: [entry, ...stack.slice(1)] });
       return;
     }
-    set({ stack: [entry], tab: tabFor(entry.ref, tab) });
+    set(goTo([entry], tab));
   },
 
   renumber(pairs) {
@@ -499,7 +525,10 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       if (ref === null) break;
       next.push(ref === entry.ref ? entry : { ...entry, ref });
     }
-    if (next.length === 0) next.push(GALAXY_ENTRY);
+    if (next.length === 0) {
+      set(goTo([GALAXY_ENTRY], tab));
+      return;
+    }
     if (next.length === stack.length && next.every((entry, i) => entry === stack[i])) return;
     set({ stack: next, tab: tabFor(next[next.length - 1].ref, tab) });
   },
@@ -508,7 +537,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const top = stack[stack.length - 1];
     if (refKey(top.ref) === refKey(entry.ref)) return;
-    set({ stack: [...stack, entry], tab: tabFor(entry.ref, tab) });
+    set(goTo([...stack, entry], tab));
   },
 
   openPage(entry) {
@@ -516,7 +545,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const from = useLayoutStore.getState().tab;
     const page = from === "inspector" ? entry : { ...entry, from };
     const stack = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, page];
-    set({ stack, tab: tabsFor(entry.ref)[0] });
+    set({ stack, tab: tabsFor(entry.ref)[0], reveal: null });
     useLayoutStore.getState().showInspector();
   },
 
@@ -524,7 +553,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const root = stack[0];
     const next = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, entry];
-    set({ stack: next, tab: tabFor(entry.ref, tab) });
+    set(goTo(next, tab));
     useLayoutStore.getState().revealInspector();
   },
 
@@ -558,7 +587,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const at = stack.findIndex(({ ref }) => isGone(ref, gone, rolled));
     if (at < 0) return;
     const next = at === 0 ? [root] : stack.slice(0, at);
-    set({ stack: next, tab: tabFor(next[next.length - 1].ref, tab) });
+    set(goTo(next, tab));
   },
 
   home() {
@@ -588,13 +617,13 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
 
   popTo(depth) {
     const { stack, tab } = get();
-    if (depth < 0 || depth >= stack.length - 1) return;
-    const next = stack.slice(0, depth + 1);
-    set({ stack: next, tab: tabFor(next[depth].ref, tab) });
+    if (depth < 0) return;
+    if (depth < stack.length - 1) set(goTo(stack.slice(0, depth + 1), tab));
+    else get().revealed();
   },
 
   setTab(tab) {
-    set({ tab });
+    set({ tab, reveal: null });
   },
 
   showGalaxy(open) {
@@ -602,13 +631,21 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     if (stack.length > 1 || stack[0].ref.kind !== "galaxy") {
       set({ stack: [stack[0].ref.kind === "galaxy" ? stack[0] : GALAXY_ENTRY] });
     }
-    if (open !== undefined && sections[open] !== false) {
-      const next = { ...sections, [open]: false };
-      set({ sections: next });
-      SECTIONS.save(next);
-    }
+    if (open !== undefined) set({ sections: opened(sections, open) });
+    get().revealed();
     useLayoutStore.getState().expandDock();
     useLayoutStore.getState().showInspector();
+  },
+
+  showSystemSection(section) {
+    const { stack, sections } = get();
+    const page = { stack: [stack[0]], tab: "overview" as const };
+    set({ ...page, sections: opened(sections, section), reveal: section });
+    useLayoutStore.getState().revealInspector();
+  },
+
+  revealed() {
+    set({ reveal: null });
   },
 
   closeSection(key) {

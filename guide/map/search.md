@@ -1,7 +1,7 @@
 ---
 title: Search
 description: Find systems, empires, planets, fleets and nebulae by name or by what is in them, find every star of a type, and pin searches you use often.
-aliases: [find, find system, find planet, lookup, filter, pin search, pinned searches, gaia, ctrl k, star type, pulsar, black hole]
+aliases: [find, find system, find planet, lookup, filter, pin search, pinned searches, gaia, guardian, guardians, leviathan, ctrl k, star type, pulsar, black hole]
 ---
 # Search <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -12,7 +12,8 @@ open it too.
 
 Search finds systems, empires, planets, fleets and nebulae by name. It
 also finds systems by what is in them, such as "gaia", or by their
-precursor, such as "Vultaum". In a scenario it finds systems and nebulae.
+precursor, such as "Vultaum". In a save, search "guardian" to find the
+systems with a guardian in them. In a scenario it finds systems and nebulae.
 
 ![Search open with "gaia" typed, listing Gaia World systems while the map rings them](../images/map/search.png)
 
