@@ -310,6 +310,21 @@ fn a_removed_civilisation_leaves_its_planet() {
     assert_eq!((page.colony, page.owner), (None, None));
 }
 
+/// The app hears the country go and come back.
+#[test]
+fn a_removed_civilisation_leaves_the_apps_countries_and_undo_returns_it() {
+    let mut session = open_4_6();
+    let removed = session.apply(remove(STEAM_4_6.0)).expect("the removal");
+    let delta = session.edit_result(removed).delta;
+    assert_eq!(delta.removed_countries, [STEAM_4_6.0]);
+    assert!(delta.countries.iter().all(|c| c.id != STEAM_4_6.0));
+
+    let undone = session.undo().expect("undo").expect("the removal");
+    let delta = session.edit_result(undone).delta;
+    assert_eq!(delta.removed_countries, Vec::<u32>::new());
+    assert!(delta.countries.iter().any(|c| c.id == STEAM_4_6.0));
+}
+
 #[test]
 fn a_nuked_civilisation_leaves_a_tomb_world() {
     let kinds = |session: &Session| -> Vec<String> {

@@ -70,6 +70,14 @@ edit_fleets: boolean,
  */
 leader_roster: boolean, 
 /**
+ * A pre-FTL civilisation can be moved to another age.
+ */
+pre_ftl_ages: boolean, 
+/**
+ * A pre-FTL civilisation can be taken out of the galaxy.
+ */
+remove_pre_ftl: boolean, 
+/**
  * Systems can be added many at once, a shape's as one step: a scenario's as statements,
  * a 4.x save's rolled together.
  */

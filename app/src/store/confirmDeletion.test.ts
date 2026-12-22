@@ -11,6 +11,8 @@ import {
   planetSummary,
   systemDetails,
 } from "../test/builders";
+import type { Op } from "../generated/Op";
+import type { TombWorld } from "../generated/TombWorld";
 import { mockedIpc } from "../test/ipc";
 import { msg } from "../lib/i18n";
 import { openFixtureSave, sessionError } from "./editorFixture";
@@ -20,6 +22,7 @@ import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore, type Entry } from "./inspectorStore";
 import { deleteMegastructure } from "./megastructureRemoval";
 import { deletePlanet, removeColony } from "./planetRemoval";
+import { removeCivilisation } from "./preFtlEdits";
 import { deleteRingWorld } from "./ringWorldRemoval";
 import { detail } from "../test/builders";
 
@@ -56,6 +59,18 @@ const planetStack: Entry[] = [
 const armColony = () =>
   mockedIpc.getPlanetPage.mockResolvedValue(planetPage({ colony: colonyPage(), owner: 0 }));
 const failPage = () => mockedIpc.getPlanetPage.mockRejectedValue(FAILED);
+
+const CIVILISATION = 26;
+/** What the game leaves of the civilisation's planet when it destroys itself. */
+const nuked = (world: Partial<TombWorld>): Op => ({
+  type: "DeletePreFtl",
+  country: CIVILISATION,
+  leave: { kind: "tomb_world", deposits: [], flags: [], ...world },
+});
+function armNuke(world: Partial<TombWorld>): void {
+  useGameDataStore.setState({ status: "ready" });
+  mockedIpc.nukePreFtlOp.mockResolvedValue(nuked(world));
+}
 
 const DELETIONS: Deletion[] = [
   {
@@ -127,6 +142,26 @@ const DELETIONS: Deletion[] = [
     title: "Ether Drake",
     asks: "Delete Ether Drake #21, with 1 ship?",
     couldNotRead: "Couldn't read Ether Drake, so nothing was deleted: nothing there",
+  },
+  {
+    subject: "a pre-FTL civilisation",
+    arm: () => armNuke({}),
+    unreadable() {
+      useGameDataStore.setState({ status: "ready" });
+      mockedIpc.nukePreFtlOp.mockRejectedValue(FAILED);
+    },
+    run: () => removeCivilisation(CIVILISATION, "Kel Tribes"),
+    applied: () => mockedIpc.applyOp,
+    args: [{ type: "DeletePreFtl", country: CIVILISATION, leave: { kind: "planet" } }],
+    stack: [
+      SOL,
+      { ref: { kind: "country", id: CIVILISATION }, label: "Kel Tribes" },
+      { ref: { kind: "colony", id: 18 }, label: "Colony #18" },
+    ],
+    left: ["Sol"],
+    title: "Kel Tribes",
+    asks: "Remove Kel Tribes from the galaxy? Its colony and pops go with it. Its planet stays",
+    couldNotRead: "Couldn't read Kel Tribes, so nothing was removed: nothing there",
   },
   {
     subject: "a ring world",
@@ -227,5 +262,47 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
     expect(sessionError()).toBe("a refusal");
     expect(labels()).toEqual(deletion.stack.map((e) => e.label));
+  });
+});
+
+describe("removing a civilisation whose planet can become a tomb world", () => {
+  const TOMB = { class: { class: "pc_nuked", change: "any", models: 1 } } as const;
+  const KEEP = "Keep the planet";
+  const NUKE = "Leave a tomb world";
+
+  it.each([
+    { picked: KEEP, sends: { ...nuked({}), leave: { kind: "planet" } } },
+    { picked: NUKE, sends: nuked(TOMB) },
+  ])("asks which it should be, and does $picked as one edit", async ({ picked, sends }) => {
+    armNuke(TOMB);
+    mockedIpc.message.mockResolvedValue(picked);
+    expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(true);
+
+    expect(mockedIpc.message).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("Its planet can stay as it is, or become a tomb world."),
+      {
+        title: "Kel Tribes",
+        kind: "warning",
+        buttons: { yes: KEEP, no: NUKE, cancel: "Cancel" },
+      },
+    );
+    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(sends);
+  });
+
+  it("removes nothing on Cancel", async () => {
+    armNuke(TOMB);
+    mockedIpc.message.mockResolvedValue("Cancel");
+    expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("says game data is needed for a tomb world while none is loaded", async () => {
+    expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(true);
+    expect(mockedIpc.nukePreFtlOp).not.toHaveBeenCalled();
+    expect(mockedIpc.confirm).toHaveBeenCalledWith(
+      expect.stringContaining("To leave a tomb world instead, load game data first."),
+      expect.anything(),
+    );
   });
 });
