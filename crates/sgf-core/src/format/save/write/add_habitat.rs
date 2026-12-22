@@ -72,7 +72,7 @@ pub(crate) fn plan_add(
         &habitat.planet.name,
         habitat.system_name.as_deref(),
     )?;
-    let date = today(&s.doc)?;
+    let date = today(&s.doc)?.hours().to_string();
     let spawned = Spawned::round(host, &habitat.planet, &name, angle);
     let (id, reached) = add_round(plan, s, system, &stored, &spawned, &date)?;
     let orbital = match orbital {

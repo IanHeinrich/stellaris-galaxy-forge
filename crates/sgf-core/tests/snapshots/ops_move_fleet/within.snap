@@ -1,0 +1,230 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved Ether Drake #170 in Sorcimax #35 from 22.54 at 192.17° to 50 at 0°
+inverse: RestoreEntities "Undid: Moved Ether Drake #170 in Sorcimax #35 from 22.54 at 192.17° to 50 at 0°"
+  Fleet 170 (4550 bytes)
+  Ship 1028 (2630 bytes)
+
+--- gamestate
++++ gamestate
+@@ -578353,15 +578353,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=-22.0284
+-			y=-4.7523
++			x=50
++			y=0
+ 			origin=35
+ 			randomized=no
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-22.0284
+-			y=-4.7523
++			x=50
++			y=0
+ 			origin=35
+ 			randomized=no
+ 		}
+@@ -687643,149 +687643,6 @@
+ 		aggro_range=500
+ 		aggro_range_measure_from=0
+ 		fleet_template=64
+-		actions=
+-		{
+-			repeat=
+-			{
+-				data=
+-				{
+-					max_iterations=-1
+-					find_planet=
+-					{
+-						trigger="dragon.home.1"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-					find_planet=
+-					{
+-						trigger="dragon.home.2"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-					find_planet=
+-					{
+-						trigger="dragon.home.3"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-				}
+-				index=-1
+-				scope=
+-				{
+-					type=fleet
+-					id=170
+-					opener_id=4294967295
+-					random={ 0 969815747 }
+-					random_allowed=yes
+-					root=
+-					{
+-						type=galactic_object
+-						id=35
+-						opener_id=4294967295
+-						random={ 0 551766667 }
+-						random_allowed=yes
+-					}
+-					from=
+-					{
+-						type=galactic_object
+-						id=35
+-						opener_id=4294967295
+-						random={ 0 551766667 }
+-						random_allowed=yes
+-					}
+-					prev=
+-					{
+-						type=planet
+-						id=692
+-						opener_id=4294967295
+-						random={ 0 3919697783 }
+-						random_allowed=yes
+-						root=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-						}
+-						from=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-						}
+-						prev=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-							root=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-							from=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-							prev=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-						}
+-					}
+-				}
+-				iterations=0
+-			}
+-		}
+ 		ships=
+ 		{
+ 			1028 
+@@ -687856,8 +687713,8 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=-22.0284
+-				y=-4.7523
++				x=50
++				y=0
+ 				origin=35
+ 				randomized=no
+ 			}
+@@ -687885,11 +687742,6 @@
+ 			}
+ 			orbit=
+ 			{
+-				orbitable=
+-				{
+-					planet=692
+-				}
+-				index=0
+ 			}
+ 			last_ftl_jump=
+ 			{
+@@ -687907,25 +687759,6 @@
+ 			}
+ 		}
+ 		order_id=1
+-		current_order=
+-		{
+-			aggressive_stance_fleet_order=
+-			{
+-				target=4294967295
+-				bombard_target=4294967295
+-				return_coordinate=
+-				{
+-					target=
+-					{
+-						type=2
+-						id=692
+-					}
+-				}
+-				can_reach=yes
+-				order_id=0
+-				commissioner=4294967295
+-			}
+-		}
+ 		properties=
+ 		{
+ 			weapon=yes

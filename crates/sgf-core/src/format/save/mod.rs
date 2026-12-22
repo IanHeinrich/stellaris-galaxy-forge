@@ -16,7 +16,6 @@ pub mod system_spec;
 pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
-pub use write::flags::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;
@@ -28,12 +27,12 @@ use crate::document::{self, Document};
 use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
-    bulk, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site, empire_name,
-    event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
-    move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
-    precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
-    set_megastructure_type, spawned_planet, star_class, swap_system, system_height, system_owner,
-    wormhole, wormhole_pair,
+    bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
+    empire_name, event_target, flag, flags, lanes, lgate, map_colors, move_fleet,
+    move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
+    planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
+    rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
+    spawned_planet, star_class, swap_system, system_height, system_owner, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -159,6 +158,12 @@ impl Format for Save {
         }
         if writes_bypasses(doc, touched) {
             graph.refresh_bypasses(doc)?;
+        }
+        if records_in(doc, touched, keys::WAYSTATION_NETWORKS)
+            .next()
+            .is_some()
+        {
+            graph.refresh_waystations(doc)?;
         }
         if nebulae || came_or_went {
             let before = graph.nebulae.clone();
@@ -286,6 +291,7 @@ impl Format for Save {
                 found_by,
             } => anomaly::plan_add(plan, s, *body, category, found_by.as_deref()),
             Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
             }
@@ -327,6 +333,13 @@ impl Format for Save {
             Op::RemoveEventTarget { name } => event_target::plan_remove(plan, s, name),
             Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
             Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
+            Op::MoveFleet {
+                fleet,
+                system,
+                at,
+                body,
+            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
+            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
             Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
             Op::ReplaceSystemFromSpec { system, spec } => {
                 replace_system::plan_strip(plan, s, *system, spec)

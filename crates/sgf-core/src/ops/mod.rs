@@ -14,6 +14,7 @@ mod op;
 mod payload;
 mod plan;
 pub mod rules;
+mod values;
 
 use crate::document::Document;
 use crate::format;
@@ -50,6 +51,7 @@ pub use error::{
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;
 pub(crate) use plan::{Emitted, Plan, Planned, slots};
+pub(crate) use values::{Recorded, Values};
 
 /// The systems, planets, megastructure rows and ambient objects an op added, in the order it
 /// wrote them. A writer that adds more than its inverse names lists them through
@@ -115,11 +117,11 @@ pub(crate) struct Applied {
     pub op: Op,
     pub description: Message,
     pub inverse: Op,
-    /// Per replaced statement: the slot content it displaced (`None` = the original).
-    pub before: Vec<(Anchor, Option<Vec<u8>>)>,
-    /// Per replaced statement: the bytes now standing for it (`None` = no slot, the
-    /// line an erasure took having swallowed it).
-    pub after: Vec<(Anchor, Option<Vec<u8>>)>,
+    /// Per replaced statement: the slot content it displaced (no slot = the original).
+    pub before: Vec<(Anchor, Recorded)>,
+    /// Per replaced statement, in the order of `before`: the bytes now standing for it (no
+    /// slot = the line an erasure took having swallowed it).
+    pub after: Vec<(Anchor, Recorded)>,
     /// The entities the op rewrote and the systems its nebula edits reassigned, sorted
     /// and deduplicated.
     pub touched: Vec<Subject>,
@@ -359,7 +361,7 @@ pub(crate) fn projected_lane(graph: &GalaxyGraph, a: u32, b: u32) -> Option<&Lan
 /// they cover.
 fn rollback(
     session: &mut Session,
-    before: &[(Anchor, Option<Vec<u8>>)],
+    before: &[(Anchor, Recorded)],
     touched: &[Subject],
     meta: Option<&MetaEdit>,
 ) {

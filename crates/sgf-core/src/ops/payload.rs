@@ -838,6 +838,8 @@ pub enum SavedTable {
     AstralRift,
     /// `waystation_networks`.
     WaystationNetwork,
+    /// `fleet_template`.
+    FleetTemplate,
 }
 
 impl SavedTable {

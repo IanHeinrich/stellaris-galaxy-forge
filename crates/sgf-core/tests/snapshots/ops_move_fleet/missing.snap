@@ -1,0 +1,85 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved fleet #557 from hyperspace to Amastes #451
+inverse: RestoreEntities "Undid: Moved fleet #557 from hyperspace to Amastes #451"
+  System 451 (889 bytes)
+  Fleet 557 (2335 bytes)
+  Ship 2437 (1548 bytes)
+
+--- gamestate
++++ gamestate
+@@ -59923,7 +59923,7 @@
+ 		initializer="basic_init_02"
+ 		fleet_presence=
+ 		{
+-			623 
++			623 557 
+ 		}
+ 		inner_radius=265
+ 		outer_radius=365
+@@ -1249302,17 +1249302,15 @@
+ 		speed=2.1
+ 		coordinate=
+ 		{
+-			x=-116.91
+-			y=-226.08
+-			origin=4294967295
+-			visual_height=3.65056
++			x=10
++			y=10
++			origin=451
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-116.91
+-			y=-226.08
+-			origin=4294967295
+-			visual_height=3.65056
++			x=10
++			y=10
++			origin=451
+ 		}
+ 		post_move_angle=0
+ 		hitpoints=300
+@@ -1401650,12 +1401648,11 @@
+ 		ground_support_stance="selective"
+ 		ship_class=shipclass_science_ship
+ 		space_fauna_growth_stance=excessive
+-		return_date=		"9999.01.01"
+ 		mia_from=
+ 		{
+-			x=-61.64775
+-			y=65.88745
+-			origin=451
++			x=0
++			y=0
++			origin=4294967295
+ 		}
+ 		movement_manager=
+ 		{
+@@ -1401667,11 +1401664,10 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=-116.91
+-				y=-226.08
+-				origin=4294967295
+-				randomized=yes
+-				visual_height=3.65056
++				x=10
++				y=10
++				origin=451
++				randomized=no
+ 			}
+ 			target=
+ 			{
+@@ -1401716,7 +1401712,6 @@
+ 		settings=
+ 		{
+ 			civilian=yes
+-			mia=yes
+ 			mobile=yes
+ 		}
+ 		hit_points=300.00000
