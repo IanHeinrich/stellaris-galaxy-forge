@@ -2,7 +2,7 @@
  * The open document's lifecycle: opening, saving, undoing and applying edits.
  * Command and argument names match `app/src-tauri/src/commands/session.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { DocumentChanged } from "../generated/DocumentChanged";
 import type { DocumentKind } from "../generated/DocumentKind";
 import type { EditResult } from "../generated/EditResult";

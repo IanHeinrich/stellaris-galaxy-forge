@@ -2,7 +2,7 @@
  * Editing a pre-FTL civilisation of the open save. Command and argument names match
  * `app/src-tauri/src/commands/pre_ftl.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { Op } from "../generated/Op";
 
 /** The op that moves country `country` to `age`, for `applyOp`. See `pre_ftl_age_op`. */

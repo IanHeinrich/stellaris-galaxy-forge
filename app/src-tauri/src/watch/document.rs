@@ -8,7 +8,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use super::file::FileWatch;
 use crate::commands::DOCUMENT_CHANGED_EVENT;
-use crate::state::{AppState, relock};
+use crate::state::held;
 use crate::views::{DocumentChange, DocumentChanged};
 
 #[derive(Default)]
@@ -28,8 +28,7 @@ pub fn follow<R: Runtime>(app: &AppHandle<R>, path: Option<&Path>) {
 /// How the open document's file stands on disk; `None` while it stands as opened or last
 /// saved, and when nothing with a file is open.
 pub fn check<R: Runtime>(app: &AppHandle<R>) -> Option<DocumentChanged> {
-    let state = app.state::<AppState>();
-    let guard = relock(&state.0);
+    let guard = held(app);
     let session = guard.as_ref()?;
     let change = match session.disk_change() {
         DiskChange::Unchanged => return None,

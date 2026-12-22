@@ -181,14 +181,23 @@ export class InteractionController {
       },
     );
 
-    this.tool = useToolStore.getState().tool;
-    this.model = this.models[this.tool];
-    this.activate();
-    this.brushes.drawGuide();
+    try {
+      this.tool = useToolStore.getState().tool;
+      this.model = this.models[this.tool];
+      this.activate();
+      this.brushes.drawGuide();
+      this.followStores();
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
+  }
+
+  private followStores(): void {
+    this.cleanups.push(trackGalaxy(this.index));
+    this.cleanups.push(this.shapes.watch());
     this.cleanups.push(
-      trackGalaxy(this.index),
-      this.shapes.watch(),
-      drawn.onChange(({ moved, leaned }) => {
+      this.drawn.onChange(({ moved, leaned }) => {
         if (leaned) this.index.build(useGalaxyStore.getState().systems);
         else this.index.moved(moved);
       }),

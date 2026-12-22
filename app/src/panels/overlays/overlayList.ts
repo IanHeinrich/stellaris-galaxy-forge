@@ -1,0 +1,181 @@
+import type { ComponentType } from "react";
+import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
+import { useEditorStore } from "../../store/editorStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { useInitializerBrowserStore } from "../../store/initializerBrowserStore";
+import { useKnownProblemsStore } from "../../store/knownProblemsStore";
+import { useLayoutStore } from "../../store/layoutStore";
+import { useMapChromeStore } from "../../store/mapChromeStore";
+import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useProblemReportStore } from "../../store/problemReportStore";
+import { useScriptEditorStore } from "../../store/scriptEditorStore";
+import { useSpecialPickerStore } from "../../store/specialPickerStore";
+import { useStarBuilderStore } from "../../store/starBuilderStore";
+import { useStarPickerStore } from "../../store/starPickerStore";
+import { useUpdateStore } from "../../store/updateStore";
+import { ExportDialog } from "../file/ExportDialog";
+import { NewScenarioDialog } from "../file/NewScenarioDialog";
+import { OpenModeDialog } from "../file/OpenModeDialog";
+import { OpenSheet } from "../file/OpenSheet";
+import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
+import { InitializerBrowser } from "../initializers/Browser";
+import { SpecialPicker } from "../specialPicker/SpecialPicker";
+import { StarBuilder } from "../starBuilder/StarBuilder";
+import { StarPicker } from "../starPicker/StarPicker";
+import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
+import { AddMegastructureDialog } from "./AddMegastructureDialog";
+import { ChangedOnDiskDialog } from "./ChangedOnDiskDialog";
+import { ContextMenu } from "./ContextMenu";
+import { CrashDialog } from "./CrashDialog";
+import { EditorChooser } from "./EditorChooser";
+import { FeZoneFitDialog } from "./FeZoneFitDialog";
+import { KnownProblemDialog } from "./KnownProblemDialog";
+import { KnownProblemsDialog } from "./KnownProblemsDialog";
+import { MapTooltip } from "./MapTooltip";
+import { ProblemReportDialog } from "./ProblemReportDialog";
+import { SaveAnywayDialog } from "./SaveAnywayDialog";
+import { SaveIssuesDialog } from "./SaveIssuesDialog";
+import { UpdateDialog } from "./UpdateDialog";
+
+/** What opens over the window, with what it takes to close it when drawing it fails. */
+export interface Overlay {
+  Shown: ComponentType;
+  /** What the overlay is open for; a new value has one that failed drawn again. */
+  useOpen: () => unknown;
+  /** Closes it as Cancel does, so whatever waits on its answer goes on. */
+  close: () => void;
+  /** A failure is only logged: the overlay tells of failures itself, or opens without being asked. */
+  quiet?: true;
+}
+
+const file = () => useFileSessionStore.getState();
+const layout = () => useLayoutStore.getState();
+const report = () => useProblemReportStore.getState();
+
+/** Every dialog, menu and tooltip over the map, each above the ones before it. */
+export const OVERLAYS: readonly Overlay[] = [
+  {
+    Shown: ContextMenu,
+    useOpen: () => useMapChromeStore((s) => s.contextMenu),
+    close: () => useMapChromeStore.getState().closeContextMenu(),
+  },
+  {
+    Shown: MapTooltip,
+    useOpen: () => useMapChromeStore((s) => s.tooltip),
+    close: () => useMapChromeStore.getState().hideTooltip(),
+    quiet: true,
+  },
+  {
+    Shown: OpenSheet,
+    useOpen: () => useLayoutStore((s) => s.openDialog),
+    close: () => layout().hideOpenDialog(),
+  },
+  {
+    Shown: NewScenarioDialog,
+    useOpen: () => useLayoutStore((s) => s.scenarioDialog),
+    close: () => layout().hideScenarioDialog(),
+  },
+  {
+    Shown: FeZoneFitDialog,
+    useOpen: () => useEditorStore((s) => s.feZoneFitPrompt),
+    close: () => useEditorStore.getState().cancelFeZoneFit(),
+  },
+  {
+    Shown: AddMegastructureDialog,
+    useOpen: () => useMegastructureAddStore((s) => s.prompt),
+    close: () => useMegastructureAddStore.getState().cancel(),
+  },
+  {
+    Shown: AddAmbientObjectDialog,
+    useOpen: () => useAmbientObjectAddStore((s) => s.prompt),
+    close: () => useAmbientObjectAddStore.getState().cancel(),
+  },
+  {
+    Shown: SaveIssuesDialog,
+    useOpen: () => useFileSessionStore((s) => s.saveIssuesPrompt),
+    close: () => file().answerSaveIssues("cancel"),
+  },
+  {
+    Shown: ChangedOnDiskDialog,
+    useOpen: () => useFileSessionStore((s) => s.changedOnDiskPrompt),
+    close: () => file().answerChangedOnDisk("cancel"),
+  },
+  {
+    Shown: SaveAnywayDialog,
+    useOpen: () => useFileSessionStore((s) => s.saveAnywayPrompt),
+    close: () => file().answerSaveAnyway(false),
+  },
+  {
+    Shown: KnownProblemDialog,
+    useOpen: () => useKnownProblemsStore((s) => s.told),
+    close: () => useKnownProblemsStore.getState().closeTold(),
+  },
+  {
+    Shown: KnownProblemsDialog,
+    useOpen: () => useKnownProblemsStore((s) => s.listOpen),
+    close: () => useKnownProblemsStore.getState().closeList(),
+  },
+  {
+    Shown: OpenModeDialog,
+    useOpen: () => useFileSessionStore((s) => s.pendingOpen),
+    close: () => void file().chooseOpenMode(null),
+  },
+  {
+    Shown: OpenScenarioDialog,
+    useOpen: () => useFileSessionStore((s) => s.scenarioPrompt),
+    close: () => file().answerScenarioPrompt(null),
+  },
+  {
+    Shown: UpdateDialog,
+    useOpen: () => useUpdateStore((s) => s.dialog),
+    close: () => useUpdateStore.getState().dismissDialog(),
+  },
+  {
+    Shown: ExportDialog,
+    useOpen: () => useFileSessionStore((s) => s.pendingExport),
+    close: () => void file().confirmExport(null),
+  },
+  {
+    Shown: InitializerBrowser,
+    useOpen: () => useInitializerBrowserStore((s) => s.open),
+    close: () => useInitializerBrowserStore.getState().close(),
+  },
+  {
+    Shown: SpecialPicker,
+    useOpen: () => useSpecialPickerStore((s) => s.open),
+    close: () => useSpecialPickerStore.getState().close(),
+  },
+  {
+    Shown: StarBuilder,
+    useOpen: () => useStarBuilderStore((s) => s.open),
+    close: () => useStarBuilderStore.getState().close(),
+  },
+  {
+    Shown: StarPicker,
+    useOpen: () => useStarPickerStore((s) => s.picking),
+    close: () => useStarPickerStore.getState().close(),
+  },
+  {
+    Shown: EditorChooser,
+    useOpen: () => useScriptEditorStore((s) => s.chooser),
+    close: () => useScriptEditorStore.getState().cancel(),
+  },
+  {
+    Shown: CrashDialog,
+    useOpen: () => useProblemReportStore((s) => s.crash),
+    close: () => report().closeCrash(),
+    quiet: true,
+  },
+  {
+    Shown: ProblemReportDialog,
+    useOpen: () => useProblemReportStore((s) => s.open),
+    close: () => report().closeReport(),
+    quiet: true,
+  },
+];
+
+/** Closes `overlay`, which failed, so it can't block the app, and tells the player unless it is quiet. */
+export function closeFailed({ close, quiet }: Overlay): void {
+  close();
+  if (quiet !== true) void report().noteCrash();
+}

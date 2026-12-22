@@ -21,6 +21,7 @@ import { resetOpenScreen } from "./openScreenStore";
 import { usePaintModStore } from "./paintModStore";
 import { usePlanetDataStore } from "./planetDataStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
+import { useProblemReportStore } from "./problemReportStore";
 import { useRecentsStore } from "./recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
@@ -51,6 +52,7 @@ const STORES: StoreApi<object>[] = [
   usePaintModStore,
   usePlanetDataStore,
   usePlanetMoveStore,
+  useProblemReportStore,
   useRecentsStore,
   useSceneStore,
   useScriptsStore,
@@ -91,6 +93,7 @@ export function armSession(): void {
   mockedIpc.checkOp.mockResolvedValue(null);
   mockedIpc.knownProblems.mockResolvedValue({ problems: [], unchecked_game: null });
   mockedIpc.turnedOffEdits.mockResolvedValue([]);
+  mockedIpc.editCrashed.mockResolvedValue(false);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
 }

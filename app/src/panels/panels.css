@@ -1071,3 +1071,63 @@ button.link.snippet-more .tri {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* What stands in the place of an area that stopped working. */
+.area-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  font-size: var(--text-control);
+  background: var(--bg-panel);
+}
+
+.area-failed.at-map {
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--star-ground);
+}
+
+.area-failed.at-map-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.area-failed.at-bar {
+  flex: 1;
+}
+
+.area-failed.at-row {
+  flex: none;
+}
+
+.area-failed:is(.at-bar, .at-row) {
+  flex-wrap: nowrap;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.area-failed.at-rail {
+  flex: none;
+  flex-direction: column;
+  align-content: flex-start;
+  width: 150px;
+  border-right: 1px solid var(--border);
+}
+
+.area-failed.at-dock {
+  flex: none;
+  align-content: flex-start;
+  width: 280px;
+  border-left: 1px solid var(--border);
+}
+
+.area-failed.at-panel {
+  padding: 0;
+}

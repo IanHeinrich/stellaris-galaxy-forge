@@ -8,6 +8,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useLayoutStore, type DockTab } from "../../store/layoutStore";
 import { useFreshIssues } from "../../store/issuesStore";
 import { useWatchlistStore } from "../../store/watchlistStore";
+import { AreaBoundary } from "../Boundary";
 import { DOCK_TAB_REGISTRY, dockTabsFor } from "./dockTabs";
 
 const PANEL_ID = "dock-panel";
@@ -27,7 +28,11 @@ function useShownTab(): DockTab {
 
 function Body({ tab }: { tab: DockTab }) {
   const Panel = DOCK_TAB_REGISTRY[tab].component;
-  return <Panel />;
+  return (
+    <AreaBoundary place="panel" resetKey={tab}>
+      <Panel />
+    </AreaBoundary>
+  );
 }
 
 function Resizer() {

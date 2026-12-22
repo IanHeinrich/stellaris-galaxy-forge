@@ -2,7 +2,7 @@
  * What the loaded scripts say about a scenario's systems, and the details of a document's systems.
  * Command and argument names match `app/src-tauri/src/commands/scenario.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { ClassRolls } from "../generated/ClassRolls";
 import type { ScenarioBypasses } from "../generated/ScenarioBypasses";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";

@@ -2,7 +2,7 @@
  * Giving an empire of the open save a precursor. Command and argument names match
  * `app/src-tauri/src/commands/precursor.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { Op } from "../generated/Op";
 import type { PrecursorPlanetChoice } from "../generated/PrecursorPlanetChoice";

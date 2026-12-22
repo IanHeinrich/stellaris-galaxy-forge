@@ -50,12 +50,15 @@ fn registered() -> BTreeSet<String> {
     registered
 }
 
-/// The command names `source` passes to `invoke`, each a string literal. A call whose first
-/// argument is anything else panics naming `file`.
-fn invoked_names(file: &str, source: &str) -> Vec<String> {
+/// The command names `source` passes to the function `call`, each a string literal. A call whose
+/// first argument is anything else panics naming `file`.
+fn invoked_names(file: &str, source: &str, call: &str) -> Vec<String> {
     let mut names = Vec::new();
-    for after in source.split("invoke").skip(1) {
-        let rest = after.trim_start();
+    for (at, _) in source.match_indices(call) {
+        if source[..at].ends_with("function ") {
+            continue;
+        }
+        let rest = source[at + call.len()..].trim_start();
         let rest = match rest.strip_prefix('<') {
             Some(generic) => {
                 let mut depth = 1;
@@ -70,7 +73,7 @@ fn invoked_names(file: &str, source: &str) -> Vec<String> {
                         depth == 0
                     })
                     .map(|(i, _)| i + 1)
-                    .unwrap_or_else(|| panic!("{file}: an `invoke<` generic never closes"));
+                    .unwrap_or_else(|| panic!("{file}: an `{call}<` generic never closes"));
                 generic[end..].trim_start()
             }
             None => rest,
@@ -82,7 +85,7 @@ fn invoked_names(file: &str, source: &str) -> Vec<String> {
             .trim_start()
             .strip_prefix('"')
             .and_then(|quoted| quoted.split('"').next())
-            .unwrap_or_else(|| panic!("{file}: `invoke` is called without a literal command name"));
+            .unwrap_or_else(|| panic!("{file}: `{call}` is called without a literal command name"));
         names.push(name.to_owned());
     }
     names
@@ -125,9 +128,15 @@ fn every_ipc_name_the_app_invokes_is_a_registered_command_and_every_command_is_i
         if !file.ends_with(".ts") || file.ends_with(".test.ts") {
             continue;
         }
+        // The wrapper every command goes through sends the log's own ones past itself.
+        let call = if file == "invoke.ts" {
+            "tell"
+        } else {
+            "invoke"
+        };
         let file = format!("app/src/api/{file}");
         let source = std::fs::read_to_string(&path).expect("an api file reads");
-        for name in invoked_names(&file, &source) {
+        for name in invoked_names(&file, &source, call) {
             invoked.insert(name, file.clone());
         }
     }

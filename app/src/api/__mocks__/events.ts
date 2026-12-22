@@ -14,3 +14,6 @@ export const onKnownProblemsChanged = vi.fn(async () => () => undefined);
 
 /** The same shape: a test that drives a download captures the handler. */
 export const onUpdateProgress = vi.fn(async () => () => undefined);
+
+/** The same shape: a test that crashes the shell captures the handler. */
+export const onCrashed = vi.fn(async () => () => undefined);

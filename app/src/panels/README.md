@@ -20,6 +20,9 @@ dialog with a form uses; its rules (`.dialog*`, `button.primary`) are in
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.
+`Boundary.tsx` keeps a failure in one part of the window from taking the rest down: `AreaBoundary`
+puts a message in the place of an area, and `overlays/overlayList.ts` lists every dialog, menu and
+tooltip over the map with what closes it when it fails.
 `panels.css` holds `.pop-surface`, the surface every popover wears, and
 `.listbox-option`, the states an option or tile of a listbox shows.
 The root also holds `useBodyName` (the names a body shows), `useAddSystemPreview`
