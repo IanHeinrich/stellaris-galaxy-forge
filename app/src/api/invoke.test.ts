@@ -5,7 +5,8 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { detail } from "../test/builders";
 import { flush } from "../test/flush";
-import { errorText, logUncaughtErrors } from "./appErrors";
+import { logUncaughtErrors } from "./appErrors";
+import { errorText } from "./errors";
 import { invoke, logAppError } from "./invoke";
 
 const shell = vi.mocked(tauriInvoke);
@@ -18,6 +19,17 @@ function answering(answers: Record<string, () => Promise<unknown>>): void {
 
 const sent = (command: string) =>
   shell.mock.calls.filter(([name]) => name === command).map(([, args]) => args);
+
+/** What the window calls with each error and rejected promise nothing took. */
+function listeners(): Map<string, (e: unknown) => void> {
+  const heard = new Map<string, (e: unknown) => void>();
+  vi.stubGlobal("window", {
+    addEventListener: (type: string, handler: (e: unknown) => void) => heard.set(type, handler),
+  });
+  logUncaughtErrors();
+  vi.unstubAllGlobals();
+  return heard;
+}
 
 beforeEach(() => {
   shell.mockReset();
@@ -50,6 +62,28 @@ describe("a command that fails", () => {
   });
 });
 
+describe("a command Tauri refuses before it runs", () => {
+  const REASON = "invalid args `op` for command `apply_op`: missing field `system`";
+
+  it("is logged once with its name and rejects with the same reason", async () => {
+    const heard = listeners();
+    answering({ apply_op: () => Promise.reject(REASON) });
+    await expect(invoke("apply_op")).rejects.toBe(REASON);
+    heard.get("unhandledrejection")!({ reason: REASON });
+    await flush();
+    expect(sent("log_app_error")).toEqual([{ text: `apply_op failed: ${REASON}` }]);
+    expect(sent("log_failure")).toEqual([]);
+  });
+
+  it("is logged with its stack when it is an error of its own", async () => {
+    const broken = new TypeError("no bridge");
+    answering({ apply_op: () => Promise.reject(broken) });
+    await expect(invoke("apply_op")).rejects.toBe(broken);
+    await flush();
+    expect(sent("log_app_error")).toEqual([{ text: `apply_op failed: ${broken.stack}` }]);
+  });
+});
+
 it("a command that succeeds answers as it is, and logs nothing", async () => {
   const answer = { systems: 3 };
   answering({ get_galaxy: () => Promise.resolve(answer) });
@@ -60,13 +94,7 @@ it("a command that succeeds answers as it is, and logs nothing", async () => {
 
 describe("errors nothing took", () => {
   it("logs each with its stack, once in a row, and leaves a command's failure to invoke", () => {
-    const heard = new Map<string, (e: unknown) => void>();
-    vi.stubGlobal("window", {
-      addEventListener: (type: string, handler: (e: unknown) => void) => heard.set(type, handler),
-    });
-    logUncaughtErrors();
-    vi.unstubAllGlobals();
-
+    const heard = listeners();
     const broken = new TypeError("no layer");
     heard.get("error")!({ error: broken });
     heard.get("error")!({ error: broken });

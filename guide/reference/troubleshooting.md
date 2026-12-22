@@ -100,8 +100,9 @@ Save asks before it writes over that file.
    instead.
 4. Say what you did, what you expected and what happened instead.
 5. On GitHub, attach the save or scenario if you can. That makes the
-   problem much easier to reproduce. Attach the newest log file too. "Open
-   log folder" shows where it is.
+   problem much easier to reproduce. Attach the two newest log files
+   too, because each start of Galaxy Forge begins a new one. "Open log
+   folder" shows where they are.
 
 If the app won't start, open an issue on
 [GitHub](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues)

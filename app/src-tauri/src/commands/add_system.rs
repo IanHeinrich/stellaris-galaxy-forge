@@ -35,9 +35,9 @@ pub async fn add_random_system<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
+        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
         let pick = pick.for_add()?;
-        let spec = generate::for_save(&gd, session, seed, (x, y), &pick)?;
+        let spec = generate::for_save(&gd, &session, seed, (x, y), &pick)?;
         let result = session.apply(Op::AddSystemFromSpec { spec })?;
         Ok(session.edit_result(result))
     })
@@ -57,8 +57,8 @@ pub async fn add_random_systems<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_BULK_ADD)?;
-        let op = generate::systems_op(&gd, session, seed, &systems, &lanes, description)?;
+        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_BULK_ADD)?;
+        let op = generate::systems_op(&gd, &session, seed, &systems, &lanes, description)?;
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -85,8 +85,8 @@ pub async fn add_special_system<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
-        let op = generate::special_op(&gd, session, seed, (x, y), &layout, extras, &links)?;
+        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+        let op = generate::special_op(&gd, &session, seed, (x, y), &layout, extras, &links)?;
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -133,8 +133,8 @@ pub async fn add_special_cluster<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
-        let op = generate::cluster_op(&gd, session, seed, (x, y), &cluster, extras, &links)?;
+        let mut session = require(guard.as_mut(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+        let op = generate::cluster_op(&gd, &session, seed, (x, y), &cluster, extras, &links)?;
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -180,9 +180,9 @@ pub async fn reroll_system<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
-        let pick = pick.for_reroll(&gd, session, system)?;
-        let spec = generate::reroll(&gd, session, seed, system, &pick)?;
+        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ROLLS)?;
+        let pick = pick.for_reroll(&gd, &session, system)?;
+        let spec = generate::reroll(&gd, &session, seed, system, &pick)?;
         let result = session.apply(Op::ReplaceSystemFromSpec { system, spec })?;
         Ok(session.edit_result(result))
     })
@@ -253,14 +253,14 @@ pub async fn add_built_system<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
+        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_BUILT)?;
         let pick = Pick::Built(BuiltSystem {
             layout,
             stars,
             star_class,
             planets,
         });
-        let op = generate::joined_op(&gd, session, seed, (x, y), &pick, false, &links)?;
+        let op = generate::joined_op(&gd, &session, seed, (x, y), &pick, false, &links)?;
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -275,8 +275,8 @@ pub async fn remove_added_systems<R: Runtime>(
     ids: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.added_systems, NO_ADDED)?;
-        let added = generate::added_among(session, ids);
+        let mut session = require(guard.as_mut(), |c| c.added_systems, NO_ADDED)?;
+        let added = generate::added_among(&session, ids);
         if added.is_empty() {
             return Err(SgfError::new(ErrorKind::Op, Message::new(NONE_ADDED)));
         }

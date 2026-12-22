@@ -77,8 +77,8 @@ pub async fn prepare_apply<R: Runtime>(
 ) -> Result<Option<PreparedEdit>, SgfError> {
     let gd = game_data(&app, PREPARE)?;
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.prepare, NOT_PREPARED)?;
-        let preview = previewed(session, &gd, &choices, &options.unwrap_or_default())?;
+        let mut session = require(guard.as_mut(), |c| c.prepare, NOT_PREPARED)?;
+        let preview = previewed(&session, &gd, &choices, &options.unwrap_or_default())?;
         let Some(op) = preview.op else {
             return Ok(None);
         };

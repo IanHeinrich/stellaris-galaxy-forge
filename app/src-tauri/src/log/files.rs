@@ -1,6 +1,7 @@
 //! The files of the log folder: `galaxy-forge-<UTC time>.log` for each run, and beside one a
 //! `.crashed` mark from the run's first panic until it ends as it should.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind;
@@ -67,21 +68,24 @@ pub fn take_crashed(folder: &Path) -> Option<PathBuf> {
     logs.pop()
 }
 
-/// The last `n` entries of the log at `path`, oldest first; an indented line belongs to the
-/// entry above it.
-pub fn last_entries(path: &Path, n: usize) -> Vec<String> {
+/// The entries of the log at `path` that a report quotes, oldest first; an indented line belongs
+/// to the entry above it.
+pub fn last_entries(path: &Path) -> VecDeque<String> {
     let bytes = std::fs::read(path).unwrap_or_default();
-    let mut entries: Vec<String> = Vec::new();
+    let mut entries: VecDeque<String> = VecDeque::new();
     for line in String::from_utf8_lossy(&bytes).lines() {
-        match entries.last_mut() {
+        match entries.back_mut() {
             Some(entry) if line.starts_with(' ') => {
                 entry.push('\n');
                 entry.push_str(line);
             }
-            _ => entries.push(line.to_owned()),
+            _ => {
+                entries.push_back(line.to_owned());
+                super::keep_quoted(&mut entries);
+            }
         }
     }
-    entries.split_off(entries.len().saturating_sub(n))
+    entries
 }
 
 fn ours(folder: &Path, extension: &str) -> Vec<PathBuf> {

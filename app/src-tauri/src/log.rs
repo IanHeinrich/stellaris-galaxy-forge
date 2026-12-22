@@ -34,11 +34,11 @@ use crate::state::{relock, relock_within};
 pub const MAX_FILE: usize = 1_000_000;
 /// The longest entry, in characters.
 const MAX_ENTRY: usize = 16_000;
-/// How many of the last entries a report quotes.
+/// How many entries a report quotes: the last crash and the newest others.
 const QUOTED: usize = 40;
 const FULL: &str = "The log is full, so only a crash is still written.";
 /// What the entry of a panic starts with.
-pub(crate) const CRASH: &str = "Crash: ";
+const CRASH: &str = "Crash: ";
 /// How long a panic waits for another thread to finish writing its line.
 const PANIC_WAIT: Duration = Duration::from_millis(500);
 /// The thread that tells the app of a panic, whose own panic is not told of.
@@ -137,17 +137,17 @@ impl Log {
         }
     }
 
-    /// The last [`QUOTED`] entries of this run, oldest first.
+    /// The [`QUOTED`] entries of this run to quote, oldest first.
     pub fn recent(&self) -> Vec<String> {
         self.0.get().map_or_else(Vec::new, |running| {
             relock(&running.writer).recent.iter().cloned().collect()
         })
     }
 
-    /// The last [`QUOTED`] entries of the last run, when it crashed.
+    /// The [`QUOTED`] entries of the last run to quote, when it crashed.
     pub fn crashed_run(&self) -> Vec<String> {
         let path = self.0.get().and_then(|running| running.crashed.as_deref());
-        path.map_or_else(Vec::new, |path| files::last_entries(path, QUOTED))
+        path.map_or_else(Vec::new, |path| files::last_entries(path).into())
     }
 
     fn panicked(&self, info: &PanicHookInfo<'_>) {
@@ -205,9 +205,7 @@ impl Writer {
         }
         self.last = text;
         self.recent.push_back(entry.trim_end().to_owned());
-        if self.recent.len() > QUOTED {
-            self.recent.pop_front();
-        }
+        keep_quoted(&mut self.recent);
         if !panic {
             if self.full {
                 return;
@@ -227,6 +225,22 @@ impl Writer {
             let _ = file.write_all(entry.as_bytes());
             self.written += entry.len();
         }
+    }
+}
+
+/// Whether `entry`, with its time, is a panic's.
+pub(crate) fn is_crash(entry: &str) -> bool {
+    entry
+        .split_once(' ')
+        .and_then(|(_, rest)| rest.split_once(' '))
+        .is_some_and(|(_, text)| text.starts_with(CRASH))
+}
+
+/// Drop the oldest of `entries` past [`QUOTED`], but never the last crash.
+fn keep_quoted(entries: &mut VecDeque<String>) {
+    while entries.len() > QUOTED {
+        let crash = entries.iter().rposition(|entry| is_crash(entry));
+        entries.remove(usize::from(crash == Some(0)));
     }
 }
 

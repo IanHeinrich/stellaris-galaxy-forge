@@ -21,7 +21,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
     DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, progress, require,
-    timed, with_open, with_open_mut, with_session,
+    timed, with_open, with_open_mut, with_open_without_edits, with_session,
 };
 use crate::state::{BackupRecords, GameDataState};
 use crate::views::DocumentChanged;
@@ -296,7 +296,7 @@ const SNIFFED_BYTES: u64 = 4;
 /// issues with the findings that read the details; idempotent.
 #[tauri::command]
 pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, SgfError> {
-    with_open_mut(app, |session| {
+    with_open_without_edits(app, |session| {
         Ok(session.warm_details().map_err(SessionError::from)?)
     })
     .await
@@ -319,9 +319,9 @@ pub async fn get_model_uses<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ModelUs
 #[tauri::command]
 pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
-    with_open_mut(app, move |session| {
+    with_open_mut(app, move |mut session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
+        let op = with_body_marks(gd.as_deref(), &session, op);
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
@@ -379,7 +379,7 @@ pub async fn turned_off_edits<R: Runtime>(
 
 #[tauri::command]
 pub async fn undo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, SgfError> {
-    with_open_mut(app, |session| {
+    with_open_mut(app, |mut session| {
         let result = session.undo()?;
         Ok(result.map(|r| session.edit_result(r)))
     })
@@ -388,7 +388,7 @@ pub async fn undo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, S
 
 #[tauri::command]
 pub async fn redo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, SgfError> {
-    with_open_mut(app, |session| {
+    with_open_mut(app, |mut session| {
         let result = session.redo()?;
         Ok(result.map(|r| session.edit_result(r)))
     })
@@ -472,7 +472,7 @@ async fn save_to<R: Runtime>(
         }
     };
     let task_app = app.clone();
-    let work = with_open_mut(app.clone(), move |session| {
+    let work = with_open_without_edits(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let saved = session.save_to_with(path.as_deref().map(Path::new), consent, report);
         if let Ok(outcome) = &saved {

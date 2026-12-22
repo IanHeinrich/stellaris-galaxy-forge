@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::{CRASHED_EVENT, new_issue_url, with_open_mut};
+use sgf_app_lib::commands::{CRASHED_EVENT, PROGRESS_EVENT, new_issue_url, with_open_mut};
 use sgf_app_lib::log::{KEPT_FILES, Log, MAX_FILE, catch_panics, note, start_in};
 use sgf_core::message::Message;
 use sgf_core::views::{EditResult, ErrorKind, OpenResult, SaveReply, SaveResult, SgfError};
@@ -67,7 +67,10 @@ impl App {
 
     fn crash_an_edit(&self) -> SgfError {
         let app = self.w.app_handle().clone();
-        let edit = with_open_mut::<_, ()>(app, |_| panic!("the galaxy fell over"));
+        let edit = with_open_mut::<_, ()>(app, |mut session| {
+            let _ = session.undo();
+            panic!("the galaxy fell over")
+        });
         tauri::async_runtime::block_on(edit).expect_err("the edit crashed")
     }
 
@@ -349,6 +352,83 @@ fn a_crash_in_an_edit_leaves_its_place_and_the_app_goes_on() {
     assert!(!app.edit_crashed(), "another document");
 }
 
+/// Crash whatever next reports that it is part of the way through a write.
+fn crash_the_next_write(app: &App) {
+    app.w.app_handle().listen_any(PROGRESS_EVENT, |event| {
+        let progress: Value = serde_json::from_str(event.payload()).unwrap();
+        assert!(progress["fraction"] == 0.0, "the write fell over");
+    });
+}
+
+#[test]
+fn a_crash_that_makes_no_edit_leaves_the_edits_whole() {
+    let (app, _) = App::with_open(SCENARIO, "map.txt");
+    let _turn = crashing(&app);
+    let reads = with_open_mut::<_, ()>(app.w.app_handle().clone(), |session| {
+        panic!("{} could not be rolled", session.title())
+    });
+    tauri::async_runtime::block_on(reads).expect_err("the roll crashed");
+    assert!(!app.edit_crashed(), "nothing was applied yet");
+
+    crash_the_next_write(&app);
+    let moved = json!({ "op": { "type": "MoveSystem", "system": 2, "x": 12.5, "y": -60.25 } });
+    invoke::<EditResult>(&app.w, "apply_op", moved).expect("move");
+    let consent = json!({ "force": false, "acceptMismatches": true });
+    let error = invoke::<SaveReply>(&app.w, "save", consent).unwrap_err();
+    assert_eq!(error.message.key, "errors.app.crashed");
+    assert!(!app.edit_crashed(), "a save changes no edit");
+}
+
+#[test]
+fn a_crash_while_restoring_another_file_leaves_the_edits_whole() {
+    let (app, _) = App::with_open(SCENARIO, "map.txt");
+    let _turn = crashing(&app);
+    let other = app.home.join("other.txt");
+    let backup = app.home.join("other.txt.bak-20261208-204000");
+    std::fs::copy(SCENARIO, &other).unwrap();
+    std::fs::copy(SCENARIO, &backup).unwrap();
+    crash_the_next_write(&app);
+    let args = json!({ "path": other, "backup": backup, "discard": false });
+    let error = invoke::<Value>(&app.w, "restore_backup", args).unwrap_err();
+    assert_eq!(error.message.key, "errors.app.crashed");
+    assert!(!app.edit_crashed());
+}
+
+#[test]
+fn a_report_always_quotes_the_last_crash_before_the_newest_entries() {
+    let app = App::new();
+    let crash = |n: u32| {
+        let trace = "  7: a_frame\n".repeat(500);
+        note(app.w.app_handle(), &format!("Crash: number {n}\n{trace}"));
+    };
+    crash(1);
+    crash(2);
+    for i in 0..60 {
+        let text = format!("Edit: Renamed {i} to Crash: {}", "é".repeat(900));
+        note(app.w.app_handle(), &text);
+    }
+    let quotes_it = |report: &str| {
+        let last = report.find("Crash: number 2").expect("the last crash");
+        let newest = report.find("Renamed 59 to").expect("the newest entry");
+        assert!(last < newest, "in the order they came");
+        assert!(!report.contains("Renamed 10 to"));
+        assert!(report.chars().count() <= 10_000);
+    };
+    quotes_it(&app.report());
+
+    let left = as_left(&app);
+    let log = log_files(&left).pop().expect("a log");
+    std::fs::write(log.with_extension("crashed"), "").unwrap();
+    let next = started(&left, &app.home);
+    note(next.app_handle(), "Crash: of the new run");
+    for i in 0..60 {
+        note(next.app_handle(), &format!("since {i} {}", "x".repeat(900)));
+    }
+    let report = report(&next);
+    quotes_it(&report);
+    assert!(report.contains("Crash: of the new run") && report.contains("since 59 "));
+}
+
 #[test]
 fn a_run_that_ended_in_a_crash_is_told_of_once_and_reported() {
     let (app, _) = App::with_open(SAMPLE, "a.sav");
@@ -358,9 +438,9 @@ fn a_run_that_ended_in_a_crash_is_told_of_once_and_reported() {
         "only killed"
     );
 
-    let turn = crashing(&app);
+    // To the end, as another test's crash would mark this run again.
+    let _turn = crashing(&app);
     app.crash_an_edit();
-    drop(turn);
     let beside = started(&app.logs, &app.home);
     assert!(!crashed_last_time(&beside), "the run still lives");
 
@@ -422,6 +502,7 @@ fn the_new_issue_holds_the_versions_and_nothing_of_the_players() {
     assert!(url.starts_with(start), "{url}");
     let version = app.w.app_handle().package_info().version.to_string();
     assert!(url.contains(&version), "{url}");
+    assert!(url.contains("attach+the+two+newest+log+files"), "{url}");
     let body = &url.to_lowercase()[start.len()..];
     for private in ["ann", "map.txt", "%5c", "users", "%3a%2f"] {
         assert!(!body.contains(private), "{private} in {url}");

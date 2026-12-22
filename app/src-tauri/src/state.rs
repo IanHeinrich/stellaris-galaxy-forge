@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::ops::{Deref, DerefMut};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
@@ -33,7 +34,7 @@ struct Open {
 pub struct Held<'a> {
     open: MutexGuard<'a, Open>,
     log: &'a Log,
-    /// The history when the session was first taken to change it.
+    /// The history when the first edit began.
     before: Option<HistoryView>,
 }
 
@@ -61,11 +62,18 @@ impl<'a> Held<'a> {
         self.open.session.as_ref()
     }
 
-    /// The session, to change it. A panic from here on counts as one in an edit.
-    pub fn as_mut(&mut self) -> Option<&mut Session> {
-        let session = self.open.session.as_mut()?;
-        self.before.get_or_insert_with(|| session.history());
-        Some(session)
+    /// The session, to read it and then edit it.
+    pub fn as_mut(&mut self) -> Option<Editing<'_>> {
+        Some(Editing {
+            session: self.open.session.as_mut()?,
+            before: &mut self.before,
+        })
+    }
+
+    /// The session, for work that writes to it and makes no edit: a save, or what the shell
+    /// sets. A panic in it leaves the edits whole.
+    pub fn as_mut_without_edits(&mut self) -> Option<&mut Session> {
+        self.open.session.as_mut()
     }
 
     /// Make `session` the open document, or leave none open.
@@ -84,6 +92,28 @@ impl<'a> Held<'a> {
     /// Whether an edit of the open document crashed, so it may be half made.
     pub fn edit_crashed(&self) -> bool {
         self.open.edit_crashed
+    }
+}
+
+/// The session, on its way to an edit. The edit begins where it is first used as `&mut`: a panic
+/// from there on may leave it half made, and one in the reading before may not.
+pub struct Editing<'a> {
+    session: &'a mut Session,
+    before: &'a mut Option<HistoryView>,
+}
+
+impl Deref for Editing<'_> {
+    type Target = Session;
+
+    fn deref(&self) -> &Session {
+        self.session
+    }
+}
+
+impl DerefMut for Editing<'_> {
+    fn deref_mut(&mut self) -> &mut Session {
+        self.before.get_or_insert_with(|| self.session.history());
+        self.session
     }
 }
 

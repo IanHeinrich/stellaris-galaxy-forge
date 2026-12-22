@@ -60,7 +60,7 @@ use sgf_gamedata::construction::ring_world::ring_world_types;
 use sgf_gamedata::{GameData, LoadError};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::state::{GameDataState, Held, held};
+use crate::state::{Editing, GameDataState, Held, held};
 use crate::{known_problems, log};
 
 pub const PROGRESS_EVENT: &str = "sgf://progress";
@@ -96,7 +96,7 @@ pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Ses
 
 /// [`fit_to_game_data`] for the open session, once game data has loaded, unloaded or reloaded.
 pub(crate) fn refit_open_session<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(session) = held(app).as_mut() {
+    if let Some(session) = held(app).as_mut_without_edits() {
         fit_to_game_data(app, session);
     }
 }
@@ -187,10 +187,23 @@ async fn with_open<R: Runtime, T: Send + 'static>(
 /// [`with_open`] for a command that changes the open session.
 pub async fn with_open_mut<R: Runtime, T: Send + 'static>(
     app: AppHandle<R>,
-    f: impl FnOnce(&mut Session) -> Result<T, SgfError> + Send + 'static,
+    f: impl FnOnce(Editing<'_>) -> Result<T, SgfError> + Send + 'static,
 ) -> Result<T, SgfError> {
     with_session(app, move |mut guard| {
         f(guard.as_mut().ok_or_else(SgfError::no_session)?)
+    })
+    .await
+}
+
+/// [`with_open`] for a command that writes to the open session and makes no edit.
+async fn with_open_without_edits<R: Runtime, T: Send + 'static>(
+    app: AppHandle<R>,
+    f: impl FnOnce(&mut Session) -> Result<T, SgfError> + Send + 'static,
+) -> Result<T, SgfError> {
+    with_session(app, move |mut guard| {
+        f(guard
+            .as_mut_without_edits()
+            .ok_or_else(SgfError::no_session)?)
     })
     .await
 }

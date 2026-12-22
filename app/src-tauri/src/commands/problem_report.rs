@@ -13,14 +13,15 @@ use crate::known_problems;
 use crate::log::{self, Log};
 use crate::state::{GameDataState, held_within};
 
-/// The longest report, in characters, and the most of it that the longer parts may take.
+/// The longest report, in characters, and the most of it that each part may take. All at their
+/// most, they leave room for a crash of this run.
 const MAX_REPORT: usize = 10_000;
 const MAX_MODS: usize = 2_500;
-const MAX_LINE: usize = 1_000;
-const MAX_CRASHED_RUN: usize = 4_000;
+const MAX_LINE: usize = 350;
+const MAX_CRASHED_RUN: usize = 2_600;
 /// The most of one log entry a report quotes: a crash has its trace.
 const MAX_QUOTE: usize = 500;
-const MAX_CRASH_QUOTE: usize = 2_500;
+const MAX_CRASH_QUOTE: usize = 2_000;
 /// The most of an error in the web view, which can hold a whole component's trace.
 const MAX_APP_ERROR: usize = 4_000;
 /// How long the report waits for the open document, which a command that hangs never lets go.
@@ -87,7 +88,7 @@ pub fn new_issue_url<R: Runtime>(app: &AppHandle<R>) -> String {
         "### What happened\n\n\n\
          ### What you did before it\n\n\n\
          ### Report\n\n\
-         Paste the report from Help > Report a problem here, and attach the newest log file.\n\n\n\
+         Paste the report from Help > Report a problem here, and attach the two newest log files.\n\n\n\
          ### Versions\n\n{}\n{game}\n",
         log::app_version(app)
     );
@@ -201,29 +202,37 @@ fn listed(mods: &[String]) -> String {
     said
 }
 
-/// The newest of `entries` that fit in `max` characters, oldest first, each line indented by
-/// four spaces and each entry cut to what a report quotes of it.
+/// The last crash of `entries` and the newest others that fit in `max` characters with it, in the
+/// order they came, each line indented by four spaces.
 fn quoted(entries: &[String], max: usize) -> String {
+    let crash = entries.iter().rposition(|entry| log::is_crash(entry));
+    let newest = (0..entries.len()).rev().filter(|&i| Some(i) != crash);
     let mut left = max;
     let mut kept = Vec::new();
-    for entry in entries.iter().rev() {
-        let most = if entry.contains(log::CRASH) {
-            MAX_CRASH_QUOTE
-        } else {
-            MAX_QUOTE
-        };
-        let mut entry = match entry.char_indices().nth(most) {
-            Some((cut, _)) => format!("{}…", &entry[..cut]),
-            None => entry.clone(),
-        };
-        entry = entry.lines().map(|line| format!("    {line}\n")).collect();
+    for i in crash.into_iter().chain(newest) {
+        let entry = quote(&entries[i]);
         let length = entry.chars().count();
         if length > left {
             break;
         }
         left -= length;
-        kept.push(entry);
+        kept.push((i, entry));
     }
-    kept.reverse();
-    kept.concat()
+    kept.sort_by_key(|(i, _)| *i);
+    kept.into_iter().map(|(_, entry)| entry).collect()
+}
+
+/// `entry` indented, and cut to the most a report quotes of one.
+fn quote(entry: &str) -> String {
+    let most = match log::is_crash(entry) {
+        true => MAX_CRASH_QUOTE,
+        false => MAX_QUOTE,
+    };
+    let lines: Vec<String> = entry.lines().map(|line| format!("    {line}")).collect();
+    let mut quote = lines.join("\n");
+    if let Some((cut, _)) = quote.char_indices().nth(most) {
+        quote.truncate(cut);
+        quote.push('…');
+    }
+    quote + "\n"
 }

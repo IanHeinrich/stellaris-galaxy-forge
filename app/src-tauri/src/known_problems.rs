@@ -292,7 +292,7 @@ fn settle<R: Runtime>(app: &AppHandle<R>) {
             known.told = in_force;
             changed
         };
-        if let Some(session) = session.as_mut() {
+        if let Some(session) = session.as_mut_without_edits() {
             fit(app, session);
         }
         changed

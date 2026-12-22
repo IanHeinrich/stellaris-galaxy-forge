@@ -47,7 +47,7 @@ pub async fn restore_backup<R: Runtime>(
         let (path, backup) = (Path::new(&path), Path::new(&backup));
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let records = task_app.state::<BackupRecords>();
-        let (outcome, own) = match guard.as_mut() {
+        let (outcome, own) = match guard.as_mut_without_edits() {
             Some(session) if holds(session, path) => {
                 (session.restore(backup, discard, report)?, Some(session))
             }

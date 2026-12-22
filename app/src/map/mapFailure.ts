@@ -1,4 +1,4 @@
-import { errorText } from "../api/appErrors";
+import { errorText } from "../api/errors";
 import { logAppError } from "../api/invoke";
 
 let failed: ((error: unknown) => void) | null = null;

@@ -21,9 +21,9 @@ pub async fn add_ambient_object<R: Runtime>(
     y: f64,
 ) -> Result<Added, SgfError> {
     with_session(app, move |mut guard| {
-        let session = require(guard.as_mut(), |c| c.ambient_objects, NO_AMBIENT_OBJECTS)?;
+        let mut session = require(guard.as_mut(), |c| c.ambient_objects, NO_AMBIENT_OBJECTS)?;
         let result = session.apply(Op::AddAmbientObject { system, kind, x, y })?;
-        Ok(Added::of(session, result))
+        Ok(Added::of(&session, result))
     })
     .await
 }

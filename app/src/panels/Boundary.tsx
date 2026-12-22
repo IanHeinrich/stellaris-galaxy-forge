@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { errorText } from "../api/appErrors";
+import { errorText } from "../api/errors";
 import { logAppError } from "../api/invoke";
 import { useT } from "../store/languageStore";
 import { useProblemReportStore } from "../store/problemReportStore";
