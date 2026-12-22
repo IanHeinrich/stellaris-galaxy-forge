@@ -29,13 +29,13 @@ pub(crate) type Splice = (Range<usize>, Vec<u8>);
 /// entity with the system it is a body of, the `index`th `nebula` section, one statement
 /// that is nobody's entity (a scenario's standalone `add_hyperlane`, which belongs to the
 /// two systems it names rather than to either), one of a scenario header's statements,
-/// which belongs to no system at all, a save's top-level `flags` section, a save's
-/// `country` entity, or a save statement no projection reads (a counter, a deposit, an
-/// entry of a name pool).
+/// which belongs to no system at all, a save's top-level `flags` section, its top-level
+/// `galaxy` section, a save's `country` entity, or a save statement no projection reads (a
+/// counter, a deposit, an entry of a name pool).
 ///
 /// The order is the order edits are committed in: every system, then every planet, then
 /// every nebula, then every standalone statement, then the header, then the flags, then
-/// every country, then every such save statement.
+/// the settings, then every country, then every such save statement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Subject {
     System(u32),
@@ -44,6 +44,7 @@ pub enum Subject {
     Statement { anchor: Anchor, ends: (u32, u32) },
     Header(Anchor),
     Flags,
+    Settings,
     Country(u32),
     Record(Anchor),
 }
@@ -58,6 +59,7 @@ impl Subject {
             | Self::Statement { .. }
             | Self::Header(_)
             | Self::Flags
+            | Self::Settings
             | Self::Country(_)
             | Self::Record(_) => None,
         }
@@ -71,6 +73,7 @@ impl Subject {
             Self::Nebula(_)
             | Self::Header(_)
             | Self::Flags
+            | Self::Settings
             | Self::Country(_)
             | Self::Record(_) => Vec::new(),
             Self::Statement { ends, .. } => vec![ends.0, ends.1],
@@ -88,6 +91,7 @@ impl Subject {
             Self::Nebula(nebula) => ParseAt::Nebula(nebula),
             Self::Header(_) => ParseAt::Header,
             Self::Flags => ParseAt::Flags,
+            Self::Settings => ParseAt::Settings,
             Self::Country(country) => ParseAt::Country(country),
             Self::Record(_) => ParseAt::Record,
         };

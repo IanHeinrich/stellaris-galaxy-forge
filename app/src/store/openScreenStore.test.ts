@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CampaignListing } from "../generated/CampaignListing";
-import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { SaveFile } from "../generated/SaveFile";
 import { TERRAN, VOID, campaignSave, modScenario } from "../test/builders";
 
@@ -44,7 +43,7 @@ import {
   sections,
 } from "./openScreenStore.fixture";
 import { useRecentsStore, type RecentDoc } from "./recentsStore";
-import { detail } from "../test/builders";
+import { detail, galaxySettings } from "../test/builders";
 
 beforeEach(armScreen);
 
@@ -393,7 +392,7 @@ describe("tabs", () => {
 });
 
 describe("loadDetails", () => {
-  const SETTINGS: GalaxySettings = {
+  const SETTINGS = galaxySettings({
     template: "medium",
     shape: "spiral_3",
     num_empires: 9,
@@ -414,20 +413,8 @@ describe("loadDetails", () => {
     mid_game_start: 150,
     end_game_start: 225,
     victory_year: null,
-    cosmic_storm_early_game_spawn_chance_scale: null,
-    cosmic_storm_mid_game_spawn_chance_scale: null,
-    cosmic_storm_late_game_spawn_chance_scale: null,
-    cosmic_storm_early_game_spawn_max_cap: null,
-    cosmic_storm_mid_game_spawn_max_cap: null,
-    cosmic_storm_late_game_spawn_max_cap: null,
-    cosmic_storm_spawn_cooldown_scale: null,
-    cosmic_storm_devastation: null,
-    voidworms_scaling: null,
-    cutholoids_scaling: null,
-    fallen_empire_strength_scale: null,
-    ironman: false,
     core_radius: 120,
-  };
+  });
   const PATH = campaignSave().path;
 
   it("reads a save once however often it is asked, and again once it was written", async () => {

@@ -21,6 +21,7 @@ save_keys! {
     ACTIVE_CONNECTIONS = "active_connections",
     ADJECTIVE = "adjective",
     AGE = "age",
+    AGGRESSIVENESS = "aggressiveness",
     AMBIENT_OBJECT = "ambient_object",
     ANOMALIES = "anomalies",
     ANOMALY = "anomaly",
@@ -61,6 +62,7 @@ save_keys! {
     COLONY = "colony",
     COLORS = "colors",
     COMBAT = "combat",
+    COMMAND_LIMIT_GALAXY_MULT = "command_limit_galaxy_mult",
     CONNECTIONS = "connections",
     CONSTRUCTION = "construction",
     CONSTRUCTION_TYPE = "construction_type",
@@ -99,6 +101,7 @@ save_keys! {
     DESIGN = "design",
     DESIGNATION = "designation",
     DIFFICULTY = "difficulty",
+    DIFFICULTY_ADJUSTED_AI_MODIFIERS = "difficulty_adjusted_ai_modifiers",
     DISCOVERY = "discovery",
     DISMANTLE_FINISH_DATE = "dismantle_finish_date",
     DISMANTLE_PROGRESS = "dismantle_progress",
@@ -137,6 +140,7 @@ save_keys! {
     GOVERNMENT = "government",
     GRAPHICAL_CULTURE = "graphical_culture",
     GROUND_SUPPORT_STANCE = "ground_support_stance",
+    GROWTH_SCALE = "growth_scale",
     GROWTH_STAGE = "growth_stage",
     GROWTH_STAGES = "growth_stages",
     HABITABILITY = "habitability",
@@ -149,6 +153,8 @@ save_keys! {
     HYPERLANE = "hyperlane",
     ICON = "icon",
     ID = "id",
+    /// 4.6 writes it; the older samples have none.
+    IDEOLOGY_REACH_SCALING = "ideology_reach_scaling",
     INDEX = "index",
     INITIALIZER = "initializer",
     INIT_PARENT = "init_parent",
@@ -171,6 +177,11 @@ save_keys! {
     LINKED_TO = "linked_to",
     LITERAL = "literal",
     LOCATION = "location",
+    LOGISTICS_FLEET_UPKEEP_COSTS = "logistics_fleet_upkeep_costs",
+    LOGISTICS_PLANET_DEFICIT_COSTS = "logistics_planet_deficit_costs",
+    /// What a 3.x save writes in place of `logistic_ceiling_v2`.
+    LOGISTIC_CEILING = "logistic_ceiling",
+    LOGISTIC_CEILING_V2 = "logistic_ceiling_v2",
     /// `dead_mega_structure.map`; the 4.4 sample's table is empty.
     MAP = "map",
     MAX_HITPOINTS = "max_hitpoints",
@@ -187,6 +198,7 @@ save_keys! {
     MOVEMENT_MANAGER = "movement_manager",
     NAME = "name",
     NATURAL_WORMHOLES = "natural_wormholes",
+    NAVAL_CAPACITY_MULT = "naval_capacity_mult",
     NEBULA = "nebula",
     NEBULA_NAMES = "nebula_names",
     NEXT_SPECIAL_PROJECT_ID = "next_special_project_id",
@@ -301,12 +313,15 @@ save_keys! {
     SYSTEM_INITIALIZER_COUNTER = "system_initializer_counter",
     TARGET = "target",
     TARGET_COORDINATE = "target_coordinate",
+    TECHNOLOGY = "technology",
+    TECHNOLOGY_DIFFICULTY_SCALE = "technology_difficulty_scale",
     TEMPLATE = "template",
     TEXTURE = "texture",
     TIER = "tier",
     TIMED_MODIFIER = "timed_modifier",
     TO = "to",
     TRADE_CONVERSIONS = "trade_conversions",
+    TRADITIONS = "traditions",
     TRADITION_CATEGORIES = "tradition_categories",
     TRAIT = "trait",
     TRAITS = "traits",
@@ -328,6 +343,10 @@ save_keys! {
 /// Save keys a save may lack. The test asks only that some sample save writes each.
 #[cfg(test)]
 pub(crate) const OPTIONAL: &[&str] = &[
+    // Written from 4.6; the 4.4 and 4.5 samples have none.
+    IDEOLOGY_REACH_SCALING,
+    // Written before 4.0, which renamed it `logistic_ceiling_v2`.
+    LOGISTIC_CEILING,
     // Written from 4.5, and only for an empire created with Independent Map Color on.
     USE_MAP_COLOR,
     // Written once a waystation network has a station; the 4.4 sample's table is empty.

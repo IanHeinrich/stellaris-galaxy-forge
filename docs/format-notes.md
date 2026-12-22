@@ -209,6 +209,38 @@ for planets or deposits.
   those signs.
 - `galaxy_radius=499.9288` sits at top level.
   `galaxy={ core_radius=112.5 ... }` holds the generation settings.
+- The template, shape, empire counts and other generation settings in
+  the `galaxy` block are read once, when the galaxy is made. Others are
+  read while the save is played. The saves hold no copy of the
+  difficulty modifiers. After an edit the game's triggers read the new
+  value: `is_difficulty` gave 6 for `grand_admiral`, and
+  `check_galaxy_setup_value` gave a crisis strength (`crises`) of 25, a
+  technology cost of 3 and a fallen empire strength of 2 (4.6.2). The
+  other settings the editor offers were edited in the same save, all but
+  the 3.x `logistic_ceiling` and `difficulty_adjusted_ai_modifiers`. The
+  game loaded it without new errors and the block was unchanged after
+  three months. The player's orbital mining income last month was 10,
+  against 15 in an unedited control, but with 29 settings changed at
+  once that has no known cause. What the other settings then do was not
+  seen: the crisis type, `scaling`, `aggressiveness`, tradition cost and
+  the storm, void worm, cutholoid, logistics, capacity, growth and
+  ideology numbers.
+- `mid_game_start`, `end_game_start` and `victory_year` count years from
+  2200. A victory year already reached loads. The end-of-game screen
+  comes on the next day played, and Continue works (4.6.2, with
+  `victory_year=1` in 2201). The slider's tooltip says the year ends the
+  game only with no active endgame crisis or War in Heaven, and that its
+  highest value, 1050 in `VICTORY_YEAR_MAX`, turns timed victory off.
+  With mid game at 2201 and victory at 2600,
+  `mid_game_years_passed >= 0` was true. `crisis_type=contingency` and
+  `crises=0.25` written into a running game are still in the block when
+  the game saves again (4.6.2).
+- The block differs by version. 3.4 writes `scaling=no`, where saves from
+  3.7 on write `scaling_off`, and `logistic_ceiling`, where 4.x writes
+  `logistic_ceiling_v2`. 3.4 has no storm, void worm, cutholoid, tradition
+  or naval keys, and 4.6 adds `ideologies_enabled` and
+  `ideology_reach_scaling`. In 3.4 and 4.4 the block also holds the
+  `design={ ... }` entries, after its settings.
 - Everything inside a system has `coordinate={ x y origin=<system id> }`,
   relative to the star at (0,0). That covers planets, fleets, ambient
   objects, wormhole endpoints and megastructures. Only

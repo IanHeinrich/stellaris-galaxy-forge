@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use sgf_core::library::UserDir;
 use sgf_core::message::Message;
@@ -7,7 +9,7 @@ use ts_rs::TS;
 use super::{GalaxySizeView, ModView};
 use crate::GameData;
 use crate::registries::asteroid_belts::{AsteroidBeltDef, BeltLook};
-use crate::registries::defines::GraphicsDefines;
+use crate::registries::defines::{GraphicsDefines, SettingRange};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -54,6 +56,9 @@ pub struct GameDataSummary {
     pub border: GraphicsDefines,
     /// How far out a system's inner and outer radii lie, from `NGameplay`.
     pub system_radii: SystemRadii,
+    /// What the game's setup screen offers for each galaxy setting with a slider, by the key a
+    /// save writes, from `NGameplay`.
+    pub setting_ranges: BTreeMap<String, SettingRange>,
     pub belt_kinds: Vec<BeltKindView>,
     pub localisation_keys: u32,
     pub diagnostics: Vec<DiagnosticView>,
@@ -128,6 +133,7 @@ impl From<&GameData> for GameDataSummary {
             starbase_levels: count(gd.starbase_levels.len()),
             border: *gd.border,
             system_radii: gd.system_radii,
+            setting_ranges: (*gd.setting_ranges).clone(),
             belt_kinds: gd
                 .asteroid_belts
                 .iter()

@@ -192,6 +192,7 @@ impl Format for Scenario {
             | Subject::Record(anchor) => Ok(anchor),
             Subject::Planet { id, .. } => Err(OpError::UnknownPlanet(id)),
             Subject::Flags => Err(OpError::NoFlags),
+            Subject::Settings => Err(OpError::NoSettings),
             Subject::Country(id) => Err(OpError::UnknownCountry(id)),
         }
     }

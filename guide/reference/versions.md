@@ -17,11 +17,15 @@ editing also works on some older ones.
 | Hyperlane edits | 3.4 to 3.9 saves |
 | System view, planet, empire and wormhole edits | 4.x saves |
 | Megastructures: add, move, delete | 4.x saves |
+| Game setup: difficulty, crisis, years | saves from 4.6 or later, older ones untested |
 | Empire border and fill colours | saves from 4.5 or later |
 | Deleting a system the save already had | saves from 4.6 or later |
 | Scenarios, with their ruins, ambient objects and system modifiers | 4.x |
 
 Ironman saves work too.
+
+You can also change the game setup of a save from before 4.6, but I
+haven't tested that in the game.
 
 ## Edit a save from before 4.0
 

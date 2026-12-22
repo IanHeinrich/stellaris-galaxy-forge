@@ -273,6 +273,11 @@ impl GalaxyGraph {
         }
     }
 
+    /// Re-read the settings from `galaxy`, the `galaxy=` block as it now stands.
+    pub(crate) fn refresh_settings(&mut self, galaxy: &Node, src: &[u8]) {
+        self.settings = Some(archive::galaxy_settings(galaxy, src));
+    }
+
     /// Re-read country `id` from `node`, its `<id>=` entity node as it now stands. One the
     /// graph had dropped as a tombstone goes back in file order, its capital's system read
     /// from the planets.

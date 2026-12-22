@@ -356,6 +356,27 @@ pub enum Op {
     SetLGateOutcome {
         outcome: LGateOutcome,
     },
+    /// One setting in a save's top-level `galaxy` block, which the game goes on reading
+    /// after the game has started: the value of its line, a word written as given and a number
+    /// with up to five decimals. The rest of the block stays as it is, and a key the block lacks
+    /// goes after its last entry. A word that would break the file's syntax is refused, and
+    /// so is the value the setting already has. A number outside the setup screen's range, a
+    /// year that has passed and a word the editor doesn't know are written. The inverse is
+    /// the [`Op::RestoreGalaxySetting`] that puts the old text back. Save documents only.
+    SetGalaxySetting {
+        setting: GalaxySetting,
+    },
+    /// What `key` held in a save's `galaxy` block before an [`Op::SetGalaxySetting`]: `text` as
+    /// it stood, or its line taken out when `text` is `None`. The description is that edit's.
+    /// Only an inverse: the session refuses it from [`crate::session::Session::apply`], and
+    /// undo reaches it through the bytes. The inverse carries the text displaced. Save
+    /// documents only.
+    #[ts(skip)]
+    RestoreGalaxySetting {
+        description: Message,
+        key: String,
+        text: Option<String>,
+    },
     /// The save's date, in the gamestate and in `meta`, with every dated value moved by the
     /// same days, so ages, history and deadlines keep their distance from today: each date,
     /// quoted or bare, each hour count in a `flags` block and each pop faction's
@@ -1600,6 +1621,7 @@ impl Op {
             | Self::NormaliseLaneLength { .. }
             | Self::NormaliseLaneLengths { .. }
             | Self::SetLGateOutcome { .. }
+            | Self::SetGalaxySetting { .. }
             | Self::SetEmpireMapColors { .. }
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
@@ -1617,6 +1639,7 @@ impl Op {
                     OpReach::of(SAVE)
                 }
             },
+            Self::RestoreGalaxySetting { .. } => OpReach::of(SAVE).inverse_only(),
             Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
