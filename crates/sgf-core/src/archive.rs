@@ -1,7 +1,7 @@
 //! `.sav` container I/O: a zip with two deflated members, `gamestate` then `meta`.
 
 use std::fs::{self, File};
-use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -16,6 +16,7 @@ use crate::cst::{self, CstError, Node};
 use crate::keys;
 use crate::lexer;
 use crate::message::Message;
+use crate::paths::folder_of;
 use crate::projections::galaxy::FlagRef;
 use crate::projections::read;
 use crate::scan::{self, ScanError, Value};
@@ -192,9 +193,28 @@ impl std::fmt::Display for Error {
 /// Read and inflate both members of a `.sav`.
 pub fn read_sav(path: impl AsRef<Path>) -> Result<RawSave, Error> {
     let path = path.as_ref();
-    let mut archive = open(path)?;
-    let gamestate = read_member(&mut archive, path, "gamestate")?;
-    let meta = read_member(&mut archive, path, "meta")?;
+    read_members(&mut open(path)?, path)
+}
+
+/// [`read_sav`] on the bytes of the file at `path`, already read.
+pub(crate) fn read_sav_bytes(bytes: &[u8], path: &Path) -> Result<RawSave, Error> {
+    read_members(&mut open_bytes(bytes, path)?, path)
+}
+
+/// Inflate both members of the `.sav` in `bytes`, the file at `path`, keeping neither: what is
+/// read to its end has passed its CRC.
+pub(crate) fn check_sav_bytes(bytes: &[u8], path: &Path) -> Result<(), Error> {
+    let mut archive = open_bytes(bytes, path)?;
+    for name in ["gamestate", "meta"] {
+        io::copy(&mut member(&mut archive, path, name)?, &mut io::sink())
+            .map_err(|source| io_err(path, source))?;
+    }
+    Ok(())
+}
+
+fn read_members(archive: &mut ZipArchive<impl Read + Seek>, path: &Path) -> Result<RawSave, Error> {
+    let gamestate = read_member(archive, path, "gamestate")?;
+    let meta = read_member(archive, path, "meta")?;
     Ok(RawSave { gamestate, meta })
 }
 
@@ -499,7 +519,7 @@ pub fn write_sav_with<'a>(
         let written_meta = read_back(zip.by_name("meta").map_err(said)?, &[meta], &mut |_| {})?;
         check(&gamestate, &written_meta)
     };
-    streamed(path, pieces, progress, body, verify)
+    streamed(path, pieces, None, progress, body, verify)
 }
 
 /// Write a scenario script from `pieces` as plain text.
@@ -522,17 +542,35 @@ pub fn write_text_with<'a>(
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
         check(&read_back(file, pieces, progress)?)
     };
-    streamed(path, pieces, progress, body, verify)
+    streamed(path, pieces, None, progress, body, verify)
+}
+
+/// Write `bytes`, those of `backup`, to `path` as they are, under the same rule as
+/// [`write_sav_with`]: what is read back must be `bytes`, and making room for the new backup
+/// leaves `backup`.
+pub(crate) fn write_bytes_with(
+    path: &Path,
+    bytes: &[u8],
+    backup: &Path,
+    progress: impl FnMut(f64),
+) -> Result<Option<PathBuf>, Error> {
+    let body = |mut file: &File, contents: &mut Sink<'_>| contents(&mut file);
+    let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
+        read_back(file, pieces, progress).map(drop)
+    };
+    let pieces = std::iter::once(bytes);
+    streamed(path, pieces, Some(backup), progress, body, verify)
 }
 
 /// Build the file in a temp file beside `path`, read it back with `verify`, and only then
-/// put it in place under the backup rule. `body` wraps the temp file in whatever the format
-/// needs and calls the sink it is handed to pour `pieces` in; `verify` reads the temp file
-/// reopened from disk and says what is wrong with it. A file that fails replaces nothing
-/// and is deleted.
+/// put it in place under the backup rule, `spare` as [`persist`] takes it. `body` wraps the
+/// temp file in whatever the format needs and calls the sink it is handed to pour `pieces`
+/// in; `verify` reads the temp file reopened from disk and says what is wrong with it. A file
+/// that fails replaces nothing and is deleted.
 fn streamed<'a>(
     path: &Path,
     pieces: impl Iterator<Item = &'a [u8]>,
+    spare: Option<&Path>,
     mut progress: impl FnMut(f64),
     body: impl FnOnce(&File, &mut Sink<'_>) -> Result<(), Error>,
     verify: impl FnOnce(File, &[&[u8]], &mut dyn FnMut(f64)) -> Result<(), Message>,
@@ -568,7 +606,7 @@ fn streamed<'a>(
         path: path.to_path_buf(),
         detail,
     })?;
-    let backup = persist(path, tmp)?;
+    let backup = persist(path, tmp, spare)?;
     progress(1.0);
     Ok(backup)
 }
@@ -647,17 +685,15 @@ fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
     NamedTempFile::new_in(folder_of(path)).map_err(|source| io_err(path, source))
 }
 
-fn folder_of(path: &Path) -> &Path {
-    match path.parent() {
-        Some(p) if !p.as_os_str().is_empty() => p,
-        _ => Path::new("."),
-    }
-}
-
 /// Copy any file at `path` to a backup, then move `tmp` over it in one step, so `path`
 /// holds the old file or the new one whatever fails. A `tmp` that already matches the file
-/// byte for byte is dropped instead, leaving the file untouched.
-fn persist(path: &Path, tmp: NamedTempFile) -> Result<Option<PathBuf>, Error> {
+/// byte for byte is dropped instead, leaving the file untouched. The backups are then pruned,
+/// all but `spare`.
+fn persist(
+    path: &Path,
+    tmp: NamedTempFile,
+    spare: Option<&Path>,
+) -> Result<Option<PathBuf>, Error> {
     let exists = path.exists();
     if exists && same_bytes(path, &tmp).unwrap_or(false) {
         return Ok(None);
@@ -675,7 +711,7 @@ fn persist(path: &Path, tmp: NamedTempFile) -> Result<Option<PathBuf>, Error> {
     }
     sync_folder(path);
     if backup.is_some() {
-        backup::prune(path);
+        backup::prune(path, spare);
     }
     Ok(backup)
 }
@@ -751,11 +787,15 @@ fn open(path: &Path) -> Result<ZipArchive<BufReader<File>>, Error> {
     ZipArchive::new(BufReader::new(file)).map_err(|source| zip_err(path, source))
 }
 
-fn member<'a>(
-    archive: &'a mut ZipArchive<BufReader<File>>,
+fn open_bytes<'b>(bytes: &'b [u8], path: &Path) -> Result<ZipArchive<Cursor<&'b [u8]>>, Error> {
+    ZipArchive::new(Cursor::new(bytes)).map_err(|source| zip_err(path, source))
+}
+
+fn member<'a, R: Read + Seek>(
+    archive: &'a mut ZipArchive<R>,
     path: &Path,
     member: &'static str,
-) -> Result<ZipFile<'a, BufReader<File>>, Error> {
+) -> Result<ZipFile<'a, R>, Error> {
     match archive.by_name(member) {
         Ok(entry) => Ok(entry),
         Err(zip::result::ZipError::FileNotFound) => Err(Error::MissingMember {
@@ -767,7 +807,7 @@ fn member<'a>(
 }
 
 fn read_member(
-    archive: &mut ZipArchive<BufReader<File>>,
+    archive: &mut ZipArchive<impl Read + Seek>,
     path: &Path,
     name: &'static str,
 ) -> Result<Vec<u8>, Error> {

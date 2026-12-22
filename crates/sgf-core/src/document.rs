@@ -13,6 +13,7 @@ use std::sync::{Arc, OnceLock};
 
 use crate::Span;
 use crate::archive::{self, RawSave};
+use crate::backup::{self, BackupCause};
 use crate::entity::inner_sections;
 use crate::format;
 use crate::format::save::added::Added;
@@ -59,6 +60,22 @@ pub enum Error {
     CopyOverOriginal {
         path: PathBuf,
     },
+    /// A document was to be written under a backup's name.
+    BackupName {
+        path: PathBuf,
+    },
+    /// `backup` is not named and placed as a backup of the file at `path`.
+    NotABackup {
+        path: PathBuf,
+        backup: PathBuf,
+    },
+    /// The backup at `path` was to be put back and is damaged, so nothing was written.
+    BackupUnreadable {
+        path: PathBuf,
+        detail: Message,
+    },
+    /// Putting a backup back would lose the session's unsaved edits, and nobody agreed to it.
+    UnsavedEdits,
 }
 
 impl Error {
@@ -91,6 +108,18 @@ impl Error {
                 .arg("path", path.display().to_string()),
             Self::CopyOverOriginal { path } => Message::new("errors.document.copy_over_original")
                 .arg("path", path.display().to_string()),
+            Self::BackupName { path } => {
+                Message::new("errors.document.backup_name").arg("path", path.display().to_string())
+            }
+            Self::NotABackup { path, backup } => Message::new("errors.document.not_a_backup")
+                .arg("path", path.display().to_string())
+                .arg("backup", backup.display().to_string()),
+            Self::BackupUnreadable { path, detail } => {
+                Message::new("errors.document.backup_unreadable")
+                    .arg("backup", backup::name_of(path))
+                    .arg("detail", detail)
+            }
+            Self::UnsavedEdits => Message::new("errors.app.unsaved_changes"),
         }
     }
 }
@@ -106,8 +135,36 @@ impl std::fmt::Display for Error {
 pub struct SaveOutcome {
     pub path: PathBuf,
     pub backup: Option<PathBuf>,
+    /// `false` when the file at `path` already held these bytes, so it was left alone.
+    pub written: bool,
     /// The links the edits left disagreeing, which the caller agreed to write.
     pub findings: Vec<Issue>,
+    /// Why the file at `path` was written over.
+    pub cause: BackupCause,
+    /// What a session's save changed since the session was opened or last saved, in the order
+    /// it was done; none for a write no session made.
+    pub changes: Vec<Message>,
+}
+
+impl SaveOutcome {
+    /// What `write` did to `path`: it writes the file under the backup rule and returns the
+    /// backup it displaced.
+    pub(crate) fn of<E>(
+        path: &Path,
+        cause: BackupCause,
+        write: impl FnOnce() -> Result<Option<PathBuf>, E>,
+    ) -> Result<Self, E> {
+        let stood = path.exists();
+        let backup = write()?;
+        Ok(Self {
+            path: path.to_path_buf(),
+            written: backup.is_some() || !stood,
+            backup,
+            findings: Vec::new(),
+            cause,
+            changes: Vec::new(),
+        })
+    }
 }
 
 /// What a save asks of its bytes as read back from disk, with their index, before they
@@ -155,6 +212,16 @@ pub fn sniff(path: impl AsRef<Path>) -> DocumentKind {
 /// Whether the file at `path` is a save, read as [`sniff`] does.
 pub fn is_save_file(path: impl AsRef<Path>) -> bool {
     sniff(path) == DocumentKind::Save
+}
+
+/// Whether `bytes`, those of the file at `path`, are whole: a save's two members inflate and
+/// pass their CRCs. A scenario has no checksum, so it must read as one.
+pub(crate) fn check_file_bytes(bytes: &[u8], path: &Path) -> Result<(), Error> {
+    if bytes.starts_with(&ZIP_MAGIC) {
+        return Ok(archive::check_sav_bytes(bytes, path)?);
+    }
+    ScenarioIndex::build_indexed(bytes)?;
+    Ok(())
 }
 
 /// What each kind keeps about its bytes beyond the index, read again by its format's
@@ -249,6 +316,15 @@ impl Document {
                 Self::from_scenario_bytes(text)
             }
         }
+    }
+
+    /// [`Self::load`] on the bytes of the file at `path`, already read.
+    pub(crate) fn from_file_bytes(bytes: &[u8], path: &Path) -> Result<Self, Error> {
+        if bytes.starts_with(&ZIP_MAGIC) {
+            let RawSave { gamestate, meta } = archive::read_sav_bytes(bytes, path)?;
+            return Self::from_bytes(gamestate, meta);
+        }
+        Self::from_scenario_bytes(bytes.to_vec())
     }
 
     pub fn from_bytes(gamestate: Vec<u8>, meta: Vec<u8>) -> Result<Self, Error> {
@@ -495,7 +571,8 @@ impl Document {
         self.overlay.pieces(&self.original)
     }
 
-    /// Write the current document to `path`, backing up any existing file first.
+    /// Write the current document to `path`, backing up any existing file first. Refuses with
+    /// [`Error::BackupName`] when `path` is named as a backup.
     pub fn save_as(&self, path: impl AsRef<Path>) -> Result<SaveOutcome, Error> {
         self.save_as_with(path, |_| {})
     }
@@ -517,11 +594,9 @@ impl Document {
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
         let path = path.as_ref();
-        let backup = format::of(self.kind()).save(self, path, review, &mut progress)?;
-        Ok(SaveOutcome {
-            path: path.to_path_buf(),
-            backup,
-            findings: Vec::new(),
+        backup::check_name(path)?;
+        SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
+            format::of(self.kind()).save(self, path, review, &mut progress)
         })
     }
 

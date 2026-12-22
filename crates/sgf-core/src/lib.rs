@@ -4,7 +4,7 @@
 //! keyed to original offsets (see `docs/adr/0001-document-model.md`).
 
 pub mod archive;
-mod backup;
+pub mod backup;
 pub mod cst;
 pub mod date;
 pub mod document;
