@@ -1,5 +1,5 @@
 //! The scenario fixtures in `testdata/`, each read and indexed once per test binary.
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use sgf_core::document::Document;
@@ -58,6 +58,13 @@ impl Fixture {
     pub fn open(&self) -> Session {
         Session::from_document(Some(PathBuf::from(self.path)), self.document.clone())
             .expect("open the fixture")
+    }
+
+    /// A session on a copy of the fixture in `dir`, opened from that copy.
+    pub fn open_copy(&self, dir: &Path) -> (Session, PathBuf) {
+        let path = dir.join(Path::new(self.path).file_name().expect("a file name"));
+        std::fs::write(&path, self.bytes()).expect("write the copy");
+        (Session::open(&path).expect("open the copy"), path)
     }
 
     /// The fixture as it sits on disk: what an undo has to put back byte for byte.

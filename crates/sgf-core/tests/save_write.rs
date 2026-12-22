@@ -10,15 +10,8 @@ use sgf_core::ops::Op;
 use sgf_core::session::{SaveConsent, Session};
 
 use crate::common::references::{BROKEN, MISMATCH, entity, patch};
-use crate::common::{SAMPLE, SAMPLE_4_5, SAMPLE_4_6, files_in};
+use crate::common::{SAMPLE, SAMPLE_4_5, SAMPLE_4_6, files_in, open_copy};
 use crate::ops_move_fleet::{ARMADA, go};
-
-/// A copy of the 4.4 sample in `dir`, opened from that copy.
-fn open_copy(dir: &Path) -> (Session, PathBuf) {
-    let path = dir.join("4.4-early.sav");
-    std::fs::copy(SAMPLE, &path).unwrap();
-    (Session::open(&path).expect("open the copy"), path)
-}
 
 fn only(names: &[&str]) -> BTreeSet<String> {
     names.iter().map(|name| (*name).to_owned()).collect()

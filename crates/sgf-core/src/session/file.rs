@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
 
+use super::journal::Journal;
 use super::{Session, SessionError};
+use crate::backup::{self, BackupCause, BackupFile};
 use crate::document::{self, Document, Review, SaveOutcome};
 use crate::format;
 use crate::ops::SystemRadii;
@@ -30,7 +32,6 @@ impl Session {
     /// the file at `path` stood, so the first save in place is not checked against it.
     pub fn from_document(path: Option<PathBuf>, doc: Document) -> Result<Self, SessionError> {
         let graph = format::of(doc.kind()).build_graph(&doc)?;
-        let saved_at = path.as_ref().map(|_| 0);
         Ok(Self {
             path,
             stamp: None,
@@ -38,7 +39,7 @@ impl Session {
             graph,
             details: OnceCell::new(),
             history: History::new(),
-            saved_at,
+            journal: Journal::default(),
             opened_links: OnceCell::new(),
             agreed_links: Vec::new(),
             radii: SystemRadii::VANILLA,
@@ -66,7 +67,18 @@ impl Session {
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
         let path = path.as_ref();
-        if !consent.force && self.changed_on_disk(path) {
+        // Another file is never checked for a change on disk: the file dialog already asked
+        // about it. The session's own file is no conflict once it is gone.
+        let cause = match self.path.as_deref() {
+            Some(own) if same_file(own, path) => match self.disk_change() {
+                DiskChange::Changed => BackupCause::Overwrite,
+                DiskChange::Unchanged | DiskChange::Gone => BackupCause::Edits,
+            },
+            own => BackupCause::SaveAs {
+                from: own.map(backup::name_of),
+            },
+        };
+        if !consent.force && cause == BackupCause::Overwrite {
             return Err(document::Error::ChangedOnDisk {
                 path: path.to_path_buf(),
             });
@@ -89,9 +101,11 @@ impl Session {
         let mut outcome = self.doc.save_reviewed(path, review, progress)?;
         self.agreed_links.extend(agreed.iter().cloned());
         outcome.findings = agreed;
+        outcome.cause = cause;
+        outcome.changes = self.journal.changes(&self.history);
         self.stamp = DiskStamp::read(&outcome.path);
         self.path = Some(outcome.path.clone());
-        self.saved_at = Some(self.history.undo_len());
+        self.journal = Journal::matched_at(self.history.undo_len());
         Ok(outcome)
     }
 
@@ -131,7 +145,42 @@ impl Session {
                 path: path.to_path_buf(),
             });
         }
-        self.doc.save_as_with(path, progress)
+        let mut outcome = self.doc.save_as_with(path, progress)?;
+        outcome.cause = BackupCause::SaveAs {
+            from: self.path.as_deref().map(backup::name_of),
+        };
+        outcome.changes = self.journal.changes(&self.history);
+        Ok(outcome)
+    }
+
+    /// Put `backup`, one of the backups of the session's own file, back in its place as
+    /// [`backup::restore`] does, and read the session again from it: the document, its galaxy
+    /// and no undo history. What the shell set from the loaded install stays.
+    ///
+    /// Refuses with [`document::Error::UnsavedEdits`] over unsaved edits unless `discard`, and
+    /// with [`document::Error::BackupUnreadable`] when the session could not open the backup,
+    /// both before anything is written. On an error the session stands as it did.
+    pub fn restore(
+        &mut self,
+        backup: impl AsRef<Path>,
+        discard: bool,
+        mut progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, document::Error> {
+        let path = self.path.clone().ok_or(document::Error::NoPath)?;
+        if !discard && self.is_dirty() {
+            return Err(document::Error::UnsavedEdits);
+        }
+        let backup = BackupFile::read(&path, backup.as_ref())?;
+        let doc = Document::from_file_bytes(&backup.bytes, backup.path)
+            .map_err(|e| backup.unreadable(e.message()))?;
+        let mut restored = Self::from_document(Some(path.clone()), doc)
+            .map_err(|e| backup.unreadable(e.message()))?;
+        restored.take_game_data(self);
+        progress(backup::READ_SHARE);
+        let outcome = backup.put_back(&path, progress)?;
+        restored.stamp = DiskStamp::read(&path);
+        *self = restored;
+        Ok(outcome)
     }
 
     /// The links in `bytes`, this document as written and indexed as `index`, that disagree
@@ -165,14 +214,6 @@ impl Session {
             (Some(recorded), Some(now)) if recorded != now => DiskChange::Changed,
             _ => DiskChange::Unchanged,
         }
-    }
-
-    /// Whether `path` is the session's own file and no longer stands as it was opened or
-    /// last saved. Another path is never checked: the file dialog already asked about it.
-    /// A file that is gone is no conflict.
-    fn changed_on_disk(&self, path: &Path) -> bool {
-        self.path.as_deref().is_some_and(|own| same_file(own, path))
-            && self.disk_change() == DiskChange::Changed
     }
 }
 
