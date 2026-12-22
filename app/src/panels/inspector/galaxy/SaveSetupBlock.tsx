@@ -14,6 +14,7 @@ import {
   offeredWords,
   setSetting,
   SETUP_ROWS,
+  STORM_ROWS,
   settingWord,
   shownNumber,
   TIMED_VICTORY_OFF,
@@ -152,25 +153,52 @@ function SettingRows({ rows, settings }: { rows: SettingRow[]; settings: GalaxyS
   });
 }
 
+/** Rows most players leave alone, closed until opened. */
+function SettingSection({
+  id,
+  title,
+  rows,
+  settings,
+}: {
+  id: string;
+  title: string;
+  rows: readonly SettingRow[];
+  settings: GalaxySettings;
+}) {
+  const held = heldRows(rows, settings);
+  if (held.length === 0) return null;
+  return (
+    <Section id={id} title={title} startClosed>
+      <div className="edit-grid game-setup">
+        <SettingRows rows={held} settings={settings} />
+      </div>
+    </Section>
+  );
+}
+
 /** The settings of a save's setup screen that the game goes on reading, those it writes only. */
 export function SaveSetupBlock({ settings }: { settings: GalaxySettings }) {
   const t = useT();
   const setup = heldRows(SETUP_ROWS, settings);
-  const costs = heldRows(COST_ROWS, settings);
   return (
     <>
       {setup.length > 0 && (
-        <EditBlock title={t("galaxy.setup.title")}>
+        <EditBlock title={t("galaxy.setup.title")} className="game-setup">
           <SettingRows rows={setup} settings={settings} />
         </EditBlock>
       )}
-      {costs.length > 0 && (
-        <Section id="galaxy.settings" title={t("galaxy.settings.costs")} startClosed>
-          <div className="edit-grid">
-            <SettingRows rows={costs} settings={settings} />
-          </div>
-        </Section>
-      )}
+      <SettingSection
+        id="galaxy.storms"
+        title={t("galaxy.settings.storms")}
+        rows={STORM_ROWS}
+        settings={settings}
+      />
+      <SettingSection
+        id="galaxy.settings"
+        title={t("galaxy.settings.costs")}
+        rows={COST_ROWS}
+        settings={settings}
+      />
     </>
   );
 }

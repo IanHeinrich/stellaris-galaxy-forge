@@ -25,7 +25,13 @@ import { openWith } from "../../../test/session";
 import { until } from "../../../test/wait";
 import { PickerField, TextField, ToggleField } from "../../EditField";
 import { GalaxyView } from "./GalaxyView";
-import { COST_ROWS, SETUP_ROWS, TIMED_VICTORY_OFF, VICTORY_YEAR_REACHED } from "./saveSetup";
+import {
+  COST_ROWS,
+  SETUP_ROWS,
+  STORM_ROWS,
+  TIMED_VICTORY_OFF,
+  VICTORY_YEAR_REACHED,
+} from "./saveSetup";
 
 bindStores();
 beforeEach(() => {
@@ -68,14 +74,14 @@ describe("the Game setup block", () => {
     fallen_empire_strength_scale: null,
   });
 
-  /** Opens a save with `settings` and `meta`, with the costs section open. */
+  /** Opens a save with `settings` and `meta`, with its closed sections open. */
   async function openSettings(
     settings: GalaxySettings,
     meta: Partial<SaveMeta> = {},
   ): Promise<void> {
     const written = saveMeta({ date: "2200.01.01", version: "Corona Borealis v4.6.2", ...meta });
     await openWith({ ...OPEN_RESULT, meta: written }, { galaxy: { settings } });
-    useInspectorStore.setState({ sections: { "galaxy.settings": false } });
+    useInspectorStore.setState({ sections: { "galaxy.settings": false, "galaxy.storms": false } });
   }
 
   const block = () => {
@@ -109,13 +115,13 @@ describe("the Game setup block", () => {
     await openSettings(galaxySettings());
     expect(labels(block())).toEqual([
       ...SHARED,
-      "Cosmic storm chance (early · mid · late)",
-      "Cosmic storm cap (early · mid · late)",
-      "Cosmic storm cooldown",
-      "Cosmic storm devastation",
       "Voidworm scaling",
       "Cutholoid scaling",
       "Fallen empire strength",
+      "Chance (early · mid · late)",
+      "Cap (early · mid · late)",
+      "Cooldown",
+      "Devastation",
       "Technology cost",
       "Difficulty-adjusted technology cost",
       "Tradition cost",
@@ -293,7 +299,7 @@ describe("the Game setup block", () => {
     const html = block();
     const warning = html.indexOf(`<div class="edit-note warn">${t(VICTORY_YEAR_REACHED)}</div>`);
     expect(warning).toBeGreaterThan(html.indexOf(">Victory year<"));
-    expect(warning).toBeLessThan(html.indexOf(">Cosmic storm chance"));
+    expect(warning).toBeLessThan(html.indexOf(">Voidworm scaling"));
   });
 
   it("has a row for every setting the op takes", () => {
@@ -330,7 +336,7 @@ describe("the Game setup block", () => {
       logistics_planet_deficit_costs: true,
       ideology_reach_scaling: true,
     };
-    const keys = [...SETUP_ROWS, ...COST_ROWS].flatMap((row) =>
+    const keys = [...SETUP_ROWS, ...STORM_ROWS, ...COST_ROWS].flatMap((row) =>
       row.kind === "numbers" ? row.numbers.map(({ key }) => key) : [row.key],
     );
     expect([...keys].sort()).toEqual(Object.keys(EVERY_SETTING).sort());

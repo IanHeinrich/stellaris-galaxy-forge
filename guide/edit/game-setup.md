@@ -41,5 +41,6 @@ is active. Choose Continue on the end screen to keep playing.
 Hover a number to see the range the game's setup screen offers. You can
 type a number outside it.
 
+Storm chance, cap, cooldown and devastation are under Cosmic storms.
 Technology and tradition costs, naval capacity, command limit and
 logistics are under Costs and limits.

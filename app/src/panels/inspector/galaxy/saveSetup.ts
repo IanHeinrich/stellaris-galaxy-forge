@@ -63,6 +63,13 @@ export const SETUP_ROWS: readonly SettingRow[] = [
   number("mid_game_start", "galaxy.settings.mid_game_year", "year"),
   number("end_game_start", "galaxy.settings.end_game_year", "year"),
   number("victory_year", "galaxy.settings.victory_year", "year"),
+  number("voidworms_scaling", "galaxy.settings.voidworm_scaling"),
+  number("cutholoids_scaling", "galaxy.settings.cutholoid_scaling"),
+  number("fallen_empire_strength_scale", "galaxy.settings.fallen_empire_strength"),
+];
+
+/** How often cosmic storms come and what they do. */
+export const STORM_ROWS: readonly SettingRow[] = [
   {
     kind: "numbers",
     label: "galaxy.settings.storm_chance",
@@ -107,9 +114,6 @@ export const SETUP_ROWS: readonly SettingRow[] = [
   },
   number("cosmic_storm_spawn_cooldown_scale", "galaxy.settings.storm_cooldown"),
   number("cosmic_storm_devastation", "galaxy.settings.storm_devastation"),
-  number("voidworms_scaling", "galaxy.settings.voidworm_scaling"),
-  number("cutholoids_scaling", "galaxy.settings.cutholoid_scaling"),
-  number("fallen_empire_strength_scale", "galaxy.settings.fallen_empire_strength"),
 ];
 
 /** What the empires pay and may hold. */
