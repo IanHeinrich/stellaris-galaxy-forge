@@ -5,13 +5,14 @@
 //! wrote.
 
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_government, get_leaders, get_planet_page};
+use sgf_core::entity::{PlanetPage, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::Session;
 use sgf_core::views::details::BodyRole;
 
 use crate::common;
+use crate::op_sequences_empires;
 use common::spec::small;
 
 mod run;
@@ -20,7 +21,7 @@ use run::run;
 
 /// Which edit a step makes. The step's two numbers pick its target and its values.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Kind {
+pub enum Kind {
     MoveSystem,
     SwapSystems,
     AddLane,
@@ -59,12 +60,14 @@ enum Kind {
     RemoveCivic,
     SetSurveyed,
     AddVisitedSystem,
+    AddLeaderTrait,
+    RemoveLeaderTrait,
     SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 41] = [
+const KINDS: [Kind; 43] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -105,10 +108,12 @@ const KINDS: [Kind; 41] = [
     Kind::RemoveCivic,
     Kind::SetSurveyed,
     Kind::AddVisitedSystem,
+    Kind::AddLeaderTrait,
+    Kind::RemoveLeaderTrait,
     Kind::SetDate,
 ];
 
-type Step = (Kind, u32, u32);
+pub type Step = (Kind, u32, u32);
 
 /// A system's class and its star body's.
 const STARS: [(&str, &str); 7] = [
@@ -145,15 +150,6 @@ const MODIFIERS: [&str; 3] = [
     "mineral_poor",
     "sgf_fuzz_modifier",
 ];
-/// In the order the install defines them.
-const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
-const ETHICS: [&str; 4] = [
-    "ethic_fanatic_egalitarian",
-    "ethic_xenophile",
-    "ethic_militarist",
-    "ethic_materialist",
-];
-const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
 const DAYS: [i32; 3] = [-1, 360, 1800];
 
 /// A body of the save as it opened.
@@ -254,7 +250,7 @@ fn distance(system: &SystemNode, (x, y): (f64, f64)) -> f64 {
     (system.x - x).hypot(system.y - y)
 }
 
-fn pick<T>(items: &[T], at: u32) -> Option<&T> {
+pub fn pick<T>(items: &[T], at: u32) -> Option<&T> {
     items.get(at as usize % items.len().max(1))
 }
 
@@ -298,18 +294,6 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         .filter(|id| graph.systems[id].added)
         .collect();
     let any = |_: &PlanetPage| true;
-    let empires = || -> Vec<u32> {
-        graph
-            .countries
-            .iter()
-            .filter(|country| country.country_type == "default")
-            .map(|country| country.id)
-            .collect()
-    };
-    let leader = || {
-        let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
-        pick(&leaders, a / 64).map(|leader| leader.id)
-    };
     Some(match kind {
         Kind::MoveSystem => Op::MoveSystem {
             system,
@@ -491,64 +475,16 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::SetDate => Op::SetDate {
             date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
         },
-        Kind::RenameEmpire => Op::RenameEmpire {
-            country: *pick(&empires(), a)?,
-            name: format!("Fuzz Empire {}", b % 100),
-            value: None,
-            custom_name: true,
-        },
-        Kind::SetStoredResource => {
-            let place = b as usize % RESOURCES.len();
-            Op::SetStoredResource {
-                country: *pick(&empires(), a)?,
-                resource: RESOURCES[place].to_owned(),
-                // A third of them take the line out, and a third are debts.
-                amount: match b / 7 % 3 {
-                    0 => 0.0,
-                    1 => f64::from(b % 1_000_000) / -1000.0,
-                    _ => f64::from(b % 1_000_000) / 1000.0,
-                },
-                after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
-            }
-        }
-        Kind::SetLeaderLevel => Op::SetLeaderLevel {
-            leader: leader()?,
-            level: b % 12 + 1,
-        },
-        Kind::SetLeaderAge => Op::SetLeaderAge {
-            leader: leader()?,
-            age: b % 90,
-        },
-        Kind::RenameLeader => Op::RenameLeader {
-            leader: leader()?,
-            name: format!("Fuzz Leader {}", b % 100),
-        },
-        Kind::SetEmpireEthics => {
-            let start = b as usize % ETHICS.len();
-            let turned = ETHICS[start..].iter().chain(&ETHICS[..start]);
-            Op::SetEmpireEthics {
-                country: *pick(&empires(), a)?,
-                ethics: turned
-                    .take(b as usize / 8 % 3 + 1)
-                    .map(|&ethic| ethic.to_owned())
-                    .collect(),
-            }
-        }
-        Kind::AddCivic => Op::AddCivic {
-            country: *pick(&empires(), a)?,
-            civic: (*pick(&CIVICS, b)?).to_owned(),
-        },
-        Kind::RemoveCivic => {
-            let country = *pick(&empires(), a)?;
-            let government = get_government(session.doc(), country).ok()??;
-            let civic = pick(&government.civics, b)?.clone();
-            let seat = civic.replacen("civic_", "councilor_", 1);
-            Op::RemoveCivic {
-                country,
-                seat: government.seats.contains(&seat).then_some(seat),
-                civic,
-            }
-        }
+        Kind::RenameEmpire
+        | Kind::SetStoredResource
+        | Kind::SetLeaderLevel
+        | Kind::SetLeaderAge
+        | Kind::RenameLeader
+        | Kind::SetEmpireEthics
+        | Kind::AddCivic
+        | Kind::RemoveCivic
+        | Kind::AddLeaderTrait
+        | Kind::RemoveLeaderTrait => return op_sequences_empires::op(session, (kind, a, b)),
     })
 }
 

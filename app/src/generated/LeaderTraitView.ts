@@ -23,9 +23,21 @@ classes: Array<string>, kind: LeaderTraitKind,
  */
 tier: number | null, 
 /**
- * The traits a leader loses on gaining it, which is its lower tier.
+ * The traits a leader loses on gaining it: every lower tier, the nearest first.
  */
 replaces: Array<string>, 
+/**
+ * The leader traits that stop the game offering it to a leader who has one.
+ */
+opposites: Array<string>, 
+/**
+ * The DLC the game needs before it offers it, by name.
+ */
+dlcs: Array<string>, 
+/**
+ * Whether the game runs an effect when a leader gains it, such as adding to their age.
+ */
+gain_effect: boolean, 
 /**
  * A `leader_trait:` texture key, whose image is the finished icon; `None` when the
  * install lacks a part of it.

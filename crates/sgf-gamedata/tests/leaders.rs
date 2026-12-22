@@ -82,6 +82,21 @@ leader_trait_wrecker_2 = {
 	leader_class = { commander }
 	inline_script = { script = trait/icon ICON = GFX_wrecker COLOUR = ground TIER = 2 }
 	replace_traits = { leader_trait_wrecker }
+	opposites = { leader_trait_no_art trait_species leader_trait_gone }
+	leader_potential_add = {
+		has_paragon = yes
+		OR = { host_has_dlc = \"Nemesis\" is_ruler = yes }
+		NOT = { host_has_dlc = \"Overlord\" }
+	}
+	on_gained_effect = { add_age = 10 }
+}
+leader_trait_wrecker_3 = {
+	leader_trait_type = veteran
+	leader_class = { commander }
+	inline_script = { script = trait/icon ICON = GFX_wrecker COLOUR = ground TIER = none }
+	replace_traits = { leader_trait_wrecker_2 }
+	leader_potential_add = { host_has_dlc = \"Nemesis\" }
+	on_gained_effect = { }
 }
 inline_script = { script = trait/ideologue ETHIC = pacifist }
 subclass_admiral = {
@@ -246,6 +261,9 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
         kind: LeaderTraitKind::Veteran,
         tier: None,
         replaces: Vec::new(),
+        opposites: Vec::new(),
+        dlcs: Vec::new(),
+        gain_effect: false,
         icon: Some("leader_trait:leader_trait_wrecker".to_owned()),
         source: None,
     };
@@ -267,7 +285,22 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
                 name: "Wrecker II".to_owned(),
                 tier: Some(2),
                 replaces: vec!["leader_trait_wrecker".to_owned()],
+                opposites: vec!["leader_trait_no_art".to_owned()],
+                dlcs: vec!["Galactic Paragons".to_owned()],
+                gain_effect: true,
                 icon: Some("leader_trait:leader_trait_wrecker_2".to_owned()),
+                ..base.clone()
+            },
+            LeaderTraitView {
+                key: "leader_trait_wrecker_3".to_owned(),
+                name: "Wrecker III".to_owned(),
+                tier: Some(3),
+                replaces: vec![
+                    "leader_trait_wrecker_2".to_owned(),
+                    "leader_trait_wrecker".to_owned(),
+                ],
+                dlcs: vec!["Nemesis".to_owned()],
+                icon: Some("leader_trait:leader_trait_wrecker_3".to_owned()),
                 ..base.clone()
             },
             bare(
@@ -306,6 +339,19 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
 }
 
 #[test]
+fn a_session_names_a_trait_as_its_page_does() {
+    let (_dir, gd) = common::hand_written(&definitions());
+    let names = gd.session_names();
+    let name = |key: &str| names.get(key);
+    assert_eq!(name("official").as_deref(), Some("Official"));
+    assert_eq!(
+        name("leader_trait_wrecker_2").as_deref(),
+        Some("Wrecker II")
+    );
+    assert_eq!(name("trait_species"), None);
+}
+
+#[test]
 fn traits_that_replace_each_other_end() {
     let (_dir, gd) = common::hand_written(&[(
         "common/traits/00_loop.txt",
@@ -315,6 +361,7 @@ fn traits_that_replace_each_other_end() {
     assert_eq!(views[0].name, "A");
     assert_eq!(views[0].tier, Some(2));
     assert_eq!(views[0].icon, None);
+    assert_eq!(views[0].replaces, ["b"], "not itself");
 }
 
 #[test]
@@ -515,7 +562,13 @@ fn the_real_install_names_every_trait_and_bakes_its_icon() {
     assert_eq!(wrecker.tier, Some(2));
     assert_eq!(wrecker.kind, LeaderTraitKind::Veteran);
     assert_eq!(wrecker.replaces, ["leader_trait_wrecker"]);
+    assert_eq!(
+        wrecker.opposites,
+        ["leader_trait_juryrigger", "leader_trait_juryrigger_2"]
+    );
     assert!(wrecker.description.is_some());
+    let gained = views.iter().filter(|view| view.gain_effect).count();
+    assert!((40..100).contains(&gained), "{gained}");
     let (layers, curse) = of("leader_trait_obelisk_curse");
     assert_eq!(
         layers,

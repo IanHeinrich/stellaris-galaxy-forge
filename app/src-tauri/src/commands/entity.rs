@@ -18,6 +18,7 @@ use sgf_core::views::{
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;
+use sgf_gamedata::leader_offer;
 use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
@@ -118,6 +119,29 @@ pub async fn get_government<R: Runtime>(
             Some(gd) => gd.government_view(held, &save),
             None => GovernmentView::without_game_data(held),
         }))
+    })
+    .await
+}
+
+/// The op that sets leader `leader` of country `country` to `level`, for `apply_op`. With game data
+/// loaded it carries the first of the trait picks a raise brings, rolled the same each time: see
+/// `leader_offer::leader_level_op`. What the op refuses is found when it is applied.
+#[tauri::command]
+pub async fn leader_level_op<R: Runtime>(
+    app: AppHandle<R>,
+    country: u32,
+    leader: u32,
+    level: u32,
+) -> Result<Op, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        Ok(leader_offer::leader_level_op(
+            gd.as_deref(),
+            session,
+            country,
+            leader,
+            level,
+        )?)
     })
     .await
 }
