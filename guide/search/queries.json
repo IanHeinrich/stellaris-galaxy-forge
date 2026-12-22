@@ -77,6 +77,9 @@
   {"q": "restore original save", "expect": "safety/saving#restore-the-original"},
   {"q": "restore a backup", "expect": "safety/saving#restore-a-backup"},
   {"q": "edits not recorded", "expect": "safety/saving#restore-a-backup"},
+  {"q": "open a copy", "expect": "safety/saving#open-a-copy-first"},
+  {"q": "look at a backup before restoring", "expect": "safety/saving#open-a-copy-first"},
+  {"q": "restore this version", "expect": "safety/saving#open-a-copy-first"},
   {"q": "never delete", "expect": "safety/saving#keep-one-from-being-deleted"},
   {"q": "protect a backup", "expect": "safety/saving#keep-one-from-being-deleted"},
   {"q": "keep a backup", "expect": "safety/saving#keep-one-from-being-deleted"},
@@ -531,5 +534,12 @@
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
-  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"}
+  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"},
+  {"q": "change pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "set primitives to early space age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "stone age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
+  {"q": "remove pre-ftl civilisation", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
+  {"q": "primitives", "expect": "edit/empires"},
+  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"}
 ]

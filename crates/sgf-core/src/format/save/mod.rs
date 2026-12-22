@@ -588,6 +588,7 @@ impl Format for Save {
         &self,
         doc: &Document,
         path: &Path,
+        spare: Option<&Path>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error> {
@@ -605,7 +606,8 @@ impl Format for Save {
                 false => Err(Message::text("held")),
             }
         };
-        let written = archive::write_sav_with(path, doc.pieces(), doc.meta(), check, progress);
+        let written =
+            archive::write_sav_with(path, doc.pieces(), doc.meta(), spare, check, progress);
         if !held.is_empty() {
             return Err(document::Error::held(path, held));
         }
@@ -667,6 +669,8 @@ impl Format for Save {
             set_date: true,
             edit_fleets: whole_entries,
             leader_roster: whole_entries,
+            pre_ftl_ages: true,
+            remove_pre_ftl: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,

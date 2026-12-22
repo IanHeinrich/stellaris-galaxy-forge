@@ -220,6 +220,7 @@ impl Format for Scenario {
         &self,
         doc: &Document,
         path: &Path,
+        spare: Option<&Path>,
         _review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error> {
@@ -229,6 +230,7 @@ impl Format for Scenario {
         Ok(archive::write_text_with(
             path,
             pieces,
+            spare,
             check_written,
             progress,
         )?)

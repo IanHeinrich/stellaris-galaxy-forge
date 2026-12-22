@@ -18,6 +18,7 @@ import {
   removeColonyOp,
   type DeletedBody,
 } from "../../../lib/details/planetRemoval";
+import { REMOVE_CIVILISATION, removeCivilisationOp } from "../../../lib/details/preFtl";
 import {
   DELETE_RING_WORLD,
   deleteRingWorldOp,
@@ -35,16 +36,18 @@ import { dismissLeader } from "../../../store/leaderDismissal";
 import { deleteMegastructure, removeRuin } from "../../../store/megastructureRemoval";
 import { removeAmbientObject } from "../../../store/placedRemoval";
 import { planetEditAdapterFor } from "../../../store/planetEditAdapter";
+import { removeCivilisation } from "../../../store/preFtlEdits";
 import { deleteRingWorld } from "../../../store/ringWorldRemoval";
 import { useOpCheck } from "../../useOpCheck";
 
 /**
- * What a page or a menu deletes, named `name`: a body of `system` with its class, the colony on a body, a megastructure whose `row` is its type key and whose system is null where no system
+ * What a page or a menu deletes, named `name`: a body of `system` with its class, the colony on a body, a pre-FTL civilisation whose homeworld is in `system`, a megastructure whose `row` is its type key and whose system is null where no system
  * read so far lists it, a ruin or an ambient object a scenario system's own block places, a leader of a country named `empire`, a fleet, or a system a save already had.
  */
 export type DeletionTarget =
   | { kind: "planet"; system: number; id: number; name: string; body: DeletedBody; class: string }
   | { kind: "colony"; system: number; id: number; name: string }
+  | { kind: "civilisation"; system: number | null; country: number; name: string }
   | { kind: "megastructure"; system: number | null; id: number; name: string; row: string }
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
@@ -98,6 +101,11 @@ const DELETIONS: {
       planetEditAdapterFor(documentKind, { system: target.system, id: target.id }).removeColony(
         target.name,
       ),
+  }),
+  civilisation: (target) => ({
+    label: t(REMOVE_CIVILISATION),
+    op: removeCivilisationOp(target.country),
+    run: () => removeCivilisation(target.country, target.name),
   }),
   megastructure: (target, { types }) =>
     target.system !== null && isRingRow(target.row, types)
