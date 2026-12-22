@@ -16,6 +16,8 @@ pub struct CountryNode {
     pub country_type: String,
     /// The system of the country's `capital` colony; `None` when it has none.
     pub capital_system: Option<u32>,
+    /// Colonies it owns, occupied ones too; 0 in a scenario.
+    pub colony_count: u32,
     /// Systems whose `owner` resolves to this country.
     pub system_count: u32,
     /// `flag.colors`, with the `"null"` placeholders removed.

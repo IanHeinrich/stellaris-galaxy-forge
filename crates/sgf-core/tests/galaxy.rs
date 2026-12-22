@@ -300,6 +300,7 @@ fn countries_carry_their_capital_system_and_system_count() {
     assert_eq!(humans.name_key, "EMPIRE_DESIGN_humans1");
     assert_eq!(humans.capital_system, Some(217), "Earth sits in Sol");
     assert_eq!(humans.system_count, 1, "one sector at 2206.11.16");
+    assert_eq!(humans.colony_count, 1, "Earth");
 
     let owned = g.systems.values().filter(|s| s.owner.is_some()).count();
     let counted: u32 = g.countries.iter().map(|c| c.system_count).sum();

@@ -9,15 +9,14 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";
 import { useOwnership } from "../../../store/ownership";
+import { giveSystem } from "../../../store/systemHandover";
 import { EditBlock } from "../../EditField";
-import { useApplyOp } from "../../useApplyOp";
 import { useOpCheck } from "../../useOpCheck";
 import { EmpireField, type EmpireChoice } from "../EmpireField";
 import { ownerCss } from "../ownerCss";
 
 function OwnerRow({ system, owner }: { system: number; owner: number }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const countries = useGalaxyStore((s) => s.countries);
   const systems = useGalaxyStore((s) => s.systems);
   const types = useGameDataStore((s) => s.countryTypes);
@@ -40,17 +39,17 @@ function OwnerRow({ system, owner }: { system: number; owner: number }) {
       ),
     [countries, types, systems, names, ownership, owner],
   );
-  const give = (country: number): Op => ({ type: "SetSystemOwner", system, country });
-  // The core refuses for what the system and its owner are, so one empire's answer is every
-  // empire's. An edit elsewhere can leave the owner on its last colony, so any edit asks again.
-  const refusal = useOpCheck(rows.length === 0 ? null : give(rows[0].id), null);
+  // The core refuses for what the system is, so one empire's answer is every empire's.
+  const check: Op | null =
+    rows.length === 0 ? null : { type: "SetSystemOwner", system, country: rows[0].id };
+  const refusal = useOpCheck(check, null);
   return (
     <EmpireField
       label={t("core.field.owner")}
       empires={rows.map((row) => choice(row.id, row.name, row.country))}
       current={choice(owner, ownerName, countries.get(owner))}
       disabledReason={refusal ?? undefined}
-      onPick={(country) => applyOp(give(country))}
+      onPick={(country) => void giveSystem(system, country)}
     />
   );
 }

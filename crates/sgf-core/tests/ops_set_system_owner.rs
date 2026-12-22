@@ -47,7 +47,7 @@ impl Case {
     }
 }
 
-const CASES: [Case; 10] = [
+const CASES: [Case; 12] = [
     // Colony 37 with its garrison, a starbase and four stations.
     Case {
         name: "hand_over_a_colony_4_4",
@@ -145,6 +145,25 @@ const CASES: [Case; 10] = [
         from: 3,
         to: 37,
         snapshot: true,
+    },
+    // The only colony of an AI empire, then of the player's.
+    Case {
+        name: "hand_over_a_last_colony_4_4",
+        open,
+        first: &[],
+        system: 311,
+        from: 16_777_227,
+        to: 1,
+        snapshot: false,
+    },
+    Case {
+        name: "hand_over_the_players_last_colony_4_4",
+        open,
+        first: &[],
+        system: 217,
+        from: 0,
+        to: 1,
+        snapshot: false,
     },
 ];
 
@@ -547,6 +566,22 @@ fn the_first_colony_left_becomes_the_capital() {
     assert_eq!(country.capital_system, Some(99));
 }
 
+/// No country without colonies has a `capital` in a save the game wrote.
+#[test]
+fn an_empire_left_without_colonies_has_no_capital() {
+    let mut session = open();
+    session.apply(hand(311, 1)).expect("hand over");
+    let country = country_text(&session, 16_777_227);
+    assert!(!country.contains("\n\t\tcapital="), "{country}");
+    let empire = |session: &Session| {
+        let country = common::country(&session.graph().countries, 16_777_227);
+        (country.capital_system, country.colony_count)
+    };
+    assert_eq!(empire(&session), (None, 0));
+    session.undo().expect("undo").expect("an edit");
+    assert_eq!(empire(&session), (Some(311), 1));
+}
+
 /// Another country's colony, station and queues in the system stay as they are.
 #[test]
 fn a_pre_ftl_world_stays_its_own_countrys() {
@@ -639,10 +674,6 @@ fn a_handover_that_cannot_be_written_is_refused() {
                 &format!("system {free} cannot change hands: no empire has a starbase in it"),
             ),
             (hand(718, 3), "Roschon #718 is already empire #3's"),
-            (
-                hand(311, 1),
-                "system 311 cannot change hands: empire #16777227 would have no colony left, and the game removes an empire that has no colonies",
-            ),
         ],
     );
     assert_refusals(

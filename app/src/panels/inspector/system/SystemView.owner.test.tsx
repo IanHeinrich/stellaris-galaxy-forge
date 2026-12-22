@@ -159,11 +159,11 @@ describe("the Owner row", () => {
   });
 
   it("is disabled with the reason no empire can take the system, until an edit", async () => {
-    mockedIpc.checkOp.mockResolvedValue(detail("its last colony"));
+    mockedIpc.checkOp.mockResolvedValue(detail("not this system"));
     await openOwned("save", 0);
     const row = editRow(await drawAnswered(), OWNER);
     expect(row).toContain("disabled");
-    expect(row).toContain('title="its last colony"');
+    expect(row).toContain('title="not this system"');
     expect(mockedIpc.checkOp).toHaveBeenCalledExactlyOnceWith({
       type: "SetSystemOwner",
       system: SYSTEM,

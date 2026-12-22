@@ -48,6 +48,7 @@ fn node(raw: RawCountry) -> Option<CountryNode> {
         name,
         country_type: raw.country_type,
         capital_system: None,
+        colony_count: raw.colony_count,
         system_count: 0,
         colors: raw.colors,
         border_color: raw.border_color,

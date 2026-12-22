@@ -40,8 +40,10 @@ its capital is there, another of its colonies becomes the capital.
 Select the system and type the other empire's name in the Owner field on
 the Inspector's Overview tab.
 
-You can't give away an empire's last colony. A system without an owner
-can't be given to an empire.
+The app asks first when the empire has no colonies anywhere else, because
+the game removes an empire that has no colonies.
+
+A system without an owner can't be given to an empire.
 
 ## See a pre-FTL civilisation's age
 

@@ -53,7 +53,7 @@ pub(crate) fn plan_set(
 
     let holdings = Holdings::read(s, system, from)?;
     let mut saved = Saved::default();
-    holdings.leave(plan, s, &mut saved, system)?;
+    holdings.leave(plan, s, &mut saved)?;
     holdings.write_places(plan, s, &mut saved, system, country)?;
     holdings.arrive(plan, s, &mut saved, country)?;
     let leave = Leave {
@@ -244,15 +244,9 @@ impl Holdings {
     }
 
     /// Take the holdings out of the lists of the owner and of any empire occupying a colony.
-    fn leave(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        system: u32,
-    ) -> Result<(), OpError> {
+    fn leave(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
         let edit = country_edit(plan, &s.doc, saved, self.owner)?;
-        self.move_capital(s, edit, system)?;
+        self.move_capital(edit)?;
         unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
         unlist(edit, keys::OWNED_PLANETS, &self.colonies, Emptied::Keep)?;
         unlist(
@@ -273,36 +267,24 @@ impl Holdings {
         Ok(())
     }
 
-    /// Give the owner the first colony it keeps as its capital, when the one it has goes.
-    fn move_capital(&self, s: &Session, edit: &mut Edit, system: u32) -> Result<(), OpError> {
-        let owned = ids(edit, keys::OWNED_PLANETS)?;
-        let kept = owned.into_iter().find(|id| !self.colonies.contains(id));
-        let kept = self.keeps_a_colony(s, system, kept)?;
-        let capital = some_id(edit.entity()?, keys::CAPITAL, &edit.buf);
-        if let (Some(kept), Some(capital)) = (kept, capital)
-            && self.colonies.contains(&capital)
+    /// Give the owner the first colony it keeps as its capital, when the one it has goes. One
+    /// left with no colony names no capital, as no country without colonies does.
+    fn move_capital(&self, edit: &mut Edit) -> Result<(), OpError> {
+        let capital = edit.entity()?.find(keys::CAPITAL, &edit.buf);
+        let Some(line) = capital.map(|node| node.span()) else {
+            return Ok(());
+        };
+        if !some_id(edit.entity()?, keys::CAPITAL, &edit.buf)
+            .is_some_and(|capital| self.colonies.contains(&capital))
         {
-            edit.set_scalar(&[keys::CAPITAL], kept.to_string())?;
+            return Ok(());
+        }
+        let owned = ids(edit, keys::OWNED_PLANETS)?;
+        match owned.into_iter().find(|id| !self.colonies.contains(id)) {
+            Some(kept) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
+            None => edit.bytes().remove_statement(line),
         }
         Ok(())
-    }
-
-    /// `kept`, a colony the owner has elsewhere. Its last colonies are refused, because the
-    /// game removes an empire left with none within a day.
-    fn keeps_a_colony(
-        &self,
-        s: &Session,
-        system: u32,
-        kept: Option<u32>,
-    ) -> Result<Option<u32>, OpError> {
-        if kept.is_none() && !self.colonies.is_empty() {
-            return Err(OpError::SystemOwnerKept {
-                system,
-                reason: Message::new("errors.reason.last_colony")
-                    .arg("empire", named_country(&s.graph, self.owner)),
-            });
-        }
-        Ok(kept)
     }
 
     /// Name `to` on the bodies, the armies, the construction queues and their items.

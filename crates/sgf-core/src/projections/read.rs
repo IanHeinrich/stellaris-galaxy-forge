@@ -245,6 +245,8 @@ pub(crate) struct RawCountry {
     pub country_type: String,
     /// The `capital` colony.
     pub capital: Option<u32>,
+    /// How many colonies `owned_planets` lists.
+    pub colony_count: u32,
     /// `flag.colors`, with the `"null"` placeholders removed.
     pub colors: Vec<String>,
     /// `flag.colors[4]`, the map border colour, read only under `flag.use_map_color=yes`.
@@ -362,6 +364,7 @@ pub(crate) fn country(id: u32, node: &Node, src: &[u8]) -> RawCountry {
             .map(|n| NameTemplate::parse(n, src)),
         country_type: text(node, keys::TYPE, src),
         capital: scalar_u32(node, keys::CAPITAL, src),
+        colony_count: u32::try_from(ids(node, keys::OWNED_PLANETS, src).len()).unwrap_or(u32::MAX),
         colors,
         border_color: map_color(MAP_BORDER_SLOT),
         fill_color: map_color(MAP_FILL_SLOT),

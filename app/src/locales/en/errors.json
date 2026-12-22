@@ -363,7 +363,6 @@
   "errors.reason.holds_megastructure": "it has a megastructure, so delete the megastructure first",
   "errors.reason.holds_progress_flag": "it holds the flag {flag}",
   "errors.reason.in_no_system": "it isn't in any system",
-  "errors.reason.last_colony": "{empire} would have no colony left, and the game removes an empire that has no colonies",
   "errors.reason.length_too_long": "length must be <= {most}",
   "errors.reason.moon_round_moon": "{body} is a moon, and a moon cannot have moons",
   "errors.reason.moon_round_star": "{body} is a star: a moon needs a planet to orbit",

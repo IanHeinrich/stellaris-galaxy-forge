@@ -813,6 +813,7 @@ export function countryNode(over: Partial<CountryNode> = {}): CountryNode {
     name_key: "NAME_Test_Empire",
     country_type: "default",
     capital_system: 1,
+    colony_count: 0,
     system_count: 2,
     colors: ["fixture_blue", "fixture_blue"],
     border_color: null,
