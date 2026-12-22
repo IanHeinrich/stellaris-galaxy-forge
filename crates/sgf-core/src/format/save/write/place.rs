@@ -32,6 +32,31 @@ pub(crate) mod system {
         before: &[keys::INNER_RADIUS],
         last: false,
     };
+    /// The ships in the system with an aura.
+    pub(crate) const AURA_PRESENCE: Place = Place {
+        key: keys::AURA_PRESENCE,
+        after: &[keys::FLEET_PRESENCE, keys::INIT_PARENT, keys::INITIALIZER],
+        before: &[keys::FTL_INHIBITOR_PRESENCE, keys::INNER_RADIUS],
+        last: false,
+    };
+    /// The ships in the system that stop fleets passing through it.
+    pub(crate) const FTL_INHIBITOR_PRESENCE: Place = Place {
+        key: keys::FTL_INHIBITOR_PRESENCE,
+        after: &[
+            keys::AURA_PRESENCE,
+            keys::FLEET_PRESENCE,
+            keys::INIT_PARENT,
+            keys::INITIALIZER,
+        ],
+        before: &[keys::INNER_RADIUS],
+        last: false,
+    };
+    pub(crate) const PREVIOUS_OWNER: Place = Place {
+        key: keys::PREVIOUS_OWNER,
+        after: &[],
+        before: &[keys::STARBASES],
+        last: true,
+    };
     pub(crate) const NATURAL_WORMHOLES: Place = Place {
         key: keys::NATURAL_WORMHOLES,
         after: &[keys::HYPERLANE, keys::STAR_CLASS],

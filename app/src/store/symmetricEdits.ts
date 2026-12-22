@@ -415,6 +415,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetInnerRadius: null,
   SetSystemHeights: null,
   MoveBodyToSystem: null,
+  MoveFleet: null,
+  DeleteFleet: null,
   RenameBody: null,
   RemoveColony: null,
   DeleteBody: null,

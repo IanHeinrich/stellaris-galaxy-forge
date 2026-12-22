@@ -136,6 +136,7 @@
   "ops.gathered": "Gathered {systems}",
   "ops.gave_model": "Gave {body} the model {model}",
   "ops.gave_ring": "Gave {body} a ring",
+  "ops.in_orbit_of": "{edit}, in orbit of {body}",
   "ops.isolated": "Isolated {what}",
   "ops.isolated_scenario_system": "Isolated {system}: removed {lanes} ({statements})",
   "ops.isolated_scenario_systems": "Isolated {systems}; removed {lanes} ({statements})",
@@ -171,6 +172,9 @@
   "ops.moved_ambient_object": "Moved ambient object {kind} in {system} from {from} to {to}",
   "ops.moved_belt": "Moved the belt at radius {radius} in {system} to {to}",
   "ops.moved_body_in_system": "Moved {body} from {from} to orbit {radius} at {angle}°",
+  "ops.moved_fleet": "Moved {fleet} from {from} to {to}",
+  "ops.moved_fleet_from_hyperspace": "Moved {fleet} from hyperspace to {to}",
+  "ops.moved_fleet_in_system": "Moved {fleet} in {system} from {from} to {to}",
   "ops.moved_megastructure": "Moved megastructure #{id} ({kind}) in {system} from {from} to {to}",
   "ops.moved_megastructure_back": "Moved megastructure #{id} ({kind}) in {system} back to {planet}",
   "ops.moved_megastructure_tied": "Moved megastructure #{id} ({kind}) in {system} from {from} to {to}, tied to {planet}",
@@ -190,6 +194,7 @@
   "ops.orbit_at": "orbit {radius} at {angle}°",
   "ops.orbital": "orbital {orbital}",
   "ops.painted": "Painted {systems}",
+  "ops.parked_fleet": "Parked {fleet} in {system}",
   "ops.pasted_planets": {
     "one": "Pasted {n} planet into {system}",
     "other": "Pasted {n} planets into {system}"

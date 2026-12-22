@@ -254,6 +254,46 @@ for planets or deposits.
   game does not re-anchor a parked fleet on load: after a body moves in
   its system, its stations and Orbital Ring stay at the old point
   (4.5.2), so the editor moves them with it.
+- An idle fleet's `movement_manager` has `state=move_idle`, a `path` that
+  holds only `date`, and `target.coordinate` and `target_coordinate` at
+  0,0 with the null origin. `orbit` is empty, or names what the fleet
+  orbits in `orbitable` as a `planet`, a `starbase` or an `astral_rift`,
+  with an `index` that is -1 for a station. The point is in
+  `movement_manager.coordinate`, and every ship's `coordinate` and
+  `target_coordinate` has the same origin as its fleet's.
+- What sends a fleet somewhere is `current_order`, the queued `order`, the
+  `auto_movement` of a roaming monster and the `actions` of a guardian's
+  script, begun once `properties` (`settings` in 4.4) holds
+  `action_initialized=yes`. An Elderly Tiyanki moved to another system
+  with its `auto_movement` left in place was given a path home by 4.6.2.
+- A fleet missing in action stands at a point of the galaxy, with the null
+  origin, `randomized=yes` and a `visual_height`, and is in no system's
+  `fleet_presence`. It has a `return_date`, `mia=yes` in its `settings` or
+  `properties`, and the point it left in `mia_from`. The 4.4 sample's
+  fleet 557 is one.
+- A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
+  fleets: those in it with an aura, and the starbases' that stop a fleet
+  passing. Both follow `fleet_presence` and are absent when empty.
+- A mobile fleet names its row of the top-level `fleet_template` table in
+  its own `fleet_template`, and the row names it back in `fleet`. The
+  owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
+  whose inner list goes with its last id. A station has no template. The
+  game tombstones a fleet's template with the fleet.
+- A transport names its army in `army=<id>`, one to a ship. The army names
+  the ship in `ship` in place of a `colony`, and is in no colony's `army`
+  or `spawned_armies`. A general is the army's `leader`, as an admiral is
+  a ship's.
+- When 4.6.2 removes an outpost it makes the starbase, its queue, its
+  fleet and its ship tombstones, writes the null id over the starbase in
+  the system's `starbases` and the owner in a `previous_owner` before that
+  list, and drops the star's `orbital_defence`. The first place in
+  `starbases` is the owning starbase's: a system with a waystation and no
+  owner has `{ 4294967295 63 }`.
+- A body with no colony loses `controller`, and its place in the country's
+  `controlled_planets`, with its last station fleet. It keeps them while
+  either `shipclass_orbital_station` or `orbital_defence` names another.
+- A dig site nobody digs has the null id in `excavator_fleet`, and an
+  astral rift nobody explores has it in `explorer_fleet`.
 - Planets, deposits and construction queues are slot tables. An id is
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it

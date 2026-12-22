@@ -160,6 +160,17 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
+                json!({ "type": "MoveFleet", "fleet": 521, "system": 169, "at": [30, 12.5] }),
+                json!({ "type": "DeleteFleet", "fleet": 521 }),
+            ],
+            vec![
+                "Moved fleet #521 from Kongath #281 to Alari system #169",
+                "Deleted fleet #521, with 1 army and 1 leader",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
                 json!({ "type": "AddDigSite", "body": 585, "site_type": "site_lost_moments",
                         "difficulty": 1 }),
                 json!({ "type": "RemoveDigSite", "site": 4 }),

@@ -287,7 +287,7 @@ fn armies_aboard_ships_go() {
         insert_after(
             text,
             &["\nships=\n{\n", "\n\t653=\n\t{\n"],
-            "\t\tarmy=\n\t\t{\n\t\t\t164 \n\t\t}\n",
+            "\t\tarmy=164\n",
         );
     });
     let result = round_trip_step(&mut session, "carried", delete(12));
@@ -306,6 +306,29 @@ fn a_colony_with_no_owner_goes() {
         "",
     );
     round_trip_step(&mut session, "ownerless", delete(HOMEWORLD));
+}
+
+/// A fleet's template goes with it and leaves its owner's `fleet_template_manager`, as the game
+/// takes one.
+#[test]
+fn a_fleets_template_goes_with_it() {
+    let mut session = open_4_6();
+    let before = common::text(&session);
+    let templates = |text: &str| {
+        let at = text.find("\nfleet_template=\n").expect("the templates");
+        let end = at + text[at..].find("\n}\n").expect("their end");
+        text[at..end].to_owned()
+    };
+    let block = templates(&before);
+    let at = block.find("\t\tfleet=130\n").expect("its template");
+    let id = block[..at].rsplit('\t').nth(1).expect("its id");
+    let id = id.split('=').next().expect("its id").to_owned();
+    round_trip_step(&mut session, "template", delete(12));
+    let after = common::text(&session);
+    assert!(
+        templates(&after).contains(&format!("\n\t{id}=none\n")),
+        "{id}"
+    );
 }
 
 /// A megastructure the pre-FTL country owns goes with the country, which no edit of its

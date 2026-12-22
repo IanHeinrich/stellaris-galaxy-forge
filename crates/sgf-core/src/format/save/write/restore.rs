@@ -228,6 +228,7 @@ pub(crate) fn locate(
         SavedTable::Sector => keys::SECTORS,
         SavedTable::SpyNetwork => keys::SPY_NETWORKS,
         SavedTable::WaystationNetwork => keys::WAYSTATION_NETWORKS,
+        SavedTable::FleetTemplate => keys::FLEET_TEMPLATE,
     };
     Ok(entry(doc.index(), section, id))
 }
