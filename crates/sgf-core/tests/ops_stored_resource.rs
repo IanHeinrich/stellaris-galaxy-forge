@@ -8,7 +8,7 @@ use sgf_core::ops::{Op, OpError};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{plain_report, round_trip_step};
+use common::diff::{consistent_step, plain_report};
 use common::{current, holds, open, open_3_4, open_4_5, open_4_6};
 
 /// The player empire in every sample.
@@ -64,7 +64,7 @@ fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
     else {
         unreachable!()
     };
-    let result = round_trip_step(&mut session, snapshot, op);
+    let result = consistent_step(&mut session, snapshot, op);
     common::snapshot(snapshot, &plain_report(&session, &result));
     let expected = (new != 0.0).then_some(new);
     assert_eq!(amount(session.doc(), country, &resource), expected);

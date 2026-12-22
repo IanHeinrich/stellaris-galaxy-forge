@@ -24,6 +24,7 @@ use crate::format::save::ring_world;
 use crate::format::save::write::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
 use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::flags::drop_flags;
+use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_planets};
 use crate::format::save::write::megastructure_links::rows_on;
@@ -236,6 +237,9 @@ impl Deletion {
             system_statement(doc, self.system).ok_or(OpError::UnknownSystem(self.system))?;
         saved.keep(doc, SavedTable::System, self.system, anchor)?;
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
+        let ships = ships_of(self.dead());
+        let (fleets, but) = (self.gone_fleets(), Some(self.system));
+        leave_systems(plan, s, saved, &fleets, (&ships, &[]), but)?;
         self.write_parents(plan, s, saved)?;
         let last_habitat = self.last_habitat(s)?;
         drop_flags(plan.edit(doc, self.system)?, |flag| {

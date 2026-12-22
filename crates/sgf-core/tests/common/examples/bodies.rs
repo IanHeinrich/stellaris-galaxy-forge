@@ -149,6 +149,7 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetLeaderLevel {
             leader: 687_865_873,
             level: 5,
+            offer: vec!["leader_trait_resilient".to_owned()],
         }),
         Example::save(Op::SetLeaderAge {
             leader: 687_865_873,
@@ -170,6 +171,15 @@ pub(super) fn examples() -> Vec<Example> {
             country: 0,
             civic: "civic_idealistic_foundation".to_owned(),
             seat: None,
+        }),
+        Example::save(Op::AddLeaderTrait {
+            leader: 687_865_873,
+            r#trait: "leader_trait_resilient".to_owned(),
+            replaces: Vec::new(),
+        }),
+        Example::save(Op::RemoveLeaderTrait {
+            leader: 687_865_873,
+            r#trait: "leader_trait_roamer".to_owned(),
         }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),

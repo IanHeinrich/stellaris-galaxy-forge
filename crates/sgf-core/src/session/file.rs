@@ -1,14 +1,17 @@
 use std::cell::OnceCell;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
 
 use super::{Session, SessionError};
-use crate::document::{self, Document, SaveOutcome};
+use crate::document::{self, Document, Review, SaveOutcome};
 use crate::format;
 use crate::ops::SystemRadii;
 use crate::ops::history::History;
+use crate::scan::Index;
+use crate::validate::{self, Issue, Severity};
 
 impl Session {
     /// Load a save or a scenario script and project its galaxy.
@@ -36,6 +39,8 @@ impl Session {
             details: OnceCell::new(),
             history: History::new(),
             saved_at,
+            opened_links: OnceCell::new(),
+            agreed_links: Vec::new(),
             radii: SystemRadii::VANILLA,
             stars: Arc::default(),
             ring_world_types: Arc::default(),
@@ -44,26 +49,46 @@ impl Session {
 
     /// Write to `path` (backing up any file there), which becomes the session's path.
     /// Refuses with [`document::Error::ChangedOnDisk`] when `path` is the session's own file
-    /// and something else wrote it since it was opened or last saved.
+    /// and something else wrote it since it was opened or last saved, and with
+    /// [`document::Error::LinksBroken`] or [`document::Error::LinksDisagree`] when the edits
+    /// left a cross-reference of the save that no longer holds.
     pub fn save_as(&mut self, path: impl AsRef<Path>) -> Result<SaveOutcome, document::Error> {
-        self.save_as_with(path, false, |_| {})
+        self.save_as_with(path, SaveConsent::default(), |_| {})
     }
 
-    /// [`Self::save_as`], reporting write progress as a fraction in `0..=1`. With `force` a
-    /// file changed on disk is written over, and becomes the backup like any other.
+    /// [`Self::save_as`], reporting write progress as a fraction in `0..=1`. `consent` says
+    /// which refusals the caller has agreed to go past; nothing goes past
+    /// [`document::Error::LinksBroken`].
     pub fn save_as_with(
         &mut self,
         path: impl AsRef<Path>,
-        force: bool,
+        consent: SaveConsent,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
         let path = path.as_ref();
-        if !force && self.changed_on_disk(path) {
+        if !consent.force && self.changed_on_disk(path) {
             return Err(document::Error::ChangedOnDisk {
                 path: path.to_path_buf(),
             });
         }
-        let outcome = self.doc.save_as_with(path, progress)?;
+        let mut agreed = Vec::new();
+        let review = |bytes: &[u8], index: &Index| {
+            let introduced = self.introduced_links(bytes, index);
+            let broken = introduced.iter().any(|i| i.severity == Severity::Error);
+            if broken || !consent.mismatches {
+                return introduced;
+            }
+            agreed = introduced;
+            Vec::new()
+        };
+        // Bytes nobody edited hold only what they were opened with.
+        let review = self
+            .doc
+            .is_dirty()
+            .then(|| Box::new(review) as Box<Review<'_>>);
+        let mut outcome = self.doc.save_reviewed(path, review, progress)?;
+        self.agreed_links.extend(agreed.iter().cloned());
+        outcome.findings = agreed;
         self.stamp = DiskStamp::read(&outcome.path);
         self.path = Some(outcome.path.clone());
         self.saved_at = Some(self.history.undo_len());
@@ -73,15 +98,15 @@ impl Session {
     /// Write to `path`, or in place when it is `None`; either way the file already
     /// there is backed up first. Refuses as [`Self::save_as`] does.
     pub fn save_to(&mut self, path: Option<&Path>) -> Result<SaveOutcome, document::Error> {
-        self.save_to_with(path, false, |_| {})
+        self.save_to_with(path, SaveConsent::default(), |_| {})
     }
 
-    /// [`Self::save_to`], reporting write progress as a fraction in `0..=1`; `force` as
+    /// [`Self::save_to`], reporting write progress as a fraction in `0..=1`; `consent` as
     /// [`Self::save_as_with`] takes it.
     pub fn save_to_with(
         &mut self,
         path: Option<&Path>,
-        force: bool,
+        consent: SaveConsent,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
         let path = match (path, &self.path) {
@@ -89,7 +114,44 @@ impl Session {
             (None, Some(path)) => path.clone(),
             (None, None) => return Err(document::Error::NoPath),
         };
-        self.save_as_with(path, force, progress)
+        self.save_as_with(path, consent, progress)
+    }
+
+    /// Write a copy to `path`, whatever is wrong with it, reporting write progress as a
+    /// fraction in `0..=1`. The session keeps its own file and its unsaved edits. Refuses
+    /// with [`document::Error::CopyOverOriginal`] when `path` is that file.
+    pub fn save_copy_with(
+        &self,
+        path: impl AsRef<Path>,
+        progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, document::Error> {
+        let path = path.as_ref();
+        if self.path.as_deref().is_some_and(|own| same_file(own, path)) {
+            return Err(document::Error::CopyOverOriginal {
+                path: path.to_path_buf(),
+            });
+        }
+        self.doc.save_as_with(path, progress)
+    }
+
+    /// The links in `bytes`, this document as written and indexed as `index`, that disagree
+    /// and did not in the file as opened, less the ones already agreed to and the ones
+    /// the ops leave to the game. None when either cannot be read, so a save in a shape the rules
+    /// do not know is written like any other.
+    fn introduced_links(&self, bytes: &[u8], index: &Index) -> Vec<Issue> {
+        let format = self.format();
+        let mut written = format.references(bytes, index).unwrap_or_default();
+        written.retain(|issue| issue.severity != Severity::Info);
+        if written.is_empty() {
+            return written;
+        }
+        let opened = self
+            .opened_links
+            .get_or_init(|| format.references(self.doc.original(), self.doc.index()));
+        let Some(opened) = opened else {
+            return Vec::new();
+        };
+        validate::added(&self.agreed_links, validate::added(opened, written))
     }
 
     /// How the session's own file stands against the stamp taken when it was opened or last
@@ -114,6 +176,15 @@ impl Session {
     }
 }
 
+/// What the caller of a save has agreed to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SaveConsent {
+    /// Write over a file something else changed, which becomes the backup like any other.
+    pub force: bool,
+    /// Write the links the edits left disagreeing, when none is known to break the game.
+    pub mismatches: bool,
+}
+
 /// How the open document's file stands against the session's record of it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiskChange {
@@ -125,12 +196,29 @@ pub enum DiskChange {
     Gone,
 }
 
-/// Whether `a` and `b` name one file, however each is spelled (on Windows, whatever its
-/// case); plain equality when either cannot be resolved.
+/// Whether `a` and `b` name one file, there or not, however each is spelled (on Windows,
+/// whatever its case).
 fn same_file(a: &Path, b: &Path) -> bool {
-    match (fs::canonicalize(a), fs::canonicalize(b)) {
-        (Ok(a), Ok(b)) => a == b,
-        _ => a == b,
+    resolved(a) == resolved(b)
+}
+
+/// `path` as the file system spells it. A file that is not there goes by its folder's
+/// spelling, with its own name in one case on Windows.
+fn resolved(path: &Path) -> PathBuf {
+    if let Ok(path) = fs::canonicalize(path) {
+        return path;
+    }
+    let one_case = |text: &OsStr| match cfg!(windows) {
+        true => OsString::from(text.to_string_lossy().to_lowercase()),
+        false => text.to_owned(),
+    };
+    let folder = path.parent().filter(|p| !p.as_os_str().is_empty());
+    match (
+        fs::canonicalize(folder.unwrap_or(Path::new("."))),
+        path.file_name(),
+    ) {
+        (Ok(folder), Some(name)) => folder.join(one_case(name)),
+        _ => one_case(path.as_os_str()).into(),
     }
 }
 

@@ -1,0 +1,22 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Raised leader #67108890 from level 1 to 5
+inverse: SetLeaderLevel { leader: 67108890, level: 1, offer: [] }
+
+--- gamestate
++++ gamestate
+@@ -439459,8 +439459,11 @@
+ 			type=planet
+ 			reference=3
+ 		}
++		available_trait_selections=3
++		available_trait="leader_trait_spark_of_genius"
++		available_trait="leader_trait_eager"
+ 		traits="leader_trait_resilient"
+-		level=1
++		level=5
+ 		bonus_skill_level=0
+ 	}
+ 	67108891=

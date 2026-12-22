@@ -16,6 +16,29 @@ use crate::registries::scripted_triggers::ScriptedTriggers;
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
 
+/// The checks of a leader and its empire that are read as a [`Condition::Is`].
+const NAMED: [&str; 7] = [
+    "has_trait",
+    "has_ethic",
+    "has_authority",
+    "has_origin",
+    "has_civic",
+    "has_valid_civic",
+    "is_scope_type",
+];
+
+/// The scopes of a leader that lead to its empire, but for their case and the `?` of one that
+/// may not exist.
+const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
+
+/// Whether `key` is one of [`EMPIRE_SCOPES`].
+pub(crate) fn is_empire_scope(key: &str) -> bool {
+    let key = key.trim_end_matches('?');
+    EMPIRE_SCOPES
+        .iter()
+        .any(|scope| key.eq_ignore_ascii_case(scope))
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Condition {
     /// `always = yes` or `no`.
@@ -28,10 +51,6 @@ pub enum Condition {
     GlobalFlag(String),
     /// `is_country_type = …`.
     CountryType(String),
-    /// `has_ethic = …`.
-    Ethic(String),
-    /// `has_authority = …`.
-    Authority(String),
     /// `exists = …`: `starbase`, `event_target:name`, or another scope.
     Exists(String),
     InsideNebula(bool),
@@ -64,8 +83,10 @@ pub enum Condition {
         cmp: Comparison,
         value: f64,
     },
-    /// A block under any other key, read in an effect walk: the scope the key leads to, and
-    /// what must hold there.
+    /// `has_trait = …` and the other checks of [`NAMED`], by key and value.
+    Is(String, String),
+    /// A block under any other key, read in an effect walk, or under one of [`EMPIRE_SCOPES`]
+    /// anywhere: the scope the key leads to, and what must hold there.
     Scoped(String, Box<Condition>),
     Not(Box<Condition>),
     All(Vec<Condition>),
@@ -114,6 +135,12 @@ pub trait Subject {
     /// The answer to a condition that is no connective, or a call when there are no
     /// [`Self::triggers`]; `None` when this subject cannot judge it.
     fn leaf(&self, leaf: &Condition) -> Option<bool>;
+
+    /// What a [`Condition::Scoped`] block under `key` is judged against; `None` leaves the
+    /// block to [`Self::leaf`].
+    fn scope(&self, _key: &str) -> Option<&dyn Subject> {
+        None
+    }
 
     /// The scripted triggers a call is judged through.
     fn triggers(&self) -> Option<&ScriptedTriggers> {
@@ -186,6 +213,10 @@ impl Condition {
                     .judge(s, depth + 1)
                     .map(|holds| holds == *want)
             }
+            Self::Scoped(key, inner) => match s.scope(key) {
+                Some(there) => inner.judge(there, depth),
+                None => s.leaf(self),
+            },
             leaf => s.leaf(leaf),
         }
     }
@@ -256,12 +287,13 @@ impl Condition {
         match self {
             Self::Always(_) => "always",
             Self::HostDlc(_) => "host_has_dlc",
-            Self::Call(name, _) | Self::Unknown(name) | Self::Scoped(name, _) => name,
+            Self::Call(name, _)
+            | Self::Unknown(name)
+            | Self::Is(name, _)
+            | Self::Scoped(name, _) => name,
             Self::StarFlag(_) => "has_star_flag",
             Self::GlobalFlag(_) => "has_global_flag",
             Self::CountryType(_) => "is_country_type",
-            Self::Ethic(_) => "has_ethic",
-            Self::Authority(_) => "has_authority",
             Self::Exists(_) => "exists",
             Self::InsideNebula(_) => "is_inside_nebula",
             Self::PlanetClass(_) => "is_planet_class",
@@ -375,7 +407,9 @@ impl Compiler<'_> {
     /// end conditional blocks.
     fn condition(&self, siblings: &[Node], at: usize, closes: usize) -> Condition {
         let node = &siblings[at];
-        let key = self.put(node.key_str(self.src).unwrap_or_default());
+        let key = self
+            .optional_scope(siblings, at)
+            .unwrap_or_else(|| self.put(node.key_str(self.src).unwrap_or_default()));
         let key = key.as_ref();
         let value = node
             .scalar_str(self.src)
@@ -411,8 +445,6 @@ impl Compiler<'_> {
             "has_star_flag" => named(Condition::StarFlag),
             "has_global_flag" => named(Condition::GlobalFlag),
             "is_country_type" => named(Condition::CountryType),
-            "has_ethic" => named(Condition::Ethic),
-            "has_authority" => named(Condition::Authority),
             "exists" => named(Condition::Exists),
             "is_inside_nebula" => flag(Condition::InsideNebula),
             "is_planet_class" => named(Condition::PlanetClass),
@@ -434,12 +466,26 @@ impl Compiler<'_> {
                 .unwrap_or_else(unknown),
             _ => match (yes, value) {
                 (Some(want), _) => Condition::Call(key.to_owned(), want),
-                (None, None) if self.walk.is_some() => {
+                (None, Some(value)) if NAMED.contains(&key) => {
+                    Condition::Is(key.to_owned(), value.to_owned())
+                }
+                (None, None) if self.walk.is_some() || is_empire_scope(key) => {
                     Condition::Scoped(key.to_owned(), Box::new(block(Condition::All)))
                 }
                 _ => unknown(),
             },
         }
+    }
+
+    /// `owner?`, for the empire scope of `siblings[at]` written `owner? = { … }`: the lexer
+    /// takes the `?` for the start of an operator, so the block is keyed `?` after a bare `owner`.
+    fn optional_scope<'t>(&self, siblings: &[Node], at: usize) -> Option<Cow<'t, str>> {
+        if self.walk.is_some() || siblings[at].key_str(self.src) != Some("?") {
+            return None;
+        }
+        let scope = siblings[..at].last().filter(|bare| bare.key.is_none())?;
+        let scope = scope.scalar_str(self.src).filter(|s| is_empire_scope(s))?;
+        Some(Cow::Owned(format!("{scope}?")))
     }
 
     /// `check_variable = { which = … value > … }`.

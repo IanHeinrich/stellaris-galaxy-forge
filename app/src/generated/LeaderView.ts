@@ -36,7 +36,11 @@ hired: GameDate | null,
 /**
  * In file order; in a 3.x save that keeps them by role, those of the leader's class.
  */
-traits: Array<string>, portrait: string, gender: string | null, species: number | null, 
+traits: Array<string>, 
+/**
+ * The trait picks waiting for the player in the game.
+ */
+trait_picks: number, portrait: string, gender: string | null, species: number | null, 
 /**
  * The look a leader made in the empire creator was given, and a paragon's.
  */

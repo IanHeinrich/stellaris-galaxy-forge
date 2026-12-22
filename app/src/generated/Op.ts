@@ -77,11 +77,20 @@ custom_name?: boolean, } | { "type": "SetStoredResource", country: number, resou
  * The resources the game lists before `resource`; filled from the install's definition
  * order, and by the inverse from the block.
  */
-after?: Array<string>, } | { "type": "SetLeaderLevel", leader: number, level: number, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
+after?: Array<string>, } | { "type": "SetLeaderLevel", leader: number, level: number, 
+/**
+ * The traits the leader picks from first; rolled from the install, and by the inverse
+ * the ones taken back.
+ */
+offer?: Array<string>, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
 /**
  * The councillor type the civic brings; filled from the install's councillors.
  */
-seat?: string, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
+seat?: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
+/**
+ * The lower tiers of `trait`, held or not; filled from the install.
+ */
+replaces?: Array<string>, } | { "type": "RemoveLeaderTrait", leader: number, trait: string, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
 /**
  * The id to write the line back as, which only the inverse of
  * [`Op::RemoveOrbitalLine`] fills: the slot its tombstone stands in, or the one past

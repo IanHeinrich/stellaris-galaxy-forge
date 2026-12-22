@@ -28,6 +28,8 @@ pub struct LeaderView {
     pub hired: Option<GameDate>,
     /// In file order; in a 3.x save that keeps them by role, those of the leader's class.
     pub traits: Vec<String>,
+    /// The trait picks waiting for the player in the game.
+    pub trait_picks: u32,
     pub portrait: String,
     pub gender: Option<String>,
     pub species: Option<u32>,

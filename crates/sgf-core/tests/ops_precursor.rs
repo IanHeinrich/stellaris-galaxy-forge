@@ -6,7 +6,7 @@ use sgf_core::ops::{FlagHolder, Op, PrecursorStart};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, open_4_5_edited};
 use common::examples::precursors::{add_vultaum, remove_vultaum, save_4_6_with_added_precursor};
 use common::{assert_refusals, country, current, open, open_4_6, reopened};
@@ -87,7 +87,7 @@ fn the_vultaum_start_is_written_as_the_intro_leaves_it_and_read_back() {
 fn each_op_undoes_to_the_bytes_and_galaxy_it_started_from() {
     round_trip(open_4_6(), add_vultaum());
     let mut added = save_4_6_with_added_precursor();
-    round_trip_step(&mut added, "remove_vultaum", remove_vultaum());
+    consistent_step(&mut added, "remove_vultaum", remove_vultaum());
 }
 
 #[test]

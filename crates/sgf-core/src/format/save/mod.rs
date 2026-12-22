@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 
 use crate::archive;
 use crate::cst::{self, CstError, Node};
-use crate::document::{self, Document};
+use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
@@ -44,9 +44,9 @@ use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Planned, S
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::read;
-use crate::scan::{self, Value};
+use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
-use crate::validate::{self, Issue};
+use crate::validate::{self, Issue, references};
 use crate::views::{Capabilities, DocumentKind, FlagLevels, MegastructureAdds, SaveMeta};
 
 pub(crate) struct Save;
@@ -347,9 +347,11 @@ impl Format for Save {
                 amount,
                 after,
             } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
-            Op::SetLeaderLevel { leader, level } => {
-                leader_edits::plan_level(plan, s, *leader, *level)
-            }
+            Op::SetLeaderLevel {
+                leader,
+                level,
+                offer,
+            } => leader_edits::plan_level(plan, s, *leader, *level, offer),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::SetEmpireEthics { country, ethics } => {
@@ -361,6 +363,14 @@ impl Format for Save {
                 civic,
                 seat,
             } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
+            Op::AddLeaderTrait {
+                leader,
+                r#trait,
+                replaces,
+            } => leader_edits::plan_add_trait(plan, s, *leader, r#trait, replaces),
+            Op::RemoveLeaderTrait { leader, r#trait } => {
+                leader_edits::plan_remove_trait(plan, s, *leader, r#trait)
+            }
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
@@ -572,15 +582,32 @@ impl Format for Save {
         &self,
         doc: &Document,
         path: &Path,
+        review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error> {
-        Ok(archive::write_sav_with(
-            path,
-            doc.pieces(),
-            doc.meta(),
-            check_written,
-            progress,
-        )?)
+        let mut held = Vec::new();
+        let check = |gamestate: &[u8], meta: &[u8]| {
+            check_meta(meta)?;
+            let Some(review) = review else {
+                return scan::check(gamestate).map_err(unscanned);
+            };
+            // Indexed only for as long as the review reads it, beside the bytes read back.
+            let index = scan::scan(gamestate).map_err(unscanned)?;
+            held = review(gamestate, &index);
+            match held.is_empty() {
+                true => Ok(()),
+                false => Err(Message::text("held")),
+            }
+        };
+        let written = archive::write_sav_with(path, doc.pieces(), doc.meta(), check, progress);
+        if !held.is_empty() {
+            return Err(document::Error::held(path, held));
+        }
+        Ok(written?)
+    }
+
+    fn references(&self, bytes: &[u8], index: &Index) -> Option<Vec<Issue>> {
+        references::check(bytes, index).ok()
     }
 
     fn title(&self, doc: &Document) -> String {
@@ -648,6 +675,7 @@ impl Format for Save {
             modifiers: whole_entries,
             anomalies: whole_entries,
             dig_sites: whole_entries,
+            leader_traits: whole_entries,
             orbit_lines: doc.index().section(keys::ORBITAL_LINE).is_some(),
             add_megastructures: if whole_entries {
                 MegastructureAdds::Rows
@@ -773,10 +801,15 @@ pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionErro
     }))
 }
 
-/// The scan opening a save makes of its gamestate, made again of the members a write left on
-/// disk. Opening checks nothing of `meta`; the same scan holds it to the save's grammar.
-fn check_written(gamestate: &[u8], meta: &[u8]) -> Result<(), Message> {
-    scan::check(gamestate).map_err(|e| document::Error::from(e).message())?;
+/// What is wrong with a gamestate the scan opening a save makes of it refuses, when a write
+/// left it on disk.
+fn unscanned(e: ScanError) -> Message {
+    document::Error::from(e).message()
+}
+
+/// Opening checks nothing of `meta`; the scan it makes of the gamestate holds the `meta` a
+/// write left on disk to the save's grammar.
+fn check_meta(meta: &[u8]) -> Result<(), Message> {
     scan::check(meta).map_err(|e| archive::Error::from(e).message())
 }
 

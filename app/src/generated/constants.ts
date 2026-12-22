@@ -18,6 +18,9 @@ export const SPAWN_BUFFER = 10;
 /** How far from the centre a new system in a save may be placed, as a share of the galaxy's radius. */
 export const GALAXY_REACH = 1.5;
 
+/** The highest level the base game gives a leader; it loads one past it. */
+export const TOP_LEADER_LEVEL = 10;
+
 /** The most systems one shape adds to a save. */
 export const SAVE_SHAPE_CAP = 200;
 
@@ -174,6 +177,7 @@ export const SAVE_CAPABILITIES: Capabilities = {
   modifiers: true,
   anomalies: true,
   dig_sites: true,
+  leader_traits: true,
   orbit_lines: true,
   add_megastructures: "rows",
   place_structures: false,
@@ -230,6 +234,7 @@ export const SCENARIO_CAPABILITIES: Capabilities = {
   modifiers: false,
   anomalies: false,
   dig_sites: false,
+  leader_traits: false,
   orbit_lines: false,
   add_megastructures: "ruins",
   place_structures: true,

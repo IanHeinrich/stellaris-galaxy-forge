@@ -7,13 +7,17 @@ use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_delete_system::{TWO_STARBASES, delete, open_4_6_edited};
-use crate::ops_move_fleet::{AMOEBAS, ARMADA, DRAKE, HOME, IDLE_RIFT, OLD, OUTPOST, at_work, go};
-use common::diff::{plain_report, round_trip, round_trip_step, snapshot_step};
+use crate::ops_move_fleet::{
+    AMOEBAS, ARMADA, DRAKE, HOME, IDLE_RIFT, NEXT_DOOR, OLD, OUTPOST, at_work, go,
+};
+use common::diff::{consistent_step, plain_report, round_trip, snapshot_step};
 use common::edit::{insert_after, planet_text, system_text};
 use common::{assert_refusals, current, holds, open_3_4, open_4_5, open_4_6};
 
 /// The Elderly Tiyanki.
 const TIYANKI: u32 = 191;
+/// The mining station of planet 10.
+const STATION: u32 = 299;
 /// A ship of [`ARMADA`].
 const SHIP: u32 = 3;
 /// The 4.5 sample's transport 2281, carrying army 378, whose general is leader 74.
@@ -162,7 +166,7 @@ fn nothing_names_what_went() {
 fn a_starbases_fleet_takes_the_starbase() {
     for (name, fleet) in [("outpost", OUTPOST), ("colonised_system", 25)] {
         let mut session = open_4_6();
-        let result = round_trip_step(&mut session, name, delete_fleet(fleet));
+        let result = consistent_step(&mut session, name, delete_fleet(fleet));
         common::snapshot(name, &plain_report(&session, &result));
     }
 }
@@ -186,14 +190,14 @@ fn a_system_of_two_starbases_loses_either() {
     let after = |list: &str| (list.to_owned(), Some("251658242".to_owned()));
     let mut session = open_4_6();
     assert_eq!(starbases(&session, TWO_STARBASES), before("6 5"));
-    round_trip_step(&mut session, "starbase", delete_fleet(17));
+    consistent_step(&mut session, "starbase", delete_fleet(17));
     assert_eq!(starbases(&session, TWO_STARBASES), before("6"));
-    round_trip_step(&mut session, "starbase", delete_fleet(18));
+    consistent_step(&mut session, "starbase", delete_fleet(18));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295"));
     let mut session = open_4_6();
-    round_trip_step(&mut session, "starbase", delete_fleet(18));
+    consistent_step(&mut session, "starbase", delete_fleet(18));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295 5"));
-    round_trip_step(&mut session, "starbase", delete_fleet(17));
+    consistent_step(&mut session, "starbase", delete_fleet(17));
     assert_eq!(starbases(&session, TWO_STARBASES), after("4294967295"));
 }
 
@@ -218,8 +222,8 @@ fn a_system_without_its_starbase_has_no_owner() {
 #[test]
 fn a_moved_starbase_goes_too() {
     let mut session = open_4_6();
-    round_trip_step(&mut session, "moved", go(OUTPOST, 465, (40.0, 0.0), None));
-    round_trip_step(&mut session, "starbase", delete_fleet(OUTPOST));
+    consistent_step(&mut session, "moved", go(OUTPOST, 465, (40.0, 0.0), None));
+    consistent_step(&mut session, "starbase", delete_fleet(OUTPOST));
     assert_eq!(starbases(&session, 402).0, "4294967295");
     assert!(!planet_text(&session, 82).contains("orbital_defence="));
 }
@@ -239,7 +243,7 @@ fn a_station_leaves_its_rift() {
         let row = "\t\t0=\n\t\t{\n\t\t\towner=0\n\t\t\tshipclass_orbital_station=299\n\t\t}\n";
         insert_after(text, &["\nastral_rifts=\n{\n", "\trifts=\n\t{\n"], row);
     });
-    round_trip_step(&mut session, "rift", delete_fleet(299));
+    consistent_step(&mut session, "rift", delete_fleet(299));
     let left = "\t\t0=\n\t\t{\n\t\t\towner=4294967295\n\t\t\tshipclass_orbital_station=4294967295\n\t\t}\n";
     assert!(common::text(&session).contains(left));
 }
@@ -272,7 +276,7 @@ fn a_waystations_waylines_end_with_it() {
 #[test]
 fn it_leaves_its_dig_site_and_its_rift() {
     let mut session = at_work(ARMADA);
-    round_trip_step(&mut session, "sites", delete_fleet(ARMADA));
+    consistent_step(&mut session, "sites", delete_fleet(ARMADA));
     let text = common::text(&session);
     assert!(!text.contains("excavator_fleet=3\n"));
     assert!(text.contains(IDLE_RIFT));
@@ -291,7 +295,7 @@ fn what_is_left_can_be_edited() {
         ("a pack", delete_fleet(130)),
         ("its system", delete(12)),
     ] {
-        round_trip_step(&mut session, label, op);
+        consistent_step(&mut session, label, op);
     }
     assert_refusals(
         &mut session,
@@ -341,4 +345,51 @@ fn any_fleet_goes() {
         session.undo().expect("undo").expect("an op");
         assert!(holds(&session, &opened), "{fleet}");
     }
+}
+
+/// A mining station moved away goes with the body it is the station of, and the system it
+/// stands in no longer lists it.
+#[test]
+fn a_moved_station_goes_with_its_body() {
+    let mut session = open_4_6();
+    consistent_step(
+        &mut session,
+        "moved",
+        go(STATION, NEXT_DOOR, (40.0, 0.0), None),
+    );
+    consistent_step(&mut session, "body", Op::DeleteBody { body: 10 });
+    assert!(common::text(&session).contains(&format!("\n\t{STATION}=none\n")));
+}
+
+/// A station and an outpost's starbase moved into a system go with it, and leave the planet
+/// and the system they are the station and the starbase of.
+#[test]
+fn moved_stations_go_with_the_system_they_stand_in() {
+    let mut session = open_4_6();
+    for fleet in [STATION, OUTPOST] {
+        consistent_step(&mut session, "moved", go(fleet, 12, (40.0, 0.0), None));
+    }
+    consistent_step(&mut session, "system", delete(12));
+    assert!(!planet_text(&session, 10).contains("shipclass_orbital_station="));
+    assert!(!planet_text(&session, 82).contains("orbital_defence="));
+    assert_eq!(starbases(&session, 402).0, "4294967295");
+}
+
+/// An orbital ring's starbase moved away goes with the colony it is the ring of, and the
+/// system it stands in no longer lists its fleet. No sample has a ring, so the starbase beside a
+/// colonised planet stands in for one.
+#[test]
+fn a_moved_orbital_ring_goes_with_its_colony() {
+    let mut session = open_4_6_edited(|text| {
+        let at = text.find("\nstarbase_mgr=\n").expect("the starbases");
+        let at = at + text[at..].find("\n\t\t13=\n").expect("starbase 13");
+        let level = at + text[at..].find("starbase_level_").expect("its level");
+        let end = level + text[level..].find('"').expect("its end");
+        text.replace_range(level..end, "starbase_level_orbital_ring_tier_1");
+        let planet = ["\nplanets=\n", "\n\t\t161=\n\t\t{\n"];
+        insert_after(text, &planet, "\t\t\torbital_defence=25\n");
+    });
+    consistent_step(&mut session, "moved", go(25, 12, (40.0, 0.0), None));
+    consistent_step(&mut session, "colony", Op::RemoveColony { body: 161 });
+    assert!(common::text(&session).contains("\n\t25=none\n"));
 }

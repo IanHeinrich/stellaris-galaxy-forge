@@ -1,32 +1,27 @@
 //! Random sequences of edits on the sample saves, each edit aimed at what the save holds at
-//! that step: every edit leaves bytes the scanner reads, a refused one writes nothing,
-//! undoing them all gives back the bytes the save opened with, and redoing them all the
-//! bytes the sequence wrote.
+//! that step: every edit leaves bytes the scanner reads, a refused one writes nothing, the
+//! sequence leaves every link between the parts of the save standing, undoing them all
+//! gives back the bytes the save opened with, and redoing them all the bytes the sequence
+//! wrote.
 
-use std::cell::Cell;
-
-use proptest::prelude::*;
-use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_government, get_leaders};
-use sgf_core::ops::{
-    ClassChange, NewName, Op, PlanetClassRule, PreFtlAgeStart, PreFtlRemains, StarBody,
-    SystemHeight, TombWorld,
-};
+use sgf_core::entity::{PlanetPage, get_planet_page};
+use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
-use sgf_core::scan::scan;
 use sgf_core::session::Session;
 use sgf_core::views::details::BodyRole;
 
 use crate::common;
-use common::line_diff::line_diff;
-use common::sample::{Sample, distance};
+use crate::op_sequences_empires;
 use common::spec::small;
-use common::{current, holds};
+
+mod run;
+
+use run::run;
 
 /// Which edit a step makes. The step's two numbers pick its target and its values.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Kind {
+pub enum Kind {
     MoveSystem,
     SwapSystems,
     AddLane,
@@ -65,14 +60,16 @@ enum Kind {
     RemoveCivic,
     SetSurveyed,
     AddVisitedSystem,
-    SetDate,
+    AddLeaderTrait,
+    RemoveLeaderTrait,
     SetPreFtlAge,
     DeletePreFtl,
+    SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 43] = [
+const KINDS: [Kind; 45] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -113,12 +110,14 @@ const KINDS: [Kind; 43] = [
     Kind::RemoveCivic,
     Kind::SetSurveyed,
     Kind::AddVisitedSystem,
-    Kind::SetDate,
+    Kind::AddLeaderTrait,
+    Kind::RemoveLeaderTrait,
     Kind::SetPreFtlAge,
     Kind::DeletePreFtl,
+    Kind::SetDate,
 ];
 
-type Step = (Kind, u32, u32);
+pub type Step = (Kind, u32, u32);
 
 /// A system's class and its star body's.
 const STARS: [(&str, &str); 7] = [
@@ -149,25 +148,113 @@ const CLASSES: [(&str, ClassChange, u32); 12] = [
 ];
 
 const LANDSCAPES: [&str; 3] = ["pc_junkheap", "pc_gaia", "pc_nuked"];
-const AGES: [&str; 3] = ["stone_age", "steam_age", "sgf_fuzz_age"];
 const DEPOSITS: [&str; 3] = ["d_minerals_3", "d_energy_2", "d_physics_1"];
 const MODIFIERS: [&str; 3] = [
     "terraforming_candidate",
     "mineral_poor",
     "sgf_fuzz_modifier",
 ];
-/// In the order the install defines them.
-const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
-const ETHICS: [&str; 4] = [
-    "ethic_fanatic_egalitarian",
-    "ethic_xenophile",
-    "ethic_militarist",
-    "ethic_materialist",
-];
-const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
 const DAYS: [i32; 3] = [-1, 360, 1800];
 
-fn pick<T>(items: &[T], at: u32) -> Option<&T> {
+/// A body of the save as it opened.
+struct Body {
+    id: u32,
+    system: u32,
+    role: BodyRole,
+}
+
+/// A sample save and what the generators pick from that a step cannot cheaply read.
+struct Sample {
+    label: &'static str,
+    /// The save as it opened, its details not built: many ops rebuild them when they are,
+    /// which costs tens of times what writing the bytes does.
+    session: Session,
+    bodies: Vec<Body>,
+    fleets: Vec<u32>,
+    /// Clear places for an added system, each with the system nearest it to lay a lane to.
+    spots: Vec<((f64, f64), u32)>,
+    kinds: Vec<Kind>,
+}
+
+impl Sample {
+    fn new(label: &'static str, session: Session, delete_system: bool) -> Self {
+        let details = common::warm(session.clone()).details().expect("details");
+        let graph = session.graph();
+        let bodies = graph
+            .order
+            .iter()
+            .filter_map(|&system| Some((system, details.raw(system)?)))
+            .flat_map(|(system, raw)| {
+                raw.planets.iter().map(move |planet| Body {
+                    id: planet.id,
+                    system,
+                    role: planet.role,
+                })
+            })
+            .collect();
+        let fleets = graph
+            .order
+            .iter()
+            .filter_map(|&system| details.raw(system))
+            .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
+            .collect();
+        let spots = common::free_spots(&session, 6, 40.0)
+            .into_iter()
+            .map(|(x, y)| {
+                let near = graph
+                    .systems
+                    .values()
+                    .min_by(|a, b| distance(a, (x, y)).total_cmp(&distance(b, (x, y))))
+                    .expect("a system");
+                ((x, y), near.id)
+            })
+            .collect();
+        let kinds = KINDS
+            .into_iter()
+            .filter(|&kind| delete_system || kind != Kind::DeleteSystem)
+            .collect();
+        Self {
+            label,
+            session,
+            bodies,
+            fleets,
+            spots,
+            kinds,
+        }
+    }
+
+    /// The first of up to 32 bodies of `roles`, from the `at`th on, whose page `wanted`
+    /// accepts.
+    fn body(
+        &self,
+        session: &Session,
+        roles: &[BodyRole],
+        at: u32,
+        wanted: impl Fn(&PlanetPage) -> bool,
+    ) -> Option<(u32, PlanetPage)> {
+        let ids: Vec<u32> = self
+            .bodies
+            .iter()
+            .filter(|body| roles.contains(&body.role))
+            .map(|body| body.id)
+            .collect();
+        let start = at as usize % ids.len().max(1);
+        ids.iter()
+            .cycle()
+            .skip(start)
+            .take(ids.len().min(32))
+            .find_map(|&id| {
+                let page = get_planet_page(session.doc(), id).ok()?;
+                wanted(&page).then_some((id, page))
+            })
+    }
+}
+
+fn distance(system: &SystemNode, (x, y): (f64, f64)) -> f64 {
+    (system.x - x).hypot(system.y - y)
+}
+
+pub fn pick<T>(items: &[T], at: u32) -> Option<&T> {
     items.get(at as usize % items.len().max(1))
 }
 
@@ -211,20 +298,6 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         .filter(|id| graph.systems[id].added)
         .collect();
     let any = |_: &PlanetPage| true;
-    let countries = |kind: &str| -> Vec<u32> {
-        graph
-            .countries
-            .iter()
-            .filter(|country| country.country_type == kind)
-            .map(|country| country.id)
-            .collect()
-    };
-    let empires = || countries("default");
-    let pre_ftls = || countries("primitive");
-    let leader = || {
-        let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
-        pick(&leaders, a / 64).map(|leader| leader.id)
-    };
     Some(match kind {
         Kind::MoveSystem => Op::MoveSystem {
             system,
@@ -406,220 +479,29 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::SetDate => Op::SetDate {
             date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
         },
-        Kind::SetPreFtlAge => Op::SetPreFtlAge {
-            country: *pick(&pre_ftls(), a)?,
-            age: (*pick(&AGES, b)?).to_owned(),
-            name: None,
-            start: PreFtlAgeStart {
-                cleared_flags: AGES.map(str::to_owned).to_vec(),
-                deposits: (0..b / 3 % 3).map(|_| DEPOSITS[0].to_owned()).collect(),
-                ..PreFtlAgeStart::default()
-            },
-        },
-        Kind::DeletePreFtl => Op::DeletePreFtl {
-            country: *pick(&pre_ftls(), a)?,
-            leave: match b % 2 {
-                0 => PreFtlRemains::Planet,
-                _ => PreFtlRemains::TombWorld(TombWorld {
-                    class: None,
-                    deposits: vec![DEPOSITS[0].to_owned()],
-                    flags: vec!["fuzz_ruined".to_owned()],
-                }),
-            },
-        },
-        Kind::RenameEmpire => Op::RenameEmpire {
-            country: *pick(&empires(), a)?,
-            name: format!("Fuzz Empire {}", b % 100),
-            value: None,
-            custom_name: true,
-        },
-        Kind::SetStoredResource => {
-            let place = b as usize % RESOURCES.len();
-            Op::SetStoredResource {
-                country: *pick(&empires(), a)?,
-                resource: RESOURCES[place].to_owned(),
-                // A third of them take the line out, and a third are debts.
-                amount: match b / 7 % 3 {
-                    0 => 0.0,
-                    1 => f64::from(b % 1_000_000) / -1000.0,
-                    _ => f64::from(b % 1_000_000) / 1000.0,
-                },
-                after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
-            }
-        }
-        Kind::SetLeaderLevel => Op::SetLeaderLevel {
-            leader: leader()?,
-            level: b % 12 + 1,
-        },
-        Kind::SetLeaderAge => Op::SetLeaderAge {
-            leader: leader()?,
-            age: b % 90,
-        },
-        Kind::RenameLeader => Op::RenameLeader {
-            leader: leader()?,
-            name: format!("Fuzz Leader {}", b % 100),
-        },
-        Kind::SetEmpireEthics => {
-            let start = b as usize % ETHICS.len();
-            let turned = ETHICS[start..].iter().chain(&ETHICS[..start]);
-            Op::SetEmpireEthics {
-                country: *pick(&empires(), a)?,
-                ethics: turned
-                    .take(b as usize / 8 % 3 + 1)
-                    .map(|&ethic| ethic.to_owned())
-                    .collect(),
-            }
-        }
-        Kind::AddCivic => Op::AddCivic {
-            country: *pick(&empires(), a)?,
-            civic: (*pick(&CIVICS, b)?).to_owned(),
-        },
-        Kind::RemoveCivic => {
-            let country = *pick(&empires(), a)?;
-            let government = get_government(session.doc(), country).ok()??;
-            let civic = pick(&government.civics, b)?.clone();
-            let seat = civic.replacen("civic_", "councilor_", 1);
-            Op::RemoveCivic {
-                country,
-                seat: government.seats.contains(&seat).then_some(seat),
-                civic,
-            }
-        }
+        Kind::RenameEmpire
+        | Kind::SetStoredResource
+        | Kind::SetLeaderLevel
+        | Kind::SetLeaderAge
+        | Kind::RenameLeader
+        | Kind::SetEmpireEthics
+        | Kind::AddCivic
+        | Kind::RemoveCivic
+        | Kind::AddLeaderTrait
+        | Kind::RemoveLeaderTrait
+        | Kind::SetPreFtlAge
+        | Kind::DeletePreFtl => return op_sequences_empires::op(session, (kind, a, b)),
     })
-}
-
-/// How many steps a run tried and how many it applied.
-#[derive(Default)]
-struct Tally {
-    steps: Cell<usize>,
-    applied: Cell<usize>,
-}
-
-/// Apply `sequence`, then undo and redo it all, failing with the ops applied so far.
-fn check(sample: &Sample, sequence: &[Step], tally: &Tally) -> Result<(), TestCaseError> {
-    let mut session = sample.session.clone();
-    let mut done: Vec<Op> = Vec::new();
-    let mut bytes = current(&session);
-    let fail = |done: &[Op], what: String| {
-        let ops: Vec<String> = done.iter().map(|op| format!("  {op:?}")).collect();
-        TestCaseError::fail(format!(
-            "{}: {what}\nops applied:\n{}",
-            sample.label,
-            ops.join("\n")
-        ))
-    };
-    for &step in sequence {
-        tally.steps.set(tally.steps.get() + 1);
-        let Some(op) = op(sample, &session, step) else {
-            continue;
-        };
-        let depth = session.history().undo.len();
-        if let Err(error) = session.apply(op.clone()) {
-            if !holds(&session, &bytes) || session.history().undo.len() != depth {
-                done.push(op);
-                return Err(fail(
-                    &done,
-                    format!("the last op was refused ({error}) but wrote"),
-                ));
-            }
-            continue;
-        }
-        tally.applied.set(tally.applied.get() + 1);
-        done.push(op);
-        bytes = current(&session);
-        if let Err(error) = scan(&bytes) {
-            return Err(fail(&done, format!("the bytes no longer scan: {error:?}")));
-        }
-    }
-
-    let edited_meta = session.doc().meta().to_vec();
-    for _ in &done {
-        if session
-            .undo()
-            .map_err(|e| fail(&done, format!("undo: {e}")))?
-            .is_none()
-        {
-            return Err(fail(&done, "undo found nothing to undo".to_owned()));
-        }
-    }
-    let original = session.doc().original().to_vec();
-    if !holds(&session, &original) {
-        let diff = excerpt(&original, &current(&session));
-        return Err(fail(&done, format!("undoing every op left\n{diff}")));
-    }
-    if session.doc().meta() != session.doc().original_meta() {
-        return Err(fail(
-            &done,
-            "undoing every op left a different meta".to_owned(),
-        ));
-    }
-    for _ in &done {
-        if session
-            .redo()
-            .map_err(|e| fail(&done, format!("redo: {e}")))?
-            .is_none()
-        {
-            return Err(fail(&done, "redo found nothing to redo".to_owned()));
-        }
-    }
-    if !holds(&session, &bytes) {
-        let diff = excerpt(&bytes, &current(&session));
-        return Err(fail(&done, format!("redoing every op wrote\n{diff}")));
-    }
-    if session.doc().meta() != edited_meta {
-        return Err(fail(
-            &done,
-            "redoing every op wrote a different meta".to_owned(),
-        ));
-    }
-    Ok(())
-}
-
-/// The first 80 lines of the line diff of `expected` against `found`.
-fn excerpt(expected: &[u8], found: &[u8]) -> String {
-    let diff = line_diff(
-        &String::from_utf8_lossy(expected),
-        &String::from_utf8_lossy(found),
-        ("expected", "found"),
-    );
-    diff.lines().take(80).collect::<Vec<_>>().join("\n")
-}
-
-/// Run `cases` sequences of up to `steps` edits on `sample` from a fixed seed, and require
-/// that at least half the steps found a target the session took.
-fn run(sample: &Sample, kinds: Vec<Kind>, seed: u64, cases: u32, steps: usize) {
-    let config = Config {
-        cases,
-        failure_persistence: None,
-        rng_seed: RngSeed::Fixed(seed),
-        max_shrink_iters: 512,
-        ..Config::default()
-    };
-    let step = (prop::sample::select(kinds), any::<u32>(), any::<u32>());
-    let tally = Tally::default();
-    let result = TestRunner::new(config).run(&prop::collection::vec(step, 1..=steps), |sequence| {
-        check(sample, &sequence, &tally)
-    });
-    if let Err(error) = result {
-        panic!("{} (seed {seed}): {error}", sample.label);
-    }
-    let (tried, applied) = (tally.steps.get(), tally.applied.get());
-    assert!(
-        applied * 2 >= tried,
-        "{}: only {applied} of {tried} steps applied; the generators miss their targets",
-        sample.label
-    );
 }
 
 #[test]
 fn edits_on_the_4_6_sample_scan_undo_and_redo_exactly() {
-    let sample = Sample::new("4.6", common::open_4_6());
-    run(&sample, KINDS.to_vec(), 46, 10, 10);
+    let sample = Sample::new("4.6", common::open_4_6(), true);
+    run(&sample, 46, 10, 10);
 }
 
 #[test]
 fn edits_on_the_4_5_sample_scan_undo_and_redo_exactly() {
-    let sample = Sample::new("4.5", common::open_4_5());
-    let kinds = KINDS.into_iter().filter(|&kind| kind != Kind::DeleteSystem);
-    run(&sample, kinds.collect(), 45, 10, 10);
+    let sample = Sample::new("4.5", common::open_4_5(), false);
+    run(&sample, 45, 10, 10);
 }

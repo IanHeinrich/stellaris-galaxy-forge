@@ -6,7 +6,7 @@ use sgf_core::ops::Op;
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip_step, snapshot_step};
+use common::diff::{consistent_step, snapshot_step};
 use common::spec::SAMPLE_4_5;
 use common::{assert_refusals, current, entity_text, open, open_3_4, open_4_5, open_4_6};
 
@@ -64,7 +64,7 @@ fn every_system_revealed_at_once_goes_in_as_given() {
         country: PLAYER,
         systems,
     };
-    let result = round_trip_step(&mut session, "reveal all", op);
+    let result = consistent_step(&mut session, "reveal all", op);
     assert_eq!(visited(&session, PLAYER), expected);
     assert!(
         result
@@ -130,11 +130,11 @@ fn a_visit_goes_with_an_added_system_and_follows_a_renumbered_one() {
     for system in [first + 1, first] {
         session.apply(reveal(PLAYER, system)).expect("reveal");
     }
-    round_trip_step(&mut session, "remove", Op::RemoveSystem { system: first });
+    consistent_step(&mut session, "remove", Op::RemoveSystem { system: first });
     assert_eq!(
         visited(&session, PLAYER),
         [opened.clone(), vec![first]].concat()
     );
-    round_trip_step(&mut session, "remove", Op::RemoveSystem { system: first });
+    consistent_step(&mut session, "remove", Op::RemoveSystem { system: first });
     assert_eq!(visited(&session, PLAYER), opened);
 }

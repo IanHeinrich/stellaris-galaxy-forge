@@ -39,6 +39,7 @@ mod inline_maths;
 mod inline_script_reload;
 mod install;
 mod layering;
+mod leader_offer;
 mod leaders;
 mod load_progress;
 mod localisation;

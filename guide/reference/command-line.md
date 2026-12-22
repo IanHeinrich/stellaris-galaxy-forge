@@ -108,6 +108,11 @@ under `ops` and applies them as one step.
 elsewhere with `-o <file>`. If an edit is refused, `apply` names the
 file and the edit, and writes nothing.
 
+`apply` also checks the
+[links inside the save](../safety/issues.md#links-inside-the-save). It
+lists the ones your edits left disagreeing and still writes the save. If
+one of them can crash the game or break a wormhole, it writes nothing.
+
 Some common edits:
 
 | `type` | Fields |

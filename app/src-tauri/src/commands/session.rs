@@ -9,11 +9,11 @@ use sgf_core::format::save::details::ModelUse;
 use sgf_core::library;
 use sgf_core::message::Message;
 use sgf_core::ops::Op;
-use sgf_core::session::{Session, SessionError};
+use sgf_core::session::{SaveConsent, Session, SessionError};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::{
     Capabilities, DocumentKind, EditResult, ErrorKind, ExportResult, GalaxyView, OpenResult,
-    ProgressPhase, SaveResult, SgfError,
+    ProgressPhase, SaveReply, SaveResult, SgfError,
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::construction::body_marks::with_body_marks;
@@ -364,21 +364,55 @@ pub async fn redo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, S
 
 /// Write the open session in place, backing up any file already there. Refuses with
 /// `changed_on_disk` when something else wrote the file since it was opened or last saved,
-/// unless `force`. Emits `sgf://progress`.
+/// unless `force`. Answers with the links the edits broke, writing nothing, when one can break
+/// the game, or when none can and `accept_mismatches` is not set. Emits `sgf://progress`.
 #[tauri::command]
-pub async fn save<R: Runtime>(app: AppHandle<R>, force: bool) -> Result<SaveResult, SgfError> {
-    save_to(app, None, force).await
+pub async fn save<R: Runtime>(
+    app: AppHandle<R>,
+    force: bool,
+    accept_mismatches: bool,
+) -> Result<SaveReply, SgfError> {
+    let consent = SaveConsent {
+        force,
+        mismatches: accept_mismatches,
+    };
+    save_to(app, None, consent).await
 }
 
 /// Write the open session to `path`, which becomes the session's path. When `path` is the
-/// session's own file it refuses and takes `force` as `save` does. Emits `sgf://progress`.
+/// session's own file it refuses and takes `force` as `save` does, and links the edits broke
+/// hold it back as they do `save`. Emits `sgf://progress`.
 #[tauri::command]
 pub async fn save_as<R: Runtime>(
     app: AppHandle<R>,
     path: String,
     force: bool,
+    accept_mismatches: bool,
+) -> Result<SaveReply, SgfError> {
+    let consent = SaveConsent {
+        force,
+        mismatches: accept_mismatches,
+    };
+    save_to(app, Some(path), consent).await
+}
+
+/// Write a copy of the open session to `path`, whatever links its edits broke. The session
+/// keeps its own file, which `path` may not be, and its unsaved edits. Emits `sgf://progress`.
+#[tauri::command]
+pub async fn save_copy<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
 ) -> Result<SaveResult, SgfError> {
-    save_to(app, Some(path), force).await
+    progress(&app, ProgressPhase::Write, START);
+    let task_app = app.clone();
+    let result = with_open(app.clone(), move |session| {
+        let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
+        let outcome = session.save_copy_with(&path, report)?;
+        Ok(session.save_result(outcome))
+    })
+    .await?;
+    progress(&app, ProgressPhase::Done, DONE);
+    Ok(result)
 }
 
 /// The process id of the running Stellaris, which can save over the file being saved; `None`
@@ -391,19 +425,21 @@ pub fn stellaris_pid() -> Option<u32> {
 async fn save_to<R: Runtime>(
     app: AppHandle<R>,
     path: Option<String>,
-    force: bool,
-) -> Result<SaveResult, SgfError> {
+    consent: SaveConsent,
+) -> Result<SaveReply, SgfError> {
     progress(&app, ProgressPhase::Write, START);
     let task_app = app.clone();
-    let result = with_open_mut(app.clone(), move |session| {
+    let reply = with_open_mut(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
-        let outcome = session.save_to_with(path.as_deref().map(Path::new), force, report)?;
-        Ok(session.save_result(outcome))
+        let saved = session.save_to_with(path.as_deref().map(Path::new), consent, report);
+        session.save_reply(saved)
     })
     .await?;
-    watched::follow(&app, Some(Path::new(&result.path)));
-    progress(&app, ProgressPhase::Done, DONE);
-    Ok(result)
+    if let SaveReply::Saved(result) = &reply {
+        watched::follow(&app, Some(Path::new(&result.path)));
+        progress(&app, ProgressPhase::Done, DONE);
+    }
+    Ok(reply)
 }
 
 #[tauri::command]

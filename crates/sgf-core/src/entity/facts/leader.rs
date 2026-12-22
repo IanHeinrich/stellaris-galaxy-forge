@@ -17,7 +17,7 @@ use crate::projections::name::{self, NameTemplate};
 use crate::projections::read;
 use crate::views::leaders::{LeaderDesign, LeaderPosting, LeaderView};
 
-const ENVOY: &str = "envoy";
+pub(crate) const ENVOY: &str = "envoy";
 const PLANET: &str = "planet";
 const SHIP: &str = "ship";
 /// The format of a name of two parts, as a 4.x save writes it.
@@ -105,6 +105,13 @@ fn traits(node: &Node, class: &str, src: &[u8]) -> Vec<String> {
         .find_all(key, src)
         .filter_map(|line| Some(line.scalar_str(src)?.to_owned()))
         .collect()
+}
+
+/// The trait picks waiting for the player: the offer on the table and those behind it.
+fn trait_picks(node: &Node, src: &[u8]) -> u32 {
+    let offered = node.find(keys::AVAILABLE_TRAIT, src).is_some();
+    let queued = read::scalar_u32(node, keys::AVAILABLE_TRAIT_SELECTIONS, src).unwrap_or_default();
+    queued.saturating_add(offered.into())
 }
 
 fn design(node: &Node, src: &[u8]) -> Option<LeaderDesign> {
@@ -230,6 +237,7 @@ fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate
         age: u32::try_from(real_age(node, src, today)).unwrap_or_default(),
         hired: date(node, keys::RECRUITMENT_DATE, src),
         traits: traits(node, &class, src),
+        trait_picks: trait_picks(node, src),
         portrait: read::text(node, keys::PORTRAIT, src),
         gender: owned_text(node, keys::GENDER, src),
         species: reference(node, keys::SPECIES, src),

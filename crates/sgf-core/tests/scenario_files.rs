@@ -9,11 +9,16 @@ use sgf_core::format::scenario::listings::{
     ScenarioRoot, ScenarioSource, list_scenarios_in, sibling_names,
 };
 use sgf_core::ops::Op;
-use sgf_core::session::{DiskChange, Session};
+use sgf_core::session::{DiskChange, SaveConsent, Session};
 use sgf_core::views::DocumentKind;
 
 use crate::common;
 use common::fixture::{GRAMMAR, PAINTED};
+
+const FORCE: SaveConsent = SaveConsent {
+    force: true,
+    mismatches: false,
+};
 #[test]
 fn saving_an_untouched_scenario_is_byte_identical_and_writes_nothing_twice() {
     let original = GRAMMAR.bytes();
@@ -75,7 +80,7 @@ fn a_forced_save_writes_over_the_changed_file_and_keeps_it_as_the_backup() {
     let outside = write_outside(&path);
 
     let outcome = session
-        .save_to_with(None, true, |_| {})
+        .save_to_with(None, FORCE, |_| {})
         .expect("forced save");
     let backup = outcome.backup.expect("the changed file is backed up");
     assert_eq!(std::fs::read(backup).unwrap(), outside);
@@ -159,7 +164,7 @@ fn a_forced_save_over_a_changed_file_leaves_it_unchanged_on_disk() {
     let (mut session, path) = open_copy(dir.path());
     write_outside(&path);
     session
-        .save_to_with(None, true, |_| {})
+        .save_to_with(None, FORCE, |_| {})
         .expect("forced save");
     assert_eq!(session.disk_change(), DiskChange::Unchanged);
 }

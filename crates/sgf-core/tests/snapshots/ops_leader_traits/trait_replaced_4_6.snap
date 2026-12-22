@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave leader #67108890 Resilient 2 in place of Resilient
+inverse: AddLeaderTrait { leader: 67108890, trait: "leader_trait_resilient", replaces: ["leader_trait_resilient_2"] }
+
+--- gamestate
++++ gamestate
+@@ -439459,7 +439459,7 @@
+ 			type=planet
+ 			reference=3
+ 		}
+-		traits="leader_trait_resilient"
++		traits="leader_trait_resilient_2"
+ 		level=1
+ 		bonus_skill_level=0
+ 	}

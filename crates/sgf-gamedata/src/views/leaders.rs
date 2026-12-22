@@ -1,4 +1,8 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
+use sgf_core::projections::galaxy::LocalisedNames;
 use ts_rs::TS;
 
 use crate::GameData;
@@ -54,8 +58,14 @@ pub struct LeaderTraitView {
     pub kind: LeaderTraitKind,
     /// `None` for a trait that has no tiers.
     pub tier: Option<u32>,
-    /// The traits a leader loses on gaining it, which is its lower tier.
+    /// The traits a leader loses on gaining it: every lower tier, the nearest first.
     pub replaces: Vec<String>,
+    /// The leader traits that stop the game offering it to a leader who has one.
+    pub opposites: Vec<String>,
+    /// The DLC the game needs before it offers it, by name.
+    pub dlcs: Vec<String>,
+    /// Whether the game runs an effect when a leader gains it, such as adding to their age.
+    pub gain_effect: bool,
     /// A `leader_trait:` texture key, whose image is the finished icon; `None` when the
     /// install lacks a part of it.
     pub icon: Option<String>,
@@ -121,6 +131,24 @@ impl GameData {
         self.leader_classes.iter().map(view).collect()
     }
 
+    /// The install's names for a session to name systems, leaders and their traits by in
+    /// descriptions and issues, as the map and the pages name them.
+    pub fn session_names(&self) -> LocalisedNames {
+        // A third of the traits are higher tiers named after their lowest.
+        let tiers: HashMap<String, String> = self
+            .leader_traits
+            .iter()
+            .filter(|def| self.loc.name(&def.key).is_none())
+            .map(|def| {
+                let chain = self.leader_traits.chain(&def.key);
+                let name = self.leader_trait_name(&chain, self.leader_traits.tier(def));
+                (def.key.clone(), name)
+            })
+            .collect();
+        let loc = Arc::clone(&self.loc);
+        LocalisedNames::new(move |key| loc.get(key).or_else(|| tiers.get(key).cloned()))
+    }
+
     /// Every trait a leader can have, in definition order.
     pub fn leader_trait_views(&self) -> Vec<LeaderTraitView> {
         self.leader_traits
@@ -143,7 +171,20 @@ impl GameData {
             },
             kind: def.kind,
             tier,
-            replaces: def.replaces.clone(),
+            replaces: self
+                .leader_traits
+                .lower(&def.key)
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+            opposites: def
+                .opposites
+                .iter()
+                .filter(|key| self.leader_traits.get(key).is_some())
+                .cloned()
+                .collect(),
+            dlcs: def.dlcs.clone(),
+            gain_effect: def.gain_effect,
             icon: self.leader_trait_icon(def),
             source: self.layout.mod_of(&def.source),
         }

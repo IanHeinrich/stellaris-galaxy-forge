@@ -404,6 +404,11 @@ for planets or deposits.
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it
   raises the generation by one.
+- Two live entries in one slot crash the game while it loads. It reads the
+  second entry's `{` as a malformed token and stops reading the table
+  there. Tested on 4.6.2 with deposits, planets and megastructures, one
+  added a generation on beside a live one. Bypasses do the same on 4.5.2.
+  Other slot tables are untested.
 - System ids have no generation and no gaps. A gap crashes the game on
   load, so a new system takes `last_created_system`+1.
 - A removed system's `<id>=none` is not a gap. Its id must leave every
@@ -469,6 +474,10 @@ for planets or deposits.
 - A planet deleted with its colony still standing crashes the game on
   load. The colony's `carrier` and its pop groups reach the dead planet
   (4.5.1).
+- A colony whose planet has lost its `colony` key loads, and the game
+  doesn't put the key back. The colony has no amenities or free housing,
+  and its stability fell from 97 to 8 in three months (4.6.2). I haven't
+  tried a planet whose `colony` names a different colony.
 - `destroy_colony` keeps the planet. It loses `owner`, `controller`,
   `colonize_date` and `orbital_defence`. The pop groups, jobs and
   defence armies go, the colony leaves the system's `colonies` and the
@@ -1458,9 +1467,18 @@ for planets or deposits.
   frozen days is 25 on `2201.12.28`. No sample save has the line.
 - `experience` counts within the level, and the line is left out at 0. The
   game's top level is 10. In 4.6.2 a leader of level 12 loads and works.
-- A higher `level` alone brings no trait picks. The game writes two
-  `available_trait` lines for the offer on the table and counts the picks
-  queued behind it in `available_trait_selections`.
+- A higher `level` alone brings no trait picks. The offer on the table is
+  a run of `available_trait="<key>"` lines straight before the traits, and
+  `available_trait_selections=<n>`, straight before the offer, counts the
+  picks after that one. The line is left out at 0. From level 1 to 5 the
+  game writes an offer of two and `available_trait_selections=3`. In 4.6.2
+  an offer written by hand was taken as the game's own is, and the game
+  rolled the next one, with the veteran classes at the pick for level 4. A
+  count with no offer before it is never rolled.
+- An offer is two traits the leader has no tier of, or more with a bonus,
+  after a higher tier of one they have where there is one. The class's four
+  veteran classes are offered alone, and so are three destiny traits. No
+  offer in the 4.4 to 4.6 saves read held a negative trait.
 - 4.x writes `date=` and `recruitment_date=`, then two tabs, then the
   quoted date.
 - A 4.x name is `name={ full_names={ key="%LEADER_2%" variables={ … } }
@@ -1474,7 +1492,10 @@ for planets or deposits.
 - A ruler made in the empire creator has a `design`, which repeats the name
   and holds the exact `portrait` with its `texture`, `attachment` and
   `clothes`. 3.4 writes `hair` for `attachment`.
-- Traits are `traits="<key>"` lines. 3.4 keeps them in `roles`, a block per
+- Traits are `traits="<key>"` lines straight before `level`. A higher tier
+  is a key of its own that takes the lower one's place. In 4.6.2 the game
+  kept a trait of another class, two that exclude each other and more than
+  a leader usually has. 3.4 keeps them in `roles`, a block per
   class with `trait="<key>"` lines, and has other classes (`governor`,
   `admiral`, `general`, `ruler`).
 - `council_location` names a seat, a row of
@@ -1991,6 +2012,10 @@ Id-keyed tables cross-reference each other, often in both directions.
 - Primitives and fallen empires write `"null"` for every entry past the
   ones they use, as in
   `{ "red_orange" "black" "null" "null" "null" "null" }`.
+- A fleet whose `ships` names only ships that are gone crashes the game
+  within a day of play (4.6.2). A gone ship's id beside a live one does no
+  harm and stays in the list. A fleet with no `ships` whose ship still
+  names it is deleted within three months.
 - **Fleets have no owner field.** Ownership is in
   `country.<id>.fleets_manager.owned_fleets={ { fleet=N } ... }`.
 - Leviathans are countries whose `type` is `guardian_dragon`,

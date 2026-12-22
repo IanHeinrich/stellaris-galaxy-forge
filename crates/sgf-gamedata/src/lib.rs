@@ -26,6 +26,7 @@ pub mod initializer_placements;
 pub mod initializers;
 pub mod install;
 pub mod layouts;
+pub mod leader_offer;
 pub mod loc;
 pub mod megastructure_views;
 pub mod menu;
@@ -98,7 +99,7 @@ pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::council_positions::CouncilPositions;
 pub use registries::country_types::CountryTypes;
-pub use registries::defines::{DepositDefines, GraphicsDefines, SettingRange};
+pub use registries::defines::{DepositDefines, GraphicsDefines, LeaderPicks, SettingRange};
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
@@ -219,6 +220,8 @@ pub struct GameData {
     pub system_radii: SystemRadii,
     /// `NGameplay`'s range for each galaxy setting with a slider, by the key a save writes.
     pub setting_ranges: Arc<BTreeMap<String, SettingRange>>,
+    /// `NGameplay`'s rules for the traits a leader is offered with a level.
+    pub leader_picks: LeaderPicks,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     pub loc: Arc<Localisation>,
@@ -590,6 +593,7 @@ impl GameData {
         let system_radii = registries::defines::system_radii(&define_files);
         let setting_ranges = registries::defines::setting_ranges(&define_files);
         let ethic_points = registries::defines::ethic_points(&define_files);
+        let leader_picks = LeaderPicks::load(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -647,6 +651,7 @@ impl GameData {
             deposit_defines: Arc::new(deposit_defines),
             system_radii,
             setting_ranges: Arc::new(setting_ranges),
+            leader_picks,
             scripted_triggers: Arc::new(scripted_triggers),
             loc: Arc::default(),
             diagnostics,

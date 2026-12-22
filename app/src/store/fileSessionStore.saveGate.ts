@@ -2,8 +2,9 @@ import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import { documentCapabilities } from "../lib/capabilities";
-import { t, type MessageKey } from "../lib/i18n";
-import { blocksSave } from "../lib/issues";
+import type { Issue } from "../generated/Issue";
+import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
+import { blocksSave, issueMessage } from "../lib/issues";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
 import type { ChangedOnDiskAnswer, FileSessionState, SaveIssuesAnswer } from "./fileSessionStore";
 import { issueKey, useIssuesStore } from "./issuesStore";
@@ -118,12 +119,45 @@ export async function confirmGameRunning({ getState, setState }: SessionApi): Pr
   return ok;
 }
 
-/** Asks `question` under `title` before a write, offering Save anyway and Cancel. */
-function askSaveAnyway(question: MessageKey, title: MessageKey): Promise<boolean> {
-  return confirm(t(question), {
+/** Resolves true when the save may be written with `findings`, links its edits left disagreeing. */
+export function confirmDisagreeingLinks(findings: Issue[]): Promise<boolean> {
+  return askSaveAnyway("status.links_disagree.question", "status.links_disagree.title", {
+    findings: listed(findings),
+  });
+}
+
+/** Resolves true when a save refused for `findings` is to be written as a copy. */
+export function confirmCopy(findings: Issue[]): Promise<boolean> {
+  const broken = findings.filter((finding) => finding.severity === "error");
+  return askSaveAnyway(
+    "status.links_broken.question",
+    "status.links_broken.title",
+    { findings: listed(broken) },
+    "status.links_broken.copy",
+  );
+}
+
+/** How many findings a prompt spells out before it counts the rest. */
+const LISTED = 3;
+
+/** What `findings` say, a line each. */
+function listed(findings: Issue[]): string {
+  const lines = findings.slice(0, LISTED).map(issueMessage);
+  const more = findings.length - LISTED;
+  return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
+}
+
+/** Asks `question` under `title` before a write, offering `ok` (Save anyway) and Cancel. */
+function askSaveAnyway(
+  question: MessageKey,
+  title: MessageKey,
+  args?: MessageArgs,
+  ok: MessageKey = "status.save_anyway.ok",
+): Promise<boolean> {
+  return confirm(t(question, args), {
     title: t(title),
     kind: "warning",
-    okLabel: t("status.save_anyway.ok"),
+    okLabel: t(ok),
     cancelLabel: t("status.save_anyway.cancel"),
   });
 }

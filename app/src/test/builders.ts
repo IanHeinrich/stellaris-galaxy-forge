@@ -900,6 +900,7 @@ export function leaderView(over: Partial<LeaderView> = {}): LeaderView {
     age: 43,
     hired: "2200.01.01",
     traits: [],
+    trait_picks: 0,
     portrait: "human",
     gender: "male",
     species: 1,

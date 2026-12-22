@@ -1,5 +1,5 @@
 //! A pre-FTL country moved to another age and taken out of the galaxy: the diff each writes is
-//! snapshotted, the reference check finds nothing new in it, and the inverse and undo write the
+//! snapshotted, it leaves every link in the save standing, and the inverse and undo write the
 //! original bytes back.
 
 use sgf_core::entity::{get_government, get_planet_page};
@@ -12,8 +12,9 @@ use sgf_core::session::Session;
 use sgf_core::views::GalaxyView;
 
 use crate::common;
-use common::diff::{round_trip_step, snapshot_step};
-use common::{current, holds, names, open, open_3_4, open_4_5, open_4_6, references};
+use common::diff::{consistent_step, snapshot_step};
+use common::references::assert_consistent;
+use common::{holds, names, open, open_3_4, open_4_5, open_4_6};
 
 /// Of the 4.4 sample: an industrial country and one still in the Stone Age.
 const INDUSTRIAL_4_4: u32 = 41;
@@ -114,17 +115,14 @@ fn ages_held(node: &CountryNode) -> Vec<&str> {
 }
 
 /// Apply, undo and redo `op` on `session` with its details built, snapshot what it writes, and
-/// check that the reference check finds nothing it did not find before, that the galaxy and the
+/// check that every link in the save stands, that the galaxy and the
 /// details are the ones a fresh open of the bytes gives, and that the inverse writes the
 /// original bytes. Returns the session as edited.
 #[track_caller]
 fn change(session: Session, name: &str, op: Op, description: &str) -> Session {
     let mut session = common::warm(session);
-    let before = references::described(&references::check(&current(&session)));
     let result = snapshot_step(&mut session, name, op);
     assert_eq!(result.entry.description.to_string(), description);
-    let after = references::described(&references::check(&current(&session)));
-    assert_eq!(after, before, "{name}: what the reference check finds");
     let mut fresh = common::reopened(&mut session.clone());
     assert_eq!(
         GalaxyView::from(session.graph()),
@@ -254,7 +252,7 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
     };
     session.apply(flag).expect("the flag");
     let op = set(STONE_4_4.0, "stone_age", None, stone());
-    round_trip_step(&mut session, "disagreeing", op);
+    consistent_step(&mut session, "disagreeing", op);
     let node = country(&session, STONE_4_4.0).expect("the country");
     assert_eq!(ages_held(&node), ["stone_age"]);
 
@@ -272,7 +270,7 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
             .expect("the flag");
     }
     let op = set(STONE_4_4.0, "bronze_age", None, Default::default());
-    round_trip_step(&mut session, "only flag", op);
+    consistent_step(&mut session, "only flag", op);
     let node = country(&session, STONE_4_4.0).expect("the country");
     let flags: Vec<&str> = node.flags.iter().map(|flag| flag.name.as_str()).collect();
     assert_eq!(flags, ["bronze_age"]);
@@ -283,7 +281,7 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
 fn a_country_that_is_no_pre_ftl_is_written_what_it_can_take() {
     let mut session = open();
     let op = set(PLAYER, "stone_age", None, stone());
-    let result = round_trip_step(&mut session, "the player", op);
+    let result = consistent_step(&mut session, "the player", op);
     let node = country(&session, PLAYER).expect("the country");
     assert_eq!(node.preftl_age.as_deref(), Some("stone_age"));
     session.apply_inverse(result.inverse).expect("the inverse");
@@ -329,7 +327,6 @@ fn every_civilisation_of_the_samples_takes_both() {
         ("4.6", open_4_6),
     ] {
         let session = open();
-        let found = references::described(&references::check(session.doc().original()));
         let countries: Vec<(u32, String)> = session
             .graph()
             .countries
@@ -349,8 +346,7 @@ fn every_civilisation_of_the_samples_takes_both() {
             }
         }
         for (what, session) in [("aged", aged), ("removed", removed)] {
-            let now = references::described(&references::check(&current(&session)));
-            assert_eq!(now, found, "{label} {what}");
+            assert_consistent(&session, &format!("{label} {what}"));
         }
     }
 }

@@ -169,6 +169,8 @@ pub struct Capabilities {
     pub anomalies: bool,
     /// A planet's dig site can be added and removed.
     pub dig_sites: bool,
+    /// A leader's traits can be added and removed.
+    pub leader_traits: bool,
     /// A system's orbit lines can be added and removed.
     pub orbit_lines: bool,
     /// What adding a megastructure to a system writes, if anything.
@@ -691,7 +693,25 @@ pub struct EditResult {
     pub title: String,
 }
 
-/// What `save` and `save_as` return: where the file landed and the session state after.
+/// What `save` and `save_as` answer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum SaveReply {
+    Saved(SaveResult),
+    /// Nothing was written: the edits left `findings`, one known to break the game among them.
+    /// Only `save_copy` writes the document as it stands.
+    LinksBroken {
+        findings: Vec<Issue>,
+    },
+    /// Nothing was written: the edits left `findings`, none known to break the game. Saving
+    /// again with `accept_mismatches` writes them.
+    LinksDisagree {
+        findings: Vec<Issue>,
+    },
+}
+
+/// Where a save landed and the session state after.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SaveResult {
@@ -820,7 +840,10 @@ impl From<document::Error> for SgfError {
                 Self::new(ErrorKind::Format, e.message())
             }
             document::Error::Io { ref source, .. } => Self::new(io_kind(source), e.message()),
-            document::Error::NoPath => Self::new(ErrorKind::Io, e.message()),
+            document::Error::NoPath
+            | document::Error::LinksBroken { .. }
+            | document::Error::LinksDisagree { .. }
+            | document::Error::CopyOverOriginal { .. } => Self::new(ErrorKind::Io, e.message()),
             document::Error::ChangedOnDisk { .. } => {
                 Self::new(ErrorKind::ChangedOnDisk, e.message())
             }

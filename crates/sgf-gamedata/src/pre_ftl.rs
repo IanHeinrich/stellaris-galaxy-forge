@@ -352,11 +352,13 @@ impl Subject for Judged<'_, '_> {
     fn leaf(&self, leaf: &Condition) -> Option<bool> {
         let replay = self.replay;
         match (self.scope, leaf) {
-            (Scope::Country, Condition::Ethic(ethic)) => {
-                Some(replay.government.as_ref()?.ethics.contains(ethic))
-            }
-            (Scope::Country, Condition::Authority(authority)) => {
-                Some(replay.government.as_ref()?.authority.as_ref() == Some(authority))
+            (Scope::Country, Condition::Is(key, value)) => {
+                let government = replay.government.as_ref()?;
+                match key.as_str() {
+                    "has_ethic" => Some(government.ethics.contains(value)),
+                    "has_authority" => Some(government.authority.as_ref() == Some(value)),
+                    _ => None,
+                }
             }
             (Scope::Country, Condition::CountryType(kind)) => {
                 Some(&replay.country?.country_type == kind)

@@ -94,7 +94,7 @@ fn a_shape_is_added_to_a_save_in_one_step_and_reopens_with_its_findings() {
         .zip(classes.iter().cycle())
         .map(|((x, y), class)| ask(x, y, class))
         .collect();
-    let held = *session.graph().systems.keys().next().expect("a system");
+    let held = *session.graph().systems.keys().min().expect("a system");
     let lanes: Vec<(LaneEnd, LaneEnd)> =
         std::iter::once((LaneEnd::Held { system: held }, LaneEnd::New { index: 0 }))
             .chain(
