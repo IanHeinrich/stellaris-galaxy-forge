@@ -279,25 +279,26 @@ fn a_record_still_to_be_written_when_its_backup_is_kept_goes_to_the_new_name() {
 fn a_kept_backup_and_one_of_the_same_stamp_each_have_their_own_record() {
     let mut on = Recorded::new();
     // All but the original are of one length, so only its name tells the twin from the other.
-    let [_, first, second] = ["Sol", "Kel", "Tau"].map(|name| on.save(name));
-    let twin = PathBuf::from(format!("{}-kept", first.display()));
-    std::fs::rename(&second, &twin).unwrap();
+    // The twin is the older, because the newer of two records of one backup is the one listed.
+    let [_, older, newer] = ["Sol", "Kel", "Tau"].map(|name| on.save(name));
+    let twin = PathBuf::from(format!("{}-kept", newer.display()));
+    std::fs::rename(&older, &twin).unwrap();
     let name = |path: &Path| path.file_name().unwrap().to_str().unwrap().to_owned();
     let text = on.text().replace(
-        &format!("{}\"", name(&second)),
+        &format!("{}\"", name(&older)),
         &format!("{}\"", name(&twin)),
     );
     std::fs::write(&on.records, text).unwrap();
-    assert_eq!(given(&on), some(&["Tau", "Kel", "Sol"]));
+    assert_eq!(given(&on), some(&["Kel", "Tau", "Sol"]));
 
-    std::fs::remove_file(&first).unwrap();
+    std::fs::remove_file(&newer).unwrap();
     assert_eq!(
         given(&on),
-        some(&["Tau", "Sol"]),
+        some(&["Kel", "Sol"]),
         "it takes no other's place"
     );
 
-    std::fs::write(&first, b"another file").unwrap();
+    std::fs::write(&newer, b"another file").unwrap();
     std::fs::remove_file(&twin).unwrap();
     assert_eq!(given(&on)[0], None, "one of another length is another file");
 }
