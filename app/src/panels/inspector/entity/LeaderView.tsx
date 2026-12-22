@@ -183,7 +183,15 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
  * One trait: its icon and name, with its kind and the game's text in a card on hover or focus, and
  * its remove button where `onRemove` is given. A row without the button takes the focus itself.
  */
-function TraitRow({ trait, onRemove }: { trait: string; onRemove: (() => void) | null }) {
+function TraitRow({
+  trait,
+  leaderClass,
+  onRemove,
+}: {
+  trait: string;
+  leaderClass: string;
+  onRemove: (() => void) | null;
+}) {
   const t = useT();
   const view = useGameDataStore((s) => s.leaderTraits.get(trait));
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
@@ -211,7 +219,7 @@ function TraitRow({ trait, onRemove }: { trait: string; onRemove: (() => void) |
         lines={[]}
         remove={remove && { ...remove, describedBy }}
       />
-      {shown && <HoverCard id={cardId} item={traitCard(view)} rowId={id} />}
+      {shown && <HoverCard id={cardId} item={traitCard(view, leaderClass)} rowId={id} />}
     </div>
   );
 }
@@ -231,6 +239,7 @@ function Traits({ leader }: { leader: LeaderData }) {
         <TraitRow
           key={`${trait}-${i}`}
           trait={trait}
+          leaderClass={leader.class}
           onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
         />
       ))}

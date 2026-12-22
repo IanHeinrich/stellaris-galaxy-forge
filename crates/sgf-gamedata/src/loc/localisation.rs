@@ -9,6 +9,7 @@ use std::sync::Mutex;
 
 use super::grammar::base;
 use crate::install::layers::Layout;
+use crate::install::script::ParsedDir;
 use crate::{Diagnostic, Meter};
 
 const MAX_REF_DEPTH: usize = 8;
@@ -19,9 +20,32 @@ pub struct Localisation {
     resolved: Mutex<HashMap<String, String>>,
     /// The display text of a key, which every caller of [`Self::get`] wants.
     display: Mutex<HashMap<String, String>>,
+    /// What each `defined_text` of [`SCRIPTED_DIR`] says when none of its conditions hold: the
+    /// key of a text, by the name `[GetSoldier]` calls it.
+    pub(super) defaults: HashMap<String, String>,
     pub language: String,
     /// The requested language had no files at all, so every entry is English.
     pub fell_back: bool,
+}
+
+/// The names a text calls as `[GetSoldier]`, each a `defined_text` choosing between texts.
+pub(crate) const SCRIPTED_DIR: &str = "common/scripted_loc";
+
+fn scripted_defaults(
+    layout: &Layout,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> HashMap<String, String> {
+    let dir = ParsedDir::load(layout, SCRIPTED_DIR, diagnostics);
+    let mut out = HashMap::new();
+    for (_, root, src) in dir.files() {
+        for text in root.find_all("defined_text", src) {
+            let scalar = |key: &str| text.find(key, src)?.scalar_str(src);
+            if let (Some(name), Some(default)) = (scalar("name"), scalar("default")) {
+                out.insert(name.to_owned(), default.to_owned());
+            }
+        }
+    }
+    out
 }
 
 impl Localisation {
@@ -62,6 +86,7 @@ impl Localisation {
         }
         Self {
             map,
+            defaults: scripted_defaults(layout, diagnostics),
             resolved: Mutex::default(),
             display: Mutex::default(),
             language: language.to_owned(),
@@ -195,6 +220,11 @@ impl Localisation {
     pub(crate) fn resolved(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
         Some(base(&resolved).into_owned())
+    }
+
+    /// `text` with its references substituted and markup intact, in its plain variant.
+    pub(super) fn resolve_text(&self, text: &str) -> String {
+        base(&self.substitute(text, &mut Vec::new()).0).into_owned()
     }
 
     /// `key`'s entry as [`Self::get`] shows it, with every grammatical variant and tag kept for
@@ -340,7 +370,7 @@ pub(crate) fn strip_markup(text: &str, scopes: Scopes) -> String {
 }
 
 /// [`strip_markup`], leaving `£icon£` and `§X` … `§!` in the text when `keep` is set.
-fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
+pub(super) fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.char_indices().peekable();
     while let Some((i, c)) = chars.next() {

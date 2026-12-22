@@ -1061,6 +1061,14 @@ button.ins-group-head .tri {
   color: var(--fg);
 }
 
+.dp-card-sections > div {
+  margin-top: 6px;
+}
+
+.dp-card-sections .dp-card-effects {
+  margin-top: 0;
+}
+
 .dp-card-note {
   margin-top: 4px;
   white-space: pre-line;
@@ -1084,10 +1092,15 @@ button.ins-group-head .tri {
   flex: none;
 }
 
+.dp-card:not(.under) > .dp-card-sections,
 .dp-card:not(.under) > .dp-card-effects {
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+.dp-card:not(.under) > .dp-card-sections + .dp-card-effects {
+  flex: none;
 }
 
 /* Beside the dock the card takes no pointer to scroll, so a long description ends after a few lines. */

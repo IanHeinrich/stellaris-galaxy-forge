@@ -39,6 +39,8 @@ const NAMED: [&str; 13] = [
 const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
 /// The scope of a leader that leads to its species.
 const SPECIES_SCOPE: &str = "species";
+/// The scope of a leader that leads to the planet it is on.
+const PLANET_SCOPE: &str = "planet";
 
 /// Whether `key` is one of [`EMPIRE_SCOPES`].
 pub(crate) fn is_empire_scope(key: &str) -> bool {
@@ -46,6 +48,11 @@ pub(crate) fn is_empire_scope(key: &str) -> bool {
     EMPIRE_SCOPES
         .iter()
         .any(|scope| key.eq_ignore_ascii_case(scope))
+}
+
+/// Whether `key` leads from a leader to its empire, its species or its planet.
+pub(crate) fn is_leader_scope(key: &str) -> bool {
+    is_empire_scope(key) || key == SPECIES_SCOPE || key == PLANET_SCOPE
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -94,8 +101,9 @@ pub enum Condition {
     },
     /// `has_trait = …` and the other checks of [`NAMED`], by key and value.
     Is(String, String),
-    /// A block under any other key, read in an effect walk, or under one of [`EMPIRE_SCOPES`]
-    /// or [`SPECIES_SCOPE`] anywhere: the scope the key leads to, and what must hold there.
+    /// A block under any other key, read in an effect walk, or under one of [`EMPIRE_SCOPES`],
+    /// [`SPECIES_SCOPE`] or [`PLANET_SCOPE`] anywhere: the scope the key leads to, and what
+    /// must hold there.
     Scoped(String, Box<Condition>),
     Not(Box<Condition>),
     All(Vec<Condition>),
@@ -352,10 +360,11 @@ fn settle(items: &[Condition], s: &dyn Subject, depth: usize, deciding: bool) ->
     (!unknown).then_some(!deciding)
 }
 
-/// What the connective `key` makes of its items, its case as the game ignores it.
+/// What the connective `key` makes of its items, its case as the game ignores it. A
+/// `hidden_trigger` is an `AND` the game's tooltip leaves out.
 fn connective(key: &str) -> Option<fn(Vec<Condition>) -> Condition> {
     let make: fn(Vec<Condition>) -> Condition = match key.to_ascii_uppercase().as_str() {
-        "AND" => Condition::All,
+        "AND" | "HIDDEN_TRIGGER" => Condition::All,
         "OR" => Condition::Any,
         "NOT" | "NOR" => |items| Condition::Not(Box::new(Condition::Any(items))),
         "NAND" => |items| Condition::Not(Box::new(Condition::All(items))),
@@ -498,7 +507,7 @@ impl Compiler<'_> {
     /// Whether the block under `key`, no condition of its own, is kept as a
     /// [`Condition::Scoped`].
     fn reads_scope(&self, key: &str) -> bool {
-        self.walk.is_some() || key == SPECIES_SCOPE || is_empire_scope(key)
+        self.walk.is_some() || is_leader_scope(key)
     }
 
     /// `owner?`, for the empire scope of `siblings[at]` written `owner? = { … }`: the lexer

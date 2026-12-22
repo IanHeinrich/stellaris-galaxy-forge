@@ -4,6 +4,7 @@ import type { LeaderTraitKind } from "../generated/LeaderTraitKind";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
 import type { Op } from "../generated/Op";
+import type { TraitAudience } from "../generated/TraitAudience";
 import {
   byLabel,
   messageChip,
@@ -25,6 +26,30 @@ export const TRAIT_KINDS: Readonly<Record<LeaderTraitKind, MessageKey>> = {
   subclass: "entity.leader.trait.subclass",
   destiny: "entity.leader.trait.destiny",
   negative: "entity.leader.trait.negative",
+};
+
+/** Whom some of a trait's effects are for. */
+export const TRAIT_WHO: Readonly<Record<TraitAudience, MessageKey>> = {
+  ruler: "entity.leader.trait_when.ruler",
+  gestalt: "entity.leader.trait_when.gestalt",
+  hive_mind: "entity.leader.trait_when.hive_mind",
+  wilderness: "entity.leader.trait_when.wilderness",
+  machine: "entity.leader.trait_when.machine",
+  machine_intelligence: "entity.leader.trait_when.machine_intelligence",
+  individual_machine: "entity.leader.trait_when.individual_machine",
+  nomadic: "entity.leader.trait_when.nomadic",
+};
+
+/** Whom they are not for. */
+export const TRAIT_EXCEPT: Readonly<Record<TraitAudience, MessageKey>> = {
+  ruler: "entity.leader.trait_except.ruler",
+  gestalt: "entity.leader.trait_except.gestalt",
+  hive_mind: "entity.leader.trait_except.hive_mind",
+  wilderness: "entity.leader.trait_except.wilderness",
+  machine: "entity.leader.trait_except.machine",
+  machine_intelligence: "entity.leader.trait_except.machine_intelligence",
+  individual_machine: "entity.leader.trait_except.individual_machine",
+  nomadic: "entity.leader.trait_except.nomadic",
 };
 
 /** A trait's name for when the game data doesn't define it: its key's words. */
@@ -61,6 +86,8 @@ export const TRAIT_CHIPS: readonly ChipItem<TraitChip>[] = [
 /** One trait the picker offers. */
 export interface TraitPickRow extends PickRow {
   view: LeaderTraitView;
+  /** The class of the leader it is offered to. */
+  leaderClass: string;
   /** The heading it stands under: its mod, else the leader's class or the others. */
   group: string;
   /** What stands under its name: another class's, what it replaces, what the leader has against it. */
@@ -105,6 +132,7 @@ export function traitPickRows(
       ];
       return {
         view,
+        leaderClass: leader.class,
         group: view.source ?? (usual ? own : t("entity.trait_picker.other_classes")),
         label: view.name,
         usual,

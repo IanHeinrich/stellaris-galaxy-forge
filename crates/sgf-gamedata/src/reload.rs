@@ -10,7 +10,7 @@ use crate::initializers::Initializer;
 use crate::install::layers::Layout;
 use crate::install::scenarios::SCENARIO_DIR;
 use crate::install::script::VARIABLES_DIR;
-use crate::loc::localisation::Localisation;
+use crate::loc::localisation::{self, Localisation};
 use crate::registries::anomalies::AnomalyCategoryDef;
 use crate::registries::asteroid_belts::AsteroidBeltDef;
 use crate::registries::authorities::AuthorityDef;
@@ -36,6 +36,7 @@ use crate::registries::species_classes::SpeciesClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
+use crate::registries::trait_effects::ScriptValueDef;
 use crate::registries::{
     ambient_objects, background_weights, colors, council_positions, flags, galaxy_shapes, gfx,
     leader_classes, leader_traits, name_lists, portraits, precursors, registry, section_templates,
@@ -111,6 +112,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (StarClass::DIR, RegistryKind::Definitions),
     (PlanetClassDef::DIR, RegistryKind::Definitions),
     (ScriptedTrigger::DIR, RegistryKind::Definitions),
+    (ScriptValueDef::DIR, RegistryKind::Definitions),
     (StaticModifierDef::DIR, RegistryKind::Definitions),
     (PlanetModifierDef::DIR, RegistryKind::Definitions),
     (AnomalyCategoryDef::DIR, RegistryKind::Definitions),
@@ -144,6 +146,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (SpeciesClassDef::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
+    (localisation::SCRIPTED_DIR, RegistryKind::Localisation),
     (galaxy_shapes::DIR, RegistryKind::GalaxyOptions),
     (SCENARIO_DIR, RegistryKind::GalaxyOptions),
 ];
