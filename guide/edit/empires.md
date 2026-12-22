@@ -1,9 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
-description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -66,9 +64,9 @@ replaced instead.
 
 Click Add civic to pick a civic. The ones that fit come first, then the
 rest with what each one needs, such as a DLC the save doesn't have. You
-can pick any of them, and go over the number of civic slots. In Stellaris 4.6, a civic whose needs aren't met
-stays but is inactive, and it blocks the next reform. The page marks an
-inactive civic and says what it needs.
+can pick any of them, and go over the number of civic slots. In Stellaris
+4.6, a civic whose needs aren't met stays but is inactive, and it blocks
+the next reform. The page marks an inactive civic and says what it needs.
 
 The list marks civics that no reform can give an empire. Some civics do
 part of their work when a game starts, such as giving the species a trait,

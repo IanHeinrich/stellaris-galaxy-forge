@@ -379,10 +379,31 @@ describe("the Add civic picker", () => {
     ].map((text) => html.indexOf(text));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order).not.toContain(-1);
-    expect(html).toContain("no reform adds it");
     expect(html).toContain("Its start-of-game effects won&#x27;t happen.");
     expect(html).not.toContain('aria-label="Add Beacon"');
     expect(html).not.toContain("Add Prosperous Unification");
+  });
+
+  it("says under a name only what the civic needs, else that no reform can add it", async () => {
+    const html = await civicPicker();
+    const line = (name: string) =>
+      html.match(
+        new RegExp(
+          `class="l1">${name}</span><span class="l2">(.*?)</span></span><span class="dp-amounts">`,
+        ),
+      )?.[1];
+    expect(line("Parade")).toBe('<span class="dp-line">No reform can add this</span>');
+    expect(line("Riddle")).toBe("");
+    expect(line("Shop")).toBe('<span class="dp-line">Needs one of Corporate, Guild</span>');
+    expect(html).toContain("<li>+1 Fun</li>");
+  });
+
+  it("finds a civic by an effect its row leaves to the card", async () => {
+    await civicPicker();
+    useCivicPickerStore.getState().setQuery("+1 fun");
+    expect(page()).toContain('aria-label="Add Parade"');
+    useCivicPickerStore.getState().setQuery("+2 fun");
+    expect(page()).not.toContain('aria-label="Add Parade"');
   });
 
   it("adds a civic that would be inactive", async () => {

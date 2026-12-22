@@ -11,32 +11,26 @@ import { useCivicPickerStore } from "../../../store/civicPickerStore";
 import type { GovernmentTarget } from "../../../store/governmentPicker";
 import { useTextMemo } from "../../../store/languageStore";
 import { Icon } from "../../parts";
-import { EffectSummary } from "../HoverCard";
-import { LockedMark } from "../parts";
 import { civicCard } from "./civicCard";
 import type { PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 
+/**
+ * A civic's row: under its name what it needs, else that no reform can add it. The card has all
+ * of that and what the civic does.
+ */
 function civicItem({ def, label, reasons }: CivicPickRow): PickerItem {
   const add = t("entity.picker.add_named", { name: label });
+  const locked = def.locked ? [t("entity.civic_picker.locked")] : [];
+  const line = reasons.length > 0 ? reasons.join(" · ") : locked[0];
+  const start = def.start_effects ? [t("entity.civics.start_effects")] : [];
+  const notes = [...reasons, ...locked, ...start];
   return {
     ...civicCard(def),
     key: def.key,
-    note: def.start_effects ? t("entity.civics.start_effects") : undefined,
+    note: notes.length === 0 ? undefined : notes.join("\n"),
     description: def.description,
-    line: (
-      <>
-        {reasons.length > 0
-          ? reasons.join(" · ")
-          : def.effects.length > 0 && <EffectSummary effects={def.effects} />}
-        {def.locked && (
-          <LockedMark
-            reason={t("entity.civic_picker.locked_hint")}
-            text={t("entity.civic_picker.locked")}
-          />
-        )}
-      </>
-    ),
+    line: line !== undefined && <span className="dp-line">{line}</span>,
     art: <Icon keys={def.icon === null ? [] : [def.icon]} lazy />,
     buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
   };
