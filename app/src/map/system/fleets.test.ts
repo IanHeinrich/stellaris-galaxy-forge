@@ -6,13 +6,14 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 import { type BitmapText, type Container, type Graphics, Texture } from "pixi.js";
 import type { FleetSummary } from "../../generated/FleetSummary";
 import { SAVE_GEOMETRY } from "../../lib/details/saveGeometry";
-import { SAVE_X_SIGN } from "../../lib/geometry/geometry";
+import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import { ownerColor } from "../../lib/visual/ownerColors";
 import { setTextureDecoder } from "../../lib/visual/textures";
 import {
   byId,
   countryNode,
   fleetSummary,
+  megastructureSummary,
   placedNode,
   starbaseSummary,
   systemDetails,
@@ -293,6 +294,67 @@ describe("picking a fleet", () => {
     expect(pick(ctx, 28.2, -28.2)).toEqual({ kind: "starbase", id: starbase.id });
     expect(pick(ctx, 27.2, -29.2)).toEqual({ kind: "fleet", id: 1 });
     expect(pick(ctx, 27.2, -27.2)).toEqual({ kind: "fleet", id: 2 });
+  });
+
+  describe("shown as a count", () => {
+    const at = EARTH.layout!.at!;
+    const crowd = [20, 21, 22, 23, 24].map((id) => ({ ...PATROL, id, at }));
+    /** What is `right` and `down` screen pixels from the middle of the count's icon in `ctx`. */
+    const pickFrom = (ctx: SystemContext, scale: number, right: number, down: number) => {
+      const zoomed = new Camera();
+      zoomed.setViewport(800, 600);
+      zoomed.scale = scale;
+      const count = fleetsOf(ctx)[0];
+      expect(count).toMatchObject({ kind: "fleet_group", id: 20 });
+      const { x, y } = drawnPoint(count, scale);
+      const point = { x: x + (SAVE_X_SIGN * right) / scale, y: y + (SAVE_Y_SIGN * down) / scale };
+      return pickTarget(ctx, zoomed, point, () => null, null);
+    };
+    const half = STRUCTURE_ICON_PX / 2;
+    /** Across the icon, its right part too, and on the number at its upper right. */
+    const DRAWN = [
+      [0, 0],
+      [half - 1, 0],
+      [half + 2, -4],
+      [half + 6, -4],
+    ];
+
+    it("takes its icon and its number over the planet it stands at, however large", () => {
+      const ctx = withFleets(crowd);
+      for (const scale of [2, 40]) {
+        const shown = grouped(ctx, scale);
+        for (const [right, down] of DRAWN) {
+          expect(pickFrom(shown, scale, right, down), `${right},${down} at ${scale}`).toEqual({
+            kind: "fleet_group",
+            id: 20,
+          });
+        }
+      }
+      // Past the number, below it and beside the icon, the planet's disc shows.
+      for (const [right, down] of [
+        [half + 12, -4],
+        [half + 4, half - 2],
+        [-half - 2, 0],
+      ]) {
+        expect(pickFrom(grouped(ctx, 40), 40, right, down), `${right},${down}`).toEqual({
+          kind: "body",
+          id: EARTH.id,
+        });
+      }
+    });
+
+    it("takes them over a megastructure beneath", () => {
+      const row = megastructureSummary({ id: 9, kind: "dyson_sphere_5", at: PATROL.at });
+      const away = crowd.map((fleet) => ({ ...fleet, at: PATROL.at }));
+      const ctx = grouped(withStructures(withFleets(away), [row]), 2);
+      expect(ctx.structures.some((s) => s.kind === "megastructure")).toBe(true);
+      for (const [right, down] of DRAWN) {
+        expect(pickFrom(ctx, 2, right, down), `${right},${down}`).toEqual({
+          kind: "fleet_group",
+          id: 20,
+        });
+      }
+    });
   });
 });
 

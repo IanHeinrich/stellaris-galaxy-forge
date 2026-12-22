@@ -165,4 +165,55 @@ describe("a fleet in the system scene", () => {
     zoomTo(8);
     expect(shown.context().structures.map((s) => s.kind)).toEqual(fleets.map(() => "fleet"));
   });
+
+  it("names what a zoom's new groups bring under a pointer that stays still", () => {
+    const fleets = [0, 1, 2, 3, 4].map((i) =>
+      fleetSummary({
+        id: 40 + i,
+        name: name(`Fleet ${i}`),
+        name_key: `Fleet ${i}`,
+        owner: 3,
+        at: [-90, i * 6],
+      }),
+    );
+    const details = systemDetails({
+      id: SYSTEM,
+      inner_radius: 400,
+      planets: [SUN],
+      fleets_present: fleets,
+    });
+    useDetailsStore.setState({ details: new Map([[SYSTEM, details]]) });
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    const far = shown.cam.scale;
+    const pointer = { x: 300, y: 200 };
+    /** Zooms to `scale` with the world point (x, y) under the pointer, and draws a frame. */
+    const zoomOnto = (scale: number, x: number, y: number) => {
+      shown.cam.scale = scale;
+      const at = shown.cam.worldToScreen(x, y);
+      shown.cam.panBy(pointer.x - at.x, pointer.y - at.y);
+      shown.tick();
+    };
+    const title = () => useMapChromeStore.getState().tooltip?.title;
+    const [count] = shown.context().structures;
+    const middle = drawnPoint(count, far);
+
+    zoomOnto(far, middle.x, middle.y);
+    canvas.fire("pointermove", pointer.x, pointer.y);
+    expect(title()).toBe("#3 · 5 fleets");
+    zoomOnto(8, -90, 12);
+    expect(title()).toBe("Fleet 2");
+    zoomOnto(far, middle.x, middle.y);
+    expect(title()).toBe("#3 · 5 fleets");
+
+    // A click there reaches what is named.
+    zoomOnto(8, -90, 12);
+    canvas.fire("pointerdown", pointer.x, pointer.y);
+    canvas.fire("pointerup", pointer.x, pointer.y);
+    expect(useInspectorStore.getState().stack.at(-1)?.ref).toEqual({ kind: "fleet", id: 42 });
+
+    canvas.fire("pointerleave", pointer.x, pointer.y);
+    zoomOnto(far, middle.x, middle.y);
+    expect(title()).toBeUndefined();
+  });
 });

@@ -20,8 +20,13 @@ const CLEAR_PX = 2;
 /** How many zoom steps there are to a doubling: fleets are grouped again once a step. */
 const STEPS_PER_DOUBLING = 4;
 
-/** Between an icon and the number beside it, and the room each digit takes, in screen pixels. */
+/**
+ * The number beside a count's icon, in screen pixels: how far past the icon it starts, how far
+ * above the icon's middle it stands, how tall it is, and the room each digit takes.
+ */
 export const COUNT_GAP_PX = 1;
+export const COUNT_RISE_PX = 4;
+export const COUNT_FONT_PX = 12;
 const DIGIT_PX = 7;
 
 /** The scale the zoom step holding `scale` starts at, where its fleets overlap the most. */
@@ -36,11 +41,13 @@ function countWidth(s: SceneStructure): number {
 
 /** Whether the world point `at` is on the number beside `s`, as drawn at camera scale `camScale`. */
 export function onCount(s: SceneStructure, camScale: number, at: Pt): boolean {
+  if (s.members === null) return false;
   const point = drawnPoint(s, camScale);
   const right = (at.x - point.x) * SAVE_X_SIGN * camScale;
   const down = (at.y - point.y) * SAVE_Y_SIGN * camScale;
   const half = s.iconPx / 2;
-  return right >= 0 && right <= half + countWidth(s) && Math.abs(down) <= half;
+  const across = right >= half - COUNT_GAP_PX && right <= half + countWidth(s);
+  return across && Math.abs(down + COUNT_RISE_PX) <= COUNT_FONT_PX / 2;
 }
 
 /** A circle no fleet covers: a star or a starbase, in save units. */

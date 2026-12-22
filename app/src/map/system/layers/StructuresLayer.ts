@@ -6,7 +6,7 @@ import type { Pt } from "../../../lib/geometry/pt";
 import type { Camera } from "../../Camera";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { dressModelSprite, drawnPoint, landedModel, SAVE_AXES, shownModel } from "../geometry";
-import { COUNT_GAP_PX } from "../fleetGroups";
+import { COUNT_FONT_PX, COUNT_GAP_PX, COUNT_RISE_PX } from "../fleetGroups";
 import type { SceneStructure } from "../structures";
 import { drawHalo } from "./halo";
 import type { SystemLayer } from "./SystemLayer";
@@ -24,15 +24,14 @@ const SWATCH_PX = 4;
 const SWATCH_RING = 0x0b0f16;
 const SWATCH_RING_PX = 1;
 
-/** The number beside the icon of several fleets, and how far above the icon's middle it stands. */
+/** The number beside the icon of several fleets. */
 const COUNT_STYLE = new TextStyle({
   fontFamily: MAP_FONT,
-  fontSize: 12,
+  fontSize: COUNT_FONT_PX,
   fontWeight: "600",
   fill: 0xf2f5f9,
   stroke: { color: 0x000000, width: 2 },
 });
-const COUNT_RISE_PX = 4;
 
 /**
  * A moving fleet's line starts at the edge of its icon, whose art stops short of its frame by a

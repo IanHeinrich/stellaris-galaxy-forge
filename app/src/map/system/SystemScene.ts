@@ -66,6 +66,8 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   private ctx: SystemContext = EMPTY_SYSTEM_CONTEXT;
   /** The zoom step the fleets were last grouped at; null once a model landing makes that stale. */
   private groupedAt: number | null = null;
+  /** The fleets drawn have changed since a frame last looked at what the pointer rests on. */
+  private regrouped = false;
   private readonly unsubTextures: () => void;
   /** A drag's last step, shown in place of `base` until it is dropped or the edit lands. */
   private step: DragStep | null = null;
@@ -267,7 +269,9 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     this.groupedAt = zoomStep(this.cam.scale);
     const structures = groupFleets(this.plain, this.cam.scale, was);
     this.ctx = structures === this.plain.structures ? this.plain : { ...this.plain, structures };
-    return structures !== was;
+    const changed = structures !== was;
+    this.regrouped ||= changed;
+    return changed;
   }
 
   private draw(): void {
@@ -402,5 +406,10 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     if (this.cam.rev === this.appliedRev) return;
     this.appliedRev = this.cam.rev;
     for (const layer of this.layers) layer.onViewport?.(this.cam);
+    // Once the plates stand where this frame draws them.
+    if (this.regrouped) {
+      this.regrouped = false;
+      this.interaction.regrouped();
+    }
   }
 }

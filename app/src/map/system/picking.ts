@@ -227,9 +227,10 @@ export function pickHandle(
 /**
  * What the world point `at` is over. A wormhole, one of the `shown` band's handles, a hyperlane
  * arrow and then the plate `plateAt` finds there come first where a fleet's icon or a structure's
- * model covers the point. Next is the fleet, unless the middle of a body or of another structure is
- * nearer. Next is the disc of the body a covering structure stands on, then that structure, which
- * is drawn over the bodies.
+ * model covers the point. Next is a count of fleets, whose number stands well off its middle, or a
+ * fleet, unless the middle of a body or of another structure is nearer than the fleet's. Next is
+ * the disc of the body a covering structure stands on, then that structure, which is drawn over the
+ * bodies.
  * Elsewhere: a body's disc, the plate `plateAt` finds, a wormhole, a handle, an arrow, or a
  * structure near its point.
  */
@@ -258,7 +259,8 @@ export function pickTarget(
     const bodyPx = body ? Math.hypot(body.x - at.x, body.y - at.y) * cam.scale : Infinity;
     const fixed = ctx.structures.filter((s) => !isFleet(s));
     const fixedPx = nearestStructure(fixed, cam, at)?.px ?? Infinity;
-    if (Math.min(bodyPx, fixedPx) >= fleet.px) return others() ?? plateAt() ?? fleet.target;
+    const yields = fleet.target.kind === "fleet" && Math.min(bodyPx, fixedPx) < fleet.px;
+    if (!yields) return others() ?? plateAt() ?? fleet.target;
   }
   const covering = structureOnModel(ctx.structures, cam, at);
   if (covering !== null) {

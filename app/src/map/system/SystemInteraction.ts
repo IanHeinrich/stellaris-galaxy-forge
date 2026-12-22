@@ -228,7 +228,10 @@ export class SystemInteraction {
     sy: number;
   } = { target: null, ctx: null, tip: null, sx: 0, sy: 0 };
   private readonly at: Pt = { x: 0, y: 0 };
-  /** The last move the pointer made, which a change of Shift or Ctrl feeds to the model again. */
+  /**
+   * The last move the pointer made, which a change of Shift or Ctrl, or a regroup of the fleets,
+   * feeds to the model again; null once the pointer has left or opened a menu.
+   */
   private lastMove: SystemInput | null = null;
   /** Why the last drag was refused, said in the status bar until the pointer rests elsewhere. */
   private refusal: string | null = null;
@@ -248,6 +251,7 @@ export class SystemInteraction {
         if (canEnterSystem()) useSceneStore.getState().enterSystem(id);
       },
       contextMenu: (target, x, y) => {
+        this.lastMove = null;
         this.hover(null, x, y);
         if (target.kind === "body" && !this.selected(target.id)) {
           this.selectAlone(target.system, target.id);
@@ -281,6 +285,7 @@ export class SystemInteraction {
         left: () => {
           noteScenePointer(null);
           if (this.model.busy()) return;
+          this.lastMove = null;
           this.hover(null, 0, 0);
           this.scene.revealHandles(null);
         },
@@ -299,6 +304,7 @@ export class SystemInteraction {
     this.pointer.unbind();
     this.model.cancel(this.intent);
     this.model.reset();
+    this.lastMove = null;
     this.hover(null, 0, 0);
     this.scene.revealHandles(null);
     this.canvas.style.cursor = "";
@@ -325,6 +331,13 @@ export class SystemInteraction {
   contextChanged(): void {
     const { target, sx, sy } = this.hovered;
     if (target !== null) this.hover(target, sx, sy);
+  }
+
+  /** Hovers what is under the pointer now, after a regroup put something else there. */
+  regrouped(): void {
+    const last = this.lastMove;
+    if (last === null || this.model.busy()) return;
+    this.pointer.handle({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
   }
 
   /** Esc drops a gesture and goes no further; Shift or Ctrl going down or up moves a drag again. */
@@ -460,13 +473,24 @@ export class SystemInteraction {
     else this.tip.hide();
   }
 
-  private input(kind: InputKind, e: PointerEvent): SystemInput {
+  /** What the screen point (sx, sy) is over, with the handles of the band there shown. */
+  private pick(sx: number, sy: number): Pick<SystemInput, "system" | "target" | "draggable"> {
     const ctx = this.scene.context();
-    const w = this.cam.screenToWorld(e.offsetX, e.offsetY, this.at);
+    const w = this.cam.screenToWorld(sx, sy, this.at);
     const shown = ctx.drag?.handle ?? handleOwnerAt(ctx, this.cam, w);
     this.scene.revealHandles(shown);
-    const plateAt = () => this.scene.plateAt(e.offsetX, e.offsetY);
-    const target = pickTarget(ctx, this.cam, w, plateAt, shown);
+    const target = pickTarget(ctx, this.cam, w, () => this.scene.plateAt(sx, sy), shown);
+    return {
+      system: ctx.id,
+      target,
+      draggable: !this.scene.holding() && movable(ctx, target),
+    };
+  }
+
+  private input(kind: InputKind, e: PointerEvent): SystemInput {
+    const picked = this.pick(e.offsetX, e.offsetY);
+    const { system } = picked;
+    const w = this.cam.screenToWorld(e.offsetX, e.offsetY, this.at);
     const input: SystemInput = {
       kind,
       sx: e.offsetX,
@@ -478,14 +502,12 @@ export class SystemInteraction {
       ctrl: e.ctrlKey === true || e.metaKey === true,
       scale: this.cam.scale,
       time: e.timeStamp,
-      system: ctx.id,
-      target,
-      draggable: !this.scene.holding() && movable(ctx, target),
+      ...picked,
     };
     if (kind === "down") this.pressToggles = input.shift || input.ctrl;
     if (kind === "move") {
       this.lastMove = input;
-      noteScenePointer(ctx.id === null ? null : { system: ctx.id, x: w.x, y: w.y });
+      noteScenePointer(system === null ? null : { system, x: w.x, y: w.y });
       // A move with no button held means the release went elsewhere.
       if (e.buttons === 0) this.cancelDrag();
     }
