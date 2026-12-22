@@ -134,6 +134,7 @@ fn later_ops_work_on_the_new_system_and_undo_back_to_the_original() {
                 bodies: vec![StarBody {
                     body: star,
                     class: "pc_m_star".to_owned(),
+                    picture: None,
                 }],
             },
             Op::SetBodySize {

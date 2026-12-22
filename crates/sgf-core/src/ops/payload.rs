@@ -17,6 +17,11 @@ use crate::views::{Flag, OrbitPlacement};
 pub struct StarBody {
     pub body: u32,
     pub class: String,
+    /// The landscape a body that changes class takes in place of the new class's own. Only
+    /// the inverse fills it, with the one the change took off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
 }
 
 /// What the install says about one planet class, for [`Op::SetBodyClass`].
@@ -44,13 +49,17 @@ pub enum ClassChange {
     Uncolonised,
 }
 
-/// A save planet's model in [`Op::SetBodyClass`]: its `entity` index and the
-/// `entity_name` it has in place of its class's own, each `None` where the planet has none.
+/// A save planet's model and landscape in [`Op::SetBodyClass`]: its `entity` index, and the
+/// `entity_name` and `picture` it has in place of its class's own, each `None` where the
+/// planet has none.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PlanetLook {
     pub entity: Option<u32>,
     pub entity_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
 }
 
 /// The body [`Op::AddBody`] writes, every value chosen by the caller.
@@ -77,6 +86,10 @@ pub struct NewBody {
     /// The model the game draws in place of the class's own.
     #[serde(default)]
     pub entity_name: Option<String>,
+    /// The landscape shown in place of the class's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub modifiers: Vec<NewModifier>,
     /// Only a planet of the system's centre has them.
@@ -210,6 +223,10 @@ pub struct NewPlanet {
     /// `mammalian_01_habitat_phase_03_entity`.
     #[serde(default)]
     pub model: Option<String>,
+    /// The landscape shown in place of the class's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     /// Its planet flags, in the order they are set: `megastructure`, `habitat`.
     pub flags: Vec<String>,
     /// Its timed modifiers, in the order they are added.
@@ -358,6 +375,9 @@ pub struct MoonSpec {
     pub entity: Option<u32>,
     #[serde(default)]
     pub entity_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub modifiers: Vec<NewModifier>,
 }

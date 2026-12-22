@@ -75,9 +75,9 @@ menu when the open file can have it.
 | Systems | The stars. |
 | Star classes | Each star with the icon of its class, such as a pulsar or a black hole. With it off, every star has the same icon. |
 | Names | System names. |
-| System details | The icons, resources, habitable planets and fleets under each system when you zoom in. |
+| System details | The icons, resources, habitable planets and fleets under each system when you zoom in. In a save, a system with a guardian has an icon for it. |
 | Orbit radii | The radius of each orbit, in a [system view](../system/system-view.md) only. |
-| Megastructures and starbases | Each megastructure and starbase as its model from the game, in a [system view](../system/system-view.md#megastructures-and-starbases) only. |
+| Megastructures and starbases | Each megastructure and starbase as its model from the game, and in a save each [fleet](../system/system-view.md#fleets-and-guardians), in a [system view](../system/system-view.md#megastructures-and-starbases) only. |
 | Colonies | The owner's flag and colour on a colony's name. |
 | Heights | A ring on each star above or below the galaxy plane, in a save. See [System heights](../edit/heights.md). |
 

@@ -14,6 +14,7 @@ import type { PlanetClassView } from "../generated/PlanetClassView";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import type { StarClassView } from "../generated/StarClassView";
+import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { SystemDetails } from "../generated/SystemDetails";
 import type { SystemNode } from "../generated/SystemNode";
@@ -103,6 +104,8 @@ export interface RenderContext {
   readonly mapColors: ReadonlyMap<string, MapColor>;
   readonly planetClasses: ReadonlyMap<string, PlanetClassView>;
   readonly starbaseLevels: ReadonlyMap<string, StarbaseLevelView>;
+  /** Ship size → its map icon, for the icon a guardian shows. */
+  readonly shipSizes: ReadonlyMap<string, ShipSizeView>;
   /** Bypass kind → what `common/bypass` says about it, for the frame a bypass badge wears. */
   readonly bypassKinds: ReadonlyMap<string, BypassView>;
   readonly countryTypes: CountryTypes;
@@ -162,6 +165,7 @@ export const sameContext = sameFields<RenderContext>({
   mapColors: true,
   planetClasses: true,
   starbaseLevels: true,
+  shipSizes: true,
   bypassKinds: true,
   countryTypes: true,
   special: true,
@@ -270,6 +274,7 @@ export const EMPTY_CONTEXT: RenderContext = Object.freeze({
   mapColors: new Map<string, MapColor>(),
   planetClasses: new Map<string, PlanetClassView>(),
   starbaseLevels: new Map<string, StarbaseLevelView>(),
+  shipSizes: new Map<string, ShipSizeView>(),
   bypassKinds: new Map<string, BypassView>(),
   countryTypes: new Map<string, CountryTypeView>(),
   special: new Map<number, SpecialSystem>(),
@@ -343,6 +348,7 @@ export function renderContext(): RenderContext {
     mapColors: data.mapColors,
     planetClasses: data.planetClasses,
     starbaseLevels: data.starbaseLevels,
+    shipSizes: data.shipSizes,
     bypassKinds: data.bypasses,
     countryTypes: data.countryTypes,
     special: shown.special,

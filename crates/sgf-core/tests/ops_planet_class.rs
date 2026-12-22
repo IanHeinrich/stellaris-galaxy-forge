@@ -102,6 +102,13 @@ fn the_inverse_puts_back_a_model_and_its_index() {
     );
 }
 
+/// Ruinous Core (4913) shows the junk heap: `picture` goes with the old class, as the
+/// game's `change_pc` takes it, and the inverse puts it back.
+#[test]
+fn a_landscape_of_its_own_goes_with_the_old_class() {
+    change(4913, "pc_nuked", "pc_arid", "class_landscape_4_5");
+}
+
 /// Meissa V, added this session as a barren world, becomes an ocean world, and undo and the
 /// inverse each put back the planet as it was added.
 #[test]
@@ -193,6 +200,7 @@ fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
             PlanetLook {
                 entity: None,
                 entity_name: Some("two words".to_owned()),
+                picture: None,
             },
             "\"two words\" cannot be written as a planet model",
         ),
@@ -200,6 +208,7 @@ fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
             PlanetLook {
                 entity: None,
                 entity_name: Some(String::new()),
+                picture: None,
             },
             "empty text for: a planet model",
         ),
@@ -207,8 +216,17 @@ fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
             PlanetLook {
                 entity: Some(3),
                 entity_name: None,
+                picture: None,
             },
             "pc_ocean has 3 models, so planet 585 cannot take model 3",
+        ),
+        (
+            PlanetLook {
+                entity: None,
+                entity_name: None,
+                picture: Some("two words".to_owned()),
+            },
+            "\"two words\" cannot be written as a landscape",
         ),
     ];
     for (look, message) in refusals {
@@ -221,6 +239,7 @@ fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
         .apply(with_look(PlanetLook {
             entity: Some(1),
             entity_name: Some("ocean_paradise_planet_01_entity".to_owned()),
+            picture: None,
         }))
         .expect("a model the class has");
     assert_eq!(

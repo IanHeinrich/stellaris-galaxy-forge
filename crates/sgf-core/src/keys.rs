@@ -153,6 +153,7 @@ save_keys! {
     INITIALIZER = "initializer",
     INIT_PARENT = "init_parent",
     INNER_RADIUS = "inner_radius",
+    IS_BOSS = "is_boss",
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",

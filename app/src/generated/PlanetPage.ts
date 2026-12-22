@@ -23,6 +23,10 @@ label: MessageRef, class: string, size: number | null,
  */
 entity_name: string | null, 
 /**
+ * `picture`: the landscape shown in place of its class's own.
+ */
+landscape: string | null, 
+/**
  * `orbit`: the radius around the body it orbits.
  */
 orbit: number | null, 
