@@ -667,6 +667,8 @@ impl Format for Save {
             modifiers: whole_entries,
             anomalies: whole_entries,
             dig_sites: whole_entries,
+            surveys: surveys::check_list(doc).is_ok(),
+            reveal_systems: true,
             leader_traits: whole_entries,
             orbit_lines: doc.index().section(keys::ORBITAL_LINE).is_some(),
             add_megastructures: if whole_entries {

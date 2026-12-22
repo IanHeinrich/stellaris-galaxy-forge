@@ -264,6 +264,10 @@
   border-color: var(--border);
 }
 
+.pl-surveyor .ins-drill {
+  color: inherit;
+}
+
 .pl-dep-add {
   padding: 6px 2px 2px;
 }

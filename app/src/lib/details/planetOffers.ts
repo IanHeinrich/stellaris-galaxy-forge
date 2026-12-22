@@ -26,6 +26,8 @@ export interface PlanetOffers {
   /** The game places some anomalies on stars, so a star takes one too. */
   anomaly: boolean;
   deposits: boolean;
+  /** Which empires surveyed it, a star too. */
+  surveys: boolean;
   ring: boolean;
   /** The line kept at its orbit, which a body of any class can keep. */
   orbitLine: boolean;
@@ -54,6 +56,7 @@ export function planetPageOffers(
     digSite: capabilities.dig_sites && planet,
     anomaly: capabilities.anomalies,
     deposits: capabilities.deposits,
+    surveys: capabilities.surveys,
     ring: capabilities.geometry && facts.ringable,
     orbitLine: capabilities.orbit_lines,
     move: capabilities.planet_moves,

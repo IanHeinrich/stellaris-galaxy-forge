@@ -320,7 +320,12 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
     system: offers.move ? details.id : null,
   };
   const editsAny =
-    offers.deposits || offers.modifiers || offers.digSite || offers.anomaly || offers.orbitLine;
+    offers.deposits ||
+    offers.modifiers ||
+    offers.digSite ||
+    offers.anomaly ||
+    offers.orbitLine ||
+    (offers.surveys && read.page !== null);
   const { layout, editing } = useSystemGeometry(details.id);
   const own = editing.bodies.get(summary.id);
   const orbitEdited =

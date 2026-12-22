@@ -13,26 +13,38 @@ import { useOpenEntity } from "./useEntity";
 
 /** A row naming a country, whose name opens its page. */
 export function CountryRow({ label, id }: { label: string; id: number }) {
-  const opener = useOpenEntity();
-  const country = useGalaxyStore((s) => s.countries.get(id));
-  const t = useT();
-  const name =
-    country === undefined
-      ? t("core.entity_hash.country", { id: String(id) })
-      : templateName(country);
   return (
     <PropertyRow label={label}>
       <span className="pl-country">
         <Swatch owner={id} />
-        <DrillLink
-          requires={capabilityFor("country")}
-          title={t("entity.colony.open_empire")}
-          onOpen={() => opener.open({ kind: "country", id }, name)}
-        >
-          {name}
-        </DrillLink>
+        <CountryLink id={id} />
       </span>
     </PropertyRow>
+  );
+}
+
+/** Country `id`'s name, or its kind and id for one the galaxy doesn't list. */
+export function useCountryLabel(id: number): string {
+  const country = useGalaxyStore((s) => s.countries.get(id));
+  const t = useT();
+  return country === undefined
+    ? t("core.entity_hash.country", { id: String(id) })
+    : templateName(country);
+}
+
+/** Country `id`'s name, opening its page. */
+export function CountryLink({ id }: { id: number }) {
+  const opener = useOpenEntity();
+  const name = useCountryLabel(id);
+  const t = useT();
+  return (
+    <DrillLink
+      requires={capabilityFor("country")}
+      title={t("entity.colony.open_empire")}
+      onOpen={() => opener.open({ kind: "country", id }, name)}
+    >
+      {name}
+    </DrillLink>
   );
 }
 

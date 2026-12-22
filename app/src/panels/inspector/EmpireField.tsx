@@ -20,12 +20,15 @@ export function EmpireField({
   label,
   empires,
   current,
+  none,
   disabledReason,
   onPick,
 }: {
   label: string;
   empires: readonly EmpireChoice[];
   current: EmpireChoice | null;
+  /** What it shows while `current` is null, in place of "no owner". */
+  none?: string;
   disabledReason?: string;
   onPick: (id: number) => void;
 }) {
@@ -33,7 +36,7 @@ export function EmpireField({
   return (
     <ComboEditRow
       label={label}
-      value={current === null ? t("entity.system_field.no_owner") : current.name}
+      value={current?.name ?? none ?? t("entity.system_field.no_owner")}
       items={empires.map(({ id, name, flagKey, color }) => ({
         key: String(id),
         label: name,

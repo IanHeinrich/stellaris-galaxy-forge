@@ -20,6 +20,7 @@ import { PrecursorRegionsBlock } from "../flags/PrecursorRegionsBlock";
 import { BulkStarClass } from "./BulkStarClass";
 import { LanesSection } from "./LanesSection";
 import { PositionSection } from "./PositionSection";
+import { SurveyBlock } from "../system/SurveyBlock";
 import { Chip, FILTER_MIN, FilterField } from "../../parts";
 import { Section, Swatch } from "../parts";
 import { shortcutLabel } from "../../../lib/keys";
@@ -78,8 +79,8 @@ export function SelectionView() {
 }
 
 /**
- * What every selected system is given: the star class and flags in a save, the initializer in a
- * scenario.
+ * What every selected system is given: the star class, flags and surveys in a save, the
+ * initializer in a scenario.
  */
 function SetForAllSection() {
   const t = useT();
@@ -88,7 +89,9 @@ function SetForAllSection() {
   const canAssign = useCanEdit("create_systems");
   const bodies = useCanEdit("bodies");
   const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
-  if (!bodies && !canAssign && !flags) return null;
+  const surveys = useCanEdit("surveys");
+  const reveals = useCanEdit("reveal_systems");
+  if (!bodies && !canAssign && !flags && !surveys && !reveals) return null;
   return (
     <Section
       id="selection.setAll"
@@ -100,6 +103,7 @@ function SetForAllSection() {
         </EditBlock>
       )}
       {flags && <SelectionFlags />}
+      <SurveyBlock systems={selection} />
       {canAssign && (
         <EditBlock title={t("selection.set_all.scripts")}>
           <EditRow label={t("selection.set_all.initializer")}>

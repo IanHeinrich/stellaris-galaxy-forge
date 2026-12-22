@@ -44,6 +44,10 @@ pub struct GalaxyView {
     pub waystations: Vec<Waystation>,
     pub waylines: Vec<Wayline>,
     pub countries: Vec<CountryNode>,
+    /// The country of the save's first player; absent for a scenario or a save with none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub player_country: Option<u32>,
     pub galaxy_radius: f64,
     pub core_radius: f64,
     /// Connected components over lanes at load.
@@ -63,7 +67,12 @@ pub struct GalaxyView {
 
 impl GalaxyView {
     /// The galaxy plus the countries a document that has them owns.
-    pub fn new(galaxy: &Galaxy, countries: &[CountryNode], components: usize) -> Self {
+    pub fn new(
+        galaxy: &Galaxy,
+        countries: &[CountryNode],
+        player_country: Option<u32>,
+        components: usize,
+    ) -> Self {
         Self {
             systems: galaxy
                 .order
@@ -75,6 +84,7 @@ impl GalaxyView {
             waystations: galaxy.waystations.clone(),
             waylines: galaxy.waylines.clone(),
             countries: countries.to_vec(),
+            player_country,
             galaxy_radius: galaxy.galaxy_radius,
             core_radius: galaxy.core_radius,
             components,
@@ -89,7 +99,7 @@ impl GalaxyView {
 
 impl From<&GalaxyGraph> for GalaxyView {
     fn from(g: &GalaxyGraph) -> Self {
-        Self::new(g, &g.countries, g.baseline_components)
+        Self::new(g, &g.countries, g.player_country, g.baseline_components)
     }
 }
 
@@ -174,6 +184,10 @@ pub struct Capabilities {
     pub anomalies: bool,
     /// A planet's dig site can be added and removed.
     pub dig_sites: bool,
+    /// A body can be surveyed for a country, and its survey taken off again.
+    pub surveys: bool,
+    /// Systems can be revealed to a country.
+    pub reveal_systems: bool,
     /// A leader's traits can be added and removed.
     pub leader_traits: bool,
     /// A system's orbit lines can be added and removed.
@@ -543,6 +557,19 @@ pub struct RingWorldClearing {
 pub struct ClearedMegastructure {
     pub id: u32,
     pub body: u32,
+}
+
+/// What a save empire knows of the galaxy, beside how much of it there is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MapKnowledge {
+    /// The systems its `visited_objects` lists.
+    pub systems_visited: u32,
+    pub systems: u32,
+    /// The planets, moons and stars its `surveyed_deposit_holders` lists.
+    pub bodies_surveyed: u32,
+    /// The planets, moons and stars every system holds.
+    pub bodies: u32,
 }
 
 /// Where a set of save planets may move together.

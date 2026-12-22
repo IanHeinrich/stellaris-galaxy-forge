@@ -20,6 +20,7 @@ import { openBody } from "./openBody";
 import { AnomalyRow } from "./PlanetAnomaly";
 import { CountryRow } from "./PlanetColony";
 import type { PlanetSectionProps } from "./planetSection";
+import { SurveyedBy } from "./SurveyedBy";
 import { AngleDial } from "../AngleDial";
 import { HintedRow, SetByLines, StateValue } from "../states";
 import { useSystemBodyNames } from "../../useBodyName";
@@ -141,7 +142,7 @@ function Steps({
   );
 }
 
-/** What the page only shows: where the body is, and what a save knows of who found and holds it. */
+/** Where the body is, and what a save knows of who found, surveyed and holds it. */
 export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
   const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
@@ -172,7 +173,7 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
           <PropertyRow label={t("entity.orbit.radius")}>{rangeText(orbit)}</PropertyRow>
         )}
         {!orbitEdited && step !== null && <Steps details={details} body={summary} step={step} />}
-        {page?.surveyed_by != null && (
+        {!offers.surveys && page?.surveyed_by != null && (
           <CountryRow label={t("core.field.surveyed_by")} id={page.surveyed_by} />
         )}
         {anomaly !== null && !offers.anomaly && <AnomalyRow anomaly={anomaly} />}
@@ -185,6 +186,14 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
           </PropertyRow>
         )}
       </Properties>
+      {offers.surveys && page !== null && (
+        <SurveyedBy
+          body={page.id}
+          system={details.id}
+          surveyors={page.surveyors}
+          anomalyWaits={page.anomaly !== null && page.anomaly.found_by.length === 0}
+        />
+      )}
     </>
   );
 }

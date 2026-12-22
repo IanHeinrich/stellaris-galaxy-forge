@@ -265,6 +265,23 @@
   "system.station.title": "Station",
   "system.station.unowned": "unowned",
   "system.station.wayline_network": "Wayline network {network}",
+  "system.surveys.title": "Survey and reveal",
+  "system.surveys.survey": "Survey for {empire}",
+  "system.surveys.survey_hint": {
+    "one": "Survey every planet, moon and star in the system",
+    "other": "Survey every planet, moon and star in the {n} systems"
+  },
+  "system.surveys.unsurvey": "Unsurvey for {empire}",
+  "system.surveys.unsurvey_hint": {
+    "one": "Remove the empire's surveys from every planet, moon and star in the system",
+    "other": "Remove the empire's surveys from every planet, moon and star in the {n} systems"
+  },
+  "system.surveys.reveal": "Reveal to {empire}",
+  "system.surveys.owned": "{empire} owns this system, so in the game it counts every body here as surveyed.",
+  "system.surveys.owned_some": {
+    "one": "{empire} owns {n} of these systems. In the game it counts every body there as surveyed.",
+    "other": "{empire} owns {n} of these systems. In the game it counts every body there as surveyed."
+  },
   "system.tabs.contents_failed": "The contents could not be read: {error}",
   "system.tabs.military_fleets": "Military fleets",
   "system.tabs.nebula": "Nebula",

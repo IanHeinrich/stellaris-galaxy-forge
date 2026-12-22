@@ -37,6 +37,7 @@ mod index;
 mod issues;
 mod leaders;
 mod line_endings;
+mod map_knowledge;
 mod marauders;
 mod op_descriptions;
 mod op_kinds;

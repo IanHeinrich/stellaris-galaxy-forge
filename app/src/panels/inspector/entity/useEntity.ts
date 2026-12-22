@@ -7,6 +7,7 @@ import type { EntityView } from "../../../generated/EntityView";
 import type { FieldSchema } from "../../../generated/FieldSchema";
 import type { GovernmentView } from "../../../generated/GovernmentView";
 import type { LeaderView } from "../../../generated/LeaderView";
+import type { MapKnowledge } from "../../../generated/MapKnowledge";
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { ResourceAmount } from "../../../generated/ResourceAmount";
 import {
@@ -116,6 +117,14 @@ export function useGovernment(country: number): GovernmentView | null | undefine
   const version = useEntityStore((s) => s.version);
   useEffect(() => request(country), [request, country, version]);
   return useEntityStore((s) => s.governments.get(country));
+}
+
+/** What save country `country` knows of the map, asked for again as its stored resources are. */
+export function useMapKnowledge(country: number): MapKnowledge | undefined {
+  const request = useEntityStore((s) => s.requestKnowledge);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(country), [request, country, version]);
+  return useEntityStore((s) => s.knowledge.get(country));
 }
 
 /** A kind's schema, which crosses IPC once and then answers every entity of that kind. */
