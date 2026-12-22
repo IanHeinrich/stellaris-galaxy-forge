@@ -19,6 +19,60 @@ fn decode(gd: &GameData, textures: &Textures, key: &str) -> DynamicImage {
     image::load_from_memory(&png).expect("valid PNG")
 }
 
+/// A landscape is its sky with the ground layers over it, the last in front. One with no
+/// layers is its sky, and one with no sky has no picture.
+#[test]
+fn a_landscape_lays_its_ground_over_its_sky() {
+    const DIR: &str = "gfx/portraits/environments";
+    const SIDE: u32 = 256;
+    let solid = |colour: [u8; 4]| vec![colour; (SIDE * SIDE) as usize];
+    let below = |from: u32, colour: [u8; 4]| -> Vec<[u8; 4]> {
+        (0..SIDE * SIDE)
+            .map(|i| if i / SIDE >= from { colour } else { [0; 4] })
+            .collect()
+    };
+    let (blue, green, red) = ([0, 0, 255, 255], [0, 255, 0, 255], [255, 0, 0, 255]);
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/planet_classes/00.txt", Vec::new()),
+        (
+            &format!("{DIR}/pc_hills_sky.dds"),
+            common::dds(SIDE, &[solid(blue)]),
+        ),
+        (
+            &format!("{DIR}/pc_hills_l01.dds"),
+            common::dds(SIDE, &[below(SIDE / 4, green)]),
+        ),
+        (
+            &format!("{DIR}/pc_hills_l03.dds"),
+            common::dds(SIDE, &[below(SIDE * 3 / 4, red)]),
+        ),
+        (
+            &format!("{DIR}/pc_plain_sky.dds"),
+            common::dds(SIDE, &[solid(blue)]),
+        ),
+        (
+            &format!("{DIR}/pc_bare_l01.dds"),
+            common::dds(SIDE, &[solid(green)]),
+        ),
+    ]);
+    let (_cache, textures) = common::temp_textures();
+    let hills = decode(&gd, &textures, "landscape:pc_hills");
+    let (width, height) = hills.dimensions();
+    let at = |image: &DynamicImage, down: f64| {
+        image.get_pixel(width / 2, (f64::from(height) * down) as u32)
+    };
+    assert_eq!(at(&hills, 0.1), Rgba(blue));
+    assert_eq!(at(&hills, 0.5), Rgba(green));
+    assert_eq!(at(&hills, 0.9), Rgba(red));
+    let plain = decode(&gd, &textures, "landscape:pc_plain");
+    assert_eq!(at(&plain, 0.9), Rgba(blue));
+    for key in ["landscape:pc_bare", "landscape:pc_nowhere"] {
+        let view = gd.texture(&textures, key);
+        assert!(view.png_base64.is_none(), "{key}");
+        assert!(view.error.is_some(), "{key}");
+    }
+}
+
 #[test]
 fn keys_round_trip_and_bad_ones_are_rejected() {
     for key in [
@@ -36,6 +90,7 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_disc:pc_continental",
         "planet_disc_shattered:pc_shattered:42",
         "planet_model:ocean_paradise_planet_01_entity",
+        "landscape:pc_junkheap",
         "star_disc:pc_g_star",
         "model:none:box_entity",
         "model:mammalian_01:box_entity:yaw90",
@@ -44,6 +99,8 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "model:mammalian_01:box_entity:tilt30",
         "model:mammalian_01:box_entity:tilt1:px256",
         "model:mammalian_01:box_entity:yaw90:tilt80:px256",
+        "leader_trait:leader_trait_wrecker_2",
+        "leader_tier:renowned",
         "planet_ring",
     ] {
         let parsed: TextureKey = key.parse().unwrap_or_else(|e| panic!("{key}: {e}"));
@@ -91,6 +148,11 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_disc_shattered:a/b:4",
         "planet_model:",
         "planet_model:a/b",
+        "landscape:",
+        "landscape:a/b",
+        "leader_trait:",
+        "leader_trait:../secret",
+        "leader_tier:a/b",
         "planet_ring:",
         "planet_ring:x",
         "model:mammalian_01",

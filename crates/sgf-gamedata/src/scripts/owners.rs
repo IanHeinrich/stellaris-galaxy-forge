@@ -388,6 +388,7 @@ fn territories(
                     name_key: identity.name_key.clone(),
                     country_type: identity.country_type.clone(),
                     capital_system: group.capital,
+                    colony_count: 0,
                     system_count: u32::try_from(group.members.len()).unwrap_or(u32::MAX),
                     colors: identity.colors.clone(),
                     border_color: None,

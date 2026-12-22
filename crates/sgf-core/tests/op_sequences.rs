@@ -8,7 +8,7 @@ use std::cell::Cell;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_planet_page};
+use sgf_core::entity::{PlanetPage, get_leaders, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::scan::scan;
@@ -36,6 +36,7 @@ enum Kind {
     SetStarClass,
     SetBodySize,
     SetBodyClass,
+    SetBodyLandscape,
     SetBodyRing,
     MoveBody,
     RenameBody,
@@ -48,7 +49,13 @@ enum Kind {
     RenameSystem,
     RemoveSystem,
     DeleteSystem,
+    MoveFleet,
+    DeleteFleet,
     RenameEmpire,
+    SetStoredResource,
+    SetLeaderLevel,
+    SetLeaderAge,
+    RenameLeader,
     SetSurveyed,
     AddVisitedSystem,
     SetDate,
@@ -56,7 +63,7 @@ enum Kind {
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 31] = [
+const KINDS: [Kind; 38] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -70,6 +77,7 @@ const KINDS: [Kind; 31] = [
     Kind::SetStarClass,
     Kind::SetBodySize,
     Kind::SetBodyClass,
+    Kind::SetBodyLandscape,
     Kind::SetBodyRing,
     Kind::MoveBody,
     Kind::RenameBody,
@@ -84,7 +92,13 @@ const KINDS: [Kind; 31] = [
     Kind::RenameSystem,
     Kind::RemoveSystem,
     Kind::DeleteSystem,
+    Kind::MoveFleet,
+    Kind::DeleteFleet,
     Kind::RenameEmpire,
+    Kind::SetStoredResource,
+    Kind::SetLeaderLevel,
+    Kind::SetLeaderAge,
+    Kind::RenameLeader,
     Kind::SetSurveyed,
     Kind::AddVisitedSystem,
     Kind::SetDate,
@@ -120,12 +134,15 @@ const CLASSES: [(&str, ClassChange, u32); 12] = [
     ("pc_gas_giant", ClassChange::Uncolonised, 5),
 ];
 
+const LANDSCAPES: [&str; 3] = ["pc_junkheap", "pc_gaia", "pc_nuked"];
 const DEPOSITS: [&str; 3] = ["d_minerals_3", "d_energy_2", "d_physics_1"];
 const MODIFIERS: [&str; 3] = [
     "terraforming_candidate",
     "mineral_poor",
     "sgf_fuzz_modifier",
 ];
+/// In the order the install defines them.
+const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
 const DAYS: [i32; 3] = [-1, 360, 1800];
 
 /// A body of the save as it opened.
@@ -142,6 +159,7 @@ struct Sample {
     /// which costs tens of times what writing the bytes does.
     session: Session,
     bodies: Vec<Body>,
+    fleets: Vec<u32>,
     /// Clear places for an added system, each with the system nearest it to lay a lane to.
     spots: Vec<((f64, f64), u32)>,
     kinds: Vec<Kind>,
@@ -163,6 +181,12 @@ impl Sample {
                 })
             })
             .collect();
+        let fleets = graph
+            .order
+            .iter()
+            .filter_map(|&system| details.raw(system))
+            .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
+            .collect();
         let spots = common::free_spots(&session, 6, 40.0)
             .into_iter()
             .map(|(x, y)| {
@@ -182,6 +206,7 @@ impl Sample {
             label,
             session,
             bodies,
+            fleets,
             spots,
             kinds,
         }
@@ -262,6 +287,18 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         .filter(|id| graph.systems[id].added)
         .collect();
     let any = |_: &PlanetPage| true;
+    let empires = || -> Vec<u32> {
+        graph
+            .countries
+            .iter()
+            .filter(|country| country.country_type == "default")
+            .map(|country| country.id)
+            .collect()
+    };
+    let leader = || {
+        let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
+        pick(&leaders, a / 64).map(|leader| leader.id)
+    };
     Some(match kind {
         Kind::MoveSystem => Op::MoveSystem {
             system,
@@ -333,6 +370,7 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 bodies: vec![StarBody {
                     body: primary.id,
                     class: body_class.to_owned(),
+                    picture: None,
                 }],
             }
         }
@@ -347,6 +385,16 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
                 look: None,
+            }
+        }
+        Kind::SetBodyLandscape => {
+            let (body, page) = sample.body(session, &ANY_BODY, a, any)?;
+            Op::SetBodyLandscape {
+                body,
+                landscape: match page.landscape {
+                    Some(_) if b % 2 == 0 => None,
+                    _ => Some((*pick(&LANDSCAPES, b)?).to_owned()),
+                },
             }
         }
         Kind::SetBodyRing => Op::SetBodyRing {
@@ -420,23 +468,50 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             country: pick(&graph.countries, b)?.id,
             system,
         },
+        Kind::MoveFleet => Op::MoveFleet {
+            fleet: *pick(&sample.fleets, b)?,
+            system,
+            at: (nudge(0.0, a), nudge(0.0, b)),
+            body: None,
+        },
+        Kind::DeleteFleet => Op::DeleteFleet {
+            fleet: *pick(&sample.fleets, b)?,
+        },
         Kind::SetDate => Op::SetDate {
             date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
         },
-        Kind::RenameEmpire => {
-            let empires: Vec<u32> = graph
-                .countries
-                .iter()
-                .filter(|country| country.country_type == "default")
-                .map(|country| country.id)
-                .collect();
-            Op::RenameEmpire {
-                country: *pick(&empires, a)?,
-                name: format!("Fuzz Empire {}", b % 100),
-                value: None,
-                custom_name: true,
+        Kind::RenameEmpire => Op::RenameEmpire {
+            country: *pick(&empires(), a)?,
+            name: format!("Fuzz Empire {}", b % 100),
+            value: None,
+            custom_name: true,
+        },
+        Kind::SetStoredResource => {
+            let place = b as usize % RESOURCES.len();
+            Op::SetStoredResource {
+                country: *pick(&empires(), a)?,
+                resource: RESOURCES[place].to_owned(),
+                // A third of them take the line out, and a third are debts.
+                amount: match b / 7 % 3 {
+                    0 => 0.0,
+                    1 => f64::from(b % 1_000_000) / -1000.0,
+                    _ => f64::from(b % 1_000_000) / 1000.0,
+                },
+                after: RESOURCES[..place].iter().map(|&r| r.to_owned()).collect(),
             }
         }
+        Kind::SetLeaderLevel => Op::SetLeaderLevel {
+            leader: leader()?,
+            level: b % 12 + 1,
+        },
+        Kind::SetLeaderAge => Op::SetLeaderAge {
+            leader: leader()?,
+            age: b % 90,
+        },
+        Kind::RenameLeader => Op::RenameLeader {
+            leader: leader()?,
+            name: format!("Fuzz Leader {}", b % 100),
+        },
     })
 }
 

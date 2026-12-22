@@ -138,6 +138,8 @@ pub struct SpawnedEntry<'a> {
     pub flags: &'a [String],
     pub flag_date: &'a str,
     pub entity_name: Option<&'a str>,
+    /// The picture shown in place of its class's.
+    pub picture: Option<&'a str>,
     pub megastructure_icon: bool,
     /// Timed modifiers, each with its days.
     pub modifiers: &'a [(&'a str, i32)],
@@ -158,6 +160,7 @@ pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
             flags: s.flags,
             flag_date: s.flag_date,
             entity_name: s.entity_name,
+            picture: s.picture,
             ..Entry::new(s.id, s.class, s.size, s.name, (s.x, s.y), s.system, s.orbit)
         },
     )
@@ -507,7 +510,7 @@ pub struct WormholeEnd {
 }
 
 /// `owner.type` of a bypass whose owner is a `natural_wormholes` row.
-const NATURAL_WORMHOLE_OWNER: &str = "7";
+pub(crate) const NATURAL_WORMHOLE_OWNER: &str = "7";
 
 pub fn natural_wormhole_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
     let mut w = Lines::new(indent);

@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
-    BodyMarks, ConstructionModifier, MegastructureConstruction, MegastructureLeaves,
-    MegastructureMarks, ModifierHost, Op, TimedModifier, VariableStep,
+    BodyMarks, ConstructionModifier, MegastructureConstruction, MegastructureDismantle,
+    MegastructureLeaves, MegastructureMarks, ModifierHost, Op, TimedModifier, VariableStep,
 };
 use sgf_core::session::Session;
 
@@ -235,6 +235,64 @@ fn swarm_becomes_a_sphere_keeping_its_row() {
     let country = country_text(&session);
     assert!(country.contains("dyson_swarm_counter=1"), "{country}");
     assert!(!country.contains("built_dyson_sphere"), "{country}");
+}
+
+/// After Vinh (174) goes from country 11 to 16777220, the marks of a type on a row there go to
+/// the receiver, and a dismantle takes them back from it.
+#[test]
+fn a_row_in_a_system_handed_over_marks_the_receiver() {
+    let mut session = open_4_5_edited(|text| {
+        megastructure_row(
+            text,
+            SWARM,
+            "dyson_swarm_3",
+            174,
+            "\t\towner=11\n\t\tplanet=511\n",
+        );
+    });
+    let receiver = 16_777_220;
+    let country = |session: &Session, id| entity_text(session, EntityKind::Country, id);
+    session
+        .apply(Op::SetSystemOwner {
+            system: 174,
+            country: receiver,
+        })
+        .expect("hand over");
+    let loser = country(&session, 11);
+    let raised = vec![VariableStep {
+        variable: "dyson_sphere_counter".to_owned(),
+        by: 1,
+    }];
+    let mut to = sphere_leaves();
+    to.construction.variables = raised.clone();
+    session
+        .apply(Op::SetMegastructureType {
+            megastructure: SWARM,
+            kind: "dyson_sphere_2".to_owned(),
+            kinds: chains(),
+            marks: marks(),
+            from: MegastructureLeaves::default(),
+            to,
+        })
+        .expect("a sphere");
+    let text = country(&session, receiver);
+    assert!(text.contains("\t\t\tbuilt_dyson_sphere="), "{text}");
+    assert!(text.contains("\t\t\tdyson_sphere_counter=1\n"), "{text}");
+    assert_eq!(country(&session, 11), loser);
+
+    session
+        .apply(Op::DeleteMegastructure {
+            megastructure: SWARM,
+            dismantle: Some(MegastructureDismantle {
+                modifiers: Vec::new(),
+                deposits: Vec::new(),
+                variables: raised,
+            }),
+            marks: marks(),
+        })
+        .expect("a deletion");
+    let text = country(&session, receiver);
+    assert!(text.contains("\t\t\tdyson_sphere_counter=0\n"), "{text}");
 }
 
 #[test]

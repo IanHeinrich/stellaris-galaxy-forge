@@ -72,7 +72,7 @@ impl DetailsProjection {
     ) -> Result<Self, ProjectionError> {
         let src = doc.original();
         let index = doc.index();
-        let countries = extract::countries(&read::countries(index, src)?);
+        let countries = extract::countries(&read::countries(doc)?, graph.owners.fleet_owners());
         let deposit_kind = extract::deposit_kinds(doc)?;
         let colony_pops = extract::colony_pops(index, src)?;
         let ship_sizes = extract::ship_sizes(index, src)?;
@@ -90,7 +90,7 @@ impl DetailsProjection {
             stars: &stars,
         };
         let planet_system = extract::planets(doc, &tables, &mut by_system)?;
-        extract::megastructures(doc, &countries, &mut by_system)?;
+        extract::megastructures(doc, graph, &countries, &mut by_system)?;
         extract::sites(doc, &planet_system, &mut by_system)?;
         extract::wormholes(doc, graph, &mut by_system)?;
         let overlaps = by_system
@@ -105,9 +105,9 @@ impl DetailsProjection {
     }
 
     /// Read again each of `planets`, as (planet, system), from the bytes now standing for it,
-    /// the point of each megastructure tied to one and of each starbase of their systems, then
-    /// the overlap findings of every system touched. What other tables say of a planet, its
-    /// capital, pre-FTL owner, deposits and pops, stays as the build read it.
+    /// the point of each megastructure tied to one and of each starbase and fleet of their
+    /// systems, then the overlap findings of every system touched. What other tables say of a
+    /// planet, its capital, pre-FTL owner, deposits and pops, stays as the build read it.
     pub fn refresh_planets(
         &mut self,
         doc: &Document,
@@ -140,6 +140,7 @@ impl DetailsProjection {
             if let Some(details) = self.by_system.get_mut(&system) {
                 extract::refresh_megastructures(doc, &read, details)?;
                 extract::refresh_starbases(doc, system, details)?;
+                extract::refresh_fleets(doc, system, details)?;
             }
             self.refresh_overlaps(system);
         }

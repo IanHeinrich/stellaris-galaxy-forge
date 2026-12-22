@@ -15,9 +15,13 @@ macro_rules! save_keys {
 }
 
 save_keys! {
+    ACTIONS = "actions",
+    ACTION_INITIALIZED = "action_initialized",
     ACTIVE = "active",
     ACTIVE_CONNECTIONS = "active_connections",
     ADJECTIVE = "adjective",
+    AGE = "age",
+    AGGRESSIVENESS = "aggressiveness",
     AMBIENT_OBJECT = "ambient_object",
     ANOMALIES = "anomalies",
     ANOMALY = "anomaly",
@@ -31,6 +35,9 @@ save_keys! {
     ASTEROID_POSTFIX = "asteroid_postfix",
     ASTEROID_PREFIX = "asteroid_prefix",
     ATTACH = "attach",
+    ATTACHMENT = "attachment",
+    AURA_PRESENCE = "aura_presence",
+    AUTO_MOVEMENT = "auto_movement",
     BACKGROUND = "background",
     BINARY_FLAGS = "binary_flags",
     BLACK_HOLE_NAMES = "black_hole_names",
@@ -43,8 +50,11 @@ save_keys! {
     BYPASSES = "bypasses",
     CACHED_DISABLED_SHIPS = "cached_disabled_ships",
     CAPITAL = "capital",
+    CARRIER = "carrier",
     CARRIER_BINARY_FLAGS = "carrier_binary_flags",
     CATEGORY = "category",
+    CLASS = "class",
+    CLOTHES = "clothes",
     CLUES = "clues",
     CLUSTERS = "clusters",
     COLONIZE_DATE = "colonize_date",
@@ -52,6 +62,7 @@ save_keys! {
     COLONY = "colony",
     COLORS = "colors",
     COMBAT = "combat",
+    COMMAND_LIMIT_GALAXY_MULT = "command_limit_galaxy_mult",
     CONNECTIONS = "connections",
     CONSTRUCTION = "construction",
     CONSTRUCTION_TYPE = "construction_type",
@@ -68,6 +79,7 @@ save_keys! {
     COSMIC_STORM_MID_GAME_SPAWN_CHANCE_SCALE = "cosmic_storm_mid_game_spawn_chance_scale",
     COSMIC_STORM_MID_GAME_SPAWN_MAX_CAP = "cosmic_storm_mid_game_spawn_max_cap",
     COSMIC_STORM_SPAWN_COOLDOWN_SCALE = "cosmic_storm_spawn_cooldown_scale",
+    COUNCIL_LOCATION = "council_location",
     COUNCIL_POSITIONS = "council_positions",
     COUNT = "count",
     COUNTER = "counter",
@@ -78,6 +90,7 @@ save_keys! {
     CUSTOM_NAME = "custom_name",
     CUTHOLOIDS_SCALING = "cutholoids_scaling",
     DATA = "data",
+    DATE = "date",
     DAYS = "days",
     DAYS_LEFT = "days_left",
     DEAD_MEGA_STRUCTURE = "dead_mega_structure",
@@ -88,6 +101,8 @@ save_keys! {
     DESIGN = "design",
     DESIGNATION = "designation",
     DIFFICULTY = "difficulty",
+    DISABLED = "disabled",
+    DIFFICULTY_ADJUSTED_AI_MODIFIERS = "difficulty_adjusted_ai_modifiers",
     DISCOVERY = "discovery",
     DISMANTLE_FINISH_DATE = "dismantle_finish_date",
     DISMANTLE_PROGRESS = "dismantle_progress",
@@ -100,10 +115,12 @@ save_keys! {
     EVENTS = "events",
     EVENT_CHAIN = "event_chain",
     EXCAVATOR_FLEET = "excavator_fleet",
+    EXPERIENCE = "experience",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
     FAVORITE_JOBS = "favorite_jobs",
     FILE = "file",
     FINAL_DESIGNATION = "final_designation",
+    FIRST_NAME = "first_name",
     FLAG = "flag",
     FLAGS = "flags",
     FLAG_DATE = "flag_date",
@@ -112,34 +129,49 @@ save_keys! {
     FLEETS_MANAGER = "fleets_manager",
     FLEET_PRESENCE = "fleet_presence",
     FLEET_STANCE = "fleet_stance",
+    FLEET_TEMPLATE = "fleet_template",
+    FLEET_TEMPLATE_MANAGER = "fleet_template_manager",
+    FOUNDER_SPECIES_REF = "founder_species_ref",
+    FTL_INHIBITOR_PRESENCE = "ftl_inhibitor_presence",
+    FULL_NAMES = "full_names",
     GALACTIC_OBJECT = "galactic_object",
     GALAXY = "galaxy",
     GALAXY_RADIUS = "galaxy_radius",
     /// The global flag dated with the save's day one.
     GAME_STARTED = "game_started",
+    GENDER = "gender",
+    GOVERNMENT = "government",
+    GOVERNOR = "governor",
     GRAPHICAL_CULTURE = "graphical_culture",
     GROUND_SUPPORT_STANCE = "ground_support_stance",
     GROWTH = "growth",
+    GROWTH_SCALE = "growth_scale",
     GROWTH_STAGE = "growth_stage",
     GROWTH_STAGES = "growth_stages",
     HABITABILITY = "habitability",
+    HAIR = "hair",
     /// A planet flag: a megastructure stands on or around the planet. The 4.4 sample has none.
     HAS_MEGASTRUCTURE = "has_megastructure",
+    HEIR = "heir",
     HITPOINTS = "hitpoints",
     HIT_POINTS = "hit_points",
     HOMEWORLD_NAME = "homeworld_name",
     HYPERLANE = "hyperlane",
     ICON = "icon",
     ID = "id",
+    /// 4.6 writes it; the older samples have none.
+    IDEOLOGY_REACH_SCALING = "ideology_reach_scaling",
     INDEX = "index",
     INITIALIZER = "initializer",
     INIT_PARENT = "init_parent",
     INNER_RADIUS = "inner_radius",
     INTEL_LEVEL = "intel_level",
+    IS_BOSS = "is_boss",
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
     KEY = "key",
+    KILLED = "killed",
     LAST_BOMBARDMENT = "last_bombardment",
     LAST_CREATED_AMBIENT_OBJECT = "last_created_ambient_object",
     LAST_CREATED_SYSTEM = "last_created_system",
@@ -152,11 +184,17 @@ save_keys! {
     LINKED_TO = "linked_to",
     LITERAL = "literal",
     LOCATION = "location",
+    LOGISTICS_FLEET_UPKEEP_COSTS = "logistics_fleet_upkeep_costs",
+    LOGISTICS_PLANET_DEFICIT_COSTS = "logistics_planet_deficit_costs",
+    /// What a 3.x save writes in place of `logistic_ceiling_v2`.
+    LOGISTIC_CEILING = "logistic_ceiling",
+    LOGISTIC_CEILING_V2 = "logistic_ceiling_v2",
     /// `dead_mega_structure.map`; the 4.4 sample's table is empty.
     MAP = "map",
     MAX_HITPOINTS = "max_hitpoints",
     MEGASTRUCTURE = "megastructure",
     MEGASTRUCTURES = "megastructures",
+    MIA = "mia",
     MIA_FROM = "mia_from",
     MID_GAME_START = "mid_game_start",
     MILITARY_POWER = "military_power",
@@ -167,6 +205,7 @@ save_keys! {
     MOVEMENT_MANAGER = "movement_manager",
     NAME = "name",
     NATURAL_WORMHOLES = "natural_wormholes",
+    NAVAL_CAPACITY_MULT = "naval_capacity_mult",
     NEBULA = "nebula",
     NEBULA_NAMES = "nebula_names",
     NEXT_SPECIAL_PROJECT_ID = "next_special_project_id",
@@ -189,6 +228,7 @@ save_keys! {
     ORBITALS = "orbitals",
     ORBITAL_DEFENCE = "orbital_defence",
     ORBITAL_LINE = "orbital_line",
+    ORDER = "order",
     ORIGIN = "origin",
     OUTER_RADIUS = "outer_radius",
     OWNED_ARMIES = "owned_armies",
@@ -198,6 +238,7 @@ save_keys! {
     OWNED_PLANETS = "owned_planets",
     OWNER = "owner",
     PATH = "path",
+    PAYING_COUNTRY = "paying_country",
     PICTURE = "picture",
     PLANET = "planet",
     PLANETS = "planets",
@@ -208,8 +249,10 @@ save_keys! {
     PLAYER = "player",
     POP_GROUPS = "pop_groups",
     POP_JOBS = "pop_jobs",
+    PORTRAIT = "portrait",
     PREFTL_AGE = "preftl_age",
     PREVENT_ANOMALY = "prevent_anomaly",
+    PREVIOUS_OWNER = "previous_owner",
     PRIMITIVE = "primitive",
     PROPERTIES = "properties",
     PSIONIC_AURAS = "psionic_auras",
@@ -220,25 +263,34 @@ save_keys! {
     RANDOMIZED = "randomized",
     RANDOM_ALLOWED = "random_allowed",
     RANDOM_NAME_DATABASE = "random_name_database",
+    RECRUITMENT_DATE = "recruitment_date",
     RELATION = "relation",
+    REFERENCE = "reference",
     RELATIONS_MANAGER = "relations_manager",
     REQUIRED_DLCS = "required_dlcs",
     RESOURCE_ABUNDANCE = "resource_abundance",
     RESOURCES = "resources",
+    RESTRICTED_SYSTEMS = "restricted_systems",
+    RETURN_DATE = "return_date",
     RIFTS = "rifts",
+    ROLES = "roles",
     RUINED_ORBITAL_RING_PLANET = "ruined_orbital_ring_planet",
+    RULER = "ruler",
     SAVED_EVENT_TARGET = "saved_event_target",
     SAVE_ON_DEATH = "save_on_death",
     SCALE = "scale",
     SCALING = "scaling",
     SCOPE = "scope",
+    SECOND_NAME = "second_name",
     SECTOR = "sector",
     SECTORS = "sectors",
     SENSOR_RANGE_FLEETS = "sensor_range_fleets",
+    SETTINGS = "settings",
     SHAPE = "shape",
     SHIP = "ship",
     SHIPCLASS_ORBITAL_STATION = "shipclass_orbital_station",
     SHIPS = "ships",
+    SHIP_COLONIES = "ship_colonies",
     SHIPYARD_BUILD_QUEUE = "shipyard_build_queue",
     SHIP_CLASS = "ship_class",
     SHIP_DESIGN = "ship_design",
@@ -250,9 +302,11 @@ save_keys! {
     SITUATIONS = "situations",
     /// `dead_mega_structure.objects.<n>.solar_system`; the 4.4 sample's table is empty.
     SOLAR_SYSTEM = "solar_system",
+    SPECIES = "species",
     SPECIES_DB = "species_db",
     SPECIES_INFORMATION = "species_information",
     SPY_NETWORKS = "spy_networks",
+    STANDARD_ECONOMY_MODULE = "standard_economy_module",
     STARBASES = "starbases",
     STARBASE_MGR = "starbase_mgr",
     STAR_CLASS = "star_class",
@@ -270,11 +324,19 @@ save_keys! {
     SYSTEM_INITIALIZER_COUNTER = "system_initializer_counter",
     TARGET = "target",
     TARGET_COORDINATE = "target_coordinate",
+    TECHNOLOGY = "technology",
+    TECHNOLOGY_DIFFICULTY_SCALE = "technology_difficulty_scale",
     TEMPLATE = "template",
+    TEXTURE = "texture",
+    TIER = "tier",
     TIMED_MODIFIER = "timed_modifier",
     TO = "to",
     TRADE_CONVERSIONS = "trade_conversions",
+    TRADITIONS = "traditions",
     TRADITION_CATEGORIES = "tradition_categories",
+    TRAIT = "trait",
+    TRAITS = "traits",
+    TRIGGER_MEGASTRUCTURE_ICON = "trigger_megastructure_icon",
     TYPE = "type",
     USE_MAP_COLOR = "use_map_color",
     VALUE = "value",
@@ -294,6 +356,10 @@ save_keys! {
 /// Save keys a save may lack. The test asks only that some sample save writes each.
 #[cfg(test)]
 pub(crate) const OPTIONAL: &[&str] = &[
+    // Written from 4.6; the 4.4 and 4.5 samples have none.
+    IDEOLOGY_REACH_SCALING,
+    // Written before 4.0, which renamed it `logistic_ceiling_v2`.
+    LOGISTIC_CEILING,
     // Written from 4.5, and only for an empire created with Independent Map Color on.
     USE_MAP_COLOR,
     // Written once a waystation network has a station; the 4.4 sample's table is empty.
@@ -320,14 +386,38 @@ pub(crate) const OPTIONAL: &[&str] = &[
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
+    // Written from 4.6, on a deposit kept without a holder.
+    KILLED,
+    EXPERIENCE,
     // Written on what the 4.6 sample's galaxy has none of.
+    DISABLED,
+    PAYING_COUNTRY,
+    HEIR,
     PICTURE,
+    RESTRICTED_SYSTEMS,
     RUINED_ORBITAL_RING_PLANET,
     SAVE_ON_DEATH,
+    // Written on a fleet whose script's actions have begun and on one with an order, which
+    // the 4.6 sample has none of.
+    ACTION_INITIALIZED,
+    ORDER,
+    // Written on a fleet missing in action, which only the 4.4 sample has.
+    MIA,
+    RETURN_DATE,
+    // Written on a system an empire has lost, which no 4.x sample has.
+    PREVIOUS_OWNER,
+    // Written on a system with an arkship in it, which 4.4 has none of.
+    SHIP_COLONIES,
+    // A 3.4 save's names, traits by role and hair.
+    FIRST_NAME,
+    HAIR,
+    ROLES,
+    SECOND_NAME,
     // Written by 3.x only.
     FAVORITE_JOBS,
     PREVENT_ANOMALY,
     SURVEYED,
+    TRIGGER_MEGASTRUCTURE_ICON,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -339,6 +429,12 @@ pub(crate) const UPGRADE: &str = "upgrade";
 pub(crate) const CLAIMS: &str = "claims";
 /// Written on a system holding an astral rift, which no sample save's system holds.
 pub(crate) const ASTRAL_RIFTS: &str = "astral_rifts";
+/// The fleet exploring an astral rift, which no sample save has.
+pub(crate) const EXPLORER_FLEET: &str = "explorer_fleet";
+/// The country of that fleet.
+pub(crate) const EXPLORER: &str = "explorer";
+/// How far an astral rift's exploration is, `in_progress` with a fleet at it.
+pub(crate) const STATUS: &str = "status";
 /// Written on a system in a psionic aura, which no sample save's system is.
 pub(crate) const PSIONIC_AURA: &str = "psionic_aura";
 /// The system a psionic aura is in; no sample save has an aura.
@@ -347,6 +443,11 @@ pub(crate) const SYSTEM: &str = "system";
 pub(crate) const CLUSTER: &str = "cluster";
 /// The step of a cosmic storm's `path` it is on; no sample save has a storm.
 pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
+
+/// Written on a leader who died and whom the game keeps, which no sample save has.
+pub(crate) const DEATH_DATE: &str = "death_date";
+/// Written on a leader who stopped ageing for a while, which no sample save has.
+pub(crate) const DAYS_FROZEN: &str = "days_frozen";
 
 /// Written on a planet while it terraforms, which no sample save's planet does, so the
 /// save-key test cannot look for it.

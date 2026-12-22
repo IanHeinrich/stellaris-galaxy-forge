@@ -60,6 +60,21 @@
   object-fit: contain;
 }
 
+.ins-leader-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A leader's level and age, at the end of their row on the empire's page. */
+.ins-leader-level {
+  font-size: var(--text-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+
 .ins-about {
   margin: 10px 0 4px;
 }

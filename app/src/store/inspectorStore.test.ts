@@ -6,6 +6,7 @@ vi.mock("../api/events");
 
 import {
   entityAddr,
+  leaderEntry,
   refFor,
   refKey,
   tabsFor,
@@ -13,7 +14,8 @@ import {
   wormholeEntry,
   type Entry,
 } from "./inspectorStore";
-import { openSystem } from "./commands";
+import { openCountry, openSystem } from "./commands";
+import { DOCUMENT_SCOPED } from "./resetScopes";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -277,6 +279,26 @@ describe("tabs", () => {
   });
 });
 
+describe("stepping between pages", () => {
+  it("shows the next page in place of the one on top, on its tab, and Back leads where it did", () => {
+    const EMPIRE: Entry = { ref: { kind: "country", id: 7 }, label: "Test Empire" };
+    inspector().setRoot(SOL);
+    inspector().open(EMPIRE);
+    inspector().open(leaderEntry(7, 14, "Haghonon"));
+    expect(tabsFor(leaderEntry(7, 14, "Haghonon").ref)).toEqual(["overview", "data", "source"]);
+    inspector().setTab("data");
+
+    inspector().step(leaderEntry(7, 15, "Yndana"));
+    expect(labels()).toEqual(["Sol", "Test Empire", "Yndana"]);
+    expect(inspector().tab).toBe("data");
+
+    openCountry(7, "Test Empire");
+    expect(labels()).toEqual(["Sol", "Test Empire"]);
+    openCountry(8, "Kinship of Ishtar");
+    expect(labels()).toEqual(["Sol", "Test Empire", "Kinship of Ishtar"]);
+  });
+});
+
 describe("sections", () => {
   it("toggles from each section's own default and remembers what the user chose", () => {
     expect(inspector().collapsed("system.planets", false)).toBe(false);
@@ -316,5 +338,43 @@ describe("opening a system's page", () => {
     openSystem(12);
     expect(useEditorStore.getState().focus?.id).toBe(12);
     await until(() => expect(useEditorStore.getState().selection).toEqual([12]));
+  });
+});
+
+describe("a section asked for by name", () => {
+  const FLEETS = "system.military";
+
+  /** The section asked for on Sol's page while nothing shows it. */
+  function asked(): void {
+    useInspectorStore.setState(useInspectorStore.getInitialState());
+    inspector().setRoot(SOL);
+    inspector().showSystemSection(FLEETS);
+    expect(inspector().reveal).toBe(FLEETS);
+  }
+
+  it("is forgotten by whatever goes elsewhere before it shows", () => {
+    const elsewhere: Record<string, () => void> = {
+      "another system": () => inspector().setRoot(ALPHARD),
+      "a page below": () => inspector().open(EARTH),
+      "a page from outside": () => inspector().openPage(EARTH),
+      "a click in the system view": () => inspector().openFromMap(EARTH),
+      "a click on empty space": () => inspector().popTo(0),
+      "another tab": () => inspector().setTab("data"),
+      "the galaxy's page": () => inspector().showGalaxy(),
+      "the page's system deleted": () => inspector().renumber([[452, null]]),
+      "another document": () => DOCUMENT_SCOPED.forEach((reset) => reset()),
+    };
+    for (const [how, go] of Object.entries(elsewhere)) {
+      asked();
+      go();
+      expect(inspector().reveal, how).toBeNull();
+    }
+  });
+
+  it("is kept while its page only takes a new label or id", () => {
+    asked();
+    inspector().setRoot({ ...SOL, label: "Sol Prime" });
+    inspector().renumber([[452, 7]]);
+    expect(inspector().reveal).toBe(FLEETS);
   });
 });

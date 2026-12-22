@@ -62,6 +62,7 @@ export const RIHINAR = {
   name_key: "SPEC_RihiNar Sovereignty",
   country_type: "default",
   capital_system: null,
+  colony_count: 0,
   system_count: 0,
   colors: [],
   border_color: null,
@@ -195,6 +196,11 @@ function armGameDataCommands(): void {
       leviathan: false,
     },
   ]);
+  mockedIpc.getStrategicResources.mockResolvedValue([]);
+  mockedIpc.getLeaderClasses.mockResolvedValue([]);
+  mockedIpc.getLeaderTraits.mockResolvedValue([]);
+  mockedIpc.getLeaderTiers.mockResolvedValue([]);
+  mockedIpc.getCouncilPositions.mockResolvedValue([]);
   mockedIpc.getLgateOutcomeMods.mockResolvedValue([]);
 }
 

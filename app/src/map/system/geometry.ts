@@ -147,6 +147,18 @@ export function shownModel(
   return across >= s.minPx ? landed : landedModel(s.modelKey, (s.scale * s.minPx) / across);
 }
 
+/** Where `s` is drawn at camera scale `camScale`, in save units: its point, or its place in a fan. */
+export function drawnPoint(
+  s: { readonly x: number; readonly y: number; readonly fan: Pt },
+  camScale: number,
+): Pt {
+  if (camScale <= 0) return { x: s.x, y: s.y };
+  return {
+    x: s.x + (SAVE_X_SIGN * s.fan.x) / camScale,
+    y: s.y + (SAVE_Y_SIGN * s.fan.y) / camScale,
+  };
+}
+
 /** No turn of the axes: for a sprite in a holder the scene's axis flip already applies to. */
 export const UPRIGHT = { x: 1, y: 1 } as const;
 /** The save's axis signs: for a sprite outside the flip. */

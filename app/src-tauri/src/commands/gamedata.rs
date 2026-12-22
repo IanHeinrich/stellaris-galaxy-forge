@@ -17,15 +17,17 @@ use sgf_gamedata::flag_catalogue::{FlagGroup, FlagLevel};
 use sgf_gamedata::install::discovery;
 use sgf_gamedata::megastructure_views::MegastructureView;
 use sgf_gamedata::modifier_choices::ModifierChoice;
+use sgf_gamedata::planet_landscapes::PlanetLandscapeChoice;
 use sgf_gamedata::planet_models::PlanetModelChoice;
 use sgf_gamedata::planet_views::{ColonyTypeView, DepositTypeView, ModifierView};
 use sgf_gamedata::registries::bypasses::BypassDef;
 use sgf_gamedata::scripts::LGateModTouch;
 use sgf_gamedata::textures::TextureView;
 use sgf_gamedata::views::{
-    CountryTypeView, DepositView, FlagParts, GalaxyShapeView, GameDataSummary,
-    InitializerDefinition, InitializerView, MapColor, PaintModView, PlanetClassView, PrecursorView,
-    ResourceIcon, ShipSizeView, StarClassView, StarbaseLevelView, TerraformCandidateView,
+    CouncilPositionView, CountryTypeView, DepositView, FlagParts, GalaxyShapeView, GameDataSummary,
+    InitializerDefinition, InitializerView, LeaderClassView, LeaderTierView, LeaderTraitView,
+    MapColor, PaintModView, PlanetClassView, PrecursorView, ResourceIcon, ShipSizeView,
+    StarClassView, StarbaseLevelView, StrategicResourceView, TerraformCandidateView,
 };
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
 use tauri::{AppHandle, Manager, Runtime, State};
@@ -311,6 +313,15 @@ pub fn get_planet_models(game_data: State<'_, GameDataState>) -> Vec<PlanetModel
         .map_or_else(Vec::new, |gd| gd.planet_model_choices())
 }
 
+/// Every landscape a body's page offers, with the classes that show each on their own; empty
+/// without game data.
+#[tauri::command(async)]
+pub fn get_planet_landscapes(game_data: State<'_, GameDataState>) -> Vec<PlanetLandscapeChoice> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.planet_landscape_choices())
+}
+
 /// Each planet (`pm_*`) or timed modifier the install defines; empty without game data.
 #[tauri::command(async)]
 pub fn get_modifiers(game_data: State<'_, GameDataState>, keys: Vec<String>) -> Vec<ModifierView> {
@@ -505,6 +516,46 @@ pub fn get_country_types(game_data: State<'_, GameDataState>) -> Vec<CountryType
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.country_type_views())
+}
+
+/// Every resource an empire can store, in definition order.
+#[tauri::command(async)]
+pub fn get_strategic_resources(game_data: State<'_, GameDataState>) -> Vec<StrategicResourceView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.strategic_resource_views())
+}
+
+/// Every leader class, in definition order.
+#[tauri::command(async)]
+pub fn get_leader_classes(game_data: State<'_, GameDataState>) -> Vec<LeaderClassView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.leader_class_views())
+}
+
+/// Every trait a leader can have, in definition order.
+#[tauri::command(async)]
+pub fn get_leader_traits(game_data: State<'_, GameDataState>) -> Vec<LeaderTraitView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.leader_trait_views())
+}
+
+/// Every leader tier, in definition order, whose first is a new leader's.
+#[tauri::command(async)]
+pub fn get_leader_tiers(game_data: State<'_, GameDataState>) -> Vec<LeaderTierView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.leader_tier_views())
+}
+
+/// Every council seat, in definition order.
+#[tauri::command(async)]
+pub fn get_council_positions(game_data: State<'_, GameDataState>) -> Vec<CouncilPositionView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.council_position_views())
 }
 
 #[tauri::command(async)]

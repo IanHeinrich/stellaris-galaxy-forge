@@ -99,14 +99,13 @@ fn planet_origin(bytes: &[u8], id: u32) -> Option<u32> {
 }
 
 /// What a system's deletion takes whole, which the shared writers leave alone rather than
-/// edit before it becomes a tombstone: the system, its planets and the bypasses and ships it
-/// takes. A country that goes with it is written last, over whatever the writers edited.
+/// edit before it becomes a tombstone: the system, its planets and the bypasses it takes. A
+/// country that goes with it is written last, over whatever the writers edited.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Gone<'a> {
     pub(crate) system: Option<u32>,
     pub(crate) planets: &'a [u32],
     pub(crate) bypasses: &'a [u32],
-    pub(crate) ships: &'a [u32],
 }
 
 /// The whole statement of each entity an op rewrites, as it stood before, keyed by table
@@ -146,6 +145,27 @@ impl Saved {
             entities: self.entities(),
         }
     }
+}
+
+/// The inverse of what `edit` plans in entity `id` of `table`: `same`, the op itself with the
+/// old value, when `undo`, which plans what `same` would, writes the old bytes back; else the
+/// [`Op::RestoreEntities`] that writes the entity back whole. A number, a line or a block
+/// another tool wrote may not come back from the same op.
+pub(crate) fn exact_inverse(
+    doc: &Document,
+    edit: &Edit,
+    (table, id): (SavedTable, u32),
+    description: &Message,
+    same: Op,
+    undo: impl FnOnce(&mut Edit) -> Result<(), OpError>,
+) -> Result<Op, OpError> {
+    let mut undone = edit.planned(doc)?;
+    if undo(&mut undone).is_ok() && undone.written()? == edit.buf {
+        return Ok(same);
+    }
+    let mut saved = Saved::default();
+    saved.keep(doc, table, id, edit.stmt)?;
+    Ok(saved.undoing(description))
 }
 
 /// Where entity `id` of `table` stands now, a tombstone included.
@@ -228,6 +248,7 @@ pub(crate) fn locate(
         SavedTable::Sector => keys::SECTORS,
         SavedTable::SpyNetwork => keys::SPY_NETWORKS,
         SavedTable::WaystationNetwork => keys::WAYSTATION_NETWORKS,
+        SavedTable::FleetTemplate => keys::FLEET_TEMPLATE,
     };
     Ok(entry(doc.index(), section, id))
 }
@@ -342,7 +363,7 @@ pub(crate) fn queue_index(doc: &Document) -> Option<Index> {
 }
 
 /// `construction.item_mgr`, scanned so that its `items` expose their entities.
-fn item_index(doc: &Document) -> Option<Index> {
+pub(crate) fn item_index(doc: &Document) -> Option<Index> {
     construction_part(doc, keys::ITEM_MGR)
 }
 

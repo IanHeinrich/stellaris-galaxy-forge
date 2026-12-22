@@ -346,6 +346,11 @@ kbd {
   flex: none;
 }
 
+/* An owner's colour, outlined so a dark one shows on the panel. */
+.swatch.dot {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+
 .main {
   display: flex;
   flex: 1;

@@ -192,6 +192,7 @@ impl Format for Scenario {
             | Subject::Record(anchor) => Ok(anchor),
             Subject::Planet { id, .. } => Err(OpError::UnknownPlanet(id)),
             Subject::Flags => Err(OpError::NoFlags),
+            Subject::Settings => Err(OpError::NoSettings),
             Subject::Country(id) => Err(OpError::UnknownCountry(id)),
         }
     }
@@ -487,6 +488,8 @@ fn system(id: u32, node: &Node, src: &[u8]) -> SystemNode {
         effect_blocks: effect::blocks(node, src),
         flags: Vec::new(),
         owner: None,
+        first_starbase: None,
+        sector: None,
         added: false,
         turbulent: false,
     }

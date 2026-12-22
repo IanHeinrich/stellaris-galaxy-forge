@@ -29,7 +29,7 @@ inverse: Batch { description: "Undo of \"Added planet #16777273 to Kazam system 
  		starbases=
  		{
  			4294967295 53 
-@@ -82369,7 +82373,52 @@
+@@ -82369,7 +82373,53 @@
  				128 
  			}
  		}
@@ -38,6 +38,7 @@ inverse: Batch { description: "Undo of \"Added planet #16777273 to Kazam system 
 +		{
 +			planet_class="pc_gas_giant"
 +			planet_size=30
++			picture="pc_junkheap"
 +			carrier_binary_flags=1
 +			name=
 +			{
@@ -83,7 +84,7 @@ inverse: Batch { description: "Undo of \"Added planet #16777273 to Kazam system 
  		58=
  		{
  			colony=30
-@@ -411928,6 +411977,89 @@
+@@ -411928,6 +411978,89 @@
  				4047 
  			}
  		}
@@ -173,7 +174,7 @@ inverse: Batch { description: "Undo of \"Added planet #16777273 to Kazam system 
  	}
  }
  astral_rifts=
-@@ -1076220,9 +1076352,33 @@
+@@ -1076220,9 +1076353,33 @@
  }
  deposit=
  {

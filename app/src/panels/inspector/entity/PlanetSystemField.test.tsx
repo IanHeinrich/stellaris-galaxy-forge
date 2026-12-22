@@ -19,7 +19,7 @@ import { READING_TARGETS, SystemChoice, TARGETS_FAILED } from "./PlanetSystemFie
 import { escaped as escapedText } from "../../../test/elements";
 import { drawnBy, drawnField } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
-import { ComboField } from "../../ComboField";
+import { ComboField, ComboRowContent } from "../../ComboField";
 import { useEditorStore } from "../../../store/editorStore";
 import { WORLD, EMPIRE, landPage, render } from "./bodyPageFixture";
 import { detail, said } from "../../../test/builders";
@@ -65,6 +65,19 @@ describe("the System field", () => {
     const html = field({ targets: targets() });
     expect(html).toContain('value="Alpha Centauri"');
     expect(html).not.toContain("disabled");
+  });
+
+  it("lists each system by name, owner and jumps, with no icon", async () => {
+    await open("save");
+    drawnBy(() => field({ targets: targets() }));
+    const { items } = drawnField(ComboField, "System");
+    expect(items.map((item) => item.key).sort()).toEqual(["0", "3"]);
+    for (const item of items) {
+      expect(item.icon).toBeUndefined();
+      expect(renderToStaticMarkup(<ComboRowContent item={item} />)).toContain(
+        `<span class="combo-label">${item.label}</span><span class="combo-detail">`,
+      );
+    }
   });
 
   it("keeps the picked system's warning under the field until the next edit", async () => {

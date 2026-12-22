@@ -1,9 +1,10 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
+use sgf_core::message::Message;
 use sgf_core::ops::{
-    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, MapColorPair, MegastructurePlace,
-    NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op, Parent, PlanetClassRule,
-    SavedEntity, SavedTable, StarBody, SystemHeight,
+    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
+    MegastructurePlace, NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op,
+    Parent, PlanetClassRule, SavedEntity, SavedTable, StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
@@ -37,6 +38,16 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetLGateOutcome {
             outcome: LGateOutcome::LDrakes,
         }),
+        Example::save(Op::SetGalaxySetting {
+            setting: GalaxySetting::Difficulty("cadet".to_owned()),
+        }),
+        Example::save(Op::RestoreGalaxySetting {
+            description: Message::new("ops.set_galaxy_setting")
+                .arg("setting", Message::new("ops.galaxy_setting.crises"))
+                .arg("value", "2"),
+            key: "crises".to_owned(),
+            text: Some("2.00".to_owned()),
+        }),
         Example::save_4_5(Op::SetDate {
             date: "2301.03.25".parse().expect("a date"),
         }),
@@ -46,6 +57,7 @@ pub(super) fn examples() -> Vec<Example> {
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
+                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {
@@ -118,6 +130,24 @@ pub(super) fn examples() -> Vec<Example> {
             value: None,
             custom_name: true,
         }),
+        Example::save(Op::SetStoredResource {
+            country: 0,
+            resource: "energy".to_owned(),
+            amount: 500.0,
+            after: Vec::new(),
+        }),
+        Example::save(Op::SetLeaderLevel {
+            leader: 687_865_873,
+            level: 5,
+        }),
+        Example::save(Op::SetLeaderAge {
+            leader: 687_865_873,
+            age: 50,
+        }),
+        Example::save(Op::RenameLeader {
+            leader: 687_865_873,
+            name: "Ada Lovelace".to_owned(),
+        }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
         }),
@@ -185,6 +215,10 @@ pub(super) fn examples() -> Vec<Example> {
             body: 585,
             entity: Some("ocean_paradise_planet_01_entity".to_owned()),
         }),
+        Example::save(Op::SetBodyLandscape {
+            body: 749,
+            landscape: Some("pc_junkheap".to_owned()),
+        }),
         Example::save_4_5(Op::SetBodyClass {
             body: 585,
             from: PlanetClassRule {
@@ -227,6 +261,13 @@ pub(super) fn examples() -> Vec<Example> {
             to: 216,
             at: None,
         }),
+        Example::save_4_6(Op::MoveFleet {
+            fleet: 170,
+            system: 56,
+            at: (40.0, 0.0),
+            body: None,
+        }),
+        Example::save_4_6(Op::DeleteFleet { fleet: 170 }),
         Example::save_4_5(Op::RenameBody {
             body: 140,
             name: NewName::Literal("Nova Terra".to_owned()),

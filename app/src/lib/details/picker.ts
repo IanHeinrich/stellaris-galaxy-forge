@@ -225,6 +225,8 @@ export interface PlanetEditAdapter<R extends RowRefs = RowRefs> {
   ): Promise<boolean>;
   /** Gives the body the model `key`, or takes `current` off back to its class's; nothing when unchanged. */
   setModel(key: string, current: string | null): Promise<boolean>;
+  /** Gives the body the landscape `key`, or takes `current` off back to its class's; nothing when unchanged. */
+  setLandscape(key: string, current: string | null): Promise<boolean>;
   setRing(ring: boolean): Promise<boolean>;
   /** Keeps a line at the body's orbit, or drops the one it keeps; nothing when it already is so. */
   setKeptLine(keep: boolean): Promise<boolean>;

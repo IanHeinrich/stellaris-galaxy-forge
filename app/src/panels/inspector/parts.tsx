@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import type { CapabilityFlag } from "../../lib/capabilities";
 import { documentCapabilities, supports } from "../../lib/capabilities";
 import { useEditorStore } from "../../store/editorStore";
@@ -15,7 +15,7 @@ import {
 import { ENTER, SPACE } from "../keys";
 import { LockGlyph } from "../Glyph";
 import { Twisty } from "../Twisty";
-import { SourceChip } from "../parts";
+import { Icon, SourceChip } from "../parts";
 import { useOwnerCss } from "./ownerCss";
 import { Hinted } from "./states";
 
@@ -23,7 +23,7 @@ import { Hinted } from "./states";
 export function Swatch({ owner }: { owner: number | null }) {
   const css = useOwnerCss(owner);
   if (css === null) return null;
-  return <span className="swatch" style={{ background: css }} />;
+  return <span className="swatch dot" style={{ background: css }} />;
 }
 
 /** A section's or a group's title, with its card on hover where it has a `hint`. */
@@ -74,8 +74,17 @@ export function Section({
   const fallback = startClosed || folded;
   const collapsed = useInspectorStore((s) => s.sections[id] ?? fallback);
   const toggleSection = useInspectorStore((s) => s.toggleSection);
+  const head = useRef<HTMLButtonElement>(null);
+  const sought = useInspectorStore((s) => s.reveal === id);
+  const revealed = useInspectorStore((s) => s.revealed);
+  useEffect(() => {
+    if (!sought) return;
+    head.current?.scrollIntoView({ block: "start" });
+    revealed();
+  }, [sought, revealed]);
   const header = (
     <button
+      ref={head}
       type="button"
       className="ins-sec"
       aria-expanded={!collapsed}
@@ -178,6 +187,41 @@ export function PropertyRow({
 
 export function Properties({ children, mono }: { children: ReactNode; mono?: boolean }) {
   return <div className={`ins-kv${mono ? " mono" : ""}`}>{children}</div>;
+}
+
+/**
+ * The card that heads a page, across the width of the pane: what it is about by name and id, any
+ * `badges` after them, and `children` under them, over the game's art where the page has some.
+ */
+export function PageHead({
+  name,
+  id,
+  badges,
+  backdrop,
+  bar,
+  children,
+}: {
+  name: string;
+  id: number;
+  badges?: ReactNode;
+  /** The texture key of the art behind the card. */
+  backdrop?: string | null;
+  /** The texture key of the strip along its foot. */
+  bar?: string | null;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={backdrop == null ? "page-head" : "page-head art"}>
+      {backdrop != null && <Icon className="page-head-art" keys={[backdrop]} />}
+      <div className="ins-head">
+        <span className="name">{name}</span>
+        <span className="muted mono">#{id}</span>
+        {badges}
+      </div>
+      {children !== undefined && <div className="page-head-lines">{children}</div>}
+      {bar != null && <Icon className="page-head-bar" keys={[bar]} />}
+    </div>
+  );
 }
 
 export function Empty({ children }: { children: ReactNode }) {

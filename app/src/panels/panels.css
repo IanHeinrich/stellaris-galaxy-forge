@@ -48,6 +48,29 @@
   height: 38px;
 }
 
+/* A landscape is twice as wide as it is high, so its row's icon box is as wide. */
+.pl-landscape,
+.pl-landscape img {
+  display: block;
+  width: 64px;
+  height: 32px;
+}
+
+.icon-picker-option .icon-picker-icon:has(.pl-landscape) {
+  width: 64px;
+}
+
+.icon-picker-trigger .icon-picker-icon:has(.pl-landscape) {
+  width: 32px;
+  height: 16px;
+}
+
+.icon-picker-trigger .pl-landscape,
+.icon-picker-trigger .pl-landscape img {
+  width: 32px;
+  height: 16px;
+}
+
 .icon-picker-caret {
   font-size: var(--text-fine);
   color: var(--fg-soft);
@@ -316,10 +339,34 @@
   align-items: center;
 }
 
+/* The game's own names for its settings are long and most of their values short. */
+.game-setup {
+  --edit-label-width: 48%;
+}
+
 .edit-label {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--fg-muted);
+}
+
+.edit-label.led {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A block whose labels are the game's own names: the labels take the room and the fields, a number
+   each, a set width. */
+.edit-block.long-labels > .edit-grid {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+
+/* Wide enough for the letters that stand in for a missing icon, so the labels line up either way. */
+.edit-label.led .gi {
+  width: 22px;
+  margin: 0;
+  white-space: nowrap;
 }
 
 /* Every field takes the rest of its row, and gives way rather than run past the block. */
@@ -549,6 +596,13 @@
   height: 100%;
 }
 
+.emblem {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  object-fit: contain;
+}
+
 .combo-field {
   position: relative;
   display: flex;
@@ -585,6 +639,15 @@
 
 .combo-option.active {
   background: var(--bg-panel);
+}
+
+.combo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 .combo-detail {

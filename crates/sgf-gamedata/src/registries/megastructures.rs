@@ -16,7 +16,7 @@ use crate::construction::{Construction, PlanetChange};
 use crate::scripts::ScriptIndex;
 use crate::{Meter, dismantle};
 
-use crate::install::inline_script;
+use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::script::{self, Def};
 use crate::install::walk::{self, CONDITIONAL, Scan, Script, Statement};
@@ -713,9 +713,10 @@ pub(crate) fn load(
     layout: &Layout,
     meter: &mut Meter<'_>,
 ) -> ReadTypes {
+    let inline = ScriptFiles::new(layout);
     defs.iter()
         .map(|(key, def)| {
-            let read = inline_script::expand(def, layout).unwrap_or_else(|| def.clone());
+            let read = inline_script::expand(def, &inline).unwrap_or_else(|| def.clone());
             let kind =
                 MegastructureRead::read(key.clone(), read, scripts, triggers, layout, vanilla);
             meter.tick();

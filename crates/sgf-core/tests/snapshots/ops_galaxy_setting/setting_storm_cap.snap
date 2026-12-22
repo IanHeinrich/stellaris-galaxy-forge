@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set mid-game cosmic storm cap to 400
+inverse: RestoreGalaxySetting { description: "Set mid-game cosmic storm cap to 400", key: "cosmic_storm_mid_game_spawn_max_cap", text: Some("5") }
+
+--- gamestate
++++ gamestate
+@@ -788725,7 +788725,7 @@
+ 	cosmic_storm_mid_game_spawn_chance_scale=1
+ 	cosmic_storm_late_game_spawn_chance_scale=1
+ 	cosmic_storm_early_game_spawn_max_cap=2
+-	cosmic_storm_mid_game_spawn_max_cap=5
++	cosmic_storm_mid_game_spawn_max_cap=400
+ 	cosmic_storm_late_game_spawn_max_cap=8
+ 	cosmic_storm_spawn_cooldown_scale=1
+ 	cosmic_storm_devastation=1

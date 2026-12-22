@@ -48,6 +48,8 @@ pub(crate) struct PlanetFacts {
     pub entity_name: Option<String>,
     /// `surveyed_by`: the first country to survey it.
     pub surveyed_by: Option<u32>,
+    /// `picture`: the landscape shown for the planet, in place of its class's.
+    pub picture: Option<String>,
     /// `shipclass_orbital_station`: the mining or research station's fleet.
     pub station: Option<u32>,
 }
@@ -88,6 +90,7 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
         anomaly: read::scalar(node, keys::ANOMALY, src).map(str::to_owned),
         entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
         surveyed_by: reference(node, keys::SURVEYED_BY, src),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
         station: reference(node, keys::SHIPCLASS_ORBITAL_STATION, src),
     }
 }
@@ -278,6 +281,7 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             .map(|colony| colony_page(doc, colony, &facts.colonize_date)),
         orbit: read::scalar(node, keys::ORBIT, src).and_then(|o| o.parse().ok()),
         entity_name: facts.entity_name,
+        landscape: facts.picture,
         planet_modifiers: node
             .find_all(keys::PLANET_MODIFIER, src)
             .filter_map(|m| Some(m.scalar_str(src)?.to_owned()))

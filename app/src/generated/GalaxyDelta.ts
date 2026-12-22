@@ -2,11 +2,13 @@
 import type { BypassLink } from "./BypassLink";
 import type { CountryNode } from "./CountryNode";
 import type { Flag } from "./Flag";
+import type { GalaxySettings } from "./GalaxySettings";
 import type { HeaderField } from "./HeaderField";
 import type { LGate } from "./LGate";
 import type { Nebula } from "./Nebula";
 import type { SystemNode } from "./SystemNode";
 import type { Wayline } from "./Wayline";
+import type { Waystation } from "./Waystation";
 
 /**
  * Systems re-projected by an op; the map replaces its copy of each.
@@ -34,6 +36,11 @@ renumbered?: Array<[number, number | null]>,
  */
 header?: Array<HeaderField> | null, 
 /**
+ * The whole waystation list, present only when an op changed which waystations a
+ * network holds; the app replaces its list.
+ */
+waystations?: Array<Waystation> | null, 
+/**
  * The whole wayline list, present only when an op changed which waystations the
  * galaxy connects; the map replaces the waylines it draws.
  */
@@ -51,6 +58,10 @@ lgate?: LGate | null,
  * The global flags as they now read, present only when an op rewrote them.
  */
 global_flags?: Array<Flag> | null, 
+/**
+ * The save's settings as they now read, present only when an op rewrote one.
+ */
+settings?: GalaxySettings | null, 
 /**
  * Countries re-projected by an op; the app replaces its copy of each.
  */

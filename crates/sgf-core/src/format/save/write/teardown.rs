@@ -5,9 +5,11 @@ use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::write::id_list::{Emptied, unlist};
+use crate::emit::{Lines, inline};
+use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
-    Found, Gone, IdLines, Saved, country_edit, entry, live, queue_index, tombstone_all,
+    Found, IdLines, Saved, country_edit, entry, live, queue_index, tombstone_all,
 };
 use crate::format::save::{entity_at, planet_statement, system_statement};
 use crate::keys;
@@ -110,24 +112,32 @@ impl Stationed {
     }
 }
 
+/// What a colony stands on, whose entity holds its `colony` key and its `build_queue`.
+#[derive(Clone, Copy)]
+enum Carrier {
+    Planet {
+        planet: u32,
+        system: u32,
+    },
+    /// A ship, which goes with the colony.
+    Ship,
+}
+
 /// A colony and everything that goes with it.
 pub(crate) struct Teardown {
-    pub(crate) planet: u32,
-    pub(crate) system: u32,
+    carrier: Carrier,
     pub(crate) colony: u32,
     /// The owner, any other controller, and the owners of its armies: the countries whose
     /// lists name the colony, the planet, the armies or the ring.
     pub(crate) countries: Vec<u32>,
     /// The entities that become tombstones.
     pub(crate) dead: Vec<(SavedTable, u32, Anchor)>,
-    /// The queues at the planet of one of `countries`, left with no owner.
+    /// The queues at the planet or ship of one of `countries`, left with no owner.
     pub(crate) orphaned: Vec<(u32, Anchor)>,
     pub(crate) pops: usize,
     pub(crate) armies: Vec<u32>,
     /// The orbital ring's starbase and fleet.
     pub(crate) ring: Option<(u32, u32)>,
-    /// Its armies aboard a ship, each with the ship, which only a system's deletion takes.
-    pub(crate) aboard: Vec<(u32, u32)>,
 }
 
 impl Teardown {
@@ -144,8 +154,7 @@ impl Teardown {
     }
 
     /// [`Self::read`] for a colony whose whole system goes, which nothing refuses: an
-    /// ownerless colony goes with nobody's lists, and an army aboard a ship goes with it and
-    /// leaves the ship's `army`.
+    /// ownerless colony goes with nobody's lists.
     pub(crate) fn read_whole(
         s: &Session,
         planet: u32,
@@ -174,11 +183,56 @@ impl Teardown {
         if owner.is_none() && !whole {
             return Err(refuse(Message::new("errors.reason.no_owner")));
         }
-        let mut countries: Vec<u32> = owner.into_iter().collect();
-        countries.extend(some_id(node, keys::CONTROLLER, src));
         let entity = live(doc, SavedTable::Colony, colony)?.ok_or_else(|| {
             refuse(Message::new("errors.reason.colony_missing").arg("colony", colony.to_string()))
         })?;
+        if !whole {
+            for army in some_ids(&entity.node, keys::ARMY, entity.src) {
+                let aboard = live(doc, SavedTable::Army, army)?
+                    .and_then(|army| some_id(&army.node, keys::SHIP, army.src));
+                if aboard.is_some() {
+                    return Err(refuse(Message::new("errors.reason.army_aboard")));
+                }
+            }
+        }
+        let holders = owner
+            .into_iter()
+            .chain(some_id(node, keys::CONTROLLER, src))
+            .collect();
+        let carrier = Carrier::Planet { planet, system };
+        Self::of(doc, carrier, (node, src), (colony, &entity), holders)
+    }
+
+    /// The colony aboard ship `ship` of a fleet `owner` owns, as every arkship has one; `None`
+    /// when the ship has none the save holds.
+    pub(crate) fn aboard(
+        doc: &Document,
+        ship: u32,
+        owner: Option<u32>,
+    ) -> Result<Option<Self>, OpError> {
+        let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
+            return Ok(None);
+        };
+        let Some(colony) = some_id(&ship.node, keys::COLONY, ship.src) else {
+            return Ok(None);
+        };
+        let Some(entity) = live(doc, SavedTable::Colony, colony)? else {
+            return Ok(None);
+        };
+        let holders = owner.into_iter().collect();
+        let on = (&ship.node, ship.src);
+        Self::of(doc, Carrier::Ship, on, (colony, &entity), holders).map(Some)
+    }
+
+    /// What goes with colony `colony`, whose carrier's entity is `node` and which `countries`
+    /// hold.
+    fn of(
+        doc: &Document,
+        carrier: Carrier,
+        (node, src): (&Node, &[u8]),
+        (colony, entity): (u32, &Found<'_>),
+        mut countries: Vec<u32>,
+    ) -> Result<Self, OpError> {
         let (col, csrc) = (&entity.node, entity.src);
         let mut dead = vec![(SavedTable::Colony, colony, entity.anchor)];
         let mut found = |table: SavedTable, ids: &[u32]| -> Result<Vec<Found<'_>>, OpError> {
@@ -203,14 +257,7 @@ impl Teardown {
         }
         found(SavedTable::Building, &buildings)?;
         let armies = some_ids(col, keys::ARMY, csrc);
-        let mut aboard = Vec::new();
-        for (id, army) in armies.iter().zip(found(SavedTable::Army, &armies)?) {
-            if let Some(ship) = some_id(&army.node, keys::SHIP, army.src) {
-                if !whole {
-                    return Err(refuse(Message::new("errors.reason.army_aboard")));
-                }
-                aboard.push((*id, ship));
-            }
+        for army in found(SavedTable::Army, &armies)? {
             countries.extend(some_id(&army.node, keys::OWNER, army.src));
         }
         countries.sort_unstable();
@@ -249,8 +296,7 @@ impl Teardown {
             dead.extend(starbase.dead);
         }
         Ok(Self {
-            planet,
-            system,
+            carrier,
             colony,
             countries,
             dead,
@@ -258,8 +304,15 @@ impl Teardown {
             pops,
             armies,
             ring,
-            aboard,
         })
+    }
+
+    /// The planet it stands on; `None` for one aboard a ship.
+    pub(crate) fn planet(&self) -> Option<u32> {
+        match self.carrier {
+            Carrier::Planet { planet, .. } => Some(planet),
+            Carrier::Ship => None,
+        }
     }
 
     /// The pops, armies and ring that go, for the description.
@@ -278,7 +331,7 @@ impl Teardown {
     }
 
     /// Write the removal; with `keep_planet`, the planet's own keys too, which a deletion
-    /// leaves to the planet's tombstone.
+    /// leaves to the planet's tombstone. What a colony aboard a ship stands on is its caller's.
     pub(crate) fn write(
         &self,
         plan: &mut Plan,
@@ -287,10 +340,12 @@ impl Teardown {
         keep_planet: bool,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        let anchor =
-            system_statement(doc, self.system).ok_or(OpError::UnknownSystem(self.system))?;
-        saved.keep(doc, SavedTable::System, self.system, anchor)?;
-        let edit = plan.edit(doc, self.system)?;
+        let Carrier::Planet { system, .. } = self.carrier else {
+            return self.write_dependents(plan, s, saved);
+        };
+        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
+        saved.keep(doc, SavedTable::System, system, anchor)?;
+        let edit = plan.edit(doc, system)?;
         unlist(edit, keys::COLONIES, &[self.colony], Emptied::Drop)?;
         if let Some((starbase, fleet)) = self.ring {
             unlist(edit, keys::STARBASES, &[starbase], Emptied::Null)?;
@@ -309,12 +364,13 @@ impl Teardown {
         keep_planet: bool,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved, Gone::default())?;
-        if keep_planet {
-            let anchor =
-                planet_statement(doc, self.planet)?.ok_or(OpError::UnknownPlanet(self.planet))?;
-            saved.keep(doc, SavedTable::Planet, self.planet, anchor)?;
-            let edit = plan.edit_planet(doc, self.planet, self.system)?;
+        self.write_dependents(plan, s, saved)?;
+        if let Carrier::Planet { planet, system } = self.carrier
+            && keep_planet
+        {
+            let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
+            saved.keep(doc, SavedTable::Planet, planet, anchor)?;
+            let edit = plan.edit_planet(doc, planet, system)?;
             let entity = edit.entity()?;
             let spans: Vec<Span> = [
                 keys::COLONY,
@@ -338,14 +394,12 @@ impl Teardown {
         Ok(())
     }
 
-    /// The tombstones, the orphaned queues, the lists of each of the countries and the
-    /// `army` of each ship an army is aboard, but those `gone` takes whole.
+    /// The tombstones, the orphaned queues and the lists of each of the countries.
     pub(crate) fn write_dependents(
         &self,
         plan: &mut Plan,
         s: &Session,
         saved: &mut Saved,
-        gone: Gone,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
         tombstone_all(plan, doc, saved, &self.dead)?;
@@ -353,17 +407,6 @@ impl Teardown {
             saved.keep(doc, SavedTable::ConstructionQueue, id, anchor)?;
             plan.edit_record(doc, anchor)?
                 .set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
-        }
-        for &(army, ship) in self.aboard.iter().filter(|(_, s)| !gone.ships.contains(s)) {
-            if let Some(found) = live(doc, SavedTable::Ship, ship)? {
-                saved.keep(doc, SavedTable::Ship, ship, found.anchor)?;
-                unlist(
-                    plan.edit_record(doc, found.anchor)?,
-                    keys::ARMY,
-                    &[army],
-                    Emptied::Keep,
-                )?;
-            }
         }
         for &country in &self.countries {
             let edit = country_edit(plan, doc, saved, country)?;
@@ -374,12 +417,9 @@ impl Teardown {
                 &[self.colony],
                 Emptied::Keep,
             )?;
-            unlist(
-                edit,
-                keys::CONTROLLED_PLANETS,
-                &[self.planet],
-                Emptied::Keep,
-            )?;
+            if let Carrier::Planet { planet, .. } = self.carrier {
+                unlist(edit, keys::CONTROLLED_PLANETS, &[planet], Emptied::Keep)?;
+            }
             unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
             if let Some((_, fleet)) = self.ring {
                 unlist_fleet(edit, fleet)?;
@@ -456,18 +496,22 @@ struct Station {
 
 impl Station {
     fn read(id: u32, anchor: Anchor, node: &Node, src: &[u8]) -> Self {
-        let queues = [keys::BUILD_QUEUE, keys::SHIPYARD_BUILD_QUEUE]
-            .into_iter()
-            .filter_map(|key| some_id(node, key, src))
-            .collect();
         Self {
             id,
             anchor,
             level: read::text(node, keys::LEVEL, src),
             kind: read::text(node, keys::TYPE, src),
-            queues,
+            queues: starbase_queues(node, src),
         }
     }
+}
+
+/// The construction queues of the starbase `node`.
+pub(crate) fn starbase_queues(node: &Node, src: &[u8]) -> Vec<u32> {
+    [keys::BUILD_QUEUE, keys::SHIPYARD_BUILD_QUEUE]
+        .into_iter()
+        .filter_map(|key| some_id(node, key, src))
+        .collect()
 }
 
 /// The starbase whose station is one of `ships`.
@@ -519,4 +563,43 @@ pub(crate) fn unlist_fleet(edit: &mut Edit, fleet: u32) -> Result<(), OpError> {
         edit.bytes().remove_lines(span);
     }
     Ok(())
+}
+
+/// Put `fleets`, and those of them in `sensed`, last in the country's
+/// `fleets_manager.owned_fleets` and `sensor_range_fleets`, writing a list it lacks.
+pub(crate) fn list_fleets(edit: &mut Edit, fleets: &[u32], sensed: &[u32]) -> Result<(), OpError> {
+    append(edit, &place::country::SENSOR_RANGE_FLEETS, sensed)?;
+    if fleets.is_empty() {
+        return Ok(());
+    }
+    let entries = |indent: &[u8]| {
+        let mut w = Lines::new(indent);
+        for fleet in fleets {
+            w.line(0, "{");
+            w.pair(1, keys::FLEET, &fleet.to_string());
+            w.close(0);
+            w.separator();
+        }
+        w.into_bytes()
+    };
+    let list = edit
+        .entity()?
+        .find(keys::FLEETS_MANAGER, &edit.buf)
+        .and_then(|manager| manager.find(keys::OWNED_FLEETS, &edit.buf))
+        .cloned();
+    if let Some(list) = list {
+        edit.require_block_shape(&list)?;
+        let (at, indent) = edit.before_close(&list);
+        edit.insert(at, entries(&indent));
+        return Ok(());
+    }
+    let path = [keys::FLEETS_MANAGER];
+    insert_key(edit, &path, &place::country::OWNED_FLEETS, |indent| {
+        let mut w = Lines::new(indent);
+        w.open(0, keys::OWNED_FLEETS);
+        w.line(1, "");
+        w.bytes(&entries(w.indent(1).as_bytes()));
+        w.close(0);
+        inline(indent, &w.into_bytes())
+    })
 }

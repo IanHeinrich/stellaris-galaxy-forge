@@ -9,10 +9,12 @@ use std::str::FromStr;
 
 use crate::cst::{self, Node};
 use crate::document::Document;
+use crate::format::save::entity_at;
 use crate::keys;
+use crate::overlay::Anchor;
 use crate::projections::galaxy::{FlagRef, ProjectionError};
 use crate::projections::name::NameTemplate;
-use crate::scan::{Entity, Index, Section, Value};
+use crate::scan::{Entity, Section, Value};
 use crate::views::{Flag, FlagValue};
 
 /// Whether the `timed_modifier` item `item` never runs out: the game keeps any negative
@@ -202,6 +204,21 @@ pub(crate) fn entity_node(
         })
 }
 
+/// An entity's `<id>=` node parsed from the bytes now standing for it, which an op may
+/// have rewritten or written, with those bytes; `None` for a tombstone.
+pub(crate) fn current_entity<'d>(
+    doc: &'d Document,
+    section: &'static str,
+    id: u64,
+    anchor: Anchor,
+) -> Result<Option<(Node, &'d [u8])>, ProjectionError> {
+    entity_at(doc, anchor).map_err(|source| ProjectionError::Entity {
+        section,
+        id,
+        source,
+    })
+}
+
 /// A top-level block section parsed so the root's children are its statements.
 pub(crate) fn section_node(
     name: &'static str,
@@ -228,6 +245,8 @@ pub(crate) struct RawCountry {
     pub country_type: String,
     /// The `capital` colony.
     pub capital: Option<u32>,
+    /// How many colonies `owned_planets` lists.
+    pub colony_count: u32,
     /// `flag.colors`, with the `"null"` placeholders removed.
     pub colors: Vec<String>,
     /// `flag.colors[4]`, the map border colour, read only under `flag.use_map_color=yes`.
@@ -251,11 +270,12 @@ pub(crate) struct RawCountry {
     pub graphical_culture: Option<String>,
 }
 
-/// Every `country` entity, in file order.
-pub(crate) fn countries(index: &Index, src: &[u8]) -> Result<Vec<RawCountry>, ProjectionError> {
+/// Every `country` entity as it now stands, in file order.
+pub(crate) fn countries(doc: &Document) -> Result<Vec<RawCountry>, ProjectionError> {
     let mut countries = Vec::new();
-    for entity in index.entities(keys::COUNTRY) {
-        let Some(node) = entity_node(entity, src, keys::COUNTRY)? else {
+    for entity in doc.index().entities(keys::COUNTRY) {
+        let anchor = Anchor::Original(entity.stmt);
+        let Some((node, src)) = current_entity(doc, keys::COUNTRY, entity.id, anchor)? else {
             continue;
         };
         let Ok(id) = u32::try_from(entity.id) else {
@@ -344,6 +364,7 @@ pub(crate) fn country(id: u32, node: &Node, src: &[u8]) -> RawCountry {
             .map(|n| NameTemplate::parse(n, src)),
         country_type: text(node, keys::TYPE, src),
         capital: scalar_u32(node, keys::CAPITAL, src),
+        colony_count: u32::try_from(ids(node, keys::OWNED_PLANETS, src).len()).unwrap_or(u32::MAX),
         colors,
         border_color: map_color(MAP_BORDER_SLOT),
         fill_color: map_color(MAP_FILL_SLOT),
@@ -371,15 +392,15 @@ pub(crate) struct RawStation {
     pub buildings: Vec<String>,
 }
 
-/// Starbase id → its entry, from `starbase_mgr.starbases`.
+/// Starbase id → its entry as it now stands, from `starbase_mgr.starbases`.
 pub(crate) fn stations(doc: &Document) -> Result<HashMap<u32, RawStation>, ProjectionError> {
-    let src = doc.original();
     let mut stations = HashMap::new();
     let Some(inner) = doc.inner_index(keys::STARBASE_MGR)? else {
         return Ok(stations);
     };
     for entity in inner.entities(keys::STARBASES) {
-        let Some(node) = entity_node(entity, src, keys::STARBASE_MGR)? else {
+        let anchor = Anchor::Original(entity.stmt);
+        let Some((node, src)) = current_entity(doc, keys::STARBASE_MGR, entity.id, anchor)? else {
             continue;
         };
         let Ok(id) = u32::try_from(entity.id) else {

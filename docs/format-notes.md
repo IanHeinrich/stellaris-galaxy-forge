@@ -209,6 +209,38 @@ for planets or deposits.
   those signs.
 - `galaxy_radius=499.9288` sits at top level.
   `galaxy={ core_radius=112.5 ... }` holds the generation settings.
+- The template, shape, empire counts and other generation settings in
+  the `galaxy` block are read once, when the galaxy is made. Others are
+  read while the save is played. The saves hold no copy of the
+  difficulty modifiers. After an edit the game's triggers read the new
+  value: `is_difficulty` gave 6 for `grand_admiral`, and
+  `check_galaxy_setup_value` gave a crisis strength (`crises`) of 25, a
+  technology cost of 3 and a fallen empire strength of 2 (4.6.2). The
+  other settings the editor offers were edited in the same save, all but
+  the 3.x `logistic_ceiling` and `difficulty_adjusted_ai_modifiers`. The
+  game loaded it without new errors and the block was unchanged after
+  three months. The player's orbital mining income last month was 10,
+  against 15 in an unedited control, but with 29 settings changed at
+  once that has no known cause. What the other settings then do was not
+  seen: the crisis type, `scaling`, `aggressiveness`, tradition cost and
+  the storm, void worm, cutholoid, logistics, capacity, growth and
+  ideology numbers.
+- `mid_game_start`, `end_game_start` and `victory_year` count years from
+  2200. A victory year already reached loads. The end-of-game screen
+  comes on the next day played, and Continue works (4.6.2, with
+  `victory_year=1` in 2201). The slider's tooltip says the year ends the
+  game only with no active endgame crisis or War in Heaven, and that its
+  highest value, 1050 in `VICTORY_YEAR_MAX`, turns timed victory off.
+  With mid game at 2201 and victory at 2600,
+  `mid_game_years_passed >= 0` was true. `crisis_type=contingency` and
+  `crises=0.25` written into a running game are still in the block when
+  the game saves again (4.6.2).
+- The block differs by version. 3.4 writes `scaling=no`, where saves from
+  3.7 on write `scaling_off`, and `logistic_ceiling`, where 4.x writes
+  `logistic_ceiling_v2`. 3.4 has no storm, void worm, cutholoid, tradition
+  or naval keys, and 4.6 adds `ideologies_enabled` and
+  `ideology_reach_scaling`. In 3.4 and 4.4 the block also holds the
+  `design={ ... }` entries, after its settings.
 - Everything inside a system has `coordinate={ x y origin=<system id> }`,
   relative to the star at (0,0). That covers planets, fleets, ambient
   objects, wormhole endpoints and megastructures. Only
@@ -284,6 +316,10 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- A fleet's in-system axes run the way the galaxy's do. For a fleet
+  leaving its system, the bearing from the centre to the first node of
+  `movement_manager.path` is the galaxy bearing to the next system (all 61
+  such fleets in the 3.4, 4.4, 4.5 and 4.6.2 saves measured).
 - Any fleet parked at a body names it in
   `movement_manager.orbit.orbitable.planet` and has `state=move_idle`.
   Its `movement_manager.coordinate` stands at a fixed offset from the
@@ -302,6 +338,68 @@ for planets or deposits.
   game does not re-anchor a parked fleet on load: after a body moves in
   its system, its stations and Orbital Ring stay at the old point
   (4.5.2), so the editor moves them with it.
+- An idle fleet's `movement_manager` has `state=move_idle`, a `path` that
+  holds only `date`, and `target.coordinate` and `target_coordinate` at
+  0,0 with the null origin. `orbit` is empty, or names what the fleet
+  orbits in `orbitable` as a `planet`, a `starbase` or an `astral_rift`,
+  with an `index` that is -1 for a station. The point is in
+  `movement_manager.coordinate`, and every ship's `coordinate` and
+  `target_coordinate` has the same origin as its fleet's.
+- What sends a fleet somewhere is `current_order`, the queued `order`, the
+  `auto_movement` of a roaming monster and the `actions` of a guardian's
+  script, begun once `properties` (`settings` in 4.4) holds
+  `action_initialized=yes`. An Elderly Tiyanki moved to another system
+  with its `auto_movement` left in place was given a path home by 4.6.2.
+- A fleet missing in action stands at a point of the galaxy, with the null
+  origin, `randomized=yes` and a `visual_height`, and is in no system's
+  `fleet_presence`. It has a `return_date`, `mia=yes` in its `settings` or
+  `properties`, and the point it left in `mia_from`. The 4.4 sample's
+  fleet 557 is one.
+- A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
+  fleets: those in it with an aura, and the starbases' that stop a fleet
+  passing. Both follow `fleet_presence` and are absent when empty.
+- A mobile fleet names its row of the top-level `fleet_template` table in
+  its own `fleet_template`, and the row names it back in `fleet`. The
+  owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
+  whose inner list goes with its last id. A station has no template. The
+  game tombstones a fleet's template with the fleet.
+- A transport names its army in `army=<id>`, one to a ship. The army names
+  the ship in `ship` in place of a `colony`, and is in no colony's `army`
+  or `spawned_armies`. A general is the army's `leader`, as an admiral is
+  a ship's.
+- When 4.6.2 removes an outpost it makes the starbase, its queue, its
+  fleet and its ship tombstones, writes the null id over the starbase in
+  the system's `starbases` and the owner in a `previous_owner` before that
+  list, and drops the star's `orbital_defence`. The first place in
+  `starbases` is the owning starbase's: a system with a waystation and no
+  owner has `{ 4294967295 63 }`.
+- A body with no colony loses `controller`, and its place in the country's
+  `controlled_planets`, with its last station fleet. It keeps them while
+  either `shipclass_orbital_station` or `orbital_defence` names another.
+- Fleets orbiting a starbase that goes keep naming it in
+  `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
+  4.6.2, without harm, so the editor leaves them.
+- An arkship is a ship with a colony aboard and a starbase whose station it
+  is. The ship holds `colony`, `build_queue` and `colonize_date` as a planet
+  does, and the colony names it in `carrier={ type=ship reference=<ship> }`.
+  The colony is in its owner's `owned_planets` and `controlled_colonies`, and
+  nothing of it is in `controlled_planets`. The system the ship stands in
+  lists it in `ship_colonies`, after `index`, and not in `colonies`. A
+  starbase of type `sarkship_capital` is its empire's capital. The others
+  are `sarkship_civilian`, `sarkship_military` and `sarkship_scientific`.
+- A dig site nobody digs has the null id in `excavator_fleet`, and an
+  astral rift nobody explores has it in `explorer_fleet`.
+- An astral rift being explored has `status=in_progress`, or `event_choice`
+  while a chapter's event waits for an answer, and names the fleet, its
+  leader and its country in `explorer_fleet`, `leader` and `explorer`. In
+  two games a rift left halfway has `status=waiting_for_explorer` and the
+  null id in all three, with its `log`, `clues`, `events` and `event_choice`
+  kept. An `aborted` rift keeps `leader` and `explorer`. When the game loses
+  the fleet it leaves the rift `in_progress` naming it, and the rift gets no
+  further: one stood still from 2406 to 2464. The editor writes the
+  waiting shape, which has not been tried in game.
+- An astral rift has an `owner` only while `shipclass_orbital_station` names
+  a station. In every save here the two are null together.
 - Planets, deposits and construction queues are slot tables. An id is
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it
@@ -311,11 +409,16 @@ for planets or deposits.
 - A removed system's `<id>=none` is not a gap. Its id must leave every
   `clusters` block's `objects`, or the game crashes on load. Tested on
   4.6.0 only.
-- 4.6.0's `remove_system` at once tombstones the system and its planets
-  and cuts its lanes and bypass links, but leaves its starbases, fleets,
-  colonies and megastructures live with their owners' lists. Reloading
-  that state crashes when a normal empire's starbase, stations or owned
-  megastructure are left. A month on, the game has tombstoned or erased
+- 4.6.0's `remove_system` does not tombstone the system at once. In eight
+  saves made the same day, the system and all its planets are still live
+  entries. The system has lost its lanes and left its sector and the
+  `clusters`, the natural wormhole had lost its bypass row, and colonised
+  planets have lost their `colony` key and left their owners'
+  `owned_planets`. The starbases, fleets, colonies and megastructures are
+  still live. Reloading that state crashes about a month in when a normal
+  empire's starbase, stations and owned megastructure are left. Which of
+  the three does it is not known. A month on, the system and its planets
+  are `<id>=none`, and the game has tombstoned or erased
   the colony and its pops, jobs, districts, armies and queues, every
   starbase with its station ship and fleet, every fleet in the system with
   its ships and their leaders, each megastructure row and its bypass, a
@@ -556,18 +659,27 @@ for planets or deposits.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes
   `picture="pc_junkheap"` on the line after `planet_size`, before
   `carrier_binary_flags`, and no `entity_name`. The 4.5 sample's Ruinous
-  Core (planet 4913, a Junk Ratlings world) has it.
+  Core (planet 4913, a Junk Ratlings world) has it. A colony has it there
+  too, before `colonize_date`. A 3.14 save has it after `entity` and
+  `entity_name`.
+- `picture` sets the landscape of the planet view, in place of the
+  class's `picture`, or of the class's own key where it has none. The art
+  is `<key>_sky.dds` in `gfx/portraits/environments`, with up to four
+  ground layers, `<key>_l01.dds` at the back to `<key>_l04.dds` in front.
+  The planet keeps its class. A key with no art loads and shows black,
+  and the game keeps it. Checked in game on 4.6.2.
 - The effect `set_carrier_flag` writes its flag among the planet's
   `flags`, dated like a planet flag. Ruinous Core holds
   `ruinous_core_planet=62808000` beside `ratling_planet=62808000`. It
   leaves `carrier_binary_flags` alone: that is 1 on 4,376 of the 4.5
   sample's bodies, Ruinous Core among them, and 3 on its stars.
 - The effect `change_pc` writes `planet_class` and removes
-  `entity_name`, and nothing else. `entity`, `binary_flags` with bit 2,
+  `entity_name` and `picture`, and nothing else. `entity`, `binary_flags` with bit 2,
   deposits, modifiers, flags and the colony stay as they were. A colony
   keeps its districts, zones and buildings, and the game recomputes each
   pop group's `habitability` for the new class by the month tick. The
-  editor's class change writes the same. Checked in game on 4.5.1.
+  editor's class change writes the same. Checked in game on 4.5.1, and
+  `picture` on 4.6.2. I haven't checked `picture` after a terraform.
   It also writes `entity=0` when the index is past the new class's
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from
@@ -1313,6 +1425,71 @@ for planets or deposits.
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 
+## Stored resources
+
+- A country keeps what it has stored in
+  `modules/standard_economy_module/resources`, one `<resource>=<amount>`
+  line each, in the order of the install's `common/strategic_resources`.
+  Nothing else in the save repeats the amounts.
+- Zeros are never written. A country with nothing stored has the module
+  and no `resources` block.
+- Pre-FTL civilisations, marauders and most enclaves have no
+  `standard_economy_module`.
+- The storage limit isn't in the save. In 4.6.2 an amount over it loads,
+  and at the end of the month the game cuts it to the limit and sells or
+  loses the rest. A negative amount loads too, and the next income is
+  added to it.
+
+## Leaders
+
+- `leaders` holds a row per leader. A dead one is `<id>=none`, but the
+  game keeps some whole with a `death_date`. An empire's leaders are the
+  ids in its `owned_leaders`, envoys included. `country` on a leader is no
+  guide, because a candidate for hire has it too.
+- `age` is the age on the leader's own `date`, not today. The real age is
+  `age` plus the whole years from `date` to the save's date. A hired leader
+  often has `age=0` and a birthday as its `date`, and the game reads both
+  forms: in 4.6.2, 34 stored on `2200.01.01` shows 35 in 2202, and `age=0`
+  with a birthday 70 years back is 70.
+- `days_frozen=<days>`, after `background_planet` and before the traits, is
+  on a leader whose ageing stopped for a while. The game takes those days
+  off the years since `date`, which it leaves alone, and rounds part of a
+  year down, below 0 too: in 4.6.2, 34 stored on `2200.01.01` with 3600
+  frozen days is 25 on `2201.12.28`. No sample save has the line.
+- `experience` counts within the level, and the line is left out at 0. The
+  game's top level is 10. In 4.6.2 a leader of level 12 loads and works.
+- A higher `level` alone brings no trait picks. The game writes two
+  `available_trait` lines for the offer on the table and counts the picks
+  queued behind it in `available_trait_selections`.
+- 4.x writes `date=` and `recruitment_date=`, then two tabs, then the
+  quoted date.
+- A 4.x name is `name={ full_names={ key="%LEADER_2%" variables={ … } }
+  use_full_regnal_name=yes }`, a format over two parts, or a single key.
+  Some have a `regnal_number` too. A key the install has no text for
+  shows as typed. 3.7 and 3.9 saves write a name typed in the
+  empire creator with `literal=yes` beside its key. In 4.6.2 a name the
+  editor wrote that way shows as typed, on a ruler and on another leader,
+  and is still there after a month's play and a save. 3.4 writes `first_name`
+  and `second_name` instead of `full_names`.
+- A ruler made in the empire creator has a `design`, which repeats the name
+  and holds the exact `portrait` with its `texture`, `attachment` and
+  `clothes`. 3.4 writes `hair` for `attachment`.
+- Traits are `traits="<key>"` lines. 3.4 keeps them in `roles`, a block per
+  class with `trait="<key>"` lines, and has other classes (`governor`,
+  `admiral`, `general`, `ruler`).
+- `council_location` names a seat, a row of
+  `council_positions/council_positions` whose `type` is the seat's
+  (`councilor_defense`). `location` is the leader's posting: a `type`
+  (`ship`, `planet`, `army`, and for envoys `empire`, `federation` and
+  others) and an `id`.
+- From 4.x a `type=planet` posting's `id` is a colony's, whose `governor` is
+  the leader. The same number is often another planet's: in the 4.6 sample
+  governor 86 is posted to 553648128, a colony on planet 3 and also the id
+  of the system's star. `colony.<id>.carrier={ type=planet reference=<id> }`
+  names the planet, and `type=ship` the arkship a nomad colony stands on. A
+  3.x save has no `colony` table, and there the `id` is the planet's.
+- A country's `ruler` is its ruler, and `government/heir` the heir.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in
@@ -1681,7 +1858,7 @@ for planets or deposits.
 Id-keyed tables cross-reference each other, often in both directions.
 
 - `planet.deposits={ ids }` ↔ `deposit.<id>.deposit_holder={ type=0 id=<planet> }`.
-- `planet.colony=<id>` ↔ `colony.<id>`. 4.x moved pops, districts,
+- `planet.colony=<id>` ↔ `colony.<id>.carrier.reference`. 4.x moved pops, districts,
   buildings and jobs from planets into `colony`.
 - `colony.pop_groups` ↔ `pop_groups.<id>.planet`, and
   `pop_groups.<id>.planet` holds the colony id, not the planet's.
@@ -1763,7 +1940,7 @@ Id-keyed tables cross-reference each other, often in both directions.
 
 These are the shape changes seen in the 4.5 sample save
 (`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads none of them. The save loads, validates and round-trips
+reads only `station` among them. The save loads, validates and round-trips
 byte-identically with no change to the reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
@@ -1772,7 +1949,9 @@ byte-identically with no change to the reader.
   script-spawned systems 590 to 600. A swap trades two systems' `arm`
   values, because the arm belongs to the place.
 - The `galaxy.design` block is gone.
-- `fleet.<id>.settings` is renamed `properties`.
+- `fleet.<id>.station` and `mobile` move from `settings` to a new
+  `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
+  `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
 
 ## Save locations

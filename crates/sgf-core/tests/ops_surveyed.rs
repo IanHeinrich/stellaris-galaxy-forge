@@ -518,6 +518,7 @@ planets=
 			planet_size=12
 			kill_pop="0.01.01"
 			entity=0
+			trigger_megastructure_icon=yes
 			deposits=
 			{
 				0 

@@ -671,6 +671,9 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
     if let Some(entity) = &body.entity_name {
         check_text("errors.what.entity_name", entity, Form::Bare)?;
     }
+    if let Some(picture) = &body.picture {
+        check_text("errors.what.landscape", picture, Form::Bare)?;
+    }
     for modifier in &body.modifiers {
         check_text("errors.what.modifier", modifier, Form::Bare)?;
     }

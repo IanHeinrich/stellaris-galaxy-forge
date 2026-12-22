@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set difficulty to grand admiral
+inverse: RestoreGalaxySetting { description: "Set difficulty to grand admiral", key: "difficulty", text: Some("commodore") }
+
+--- gamestate
++++ gamestate
+@@ -788704,7 +788704,7 @@
+ 	random_advanced_empires=no
+ 	core_radius=100
+ 	player_locations=normal
+-	difficulty=commodore
++	difficulty=grand_admiral
+ 	aggressiveness=high
+ 	crisis_type=all
+ 	scaling=scaling_off

@@ -6,7 +6,9 @@ import type { EntityRef, Entry } from "../../../store/inspectorStore";
 import { AmbientObjectView } from "./AmbientObjectView";
 import { CountryView } from "./CountryView";
 import { EntityView } from "./EntityView";
+import { FleetView } from "./FleetView";
 import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
+import { LeaderView } from "./LeaderView";
 import { MegastructureView } from "./MegastructureView";
 import { PlanetView } from "./PlanetView";
 import { WormholeView } from "./WormholeView";
@@ -37,7 +39,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   nebula: { component: NebulaEntry },
   system: { component: SystemEntry },
   colony: entity("colony"),
-  fleet: entity("fleet"),
+  fleet: entity("fleet", FleetView),
   ship: entity("ship"),
   starbase: entity("starbase"),
   // A scenario's own ruins open it too, so the page says what the document can show.
@@ -46,6 +48,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   pop_group: entity("pop_group"),
   sector: entity("sector"),
   deposit: entity("deposit"),
+  leader: entity("leader", LeaderView),
   wormhole: entity("wormhole", WormholeView),
   body: { component: PlanetView },
   ambient_object: {

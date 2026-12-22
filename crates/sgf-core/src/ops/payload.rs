@@ -11,12 +11,61 @@ use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::NameTemplate;
 use crate::views::{Flag, OrbitPlacement};
 
+/// One setting of a save's `galaxy` block and its new value in [`Op::SetGalaxySetting`], the
+/// tag being the key the save writes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "key", content = "value", rename_all = "snake_case")]
+pub enum GalaxySetting {
+    Difficulty(String),
+    DifficultyAdjustedAiModifiers(bool),
+    /// `scaling_off` and its like, or the `no` of a 3.4 save.
+    Scaling(String),
+    Aggressiveness(String),
+    CrisisType(String),
+    /// The crisis strength multiplier.
+    #[serde(rename = "crises")]
+    CrisisStrength(f64),
+    /// Years after 2200, as are the end-game and victory years.
+    MidGameStart(u32),
+    EndGameStart(u32),
+    VictoryYear(u32),
+    CosmicStormEarlyGameSpawnChanceScale(f64),
+    CosmicStormMidGameSpawnChanceScale(f64),
+    CosmicStormLateGameSpawnChanceScale(f64),
+    CosmicStormEarlyGameSpawnMaxCap(u32),
+    CosmicStormMidGameSpawnMaxCap(u32),
+    CosmicStormLateGameSpawnMaxCap(u32),
+    CosmicStormSpawnCooldownScale(f64),
+    CosmicStormDevastation(f64),
+    VoidwormsScaling(f64),
+    CutholoidsScaling(f64),
+    FallenEmpireStrengthScale(f64),
+    Technology(f64),
+    Traditions(f64),
+    TechnologyDifficultyScale(String),
+    NavalCapacityMult(f64),
+    CommandLimitGalaxyMult(f64),
+    /// What a 3.x save holds in place of `logistic_ceiling_v2`.
+    LogisticCeiling(f64),
+    LogisticCeilingV2(f64),
+    GrowthScale(f64),
+    LogisticsFleetUpkeepCosts(f64),
+    LogisticsPlanetDeficitCosts(f64),
+    IdeologyReachScaling(f64),
+}
+
 /// One star body's new planet class in [`Op::SetStarClass`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct StarBody {
     pub body: u32,
     pub class: String,
+    /// The landscape a body that changes class takes in place of the new class's own. Only
+    /// the inverse fills it, with the one the change took off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
 }
 
 /// What the install says about one planet class, for [`Op::SetBodyClass`].
@@ -44,13 +93,17 @@ pub enum ClassChange {
     Uncolonised,
 }
 
-/// A save planet's model in [`Op::SetBodyClass`]: its `entity` index and the
-/// `entity_name` it has in place of its class's own, each `None` where the planet has none.
+/// A save planet's model and landscape in [`Op::SetBodyClass`]: its `entity` index, and the
+/// `entity_name` and `picture` it has in place of its class's own, each `None` where the
+/// planet has none.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PlanetLook {
     pub entity: Option<u32>,
     pub entity_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
 }
 
 /// The body [`Op::AddBody`] writes, every value chosen by the caller.
@@ -77,6 +130,10 @@ pub struct NewBody {
     /// The model the game draws in place of the class's own.
     #[serde(default)]
     pub entity_name: Option<String>,
+    /// The landscape shown in place of the class's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub modifiers: Vec<NewModifier>,
     /// Only a planet of the system's centre has them.
@@ -210,6 +267,10 @@ pub struct NewPlanet {
     /// `mammalian_01_habitat_phase_03_entity`.
     #[serde(default)]
     pub model: Option<String>,
+    /// The landscape shown in place of the class's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     /// Its planet flags, in the order they are set: `megastructure`, `habitat`.
     pub flags: Vec<String>,
     /// Its timed modifiers, in the order they are added.
@@ -358,6 +419,9 @@ pub struct MoonSpec {
     pub entity: Option<u32>,
     #[serde(default)]
     pub entity_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub modifiers: Vec<NewModifier>,
 }
@@ -838,6 +902,8 @@ pub enum SavedTable {
     AstralRift,
     /// `waystation_networks`.
     WaystationNetwork,
+    /// `fleet_template`.
+    FleetTemplate,
 }
 
 impl SavedTable {
@@ -857,6 +923,7 @@ impl SavedTable {
             Self::Deposit => "core.entity.deposit",
             Self::Sector => "core.entity.sector",
             Self::NaturalWormhole => "core.entity.wormhole",
+            Self::Leader => "core.entity.leader",
             _ => {
                 return Message::new("errors.what_found.table_entry")
                     .arg("table", format!("{self:?}"))

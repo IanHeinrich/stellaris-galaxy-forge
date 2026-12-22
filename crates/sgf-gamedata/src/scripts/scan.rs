@@ -122,6 +122,8 @@ pub(crate) struct Scan {
     pub events: Vec<RawEvent>,
     /// What a `set_planet_entity`'s `picture`, or a `PICTURE` parameter, names.
     pub pictures: Vec<String>,
+    /// What a `set_planet_entity`'s `picture` names.
+    pub landscapes: Vec<String>,
     /// What a planet is made or turned into, by [`MAKES_CLASS`], a terraform link's `to`
     /// or any other parameter in capitals.
     pub classes: Vec<String>,
@@ -430,9 +432,10 @@ impl Refs {
     fn class_use(&mut self, key: &str, value: &str, parent: Option<&str>) {
         let parameter = key.bytes().any(|b| b.is_ascii_uppercase())
             && !key.bytes().any(|b| b.is_ascii_lowercase());
-        if (key == "picture" && parent == Some(SET_PLANET_ENTITY))
-            || (parameter && key.contains("PICTURE"))
-        {
+        if key == "picture" && parent == Some(SET_PLANET_ENTITY) {
+            self.out.pictures.push(value.to_owned());
+            self.out.landscapes.push(value.to_owned());
+        } else if parameter && key.contains("PICTURE") {
             self.out.pictures.push(value.to_owned());
         } else if MAKES_CLASS.contains(&key)
             || (key == "to" && parent == Some("terraform_link"))

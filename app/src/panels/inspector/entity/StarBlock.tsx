@@ -12,6 +12,7 @@ import type { IconPickerItem } from "../../IconPicker";
 import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { READING_STARS } from "../system/StarClassLine";
 import { useNamed } from "../../useNamed";
+import { PlanetLandscapeField } from "./PlanetLandscapeField";
 import { SizeField } from "./SizeField";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import { useSingleStarClasses } from "../../useSingleStarClasses";
@@ -75,14 +76,16 @@ function StarTypeField({
   );
 }
 
-/** A star body's type and size, the fields its page opens with. */
+/** A star body's type, size and `landscape` of its own, the fields its page opens with. */
 export function StarBlock({
   planet,
   system,
+  landscape,
   edits,
 }: {
   planet: PlanetSummary;
   system: SystemNode;
+  landscape: string | null;
   edits: PlanetEditAdapter;
 }) {
   const t = useT();
@@ -94,6 +97,7 @@ export function StarBlock({
       <EditRow label={t("core.field.size")}>
         <SizeField edits={edits} size={bodySize(planet)} />
       </EditRow>
+      <PlanetLandscapeField edits={edits} planetClass={planet.class} current={landscape} />
     </EditBlock>
   );
 }

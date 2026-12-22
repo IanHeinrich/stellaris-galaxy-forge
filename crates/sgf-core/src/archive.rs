@@ -102,6 +102,8 @@ pub struct GalaxySettings {
     pub num_wormhole_pairs: Option<u32>,
     pub num_hyperlanes: Option<f64>,
     pub difficulty: Option<String>,
+    /// Whether the AI empires' economic modifiers grow with their difficulty bonus.
+    pub difficulty_adjusted_ai_modifiers: Option<bool>,
     pub scaling: Option<String>,
     pub crisis_type: Option<String>,
     /// `crises`, the crisis strength multiplier.
@@ -121,6 +123,20 @@ pub struct GalaxySettings {
     pub voidworms_scaling: Option<f64>,
     pub cutholoids_scaling: Option<f64>,
     pub fallen_empire_strength_scale: Option<f64>,
+    /// `low`, `normal` or `high`: how aggressive the AI empires are.
+    pub aggressiveness: Option<String>,
+    pub technology: Option<f64>,
+    pub traditions: Option<f64>,
+    pub technology_difficulty_scale: Option<String>,
+    pub naval_capacity_mult: Option<f64>,
+    pub command_limit_galaxy_mult: Option<f64>,
+    /// What a 3.x save writes; a 4.x save writes `logistic_ceiling_v2`.
+    pub logistic_ceiling: Option<f64>,
+    pub logistic_ceiling_v2: Option<f64>,
+    pub growth_scale: Option<f64>,
+    pub logistics_fleet_upkeep_costs: Option<f64>,
+    pub logistics_planet_deficit_costs: Option<f64>,
+    pub ideology_reach_scaling: Option<f64>,
     pub ironman: Option<bool>,
     pub core_radius: Option<f64>,
 }
@@ -301,6 +317,11 @@ pub(crate) fn galaxy_settings(galaxy: &Node, src: &[u8]) -> GalaxySettings {
     let text = |key| read::scalar(galaxy, key, src).map(str::to_owned);
     let number = |key| read::scalar(galaxy, key, src)?.parse().ok();
     let count = |key| read::scalar_u32(galaxy, key, src);
+    let flag = |key| match read::scalar(galaxy, key, src)? {
+        "yes" => Some(true),
+        "no" => Some(false),
+        _ => None,
+    };
     GalaxySettings {
         template: text(keys::TEMPLATE),
         shape: text(keys::SHAPE),
@@ -316,6 +337,7 @@ pub(crate) fn galaxy_settings(galaxy: &Node, src: &[u8]) -> GalaxySettings {
         num_wormhole_pairs: count(keys::NUM_WORMHOLE_PAIRS),
         num_hyperlanes: number(keys::NUM_HYPERLANES),
         difficulty: text(keys::DIFFICULTY),
+        difficulty_adjusted_ai_modifiers: flag(keys::DIFFICULTY_ADJUSTED_AI_MODIFIERS),
         scaling: text(keys::SCALING),
         crisis_type: text(keys::CRISIS_TYPE),
         crises: number(keys::CRISES),
@@ -339,6 +361,18 @@ pub(crate) fn galaxy_settings(galaxy: &Node, src: &[u8]) -> GalaxySettings {
         voidworms_scaling: number(keys::VOIDWORMS_SCALING),
         cutholoids_scaling: number(keys::CUTHOLOIDS_SCALING),
         fallen_empire_strength_scale: number(keys::FALLEN_EMPIRE_STRENGTH_SCALE),
+        aggressiveness: text(keys::AGGRESSIVENESS),
+        technology: number(keys::TECHNOLOGY),
+        traditions: number(keys::TRADITIONS),
+        technology_difficulty_scale: text(keys::TECHNOLOGY_DIFFICULTY_SCALE),
+        naval_capacity_mult: number(keys::NAVAL_CAPACITY_MULT),
+        command_limit_galaxy_mult: number(keys::COMMAND_LIMIT_GALAXY_MULT),
+        logistic_ceiling: number(keys::LOGISTIC_CEILING),
+        logistic_ceiling_v2: number(keys::LOGISTIC_CEILING_V2),
+        growth_scale: number(keys::GROWTH_SCALE),
+        logistics_fleet_upkeep_costs: number(keys::LOGISTICS_FLEET_UPKEEP_COSTS),
+        logistics_planet_deficit_costs: number(keys::LOGISTICS_PLANET_DEFICIT_COSTS),
+        ideology_reach_scaling: number(keys::IDEOLOGY_REACH_SCALING),
         ironman: read::scalar(galaxy, keys::IRONMAN, src).map(|v| v == "yes"),
         core_radius: number(keys::CORE_RADIUS),
     }

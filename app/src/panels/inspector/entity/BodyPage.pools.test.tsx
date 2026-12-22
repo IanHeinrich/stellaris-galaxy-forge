@@ -6,21 +6,12 @@ vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
-// Shows every hover card while `hover.shown`, as the pointer on each row would.
-const hover = vi.hoisted(() => ({ shown: false }));
-vi.mock("../useHoverCard", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../useHoverCard")>();
-  return {
-    useHoverCard: () => {
-      const card = actual.useHoverCard();
-      return hover.shown ? { ...card, shown: true, describedBy: card.cardId } : card;
-    },
-  };
-});
+vi.mock("../useHoverCard", () => import("../../../test/hoverCard"));
 
 import { bindStores } from "../../../store/bindStores";
 import { drawnBy } from "../../../test/drawn";
 import { openGroups } from "../../../test/groups";
+import { hover } from "../../../test/hoverCard";
 import { hintOf } from "../../../test/hints";
 import { classRowsOf, depositRowsOf, poolChips, poolRows } from "../../../test/poolRows";
 import { useNameFormatsStore } from "../../../store/nameFormatsStore";

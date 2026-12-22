@@ -6,7 +6,7 @@ use crate::keys;
 use crate::projections::name::NameTemplate;
 
 /// `owner.type` of a bypass whose owner is a `megastructures` row.
-const MEGASTRUCTURE_OWNER: &str = "6";
+pub(crate) const MEGASTRUCTURE_OWNER: &str = "6";
 
 /// A new `megastructures` row.
 #[derive(Debug, Clone, PartialEq)]

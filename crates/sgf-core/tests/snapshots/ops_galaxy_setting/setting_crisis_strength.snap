@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set crisis strength to 0.25
+inverse: RestoreGalaxySetting { description: "Set crisis strength to 0.25", key: "crises", text: Some("4") }
+
+--- gamestate
++++ gamestate
+@@ -788689,7 +788689,7 @@
+ 	primitive=0.25
+ 	advanced_starts_near_player=no
+ 	caravaneers_enabled=yes
+-	crises=4
++	crises=0.25
+ 	technology=1
+ 	traditions=1
+ 	naval_capacity_mult=1

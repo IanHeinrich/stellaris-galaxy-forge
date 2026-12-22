@@ -53,6 +53,10 @@ pub enum TextureKey {
     PlanetModel {
         entity: String,
     },
+    /// The landscape behind a planet in the planet view, its ground layers over its sky.
+    Landscape {
+        landscape: String,
+    },
     /// The texture of the game's gas giant ring mesh.
     PlanetRing,
     /// A star planet class's sphere baked as the system view shows it.
@@ -73,6 +77,15 @@ pub enum TextureKey {
         tilt: Option<u8>,
         px: Option<u32>,
     },
+    /// A leader trait's icon, its layers stacked and tinted, by the trait's key.
+    LeaderTrait {
+        trait_key: String,
+    },
+    /// The bar under the portrait of a leader of a tier, by what ends its file name: `none`,
+    /// `renowned` or `paragon`.
+    LeaderTier {
+        name: String,
+    },
 }
 
 impl TextureKey {
@@ -91,6 +104,16 @@ impl TextureKey {
             tilt: None,
             px: None,
         })
+    }
+
+    /// A leader trait's finished icon; `None` for a key the key grammar refuses.
+    pub fn leader_trait(key: &str) -> Option<Self> {
+        component(key).map(|trait_key| Self::LeaderTrait { trait_key })
+    }
+
+    /// A leader tier's bar; `None` for a name the key grammar refuses.
+    pub fn leader_tier(name: &str) -> Option<Self> {
+        component(name).map(|name| Self::LeaderTier { name })
     }
 
     /// An icon by its `.dds` path under `gfx/interface/icons/`.
@@ -181,9 +204,14 @@ impl FromStr for TextureKey {
             "planet_model" => Self::PlanetModel {
                 entity: component(rest).ok_or_else(bad)?,
             },
+            "landscape" => Self::Landscape {
+                landscape: component(rest).ok_or_else(bad)?,
+            },
             "star_disc" => Self::StarDisc {
                 class: component(rest).ok_or_else(bad)?,
             },
+            "leader_trait" => Self::leader_trait(rest).ok_or_else(bad)?,
+            "leader_tier" => Self::leader_tier(rest).ok_or_else(bad)?,
             "model" => {
                 let mut parts = rest.split(':');
                 let culture = parts.next().and_then(component).ok_or_else(bad)?;
@@ -246,8 +274,11 @@ impl fmt::Display for TextureKey {
                 write!(f, "planet_disc_shattered:{class}:{seed}")
             }
             Self::PlanetModel { entity } => write!(f, "planet_model:{entity}"),
+            Self::Landscape { landscape } => write!(f, "landscape:{landscape}"),
             Self::PlanetRing => f.write_str("planet_ring"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
+            Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),
+            Self::LeaderTier { name } => write!(f, "leader_tier:{name}"),
             Self::Model {
                 culture,
                 entity,

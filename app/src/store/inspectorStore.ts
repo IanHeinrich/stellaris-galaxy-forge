@@ -42,6 +42,8 @@ export type EntityRef =
   | { kind: "pop_group"; id: number }
   | { kind: "sector"; id: number }
   | { kind: "deposit"; id: number }
+  /** A leader, read from the list of the country that owns them. */
+  | { kind: "leader"; country: number; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
   /** A body, by the id its system's details give it: a save's planet id, or a scenario's own. */
@@ -57,6 +59,8 @@ export interface Entry {
   label: string;
   /** The dock tab the page was opened from, which Back returns to. */
   from?: DockTab;
+  /** The ids of the list the page was opened from, in the order it had then, which its steps keep. */
+  order?: readonly number[];
 }
 
 // The crumbs leave the galaxy out, so nothing shows this label.
@@ -72,13 +76,14 @@ export interface GonePages {
   megastructures?: readonly number[];
   colonies?: readonly number[];
   ambientObjects?: readonly number[];
+  leaders?: readonly number[];
 }
 
 /** The ref of kind `K`. */
 type RefOf<K extends EntityRef["kind"]> = Extract<EntityRef, { kind: K }>;
 
 /** Which tabs a kind's page offers; `tabsFor` turns it into the list. */
-type TabPlan = "overview" | "data" | "system" | "wormhole" | "entity" | "body";
+type TabPlan = "overview" | "data" | "system" | "leaf" | "entity" | "body";
 
 /**
  * Where a ref's page lives, as an edit asks whether it touched it: in `systems`, in the cached
@@ -170,7 +175,8 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   pop_group: entity(),
   sector: entity(),
   deposit: entity(),
-  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "wormhole"),
+  leader: { ...entity<RefOf<"leader">>(), tabs: "leaf" },
+  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf"),
   body: inSystem(
     (ref) => `body:${ref.system}:${ref.id}`,
     (ref) => (planetPages() ? { kind: "planet", id: ref.id } : null),
@@ -237,10 +243,11 @@ function planetSystem(id: number): number | null {
 
 /**
  * What a drill onto `addr` opens. A station or a wormhole carries the system it stands in, so a
- * link with no system to give it stays where it is. A planet goes through `openPlanet`.
+ * link with no system to give it stays where it is. A planet goes through `openPlanet`, and a
+ * leader's page needs the country that owns them, which an address doesn't carry.
  */
 export function refFor(addr: EntityAddr, system: number | null): EntityRef | null {
-  if (addr.kind === "planet") return null;
+  if (addr.kind === "planet" || addr.kind === "leader") return null;
   if (addr.kind !== "starbase" && addr.kind !== "wormhole") return { kind: addr.kind, id: addr.id };
   return system === null ? null : { kind: addr.kind, system, id: addr.id };
 }
@@ -320,7 +327,7 @@ export function tabsFor(
       return ["overview"];
     case "data":
       return ["data"];
-    case "wormhole":
+    case "leaf":
       return ["overview", "data", "source"];
     case "body":
       return entityAddr(ref) === null ? ["overview", "source"] : entityTabs(hasContents);
@@ -350,6 +357,11 @@ export interface InspectorState {
    */
   groups: Record<string, boolean>;
   /**
+   * The section to scroll to once it is on the page; null when none is asked for, or the reader has
+   * gone elsewhere since.
+   */
+  reveal: string | null;
+  /**
    * The class picked in each body page's class list, by page, for this session; a page not here
    * shows Any.
    */
@@ -363,6 +375,8 @@ export interface InspectorState {
   renumber(pairs: Renumbering): void;
   /** Drills into a child of the entity on top of the stack. */
   open(entry: Entry): void;
+  /** Shows `entry` in place of the page on top, whose list it steps through and Back still leads where it did. */
+  step(entry: Entry): void;
   /**
    * Opens an entity's page from outside the inspector: on its Overview, straight above the map's
    * root, with the dock turned to the inspector.
@@ -405,6 +419,13 @@ export interface InspectorState {
    * first. The tab stays, for the next entity that offers it.
    */
   showGalaxy(open?: string): void;
+  /**
+   * Shows the page the stack is rooted on, the system's own in a system view, on its Overview with
+   * `section` opened and scrolled to.
+   */
+  showSystemSection(section: string): void;
+  /** The section named by `reveal` has been scrolled to, or is no longer wanted. */
+  revealed(): void;
   /** Closes section `key`, as a click on its header would. */
   closeSection(key: string): void;
   toggleSection(key: string, fallback: boolean): void;
@@ -440,6 +461,11 @@ export function starbaseEntry(system: number, id: number, label: string): Entry 
   return { ref: { kind: "starbase", system, id }, label };
 }
 
+/** The page leader `id` of `country` opens. */
+export function leaderEntry(country: number, id: number, label: string): Entry {
+  return { ref: { kind: "leader", country, id }, label };
+}
+
 /** The page a wormhole in system `system` opens, named as its plate is. */
 export function wormholeEntry(system: number, id: number, label: string): Entry {
   return { ref: { kind: "wormhole", system, id }, label };
@@ -471,8 +497,22 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   }
   if (ref.kind === "megastructure") return gone.megastructures?.includes(ref.id) === true;
   if (ref.kind === "colony") return gone.colonies?.includes(ref.id) === true;
+  if (ref.kind === "leader") return gone.leaders?.includes(ref.id) === true;
   if (ref.kind === "ambient_object") return gone.ambientObjects?.includes(ref.id) === true;
   return false;
+}
+
+/** The inspector on `stack`, with the tab its top page offers and no section sought. */
+function goTo(stack: Entry[], tab: InspectorTab): Pick<InspectorState, "stack" | "tab" | "reveal"> {
+  return { stack, tab: tabFor(stack[stack.length - 1].ref, tab), reveal: null };
+}
+
+/** `sections` with `key` open, saved where it was not. */
+function opened(sections: Record<string, boolean>, key: string): Record<string, boolean> {
+  if (sections[key] === false) return sections;
+  const next = { ...sections, [key]: false };
+  SECTIONS.save(next);
+  return next;
 }
 
 export const useInspectorStore = create<InspectorState>((set, get) => ({
@@ -480,6 +520,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
   tab: "overview",
   sections: SECTIONS.read(),
   groups: {},
+  reveal: null,
   classPicks: {},
 
   setRoot(entry) {
@@ -488,7 +529,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       if (stack[0].label !== entry.label) set({ stack: [entry, ...stack.slice(1)] });
       return;
     }
-    set({ stack: [entry], tab: tabFor(entry.ref, tab) });
+    set(goTo([entry], tab));
   },
 
   renumber(pairs) {
@@ -499,7 +540,10 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       if (ref === null) break;
       next.push(ref === entry.ref ? entry : { ...entry, ref });
     }
-    if (next.length === 0) next.push(GALAXY_ENTRY);
+    if (next.length === 0) {
+      set(goTo([GALAXY_ENTRY], tab));
+      return;
+    }
     if (next.length === stack.length && next.every((entry, i) => entry === stack[i])) return;
     set({ stack: next, tab: tabFor(next[next.length - 1].ref, tab) });
   },
@@ -508,7 +552,13 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const top = stack[stack.length - 1];
     if (refKey(top.ref) === refKey(entry.ref)) return;
-    set({ stack: [...stack, entry], tab: tabFor(entry.ref, tab) });
+    set(goTo([...stack, entry], tab));
+  },
+
+  step(entry) {
+    const { stack, tab } = get();
+    const top = stack[stack.length - 1];
+    set({ stack: [...stack.slice(0, -1), { ...top, ...entry }], tab: tabFor(entry.ref, tab) });
   },
 
   openPage(entry) {
@@ -516,7 +566,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const from = useLayoutStore.getState().tab;
     const page = from === "inspector" ? entry : { ...entry, from };
     const stack = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, page];
-    set({ stack, tab: tabsFor(entry.ref)[0] });
+    set({ stack, tab: tabsFor(entry.ref)[0], reveal: null });
     useLayoutStore.getState().showInspector();
   },
 
@@ -524,7 +574,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const { stack, tab } = get();
     const root = stack[0];
     const next = refKey(root.ref) === refKey(entry.ref) ? [root] : [root, entry];
-    set({ stack: next, tab: tabFor(entry.ref, tab) });
+    set(goTo(next, tab));
     useLayoutStore.getState().revealInspector();
   },
 
@@ -558,7 +608,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const at = stack.findIndex(({ ref }) => isGone(ref, gone, rolled));
     if (at < 0) return;
     const next = at === 0 ? [root] : stack.slice(0, at);
-    set({ stack: next, tab: tabFor(next[next.length - 1].ref, tab) });
+    set(goTo(next, tab));
   },
 
   home() {
@@ -588,13 +638,13 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
 
   popTo(depth) {
     const { stack, tab } = get();
-    if (depth < 0 || depth >= stack.length - 1) return;
-    const next = stack.slice(0, depth + 1);
-    set({ stack: next, tab: tabFor(next[depth].ref, tab) });
+    if (depth < 0) return;
+    if (depth < stack.length - 1) set(goTo(stack.slice(0, depth + 1), tab));
+    else get().revealed();
   },
 
   setTab(tab) {
-    set({ tab });
+    set({ tab, reveal: null });
   },
 
   showGalaxy(open) {
@@ -602,13 +652,21 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     if (stack.length > 1 || stack[0].ref.kind !== "galaxy") {
       set({ stack: [stack[0].ref.kind === "galaxy" ? stack[0] : GALAXY_ENTRY] });
     }
-    if (open !== undefined && sections[open] !== false) {
-      const next = { ...sections, [open]: false };
-      set({ sections: next });
-      SECTIONS.save(next);
-    }
+    if (open !== undefined) set({ sections: opened(sections, open) });
+    get().revealed();
     useLayoutStore.getState().expandDock();
     useLayoutStore.getState().showInspector();
+  },
+
+  showSystemSection(section) {
+    const { stack, sections } = get();
+    const page = { stack: [stack[0]], tab: "overview" as const };
+    set({ ...page, sections: opened(sections, section), reveal: section });
+    useLayoutStore.getState().revealInspector();
+  },
+
+  revealed() {
+    set({ reveal: null });
   },
 
   closeSection(key) {

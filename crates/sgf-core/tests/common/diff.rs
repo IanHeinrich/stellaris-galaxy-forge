@@ -170,16 +170,24 @@ pub fn round_trip(mut session: Session, op: Op) {
 }
 
 /// Apply `op` to the session as it stands, undo it and redo it, and leave it applied.
-/// Undo puts back the bytes and the galaxy from before, redo writes what apply wrote,
-/// each moves one entry between the history's stacks, and after every step the session
-/// agrees with a fresh open of its bytes (see [`assert_fresh`]). Returns what the apply
-/// returned.
+/// The op sent through JSON writes the same on a copy of the session (see
+/// [`assert_replays`]), undo puts back the bytes and the galaxy from before, redo writes
+/// what apply wrote, each moves one entry between the history's stacks, and after every
+/// step the session agrees with a fresh open of its bytes (see [`assert_fresh`]). Returns
+/// what the apply returned.
 pub fn round_trip_step(session: &mut Session, label: &str, op: Op) -> OpResult {
     let before = current(session);
     let before_meta = session.doc().meta().to_vec();
     let before_graph = session.graph().clone();
     let before_view = GalaxyView::from(session.graph());
     let done = session.history().undo.len();
+    // The clone carries the install context the op reads; a journal would have to record it.
+    let replica = session.clone();
+    let sent = serde_json::to_string(&op).unwrap_or_else(|e| panic!("{label}: serialise: {e}"));
+    // JSON writes a non-finite float as null and cannot read it back. The op ignores its
+    // spec's position, and the reroll test sends NaN and infinity there to prove it.
+    let replays = !matches!(&op, Op::ReplaceSystemFromSpec { spec, .. }
+        if !(spec.x.is_finite() && spec.y.is_finite()));
 
     let applied = session
         .apply_inverse(op)
@@ -190,6 +198,9 @@ pub fn round_trip_step(session: &mut Session, label: &str, op: Op) -> OpResult {
         edited != before || edited_meta != before_meta,
         "{label}: the op changed nothing"
     );
+    if replays {
+        assert_replays(replica, label, &sent, &edited, &edited_meta);
+    }
     assert!(
         session.is_dirty(),
         "{label}: an edit leaves the session dirty"
@@ -242,6 +253,35 @@ pub fn round_trip_step(session: &mut Session, label: &str, op: Op) -> OpResult {
     applied
 }
 
+/// The op read back from `sent`, its JSON, equals the op sent, and applied to `replica`, the
+/// session as it stood before, writes `edited` and `edited_meta` again.
+fn assert_replays(
+    mut replica: Session,
+    label: &str,
+    sent: &str,
+    edited: &[u8],
+    edited_meta: &[u8],
+) {
+    let op: Op = serde_json::from_str(sent).unwrap_or_else(|e| panic!("{label}: read back: {e}"));
+    assert_eq!(
+        serde_json::to_string(&op).expect("serialise again"),
+        sent,
+        "{label}: the op changed through JSON"
+    );
+    replica
+        .apply_inverse(op)
+        .unwrap_or_else(|e| panic!("{label}: replay: {e}"));
+    assert!(
+        holds(&replica, edited),
+        "{label}: the replay wrote different bytes"
+    );
+    assert_eq!(
+        replica.doc().meta(),
+        edited_meta,
+        "{label}: the replay wrote a different meta"
+    );
+}
+
 fn assert_history(session: &Session, label: &str, undo: usize, redo: usize) {
     let history = session.history();
     assert_eq!(
@@ -282,6 +322,8 @@ fn assert_same_galaxy(now: &GalaxyGraph, then: &GalaxyGraph, step: &str) {
     assert_eq!(now.nebulae, then.nebulae, "{step}: nebulae");
     assert_eq!(now.header.len(), then.header.len(), "{step}: header");
     assert_eq!(now.bypasses, then.bypasses, "{step}: bypasses");
+    assert_eq!(now.waystations, then.waystations, "{step}: waystations");
+    assert_eq!(now.waylines, then.waylines, "{step}: waylines");
     assert_eq!(now.galaxy_radius, then.galaxy_radius, "{step}: radius");
     assert_eq!(now.core_radius, then.core_radius, "{step}: core radius");
 }

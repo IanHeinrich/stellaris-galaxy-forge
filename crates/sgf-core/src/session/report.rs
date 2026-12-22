@@ -2,12 +2,12 @@ use std::collections::HashSet;
 
 use super::{OpResult, Session};
 use crate::document::{Document, SaveOutcome};
+use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::keys;
 use crate::library;
 use crate::ops::Subject;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{BypassLink, Wayline};
+use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
 use crate::views::{
     Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveResult, SgfError,
 };
@@ -36,6 +36,7 @@ impl Session {
             entry: result.entry,
             delta: self.delta(
                 &result.subjects,
+                result.waystations,
                 result.waylines,
                 result.bypasses,
                 result.renumbered,
@@ -66,11 +67,13 @@ impl Session {
     fn delta(
         &self,
         subjects: &[Subject],
+        waystations: Option<Vec<Waystation>>,
         waylines: Option<Vec<Wayline>>,
         bypasses: Option<Vec<BypassLink>>,
         renumbered: Vec<(u32, Option<u32>)>,
     ) -> GalaxyDelta {
         let mut delta = GalaxyDelta {
+            waystations,
             waylines,
             bypasses,
             renumbered,
@@ -91,6 +94,7 @@ impl Session {
                     delta.lgate = self.graph.lgate;
                     delta.global_flags = Some(self.graph.global_flags.clone());
                 }
+                Subject::Settings => delta.settings.clone_from(&self.graph.settings),
                 Subject::Country(id) => {
                     let country = self.graph.countries.iter().find(|c| c.id == id);
                     delta.countries.extend(country.cloned());
@@ -113,7 +117,7 @@ impl Session {
 }
 
 /// The entities an edit rewrote, as the app addresses them: its `systems`, then the planets,
-/// countries and megastructure rows among its `subjects`.
+/// countries, megastructure rows and leaders among its `subjects`.
 fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Vec<EntityAddr> {
     let systems = systems
         .iter()
@@ -122,7 +126,7 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
         Subject::Planet { id, .. } => Some(EntityAddr::new(EntityKind::Planet, id)),
         Subject::Country(id) => Some(EntityAddr::new(EntityKind::Country, id)),
         Subject::Record(anchor) => {
-            megastructure_at(doc, anchor).map(|id| EntityAddr::new(EntityKind::Megastructure, id))
+            megastructure_at(doc, anchor).or_else(|| loaded_at(doc, EntityKind::Leader, anchor))
         }
         _ => None,
     });
@@ -130,17 +134,21 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
 }
 
 /// The `megastructures` row standing at `anchor`, an added one or one the file held.
-fn megastructure_at(doc: &Document, anchor: Anchor) -> Option<u32> {
+fn megastructure_at(doc: &Document, anchor: Anchor) -> Option<EntityAddr> {
     let added = doc
         .added()
         .entries(EntityKind::Megastructure)
         .find(|&(_, slot)| slot == anchor)
-        .map(|(id, _)| id);
-    added.or_else(|| {
-        doc.index()
-            .entities(keys::MEGASTRUCTURES)
-            .iter()
-            .find(|e| Anchor::Original(e.stmt) == anchor)
-            .and_then(|e| u32::try_from(e.id).ok())
-    })
+        .map(|(id, _)| EntityAddr::new(EntityKind::Megastructure, id));
+    added.or_else(|| loaded_at(doc, EntityKind::Megastructure, anchor))
+}
+
+/// The row of `kind`, whose table is a top-level section, that the file held at `anchor`.
+fn loaded_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityAddr> {
+    let Anchor::Original(stmt) = anchor else {
+        return None;
+    };
+    let rows = doc.index().entities(address(kind).section);
+    let row = rows.iter().find(|row| row.stmt == stmt)?;
+    Some(EntityAddr::new(kind, u32::try_from(row.id).ok()?))
 }

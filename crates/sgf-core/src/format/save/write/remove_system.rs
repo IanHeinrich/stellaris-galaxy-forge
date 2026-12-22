@@ -52,6 +52,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<P
     for &id in ids {
         check_added(s, id)?;
         check_own_bodies(s, id)?;
+        check_own_fleets(s, id)?;
     }
     let removed: BTreeSet<u32> = ids.iter().copied().collect();
     let counter = alloc::system_counter(&s.doc)?;
@@ -128,6 +129,15 @@ fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
             system: id,
             body: planet,
         }),
+        None => Ok(()),
+    }
+}
+
+/// Refuse a system a fleet of the save stands in: removing the system would leave that fleet
+/// in no system.
+fn check_own_fleets(s: &Session, id: u32) -> Result<(), OpError> {
+    match present_fleets(s, id)?.first() {
+        Some(&fleet) => Err(OpError::HoldsFleet { system: id, fleet }),
         None => Ok(()),
     }
 }

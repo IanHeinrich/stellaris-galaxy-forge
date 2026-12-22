@@ -54,12 +54,16 @@ added_systems: boolean,
  */
 delete_systems: boolean, 
 /**
+ * An owned system can be handed to another empire.
+ */
+set_system_owner: boolean, 
+/**
  * Systems can be added many at once, a shape's as one step: a scenario's as statements,
  * a 4.x save's rolled together.
  */
 bulk_add_systems: boolean, 
 /**
- * A body's star class, planet size and name can be changed.
+ * A body's star class, planet size, name and landscape can be changed.
  */
 bodies: boolean, 
 /**

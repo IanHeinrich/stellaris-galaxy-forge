@@ -60,6 +60,7 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ),
         ("get_dig_site_choices", json!({})),
         ("get_planet_models", json!({})),
+        ("get_planet_landscapes", json!({})),
         (
             "get_modifiers",
             json!({ "keys": ["pm_abundant_geothermal_activity"] }),
@@ -77,6 +78,11 @@ fn list_commands() -> Vec<(&'static str, Value)> {
         ("get_ambient_object_types", json!({})),
         ("get_ship_sizes", json!({})),
         ("get_country_types", json!({})),
+        ("get_strategic_resources", json!({})),
+        ("get_leader_classes", json!({})),
+        ("get_leader_traits", json!({})),
+        ("get_leader_tiers", json!({})),
+        ("get_council_positions", json!({})),
         ("get_resource_icons", json!({})),
     ]
 }

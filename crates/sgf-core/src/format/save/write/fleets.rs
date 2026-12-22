@@ -7,16 +7,15 @@ use crate::cst::Node;
 use crate::emit::coord;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_containing, rows_where};
-use crate::format::save::galaxy::fleets::{position, record};
+use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::write::restore::IdLines;
 use crate::format::save::{entity, entity_at, system_statement};
 use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::name_and_id;
 use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
-
-/// The `movement_manager.state` of a fleet that stands still.
-const IDLE: &str = "move_idle";
 
 /// Whether fleet `fleet` is a fleet of the save standing in system `from`: its
 /// `movement_manager.coordinate` names `from`. A station fleet that is gone, or stands
@@ -85,6 +84,20 @@ pub(crate) fn present_fleets(s: &Session, id: u32) -> Result<Vec<u32>, OpError> 
     let anchor = system_statement(&s.doc, id).ok_or(OpError::UnknownSystem(id))?;
     let (node, src) = entity(&s.doc, Subject::System(id), anchor)?;
     Ok(read::ids(&node, keys::FLEET_PRESENCE, src))
+}
+
+/// What a description calls fleet `id`: its name and id, or "fleet #12" when the name is a
+/// format, such as a station's, whose words are the install's.
+pub(crate) fn named_fleet(node: &Node, src: &[u8], id: u32) -> Message {
+    let name = read::name(node, src);
+    let shown = match name.variables.is_empty() {
+        true => name.shown(),
+        false => String::new(),
+    };
+    match shown.is_empty() {
+        true => Message::new("core.entity_hash.fleet").arg("id", id.to_string()),
+        false => name_and_id(shown, id),
+    }
 }
 
 /// Move fleet `fleet` and its ships from system `from` to `to`, by `step` when given: the

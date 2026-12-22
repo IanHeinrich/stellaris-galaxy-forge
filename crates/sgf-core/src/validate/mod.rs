@@ -3,9 +3,10 @@
 pub(crate) mod bodies;
 pub(crate) mod bypasses;
 mod paint;
+pub mod references;
 mod scenario;
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -114,6 +115,12 @@ pub enum IssueCode {
     /// Two live `bypasses` rows share a slot, which an editor before 0.27.4 wrote when it
     /// added a wormhole pair or a megastructure's bypass, and the game crashes loading it.
     BypassSlotShared,
+    /// A cross-reference no longer holds in a way seen to crash the game or to break a
+    /// wormhole: see [`references`].
+    ReferenceBroken,
+    /// A cross-reference no longer holds, and no test in game has shown it to do harm: see
+    /// [`references`].
+    ReferenceMismatch,
 }
 
 impl IssueCode {
@@ -122,7 +129,8 @@ impl IssueCode {
             Self::LaneAsymmetric
             | Self::LaneEndpointMissing
             | Self::LaneSelf
-            | Self::BypassSlotShared => Severity::Error,
+            | Self::BypassSlotShared
+            | Self::ReferenceBroken => Severity::Error,
             Self::SystemIsolated
             | Self::OutOfBounds
             | Self::Disconnected
@@ -146,7 +154,8 @@ impl IssueCode {
             | Self::MarauderHomeDuplicate
             | Self::MarauderBaseOrphan
             | Self::MarauderBasesMissing
-            | Self::BodiesOverlap => Severity::Warning,
+            | Self::BodiesOverlap
+            | Self::ReferenceMismatch => Severity::Warning,
             // The game itself writes duplicate lane entries (708<->154, 401<->521 in the
             // sample), so a duplicate is worth a note, not a fault.
             Self::LaneDuplicate
@@ -197,6 +206,8 @@ impl IssueCode {
             Self::RolledNearSeat => "rolled_near_seat",
             Self::BodiesOverlap => "bodies_overlap",
             Self::BypassSlotShared => "bypass_slot_shared",
+            Self::ReferenceBroken => "reference_broken",
+            Self::ReferenceMismatch => "reference_mismatch",
         }
     }
 }
@@ -457,6 +468,36 @@ pub(crate) fn scenario_rules(g: &GalaxyGraph) -> Vec<Issue> {
     scenario::rolled_near_seats(g, &mut issues);
     scenario::duplicate_effects(g, &mut issues);
     issues
+}
+
+/// The issues of `after` that `before` does not have: what an edit between them added.
+pub fn added(before: &[Issue], after: Vec<Issue>) -> Vec<Issue> {
+    let had: BTreeSet<_> = before.iter().map(identity).collect();
+    after
+        .into_iter()
+        .filter(|issue| !had.contains(&identity(issue)))
+        .collect()
+}
+
+/// What makes two reports the same issue across edits: the code and the systems it names, as
+/// the app's `issueKey` has it. Several broken references can stand in one system, and an
+/// issue may name no system, so those go by the entries their message names. How high the
+/// system ids run is left out, because an edit moves it without breaking anything more.
+fn identity(issue: &Issue) -> (IssueCode, &[u32], String) {
+    let reference = matches!(
+        issue.code,
+        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch
+    );
+    if !reference && !issue.systems.is_empty() {
+        return (issue.code, &issue.systems, String::new());
+    }
+    let named: Vec<_> = issue
+        .message
+        .args
+        .iter()
+        .filter(|(name, _)| !matches!(name.as_str(), "last" | "highest" | "counter"))
+        .collect();
+    (issue.code, &[], format!("{} {named:?}", issue.message.key))
 }
 
 /// By code, then by the systems involved: the order every issue list is reported in.

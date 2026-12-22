@@ -32,6 +32,38 @@ pub(crate) mod system {
         before: &[keys::INNER_RADIUS],
         last: false,
     };
+    /// The ships in the system with an aura.
+    pub(crate) const AURA_PRESENCE: Place = Place {
+        key: keys::AURA_PRESENCE,
+        after: &[keys::FLEET_PRESENCE, keys::INIT_PARENT, keys::INITIALIZER],
+        before: &[keys::FTL_INHIBITOR_PRESENCE, keys::INNER_RADIUS],
+        last: false,
+    };
+    /// The ships in the system that stop fleets passing through it.
+    pub(crate) const FTL_INHIBITOR_PRESENCE: Place = Place {
+        key: keys::FTL_INHIBITOR_PRESENCE,
+        after: &[
+            keys::AURA_PRESENCE,
+            keys::FLEET_PRESENCE,
+            keys::INIT_PARENT,
+            keys::INITIALIZER,
+        ],
+        before: &[keys::INNER_RADIUS],
+        last: false,
+    };
+    /// The colonies aboard the ships in the system.
+    pub(crate) const SHIP_COLONIES: Place = Place {
+        key: keys::SHIP_COLONIES,
+        after: &[keys::COLONIES, keys::INDEX],
+        before: &[keys::STORM],
+        last: false,
+    };
+    pub(crate) const PREVIOUS_OWNER: Place = Place {
+        key: keys::PREVIOUS_OWNER,
+        after: &[],
+        before: &[keys::STARBASES],
+        last: true,
+    };
     pub(crate) const NATURAL_WORMHOLES: Place = Place {
         key: keys::NATURAL_WORMHOLES,
         after: &[keys::HYPERLANE, keys::STAR_CLASS],
@@ -181,6 +213,12 @@ pub(crate) mod planet {
         before: &[keys::ENTITY],
         last: true,
     };
+    pub(crate) const PICTURE: Place = Place {
+        key: keys::PICTURE,
+        after: &[keys::PLANET_SIZE],
+        before: &[keys::CARRIER_BINARY_FLAGS, keys::NAME],
+        last: false,
+    };
     pub(crate) const ENTITY_NAME: Place = Place {
         key: keys::ENTITY_NAME,
         after: &[keys::ENTITY],
@@ -221,6 +259,7 @@ pub(crate) mod planet {
     const SURVEYED_BEFORE_3_X: &[&str] = &[
         keys::SURVEYED,
         keys::PREVENT_ANOMALY,
+        keys::TRIGGER_MEGASTRUCTURE_ICON,
         keys::DEPOSITS,
         keys::GROWTH,
         keys::FAVORITE_JOBS,
@@ -305,6 +344,60 @@ pub(crate) mod country {
         after: &[keys::OWNED_LEADERS],
         before: &[keys::SHIP_DESIGN_COLLECTION, keys::TRADITION_CATEGORIES],
         last: false,
+    };
+    pub(crate) const SENSOR_RANGE_FLEETS: Place = Place {
+        key: keys::SENSOR_RANGE_FLEETS,
+        after: &[keys::TRADE_CONVERSIONS],
+        before: &[],
+        last: true,
+    };
+    pub(crate) const CAPITAL: Place = Place {
+        key: keys::CAPITAL,
+        after: &[],
+        before: &[keys::FOUNDER_SPECIES_REF],
+        last: true,
+    };
+    pub(crate) const OWNED_ARMIES: Place = Place {
+        key: keys::OWNED_ARMIES,
+        after: &[],
+        before: &[
+            keys::OWNED_PLANETS,
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const OWNED_PLANETS: Place = Place {
+        key: keys::OWNED_PLANETS,
+        after: &[],
+        before: &[
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_COLONIES: Place = Place {
+        key: keys::CONTROLLED_COLONIES,
+        after: &[],
+        before: &[keys::CONTROLLED_PLANETS, keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_PLANETS: Place = Place {
+        key: keys::CONTROLLED_PLANETS,
+        after: &[],
+        before: &[keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    /// Inside the country's `fleets_manager`, which holds nothing else.
+    pub(crate) const OWNED_FLEETS: Place = Place {
+        key: keys::OWNED_FLEETS,
+        after: &[],
+        before: &[],
+        last: true,
     };
 }
 
