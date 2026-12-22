@@ -818,7 +818,9 @@ pub enum Op {
     /// their id. Everything written is in `leader`, whose keys are written as given: only an empty
     /// one or one that cannot be written, a level of 0, a number past 32 bits with a sign, and a
     /// species, planet or ship the save does not hold are refused, and so is a country without
-    /// `owned_leaders`. The inverse is [`Op::RemoveLeader`]. Stellaris 4.x save documents only.
+    /// `owned_leaders`. The inverse is [`Op::RemoveLeader`], or for a leader with a flag of an
+    /// [`event_story`](crate::entity::event_story) the [`Op::RestoreEntities`] that leaves that
+    /// story alone. Stellaris 4.x save documents only.
     AddLeader {
         country: u32,
         leader: Box<NewLeader>,
@@ -872,9 +874,10 @@ pub enum Op {
     /// empire to start their story goes, for the paragons whose story
     /// [`event_story`](crate::entity::event_story) knows, and so does the flag the hire set
     /// beside it. That flag goes from a story under way too when the game takes it off for a
-    /// leader who dies. A leader the save does not hold or
-    /// keeps as dead and one no empire owns, such as a candidate, are refused. The inverse is the
-    /// [`Op::RestoreEntities`] that writes back every entity it rewrote.
+    /// leader who dies. Both stay while another of the empire's leaders has the leader flag the
+    /// story goes by. A leader the save does not hold or keeps as dead and one no empire owns,
+    /// such as a candidate, are refused. The inverse is the [`Op::RestoreEntities`] that writes
+    /// back every entity it rewrote.
     ///
     /// A leader [`Op::AddLeader`] added since the file was opened gives their slot back: a dead
     /// one they took gets its tombstone back, and one past the end of the table goes with them
@@ -892,10 +895,10 @@ pub enum Op {
     /// it does from Keides', the new empire also gets each flag that stops it which the old one
     /// holds, with its value, and the old one keeps them. An event [`Op::RemoveLeader`] would take
     /// goes over with the days it has left, and its flag with it, where
-    /// [`story_can_start`](crate::entity::story_can_start). A leader the save does not hold or keeps as dead, one no
-    /// empire owns, a country without `owned_leaders` and the empire that has them already are
-    /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
-    /// rewrote. Stellaris 4.x save documents only.
+    /// [`story_can_start`](crate::entity::story_can_start). A leader the save does not hold or
+    /// keeps as dead, one no empire owns, a country without `owned_leaders` and the empire that
+    /// has them already are refused. The inverse is the [`Op::RestoreEntities`] that writes back
+    /// every entity it rewrote. Stellaris 4.x save documents only.
     SetLeaderEmpire {
         leader: u32,
         country: u32,

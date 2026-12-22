@@ -1655,11 +1655,17 @@ for planets or deposits.
   places to visit. Both events fired in 4.6.2 from a save written by hand.
 - The nomads offer an empire no other paragon while it has a
   `hired_nomadic_*` country flag. `hired_nomadic_princess` also keeps
-  Seralune from being dismissed. The end of her story (`nomads.1625`) and
-  her death (`nomads.1630`) take it off. Nothing takes off Sero's.
+  Seralune from being dismissed. The end of her story (`nomads.1625`) takes
+  it off and sets `princess_can_die`. Her death (`nomads.1630`) does the
+  same, but only in an empire without `princess_can_die`. Nothing takes off
+  Sero's.
 - The places in Seralune's story are picked by their distance from the
   capital. An empire with the country flag `princess_poi_every_memory` has
-  been to the last of them, and a second story there would never end.
+  been to the last of them, or has taken option `nomads.1600.b` at her first
+  memory, and a second story there would never end.
+- While her story is under way the country's `events` hold an `event_chain`
+  block with `event_chain="nomadic_princess_chain"` and a `scope` naming the
+  country. The country's three points of interest name the chain too.
 - An empire has a fixed number of envoys. In 4.6.2 the game put it right
   within a day: an envoy more and an idle one went, the added one where the
   rest were busy, and each envoy dismissed or moved away got a replacement.

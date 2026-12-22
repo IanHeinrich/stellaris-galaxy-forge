@@ -321,9 +321,15 @@ describe("the paragons in the Add leader picker", () => {
     state,
     ...over,
   });
-  const alive = (country: number, id: number, label: string): ParagonState => ({
+  const alive = (
+    country: number,
+    id: number,
+    label: string,
+    leaves_story = false,
+  ): ParagonState => ({
     kind: "alive",
     country,
+    leaves_story,
     leader: leaderView({ id, name: name(label), level: 7, age: 90 }),
   });
   const SHIP = { kind: "refused", reason: "ship" } as const;
@@ -515,6 +521,16 @@ describe("the paragons in the Add leader picker", () => {
       leader: 41,
       country: HOME.id,
     });
+  });
+
+  it("warns before a move that ends the story of one it waits for", async () => {
+    await openOn(
+      choice("Seralune", SHIP, alive(AWAY.id, 41, "Seralune", true)),
+      choice("Sero", SHIP, alive(AWAY.id, 42, "Sero")),
+    );
+    const [seralune, sero] = group().split("Move here");
+    expect(seralune).toContain("Their story won't start");
+    expect(sero).not.toContain("won't start");
   });
 
   it("leaves the group out with none to list or when they couldn't be read", async () => {

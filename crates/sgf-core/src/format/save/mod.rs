@@ -5,6 +5,7 @@ pub(crate) mod added;
 pub(crate) mod alloc;
 pub mod details;
 pub(crate) mod dig_sites;
+pub(crate) mod event_chains;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
 pub(crate) mod orbital_lines;

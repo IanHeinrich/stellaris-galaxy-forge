@@ -10,7 +10,7 @@ use memchr::memmem;
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::facts::paragon::{EventStory, event_story};
+use crate::entity::facts::paragon::{EventStory, stories_leaving};
 use crate::format::save::write::flags;
 use crate::format::save::write::fleet_teardown::{explored, stop_exploring};
 use crate::format::save::write::id_list::{
@@ -20,7 +20,7 @@ use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::move_fleet::bring_back;
 use crate::format::save::write::pending_event;
 use crate::format::save::write::restore::{
-    Found, IdLines, Saved, country_edit, live, live_where, locate,
+    Found, IdLines, Saved, country_edit, live_where, locate,
 };
 use crate::format::save::write::teardown::some_id;
 use crate::keys;
@@ -71,7 +71,9 @@ pub(crate) fn release(
         let theirs: Vec<u32> = theirs.map(|&(id, _)| id).collect();
         let edit = country_edit(plan, doc, saved, country)?;
         leave_country(edit, &theirs)?;
-        leave_stories(edit, doc, &theirs)?;
+        for story in stories_leaving(doc, country, &theirs) {
+            leave_story(edit, story)?;
+        }
     }
     let leave = Leave {
         posting: going == Going::Alone,
@@ -129,31 +131,14 @@ fn leave_country(edit: &mut Edit, leaders: &[u32]) -> Result<(), OpError> {
     Ok(())
 }
 
-/// Take the event that starts the story of one of the leaders off the country while it waits, as it
-/// would fire for someone who is gone, with the flag the hire set beside it. A story under way
-/// loses the flag alone, when the game would take it off for a leader who died.
-fn leave_stories(edit: &mut Edit, doc: &Document, leaders: &[u32]) -> Result<(), OpError> {
-    for &leader in leaders {
-        let Some(story) = story_of(doc, leader)? else {
-            continue;
-        };
-        if pending_event::take_out(edit, story.event)? || story.flag_ends_with_them {
-            flags::drop_flags(edit, |flag| flag == story.country_flag)?;
-        }
+/// Take the event that starts `story` off the country while it waits, as it would fire for someone
+/// who is gone, with the flag the hire set beside it. A story under way loses the flag alone, when
+/// the game would take it off for a leader who died.
+fn leave_story(edit: &mut Edit, story: &EventStory) -> Result<(), OpError> {
+    if pending_event::take_out(edit, story.event)? || story.flag_ends_with_them {
+        flags::drop_flags(edit, |flag| flag == story.country_flag)?;
     }
     Ok(())
-}
-
-/// The story an add starts of leader `leader`, whichever way they joined.
-pub(crate) fn story_of(
-    doc: &Document,
-    leader: u32,
-) -> Result<Option<&'static EventStory>, OpError> {
-    let found = live(doc, SavedTable::Leader, leader)?;
-    Ok(found.and_then(|leader| {
-        let flags: Vec<&str> = read::flags(&leader.node, leader.src).collect();
-        event_story(&flags)
-    }))
 }
 
 /// Take the envoys out of the `foreign_envoys` of every country's relations.

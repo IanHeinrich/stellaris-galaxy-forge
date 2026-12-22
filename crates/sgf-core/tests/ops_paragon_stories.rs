@@ -1,14 +1,14 @@
 //! The paragons an add starts the story of: the event left waiting on the empire and the flag the
 //! hire sets beside it, and what becomes of both when the leader is moved or dismissed.
 
-use sgf_core::entity::{EntityKind, event_story, story_can_start};
+use sgf_core::entity::{EntityKind, event_story, get_leaders, story_can_start};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{NewParagon, ParagonStory, PendingEvent};
 
 use crate::common;
 use crate::ops_paragon::{ADDED, add, step};
-use common::diff::round_trip;
+use common::diff::{consistent_step, round_trip};
 use common::{assert_refusals, current, entity_text, holds, jariden, open_4_6, text};
 
 const PLAYER: u32 = 0;
@@ -17,6 +17,32 @@ const HIRED_SERO: &str = "\t\t\thired_nomadic_naturalist=62808000\n";
 const HIRED_SERALUNE: &str = "\t\t\thired_nomadic_princess=62808000\n";
 /// What the game's script sets as her story gives up its last memory.
 const TOLD: &str = "\t\t\tprincess_poi_every_memory=5\n";
+/// What it sets as her story ends or she dies.
+const CAN_DIE: &str = "\t\t\tprincess_can_die=5\n";
+/// Her story under way, as 4.6.2 wrote it.
+const CHAIN: &str = r#"
+			event_chain=
+			{
+				event_chain="nomadic_princess_chain"
+				scope=
+				{
+					type=country
+					id=1
+					opener_id=4294967295
+					random={ 0 1000000001 }
+					random_allowed=yes
+					from=
+					{
+						type=country
+						id=1
+						opener_id=4294967295
+						random={ 0 1000000002 }
+						random_allowed=yes
+					}
+				}
+			}
+"#;
+const EVENTS: &str = "\n\t\tevents=\n\t\t{\n";
 /// A country of the 4.6 sample without an event module.
 const NO_MODULE: u32 = 30;
 
@@ -82,9 +108,14 @@ fn served(paragon: NewParagon, edit: impl FnOnce(&mut String)) -> Session {
 
 /// `text` in place of the first `line` of country `id`.
 fn in_country(gamestate: &mut String, id: u32, line: &str, text: &str) {
-    let countries = gamestate.find("\ncountry=\n{\n").expect("the countries");
+    in_table(gamestate, "\ncountry=\n{\n", id, line, text);
+}
+
+/// `text` in place of the first `line` of entry `id` of the table `table` opens.
+fn in_table(gamestate: &mut String, table: &str, id: u32, line: &str, text: &str) {
+    let table = gamestate.find(table).expect("the table");
     let head = format!("\n\t{id}=\n\t{{\n");
-    let start = countries + gamestate[countries..].find(&head).expect("the country");
+    let start = table + gamestate[table..].find(&head).expect("the entry");
     let at = start + gamestate[start..].find(line).expect(line);
     gamestate.replace_range(at..at + line.len(), text);
 }
@@ -232,6 +263,11 @@ fn a_story_that_cannot_start_is_not_taken_along() {
         ("\n\t\tcapital=1\n", "\n"),
         ("\n\t\tcapital=1\n", "\n\t\tcapital=4294967295\n"),
         (FLAGS, &*format!("{FLAGS}{TOLD}")),
+        (FLAGS, &*format!("{FLAGS}{CAN_DIE}")),
+        (
+            EVENTS,
+            &*format!("{}{CHAIN}", EVENTS.trim_end_matches('\n')),
+        ),
     ] {
         let mut session = served(seralune(), |gamestate| {
             in_country(gamestate, OTHER, line, now);
@@ -244,6 +280,126 @@ fn a_story_that_cannot_start_is_not_taken_along() {
             assert!(!country(&session, id).contains("hired_nomadic_princess"));
         }
     }
+}
+
+/// Another quest under way, or hers completed, keeps nothing from starting.
+#[test]
+fn only_her_own_open_chain_keeps_a_story_from_starting() {
+    let story = event_story(&seralune().flags).expect("her story");
+    let other = CHAIN.replace("nomadic_princess_chain", "sgf_princess_chain");
+    let done = "\n\t\t\tcompleted_event_chain=\"nomadic_princess_chain\"\n";
+    for record in [&other, done] {
+        let session = served(sero(), |gamestate| {
+            let events = format!("{}{record}", EVENTS.trim_end_matches('\n'));
+            in_country(gamestate, OTHER, EVENTS, &events);
+        });
+        assert!(story_can_start(session.doc(), OTHER, story), "{record}");
+    }
+}
+
+/// The player's empire with Seralune, her story waiting, and one more who has her leader flag.
+fn two_princesses(edit: impl FnOnce(&mut String)) -> Session {
+    let mut session = served(seralune(), edit);
+    session.apply(second_princess()).expect("another");
+    common::from_text(text(&session), session.doc().meta().to_vec())
+}
+
+fn second_princess() -> Op {
+    let mut leader = common::new_leader(58);
+    leader.flags = vec!["nomadic_princess".to_owned()];
+    let leader = Box::new(leader);
+    Op::AddLeader {
+        country: PLAYER,
+        leader,
+    }
+}
+
+#[test]
+fn a_story_stays_while_another_leader_shares_it() {
+    let both = [ADDED, ADDED + 1];
+    let started = [false, true];
+    for (gone, started) in both.iter().flat_map(|&id| started.map(|s| (id, s))) {
+        let left = both.into_iter().find(|&id| id != gone).expect("the other");
+        for op in [
+            Op::RemoveLeader { leader: gone },
+            Op::SetLeaderEmpire {
+                leader: gone,
+                country: OTHER,
+            },
+        ] {
+            let mut session = two_princesses(|gamestate| {
+                if started {
+                    begun(gamestate);
+                }
+            });
+            round_trip(session.clone(), op.clone());
+            session.apply(op.clone()).expect("applies");
+            let days: &[(u32, u32)] = if started { &[] } else { &[(720, PLAYER)] };
+            assert_eq!(waiting(&session, PLAYER, "nomads.1585"), days, "{op:?}");
+            assert!(country(&session, PLAYER).contains(HIRED_SERALUNE), "{op:?}");
+            assert_eq!(waiting(&session, OTHER, "nomads.1585"), []);
+            assert!(!country(&session, OTHER).contains("hired_nomadic_princess"));
+
+            let last = Op::RemoveLeader { leader: left };
+            session.apply(last).expect("the last of them");
+            assert_eq!(waiting(&session, PLAYER, "nomads.1585"), []);
+            assert!(!country(&session, PLAYER).contains("hired_nomadic_princess"));
+        }
+    }
+}
+
+/// The inverse of adding one with her flag leaves her story as it was, and one that outlived her.
+#[test]
+fn a_leader_with_her_flag_is_undone_without_her_story() {
+    let without_her = |gamestate: &mut String| {
+        *gamestate = gamestate.replace("\t\t\tnomadic_princess=62808000", "\t\t\tsgf_no=62808000");
+    };
+    for mut session in [served(seralune(), |_| {}), served(seralune(), without_her)] {
+        assert_eq!(waiting(&session, PLAYER, "nomads.1585"), [(720, PLAYER)]);
+        round_trip(session.clone(), second_princess());
+        let before = current(&session);
+        let inverse = session.apply(second_princess()).expect("another").inverse;
+        session.apply_inverse(inverse).expect("the inverse");
+        assert!(holds(&session, &before));
+    }
+}
+
+/// Seralune commands ship 4 and another with her flag ship 3, both of the player's fleet 3.
+#[test]
+fn a_fleet_that_takes_all_who_share_a_story_takes_it_once() {
+    const COMMANDER: u32 = 67_108_889;
+    let mut session = served(seralune(), |gamestate| {
+        for (table, id, line, now) in [
+            (
+                "\nships=\n{\n",
+                4,
+                "\t\tgraphical_culture=\"mammalian_01\"\n",
+                format!("\t\tgraphical_culture=\"mammalian_01\"\n\t\tleader={ADDED}\n"),
+            ),
+            (
+                "\nleaders=\n{\n",
+                ADDED,
+                "\t\tdate=",
+                "\t\tlocation=\n\t\t{\n\t\t\ttype=ship\n\t\t\tassignment=none\n\t\t\tid=4\n\t\t\tposition=0\n\t\t}\n\t\tdate=".to_owned(),
+            ),
+            (
+                "\nleaders=\n{\n",
+                COMMANDER,
+                "\t\tage=36\n",
+                "\t\tage=36\n\t\tflags=\n\t\t{\n\t\t\tnomadic_princess=62808000\n\t\t}\n".to_owned(),
+            ),
+        ] {
+            in_table(gamestate, table, id, line, &now);
+        }
+    });
+    let op = Op::DeleteFleet { fleet: 3 };
+    round_trip(session.clone(), op.clone());
+    consistent_step(&mut session, "both", op);
+    assert_eq!(waiting(&session, PLAYER, "nomads.1585"), []);
+    let player = country(&session, PLAYER);
+    assert!(!player.contains("hired_nomadic_princess"));
+    let leaders = get_leaders(session.doc(), session.graph(), PLAYER).expect("the player");
+    assert!(!leaders.iter().any(|l| [ADDED, COMMANDER].contains(&l.id)));
 }
 
 #[test]

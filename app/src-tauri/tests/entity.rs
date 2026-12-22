@@ -398,7 +398,9 @@ fn paragons_read_as_an_edit_left_them() {
         (read().into_iter())
             .map(|choice| {
                 let state = match choice.state {
-                    ParagonState::Alive { country, leader } => {
+                    ParagonState::Alive {
+                        country, leader, ..
+                    } => {
                         format!("{} of {country}", leader.class)
                     }
                     ParagonState::Joined { country } => format!("joined {country:?}"),

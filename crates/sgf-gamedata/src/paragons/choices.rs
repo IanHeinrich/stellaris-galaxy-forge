@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{
     EntityError, GRAY, GrayPresence, event_story, get_gray_presence, get_leader_empire,
-    get_leaders, get_paragon_presence, story_can_start,
+    get_leaders, get_paragon_presence, move_leaves_story, story_can_start,
 };
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
@@ -38,6 +38,9 @@ pub enum ParagonState {
     Alive {
         country: u32,
         leader: Box<LeaderView>,
+        /// Their story waits there and can't start in the empire that asks, so moving them to it
+        /// ends it.
+        leaves_story: bool,
     },
     /// Gray, whom the game has made: a leader, a ship or an army of empire `country`, or of one
     /// the save does not name.
@@ -75,6 +78,7 @@ impl GameData {
         session: &Session,
         country: u32,
     ) -> Result<Vec<ParagonChoice>, EntityError> {
+        let asking = country;
         let hints: Vec<ParagonHints> = (views.iter())
             .flat_map(|view| view.versions.iter().map(|version| version.hints.clone()))
             .collect();
@@ -106,6 +110,7 @@ impl GameData {
                 let &ParagonPresence::Alive { country, leader } = presence else {
                     continue;
                 };
+                let leaves_story = move_leaves_story(session.doc(), leader, country, asking);
                 let Some(leader) = self.living(session, country, leader)? else {
                     continue;
                 };
@@ -119,7 +124,11 @@ impl GameData {
                     None => {
                         let face = leader.face.as_ref().map(|face| face.key.clone());
                         let leader = Box::new(leader);
-                        let state = ParagonState::Alive { country, leader };
+                        let state = ParagonState::Alive {
+                            country,
+                            leader,
+                            leaves_story,
+                        };
                         living.push(choice(version.clone(), face, state));
                     }
                 }

@@ -7,6 +7,7 @@ use crate::Span;
 use crate::cst::{self, Node};
 use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
+use crate::format::save::event_chains::chain_of;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{
     self, add_flags, add_values, drop_flags, flag_text, today,
@@ -21,7 +22,7 @@ use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
     PrecursorMarked, PrecursorRemoved, PrecursorStart, PrecursorTaker,
 };
-use crate::projections::read::{self, flag_value};
+use crate::projections::read::flag_value;
 use crate::session::Session;
 use crate::views::{Capabilities, Flag, FlagValue};
 
@@ -383,15 +384,6 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpEr
         check_text("errors.what.event_chain", chain, Form::Bare)?;
     }
     target_named(s, EventTargetOf::Country { country: p.country })
-}
-
-/// The chain an `event_chain` record of a country's `events` names; `None` for any other
-/// statement.
-fn chain_of(statement: &Node, src: &[u8]) -> Option<String> {
-    if statement.key_str(src) != Some(keys::EVENT_CHAIN) {
-        return None;
-    }
-    read::scalar(statement, keys::EVENT_CHAIN, src).map(unquoted)
 }
 
 /// The country's flags, and its event chains begun and completed.

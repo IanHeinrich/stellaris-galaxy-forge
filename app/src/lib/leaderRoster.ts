@@ -170,7 +170,10 @@ function paragonPick({ state, version }: ParagonChoice, place: ParagonPlace): Pa
         ? { act: { kind: "here" }, notes: [t("entity.leader_picker.already_here")] }
         : {
             act: { kind: "move", leader: state.leader },
-            notes: [t("entity.leader_picker.serves", { empire: empireName(state.country) })],
+            notes: [
+              t("entity.leader_picker.serves", { empire: empireName(state.country) }),
+              ...(state.leaves_story ? [t("entity.leader_picker.story")] : []),
+            ],
           };
     case "joined":
       if (state.country === null) return refused(t("entity.leader_picker.gray_present"));

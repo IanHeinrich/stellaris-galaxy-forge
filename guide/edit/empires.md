@@ -106,21 +106,26 @@ or left can be added again. When a paragon already serves another empire,
 click Move here to bring them over.
 
 Some paragons start a story when the game hires them. Adding Sero or
-Seralune starts theirs, in any empire that has a capital:
+Seralune starts theirs:
 
 - Sero: pre-sapients appear on the capital a day into play.
 - Seralune: her story starts about two years into play. The game won't let
   you dismiss her until it ends.
 
-If you move or dismiss them here before their story starts, it moves or goes
-with them. Once Seralune's story has started, leave her where she is until it
-ends. If you move or dismiss her here, the story can't be finished as the
-game meant.
+Neither story starts in an empire without a capital, and Seralune's doesn't
+start where it is already under way or finished, or where she has died.
+
+If you dismiss them here before their story starts, the story goes too. If
+you move them, it moves with them when it can start in the new empire. Their
+row says when it can't. Once Seralune's story has started, leave her where
+she is until it ends. If you move or dismiss her here, the story can't be
+finished as the game meant.
 
 You can add the other paragons with a story, but it won't start, and their
-row says so before you click Add. The game can still bring a second Zadigal or Captain Ness through their own
-stories. If an empire has already found Keides's capsule, leave him to the
-game, because adding him stops his story there.
+row says so before you click Add. The game can still bring a second Zadigal
+or Captain Ness through their own stories. If an empire has already found
+Keides's capsule, leave him to the game, because adding him stops his story
+there.
 
 Gray turns into a ship or an army, so the game has to make them itself.
 Open your own empire's page and click Add on Gray's row. Save, load the save

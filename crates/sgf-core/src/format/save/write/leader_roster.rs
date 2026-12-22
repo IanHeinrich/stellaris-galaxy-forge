@@ -8,13 +8,13 @@ use crate::emit::leader::{ParagonLines, leader_entry};
 use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::{pool, species_row};
-use crate::entity::facts::paragon::{story_can_start, trait_story};
+use crate::entity::facts::paragon::{event_story, stories_leaving, story_can_start, trait_story};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
 use crate::format::save::write::flags::{self, today};
 use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
 use crate::format::save::write::leader_edits::{check_fits, check_trait};
-use crate::format::save::write::leader_release::{Going, forget_saved, release, story_of};
+use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::is_post;
 use crate::format::save::write::pending_event;
 use crate::format::save::write::place;
@@ -71,11 +71,22 @@ pub(crate) fn plan_add(
     check_new(leader)?;
     check_origin(&s.doc, leader)?;
     let id = write_new(plan, &s.doc, country, leader, None)?;
+    let description = Message::new("ops.added_leader")
+        .arg("leader", named_leader(&s.graph.names, &leader.name, id))
+        .arg("empire", named_country(&s.graph, country));
+    // Dismissing them could take a story with it that was there before them.
+    let inverse = if event_story(&leader.flags).is_some() {
+        let mut saved = Saved::default();
+        saved.keep_held(&s.doc, SavedTable::Country, country)?;
+        saved.keep_held(&s.doc, SavedTable::LastCreatedLeader, 0)?;
+        saved.absent(SavedTable::Leader, id);
+        saved.undoing(&description)
+    } else {
+        Op::RemoveLeader { leader: id }
+    };
     Ok(Planned {
-        description: Message::new("ops.added_leader")
-            .arg("leader", named_leader(&s.graph.names, &leader.name, id))
-            .arg("empire", named_country(&s.graph, country)),
-        inverse: Op::RemoveLeader { leader: id },
+        description,
+        inverse,
     })
 }
 
@@ -160,7 +171,8 @@ pub(crate) fn plan_set_empire(
         .collect();
     let mut carried: Vec<&str> = Vec::new();
     carried.extend(trait_story(&held).iter().flat_map(|s| s.country_flags));
-    let waits = story_of(doc, leader)?.filter(|story| story_can_start(doc, country, story));
+    let waits = (stories_leaving(doc, from, &[leader]).into_iter())
+        .find(|story| story_can_start(doc, country, story));
     if let Some(old) = live(doc, SavedTable::Country, from)? {
         if let Some(story) = waits
             && let Some(event) = pending_events::waiting(&old.node, old.src, story.event).next()
