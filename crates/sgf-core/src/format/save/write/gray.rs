@@ -1,22 +1,25 @@
 //! `AddGray`: the event that has the game make Gray for an empire.
 
 use crate::entity::facts::gray::{GRAY, GrayPresence, presence};
-use crate::format::save::write::pending_event::{self, PendingEvent};
-use crate::format::save::write::restore::{Saved, country_edit};
+use crate::format::save::write::pending_event;
+use crate::format::save::write::restore::Saved;
+use crate::format::save::write::shared::live_country;
 use crate::message::Message;
 use crate::ops::rules::named_country;
-use crate::ops::{OpError, Plan, Planned};
+use crate::ops::{OpError, Plan, Planned, SavedTable};
 use crate::session::Session;
+use crate::views::leader_roster::PendingEvent;
 
 /// The fewest days a pending event is seen to wait: one fires on the first day played.
 const DAYS: u32 = 1;
 
 pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Planned, OpError> {
     let mut saved = Saved::default();
-    let edit = country_edit(plan, &s.doc, &mut saved, country)?;
+    saved.keep_held(&s.doc, SavedTable::Country, country)?;
+    let edit = live_country(plan, &s.doc, country)?;
     check_absent(s)?;
     let event = PendingEvent {
-        event: GRAY.event,
+        event: GRAY.event.to_owned(),
         days: DAYS,
     };
     pending_event::add(edit, country, &[event])?;

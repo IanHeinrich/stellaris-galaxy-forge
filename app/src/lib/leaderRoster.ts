@@ -6,6 +6,7 @@ import type { NewParagon } from "../generated/NewParagon";
 import type { Op } from "../generated/Op";
 import type { ParagonChoice } from "../generated/ParagonChoice";
 import type { ParagonRefusal } from "../generated/ParagonRefusal";
+import type { ParagonStory } from "../generated/ParagonStory";
 import {
   byLabel,
   messageChip,
@@ -117,6 +118,14 @@ const REFUSALS: Readonly<Record<ParagonRefusal, MessageKey>> = {
   unreadable: "entity.leader_picker.refused_unreadable",
 };
 
+/** What a paragon's row says of the story hiring them starts. */
+const STORIES: Readonly<Record<ParagonStory, readonly MessageKey[]>> = {
+  none: [],
+  not_started: ["entity.leader_picker.story"],
+  sero: ["entity.leader_picker.story_sero"],
+  seralune: ["entity.leader_picker.story_seralune", "entity.leader_picker.story_seralune_stays"],
+};
+
 /** The order paragons stand in by what their row does. */
 const PARAGON_RANKS: Readonly<Record<ParagonPick["act"]["kind"], number>> = {
   add: 0,
@@ -131,8 +140,8 @@ export interface ParagonPlace {
   /** The empire they would join. */
   country: number;
   empireName: (id: number) => string;
-  /** The empire the player runs, or null when the save names none. */
-  player: number | null;
+  /** The empires players run. */
+  players: readonly number[];
   /** Whether the galaxy has an L-Cluster. What waits there stays hidden until the player asks. */
   lCluster: boolean;
 }
@@ -142,8 +151,8 @@ type ParagonAct = Pick<ParagonPick, "act" | "notes">;
 const refused = (...notes: string[]): ParagonAct => ({ act: { kind: "refused" }, notes });
 
 /** What Gray's row does and says in a save that has no Gray. */
-function grayPick({ country, player, lCluster }: ParagonPlace): ParagonAct {
-  if (country !== player) return refused(t("entity.leader_picker.gray_player_only"));
+function grayPick({ country, players, lCluster }: ParagonPlace): ParagonAct {
+  if (!players.includes(country)) return refused(t("entity.leader_picker.gray_player_only"));
   const notes: MessageKey[] = [
     "entity.leader_picker.gray_arrives",
     "entity.leader_picker.gray_form",
@@ -189,7 +198,7 @@ function paragonPick({ state, version }: ParagonChoice, place: ParagonPlace): Pa
     case "add": {
       const notes: MessageKey[] = [];
       if (state.kind === "gone") notes.push("entity.leader_picker.gone");
-      if (offer.story) notes.push("entity.leader_picker.story");
+      notes.push(...STORIES[offer.story]);
       if (offer.minds_ethics) notes.push("entity.leader_picker.minds_ethics");
       if (offer.rolls_traits) notes.push("entity.leader_picker.rolls_traits");
       if (offer.does_more) notes.push("entity.leader_picker.left_out");

@@ -127,10 +127,37 @@ pub struct NewParagon {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub global_flags: Vec<String>,
-    /// Flags set on the empire, to keep the game from starting a story about them by halves.
+    /// Flags set on the empire: those that keep the game from starting a story about them by
+    /// halves, and the one the hire sets beside one of `events`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub country_flags: Vec<String>,
+    /// Events left waiting on the empire, which start their story.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PendingEvent>>")]
+    pub events: Vec<PendingEvent>,
+}
+
+/// An event left waiting on an empire, which the game fires itself once its days have passed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PendingEvent {
+    pub event: String,
+    pub days: u32,
+}
+
+/// The story hiring a paragon starts in the game, and whether adding them starts it too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum ParagonStory {
+    None,
+    /// Hiring them starts one, which adding them does not.
+    NotStarted,
+    /// Adding them has pre-sapients appear on the empire's capital.
+    Sero,
+    /// Adding them starts a quest, and the game won't let them be dismissed until it ends.
+    Seralune,
 }
 
 /// The row of `species_db` made for a paragon.

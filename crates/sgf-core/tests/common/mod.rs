@@ -588,6 +588,7 @@ pub fn jariden() -> NewParagon {
         event_target: text("renowned_militarist1"),
         global_flags: list(&["militarist_leader_1"]),
         country_flags: Vec::new(),
+        events: Vec::new(),
     }
 }
 

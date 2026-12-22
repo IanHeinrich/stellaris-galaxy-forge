@@ -41,8 +41,7 @@ const COUNTRIES = [
 ];
 const pageOf = (id: number): Entry => ({ ref: { kind: "country", id }, label: "as opened" });
 const ABSENT: ParagonState = { kind: "absent" };
-const ARRIVES =
-  "Arrives a day into play Once they arrive, pick a form in Contacts (F10): official, warship or ground unit";
+const ARRIVES = "Arrives a day into play Then pick a form in Contacts (F10)";
 const SECOND = "If the L-Cluster is empty, the game can bring a second Gray later";
 
 let state: ParagonState;
@@ -83,11 +82,12 @@ async function openOn(country: number, at: ParagonState = ABSENT): Promise<void>
   });
 }
 
-async function openSave(outcome: LGateOutcome | null): Promise<void> {
+async function openSave(outcome: LGateOutcome | null, players = [PLAYER]): Promise<void> {
   await openWith(OPEN_RESULT, {
     galaxy: {
       countries: COUNTRIES,
       player_country: PLAYER,
+      player_countries: players,
       lgate: outcome && { outcome, opened: false },
     },
   });
@@ -166,8 +166,17 @@ it("stays open once Gray is added, with them on the way until undone", async () 
   // The page hands the open picker a target with the new count, from an effect no test runs.
   open({ ...target!, edits: useOpCheckStore.getState().edits });
   await until(() => expect(row()).toContain(ARRIVES));
-  draw();
+  expect(shown(draw())).not.toContain("Gray is on the way");
   drawnButton("Add Gray");
+});
+
+it("offers Gray to every player's empire", async () => {
+  await openSave(null, [PLAYER, OTHER]);
+  for (const country of [PLAYER, OTHER]) {
+    await openOn(country);
+    expect(row()).toContain(ARRIVES);
+    drawnButton("Add Gray");
+  }
 });
 
 it("stays as it was when the edit is refused", async () => {

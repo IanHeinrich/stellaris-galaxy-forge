@@ -10,7 +10,7 @@ use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 
 /// The module of the country `entity` that holds its pending events. Every empire has one, empty
-/// when nothing is waiting; space creatures and hidden countries have none.
+/// when nothing is waiting. Some space creatures and hidden countries have none.
 pub(crate) fn module<'n>(entity: &'n Node, src: &[u8]) -> Option<&'n Node> {
     entity
         .find(keys::MODULES, src)?
@@ -18,18 +18,23 @@ pub(crate) fn module<'n>(entity: &'n Node, src: &[u8]) -> Option<&'n Node> {
         .filter(|module| module.scalar_span().is_none())
 }
 
+/// Each time `event` waits in the country `entity`.
+pub(crate) fn waiting<'n>(
+    entity: &'n Node,
+    src: &'n [u8],
+    event: &'n str,
+) -> impl Iterator<Item = &'n Node> {
+    module(entity, src)
+        .into_iter()
+        .flat_map(move |module| module.find_all(keys::DELAYED_EVENT, src))
+        .filter(move |pending| read::scalar(pending, keys::EVENT, src) == Some(event))
+}
+
 /// The first country event `event` is waiting to fire for.
 pub(crate) fn awaited_by(doc: &Document, event: &str) -> Result<Option<u32>, ProjectionError> {
     let countries = rows_containing(doc, EntityKind::Country.into(), event.as_bytes())?;
-    let waits = |entity: &Node, src: &[u8]| {
-        module(entity, src).is_some_and(|module| {
-            module
-                .find_all(keys::DELAYED_EVENT, src)
-                .any(|pending| read::scalar(pending, keys::EVENT, src) == Some(event))
-        })
-    };
     Ok(countries
         .into_iter()
-        .find(|row| waits(&row.node, row.src))
+        .find(|row| waiting(&row.node, row.src, event).next().is_some())
         .map(|row| row.id))
 }

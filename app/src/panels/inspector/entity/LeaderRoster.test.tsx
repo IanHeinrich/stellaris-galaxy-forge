@@ -292,7 +292,7 @@ describe("the paragons in the Add leader picker", () => {
   const offered = (made: NewParagon, over: Partial<Added> = {}): Added => ({
     kind: "add",
     paragon: made,
-    story: false,
+    story: "none",
     minds_ethics: false,
     left_out: [],
     does_more: false,
@@ -409,7 +409,7 @@ describe("the paragons in the Add leader picker", () => {
       choice(
         "Seralune",
         offered(seralune, {
-          story: true,
+          story: "not_started",
           left_out: ["set_country_flag hired_nomadic_princess"],
         }),
       ),
@@ -417,7 +417,7 @@ describe("the paragons in the Add leader picker", () => {
       choice(
         "Keides",
         offered(paragon("Keides"), {
-          story: true,
+          story: "not_started",
           left_out: ["change_background_ethic ethic_pacifist behind a condition"],
           does_more: true,
           rolls_traits: true,
@@ -439,6 +439,22 @@ describe("the paragons in the Add leader picker", () => {
         paragon: seralune,
       }),
     );
+  });
+
+  it("tells before the add what the story it starts brings", async () => {
+    await openOn(
+      choice("Sero", offered(paragon("Sero"), { story: "sero" })),
+      choice("Seralune", offered(paragon("Seralune"), { story: "seralune" })),
+    );
+    expect(mockedIpc.getParagons).toHaveBeenLastCalledWith(HOME.id);
+    const text = group();
+    expect(text).toMatch(
+      /Seralune Scientist · Level 4 · age 61 Her story starts about two years into play The game won't let you dismiss her until it ends Add/,
+    );
+    expect(text).toMatch(
+      /Sero Scientist · Level 4 · age 61 Pre-sapients appear on the capital a day into play Add/,
+    );
+    expect(text).not.toContain("won't start");
   });
 
   it("adds one and opens their page, then has them as the empire's own until undone", async () => {

@@ -113,11 +113,11 @@ export function getLeaderCandidates(id: number): Promise<LeaderCandidates> {
 }
 
 /**
- * Every paragon the install and its mods define, as the open save has them; none without game
- * data. See `get_paragons`.
+ * Every paragon the install and its mods define, as the open save has them and save country
+ * `country` can take them; none without game data. See `get_paragons`.
  */
-export function getParagons(): Promise<ParagonChoice[]> {
-  return invoke<ParagonChoice[]>("get_paragons");
+export function getParagons(country: number): Promise<ParagonChoice[]> {
+  return invoke<ParagonChoice[]>("get_paragons", { country });
 }
 
 /**

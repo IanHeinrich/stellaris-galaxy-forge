@@ -1,13 +1,17 @@
 //! The paragons whose hiring starts a story: they can be added without it, and nothing written
 //! says that it runs.
 
+use sgf_core::views::leader_roster::ParagonStory;
 use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion};
 
 use crate::paragons::{PLAIN, added, install, install_with, only, refusal, window};
 
 fn story(version: &ParagonVersion) -> bool {
     match version.offer {
-        ParagonOffer::Add { story, .. } => story,
+        ParagonOffer::Add { story, .. } => {
+            assert!([ParagonStory::None, ParagonStory::NotStarted].contains(&story));
+            story == ParagonStory::NotStarted
+        }
         ref offer => panic!("{offer:?}"),
     }
 }

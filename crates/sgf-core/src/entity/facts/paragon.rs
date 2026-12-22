@@ -8,12 +8,12 @@ use crate::entity::facts::leader::{died, owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::rows;
-use crate::format::save::event_targets;
+use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
-use crate::views::leader_roster::{ParagonHints, ParagonPresence};
+use crate::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
 
 /// The type of the hidden country a script makes a template in, which no empire has.
 const HIDDEN: &str = "faction";
@@ -45,6 +45,62 @@ pub fn trait_story<T: AsRef<str>>(traits: &[T]) -> Option<&'static TraitStory> {
     TRAIT_STORIES
         .iter()
         .find(|story| traits.iter().any(|key| key.as_ref() == story.trait_key))
+}
+
+/// A story the hire starts by an event it leaves waiting on the empire.
+pub struct EventStory {
+    pub story: ParagonStory,
+    /// The leader flag its scripts find the leader by.
+    pub leader_flag: &'static str,
+    pub event: &'static str,
+    /// The flag the hire sets on the empire beside the event.
+    pub country_flag: &'static str,
+    /// The game takes that flag off the empire when the leader dies.
+    pub flag_ends_with_them: bool,
+    /// The flag of an empire that has been through the story, whose next one would never end.
+    pub told_flag: Option<&'static str>,
+}
+
+/// The stories an add starts. Their events need the leader's flag and target, the empire's flag
+/// and its capital and nothing else the hire makes, which cannot be told from a script.
+const EVENT_STORIES: [EventStory; 2] = [
+    EventStory {
+        story: ParagonStory::Sero,
+        leader_flag: "nomadic_naturalist",
+        event: "nomads.1522",
+        country_flag: "hired_nomadic_naturalist",
+        flag_ends_with_them: false,
+        told_flag: None,
+    },
+    EventStory {
+        story: ParagonStory::Seralune,
+        leader_flag: "nomadic_princess",
+        event: "nomads.1585",
+        country_flag: "hired_nomadic_princess",
+        flag_ends_with_them: true,
+        told_flag: Some("princess_poi_every_memory"),
+    },
+];
+
+/// The story an add can start of a leader with the leader flags `flags`.
+pub fn event_story<T: AsRef<str>>(flags: &[T]) -> Option<&'static EventStory> {
+    EVENT_STORIES
+        .iter()
+        .find(|story| flags.iter().any(|flag| flag.as_ref() == story.leader_flag))
+}
+
+/// Whether `story` can start for country `id`. The events of both act on the capital, and without
+/// one Seralune's would never end.
+pub fn story_can_start(doc: &Document, id: u32, story: &EventStory) -> bool {
+    let Some(country) = row(doc, SavedTable::Country, id) else {
+        return false;
+    };
+    let (node, src) = (&country.node, country.src);
+    let told = |told| read::flags(node, src).any(|flag| flag == told);
+    pending_events::module(node, src).is_some()
+        && reference(node, keys::CAPITAL, src)
+            .is_some_and(|capital| row(doc, SavedTable::Colony, capital).is_some())
+        && !story.told_flag.is_some_and(told)
 }
 
 /// Where the save has the paragon each of `hints` tells.

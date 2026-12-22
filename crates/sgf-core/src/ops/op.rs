@@ -829,11 +829,12 @@ pub enum Op {
     /// the highest. The global `saved_event_target` named `event_target` names them: the save's
     /// one when it has it, as after they died, else a new one. Each of `global_flags` the save
     /// lacks is set on its date, and so is each of `country_flags` the country lacks, in its
-    /// `flags`. `last_created_species_ref` stays, as the game numbers its next
+    /// `flags`. Each of `events` not waiting on the country already is left there as
+    /// [`Op::AddGray`] leaves one. `last_created_species_ref` stays, as the game numbers its next
     /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
     /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
-    /// word of the species, the target or a flag that is empty or cannot be written, and a
-    /// paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
+    /// word of the species, the target, a flag or an event that is empty or cannot be written,
+    /// `events` for a country without a `standard_event_module`, and a paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
     /// `global_flags` is refused too in a save without a top-level `flags` block, as
     /// [`Op::AddFlag`] is, though every save the game writes has one. The inverse is the
     /// [`Op::RestoreEntities`] that takes both rows out and writes back what this rewrote.
@@ -867,7 +868,11 @@ pub enum Op {
     /// to the centre of the system nearest to where it is missing. The top-level `saved_leaders`
     /// get the null id for them. What else names them is left, as the game leaves it for a leader
     /// who dies: saved event targets, the scopes of events under way, finished rifts, dig sites
-    /// and first contacts, and a country's own `saved_leaders`. A leader the save does not hold or
+    /// and first contacts, and a country's own `saved_leaders`. An event still waiting on the
+    /// empire to start their story goes, for the paragons whose story
+    /// [`event_story`](crate::entity::event_story) knows, and so does the flag the hire set
+    /// beside it. That flag goes from a story under way too when the game takes it off for a
+    /// leader who dies. A leader the save does not hold or
     /// keeps as dead and one no empire owns, such as a candidate, are refused. The inverse is the
     /// [`Op::RestoreEntities`] that writes back every entity it rewrote.
     ///
@@ -885,7 +890,9 @@ pub enum Op {
     /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
     /// species, traits and flags stay. When the game starts a story from one of their traits, as
     /// it does from Keides', the new empire also gets each flag that stops it which the old one
-    /// holds, with its value, and the old one keeps them. A leader the save does not hold or keeps as dead, one no
+    /// holds, with its value, and the old one keeps them. An event [`Op::RemoveLeader`] would take
+    /// goes over with the days it has left, and its flag with it, where
+    /// [`story_can_start`](crate::entity::story_can_start). A leader the save does not hold or keeps as dead, one no
     /// empire owns, a country without `owned_leaders` and the empire that has them already are
     /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
     /// rewrote. Stellaris 4.x save documents only.

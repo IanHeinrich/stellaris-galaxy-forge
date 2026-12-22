@@ -361,7 +361,9 @@ country_event = {
 #[test]
 fn paragons_read_as_an_edit_left_them() {
     let w = opened(SAMPLE_45);
-    let read = || -> Vec<ParagonChoice> { invoke(&w, "get_paragons", json!({})).expect("reads") };
+    let read = || -> Vec<ParagonChoice> {
+        invoke(&w, "get_paragons", json!({ "country": 0 })).expect("reads")
+    };
     assert!(read().is_empty(), "without game data");
 
     let dir = tempfile::tempdir().expect("tempdir");

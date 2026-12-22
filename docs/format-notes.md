@@ -1647,6 +1647,19 @@ for planets or deposits.
   form in Contacts. Seven empires the computer runs picked none in five
   days. A second Gray took over both targets, and the first could no longer
   change form. See [Pending events](#pending-events).
+- Hiring Sero (leader flag `nomadic_naturalist`) sets the country flag
+  `hired_nomadic_naturalist` and leaves `nomads.1522` waiting for a day,
+  which puts a pre-sapient species on the capital. Hiring Seralune
+  (`nomadic_princess`) sets `hired_nomadic_princess` and leaves
+  `nomads.1585` waiting for 720 days and up to 120 more, which marks three
+  places to visit. Both events fired in 4.6.2 from a save written by hand.
+- The nomads offer an empire no other paragon while it has a
+  `hired_nomadic_*` country flag. `hired_nomadic_princess` also keeps
+  Seralune from being dismissed. The end of her story (`nomads.1625`) and
+  her death (`nomads.1630`) take it off. Nothing takes off Sero's.
+- The places in Seralune's story are picked by their distance from the
+  capital. An empire with the country flag `princess_poi_every_memory` has
+  been to the last of them, and a second story there would never end.
 - An empire has a fixed number of envoys. In 4.6.2 the game put it right
   within a day: an envoy more and an idle one went, the added one where the
   rest were busy, and each envoy dismissed or moved away got a replacement.

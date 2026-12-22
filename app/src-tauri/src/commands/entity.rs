@@ -196,10 +196,14 @@ pub async fn get_leader_candidates<R: Runtime>(
     .await
 }
 
-/// Every paragon the install and its mods define, as the open save has them: see
-/// `GameData::paragon_choices`. None without game data; a scenario has none of them.
+/// Every paragon the install and its mods define, as the open save has them and country
+/// `country` can take them: see `GameData::paragon_choices`. None without game data; a scenario
+/// has none of them.
 #[tauri::command]
-pub async fn get_paragons<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ParagonChoice>, SgfError> {
+pub async fn get_paragons<R: Runtime>(
+    app: AppHandle<R>,
+    country: u32,
+) -> Result<Vec<ParagonChoice>, SgfError> {
     let Some(gd) = app.state::<GameDataState>().loaded() else {
         return Ok(Vec::new());
     };
@@ -208,7 +212,10 @@ pub async fn get_paragons<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ParagonCh
     let views = tauri::async_runtime::spawn_blocking(move || reading.paragon_views())
         .await
         .map_err(io_error)?;
-    with_open(app, move |session| Ok(gd.paragon_choices(views, session)?)).await
+    with_open(app, move |session| {
+        Ok(gd.paragon_choices(views, session, country)?)
+    })
+    .await
 }
 
 /// The op that surveys every body of `systems` for save country `country`, or takes its survey

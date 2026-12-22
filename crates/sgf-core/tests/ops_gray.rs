@@ -3,7 +3,8 @@
 //! bytes back, and a second Gray is refused.
 
 use sgf_core::entity::{GrayPresence, get_gray_presence};
-use sgf_core::ops::Op;
+use sgf_core::message::Message;
+use sgf_core::ops::{Op, PreFtlRemains};
 use sgf_core::session::Session;
 
 use crate::common;
@@ -19,6 +20,8 @@ const ONLY_CHANCE_4_4: u32 = 10;
 const FALLEN_4_4: u32 = 15;
 /// A hidden country of the 4.6 sample.
 const NO_MODULE_4_6: u32 = 30;
+/// A civilisation of the 4.6 sample yet to leave its planet.
+const PRE_FTL_4_6: u32 = 234_881_050;
 /// The gamestate line that opens the countries.
 const COUNTRIES: &str = "\ncountry=\n{\n";
 const MODULE: &str = "\t\t\tstandard_event_module=\n\t\t\t{\n";
@@ -145,6 +148,27 @@ fn a_galaxy_has_one_gray() {
     }
 }
 
+/// The first of two would be left unable to change form, so neither is written.
+#[test]
+fn two_grays_at_once_are_refused_whole() {
+    let mut session = open_4_6();
+    session.apply(add(PLAYER)).expect("added");
+    let said = session.history().undo[0].description.to_string();
+    session.undo().expect("undo").expect("a step");
+    let empire = said.strip_prefix("Added Gray to ").expect("to whom");
+    let empire = empire.strip_suffix(", arriving a day into play");
+    let refusal = format!("Gray is already on the way to {}", empire.expect("when"));
+    for second in [PLAYER, OTHER] {
+        let both = Op::Batch {
+            description: Message::text("Added Gray twice"),
+            ops: vec![add(PLAYER), add(second)],
+        };
+        let mut session = open_4_6();
+        assert_refusals(&mut session, [(both, &*refusal)]);
+        assert!(holds(&session, session.doc().original()));
+    }
+}
+
 /// The event's name in a country's other text is no event waiting.
 #[test]
 fn only_a_waiting_event_brings_gray() {
@@ -157,6 +181,15 @@ fn only_a_waiting_event_brings_gray() {
 
 #[test]
 fn a_country_without_events_is_refused() {
+    let mut deleted = open_4_6();
+    deleted
+        .apply(Op::DeletePreFtl {
+            country: PRE_FTL_4_6,
+            leave: PreFtlRemains::Planet,
+        })
+        .expect("deleted");
+    let refusal = format!("country {PRE_FTL_4_6} does not exist");
+    assert_refusals(&mut deleted, [(add(PRE_FTL_4_6), &*refusal)]);
     assert_refusals(
         &mut open_4_6(),
         [

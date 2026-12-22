@@ -40,7 +40,7 @@ fn gray(events: &str) -> (tempfile::TempDir, GameData) {
 }
 
 fn state(gd: &GameData, session: &Session) -> ParagonState {
-    let choices = gd.paragon_choices(gd.paragon_views(), session);
+    let choices = gd.paragon_choices(gd.paragon_views(), session, PLAYER);
     let mut rows = choices.expect("the paragons").into_iter();
     let row = rows.find(|row| row.key == "NAME_Gray").expect("Gray's row");
     assert!(rows.all(|row| row.key != "NAME_Gray"), "Gray has one row");

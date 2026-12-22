@@ -2,15 +2,16 @@
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{
-    EntityError, GRAY, GrayPresence, get_gray_presence, get_leader_empire, get_leaders,
-    get_paragon_presence,
+    EntityError, GRAY, GrayPresence, event_story, get_gray_presence, get_leader_empire,
+    get_leaders, get_paragon_presence, story_can_start,
 };
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence};
+use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
 use sgf_core::views::leaders::LeaderView;
 use ts_rs::TS;
 
-use super::{ParagonVersion, ParagonView};
+use super::read::country_flag_line;
+use super::{ParagonOffer, ParagonVersion, ParagonView};
 use crate::GameData;
 use crate::textures::TextureKey;
 
@@ -63,7 +64,8 @@ impl From<GrayPresence> for ParagonState {
 }
 
 impl GameData {
-    /// Each of `views`, those of [`GameData::paragon_views`], as the save has them. Someone
+    /// Each of `views`, those of [`GameData::paragon_views`], as the save has them and as an add
+    /// to empire `country` leaves them: without a story that can't start there. Someone
     /// who can be of several classes has a choice for each, but one for the leader they are
     /// while they live, so that nobody is offered twice. Gray is never told by the leader they
     /// may be, who comes and goes as they change form.
@@ -71,6 +73,7 @@ impl GameData {
         &self,
         views: Vec<ParagonView>,
         session: &Session,
+        country: u32,
     ) -> Result<Vec<ParagonChoice>, EntityError> {
         let hints: Vec<ParagonHints> = (views.iter())
             .flat_map(|view| view.versions.iter().map(|version| version.hints.clone()))
@@ -87,7 +90,8 @@ impl GameData {
                 face,
                 state,
             };
-            let absent = |version: ParagonVersion, state| {
+            let absent = |mut version: ParagonVersion, state| {
+                leave_out_stuck_story(&mut version.offer, session, country);
                 let face = self.paragon_face(version.portrait.as_deref());
                 choice(version, face, state)
             };
@@ -157,4 +161,30 @@ impl GameData {
         self.portraits.get(name)?.entity.as_ref()?;
         Some(TextureKey::portrait(name, [0, 0, 0])?.to_string())
     }
+}
+
+/// Leave the story out of `offer` when it can't start for country `country`: its event, and the
+/// flag that goes with it.
+fn leave_out_stuck_story(offer: &mut ParagonOffer, session: &Session, country: u32) {
+    let ParagonOffer::Add {
+        paragon,
+        story,
+        left_out,
+        ..
+    } = offer
+    else {
+        return;
+    };
+    let Some(known) = event_story(&paragon.flags).filter(|known| known.story == *story) else {
+        return;
+    };
+    if story_can_start(session.doc(), country, known) {
+        return;
+    }
+    *story = ParagonStory::NotStarted;
+    paragon.events.retain(|event| event.event != known.event);
+    paragon
+        .country_flags
+        .retain(|flag| flag != known.country_flag);
+    left_out.push(country_flag_line(known.country_flag));
 }
