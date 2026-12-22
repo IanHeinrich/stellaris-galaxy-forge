@@ -153,6 +153,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_anomaly_choices,
             commands::get_dig_site_choices,
             commands::get_planet_models,
+            commands::get_planet_landscapes,
             commands::get_starbase_levels,
             commands::get_megastructure_types,
             commands::get_ambient_object_types,

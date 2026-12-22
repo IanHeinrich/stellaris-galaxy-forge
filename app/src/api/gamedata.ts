@@ -39,6 +39,7 @@ import type { NameTemplate } from "../generated/NameTemplate";
 import type { OpenedFile } from "../generated/OpenedFile";
 import type { PaintModView } from "../generated/PaintModView";
 import type { PlanetClassView } from "../generated/PlanetClassView";
+import type { PlanetLandscapeChoice } from "../generated/PlanetLandscapeChoice";
 import type { PlanetModelChoice } from "../generated/PlanetModelChoice";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { ResourceIcon } from "../generated/ResourceIcon";
@@ -224,6 +225,11 @@ export function getDigSiteChoices(): Promise<DigSiteChoice[]> {
 /** Every model a planet's page offers, with the classes each is used on; empty without game data. */
 export function getPlanetModels(): Promise<PlanetModelChoice[]> {
   return invoke<PlanetModelChoice[]>("get_planet_models");
+}
+
+/** Every landscape a body's page offers, with the classes that show each on their own; empty without game data. */
+export function getPlanetLandscapes(): Promise<PlanetLandscapeChoice[]> {
+  return invoke<PlanetLandscapeChoice[]>("get_planet_landscapes");
 }
 
 /** Each planet (`pm_*`) or timed modifier in `keys` the game data defines; empty without it. */

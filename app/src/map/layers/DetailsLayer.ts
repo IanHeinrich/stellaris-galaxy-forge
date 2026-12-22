@@ -53,10 +53,10 @@ interface LaidOut {
 
 /**
  * A functional copy of the game's `star_mapicon` under each system when zoomed in: the owner's
- * flag and the starbase, megastructure, bypass, site and pre-FTL icons on their category discs
- * flanking the name, the resource totals below it, the habitable planets stacked left of the
- * star and the fleets present right of it. Details are fetched for the systems in view;
- * textures land asynchronously and the rows re-lay themselves out when they do.
+ * flag and the starbase, guardian, megastructure, bypass, site and pre-FTL icons on their
+ * category discs flanking the name, the resource totals below it, the habitable planets stacked
+ * left of the star and the fleets present right of it. Details are fetched for the systems in
+ * view; textures land asynchronously and the rows re-lay themselves out when they do.
  */
 export class DetailsLayer implements MapLayer {
   readonly id = "details" as const;
@@ -123,6 +123,7 @@ export class DetailsLayer implements MapLayer {
       ctx.resourceIcons !== prev.resourceIcons ||
       ctx.planetClasses !== prev.planetClasses ||
       ctx.starbaseLevels !== prev.starbaseLevels ||
+      ctx.shipSizes !== prev.shipSizes ||
       ctx.mapColors !== prev.mapColors ||
       ctx.names !== prev.names ||
       ctx.coloniesShown !== prev.coloniesShown ||
@@ -250,7 +251,8 @@ export class DetailsLayer implements MapLayer {
     const first = half + NAME_ROW.gap;
     let x = first;
     x = withIcons ? this.starbaseIcon(row, d, x, y) : this.starbaseText(row, d, x, y);
-    const icons = nameIcons(ctx, tex, systemIcons(d, this.bypassesOf.get(d.id)));
+    const subject = systemIcons(d, this.bypassesOf.get(d.id), ctx.shipSizes);
+    const icons = nameIcons(ctx, tex, subject);
     x = drawNameIcons(row, tex, icons, x, y);
     if (x > first && plateKey(d) === null) this.underline(row, plateBox(half, y.row));
     fleets(row, ctx, tex, d, withIcons);

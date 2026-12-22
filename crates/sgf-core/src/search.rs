@@ -30,6 +30,9 @@ pub type SpecialLabels<'a> = &'a dyn Fn(u32) -> Vec<&'static str>;
 /// Words a content key carries that say nothing about what the system holds.
 const FILLER: [&str; 4] = ["system", "init", "planet", "star"];
 
+/// What a system with a guardian fleet in it is found by.
+const GUARDIAN: &str = "details.fleets.guardian";
+
 /// How closely a text matched the query, best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Rank {
@@ -55,12 +58,13 @@ const MIN_CONTENT_NEEDLE: usize = 3;
 /// A query that is a system id puts that system first. Name matches rank exact, then
 /// prefix, then a match at a word start, then any substring, on the better of the
 /// display key and the resolved name; ties go to the lower id. A system whose name does
-/// not match is matched on what it holds (initializer, flags, special kinds, bypasses,
-/// planet classes), exact, prefix or word start only, below every name match; a flag or
-/// planet class matches on its key or its resolved name. Planets, fleets and planet
-/// classes are only searched when `details` is built. A save's star types match by letter,
-/// colour word, key or localised name, however short the query; see [`star_types`]. A star
-/// type counts every system with a star of that type, `stars` saying which bodies are stars.
+/// not match is matched on what it holds (initializer, flags, special kinds, a guardian
+/// fleet, bypasses, planet classes), exact, prefix or word start only, below every name
+/// match; a flag or planet class matches on its key or its resolved name. Planets, fleets
+/// and planet classes are only searched when `details` is built. A save's star types match
+/// by letter, colour word, key or localised name, however short the query; see
+/// [`star_types`]. A star type counts every system with a star of that type, `stars` saying
+/// which bodies are stars.
 /// It lists its systems on its own hit and adds none to the located ones, so a query of one
 /// letter rings no stars.
 pub fn search(
@@ -267,6 +271,15 @@ impl Content<'_> {
                 ..text(english.clone())
             });
         }
+        let raw = self.details.and_then(|d| d.raw(s.id));
+        if raw.is_some_and(|raw| raw.fleets.iter().any(|f| f.boss)) {
+            let label = Message::new(GUARDIAN);
+            let english = label.to_string();
+            offer(self.rank_text(&english), &|| Matched {
+                special: Some(label.clone()),
+                ..text(english.clone())
+            });
+        }
         for &(key, label) in self.bypasses.get(&s.id).into_iter().flatten() {
             let rank = self
                 .rank_key(key)
@@ -278,12 +291,7 @@ impl Content<'_> {
                 ..text(label.to_owned())
             });
         }
-        for planet in self
-            .details
-            .and_then(|d| d.raw(s.id))
-            .into_iter()
-            .flat_map(|raw| &raw.planets)
-        {
+        for planet in raw.into_iter().flat_map(|raw| &raw.planets) {
             let class = &planet.class;
             let resolved = (self.resolve)(class);
             let by_name = resolved.as_deref().and_then(|name| self.rank_text(name));

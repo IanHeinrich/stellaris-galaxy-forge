@@ -15,6 +15,7 @@ import type { AmbientObjectView } from "../generated/AmbientObjectView";
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { NameTemplate } from "../generated/NameTemplate";
 import type { PlanetClassView } from "../generated/PlanetClassView";
+import type { PlanetLandscapeChoice } from "../generated/PlanetLandscapeChoice";
 import type { PlanetModelChoice } from "../generated/PlanetModelChoice";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { Progress } from "../generated/Progress";
@@ -120,6 +121,9 @@ export interface GameDataState {
   /** Every model a planet's page offers, read on first use; `null` until then. */
   planetModels: PlanetModelChoice[] | null;
   planetModelsPending: boolean;
+  /** Every landscape a body's page offers, read on first use; `null` until then. */
+  planetLandscapes: PlanetLandscapeChoice[] | null;
+  planetLandscapesPending: boolean;
   /** Every ambient object by key, with its portrait, read on first use; `null` until then. */
   ambientObjects: Map<string, AmbientObjectView> | null;
   ambientObjectsPending: boolean;
@@ -181,6 +185,8 @@ export interface GameDataState {
   loadGalaxyShapes(): Promise<void>;
   /** Reads the planet models once per loaded game data; a no-op without it. */
   loadPlanetModels(): Promise<void>;
+  /** Reads the landscapes once per loaded game data; a no-op without it. */
+  loadPlanetLandscapes(): Promise<void>;
   /** Reads the ambient objects once per loaded game data; a no-op without it. */
   loadAmbientObjects(): Promise<void>;
   /** Re-classifies the open save's systems; a no-op without an open save, or once `alive` says no. */
@@ -239,6 +245,8 @@ const UNLOADED = {
   galaxyShapesPending: false,
   planetModels: null as PlanetModelChoice[] | null,
   planetModelsPending: false,
+  planetLandscapes: null as PlanetLandscapeChoice[] | null,
+  planetLandscapesPending: false,
   ambientObjects: null as Map<string, AmbientObjectView> | null,
   ambientObjectsPending: false,
   ambientObjectsError: null as string | null,
@@ -262,6 +270,8 @@ const FRESH_DATA = {
   galaxyShapesPending: false,
   planetModels: null,
   planetModelsPending: false,
+  planetLandscapes: null,
+  planetLandscapesPending: false,
   ambientObjects: null,
   ambientObjectsPending: false,
   ambientObjectsError: null,
@@ -505,6 +515,12 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     return readOnce("planetModels", ipc.getPlanetModels, (planetModels) => ({ planetModels }));
   },
 
+  loadPlanetLandscapes() {
+    return readOnce("planetLandscapes", ipc.getPlanetLandscapes, (planetLandscapes) => ({
+      planetLandscapes,
+    }));
+  },
+
   loadAmbientObjects() {
     return readOnce(
       "ambientObjects",
@@ -543,13 +559,15 @@ export function useGameTexts(
 }
 
 /** The lists the game data reads on first use. */
-type FirstUse = "initializers" | "galaxyShapes" | "planetModels" | "ambientObjects";
+type FirstUse =
+  "initializers" | "galaxyShapes" | "planetModels" | "planetLandscapes" | "ambientObjects";
 
 /** Marks each list's first read as out or back. */
 const PENDING: Record<FirstUse, (pending: boolean) => Partial<GameDataState>> = {
   initializers: (initializersPending) => ({ initializersPending }),
   galaxyShapes: (galaxyShapesPending) => ({ galaxyShapesPending }),
   planetModels: (planetModelsPending) => ({ planetModelsPending }),
+  planetLandscapes: (planetLandscapesPending) => ({ planetLandscapesPending }),
   ambientObjects: (ambientObjectsPending) => ({ ambientObjectsPending }),
 };
 

@@ -370,7 +370,9 @@ pub enum Op {
     /// A save system's `star_class` and the `planet_class` of each of its star bodies,
     /// each written as given. Which bodies are stars and what they become is the caller's
     /// to say from the install's star classes; each must be one the system lists, once.
-    /// The inverse carries the class and body classes displaced. Save documents only.
+    /// A body whose class changes loses its own landscape, its `picture`, as in
+    /// [`Op::SetBodyClass`]. The inverse carries the class, body classes and landscapes
+    /// displaced. Save documents only.
     SetStarClass {
         system: u32,
         class: String,
@@ -746,17 +748,27 @@ pub enum Op {
         body: u32,
         entity: Option<String>,
     },
+    /// A save body's landscape, the picture behind it in the planet view: `picture="<key>"`
+    /// rewritten where it stands, or written on the line after `planet_size`, or removed when
+    /// `None`, so the body shows its class's own. A star takes one as any body does. The key
+    /// is written as given, with or without art in the install. Text that would break the
+    /// file's syntax and a landscape already as asked are refused. A class change drops the
+    /// landscape. The inverse sets the old one back. Save documents only.
+    SetBodyLandscape {
+        body: u32,
+        landscape: Option<String>,
+    },
     /// A save planet's class, written as the game's `change_pc` writes one: `planet_class`
-    /// becomes `to`'s class and `entity_name` goes, so the planet takes the new class's own
-    /// model. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
-    /// `binary_flags`, deposits, modifiers and the colony stay as they are. The install
+    /// becomes `to`'s class, and `entity_name` and `picture` go, so the planet takes the new
+    /// class's own model and landscape. `entity` becomes 0 when it is past the `models` `to`
+    /// has, and stays otherwise. `binary_flags`, deposits, modifiers and the colony stay as they are. The install
     /// knows what each class is and the bytes do not, so the caller says, in `from` for the
     /// class the planet has and `to` for the new one. A star, a class that never changes
     /// taken from or to, a colony taken from or to a class not open to colonies, a `from`
     /// that is not the planet's class, a planet with a megastructure and a class it already
-    /// has are refused. `look`, when given, is written in place of that model and index, and
-    /// its index must be below the `models` `to` has: it is what the inverse carries, so that
-    /// undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
+    /// has are refused. `look`, when given, is written in place of that model, index and
+    /// landscape, and its index must be below the `models` `to` has: it is what the inverse
+    /// carries, so that undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
     SetBodyClass {
         body: u32,
         from: PlanetClassRule,
@@ -1605,6 +1617,7 @@ impl Op {
                     OpReach::of(SAVE)
                 }
             },
+            Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {

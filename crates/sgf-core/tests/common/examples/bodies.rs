@@ -46,6 +46,7 @@ pub(super) fn examples() -> Vec<Example> {
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
+                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {
@@ -178,6 +179,10 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_5(Op::SetBodyModel {
             body: 585,
             entity: Some("ocean_paradise_planet_01_entity".to_owned()),
+        }),
+        Example::save(Op::SetBodyLandscape {
+            body: 749,
+            landscape: Some("pc_junkheap".to_owned()),
         }),
         Example::save_4_5(Op::SetBodyClass {
             body: 585,

@@ -865,6 +865,7 @@ export function planetPage(over: Partial<PlanetPage> = {}): PlanetPage {
     class: "pc_continental",
     size: 16,
     entity_name: null,
+    landscape: null,
     orbit: null,
     system: 1,
     parent: null,

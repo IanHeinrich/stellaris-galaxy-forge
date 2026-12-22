@@ -11,7 +11,7 @@ use crate::emit::megastructure::MEGASTRUCTURE_OWNER;
 use crate::emit::system::{NATURAL_WORMHOLE_OWNER, PLANET_HOLDER};
 use crate::entity::address;
 use crate::entity::views::EntityKind;
-use crate::format::save::write::fleets::IDLE;
+use crate::format::save::galaxy::fleets::IDLE;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::scan::{self, Entity, Index, Value};

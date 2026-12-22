@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planetSummary, systemDetails } from "../../../test/builders";
+import { fleetSummary, planetSummary, systemDetails } from "../../../test/builders";
 import { systemIcons } from "../../../lib/details/nameIcons";
 import { mapContext } from "../contextFixture";
 import type { Textures } from "./cell";
@@ -8,6 +8,29 @@ import { nameIcons } from "./nameIcons";
 const BARE: Textures = { texture: () => null, resolve: () => null };
 
 describe("the icons right of a name", () => {
+  it("start with one for a system's guardians, by the first one's ship size and naming each", () => {
+    const boss = (id: number, name_key: string) =>
+      fleetSummary({ id, name_key, boss: true, ship_sizes: [{ key: "ether_drake", count: 1 }] });
+    const details = systemDetails({
+      fleets_present: [fleetSummary({ id: 1 }), boss(2, "Ether Drake"), boss(3, "Hatchling")],
+      sites: [{ id: 1, kind: "site_fumongus_dig", planet: 4 }],
+    });
+    const sizes = new Map([
+      ["ether_drake", { key: "ether_drake", icon: "ship_size_space_monster" }],
+    ]);
+    const icons = (d: typeof details) =>
+      nameIcons(mapContext([], {}), BARE, systemIcons(d, [], sizes));
+    const [first, second] = icons(details);
+    expect(first).toMatchObject({
+      kind: "guardians",
+      count: 2,
+      icon: { keys: ["sprite:GFX_ship_size_space_monster"], label: "Guardian" },
+      lines: ["Ether Drake", "Hatchling"],
+    });
+    expect(second.kind).toBe("sites");
+    expect(icons(systemDetails({ fleets_present: [fleetSummary({ id: 1 })] }))).toEqual([]);
+  });
+
   it("name their dig sites and pre-FTL classes as the game does", () => {
     const ctx = mapContext([], {
       names: new Map([

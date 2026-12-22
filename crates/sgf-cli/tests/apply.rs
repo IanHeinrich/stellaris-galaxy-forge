@@ -153,6 +153,17 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": "pc_junkheap" }),
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": null }),
+            ],
+            vec![
+                "Gave Xu Nur I #585 the landscape pc_junkheap",
+                "Took the landscape pc_junkheap off Xu Nur I #585",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
                 json!({ "type": "AddAnomaly", "body": 3,
                         "category": "asteroid_uninhabitable_category", "found_by": null }),
                 json!({ "type": "RemoveAnomaly", "body": 3 }),

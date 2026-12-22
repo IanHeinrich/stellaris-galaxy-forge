@@ -6,7 +6,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { drawsBorders, isMarauder, territoryKind, type CountryTypes } from "./countryKinds";
 import { basesBeside, clanOf, isHome } from "./marauder";
 import { t, type MessageKey } from "./i18n";
-import { MARAUDER_COLORS, ownerColors, type OwnerColors } from "./visual/ownerColors";
+import { MARAUDER_COLORS, ownerColor, ownerColors, type OwnerColors } from "./visual/ownerColors";
 
 export type OwnerKind = "country" | "marauder_clan";
 
@@ -115,6 +115,29 @@ export function ownerTerritoryKind(
   if (entry === undefined) return null;
   if (entry.kind === "marauder_clan") return "marauder";
   return territoryKind(entry.country, types);
+}
+
+let indexes: { countries: unknown; byId: Map<number, number> } | null = null;
+
+/** File order, the order the owners layer's fallback palette follows. */
+function countryIndex(countries: ReadonlyMap<number, CountryNode>, id: number): number {
+  if (indexes?.countries !== countries) {
+    indexes = { countries, byId: new Map([...countries.keys()].map((key, i) => [key, i])) };
+  }
+  return indexes.byId.get(id) ?? 0;
+}
+
+/** The one colour that stands for `owner`: its territory's on the map, else its own country's. */
+export function ownerSwatch(
+  owner: number,
+  { table }: Ownership,
+  countries: ReadonlyMap<number, CountryNode>,
+  mapColors: ReadonlyMap<string, MapColor>,
+): number {
+  return (
+    table.get(owner)?.colors.outline ??
+    ownerColor(countries.get(owner), countryIndex(countries, owner), mapColors)
+  );
 }
 
 /** Whether a country that would paint borders was left out of the table: a clan took its systems. */

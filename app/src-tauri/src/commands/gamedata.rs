@@ -17,6 +17,7 @@ use sgf_gamedata::flag_catalogue::{FlagGroup, FlagLevel};
 use sgf_gamedata::install::discovery;
 use sgf_gamedata::megastructure_views::MegastructureView;
 use sgf_gamedata::modifier_choices::ModifierChoice;
+use sgf_gamedata::planet_landscapes::PlanetLandscapeChoice;
 use sgf_gamedata::planet_models::PlanetModelChoice;
 use sgf_gamedata::planet_views::{ColonyTypeView, DepositTypeView, ModifierView};
 use sgf_gamedata::registries::bypasses::BypassDef;
@@ -310,6 +311,15 @@ pub fn get_planet_models(game_data: State<'_, GameDataState>) -> Vec<PlanetModel
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.planet_model_choices())
+}
+
+/// Every landscape a body's page offers, with the classes that show each on their own; empty
+/// without game data.
+#[tauri::command(async)]
+pub fn get_planet_landscapes(game_data: State<'_, GameDataState>) -> Vec<PlanetLandscapeChoice> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.planet_landscape_choices())
 }
 
 /// Each planet (`pm_*`) or timed modifier the install defines; empty without game data.

@@ -10,4 +10,4 @@ export type MoonSpec = { class: string, size: number,
 /**
  * `None` letters it after its planet's moons.
  */
-name: GivenName | null, deposits: Array<string>, entity: number | null, entity_name: string | null, modifiers: Array<NewModifier>, };
+name: GivenName | null, deposits: Array<string>, entity: number | null, entity_name: string | null, picture?: string, modifiers: Array<NewModifier>, };

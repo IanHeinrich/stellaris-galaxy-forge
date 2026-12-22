@@ -284,6 +284,10 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- A fleet's in-system axes run the way the galaxy's do. For a fleet
+  leaving its system, the bearing from the centre to the first node of
+  `movement_manager.path` is the galaxy bearing to the next system (all 61
+  such fleets in the 3.4, 4.4, 4.5 and 4.6.2 saves measured).
 - Any fleet parked at a body names it in
   `movement_manager.orbit.orbitable.planet` and has `state=move_idle`.
   Its `movement_manager.coordinate` stands at a fixed offset from the
@@ -626,18 +630,27 @@ for planets or deposits.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes
   `picture="pc_junkheap"` on the line after `planet_size`, before
   `carrier_binary_flags`, and no `entity_name`. The 4.5 sample's Ruinous
-  Core (planet 4913, a Junk Ratlings world) has it.
+  Core (planet 4913, a Junk Ratlings world) has it. A colony has it there
+  too, before `colonize_date`. A 3.14 save has it after `entity` and
+  `entity_name`.
+- `picture` sets the landscape of the planet view, in place of the
+  class's `picture`, or of the class's own key where it has none. The art
+  is `<key>_sky.dds` in `gfx/portraits/environments`, with up to four
+  ground layers, `<key>_l01.dds` at the back to `<key>_l04.dds` in front.
+  The planet keeps its class. A key with no art loads and shows black,
+  and the game keeps it. Checked in game on 4.6.2.
 - The effect `set_carrier_flag` writes its flag among the planet's
   `flags`, dated like a planet flag. Ruinous Core holds
   `ruinous_core_planet=62808000` beside `ratling_planet=62808000`. It
   leaves `carrier_binary_flags` alone: that is 1 on 4,376 of the 4.5
   sample's bodies, Ruinous Core among them, and 3 on its stars.
 - The effect `change_pc` writes `planet_class` and removes
-  `entity_name`, and nothing else. `entity`, `binary_flags` with bit 2,
+  `entity_name` and `picture`, and nothing else. `entity`, `binary_flags` with bit 2,
   deposits, modifiers, flags and the colony stay as they were. A colony
   keeps its districts, zones and buildings, and the game recomputes each
   pop group's `habitability` for the new class by the month tick. The
-  editor's class change writes the same. Checked in game on 4.5.1.
+  editor's class change writes the same. Checked in game on 4.5.1, and
+  `picture` on 4.6.2. I haven't checked `picture` after a terraform.
   It also writes `entity=0` when the index is past the new class's
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from
@@ -1855,7 +1868,7 @@ Id-keyed tables cross-reference each other, often in both directions.
 
 These are the shape changes seen in the 4.5 sample save
 (`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads none of them. The save loads, validates and round-trips
+reads only `station` among them. The save loads, validates and round-trips
 byte-identically with no change to the reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
@@ -1864,7 +1877,9 @@ byte-identically with no change to the reader.
   script-spawned systems 590 to 600. A swap trades two systems' `arm`
   values, because the arm belongs to the place.
 - The `galaxy.design` block is gone.
-- `fleet.<id>.settings` is renamed `properties`.
+- `fleet.<id>.station` and `mobile` move from `settings` to a new
+  `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
+  `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
 
 ## Save locations

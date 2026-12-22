@@ -52,8 +52,9 @@ planet_class: string | null,
 position: [number, number] | null, 
 /**
  * For a system found by what it holds rather than its name, the thing matched: an
- * initializer or flag key, a special kind (`Enclave`), a bypass (`L-Gate`), or a
- * planet class, localised when the resolver knows it. `None` for a name match.
+ * initializer or flag key, a special kind (`Enclave`), a guardian fleet, a bypass
+ * (`L-Gate`), or a planet class, localised when the resolver knows it. `None` for a name
+ * match.
  */
 matched_on: string | null, 
 /**
@@ -62,7 +63,8 @@ matched_on: string | null,
  */
 matched_bypass?: string, 
 /**
- * When [`Self::matched_on`] is a special kind, its label, for the app to show.
+ * When [`Self::matched_on`] is a special kind or a guardian, its label, for the app to
+ * show.
  */
 matched_special?: MessageRef, 
 /**
