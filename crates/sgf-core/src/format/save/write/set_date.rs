@@ -400,7 +400,6 @@ impl<'d> Pass<'d> {
             (in_flags, dates) = (block.in_flags, block.dates);
         }
         let text = match token.kind {
-            _ if key.names_text() && !(dates && key.text == keys::VALUE.as_bytes()) => None,
             TokenKind::Scalar { quoted: false } if in_flags => {
                 if key.text == keys::FLAG_DAYS.as_bytes() {
                     None
@@ -408,6 +407,7 @@ impl<'d> Pass<'d> {
                     self.shift.count(bytes, GameDate::hours)?
                 }
             }
+            _ if key.names_text() && !(dates && key.text == keys::VALUE.as_bytes()) => None,
             TokenKind::Scalar { quoted: false }
                 if key.text == keys::UNFORMABLE_SINCE.as_bytes() =>
             {

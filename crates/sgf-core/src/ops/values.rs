@@ -21,7 +21,12 @@ impl Recorded {
         match self {
             Self::Slot(content) => doc.restore(anchor, content.clone()),
             Self::Values(values) => {
-                if let Ok(bytes) = doc.current(anchor).map(|bytes| values.written(bytes)) {
+                let written = doc.current(anchor).map(|bytes| values.written(bytes));
+                debug_assert!(
+                    written.is_ok(),
+                    "undo of values with no bytes to write into"
+                );
+                if let Ok(bytes) = written {
                     doc.restore(anchor, Some(bytes));
                 }
             }

@@ -45,6 +45,10 @@ pop_factions=
 		country=0
 		type="supremacist"
 		unformable_since=792370
+		flags=
+		{
+			synth_queen_player_can_see_name=62808000
+		}
 	}
 }
 storms=
@@ -391,7 +395,8 @@ fn a_value_after_tabs_moves_and_keeps_them() {
     }
 }
 
-/// A bare date stays bare, a faction's day count moves by days, and a storm's hash and a
+/// A bare date stays bare, a faction's day count moves by days, a flag moves whatever its name
+/// is, and a storm's hash and a
 /// name in a notification stay.
 #[test]
 fn the_dates_of_a_late_game_move_as_they_are_written() {
@@ -408,6 +413,7 @@ fn the_dates_of_a_late_game_move_as_they_are_written() {
         .replace("67=2199.12.02", "67=2299.12.02")
         .replace("=2200.09.21", "=2300.09.21")
         .replace("unformable_since=792370", "unformable_since=828370")
+        .replace("can_see_name=62808000", "can_see_name=63672000")
         .replacen("2211.01.01", "2311.01.01", 1)
         .replace("Linntyla", "2211.01.01")
         .replace("date=\t\"2201", "date=\t\"2301");
