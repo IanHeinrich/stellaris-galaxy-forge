@@ -3,11 +3,16 @@ import { vi } from "vitest";
 import type { Issue } from "../generated/Issue";
 import type { PaintModView } from "../generated/PaintModView";
 import type { Progress } from "../generated/Progress";
+import { t } from "../lib/i18n";
 import type { AppIssue, NoteCode } from "../lib/issues";
 import { stubPrefs } from "../test/prefs";
 import { bindStores } from "./bindStores";
 import { useEditorStore } from "./editorStore";
-import { useFileSessionStore, type SaveIssuesAnswer } from "./fileSessionStore";
+import {
+  useFileSessionStore,
+  type SaveAnywayPrompt,
+  type SaveIssuesAnswer,
+} from "./fileSessionStore";
 import { useIssuesStore } from "./issuesStore";
 import { usePaintModStore } from "./paintModStore";
 import { editResult } from "./fixture";
@@ -23,10 +28,23 @@ export const listen = {
 };
 
 /**
- * What the save-time issues dialog is told, for every test but the ones that answer it
- * themselves; those set it to null in their own `beforeEach`.
+ * What the save-time dialogs are told, for every test but the ones that answer them
+ * themselves; those set the dialog's answer to null.
  */
-export const answers = { saveIssues: "save" as SaveIssuesAnswer | null };
+export const answers = {
+  saveIssues: "save" as SaveIssuesAnswer | null,
+  saveAnyway: true as boolean | null,
+};
+
+/** Every question a save asked over a warning, in order, answered or not. */
+export const asked: SaveAnywayPrompt[] = [];
+
+/** `prompt` as its dialog words it. */
+export const wording = ({ title, question, args, ok }: SaveAnywayPrompt) => ({
+  title: t(title),
+  question: t(question, args),
+  ok: t(ok),
+});
 
 export const stored = new Map<string, string>();
 
@@ -34,6 +52,13 @@ useFileSessionStore.subscribe((state) => {
   if (answers.saveIssues !== null && state.saveIssuesPrompt !== null) {
     session().answerSaveIssues(answers.saveIssues);
   }
+});
+
+useFileSessionStore.subscribe((state, previous) => {
+  const prompt = state.saveAnywayPrompt;
+  if (prompt === null || prompt === previous.saveAnywayPrompt) return;
+  asked.push(prompt);
+  if (answers.saveAnyway !== null) session().answerSaveAnyway(answers.saveAnyway);
 });
 
 /** Every scenario file these tests open is taken as its bytes say, whatever the prompt asks. */
@@ -73,6 +98,8 @@ export function withIssues(issues: AppIssue[]): void {
 export function resetSession(): void {
   resetStores();
   answers.saveIssues = "save";
+  answers.saveAnyway = true;
+  asked.length = 0;
   listen.progress = null;
   stubPrefs(stored);
   armSession();

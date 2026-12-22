@@ -709,6 +709,12 @@
 }
 
 /* A short dialog: a title, a few lines and a row of buttons. */
+/* Over the bars and the dock too, so nothing is edited or opened while a save is asking. */
+.launch.over-window {
+  position: fixed;
+  z-index: 9;
+}
+
 .notice-dialog {
   width: min(420px, 100%);
   display: flex;
@@ -730,12 +736,22 @@
   margin: 0;
 }
 
+.notice-dialog .notice-lines {
+  white-space: pre-line;
+}
+
 .notice-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* :focus, because a dialog opened with the mouse gives its first focus no :focus-visible. */
+.notice-actions button:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* An entry set apart from the rest of the menu by a rule under it. */

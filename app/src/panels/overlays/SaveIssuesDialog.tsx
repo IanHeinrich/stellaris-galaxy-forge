@@ -15,6 +15,7 @@ export function SaveIssuesDialog() {
   return (
     <Dialog
       className="notice-dialog"
+      scrim="launch over-window"
       label={t("overlays.save_issues.title")}
       onClose={() => answer("cancel")}
       onDismiss={() => answer("cancel")}
