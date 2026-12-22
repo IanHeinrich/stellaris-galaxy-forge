@@ -139,6 +139,7 @@
   "ops.galaxy_setting.crisis_type": "crisis type",
   "ops.galaxy_setting.cutholoids_scaling": "Cutholoid scaling",
   "ops.galaxy_setting.difficulty": "difficulty",
+  "ops.galaxy_setting.difficulty_adjusted_ai_modifiers": "difficulty-adjusted AI modifiers",
   "ops.galaxy_setting.end_game_start": "end-game year",
   "ops.galaxy_setting.fallen_empire_strength": "fallen empire strength",
   "ops.galaxy_setting.fleet_upkeep": "fleet upkeep logistics cost",

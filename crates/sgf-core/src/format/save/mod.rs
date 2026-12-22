@@ -17,7 +17,7 @@ pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
 pub use write::flags::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
-pub use write::galaxy_setting::{OLD_SCALING_WORDS, SETTING_WORDS, START_YEAR};
+pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;

@@ -90,6 +90,7 @@ save_keys! {
     DESIGN = "design",
     DESIGNATION = "designation",
     DIFFICULTY = "difficulty",
+    DIFFICULTY_ADJUSTED_AI_MODIFIERS = "difficulty_adjusted_ai_modifiers",
     DISCOVERY = "discovery",
     DISMANTLE_FINISH_DATE = "dismantle_finish_date",
     DISMANTLE_PROGRESS = "dismantle_progress",

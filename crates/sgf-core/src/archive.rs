@@ -102,6 +102,8 @@ pub struct GalaxySettings {
     pub num_wormhole_pairs: Option<u32>,
     pub num_hyperlanes: Option<f64>,
     pub difficulty: Option<String>,
+    /// Whether the AI empires' economic modifiers grow with their difficulty bonus.
+    pub difficulty_adjusted_ai_modifiers: Option<bool>,
     pub scaling: Option<String>,
     pub crisis_type: Option<String>,
     /// `crises`, the crisis strength multiplier.
@@ -315,6 +317,11 @@ pub(crate) fn galaxy_settings(galaxy: &Node, src: &[u8]) -> GalaxySettings {
     let text = |key| read::scalar(galaxy, key, src).map(str::to_owned);
     let number = |key| read::scalar(galaxy, key, src)?.parse().ok();
     let count = |key| read::scalar_u32(galaxy, key, src);
+    let flag = |key| match read::scalar(galaxy, key, src)? {
+        "yes" => Some(true),
+        "no" => Some(false),
+        _ => None,
+    };
     GalaxySettings {
         template: text(keys::TEMPLATE),
         shape: text(keys::SHAPE),
@@ -330,6 +337,7 @@ pub(crate) fn galaxy_settings(galaxy: &Node, src: &[u8]) -> GalaxySettings {
         num_wormhole_pairs: count(keys::NUM_WORMHOLE_PAIRS),
         num_hyperlanes: number(keys::NUM_HYPERLANES),
         difficulty: text(keys::DIFFICULTY),
+        difficulty_adjusted_ai_modifiers: flag(keys::DIFFICULTY_ADJUSTED_AI_MODIFIERS),
         scaling: text(keys::SCALING),
         crisis_type: text(keys::CRISIS_TYPE),
         crises: number(keys::CRISES),

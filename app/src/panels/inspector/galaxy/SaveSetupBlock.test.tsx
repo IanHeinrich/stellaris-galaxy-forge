@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxySetting } from "../../../generated/GalaxySetting";
 import type { GalaxySettings } from "../../../generated/GalaxySettings";
+import type { SaveMeta } from "../../../generated/SaveMeta";
 
 vi.mock("../../../api/ipc");
 vi.mock("../../../api/events");
@@ -22,9 +23,9 @@ import { flush } from "../../../test/flush";
 import { mockedIpc } from "../../../test/ipc";
 import { openWith } from "../../../test/session";
 import { until } from "../../../test/wait";
-import { PickerField, TextField } from "../../EditField";
+import { PickerField, TextField, ToggleField } from "../../EditField";
 import { GalaxyView } from "./GalaxyView";
-import { COST_ROWS, SETUP_ROWS, VICTORY_YEAR_REACHED } from "./saveSetup";
+import { COST_ROWS, SETUP_ROWS, TIMED_VICTORY_OFF, VICTORY_YEAR_REACHED } from "./saveSetup";
 
 bindStores();
 beforeEach(() => {
@@ -40,6 +41,7 @@ describe("the Game setup block", () => {
   /** What the 3.4 sample's `galaxy` block holds of the settings the page edits. */
   const OLD = galaxySettings({
     difficulty: "ensign",
+    difficulty_adjusted_ai_modifiers: null,
     scaling: "no",
     aggressiveness: "normal",
     crisis_type: "any",
@@ -66,9 +68,13 @@ describe("the Game setup block", () => {
     fallen_empire_strength_scale: null,
   });
 
-  /** Opens a save with `settings` dated `date`, with the costs section open. */
-  async function openSettings(settings: GalaxySettings, date = "2200.01.01"): Promise<void> {
-    await openWith({ ...OPEN_RESULT, meta: saveMeta({ date }) }, { galaxy: { settings } });
+  /** Opens a save with `settings` and `meta`, with the costs section open. */
+  async function openSettings(
+    settings: GalaxySettings,
+    meta: Partial<SaveMeta> = {},
+  ): Promise<void> {
+    const written = saveMeta({ date: "2200.01.01", version: "Corona Borealis v4.6.2", ...meta });
+    await openWith({ ...OPEN_RESULT, meta: written }, { galaxy: { settings } });
     useInspectorStore.setState({ sections: { "galaxy.settings": false } });
   }
 
@@ -78,7 +84,7 @@ describe("the Game setup block", () => {
   };
   const labels = (html: string) =>
     [...html.matchAll(/<span class="edit-label">([^<]*)<\/span>/g)].map(([, label]) => label);
-  const sent = (key: string, value: string | number) =>
+  const sent = (key: string, value: string | number | boolean) =>
     until(() =>
       expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
         type: "SetGalaxySetting",
@@ -149,11 +155,50 @@ describe("the Game setup block", () => {
     drawnField(PickerField, "Difficulty").onPick("cadet");
     await sent("difficulty", "cadet");
 
-    await openSettings(OLD);
+    await openSettings(OLD, { version: "Cepheus v3.4.5" });
     block();
-    expect(words("Scaling difficulty")).toEqual(["No", "Yes"]);
-    drawnField(PickerField, "Scaling difficulty").onPick("yes");
-    await sent("scaling", "yes");
+    expect(words("Scaling difficulty")).toEqual(["No"]);
+    expect(words("Difficulty")).not.toContain("Civilian");
+    expect(words("Crisis")).toEqual(["Any", "Prethoryn", "Unbidden", "Contingency"]);
+  });
+
+  it("offers a crisis from the version that has it, and one the save holds whatever its version", async () => {
+    const crises = () => drawnField(PickerField, "Crisis").items.map((item) => item.key);
+    const newest = ["any", "all", "prethoryn", "unbidden", "contingency", "synth_queen"];
+    for (const [version, offered] of [
+      ["Eridanus v3.11.3", newest.slice(0, -1)],
+      ["Andromeda v3.12.5", newest],
+      ["a version nobody can read", newest],
+    ] as const) {
+      await openSettings(galaxySettings(), { version });
+      block();
+      expect(crises(), version).toEqual(offered);
+    }
+
+    await openSettings(galaxySettings({ crisis_type: "synth_queen" }), {
+      version: "Eridanus v3.11.3",
+    });
+    block();
+    expect(drawnField(PickerField, "Crisis").current.key).toBe("synth_queen");
+    expect(crises()).toContain("synth_queen");
+  });
+
+  it("turns the AI modifiers on under the install's own name, and only where the save has them", async () => {
+    await openSettings(galaxySettings());
+    useGameDataStore.setState({
+      names: new Map([["DIFFICULTY_ADJUSTED_AI_MODIFIERS", "Difficulty Adjusted AI Modifiers"]]),
+    });
+    const html = block();
+    const at = html.indexOf("Difficulty Adjusted AI Modifiers");
+    expect(at).toBeGreaterThan(html.indexOf(">Difficulty<"));
+    expect(at).toBeLessThan(html.indexOf(">Scaling difficulty<"));
+    const toggle = drawnField(ToggleField, "Difficulty Adjusted AI Modifiers");
+    expect(toggle.checked).toBe(false);
+    toggle.onChange(true);
+    await sent("difficulty_adjusted_ai_modifiers", true);
+
+    await openSettings(OLD);
+    expect(block()).not.toContain("djusted AI");
   });
 
   it("keeps a word it does not know as the current row, as the save writes it", async () => {
@@ -185,10 +230,47 @@ describe("the Game setup block", () => {
     await sent("cosmic_storm_mid_game_spawn_max_cap", 400);
 
     mockedIpc.applyOp.mockClear();
-    numbered("Mid-game year").onCommit(2100);
     numbered("Crisis strength").onCommit(4);
     await flush();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("says why it takes no year before 2200, no count below zero and none the save can't hold", async () => {
+    await openSettings(galaxySettings());
+    block();
+    const { setError } = useFileSessionStore.getState();
+    for (const [label, typed, why] of [
+      ["Victory year", 2100, "The year can't be before 2200."],
+      ["Mid-game cosmic storm cap", -1, "This number can't be below zero."],
+      ["Victory year", 5_000_000_000, "This number is too large for a save."],
+      ["Mid-game cosmic storm cap", 5_000_000_000, "This number is too large for a save."],
+    ] as const) {
+      setError(null);
+      numbered(label).onCommit(typed);
+      expect(useFileSessionStore.getState().error, `${label} ${typed}`).toBe(why);
+    }
+    await flush();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("says timed victory is off at the setup screen's highest year, and how to turn it off", async () => {
+    const summary = gameDataSummary({ setting_ranges: { victory_year: { min: 100, max: 1050 } } });
+    const off = t(TIMED_VICTORY_OFF);
+    await openSettings(galaxySettings({ victory_year: 1050 }), { date: "3300.01.01" });
+    expect(block()).not.toContain(off);
+
+    useGameDataStore.setState({ summary });
+    expect(block()).toContain(`<div class="edit-note">${off}</div>`);
+    expect(block()).not.toContain(t(VICTORY_YEAR_REACHED));
+    expect(numbered("Victory year").title).toBe(
+      "The game's setup screen offers 2300 to 3250. 3250 turns timed victory off.",
+    );
+
+    for (const victory_year of [1000, 1100]) {
+      await openSettings(galaxySettings({ victory_year }));
+      useGameDataStore.setState({ summary });
+      expect(block(), String(victory_year)).not.toContain(off);
+    }
   });
 
   it("shows the edited setting once the edit comes back", async () => {
@@ -204,10 +286,10 @@ describe("the Game setup block", () => {
   });
 
   it("warns under a victory year the save has reached, and only then", async () => {
-    await openSettings(galaxySettings({ victory_year: 1 }), "2200.12.30");
+    await openSettings(galaxySettings({ victory_year: 1 }), { date: "2200.12.30" });
     expect(block()).not.toContain(t(VICTORY_YEAR_REACHED));
 
-    await openSettings(galaxySettings({ victory_year: 1 }), "2201.01.01");
+    await openSettings(galaxySettings({ victory_year: 1 }), { date: "2201.01.01" });
     const html = block();
     const warning = html.indexOf(`<div class="edit-note warn">${t(VICTORY_YEAR_REACHED)}</div>`);
     expect(warning).toBeGreaterThan(html.indexOf(">Victory year<"));
@@ -217,6 +299,7 @@ describe("the Game setup block", () => {
   it("has a row for every setting the op takes", () => {
     const EVERY_SETTING: Record<GalaxySetting["key"], true> = {
       difficulty: true,
+      difficulty_adjusted_ai_modifiers: true,
       scaling: true,
       aggressiveness: true,
       crisis_type: true,
@@ -248,7 +331,7 @@ describe("the Game setup block", () => {
       ideology_reach_scaling: true,
     };
     const keys = [...SETUP_ROWS, ...COST_ROWS].flatMap((row) =>
-      row.kind === "word" ? [row.key] : row.numbers.map(({ key }) => key),
+      row.kind === "numbers" ? row.numbers.map(({ key }) => key) : [row.key],
     );
     expect([...keys].sort()).toEqual(Object.keys(EVERY_SETTING).sort());
   });

@@ -14,8 +14,8 @@ use crate::session::Session;
 /// The year the game counts a save's stage and victory years from.
 pub const START_YEAR: u32 = 2200;
 
-/// The words each setting takes, in the order the game's setup screen offers them. The game
-/// holds them itself, and none of its scripts lists them.
+/// The words each setting takes. The game holds them itself: its scripts list the settings and
+/// not their words, so a test checks these against the names its localisation gives.
 pub const SETTING_WORDS: &[(&str, &[&str])] = &[
     (
         keys::DIFFICULTY,
@@ -57,8 +57,13 @@ pub const SETTING_WORDS: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// How a 3.4 save writes `scaling`: off, then on.
-pub const OLD_SCALING_WORDS: [&str; 2] = ["no", "yes"];
+/// The version each word came in with, for those newer than 3.4, the oldest save the editor
+/// edits: Paradox's notes for 3.5 bring in Civilian and All, and for 3.12 the Synthetic Queen.
+pub const SETTING_WORDS_SINCE: &[(&str, &str)] =
+    &[("civilian", "3.5"), ("all", "3.5"), ("synth_queen", "3.12")];
+
+/// How a 3.4 save writes `scaling` when it is off. No save seen has it on in that form.
+pub const OLD_SCALING_OFF: &str = "no";
 
 /// One setting as the file holds it: its key, the message naming it and its value.
 struct Line<'a> {
@@ -71,6 +76,7 @@ struct Line<'a> {
 enum Value<'a> {
     /// A word, and what stands before it in the localisation key that names it.
     Word(&'a str, &'static str),
+    Flag(bool),
     /// Years after [`START_YEAR`].
     Year(u32),
     Count(u32),
@@ -85,6 +91,7 @@ impl Value<'_> {
                 check_text("errors.what.galaxy_setting", word, Form::Bare)?;
                 Ok(word.to_owned())
             }
+            Self::Flag(on) => Ok(yes_no(on).to_owned()),
             Self::Year(n) | Self::Count(n) => Ok(n.to_string()),
             Self::Number(n) if n.is_finite() => Ok(emit::coord(n)),
             Self::Number(_) => Err(OpError::NotFinite),
@@ -94,7 +101,7 @@ impl Value<'_> {
     /// Whether `old`, the line's text, already says this value, whose own text is `text`.
     fn stands_as(self, old: &str, text: &str) -> bool {
         match self {
-            Self::Word(..) => old == text,
+            Self::Word(..) | Self::Flag(_) => old == text,
             Self::Year(_) | Self::Count(_) | Self::Number(_) => old
                 .parse()
                 .is_ok_and(|n: f64| n.is_finite() && emit::coord(n) == text),
@@ -111,19 +118,28 @@ impl Value<'_> {
                     word.replace('_', " ")
                 }),
             Self::Year(n) => START_YEAR.saturating_add(n).to_string(),
-            Self::Count(_) | Self::Number(_) => text.to_owned(),
+            Self::Flag(_) | Self::Count(_) | Self::Number(_) => text.to_owned(),
         }
     }
 }
 
+fn yes_no(on: bool) -> &'static str {
+    if on { "yes" } else { "no" }
+}
+
 fn line(setting: &GalaxySetting) -> Line<'_> {
     use GalaxySetting as S;
-    use Value::{Count, Number, Word, Year};
+    use Value::{Count, Flag, Number, Word, Year};
     let (key, name, value) = match setting {
         S::Difficulty(w) => (
             keys::DIFFICULTY,
             "ops.galaxy_setting.difficulty",
             Word(w, "DIFFICULTY_"),
+        ),
+        S::DifficultyAdjustedAiModifiers(on) => (
+            keys::DIFFICULTY_ADJUSTED_AI_MODIFIERS,
+            "ops.galaxy_setting.difficulty_adjusted_ai_modifiers",
+            Flag(*on),
         ),
         S::Scaling(w) => (keys::SCALING, "ops.galaxy_setting.scaling", Word(w, "")),
         S::Aggressiveness(w) => (

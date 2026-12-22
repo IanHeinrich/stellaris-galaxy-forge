@@ -45,6 +45,9 @@ GalaxySettings {
     difficulty: Some(
         "commodore",
     ),
+    difficulty_adjusted_ai_modifiers: Some(
+        false,
+    ),
     scaling: Some(
         "scaling_off",
     ),

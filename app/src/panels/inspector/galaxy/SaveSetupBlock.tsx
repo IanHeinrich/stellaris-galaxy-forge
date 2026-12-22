@@ -4,7 +4,7 @@ import type { SettingRange } from "../../../generated/SettingRange";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
-import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
+import { EditBlock, EditNote, EditRow, PickerField, TextField, ToggleField } from "../../EditField";
 import { useApplyOp } from "../../useApplyOp";
 import { useNamed } from "../../useNamed";
 import { Section } from "../parts";
@@ -16,12 +16,15 @@ import {
   SETUP_ROWS,
   settingWord,
   shownNumber,
+  TIMED_VICTORY_OFF,
+  timedVictoryOff,
   typedSetting,
   VICTORY_YEAR_REACHED,
   victoryYearReached,
   type NumberSetting,
   type SettingRow,
   type SettingWord,
+  type ToggleKey,
   type WordKey,
 } from "./saveSetup";
 
@@ -30,7 +33,8 @@ const NO_RANGES: Partial<Record<string, SettingRange>> = {};
 /** A setting picked from the game's own words; one the editor doesn't know stays the current row. */
 function WordField({ setting, held, label }: { setting: WordKey; held: string; label: string }) {
   const applyOp = useApplyOp();
-  const offered = offeredWords(setting, held);
+  const version = useFileSessionStore((s) => s.meta?.version);
+  const offered = offeredWords(setting, held, version);
   const current = settingWord(setting, held);
   const words = offered.some(({ word }) => word === held) ? offered : [current, ...offered];
   const named = useNamed(
@@ -53,36 +57,83 @@ function WordField({ setting, held, label }: { setting: WordKey; held: string; l
   );
 }
 
+/** A setting that is on or off, under the name the game's setup screen gives it. */
+function SettingToggle({
+  setting,
+  name,
+  held,
+  label,
+}: {
+  setting: ToggleKey;
+  name: string;
+  held: boolean;
+  label: string;
+}) {
+  const applyOp = useApplyOp();
+  const named = useNamed([name], () => label);
+  return (
+    <ToggleField
+      label={named(name)}
+      checked={held}
+      onChange={(on) => applyOp(setSetting(setting, on))}
+    />
+  );
+}
+
+/** What the game's setup screen offers for a setting, where the install says. */
+function useRange(key: string): SettingRange | undefined {
+  return useGameDataStore((s) => (s.summary?.setting_ranges ?? NO_RANGES)[key]);
+}
+
 /** One of a row's numbers, with what the game's setup screen offers for it on hover. */
 function NumberField({ setting, held }: { setting: NumberSetting; held: number }) {
   const t = useT();
   const applyOp = useApplyOp();
-  const range = useGameDataStore((s) => (s.summary?.setting_ranges ?? NO_RANGES)[setting.key]);
+  const range = useRange(setting.key);
+  const hint =
+    setting.key === "victory_year" ? "galaxy.settings.victory_range" : "galaxy.settings.range";
   const shown = (n: number) => String(shownNumber(setting.form, n));
   return (
     <TextField
       kind="number"
       label={t(setting.label)}
       title={
-        range === undefined
-          ? undefined
-          : t("galaxy.settings.range", { min: shown(range.min), max: shown(range.max) })
+        range === undefined ? undefined : t(hint, { min: shown(range.min), max: shown(range.max) })
       }
       step={setting.form === "number" ? 0.25 : 1}
       value={shownNumber(setting.form, held)}
       onCommit={(typed) => {
-        const value = typedSetting(setting.form, typed);
-        if (value !== null && value !== held) applyOp(setSetting(setting.key, value));
+        const set = typedSetting(setting.form, typed);
+        if ("refusal" in set) useFileSessionStore.getState().setError(set.refusal);
+        else if (set.value !== held) applyOp(setSetting(setting.key, set.value));
       }}
     />
   );
 }
 
-function SettingRows({ rows, settings }: { rows: SettingRow[]; settings: GalaxySettings }) {
+/** Under the victory year: that it is off, or that the save has reached it. */
+function VictoryNote({ victoryYear }: { victoryYear: number | null }) {
   const t = useT();
   const date = useFileSessionStore((s) => s.meta?.date);
-  const ends = victoryYearReached(settings.victory_year, date);
+  const range = useRange("victory_year");
+  if (timedVictoryOff(victoryYear, range)) return <EditNote>{t(TIMED_VICTORY_OFF)}</EditNote>;
+  if (!victoryYearReached(victoryYear, date)) return null;
+  return <EditNote warn>{t(VICTORY_YEAR_REACHED)}</EditNote>;
+}
+
+function SettingRows({ rows, settings }: { rows: SettingRow[]; settings: GalaxySettings }) {
+  const t = useT();
   return rows.map((row) => {
+    if (row.kind === "toggle")
+      return (
+        <SettingToggle
+          key={row.key}
+          setting={row.key}
+          name={row.name}
+          held={settings[row.key] ?? false}
+          label={t(row.label)}
+        />
+      );
     const key = row.kind === "word" ? row.key : row.numbers[0].key;
     return (
       <Fragment key={key}>
@@ -95,7 +146,7 @@ function SettingRows({ rows, settings }: { rows: SettingRow[]; settings: GalaxyS
             ))
           )}
         </EditRow>
-        {key === "victory_year" && ends && <EditNote warn>{t(VICTORY_YEAR_REACHED)}</EditNote>}
+        {key === "victory_year" && <VictoryNote victoryYear={settings.victory_year} />}
       </Fragment>
     );
   });

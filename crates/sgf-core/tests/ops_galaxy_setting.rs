@@ -62,6 +62,11 @@ fn each_kind_of_setting_changes_one_line_of_the_4_6_sample() {
             "Set victory year to 2201",
         ),
         (
+            "setting_ai_modifiers",
+            GalaxySetting::DifficultyAdjustedAiModifiers(true),
+            "Set difficulty-adjusted AI modifiers to yes",
+        ),
+        (
             "setting_storm_cap",
             GalaxySetting::CosmicStormMidGameSpawnMaxCap(400),
             "Set mid-game cosmic storm cap to 400",
@@ -86,6 +91,7 @@ fn every_setting_is_read_back_from_the_key_it_writes() {
     let mut session = open_4_6();
     for setting in [
         GalaxySetting::Difficulty(word()),
+        GalaxySetting::DifficultyAdjustedAiModifiers(true),
         GalaxySetting::Scaling(word()),
         GalaxySetting::Aggressiveness(word()),
         GalaxySetting::CrisisType(word()),
@@ -147,7 +153,7 @@ fn a_4_4_edit_leaves_the_ship_designs_beside_the_settings_as_they_were() {
 }
 
 #[test]
-fn a_3_4_edit_writes_the_words_and_keys_3_4_holds() {
+fn a_3_4_edit_writes_the_keys_3_4_holds() {
     let mut session = open_3_4();
     let before = text(&session);
     for setting in [
@@ -203,6 +209,10 @@ fn a_setting_is_refused_where_it_changes_nothing_or_would_break_the_file() {
             (
                 set(GalaxySetting::Difficulty("commodore".to_owned())),
                 "the difficulty is already commodore",
+            ),
+            (
+                set(GalaxySetting::DifficultyAdjustedAiModifiers(false)),
+                "the difficulty-adjusted AI modifiers is already no",
             ),
             (
                 set(GalaxySetting::CrisisStrength(4.0)),

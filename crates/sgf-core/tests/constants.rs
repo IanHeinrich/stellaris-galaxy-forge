@@ -8,8 +8,8 @@ use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
 use sgf_core::format::save::{
-    BYPASS_KINDS, FLAG_ORIGIN, MONTH_DAYS, OLD_SCALING_WORDS, SETTING_WORDS, START_YEAR,
-    WHOLE_ENTRIES_FROM_MAJOR, YEAR_DAYS,
+    BYPASS_KINDS, FLAG_ORIGIN, MONTH_DAYS, OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE,
+    START_YEAR, WHOLE_ENTRIES_FROM_MAJOR, YEAR_DAYS,
 };
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
@@ -153,14 +153,26 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         .map(|(key, choices)| format!("  {key}: {},", words(choices)))
         .collect();
     constant(
-        "The words each galaxy setting takes, in the setup screen's order.",
+        "The words each galaxy setting takes.",
         "SETTING_WORDS",
         format!("{{\n{}\n}} as const", settings.join("\n")),
     );
+    let since: Vec<String> = SETTING_WORDS_SINCE
+        .iter()
+        .map(|(word, version)| format!("{word}: {version:?}"))
+        .collect();
     constant(
-        "How a 3.4 save writes its difficulty scaling: off, then on.",
-        "OLD_SCALING_WORDS",
-        format!("{} as const", words(&OLD_SCALING_WORDS)),
+        "The game version each setting word came in with, for those newer than 3.4.",
+        "SETTING_WORDS_SINCE",
+        format!(
+            "{{ {} }} as Partial<Record<string, string>>",
+            since.join(", ")
+        ),
+    );
+    constant(
+        "How a 3.4 save writes `scaling` when it is off.",
+        "OLD_SCALING_OFF",
+        format!("{OLD_SCALING_OFF:?}"),
     );
     let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
     constant(

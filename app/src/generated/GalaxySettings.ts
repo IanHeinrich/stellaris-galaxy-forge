@@ -4,7 +4,11 @@
  * The setup screen a save was started with, from the top-level `galaxy` block; a key an
  * older version does not write is `None`.
  */
-export type GalaxySettings = { template: string | null, shape: string | null, num_empires: number | null, num_advanced_empires: number | null, num_fallen_empires: number | null, num_marauder_empires: number | null, num_nomad_empires: number | null, habitability: number | null, primitive: number | null, resource_abundance: number | null, num_gateways: number | null, num_wormhole_pairs: number | null, num_hyperlanes: number | null, difficulty: string | null, scaling: string | null, crisis_type: string | null, 
+export type GalaxySettings = { template: string | null, shape: string | null, num_empires: number | null, num_advanced_empires: number | null, num_fallen_empires: number | null, num_marauder_empires: number | null, num_nomad_empires: number | null, habitability: number | null, primitive: number | null, resource_abundance: number | null, num_gateways: number | null, num_wormhole_pairs: number | null, num_hyperlanes: number | null, difficulty: string | null, 
+/**
+ * Whether the AI empires' economic modifiers grow with their difficulty bonus.
+ */
+difficulty_adjusted_ai_modifiers: boolean | null, scaling: string | null, crisis_type: string | null, 
 /**
  * `crises`, the crisis strength multiplier.
  */

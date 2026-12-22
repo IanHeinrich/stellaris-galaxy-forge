@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set difficulty-adjusted AI modifiers to yes
+inverse: RestoreGalaxySetting { description: "Set difficulty-adjusted AI modifiers to yes", key: "difficulty_adjusted_ai_modifiers", text: Some("no") }
+
+--- gamestate
++++ gamestate
+@@ -788720,7 +788720,7 @@
+ 	end_game_start=200
+ 	victory_year=300
+ 	num_guaranteed_colonies=1
+-	difficulty_adjusted_ai_modifiers=no
++	difficulty_adjusted_ai_modifiers=yes
+ 	cosmic_storm_early_game_spawn_chance_scale=1
+ 	cosmic_storm_mid_game_spawn_chance_scale=1
+ 	cosmic_storm_late_game_spawn_chance_scale=1

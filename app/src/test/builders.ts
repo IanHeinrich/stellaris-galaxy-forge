@@ -111,6 +111,7 @@ export function galaxySettings(over: Partial<GalaxySettings> = {}): GalaxySettin
     num_wormhole_pairs: null,
     num_hyperlanes: 0.75,
     difficulty: "commodore",
+    difficulty_adjusted_ai_modifiers: false,
     scaling: "scaling_off",
     crisis_type: "all",
     crises: 4,

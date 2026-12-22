@@ -18,7 +18,8 @@ use crate::views::{Flag, OrbitPlacement};
 #[serde(tag = "key", content = "value", rename_all = "snake_case")]
 pub enum GalaxySetting {
     Difficulty(String),
-    /// `scaling_off` and its like, or the `no` and `yes` of a 3.4 save.
+    DifficultyAdjustedAiModifiers(bool),
+    /// `scaling_off` and its like, or the `no` of a 3.4 save.
     Scaling(String),
     Aggressiveness(String),
     CrisisType(String),

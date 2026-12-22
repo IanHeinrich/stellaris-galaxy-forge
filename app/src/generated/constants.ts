@@ -42,7 +42,7 @@ export const FLAG_DATES = { origin: 43800000, month_days: 30, year_days: 360 } a
 /** The first year of every game; a save writes its mid-game, end-game and victory years as years after it. */
 export const START_YEAR = 2200;
 
-/** The words each galaxy setting takes, in the setup screen's order. */
+/** The words each galaxy setting takes. */
 export const SETTING_WORDS = {
   difficulty: ["civilian", "cadet", "ensign", "captain", "commodore", "admiral", "grand_admiral"],
   scaling: ["scaling_off", "scaling_mid", "scaling_late"],
@@ -51,8 +51,11 @@ export const SETTING_WORDS = {
   technology_difficulty_scale: ["scaling_off", "scaling_low", "scaling_normal", "scaling_high", "scaling_extreme"],
 } as const;
 
-/** How a 3.4 save writes its difficulty scaling: off, then on. */
-export const OLD_SCALING_WORDS = ["no", "yes"] as const;
+/** The game version each setting word came in with, for those newer than 3.4. */
+export const SETTING_WORDS_SINCE = { civilian: "3.5", all: "3.5", synth_queen: "3.12" } as Partial<Record<string, string>>;
+
+/** How a 3.4 save writes `scaling` when it is off. */
+export const OLD_SCALING_OFF = "no";
 
 /** The bypass types a megastructure the editor adds or moves may stand for. */
 export const MEGASTRUCTURE_BYPASS_KINDS = ["gateway", "relay_bypass", "lgate"] as const;

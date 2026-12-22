@@ -17,21 +17,21 @@ editing also works on some older ones.
 | Hyperlane edits | 3.4 to 3.9 saves |
 | System view, planet, empire and wormhole edits | 4.x saves |
 | Megastructures: add, move, delete | 4.x saves |
-| Game setup: difficulty, crisis, years | 4.x saves, 3.x untested in the game |
+| Game setup: difficulty, crisis, years | saves from 4.6 or later, older ones untested |
 | Empire border and fill colours | saves from 4.5 or later |
 | Deleting a system the save already had | saves from 4.6 or later |
 | Scenarios, with their ruins, ambient objects and system modifiers | 4.x |
 
 Ironman saves work too.
 
+You can also change the game setup of a save from before 4.6, but I
+haven't tested that in the game.
+
 ## Edit a save from before 4.0
 
 Hyperlane editing also works on saves from 3.4 through 3.9. Adding
 systems and planets, copying planets and editing anomalies need a 4.x
 save, and Galaxy Forge refuses them on an older one.
-
-You can also change the game setup of a 3.x save, but I haven't tested
-that in the game.
 
 I haven't tested saves from 3.10 to 3.14. They're laid out like 4.x
 saves, but they're still 3.x saves, so the edits that need 4.x are
