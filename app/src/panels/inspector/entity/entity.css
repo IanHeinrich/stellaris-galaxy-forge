@@ -554,8 +554,12 @@
   margin-top: 3px;
 }
 
-/* Side by side with no gap, so the card doesn't flicker between two. */
+/* Side by side with no gap, so the card doesn't flicker between two, and as large before an icon
+   loads as after, so no row moves under the pointer. */
 .dp-parts > span {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
   padding: 0 3px 3px 0;
 }
 
