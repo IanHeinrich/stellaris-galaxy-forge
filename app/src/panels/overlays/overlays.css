@@ -740,6 +740,34 @@
   white-space: pre-line;
 }
 
+.problems-dialog {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.problems-dialog p {
+  color: var(--fg-muted);
+}
+
+.problems-dialog ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problems-dialog li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.problems-dialog li button.link {
+  flex: none;
+  padding: 0;
+}
+
 .notice-actions {
   display: flex;
   flex-wrap: wrap;

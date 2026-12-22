@@ -1,7 +1,7 @@
 ---
 title: Supported game versions
 description: Which Stellaris versions Galaxy Forge works with, which edits need a newer save, and what to expect after a game update.
-aliases: [game version, stellaris version, supported versions, compatibility, compatible, 4.4, 4.5, 4.6, 3.10, 3.14, 3.x, older version, old save, patch, game update, dlc, tested]
+aliases: [game version, stellaris version, supported versions, compatibility, compatible, 4.4, 4.5, 4.6, 3.10, 3.14, 3.x, older version, old save, patch, game update, dlc, tested, turned off, disabled, greyed out, grayed out]
 ---
 # Supported game versions
 
@@ -53,6 +53,36 @@ of the save that rarely change between versions.
 If the art or names from your install stop working, the map falls back
 to plain stars and generated names. Anything Galaxy Forge doesn't
 understand is copied through as it was.
+
+## An edit is turned off
+
+A message that says "Turned off for Stellaris 4.7" means the edit you
+tried is known to go wrong in that version, or that nobody has checked it
+there yet. Galaxy Forge refuses the edit so that it can't damage your
+save. Undo and redo still work, also for a turned-off edit you made
+earlier.
+
+When you open a file, a notice says how many edits are off. "See which"
+lists them, and "See the problem" opens the bug report for an edit that
+has one. Nothing in the app turns an edit back on, but you can wait or
+update:
+
+- Most edits come back by themselves once they've been checked or the
+  problem is gone. That needs "Check for updates at start" in the Help
+  menu to be ticked.
+- If the message says to update Galaxy Forge, [update the
+  app](../start/install-and-update.md#update-the-app).
+
+A warning such as "This edit may not work properly in Stellaris 4.7" shows
+the first time you make a doubtful edit. The edit is made, and you can
+undo it.
+
+The notice "Galaxy Forge hasn't been checked with Stellaris 4.7 yet" means
+your game is newer than any version I've tested, but your edits may still
+work.
+
+If you made an edit before it was turned off, Save asks before it writes
+the edit to your file. Pick Cancel and undo the edit to leave it out.
 
 ## Use mods
 

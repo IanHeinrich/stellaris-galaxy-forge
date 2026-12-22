@@ -12,8 +12,8 @@ use sgf_core::ops::Op;
 use sgf_core::session::{SaveConsent, Session, SessionError};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::{
-    Capabilities, DocumentKind, EditResult, ErrorKind, ExportResult, GalaxyView, OpenResult,
-    ProgressPhase, SaveReply, SaveResult, SgfError,
+    Capabilities, DocumentKind, EditResult, ErrorKind, ExportResult, GalaxyView, KnownProblems,
+    OpenResult, ProgressPhase, SaveReply, SaveResult, SgfError, TurnedOffEdit,
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::construction::body_marks::with_body_marks;
@@ -345,6 +345,26 @@ pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Messag
             .map_err(|refusal| SgfError::new(ErrorKind::Op, refusal))
     })
     .await
+}
+
+/// The edits known to be broken for the open document.
+#[tauri::command]
+pub async fn known_problems<R: Runtime>(app: AppHandle<R>) -> Result<KnownProblems, SgfError> {
+    with_open(app, |session| {
+        Ok(KnownProblems {
+            problems: session.known_problems(),
+            unchecked_game: session.unchecked_game(),
+        })
+    })
+    .await
+}
+
+/// The edits not saved yet that are turned off now.
+#[tauri::command]
+pub async fn turned_off_edits<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<Vec<TurnedOffEdit>, SgfError> {
+    with_open(app, |session| Ok(session.turned_off_edits())).await
 }
 
 #[tauri::command]

@@ -84,13 +84,19 @@ impl History {
             .map(|applied| &applied.description)
     }
 
+    /// The change log's lines of the applied ops after the first `depth`, oldest first, each
+    /// with what was applied.
+    pub(crate) fn entries_from(
+        &self,
+        depth: usize,
+    ) -> impl Iterator<Item = (HistoryEntry, &Applied)> {
+        let applied = self.undo.iter().enumerate().skip(depth);
+        applied.map(|(i, applied)| (entry(i + 1, applied), applied))
+    }
+
     /// The change log: applied ops oldest first, then undone ops next-to-redo first.
     /// `seq` numbers ops from 1 in the order they were applied.
     pub fn entries(&self) -> HistoryView {
-        let entry = |seq: usize, a: &Applied| HistoryEntry {
-            seq,
-            description: a.description.clone(),
-        };
         let undo: Vec<_> = self
             .undo
             .iter()
@@ -105,6 +111,13 @@ impl History {
             .map(|(i, a)| entry(self.undo.len() + i + 1, a))
             .collect();
         HistoryView { undo, redo }
+    }
+}
+
+fn entry(seq: usize, applied: &Applied) -> HistoryEntry {
+    HistoryEntry {
+        seq,
+        description: applied.description.clone(),
     }
 }
 

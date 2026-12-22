@@ -30,7 +30,7 @@ use crate::format::{self, Format};
 use crate::message::Message;
 pub use crate::ops::Created;
 use crate::ops::history::History;
-use crate::ops::switches::{OpSwitches, Versions};
+use crate::ops::switches::{KnownProblem, OpSwitches, Versions};
 use crate::ops::{Op, OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
@@ -101,6 +101,8 @@ pub struct OpResult {
     /// What an apply or a redo added; nothing for an undo.
     pub created: Created,
     pub issues: Vec<Issue>,
+    /// The known problem that warns of the op an apply took; nothing for an undo or a redo.
+    pub warning: Option<KnownProblem>,
 }
 
 /// Where a session's document came from.

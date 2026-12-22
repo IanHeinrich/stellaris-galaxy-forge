@@ -22,6 +22,7 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { linked, useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { refHome, useInspectorStore } from "./inspectorStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { latest } from "./reads";
 import { useSceneStore } from "./sceneStore";
@@ -139,9 +140,11 @@ export function editPipeline(
       try {
         const answer = await edit();
         if (answer !== null) applyEdit(answer);
+        if (answer?.warning) useKnownProblemsStore.getState().tell(answer.warning);
         return answer;
       } catch (e) {
-        useFileSessionStore.getState().setError(ipc.errorMessage(e));
+        if (ipc.isSgfError(e) && e.problem) useKnownProblemsStore.getState().tell(e.problem);
+        else useFileSessionStore.getState().setError(ipc.errorMessage(e));
         return null;
       }
     });

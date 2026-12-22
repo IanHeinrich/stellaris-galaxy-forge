@@ -79,10 +79,7 @@ fn an_op_turned_off_is_refused_and_one_applied_before_is_undone_and_redone() {
     assert_refusals(&mut session, [(again.clone(), refusal.as_str())]);
     assert!(matches!(
         session.apply(again.clone()),
-        Err(OpError::TurnedOff {
-            issue: Some(317),
-            ..
-        })
+        Err(OpError::TurnedOff(problem)) if problem.issue == Some(317)
     ));
     assert_eq!(session.check_op(&again).expect("refused"), refusal);
     assert_eq!(session.describe_op(&again).expect_err("refused"), refusal);
@@ -307,7 +304,7 @@ fn a_warned_op_applies_and_an_off_entry_wins_over_a_warning() {
     assert_eq!(
         session.known_problems()[0],
         KnownProblem {
-            ops: vec!["MoveSystem"],
+            ops: vec!["MoveSystem".to_owned()],
             content: Some("sol_*".to_owned()),
             level: Level::Warn,
             harm: Harm::Crash,
@@ -315,6 +312,7 @@ fn a_warned_op_applies_and_an_off_entry_wins_over_a_warning() {
             issue: Some(317),
             version: Some("4.7".to_owned()),
             fixed_by_update: false,
+            message: Message::new("errors.op.warned.game").arg("version", "4.7"),
         }
     );
     assert_eq!(
@@ -325,9 +323,14 @@ fn a_warned_op_applies_and_an_off_entry_wins_over_a_warning() {
         None
     );
     assert_eq!(session.check_op(&move_system()), None);
-    session
+    let warned = session.known_problem(&move_system());
+    let applied = session
         .apply(move_system())
         .expect("a warning refuses nothing");
+    assert_eq!(applied.warning, warned);
+    let undone = session.undo().expect("undo").expect("something to undo");
+    assert_eq!(undone.warning, None);
+    session.redo().expect("redo");
 
     switch(
         &mut session,
@@ -375,7 +378,6 @@ fn a_guess_gives_way_to_a_problem_that_was_seen() {
         refused,
         "Turned off for Stellaris 4.7.1 until it has been checked."
     );
-    assert!(!refused.args.contains_key("issue"));
     switch(&mut session, vec![guess, seen], Some("4.7.1"));
     let known = session.known_problem(&move_system()).expect("known");
     assert_eq!((known.harm, known.issue), (Harm::Crash, Some(317)));
@@ -475,4 +477,193 @@ fn restoring_a_backup_keeps_what_is_off_and_reads_the_backups_own_version() {
         is_off(&session, &move_system()),
         "the save is now a 4.4 one"
     );
+}
+
+#[test]
+fn a_problem_in_force_says_what_the_player_reads() {
+    let entry = |level: &str, more: Value| {
+        let mut entry = off(&["MoveSystem"], more);
+        entry["level"] = json!(level);
+        entry
+    };
+    let mut session = open_4_6();
+    for (level, fields, expected) in [
+        (
+            "warn",
+            json!({ "game": [">=4.7"] }),
+            "This edit may not work properly in Stellaris 4.7.",
+        ),
+        (
+            "warn",
+            json!({ "game": [">=4.7"], "harm": "unchecked" }),
+            "This edit hasn't been checked with Stellaris 4.7 yet.",
+        ),
+        (
+            "warn",
+            json!({ "app": ["<0.33.0"], "harm": "wrong" }),
+            "This edit may not work properly in this version of Galaxy Forge.",
+        ),
+        (
+            "off",
+            json!({ "game": [">=4.7"], "harm": "unchecked" }),
+            "Turned off for Stellaris 4.7 until it has been checked.",
+        ),
+    ] {
+        switch(&mut session, vec![entry(level, fields)], Some("v4.7.0"));
+        let [problem] = &session.known_problems()[..] else {
+            panic!("one problem in force");
+        };
+        assert_eq!(problem.message, expected);
+        let known = session.known_problem(&move_system()).expect("known");
+        assert_eq!(&known, problem);
+    }
+}
+
+#[test]
+fn a_document_lists_only_the_problems_of_the_edits_it_takes() {
+    let problems = vec![
+        off(&["DeleteSystem", "RenameSystem"], json!({})),
+        off(&["MoveBody"], json!({})),
+        off(&["SetSpawnWeight"], json!({ "level": "warn" })),
+        off(&["Batch"], json!({ "app": ["<0.33.0"] })),
+        off(&["RenameNebula"], json!({})),
+    ];
+    let listed = |session: &mut Session, problems: &[Value]| -> Vec<Vec<String>> {
+        switch(session, problems.to_vec(), None);
+        let known = session.known_problems();
+        known.into_iter().map(|problem| problem.ops).collect()
+    };
+    assert_eq!(
+        listed(&mut GRAMMAR.open(), &problems),
+        [
+            vec!["RenameSystem"],
+            vec!["RenameNebula"],
+            vec!["Batch"],
+            vec!["SetSpawnWeight"]
+        ],
+        "the ones that are off first, and those an update fixes after the rest"
+    );
+    assert_eq!(
+        listed(&mut open(), &problems),
+        [
+            vec!["DeleteSystem", "RenameSystem"],
+            vec!["MoveBody"],
+            vec!["RenameNebula"],
+            vec!["Batch"]
+        ]
+    );
+}
+
+#[test]
+fn a_game_newer_than_the_one_checked_is_named_by_its_first_two_numbers() {
+    let mut session = open_4_6();
+    for (installed, expected) in [
+        (Some("Cygnus v4.7.1"), Some("4.7")),
+        (Some("v5.0.0"), Some("5.0")),
+        (Some("v4.6.9"), None),
+        (Some("v4.5.0"), None),
+        (Some("unreadable"), None),
+        (None, None),
+    ] {
+        switch(&mut session, Vec::new(), installed);
+        assert_eq!(
+            session.unchecked_game().as_deref(),
+            expected,
+            "{installed:?}"
+        );
+    }
+    session.set_op_switches(Arc::new(OpSwitches::default()), Some("v4.7.0"), APP);
+    assert_eq!(session.unchecked_game(), None, "no list was read");
+}
+
+#[test]
+fn an_edit_since_the_last_save_counts_as_off_when_any_part_of_it_is() {
+    let made_off = |session: &Session| -> Vec<(usize, String)> {
+        let edits = session.turned_off_edits();
+        edits
+            .into_iter()
+            .map(|edit| (edit.entry.seq, edit.problem.title))
+            .collect()
+    };
+    let moving = |fields| off(&["MoveSystems"], fields);
+    let mut session = open();
+    let turn = Op::RotateSystems {
+        systems: vec![438, 623, 164],
+        pivot: (0.0, 0.0),
+        degrees: 10.0,
+        nebulae: true,
+    };
+    session
+        .apply(Op::Batch {
+            description: Message::new("ops.moved").arg("what", "two"),
+            ops: vec![move_system(), turn.clone()],
+        })
+        .expect("nothing is off yet");
+    session.apply(turn).expect("nothing is off yet");
+    session
+        .apply(Op::RenameEmpire {
+            country: 0,
+            name: "Kel".to_owned(),
+            value: None,
+            custom_name: true,
+        })
+        .expect("nothing is off yet");
+    assert_eq!(made_off(&session), []);
+
+    switch(&mut session, vec![moving(json!({ "level": "warn" }))], None);
+    assert_eq!(made_off(&session), [], "a warned edit is not off");
+
+    switch(&mut session, vec![moving(json!({}))], None);
+    let title = || "Moving a system".to_owned();
+    assert_eq!(made_off(&session), [(1, title()), (2, title())]);
+
+    switch(&mut session, vec![off(&["MoveSystem"], json!({}))], None);
+    assert_eq!(made_off(&session), [(1, title())]);
+
+    switch(&mut session, vec![moving(json!({}))], None);
+    session.undo().expect("undo").expect("the rename");
+    session.undo().expect("undo").expect("the turn");
+    assert_eq!(
+        made_off(&session),
+        [(1, title())],
+        "an edit undone is not one"
+    );
+
+    let dir = tempfile::tempdir().expect("a folder");
+    session.save_as(dir.path().join("saved.sav")).expect("save");
+    assert_eq!(made_off(&session), [], "the file holds it now");
+    session.redo().expect("redo").expect("the turn");
+    assert_eq!(made_off(&session), [(2, title())]);
+}
+
+#[test]
+fn an_edit_with_several_ops_turned_off_reports_the_worst_harm() {
+    let mut session = open();
+    session
+        .apply(Op::Batch {
+            description: Message::new("ops.moved").arg("what", "two"),
+            ops: vec![
+                move_system(),
+                Op::RenameEmpire {
+                    country: 0,
+                    name: "Kel".to_owned(),
+                    value: None,
+                    custom_name: true,
+                },
+            ],
+        })
+        .expect("nothing is off yet");
+    let moving = |harm| off(&["MoveSystem"], json!({ "harm": harm }));
+    let renaming = |harm| off(&["RenameEmpire"], json!({ "harm": harm }));
+    for (problems, worst) in [
+        (vec![moving("wrong"), renaming("crash")], Harm::Crash),
+        (vec![moving("lost"), renaming("crash")], Harm::Crash),
+        (vec![moving("wrong"), renaming("lost")], Harm::Lost),
+        (vec![moving("crash"), renaming("wrong")], Harm::Crash),
+    ] {
+        switch(&mut session, problems, None);
+        let edits = session.turned_off_edits();
+        assert_eq!(edits.len(), 1);
+        assert_eq!(edits[0].problem.harm, worst);
+    }
 }

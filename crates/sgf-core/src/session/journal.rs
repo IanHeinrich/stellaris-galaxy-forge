@@ -51,6 +51,11 @@ impl Journal {
         self.undone.is_empty() && history.undo_len() == self.shared
     }
 
+    /// How many of the oldest edits on the undo stack the file holds too.
+    pub(super) fn shared(&self) -> usize {
+        self.shared
+    }
+
     /// What a save now changes in the file, in the order it was done: the file's edits undone,
     /// then the edits made. An edit made and undone since is not among them.
     pub(super) fn changes(&self, history: &History) -> Vec<Message> {
