@@ -18,6 +18,7 @@ import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
 import { FileMenu } from "./panels/chrome/FileMenu";
 import { PaintBadge } from "./panels/chrome/PaintBadge";
+import { KnownProblemsNotice } from "./panels/chrome/KnownProblemsNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
@@ -37,6 +38,8 @@ import { AddMegastructureDialog } from "./panels/overlays/AddMegastructureDialog
 import { AddAmbientObjectDialog } from "./panels/overlays/AddAmbientObjectDialog";
 import { SaveIssuesDialog } from "./panels/overlays/SaveIssuesDialog";
 import { ChangedOnDiskDialog } from "./panels/overlays/ChangedOnDiskDialog";
+import { KnownProblemDialog } from "./panels/overlays/KnownProblemDialog";
+import { KnownProblemsDialog } from "./panels/overlays/KnownProblemsDialog";
 import { SaveAnywayDialog } from "./panels/overlays/SaveAnywayDialog";
 import { EditorChooser } from "./panels/overlays/EditorChooser";
 import { UpdateBadge } from "./panels/chrome/UpdateBadge";
@@ -195,6 +198,7 @@ function App() {
       <CopyNotice />
       <PaintNotice />
       <DiskChangeNotice />
+      <KnownProblemsNotice />
       <div className="main">
         {status === "ready" && rail && <ToolRail />}
         <div className="map-area">
@@ -215,6 +219,8 @@ function App() {
           <SaveIssuesDialog />
           <ChangedOnDiskDialog />
           <SaveAnywayDialog />
+          <KnownProblemDialog />
+          <KnownProblemsDialog />
           <OpenModeDialog />
           <OpenScenarioDialog />
           <UpdateDialog />

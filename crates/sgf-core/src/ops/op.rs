@@ -2153,6 +2153,59 @@ impl Kinds {
     pub const fn is_empty(self) -> bool {
         self.0 == 0
     }
+
+    /// The kinds that take the op named `name`, as [`Op::reach`] gives them for a whole op.
+    pub fn of_op(name: &str) -> Self {
+        match name {
+            "Batch" => Self::ALL,
+            "MoveSystem"
+            | "MoveSystems"
+            | "SwapSystems"
+            | "RotateSystems"
+            | "RenameSystem"
+            | "RemoveSystem"
+            | "RemoveSystems"
+            | "AddLane"
+            | "AddLanes"
+            | "AddLanePairs"
+            | "RemoveLane"
+            | "RemoveLanes"
+            | "RemoveLanePairs"
+            | "IsolateSystem"
+            | "IsolateSystems"
+            | "AddNebula"
+            | "MoveNebula"
+            | "RemoveNebula"
+            | "RenameNebula"
+            | "SetNebulaRadius"
+            | "AddMegastructure"
+            | "MoveMegastructure"
+            | "RemoveMegastructure"
+            | "RestoreEntities" => BOTH,
+            "SetHeaderField"
+            | "SetHeaderKeys"
+            | "SetHeaderList"
+            | "SetSpawnWeight"
+            | "SetSpawnScript"
+            | "SetInitializer"
+            | "SetHomeSystem"
+            | "SetFeZone"
+            | "SetFeLinks"
+            | "SetFeLinkFlags"
+            | "PreventLane"
+            | "AllowLane"
+            | "AddSystem"
+            | "AddSystems"
+            | "AddSystemModifier"
+            | "RemoveSystemModifier"
+            | "AddAmbientObject"
+            | "MoveAmbientObject"
+            | "RemoveAmbientObject"
+            | "SetWormholePair"
+            | "SetWormholeEnds" => SCENARIO,
+            _ => SAVE,
+        }
+    }
 }
 
 impl std::ops::BitAnd for Kinds {

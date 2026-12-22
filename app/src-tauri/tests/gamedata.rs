@@ -383,6 +383,26 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
     }
 }
 
+#[test]
+fn an_issue_on_github_is_a_link_the_app_opens() {
+    use sgf_app_lib::commands::{ISSUES_URL, is_issue_url};
+
+    assert!(is_issue_url(&format!("{ISSUES_URL}317")));
+    for url in [
+        ISSUES_URL.to_owned(),
+        format!("{ISSUES_URL}317/edit"),
+        format!("{ISSUES_URL}new"),
+        format!("https://evil.com/{ISSUES_URL}317"),
+    ] {
+        assert!(!is_issue_url(&url), "{url}");
+        assert_eq!(
+            kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
+            ErrorKind::NotFound,
+            "{url}"
+        );
+    }
+}
+
 /// The shell opens a link or a file only from the lists it holds, and refuses the rest before
 /// anything is handed to the system.
 #[test]

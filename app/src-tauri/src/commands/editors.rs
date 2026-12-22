@@ -213,15 +213,16 @@ async fn openable<R: Runtime>(app: &AppHandle<R>, path: String) -> Result<PathBu
 }
 
 /// Open one of the app's own links in the user's browser. Only the releases page, the
-/// app's Workshop page, the guide, a language's app text on GitHub and the [`WorkshopLinks`]
-/// pages are opened: the check keeps a URL that reached a view from elsewhere from being handed
-/// to the shell.
+/// app's Workshop page, the guide, a language's app text and an issue on GitHub, and the
+/// [`WorkshopLinks`] pages are opened: the check keeps a URL that reached a view from elsewhere
+/// from being handed to the shell.
 #[tauri::command]
 pub fn open_url(url: String) -> Result<(), SgfError> {
     if url != super::update::RELEASES_URL
         && url != super::update::WORKSHOP_URL
         && !super::update::is_guide_url(&url)
         && !super::update::is_locales_url(&url)
+        && !super::update::is_issue_url(&url)
         && !WorkshopLinks::default().contains(&url)
     {
         return Err(SgfError::new(

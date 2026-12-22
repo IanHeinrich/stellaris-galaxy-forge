@@ -4,6 +4,7 @@ import * as ipc from "../api/ipc";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import type { UpdateView } from "../generated/UpdateView";
 import { useFileSessionStore } from "./fileSessionStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isString, prefField } from "./prefs";
@@ -62,10 +63,15 @@ async function openPage(url: string): Promise<void> {
   }
 }
 
-/** Asks about every op again whenever the known problems change. */
+/** Reads the known problems again whenever they change, and asks about every op again. */
 async function followKnownProblems(): Promise<void> {
   try {
-    await onKnownProblemsChanged(() => useOpCheckStore.getState().askAgain());
+    await onKnownProblemsChanged(() => {
+      useOpCheckStore.getState().askAgain();
+      if (useFileSessionStore.getState().status === "ready") {
+        void useKnownProblemsStore.getState().read();
+      }
+    });
   } catch {
     // The answers on screen may then be old, and applying an edit still asks the core.
   }

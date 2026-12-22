@@ -50,6 +50,7 @@ impl Session {
             reclassifies: result.reclassifies,
             title: self.title(),
             meta: self.format().meta(&self.doc).ok().flatten(),
+            warning: result.warning,
         }
     }
 

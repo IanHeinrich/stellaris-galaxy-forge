@@ -36,6 +36,15 @@ pub fn is_guide_url(url: &str) -> bool {
     url.starts_with(GUIDE_URL)
 }
 
+/// The issues on GitHub, where a known problem is reported.
+pub const ISSUES_URL: &str = "https://github.com/IanHeinrich/stellaris-galaxy-forge/issues/";
+
+/// Whether `url` is one issue: [`ISSUES_URL`] and its number.
+pub fn is_issue_url(url: &str) -> bool {
+    url.strip_prefix(ISSUES_URL)
+        .is_some_and(|issue| !issue.is_empty() && issue.chars().all(|c| c.is_ascii_digit()))
+}
+
 /// Ask the endpoint what it offers, and park what it answers for `install_update`.
 #[tauri::command]
 pub async fn check_for_update<R: Runtime>(app: AppHandle<R>) -> Result<UpdateCheck, SgfError> {
