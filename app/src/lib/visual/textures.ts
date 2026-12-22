@@ -11,6 +11,8 @@ import type { TextureView } from "../../generated/TextureView";
 export type TextureDecoder = (view: TextureView) => Promise<Texture>;
 
 const BATCH = 100;
+/** A portrait takes a third of a second to bake, so it is fetched on its own. */
+const FETCHED_ALONE = /^portrait:/;
 
 const cache = new Map<string, Texture | null>();
 /** PNG data URLs of landed textures, for DOM elements such as tooltips. */
@@ -58,7 +60,10 @@ export function firstTextureUrl(keys: readonly string[]): string | undefined {
   return undefined;
 }
 
-/** Fetches the keys not yet known; every request made in the same macrotask goes out as one call. */
+/**
+ * Fetches the keys not yet known; every request made in the same macrotask goes out as one call,
+ * but for a portrait, which holds up nothing asked for with it.
+ */
 export function requestTextures(keys: Iterable<string>): void {
   for (const key of keys) {
     if (cache.has(key) || inflight.has(key)) continue;
@@ -103,8 +108,10 @@ export function setTextureDecoder(decoder: TextureDecoder | null): void {
 
 function flushQueue(): void {
   flush = null;
-  const keys = queue;
+  const keys = queue.filter((key) => !FETCHED_ALONE.test(key));
+  const alone = queue.filter((key) => FETCHED_ALONE.test(key));
   queue = [];
+  for (const key of alone) void fetchBatch([key], generation);
   for (let i = 0; i < keys.length; i += BATCH)
     void fetchBatch(keys.slice(i, i + BATCH), generation);
 }

@@ -3,6 +3,8 @@
 mod common;
 
 mod archive;
+mod backup_records;
+mod backups;
 mod cepheus;
 mod constants;
 mod cst;

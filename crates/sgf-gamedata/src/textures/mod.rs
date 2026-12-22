@@ -7,7 +7,8 @@
 //! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>`,
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `landscape:<key>`,
 //! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
-//! `leader_trait:<key>`, `leader_tier:<name>` and `planet_ring`.
+//! `leader_trait:<key>`, `leader_tier:<name>`,
+//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -84,7 +85,8 @@ impl TextureKey {
             | Self::Landscape { .. }
             | Self::StarDisc { .. }
             | Self::LeaderTrait { .. }
-            | Self::Model { .. } => Err(TextureError::BadKey(self.to_string())),
+            | Self::Model { .. }
+            | Self::Portrait { .. } => Err(TextureError::BadKey(self.to_string())),
         }
     }
 }
@@ -105,6 +107,13 @@ pub enum TextureError {
     NoModel(String),
     EmptyModel(String),
     NoTraitIcon(String),
+    NoPortrait(String),
+    NoPortraitOption {
+        portrait: String,
+        what: &'static str,
+        index: u16,
+        count: usize,
+    },
     Decode {
         path: PathBuf,
         reason: String,
@@ -140,6 +149,18 @@ impl std::fmt::Display for TextureError {
             ),
             Self::EmptyModel(model) => write!(f, "the model `{model}` has nothing to draw"),
             Self::NoTraitIcon(key) => write!(f, "leader trait `{key}` has no icon"),
+            Self::NoPortrait(name) => {
+                write!(f, "no portrait or portrait group `{name}` with an entity")
+            }
+            Self::NoPortraitOption {
+                portrait,
+                what,
+                index,
+                count,
+            } => write!(
+                f,
+                "portrait `{portrait}` has {count} {what}(s), not {index}"
+            ),
             Self::Decode { path, reason } => write!(f, "{}: {reason}", path.display()),
             Self::Encode(reason) => write!(f, "png encoding failed: {reason}"),
         }
@@ -334,6 +355,7 @@ enum Job {
     Model(model::ModelJob),
     /// Each layer from the bottom up with its tint.
     Layers(Vec<(Job, Option<[u8; 4]>)>),
+    Portrait(model::PortraitJob),
 }
 
 pub(crate) const ICONS: &str = "gfx/interface/icons";
@@ -368,6 +390,20 @@ impl Job {
                 *px,
             )?)),
             TextureKey::LeaderTrait { trait_key } => Self::plan_trait(trait_key, layout, lookups),
+            TextureKey::Portrait {
+                name,
+                texture,
+                clothes,
+                attachment,
+                px,
+            } => Ok(Self::Portrait(model::PortraitJob::plan(
+                layout,
+                Arc::clone(lookups.models),
+                lookups.portraits,
+                name,
+                [*texture, *clothes, *attachment],
+                *px,
+            )?)),
             TextureKey::PlanetDisc { class } => {
                 let no_disc = || TextureError::NoDisc(class.clone());
                 let rel = (lookups.planet_surface)(class).ok_or_else(no_disc)?;
@@ -507,6 +543,7 @@ impl Job {
     fn encode(&self) -> Result<Vec<u8>, TextureError> {
         match self {
             Self::Model(model) => model.encode(),
+            Self::Portrait(portrait) => portrait.encode(),
             _ => encode_png(&self.render()?),
         }
     }
@@ -520,6 +557,7 @@ impl Job {
                     .map(|(job, tint)| Ok((job.render()?, *tint)))
                     .collect::<Result<_, TextureError>>()?,
             )),
+            Self::Portrait(portrait) => portrait.render(),
             Self::Whole(input) => input.decode(),
             Self::White(input) => {
                 let mut image = input.decode()?;
@@ -743,6 +781,7 @@ mod tests {
             },
             Job::Model(model::ModelJob::empty()),
             Job::Layers(vec![(Job::Whole(input()), None)]),
+            Job::Portrait(model::PortraitJob::empty()),
         ];
         for job in jobs {
             let a = job.cache_name_at_bake(&key, 1);

@@ -18,6 +18,7 @@ use std::path::Path;
 
 use crate::archive;
 use crate::as_u32;
+use crate::backup::{self, BackupCause};
 use crate::document::{self, Document, SaveOutcome};
 pub use crate::format::scenario::ScenarioProfile;
 use crate::format::scenario::emit::{
@@ -351,18 +352,19 @@ pub fn options_for_session(session: &Session, name: &str) -> ScenarioOptions {
 /// Write scenario text to `path` under the save path's rule: a temp file beside the target,
 /// read back and checked as a scenario is on opening, then put in place in one step, the
 /// file already there copied to `<file>.bak-YYYYmmdd-HHMMSS`.
+///
+/// Refuses with [`document::Error::BackupName`] when `path` is named as a backup.
 pub fn write_scenario(path: &Path, text: &[u8]) -> Result<SaveOutcome, document::Error> {
-    let backup = archive::write_text_with(
-        path,
-        std::iter::once(text),
-        crate::format::scenario::check_written,
-        |_| {},
-    )?;
-    Ok(SaveOutcome {
-        path: path.to_path_buf(),
-        backup,
-        findings: Vec::new(),
-    })
+    backup::check_name(path)?;
+    let outcome = SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
+        archive::write_text_with(
+            path,
+            std::iter::once(text),
+            crate::format::scenario::check_written,
+            |_| {},
+        )
+    })?;
+    Ok(outcome)
 }
 
 /// A scenario with no systems, never saved: Forge's `# created by` line, the header and

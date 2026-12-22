@@ -3,6 +3,7 @@
 pub mod deposits;
 pub mod generate;
 pub mod layouts;
+pub mod meshes;
 pub mod prepare;
 pub mod scripts;
 

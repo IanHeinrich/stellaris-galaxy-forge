@@ -115,6 +115,8 @@ export interface EntityState {
    * stales the wormhole reads and drops the page reads in flight.
    */
   noteEdit(result: EditResult): void;
+  /** Game data loaded, reloaded or went away: leaders' faces and order were read with the old. */
+  noteGameData(): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
   invalidate(addrs: readonly EntityAddr[]): void;
   /** Marks every government stale, since the game data says which civics each empire can use. */
@@ -342,6 +344,12 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleAloneIn(systems);
       dropPendingPages();
     }
+  },
+
+  noteGameData() {
+    const { leaders, version } = get();
+    leaderReads.drop([...leaderReads.pending()]);
+    set({ staleLeaders: new Set(leaders.keys()), pending: pendingNow(), version: version + 1 });
   },
 
   invalidate(addrs) {

@@ -12,6 +12,7 @@ mod details;
 mod edit;
 mod file;
 mod game_data;
+mod journal;
 mod query;
 mod report;
 mod save;
@@ -35,6 +36,7 @@ use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
 use file::DiskStamp;
 pub use file::{DiskChange, SaveConsent};
+use journal::Journal;
 pub use save::{MegastructureStanding, SaveQueries};
 
 #[derive(Debug, thiserror::Error)]
@@ -109,9 +111,8 @@ pub struct Session {
     pub(crate) graph: GalaxyGraph,
     details: OnceCell<Arc<DetailsProjection>>,
     history: History,
-    /// Undo-stack length when the document was last opened or saved; `None` once that
-    /// state has been discarded by a new op after an undo.
-    saved_at: Option<usize>,
+    /// What the next save changes in the file as opened or last saved.
+    journal: Journal,
     /// The links that disagreed in the file as opened, read at the first save that finds any
     /// in what it wrote; `None` inside when they could not be read.
     opened_links: OnceCell<Option<Vec<Issue>>>,
@@ -184,9 +185,10 @@ impl Session {
         self.graph.systems.get(&id)
     }
 
-    /// Whether the document differs from what was last opened or saved at `path`.
+    /// Whether the document differs from what was last opened or saved at `path`. One never
+    /// saved always does.
     pub fn is_dirty(&self) -> bool {
-        self.saved_at != Some(self.history.undo_len())
+        self.path.is_none() || !self.journal.is_clean(&self.history)
     }
 }
 

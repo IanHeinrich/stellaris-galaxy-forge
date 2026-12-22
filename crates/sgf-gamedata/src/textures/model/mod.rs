@@ -30,10 +30,13 @@ use space::{Affine, Vec3};
 
 mod assets;
 mod mesh;
+mod portrait;
+mod pose;
 mod raster;
 mod space;
 
 pub(crate) use assets::{Assets, MODELS_DIR, NO_CULTURE};
+pub(super) use portrait::PortraitJob;
 
 /// Shaders whose meshes are not drawn: collision volumes, glows added over the model, effects
 /// drawn by scrolling their texture, such as the Hyper Relay's portal, and planet atmospheres.
@@ -113,6 +116,8 @@ struct Part {
 
 /// A part with its `.mesh` file read, and the meshes of it that are drawn.
 struct Loaded {
+    /// The `.mesh` file, relative to a layer root.
+    file: String,
     transform: Affine,
     mesh: Arc<MeshFile>,
     looks: Vec<Look>,
@@ -144,28 +149,33 @@ struct Drawn {
     empire_mask: bool,
 }
 
-/// The most model bakes running at once across every request: a full-size bake holds a few
-/// hundred MB.
-const MOST_BAKES: usize = 4;
-
-static BAKING: Bakes = Bakes {
-    running: Mutex::new(0),
-    freed: Condvar::new(),
-};
+/// The model bakes running across every request: a full-size bake holds a few hundred MB.
+static BAKING: Bakes = Bakes::at_most(4);
+/// The portrait bakes running, counted apart so the map's models never wait for one.
+static PORTRAITS_BAKING: Bakes = Bakes::at_most(2);
 
 /// A count of the bakes running, which [`Bakes::take`] waits on.
 struct Bakes {
+    most: usize,
     running: Mutex<usize>,
     freed: Condvar,
 }
 
 impl Bakes {
-    /// A slot to bake in, once fewer than [`MOST_BAKES`] are running; dropping it frees it.
+    const fn at_most(most: usize) -> Self {
+        Self {
+            most,
+            running: Mutex::new(0),
+            freed: Condvar::new(),
+        }
+    }
+
+    /// A slot to bake in, once fewer than `most` are running; dropping it frees it.
     fn take(&'static self) -> BakeSlot {
         let running = self.running.lock().unwrap_or_else(PoisonError::into_inner);
         let mut running = self
             .freed
-            .wait_while(running, |running| *running >= MOST_BAKES)
+            .wait_while(running, |running| *running >= self.most)
             .unwrap_or_else(PoisonError::into_inner);
         *running += 1;
         BakeSlot(self)
@@ -325,6 +335,7 @@ impl ModelJob {
             let looks = self.looks(&part.placed, &Materials::of(&own));
             if !looks.is_empty() {
                 loaded.push(Loaded {
+                    file: file.to_owned(),
                     transform,
                     mesh: own,
                     looks,

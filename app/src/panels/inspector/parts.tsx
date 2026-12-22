@@ -16,6 +16,7 @@ import { ENTER, SPACE } from "../keys";
 import { LockGlyph } from "../Glyph";
 import { Twisty } from "../Twisty";
 import { Icon, SourceChip } from "../parts";
+import { useTextureFailed } from "../useTextureUrl";
 import { useOwnerCss } from "./ownerCss";
 import { Hinted } from "./states";
 
@@ -189,6 +190,14 @@ export function Properties({ children, mono }: { children: ReactNode; mono?: boo
   return <div className={`ins-kv${mono ? " mono" : ""}`}>{children}</div>;
 }
 
+/** Whoever a page is about, at the left of its card. */
+export interface PagePortrait {
+  /** Its texture key. */
+  art: string;
+  /** What it says on hover. */
+  title?: string;
+}
+
 /**
  * The card that heads a page, across the width of the pane: what it is about by name and id, any
  * `badges` after them, and `children` under them, over the game's art where the page has some.
@@ -198,6 +207,7 @@ export function PageHead({
   id,
   badges,
   backdrop,
+  portrait,
   bar,
   children,
 }: {
@@ -206,13 +216,25 @@ export function PageHead({
   badges?: ReactNode;
   /** The texture key of the art behind the card. */
   backdrop?: string | null;
+  /** Its room is kept while the picture loads, and given up only when there is none. */
+  portrait?: PagePortrait;
   /** The texture key of the strip along its foot. */
   bar?: string | null;
   children?: ReactNode;
 }) {
+  const missing = useTextureFailed(portrait?.art ?? "");
+  const pictured = portrait !== undefined && !missing;
   return (
-    <div className={backdrop == null ? "page-head" : "page-head art"}>
+    <div className={`page-head${backdrop == null ? "" : " art"}${pictured ? " pictured" : ""}`}>
       {backdrop != null && <Icon className="page-head-art" keys={[backdrop]} />}
+      {pictured && (
+        <Icon
+          key={portrait.art}
+          className="page-head-portrait"
+          keys={[portrait.art]}
+          title={portrait.title}
+        />
+      )}
       <div className="ins-head">
         <span className="name">{name}</span>
         <span className="muted mono">#{id}</span>

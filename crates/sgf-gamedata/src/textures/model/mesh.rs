@@ -2,7 +2,13 @@
 //! as many as its depth, then its name and a NUL; a property is `!`, the name's length in a
 //! byte, the name, a type byte (`i`, `f` or `s`) and a little-endian `u32` count of values,
 //! each four bytes, or for `s` a `u32` length and that many bytes ending in NUL. Positions are
-//! Y up.
+//! Y up. An `.anim` file is written the same way, and its `info` object holds a joint each with
+//! the joint's first place.
+
+use std::collections::HashMap;
+
+use super::pose::Pose;
+use super::space::Affine;
 
 /// One `.mesh` file: its shapes and the locators models attach to.
 #[derive(Debug, Default)]
@@ -27,6 +33,26 @@ pub(super) struct Mesh {
     pub(super) uvs: Vec<[f32; 2]>,
     pub(super) triangles: Vec<[u32; 3]>,
     pub(super) material: Material,
+    pub(super) skin: Skin,
+}
+
+/// The joints each vertex moves with and how much with each, four a vertex whatever the file's
+/// `bones` says, which is how many of the four any vertex uses.
+#[derive(Debug, Default)]
+pub(super) struct Skin {
+    /// Places in the shape's joints; -1 for none.
+    joints: Vec<[i32; 4]>,
+    weights: Vec<[f32; 4]>,
+}
+
+impl Skin {
+    /// The joints `vertex` is bound to, and how much to each.
+    pub(super) fn of(&self, vertex: usize) -> impl Iterator<Item = (usize, f32)> {
+        let four = self.joints.get(vertex).zip(self.weights.get(vertex));
+        four.into_iter()
+            .flat_map(|(joints, weights)| joints.iter().zip(weights))
+            .filter_map(|(&joint, &weight)| Some((usize::try_from(joint).ok()?, weight)))
+    }
 }
 
 /// The texture files and shader a mesh's own material names.
@@ -41,6 +67,8 @@ pub(super) struct Material {
 #[derive(Debug)]
 pub(super) struct Joint {
     pub(super) name: String,
+    /// Its parent's place among the shape's joints.
+    pub(super) parent: Option<usize>,
     /// The inverse of the joint's bind pose: three columns of a 3×3 matrix, then the
     /// translation.
     pub(super) inverse_bind: [f32; 12],
@@ -84,19 +112,32 @@ pub(super) fn read(bytes: &[u8]) -> Result<MeshFile, String> {
     }
     if let Some(locators) = tree.child(0, "locator") {
         for &locator in &tree.nodes[locators].children {
-            let rotation = tree.floats(locator, "q");
             file.locators.push(Locator {
                 name: tree.nodes[locator].name.clone(),
                 position: first3(tree.floats(locator, "p")),
-                rotation: match rotation[..] {
-                    [x, y, z, w, ..] => [x, y, z, w],
-                    _ => [0.0, 0.0, 0.0, 1.0],
-                },
+                rotation: tree.quaternion(locator, "q"),
                 parent: tree.string(locator, "pa"),
             });
         }
     }
     Ok(file)
+}
+
+/// Where the `.anim` file `bytes` has each joint when it starts.
+pub(super) fn read_pose(bytes: &[u8]) -> Result<Pose, String> {
+    let tree = Tree::parse(bytes)?;
+    let info = tree.child(0, "info").ok_or("no `info`")?;
+    let mut joints: HashMap<String, Vec<Affine>> = HashMap::new();
+    for &joint in &tree.nodes[info].children {
+        let turn = tree.quaternion(joint, "q");
+        let at = Affine::from_quaternion(turn, first3(tree.floats(joint, "t")));
+        let scale = tree.floats(joint, "s").first().copied().unwrap_or(1.0);
+        joints
+            .entry(tree.nodes[joint].name.clone())
+            .or_default()
+            .push(at.then_before(Affine::scale(scale)));
+    }
+    Ok(Pose(joints))
 }
 
 fn first3(v: &[f32]) -> [f32; 3] {
@@ -175,6 +216,12 @@ impl Tree {
                     normal: text("n"),
                     specular: text("spec"),
                 },
+                skin: self
+                    .child(mesh, "skin")
+                    .map_or_else(Skin::default, |skin| Skin {
+                        joints: self.ints(skin, "ix").as_chunks().0.to_vec(),
+                        weights: self.floats(skin, "w").as_chunks().0.to_vec(),
+                    }),
             });
         }
         if let Some(skeleton) = self.child(id, "skeleton") {
@@ -190,6 +237,10 @@ impl Tree {
                 }
                 shape.joints.push(Joint {
                     name: self.nodes[joint].name.clone(),
+                    parent: self
+                        .ints(joint, "pa")
+                        .first()
+                        .and_then(|&p| p.try_into().ok()),
                     inverse_bind,
                 });
             }
@@ -225,6 +276,14 @@ impl Tree {
         match self.prop(id, name) {
             Some(Value::Ints(v)) => v,
             _ => &[],
+        }
+    }
+
+    /// `x y z w`; no turn when it is missing.
+    fn quaternion(&self, id: usize, name: &str) -> [f32; 4] {
+        match self.floats(id, name) {
+            [x, y, z, w, ..] => [*x, *y, *z, *w],
+            _ => [0.0, 0.0, 0.0, 1.0],
         }
     }
 
