@@ -6,41 +6,67 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { useEntityStore } from "../../../store/entityStore";
 import { editResult } from "../../../store/fixture";
+import type { EntityAddr } from "../../../generated/EntityAddr";
+import { leaderView, name } from "../../../test/builders";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
-import { useStoredResources } from "./useEntity";
+import { useLeaders, useStoredResources } from "./useEntity";
 
 const EMPIRE = 7;
 const energy = (amount: number) => [{ resource: "energy", amount }];
+const scientist = (level: number) => [
+  leaderView({ level, posting: { kind: "planet", id: 3, name: name("NAME_Earth") } }),
+];
+
+const touch = (...touched_entities: EntityAddr[]) =>
+  useEntityStore.getState().noteEdit(editResult({ touched_entities }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   useEntityStore.getState().clear();
 });
 
-describe("an empire's stored resources on its page", () => {
+describe.each([
+  ["stored resources", mockedIpc.getStoredResources, () => useStoredResources(EMPIRE), energy],
+  ["leaders", mockedIpc.getLeaders, () => useLeaders(EMPIRE).value, scientist],
+] as const)("an empire's %s on its page", (_, spy, hook, answer) => {
+  const command = spy as unknown as typeof mockedIpc.getLeaders;
+  const reads = (n: number) => answer(n) as ReturnType<typeof scientist>;
+
   it("are read when it opens and again after an edit, undo or redo to that empire alone", async () => {
-    const host = hookHost(() => useStoredResources(EMPIRE));
-    const touch = (id: number) =>
-      useEntityStore
-        .getState()
-        .noteEdit(editResult({ touched_entities: [{ kind: "country", id }] }));
-    mockedIpc.getStoredResources.mockResolvedValueOnce(energy(100));
+    const host = hookHost<unknown>(hook);
+    command.mockResolvedValueOnce(reads(100));
     expect(host.render()).toBeUndefined();
-    await until(() => expect(host.render()).toEqual(energy(100)));
+    await until(() => expect(host.render()).toEqual(reads(100)));
 
-    touch(EMPIRE + 1);
+    touch({ kind: "country", id: EMPIRE + 1 });
     host.render();
-    expect(mockedIpc.getStoredResources).toHaveBeenCalledTimes(1);
+    expect(command).toHaveBeenCalledTimes(1);
 
-    for (const amount of [5, 100, 5]) {
+    for (const n of [5, 100, 5]) {
       const before = host.render();
-      mockedIpc.getStoredResources.mockResolvedValueOnce(energy(amount));
-      touch(EMPIRE);
+      command.mockResolvedValueOnce(reads(n));
+      touch({ kind: "country", id: EMPIRE });
       expect(host.render()).toBe(before);
-      await until(() => expect(host.render()).toEqual(energy(amount)));
+      await until(() => expect(host.render()).toEqual(reads(n)));
     }
-    expect(mockedIpc.getStoredResources).toHaveBeenCalledTimes(4);
+    expect(command).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe("an empire's leaders", () => {
+  it("are read again after an edit to a planet one is posted to, whose name their row shows", async () => {
+    const host = hookHost(() => useLeaders(EMPIRE).value);
+    mockedIpc.getLeaders.mockResolvedValue(scientist(1));
+    host.render();
+    await until(() => expect(host.render()).toEqual(scientist(1)));
+
+    touch({ kind: "planet", id: 4 });
+    host.render();
+    expect(mockedIpc.getLeaders).toHaveBeenCalledTimes(1);
+    touch({ kind: "planet", id: 3 });
+    host.render();
+    expect(mockedIpc.getLeaders).toHaveBeenCalledTimes(2);
   });
 });

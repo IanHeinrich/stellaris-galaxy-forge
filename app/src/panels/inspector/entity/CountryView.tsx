@@ -41,6 +41,7 @@ import { useOwnerCss } from "../ownerCss";
 import { Icon } from "../../parts";
 import { LinkRow, LockedRow, Properties, PropertyRow } from "../parts";
 import { EntityView } from "./EntityView";
+import { LeadersBlock } from "./LeadersBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "./entity.css";
@@ -364,6 +365,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       </div>
       <NameFields country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
+      <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
       <PrecursorBlock country={country} />
       <FlagFields country={country} />
       <MapColorFields country={country} />

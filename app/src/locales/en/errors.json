@@ -545,6 +545,8 @@
   "errors.what.graphical_culture": "a graphical culture",
   "errors.what.header_key": "a header key",
   "errors.what.initializer": "an initializer",
+  "errors.what.leader_age": "a leader's age",
+  "errors.what.leader_level": "a leader's level",
   "errors.what.megastructure_type": "a megastructure type",
   "errors.what.model": "a model",
   "errors.what.modifier": "a modifier",

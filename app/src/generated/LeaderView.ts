@@ -11,7 +11,12 @@ export type LeaderView = { id: number,
 /**
  * A 3.x `first_name` and `second_name` read as the two variables of a 4.x `%LEADER_2%`.
  */
-name: NameTemplate, class: string, 
+name: NameTemplate, 
+/**
+ * Whether [`Op::RenameLeader`](crate::ops::Op::RenameLeader) can write this name: it holds
+ * `full_names`, and so does the copy in its `design`. A 3.4 one does not.
+ */
+renamable: boolean, class: string, 
 /**
  * `None` in a 3.x save.
  */
@@ -39,4 +44,8 @@ design: LeaderDesign | null, ruler: boolean, heir: boolean,
 /**
  * The type of the council seat the leader holds, such as `councilor_defense`.
  */
-council_seat: string | null, posting: LeaderPosting | null, };
+council_seat: string | null, posting: LeaderPosting | null, 
+/**
+ * The names in the leader's `flags`, in file order.
+ */
+flags: Array<string>, };

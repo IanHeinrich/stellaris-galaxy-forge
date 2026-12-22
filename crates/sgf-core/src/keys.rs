@@ -400,6 +400,8 @@ pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
 
 /// Written on a leader who died and whom the game keeps, which no sample save has.
 pub(crate) const DEATH_DATE: &str = "death_date";
+/// Written on a leader who stopped ageing for a while, which no sample save has.
+pub(crate) const DAYS_FROZEN: &str = "days_frozen";
 
 /// Written on a planet while it terraforms, which no sample save's planet does, so the
 /// save-key test cannot look for it.

@@ -5,9 +5,16 @@ import type { EntitySchema } from "../../../generated/EntitySchema";
 import type { EntitySource } from "../../../generated/EntitySource";
 import type { EntityView } from "../../../generated/EntityView";
 import type { FieldSchema } from "../../../generated/FieldSchema";
+import type { LeaderView } from "../../../generated/LeaderView";
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { ResourceAmount } from "../../../generated/ResourceAmount";
-import { addrKey, planetPageKey, useEntityStore, viewKey } from "../../../store/entityStore";
+import {
+  addrKey,
+  leadersKey,
+  planetPageKey,
+  useEntityStore,
+  viewKey,
+} from "../../../store/entityStore";
 import { openPlanet, refFor, useInspectorStore } from "../../../store/inspectorStore";
 
 /** The system the stack is rooted in: what a station drill needs and the map keeps selected. */
@@ -85,6 +92,16 @@ export function useStoredResources(id: number): ResourceAmount[] | null | undefi
   const version = useEntityStore((s) => s.version);
   useEffect(() => request(id), [request, id, version]);
   return useEntityStore((s) => s.stored.get(id));
+}
+
+/** The leaders save country `country` owns, asked for again as its stored resources are. */
+export function useLeaders(country: number): Read<LeaderView[]> {
+  const request = useEntityStore((s) => s.requestLeaders);
+  const version = useEntityStore((s) => s.version);
+  const value = useEntityStore((s) => s.leaders.get(country));
+  const error = useEntityStore((s) => s.errors.get(leadersKey(country)));
+  useEffect(() => request(country), [request, country, version]);
+  return { value, error };
 }
 
 /** A kind's schema, which crosses IPC once and then answers every entity of that kind. */

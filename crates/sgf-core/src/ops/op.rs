@@ -507,9 +507,10 @@ pub enum Op {
         after: Vec<String>,
     },
     /// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts
-    /// within a level; raising it keeps that, and brings no trait picks. A level of 0, a leader
-    /// the save does not hold or keeps as dead and the level it has already are refused; one over
-    /// the game's top level of 10 is not, because the game loads it. The inverse is the same op
+    /// within a level; raising it keeps that, and brings no trait picks. A level of 0, one past
+    /// 32 bits with a sign, a leader the save does not hold or keeps as dead and the level it has
+    /// already are refused; one over the game's top level of 10 is not, because the game loads
+    /// it. The inverse is the same op
     /// with the old level, or the [`Op::RestoreEntities`] that writes the leader back, where that
     /// would not write the old bytes. Save documents only.
     SetLeaderLevel {
@@ -517,9 +518,11 @@ pub enum Op {
         level: u32,
     },
     /// A living leader's age on the save's date. The save stores the age on the leader's own
-    /// `date`, so this writes `age` less the whole years since then. For a leader younger than
-    /// those years it writes `age=0` and moves `date` to the birthday, the save's day and month
-    /// `age` years back, as the game dates a leader it hired. A leader the save does not hold or
+    /// `date`, so this writes `age` less the whole years since then, its `days_frozen` not
+    /// counted. For a leader younger than those years it writes `age=0` and moves `date` to the
+    /// birthday, the save's day and month `age` years back and those days further, as the game
+    /// dates a leader it hired; or to the day before one that [`Op::SetDate`] reads as "never".
+    /// An age the save would store past 32 bits with a sign, a leader the save does not hold or
     /// keeps as dead and the age it has already are refused. The inverse is as
     /// [`Op::SetLeaderLevel`]'s. Save documents only.
     SetLeaderAge {

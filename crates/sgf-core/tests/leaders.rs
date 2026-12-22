@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{EntityError, get_leaders};
+use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
 use sgf_core::views::leaders::LeaderView;
@@ -72,12 +73,58 @@ fn others_go_by_level_and_then_by_the_name_the_install_gives() {
 
     let last = *by_name.last().expect("three leaders");
     session
-        .apply(sgf_core::ops::Op::SetLeaderLevel {
+        .apply(Op::SetLeaderLevel {
             leader: last,
             level: 4,
         })
         .expect("raise");
     assert_eq!(ids(&session)[0], last);
+}
+
+#[test]
+fn only_a_leader_whose_names_are_whole_can_be_renamed() {
+    let all = |session: &Session, renamable: bool| {
+        let leaders = leaders(session, PLAYER);
+        assert!(!leaders.is_empty());
+        assert!(leaders.iter().all(|l| l.renamable == renamable));
+    };
+    all(&open_3_4(), false);
+    for session in [open(), open_4_5(), open_4_6()] {
+        all(&session, true);
+    }
+    // The ruler's own name is whole, and the copy in its design is not.
+    let mut session = common::open_edited(|gamestate| {
+        let ruler = gamestate.find("\n\t671088662=\n").expect("the ruler");
+        let design = ruler
+            + gamestate[ruler..]
+                .find("\n\t\tdesign=")
+                .expect("its design");
+        let copy = design + gamestate[design..].find("full_names").expect("its name");
+        gamestate.replace_range(copy..copy + "full".len(), "part");
+    });
+    let ruler = leaders(&session, PLAYER).remove(0);
+    assert!(ruler.ruler && !ruler.renamable);
+    let rename = Op::RenameLeader {
+        leader: ruler.id,
+        name: "Ada".to_owned(),
+    };
+    assert!(session.apply(rename).is_err());
+}
+
+/// The legendary paragon of the 4.4 sample's empire 16777220.
+#[test]
+fn a_leader_lists_its_own_flags() {
+    let leaders = leaders(&open(), 16_777_220);
+    let paragon = leaders.iter().find(|l| l.id == 16_777_242);
+    assert_eq!(
+        paragon.expect("the paragon").flags,
+        [
+            "leader_death_events_blocked",
+            "paragon_origin_legendary_leader",
+            "immune_to_negative_traits",
+            "scientists_level_5",
+        ]
+    );
 }
 
 #[test]

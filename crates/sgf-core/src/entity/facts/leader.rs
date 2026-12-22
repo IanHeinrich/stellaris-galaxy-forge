@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 
 use crate::cst::Node;
-use crate::date::GameDate;
+use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
 use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
@@ -42,14 +42,43 @@ pub(crate) fn leader_name(node: &Node, src: &[u8]) -> NameTemplate {
     }
 }
 
-/// The leader `node`'s age today: the `age` it had on its `date` and the whole years since.
+/// The `full_names` a rename of the leader `node` writes: its own, and that of the copy its
+/// `design` has of the name. The error is the first name written in another shape, as a 3.4
+/// save writes a `first_name`, or the leader itself when it has no name.
+pub(crate) fn full_names<'n>(node: &'n Node, src: &[u8]) -> Result<Vec<&'n Node>, &'n Node> {
+    let own = node.find(keys::NAME, src).ok_or(node)?;
+    let copy = node
+        .find(keys::DESIGN, src)
+        .and_then(|design| design.find(keys::NAME, src));
+    std::iter::once(own)
+        .chain(copy)
+        .map(|name| name.find(keys::FULL_NAMES, src).ok_or(name))
+        .collect()
+}
+
+/// The years a leader dated `since` has aged by `today`, having not aged for `frozen` days.
+/// Part of a year rounds down on either side of 0: in 4.6.2, 3600 frozen days and a `date` 717
+/// days back take 9 years off the age.
+pub(crate) fn years_aged(today: GameDate, since: GameDate, frozen: i64) -> i64 {
+    today
+        .days_since(since)
+        .saturating_sub(frozen)
+        .div_euclid(YEAR_DAYS)
+}
+
+/// The leader `node`'s age today: the `age` it had on its `date` and the years it aged since.
 fn real_age(node: &Node, src: &[u8], today: Option<GameDate>) -> i64 {
-    let stored: i64 = read::scalar(node, keys::AGE, src)
-        .and_then(|age| age.parse().ok())
-        .unwrap_or_default();
+    let number = |key| -> i64 {
+        read::scalar(node, key, src)
+            .and_then(|number| number.parse().ok())
+            .unwrap_or_default()
+    };
+    let stored = number(keys::AGE);
     let since = date(node, keys::DATE, src);
     match (today, since) {
-        (Some(today), Some(since)) => stored + today.years_since(since),
+        (Some(today), Some(since)) => {
+            stored.saturating_add(years_aged(today, since, number(keys::DAYS_FROZEN)))
+        }
         _ => stored,
     }
 }
@@ -166,6 +195,7 @@ fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate
     LeaderView {
         id,
         name: leader_name(node, src),
+        renamable: full_names(node, src).is_ok(),
         tier: owned_text(node, keys::TIER, src),
         level: read::scalar_u32(node, keys::LEVEL, src).unwrap_or_default(),
         experience: read::scalar_f64(node, keys::EXPERIENCE, src).unwrap_or_default(),
@@ -180,6 +210,7 @@ fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate
         heir: false,
         council_seat: council_seat(doc, node, src),
         posting: posting(doc, node, src),
+        flags: read::flags(node, src).map(str::to_owned).collect(),
         class,
     }
 }

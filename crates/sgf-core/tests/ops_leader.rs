@@ -146,6 +146,132 @@ fn a_leader_younger_than_the_years_since_its_date_gets_a_birthday() {
     assert!(holds(&session, &young));
 }
 
+/// The 4.4 sample with its scientist, whose `age` is `stored` on `since`, given `frozen` days in
+/// which it did not age.
+fn frozen(stored: u32, since: &str, frozen: i64) -> Session {
+    let line = format!("\n\t\tdays_frozen={frozen}\n\t\ttraits=");
+    let session = rewritten_with(|leader| {
+        leader
+            .replacen("\n\t\ttraits=", &line, 1)
+            .replacen("age=31", &format!("age={stored}"), 1)
+            .replacen(
+                "date=\t\t\"2200.01.01\"",
+                &format!("date=\t\t\"{since}\""),
+                1,
+            )
+    });
+    assert!(
+        leader_text(&session).contains(&line),
+        "the days are written"
+    );
+    session
+}
+
+fn leader_text(session: &Session) -> String {
+    let addr = EntityAddr::new(EntityKind::Leader, SCIENTIST);
+    get_entity_source(session.doc(), addr)
+        .expect("the scientist")
+        .text
+}
+
+fn move_to(session: &mut Session, date: &str) {
+    let date = date.parse().expect("a date");
+    session.apply(Op::SetDate { date }).expect("move the date");
+}
+
+/// In 4.6.2 a leader stored as 34 on 2200.01.01 with 3600 frozen days reads 25 on 2201.12.28,
+/// which counts the ten years back from two short ones: a part of a year rounds down.
+#[test]
+fn days_in_which_a_leader_did_not_age_are_not_counted() {
+    for (today, days, expected) in [
+        ("2201.12.28", 3600, 25),
+        ("2202.01.01", 3600, 26),
+        ("2200.01.01", 3600, 24),
+        ("2200.01.01", 1, 33),
+        ("2210.01.01", 3600, 34),
+        ("2210.12.30", 3600, 34),
+        ("2211.01.01", 3600, 35),
+        ("2211.01.01", 3601, 34),
+    ] {
+        // Built as at `today`, since moving the date moves the leader's too.
+        let session = common::open_edited_sample(common::SAMPLE, |gamestate, meta| {
+            *gamestate = String::from_utf8(current(&frozen(34, "2200.01.01", days))).unwrap();
+            *meta = meta.replacen("2206.11.16", today, 1);
+        });
+        assert_eq!(
+            read(&session, SCIENTIST).age,
+            expected,
+            "{today}, {days} days"
+        );
+    }
+}
+
+#[test]
+fn a_frozen_leader_becomes_the_age_asked_for_and_keeps_its_frozen_days() {
+    for (what, days, asked, same_op) in [
+        ("fewer than have passed", 720, 60, true),
+        ("fewer, and young", 720, 2, false),
+        ("part of a year", 100, 3, false),
+        ("more than have passed", 7200, 60, true),
+        ("more, and young", 7200, 0, true),
+        ("more, by part of a year", 7201, 0, true),
+        ("just the years that count", 720, 4, true),
+    ] {
+        let mut session = frozen(80, "2200.01.01", days);
+        let was = read(&session, SCIENTIST).age;
+        let op = age(SCIENTIST, asked);
+        let result = session.apply(op.clone()).expect(what);
+        assert_eq!(read(&session, SCIENTIST).age, asked, "{what}");
+        let text = leader_text(&session);
+        assert!(text.contains(&format!("days_frozen={days}\n")), "{what}");
+        if same_op {
+            assert!(text.contains("date=\t\t\"2200.01.01\""), "{what}: {text}");
+            assert_eq!(result.inverse, age(SCIENTIST, was), "{what}");
+        }
+        for date in ["2206.11.17", "2300.05.05", "2199.01.01"] {
+            move_to(&mut session, date);
+            assert_eq!(read(&session, SCIENTIST).age, asked, "{what} on {date}");
+        }
+        for _ in 0..3 {
+            session.undo().expect("undo").expect("a move to undo");
+        }
+        undone_by_inverse(session, &op, result.inverse, same_op, what);
+    }
+}
+
+/// Year 0's first day means "never" to `SetDate`, which would leave a birthday there behind.
+#[test]
+fn a_birthday_is_never_a_date_that_means_never() {
+    for (days, asked) in [(0, 2206), (720, 2204)] {
+        let mut session = frozen(9, "-9.01.01", days);
+        move_to(&mut session, "2206.01.01");
+        session.apply(age(SCIENTIST, asked)).expect("a birthday");
+        let text = leader_text(&session);
+        assert!(text.contains("date=\t\t\"-1.12.30\""), "{text}");
+        assert_eq!(read(&session, SCIENTIST).age, asked);
+        move_to(&mut session, "2300.06.06");
+        assert_eq!(read(&session, SCIENTIST).age, asked);
+    }
+}
+
+/// The game keeps both numbers in 32 bits with a sign.
+#[test]
+fn a_number_the_game_cannot_hold_is_refused() {
+    let most = i32::MAX as u32;
+    let too_big: fn(&OpError) -> bool = |e| matches!(e, OpError::InvalidText { .. });
+    let mut session = open();
+    for op in [level(SCIENTIST, most + 1), age(SCIENTIST, most + 1)] {
+        let error = session.apply(op.clone()).unwrap_err();
+        assert!(too_big(&error), "{op:?}: {error:?}");
+    }
+    session.apply(level(SCIENTIST, most)).expect("the most");
+    session.apply(age(SCIENTIST, most)).expect("the most");
+    // Twenty frozen years make the age stored greater than the one asked for.
+    let mut session = frozen(80, "2200.01.01", 7200);
+    let error = session.apply(age(SCIENTIST, most)).unwrap_err();
+    assert!(too_big(&error), "{error:?}");
+}
+
 #[test]
 fn a_name_is_written_as_typed_wherever_the_leader_has_it() {
     for (session, ruler, snapshot) in [
@@ -247,15 +373,23 @@ fn undo_and_redo_keep_the_bytes() {
     assert!(holds(&session, &edited));
 }
 
+/// The value of the scientist's `full_names`.
+const TWO_PART_NAME: &str = "{\n\t\t\t\tkey=\"%LEADER_2%\"\n\t\t\t\tvariables=\n\t\t\t\t{\n\t\t\t\t\t\n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"1\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"HUMAN1_CHR_Guo\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"2\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"HUMAN1_CHR_Ouyang\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t}\n\t\t\t}";
+
 /// The 4.4 sample with the scientist's `from` line rewritten as `to`, as another tool might.
 fn rewritten(from: &str, to: &str) -> Session {
+    rewritten_with(|leader| leader.replacen(from, to, 1))
+}
+
+/// The 4.4 sample with the scientist's text as `edit` makes it.
+fn rewritten_with(edit: impl FnOnce(&str) -> String) -> Session {
     common::open_edited(|gamestate| {
         let start = gamestate
             .find(&format!("\n\t{SCIENTIST}=\n"))
             .expect("the scientist");
         let end = start + gamestate[start..].find("\n\t}\n").expect("its end");
-        let leader = gamestate[start..end].replacen(from, to, 1);
-        assert_ne!(leader, gamestate[start..end], "{from:?}");
+        let leader = edit(&gamestate[start..end]);
+        assert_ne!(leader, gamestate[start..end], "the edit changes nothing");
         gamestate.replace_range(start..end, &leader);
     })
 }
@@ -294,6 +428,27 @@ fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
             age(SCIENTIST, 90),
             true,
         ),
+        (
+            "a name with a quote",
+            TWO_PART_NAME,
+            "{ key=\"Ada \\\"Countess\\\" Lovelace\" literal=yes }",
+            rename(SCIENTIST, "Grace"),
+            false,
+        ),
+        (
+            "an empty name",
+            TWO_PART_NAME,
+            "{ key=\"\" literal=yes }",
+            rename(SCIENTIST, "Grace"),
+            false,
+        ),
+        (
+            "a typed name",
+            TWO_PART_NAME,
+            "{ key=\"Ada\" literal=yes }",
+            rename(SCIENTIST, "Grace"),
+            true,
+        ),
     ] {
         let mut session = rewritten(from, to);
         let result = session
@@ -301,6 +456,16 @@ fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
             .unwrap_or_else(|e| panic!("{what}: {e}"));
         undone_by_inverse(session, &op, result.inverse, same_op, what);
     }
+
+    // The sample's experience would call for the whole leader by itself.
+    let mut session = rewritten_with(|leader| {
+        leader
+            .replacen(experience, "", 1)
+            .replacen("level=2", "level=0", 1)
+    });
+    let op = level(SCIENTIST, 5);
+    let result = session.apply(op.clone()).expect("raise from 0");
+    undone_by_inverse(session, &op, result.inverse, false, "a level of 0");
 }
 
 #[test]

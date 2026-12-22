@@ -1348,6 +1348,11 @@ for planets or deposits.
   often has `age=0` and a birthday as its `date`, and the game reads both
   forms: in 4.6.2, 34 stored on `2200.01.01` shows 35 in 2202, and `age=0`
   with a birthday 70 years back is 70.
+- `days_frozen=<days>`, after `background_planet` and before the traits, is
+  on a leader whose ageing stopped for a while. The game takes those days
+  off the years since `date`, which it leaves alone, and rounds part of a
+  year down, below 0 too: in 4.6.2, 34 stored on `2200.01.01` with 3600
+  frozen days is 25 on `2201.12.28`. No sample save has the line.
 - `experience` counts within the level, and the line is left out at 0. The
   game's top level is 10. In 4.6.2 a leader of level 12 loads and works.
 - A higher `level` alone brings no trait picks. The game writes two
@@ -1359,7 +1364,9 @@ for planets or deposits.
   use_full_regnal_name=yes }`, a format over two parts, or a single key.
   Some have a `regnal_number` too. A key the install has no text for
   shows as typed. 3.7 and 3.9 saves write a name typed in the
-  empire creator with `literal=yes` beside its key. 3.4 writes `first_name`
+  empire creator with `literal=yes` beside its key. In 4.6.2 a name the
+  editor wrote that way shows as typed, on a ruler and on another leader,
+  and is still there after a month's play and a save. 3.4 writes `first_name`
   and `second_name` instead of `full_names`.
 - A ruler made in the empire creator has a `design`, which repeats the name
   and holds the exact `portrait` with its `texture`, `attachment` and
