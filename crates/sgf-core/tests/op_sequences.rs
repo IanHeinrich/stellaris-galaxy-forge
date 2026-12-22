@@ -67,8 +67,8 @@ pub enum Kind {
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
-/// find one often enough, and `SetSystemOwner` three times for its two directions and what
-/// is refused of them.
+/// find one often enough, and `SetSystemOwner` three times because it hands over, gives and
+/// takes away a system.
 const KINDS: [Kind; 46] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
