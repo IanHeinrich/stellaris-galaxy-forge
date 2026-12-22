@@ -48,12 +48,16 @@ pub(super) fn examples() -> Vec<Example> {
             key: "crises".to_owned(),
             text: Some("2.00".to_owned()),
         }),
+        Example::save_4_5(Op::SetDate {
+            date: "2301.03.25".parse().expect("a date"),
+        }),
         Example::save(Op::SetStarClass {
             system: 1,
             class: "sc_pulsar".to_owned(),
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
+                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {
@@ -169,6 +173,10 @@ pub(super) fn examples() -> Vec<Example> {
             body: 585,
             entity: Some("ocean_paradise_planet_01_entity".to_owned()),
         }),
+        Example::save(Op::SetBodyLandscape {
+            body: 749,
+            landscape: Some("pc_junkheap".to_owned()),
+        }),
         Example::save_4_5(Op::SetBodyClass {
             body: 585,
             from: PlanetClassRule {
@@ -211,6 +219,13 @@ pub(super) fn examples() -> Vec<Example> {
             to: 216,
             at: None,
         }),
+        Example::save_4_6(Op::MoveFleet {
+            fleet: 170,
+            system: 56,
+            at: (40.0, 0.0),
+            body: None,
+        }),
+        Example::save_4_6(Op::DeleteFleet { fleet: 170 }),
         Example::save_4_5(Op::RenameBody {
             body: 140,
             name: NewName::Literal("Nova Terra".to_owned()),

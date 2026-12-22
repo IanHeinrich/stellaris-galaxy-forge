@@ -7,6 +7,7 @@ use std::cell::Cell;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
+use sgf_core::date::GameDate;
 use sgf_core::entity::{PlanetPage, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
@@ -35,6 +36,7 @@ enum Kind {
     SetStarClass,
     SetBodySize,
     SetBodyClass,
+    SetBodyLandscape,
     SetBodyRing,
     MoveBody,
     RenameBody,
@@ -47,12 +49,15 @@ enum Kind {
     RenameSystem,
     RemoveSystem,
     DeleteSystem,
+    MoveFleet,
+    DeleteFleet,
     RenameEmpire,
+    SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 28] = [
+const KINDS: [Kind; 32] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -66,6 +71,7 @@ const KINDS: [Kind; 28] = [
     Kind::SetStarClass,
     Kind::SetBodySize,
     Kind::SetBodyClass,
+    Kind::SetBodyLandscape,
     Kind::SetBodyRing,
     Kind::MoveBody,
     Kind::RenameBody,
@@ -80,7 +86,10 @@ const KINDS: [Kind; 28] = [
     Kind::RenameSystem,
     Kind::RemoveSystem,
     Kind::DeleteSystem,
+    Kind::MoveFleet,
+    Kind::DeleteFleet,
     Kind::RenameEmpire,
+    Kind::SetDate,
 ];
 
 type Step = (Kind, u32, u32);
@@ -113,6 +122,7 @@ const CLASSES: [(&str, ClassChange, u32); 12] = [
     ("pc_gas_giant", ClassChange::Uncolonised, 5),
 ];
 
+const LANDSCAPES: [&str; 3] = ["pc_junkheap", "pc_gaia", "pc_nuked"];
 const DEPOSITS: [&str; 3] = ["d_minerals_3", "d_energy_2", "d_physics_1"];
 const MODIFIERS: [&str; 3] = [
     "terraforming_candidate",
@@ -135,6 +145,7 @@ struct Sample {
     /// which costs tens of times what writing the bytes does.
     session: Session,
     bodies: Vec<Body>,
+    fleets: Vec<u32>,
     /// Clear places for an added system, each with the system nearest it to lay a lane to.
     spots: Vec<((f64, f64), u32)>,
     kinds: Vec<Kind>,
@@ -156,6 +167,12 @@ impl Sample {
                 })
             })
             .collect();
+        let fleets = graph
+            .order
+            .iter()
+            .filter_map(|&system| details.raw(system))
+            .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
+            .collect();
         let spots = common::free_spots(&session, 6, 40.0)
             .into_iter()
             .map(|(x, y)| {
@@ -175,6 +192,7 @@ impl Sample {
             label,
             session,
             bodies,
+            fleets,
             spots,
             kinds,
         }
@@ -326,6 +344,7 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 bodies: vec![StarBody {
                     body: primary.id,
                     class: body_class.to_owned(),
+                    picture: None,
                 }],
             }
         }
@@ -340,6 +359,16 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
                 look: None,
+            }
+        }
+        Kind::SetBodyLandscape => {
+            let (body, page) = sample.body(session, &ANY_BODY, a, any)?;
+            Op::SetBodyLandscape {
+                body,
+                landscape: match page.landscape {
+                    Some(_) if b % 2 == 0 => None,
+                    _ => Some((*pick(&LANDSCAPES, b)?).to_owned()),
+                },
             }
         }
         Kind::SetBodyRing => Op::SetBodyRing {
@@ -403,6 +432,18 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             system: *pick(&added, a)?,
         },
         Kind::DeleteSystem => Op::DeleteSystem { system },
+        Kind::MoveFleet => Op::MoveFleet {
+            fleet: *pick(&sample.fleets, b)?,
+            system,
+            at: (nudge(0.0, a), nudge(0.0, b)),
+            body: None,
+        },
+        Kind::DeleteFleet => Op::DeleteFleet {
+            fleet: *pick(&sample.fleets, b)?,
+        },
+        Kind::SetDate => Op::SetDate {
+            date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
+        },
         Kind::RenameEmpire => {
             let empires: Vec<u32> = graph
                 .countries

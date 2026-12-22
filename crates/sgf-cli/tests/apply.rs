@@ -106,6 +106,11 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         ),
         (
             SAMPLE_4_5,
+            vec![json!({ "type": "SetDate", "date": "2300.01.01" })],
+            vec!["Moved the date from 2201.03.25 to 2300.01.01"],
+        ),
+        (
+            SAMPLE_4_5,
             vec![
                 json!({ "type": "AddDeposit", "body": 3, "kind": "d_minerals_3" }),
                 json!({ "type": "AddDeposit", "body": 0, "kind": "d_energy_2" }),
@@ -148,6 +153,17 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": "pc_junkheap" }),
+                json!({ "type": "SetBodyLandscape", "body": 585, "landscape": null }),
+            ],
+            vec![
+                "Gave Xu Nur I #585 the landscape pc_junkheap",
+                "Took the landscape pc_junkheap off Xu Nur I #585",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
                 json!({ "type": "AddAnomaly", "body": 3,
                         "category": "asteroid_uninhabitable_category", "found_by": null }),
                 json!({ "type": "RemoveAnomaly", "body": 3 }),
@@ -155,6 +171,17 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
             vec![
                 "Added anomaly asteroid_uninhabitable_category to planet #3, found by empire 0",
                 "Removed anomaly asteroid_uninhabitable_category from planet #3",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
+                json!({ "type": "MoveFleet", "fleet": 521, "system": 169, "at": [30, 12.5] }),
+                json!({ "type": "DeleteFleet", "fleet": 521 }),
+            ],
+            vec![
+                "Moved fleet #521 from Kongath #281 to Alari system #169",
+                "Deleted fleet #521, with 1 army and 1 leader",
             ],
         ),
         (

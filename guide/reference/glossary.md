@@ -142,6 +142,12 @@ The field on a planet page that sets which art the game uses for a
 planet or moon, such as the Earth look. It doesn't change the class.
 See [Planet pages](../system/planet-pages.md#change-a-planet-s-look).
 
+## Landscape
+
+The picture behind a planet when you open it in the game. A planet shows
+its class's landscape unless it has one of its own. See
+[Planet pages](../system/planet-pages.md#change-a-planet-s-landscape).
+
 ## Ironman
 
 The game mode where the game keeps one save and writes it itself. The Open

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use strum::{IntoStaticStr, VariantNames};
 use ts_rs::TS;
 
+use crate::date::GameDate;
 use crate::format::save::system_spec::SystemSpec;
 use crate::format::scenario::{FeLinkFlags, FeZone};
 use crate::message::Message;
@@ -180,7 +181,8 @@ pub enum Op {
     /// or black hole names the add took it from, and `last_created_system` goes down, or back
     /// to what the file held once no added system is left. The
     /// systems added after it take the id below their own, so that ids stay dense. A system
-    /// with a wormhole pair, whether removed or renumbered, is refused. Its orbit lines go
+    /// with a wormhole pair, whether removed or renumbered, is refused, and so is a removed
+    /// system a fleet of the save stands in. Its orbit lines go
     /// with it, and a renumbered system's lines about its bodies take its new id as their
     /// `origin`. The inverse adds the system again, read back as a spec, at the end of the list, which
     /// joins it to the nebula it stands in; then its bridges, the lane lengths that are not
@@ -213,11 +215,11 @@ pub enum Op {
     /// lowered past it) and the countries' anomaly lists. Every id the file held stays as it
     /// is, and a system added later takes the id past the last, never the tombstone's. What
     /// stands in it goes first: each colony as [`Op::RemoveColony`] takes one, an ownerless one
-    /// too, its armies aboard a ship elsewhere leaving the ship's `army`; each station; each
-    /// starbase with its station ship, fleet and queues, out of waystation networks; every
-    /// other fleet in it with its ships, the armies aboard them and their leaders, who leave
-    /// `owned_leaders` and any council seat; each fleet out of its owner's `owned_fleets` and
-    /// `sensor_range_fleets`; each megastructure row as [`Op::DeleteMegastructure`] takes one;
+    /// too; each station; each starbase with its station ship, fleet and queues, out of waystation
+    /// networks; every other fleet in it with its ships, its template, the armies and colonies
+    /// aboard them and the leaders of ships and armies, who leave `owned_leaders` and any council
+    /// seat; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`; each
+    /// megastructure row as [`Op::DeleteMegastructure`] takes one;
     /// each natural wormhole with its other end, and a shroud tunnel's one end, their rows
     /// emptied; each dig site on its planets, astral rift in it and psionic aura it is the
     /// source of as tombstones, an aura leaving its country's list and the other systems in it;
@@ -373,10 +375,23 @@ pub enum Op {
         key: String,
         text: Option<String>,
     },
+    /// The save's date, in the gamestate and in `meta`, with every dated value moved by the
+    /// same days, so ages, history and deadlines keep their distance from today: each date,
+    /// quoted or bare, each hour count in a `flags` block and each pop faction's
+    /// `unformable_since`, a day count. The dates the game writes for "never"
+    /// (`0.01.01`, `-5070.07.21` and `9999.01.01`), countdowns in days and the galaxy's years
+    /// after 2200 stay, and so does text a player gave that reads as a date. A move that would
+    /// put a dated value on one of those three is refused, because undoing it could not tell
+    /// the two apart. The inverse carries the date displaced. Save documents only.
+    SetDate {
+        date: GameDate,
+    },
     /// A save system's `star_class` and the `planet_class` of each of its star bodies,
     /// each written as given. Which bodies are stars and what they become is the caller's
     /// to say from the install's star classes; each must be one the system lists, once.
-    /// The inverse carries the class and body classes displaced. Save documents only.
+    /// A body whose class changes loses its own landscape, its `picture`, as in
+    /// [`Op::SetBodyClass`]. The inverse carries the class, body classes and landscapes
+    /// displaced. Save documents only.
     SetStarClass {
         system: u32,
         class: String,
@@ -699,17 +714,27 @@ pub enum Op {
         body: u32,
         entity: Option<String>,
     },
+    /// A save body's landscape, the picture behind it in the planet view: `picture="<key>"`
+    /// rewritten where it stands, or written on the line after `planet_size`, or removed when
+    /// `None`, so the body shows its class's own. A star takes one as any body does. The key
+    /// is written as given, with or without art in the install. Text that would break the
+    /// file's syntax and a landscape already as asked are refused. A class change drops the
+    /// landscape. The inverse sets the old one back. Save documents only.
+    SetBodyLandscape {
+        body: u32,
+        landscape: Option<String>,
+    },
     /// A save planet's class, written as the game's `change_pc` writes one: `planet_class`
-    /// becomes `to`'s class and `entity_name` goes, so the planet takes the new class's own
-    /// model. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
-    /// `binary_flags`, deposits, modifiers and the colony stay as they are. The install
+    /// becomes `to`'s class, and `entity_name` and `picture` go, so the planet takes the new
+    /// class's own model and landscape. `entity` becomes 0 when it is past the `models` `to`
+    /// has, and stays otherwise. `binary_flags`, deposits, modifiers and the colony stay as they are. The install
     /// knows what each class is and the bytes do not, so the caller says, in `from` for the
     /// class the planet has and `to` for the new one. A star, a class that never changes
     /// taken from or to, a colony taken from or to a class not open to colonies, a `from`
     /// that is not the planet's class, a planet with a megastructure and a class it already
-    /// has are refused. `look`, when given, is written in place of that model and index, and
-    /// its index must be below the `models` `to` has: it is what the inverse carries, so that
-    /// undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
+    /// has are refused. `look`, when given, is written in place of that model, index and
+    /// landscape, and its index must be below the `models` `to` has: it is what the inverse
+    /// carries, so that undoing a change puts back the look the planet had. Stellaris 4.x save documents only.
     SetBodyClass {
         body: u32,
         from: PlanetClassRule,
@@ -783,6 +808,51 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         at: Option<OrbitPlacement>,
+    },
+    /// A save fleet stood at point `at` of system `system` with its ships, in orbit of planet
+    /// `body` when given. It is left as the game leaves an idle fleet: `move_idle`, with no
+    /// path, target or order. Its patrol (`auto_movement`) and its script's `actions` go too,
+    /// because the game sends a fleet home for either, and a dig site or an astral rift it
+    /// works holds no fleet, a rift still being explored keeping its progress for the next
+    /// explorer. The fleet's coordinate and each ship's `coordinate` and
+    /// `target_coordinate` take the point, the ships keeping their places about the fleet, and
+    /// `combat.coordinate` the system. The fleet leaves the old system's `fleet_presence` for
+    /// the new one's, and its ships the old one's `aura_presence` and `ftl_inhibitor_presence`
+    /// for the new one's, as a colony aboard does `ship_colonies`. A fleet missing in action
+    /// comes back from hyperspace, its `return_date` and `mia_from` cleared. Any fleet moves, a
+    /// station's, a starbase's and one in combat among them, and a starbase whose fleet moves stays
+    /// in its system's list. A fleet or system the save lacks, a point that is not finite, a body
+    /// of another system and
+    /// a fleet already parked there are refused. The inverse is the [`Op::RestoreEntities`]
+    /// that writes back every entity it rewrote. Stellaris 4.x save documents only.
+    MoveFleet {
+        fleet: u32,
+        system: u32,
+        at: (f64, f64),
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        body: Option<u32>,
+    },
+    /// A save fleet deleted as [`Op::DeleteSystem`] takes one in its system: the fleet, its
+    /// ships, its template, the armies aboard and the leaders of both become tombstones, and
+    /// leave their countries' lists. A colony aboard goes as [`Op::RemoveColony`] takes one.
+    /// The fleet leaves its system's `fleet_presence`, its ships `aura_presence` and
+    /// `ftl_inhibitor_presence` and the colony `ship_colonies`, and a dig site or an astral
+    /// rift it works holds no fleet, a rift still being explored keeping its progress for the
+    /// next explorer. A starbase whose station is one of the ships goes too, with its
+    /// queues, as the game removes an outpost: out of waystation networks and out of the
+    /// system's `starbases`, where the first place holds the null id and `previous_owner` its
+    /// owner. A body the fleet was the station or the starbase of loses `orbital_defence` or
+    /// `shipclass_orbital_station` and, when it has no colony and no other station, its
+    /// controller. An astral rift it was the station of loses its station and its owner. The
+    /// owner, a guardian's country included, other fleets' orders, those orbiting the starbase
+    /// and saved event targets are left for the game. Any fleet goes, an empire's only one and
+    /// one in combat among them, but the arkship that is an empire's capital is refused,
+    /// because it leaves the empire with no valid capital, and so is a fleet the save lacks.
+    /// The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote.
+    /// Stellaris 4.x save documents only.
+    DeleteFleet {
+        fleet: u32,
     },
     /// A save planet's or moon's name, written as the game writes a name a player typed:
     /// `name={ key="<name>" literal=yes }`. Each moon, and each moon of a moon, whose name
@@ -912,7 +982,8 @@ pub enum Op {
     },
     /// Save entities written back whole, each over whatever stands for it now: what
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
-    /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`] and [`Op::DeleteSystem`] invert to.
+    /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
+    /// [`Op::MoveFleet`] and [`Op::DeleteFleet`] invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1483,6 +1554,7 @@ impl Op {
             Self::RemoveSystem { .. } | Self::RemoveSystems { .. } => {
                 OpReach::of(BOTH).details(Bodies).reclassifies()
             }
+            Self::SetDate { .. } => OpReach::of(SAVE).details(Bodies),
             // It writes tombstones, not entries, and names the version it needs itself.
             Self::DeleteSystem { .. } => OpReach::of(SAVE).details(Bodies).reclassifies(),
             // A scenario's lanes carry no length: the game measures them from the two ends.
@@ -1509,6 +1581,7 @@ impl Op {
                 }
             },
             Self::RestoreGalaxySetting { .. } => OpReach::of(SAVE).inverse_only(),
+            Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),
             Self::SetStarClass { .. } | Self::SetBodySize { .. } | Self::RenameBody { .. } => {
@@ -1567,6 +1640,8 @@ impl Op {
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
+            | Self::MoveFleet { .. }
+            | Self::DeleteFleet { .. }
             | Self::DeleteMegastructure { .. }
             | Self::SetMegastructureType { .. }
             | Self::DeleteRingWorld { .. }

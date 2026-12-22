@@ -15,9 +15,9 @@ export interface PlanetFacts {
 export const NO_BODY: PlanetFacts = { star: false, ringable: false, moonHost: false };
 
 export interface PlanetOffers {
-  /** A planet's name and size. */
+  /** A planet's name, size and landscape. */
   planetFields: boolean;
-  /** A star's type and size. */
+  /** A star's type, size and landscape. */
   starFields: boolean;
   /** A planet's class and model. */
   planetClass: boolean;

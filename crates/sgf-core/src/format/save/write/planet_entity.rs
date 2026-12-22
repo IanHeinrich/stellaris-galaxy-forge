@@ -4,10 +4,11 @@
 //! so a model is written without it, as `set_planet_entity` writes one, and goes with the
 //! model it marked.
 
-use crate::emit::quoted;
 use crate::emit::system::ENTITY_NAME_FLAG;
-use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet, set_flag};
+use crate::format::save::write::place;
+use crate::format::save::write::planet_entry::{
+    PlanetEntry, named_entity, named_planet, set_flag, write_quoted,
+};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
@@ -60,18 +61,5 @@ pub(crate) fn plan_set(
 /// Makes the planet's `entity_name` read `name`: replaced where it is written, put after the
 /// `entity=` line where it is not, and removed for `None`.
 pub(crate) fn write_entity_name(edit: &mut Edit, name: Option<&str>) -> Result<(), OpError> {
-    let written = edit
-        .entity()?
-        .find(keys::ENTITY_NAME, &edit.buf)
-        .map(|n| n.span());
-    match (written, name) {
-        (Some(span), None) => edit.bytes().remove_statement(span),
-        (Some(_), Some(name)) => edit.set_scalar(&[keys::ENTITY_NAME], quoted(name))?,
-        (None, Some(name)) => {
-            let text = format!("{}={}", keys::ENTITY_NAME, quoted(name));
-            insert_key(edit, &[], &place::planet::ENTITY_NAME, |_| text)?;
-        }
-        (None, None) => {}
-    }
-    Ok(())
+    write_quoted(edit, &place::planet::ENTITY_NAME, name)
 }

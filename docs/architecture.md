@@ -145,7 +145,7 @@ The user's install and mods, read at runtime.
 | **What the panels show** | |
 | `details.rs` | A scenario system's details from its initializer, the example roll the system view shows, and each save body's star class and whether it is a moon |
 | `planet_views.rs` | What the planet page shows from the install |
-| `choices.rs`, `*_choices.rs`, `planet_models.rs` | The planet the page's pickers ask about, and what each offers to add: anomalies, deposits, dig sites, modifiers and models |
+| `choices.rs`, `*_choices.rs`, `planet_models.rs`, `planet_landscapes.rs` | The planet the page's pickers ask about, and what each offers to add: anomalies, deposits, dig sites, modifiers, models and landscapes |
 | `prepare.rs` | Which row of Prepare for a new game each system of a scenario stands in |
 | `report.rs` | What `sgf gamedata --report` lists: what the install and the mods define that the editor cannot show, draw, add or follow |
 | `resolver.rs` | Gives details and exports the install's definitions when game data is loaded. Without game data they use the save's own keys |

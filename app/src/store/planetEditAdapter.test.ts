@@ -132,6 +132,23 @@ describe("a save body's fields", () => {
     expect(await save().setModel("", null)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
+
+  it("gives a landscape, takes its own off, and sends nothing unchanged", async () => {
+    expect((await sent(save().setLandscape("pc_gaia", null)))[1]).toEqual({
+      type: "SetBodyLandscape",
+      body: 41,
+      landscape: "pc_gaia",
+    });
+    expect((await sent(save().setLandscape("", "pc_gaia")))[1]).toEqual({
+      type: "SetBodyLandscape",
+      body: 41,
+      landscape: null,
+    });
+    mockedIpc.applyOp.mockClear();
+    expect(await save().setLandscape("", null)).toBe(false);
+    expect(await save().setLandscape("pc_gaia", "pc_gaia")).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
 });
 
 describe("a save star's type", () => {

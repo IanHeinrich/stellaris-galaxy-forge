@@ -59,6 +59,12 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
         })
         .expect("a model");
     source
+        .apply(Op::SetBodyLandscape {
+            body: GIANT,
+            landscape: Some("pc_junkheap".to_owned()),
+        })
+        .expect("a landscape");
+    source
         .apply(Op::AddBodyModifier {
             body: GIANT,
             modifier: "harvested_resources_mining".to_owned(),
@@ -81,6 +87,7 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
         })
     );
     assert_eq!(giant.entity_name.as_deref(), Some("gas_giant_05_entity"));
+    assert_eq!(giant.picture.as_deref(), Some("pc_junkheap"));
     assert_eq!(giant.deposits.len(), 1);
     assert_eq!(giant.moons.len(), 3);
     assert_eq!(

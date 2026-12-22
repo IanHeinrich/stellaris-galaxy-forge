@@ -94,6 +94,54 @@ examples from the sample saves in `testdata/`. The install is covered in
   `base` variable of `%ACRONYM%` renders as the initials of the
   capitalised words, so "United Nations of Earth" becomes "UNE".
 
+## Dates
+
+- The game's years have twelve months of 30 days, so 360 days.
+- The current date is `date` at the top of `gamestate`, and `meta`
+  repeats it.
+- Nearly every date is quoted, `"2206.11.16"`, as the value of a key or
+  an item of a list such as `diplo_action_dates`. The month and day
+  always have two digits, and the year has no leading zeros. A year can
+  be negative: a 4.5.1 save has the leader birthday `"-124416.06.28"`.
+  4.x saves put tabs between many a key's `=` and its date, as in
+  `date=\t\t"2200.01.01"`; 3.4 doesn't.
+- The votes in `resolution/<id>/voting` are bare dates, `67=2346.12.02`,
+  from 3.7 to 4.6. A 4.5.2 save at 2458 holds 501. No other bare date
+  turned up in 293 local saves from 3.4 to 4.6.
+- A number in a `flags` block counts hours from `-5070.07.21`, so
+  `2200.01.01` is `62808000` and each day adds 24. The `flag_days` beside
+  a `flag_date` is a countdown.
+- `unformable_since` on a pop faction counts days from `0.01.01`: it is
+  `885139` in a save at 2458.12.10, which is day 885219. It was seen in
+  4.5.2 and 4.5.4 saves only, and nothing else uses the key.
+- A cosmic storm's `hash` looks like a day too, `868987` in the same
+  save, but it is the storm's id: the countries that met the storm list it
+  in `num_unique_cosmic_storms_encountered`.
+- No other number was found to be a date. Countdowns are in days and
+  count down as the game runs, such as `days_left`, a `timed_modifier`'s
+  `days`, a leader's `cooldown` and `lock_remaining_days`.
+  `mid_game_start`, `end_game_start` and `victory_year` in `galaxy` are
+  years after 2200.
+- Three quoted dates mean "never":
+  - `"0.01.01"`, such as the `last_bombardment` of a planet never
+    bombarded. A 4.5.1 save at 2475 holds 33,124 of them.
+  - `"-5070.07.21"`, hour 0, such as an unused astral action. The same
+    save holds 28,996.
+  - `"9999.01.01"`, the `return_date` of a fleet that isn't coming back.
+- A leader's `age` is the age on the day in its `date`, so the age now is
+  `age` and the whole years since then. A hired leader has `age=0` and
+  its birthday in `date`.
+- The game counts `years_passed` from 2200, not from a date in the save.
+  In a 4.6.2 save moved 98 years on to 2299.12.28, with every date and
+  flag, `years_passed > 98` was true and the leaders kept their ages.
+- A name the player typed can read as a date. Names and other text stand
+  under `name`, `key`, `value`, `effect`, `origin` and `original_owner`,
+  and under keys ending in `_name`, `_names`, `_variables`, `_text` and
+  `_bio`. The one date seen under any of these is in a notification's
+  text: a top-level `message` has the variable `key="DATE"` or
+  `key="TIME"` with a `value` such as `"2446.05.06"`, the day of an
+  election or the end of a ruler's term.
+
 ## Top-level sections (by bytes)
 
 A brace scan that ignores braces inside quotes, and doesn't take `\"`
@@ -286,6 +334,68 @@ for planets or deposits.
   game does not re-anchor a parked fleet on load: after a body moves in
   its system, its stations and Orbital Ring stay at the old point
   (4.5.2), so the editor moves them with it.
+- An idle fleet's `movement_manager` has `state=move_idle`, a `path` that
+  holds only `date`, and `target.coordinate` and `target_coordinate` at
+  0,0 with the null origin. `orbit` is empty, or names what the fleet
+  orbits in `orbitable` as a `planet`, a `starbase` or an `astral_rift`,
+  with an `index` that is -1 for a station. The point is in
+  `movement_manager.coordinate`, and every ship's `coordinate` and
+  `target_coordinate` has the same origin as its fleet's.
+- What sends a fleet somewhere is `current_order`, the queued `order`, the
+  `auto_movement` of a roaming monster and the `actions` of a guardian's
+  script, begun once `properties` (`settings` in 4.4) holds
+  `action_initialized=yes`. An Elderly Tiyanki moved to another system
+  with its `auto_movement` left in place was given a path home by 4.6.2.
+- A fleet missing in action stands at a point of the galaxy, with the null
+  origin, `randomized=yes` and a `visual_height`, and is in no system's
+  `fleet_presence`. It has a `return_date`, `mia=yes` in its `settings` or
+  `properties`, and the point it left in `mia_from`. The 4.4 sample's
+  fleet 557 is one.
+- A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
+  fleets: those in it with an aura, and the starbases' that stop a fleet
+  passing. Both follow `fleet_presence` and are absent when empty.
+- A mobile fleet names its row of the top-level `fleet_template` table in
+  its own `fleet_template`, and the row names it back in `fleet`. The
+  owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
+  whose inner list goes with its last id. A station has no template. The
+  game tombstones a fleet's template with the fleet.
+- A transport names its army in `army=<id>`, one to a ship. The army names
+  the ship in `ship` in place of a `colony`, and is in no colony's `army`
+  or `spawned_armies`. A general is the army's `leader`, as an admiral is
+  a ship's.
+- When 4.6.2 removes an outpost it makes the starbase, its queue, its
+  fleet and its ship tombstones, writes the null id over the starbase in
+  the system's `starbases` and the owner in a `previous_owner` before that
+  list, and drops the star's `orbital_defence`. The first place in
+  `starbases` is the owning starbase's: a system with a waystation and no
+  owner has `{ 4294967295 63 }`.
+- A body with no colony loses `controller`, and its place in the country's
+  `controlled_planets`, with its last station fleet. It keeps them while
+  either `shipclass_orbital_station` or `orbital_defence` names another.
+- Fleets orbiting a starbase that goes keep naming it in
+  `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
+  4.6.2, without harm, so the editor leaves them.
+- An arkship is a ship with a colony aboard and a starbase whose station it
+  is. The ship holds `colony`, `build_queue` and `colonize_date` as a planet
+  does, and the colony names it in `carrier={ type=ship reference=<ship> }`.
+  The colony is in its owner's `owned_planets` and `controlled_colonies`, and
+  nothing of it is in `controlled_planets`. The system the ship stands in
+  lists it in `ship_colonies`, after `index`, and not in `colonies`. A
+  starbase of type `sarkship_capital` is its empire's capital. The others
+  are `sarkship_civilian`, `sarkship_military` and `sarkship_scientific`.
+- A dig site nobody digs has the null id in `excavator_fleet`, and an
+  astral rift nobody explores has it in `explorer_fleet`.
+- An astral rift being explored has `status=in_progress`, or `event_choice`
+  while a chapter's event waits for an answer, and names the fleet, its
+  leader and its country in `explorer_fleet`, `leader` and `explorer`. In
+  two games a rift left halfway has `status=waiting_for_explorer` and the
+  null id in all three, with its `log`, `clues`, `events` and `event_choice`
+  kept. An `aborted` rift keeps `leader` and `explorer`. When the game loses
+  the fleet it leaves the rift `in_progress` naming it, and the rift gets no
+  further: one stood still from 2406 to 2464. The editor writes the
+  waiting shape, which has not been tried in game.
+- An astral rift has an `owner` only while `shipclass_orbital_station` names
+  a station. In every save here the two are null together.
 - Planets, deposits and construction queues are slot tables. An id is
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it
@@ -534,18 +644,27 @@ for planets or deposits.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes
   `picture="pc_junkheap"` on the line after `planet_size`, before
   `carrier_binary_flags`, and no `entity_name`. The 4.5 sample's Ruinous
-  Core (planet 4913, a Junk Ratlings world) has it.
+  Core (planet 4913, a Junk Ratlings world) has it. A colony has it there
+  too, before `colonize_date`. A 3.14 save has it after `entity` and
+  `entity_name`.
+- `picture` sets the landscape of the planet view, in place of the
+  class's `picture`, or of the class's own key where it has none. The art
+  is `<key>_sky.dds` in `gfx/portraits/environments`, with up to four
+  ground layers, `<key>_l01.dds` at the back to `<key>_l04.dds` in front.
+  The planet keeps its class. A key with no art loads and shows black,
+  and the game keeps it. Checked in game on 4.6.2.
 - The effect `set_carrier_flag` writes its flag among the planet's
   `flags`, dated like a planet flag. Ruinous Core holds
   `ruinous_core_planet=62808000` beside `ratling_planet=62808000`. It
   leaves `carrier_binary_flags` alone: that is 1 on 4,376 of the 4.5
   sample's bodies, Ruinous Core among them, and 3 on its stars.
 - The effect `change_pc` writes `planet_class` and removes
-  `entity_name`, and nothing else. `entity`, `binary_flags` with bit 2,
+  `entity_name` and `picture`, and nothing else. `entity`, `binary_flags` with bit 2,
   deposits, modifiers, flags and the colony stay as they were. A colony
   keeps its districts, zones and buildings, and the game recomputes each
   pop group's `habitability` for the new class by the month tick. The
-  editor's class change writes the same. Checked in game on 4.5.1.
+  editor's class change writes the same. Checked in game on 4.5.1, and
+  `picture` on 4.6.2. I haven't checked `picture` after a terraform.
   It also writes `entity=0` when the index is past the new class's
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from

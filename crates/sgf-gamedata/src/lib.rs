@@ -36,6 +36,7 @@ pub mod multi_star;
 pub mod naming;
 pub(crate) mod orbit_walk;
 pub mod picks;
+pub mod planet_landscapes;
 pub mod planet_models;
 pub mod planet_views;
 pub mod precursor_intros;

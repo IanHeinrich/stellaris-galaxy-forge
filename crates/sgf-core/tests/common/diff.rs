@@ -282,6 +282,8 @@ fn assert_same_galaxy(now: &GalaxyGraph, then: &GalaxyGraph, step: &str) {
     assert_eq!(now.nebulae, then.nebulae, "{step}: nebulae");
     assert_eq!(now.header.len(), then.header.len(), "{step}: header");
     assert_eq!(now.bypasses, then.bypasses, "{step}: bypasses");
+    assert_eq!(now.waystations, then.waystations, "{step}: waystations");
+    assert_eq!(now.waylines, then.waylines, "{step}: waylines");
     assert_eq!(now.galaxy_radius, then.galaxy_radius, "{step}: radius");
     assert_eq!(now.core_radius, then.core_radius, "{step}: core radius");
 }

@@ -84,7 +84,7 @@ pub(crate) fn plan_add(
         plan.edit_country(&s.doc, owner)?;
     }
 
-    let date = today(&s.doc)?;
+    let date = today(&s.doc)?.hours().to_string();
     let mut planets = SlotTable::planets(&s.doc)?;
     let mut written = Vec::new();
     let mut added = Vec::new();
