@@ -5,6 +5,7 @@ import {
   resourcePickSections,
   setStoredResourceOp,
   storedRows,
+  storedSections,
 } from "./storedResources";
 
 const define = (key: string, source: string | null = null): StrategicResourceView => ({
@@ -35,6 +36,56 @@ describe("the rows of an empire's stored resources", () => {
       ["nanites", 0],
     ]);
     expect(names(["nanites"], [["nanites", 2]])).toContainEqual(["nanites", 2]);
+  });
+});
+
+describe("the sections of an empire's stored resources", () => {
+  const defs = [
+    define("energy"),
+    define("minerals"),
+    define("nanites"),
+    define("zinc", "Metals"),
+    define("aether", "Arcana"),
+    define("tin", "Metals"),
+  ];
+  const sections = (keys: string[], query = "", from = defs) => {
+    const held = keys.map((resource) => ({ resource, amount: 1 }));
+    const { base, fromMods, mods } = storedSections(storedRows(held, from, []), query);
+    return {
+      base: base.map((row) => row.resource),
+      fromMods,
+      mods: mods.map((s) => [s.title, s.rows.map((r) => r.resource)]),
+    };
+  };
+
+  it("pin the base game's, and group the rest by mod", () => {
+    expect(sections(["zinc", "gone", "aether", "nanites", "tin"])).toEqual({
+      base: ["energy", "minerals", "nanites"],
+      fromMods: 4,
+      mods: [
+        ["Arcana", ["aether"]],
+        ["Metals", ["tin", "zinc"]],
+        ["Not in your game data", ["gone"]],
+      ],
+    });
+  });
+
+  it("narrow the mods' rows by name, key or mod, and leave the pinned ones", () => {
+    const keys = ["zinc", "aether", "tin"];
+    expect(sections(keys, " metal").mods).toEqual([["Metals", ["tin", "zinc"]]]);
+    expect(sections(keys, "AETH")).toMatchObject({
+      base: ["energy", "minerals"],
+      fromMods: 3,
+      mods: [["Arcana", ["aether"]]],
+    });
+  });
+
+  it("fold nothing without game data", () => {
+    expect(sections(["zinc", "energy"], "", [])).toEqual({
+      base: ["energy", "zinc"],
+      fromMods: 0,
+      mods: [],
+    });
   });
 });
 

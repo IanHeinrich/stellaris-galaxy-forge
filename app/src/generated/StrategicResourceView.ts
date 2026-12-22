@@ -17,6 +17,6 @@ icon: string | null,
  */
 max: number | null, 
 /**
- * The mod whose file defines it; `None` for the base game.
+ * The mod that adds it; `None` for one of the base game, whoever redefines it.
  */
 source: string | null, };

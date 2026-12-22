@@ -1,8 +1,10 @@
 use std::sync::Arc;
 
 use super::Session;
+use crate::format::save;
 use crate::format::save::ring_world::RingWorldTypes;
 use crate::ops::SystemRadii;
+use crate::ops::switches::{OpSwitches, Versions};
 use crate::projections::galaxy::{GalaxyGraph, LocalisedNames, StarClasses, draw_scenario_stars};
 
 impl Session {
@@ -52,14 +54,29 @@ impl Session {
         self.ring_world_types = Arc::new(types);
     }
 
-    /// Take what the loaded install said to `other`: names, star classes, sizes and ring
-    /// worlds.
-    pub(super) fn take_game_data(&mut self, other: &Self) {
+    /// Take what the shell told `other`: the loaded install's names, star classes, sizes and
+    /// ring worlds, and the edits turned off, matched to this document's own version.
+    pub(super) fn take_shell_state(&mut self, other: &Self) {
         self.graph.names = other.graph.names.clone();
         self.radii = other.radii;
         self.stars = Arc::clone(&other.stars);
         self.ring_world_types = Arc::clone(&other.ring_world_types);
         self.draw_stars();
+        self.switches = Arc::clone(&other.switches);
+        self.versions = other.versions.for_save(&save::version(&self.doc));
+    }
+
+    /// Refuse the edits `switches` turns off from the next op on, for the Stellaris version
+    /// `installed`, if one was found, and the Galaxy Forge version `app`. Undo, redo and
+    /// [`Self::apply_inverse`] never ask, so an edit already made can be taken back.
+    pub fn set_op_switches(
+        &mut self,
+        switches: Arc<OpSwitches>,
+        installed: Option<&str>,
+        app: &str,
+    ) {
+        self.switches = switches;
+        self.versions = Versions::read(installed, &save::version(&self.doc), app);
     }
 
     /// Give the systems of a document whose layouts are rolled the star their initializer
