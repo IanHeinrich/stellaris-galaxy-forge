@@ -20,6 +20,7 @@ save_keys! {
     ACTIVE = "active",
     ACTIVE_CONNECTIONS = "active_connections",
     ADJECTIVE = "adjective",
+    AGE = "age",
     AMBIENT_OBJECT = "ambient_object",
     ANOMALIES = "anomalies",
     ANOMALY = "anomaly",
@@ -33,6 +34,7 @@ save_keys! {
     ASTEROID_POSTFIX = "asteroid_postfix",
     ASTEROID_PREFIX = "asteroid_prefix",
     ATTACH = "attach",
+    ATTACHMENT = "attachment",
     AURA_PRESENCE = "aura_presence",
     AUTO_MOVEMENT = "auto_movement",
     BACKGROUND = "background",
@@ -47,8 +49,11 @@ save_keys! {
     BYPASSES = "bypasses",
     CACHED_DISABLED_SHIPS = "cached_disabled_ships",
     CAPITAL = "capital",
+    CARRIER = "carrier",
     CARRIER_BINARY_FLAGS = "carrier_binary_flags",
     CATEGORY = "category",
+    CLASS = "class",
+    CLOTHES = "clothes",
     CLUES = "clues",
     CLUSTERS = "clusters",
     COLONIZE_DATE = "colonize_date",
@@ -72,6 +77,7 @@ save_keys! {
     COSMIC_STORM_MID_GAME_SPAWN_CHANCE_SCALE = "cosmic_storm_mid_game_spawn_chance_scale",
     COSMIC_STORM_MID_GAME_SPAWN_MAX_CAP = "cosmic_storm_mid_game_spawn_max_cap",
     COSMIC_STORM_SPAWN_COOLDOWN_SCALE = "cosmic_storm_spawn_cooldown_scale",
+    COUNCIL_LOCATION = "council_location",
     COUNCIL_POSITIONS = "council_positions",
     COUNT = "count",
     COUNTER = "counter",
@@ -105,9 +111,11 @@ save_keys! {
     EVENTS = "events",
     EVENT_CHAIN = "event_chain",
     EXCAVATOR_FLEET = "excavator_fleet",
+    EXPERIENCE = "experience",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
     FILE = "file",
     FINAL_DESIGNATION = "final_designation",
+    FIRST_NAME = "first_name",
     FLAG = "flag",
     FLAGS = "flags",
     FLAG_DATE = "flag_date",
@@ -119,18 +127,23 @@ save_keys! {
     FLEET_TEMPLATE = "fleet_template",
     FLEET_TEMPLATE_MANAGER = "fleet_template_manager",
     FTL_INHIBITOR_PRESENCE = "ftl_inhibitor_presence",
+    FULL_NAMES = "full_names",
     GALACTIC_OBJECT = "galactic_object",
     GALAXY = "galaxy",
     GALAXY_RADIUS = "galaxy_radius",
     /// The global flag dated with the save's day one.
     GAME_STARTED = "game_started",
+    GENDER = "gender",
+    GOVERNMENT = "government",
     GRAPHICAL_CULTURE = "graphical_culture",
     GROUND_SUPPORT_STANCE = "ground_support_stance",
     GROWTH_STAGE = "growth_stage",
     GROWTH_STAGES = "growth_stages",
     HABITABILITY = "habitability",
+    HAIR = "hair",
     /// A planet flag: a megastructure stands on or around the planet. The 4.4 sample has none.
     HAS_MEGASTRUCTURE = "has_megastructure",
+    HEIR = "heir",
     HITPOINTS = "hitpoints",
     HIT_POINTS = "hit_points",
     HYPERLANE = "hyperlane",
@@ -214,6 +227,7 @@ save_keys! {
     PLAYER = "player",
     POP_GROUPS = "pop_groups",
     POP_JOBS = "pop_jobs",
+    PORTRAIT = "portrait",
     PREFTL_AGE = "preftl_age",
     PREVIOUS_OWNER = "previous_owner",
     PRIMITIVE = "primitive",
@@ -226,19 +240,24 @@ save_keys! {
     RANDOMIZED = "randomized",
     RANDOM_ALLOWED = "random_allowed",
     RANDOM_NAME_DATABASE = "random_name_database",
+    RECRUITMENT_DATE = "recruitment_date",
     RELATION = "relation",
+    REFERENCE = "reference",
     RELATIONS_MANAGER = "relations_manager",
     REQUIRED_DLCS = "required_dlcs",
     RESOURCE_ABUNDANCE = "resource_abundance",
     RESOURCES = "resources",
     RETURN_DATE = "return_date",
     RIFTS = "rifts",
+    ROLES = "roles",
     RUINED_ORBITAL_RING_PLANET = "ruined_orbital_ring_planet",
+    RULER = "ruler",
     SAVED_EVENT_TARGET = "saved_event_target",
     SAVE_ON_DEATH = "save_on_death",
     SCALE = "scale",
     SCALING = "scaling",
     SCOPE = "scope",
+    SECOND_NAME = "second_name",
     SECTOR = "sector",
     SECTORS = "sectors",
     SENSOR_RANGE_FLEETS = "sensor_range_fleets",
@@ -259,9 +278,11 @@ save_keys! {
     SITUATIONS = "situations",
     /// `dead_mega_structure.objects.<n>.solar_system`; the 4.4 sample's table is empty.
     SOLAR_SYSTEM = "solar_system",
+    SPECIES = "species",
     SPECIES_DB = "species_db",
     SPECIES_INFORMATION = "species_information",
     SPY_NETWORKS = "spy_networks",
+    STANDARD_ECONOMY_MODULE = "standard_economy_module",
     STARBASES = "starbases",
     STARBASE_MGR = "starbase_mgr",
     STAR_CLASS = "star_class",
@@ -279,10 +300,14 @@ save_keys! {
     TARGET = "target",
     TARGET_COORDINATE = "target_coordinate",
     TEMPLATE = "template",
+    TEXTURE = "texture",
+    TIER = "tier",
     TIMED_MODIFIER = "timed_modifier",
     TO = "to",
     TRADE_CONVERSIONS = "trade_conversions",
     TRADITION_CATEGORIES = "tradition_categories",
+    TRAIT = "trait",
+    TRAITS = "traits",
     TYPE = "type",
     USE_MAP_COLOR = "use_map_color",
     VALUE = "value",
@@ -327,7 +352,9 @@ pub(crate) const OPTIONAL: &[&str] = &[
     DISCOVERY,
     NEXT_TRANSPORT_FLEET_NUMBER,
     TRADITION_CATEGORIES,
+    EXPERIENCE,
     // Written on what the 4.6 sample's galaxy has none of.
+    HEIR,
     PICTURE,
     RUINED_ORBITAL_RING_PLANET,
     SAVE_ON_DEATH,
@@ -342,6 +369,11 @@ pub(crate) const OPTIONAL: &[&str] = &[
     PREVIOUS_OWNER,
     // Written on a system with an arkship in it, which 4.4 has none of.
     SHIP_COLONIES,
+    // A 3.4 save's names, traits by role and hair.
+    FIRST_NAME,
+    HAIR,
+    ROLES,
+    SECOND_NAME,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -367,6 +399,11 @@ pub(crate) const SYSTEM: &str = "system";
 pub(crate) const CLUSTER: &str = "cluster";
 /// The step of a cosmic storm's `path` it is on; no sample save has a storm.
 pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
+
+/// Written on a leader who died and whom the game keeps, which no sample save has.
+pub(crate) const DEATH_DATE: &str = "death_date";
+/// Written on a leader who stopped ageing for a while, which no sample save has.
+pub(crate) const DAYS_FROZEN: &str = "days_frozen";
 
 /// Written on a planet while it terraforms, which no sample save's planet does, so the
 /// save-key test cannot look for it.

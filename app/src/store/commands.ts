@@ -29,7 +29,7 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useInitializerBrowserStore } from "./initializerBrowserStore";
-import { refKey, useInspectorStore } from "./inspectorStore";
+import { refKey, useInspectorStore, type Entry } from "./inspectorStore";
 import { useLayoutStore } from "./layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { showOpenScreen, useOpenScreenStore } from "./openScreenStore";
@@ -79,6 +79,15 @@ export function openSystem(id: number): void {
   }
   inspector.popTo(at);
   useEditorStore.getState().focusOn(id);
+}
+
+/** Goes to country `id`'s page, back down the stack when the page is on it, else above the page on top. */
+export function openCountry(id: number, label: string): void {
+  const inspector = useInspectorStore.getState();
+  const entry: Entry = { ref: { kind: "country", id }, label };
+  const at = inspector.stack.findIndex((page) => refKey(page.ref) === refKey(entry.ref));
+  if (at < 0) inspector.open(entry);
+  else inspector.popTo(at);
 }
 
 /** Enter: shows the one selected system, with nothing but the map focused. True when it did. */

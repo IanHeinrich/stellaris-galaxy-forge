@@ -47,8 +47,31 @@
   margin-bottom: 2px;
 }
 
+.ins-path {
+  display: contents;
+}
+
+/* With arrows at its end the path keeps to one line, so the arrows stay put from page to page. */
+.ins-crumbs.stepped {
+  flex-wrap: nowrap;
+}
+
+.ins-crumbs.stepped .ins-path {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ins-crumbs .ins-back {
+  flex: none;
   margin-right: 4px;
+}
+
+.ins-crumbs .ins-back,
+.ins-crumbs .ins-step {
   padding: 0 6px;
   font: inherit;
   font-size: 13px;
@@ -60,8 +83,18 @@
   cursor: pointer;
 }
 
-.ins-crumbs .ins-back:hover {
+.ins-crumbs .ins-back:hover,
+.ins-crumbs .ins-step:hover {
   background: var(--bg-elevated);
+}
+
+.ins-crumbs .ins-step[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ins-crumbs .ins-step[aria-disabled="true"]:hover {
+  background: none;
 }
 
 .ins-crumbs .sep {
@@ -75,6 +108,13 @@
 .ins-crumbs button.link {
   padding: 0 2px;
   font-size: var(--text-small);
+}
+
+.ins-steps {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-left: 6px;
 }
 
 .ins-head {
@@ -93,6 +133,101 @@
   flex: 1;
   font-size: 15px;
   font-weight: 600;
+}
+
+/* The card that heads a page, out to the pane's edges. Its art fills it, dimmed towards the foot so
+   the name stands out over any of it. */
+.page-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 4px -10px 8px;
+  padding: 10px 10px 12px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-width: 1px 0;
+  isolation: isolate;
+}
+
+.page-head.art {
+  min-height: 116px;
+}
+
+.page-head-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.page-head-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--bg-panel) 10%, transparent),
+    color-mix(in srgb, var(--bg-panel) 72%, transparent) 50%,
+    color-mix(in srgb, var(--bg-panel) 92%, transparent)
+  );
+}
+
+.page-head-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.page-head .ins-head {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.page-head .ins-head .name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-head .ins-head .muted {
+  color: var(--fg-soft);
+}
+
+.page-head-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--text-control);
+}
+
+.page-head-lines > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.page-head-lines .gi {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.page-head-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+}
+
+.page-head-bar img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .ins-close {
@@ -394,6 +529,65 @@ button.chip.jump:hover {
   padding: 0 4px;
   font-size: 13px;
   opacity: 0;
+}
+
+/* A row that opens another page: an icon, a name with a line under it, then what stands at its end.
+   A system's total row, over its planets, has the same lines. */
+.ins-prow {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px;
+  border-bottom: 1px solid var(--ins-rule);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ins-prow:hover {
+  background: var(--bg-elevated);
+}
+
+.ins-prow.static {
+  cursor: default;
+}
+
+.ins-prow.static:hover {
+  background: none;
+}
+
+/* The lines live in the second cell; without this a long one stretches the row instead of eliding. */
+.ins-prow > :nth-child(2),
+.ins-total > :nth-child(2) {
+  min-width: 0;
+}
+
+.ins-prow img,
+.ins-total img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ins-prow .l1,
+.ins-total .l1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-control);
+  line-height: 1.2;
+}
+
+.ins-prow .l2,
+.ins-total .l2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: var(--text-small);
+  line-height: 1.2;
+  color: var(--fg-muted);
 }
 
 .ins-prow:hover .ins-focus,

@@ -6,8 +6,8 @@
 //! `flag:<category>/<file>`, `sprite:<GFX_name>[#<frame>]`,
 //! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>`,
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `landscape:<key>`,
-//! `star_disc:<class>`,
-//! `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]` and `planet_ring`.
+//! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
+//! `leader_trait:<key>`, `leader_tier:<name>` and `planet_ring`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -30,6 +30,7 @@ mod dds;
 mod flag;
 mod key;
 mod landscape;
+mod layers;
 mod lookups;
 mod model;
 pub(crate) mod planet_disc;
@@ -70,6 +71,7 @@ impl TextureKey {
             Self::StarClass { icon } => Ok(format!("gfx/map/star_classes/{icon}.dds")),
             Self::Deposit { icon } => Ok(format!("{DEPOSIT_ICONS}/{icon}.dds")),
             Self::Icon { path } => Ok(format!("{ICONS}/{path}")),
+            Self::LeaderTier { name } => Ok(format!("{LEADER_ART}/leader_tier_{name}.dds")),
             Self::PlanetRing => Ok(PLANET_RING.to_owned()),
             Self::Flag { category, file } | Self::Symbol { category, file } => {
                 Ok(emblem_path(category, file))
@@ -81,6 +83,7 @@ impl TextureKey {
             | Self::PlanetModel { .. }
             | Self::Landscape { .. }
             | Self::StarDisc { .. }
+            | Self::LeaderTrait { .. }
             | Self::Model { .. } => Err(TextureError::BadKey(self.to_string())),
         }
     }
@@ -101,6 +104,7 @@ pub enum TextureError {
     NoModelDisc(String),
     NoModel(String),
     EmptyModel(String),
+    NoTraitIcon(String),
     Decode {
         path: PathBuf,
         reason: String,
@@ -135,6 +139,7 @@ impl std::fmt::Display for TextureError {
                 "no `.asset` file defines the model `{model}` for that culture, the cultures it falls back to or `mammalian_01`"
             ),
             Self::EmptyModel(model) => write!(f, "the model `{model}` has nothing to draw"),
+            Self::NoTraitIcon(key) => write!(f, "leader trait `{key}` has no icon"),
             Self::Decode { path, reason } => write!(f, "{}: {reason}", path.display()),
             Self::Encode(reason) => write!(f, "png encoding failed: {reason}"),
         }
@@ -327,10 +332,13 @@ enum Job {
         atmosphere: Option<StarAtmosphere>,
     },
     Model(model::ModelJob),
+    /// Each layer from the bottom up with its tint.
+    Layers(Vec<(Job, Option<[u8; 4]>)>),
 }
 
 pub(crate) const ICONS: &str = "gfx/interface/icons";
 const DEPOSIT_ICONS: &str = "gfx/interface/icons/deposits";
+const LEADER_ART: &str = "gfx/interface/leaders";
 const PLANET_RING: &str = "gfx/models/planets/ring_tiling_diffuse.dds";
 
 impl Job {
@@ -359,6 +367,7 @@ impl Job {
                 *tilt,
                 *px,
             )?)),
+            TextureKey::LeaderTrait { trait_key } => Self::plan_trait(trait_key, layout, lookups),
             TextureKey::PlanetDisc { class } => {
                 let no_disc = || TextureError::NoDisc(class.clone());
                 let rel = (lookups.planet_surface)(class).ok_or_else(no_disc)?;
@@ -455,6 +464,32 @@ impl Job {
         })
     }
 
+    fn plan_trait(
+        trait_key: &str,
+        layout: &Layout,
+        lookups: &Lookups<'_>,
+    ) -> Result<Self, TextureError> {
+        let layers = (lookups.leader_trait)(trait_key)
+            .filter(|layers| !layers.is_empty())
+            .ok_or_else(|| TextureError::NoTraitIcon(trait_key.to_owned()))?;
+        layers
+            .iter()
+            .map(|layer| {
+                let texture = &layer.texture;
+                let job = match texture.starts_with("GFX_") {
+                    true => {
+                        let key = TextureKey::sprite(texture, None)
+                            .ok_or_else(|| TextureError::BadKey(texture.clone()))?;
+                        Self::plan(&key, layout, lookups)?
+                    }
+                    false => Self::Whole(Input::resolve(layout, texture)?),
+                };
+                Ok((job, layer.tint))
+            })
+            .collect::<Result<_, _>>()
+            .map(Self::Layers)
+    }
+
     fn cache_name(&self, key: &TextureKey) -> String {
         self.cache_name_at_bake(key, BAKE)
     }
@@ -479,6 +514,12 @@ impl Job {
     fn render(&self) -> Result<RgbaImage, TextureError> {
         match self {
             Self::Model(model) => model.render(),
+            Self::Layers(layers) => Ok(layers::stack(
+                layers
+                    .iter()
+                    .map(|(job, tint)| Ok((job.render()?, *tint)))
+                    .collect::<Result<_, TextureError>>()?,
+            )),
             Self::Whole(input) => input.decode(),
             Self::White(input) => {
                 let mut image = input.decode()?;
@@ -701,6 +742,7 @@ mod tests {
                 atmosphere: None,
             },
             Job::Model(model::ModelJob::empty()),
+            Job::Layers(vec![(Job::Whole(input()), None)]),
         ];
         for job in jobs {
             let a = job.cache_name_at_bake(&key, 1);

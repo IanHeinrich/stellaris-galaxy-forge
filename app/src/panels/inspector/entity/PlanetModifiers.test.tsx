@@ -5,17 +5,7 @@ vi.mock("../../../api/events");
 // The star icons and deposit art come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
-// Shows every hover card while `hover.shown`, as the pointer on each row would.
-const hover = vi.hoisted(() => ({ shown: false }));
-vi.mock("../useHoverCard", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../useHoverCard")>();
-  return {
-    useHoverCard: () => {
-      const card = actual.useHoverCard();
-      return hover.shown ? { ...card, shown: true, describedBy: card.cardId } : card;
-    },
-  };
-});
+vi.mock("../useHoverCard", () => import("../../../test/hoverCard"));
 vi.mock("react/jsx-dev-runtime", () => import("../../../test/drawn"));
 
 import { bindStores } from "../../../store/bindStores";
@@ -24,6 +14,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { usePlanetDataStore } from "../../../store/planetDataStore";
 import { open, resetStores } from "../inspectorFixture";
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
+import { hover } from "../../../test/hoverCard";
 import { mockedIpc } from "../../../test/ipc";
 import { WORLD, EMPIRE, EMPIRE_NODE, landPage, render, districts, OLBERS } from "./bodyPageFixture";
 import { HoverCard } from "../HoverCard";

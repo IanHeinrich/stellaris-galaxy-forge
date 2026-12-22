@@ -879,6 +879,7 @@ impl SavedTable {
             Self::Deposit => "core.entity.deposit",
             Self::Sector => "core.entity.sector",
             Self::NaturalWormhole => "core.entity.wormhole",
+            Self::Leader => "core.entity.leader",
             _ => {
                 return Message::new("errors.what_found.table_entry")
                     .arg("table", format!("{self:?}"))

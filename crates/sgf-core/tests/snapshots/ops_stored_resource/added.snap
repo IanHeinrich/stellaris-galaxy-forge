@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #0's volatile_motes from 0 to 250
+inverse: SetStoredResource { country: 0, resource: "volatile_motes", amount: 0.0, after: [] }
+
+--- gamestate
++++ gamestate
+@@ -537478,6 +537478,7 @@
+ 					trade=3019.08641
+ 					consumer_goods=1034.05599
+ 					alloys=1063.52123
++					volatile_motes=250
+ 					minor_artifacts=150
+ 				}
+ 			}

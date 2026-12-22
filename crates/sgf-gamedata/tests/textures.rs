@@ -99,6 +99,8 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "model:mammalian_01:box_entity:tilt30",
         "model:mammalian_01:box_entity:tilt1:px256",
         "model:mammalian_01:box_entity:yaw90:tilt80:px256",
+        "leader_trait:leader_trait_wrecker_2",
+        "leader_tier:renowned",
         "planet_ring",
     ] {
         let parsed: TextureKey = key.parse().unwrap_or_else(|e| panic!("{key}: {e}"));
@@ -148,6 +150,9 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_model:a/b",
         "landscape:",
         "landscape:a/b",
+        "leader_trait:",
+        "leader_trait:../secret",
+        "leader_tier:a/b",
         "planet_ring:",
         "planet_ring:x",
         "model:mammalian_01",

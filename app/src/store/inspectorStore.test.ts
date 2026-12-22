@@ -6,6 +6,7 @@ vi.mock("../api/events");
 
 import {
   entityAddr,
+  leaderEntry,
   refFor,
   refKey,
   tabsFor,
@@ -13,7 +14,7 @@ import {
   wormholeEntry,
   type Entry,
 } from "./inspectorStore";
-import { openSystem } from "./commands";
+import { openCountry, openSystem } from "./commands";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -274,6 +275,26 @@ describe("tabs", () => {
     expect(tabsFor(COLONY.ref)).toEqual(["overview", "contents", "data", "source"]);
     expect(tabsFor(COLONY.ref, false)).toEqual(["overview", "data", "source"]);
     expect(tabsFor(SOL.ref, false)).toContain("contents");
+  });
+});
+
+describe("stepping between pages", () => {
+  it("shows the next page in place of the one on top, on its tab, and Back leads where it did", () => {
+    const EMPIRE: Entry = { ref: { kind: "country", id: 7 }, label: "Test Empire" };
+    inspector().setRoot(SOL);
+    inspector().open(EMPIRE);
+    inspector().open(leaderEntry(7, 14, "Haghonon"));
+    expect(tabsFor(leaderEntry(7, 14, "Haghonon").ref)).toEqual(["overview", "data", "source"]);
+    inspector().setTab("data");
+
+    inspector().step(leaderEntry(7, 15, "Yndana"));
+    expect(labels()).toEqual(["Sol", "Test Empire", "Yndana"]);
+    expect(inspector().tab).toBe("data");
+
+    openCountry(7, "Test Empire");
+    expect(labels()).toEqual(["Sol", "Test Empire"]);
+    openCountry(8, "Kinship of Ishtar");
+    expect(labels()).toEqual(["Sol", "Test Empire", "Kinship of Ishtar"]);
   });
 });
 

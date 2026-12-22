@@ -3,7 +3,8 @@
 use serde_json::json;
 use sgf_core::entity::PlanetPage;
 use sgf_core::ops::Op;
-use sgf_core::views::details::SystemDetails;
+use sgf_core::views::details::{ResourceAmount, SystemDetails};
+use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{ErrorKind, SearchHit, SearchKind, SearchResult};
 
 use crate::common;
@@ -89,6 +90,51 @@ fn a_planet_page_reads_a_save_body_and_is_not_found_elsewhere() {
         )),
         ErrorKind::NotFound
     );
+}
+
+/// An empire's stored resources follow an edit; a pre-FTL civilisation keeps none, and a
+/// scenario holds no empires.
+#[test]
+fn stored_resources_read_as_an_edit_left_them() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| {
+        invoke::<Option<Vec<ResourceAmount>>>(&w, "get_stored_resources", json!({ "id": id }))
+    };
+    let energy = |held: Option<Vec<ResourceAmount>>| held.expect("a store")[0].amount;
+    assert_eq!(energy(read(0).expect("the player")), 1073.44898);
+    let op =
+        json!({ "type": "SetStoredResource", "country": 0, "resource": "energy", "amount": 5 });
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("set");
+    assert_eq!(
+        edit["touched_entities"],
+        json!([{ "kind": "country", "id": 0 }])
+    );
+    assert_eq!(energy(read(0).expect("the player")), 5.0);
+    assert!(read(34).expect("a pre-FTL civilisation").is_none());
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// An empire's leaders follow an edit, which reports the leader and its empire; a scenario holds
+/// no empires.
+#[test]
+fn leaders_read_as_an_edit_left_them() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| invoke::<Vec<LeaderView>>(&w, "get_leaders", json!({ "id": id }));
+    let ruler = read(0).expect("the player").remove(0);
+    assert!(ruler.ruler);
+    assert_eq!((ruler.level, ruler.age), (1, 34));
+    let op = json!({ "type": "SetLeaderLevel", "leader": ruler.id, "level": 5 });
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("raise");
+    assert_eq!(
+        edit["touched_entities"],
+        json!([{ "kind": "country", "id": 0 }, { "kind": "leader", "id": ruler.id }])
+    );
+    assert_eq!(read(0).expect("the player")[0].level, 5);
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(0)), ErrorKind::NotFound);
 }
 
 /// A save body its system's details don't list reads alone, with its moons, in the system it

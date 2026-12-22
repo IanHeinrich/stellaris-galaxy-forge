@@ -290,6 +290,13 @@ fn resolves_the_formats_the_engine_holds_in_code() {
         )],
     );
     assert_eq!(loc.resolve_template(&prescripted), "Homologian Continuum");
+
+    let leader = |key, names: &[&str]| {
+        let slots = ["1", "2"].into_iter().zip(names.iter().copied().map(plain));
+        loc.resolve_template(&template(key, slots.collect()))
+    };
+    assert_eq!(leader("%LEADER_1%", &["Yndana"]), "Yndana");
+    assert_eq!(leader("%LEADER_2%", &["Wen", "Wan"]), "Wen Wan");
 }
 
 #[test]
