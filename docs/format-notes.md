@@ -2037,6 +2037,18 @@ for planets or deposits.
 - The game applies an optional `coordinate_transform = { x = { add sub
   mul div } y = { … } z = { … } }` before placing systems. The editor
   shows positions untransformed and warns.
+- A position can use an `@name` variable, on an axis or as a range's
+  `min` and `max`. The variable is defined above the block, inside it, or
+  in `common/scripted_variables`. The game reads the file once from the
+  top, so a variable defined below its use counts as undefined. A repeated
+  name keeps its first value and the game logs "Variable name … is already
+  taken". The file's own value beats one in `common/scripted_variables`.
+  An undefined variable gives 0, with nothing in the log on an axis and
+  "Malformed token" on a range's `min` or `max`. A name in quotes and
+  inline maths on an axis, even `x = @[ 3 + 4 ]`, give 0 too. A variable
+  defined as another one, `@b = @a`, or by inline maths,
+  `@b = @[ 3 + 4 ]`, makes the game drop the whole scenario with "Invalid
+  template name in settings.txt" (all checked on 4.6.2).
 - The vanilla shapes in `map/galaxy/galaxy_shapes.txt` are
   `elliptical`, `ring`, `spiral_2`, `spiral_3`, `spiral_4`, `spiral_6`,
   `bar`, `starburst`, `cartwheel` and `spoked`. A scenario is listed
