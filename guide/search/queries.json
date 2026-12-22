@@ -468,5 +468,7 @@
   {"q": "change mid-game start year", "expect": "edit/game-setup#mid-game-end-game-and-victory-years"},
   {"q": "game settings", "expect": "edit/game-setup"},
   {"q": "cosmic storms", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
-  {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"}
+  {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
+  {"q": "check a save", "expect": "reference/command-line#check-a-save"},
+  {"q": "sgf check", "expect": "reference/command-line#check-a-save"}
 ]

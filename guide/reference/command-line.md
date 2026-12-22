@@ -22,6 +22,7 @@ systems, lanes and nebulae. It changes nothing.
   use each. `shape` and `roundtrip` check a save's structure: `shape`
   lists every key path with its count, and `roundtrip` writes the save
   out unchanged.
+- Check that a save is sound: `check`. See [Check a save](#check-a-save).
 - Make a scenario: `export-scenario <sav> <out>` and
   `new-scenario <name> <out>`. Add `--profile paint-a-galaxy` to write
   it for Paint a Galaxy.
@@ -44,6 +45,33 @@ systems, lanes and nebulae. It changes nothing.
   save.
 - Decode a game texture to a PNG: `texture <key> -o <file.png>`, with a
   key such as `star_class:g_star`.
+
+## Check a save
+
+`sgf check game.sav` tells you whether a save is sound. Run it when a
+save misbehaves, and put what it prints in your bug report. It doesn't
+change the save, and it runs three checks:
+
+- `roundtrip` writes a temporary copy and compares it with the save,
+  byte for byte.
+- `validate` looks for the problems that the
+  [Issues tab](../safety/issues.md) lists when you open the save.
+- `references` checks that the parts of the save that name each other
+  agree, such as a colony and its planet.
+
+If you edited the save, add `--against <original.sav>` with the save
+from before the edit. The report then lists only the problems that the
+original doesn't have. `--json` prints the report as data for a script,
+with every problem listed. Without it, only the first ten of a kind are.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The copy matches and there are no errors. There may be warnings. |
+| 1 | The copy differs, or there is at least one error. |
+| 2 | There is no report, because a file couldn't be read as a save. |
+
+With `--against`, only problems that the original doesn't have count
+towards the exit code.
 
 ## Add a system
 

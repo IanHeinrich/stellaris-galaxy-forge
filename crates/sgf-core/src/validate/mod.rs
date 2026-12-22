@@ -6,7 +6,7 @@ mod paint;
 pub mod references;
 mod scenario;
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -468,6 +468,36 @@ pub(crate) fn scenario_rules(g: &GalaxyGraph) -> Vec<Issue> {
     scenario::rolled_near_seats(g, &mut issues);
     scenario::duplicate_effects(g, &mut issues);
     issues
+}
+
+/// The issues of `after` that `before` does not have: what an edit between them added.
+pub fn added(before: &[Issue], after: Vec<Issue>) -> Vec<Issue> {
+    let had: BTreeSet<_> = before.iter().map(identity).collect();
+    after
+        .into_iter()
+        .filter(|issue| !had.contains(&identity(issue)))
+        .collect()
+}
+
+/// What makes two reports the same issue across edits: the code and the systems it names, as
+/// the app's `issueKey` has it. Several broken references can stand in one system, and an
+/// issue may name no system, so those go by the entries their message names. How high the
+/// system ids run is left out, because an edit moves it without breaking anything more.
+fn identity(issue: &Issue) -> (IssueCode, &[u32], String) {
+    let reference = matches!(
+        issue.code,
+        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch
+    );
+    if !reference && !issue.systems.is_empty() {
+        return (issue.code, &issue.systems, String::new());
+    }
+    let named: Vec<_> = issue
+        .message
+        .args
+        .iter()
+        .filter(|(name, _)| !matches!(name.as_str(), "last" | "highest" | "counter"))
+        .collect();
+    (issue.code, &[], format!("{} {named:?}", issue.message.key))
 }
 
 /// By code, then by the systems involved: the order every issue list is reported in.
