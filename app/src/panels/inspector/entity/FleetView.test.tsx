@@ -24,7 +24,7 @@ import {
   useInspectorStore,
 } from "../../../store/inspectorStore";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
-import { countryNode, detail, name } from "../../../test/builders";
+import { countryNode, name } from "../../../test/builders";
 import { drawnBy, drawnField, lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
 import { PickerField, TextField } from "../../EditField";
@@ -270,44 +270,76 @@ describe("a fleet that is gone", () => {
     ref: { kind: "nodelist", parent: ADDR, path: ["ships"], of: "ship" },
     label: "Ships",
   };
-  const refuse = () =>
-    mockedIpc.getEntity.mockRejectedValue({ kind: "not_found", message: detail("no fleet #21") });
+  /** What the core answers for a fleet the save doesn't hold, or holds as `21=none`. */
+  const NOT_FOUND = {
+    kind: "not_found",
+    message: {
+      key: "errors.not_found",
+      args: { what: { key: "core.entity.fleet", args: { id: String(DRAKE) } } },
+    },
+  };
+  const edited = () => editResult({ touched_entities: [ADDR] });
+  /** Answers for the fleet as the core does once `run` has left it `held` or not. */
+  async function step(held: boolean, run: () => Promise<unknown>): Promise<void> {
+    if (held) mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: ADDR }));
+    else mockedIpc.getEntity.mockRejectedValue(NOT_FOUND);
+    await run();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+  const read = () => step(true, async () => useEntityStore.getState().request(ADDR));
+  const remove = () =>
+    step(false, () => useEditorStore.getState().applyOp({ type: "DeleteFleet", fleet: DRAKE }));
+  const undo = () => step(true, () => useEditorStore.getState().undo());
+  const redo = (held = false) => step(held, () => useEditorStore.getState().redo());
+  const shown = () => useInspectorStore.getState().stack;
   const pages = (...above: Entry[]) => {
     const stack = [SYSTEM_PAGE, fleetEntry(DRAKE, "Ether Drake"), ...above];
     useInspectorStore.setState({ stack, tab: "overview" });
     return stack;
   };
 
+  beforeEach(() => {
+    mockedIpc.applyOp.mockResolvedValue(edited());
+    mockedIpc.undo.mockResolvedValue(edited());
+    mockedIpc.redo.mockResolvedValue(edited());
+  });
+
   it.each([
     { name: "on top", above: [] },
     { name: "under its ships", above: [SHIPS] },
-  ])("closes its page $name once a redo's fresh read is refused", async ({ above }) => {
-    mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: ADDR }));
+  ])("closes its page $name once a redo deletes the fleet", async ({ above }) => {
+    await remove();
+    await undo();
     pages(...above);
-    useEntityStore.getState().request(ADDR);
-    await vi.advanceTimersByTimeAsync(0);
-    refuse();
-    mockedIpc.redo.mockResolvedValue(editResult({ touched_entities: [ADDR] }));
-    await useEditorStore.getState().redo();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(useInspectorStore.getState().stack).toEqual([SYSTEM_PAGE]);
+    await read();
+    await redo();
+    expect(shown()).toEqual([SYSTEM_PAGE]);
+  });
+
+  it("closes a page opened before the delete, and one opened again before the redo", async () => {
+    pages();
+    await read();
+    await remove();
+    expect(shown()).toEqual([SYSTEM_PAGE]);
+    await undo();
+    const stack = pages();
+    await read();
+    expect(shown()).toEqual(stack);
+    await redo();
+    expect(shown()).toEqual([SYSTEM_PAGE]);
   });
 
   it("stays open where an edit leaves the fleet, and where its first read is refused", async () => {
-    mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: ADDR }));
     const stack = pages();
-    useEntityStore.getState().request(ADDR);
-    await vi.advanceTimersByTimeAsync(0);
-    mockedIpc.redo.mockResolvedValue(editResult({ touched_entities: [ADDR] }));
-    await useEditorStore.getState().redo();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(useInspectorStore.getState().stack).toEqual(stack);
+    await read();
+    await redo(true);
+    expect(shown()).toEqual(stack);
 
     const other = fleetEntry(DRAKE + 1, "Gone");
-    refuse();
     useInspectorStore.setState({ stack: [SYSTEM_PAGE, other] });
-    useEntityStore.getState().request({ kind: "fleet", id: DRAKE + 1 });
-    await vi.advanceTimersByTimeAsync(0);
-    expect(useInspectorStore.getState().stack).toEqual([SYSTEM_PAGE, other]);
+    await step(false, async () =>
+      useEntityStore.getState().request({ kind: "fleet", id: DRAKE + 1 }),
+    );
+    expect(shown()).toEqual([SYSTEM_PAGE, other]);
   });
 });
