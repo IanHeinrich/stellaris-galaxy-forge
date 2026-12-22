@@ -111,6 +111,10 @@ impl<T> InOrder<T> {
     pub fn iter(&self) -> impl Iterator<Item = &T> {
         self.entries.iter()
     }
+
+    pub(crate) fn iter_mut(&mut self) -> impl Iterator<Item = &mut T> {
+        self.entries.iter_mut()
+    }
 }
 
 /// Entries whose keys do not repeat.
@@ -132,8 +136,20 @@ pub(crate) fn load_in_order<T: FromDef>(
     globals: &Arc<Variables>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> InOrder<T> {
-    ParsedDir::load(layout, T::DIR, diagnostics)
-        .into_defs_in_order(globals, diagnostics)
+    in_order(
+        ParsedDir::load(layout, T::DIR, diagnostics),
+        globals,
+        diagnostics,
+    )
+}
+
+/// [`load_in_order`] of a directory already parsed.
+pub(crate) fn in_order<T: FromDef>(
+    dir: ParsedDir,
+    globals: &Arc<Variables>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> InOrder<T> {
+    dir.into_defs_in_order(globals, diagnostics)
         .into_iter()
         .filter(|(_, def)| !T::skip(def))
         .map(|(key, def)| (key.clone(), T::read(key, &def)))

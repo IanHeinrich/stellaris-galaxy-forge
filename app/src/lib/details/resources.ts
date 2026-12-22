@@ -64,19 +64,33 @@ export function formatAmount(n: number): string {
   return String(Math.round(n * 10) / 10);
 }
 
+/** The words of a resource's key, without the `sr_` or a mod's `more_sr_` it starts with. */
+function wordsOf(resource: string): string[] {
+  return resource
+    .replace(/^([a-z]+_)?sr_/i, "")
+    .split("_")
+    .filter(Boolean);
+}
+
 /** `E`, `M`, `Eng`, `CG`: the chip shown for a resource when its icon is unavailable. */
 export function resourceAbbrev(resource: string): string {
   const known = ABBREVIATIONS[resource];
   if (known) return t(known);
-  const words = resource.replace(/^sr_/, "").split("_").filter(Boolean);
+  const words = wordsOf(resource);
   if (words.length === 0) return "?";
-  const letters = words.length === 1 ? words[0][0] : words.map((w) => w[0]).join("");
+  const letters =
+    words.length === 1
+      ? words[0][0]
+      : words
+          .slice(0, 3)
+          .map((w) => w[0])
+          .join("");
   return letters.toUpperCase();
 }
 
 /** `sr_dark_matter` → `Dark Matter`, the stand-in for a resource's localised name. */
 export function resourceLabel(resource: string): string {
-  const words = resource.replace(/^sr_/, "").split("_").filter(Boolean);
+  const words = wordsOf(resource);
   return words.length === 0 ? resource : titleCase(words);
 }
 
