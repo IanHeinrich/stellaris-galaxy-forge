@@ -302,6 +302,68 @@ for planets or deposits.
   game does not re-anchor a parked fleet on load: after a body moves in
   its system, its stations and Orbital Ring stay at the old point
   (4.5.2), so the editor moves them with it.
+- An idle fleet's `movement_manager` has `state=move_idle`, a `path` that
+  holds only `date`, and `target.coordinate` and `target_coordinate` at
+  0,0 with the null origin. `orbit` is empty, or names what the fleet
+  orbits in `orbitable` as a `planet`, a `starbase` or an `astral_rift`,
+  with an `index` that is -1 for a station. The point is in
+  `movement_manager.coordinate`, and every ship's `coordinate` and
+  `target_coordinate` has the same origin as its fleet's.
+- What sends a fleet somewhere is `current_order`, the queued `order`, the
+  `auto_movement` of a roaming monster and the `actions` of a guardian's
+  script, begun once `properties` (`settings` in 4.4) holds
+  `action_initialized=yes`. An Elderly Tiyanki moved to another system
+  with its `auto_movement` left in place was given a path home by 4.6.2.
+- A fleet missing in action stands at a point of the galaxy, with the null
+  origin, `randomized=yes` and a `visual_height`, and is in no system's
+  `fleet_presence`. It has a `return_date`, `mia=yes` in its `settings` or
+  `properties`, and the point it left in `mia_from`. The 4.4 sample's
+  fleet 557 is one.
+- A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
+  fleets: those in it with an aura, and the starbases' that stop a fleet
+  passing. Both follow `fleet_presence` and are absent when empty.
+- A mobile fleet names its row of the top-level `fleet_template` table in
+  its own `fleet_template`, and the row names it back in `fleet`. The
+  owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
+  whose inner list goes with its last id. A station has no template. The
+  game tombstones a fleet's template with the fleet.
+- A transport names its army in `army=<id>`, one to a ship. The army names
+  the ship in `ship` in place of a `colony`, and is in no colony's `army`
+  or `spawned_armies`. A general is the army's `leader`, as an admiral is
+  a ship's.
+- When 4.6.2 removes an outpost it makes the starbase, its queue, its
+  fleet and its ship tombstones, writes the null id over the starbase in
+  the system's `starbases` and the owner in a `previous_owner` before that
+  list, and drops the star's `orbital_defence`. The first place in
+  `starbases` is the owning starbase's: a system with a waystation and no
+  owner has `{ 4294967295 63 }`.
+- A body with no colony loses `controller`, and its place in the country's
+  `controlled_planets`, with its last station fleet. It keeps them while
+  either `shipclass_orbital_station` or `orbital_defence` names another.
+- Fleets orbiting a starbase that goes keep naming it in
+  `movement_manager.orbit.orbitable.starbase`. Two did after 3 months in
+  4.6.2, without harm, so the editor leaves them.
+- An arkship is a ship with a colony aboard and a starbase whose station it
+  is. The ship holds `colony`, `build_queue` and `colonize_date` as a planet
+  does, and the colony names it in `carrier={ type=ship reference=<ship> }`.
+  The colony is in its owner's `owned_planets` and `controlled_colonies`, and
+  nothing of it is in `controlled_planets`. The system the ship stands in
+  lists it in `ship_colonies`, after `index`, and not in `colonies`. A
+  starbase of type `sarkship_capital` is its empire's capital. The others
+  are `sarkship_civilian`, `sarkship_military` and `sarkship_scientific`.
+- A dig site nobody digs has the null id in `excavator_fleet`, and an
+  astral rift nobody explores has it in `explorer_fleet`.
+- An astral rift being explored has `status=in_progress`, or `event_choice`
+  while a chapter's event waits for an answer, and names the fleet, its
+  leader and its country in `explorer_fleet`, `leader` and `explorer`. In
+  two games a rift left halfway has `status=waiting_for_explorer` and the
+  null id in all three, with its `log`, `clues`, `events` and `event_choice`
+  kept. An `aborted` rift keeps `leader` and `explorer`. When the game loses
+  the fleet it leaves the rift `in_progress` naming it, and the rift gets no
+  further: one stood still from 2406 to 2464. The editor writes the
+  waiting shape, which has not been tried in game.
+- An astral rift has an `owner` only while `shipclass_orbital_station` names
+  a station. In every save here the two are null together.
 - Planets, deposits and construction queues are slot tables. An id is
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it

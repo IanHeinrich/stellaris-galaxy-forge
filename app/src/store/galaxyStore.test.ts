@@ -40,16 +40,16 @@ describe("galaxyStore", () => {
 
   it.each([
     ["header", [{ key: "core_radius", value: "25", line: 3 }]],
+    ["waystations", [{ system: 2, starbase: 10, network: 0 }]],
     ["waylines", []],
     ["bypasses", [...OPEN_RESULT.galaxy.bypasses, { type: "wormhole", a: 0, b: 3 } as const]],
   ] as const)(
     "applyDelta replaces the %s when a delta carries them, else keeps the ones loaded",
     (field, carried) => {
-      const station = { system: 1, starbase: 9, network: 0 };
       useGalaxyStore.getState().load({
         ...OPEN_RESULT.galaxy,
         waylines: [{ a: 1, b: 2, network: 0 }],
-        waystations: [station],
+        waystations: [{ system: 1, starbase: 9, network: 0 }],
       });
       const before = useGalaxyStore.getState();
 
@@ -59,7 +59,6 @@ describe("galaxyStore", () => {
       useGalaxyStore.getState().applyDelta({ systems: [], [field]: carried });
       expect(useGalaxyStore.getState()[field], "replaced by the delta's").toBe(carried);
       expect(useGalaxyStore.getState().galaxy, "galaxy object kept").toBe(before.galaxy);
-      expect(useGalaxyStore.getState().waystations, "waystations kept").toEqual([station]);
     },
   );
 

@@ -221,7 +221,7 @@ are deleted with the system:
 
 - its planets and moons, with their colonies and pops
 - its starbases, and its mining and research stations
-- every fleet in it, with the armies and leaders aboard
+- every fleet in it, with the armies, leaders and arkship colonies aboard
 - its megastructures, including gateways, Hyper Relays, L-Gates and
   quantum catapults
 - a natural wormhole, with its other end

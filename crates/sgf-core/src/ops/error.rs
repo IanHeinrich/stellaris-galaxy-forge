@@ -228,6 +228,14 @@ pub enum OpError {
         system: u32,
         body: u32,
     },
+    HoldsFleet {
+        system: u32,
+        fleet: u32,
+    },
+    FleetKept {
+        fleet: u32,
+        reason: Message,
+    },
     MegastructurePlanet(u32),
     RingSegment(u32),
     MegastructureClass(u32),
@@ -406,6 +414,8 @@ impl OpError {
             | Self::AlreadyInSystem { .. }
             | Self::NoBodies { .. }
             | Self::HoldsBody { .. }
+            | Self::HoldsFleet { .. }
+            | Self::FleetKept { .. }
             | Self::MegastructurePlanet { .. }
             | Self::RingSegment { .. }
             | Self::MegastructureClass { .. }
@@ -758,6 +768,12 @@ impl OpError {
             Self::HoldsBody { system, body } => Message::new("errors.op.holds_body")
                 .arg("system", id(system))
                 .arg("body", id(body)),
+            Self::HoldsFleet { system, fleet } => Message::new("errors.op.holds_fleet")
+                .arg("system", id(system))
+                .arg("fleet", id(fleet)),
+            Self::FleetKept { fleet, reason } => Message::new("errors.op.fleet_kept")
+                .arg("fleet", id(fleet))
+                .arg("reason", reason.clone()),
             Self::MegastructurePlanet(body) => {
                 Message::new("errors.op.megastructure_planet").arg("body", id(body))
             }

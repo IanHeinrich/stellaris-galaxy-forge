@@ -21,19 +21,18 @@ pub use write::megastructure_links::BYPASS_KINDS;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::Span;
 use crate::archive;
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document};
 use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
-    bulk, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site, empire_name,
-    event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
-    move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
-    precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
-    set_date, set_megastructure_type, spawned_planet, star_class, swap_system, system_height,
-    wormhole, wormhole_pair,
+    bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
+    empire_name, event_target, flag, flags, lanes, lgate, map_colors, move_fleet,
+    move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
+    planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
+    rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
+    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -156,6 +155,12 @@ impl Format for Save {
         }
         if writes_bypasses(doc, touched) {
             graph.refresh_bypasses(doc)?;
+        }
+        if records_in(doc, touched, keys::WAYSTATION_NETWORKS)
+            .next()
+            .is_some()
+        {
+            graph.refresh_waystations(doc)?;
         }
         let mut subjects = Vec::new();
         if nebulae || came_or_went {
@@ -322,6 +327,13 @@ impl Format for Save {
             Op::RemoveEventTarget { name } => event_target::plan_remove(plan, s, name),
             Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
             Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
+            Op::MoveFleet {
+                fleet,
+                system,
+                at,
+                body,
+            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
+            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
             Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
             Op::ReplaceSystemFromSpec { system, spec } => {
                 replace_system::plan_strip(plan, s, *system, spec)
@@ -576,16 +588,23 @@ impl Format for Save {
 /// Whether `touched` names a row of `bypasses` or `natural_wormholes`, which the graph's
 /// bypass links are read from.
 fn writes_bypasses(doc: &Document, touched: &[Subject]) -> bool {
-    let tables: Vec<Span> = [keys::BYPASSES, keys::NATURAL_WORMHOLES]
+    [keys::BYPASSES, keys::NATURAL_WORMHOLES]
         .into_iter()
-        .filter_map(|key| doc.index().section(key))
-        .map(|section| section.stmt)
-        .collect();
-    touched.iter().any(|subject| match subject {
-        Subject::Record(anchor) => tables
-            .iter()
-            .any(|table| (table.start..table.end).contains(&anchor.start())),
-        _ => false,
+        .any(|key| records_in(doc, touched, key).next().is_some())
+}
+
+/// The records of the top-level section `section` among `touched`.
+pub(crate) fn records_in(
+    doc: &Document,
+    touched: &[Subject],
+    section: &str,
+) -> impl Iterator<Item = Anchor> {
+    let table = doc.index().section(section).map(|section| section.stmt);
+    touched.iter().filter_map(move |subject| match *subject {
+        Subject::Record(anchor) => table
+            .is_some_and(|table| (table.start..table.end).contains(&anchor.start()))
+            .then_some(anchor),
+        _ => None,
     })
 }
 

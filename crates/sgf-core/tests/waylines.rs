@@ -119,6 +119,7 @@ fn a_lane_removed_elsewhere_leaves_the_waylines_out_of_the_delta() {
         "{description}"
     );
     assert_eq!(delta.waylines, None);
+    assert_eq!(delta.waystations, None);
     assert_eq!(pairs(&session), [(3, 7, 0), (7, 9, 0)]);
 }
 
