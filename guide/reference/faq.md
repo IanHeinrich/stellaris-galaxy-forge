@@ -110,6 +110,8 @@ there. See [System heights](../edit/heights.md).
 
 Yes, in a save. You can also make a system unowned. See
 [Give a system to another empire](../edit/empires.md#give-a-system-to-another-empire).
+To give several at once, see
+[Give several systems at once](../edit/empires.md#give-several-systems-at-once).
 
 ## Does it work with older versions of Stellaris?
 

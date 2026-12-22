@@ -36,6 +36,7 @@ import { showOpenScreen, useOpenScreenStore } from "./openScreenStore";
 import { bodiesCanCopy, pastesInto, pointerPlacement, usePlanetMoveStore } from "./planetMoveStore";
 import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sceneStore";
 import { nudgeBody } from "./systemGeometry";
+import { giveMarkedSystems } from "./systemHandover";
 import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
 
 export interface CommandEffects {
@@ -108,6 +109,13 @@ function placePendingShape(): boolean {
   if (useToolStore.getState().pendingShape === null) return false;
   if (!mapHasFocus() && !shapeOptionsHaveFocus()) return false;
   void useEditorStore.getState().placePendingShape();
+  return true;
+}
+
+/** Enter in the Territory tool: gives the marked systems, with nothing but the map focused. */
+function confirmMarks(): boolean {
+  if (useToolStore.getState().marks.size === 0 || !mapHasFocus()) return false;
+  void giveMarkedSystems();
   return true;
 }
 
@@ -306,6 +314,8 @@ function escape(inInput: boolean): void {
     return;
   } else if (useToolStore.getState().dropShape()) {
     return;
+  } else if (useToolStore.getState().clearMarks()) {
+    return;
   } else if (useToolStore.getState().tool !== "select") {
     useToolStore.getState().setTool("select");
   } else if (usePlanetMoveStore.getState().clearClipboard()) {
@@ -394,7 +404,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       goBack();
       return true;
     case "enterSystem":
-      return placePendingShape() || enterSelectedSystem();
+      return placePendingShape() || confirmMarks() || enterSelectedSystem();
     case "toggleSystemView":
       return toggleSystemView();
     case "undo":

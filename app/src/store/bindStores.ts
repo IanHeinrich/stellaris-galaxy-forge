@@ -6,6 +6,7 @@ import { placedObjectRows, placedRuinRows, renumberedPlaced } from "../lib/detai
 import { SOURCES, groupState, sectionIdsOf, splitsBySource } from "../lib/visual/layerGroups";
 import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayerId } from "../lib/visual/layerIds";
+import { renumbering } from "../lib/renumber";
 import { initializerNameKey } from "../lib/visual/specialStyle";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
@@ -74,6 +75,7 @@ export function bindStores(): void {
   followUserDir();
   followNotes();
   followTool();
+  followTerritory();
   followScene();
   followSymmetry();
   followWatchlist();
@@ -438,6 +440,34 @@ function followTool(): void {
     if (tool !== "select" && !toolAllowed(tool, currentBarMode())) {
       useToolStore.getState().setTool("select");
     }
+  });
+}
+
+// The marks follow every edit, undo and redo, which can settle one, remove its system or renumber
+// it. The tool needs to know which systems hold a colony, so while it is up the details of every
+// colonised empire's systems are read, once and again after an edit there.
+function followTerritory(): void {
+  const readColonies = () => {
+    if (useToolStore.getState().tool !== "territory") return;
+    const { systems, countries } = useGalaxyStore.getState();
+    const colonised = [...systems.values()].filter(
+      ({ owner }) => owner !== null && (countries.get(owner)?.colony_count ?? 0) > 0,
+    );
+    useDetailsStore.getState().request(colonised.map(({ id }) => id));
+  };
+  useToolStore.subscribe((state, previous) => {
+    if (state.tool !== previous.tool) readColonies();
+  });
+  useGalaxyStore.subscribe((state, previous) => {
+    if (state.systems === previous.systems && state.countries === previous.countries) return;
+    const { lastDelta } = state;
+    const edited = lastDelta !== null && lastDelta !== previous.lastDelta;
+    useToolStore.getState().followMarks(edited ? renumbering(lastDelta) : []);
+  });
+  useDetailsStore.subscribe((state, previous) => {
+    if (state.version === previous.version) return;
+    useToolStore.getState().followMarks([]);
+    readColonies();
   });
 }
 

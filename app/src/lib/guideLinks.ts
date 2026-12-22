@@ -18,6 +18,7 @@ export const GUIDE_PLACES = {
   spreadBrush: "edit/brushes#spread-and-gather-systems",
   flagBrush: "edit/brushes#paint-flags-onto-systems",
   shapes: "edit/shapes",
+  territory: "edit/empires#give-several-systems-at-once",
   symmetry: "edit/brushes#use-symmetry",
   newScenario: "scenario/make-a-scenario",
   exportScenario: "scenario/make-a-scenario#start-a-scenario",

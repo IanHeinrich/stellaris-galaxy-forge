@@ -1198,6 +1198,37 @@ button.badge.paint-badge:hover {
   gap: 8px;
 }
 
+/* The panel opens the empire list over the map, so nothing of it may be cut off. */
+.tool-options:has(> .territory-options) {
+  max-height: none;
+  overflow: visible;
+}
+
+.territory-options {
+  width: 260px;
+}
+
+.territory-counts {
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--text-control);
+}
+
+.territory-counts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.territory-counts .tool-value {
+  text-align: right;
+}
+
 /*
  * A human empire's precursors above the Precursors legend: a label, then its precursors as a
  * field that lists them one under another, with the pencil beside the list.

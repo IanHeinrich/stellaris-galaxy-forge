@@ -66,6 +66,7 @@
   "ops.bypass": "bypass {bypass}",
   "ops.changed_fe_zone": "Changed fallen empire zone of {system}",
   "ops.changed_megastructure_type": "Changed megastructure #{id} ({old}) in {system} to {new}",
+  "ops.changed_owners": "Changed the owner of {systems}",
   "ops.changed_to": "Changed {bodies} to {to}",
   "ops.clause": "{edit}; {clause}",
   "ops.clause.count_joined_nebula": {
@@ -171,6 +172,7 @@
   "ops.gave_model": "Gave {body} the model {model}",
   "ops.gave_ring": "Gave {body} a ring",
   "ops.gave_system": "Gave {system} to {to} with a new outpost",
+  "ops.gave_systems": "Gave {systems} to {to}",
   "ops.handed_system": "Handed {system} from {from} to {to}",
   "ops.hid": "Hid {system} from {empire}",
   "ops.in_orbit_of": "{edit}, in orbit of {body}",
@@ -205,6 +207,7 @@
   "ops.made_planet_of_centre": "Made {body} a planet of the system's centre",
   "ops.made_size": "{edit} and made it size {size}",
   "ops.made_spawn": "Made {system} a Paint a Galaxy spawn ({seat})",
+  "ops.made_unowned": "Made {systems} unowned",
   "ops.marked_home_system": "Marked {system} as an empire's home system",
   "ops.moved": "Moved {what}",
   "ops.moved_ambient_object": "Moved ambient object {kind} in {system} from {from} to {to}",

@@ -255,6 +255,18 @@ function PendingShapeStatus() {
   );
 }
 
+/** While systems wait marked in the Territory tool: how many Confirm gives away. */
+function MarkedStatus() {
+  const t = useT();
+  const marked = useToolStore((s) => s.marks.size);
+  if (marked === 0) return null;
+  return (
+    <span className="accent">
+      {t("chrome.status.territory_marked", { systems: msg("counts.system", { n: marked }) })}
+    </span>
+  );
+}
+
 /** `Sol III · orbit 45 · angle 212°` for body `id` where `layout` draws it, or null when it does not place it. */
 function bodyReadout(
   details: SystemDetails,
@@ -333,6 +345,8 @@ function Hint() {
   const gesture = useMapChromeStore((s) => s.gesture);
   const clipboard = useClipboard();
   const shapePending = useToolStore((s) => s.pendingShape?.purpose.kind ?? null);
+  const marking = useToolStore((s) => s.tool === "territory");
+  const marked = useToolStore((s) => s.marks.size > 0);
   if (gesture === "connecting") {
     return <span className="muted">{t("chrome.status.connecting")}</span>;
   }
@@ -341,6 +355,10 @@ function Hint() {
     const hint = t(
       shapePending === "arrange" ? "chrome.status.arrange_hint" : "chrome.status.shape_hint",
     );
+    return <span className="muted">{hint}</span>;
+  }
+  if (marking && gesture === null) {
+    const hint = t(marked ? "chrome.status.territory_marked_hint" : "chrome.status.territory_hint");
     return <span className="muted">{hint}</span>;
   }
   if (clipboard !== null && gesture === null) return <ClipboardHint clipboard={clipboard} />;
@@ -398,6 +416,7 @@ export function StatusBar() {
       <span className="spacer" />
       <HeldRings />
       <PendingShapeStatus />
+      <MarkedStatus />
       <Selected />
       <span className="status-hint">
         <Hint />

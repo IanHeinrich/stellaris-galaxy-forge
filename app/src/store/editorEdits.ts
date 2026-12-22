@@ -5,7 +5,13 @@ import type { GalaxyDelta } from "../generated/GalaxyDelta";
 import type { Op } from "../generated/Op";
 import type { SearchHit } from "../generated/SearchHit";
 import type { SystemNode } from "../generated/SystemNode";
-import { renumberedId, renumberedIds, renumberedLane, type Renumbering } from "../lib/renumber";
+import {
+  renumberedId,
+  renumberedIds,
+  renumberedLane,
+  renumbering,
+  type Renumbering,
+} from "../lib/renumber";
 import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
 import type { EditorState } from "./editorStore";
@@ -247,13 +253,6 @@ export async function withTrackedSystems<T>(
   } finally {
     for (const t of tracked) trackers.delete(t);
   }
-}
-
-/** The edit's renumbering; an edit that only removed systems reports each as gone. */
-function renumbering(delta: GalaxyDelta): Renumbering {
-  const pairs = delta.renumbered ?? [];
-  if (pairs.length > 0) return pairs;
-  return (delta.removed ?? []).map((id) => [id, null] as const);
 }
 
 /**

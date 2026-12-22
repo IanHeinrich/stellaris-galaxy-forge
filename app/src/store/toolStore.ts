@@ -27,6 +27,7 @@ import { openedPrecursors } from "./precursors";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isFiniteNumber, isOneOf, prefField, type PrefField } from "./prefs";
 import { placementBoundsNow, shapeSlice, type ShapeState } from "./toolStore.shape";
+import { territorySlice, type TerritoryState } from "./toolStore.territory";
 
 /** What Shift+M turns on before any symmetry has been picked. */
 export const DEFAULT_SYMMETRY: ActiveSymmetry = { kind: "rotate", n: 4 };
@@ -102,7 +103,7 @@ export function spacingOfSlider(v: number): number {
 const ERASE_TARGETS: readonly EraseTarget[] = ["systems", "lanes"];
 export const SYMMETRY_OFF: Symmetry = { kind: "off" };
 
-export interface ToolState extends ShapeState {
+export interface ToolState extends ShapeState, TerritoryState {
   tool: Tool;
   size: number;
   spacing: number;
@@ -270,6 +271,7 @@ export const useToolStore = create<ToolState>((set, get) => ({
   spreadSpecials: SPREAD_SPECIALS.read(),
   flagName: null,
   ...shapeSlice(set, get),
+  ...territorySlice(set, get),
 
   setTool(tool) {
     if (!documentTakes(tool)) return false;
@@ -279,6 +281,8 @@ export const useToolStore = create<ToolState>((set, get) => ({
     set({ tool });
     if (was === "shape") get().dropShape();
     if (tool === "shape") get().startShape();
+    if (was === "territory") get().clearMarks();
+    if (tool === "territory") get().startTerritory();
     return true;
   },
 
@@ -293,6 +297,7 @@ export const useToolStore = create<ToolState>((set, get) => ({
   },
 
   stepSize(dir) {
+    if (get().tool === "territory") return;
     if (get().tool === "shape") {
       get().scaleShape(dir > 0 ? SIZE_STEP : 1 / SIZE_STEP);
       return;

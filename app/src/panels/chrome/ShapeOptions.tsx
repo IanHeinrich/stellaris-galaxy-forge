@@ -1,4 +1,4 @@
-import { useId, type ComponentType, type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 import { clampTo } from "../../lib/geometry/geometry";
 import { copies, type Symmetry } from "../../lib/geometry/symmetry";
 import { extentOf, reachOf, SCENARIO_HALF_EXTENT, type MapExtent } from "../../lib/guides";
@@ -54,7 +54,6 @@ import type {
 } from "../../lib/shapes/types";
 import { messageText, msg } from "../../lib/i18n";
 import { iconTitle, TOOL_OPTIONS } from "../../lib/toolCopy";
-import { TOOL_ENTRY } from "../../lib/tools";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -70,7 +69,6 @@ import {
   useToolStore,
 } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
-import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
 import { useNamed } from "../useNamed";
 import { choiceOf } from "./symmetryChoices";
@@ -79,6 +77,7 @@ import {
   DraftNumber,
   LaneDensityOption,
   LaneModeSelect,
+  OptionsSection,
   SliderOption,
 } from "./toolFields";
 import { StarsRow } from "./ShapeStars";
@@ -573,18 +572,13 @@ interface SectionProps {
 /** One section of the options under its heading; the first heading carries the tool's help link. */
 function Section({ section, children }: { section: ShapeSection; children: ReactNode }) {
   const t = useT();
-  const id = useId();
-  const { help, label } = TOOL_ENTRY.shape;
   return (
-    <section className="shape-section" aria-labelledby={id}>
-      <h3 id={id} className="shape-heading">
-        {t(SHAPE_SECTION_HEADINGS[section])}
-        {section === SHAPE_SECTIONS[0] && help?.onHeading && (
-          <HelpLink place={help.place} topic={t(label)} />
-        )}
-      </h3>
+    <OptionsSection
+      heading={t(SHAPE_SECTION_HEADINGS[section])}
+      helpFor={section === SHAPE_SECTIONS[0] ? "shape" : undefined}
+    >
       {children}
-    </section>
+    </OptionsSection>
   );
 }
 

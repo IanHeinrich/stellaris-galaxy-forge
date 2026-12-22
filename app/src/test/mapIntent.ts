@@ -60,6 +60,10 @@ export function recorder(): Recorder<MapIntent> {
     endBrush: true,
     shapeDrag: true,
     endShapeDrag: true,
+    markSystem: true,
+    sweepMarks: true,
+    endMarks: true,
+    hoverMark: true,
   });
 }
 
