@@ -12,8 +12,8 @@ vi.mock("../useTextureUrl", () => ({
 import { t } from "../../lib/i18n";
 import { drawnBy, drawnField } from "../../test/drawn";
 import { ComboField, ComboRowContent } from "../ComboField";
-import { comboMatches } from "../comboMatches";
-import { EmpireField, type EmpireChoice } from "./EmpireField";
+import { comboMatches, firstHighlight } from "../comboMatches";
+import { EmpireField, type EmpireChoice, type UnownedChoice } from "./EmpireField";
 
 const TERRAN: EmpireChoice = {
   id: 0,
@@ -25,7 +25,14 @@ const TZYNN: EmpireChoice = { id: 7, name: "Tzynn Empire", flagKey: null, color:
 
 describe("the empire field", () => {
   const onPick = vi.fn();
-  const field = (over: { current?: EmpireChoice | null; disabledReason?: string } = {}) =>
+  const field = (
+    over: {
+      empires?: readonly EmpireChoice[];
+      current?: EmpireChoice | null;
+      unowned?: UnownedChoice;
+      disabledReason?: string;
+    } = {},
+  ) =>
     drawnBy(() =>
       renderToStaticMarkup(
         <EmpireField
@@ -44,7 +51,7 @@ describe("the empire field", () => {
     expect(html).toContain('value="Terran Federation"');
     expect(html).toContain('title="Find an empire by name"');
     expect(html).not.toContain("disabled");
-    expect(field({ current: null })).toContain(`value="${t("entity.system_field.no_owner")}"`);
+    expect(field({ current: null })).toContain(`value="${t("entity.empire_field.unowned")}"`);
   });
 
   it("puts each empire's flag before its name, or its map colour until the flag is drawn", () => {
@@ -68,6 +75,32 @@ describe("the empire field", () => {
     field();
     combo().onPick("7");
     expect(onPick).toHaveBeenCalledExactlyOnceWith(7);
+  });
+
+  it("lists Unowned first and finds it by name, only where it is offered", () => {
+    const pickUnowned = vi.fn();
+    field({ unowned: { onPick: pickUnowned } });
+    const names = (query: string) => comboMatches(combo().items, query).map((item) => item.label);
+    expect(names("")).toEqual(["Unowned", "Terran Federation", "Tzynn Empire"]);
+    expect(names("unow")).toEqual(["Unowned"]);
+    onPick.mockClear();
+    combo().onPick(combo().items[0].key);
+    expect(pickUnowned).toHaveBeenCalledOnce();
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("starts the highlight on an empire, so Enter doesn't pick Unowned by accident", () => {
+    field({
+      unowned: { onPick: vi.fn() },
+      empires: [TERRAN, { ...TZYNN, name: "United Nations" }],
+    });
+    const start = (query: string) => {
+      const shown = comboMatches(combo().items, query);
+      return shown[firstHighlight(shown)].label;
+    };
+    expect(start("")).toBe("Terran Federation");
+    expect(start("un")).toBe("United Nations");
+    expect(start("unow")).toBe("Unowned");
   });
 
   it("is disabled with the reason on hover", () => {

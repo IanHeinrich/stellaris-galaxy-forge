@@ -159,12 +159,12 @@ export function empireGroups(
 /** A row with a country behind it. */
 export type CountryRow = EmpireRow & { country: CountryNode };
 
-/** The countries a system `owner` holds can go to, in the order of `groups`: those the game
- * paints a territory for. */
+/** The countries a system can go to from `owner`, null for an unowned one, in the order of
+ * `groups`: those the game paints a territory for. */
 export function newOwnerRows(
   groups: readonly EmpireGroup[],
   types: CountryTypes,
-  owner: number,
+  owner: number | null,
 ): CountryRow[] {
   return groups
     .flatMap((group) => group.rows)

@@ -24,7 +24,7 @@ use crate::format::save::write::add_system::{
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
-    check_added, erase_bodies, return_asteroid_names, uncount,
+    check_added, check_outpost, erase_bodies, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
@@ -40,6 +40,7 @@ pub(crate) fn plan_strip(
     spec: &SystemSpec,
 ) -> Result<Planned, OpError> {
     check_added(s, id)?;
+    check_outpost(s, id)?;
     check_contents(spec)?;
     check_capped(s, spec, Some(id))?;
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;

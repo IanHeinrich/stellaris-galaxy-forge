@@ -199,10 +199,8 @@ pub(super) fn colony_pops(index: &Index, src: &[u8]) -> Result<HashMap<u32, u32>
 
 /// Ship id → the `ship_size` of its design, through
 /// `ships.<id>.ship_design_implementation` → `ship_design.<id>.growth_stages`.
-pub(super) fn ship_sizes(
-    index: &Index,
-    src: &[u8],
-) -> Result<HashMap<u32, String>, ProjectionError> {
+pub(super) fn ship_sizes(doc: &Document) -> Result<HashMap<u32, String>, ProjectionError> {
+    let (index, src) = (doc.index(), doc.original());
     let mut stages: HashMap<u32, Vec<String>> = HashMap::new();
     for entity in index.entities(keys::SHIP_DESIGN) {
         let Some(node) = read::entity_node(entity, src, keys::SHIP_DESIGN)? else {
@@ -227,24 +225,31 @@ pub(super) fn ship_sizes(
         let Some(node) = read::entity_node(entity, src, keys::SHIPS)? else {
             continue;
         };
-        let Ok(id) = u32::try_from(entity.id) else {
-            continue;
-        };
-        let Some(implementation) = node.find(keys::SHIP_DESIGN_IMPLEMENTATION, src) else {
-            continue;
-        };
-        let Some(design) =
-            read::scalar_u32(implementation, keys::DESIGN, src).and_then(|d| stages.get(&d))
-        else {
-            continue;
-        };
-        let stage = read::scalar_u32(implementation, keys::GROWTH_STAGE, src).unwrap_or(0);
-        let stage = usize::try_from(stage).unwrap_or(0);
-        if let Some(size) = design.get(stage).or_else(|| design.first()) {
+        if let (Ok(id), Some(size)) = (u32::try_from(entity.id), ship_size(&stages, &node, src)) {
+            sizes.insert(id, size.clone());
+        }
+    }
+    for (id, anchor) in doc.added().entries(EntityKind::Ship) {
+        if let Some((node, src)) = current_entity(doc, keys::SHIPS, u64::from(id), anchor)?
+            && let Some(size) = ship_size(&stages, &node, src)
+        {
             sizes.insert(id, size.clone());
         }
     }
     Ok(sizes)
+}
+
+/// The size of the ship `node` among the sizes `stages` gives each design's growth stages.
+fn ship_size<'s>(
+    stages: &'s HashMap<u32, Vec<String>>,
+    node: &Node,
+    src: &[u8],
+) -> Option<&'s String> {
+    let implementation = node.find(keys::SHIP_DESIGN_IMPLEMENTATION, src)?;
+    let design = stages.get(&read::scalar_u32(implementation, keys::DESIGN, src)?)?;
+    let stage = read::scalar_u32(implementation, keys::GROWTH_STAGE, src).unwrap_or(0);
+    let stage = usize::try_from(stage).unwrap_or(0);
+    design.get(stage).or_else(|| design.first())
 }
 
 /// What the other tables say of the planets, and which of them are stars.
@@ -503,7 +508,7 @@ fn fleet_summary(
         station: false,
         orbits: None,
     };
-    let Some(anchor) = fleets::record(doc, keys::FLEET, fleet) else {
+    let Some(anchor) = fleets::record(doc, EntityKind::Fleet, fleet) else {
         return Ok(summary);
     };
     let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet), anchor)? else {
@@ -531,9 +536,7 @@ fn fleet_summary(
         }
     }
     if summary.military_power == 0.0 {
-        summary.planet_killer = ships
-            .iter()
-            .any(|&ship| carries_planet_killer(doc.index(), doc.original(), ship));
+        summary.planet_killer = ships.iter().any(|&ship| carries_planet_killer(doc, ship));
     }
     Ok(summary)
 }
@@ -551,7 +554,7 @@ pub(super) fn refresh_fleets(
     details: &mut RawSystemDetails,
 ) -> Result<(), ProjectionError> {
     for fleet in &mut details.fleets {
-        let Some(anchor) = fleets::record(doc, keys::FLEET, fleet.id) else {
+        let Some(anchor) = fleets::record(doc, EntityKind::Fleet, fleet.id) else {
             continue;
         };
         if let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet.id), anchor)? {
@@ -562,10 +565,9 @@ pub(super) fn refresh_fleets(
 }
 
 /// Whether the ship entity's text names a `PLANET_KILLER` component slot.
-fn carries_planet_killer(index: &Index, src: &[u8], ship: u32) -> bool {
-    index
-        .entity(keys::SHIPS, u64::from(ship))
-        .map(|entity| entity.stmt.slice(src))
+fn carries_planet_killer(doc: &Document, ship: u32) -> bool {
+    fleets::record(doc, EntityKind::Ship, ship)
+        .and_then(|anchor| doc.current(anchor).ok())
         .is_some_and(|text| memchr::memmem::find(text, b"PLANET_KILLER").is_some())
 }
 

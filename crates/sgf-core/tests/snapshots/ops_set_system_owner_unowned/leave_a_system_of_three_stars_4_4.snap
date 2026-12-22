@@ -1,0 +1,143 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Took Stenbork #18 from empire #16777222, deleting 1 starbase and 5 stations
+details stale: [18]
+inverse: Undid: Took Stenbork #18 from empire #16777222, deleting 1 starbase and 5 stations
+
+  System: 18
+  Planet: 946 949 951 952 954 955
+  Country: 16777222
+  Starbase: 92
+  Fleet: 680 691 700 745 16777334 16777931
+  Ship: 2688 2707 2729 2752 2774 2800
+  ConstructionQueue: 8565
+@@ -30237,13 +30237,10 @@
+ 		}
+ 		initializer="trinary_init_01"
+-		fleet_presence=
+-		{
+-			680 691 700 16777334 16777931 745 
+-		}
+ 		inner_radius=264.76
+ 		outer_radius=364.76
++		previous_owner=16777222
+ 		starbases=
+ 		{
+-			92 
++			4294967295 
+ 		}
+ 		sector=6
+@@ -140910,9 +140892,7 @@
+ 			orbit=25
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			planet_orbitals=
+ 			{
+ 			}
+-			orbital_defence=680
+ 			bombardment_damage=0
+ 			entity=0
+@@ -141047,9 +141027,7 @@
+ 			orbit=114.76
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=745
+ 			bombardment_damage=0
+ 			entity=0
+@@ -141172,10 +141150,8 @@
+ 			orbit=15
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			moon_of=950
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=16777931
+ 			bombardment_damage=0
+ 			entity=1
+@@ -141226,9 +141202,7 @@
+ 			orbit=154.76
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=16777334
+ 			bombardment_damage=0
+ 			entity=2
+@@ -141326,5 +141300,4 @@
+ 			orbit=194.76
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			moons=
+ 			{
+@@ -141334,5 +141307,4 @@
+ 			{
+ 			}
+-			shipclass_orbital_station=700
+ 			bombardment_damage=0
+ 			entity=0
+@@ -141404,10 +141376,8 @@
+ 			orbit=15
+ 			last_bombardment=			"0.01.01"
+-			controller=16777222
+ 			moon_of=954
+ 			planet_orbitals=
+ 			{
+ 			}
+-			shipclass_orbital_station=691
+ 			bombardment_damage=0
+ 			entity=1
+@@ -582901,5 +582871,5 @@
+ 		sensor_range_fleets=
+ 		{
+-			24 25 26 27 399 400 401 402 403 544 556 659 680 691 700 745 16777334 16777782 16777784 16777799 16777931 16777975 
++			24 25 26 27 399 400 401 402 403 544 556 659 16777782 16777784 16777799 16777975 
+ 		}
+ 		faction=
+@@ -583133,5 +583103,5 @@
+ 		controlled_planets=
+ 		{
+-			101 100 118 116 115 113 110 107 105 762 946 955 954 952 951 949 261 
++			101 100 118 116 115 113 110 107 105 762 261 
+ 		}
+ 		ship_design_collection=
+@@ -583416,24 +583386,4 @@
+  
+ 				{
+-					fleet=680
+-				}
+- 
+-				{
+-					fleet=691
+-				}
+- 
+-				{
+-					fleet=700
+-				}
+- 
+-				{
+-					fleet=745
+-				}
+- 
+-				{
+-					fleet=16777334
+-				}
+- 
+-				{
+ 					fleet=16777782
+ 				}
+@@ -583448,8 +583398,4 @@
+  
+ 				{
+-					fleet=16777931
+-				}
+- 
+-				{
+ 					fleet=16777975
+ 				}
