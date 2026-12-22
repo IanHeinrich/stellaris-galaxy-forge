@@ -1,5 +1,5 @@
-//! The systems, planets, deposits, dig sites, wormholes, megastructures, leaders and outposts a
-//! save gained after it was opened, each outpost with its construction queue.
+//! The systems, planets, deposits, dig sites, wormholes, megastructures, leaders, species and
+//! outposts a save gained after it was opened, each outpost with its construction queue.
 //!
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
@@ -23,8 +23,8 @@ use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
 
 /// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
-/// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
-/// of `construction.queue_mgr.queues`, which the inspector does not address.
+/// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines, the queues
+/// of `construction.queue_mgr.queues` and the species, which the inspector does not address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Table {
     Entity(EntityKind),
@@ -33,10 +33,11 @@ pub(crate) enum Table {
     Bypass,
     OrbitalLine,
     ConstructionQueue,
+    Species,
 }
 
 impl Table {
-    const ALL: [Self; 14] = [
+    const ALL: [Self; 15] = [
         Self::Entity(EntityKind::System),
         Self::Entity(EntityKind::Planet),
         Self::Entity(EntityKind::Deposit),
@@ -51,6 +52,7 @@ impl Table {
         Self::Bypass,
         Self::OrbitalLine,
         Self::ConstructionQueue,
+        Self::Species,
     ];
 
     /// The top-level section the table's entities stand in.
@@ -62,6 +64,7 @@ impl Table {
             Self::Bypass => keys::BYPASSES,
             Self::OrbitalLine => keys::ORBITAL_LINE,
             Self::ConstructionQueue => keys::CONSTRUCTION,
+            Self::Species => keys::SPECIES_DB,
         }
     }
 
@@ -75,7 +78,9 @@ impl Table {
             }
             Self::DigSite => (keys::ARCHAEOLOGICAL_SITES, Some(keys::SITES)),
             Self::ConstructionQueue => (keys::QUEUE_MGR, Some(keys::QUEUES)),
-            Self::AmbientObject | Self::Bypass | Self::OrbitalLine => (self.section(), None),
+            Self::AmbientObject | Self::Bypass | Self::OrbitalLine | Self::Species => {
+                (self.section(), None)
+            }
         }
     }
 

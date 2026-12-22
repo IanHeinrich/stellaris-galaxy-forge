@@ -11,7 +11,7 @@ use crate::message::Message;
 use crate::ops::OpError;
 use crate::ops::payload::*;
 use crate::projections::galaxy::{LGateOutcome, SpawnScript};
-use crate::views::leader_roster::NewLeader;
+use crate::views::leader_roster::{NewLeader, NewParagon};
 use crate::views::{DocumentKind, FlagValue, OrbitPlacement};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS, IntoStaticStr, VariantNames)]
@@ -823,6 +823,24 @@ pub enum Op {
         country: u32,
         leader: Box<NewLeader>,
     },
+    /// A paragon, a named leader the game's scripts make once, last in an empire's
+    /// `owned_leaders`. The leader is written as [`Op::AddLeader`] writes one, with the lines a
+    /// paragon's entry has beside them, and as a species of their own, a `species_db` row past
+    /// the highest. The global `saved_event_target` named `event_target` names them: the save's
+    /// one when it has it, as after they died, else a new one. Each of `global_flags` the save
+    /// lacks is set on its date. `last_created_species_ref` stays, as the game numbers its next
+    /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
+    /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
+    /// word of the species, the target or a flag that is empty or cannot be written, and a
+    /// paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
+    /// `global_flags` is refused too in a save without a top-level `flags` block, as
+    /// [`Op::AddFlag`] is, though every save the game writes has one. The inverse is the
+    /// [`Op::RestoreEntities`] that takes both rows out and writes back what this rewrote.
+    /// Stellaris 4.x save documents only.
+    AddParagon {
+        country: u32,
+        paragon: Box<NewParagon>,
+    },
     /// A leader an empire owns dismissed. Their entry becomes a tombstone, and they leave
     /// `owned_leaders`, their council seat, and the ship, army or colony they lead; an empire
     /// losing its `ruler` or `heir` loses that line, and the heir takes over on the first day, or
@@ -841,9 +859,10 @@ pub enum Op {
     ///
     /// A leader [`Op::AddLeader`] added since the file was opened gives their slot back: a dead
     /// one they took gets its tombstone back, and one past the end of the table goes with them
-    /// when no other follows it. `last_created_leader` goes back to the leader added in the
-    /// highest slot, which after a dismissal may not be the last one added. Stellaris 4.x save
-    /// documents only.
+    /// when no other follows it. One a saved event target names, as it does a paragon,
+    /// leaves a tombstone of their own instead, so that no later leader takes the id.
+    /// `last_created_leader` goes back to the leader added in the highest slot, which after a
+    /// dismissal may not be the last one added. Stellaris 4.x save documents only.
     RemoveLeader {
         leader: u32,
     },
@@ -1334,7 +1353,7 @@ pub enum Op {
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
     /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
     /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`], [`Op::DeleteFleet`],
-    /// [`Op::RemoveLeader`] and [`Op::SetLeaderEmpire`] invert to.
+    /// [`Op::RemoveLeader`], [`Op::SetLeaderEmpire`] and [`Op::AddParagon`] invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1953,6 +1972,7 @@ impl Op {
             | Self::RemoveLeaderTrait { .. }
             | Self::RecruitLeader { .. }
             | Self::AddLeader { .. }
+            | Self::AddParagon { .. }
             | Self::RemoveLeader { .. }
             | Self::SetLeaderEmpire { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),

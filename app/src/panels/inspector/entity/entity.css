@@ -435,6 +435,10 @@
   background: var(--bg-panel);
 }
 
+.dp-row.off {
+  opacity: 0.5;
+}
+
 .dp-art img {
   display: block;
   width: 32px;
@@ -536,6 +540,33 @@
 .pl-mod-icon .leader-pick-face img {
   height: 35px;
   object-fit: cover;
+}
+
+.leader-pick-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dp-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+/* Side by side with no gap, so the card doesn't flicker between two, and as large before an icon
+   loads as after, so no row moves under the pointer. */
+.dp-parts > span {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0 3px 3px 0;
+}
+
+.dp-parts img {
+  display: block;
+  width: 29px;
+  height: 29px;
 }
 
 .pl-mod-frame {

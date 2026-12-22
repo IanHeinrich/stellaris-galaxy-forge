@@ -38,6 +38,7 @@ pub mod modifier_choices;
 pub mod multi_star;
 pub mod naming;
 pub(crate) mod orbit_walk;
+pub mod paragons;
 pub mod picks;
 pub mod planet_landscapes;
 pub mod planet_models;
@@ -269,6 +270,8 @@ pub struct GameData {
     ambient_portraits: Arc<OnceLock<HashMap<String, String>>>,
     /// What only the roll of a new leader reads, read the first time one is rolled.
     recruits: Arc<OnceLock<leader_roll::Recruits>>,
+    /// The named leaders the scripts offer, followed the first time they are asked for.
+    paragons: Arc<OnceLock<Vec<paragons::Paragon>>>,
     /// `common/planet_classes` as read, before [`GameData::derive`] marks them.
     read_classes: Arc<PlanetClasses>,
     /// `common/megastructures` as parsed, which [`GameData::derive`] reads the types from.
@@ -688,6 +691,7 @@ impl GameData {
             ambient_placed: Arc::default(),
             ambient_portraits: Arc::default(),
             recruits: Arc::default(),
+            paragons: Arc::default(),
             read_classes: planet_classes,
             megastructure_defs: Arc::new(megastructure_defs),
             vanilla_megastructures: Arc::new(vanilla_megastructures),

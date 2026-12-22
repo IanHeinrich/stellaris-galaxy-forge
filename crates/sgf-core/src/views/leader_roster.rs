@@ -76,6 +76,112 @@ pub struct NewLeader {
     pub design: Option<LeaderDesign>,
 }
 
+/// The paragon [`Op::AddParagon`](crate::ops::Op::AddParagon) writes: a leader the game's scripts
+/// make once, with the species made for them. Keys are the game's, written as given.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct NewParagon {
+    pub class: String,
+    pub tier: String,
+    pub portrait: String,
+    pub name: NameTemplate,
+    /// The age on the save's date.
+    pub age: u32,
+    pub level: u32,
+    /// `None` when the script leaves it to the game.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub gender: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub traits: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub ethic: Option<String>,
+    pub species: ParagonSpecies,
+    /// The key of their biography.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub custom_description: Option<String>,
+    /// The key of what they say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub custom_catch_phrase: Option<String>,
+    /// Never dies of age, and `hide_age` keeps their age from the player.
+    #[serde(default)]
+    pub immortal: bool,
+    /// They never lead a faction or win an election.
+    #[serde(default)]
+    pub event_leader: bool,
+    #[serde(default)]
+    pub hide_age: bool,
+    /// Flags on the leader, which start their stories.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flags: Vec<String>,
+    /// The global `saved_event_target` that names them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub event_target: Option<String>,
+    /// Global flags the script sets, so that the game does not offer them again.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub global_flags: Vec<String>,
+}
+
+/// The row of `species_db` made for a paragon.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ParagonSpecies {
+    pub class: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub name_list: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub traits: Vec<String>,
+}
+
+/// What tells a paragon from other leaders in a save, for
+/// [`get_paragon_presence`](crate::entity::get_paragon_presence): the same fields of their
+/// [`NewParagon`].
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ParagonHints {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub event_target: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub custom_description: Option<String>,
+}
+
+impl From<&NewParagon> for ParagonHints {
+    fn from(paragon: &NewParagon) -> Self {
+        Self {
+            event_target: paragon.event_target.clone(),
+            flags: paragon.flags.clone(),
+            custom_description: paragon.custom_description.clone(),
+        }
+    }
+}
+
+/// Where a save has a paragon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ParagonPresence {
+    /// Leader `leader` of country `country`.
+    Alive { country: u32, leader: u32 },
+    /// They served an empire and died or left it.
+    Gone,
+    /// Nothing says any empire had them. The game may have made them to offer.
+    Absent,
+}
+
 /// What a leader comes from: the save's `background_planet`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]

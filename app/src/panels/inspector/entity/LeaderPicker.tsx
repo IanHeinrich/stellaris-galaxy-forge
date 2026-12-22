@@ -4,35 +4,103 @@ import {
   leaderPickChips,
   leaderPickRows,
   leaderPickSections,
+  paragonPickRows,
+  type LeaderPick,
   type LeaderPickRow,
+  type ParagonPick,
 } from "../../../lib/leaderRoster";
+import { countryNameIn } from "../../../store/browserRows";
+import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";
 import { useLeaderPickerStore, type LeaderTarget } from "../../../store/leaderPickerStore";
 import { LeaderPickArt } from "./LeaderPickArt";
-import type { PickerItem } from "./PickerMenu";
+import type { PickerButton, PickerItem, PickerPart } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
+import { traitCard } from "./traitCard";
+import { TraitIcon } from "./TraitIcon";
 
-function leaderItem(row: LeaderPickRow): PickerItem {
-  const { pick, label } = row;
-  const candidate = pick.kind === "candidate";
-  const add = t(candidate ? "entity.leader_picker.hire_named" : "entity.picker.add_named", {
-    name: label,
-  });
+/** What a row's button says, and says of the leader it is for. */
+const ADD = ["entity.picker.add", "entity.picker.add_named"] as const;
+const HIRE = ["entity.leader_picker.hire", "entity.leader_picker.hire_named"] as const;
+const MOVE = ["entity.leader_picker.move_here", "entity.leader_picker.move_named"] as const;
+
+/** The button for `pick`; `null` for a paragon the empire has or can't take. */
+function buttonWords(pick: LeaderPick) {
+  if (pick.kind === "candidate") return HIRE;
+  if (pick.kind === "new") return ADD;
+  switch (pick.act.kind) {
+    case "add":
+      return ADD;
+    case "move":
+      return MOVE;
+    case "here":
+    case "refused":
+      return null;
+  }
+}
+
+function rowKey(pick: LeaderPick): string {
+  switch (pick.kind) {
+    case "candidate":
+      return String(pick.leader.id);
+    case "new":
+      return pick.view.key;
+    case "paragon":
+      return `${pick.choice.key}|${pick.choice.version.class}`;
+  }
+}
+
+/** What a paragon's card adds: the mod they are from, their notes and their biography. */
+function paragonCard({ choice, notes }: ParagonPick) {
   return {
-    key: candidate ? String(pick.leader.id) : pick.view.key,
+    category: choice.source ?? undefined,
+    note: notes.length === 0 ? undefined : notes.join("\n"),
+    description: choice.version.description ?? undefined,
+  };
+}
+
+/** The icons of a row's traits, each with a card of its own. */
+function traitParts(keys: readonly string[]): PickerPart[] {
+  const views = useGameDataStore.getState().leaderTraits;
+  return keys
+    .flatMap((key) => views.get(key) ?? [])
+    .filter(({ icon }) => icon !== null)
+    .map((view) => ({
+      key: view.key,
+      art: <TraitIcon view={view} lazy />,
+      card: traitCard(view),
+    }));
+}
+
+function leaderItem({ pick, label, standing, traits }: LeaderPickRow): PickerItem {
+  const words = buttonWords(pick);
+  const buttons: PickerButton[] = [];
+  if (words !== null) {
+    const title = t(words[1], { name: label });
+    buttons.push({ text: t(words[0]), label: title, title });
+  }
+  const paragon = pick.kind === "paragon" ? pick : null;
+  return {
+    ...(paragon !== null && paragonCard(paragon)),
+    key: rowKey(pick),
     label,
-    effects: row.line === "" ? [] : [row.line],
-    line: <span className="muted dp-line">{row.line}</span>,
+    effects: standing === "" ? [] : [standing],
+    parts: traitParts(traits),
+    line: (
+      <span className="leader-pick-lines">
+        <span className="muted dp-line">{standing}</span>
+        {paragon?.notes.map((note) => (
+          <span key={note} className="dp-line">
+            {note}
+          </span>
+        ))}
+      </span>
+    ),
     artClass: "pl-mod-icon",
     art: <LeaderPickArt pick={pick} />,
-    buttons: [
-      {
-        text: t(candidate ? "entity.leader_picker.hire" : "entity.picker.add"),
-        label: add,
-        title: add,
-      },
-    ],
+    off: paragon?.act.kind === "refused",
+    buttons,
   };
 }
 
@@ -45,7 +113,10 @@ function useNoCandidates() {
   return none && <div className="muted">{t("entity.leader_picker.no_candidates")}</div>;
 }
 
-/** The Add leader picker: a new leader of each class, then the empire's candidates to hire. */
+/**
+ * The Add leader picker: a new leader of each class, the empire's candidates to hire, then the
+ * paragons to add or move here.
+ */
 export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefined, LeaderTarget> =
   {
     store: useLeaderPickerStore,
@@ -66,14 +137,23 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
     idPrefix: (target) => `leader-pick-${target.key}`,
     useIsOpen: (target) => useLeaderPickerStore((s) => s.target?.key === target.key),
     open: (target) => useLeaderPickerStore.getState().open(target),
-    useRows(choices) {
+    useRows(choices, { country }) {
+      const paragons = useLeaderPickerStore((s) => s.paragons);
+      const countries = useGalaxyStore((s) => s.countries);
       const classes = useGameDataStore((s) => s.leaderClasses);
       const traits = useGameDataStore((s) => s.leaderTraits);
       const names = useGameDataStore((s) => s.names);
       return useTextMemo(
-        () => (choices === null ? null : leaderPickRows(choices.list, classes, traits)),
+        () => {
+          if (choices === null) return null;
+          const empireName = (id: number) => countryNameIn(countries, id);
+          return [
+            ...leaderPickRows(choices.list, classes, traits),
+            ...paragonPickRows(paragons ?? [], country, empireName, classes, traits),
+          ];
+        },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
-        [choices, classes, traits, names],
+        [choices, paragons, country, countries, classes, traits, names],
       );
     },
     sections: leaderPickSections,

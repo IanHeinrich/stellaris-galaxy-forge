@@ -4,7 +4,7 @@ import type { SettingRange } from "../../../generated/SettingRange";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
-import { EditBlock, EditNote, EditRow, PickerField, TextField, ToggleField } from "../../EditField";
+import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import { useApplyOp } from "../../useApplyOp";
 import { useNamed } from "../../useNamed";
 import { Section } from "../parts";
@@ -58,25 +58,37 @@ function WordField({ setting, held, label }: { setting: WordKey; held: string; l
   );
 }
 
-/** A setting that is on or off, under the name the game's setup screen gives it. */
+/** A setting that is on or off, with the name the game's setup screen gives it on hover. */
 function SettingToggle({
   setting,
   name,
+  fullName,
   held,
   label,
 }: {
   setting: ToggleKey;
   name: string;
+  fullName: string;
   held: boolean;
   label: string;
 }) {
+  const t = useT();
   const applyOp = useApplyOp();
-  const named = useNamed([name], () => label);
+  const named = useNamed([name], () => fullName);
+  const items = [
+    { key: "off", label: t("galaxy.settings.off") },
+    { key: "on", label: t("galaxy.settings.on") },
+  ];
   return (
-    <ToggleField
-      label={named(name)}
-      checked={held}
-      onChange={(on) => applyOp(setSetting(setting, on))}
+    <PickerField
+      label={label}
+      title={named(name)}
+      current={items[held ? 1 : 0]}
+      items={items}
+      onPick={(key) => {
+        const on = key === "on";
+        if (on !== held) applyOp(setSetting(setting, on));
+      }}
     />
   );
 }
@@ -125,27 +137,26 @@ function VictoryNote({ victoryYear }: { victoryYear: number | null }) {
 function SettingRows({ rows, settings }: { rows: SettingRow[]; settings: GalaxySettings }) {
   const t = useT();
   return rows.map((row) => {
-    if (row.kind === "toggle")
-      return (
-        <SettingToggle
-          key={row.key}
-          setting={row.key}
-          name={row.name}
-          held={settings[row.key] ?? false}
-          label={t(row.label)}
-        />
-      );
-    const key = row.kind === "word" ? row.key : row.numbers[0].key;
+    const key = row.kind === "numbers" ? row.numbers[0].key : row.key;
     return (
       <Fragment key={key}>
         <EditRow label={t(row.label)}>
-          {row.kind === "word" ? (
+          {row.kind === "word" && (
             <WordField setting={row.key} held={settings[row.key] ?? ""} label={t(row.label)} />
-          ) : (
+          )}
+          {row.kind === "toggle" && (
+            <SettingToggle
+              setting={row.key}
+              name={row.name}
+              fullName={t(row.fullName)}
+              held={settings[row.key] ?? false}
+              label={t(row.label)}
+            />
+          )}
+          {row.kind === "numbers" &&
             row.numbers.map((setting) => (
               <NumberField key={setting.key} setting={setting} held={settings[setting.key] ?? 0} />
-            ))
-          )}
+            ))}
         </EditRow>
         {key === "victory_year" && <VictoryNote victoryYear={settings.victory_year} />}
       </Fragment>

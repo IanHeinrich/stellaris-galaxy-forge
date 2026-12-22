@@ -15,6 +15,8 @@ pub(crate) struct EventTarget {
     pub name: String,
     /// `None` for a type [`crate::ops::Op::AddEventTarget`] does not write, such as a fleet.
     pub target: Option<EventTargetOf>,
+    /// The leader it names, when it names one, as those of paragons do.
+    pub leader: Option<u32>,
 }
 
 /// Whether `bytes` open a `saved_event_target=` statement, which is how a save tells the
@@ -26,9 +28,9 @@ fn opens_target(bytes: &[u8]) -> bool {
         .is_some_and(|rest| rest.trim_ascii_start().starts_with(b"="))
 }
 
-/// Every target the save now holds, with its statement, in file order: each one loaded that
-/// no op took out, and each one an op wrote.
-pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
+/// The statement of every target the save now holds, in file order: each one loaded that no op
+/// took out, and each one an op wrote.
+pub(crate) fn statements(doc: &Document) -> Vec<Anchor> {
     let original = doc.original();
     let overlay = doc.overlay();
     let mut anchors: Vec<Anchor> = doc
@@ -45,6 +47,11 @@ pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
     );
     anchors.sort_unstable();
     anchors
+}
+
+/// Every target the save now holds, with its statement, in the order of [`statements`].
+pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
+    statements(doc)
         .into_iter()
         .filter_map(|anchor| {
             let (node, src) = entity_at(doc, anchor).ok().flatten()?;
@@ -59,7 +66,13 @@ pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
                 (Some(keys::COUNTRY), Some(country)) => Some(EventTargetOf::Country { country }),
                 _ => None,
             };
-            Some((anchor, EventTarget { name, target }))
+            let leader = id.filter(|_| kind == Some(keys::LEADER));
+            let found = EventTarget {
+                name,
+                target,
+                leader,
+            };
+            Some((anchor, found))
         })
         .collect()
 }

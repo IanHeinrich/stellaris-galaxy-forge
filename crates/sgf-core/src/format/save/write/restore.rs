@@ -11,6 +11,7 @@ use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
 use crate::format::save::alloc::{self, SlotTable, TableEnd};
+use crate::format::save::event_targets;
 use crate::format::save::galaxy::bypasses::NATURAL;
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
 use crate::format::save::{
@@ -39,22 +40,17 @@ pub(crate) fn plan_restore(
             return Err(OpError::EntityMismatch { table, id });
         }
         let found = locate(&s.doc, table, id)?;
-        if let Some(rows) = added_table(table) {
+        if let Some(rows) = AddedRows::of(table) {
             if text.is_empty() {
                 let anchor = found
-                    .filter(|&anchor| s.doc.added().get(rows, id) == Some(anchor))
+                    .filter(|&anchor| rows.wrote(&s.doc, id, anchor))
                     .ok_or(OpError::UnknownEntity { table, id })?;
                 saved.keep(&s.doc, table, id, anchor)?;
                 take_out(plan, &s.doc, id, anchor)?;
                 continue;
             }
             if found.is_none() {
-                let slots = SlotTable::of(&s.doc, rows)?;
-                let text = text.clone().into_bytes();
-                match slots.dead_slot(alloc::tombstone_id(id)) {
-                    Some(slot) => plan.replace(&s.doc, Subject::Record(slot), slot, text)?,
-                    None => plan.emit(Emitted::Record, slots.end.at(), text),
-                }
+                rows.put_back(plan, &s.doc, id, text)?;
                 saved.absent(table, id);
                 continue;
             }
@@ -63,6 +59,7 @@ pub(crate) fn plan_restore(
         let subject = match table {
             SavedTable::System => Subject::System(id),
             SavedTable::Country => Subject::Country(id),
+            SavedTable::GlobalFlags => Subject::Flags,
             // A planet written back, or deleted again, re-reads the bodies of the system the
             // entity it becomes names, or else of the one it replaces.
             SavedTable::Planet => match planet_origin(text.as_bytes(), id)
@@ -110,8 +107,12 @@ fn holds(table: SavedTable, id: u32, text: &str) -> bool {
         SavedTable::GalacticCommunity => is_section(keys::GALACTIC_COMMUNITY),
         SavedTable::SavedLeaders => is_section(keys::SAVED_LEADERS),
         SavedTable::LastCreatedLeader => id == 0 && is_counter(text, keys::LAST_CREATED_LEADER),
+        SavedTable::GlobalFlags => is_section(keys::FLAGS),
         SavedTable::Bypass | SavedTable::NaturalWormhole if text.is_empty() => true,
-        _ if text.is_empty() && added_table(table).is_some() => true,
+        _ if text.is_empty() && AddedRows::of(table).is_some() => true,
+        SavedTable::EventTarget => {
+            statement_key(text, false).as_deref() == Some(keys::SAVED_EVENT_TARGET)
+        }
         _ => statement_key(text, true).and_then(|key| key.parse().ok()) == Some(id),
     }
 }
@@ -174,6 +175,19 @@ impl Saved {
             vacant.insert(String::from_utf8_lossy(doc.current(anchor)?).into_owned());
         }
         Ok(())
+    }
+
+    /// Keep entity `id` of `table` where it stands now, if it stands anywhere.
+    pub(crate) fn keep_held(
+        &mut self,
+        doc: &Document,
+        table: SavedTable,
+        id: u32,
+    ) -> Result<(), OpError> {
+        match locate(doc, table, id)? {
+            Some(anchor) => self.keep(doc, table, id, anchor),
+            None => Ok(()),
+        }
     }
 
     /// Have the inverse take out entity `id` of `table`, which the op adds.
@@ -302,6 +316,11 @@ pub(crate) fn locate(
         SavedTable::AstralRift => return inner_entry(doc, keys::ASTRAL_RIFTS, keys::RIFTS, id),
         SavedTable::DeadMegastructures => return Ok(whole(doc, keys::DEAD_MEGA_STRUCTURE)),
         SavedTable::Clusters => return Ok(whole(doc, keys::CLUSTERS)),
+        SavedTable::Species => return locate_appended(doc, Table::Species, id),
+        SavedTable::GlobalFlags => return Ok(whole(doc, keys::FLAGS)),
+        SavedTable::EventTarget => {
+            return Ok(event_targets::statements(doc).get(id as usize).copied());
+        }
         SavedTable::Country => keys::COUNTRY,
         SavedTable::Colony => keys::COLONY,
         SavedTable::PopGroup => keys::POP_GROUPS,
@@ -320,16 +339,50 @@ pub(crate) fn locate(
     Ok(entry(doc.index(), section, id))
 }
 
-/// The table of `table` when an outpost or a leader is added to it, whose undo takes the row out
-/// and puts it back.
-fn added_table(table: SavedTable) -> Option<Table> {
-    match table {
-        SavedTable::Fleet => Some(EntityKind::Fleet.into()),
-        SavedTable::Ship => Some(EntityKind::Ship.into()),
-        SavedTable::Starbase => Some(EntityKind::Starbase.into()),
-        SavedTable::ConstructionQueue => Some(Table::ConstructionQueue),
-        SavedTable::Leader => Some(EntityKind::Leader.into()),
-        _ => None,
+/// The rows of an outpost, a leader or a paragon, which an undo takes out and puts back.
+#[derive(Clone, Copy)]
+enum AddedRows {
+    Table(Table),
+    EventTargets,
+}
+
+impl AddedRows {
+    fn of(table: SavedTable) -> Option<Self> {
+        Some(Self::Table(match table {
+            SavedTable::Fleet => EntityKind::Fleet.into(),
+            SavedTable::Ship => EntityKind::Ship.into(),
+            SavedTable::Starbase => EntityKind::Starbase.into(),
+            SavedTable::ConstructionQueue => Table::ConstructionQueue,
+            SavedTable::Leader => EntityKind::Leader.into(),
+            SavedTable::Species => Table::Species,
+            SavedTable::EventTarget => return Some(Self::EventTargets),
+            _ => return None,
+        }))
+    }
+
+    /// Whether an op wrote row `id`, which stands at `anchor`.
+    fn wrote(self, doc: &Document, id: u32, anchor: Anchor) -> bool {
+        match self {
+            Self::Table(table) => doc.added().get(table, id) == Some(anchor),
+            Self::EventTargets => anchor.is_inserted(),
+        }
+    }
+
+    /// Write row `id` back as `text`, where an add wrote it.
+    fn put_back(self, plan: &mut Plan, doc: &Document, id: u32, text: &str) -> Result<(), OpError> {
+        let text = text.as_bytes().to_vec();
+        let at = match self {
+            Self::Table(table) => {
+                let slots = SlotTable::of(doc, table)?;
+                if let Some(slot) = slots.dead_slot(alloc::tombstone_id(id)) {
+                    return plan.replace(doc, Subject::Record(slot), slot, text);
+                }
+                slots.end.at()
+            }
+            Self::EventTargets => event_targets::insert_at(doc).0,
+        };
+        plan.emit(Emitted::Record, at, text);
+        Ok(())
     }
 }
 

@@ -185,6 +185,50 @@ fn rebuilding_the_scripts_reads_the_megastructures_again() {
 }
 
 #[test]
+fn rebuilding_the_scripts_reads_the_paragons_again() {
+    let event = |name: &str| {
+        format!(
+            "country_event = {{
+	id = probe.1
+	immediate = {{
+		create_species = {{ class = PROBE portrait = probe }}
+		create_leader = {{
+			name = {name}
+			class = scientist
+			tier = probe_tier
+			species = last_created_species
+			custom_description = probe_desc
+			randomize_traits = no
+			effect = {{ save_event_target_as = probe_leader }}
+		}}
+	}}
+	option = {{ tag = hire_leader event_target:probe_leader = {{ set_owner = root }} }}
+}}
+"
+        )
+    };
+    let (dir, before) = common::hand_written(&[
+        (
+            "common/leader_tiers/00_probe.txt",
+            "probe_tier = { tier = 2 }\n",
+        ),
+        ("events/probe.txt", &event("probe_a")),
+    ]);
+    let listed = |gd: &GameData| {
+        let views = gd.paragon_views();
+        views.into_iter().map(|view| view.key).collect::<Vec<_>>()
+    };
+    assert_eq!(listed(&before), ["probe_a"]);
+
+    let file = dir.path().join("install/events/probe.txt");
+    fs::write(&file, event("probe_b")).expect("rewrite the event");
+    let kind = RegistryKind::classify(&before.layout, &file);
+    assert_eq!(kind, Some(RegistryKind::Scripts));
+    let (rebuilt, _) = before.rebuild(&kinds([RegistryKind::Scripts]));
+    assert_eq!(listed(&rebuilt), ["probe_b"]);
+}
+
+#[test]
 fn rebuilding_the_localisation_says_what_a_full_load_says() {
     let tree = fixture_copy();
     let before = load(tree.path());

@@ -77,7 +77,9 @@ pub fn roll_new_leader(
                 .draw(&mut rng, gender.as_deref())
         })
         .unwrap_or_else(|| NameTemplate::plain(class));
-    let age = age(gd, &origin, &mut rng);
+    let age = gd
+        .new_leader_ages(origin.species_class.as_deref(), &origin.species_traits)
+        .draw(&mut rng);
     let traits = match def.traited {
         true => candidate.draw_usual(&mut rng, FIRST_TRAITS),
         false => Vec::new(),
@@ -98,19 +100,6 @@ pub fn roll_new_leader(
         background: from.colony.or(defaults.background),
         ..NewLeader::default()
     }))
-}
-
-/// An age in the range of the species' class, else of its first trait that sets one, else of the
-/// defines. The game says it draws one on a bell curve and not which, so this one is a guess.
-fn age(gd: &GameData, origin: &NewLeaderOrigin, rng: &mut Rng) -> u32 {
-    let class = origin.species_class.as_ref();
-    let mut traits = origin.species_traits.iter();
-    let LeaderAges { min, max } = class
-        .and_then(|class| gd.species_classes.get(class)?.leader_ages)
-        .or_else(|| traits.find_map(|key| gd.recruits().trait_ages.get(key).copied()))
-        .unwrap_or(gd.leader_ages);
-    let mut one = || rng.int(min.into(), max.into());
-    u32::try_from(i64::midpoint(one(), one())).unwrap_or(min)
 }
 
 /// What a leader was before.
@@ -191,6 +180,16 @@ impl Background {
 }
 
 impl GameData {
+    /// The ages a new leader of a species of `class` with `traits` has: those of the class, else
+    /// of the first trait that sets any, else of the defines.
+    pub(crate) fn new_leader_ages(&self, class: Option<&str>, traits: &[String]) -> LeaderAges {
+        let mut traits = traits.iter();
+        class
+            .and_then(|class| self.species_classes.get(class)?.leader_ages)
+            .or_else(|| traits.find_map(|key| self.recruits().trait_ages.get(key).copied()))
+            .unwrap_or(self.leader_ages)
+    }
+
     pub(crate) fn recruits(&self) -> &Recruits {
         self.recruits.get_or_init(|| {
             let (layout, vars) = (&self.layout, &self.variables);
