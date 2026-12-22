@@ -117,7 +117,7 @@ fn outer_reach(s: &Session, system: u32) -> Result<f64, OpError> {
 /// and a habitat, whose flags name the megastructure it is.
 fn copyable(s: &Session, body: u32, node: &Node, src: &[u8]) -> Result<(), OpError> {
     check_segment_stays(node, src, body)?;
-    check_planet(s, body, node, src, |_| OpError::MegastructurePlanet(body))?;
+    check_planet(s, body, |_| OpError::MegastructurePlanet(body))?;
     match read::has_flag(node, src, keys::MEGASTRUCTURE) {
         true => Err(OpError::MegastructurePlanet(body)),
         false => Ok(()),

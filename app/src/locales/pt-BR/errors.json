@@ -1503,10 +1503,6 @@
     "text": "é uma seção de mundo-anel, então exclua o mundo-anel inteiro",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "remover a colônia de uma seção de mundo-anel não foi testado no jogo",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "está escrito em uma forma que o editor não escreve, então fica como está",
     "from": "bc6ed3d0"

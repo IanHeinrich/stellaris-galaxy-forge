@@ -43,7 +43,13 @@ inverse: Restored colony #6 on Hissma planet #77
 -			controller=16777222
  			moons=
  			{
-@@ -456048,17 +455316,17 @@
+@@ -455480,5 +454748,4 @@
+ 			}
+ 		}
+-		capital=6
+ 		founder_species_ref=16777223
+ 		ethos=
+@@ -456048,17 +455315,17 @@
  		owned_armies=
  		{
 -			81 82 83 84 85 
@@ -65,14 +71,14 @@ inverse: Restored colony #6 on Hissma planet #77
 +			74 84 76 79 75 
  		}
  		ship_design_collection=
-@@ -620094,5 +619362,5 @@
+@@ -620094,5 +619361,5 @@
  			22=
  			{
 -				owner=16777222
 +				owner=4294967295
  				location=
  				{
-@@ -620105,5 +619373,5 @@
+@@ -620105,5 +619372,5 @@
  			23=
  			{
 -				owner=16777222

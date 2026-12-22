@@ -454,7 +454,6 @@
   },
   "errors.reason.ruins_unaddressed": "the editor addresses the ruins of systems with ids below {below}",
   "errors.reason.segment_goes_whole": "it is a ring world section, so delete the whole ring world instead",
-  "errors.reason.segment_keeps_colony": "removing a colony from a ring world section hasn't been tested in game",
   "errors.reason.shape_kept": "it is written in a shape the editor does not write, so it stays as written",
   "errors.reason.spawns_round_nothing": "it spawns a planet round the body it stands at, and it stands at none",
   "errors.reason.star_of": "the star of {system}",

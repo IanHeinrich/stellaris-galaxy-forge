@@ -1503,10 +1503,6 @@
     "text": "c'est une section d'anneau-monde, supprimez plutôt l'anneau-monde entier",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "retirer une colonie d'une section d'anneau-monde n'a pas été testé en jeu",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "elle est écrite sous une forme que l'éditeur n'écrit pas, elle reste donc telle quelle",
     "from": "bc6ed3d0"

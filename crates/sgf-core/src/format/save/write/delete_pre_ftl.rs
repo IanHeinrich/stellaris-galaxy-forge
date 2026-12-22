@@ -53,7 +53,7 @@ pub(crate) fn plan_delete(
             body: planet,
             reason,
         };
-        check_planet(s, planet, &node, src, refuse)?;
+        check_planet(s, planet, refuse)?;
         teardowns.push(teardown);
     }
     let rings: Vec<u32> = teardowns.iter().filter_map(|t| Some(t.ring?.1)).collect();
