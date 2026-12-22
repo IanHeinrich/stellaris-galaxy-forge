@@ -28,13 +28,14 @@ use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
-    bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
-    empire_name, event_target, flag, flags, galaxy_setting, government, lanes, leader_edits, lgate,
-    map_colors, move_fleet, move_megastructure, move_planet, move_system, nebula, planet_class,
-    planet_entity, planet_landscape, planet_modifier, planet_ring, planet_size, precursor,
-    remove_planet, remove_system, rename_planet, rename_system, replace_system, restore, set_date,
-    set_megastructure_type, spawned_planet, star_class, stored_resources, surveys, swap_system,
-    system_height, system_owner, visited, wormhole, wormhole_pair,
+    bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
+    deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, lanes,
+    leader_edits, lgate, map_colors, move_fleet, move_megastructure, move_planet, move_system,
+    nebula, planet_class, planet_entity, planet_landscape, planet_modifier, planet_ring,
+    planet_size, pre_ftl_age, precursor, remove_planet, remove_system, rename_planet,
+    rename_system, replace_system, restore, set_date, set_megastructure_type, spawned_planet,
+    star_class, stored_resources, surveys, swap_system, system_height, system_owner, visited,
+    wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -458,6 +459,15 @@ impl Format for Save {
             Op::AddWormholePair { a, b, at } => wormhole_pair::plan_add(plan, s, *a, *b, *at),
             Op::RemoveWormholePair { a, b } => wormhole_pair::plan_remove(plan, s, *a, *b),
             Op::SetBodyRing { body, ring } => planet_ring::plan_set(plan, s, *body, *ring),
+            Op::SetPreFtlAge {
+                country,
+                age,
+                name,
+                start,
+            } => pre_ftl_age::plan_set(plan, s, *country, age, name.as_deref(), start),
+            Op::DeletePreFtl { country, leave } => {
+                delete_pre_ftl::plan_delete(plan, s, *country, leave)
+            }
             Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
             Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
             Op::DeleteMegastructure {

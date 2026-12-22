@@ -1,7 +1,7 @@
 use super::Session;
 use crate::format::save::write::{
-    add_megastructure, add_ring_world, add_system, add_systems, copy_bodies, megastructure_links,
-    move_planet, wormhole_pair,
+    add_megastructure, add_ring_world, add_system, add_systems, copy_bodies, delete_pre_ftl,
+    megastructure_links, move_planet, pre_ftl_age, wormhole_pair,
 };
 use crate::format::save::{alloc, event_targets, site};
 use crate::message::Message;
@@ -107,6 +107,18 @@ impl SaveQueries<'_> {
     /// [`Op::AddMegastructure`] refuses a second.
     pub fn takes_orbital(&self, body: u32) -> Result<bool, OpError> {
         megastructure_links::body_takes_orbital(&self.session.doc, body)
+    }
+
+    /// The planet the capital of save country `country` stands on; `None` when the country has no
+    /// capital the save holds, or it is aboard a ship.
+    pub fn capital_planet(&self, country: u32) -> Result<Option<u32>, OpError> {
+        delete_pre_ftl::capital_planet(&self.session.doc, country)
+    }
+
+    /// Whether save country `country` has the situation that moves a pre-FTL civilisation to its
+    /// next age.
+    pub fn progresses(&self, country: u32) -> Result<bool, OpError> {
+        pre_ftl_age::progresses(&self.session.doc, country)
     }
 
     /// Save system `system` as a megastructure's construction scripts look at it.

@@ -92,7 +92,9 @@ the dock and resets the layers.
 
 The Help menu shows the version you're running. "User guide" opens this
 guide in your browser. "Check for updates…" looks for a new release, and
-"Releases page" opens the downloads on GitHub. See
+"Releases page" opens the downloads on GitHub. "Check for updates at
+start" looks for one each time the app starts, and also lets the app
+download a short list of edits known to be broken. See
 [Install and update](install-and-update.md#update-the-app).
 
 Under "Script files", the Help menu shows which editor opens script

@@ -22,6 +22,14 @@ export function installUpdate(): Promise<void> {
   return invoke<void>("install_update");
 }
 
+/**
+ * Whether the shell may download and use the list of edits known to be broken. It asks for
+ * nothing until told; a change of the list emits `sgf://known-problems-changed`.
+ */
+export function allowKnownProblems(allowed: boolean): Promise<void> {
+  return invoke<void>("allow_known_problems", { allowed });
+}
+
 /** The running copy's own version, as its bundle declares it. */
 export function appVersion(): Promise<string> {
   return getVersion();

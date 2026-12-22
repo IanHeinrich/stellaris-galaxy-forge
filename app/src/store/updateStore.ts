@@ -1,9 +1,10 @@
 import { create } from "zustand";
-import { onUpdateProgress } from "../api/events";
+import { onKnownProblemsChanged, onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import type { UpdateView } from "../generated/UpdateView";
 import { useFileSessionStore } from "./fileSessionStore";
+import { useOpCheckStore } from "./opCheckStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isString, prefField } from "./prefs";
 
@@ -25,7 +26,10 @@ export interface UpdateState {
   noticed: string;
   checkAtStart: boolean;
 
-  /** Reads the running version and, with the preference on, checks once at launch. */
+  /**
+   * Tells the shell whether it may download the edits known to be broken, reads the running
+   * version and, with the preference on, checks once at launch.
+   */
   start(): Promise<void>;
   /** Asks the endpoint what it offers; a manual check reports itself in the dialog either way. */
   check(manual: boolean): Promise<void>;
@@ -58,6 +62,24 @@ async function openPage(url: string): Promise<void> {
   }
 }
 
+/** Asks about every op again whenever the known problems change. */
+async function followKnownProblems(): Promise<void> {
+  try {
+    await onKnownProblemsChanged(() => useOpCheckStore.getState().askAgain());
+  } catch {
+    // The answers on screen may then be old, and applying an edit still asks the core.
+  }
+}
+
+/** Passes the preference to the shell, which downloads nothing until it is told. */
+async function allowKnownProblems(allowed: boolean): Promise<void> {
+  try {
+    await ipc.allowKnownProblems(allowed);
+  } catch {
+    // Without the list every edit is on, as it is offline.
+  }
+}
+
 export const useUpdateStore = create<UpdateState>((set, get) => ({
   status: "idle",
   version: null,
@@ -71,6 +93,9 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   checkAtStart: CHECK_AT_START.read(),
 
   async start() {
+    await followKnownProblems();
+    // The shell is told in a dev build too, where it can read a local list and downloads nothing.
+    void allowKnownProblems(get().checkAtStart);
     // A dev build is served by Vite and has no bundle to replace, so there is nothing to offer.
     if (import.meta.env.DEV) return;
     try {
@@ -153,5 +178,6 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   setCheckAtStart(on) {
     CHECK_AT_START.save(on);
     set({ checkAtStart: on });
+    void allowKnownProblems(on);
   },
 }));

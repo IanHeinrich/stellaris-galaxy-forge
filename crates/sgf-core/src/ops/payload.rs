@@ -656,6 +656,85 @@ pub struct EmpireFlag {
     pub secondary: String,
 }
 
+/// The situation whose progress takes a pre-FTL country to its next age.
+pub const TECH_PROGRESS_SITUATION: &str = "pre_ftl_tech_progress_situation";
+
+/// What the playset's scripts bring with a pre-FTL age besides the age itself, in
+/// [`Op::SetPreFtlAge`], as sgf-gamedata reads it from the install.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PreFtlAgeStart {
+    /// The country flags that go: those of the other ages.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub cleared_flags: Vec<String>,
+    /// The country flags set beside the age's own, `recently_advanced`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub government: Option<PreFtlGovernment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub flag: Option<EmpireFlag>,
+    /// The deposits it adds to the homeworld, in order, by type.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub deposits: Vec<String>,
+}
+
+impl PreFtlAgeStart {
+    pub fn is_empty(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
+/// How a pre-FTL country is governed in an age.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PreFtlGovernment {
+    /// The government's `type`, `gov_tribal_society`; `None` to keep the one it has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<String>,
+    /// `None` to keep the one it has, where the script draws one at random.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub authority: Option<String>,
+    pub civics: Vec<String>,
+}
+
+/// What [`Op::DeletePreFtl`] leaves of the homeworld.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PreFtlRemains {
+    /// The planet as it was, with no colony.
+    Planet,
+    /// What the game leaves of a civilisation that destroys itself.
+    TombWorld(TombWorld),
+}
+
+/// What the game's `nuke_pre_ftls_effect` does to a planet besides destroying its colony, as
+/// sgf-gamedata reads it from the install.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TombWorld {
+    /// The class the planet takes; `None` to keep its own, as an artificial planet does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub class: Option<PlanetClassRule>,
+    /// The deposits it gains, in order, by type.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub deposits: Vec<String>,
+    /// The planet flags it gains.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flags: Vec<String>,
+}
+
 /// What a nebula leaves on one member system besides its member line, in
 /// [`Op::SetNebulaFootprints`]: the cloud that draws it in the system view, and the two
 /// permanent modifiers, which give only its numbers.
