@@ -5,7 +5,8 @@
 //! Built once at load by [`GalaxyGraph::build`]. One system is re-extracted after an op
 //! through [`GalaxyGraph::refresh_system`], the nebulae with their membership through
 //! [`GalaxyGraph::refresh_nebulae`], the bypass links through
-//! [`GalaxyGraph::refresh_bypasses`], the L-Gate through [`GalaxyGraph::refresh_lgate`] and
+//! [`GalaxyGraph::refresh_bypasses`], the waystations through
+//! [`GalaxyGraph::refresh_waystations`], the L-Gate through [`GalaxyGraph::refresh_lgate`] and
 //! one country through [`GalaxyGraph::refresh_country`]; all run the same extraction as
 //! the build, so ops need no incremental bookkeeping.
 
@@ -253,6 +254,13 @@ impl GalaxyGraph {
     /// hold their `bypasses` lists as they now stand.
     pub(crate) fn refresh_bypasses(&mut self, doc: &Document) -> Result<(), ProjectionError> {
         self.bypasses = bypasses::extract_current(doc, &self.systems)?;
+        Ok(())
+    }
+
+    /// Re-read every waystation from the networks and the systems' `starbases` as they now
+    /// stand. [`GalaxyGraph::refresh_stale`] derives the waylines from them.
+    pub(crate) fn refresh_waystations(&mut self, doc: &Document) -> Result<(), ProjectionError> {
+        self.waystations = waylines::extract_current(doc)?;
         Ok(())
     }
 

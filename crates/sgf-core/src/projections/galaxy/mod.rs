@@ -122,8 +122,8 @@ pub struct Galaxy {
     pub order: Vec<u32>,
     pub nebulae: Vec<Nebula>,
     pub bypasses: Vec<BypassLink>,
-    /// The waystations the document holds, sorted by network then system; they change
-    /// only at load, since nothing here writes one.
+    /// The waystations the document holds, sorted by network then system. They
+    /// change when an edit takes a starbase out of its network.
     pub waystations: Vec<Waystation>,
     /// The waylines [`Waystation`]s currently run, derived from the connections between
     /// them and so recomputed whenever the lanes change.

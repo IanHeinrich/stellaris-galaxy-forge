@@ -112,7 +112,7 @@ pub(crate) fn plan_add(
         planet::check_free(plan, s, on)?;
     }
     let scoped = on.as_ref().map(OnPlanet::country_flags).unwrap_or_default();
-    let date = today(&s.doc)?;
+    let date = today(&s.doc)?.hours().to_string();
     let edit = plan.edit_country(&s.doc, p.country)?;
     let globals: Vec<(String, Option<FlagValue>)> = match restore {
         Some(restore) => {

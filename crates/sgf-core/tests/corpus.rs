@@ -1,10 +1,11 @@
 //! Timed round-trip over the user's local save corpus (`SGF_CORPUS_DIR`), a system added
-//! to and removed from each 4.x save in it, and the Paint a Galaxy export of every save
+//! to and removed from each 4.x save in it, each save's date moved and moved back, and the Paint a Galaxy export of every save
 //! read back and checked.
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use sgf_core::archive;
+use sgf_core::date::GameDate;
 use sgf_core::document::Document;
 use sgf_core::export::policy::{Category, classify};
 use sgf_core::export::{self, ScenarioProfile};
@@ -57,7 +58,7 @@ fn corpus_round_trips_within_budget() {
     };
     let note = format!(" (open budget {budget} ms)");
     println!(
-        "{:<40} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}{note}",
+        "{:<40} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}{note}",
         "file",
         "MB",
         "systems",
@@ -69,6 +70,8 @@ fn corpus_round_trips_within_budget() {
         "validate",
         "details",
         "save",
+        "date",
+        "undate",
         "add",
         "remove"
     );
@@ -132,6 +135,7 @@ fn corpus_round_trips_within_budget() {
             .values()
             .map(|s| s.lanes.len())
             .sum();
+        let (date_ms, undate_ms) = move_the_date(&mut session, &name);
         let timed = add_and_remove(&mut session, &name);
         took_a_system += usize::from(timed.is_some());
         let (add_column, remove_column) = timed.map_or_else(
@@ -140,7 +144,7 @@ fn corpus_round_trips_within_budget() {
         );
 
         println!(
-            "{:<40} {:>8.1} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}",
+            "{:<40} {:>8.1} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}",
             name,
             size_mb,
             systems,
@@ -152,6 +156,8 @@ fn corpus_round_trips_within_budget() {
             validate_ms,
             details_ms,
             save_ms,
+            date_ms,
+            undate_ms,
             add_column,
             remove_column
         );
@@ -169,6 +175,44 @@ fn corpus_round_trips_within_budget() {
         over_budget.is_empty(),
         "Session::open exceeded {budget} ms budget for: {over_budget:?}"
     );
+}
+
+/// Move the save's date a century on: its undo gives back the bytes as opened, and so does its
+/// inverse applied. Returns how long the move and the undo took, in ms.
+fn move_the_date(session: &mut Session, name: &str) -> (u128, u128) {
+    let meta = archive::parse_meta(session.doc().meta()).expect("read meta");
+    let from: GameDate = meta.date.parse().expect("a date");
+    let date = from.add_years(100).expect("a century on");
+    let original = session.doc().original().to_vec();
+    let t = Instant::now();
+    let moved = session
+        .apply(Op::SetDate { date })
+        .unwrap_or_else(|e| panic!("{name}: move the date: {e}"));
+    let date_ms = t.elapsed().as_millis();
+    let t = Instant::now();
+    session.undo().expect("undo the move").expect("the move");
+    let undate_ms = t.elapsed().as_millis();
+    assert!(
+        common::holds(session, &original),
+        "{name}: undoing the move left the save changed"
+    );
+    session.redo().expect("redo the move").expect("the move");
+    session
+        .apply(moved.inverse)
+        .unwrap_or_else(|e| panic!("{name}: move the date back: {e}"));
+    assert!(
+        common::holds(session, &original),
+        "{name}: moving the date back left the save changed"
+    );
+    assert_eq!(
+        session.doc().meta(),
+        session.doc().original_meta(),
+        "{name}"
+    );
+    for _ in 0..2 {
+        session.undo().expect("undo").expect("a move");
+    }
+    (date_ms, undate_ms)
 }
 
 /// On a save that takes added systems, add the in-game spike's Dorellion one jump from

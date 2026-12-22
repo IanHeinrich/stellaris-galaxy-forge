@@ -592,8 +592,9 @@ pub(super) fn present(
     ship_sizes: &HashMap<u32, String>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
-    // Ops write only a ship's position, never the fields read here, so its table is read from
-    // the original bytes even when a system's own entry has moved to the overlay.
+    // Of what is read here from the starbase and ship tables, ops write only a ship's
+    // position, so both are read from the original bytes even when a system's own entry has
+    // moved to the overlay.
     let src = doc.original();
     let index = doc.index();
     let stations = read::stations(doc)?;

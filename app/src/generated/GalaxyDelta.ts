@@ -7,6 +7,7 @@ import type { LGate } from "./LGate";
 import type { Nebula } from "./Nebula";
 import type { SystemNode } from "./SystemNode";
 import type { Wayline } from "./Wayline";
+import type { Waystation } from "./Waystation";
 
 /**
  * Systems re-projected by an op; the map replaces its copy of each.
@@ -33,6 +34,11 @@ renumbered?: Array<[number, number | null]>,
  * The whole header, present only when an op rewrote a header key.
  */
 header?: Array<HeaderField> | null, 
+/**
+ * The whole waystation list, present only when an op changed which waystations a
+ * network holds; the app replaces its list.
+ */
+waystations?: Array<Waystation> | null, 
 /**
  * The whole wayline list, present only when an op changed which waystations the
  * galaxy connects; the map replaces the waylines it draws.

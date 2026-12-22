@@ -617,6 +617,10 @@ pub struct GalaxyDelta {
     /// The whole header, present only when an op rewrote a header key.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub header: Option<Vec<HeaderField>>,
+    /// The whole waystation list, present only when an op changed which waystations a
+    /// network holds; the app replaces its list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waystations: Option<Vec<Waystation>>,
     /// The whole wayline list, present only when an op changed which waystations the
     /// galaxy connects; the map replaces the waylines it draws.
     #[serde(default, skip_serializing_if = "Option::is_none")]
