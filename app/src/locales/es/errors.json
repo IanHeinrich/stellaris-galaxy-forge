@@ -1503,10 +1503,6 @@
     "text": "es una sección de mundo anillo, así que elimina el mundo anillo completo",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "aún no se ha probado en el juego quitar una colonia de una sección de mundo anillo",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "está escrito de una forma que el editor no escribe, así que se queda como está",
     "from": "bc6ed3d0"

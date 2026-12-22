@@ -23,7 +23,7 @@ import { flush } from "../../../test/flush";
 import { mockedIpc } from "../../../test/ipc";
 import { openWith } from "../../../test/session";
 import { until } from "../../../test/wait";
-import { PickerField, TextField, ToggleField } from "../../EditField";
+import { PickerField, TextField } from "../../EditField";
 import { GalaxyView } from "./GalaxyView";
 import {
   COST_ROWS,
@@ -101,7 +101,6 @@ describe("the Game setup block", () => {
     drawnField(TextField, label) as { value: number; title?: string; onCommit(n: number): void };
 
   const SHARED = [
-    "Difficulty",
     "Scaling difficulty",
     "AI aggressiveness",
     "Crisis",
@@ -114,6 +113,8 @@ describe("the Game setup block", () => {
   it("has a row for each setting a 4.6 save holds, and only those a 3.4 save holds", async () => {
     await openSettings(galaxySettings());
     expect(labels(block())).toEqual([
+      "Difficulty",
+      "AI modifiers",
       ...SHARED,
       "Voidworm scaling",
       "Cutholoid scaling",
@@ -136,6 +137,7 @@ describe("the Game setup block", () => {
 
     await openSettings(OLD);
     expect(labels(block())).toEqual([
+      "Difficulty",
       ...SHARED,
       "Technology cost",
       "Logistic growth ceiling",
@@ -189,22 +191,23 @@ describe("the Game setup block", () => {
     expect(crises()).toContain("synth_queen");
   });
 
-  it("turns the AI modifiers on under the install's own name, and only where the save has them", async () => {
+  it("turns the AI modifiers on, with the install's own name on hover, and only where the save has them", async () => {
     await openSettings(galaxySettings());
     useGameDataStore.setState({
       names: new Map([["DIFFICULTY_ADJUSTED_AI_MODIFIERS", "Difficulty Adjusted AI Modifiers"]]),
     });
     const html = block();
-    const at = html.indexOf("Difficulty Adjusted AI Modifiers");
+    const at = html.indexOf(">AI modifiers<");
     expect(at).toBeGreaterThan(html.indexOf(">Difficulty<"));
     expect(at).toBeLessThan(html.indexOf(">Scaling difficulty<"));
-    const toggle = drawnField(ToggleField, "Difficulty Adjusted AI Modifiers");
-    expect(toggle.checked).toBe(false);
-    toggle.onChange(true);
+    const { current, title, onPick } = drawnField(PickerField, "AI modifiers");
+    expect(current.label).toBe("Off");
+    expect(title).toBe("Difficulty Adjusted AI Modifiers");
+    onPick("on");
     await sent("difficulty_adjusted_ai_modifiers", true);
 
     await openSettings(OLD);
-    expect(block()).not.toContain("djusted AI");
+    expect(block()).not.toContain("AI modifiers");
   });
 
   it("keeps a word it does not know as the current row, as the save writes it", async () => {

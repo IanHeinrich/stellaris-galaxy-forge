@@ -335,9 +335,15 @@ impl Teardown {
     }
 
     /// Write the removal but for the system's lists, the planet's own keys with it.
-    fn write(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
+    fn write(
+        &self,
+        plan: &mut Plan,
+        s: &Session,
+        saved: &mut Saved,
+        going: &[u32],
+    ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved)?;
+        self.write_dependents(plan, s, saved, going)?;
         let Carrier::Planet { planet, system } = self.carrier else {
             return Ok(());
         };
@@ -366,12 +372,15 @@ impl Teardown {
         Ok(())
     }
 
-    /// The tombstones, the orphaned queues and the lists of each of the countries.
+    /// The tombstones, the orphaned queues and the lists of each of the countries, and a new
+    /// capital for an owner that loses its own: one that is not in `going`, every colony the
+    /// edit removes.
     pub(crate) fn write_dependents(
         &self,
         plan: &mut Plan,
         s: &Session,
         saved: &mut Saved,
+        going: &[u32],
     ) -> Result<(), OpError> {
         let doc = &s.doc;
         tombstone_all(plan, doc, saved, &self.dead)?;
@@ -382,6 +391,9 @@ impl Teardown {
         }
         for &country in &self.countries {
             let edit = country_edit(plan, doc, saved, country)?;
+            if some_id(edit.entity()?, keys::CAPITAL, &edit.buf) == Some(self.colony) {
+                move_capital(doc, edit, going)?;
+            }
             unlist(edit, keys::OWNED_PLANETS, &[self.colony], Emptied::Keep)?;
             unlist(
                 edit,
@@ -399,6 +411,34 @@ impl Teardown {
         }
         Ok(())
     }
+}
+
+/// Give a country the colony with the most pops of those it keeps as its capital, as the game
+/// does, when the one it has is one of `going`, which its `owned_planets` still lists. One left
+/// with no colony names no capital, as no country without colonies does.
+pub(crate) fn move_capital(doc: &Document, edit: &mut Edit, going: &[u32]) -> Result<(), OpError> {
+    let entity = edit.entity()?;
+    let Some(line) = entity.find(keys::CAPITAL, &edit.buf).map(Node::span) else {
+        return Ok(());
+    };
+    if !some_id(entity, keys::CAPITAL, &edit.buf).is_some_and(|capital| going.contains(&capital)) {
+        return Ok(());
+    }
+    let owned = some_ids(entity, keys::OWNED_PLANETS, &edit.buf);
+    let mut kept: Option<(u32, u32)> = None;
+    for id in owned.into_iter().filter(|id| !going.contains(id)) {
+        let pops = live(doc, SavedTable::Colony, id)?
+            .and_then(|colony| read::scalar_u32(&colony.node, keys::NUM_SAPIENT_POPS, colony.src))
+            .unwrap_or(0);
+        if kept.is_none_or(|(_, most)| pops > most) {
+            kept = Some((id, pops));
+        }
+    }
+    match kept {
+        Some((kept, _)) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
+        None => edit.bytes().remove_statement(line),
+    }
+    Ok(())
 }
 
 /// Write the removal of `colonies`, whose planets stay, and take them, their orbital rings and
@@ -433,8 +473,9 @@ pub(crate) fn remove_colonies(
     let mut gone = ships_of(colonies.iter().flat_map(|t| &t.dead));
     gone.extend(ships);
     leave_systems(plan, s, saved, &fleets, (&gone, aboard), None)?;
+    let going: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
     for colony in colonies {
-        colony.write(plan, s, saved)?;
+        colony.write(plan, s, saved, &going)?;
     }
     Ok(())
 }

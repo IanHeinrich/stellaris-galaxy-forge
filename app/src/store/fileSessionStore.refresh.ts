@@ -7,6 +7,7 @@ import type { OpenResult } from "../generated/OpenResult";
 import { DOCUMENT_KINDS } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
+import { editsSettled } from "./editQueue";
 import { selectSystems, useEditorStore } from "./editorStore";
 import type { FileSessionState } from "./fileSessionStore";
 import { documentLoading, type SessionApi } from "./fileSessionStore.saveGate";
@@ -92,7 +93,14 @@ export function refreshActions(session: SessionApi): RefreshActions {
         set({ diskChange: { ...note, kept: true } });
         return;
       }
-      await reread(true);
+      // The bar says what Reload drops only once an edit has landed, so one still being applied
+      // lands first and, if the bar hadn't warned of any, the user answers again.
+      const warned = get().dirty;
+      set({ rereading: true });
+      await editsSettled();
+      const answered = get().diskChange === note && (warned || !get().dirty);
+      if (answered) await reread(true);
+      else set({ rereading: false });
     },
 
     async checkDisk() {

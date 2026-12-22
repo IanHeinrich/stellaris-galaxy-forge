@@ -940,7 +940,15 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  		2452=
  		{
  			planet_class="pc_f_star"
-@@ -601248,19 +600479,19 @@
+@@ -601061,7 +600292,6 @@
+ 			synced_random_seed=42
+ 			synced_random_count=2603530481
+ 		}
+-		capital=25
+ 		founder_species_ref=52
+ 		ethos=
+ 		{
+@@ -601248,19 +600478,19 @@
  		}
  		owned_armies=
  		{
@@ -964,7 +972,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  		}
  		ship_design_collection=
  		{
-@@ -621693,7 +620924,7 @@
+@@ -621693,7 +620923,7 @@
  			}
  			124=
  			{
@@ -973,7 +981,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  				location=
  				{
  					type=2
-@@ -621704,7 +620935,7 @@
+@@ -621704,7 +620934,7 @@
  			}
  			125=
  			{
@@ -982,7 +990,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  				location=
  				{
  					type=2
-@@ -1074561,78 +1073792,8 @@
+@@ -1074561,78 +1073791,8 @@
  		spawning_colony=22
  		morale=160
  	}
@@ -1063,7 +1071,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  	333=
  	{
  		name=
-@@ -1401252,44 +1400413,8 @@
+@@ -1401252,44 +1400412,8 @@
  		dismantle_progress=0
  		dismantle_finish_date="0.01.01"
  	}
@@ -1110,7 +1118,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  	12=
  	{
  		type="lgate_base"
-@@ -1403141,21 +1402266,9 @@
+@@ -1403141,21 +1402265,9 @@
  		type="building_urban_dwellings"
  		position=5
  	}
@@ -1135,7 +1143,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  	217=
  	{
  		type="building_hive_primitive_farm"
-@@ -1404075,15 +1403188,7 @@
+@@ -1404075,15 +1403187,7 @@
  		type="district_city"
  		level=1
  	}
@@ -1152,7 +1160,7 @@ inverse: RestoreEntities "Restored the ring world at orbit 45 in Lachium #203"
  	92=none
  	93=
  	{
-@@ -1405026,14 +1404131,7 @@
+@@ -1405026,14 +1404130,7 @@
  			212 208 209 210 211 213 
  		}
  	}

@@ -18,7 +18,7 @@ use crate::format::save::write::place::{country as at, insert_key};
 use crate::format::save::write::restore::{Saved, country_edit, is_live, live, locate};
 use crate::format::save::write::system_kept::CAPITAL;
 use crate::format::save::write::teardown::{
-    list_fleets, some_id, some_ids, starbase_queues, unlist_fleet,
+    list_fleets, move_capital, some_id, some_ids, starbase_queues, unlist_fleet,
 };
 use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
 use crate::keys;
@@ -592,7 +592,7 @@ impl Holdings {
     /// Take the holdings out of the lists of the owner and of any empire occupying a colony.
     fn leave(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
         let edit = country_edit(plan, &s.doc, saved, self.owner)?;
-        self.move_capital(edit)?;
+        move_capital(&s.doc, edit, &self.colonies)?;
         unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
         unlist(edit, keys::OWNED_PLANETS, &self.colonies, Emptied::Keep)?;
         unlist(
@@ -609,24 +609,6 @@ impl Holdings {
         )?;
         for &fleet in &self.fleets {
             unlist_fleet(edit, fleet)?;
-        }
-        Ok(())
-    }
-
-    /// Give the owner the first colony it keeps as its capital, when the one it has goes. One
-    /// left with no colony names no capital, as no country without colonies does.
-    fn move_capital(&self, edit: &mut Edit) -> Result<(), OpError> {
-        let capital = edit.entity()?.find(keys::CAPITAL, &edit.buf);
-        let Some(line) = capital.map(|node| node.span()) else {
-            return Ok(());
-        };
-        if !self.takes_capital(edit)? {
-            return Ok(());
-        }
-        let owned = held(edit, keys::OWNED_PLANETS)?;
-        match owned.into_iter().find(|id| !self.colonies.contains(id)) {
-            Some(kept) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
-            None => edit.bytes().remove_statement(line),
         }
         Ok(())
     }
