@@ -1,20 +1,28 @@
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import { documentCapabilities } from "../lib/capabilities";
 import type { Issue } from "../generated/Issue";
-import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
+import { t } from "../lib/i18n";
 import { blocksSave, issueMessage } from "../lib/issues";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
-import type { ChangedOnDiskAnswer, FileSessionState, SaveIssuesAnswer } from "./fileSessionStore";
-import { issueKey, useIssuesStore } from "./issuesStore";
+import type {
+  ChangedOnDiskAnswer,
+  FileSessionState,
+  SaveAnywayPrompt,
+  SaveIssuesAnswer,
+} from "./fileSessionStore";
+import { issueKey, issuesDocument, useIssuesStore } from "./issuesStore";
 import { useLayoutStore } from "./layoutStore";
 
-export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState">;
+export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
 
 type SaveGateActions = Pick<
   FileSessionState,
-  "answerSaveIssues" | "answerChangedOnDisk" | "resumePausedSave" | "dismissPausedSave"
+  | "answerSaveIssues"
+  | "answerChangedOnDisk"
+  | "answerSaveAnyway"
+  | "resumePausedSave"
+  | "dismissPausedSave"
 >;
 
 /** What the user says to the questions a save asks before it writes. */
@@ -32,6 +40,13 @@ export function saveGateActions({ getState, setState }: SessionApi): SaveGateAct
       if (prompt === null) return;
       setState({ changedOnDiskPrompt: null });
       prompt.resolve(answer);
+    },
+
+    answerSaveAnyway(ok) {
+      const prompt = getState().saveAnywayPrompt;
+      if (prompt === null) return;
+      prompt.resolve(ok);
+      setState({ saveAnywayPrompt: null });
     },
 
     async resumePausedSave() {
@@ -83,24 +98,32 @@ export async function confirmIssues(
 }
 
 /** Resolves true when `path` may be written: already acknowledged this session, or the user agreed now. */
-export async function confirmCloudWrite(
-  { getState, setState }: SessionApi,
-  path: string,
-): Promise<boolean> {
+export async function confirmCloudWrite(session: SessionApi, path: string): Promise<boolean> {
+  const { getState, setState } = session;
   if (getState().cloudAcknowledged === path) return true;
-  const ok = await askSaveAnyway(CLOUD_SAVE_ANYWAY, "status.cloud_save.title");
+  const ok = await askSaveAnyway(session, {
+    title: "status.cloud_save.title",
+    question: CLOUD_SAVE_ANYWAY,
+  });
   if (ok) setState({ cloudAcknowledged: path });
   return ok;
 }
 
 /**
  * Runs `ask`, the questions a save asks before it writes, holding `checkingSave` meanwhile so a
- * second save does nothing until they are answered. Resolves what `ask` resolves.
+ * second save does nothing until they are answered. Resolves what `ask` resolves, or null when
+ * another save is still asking, or when the document was closed, replaced or read again meanwhile.
  */
-export async function checkSave<T>({ setState }: SessionApi, ask: () => Promise<T>): Promise<T> {
+export async function checkSave<T>(
+  { getState, setState }: SessionApi,
+  ask: () => Promise<T>,
+): Promise<T | null> {
+  if (getState().checkingSave) return null;
+  const mine = issuesDocument();
   setState({ checkingSave: true });
   try {
-    return await ask();
+    const answer = await ask();
+    return mine === issuesDocument() ? answer : null;
   } finally {
     setState({ checkingSave: false });
   }
@@ -110,31 +133,38 @@ export async function checkSave<T>({ setState }: SessionApi, ask: () => Promise<
  * Resolves true when the document may be written while Stellaris runs: it is not a file the game
  * writes, the game is not running, the user agreed for this run of the game, or agrees now.
  */
-export async function confirmGameRunning({ getState, setState }: SessionApi): Promise<boolean> {
+export async function confirmGameRunning(session: SessionApi): Promise<boolean> {
+  const { getState, setState } = session;
   if (!documentCapabilities(getState()).game_writes) return true;
   const pid = await ipc.stellarisPid().catch(() => null);
   if (pid === null || getState().gameAcknowledged === pid) return true;
-  const ok = await askSaveAnyway("status.game_running.question", "status.game_running.title");
+  const ok = await askSaveAnyway(session, {
+    title: "status.game_running.title",
+    question: "status.game_running.question",
+  });
   if (ok) setState({ gameAcknowledged: pid });
   return ok;
 }
 
 /** Resolves true when the save may be written with `findings`, links its edits left disagreeing. */
-export function confirmDisagreeingLinks(findings: Issue[]): Promise<boolean> {
-  return askSaveAnyway("status.links_disagree.question", "status.links_disagree.title", {
-    findings: listed(findings),
+export function confirmDisagreeingLinks(session: SessionApi, findings: Issue[]): Promise<boolean> {
+  return askSaveAnyway(session, {
+    title: "status.links_disagree.title",
+    question: "status.links_disagree.question",
+    args: { findings: listed(findings) },
   });
 }
 
 /** Resolves true when a save refused for `findings` is to be written as a copy. */
-export function confirmCopy(findings: Issue[]): Promise<boolean> {
+export function confirmCopy(session: SessionApi, findings: Issue[]): Promise<boolean> {
   const broken = findings.filter((finding) => finding.severity === "error");
-  return askSaveAnyway(
-    "status.links_broken.question",
-    "status.links_broken.title",
-    { findings: listed(broken) },
-    "status.links_broken.copy",
-  );
+  return askSaveAnyway(session, {
+    title: "status.links_broken.title",
+    question: "status.links_broken.question",
+    args: { findings: listed(broken) },
+    ok: "status.links_broken.copy",
+    focus: "ok",
+  });
 }
 
 /** How many findings a prompt spells out before it counts the rest. */
@@ -147,18 +177,32 @@ function listed(findings: Issue[]): string {
   return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
 }
 
-/** Asks `question` under `title` before a write, offering `ok` (Save anyway) and Cancel. */
+type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "args"> &
+  Partial<Pick<SaveAnywayPrompt, "ok" | "focus">>;
+
+/**
+ * Asks before a write, offering Save anyway and Cancel, with Cancel in focus, unless `asking` says
+ * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
+ * another document or a reload of this one does.
+ */
 function askSaveAnyway(
-  question: MessageKey,
-  title: MessageKey,
-  args?: MessageArgs,
-  ok: MessageKey = "status.save_anyway.ok",
+  { getState, setState, subscribe }: SessionApi,
+  asking: SaveAnywayQuestion,
 ): Promise<boolean> {
-  return confirm(t(question, args), {
-    title: t(title),
-    kind: "warning",
-    okLabel: t(ok),
-    cancelLabel: t("status.save_anyway.cancel"),
+  if (getState().saveAnywayPrompt !== null) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const prompt: SaveAnywayPrompt = {
+      ok: "status.save_anyway.ok",
+      focus: "cancel",
+      ...asking,
+      resolve,
+    };
+    const unsubscribe = subscribe((state) => {
+      if (state.saveAnywayPrompt === prompt) return;
+      unsubscribe();
+      resolve(false);
+    });
+    setState({ saveAnywayPrompt: prompt });
   });
 }
 

@@ -405,8 +405,11 @@ for planets or deposits.
   utility slot. Nomad empires have no such design in the 4.6 sample, and
   neither does one 4.5 country. The game works out the ship's maximum hull,
   shields and armour on load.
-- A nomadic empire's outpost in a system that had no owner survives in 4.6.2.
-  The game paints no border for a nomadic empire.
+- A nomadic empire doesn't keep a system in 4.6.2, whose scripts say "Nomads
+  cannot own systems at all". An AI nomad's outpost with its queue was gone
+  within 100 days. The game deleted all four rows and wrote the empire as the
+  system's `previous_owner`. One with an ownerless queue was still there after
+  150 days. The game paints no border for a nomadic empire.
 - A fleet says it is a station in `properties` from 4.5 and in `settings`
   before that. Fleet and ship coordinates end with `randomized=no` in 4.6
   and not in 4.4 or 4.5.
