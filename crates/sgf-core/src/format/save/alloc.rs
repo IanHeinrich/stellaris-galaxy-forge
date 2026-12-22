@@ -302,6 +302,11 @@ impl SlotTable {
         Self::of(doc, EntityKind::Leader)
     }
 
+    /// The top-level `species_db` table.
+    pub fn species(doc: &Document) -> Result<Self, OpError> {
+        Self::of(doc, Table::Species)
+    }
+
     /// The top-level `ambient_object` table.
     pub fn ambient_objects(doc: &Document) -> Result<Self, OpError> {
         Self::of(doc, Table::AmbientObject)
@@ -472,7 +477,7 @@ impl SlotTable {
     fn tombstone_id(&self, id: u32) -> u32 {
         match self.table {
             Table::AmbientObject | Table::DigSite | Table::Bypass | Table::OrbitalLine => id,
-            Table::Entity(_) | Table::ConstructionQueue => tombstone_id(id),
+            Table::Entity(_) | Table::ConstructionQueue | Table::Species => tombstone_id(id),
         }
     }
 }

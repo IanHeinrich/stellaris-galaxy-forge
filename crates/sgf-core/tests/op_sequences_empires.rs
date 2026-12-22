@@ -5,8 +5,9 @@ use sgf_core::entity::{
 };
 use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
+use sgf_core::views::leader_roster::NewParagon;
 
-use crate::common::new_leader;
+use crate::common::{jariden, new_leader};
 use crate::op_sequences::{Kind, Step, pick};
 
 /// In the order the install defines them.
@@ -157,6 +158,21 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
             Op::AddLeader {
                 country,
                 leader: Box::new(new_leader(defaults.species)),
+            }
+        }
+        Kind::AddParagon => {
+            // Few enough people that one who left is added again.
+            let person = format!("sgf_fuzz_paragon_{}", b % 3);
+            Op::AddParagon {
+                country: *pick(&empires(), a)?,
+                paragon: Box::new(NewParagon {
+                    immortal: b / 3 % 2 == 0,
+                    custom_description: Some(person.clone()),
+                    flags: vec![person.clone()],
+                    event_target: (b / 6 % 4 > 0).then_some(person.clone()),
+                    global_flags: vec![person],
+                    ..jariden()
+                }),
             }
         }
         Kind::RemoveLeader => Op::RemoveLeader {

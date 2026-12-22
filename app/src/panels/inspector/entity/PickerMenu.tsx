@@ -66,10 +66,21 @@ export interface PickerItem extends CardItem {
   yields?: ReactNode;
   /** Drawn under the name in place of the first effects, for a row that gives none. */
   line?: ReactNode;
+  /** Things it has, an icon each under its lines, whose own card shows while one is pointed at. */
+  parts?: readonly PickerPart[];
   /** The name is a key, set in the code font. */
   mono?: boolean;
   /** More than one makes the row a family, its buttons on a line of their own. */
   buttons: readonly PickerButton[];
+  /** It can't be added at all, so it is greyed. */
+  off?: boolean;
+}
+
+/** One of the things a row's choice has, such as a leader's trait. */
+export interface PickerPart {
+  key: string;
+  art: ReactNode;
+  card: CardItem;
 }
 
 const NO_CARD = (): CardItem | undefined => undefined;
@@ -89,6 +100,7 @@ function PickerRow({
   cursor,
   describedBy,
   onHover,
+  onPart,
   onAdd,
 }: {
   item: PickerItem;
@@ -103,6 +115,8 @@ function PickerRow({
   /** The card's id, when it describes the row the keyboard stands on. */
   describedBy: string | undefined;
   onHover: () => void;
+  /** Points at the part `key` names, or at none. */
+  onPart: (key: string | null) => void;
   /** Adds by `button`, pressed in the row drawn as `el`. */
   onAdd: (button: number, el: HTMLElement | null) => void;
 }) {
@@ -114,7 +128,7 @@ function PickerRow({
     <div
       ref={ref}
       id={id}
-      className={`dp-row${item.buttons.length > 1 ? " family" : ""}${lit ? " active" : ""}`}
+      className={`dp-row${item.buttons.length > 1 ? " family" : ""}${lit ? " active" : ""}${item.off ? " off" : ""}`}
       aria-describedby={describedBy}
       onMouseEnter={onHover}
     >
@@ -127,6 +141,15 @@ function PickerRow({
           {item.yields}
           {item.line ?? <EffectSummary effects={item.effects} />}
         </span>
+        {item.parts !== undefined && item.parts.length > 0 && (
+          <span className="dp-parts" onMouseLeave={() => onPart(null)}>
+            {item.parts.map(({ key, art, card }) => (
+              <span key={key} role="img" aria-label={card.label} onMouseEnter={() => onPart(key)}>
+                {art}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
       <span className="dp-amounts">
         {item.buttons.map((button, i) => (
@@ -251,6 +274,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const search = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<Cursor>({ row: 0, button: 0 });
   const [hovered, setHovered] = useState<number | null>(null);
+  /** The part pointed at in the hovered row. */
+  const [part, setPart] = useState<string | null>(null);
   const height = useFittedHeight(root);
   useOutsidePress(true, close, root);
   useEffect(() => search.current?.focus(), []);
@@ -312,6 +337,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const detailed = flat[lit];
   const useCard = kind.useCard ?? NO_CARD;
   const card = useCard(detailed);
+  const detail = detailed === undefined ? undefined : item(detailed);
+  const pointed = hovered === null ? undefined : detail?.parts?.find(({ key }) => key === part);
   const detailsId = `${idPrefix}-details`;
   let index = 0;
   return (
@@ -404,7 +431,11 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
                       : null
                   }
                   describedBy={i === at && lit === at ? detailsId : undefined}
-                  onHover={() => setHovered(i)}
+                  onHover={() => {
+                    setHovered(i);
+                    setPart(null);
+                  }}
+                  onPart={setPart}
                   onAdd={(button, el) => {
                     pressed.current = el;
                     setCursor({ row: i, button });
@@ -416,8 +447,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
           </div>
         ))}
       </div>
-      {detailed !== undefined && (
-        <HoverCard id={detailsId} item={card ?? item(detailed)} rowId={rowId(lit)} />
+      {detail !== undefined && (
+        <HoverCard id={detailsId} item={pointed?.card ?? card ?? detail} rowId={rowId(lit)} />
       )}
     </div>
   );

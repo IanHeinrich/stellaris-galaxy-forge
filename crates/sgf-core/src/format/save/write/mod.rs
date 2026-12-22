@@ -57,6 +57,7 @@ pub(crate) mod name_pool;
 pub(crate) mod nebula;
 pub(crate) mod orbital_lines;
 pub(crate) mod outpost;
+pub(crate) mod paragon;
 pub(crate) mod place;
 pub(crate) mod planet_class;
 pub(crate) mod planet_entity;

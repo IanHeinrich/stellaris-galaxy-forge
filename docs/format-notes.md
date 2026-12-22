@@ -1608,6 +1608,34 @@ for planets or deposits.
   left took over within a day, and it had a new heir within the two months.
   The added leaders, one of them a paragon, had no
   `leader_pending_negative_traits_unmodified`, and needed none.
+- A paragon is a leader the game's scripts make once. The script makes a
+  template, and hiring them adds a copy, last in the empire's
+  `owned_leaders`, while the template stays. Most templates have no
+  `country`, are in no `owned_leaders` and often have a `death_date`. A
+  template from the shroud's scripts is in the `owned_leaders` of a hidden
+  country named `NAME_leader_country`, with `type="faction"`, a type no
+  empire has.
+- A template and its copy both have the paragon's `custom_description`.
+  Most copies have a leader flag of their own in `flags`, which the template
+  lacks, and a top-level `saved_event_target` of the same name points at the
+  copy. For Scru and the Oracle, whose copies have no flag, the target names
+  the template. The target and the flag in the global `flags` that stops a
+  second offer both stay when the paragon dies. A dead paragon the game
+  keeps has their flag and a `death_date`, but may have no `country`.
+- `leader_flags` is a sum of bits: 1 for an event leader, who never leads a
+  faction or wins an election, 2 for an immortal one and 4 for a hidden age.
+  A paragon's has 448 beside them, and a paragon with none of the three has
+  no such line. Other leaders have the line too: in the 4.4 sample 25 have
+  450, 451, 835 or 1472. In 4.6.2 a paragon born in 1476 without the line
+  died within a month, and one with `leader_flags=454` lived.
+- Each paragon has a `species_db` row of their own, named `UNKNOWN`, with
+  their portrait and the null id for its `home_planet`. In 4.6.2 a row
+  written one past the highest index loaded with `last_created_species_ref`
+  left alone, and the game numbered its next species after it.
+- In 4.6.2 eleven paragons written by hand loaded with their names,
+  portraits and traits. Those with their leader flag got their stories. One
+  who had died was added again under a new id, and their old target, pointed
+  at that id, found them.
 - An empire has a fixed number of envoys. In 4.6.2 the game put it right
   within a day: an envoy more and an idle one went, the added one where the
   rest were busy, and each envoy dismissed or moved away got a replacement.
@@ -1913,13 +1941,14 @@ for planets or deposits.
   ```
 
 - `type` is `country`, `galactic_object` (a system), `planet`, `fleet`,
-  `ambient_object`, `species` or, in 4.4, `ship`. `id` is that entity's id.
-  The 4.x samples give every block `opener_id=4294967295`, the null id.
+  `ambient_object`, `species`, `leader` or, in 4.4, `ship`. `id` is that
+  entity's id. The 4.x samples give every block `opener_id=4294967295`, the
+  null id.
 - 3.4 writes the block with the brace on the key's line and no
   `opener_id`: `saved_event_target={`, then `type`, `id` and `name`.
-- The core writes only the 4.x form, for a planet, a system or a country.
-  It adds a block after the last one the save holds, or after `flags=`
-  when it holds none, and indents it like the section it follows.
+- The core writes only the 4.x form, for a planet, a system, a country or
+  a paragon. It adds a block after the last one the save holds, or after
+  `flags=` when it holds none, and indents it like the section it follows.
 
 ## Static galaxy scenarios
 

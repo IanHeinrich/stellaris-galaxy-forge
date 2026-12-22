@@ -22,7 +22,7 @@ use sgf_core::views::government::EmpireGovernment;
 use crate::GameData;
 use crate::condition::{Condition, Subject};
 use crate::install::script::Names;
-use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
+use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor, said};
 use crate::registries::governments::Assigned;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
@@ -364,13 +364,6 @@ fn empire_flag(script: &Script<'_>, node: &Node) -> Option<EmpireFlag> {
         primary: colours.next()?.into_owned(),
         secondary: colours.next()?.into_owned(),
     })
-}
-
-fn said(key: &str, value: Option<&str>) -> String {
-    match value {
-        Some(value) if value != "yes" => format!("{key} {value}"),
-        _ => key.to_owned(),
-    }
 }
 
 fn push(list: &mut Vec<String>, item: &str) {

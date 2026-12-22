@@ -186,6 +186,10 @@ pub(super) fn examples() -> Vec<Example> {
             country: 0,
             leader: Box::new(crate::common::new_leader(2_868_903_937)),
         }),
+        Example::save(Op::AddParagon {
+            country: 0,
+            paragon: Box::new(crate::common::jariden()),
+        }),
         Example::save(Op::RemoveLeader {
             leader: 687_865_873,
         }),

@@ -1,0 +1,263 @@
+---
+source: crates/sgf-gamedata/tests/paragons.rs
+expression: pinned
+---
+[
+    (
+        NewParagon {
+            class: "official",
+            tier: "leader_tier_renowned",
+            portrait: "cpl_04",
+            name: NameTemplate {
+                key: "NAME_Caretaker",
+                literal: false,
+                variables: [],
+            },
+            age: 709,
+            level: 4,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "subclass_official_governor",
+                "leader_trait_govenor_caretaker",
+                "leader_trait_intellectual",
+                "leader_trait_settler",
+            ],
+            ethic: Some(
+                "ethic_gestalt_consciousness",
+            ),
+            species: ParagonSpecies {
+                class: "AI",
+                name_list: None,
+                traits: [
+                    "trait_enduring",
+                ],
+            },
+            custom_description: Some(
+                "caretaker_leader_desc",
+            ),
+            custom_catch_phrase: Some(
+                "caretaker_leader_catch_phrase",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+            ],
+            event_target: None,
+            global_flags: [],
+        },
+        false,
+        [
+            "destroy_ambient_object this",
+            "add_trait leader_trait_govenor_caretaker_node behind a condition",
+        ],
+    ),
+    (
+        NewParagon {
+            class: "official",
+            tier: "leader_tier_renowned",
+            portrait: "fun12",
+            name: NameTemplate {
+                key: "NAME_Mercedes",
+                literal: false,
+                variables: [],
+            },
+            age: 206,
+            level: 4,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "leader_trait_blorg_insight",
+                "subclass_official_diplomacy_councilor",
+                "leader_trait_ambassador_ear_to_the_ground_2",
+                "leader_trait_ambassador_favor_maker_2",
+            ],
+            ethic: Some(
+                "ethic_xenophile",
+            ),
+            species: ParagonSpecies {
+                class: "FUN",
+                name_list: None,
+                traits: [
+                    "trait_repugnant",
+                    "trait_solitary",
+                    "trait_venerable",
+                    "trait_nomadic",
+                ],
+            },
+            custom_description: Some(
+                "Mercedes_DESC",
+            ),
+            custom_catch_phrase: Some(
+                "mercedes_catch_phrase",
+            ),
+            immortal: true,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+            ],
+            event_target: None,
+            global_flags: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "official",
+            tier: "leader_tier_renowned",
+            portrait: "default_robot",
+            name: NameTemplate {
+                key: "NAME_leader_sidni",
+                literal: false,
+                variables: [],
+            },
+            age: 7,
+            level: 8,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "subclass_official_governor",
+                "leader_trait_principled_2",
+                "leader_trait_spycraft",
+                "leader_trait_forge_focus_2",
+                "leader_trait_pop_focused_2",
+                "leader_trait_distribution_lines",
+                "leader_trait_architectural_interest",
+                "leader_trait_judicial_subjugation",
+            ],
+            ethic: Some(
+                "ethic_gestalt_consciousness",
+            ),
+            species: ParagonSpecies {
+                class: "MACHINE",
+                name_list: None,
+                traits: [],
+            },
+            custom_description: Some(
+                "official_sidni_desc",
+            ),
+            custom_catch_phrase: Some(
+                "official_sidni_catch_phrase",
+            ),
+            immortal: true,
+            event_leader: true,
+            hide_age: true,
+            flags: [],
+            event_target: None,
+            global_flags: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_renowned",
+            portrait: "default_robot",
+            name: NameTemplate {
+                key: "NAME_leader_sidni",
+                literal: false,
+                variables: [],
+            },
+            age: 7,
+            level: 8,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "subclass_commander_governor",
+                "leader_trait_enlister",
+                "leader_trait_aggressive",
+                "leader_trait_mining_focus_3",
+                "leader_trait_private_mines_2",
+                "leader_trait_venerated",
+                "leader_trait_judicial_execution",
+                "leader_trait_sadistic",
+            ],
+            ethic: Some(
+                "ethic_gestalt_consciousness",
+            ),
+            species: ParagonSpecies {
+                class: "MACHINE",
+                name_list: None,
+                traits: [],
+            },
+            custom_description: Some(
+                "commander_sidni_desc",
+            ),
+            custom_catch_phrase: Some(
+                "commander_sidni_catch_phrase",
+            ),
+            immortal: true,
+            event_leader: true,
+            hide_age: true,
+            flags: [],
+            event_target: None,
+            global_flags: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_renowned",
+            portrait: "forceofwill_04",
+            name: NameTemplate {
+                key: "NAME_tahqeq",
+                literal: false,
+                variables: [],
+            },
+            age: 530,
+            level: 5,
+            gender: None,
+            traits: [
+                "subclass_commander_admiral",
+                "trait_ruler_warlike",
+                "leader_trait_aggressive",
+                "leader_trait_unyielding",
+                "leader_trait_artillerist",
+                "leader_trait_harkaloid_organ",
+            ],
+            ethic: Some(
+                "ethic_militarist",
+            ),
+            species: ParagonSpecies {
+                class: "ART",
+                name_list: None,
+                traits: [
+                    "trait_enduring",
+                ],
+            },
+            custom_description: Some(
+                "tahqeq_desc",
+            ),
+            custom_catch_phrase: Some(
+                "tahqeq_catch_phrase",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "willpower_paragon_leader",
+                "renowned_absolute_militarist",
+            ],
+            event_target: Some(
+                "renowned_absolute_militarist",
+            ),
+            global_flags: [
+                "willpower_militarist_leader",
+            ],
+        },
+        true,
+        [],
+    ),
+]

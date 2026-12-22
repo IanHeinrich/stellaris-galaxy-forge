@@ -6,7 +6,8 @@ use std::collections::BTreeSet;
 use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
-use crate::entity::facts::{other, reference, table_entry};
+use crate::entity::facts::leader_roster::species_row;
+use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;
 use crate::format::save::write::restore::{Found, live};
@@ -233,7 +234,7 @@ pub(crate) fn empire(
     let government = node.find(keys::GOVERNMENT, src);
     let text = |key| owned_text(government?, key, src);
     let class = |id: u32| {
-        let (species, src) = table_entry(doc, keys::SPECIES_DB, id)?;
+        let (species, src) = species_row(doc, id)?;
         Some((id, owned_text(&species, keys::CLASS, src)?))
     };
     LeaderEmpire {

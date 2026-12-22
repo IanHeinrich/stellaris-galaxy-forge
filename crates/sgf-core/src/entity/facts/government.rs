@@ -2,7 +2,8 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::facts::{reference, table_entry};
+use crate::entity::facts::leader_roster::species_row;
+use crate::entity::facts::reference;
 use crate::format::save::write::government;
 use crate::keys;
 use crate::projections::read;
@@ -32,7 +33,7 @@ pub(crate) fn of_country(doc: &Document, node: &Node, src: &[u8]) -> Option<Empi
 }
 
 fn founder(doc: &Document, id: u32) -> Option<FounderSpecies> {
-    let (species, src) = table_entry(doc, keys::SPECIES_DB, id)?;
+    let (species, src) = species_row(doc, id)?;
     let traits = species.find(keys::TRAITS, src);
     Some(FounderSpecies {
         class: read::text(&species, keys::CLASS, src),

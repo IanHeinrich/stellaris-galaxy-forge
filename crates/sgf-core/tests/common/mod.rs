@@ -30,7 +30,7 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::DocumentKind;
 use sgf_core::views::details::WormholeSummary;
-use sgf_core::views::leader_roster::NewLeader;
+use sgf_core::views::leader_roster::{NewLeader, NewParagon, ParagonSpecies};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// A Stellaris 4.5.0 save on its first day, whose player empire set independent map colours.
@@ -548,6 +548,45 @@ pub fn field_step<T: PartialEq + std::fmt::Debug>(
         result,
         before,
         after,
+    }
+}
+
+/// Baron Vyctor Jariden as the game's scripts make him.
+pub fn jariden() -> NewParagon {
+    let text = |value: &str| Some(value.to_owned());
+    let list = |keys: &[&str]| keys.iter().map(|&key| key.to_owned()).collect();
+    NewParagon {
+        class: "commander".to_owned(),
+        tier: "leader_tier_renowned".to_owned(),
+        portrait: "par_renown_01".to_owned(),
+        name: NameTemplate {
+            key: "NAME_militarist1".to_owned(),
+            ..NameTemplate::default()
+        },
+        age: 45,
+        level: 4,
+        gender: text("male"),
+        traits: list(&[
+            "subclass_commander_councilor",
+            "leader_trait_military_overseer",
+            "leader_trait_fleet_organizer",
+            "leader_trait_artillerist",
+            "leader_trait_melancholic",
+        ]),
+        ethic: text("ethic_militarist"),
+        species: ParagonSpecies {
+            class: "AQUATIC".to_owned(),
+            name_list: text("AQUATIC2"),
+            traits: list(&["trait_enduring", "trait_pc_arctic_preference"]),
+        },
+        custom_description: text("militarist1"),
+        custom_catch_phrase: text("militarist1_catch_phrase"),
+        immortal: false,
+        event_leader: false,
+        hide_age: false,
+        flags: list(&["renowned_militarist1"]),
+        event_target: text("renowned_militarist1"),
+        global_flags: list(&["militarist_leader_1"]),
     }
 }
 
