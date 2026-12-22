@@ -66,6 +66,7 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
   const paintTarget = useFileSessionStore((s) => isPaintTarget(s.kind));
   const capabilities = useFileSessionStore(documentCapabilities);
   const path = useFileSessionStore((s) => s.path);
+  const copy = useFileSessionStore((s) => s.copy !== null);
   const saveIntoPaintMod = useFileSessionStore((s) => s.saveIntoPaintMod);
   const modKnown = usePaintModStore((s) => s.known);
   const paintDir = usePaintModStore((s) => s.paintMod?.scenarios_dir ?? null);
@@ -96,7 +97,7 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
       />
       <MenuItem
         label={t("chrome.file.reload")}
-        disabled={!open}
+        disabled={!open || path === null}
         dismiss={dismiss}
         onClick={reload}
       />
@@ -107,7 +108,7 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
       <MenuItem
         label={t("chrome.file.save")}
         shortcut={shortcutLabel("save")}
-        disabled={!open || !dirty}
+        disabled={!open || (!dirty && !copy)}
         dismiss={dismiss}
         onClick={save}
       />

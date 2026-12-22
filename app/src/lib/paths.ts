@@ -7,7 +7,16 @@ export function fileName(path: string | null): string {
 
 /** Where a copy of `path` is offered: beside it, with " copy" before the extension. */
 export function copyPath(path: string): string {
-  return path.replace(/(\.[^.\\/]*)?$/, " copy$1");
+  return withSuffix(path, " copy");
+}
+
+/** Where a copy of a backup of `path` is offered: beside it, with " restored" before the extension. */
+export function restoredPath(path: string): string {
+  return withSuffix(path, " restored");
+}
+
+function withSuffix(path: string, suffix: string): string {
+  return path.replace(/(\.[^.\\/]*)?$/, `${suffix}$1`);
 }
 
 /** Everything before the last path component, for either separator. */

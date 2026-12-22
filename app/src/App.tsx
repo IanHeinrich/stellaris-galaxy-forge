@@ -1,8 +1,8 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
 import "./App.css";
+import { documentName } from "./lib/backups";
 import { isEditableTarget } from "./lib/keys";
-import { fileName } from "./lib/paths";
 import { barShows } from "./lib/visual/barMode";
 import { MapCanvas } from "./map/MapCanvas";
 import { ContextMenu } from "./panels/overlays/ContextMenu";
@@ -12,6 +12,7 @@ import { SpecialPicker } from "./panels/specialPicker/SpecialPicker";
 import { StarBuilder } from "./panels/starBuilder/StarBuilder";
 import { StarPicker } from "./panels/starPicker/StarPicker";
 import { browseInitializers } from "./panels/initializerEntry";
+import { CopyNotice } from "./panels/chrome/CopyNotice";
 import { DiskChangeNotice } from "./panels/chrome/DiskChangeNotice";
 import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
@@ -60,6 +61,7 @@ import { useUpdateStore } from "./store/updateStore";
 function FileState() {
   const t = useT();
   const path = useFileSessionStore((s) => s.path);
+  const copy = useFileSessionStore((s) => s.copy);
   const title = useFileSessionStore((s) => s.title);
   const dirty = useFileSessionStore((s) => s.dirty);
   const saving = useFileSessionStore((s) => s.saving);
@@ -75,10 +77,11 @@ function FileState() {
       </div>
     );
   }
+  const name = documentName({ path, title, copy });
   return (
     <>
-      <span className="file-name" title={path ?? undefined} data-tauri-drag-region>
-        {fileName(path) || (title ?? "")}
+      <span className="file-name" title={path ?? name} data-tauri-drag-region>
+        {name}
         {dirty && (
           <span className="dirty-marker" title={t("chrome.top_bar.unsaved")}>
             {" "}
@@ -190,6 +193,7 @@ function App() {
   return (
     <div className="app">
       <TopBar />
+      <CopyNotice />
       <PaintNotice />
       <DiskChangeNotice />
       <KnownProblemsNotice />

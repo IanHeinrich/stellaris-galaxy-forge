@@ -9,7 +9,7 @@ import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
 import { selectSystems, useEditorStore } from "./editorStore";
 import type { FileSessionState } from "./fileSessionStore";
-import type { SessionApi } from "./fileSessionStore.saveGate";
+import { documentLoading, type SessionApi } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
@@ -67,8 +67,10 @@ export function refreshActions(session: SessionApi): RefreshActions {
   return {
     async noteDiskChange(changed) {
       const { status, path, kind, dirty, saving, rereading } = get();
-      // One read at a time: a change found meanwhile is the one being read.
-      if (status !== "ready" || path !== changed.path || saving || rereading) return;
+      if (status !== "ready" || path !== changed.path) return;
+      // One read at a time: a change found meanwhile is the one being read, and one found while a
+      // copy is opening is looked for again if the file stays open.
+      if (saving || rereading || documentLoading(get())) return;
       if (changed.change === "gone") {
         set({
           diskChange: { change: "gone", kept: false, at: Date.now() },

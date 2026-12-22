@@ -10,7 +10,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { readyAs } from "../../test/session";
 import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
 import { usePaintModStore } from "../../store/paintModStore";
-import { paintModView } from "../../test/builders";
+import { backupRow, paintModView } from "../../test/builders";
 import { FileMenuItems } from "./FileMenu";
 
 /** What the menu is told once a command is taken; a toggle leaves it open. */
@@ -38,6 +38,21 @@ describe("Backups…", () => {
     expect(items()).toContain("Backups…");
     useFileSessionStore.setState({ path: null });
     expect(items()).not.toContain("Backups…");
+  });
+});
+
+describe("a copy of a backup", () => {
+  it("can be saved before it is edited, and has no file to reload", () => {
+    readyAs(OPEN_RESULT);
+    expect(html("Save")).toContain("disabled=");
+    expect(html("Reload from disk")).not.toContain("disabled=");
+
+    useFileSessionStore.setState({
+      path: null,
+      copy: { file: OPEN_RESULT.path, backup: backupRow() },
+    });
+    expect(html("Save")).not.toContain("disabled=");
+    expect(html("Reload from disk")).toContain("disabled=");
   });
 });
 

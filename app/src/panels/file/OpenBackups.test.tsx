@@ -64,7 +64,13 @@ describe("the backups of a file", () => {
     expect(all).toContain("2206.11.16 · 3.0 MB");
     expect(all).toContain("Before: Deleted Sol and its 4 planets. Moved Kel.");
     expect(all).toContain("Before: Set Deneb's star class to Black Hole.");
-    expect(buttons(html)).toEqual(["▸ 2 edits", "Restore…", "Restore…"]);
+    expect(buttons(html)).toEqual([
+      "▸ 2 edits",
+      "Restore…",
+      "Open a copy",
+      "Restore…",
+      "Open a copy",
+    ]);
     expect(html).toContain('title="2206.11.16.sav.bak-20201208-204000"');
   });
 
@@ -94,7 +100,7 @@ describe("the backups of a file", () => {
     expect(html).toContain('title="Older backups of this file were removed"');
   });
 
-  it("hold no date for a scenario, and no Restore for one that can't be read", () => {
+  it("hold no date for a scenario, and no button for one that can't be read", () => {
     const scenario = text([backupRow(["Moved Kel"], { holds: { kind: "scenario" } })]);
     expect(scenario).toContain(" 3.0 MB Before: Moved Kel.");
     expect(scenario).not.toContain("2206.11.16");
@@ -188,20 +194,26 @@ describe("Never delete", () => {
   });
 });
 
-describe("Restore…", () => {
-  it("restores its own backup, and waits while a file is being written", () => {
-    const restore = vi.fn();
+describe.each([
+  ["Restore…", "restore"],
+  ["Open a copy", "openCopy"],
+] as const)("%s", (label, action) => {
+  it("takes its own backup, and waits while a file is being written or read", () => {
+    const taken = vi.fn();
     const row = backupRow();
     useOpenScreenStore.setState({
-      restore,
+      [action]: taken,
       backups: { path, rows: [row], note: null, wanted: false },
     });
-    const button = () => buttonIn(<OpenBackups path={path} meta={meta} />, "Restore…");
+    const button = () => buttonIn(<OpenBackups path={path} meta={meta} />, label);
 
     button()?.props.onClick();
-    expect(restore).toHaveBeenCalledExactlyOnceWith(row);
+    expect(taken).toHaveBeenCalledExactlyOnceWith(row);
     expect(button()?.props.disabled).toBe(false);
-    useFileSessionStore.setState({ saving: true });
-    expect(button()?.props.disabled).toBe(true);
+    for (const busy of ["saving", "checkingSave", "rereading"]) {
+      useFileSessionStore.setState({ [busy]: true });
+      expect(button()?.props.disabled).toBe(true);
+      useFileSessionStore.setState({ [busy]: false });
+    }
   });
 });

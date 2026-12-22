@@ -17,8 +17,8 @@ impl Session {
     /// its issues and what it supports.
     pub fn open_result(&self) -> Result<OpenResult, SgfError> {
         Ok(OpenResult {
-            path: self.path.as_ref().map(|p| p.to_string_lossy().into_owned()),
-            cloud: self.path.as_deref().is_some_and(library::is_cloud_save),
+            path: self.path().map(|p| p.to_string_lossy().into_owned()),
+            cloud: self.path().is_some_and(library::is_cloud_save),
             kind: self.kind(),
             painted: self.format().painted(&self.doc),
             title: self.title(),
