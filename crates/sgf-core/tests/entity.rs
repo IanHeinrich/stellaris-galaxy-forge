@@ -10,7 +10,7 @@ use sgf_core::entity::{EntityError, FieldType, get_entity, get_entity_schema, ge
 use crate::common;
 
 /// One entity of each kind the address table names, chosen for a readable snapshot.
-const SAMPLES: [(EntityKind, u32); 12] = [
+const SAMPLES: [(EntityKind, u32); 13] = [
     // Sol, whose 24 `planet=` statements make the repeated-key case the rule rather than
     // the exception: a row naming `planet` alone would resolve to no node.
     (EntityKind::System, 217),
@@ -25,6 +25,7 @@ const SAMPLES: [(EntityKind, u32); 12] = [
     (EntityKind::Sector, 0),
     (EntityKind::Deposit, 21),
     (EntityKind::Wormhole, 1),
+    (EntityKind::Leader, 671_088_662),
 ];
 
 fn addr(kind: EntityKind, id: u32) -> EntityAddr {

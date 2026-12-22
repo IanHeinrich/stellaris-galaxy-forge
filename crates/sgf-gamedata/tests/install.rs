@@ -114,6 +114,12 @@ fn resource_icons_resolve_to_registered_sprites() {
     }
     // The texture `icons/resources/nanites.dds` exists, but no `.gfx` file names a sprite for it.
     assert_eq!(icon("nanites"), None);
+    let nanites = gd
+        .strategic_resource_views()
+        .into_iter()
+        .find(|view| view.key == "nanites")
+        .expect("nanites are defined");
+    assert_eq!(nanites.icon.as_deref(), Some("icon:resources/nanites.dds"));
     assert_eq!(icon("no_such_resource"), None);
 
     let icons = gd.resource_icons();

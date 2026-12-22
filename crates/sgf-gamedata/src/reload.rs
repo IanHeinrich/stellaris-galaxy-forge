@@ -21,7 +21,9 @@ use crate::registries::deposits::DepositDef;
 use crate::registries::dig_site_types::DigSiteTypeDef;
 use crate::registries::galaxy_sizes::GalaxySizes;
 use crate::registries::graphical_cultures::GraphicalCulture;
+use crate::registries::leader_tiers::LeaderTierDef;
 use crate::registries::megastructures::MegastructureDef;
+use crate::registries::named_colors::NamedColor;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::planet_modifiers::PlanetModifierDef;
 use crate::registries::registry::FromDef;
@@ -29,9 +31,11 @@ use crate::registries::scripted_triggers::ScriptedTrigger;
 use crate::registries::ship_sizes::ShipSizeDef;
 use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
+use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::{
-    ambient_objects, colors, flags, galaxy_shapes, gfx, precursors, registry, section_templates,
-    star_names, starbase_levels, terraform_links,
+    ambient_objects, colors, council_positions, flags, galaxy_shapes, gfx, leader_classes,
+    leader_traits, precursors, registry, section_templates, star_names, starbase_levels,
+    terraform_links,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -118,6 +122,14 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (DEFINES_DIR, RegistryKind::Definitions),
     (star_names::DIR, RegistryKind::Definitions),
     (precursors::DIR, RegistryKind::Definitions),
+    (StrategicResourceDef::DIR, RegistryKind::Definitions),
+    (NamedColor::DIR, RegistryKind::Definitions),
+    (leader_classes::DIR, RegistryKind::Definitions),
+    (leader_classes::SELECTORS_DIR, RegistryKind::Definitions),
+    (LeaderTierDef::DIR, RegistryKind::Definitions),
+    (leader_traits::DIR, RegistryKind::Definitions),
+    (council_positions::DIR, RegistryKind::Definitions),
+    (council_positions::CIVICS_DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
     (galaxy_shapes::DIR, RegistryKind::GalaxyOptions),
