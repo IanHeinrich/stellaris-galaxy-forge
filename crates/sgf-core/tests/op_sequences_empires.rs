@@ -1,9 +1,12 @@
 //! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
-use sgf_core::entity::{get_government, get_leaders};
+use sgf_core::entity::{
+    get_government, get_leader_candidates, get_leaders, get_new_leader_defaults,
+};
 use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
 
+use crate::common::new_leader;
 use crate::op_sequences::{Kind, Step, pick};
 
 /// In the order the install defines them.
@@ -141,6 +144,27 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                     flags: vec!["fuzz_ruined".to_owned()],
                 }),
             },
+        },
+        Kind::RecruitLeader => {
+            let pool = get_leader_candidates(session.doc(), *pick(&empires(), a)?).ok()?;
+            Op::RecruitLeader {
+                leader: pick(&pool.leaders, b)?.id,
+            }
+        }
+        Kind::AddLeader => {
+            let country = *pick(&empires(), a)?;
+            let defaults = get_new_leader_defaults(session.doc(), country).ok()??;
+            Op::AddLeader {
+                country,
+                leader: Box::new(new_leader(defaults.species)),
+            }
+        }
+        Kind::RemoveLeader => Op::RemoveLeader {
+            leader: leader()?.id,
+        },
+        Kind::SetLeaderEmpire => Op::SetLeaderEmpire {
+            leader: leader()?.id,
+            country: *pick(&empires(), b)?,
         },
         other => panic!("{other:?} edits no country or leader"),
     })

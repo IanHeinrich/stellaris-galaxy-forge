@@ -1,5 +1,5 @@
-//! The systems, planets, deposits, dig sites, wormholes, megastructures and outposts a save
-//! gained after it was opened, each outpost with its construction queue.
+//! The systems, planets, deposits, dig sites, wormholes, megastructures, leaders and outposts a
+//! save gained after it was opened, each outpost with its construction queue.
 //!
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
@@ -36,7 +36,7 @@ pub(crate) enum Table {
 }
 
 impl Table {
-    const ALL: [Self; 13] = [
+    const ALL: [Self; 14] = [
         Self::Entity(EntityKind::System),
         Self::Entity(EntityKind::Planet),
         Self::Entity(EntityKind::Deposit),
@@ -45,6 +45,7 @@ impl Table {
         Self::Entity(EntityKind::Fleet),
         Self::Entity(EntityKind::Ship),
         Self::Entity(EntityKind::Starbase),
+        Self::Entity(EntityKind::Leader),
         Self::AmbientObject,
         Self::DigSite,
         Self::Bypass,
@@ -177,6 +178,11 @@ impl Added {
     /// The slot standing for entity `id` of `table`, when an op wrote it.
     pub fn get(&self, table: impl Into<Table>, id: u32) -> Option<Anchor> {
         self.by_id.get(&(table.into(), id)).copied()
+    }
+
+    /// Whether `slot` stands for an entity an op wrote, not for the one the file held there.
+    pub fn holds(&self, slot: Anchor) -> bool {
+        self.by_slot.contains_key(&slot)
     }
 
     /// Every entity of `table` an op wrote, with its slot, in emission order.

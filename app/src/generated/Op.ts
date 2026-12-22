@@ -21,6 +21,7 @@ import type { MessageRef } from "./MessageRef";
 import type { NebulaFootprint } from "./NebulaFootprint";
 import type { NewBody } from "./NewBody";
 import type { NewHabitat } from "./NewHabitat";
+import type { NewLeader } from "./NewLeader";
 import type { NewMegastructure } from "./NewMegastructure";
 import type { NewName } from "./NewName";
 import type { NewRingWorld } from "./NewRingWorld";
@@ -95,7 +96,7 @@ seat?: string, } | { "type": "AddLeaderTrait", leader: number, trait: string,
 /**
  * The lower tiers of `trait`, held or not; filled from the install.
  */
-replaces?: Array<string>, } | { "type": "RemoveLeaderTrait", leader: number, trait: string, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
+replaces?: Array<string>, } | { "type": "RemoveLeaderTrait", leader: number, trait: string, } | { "type": "RecruitLeader", leader: number, } | { "type": "AddLeader", country: number, leader: NewLeader, } | { "type": "RemoveLeader", leader: number, } | { "type": "SetLeaderEmpire", leader: number, country: number, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, 
 /**
  * The id to write the line back as, which only the inverse of
  * [`Op::RemoveOrbitalLine`] fills: the slot its tombstone stands in, or the one past

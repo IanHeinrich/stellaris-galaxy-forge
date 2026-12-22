@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { LeaderView } from "../../../generated/LeaderView";
 import { capabilityFor } from "../../../lib/entities";
 import {
@@ -9,12 +9,17 @@ import {
   type LeaderData,
 } from "../../../lib/leaders";
 import { leaderName } from "../../../lib/names";
+import { useCanEdit } from "../../../store/fileSessionStore";
 import { leaderEntry, useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
+import type { LeaderTarget } from "../../../store/leaderPickerStore";
+import { useOpCheckStore } from "../../../store/opCheckStore";
 import { EditBlock } from "../../EditField";
 import { FILTER_MIN, FilterField, Icon } from "../../parts";
 import { DrillRow, Empty, Group, MoreButton } from "../parts";
 import { LIST_LIMIT } from "../rows";
+import { LEADER_PICKER } from "./LeaderPicker";
+import { PlanetPicker } from "./PlanetPicker";
 import { useLeaders } from "./useEntity";
 import { useLeaderData } from "./useLeaderData";
 
@@ -52,9 +57,20 @@ function LeaderRow({
   );
 }
 
+/** The Add leader button and its picker. */
+function AddLeader({ country }: { country: number }) {
+  const edits = useOpCheckStore((s) => s.edits);
+  const target = useMemo(
+    (): LeaderTarget => ({ key: `leaders:${country}`, country, edits }),
+    [country, edits],
+  );
+  return <PlanetPicker kind={LEADER_PICKER} target={target} />;
+}
+
 function Leaders({ country, leaders }: { country: number; leaders: readonly LeaderView[] }) {
   const t = useT();
   const data = useLeaderData();
+  const editable = useCanEdit("leader_roster");
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const listed = matchingLeaders(leaders, query, data);
@@ -72,7 +88,9 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
         {leaders.length > FILTER_MIN && (
           <FilterField label={t("entity.leaders.filter")} value={query} onChange={setQuery} />
         )}
-        {listed.length === 0 && <Empty>{t("entity.leaders.none_match")}</Empty>}
+        {leaders.length > 0 && listed.length === 0 && (
+          <Empty>{t("entity.leaders.none_match")}</Empty>
+        )}
         {shown.map(row)}
         {shown.length < others.length && (
           <MoreButton count={others.length - shown.length} onClick={() => setAll(true)} />
@@ -88,14 +106,19 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
             {envoys.map(row)}
           </Group>
         )}
+        {editable && <AddLeader country={country} />}
       </div>
     </EditBlock>
   );
 }
 
-/** The leaders an empire owns, each a link to their page; nothing for an empire with none. */
+/**
+ * The leaders an empire owns, each a link to their page, with Add leader where the save takes them;
+ * nothing for an empire with none where it doesn't.
+ */
 export function LeadersBlock({ country }: { country: number }) {
   const { value: leaders } = useLeaders(country);
-  if (leaders === undefined || leaders.length === 0) return null;
+  const editable = useCanEdit("leader_roster");
+  if (leaders === undefined || (leaders.length === 0 && !editable)) return null;
   return <Leaders country={country} leaders={leaders} />;
 }

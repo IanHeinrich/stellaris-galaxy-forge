@@ -1,0 +1,117 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Dismissed leader #654311435 from empire #1
+inverse: RestoreEntities "Undid: Dismissed leader #654311435 from empire #1"
+  Country 1 (95182 bytes)
+  Ship 7 (1438 bytes)
+  Leader 654311435 (960 bytes)
+  CouncilPosition 35 (73 bytes)
+
+--- gamestate
++++ gamestate
+@@ -544925,7 +544925,7 @@
+ 		starting_system=99
+ 		owned_leaders=
+ 		{
+-			905969679 822083597 654311436 654311435 687865866 203 199 200 
++			905969679 822083597 654311436 687865866 203 199 200 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -954850,77 +954850,7 @@
+ 		level=2
+ 		bonus_skill_level=0
+ 	}
+-	654311435=
+-	{
+-		name=
+-		{
+-			full_names=
+-			{
+-				key="%LEADER_2%"
+-				variables=
+-				{
+-					
+-					{
+-						key="1"
+-						value=
+-						{
+-							key="HUM2_CHR_Tupra"
+-						}
+-					}
+- 
+-					{
+-						key="2"
+-						value=
+-						{
+-							key="HUM2_CHR_Tor"
+-						}
+-					}
+- 
+-				}
+-			}
+-			use_full_regnal_name=yes
+-		}
+-		species=2
+-		portrait="humanoid_hp_14"
+-		gender=female
+-		country=1
+-		creator=1
+-		class="scientist"
+-		tier="leader_tier_default"
+-		experience=315
+-		location=
+-		{
+-			type=ship
+-			assignment=none
+-			id=7
+-			position=0
+-		}
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=35
+-			position=0
+-		}
+-		date=		"2200.01.01"
+-		recruitment_date=		"2200.01.01"
+-		age=33
+-		variables=
+-		{
+-			leader_pending_negative_traits_unmodified=3
+-		}
+-		job="foundry"
+-		ethic="ethic_xenophobe"
+-		background_planet=
+-		{
+-			type=planet
+-			reference=28
+-		}
+-		traits="leader_trait_roamer_2"
+-		traits="leader_trait_adaptable"
+-		level=3
+-		bonus_skill_level=0
+-	}
++	654311435=none
+ 	654311436=
+ 	{
+ 		name=
+@@ -979776,7 +979706,6 @@
+ 		forward_y=0.01273
+ 		upgrade_progress=0
+ 		created_this_update=no
+-		leader=654311435
+ 		targeting_module=
+ 		{
+ 		}
+@@ -1818669,7 +1818598,6 @@
+ 		{
+ 			country=1
+ 			type="councilor_research"
+-			leader=654311435
+ 		}
+ 		36=
+ 		{

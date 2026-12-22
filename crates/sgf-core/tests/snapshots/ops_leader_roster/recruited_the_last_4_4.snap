@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Hired leader #490 for empire #0
+inverse: RestoreEntities "Undid: Hired leader #490 for empire #0"
+  Country 0 (89103 bytes)
+  Leader 490 (768 bytes)
+
+--- gamestate
++++ gamestate
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 490 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -537486,7 +537486,7 @@
+ 				enabled=yes
+ 				leaders=
+ 				{
+-					16777243 671088661 738197518 771751944 16777268 16777262 16777256 16777250 603979777 488 489 490 
++					16777243 671088661 738197518 771751944 16777268 16777262 16777256 16777250 603979777 488 489 
+ 				}
+ 			}
+ 			standard_diplomacy_module=
+@@ -971745,7 +971745,7 @@
+ 		tier="leader_tier_default"
+ 		date_added=		"2205.01.01"
+ 		date=		"2167.01.01"
+-		recruitment_date=		"0.01.01"
++		recruitment_date=		"2206.11.16"
+ 		age=0
+ 		variables=
+ 		{

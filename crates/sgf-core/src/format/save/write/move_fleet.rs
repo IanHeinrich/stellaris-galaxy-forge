@@ -8,23 +8,28 @@
 
 use crate::NULL_ID;
 use crate::cst::Node;
+use crate::document::Document;
 use crate::emit::{Lines, inline, rounded};
+use crate::entity::facts::leader::carrier;
 use crate::format::save::galaxy::fleets::{IDLE, position};
 use crate::format::save::write::add_megastructure::same_point;
 use crate::format::save::write::fleet_teardown::leave_sites;
-use crate::format::save::write::fleets::{move_fleet, named_fleet, present_fleets};
+use crate::format::save::write::fleets::{fleet_owners, move_fleet, named_fleet, present_fleets};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::restore::{Saved, live};
 use crate::format::save::write::teardown::{some_id, some_ids};
-use crate::format::save::{planet_entity, planet_system, system_statement};
+use crate::format::save::{fleet_kind_block, planet_entity, planet_system, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named, polar};
 use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
+
+/// A system and a point in it.
+type Point = (u32, (f64, f64));
 
 pub(crate) fn plan_move(
     plan: &mut Plan,
@@ -60,16 +65,7 @@ pub(crate) fn plan_move(
     let mut saved = Saved::default();
     saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
     if !stays {
-        for &ship in &ships {
-            if let Some(ship_found) = live(doc, SavedTable::Ship, ship)? {
-                saved.keep(doc, SavedTable::Ship, ship, ship_found.anchor)?;
-            }
-        }
-        let step = (at.0 - point.0, at.1 - point.1);
-        move_fleet(plan, s, fleet, [from, to], Some(step))?;
-        if from == NULL_ID {
-            leave_hyperspace(plan, s, fleet, &ships, to)?;
-        }
+        carry(plan, s, &mut saved, fleet, &ships, (from, point), (to, at))?;
     }
     let parked = park(plan.edit_record(doc, found.anchor)?, body)?;
     let left = leave_sites(plan, s, &mut saved, fleet)?;
@@ -144,6 +140,130 @@ pub(crate) fn plan_move(
         inverse: saved.undoing(&description),
         description,
     })
+}
+
+/// Stand `fleet` and its `ships`, which are at the first point, at the second.
+fn carry(
+    plan: &mut Plan,
+    s: &Session,
+    saved: &mut Saved,
+    fleet: u32,
+    ships: &[u32],
+    (from, point): Point,
+    (to, at): Point,
+) -> Result<(), OpError> {
+    for &ship in ships {
+        if let Some(found) = live(&s.doc, SavedTable::Ship, ship)? {
+            saved.keep(&s.doc, SavedTable::Ship, ship, found.anchor)?;
+        }
+    }
+    let step = (at.0 - point.0, at.1 - point.1);
+    move_fleet(plan, s, fleet, [from, to], Some(step))?;
+    if from == NULL_ID {
+        leave_hyperspace(plan, s, fleet, ships, to)?;
+    }
+    Ok(())
+}
+
+/// Bring fleet `fleet` back from the astral rift it was exploring, which keeps a fleet missing
+/// in action until 9999: idle at the point it went missing from, else at its owner's capital,
+/// else at the centre of the system nearest to where it is missing. None is in system `but`,
+/// which a caller deletes. A fleet that is not missing stays where it is.
+pub(crate) fn bring_back(
+    plan: &mut Plan,
+    s: &Session,
+    saved: &mut Saved,
+    fleet: u32,
+    but: Option<u32>,
+) -> Result<(), OpError> {
+    let doc = &s.doc;
+    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+        return Ok(());
+    };
+    let Some((NULL_ID, Some(point))) = position(doc, fleet) else {
+        return Ok(());
+    };
+    let stands =
+        |&(system, _): &Point| s.graph.systems.contains_key(&system) && Some(system) != but;
+    let left = found
+        .node
+        .find(keys::MIA_FROM, found.src)
+        .and_then(|from| place_at(from, found.src))
+        .filter(stands);
+    let place = match left {
+        Some(place) => Some(place),
+        None => match fleet_owners(s, &[fleet])?.get(&fleet) {
+            Some(&owner) => capital(doc, owner)?.filter(stands),
+            None => None,
+        },
+    };
+    let nearest = || Some((nearest_system(s, point, but)?, (0.0, 0.0)));
+    let Some((to, at)) = place.or_else(nearest) else {
+        return Ok(());
+    };
+    saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
+    let ships = some_ids(&found.node, keys::SHIPS, found.src);
+    carry(plan, s, saved, fleet, &ships, (NULL_ID, point), (to, at))?;
+    let edit = plan.edit_record(doc, found.anchor)?;
+    park(edit, None)?;
+    // Every fleet has it but one missing in action.
+    let block = fleet_kind_block(doc);
+    let missing = found.node.find(block, found.src);
+    if missing.is_some_and(|block| block.find(keys::MIA, found.src).is_some()) {
+        place::insert_key(edit, &[block], &place::fleet::VALID_FOR_COMBAT, |_| {
+            format!("{}=yes", keys::VALID_FOR_COMBAT)
+        })?;
+    }
+    if !present_fleets(s, to)?.contains(&fleet) {
+        let entry = system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
+        saved.keep(doc, SavedTable::System, to, entry)?;
+        append(
+            plan.edit(doc, to)?,
+            &place::system::FLEET_PRESENCE,
+            &[fleet],
+        )?;
+    }
+    plan.stale(Subject::System(to));
+    Ok(())
+}
+
+/// The system and point the coordinate block `at` names.
+fn place_at(at: &Node, src: &[u8]) -> Option<Point> {
+    let axis = |key| read::scalar_f64(at, key, src);
+    let point = (axis(keys::X)?, axis(keys::Y)?);
+    Some((some_id(at, keys::ORIGIN, src)?, point))
+}
+
+/// The system closest to the point `at` of the galaxy, the lower id on a tie, and not `but`.
+fn nearest_system(s: &Session, at: (f64, f64), but: Option<u32>) -> Option<u32> {
+    let systems = s.graph.systems.values().filter(|to| Some(to.id) != but);
+    systems
+        .map(|to| ((to.x - at.0).hypot(to.y - at.1), to.id))
+        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+        .map(|(_, id)| id)
+}
+
+/// The system and point of the planet or the arkship the capital of country `country` is on;
+/// `None` for a country with no capital, or one whose arkship is between systems.
+fn capital(doc: &Document, country: u32) -> Result<Option<Point>, OpError> {
+    let Some(country) = live(doc, SavedTable::Country, country)? else {
+        return Ok(None);
+    };
+    let on =
+        some_id(&country.node, keys::CAPITAL, country.src).and_then(|colony| carrier(doc, colony));
+    let Some((kind, id)) = on else {
+        return Ok(None);
+    };
+    let (node, src) = if kind == keys::PLANET {
+        planet_entity(doc, id)?
+    } else if let Some(ship) = live(doc, SavedTable::Ship, id)? {
+        (ship.node, ship.src)
+    } else {
+        return Ok(None);
+    };
+    Ok(node
+        .find(keys::COORDINATE, src)
+        .and_then(|at| place_at(at, src)))
 }
 
 /// Give the fleet the shape of an idle one: `move_idle`, no path, target, order, patrol or

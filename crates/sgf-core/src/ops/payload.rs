@@ -983,6 +983,20 @@ pub enum SavedTable {
     WaystationNetwork,
     /// `fleet_template`.
     FleetTemplate,
+    /// `federation`.
+    Federation,
+    /// `first_contacts.contacts`.
+    FirstContact,
+    /// `patron_relations`.
+    PatronRelation,
+    /// The whole top-level `galactic_community` statement, with id 0.
+    GalacticCommunity,
+    /// The whole top-level `saved_leaders` statement, with id 0.
+    SavedLeaders,
+    /// The top-level `last_created_leader` statement, with id 0.
+    LastCreatedLeader,
+    /// `ideologies.ideologies`.
+    Ideology,
 }
 
 impl SavedTable {

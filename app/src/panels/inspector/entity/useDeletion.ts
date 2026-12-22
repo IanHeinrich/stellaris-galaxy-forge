@@ -1,4 +1,5 @@
 import type { DocumentKind } from "../../../generated/DocumentKind";
+import type { LeaderView } from "../../../generated/LeaderView";
 import type { MegastructureView } from "../../../generated/MegastructureView";
 import type { Op } from "../../../generated/Op";
 import { DELETE_AMBIENT_OBJECT } from "../../../lib/ambientObjectAdd";
@@ -24,11 +25,13 @@ import {
   isRingSegment,
 } from "../../../lib/details/ringWorldRemoval";
 import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemoval";
+import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaderRoster";
 import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { deleteFleet } from "../../../store/fleetEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
+import { dismissLeader } from "../../../store/leaderDismissal";
 import { deleteMegastructure, removeRuin } from "../../../store/megastructureRemoval";
 import { removeAmbientObject } from "../../../store/placedRemoval";
 import { planetEditAdapterFor } from "../../../store/planetEditAdapter";
@@ -37,7 +40,7 @@ import { useOpCheck } from "../../useOpCheck";
 
 /**
  * What a page or a menu deletes, named `name`: a body of `system` with its class, the colony on a body, a megastructure whose `row` is its type key and whose system is null where no system
- * read so far lists it, a ruin or an ambient object a scenario system's own block places, a fleet, or a system a save already had.
+ * read so far lists it, a ruin or an ambient object a scenario system's own block places, a leader of a country named `empire`, a fleet, or a system a save already had.
  */
 export type DeletionTarget =
   | { kind: "planet"; system: number; id: number; name: string; body: DeletedBody; class: string }
@@ -46,6 +49,7 @@ export type DeletionTarget =
   | { kind: "ruin"; system: number; id: number; name: string }
   | { kind: "ambientObject"; system: number; id: number; name: string }
   | { kind: "fleet"; system: number | null; id: number; name: string }
+  | { kind: "leader"; leader: LeaderView; country: number; empire: string }
   | { kind: "system"; system: number; id: number; name: string };
 
 type Kind = DeletionTarget["kind"];
@@ -118,6 +122,11 @@ const DELETIONS: {
     op: deleteFleetOp(target.id),
     run: () => deleteFleet(target.id, target.name),
   }),
+  leader: ({ leader, country, empire }) => ({
+    label: t(DISMISS_LEADER),
+    op: dismissLeaderOp(leader.id),
+    run: () => dismissLeader(leader, country, empire),
+  }),
   system: (target) => ({
     label: t(DELETE_SYSTEM),
     op: deleteSystemOp(target.id),
@@ -145,6 +154,6 @@ export function useDeletion(target: DeletionTarget): {
   const documentKind = useFileSessionStore((s) => s.kind);
   const types = useGameDataStore((s) => s.megastructureTypes);
   const { label, op, run } = deletionOf(target, { documentKind, types });
-  const refusal = useOpCheck(op, target.system);
+  const refusal = useOpCheck(op, "system" in target ? target.system : null);
   return { label, refusal, run };
 }

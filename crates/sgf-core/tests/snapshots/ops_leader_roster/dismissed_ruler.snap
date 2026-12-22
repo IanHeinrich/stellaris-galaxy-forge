@@ -1,0 +1,92 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Dismissed leader #905969679 from empire #1
+inverse: RestoreEntities "Undid: Dismissed leader #905969679 from empire #1"
+  Country 1 (95182 bytes)
+  Leader 905969679 (771 bytes)
+
+--- gamestate
++++ gamestate
+@@ -544750,7 +544750,6 @@
+ 			"HUM2_SHIP_JalVorgas"=1
+ 			"HUM2_SHIP_IrskPatal"=1
+ 		}
+-		ruler=905969679
+ 		control_groups=
+ 		{
+ 			0=
+@@ -544925,7 +544924,7 @@
+ 		starting_system=99
+ 		owned_leaders=
+ 		{
+-			905969679 822083597 654311436 654311435 687865866 203 199 200 
++			822083597 654311436 654311435 687865866 203 199 200 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -955093,62 +955092,7 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	905969679=
+-	{
+-		name=
+-		{
+-			full_names=
+-			{
+-				key="%LEADER_2%"
+-				variables=
+-				{
+-					
+-					{
+-						key="1"
+-						value=
+-						{
+-							key="HUM2_CHR_Vuld"
+-						}
+-					}
+- 
+-					{
+-						key="2"
+-						value=
+-						{
+-							key="HUM2_CHR_Mikon"
+-						}
+-					}
+- 
+-				}
+-			}
+-			use_full_regnal_name=yes
+-		}
+-		species=2
+-		portrait="humanoid_hp_14"
+-		gender=female
+-		country=1
+-		creator=1
+-		class="official"
+-		tier="leader_tier_default"
+-		experience=842.6
+-		date=		"2200.01.01"
+-		recruitment_date=		"2200.01.01"
+-		age=29
+-		variables=
+-		{
+-			leader_pending_negative_traits_unmodified=3
+-		}
+-		job="politician"
+-		ethic="ethic_egalitarian"
+-		background_planet=
+-		{
+-			type=planet
+-			reference=28
+-		}
+-		traits="trait_ruler_eye_for_talent_2"
+-		level=2
+-		bonus_skill_level=0
+-	}
++	905969679=none
+ 	822083600=
+ 	{
+ 		name=

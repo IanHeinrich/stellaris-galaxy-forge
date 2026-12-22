@@ -14,15 +14,13 @@ use crate::keys;
 use crate::ops::SavedTable;
 use crate::ops::rules::shown_name;
 use crate::projections::galaxy::LocalisedNames;
-use crate::projections::name::{self, NameTemplate};
+use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::views::leaders::{LeaderDesign, LeaderEmpire, LeaderPosting, LeaderView};
 
 pub(crate) const ENVOY: &str = "envoy";
-const PLANET: &str = "planet";
-const SHIP: &str = "ship";
-/// The format of a name of two parts, as a 4.x save writes it.
-const TWO_NAMES: &str = "%LEADER_2%";
+pub(crate) const PLANET: &str = "planet";
+pub(crate) const SHIP: &str = "ship";
 
 /// Whether the leader `node` has died; the game keeps some with the date they did.
 pub(crate) fn died(node: &Node, src: &[u8]) -> bool {
@@ -39,7 +37,7 @@ pub(crate) fn leader_name(node: &Node, src: &[u8]) -> NameTemplate {
         return full;
     }
     match (part(keys::FIRST_NAME), part(keys::SECOND_NAME)) {
-        (Some(first), Some(second)) => name::format(TWO_NAMES, vec![("1", first), ("2", second)]),
+        (Some(first), Some(second)) => NameTemplate::two_part(first, second),
         (Some(only), None) | (None, Some(only)) => only,
         (None, None) => NameTemplate::parse(names, src),
     }
@@ -86,11 +84,11 @@ fn real_age(node: &Node, src: &[u8], today: Option<GameDate>) -> i64 {
     }
 }
 
-fn date(node: &Node, key: &str, src: &[u8]) -> Option<GameDate> {
+pub(crate) fn date(node: &Node, key: &str, src: &[u8]) -> Option<GameDate> {
     read::scalar(node, key, src)?.parse().ok()
 }
 
-fn owned_text(node: &Node, key: &str, src: &[u8]) -> Option<String> {
+pub(crate) fn owned_text(node: &Node, key: &str, src: &[u8]) -> Option<String> {
     read::scalar(node, key, src).map(str::to_owned)
 }
 
@@ -147,7 +145,7 @@ fn posting(doc: &Document, node: &Node, src: &[u8]) -> Option<LeaderPosting> {
 
 /// What colony `id` stands on: a `planet` or, for an arkship's, a `ship`, and its id. `None` when
 /// the save does not hold the colony or what carries it.
-fn carrier(doc: &Document, id: u32) -> Option<(String, u32)> {
+pub(crate) fn carrier(doc: &Document, id: u32) -> Option<(String, u32)> {
     let (colony, src) = other(doc, EntityAddr::new(EntityKind::Colony, id))?;
     let carrier = colony.find(keys::CARRIER, src)?;
     let kind = owned_text(carrier, keys::TYPE, src)?;
@@ -180,7 +178,7 @@ fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
 }
 
 /// The living row `id` of `table`; `None` for one that will not parse too.
-fn row(doc: &Document, table: SavedTable, id: u32) -> Option<Found<'_>> {
+pub(crate) fn row(doc: &Document, table: SavedTable, id: u32) -> Option<Found<'_>> {
     live(doc, table, id).ok().flatten()
 }
 
@@ -252,7 +250,13 @@ pub(crate) fn empire(
 }
 
 /// Leader `id`, whose entity is `node`, whatever office its country gives it.
-fn view(doc: &Document, id: u32, node: &Node, src: &[u8], today: Option<GameDate>) -> LeaderView {
+pub(crate) fn view(
+    doc: &Document,
+    id: u32,
+    node: &Node,
+    src: &[u8],
+    today: Option<GameDate>,
+) -> LeaderView {
     let class = read::text(node, keys::CLASS, src);
     LeaderView {
         id,

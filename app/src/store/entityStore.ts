@@ -136,7 +136,8 @@ export interface EntityState {
   /**
    * What an applied edit, undo or redo leaves behind: every entity it rewrote is stale, and so
    * is the page of every planet listing a rewritten moon, and the leaders of every country with
-   * one posted to a rewritten planet or empire. A touched or removed system also
+   * one posted to a rewritten planet or empire. A rewritten leader also stales the leaders of each
+   * rewritten country not read yet, since they may be there now. A touched or removed system also
    * stales the wormhole reads and every country's knowledge of the map, and drops the page reads
    * in flight. A rewritten country stales every planet's page, since its lists say which bodies
    * it surveyed and whose anomalies it found, and the edit names no planet for them.
@@ -413,12 +414,20 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleEveryKnowledge(removed.length > 0 || renumbered.length > 0);
     }
     if (result.touched_entities.some((addr) => addr.kind === "country")) staleEveryPage();
+    if (result.touched_entities.some((addr) => addr.kind === "leader")) {
+      const countries = result.touched_entities.filter((addr) => addr.kind === "country");
+      set({ staleLeaders: new Set([...get().staleLeaders, ...countries.map((addr) => addr.id)]) });
+    }
   },
 
   noteGameData() {
-    const { leaders, version } = get();
+    const { leaders, staleLeaders, version } = get();
     leaderReads.drop([...leaderReads.pending()]);
-    set({ staleLeaders: new Set(leaders.keys()), pending: pendingNow(), version: version + 1 });
+    set({
+      staleLeaders: new Set([...staleLeaders, ...leaders.keys()]),
+      pending: pendingNow(),
+      version: version + 1,
+    });
   },
 
   invalidate(addrs) {

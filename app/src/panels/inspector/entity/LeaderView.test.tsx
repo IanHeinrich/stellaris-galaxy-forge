@@ -237,7 +237,10 @@ describe("an empire's Leaders block", () => {
     lastDrawn((el) => el.type === FilterField, "the filter");
   });
 
-  it("is absent for an empire with none", async () => {
+  it("is absent for an empire with none, where the save takes no new ones", async () => {
+    useFileSessionStore.setState({
+      capabilities: { ...SAVE_CAPABILITIES, leader_roster: false },
+    });
     await reads([]);
     expect(empirePage()).not.toContain("Leaders");
   });

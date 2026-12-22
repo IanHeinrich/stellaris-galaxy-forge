@@ -36,6 +36,7 @@ type AddSystemActions = Pick<
   | "addMegastructure"
   | "addHabitat"
   | "addRingWorld"
+  | "addLeader"
   | "rerollSystem"
   | "rebuildSystem"
   | "renameAddedSystem"
@@ -190,6 +191,16 @@ export function addSystemActions(
 
     addRingWorld(system, kind, stages, clear) {
       return runAnswered(runEdit, () => ipc.addRingWorld(system, kind, [...stages], clear));
+    },
+
+    async addLeader(country, leaderClass) {
+      const added = await runAnswered(runEdit, async () => {
+        const leader = await ipc.rollNewLeader(country, leaderClass, newSeed());
+        if (leader === null) throw new Error(t("entity.leader_picker.takes_none"));
+        return { leader, edit: await ipc.applyOp({ type: "AddLeader", country, leader }) };
+      });
+      const addr = added?.edit.touched_entities.find(({ kind }) => kind === "leader");
+      return added === null || addr === undefined ? null : { id: addr.id, name: added.leader.name };
     },
 
     rerollSystem(id, starClass) {

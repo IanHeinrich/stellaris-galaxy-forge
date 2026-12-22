@@ -10,8 +10,9 @@ use sgf_core::entity::{
 use sgf_core::message::Message;
 use sgf_core::ops::{NewBody, Op};
 use sgf_core::projections::galaxy::GalaxyGraph;
-use sgf_core::session::SessionError;
+use sgf_core::session::{Session, SessionError};
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
+use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{
     MapKnowledge, OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError,
@@ -20,11 +21,12 @@ use sgf_core::views::{
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;
 use sgf_gamedata::leader_offer;
+use sgf_gamedata::leader_roll;
 use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::{opened, with_open, with_session};
+use super::{game_data, opened, with_open, with_session};
 use crate::state::{GameDataState, SpecialLabels};
 
 #[tauri::command]
@@ -97,13 +99,23 @@ pub async fn get_leaders<R: Runtime>(
 ) -> Result<Vec<LeaderView>, SgfError> {
     with_open(app.clone(), move |session| {
         let mut leaders = entity::get_leaders(session.doc(), session.graph(), id)?;
-        if let Some(gd) = app.state::<GameDataState>().loaded() {
-            let empire = entity::get_leader_empire(session.doc(), id, &leaders);
-            gd.resolve_leader_faces(&mut leaders, &empire);
-        }
+        with_faces(&app, session, id, &mut leaders);
         Ok(leaders)
     })
     .await
+}
+
+/// Gives `leaders` of country `id` the portrait to draw each with, when game data is loaded.
+fn with_faces<R: Runtime>(
+    app: &AppHandle<R>,
+    session: &Session,
+    id: u32,
+    leaders: &mut [LeaderView],
+) {
+    if let Some(gd) = app.state::<GameDataState>().loaded() {
+        let empire = entity::get_leader_empire(session.doc(), id, leaders);
+        gd.resolve_leader_faces(leaders, &empire);
+    }
 }
 
 /// The government and ethics of save country `id`, with whether it meets what each civic asks
@@ -168,6 +180,21 @@ pub async fn get_map_knowledge<R: Runtime>(
     .await
 }
 
+/// The living leaders save country `id` may hire, in file order, and the day the game rolled
+/// them, with the portraits `get_leaders` gives; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_leader_candidates<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<LeaderCandidates, SgfError> {
+    with_open(app.clone(), move |session| {
+        let mut pool = entity::get_leader_candidates(session.doc(), id)?;
+        with_faces(&app, session, id, &mut pool.leaders);
+        Ok(pool)
+    })
+    .await
+}
+
 /// The op that surveys every body of `systems` for save country `country`, or takes its survey
 /// off them, for `apply_op`: see `Session::survey_op`.
 #[tauri::command]
@@ -179,6 +206,25 @@ pub async fn survey_op<R: Runtime>(
 ) -> Result<Op, SgfError> {
     with_open(app, move |session| {
         Ok(session.survey_op(country, &systems, surveyed)?)
+    })
+    .await
+}
+
+/// A leader of `class` rolled from `seed` for country `id`, for `AddLeader`: see
+/// `leader_roll::roll_new_leader`. `None` for a class the install doesn't define and a country
+/// that takes no leaders; `not_found` on a scenario, and a refusal without game data.
+#[tauri::command]
+pub async fn roll_new_leader<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+    class: String,
+    seed: u64,
+) -> Result<Option<NewLeader>, SgfError> {
+    let gd = game_data(&app, "errors.action.add_leader");
+    with_open(app, move |session| {
+        Ok(leader_roll::roll_new_leader(
+            &*gd?, session, id, &class, seed,
+        )?)
     })
     .await
 }

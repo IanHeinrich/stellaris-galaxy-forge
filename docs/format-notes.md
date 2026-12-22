@@ -1546,7 +1546,76 @@ for planets or deposits.
   of the system's star. `colony.<id>.carrier={ type=planet reference=<id> }`
   names the planet, and `type=ship` the arkship a nomad colony stands on. A
   3.x save has no `colony` table, and there the `id` is the planet's.
-- A country's `ruler` is its ruler, and `government/heir` the heir.
+- A country's `ruler` is its ruler, and `government/heir` the heir. Both
+  are in its `owned_leaders`, and every leader in that list has the
+  country's id as `country`.
+- The leaders an empire may hire are in
+  `modules/standard_leader_module/leaders`, and in no `owned_leaders`. They
+  have `recruitment_date="0.01.01"` and share a `date_added`, the day the
+  game last rolled the pool, `LEADER_POOL_REFRESH_TIME` (1,800 days in
+  4.6.2) before it rolls the next. The list goes with its last id.
+- When an empire hires one, the id goes to the end of `owned_leaders`, the
+  pool's last id takes the place left, and `recruitment_date` becomes the
+  day. The leader keeps `date_added`, which one the game makes straight
+  into `owned_leaders` doesn't have.
+- `leaders` is a slot table as planets are. `last_created_leader` is the
+  id made last, not the highest.
+- A leader's keys keep one order, in 6,500 leaders from 4.4 to 4.6: `name`,
+  `species`, `portrait`, `gender`, `country`, `creator`, `class`, `tier`,
+  `experience`, `location`, `council_location`, `leader_terms`,
+  `leader_flags`, `date_added`, `date`, `death_date`, `recruitment_date`,
+  `age`, `flags`, `variables`, `job`, `background_stratum`, `ethic`,
+  `background_planet`, `cooldown`, `custom_description`,
+  `custom_catch_phrase`, `days_frozen`, `design`,
+  `available_trait_selections`, `available_trait`, `traits`, `level` and
+  `bonus_skill_level`. `background_stratum` is written from 4.6.
+- `background_planet` has `type=ship` for a leader from an arkship, and
+  the null id for a paragon. A species with `gender=indeterminable` has
+  leaders without a `gender`.
+- What names a leader, in six 4.5 and 4.6 saves up to 2473:
+
+  | Where | Without the leader |
+  |---|---|
+  | A country's `owned_leaders` and pool | The id goes |
+  | A country's `ruler`, `government/heir` | The line goes |
+  | A council seat's, ship's or army's `leader`, a colony's `governor` | The line goes |
+  | `spy_networks/<id>/leader` | The line goes |
+  | `foreign_envoys` in a `relation`, a federation's `federation_progression/envoy`, `galactic_community/emissaries` | The id goes, and the list with the last |
+  | An ideology's `ideologies/ideologies/<id>/advocates`, from 4.6 | The list goes with its last id |
+  | `patron_relations/<id>/leaders` | The null id, since each place in the list is a post |
+  | A first contact's `leader` while `status=in_progress` | The null id |
+  | An astral rift's `leader` while a fleet explores it | The rift waits for an explorer |
+  | The top-level `saved_leaders`, a `<key>=<id>` list for scripts | The null id |
+
+  A `location` of type `first_contact_system`, `empire`, `spy_network`,
+  `federation`, `galactic_community` or `shroud` is an envoy's at one of
+  these, and `ideology` an advocate's. An ideology without one has no
+  `advocates`. In none of them was a leader named who was gone, but for an
+  envoy left in a `relation` now and then.
+- The game leaves a dead leader's id in a `saved_event_target`, in the
+  `scope` of an event under way, in a finished first contact, rift or dig
+  site, and in a country's own `saved_leaders`.
+- Most leaders who die become `<id>=none`. The game keeps some whole, such
+  as those in the top-level `saved_leaders`, with a `death_date` and no
+  `country`.
+- In 4.6.2 a leader dismissed by hand, as a tombstone out of
+  `owned_leaders`, the council seat and the post, left a seat that offers
+  candidates. A leader moved to another empire stayed there: a councillor
+  got a ship, and an empire whose ruler was moved had a new one on the
+  first day.
+- In 4.6, two months after the edits, a hired candidate, a moved ruler and
+  added leaders all stayed as written. The heir of the empire the ruler
+  left took over within a day, and it had a new heir within the two months.
+  The added leaders, one of them a paragon, had no
+  `leader_pending_negative_traits_unmodified`, and needed none.
+- A fleet exploring an astral rift is missing in action, with
+  `mia_type=mia_explore_astral_rift`, `return_date="9999.01.01"`, the
+  rift's point in `mia_from` and an `explore_astral_rift_fleet_order`. In
+  4.6 the game drops the order when the rift has no explorer, but the fleet
+  was still missing two months on. So the editor brings it back.
+- Every fleet has `valid_for_combat=yes` in its `properties` (`settings` in
+  4.4) but one missing in action. The game leaves `mia_type` on a fleet that
+  came back.
 
 ## Government
 

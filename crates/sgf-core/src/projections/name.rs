@@ -101,6 +101,11 @@ impl NameTemplate {
         }
     }
 
+    /// A leader's name of two parts, as a 4.x save writes it.
+    pub fn two_part(first: Self, second: Self) -> Self {
+        format("%LEADER_2%", vec![("1", first), ("2", second)])
+    }
+
     /// Every non-literal key in the tree, depth-first.
     pub fn keys(&self) -> Vec<&str> {
         let mut keys = Vec::new();

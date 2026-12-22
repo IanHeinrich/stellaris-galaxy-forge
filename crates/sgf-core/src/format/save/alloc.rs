@@ -2,7 +2,7 @@
 //!
 //! Systems are numbered densely from 0: a new one takes `last_created_system + 1`, and
 //! a gap crashes the game. A removed system keeps its slot as a tombstone, whose id no
-//! system takes again. Planets and deposits live in slot tables: an id is
+//! system takes again. Planets, deposits and leaders live in slot tables: an id is
 //! `slot | generation << 24`, the table is sorted by slot, and a dead slot keeps its last
 //! id as a tombstone, `<id>=none`. A new entity takes the lowest dead slot one generation
 //! on, written in place of its tombstone, and once none is left the slot past the highest
@@ -297,6 +297,11 @@ impl SlotTable {
         Self::of(doc, EntityKind::Megastructure)
     }
 
+    /// The top-level `leaders` table.
+    pub fn leaders(doc: &Document) -> Result<Self, OpError> {
+        Self::of(doc, EntityKind::Leader)
+    }
+
     /// The top-level `ambient_object` table.
     pub fn ambient_objects(doc: &Document) -> Result<Self, OpError> {
         Self::of(doc, Table::AmbientObject)
@@ -501,7 +506,7 @@ pub(crate) fn read_appended(bytes: &[u8]) -> Option<(u32, bool)> {
 
 /// The id the tombstone of entity `id`'s slot holds once it dies there: the one the slot
 /// held before an add took it one generation on, or `id` itself in a slot an add appended.
-fn tombstone_id(id: u32) -> u32 {
+pub(crate) fn tombstone_id(id: u32) -> u32 {
     match id >> GENERATION_SHIFT {
         0 => id,
         _ => id - (1 << GENERATION_SHIFT),

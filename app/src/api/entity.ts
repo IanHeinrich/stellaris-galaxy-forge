@@ -9,9 +9,11 @@ import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { GovernmentView } from "../generated/GovernmentView";
+import type { LeaderCandidates } from "../generated/LeaderCandidates";
 import type { LeaderView } from "../generated/LeaderView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { NewBody } from "../generated/NewBody";
+import type { NewLeader } from "../generated/NewLeader";
 import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveCheck } from "../generated/PlanetMoveCheck";
@@ -99,6 +101,26 @@ export function getMapKnowledge(
  */
 export function surveyOp(country: number, systems: number[], surveyed: boolean): Promise<Op> {
   return invoke<Op>("survey_op", { country, systems, surveyed });
+}
+
+/**
+ * The living leaders save country `id` may hire, in file order, and the day the game rolled them.
+ * Rejects as `get_leader_candidates` does.
+ */
+export function getLeaderCandidates(id: number): Promise<LeaderCandidates> {
+  return invoke<LeaderCandidates>("get_leader_candidates", { id });
+}
+
+/**
+ * A leader of class `leaderClass` for save country `id`, rolled from `seed`, for an `AddLeader`.
+ * See `roll_new_leader` for when it is `null` and what it refuses.
+ */
+export function rollNewLeader(
+  id: number,
+  leaderClass: string,
+  seed: number,
+): Promise<NewLeader | null> {
+  return invoke<NewLeader | null>("roll_new_leader", { id, class: leaderClass, seed });
 }
 
 /**

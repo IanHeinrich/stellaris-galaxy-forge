@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Hired leader #78 for Red Giant Empire #0
+inverse: RestoreEntities "Undid: Hired leader #78 for Red Giant Empire #0"
+  Country 0 (30468 bytes)
+  Leader 78 (597 bytes)
+
+--- gamestate
++++ gamestate
+@@ -393253,7 +393253,7 @@
+ 		starting_system=459
+ 		owned_leaders=
+ 		{
+-			318767134 67108892 67108891 67108890 67108889 86 
++			318767134 67108892 67108891 67108890 67108889 86 78 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -393387,7 +393387,7 @@
+ 				enabled=yes
+ 				leaders=
+ 				{
+-					77 78 79 80 81 82 83 84 85 
++					77 85 79 80 81 82 83 84 
+ 				}
+ 			}
+ 			standard_diplomacy_module=
+@@ -441643,7 +441643,7 @@
+ 		tier="leader_tier_default"
+ 		date_added=		"2200.01.01"
+ 		date=		"2163.01.01"
+-		recruitment_date=		"0.01.01"
++		recruitment_date=		"2200.01.01"
+ 		age=0
+ 		variables=
+ 		{

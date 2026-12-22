@@ -96,7 +96,8 @@ function PickerRow({
   /** The card's id, when it describes the row the keyboard stands on. */
   describedBy: string | undefined;
   onHover: () => void;
-  onAdd: (button: number) => void;
+  /** Adds by `button`, pressed in the row drawn as `el`. */
+  onAdd: (button: number, el: HTMLElement | null) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -129,7 +130,7 @@ function PickerRow({
             aria-label={button.label}
             disabled={button.disabled}
             title={button.title}
-            onClick={() => onAdd(i)}
+            onClick={() => onAdd(i, ref.current)}
           >
             {button.text}
           </button>
@@ -235,6 +236,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const query = usePicker((s) => s.query);
   const chip = usePicker((s) => s.chip);
   const added = usePicker((s) => s.added);
+  const addTakesRow = usePicker((s) => s.addTakesRow);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const close = usePicker((s) => s.close);
@@ -245,6 +247,14 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const height = useFittedHeight(root);
   useOutsidePress(true, close, root);
   useEffect(() => search.current?.focus(), []);
+  /** The row whose button was pressed last. */
+  const pressed = useRef<HTMLElement | null>(null);
+  // An add can take its row out of the list, and the focus with it, which the picker's keys need.
+  useEffect(() => {
+    if (sections === null || pressed.current === null || pressed.current.isConnected) return;
+    pressed.current = null;
+    if (document.activeElement === document.body) search.current?.focus({ preventScroll: true });
+  });
 
   const flat = (sections ?? []).flatMap((s) => s.rows);
   const at = Math.min(cursor.row, flat.length - 1);
@@ -270,8 +280,9 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
       move(listStep(e.key, at, flat.length) ?? 0);
     else if (e.key === "ArrowRight" && stepping) step(1);
     else if (e.key === "ArrowLeft" && stepping) step(-1);
-    else if (e.key === ENTER && inSearch && row !== undefined) onAdd(row, cursor.button);
-    else {
+    else if (e.key === ENTER && inSearch && row !== undefined) {
+      if (!e.repeat || !addTakesRow) onAdd(row, cursor.button);
+    } else {
       const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey;
       const inField = e.target instanceof HTMLInputElement;
       if (variants && !inField && typed) search.current?.focus();
@@ -385,7 +396,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
                   }
                   describedBy={i === at && lit === at ? detailsId : undefined}
                   onHover={() => setHovered(i)}
-                  onAdd={(button) => {
+                  onAdd={(button, el) => {
+                    pressed.current = el;
                     setCursor({ row: i, button });
                     onAdd(row, button);
                   }}

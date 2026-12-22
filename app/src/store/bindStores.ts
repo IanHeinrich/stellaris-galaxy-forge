@@ -10,7 +10,7 @@ import { renumbering } from "../lib/renumber";
 import { initializerNameKey } from "../lib/visual/specialStyle";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
-import { useEntityStore, viewKey } from "./entityStore";
+import { leadersKey, useEntityStore, viewKey } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -296,22 +296,46 @@ function followBodyPages(): void {
   });
 }
 
-// An edit, undo or redo can take a leader out of the save, and another document may not hold them,
-// so a page on one closes once a fresh read of their empire's leaders comes without them. The
+// An edit, undo or redo can move a leader to another empire or take them out of the save, and
+// another document may not hold them. Once a fresh read of their empire's leaders comes without
+// them, a page on one follows them to the empire that has them, or closes when none does. The
 // crumbs name leaders whose page is not drawn, so a stale list is read again for any in the stack.
 function followLeaderPages(): void {
   useEntityStore.subscribe((state, previous) => {
-    if (state.leaders === previous.leaders && state.staleLeaders === previous.staleLeaders) return;
+    if (
+      state.leaders === previous.leaders &&
+      state.staleLeaders === previous.staleLeaders &&
+      state.errors === previous.errors
+    ) {
+      return;
+    }
     const leaders = pagesOn("leader").filter((ref) => {
       if (state.staleLeaders.has(ref.country)) {
         useEntityStore.getState().requestLeaders(ref.country);
         return false;
       }
       const read = state.leaders.get(ref.country);
-      return read !== undefined && !read.some((leader) => leader.id === ref.id);
+      if (read === undefined || read.some((leader) => leader.id === ref.id)) return false;
+      const country = empireOfLeader(ref.id);
+      if (typeof country === "number") useInspectorStore.getState().moveLeader(ref.id, country);
+      return country === null;
     });
     closePages("leaders", leaders);
   });
+}
+
+/**
+ * The country whose leaders, as last read, have leader `id`: null for none, and undefined while a
+ * stale list is read again.
+ */
+function empireOfLeader(id: number): number | null | undefined {
+  const { leaders, staleLeaders, errors, requestLeaders } = useEntityStore.getState();
+  const fresh = [...leaders].filter(([country]) => !staleLeaders.has(country));
+  const found = fresh.find(([, list]) => list.some((leader) => leader.id === id));
+  if (found !== undefined) return found[0];
+  const unread = [...staleLeaders].filter((country) => !errors.has(leadersKey(country)));
+  unread.forEach(requestLeaders);
+  return unread.length > 0 ? undefined : null;
 }
 
 // An edit, undo or redo can take a fleet out of the save too, so a page on one that has been read

@@ -8,9 +8,10 @@
 //! each fleet stands, their templates, the armies and colonies aboard them and the leaders
 //! of ships and armies, its megastructures as `DeleteMegastructure` takes a row, a natural
 //! wormhole with its other end, a pre-FTL country whose homeworld it holds, its dig sites,
-//! a psionic aura or astral rift it is the source of, and its id from its sector, the
-//! anomaly lists, cosmic storms and waystation networks. A station or a starbase standing
-//! in it whose body or system is elsewhere leaves that one as `DeleteFleet` leaves it.
+//! a psionic aura or astral rift it is the source of, whose explorer comes back, and its id
+//! from its sector, the anomaly lists, cosmic storms and waystation networks. A station or a
+//! starbase standing in it whose body or system is elsewhere leaves that one as `DeleteFleet`
+//! leaves it.
 //! Everything else that names the system or its planets is the game's to clear or lets
 //! stand: deposits' holders, survey lists, fleets elsewhere on their way there, saved event
 //! targets, a sector's capital, the rim, a nebula's member lines and the hyperlane and
@@ -34,13 +35,14 @@ use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::delete_fleet::{leave_bodies, leave_rifts, leave_starbases};
 use crate::format::save::write::delete_megastructure::write_rows;
 use crate::format::save::write::fleet_teardown::{
-    Dead, FleetTeardown, leave_networks, leave_systems, networks, ships_of,
+    Dead, FleetTeardown, explored, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
 use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::id_list::{
     Emptied, drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
 };
 use crate::format::save::write::megastructure_links::{self, Takes, Tied};
+use crate::format::save::write::move_fleet::bring_back;
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::{Deletion, Scope};
 use crate::format::save::write::remove_system;
@@ -319,6 +321,9 @@ impl Contents {
             tombstone_all(plan, doc, saved, &starbase.dead)?;
         }
         for records in &self.fleets {
+            if let Some(&(_, fleet, _)) = records.first() {
+                leave_sites(plan, s, saved, fleet)?;
+            }
             tombstone_all(plan, doc, saved, records)?;
         }
         self.going.write(plan, s, saved)?;
@@ -365,6 +370,15 @@ impl Contents {
             let edit = plan.edit(doc, other)?;
             let entity = edit.entity()?.clone();
             drop_statements_naming(edit, &entity, keys::PSIONIC_AURA, &[aura], own_id);
+        }
+        for &(_, rift, _) in &self.rifts {
+            let explorer = live(doc, SavedTable::AstralRift, rift)?
+                .filter(|rift| explored(&rift.node, rift.src))
+                .and_then(|rift| some_id(&rift.node, keys::EXPLORER_FLEET, rift.src))
+                .filter(|fleet| !self.all_fleets.contains(fleet));
+            if let Some(fleet) = explorer {
+                bring_back(plan, s, saved, fleet, Some(system))?;
+            }
         }
         tombstone_all(plan, doc, saved, &self.rifts)?;
         leave_networks(plan, doc, saved, &self.networks, &self.all_starbases)?;
