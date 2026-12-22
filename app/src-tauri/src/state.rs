@@ -1,19 +1,152 @@
 use std::collections::HashMap;
+use std::ops::{Deref, DerefMut};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
+use std::time::{Duration, Instant};
 
 use sgf_core::backup::Unrecorded;
 use sgf_core::document::SaveOutcome;
 use sgf_core::session::Session;
+use sgf_core::views::HistoryView;
 use sgf_gamedata::GameData;
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::textures::Textures;
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_updater::Update;
 
+use crate::log::Log;
+
+/// The open document, which [`held`] gives.
 #[derive(Default)]
-pub struct AppState(pub Mutex<Option<Session>>);
+pub struct AppState(Mutex<Open>);
+
+#[derive(Default)]
+struct Open {
+    session: Option<Session>,
+    /// A panic ended an edit of `session`, which may be half made.
+    edit_crashed: bool,
+}
+
+/// The open document, locked. Letting it go writes the edits, undos and redos made meanwhile to
+/// the log, so no command that makes one has to.
+pub struct Held<'a> {
+    open: MutexGuard<'a, Open>,
+    log: &'a Log,
+    /// The history when the first edit began.
+    before: Option<HistoryView>,
+}
+
+/// The open document, once no one else holds it.
+pub fn held<R: Runtime>(app: &AppHandle<R>) -> Held<'_> {
+    Held::new(app, relock(&app.state::<AppState>().inner().0))
+}
+
+/// The open document, or `None` when someone else still holds it after `wait`.
+pub fn held_within<R: Runtime>(app: &AppHandle<R>, wait: Duration) -> Option<Held<'_>> {
+    let state = app.state::<AppState>().inner();
+    Some(Held::new(app, relock_within(&state.0, wait)?))
+}
+
+impl<'a> Held<'a> {
+    fn new<R: Runtime>(app: &'a AppHandle<R>, open: MutexGuard<'a, Open>) -> Self {
+        Self {
+            open,
+            log: app.state::<Log>().inner(),
+            before: None,
+        }
+    }
+
+    pub fn as_ref(&self) -> Option<&Session> {
+        self.open.session.as_ref()
+    }
+
+    /// The session, to read it and then edit it.
+    pub fn as_mut(&mut self) -> Option<Editing<'_>> {
+        Some(Editing {
+            session: self.open.session.as_mut()?,
+            before: &mut self.before,
+        })
+    }
+
+    /// The session, for work that writes to it and makes no edit: a save, or what the shell
+    /// sets. A panic in it leaves the edits whole.
+    pub fn as_mut_without_edits(&mut self) -> Option<&mut Session> {
+        self.open.session.as_mut()
+    }
+
+    /// Make `session` the open document, or leave none open.
+    pub fn replace(&mut self, session: Option<Session>) {
+        self.before = None;
+        self.open.session = session;
+        self.open.edit_crashed = false;
+    }
+
+    /// The session has read its file again, so nothing of an edit is left in it.
+    pub fn reread(&mut self) {
+        self.before = None;
+        self.open.edit_crashed = false;
+    }
+
+    /// Whether an edit of the open document crashed, so it may be half made.
+    pub fn edit_crashed(&self) -> bool {
+        self.open.edit_crashed
+    }
+}
+
+/// The session, on its way to an edit. The edit begins where it is first used as `&mut`: a panic
+/// from there on may leave it half made, and one in the reading before may not.
+pub struct Editing<'a> {
+    session: &'a mut Session,
+    before: &'a mut Option<HistoryView>,
+}
+
+impl Deref for Editing<'_> {
+    type Target = Session;
+
+    fn deref(&self) -> &Session {
+        self.session
+    }
+}
+
+impl DerefMut for Editing<'_> {
+    fn deref_mut(&mut self) -> &mut Session {
+        self.before.get_or_insert_with(|| self.session.history());
+        self.session
+    }
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        let Some(before) = self.before.take() else {
+            return;
+        };
+        if std::thread::panicking() {
+            self.open.edit_crashed = true;
+        } else if let Some(session) = &self.open.session {
+            for line in steps(&before, &session.history()) {
+                self.log.note(&line);
+            }
+        }
+    }
+}
+
+/// What took a session's history from `before` to `after`, a line each.
+fn steps(before: &HistoryView, after: &HistoryView) -> Vec<String> {
+    let (undone, done) = (after.redo.first(), after.undo.last());
+    if after.undo.len() < before.undo.len() && after.redo.len() > before.redo.len() {
+        return undone
+            .map(|entry| format!("Undo: {}", entry.description))
+            .into_iter()
+            .collect();
+    }
+    let redone = after.redo.len() + 1 == before.redo.len() && before.redo.first() == done;
+    let verb = if redone { "Redo" } else { "Edit" };
+    let made = after.undo.iter().skip(before.undo.len());
+    made.map(|entry| format!("{verb}: {}", entry.description))
+        .collect()
+}
 
 /// The loaded install and mods; shared with blocking tasks, so behind an `Arc`.
 /// `generation` counts every load, unload and accepted rebuild, and is the
@@ -190,6 +323,19 @@ impl UpdateState {
 
     pub fn take(&self) -> Option<Update> {
         relock(&self.0).take()
+    }
+}
+
+/// [`relock`], or `None` when `mutex` is still held after `wait`.
+pub(crate) fn relock_within<T>(mutex: &Mutex<T>, wait: Duration) -> Option<MutexGuard<'_, T>> {
+    let deadline = Instant::now() + wait;
+    loop {
+        match mutex.try_lock() {
+            Ok(guard) => return Some(guard),
+            Err(TryLockError::Poisoned(e)) => return Some(e.into_inner()),
+            Err(TryLockError::WouldBlock) if Instant::now() >= deadline => return None,
+            Err(TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(10)),
+        }
     }
 }
 

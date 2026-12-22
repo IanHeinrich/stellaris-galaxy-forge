@@ -203,11 +203,12 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/editorEdits.ts` | The queue every edit runs through. `symmetricEdits.ts` widens an edit under symmetry |
 | `store/fileSessionStore.*.ts` | `saveGate.ts` asks the questions before a save. `writes.ts` writes the files, and `restore.ts` puts a backup back |
 | `store/knownProblemsStore.ts` | The edits known to be broken for the open document, and which notices about them were dismissed |
+| `store/problemReportStore.ts` | The problem report, and the crashes the player is told of |
 | `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
 | `lib/` | Pure helpers over the generated types: `geometry/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |
-| `api/` | One function per Tauri command, one file per module of `src-tauri/src/commands`, all re-exported by `ipc.ts` |
+| `api/` | One function per Tauri command, one file per module of `src-tauri/src/commands`, all re-exported by `ipc.ts`. They call the shell through `invoke.ts`, which logs what fails |
 | `generated/` | ts-rs output, `constants.ts` and `shell.ts`. `cargo test --workspace` rewrites it, so don't edit it by hand |
 | `test/` | Builders and stand-ins the tests of every layer share, and `ipc.ts`, the one set of command spies. `setup.ts` mocks the dialog plugin once for every test file, and `README.md` says how to open a document in a test. `store/storeFixture.ts` resets every store for a test |
 
@@ -400,6 +401,26 @@ The app lists what holds for the open document in a notice, from
 `store/editorEdits.ts` shows it in a dialog. Before a save,
 `Session::turned_off_edits` says which edits made since the last one are
 off now.
+
+## When something fails
+
+Nothing in the log or the report leaves the PC unless the player copies
+it. `api/invoke.ts` is the only file that calls Tauri's `invoke`, so
+every refused or failed command reaches the log from there, and
+`api/appErrors.ts` sends the errors and rejected promises nothing else
+took.
+
+Each area of the window stands in an `AreaBoundary` (`panels/Boundary.tsx`).
+When one fails, a message with "Try again" takes its place and the rest
+goes on. `panels/overlays/overlayList.ts` lists the dialogs and menus with
+what closes each, so one that fails is closed as Cancel would and never
+leaves a save waiting for its answer. `map/mountMap.ts` takes the canvas
+and its listeners down when the map can't start, draw a frame or follow
+a store.
+
+`problemReportStore` holds the report, the notice after a crash and the
+dialog for a crash the app lives on from. If the shell crashed while
+changing the open document, Save asks before it writes over the file.
 
 ## Ownership
 

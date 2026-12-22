@@ -5,6 +5,7 @@ import type { GameDataChanged } from "../generated/GameDataChanged";
 import type { Progress } from "../generated/Progress";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import {
+  CRASHED_EVENT,
   DOCUMENT_CHANGED_EVENT,
   GAME_DATA_CHANGED_EVENT,
   KNOWN_PROBLEMS_CHANGED_EVENT,
@@ -34,6 +35,11 @@ export function onDocumentChanged(
 /** Subscribe to the edits known to be broken changing, after which any edit may be refused anew. */
 export function onKnownProblemsChanged(handler: () => void): Promise<UnlistenFn> {
   return listen(KNOWN_PROBLEMS_CHANGED_EVENT, () => handler());
+}
+
+/** Subscribe to the shell crashing in a way the app lives on from. */
+export function onCrashed(handler: () => void): Promise<UnlistenFn> {
+  return listen(CRASHED_EVENT, () => handler());
 }
 
 /** Subscribe to the download an install drives; resolves to the unsubscribe function. */

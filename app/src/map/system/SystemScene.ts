@@ -11,6 +11,7 @@ import { applyGeometry } from "../../store/systemGeometry";
 import { Camera } from "../Camera";
 import type { Tip } from "../layers/details/Hover";
 import type { Scene } from "../Scene";
+import { runEach } from "../mapFailure";
 import { bindSystemScene, type SceneView } from "./bindings";
 import type { DragStep, HandleRef } from "./drag";
 import { fitScale, zoomLimits } from "./camera";
@@ -52,12 +53,13 @@ import { SystemInteraction, type InteractionScene } from "./SystemInteraction";
 export class SystemScene implements Scene, SceneView, InteractionScene {
   readonly cam = new Camera();
   readonly root = new Container();
-  private readonly layers: SystemLayer[];
+  private readonly layers: SystemLayer[] = [];
   private readonly labels = new LabelsLayer();
   private readonly highlights = new HighlightLayer();
   private readonly handles = new HandlesLayer();
   private readonly interaction: SystemInteraction;
-  private readonly textures: SceneTextures;
+  /** Null until they are baked. */
+  private textures: SceneTextures | null = null;
   /** What the stores give, with no preview: what a drag starts from. */
   private base: SystemContext = EMPTY_SYSTEM_CONTEXT;
   /** `base`, or `base` with the step's preview once a frame has applied it, its fleets ungrouped. */
@@ -68,7 +70,6 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   private groupedAt: number | null = null;
   /** The fleets drawn have changed since a frame last looked at what the pointer rests on. */
   private regrouped = false;
-  private readonly unsubTextures: () => void;
   /** A drag's last step, shown in place of `base` until it is dropped or the edit lands. */
   private step: DragStep | null = null;
   /** The step was released and sent; it stays until the system's details are replaced. */
@@ -89,34 +90,39 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
   /** Where the last fit left the camera: still there means nobody has panned or zoomed since. */
   private fitted = { x: NaN, y: NaN, scale: NaN };
   private sizedFor = { width: 0, height: 0 };
-  private readonly unbind: () => void;
+  private readonly cleanups: Array<() => void> = [];
 
   constructor(renderer: Renderer, canvas: HTMLCanvasElement) {
-    const textures = bakeSceneTextures(renderer);
-    this.textures = textures;
-    this.layers = [
-      new NebulaLayer(textures.nebula),
-      new OrbitsLayer(),
-      new RolledLayer(),
-      new BeltsLayer(textures.belt),
-      new ExitsLayer(),
-      new RadiiLayer(),
-      new BodiesLayer(textures),
-      new StructuresLayer(),
-      new WormholesLayer(textures),
-      new LocksLayer(),
-      this.handles,
-      this.labels,
-      this.highlights,
-    ];
-    for (const layer of this.layers) this.root.addChild(layer.container);
-    this.interaction = new SystemInteraction(canvas, this.cam, this);
-    // A star or starbase reaches as far as its model, and fleets keep clear of it.
-    this.unsubTextures = onTextures((keys) => {
-      const models = sceneModels(this.plain);
-      if (keys.some((key) => models.has(key))) this.groupedAt = null;
-    });
-    this.unbind = bindSystemScene(this);
+    try {
+      const textures = bakeSceneTextures(renderer);
+      this.textures = textures;
+      this.add(new NebulaLayer(textures.nebula));
+      this.add(new OrbitsLayer());
+      this.add(new RolledLayer());
+      this.add(new BeltsLayer(textures.belt));
+      this.add(new ExitsLayer());
+      this.add(new RadiiLayer());
+      this.add(new BodiesLayer(textures));
+      this.add(new StructuresLayer());
+      this.add(new WormholesLayer(textures));
+      this.add(new LocksLayer());
+      this.add(this.handles);
+      this.add(this.labels);
+      this.add(this.highlights);
+      this.interaction = new SystemInteraction(canvas, this.cam, this);
+      this.cleanups.push(() => this.deactivate());
+      // A star or starbase reaches as far as its model, and fleets keep clear of it.
+      this.cleanups.push(
+        onTextures((keys) => {
+          const models = sceneModels(this.plain);
+          if (keys.some((key) => models.has(key))) this.groupedAt = null;
+        }),
+      );
+      this.cleanups.push(bindSystemScene(this));
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
   /**
@@ -159,13 +165,27 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     useMapChromeStore.getState().setSceneHint(null);
   }
 
+  /** Lets go of everything, of a scene only partly made too: the layers it opens with join last. */
   dispose(): void {
-    this.deactivate();
-    this.unbind();
-    this.unsubTextures();
-    for (const layer of this.layers.splice(0)) layer.destroy();
-    this.root.destroy({ children: true });
-    releaseSceneTextures(this.textures);
+    const { textures } = this;
+    const layers = new Set<SystemLayer>([
+      ...this.layers.splice(0),
+      this.handles,
+      this.labels,
+      this.highlights,
+    ]);
+    runEach([
+      ...this.cleanups.splice(0).reverse(),
+      ...[...layers].map((layer) => () => layer.destroy()),
+      () => this.root.destroy({ children: true }),
+      () => textures && releaseSceneTextures(textures),
+    ]);
+  }
+
+  /** Draws `layer` above the ones before it. */
+  private add(layer: SystemLayer): void {
+    this.layers.push(layer);
+    this.root.addChild(layer.container);
   }
 
   context(): SystemContext {

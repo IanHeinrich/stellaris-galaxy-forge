@@ -25,15 +25,15 @@ pub async fn add_ring_world<R: Runtime>(
 ) -> Result<Added, SgfError> {
     let gd = game_data(&app, "errors.action.add_ring_world");
     with_session(app, move |mut guard| {
-        let session = require(
+        let mut session = require(
             guard.as_mut(),
             |c| c.add_megastructures == MegastructureAdds::Rows,
             NO_RING_WORLDS,
         )?;
         let gd = gd?;
-        let planned = generate::ring_world_op(&gd, session, system, &kind, &stages, clear)?;
+        let planned = generate::ring_world_op(&gd, &session, system, &kind, &stages, clear)?;
         let result = session.apply(planned.op)?;
-        Ok(Added::of(session, result))
+        Ok(Added::of(&session, result))
     })
     .await
 }

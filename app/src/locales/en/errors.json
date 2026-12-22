@@ -17,6 +17,7 @@
   "errors.action.show_initializer": "show an initializer's definition",
   "errors.action.show_rolls": "show what a body rolls",
   "errors.action.take_precursor": "take a precursor from an empire",
+  "errors.app.crashed": "Something went wrong inside Galaxy Forge.",
   "errors.app.no_added": "this document has no systems added this session",
   "errors.app.no_added_bodies": "this document takes no added planet",
   "errors.app.no_ambient_objects": "this document takes no added ambient object",

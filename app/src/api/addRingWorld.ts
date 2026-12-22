@@ -2,7 +2,7 @@
  * Adding a ring world round the star of a save system, and what clearing the system for it
  * takes. Command and argument names match `app/src-tauri/src/commands/add_ring_world.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { Added } from "../generated/Added";
 import type { RingStage } from "../generated/RingStage";
 import type { RingWorldClearing } from "../generated/RingWorldClearing";

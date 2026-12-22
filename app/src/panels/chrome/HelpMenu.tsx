@@ -16,6 +16,7 @@ import { reportFailure } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLanguageStore, useT } from "../../store/languageStore";
 import { usePaintModStore } from "../../store/paintModStore";
+import { useProblemReportStore } from "../../store/problemReportStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useUpdateStore } from "../../store/updateStore";
 import { openGuide } from "../helpLinks";
@@ -24,8 +25,8 @@ import { EyeRow, Menu, MenuItem } from "./Menu";
 
 /**
  * The app's own corner: the guide, what is running, whether it looks for something newer, and
- * where; the language; whether it asks before opening a scenario that isn't for Paint a Galaxy;
- * and the editor script files open in.
+ * where; reporting a problem; the language; whether it asks before opening a scenario that isn't
+ * for Paint a Galaxy; and the editor script files open in.
  */
 export function HelpMenu() {
   const t = useT();
@@ -47,6 +48,7 @@ export function HelpMenuItems({ dismiss }: { dismiss: () => void }) {
   const editor = useScriptEditorStore((s) => s.choice);
   const changeEditor = useScriptEditorStore((s) => s.change);
   const forgetEditor = useScriptEditorStore((s) => s.forget);
+  const openReport = useProblemReportStore((s) => s.openReport);
   const t = useT();
   const busy = status === "checking" || status === "installing";
 
@@ -65,6 +67,7 @@ export function HelpMenuItems({ dismiss }: { dismiss: () => void }) {
         <span>{t("chrome.help.check_at_start")}</span>
       </EyeRow>
       <MenuItem label={t("chrome.help.releases")} dismiss={dismiss} onClick={openReleases} />
+      <MenuItem label={t("chrome.report.open")} dismiss={dismiss} onClick={openReport} />
       <div className="menu-rule" />
       <LanguagePicker dismiss={dismiss} />
       <div className="menu-rule" />

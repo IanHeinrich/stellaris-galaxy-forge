@@ -2,7 +2,7 @@
  * Adding the habitat a megastructure type's finished stage is to a body of a save system.
  * Command and argument names match `app/src-tauri/src/commands/add_habitat.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { Added } from "../generated/Added";
 
 /**

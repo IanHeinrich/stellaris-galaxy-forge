@@ -2,7 +2,7 @@
  * Reading one system, entity or planet of the open document, and searching it.
  * Command and argument names match `app/src-tauri/src/commands/entity.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EntityAddr } from "../generated/EntityAddr";
 import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";

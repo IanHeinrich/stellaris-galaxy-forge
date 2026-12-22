@@ -2,7 +2,7 @@
  * Placing an ambient object in a scenario system.
  * Command and argument names match `app/src-tauri/src/commands/ambient_object.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { Added } from "../generated/Added";
 
 /**

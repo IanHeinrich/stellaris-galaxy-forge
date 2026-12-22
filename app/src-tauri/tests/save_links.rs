@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use sgf_app_lib::state::AppState;
+use sgf_app_lib::state::held;
 use sgf_core::document::Document;
 use sgf_core::session::Session;
 use sgf_core::validate::IssueCode;
@@ -31,11 +31,7 @@ impl Opened {
         let mut doc = Document::load(&path).expect("load the copy");
         patched(&mut doc);
         let session = Session::from_document(Some(path.clone()), doc).expect("a session");
-        *w.app_handle()
-            .state::<AppState>()
-            .0
-            .lock()
-            .expect("the lock") = Some(session);
+        held(w.app_handle()).replace(Some(session));
         let moved: EditResult = invoke(
             &w,
             "apply_op",

@@ -2,7 +2,7 @@
  * Adding a megastructure of a type the install defines to a save system, or a ruin to a scenario system.
  * Command and argument names match `app/src-tauri/src/commands/add_megastructure.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { AddedMegastructure } from "../generated/AddedMegastructure";
 import type { HostMoons } from "../generated/HostMoons";
 import type { MegastructurePlace } from "../generated/MegastructurePlace";

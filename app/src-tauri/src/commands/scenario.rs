@@ -1,6 +1,6 @@
 //! What the loaded scripts say about systems: territories, bypasses and details.
 
-use std::sync::{Arc, MutexGuard};
+use std::sync::Arc;
 
 use sgf_core::format::scenario::placed::Placed;
 use sgf_core::message::Message;
@@ -16,7 +16,7 @@ use sgf_gamedata::views::SystemRoll;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_scenario, with_session};
-use crate::state::GameDataState;
+use crate::state::{GameDataState, Held};
 
 #[tauri::command]
 pub async fn get_special_systems<R: Runtime>(
@@ -108,7 +108,7 @@ pub async fn get_system_details<R: Runtime>(
 /// Details of each of `ids` that is a system of the open document, from where the document
 /// keeps them. The lock is let go before the details are resolved.
 fn details_for(
-    guard: MutexGuard<'_, Option<Session>>,
+    guard: Held<'_>,
     gd_state: &GameDataState,
     ids: &[u32],
 ) -> Result<Vec<SystemDetails>, SgfError> {
@@ -217,7 +217,7 @@ pub async fn get_system_roll<R: Runtime>(
 /// Roll `roll` of system `id` of the open document, when the document rolls its bodies. The lock
 /// is let go before the roll.
 fn roll_for(
-    guard: MutexGuard<'_, Option<Session>>,
+    guard: Held<'_>,
     gd: Option<&GameData>,
     id: u32,
     roll: u32,
