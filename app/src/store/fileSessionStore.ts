@@ -350,9 +350,12 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     try {
       // The shell keeps the open document when this fails, so it is only left once this lands.
       result = await reportingProgress(() => ipc.openBackupCopy(path, backup.path));
-    } finally {
+    } catch (e) {
       set({ loadingName: null, progress: null });
+      void get().checkDisk();
+      throw e;
     }
+    set({ loadingName: null, progress: null });
     return openDocument(null, async () => result, { name, copy });
   },
 

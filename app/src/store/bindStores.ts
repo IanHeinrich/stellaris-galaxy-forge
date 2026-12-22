@@ -12,6 +12,7 @@ import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { leadersKey, useEntityStore, viewKey } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
+import { documentLoading } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
@@ -606,7 +607,7 @@ function followGameData(): void {
     ) {
       for (const reset of GAME_DATA_SCOPED) reset();
       void redrawStars();
-      void rereadIssues();
+      renameIssues();
     }
   });
 }
@@ -624,10 +625,14 @@ function followMissedIssues(): void {
   });
 }
 
+/** Reads the issues again for the names the install gives now, after a document still opening lands. */
+function renameIssues(): void {
+  if (documentLoading(useFileSessionStore.getState())) issuesMissed = true;
+  else void rereadIssues();
+}
+
 async function rereadIssues(): Promise<void> {
-  const { status } = useFileSessionStore.getState();
-  if (status === "loading") issuesMissed = true;
-  if (status !== "ready") return;
+  if (useFileSessionStore.getState().status !== "ready") return;
   const opened = issuesDocument();
   const findings = await ipc.getIssues().catch(() => null);
   if (findings !== null && opened === issuesDocument()) {

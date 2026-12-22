@@ -20,7 +20,7 @@ import { useRecentsStore } from "./recentsStore";
 import { edit, listen, resetSession, session } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { detail, systemDetails } from "../test/builders";
+import { backupRow, detail, systemDetails } from "../test/builders";
 
 beforeEach(resetSession);
 
@@ -459,5 +459,25 @@ describe("game data changing under an open save", () => {
     await opening;
 
     await until(() => expect(useIssuesStore.getState().issues).toEqual([renamed]));
+  });
+
+  it("reads the issues again once a copy that was opening over an open save lands", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    mockedIpc.getIssues.mockClear();
+    let land: (result: typeof OPEN_RESULT) => void = () => undefined;
+    mockedIpc.openBackupCopy.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const opening = session().openCopy(OPEN_RESULT.path, backupRow());
+    await until(() => expect(mockedIpc.openBackupCopy).toHaveBeenCalled());
+    const [issue] = OPEN_RESULT.issues;
+    const renamed = { ...issue, message: detail("Deneb Prime has no lanes") };
+    mockedIpc.getIssues.mockResolvedValue([renamed]);
+
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    expect(mockedIpc.getIssues).not.toHaveBeenCalled();
+    land(OPEN_RESULT);
+    await opening;
+
+    await until(() => expect(useIssuesStore.getState().issues).toEqual([renamed]));
+    expect(mockedIpc.getIssues).toHaveBeenCalledOnce();
   });
 });

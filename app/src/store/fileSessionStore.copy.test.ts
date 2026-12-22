@@ -147,6 +147,26 @@ describe("a copy that can't be opened", () => {
     expect(session()).toMatchObject({ status: "empty", loadingName: null, progress: null });
   });
 
+  it("reads no change to the open file until it is answered, and then looks again", async () => {
+    mockedIpc.openDocument.mockResolvedValueOnce(SCENARIO_RESULT);
+    await session().openScenario(SCENARIO_RESULT.path);
+    const refused = later<Error>();
+    mockedIpc.openBackupCopy.mockImplementationOnce(async () => {
+      throw await refused.promise;
+    });
+    const opening = session().openCopy(SCENARIO_RESULT.path, SCENARIO_BACKUP);
+    await until(() => expect(mockedIpc.openBackupCopy).toHaveBeenCalled());
+    const changed = { path: SCENARIO_RESULT.path, change: "changed", dirty: false } as const;
+    await session().noteDiskChange(changed);
+    expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
+
+    mockedIpc.checkDocumentOnDisk.mockResolvedValueOnce(changed);
+    mockedIpc.reloadDocument.mockResolvedValueOnce(SCENARIO_RESULT);
+    refused.land(new Error("damaged"));
+    await expect(opening).rejects.toThrow("damaged");
+    await until(() => expect(mockedIpc.reloadDocument).toHaveBeenCalledOnce());
+  });
+
   it("shows its progress and lets nothing else open until it is answered", async () => {
     await session().openSave(FILE);
     mockedIpc.openDocument.mockClear();
