@@ -555,7 +555,7 @@ pub fn write_sav_with<'a>(
         let written_meta = read_back(zip.by_name("meta").map_err(said)?, &[meta], &mut |_| {})?;
         check(&gamestate, &written_meta)
     };
-    streamed(path, pieces, spare, progress, body, verify)
+    streamed(path, pieces, spare.as_slice(), progress, body, verify)
 }
 
 /// Write a scenario script from `pieces` as plain text.
@@ -579,16 +579,15 @@ pub fn write_text_with<'a>(
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
         check(&read_back(file, pieces, progress)?)
     };
-    streamed(path, pieces, spare, progress, body, verify)
+    streamed(path, pieces, spare.as_slice(), progress, body, verify)
 }
 
-/// Write `bytes`, those of `backup`, to `path` as they are, under the same rule as
-/// [`write_sav_with`]: what is read back must be `bytes`, and making room for the new backup
-/// leaves `backup`.
+/// Write `bytes` to `path` as they are, under the same rule as [`write_sav_with`]: what is read
+/// back must be `bytes`, and making room for the new backup leaves those in `spare`.
 pub(crate) fn write_bytes_with(
     path: &Path,
     bytes: &[u8],
-    backup: &Path,
+    spare: &[&Path],
     progress: impl FnMut(f64),
 ) -> Result<Option<PathBuf>, Error> {
     let body = |mut file: &File, contents: &mut Sink<'_>| contents(&mut file);
@@ -596,7 +595,7 @@ pub(crate) fn write_bytes_with(
         read_back(file, pieces, progress).map(drop)
     };
     let pieces = std::iter::once(bytes);
-    streamed(path, pieces, Some(backup), progress, body, verify)
+    streamed(path, pieces, spare, progress, body, verify)
 }
 
 /// Build the file in a temp file beside `path`, read it back with `verify`, and only then
@@ -607,7 +606,7 @@ pub(crate) fn write_bytes_with(
 fn streamed<'a>(
     path: &Path,
     pieces: impl Iterator<Item = &'a [u8]>,
-    spare: Option<&Path>,
+    spare: &[&Path],
     mut progress: impl FnMut(f64),
     body: impl FnOnce(&File, &mut Sink<'_>) -> Result<(), Error>,
     verify: impl FnOnce(File, &[&[u8]], &mut dyn FnMut(f64)) -> Result<(), Message>,
@@ -725,12 +724,8 @@ fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
 /// Copy any file at `path` to a backup, then move `tmp` over it in one step, so `path`
 /// holds the old file or the new one whatever fails. A `tmp` that already matches the file
 /// byte for byte is dropped instead, leaving the file untouched. The backups are then pruned,
-/// all but the new one and `spare`.
-fn persist(
-    path: &Path,
-    tmp: NamedTempFile,
-    spare: Option<&Path>,
-) -> Result<Option<PathBuf>, Error> {
+/// all but the new one and those in `spare`.
+fn persist(path: &Path, tmp: NamedTempFile, spare: &[&Path]) -> Result<Option<PathBuf>, Error> {
     let exists = path.exists();
     if exists && same_bytes(path, &tmp).unwrap_or(false) {
         return Ok(None);
@@ -748,7 +743,7 @@ fn persist(
     }
     sync_folder(path);
     if let Some(made) = &backup {
-        let spared: Vec<&Path> = spare.into_iter().chain([made.as_path()]).collect();
+        let spared = [spare, &[made.as_path()]].concat();
         backup::prune(path, &spared);
     }
     Ok(backup)

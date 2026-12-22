@@ -161,13 +161,23 @@ pub fn list(path: &Path, records: Option<&Path>) -> Vec<BackupRow> {
 pub fn restore(
     path: &Path,
     backup: &Path,
+    progress: impl FnMut(f64),
+) -> Result<SaveOutcome, document::Error> {
+    restore_sparing(path, backup, None, progress)
+}
+
+/// [`restore`], where making room for the new backup leaves the one at `spare` too.
+pub(crate) fn restore_sparing(
+    path: &Path,
+    backup: &Path,
+    spare: Option<&Path>,
     mut progress: impl FnMut(f64),
 ) -> Result<SaveOutcome, document::Error> {
     let backup = BackupFile::read(path, backup)?;
     document::check_file_bytes(&backup.bytes, &backup.path, named_as_save(path))
         .map_err(|e| backup.unreadable(e.message()))?;
     progress(READ_SHARE);
-    backup.put_back(path, progress)
+    backup.put_back(path, spare, progress)
 }
 
 /// Keep `backup` from [`prune`] for as long as it has the name this gives it, or let it be
@@ -249,18 +259,21 @@ impl BackupFile {
         }
     }
 
-    /// Write the bytes to `path`, reporting the second part of a restore's progress.
+    /// Write the bytes to `path`, reporting the second part of a restore's progress. Making room
+    /// for the new backup leaves this one and the one at `spare`.
     pub(crate) fn put_back(
         &self,
         path: &Path,
+        spare: Option<&Path>,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
         let cause = BackupCause::Restore {
             replaced: self.stamp.text(),
         };
         let progress = |f| progress(READ_SHARE + f * (1.0 - READ_SHARE));
+        let spare: Vec<&Path> = spare.into_iter().chain([self.path.as_path()]).collect();
         let outcome = SaveOutcome::of(path, cause, || {
-            archive::write_bytes_with(path, &self.bytes, &self.path, progress)
+            archive::write_bytes_with(path, &self.bytes, &spare, progress)
         })?;
         Ok(outcome)
     }

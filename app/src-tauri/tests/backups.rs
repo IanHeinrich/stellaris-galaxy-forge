@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use sgf_app_lib::commands::DOCUMENT_CHANGED_EVENT;
 use sgf_app_lib::state::BackupRecords;
 use sgf_app_lib::views::Restored;
-use sgf_core::backup::{BackupCause, BackupHolds, BackupMark, BackupRow};
+use sgf_core::backup::{BACKUP_CAP, BackupCause, BackupHolds, BackupMark, BackupRow};
 use sgf_core::views::{EditResult, ErrorKind, ExportResult, OpenResult, SaveReply, SgfError};
 use tauri::test::MockRuntime;
 use tauri::{Listener, Manager, WebviewWindow};
@@ -446,6 +446,34 @@ fn the_backup_of_the_open_copy_is_restored_under_the_name_it_has_by_then() {
     let gone = app.restore(&app.path, &original, false).unwrap_err();
     assert_eq!(gone.kind, ErrorKind::NotFound);
     assert!(app.x() != -150.0, "the copy is still open");
+}
+
+#[test]
+fn restoring_another_backup_leaves_the_one_the_open_copy_came_from() {
+    let app = Opened::new();
+    let path = app.beside(SCENARIO, "map.txt");
+    let backup = |day: usize, second: usize| {
+        let name = format!("map.txt.bak-202601{day:02}-00000{second}");
+        let backup = path.with_file_name(name);
+        let text = [bytes(SCENARIO), format!("# {day} {second}\n").into_bytes()].concat();
+        std::fs::write(&backup, text).unwrap();
+        backup.to_string_lossy().into_owned()
+    };
+    backup(1, 0);
+    backup(5, 0);
+    // A second after the one before it, so the first to go when room is made.
+    let copied = backup(5, 1);
+    let others = [8, 11, 14, 17, 20].map(|day| backup(day, 0));
+    assert_eq!(app.backups(&path).len(), BACKUP_CAP);
+    app.copy(&path, &copied).expect("open a copy");
+
+    let restored = app.restore(&path, &others[2], false).expect("restore");
+
+    assert!(restored.written);
+    assert_eq!(app.backups(&path).len(), BACKUP_CAP, "another made room");
+    assert!(Path::new(&copied).exists());
+    app.restore(&path, &copied, false)
+        .expect("restore the copy's own");
 }
 
 #[test]

@@ -136,20 +136,25 @@ describe("Never delete", () => {
       .filter((el) => el.type === "input")
       .map((el) => el.props as Box);
 
-  it("has a box on every backup a save can delete, ticked on a protected one", () => {
+  it("has a box on every backup a save can delete, and on any protected one so it can be let go", () => {
     const keep = vi.fn();
     useOpenScreenStore.setState({ keep });
     const loose = backupRow([], { path: "b" });
+    const first = backupRow([], { mark: "original", kept: true });
     const html = backups([
       loose,
       backupRow([], { path: "a-kept", kept: true, holds: { kind: "unreadable" } }),
-      backupRow([], { mark: "original", kept: true }),
+      first,
     ]);
     expect(shown(html)).toMatch(new RegExp(`^Backups · 3 ${HELP} Replaced`));
-    expect(boxes().map((box) => box.checked)).toEqual([false, true]);
+    expect(boxes().map((box) => box.checked)).toEqual([false, true, true]);
 
     boxes()[0].onChange({ currentTarget: { checked: true } });
-    expect(keep).toHaveBeenCalledExactlyOnceWith(loose, true);
+    boxes()[2].onChange({ currentTarget: { checked: false } });
+    expect(keep.mock.calls).toEqual([
+      [loose, true],
+      [first, false],
+    ]);
   });
 
   it("has neither a box nor the line about it with one backup alone, which is never deleted", () => {

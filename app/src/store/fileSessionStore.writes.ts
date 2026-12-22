@@ -284,14 +284,14 @@ export function noteOpenInRecents({ getState }: SessionApi): void {
 }
 
 /**
- * Writes the session to its own file: where it lands becomes the session's path, and a copy of
- * a backup is a document like any other from then on.
+ * Writes the session to its own file: where it lands becomes the session's path, listed in Recent
+ * when it is another one, and a copy of a backup is a document like any other from then on.
  */
 async function writeSave(
   session: SessionApi,
   write: () => Promise<SaveReply>,
 ): Promise<SaveReply | WriteFailure> {
-  const { copy } = session.getState();
+  const before = session.getState().path;
   const reply = await runWrite(session, write, (reply) =>
     reply.outcome === "saved"
       ? {
@@ -305,7 +305,7 @@ async function writeSave(
         }
       : {},
   );
-  if (copy !== null && session.getState().path !== null) noteOpenInRecents(session);
+  if (session.getState().path !== before) noteOpenInRecents(session);
   return reply;
 }
 
