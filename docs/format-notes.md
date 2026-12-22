@@ -1933,13 +1933,14 @@ for planets or deposits.
   ```
 
 - `type` is `country`, `galactic_object` (a system), `planet`, `fleet`,
-  `ambient_object`, `species`, `leader` or, in 4.4, `ship`. `id` is that entity's id.
-  The 4.x samples give every block `opener_id=4294967295`, the null id.
+  `ambient_object`, `species`, `leader` or, in 4.4, `ship`. `id` is that
+  entity's id. The 4.x samples give every block `opener_id=4294967295`, the
+  null id.
 - 3.4 writes the block with the brace on the key's line and no
   `opener_id`: `saved_event_target={`, then `type`, `id` and `name`.
 - The core writes only the 4.x form, for a planet, a system, a country or
-  a paragon. It adds a block after the last one the save holds, or after `flags=`
-  when it holds none, and indents it like the section it follows.
+  a paragon. It adds a block after the last one the save holds, or after
+  `flags=` when it holds none, and indents it like the section it follows.
 
 ## Static galaxy scenarios
 
