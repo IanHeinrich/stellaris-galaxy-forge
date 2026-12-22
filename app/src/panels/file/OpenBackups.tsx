@@ -104,7 +104,7 @@ function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
             </button>
           </>
         )}
-        {prunable(row) && (
+        {(prunable(row) || row.kept) && (
           <ToggleField
             label={t("file.backups.never_delete")}
             checked={row.kept}

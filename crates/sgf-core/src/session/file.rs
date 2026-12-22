@@ -191,6 +191,17 @@ impl Session {
         Ok(outcome)
     }
 
+    /// [`backup::restore`] for a file other than the session's own, which leaves the backup this
+    /// is a copy of in place too.
+    pub fn restore_other(
+        &self,
+        path: &Path,
+        backup: &Path,
+        progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, document::Error> {
+        backup::restore_sparing(path, backup, self.copied_backup().as_deref(), progress)
+    }
+
     /// Put `backup`, one of the backups of the session's own file, back in its place as
     /// [`backup::restore`] does, and read the session again from it: the document, its galaxy
     /// and no undo history. What the shell set, the edits turned off among it, stays.
@@ -212,7 +223,7 @@ impl Session {
         let mut restored = Self::from_backup(&backup, Origin::File(path.clone()))?;
         restored.take_shell_state(self);
         progress(backup::READ_SHARE);
-        let outcome = backup.put_back(&path, progress)?;
+        let outcome = backup.put_back(&path, None, progress)?;
         restored.stamp = DiskStamp::read(&path);
         *self = restored;
         Ok(outcome)

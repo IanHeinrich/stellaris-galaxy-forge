@@ -109,7 +109,8 @@ If you untick the box, a later save can delete the backup. To delete a
 protected one yourself, remove the file from its folder.
 
 The backup marked Original or Earliest has no box, because saving never
-deletes it.
+deletes it. If you protected it before it became the earliest, it keeps
+its box until you untick it.
 
 ## Restore a backup
 
