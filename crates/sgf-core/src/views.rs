@@ -886,6 +886,8 @@ impl From<document::Error> for SgfError {
             | document::Error::CopyOverOriginal { .. }
             | document::Error::BackupName { .. }
             | document::Error::NotABackup { .. }
+            | document::Error::NoBackup { .. }
+            | document::Error::BackupNameTaken { .. }
             | document::Error::BackupUnreadable { .. } => Self::new(ErrorKind::Io, e.message()),
             document::Error::UnsavedEdits => Self::new(ErrorKind::Op, e.message()),
             document::Error::ChangedOnDisk { .. } => {

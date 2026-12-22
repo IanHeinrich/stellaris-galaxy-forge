@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,7 +11,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import type { RestoreNote } from "../../store/fileSessionStore.restore";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { backupRow, saveFile, saveMeta } from "../../test/builders";
-import { buttonIn, buttons, shown } from "../../test/elements";
+import { buttonIn, buttons, elements, shown } from "../../test/elements";
 import { OpenBackups } from "./OpenBackups";
 
 const { path, meta } = saveFile();
@@ -59,7 +60,7 @@ describe("the backups of a file", () => {
       backupRow(["Set Deneb's star class to Black Hole"], { path: "a", mark: "original" }),
     ]);
     const all = shown(html);
-    expect(all).toMatch(/^Backups · 2 Replaced .*2020, .*Replaced .*2020, .* Original /);
+    expect(all).toMatch(/ Replaced .*2020, .* Never delete .*Replaced .*2020, .* Original /);
     expect(all).toContain("2206.11.16 · 3.0 MB");
     expect(all).toContain("Before: Deleted Sol and its 4 planets. Moved Kel.");
     expect(all).toContain("Before: Set Deneb's star class to Black Hole.");
@@ -103,12 +104,87 @@ describe("the backups of a file", () => {
   });
 
   it("say how the last restore ended, even with no backup left", () => {
-    const done = backups([backupRow()], { message: "Restored.", refused: false });
+    const done = backups([backupRow([], { mark: "original" })], {
+      message: "Restored.",
+      refused: false,
+    });
     expect(shown(done)).toMatch(/^Backups · 1 Restored\. Replaced/);
     expect(done).not.toContain("od-warn");
     const gone = backups([], { message: "Gone.", refused: true });
     expect(shown(gone)).toBe("Backups · 0 Gone.");
     expect(gone).toContain("od-warn");
+  });
+});
+
+interface Box {
+  checked: boolean;
+  disabled: boolean;
+  onChange(event: { currentTarget: { checked: boolean } }): void;
+}
+
+describe("Never delete", () => {
+  const HELP =
+    "Saving deletes some of these once there are more than 8. Tick &quot;Never delete&quot; to protect one.";
+  const boxes = () =>
+    elements(<OpenBackups path={path} meta={meta} />)
+      .filter((el) => el.type === "input")
+      .map((el) => el.props as Box);
+
+  it("has a box on every backup a save can delete, ticked on a protected one", () => {
+    const keep = vi.fn();
+    useOpenScreenStore.setState({ keep });
+    const loose = backupRow([], { path: "b" });
+    const html = backups([
+      loose,
+      backupRow([], { path: "a-kept", kept: true, holds: { kind: "unreadable" } }),
+      backupRow([], { mark: "original", kept: true }),
+    ]);
+    expect(shown(html)).toMatch(new RegExp(`^Backups · 3 ${HELP} Replaced`));
+    expect(boxes().map((box) => box.checked)).toEqual([false, true]);
+
+    boxes()[0].onChange({ currentTarget: { checked: true } });
+    expect(keep).toHaveBeenCalledExactlyOnceWith(loose, true);
+  });
+
+  it("has neither a box nor the line about it with one backup alone, which is never deleted", () => {
+    for (const mark of ["original", "earliest"] as const) {
+      expect(text([backupRow([], { mark })])).not.toContain("Never delete");
+      expect(boxes()).toEqual([]);
+    }
+  });
+
+  it("waits while a save or a restore is asking or writing", () => {
+    backups([backupRow()]);
+    const disabled = () => boxes().map((box) => box.disabled);
+    expect(disabled()).toEqual([false]);
+    for (const busy of [{ saving: true }, { saving: false, checkingSave: true }]) {
+      useFileSessionStore.setState(busy);
+      expect(disabled()).toEqual([true]);
+    }
+  });
+
+  it("keeps the row it is on, and so the focus, when its backup is renamed or another goes", () => {
+    const keys = (rows: BackupRow[]) => {
+      backups(rows);
+      return elements(<OpenBackups path={path} meta={meta} />)
+        .flatMap((el) =>
+          el.type === "ul" ? (el.props as { children: ReactElement[] }).children : [],
+        )
+        .map((row) => row.key);
+    };
+    const named = (name: string, more: Partial<BackupRow> = {}) =>
+      backupRow([], { path: name, file_name: name, kept: name.endsWith("-kept"), ...more });
+    const [newer, older, first] = [
+      named("c-2"),
+      named("c-1"),
+      named("a", { replaced: "2020-12-07T20:40:00", mark: "original" }),
+    ];
+    const before = keys([newer, older, first]);
+    expect(new Set(before).size).toBe(3);
+    expect(keys([newer, named("c-1-kept"), first])).toEqual(before);
+    expect(keys([named("c-3"), newer, older, first]).slice(1)).toEqual(before);
+    expect(keys([newer, first])).toEqual([before[0], before[2]]);
+    expect(new Set(keys([named("c-1-kept"), older, first])).size).toBe(3);
   });
 });
 

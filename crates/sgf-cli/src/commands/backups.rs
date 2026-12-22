@@ -57,8 +57,9 @@ fn line(row: &BackupRow) -> String {
         Some(BackupMark::Earliest) => ", earliest",
         None => "",
     };
+    let kept = if row.kept { ", never deleted" } else { "" };
     format!(
-        "{}: replaced {}, {holds}, {:.1} MB{mark}",
+        "{}: replaced {}, {holds}, {:.1} MB{mark}{kept}",
         row.file_name,
         row.replaced.replace('T', " "),
         row.size as f64 / 1e6

@@ -60,6 +60,28 @@ fn a_restored_backup_is_undone_by_restoring_the_one_it_made() {
 }
 
 #[test]
+fn a_protected_backup_says_so_and_is_restored_by_the_name_listed() {
+    let dir = tempfile::tempdir().unwrap();
+    let doc = edited_in(dir.path(), SCENARIO, "map.txt");
+    let original = backups(dir.path()).remove(0);
+    let kept = "map.txt.bak-20990101-000000-kept";
+    std::fs::copy(dir.path().join(&original), dir.path().join(kept)).unwrap();
+
+    let listed = stdout(&sgf(&["backups", &doc]));
+    let lines: Vec<&str> = listed.lines().collect();
+    assert!(
+        lines[0].starts_with(&format!("{kept}: replaced 2099")),
+        "{listed}"
+    );
+    assert!(lines[0].ends_with(" MB, never deleted"), "{listed}");
+    assert!(lines[1].ends_with(" MB, original"), "{listed}");
+
+    ok(&sgf(&["restore", &doc, kept]));
+    assert!(std::fs::read(&doc).unwrap() == std::fs::read(SCENARIO).unwrap());
+    assert!(dir.path().join(kept).exists());
+}
+
+#[test]
 fn a_backup_that_cannot_be_restored_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let doc = edited_in(dir.path(), SAMPLE, "game.sav");

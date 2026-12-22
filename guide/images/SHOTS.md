@@ -135,4 +135,4 @@ The Issues, Changes and added-system shots show those edits.
 | --- | --- | --- | --- |
 | `safety/issues-tab.png` | `safety/issues.md` | The Issues tab on From my edits | After adding Alphecca with no lanes, open the Issues tab. |
 | `safety/changes-tab.png` | `safety/undo.md` | The Changes tab with two edits | After the lane and Alphecca edits, open the Changes tab and click the second row. |
-| `safety/backups.png` | `safety/saving.md` | Two backups of a save, the older one with its edits open | Move two systems and save, then move one and save. Choose File → "Backups…" and click "2 edits". |
+| `safety/backups.png` | `safety/saving.md` | The Backups block of a save with two backups, the older one with its edits open | Move two systems and save, then move one and save. Choose File → "Backups…" and click "2 edits". |

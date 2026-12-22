@@ -474,8 +474,16 @@
   padding: 2px 0;
 }
 
-.od-backups > li > button:not(.link) {
+.od-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-top: 6px;
+}
+
+.od-backup-actions:empty {
+  display: none;
 }
 
 .od-replaced {

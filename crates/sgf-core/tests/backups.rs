@@ -1,8 +1,6 @@
 //! Listing a file's backups and putting one back: what each holds, what a restore leaves,
 //! and that one which is refused or fails touches nothing.
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use sgf_core::archive;
 use sgf_core::backup::{self, BackupCause, BackupHolds, BackupMark, BackupRow};
@@ -15,19 +13,7 @@ use sgf_core::session::{DiskChange, Session};
 
 use crate::common::fixture::GRAMMAR;
 use crate::common::references::{entity, patch};
-use crate::common::{SAMPLE, SAMPLE_4_5, files_in, holds, open_copy};
-
-/// Every file in `dir`: its bytes and when it was last written.
-fn contents(dir: &Path) -> BTreeMap<String, (Vec<u8>, SystemTime)> {
-    files_in(dir, "")
-        .into_iter()
-        .map(|name| {
-            let path = dir.join(&name);
-            let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
-            (name, (std::fs::read(&path).unwrap(), modified))
-        })
-        .collect()
-}
+use crate::common::{SAMPLE, SAMPLE_4_5, contents, holds, open_copy};
 
 /// Move `system` to `x` and save in place; the backup that made.
 fn save_a_move(session: &mut Session, system: u32, x: f64) -> PathBuf {

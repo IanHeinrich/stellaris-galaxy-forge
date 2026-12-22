@@ -19,3 +19,8 @@ export function listBackups(path: string): Promise<BackupRow[]> {
 export function restoreBackup(path: string, backup: string, discard: boolean): Promise<Restored> {
   return invoke<Restored>("restore_backup", { path, backup, discard });
 }
+
+/** Keeps `backup` whatever saving deletes, or lets it be deleted again; resolves the path it has from then on. */
+export function keepBackup(backup: string, keep: boolean): Promise<string> {
+  return invoke<string>("keep_backup", { backup, keep });
+}

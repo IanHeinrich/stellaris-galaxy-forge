@@ -54,6 +54,11 @@ export interface OpenScreenState extends OpenLists {
   /** Puts `backup` back as the shown file once the player agrees, and reads the lists again. */
   restore(backup: BackupRow): Promise<void>;
   /**
+   * Keeps `backup` whatever saving deletes, or lets it be deleted again; does nothing while a
+   * save or a restore is asking or writing.
+   */
+  keep(backup: BackupRow, keep: boolean): Promise<void>;
+  /**
    * Reads both lists again, since the game writes saves while the app runs, keeping the open
    * campaign while it is still there; a call while a read is under way joins it.
    */
