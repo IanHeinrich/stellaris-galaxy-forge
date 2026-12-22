@@ -10,7 +10,7 @@ import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { useIssuesStore } from "./issuesStore";
-import { answers, edit, resetSession, session, withIssues } from "./sessionFixture";
+import { answers, asked, edit, resetSession, session, withIssues, wording } from "./sessionFixture";
 
 beforeEach(resetSession);
 
@@ -34,30 +34,20 @@ describe("links the edits broke", () => {
     await session().openSave(OPEN_RESULT.path);
     await edit();
     withIssues([]);
-    mockedIpc.confirm.mockClear();
   });
-
-  /** Holds the question a save asks until the test answers it. */
-  function held(): (ok: boolean) => void {
-    let answer!: (ok: boolean) => void;
-    mockedIpc.confirm.mockReturnValueOnce(new Promise<boolean>((r) => (answer = r)));
-    return (ok) => answer(ok);
-  }
 
   it("Cancel on a link that breaks the game writes nothing, lists it and keeps the edits", async () => {
     mockedIpc.save.mockResolvedValueOnce(BROKEN);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("fleet 362 has no ship left"),
-      expect.objectContaining({
+    expect(asked.map(wording)).toEqual([
+      {
         title: "Broken link in the save",
-        okLabel: "Save as a copy",
-        cancelLabel: "Cancel",
-      }),
-    );
+        question: expect.stringContaining("fleet 362 has no ship left"),
+        ok: "Save as a copy",
+      },
+    ]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
     expect(mockedIpc.saveDialog).not.toHaveBeenCalled();
     expect(mockedIpc.saveCopy).not.toHaveBeenCalled();
@@ -92,17 +82,16 @@ describe("links the edits broke", () => {
 
   it("Cancel on links that disagree writes nothing and lists them past the next edit", async () => {
     mockedIpc.save.mockResolvedValueOnce(DISAGREE);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("starbase 35 is listed twice"),
-      expect.objectContaining({
+    expect(asked.map(wording)).toEqual([
+      {
         title: "Links in the save disagree",
-        okLabel: "Save anyway",
-        cancelLabel: "Cancel",
-      }),
-    );
+        question: expect.stringContaining("starbase 35 is listed twice"),
+        ok: "Save anyway",
+      },
+    ]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
     expect(session().dirty).toBe(true);
     session().noteEdit({ issues: [], dirty: true });
@@ -123,7 +112,7 @@ describe("links the edits broke", () => {
     await session().save();
     expect(session().saveIssuesPrompt).toBeNull();
     expect(mockedIpc.save).toHaveBeenNthCalledWith(3);
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(listed()).toEqual([]);
   });
 
@@ -157,17 +146,17 @@ describe("links the edits broke", () => {
     ["disagreeing", DISAGREE],
   ])("Ctrl+S while the question over %s links is open does nothing", async (_, reply) => {
     mockedIpc.save.mockResolvedValueOnce(reply);
-    const answer = held();
+    answers.saveAnyway = null;
     const first = session().save();
-    await until(() => expect(mockedIpc.confirm).toHaveBeenCalledTimes(1));
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
 
     await session().save();
     await session().saveAs();
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
-    expect(mockedIpc.confirm).toHaveBeenCalledTimes(1);
+    expect(asked).toHaveLength(1);
     expect(mockedIpc.saveDialog).not.toHaveBeenCalled();
 
-    answer(false);
+    session().answerSaveAnyway(false);
     await first;
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
@@ -176,7 +165,7 @@ describe("links the edits broke", () => {
     mockedIpc.save.mockResolvedValue(saveResult());
     await Promise.all([session().save(), session().save()]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
   });
 
   it("a prompt spells out three findings and counts the rest", async () => {
@@ -184,16 +173,16 @@ describe("links the edits broke", () => {
       finding("reference_mismatch", `finding ${x}`),
     );
     mockedIpc.save.mockResolvedValueOnce({ outcome: "links_disagree", findings });
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
-    expect(mockedIpc.confirm.mock.calls[0][0]).toContain(
+    expect(wording(asked[0]).question).toContain(
       "finding a\nfinding b\nfinding c\nAnd 2 more, in the Issues tab.",
     );
   });
 
   it("another document starts with none of them", async () => {
     mockedIpc.save.mockResolvedValueOnce(DISAGREE);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    answers.saveAnyway = false;
     await session().save();
     await session().openSave(OPEN_RESULT.path);
     expect(listed()).toEqual(OPEN_RESULT.issues);

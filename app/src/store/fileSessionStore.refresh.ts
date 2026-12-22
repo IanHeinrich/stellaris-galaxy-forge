@@ -145,6 +145,7 @@ function keepView({ setState }: SessionApi, result: OpenResult): void {
     error: null,
     errorKind: null,
     diskChange: null,
+    saveAnywayPrompt: null,
   });
   for (const reset of FILE_SCOPED) reset();
   const scene = useSceneStore.getState();
