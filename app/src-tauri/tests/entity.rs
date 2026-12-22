@@ -7,6 +7,7 @@ use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
+use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
 use sgf_gamedata::views::{CivicFit, GovernmentView};
 
 use crate::common;
@@ -316,6 +317,139 @@ fn candidates_and_a_new_leader_read_as_an_edit_left_them() {
     assert_eq!(kind(pool(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(pool(0)), ErrorKind::NotFound);
+}
+
+/// Ada, whom an empire can hire as one of two classes, and Bo, who comes with a ship.
+const PARAGONS: &str = "
+fx_make = {
+	create_species = {
+		class = NOR portrait = face
+		effect = { save_event_target_as = its_species }
+	}
+	create_leader = {
+		class = $CLASS$ tier = tier_known name = $NAME$ species = event_target:its_species
+		custom_description = $NAME$_desc randomize_traits = no set_age = 40 skill = 3
+	}
+	last_created_leader = {
+		save_global_event_target_as = $NAME$_target
+		set_leader_flag = $NAME$
+	}
+}
+";
+const PARAGON_EVENTS: &str = "
+country_event = {
+	id = fx.1
+	immediate = { fx_make = { NAME = ada CLASS = official } }
+	option = { tag = hire_leader event_target:ada_target = { set_owner = root } }
+}
+country_event = {
+	id = fx.2
+	immediate = { fx_make = { NAME = ada CLASS = commander } }
+	option = { tag = hire_leader event_target:ada_target = { set_owner = root } }
+}
+country_event = {
+	id = fx.3
+	immediate = { fx_make = { NAME = bo CLASS = scientist } }
+	option = {
+		tag = hire_leader
+		event_target:bo_target = { set_owner = root }
+		create_ship = { name = Reach }
+	}
+}
+";
+
+#[test]
+fn paragons_read_as_an_edit_left_them() {
+    let w = opened(SAMPLE_45);
+    let read = || -> Vec<ParagonChoice> { invoke(&w, "get_paragons", json!({})).expect("reads") };
+    assert!(read().is_empty(), "without game data");
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let install = common::hand_written(
+        dir.path(),
+        &[
+            (
+                "localisation/english/fx_l_english.yml",
+                "l_english:\n ada:0 \"Ada\"\n bo:0 \"Bo\"\n",
+            ),
+            (
+                "common/leader_classes/00.txt",
+                "official = { }\ncommander = { }\nscientist = { }\n",
+            ),
+            ("common/leader_tiers/00.txt", "tier_known = { tier = 2 }\n"),
+            (
+                "common/species_classes/00.txt",
+                "NOR = { archetype = BIOLOGICAL }\n",
+            ),
+            ("common/scripted_effects/00.txt", PARAGONS),
+            ("events/fx.txt", PARAGON_EVENTS),
+        ],
+    );
+    invoke::<serde_json::Value>(
+        &w,
+        "load_game_data",
+        json!({ "installPath": install, "mods": false }),
+    )
+    .expect("game data");
+    // Each row's name and class, and where they are.
+    let rows = || -> Vec<(String, String, String)> {
+        (read().into_iter())
+            .map(|choice| {
+                let state = match choice.state {
+                    ParagonState::Alive { country, leader } => {
+                        format!("{} of {country}", leader.class)
+                    }
+                    ParagonState::Gone => "gone".to_owned(),
+                    ParagonState::Absent => "absent".to_owned(),
+                };
+                (choice.name, choice.version.class, state)
+            })
+            .collect()
+    };
+    let row = |name: &str, class: &str, state: &str| {
+        (name.to_owned(), class.to_owned(), state.to_owned())
+    };
+    let bo = row("Bo", "scientist", "absent");
+    let ada = |state: &str| {
+        vec![
+            row("Ada", "official", state),
+            row("Ada", "commander", state),
+            bo.clone(),
+        ]
+    };
+    assert_eq!(rows(), ada("absent"));
+
+    let choices = read();
+    let ParagonOffer::Refused { reason } = &choices[2].version.offer else {
+        panic!("Bo comes with a ship");
+    };
+    assert_eq!(*reason, ParagonRefusal::Ship);
+    let ParagonOffer::Add { paragon, .. } = &choices[1].version.offer else {
+        panic!("{:?}", choices[1].version.offer);
+    };
+    let add = json!({ "op": { "type": "AddParagon", "country": 0, "paragon": paragon } });
+    let edit: serde_json::Value = invoke(&w, "apply_op", add.clone()).expect("adds");
+    let added = edit["touched_entities"]
+        .as_array()
+        .and_then(|touched| touched.iter().find(|addr| addr["kind"] == "leader"))
+        .expect("names the new leader")["id"]
+        .clone();
+    // Whichever class they came as, nobody is offered twice.
+    let alive = |state| vec![row("Ada", "commander", state), bo.clone()];
+    assert_eq!(rows(), alive("commander of 0"));
+    let twice = invoke::<serde_json::Value>(&w, "apply_op", add);
+    assert_eq!(kind(twice), ErrorKind::Op);
+
+    let op = json!({ "type": "SetLeaderEmpire", "leader": added, "country": 1 });
+    invoke::<serde_json::Value>(&w, "apply_op", json!({ "op": op })).expect("moves");
+    assert_eq!(rows(), alive("commander of 1"));
+    for left in [alive("commander of 0"), ada("absent")] {
+        invoke::<serde_json::Value>(&w, "undo", json!({})).expect("undoes");
+        assert_eq!(rows(), left);
+    }
+
+    open(&w, SCENARIO);
+    assert_eq!(rows(), ada("absent"));
 }
 
 /// A save body its system's details don't list reads alone, with its moons, in the system it

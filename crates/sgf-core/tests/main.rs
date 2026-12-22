@@ -3,6 +3,7 @@
 mod common;
 
 mod archive;
+mod backup_copies;
 mod backup_keep;
 mod backup_records;
 mod backups;
@@ -109,6 +110,7 @@ mod ops_nebula_add_remove;
 mod ops_nebula_footprint;
 mod ops_nebula_names;
 mod ops_orbital_lines;
+mod ops_paragon;
 mod ops_planet_class;
 mod ops_planet_entity;
 mod ops_planet_landscape;

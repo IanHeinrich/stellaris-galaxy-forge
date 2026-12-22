@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { issueGroups } from "../lib/browserRows";
-import { appIssue, byId, name, systemNode } from "../test/builders";
+import { appIssue, byId, countryNode, name, systemNode } from "../test/builders";
 import { OPEN_RESULT, SCENARIO_OWNERS, SYSTEMS, TERRITORY } from "./fixture";
 import { systemNameOf, useGalaxyStore } from "./galaxyStore";
 
@@ -86,6 +86,18 @@ describe("galaxyStore", () => {
     expect(after.systems.size).toBe(5);
     expect(after.grid?.nearestSystem(0, 0, 5)).toBeNull();
     expect(after.lastDelta?.removed).toEqual([0]);
+  });
+
+  it("applyDelta drops a removed country, and puts one an undo brings back where it was", () => {
+    const countries = [1, 2, 3].map((id) => countryNode({ id }));
+    useGalaxyStore.getState().load({ ...OPEN_RESULT.galaxy, countries });
+    const held = () => [...useGalaxyStore.getState().countries.keys()];
+
+    useGalaxyStore.getState().applyDelta({ systems: [], removed_countries: [2] });
+    expect(held()).toEqual([1, 3]);
+
+    useGalaxyStore.getState().applyDelta({ systems: [], countries: [countries[1]] });
+    expect(held()).toEqual([1, 2, 3]);
   });
 
   it("applyDelta with nebulae replaces the list and takes membership from the delta", () => {

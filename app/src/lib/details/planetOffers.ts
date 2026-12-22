@@ -41,6 +41,8 @@ export interface PlanetOffers {
   deleteBody: boolean;
   /** The page's Delete and Remove colony, which a star's page leaves out. */
   pageRemoval: boolean;
+  /** A pre-FTL homeworld's Remove civilisation, in place of Remove colony. */
+  removeCivilisation: boolean;
 }
 
 export function planetPageOffers(
@@ -65,6 +67,7 @@ export function planetPageOffers(
     addMegastructure: capabilities.add_megastructures !== "none",
     deleteBody: capabilities.remove_bodies,
     pageRemoval: capabilities.remove_bodies && planet,
+    removeCivilisation: capabilities.remove_pre_ftl && planet,
   };
 }
 

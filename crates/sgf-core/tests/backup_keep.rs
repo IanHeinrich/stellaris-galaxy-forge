@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use sgf_core::backup::{self, BACKUP_CAP, BackupMark, BackupRow};
 use sgf_core::document;
 use sgf_core::export;
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use tempfile::TempDir;
 
@@ -125,6 +126,58 @@ fn a_kept_original_is_still_the_original() {
         assert!(rows.iter().rev().skip(1).all(|row| row.mark.is_none()));
     }
     assert_eq!(on.loose(), BACKUP_CAP);
+}
+
+#[test]
+fn a_backup_open_as_a_copy_outlives_saving_the_copy_over_the_file() {
+    type Save = fn(&mut Session, &Path);
+    let as_its_file: Save = |copy, path| drop(copy.save_as(path).expect("save as"));
+    let as_a_copy: Save = |copy, path| drop(copy.save_copy_with(path, |_| {}).expect("save"));
+    for save in [as_its_file, as_a_copy] {
+        let on = Scenario::with(&STAMPS);
+        let backup = on.backup(DENSEST);
+        let mut copy = Session::open_copy(&on.path, &backup).expect("open a copy");
+
+        save(&mut copy, &on.path);
+
+        assert_eq!(on.rows().len(), BACKUP_CAP, "another was pruned");
+        assert_eq!(std::fs::read(&backup).unwrap(), scenario(DENSEST));
+    }
+}
+
+#[test]
+fn a_backup_let_go_while_it_is_open_as_a_copy_outlives_saving_the_copy() {
+    let on = Scenario::with(&STAMPS);
+    let loose = on.backup(DENSEST);
+    let kept = backup::keep(&loose, true).expect("keep");
+    let mut copy = Session::open_copy(&on.path, &kept).expect("open a copy");
+    backup::keep(&kept, false).expect("let go");
+
+    copy.save_as(&on.path).expect("save as");
+
+    assert_eq!(std::fs::read(&loose).unwrap(), scenario(DENSEST));
+}
+
+#[test]
+fn a_copy_saved_as_a_file_prunes_like_any_other_from_then_on() {
+    let on = Scenario::with(&STAMPS);
+    let backup = on.backup(DENSEST);
+    let mut copy = Session::open_copy(&on.path, &backup).expect("open a copy");
+    copy.save_as(&on.path).expect("save as");
+    // One each side of it, a second away, so it is in the densest stretch again.
+    for stamp in [STAMPS[1], "20260201-000002"] {
+        std::fs::write(on.backup(stamp), scenario(stamp)).unwrap();
+    }
+
+    copy.apply(Op::SetHeaderField {
+        key: "priority".to_owned(),
+        value: Some("7".to_owned()),
+    })
+    .expect("edit");
+    copy.save_to(None).expect("save in place");
+
+    assert!(!backup.exists(), "the densest stretch goes first");
+    assert_eq!(on.rows().len(), BACKUP_CAP);
 }
 
 #[test]

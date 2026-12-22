@@ -4,10 +4,12 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import type { Capabilities } from "../generated/Capabilities";
+import type { EditResult } from "../generated/EditResult";
+import type { Op } from "../generated/Op";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
-import { OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
+import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
 import { laneCount, useGalaxyStore } from "./galaxyStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGameDataStore } from "./gameDataStore";
@@ -18,7 +20,7 @@ import { useRecentsStore } from "./recentsStore";
 import { edit, listen, resetSession, session } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { detail, systemDetails } from "../test/builders";
+import { backupRow, detail, systemDetails } from "../test/builders";
 
 beforeEach(resetSession);
 
@@ -319,6 +321,31 @@ describe("close", () => {
   });
 });
 
+describe("an edit the shell has yet to answer", () => {
+  beforeEach(async () => {
+    await session().openSave(OPEN_RESULT.path);
+  });
+
+  it.each([
+    ["close", () => session().close()],
+    ["reload", () => session().reload()],
+    ["opening another file", () => session().openScenario("C:/mods/other.txt")],
+    ["quitting", () => session().confirmDiscard()],
+  ])("is asked about by %s", async (_case, leave) => {
+    let answer: (result: EditResult) => void = () => undefined;
+    mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    mockedIpc.confirm.mockResolvedValueOnce(false);
+    const op: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
+    const editing = useEditorStore.getState().applyOp(op);
+    const leaving = leave();
+    answer(editResult());
+    await Promise.all([editing, leaving]);
+
+    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(session()).toMatchObject({ status: "ready", path: OPEN_RESULT.path, dirty: true });
+  });
+});
+
 describe("recents", () => {
   it("opening a save records a recent with the save's subtitle", async () => {
     await session().openSave(OPEN_RESULT.path);
@@ -432,5 +459,25 @@ describe("game data changing under an open save", () => {
     await opening;
 
     await until(() => expect(useIssuesStore.getState().issues).toEqual([renamed]));
+  });
+
+  it("reads the issues again once a copy that was opening over an open save lands", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    mockedIpc.getIssues.mockClear();
+    let land: (result: typeof OPEN_RESULT) => void = () => undefined;
+    mockedIpc.openBackupCopy.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const opening = session().openCopy(OPEN_RESULT.path, backupRow());
+    await until(() => expect(mockedIpc.openBackupCopy).toHaveBeenCalled());
+    const [issue] = OPEN_RESULT.issues;
+    const renamed = { ...issue, message: detail("Deneb Prime has no lanes") };
+    mockedIpc.getIssues.mockResolvedValue([renamed]);
+
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    expect(mockedIpc.getIssues).not.toHaveBeenCalled();
+    land(OPEN_RESULT);
+    await opening;
+
+    await until(() => expect(useIssuesStore.getState().issues).toEqual([renamed]));
+    expect(mockedIpc.getIssues).toHaveBeenCalledOnce();
   });
 });

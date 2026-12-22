@@ -12,6 +12,7 @@ import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { leadersKey, useEntityStore, viewKey } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
+import { documentLoading } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
@@ -83,7 +84,9 @@ export function bindStores(): void {
   followBodySelectionPage();
   followBodyPages();
   followLeaderPages();
-  followFleetPages();
+  followReadPages("fleet", "fleets");
+  followReadPages("colony", "colonies");
+  followCountryPages();
   followLeaderFaces();
   followHeightPreview();
   followPrepare();
@@ -338,22 +341,34 @@ function empireOfLeader(id: number): number | null | undefined {
   return unread.length > 0 ? undefined : null;
 }
 
-// An edit, undo or redo can take a fleet out of the save too, so a page on one that has been read
-// closes once its fresh read is refused. One whose first read is refused stays, to say why. As with
-// leaders, a fleet under the page on top is read again too.
-function followFleetPages(): void {
+// An edit, undo or redo can take a fleet or a colony out of the save too, so a page on one that has
+// been read closes once its fresh read is refused. One whose first read is refused stays, to say
+// why. As with leaders, one under the page on top is read again too.
+function followReadPages(kind: "fleet" | "colony", gone: "fleets" | "colonies"): void {
   let read = new Set<number>();
   useEntityStore.subscribe((state, previous) => {
     if (state.views === previous.views && state.errors === previous.errors) return;
-    const fleets = pagesOn("fleet");
+    const pages = pagesOn(kind);
     const has = ({ views }: typeof state, { id }: { id: number }) =>
-      views.has(viewKey({ kind: "fleet", id }));
-    const known = fleets.filter((ref) => read.has(ref.id) || has(previous, ref) || has(state, ref));
+      views.has(viewKey({ kind, id }));
+    const known = pages.filter((ref) => read.has(ref.id) || has(previous, ref) || has(state, ref));
     read = new Set(known.map((ref) => ref.id));
-    const refused = known.filter(({ id }) => state.errors.has(viewKey({ kind: "fleet", id })));
-    closePages("fleets", refused);
+    const refused = known.filter(({ id }) => state.errors.has(viewKey({ kind, id })));
+    closePages(gone, refused);
     if (useFileSessionStore.getState().status !== "ready") return;
-    for (const { id } of known) useEntityStore.getState().request({ kind: "fleet", id });
+    for (const { id } of known) useEntityStore.getState().request({ kind, id });
+  });
+}
+
+// The galaxy says which countries an edit, undo or redo took out of the save, so their pages close.
+function followCountryPages(): void {
+  useGalaxyStore.subscribe((state, previous) => {
+    const removed = state.lastDelta?.removed_countries;
+    if (state.lastDelta === previous.lastDelta || removed === undefined) return;
+    closePages(
+      "countries",
+      pagesOn("country").filter(({ id }) => removed.includes(id)),
+    );
   });
 }
 
@@ -365,7 +380,10 @@ function pagesOn<K extends Entry["ref"]["kind"]>(kind: K): Extract<Entry["ref"],
 }
 
 /** Closes the pages on `refs`, of the sort `gone` names. */
-function closePages(gone: "leaders" | "fleets", refs: readonly { id: number }[]): void {
+function closePages(
+  gone: "leaders" | "fleets" | "colonies" | "countries",
+  refs: readonly { id: number }[],
+): void {
   if (refs.length > 0) {
     useInspectorStore.getState().dropPages({ [gone]: refs.map((ref) => ref.id) });
   }
@@ -606,7 +624,7 @@ function followGameData(): void {
     ) {
       for (const reset of GAME_DATA_SCOPED) reset();
       void redrawStars();
-      void rereadIssues();
+      renameIssues();
     }
   });
 }
@@ -624,10 +642,14 @@ function followMissedIssues(): void {
   });
 }
 
+/** Reads the issues again for the names the install gives now, after a document still opening lands. */
+function renameIssues(): void {
+  if (documentLoading(useFileSessionStore.getState())) issuesMissed = true;
+  else void rereadIssues();
+}
+
 async function rereadIssues(): Promise<void> {
-  const { status } = useFileSessionStore.getState();
-  if (status === "loading") issuesMissed = true;
-  if (status !== "ready") return;
+  if (useFileSessionStore.getState().status !== "ready") return;
   const opened = issuesDocument();
   const findings = await ipc.getIssues().catch(() => null);
   if (findings !== null && opened === issuesDocument()) {

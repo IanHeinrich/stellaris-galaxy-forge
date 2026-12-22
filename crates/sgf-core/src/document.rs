@@ -634,20 +634,22 @@ impl Document {
         path: impl AsRef<Path>,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
-        self.save_reviewed(path, None, progress)
+        self.save_reviewed(path, None, None, progress)
     }
 
-    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote.
+    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote. Making
+    /// room for the new backup leaves the one at `spare`.
     pub(crate) fn save_reviewed(
         &self,
         path: impl AsRef<Path>,
+        spare: Option<&Path>,
         review: Option<Box<Review<'_>>>,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
         let path = path.as_ref();
         backup::check_name(path)?;
         SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
-            format::of(self.kind()).save(self, path, review, &mut progress)
+            format::of(self.kind()).save(self, path, spare, review, &mut progress)
         })
     }
 

@@ -25,6 +25,7 @@
   "ops.added_nebula": "Added nebula at ({x}, {y}) radius {radius}",
   "ops.added_orbit_line": "Added an orbit line at orbit {orbit} to {system}",
   "ops.added_orbit_line_around": "Added an orbit line at orbit {orbit} around {body}",
+  "ops.added_paragon": "Added the paragon {leader} to {empire}",
   "ops.added_planet": "Added {planet} to {system} ({class}, size {size}) at orbit {radius} at {angle}°",
   "ops.added_planet_feature": "Added planet feature {feature} ({modifier}) to {body}",
   "ops.added_planet_round": "Added {planet} round {body} in {system}",
@@ -350,6 +351,14 @@
   "ops.set_nebula_radius": "Set {nebula} radius to {radius} (was {before})",
   "ops.set_pre_ftl_age.key": "Set {empire} to the pre-FTL age {age}",
   "ops.set_pre_ftl_age.named": "Set {empire} to the {age}",
+  "ops.set_pre_ftl_ages.key": {
+    "one": "Set {n} pre-FTL civilisation to the age {age}",
+    "other": "Set {n} pre-FTL civilisations to the age {age}"
+  },
+  "ops.set_pre_ftl_ages.named": {
+    "one": "Set {n} pre-FTL civilisation to the {age}",
+    "other": "Set {n} pre-FTL civilisations to the {age}"
+  },
   "ops.set_seat_of": {
     "one": "Set the seat of {n} system",
     "other": "Set the seat of {n} systems"

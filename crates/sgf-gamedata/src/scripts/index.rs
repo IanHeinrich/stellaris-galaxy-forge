@@ -15,6 +15,7 @@ use crate::initializers::Initializers;
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::scenarios::SCENARIO_DIR;
 use crate::install::script::{self, Def, FileLines, LineStarts, ParsedDir, Variables, line_of};
+use crate::paragons;
 use crate::scripts::chain::{self, Chain};
 use crate::scripts::claims::{self, Claims};
 use crate::scripts::scan::{self, Dir, Scan};
@@ -192,6 +193,8 @@ pub struct ScriptIndex {
     prescripted: HashMap<String, Prescripted>,
     fallen_empires: HashMap<String, FallenEmpire>,
     events: HashMap<String, EventLoc>,
+    /// The event files a leader is hired in, in the order the game reads them.
+    hire_files: Vec<PathBuf>,
     claims: Claims,
     class_uses: ClassUses,
     /// Files parsed on demand, a failed parse remembered as `None`.
@@ -327,6 +330,23 @@ impl ScriptIndex {
         self.events.get(id)
     }
 
+    /// The ids of the events that `caller`, an on_action or an event, fires, in id order.
+    pub(crate) fn events_fired_by(&self, caller: &str) -> Vec<&str> {
+        let mut ids: Vec<&str> = self
+            .fired_by
+            .iter()
+            .filter(|(_, callers)| callers.iter().any(|each| each == caller))
+            .map(|(id, _)| id.as_str())
+            .collect();
+        ids.sort_unstable();
+        ids
+    }
+
+    /// The event files an option tagged as hiring a leader may be in.
+    pub(crate) fn hire_files(&self) -> &[PathBuf] {
+        &self.hire_files
+    }
+
     /// The ids of the events that name `chain` as the chain they are a step of, in id order.
     pub fn events_in_chain(&self, chain: &str) -> Vec<&str> {
         let mut ids: Vec<&str> = self
@@ -446,6 +466,9 @@ impl ScriptIndex {
             }
         };
         self.record(&file, &bytes, dir, kind);
+        if dir == Dir::Events && contains(&bytes, paragons::HIRE.as_bytes()) {
+            self.hire_files.push(file.clone());
+        }
         if contains(&bytes, b"create_country") {
             let mut sink = Vec::new();
             self.read_countries(&file, &bytes, &mut sink);

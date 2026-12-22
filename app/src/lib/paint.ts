@@ -8,6 +8,7 @@ import type { ScenarioListing } from "../generated/ScenarioListing";
 import type { SpawnScript } from "../generated/SpawnScript";
 import type { SystemNode } from "../generated/SystemNode";
 import { RESERVED_SEAT_NAMES } from "../generated/constants";
+import type { BackupCopy } from "./backups";
 import { isPaintTarget } from "./documentKinds";
 import { t } from "./i18n";
 import { isUnder, normalise } from "./paths";
@@ -16,6 +17,7 @@ import { isUnder, normalise } from "./paths";
 export interface PaintDocument {
   kind: DocumentKind | null;
   path: string | null;
+  copy: BackupCopy | null;
   /** The file carries the site's scripts or flags, or Forge's header for the mod. */
   painted: boolean;
   /** The user asked for the mod's profile when this document was started or opened. */
@@ -24,13 +26,15 @@ export interface PaintDocument {
 
 /**
  * Whether the open document is written for the Paint a Galaxy mod: a scenario that is painted,
- * was chosen as one, or lives in the mod's own scenarios folder, of a kind the mod can take.
+ * was chosen as one, or lives in the mod's own scenarios folder, as a copy of a backup does by
+ * its file, of a kind the mod can take.
  */
 export function paintLayer(doc: PaintDocument, paintMod: PaintModView | null): boolean {
   if (!isPaintTarget(doc.kind)) return false;
   if (doc.painted || doc.paintChosen) return true;
   const dir = paintMod?.scenarios_dir ?? null;
-  return doc.path !== null && dir !== null && isUnder(doc.path, dir);
+  const path = doc.path ?? doc.copy?.file ?? null;
+  return path !== null && dir !== null && isUnder(path, dir);
 }
 
 /**

@@ -28,6 +28,7 @@ mod megastructure_fits;
 mod move_planet;
 mod nebula;
 mod paint;
+mod pre_ftl;
 mod precursor;
 mod prepare;
 mod remove_planet;

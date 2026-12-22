@@ -78,6 +78,7 @@ export interface GonePages {
   ambientObjects?: readonly number[];
   leaders?: readonly number[];
   fleets?: readonly number[];
+  countries?: readonly number[];
 }
 
 /** The ref of kind `K`. */
@@ -508,6 +509,7 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   if (ref.kind === "megastructure") return gone.megastructures?.includes(ref.id) === true;
   if (ref.kind === "colony") return gone.colonies?.includes(ref.id) === true;
   if (ref.kind === "fleet") return gone.fleets?.includes(ref.id) === true;
+  if (ref.kind === "country") return gone.countries?.includes(ref.id) === true;
   if (ref.kind === "leader") return gone.leaders?.includes(ref.id) === true;
   if (ref.kind === "ambient_object") return gone.ambientObjects?.includes(ref.id) === true;
   return false;

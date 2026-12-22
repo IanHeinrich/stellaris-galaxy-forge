@@ -65,4 +65,8 @@ settings?: GalaxySettings | null,
 /**
  * Countries re-projected by an op; the app replaces its copy of each.
  */
-countries?: Array<CountryNode>, };
+countries?: Array<CountryNode>, 
+/**
+ * Countries the document no longer holds; the app drops each.
+ */
+removed_countries?: Array<number>, };

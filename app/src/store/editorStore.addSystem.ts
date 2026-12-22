@@ -1,6 +1,7 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
+import type { LeaderView } from "../generated/LeaderView";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemPick } from "../generated/SystemPick";
 import { BODIES_NEED_GAME_DATA } from "../lib/addBody";
@@ -37,6 +38,7 @@ type AddSystemActions = Pick<
   | "addHabitat"
   | "addRingWorld"
   | "addLeader"
+  | "addParagon"
   | "rerollSystem"
   | "rebuildSystem"
   | "renameAddedSystem"
@@ -119,6 +121,15 @@ function addedNow(tracked: TrackedSystem) {
   return system?.added ? system : undefined;
 }
 
+/** The leader `edit` added as `leader` says, by the id it gave them. */
+function leaderIn(
+  edit: EditResult,
+  { name }: Pick<LeaderView, "name">,
+): Pick<LeaderView, "id" | "name"> | null {
+  const addr = edit.touched_entities.find(({ kind }) => kind === "leader");
+  return addr === undefined ? null : { id: addr.id, name };
+}
+
 export function addSystemActions(
   _set: StoreApi<EditorState>["setState"],
   get: StoreApi<EditorState>["getState"],
@@ -199,8 +210,12 @@ export function addSystemActions(
         if (leader === null) throw new Error(t("entity.leader_picker.takes_none"));
         return { leader, edit: await ipc.applyOp({ type: "AddLeader", country, leader }) };
       });
-      const addr = added?.edit.touched_entities.find(({ kind }) => kind === "leader");
-      return added === null || addr === undefined ? null : { id: addr.id, name: added.leader.name };
+      return added && leaderIn(added.edit, added.leader);
+    },
+
+    async addParagon(country, paragon) {
+      const edit = await runEdit(() => ipc.applyOp({ type: "AddParagon", country, paragon }));
+      return edit && leaderIn(edit, paragon);
     },
 
     rerollSystem(id, starClass) {

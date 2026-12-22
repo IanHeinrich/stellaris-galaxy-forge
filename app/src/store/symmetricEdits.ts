@@ -409,6 +409,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveLeaderTrait: null,
   RecruitLeader: null,
   AddLeader: null,
+  AddParagon: null,
   RemoveLeader: null,
   SetLeaderEmpire: null,
   AddSystemFromSpec: null,

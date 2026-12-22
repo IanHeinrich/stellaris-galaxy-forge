@@ -1,0 +1,153 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the paragon militarist1 #113 to Red Giant Empire #0
+inverse: RestoreEntities "Undid: Added the paragon militarist1 #113 to Red Giant Empire #0"
+  Country 0 (30468 bytes)
+  Leader 113 (0 bytes)
+  LastCreatedLeader 0 (23 bytes)
+  Species 58 (0 bytes)
+  EventTarget 0 (100 bytes)
+
+--- gamestate
++++ gamestate
+@@ -2743,6 +2743,43 @@
+ 		name_data="kreshhk"
+ 		gender=indeterminable
+ 	}
++	58=
++	{
++		name_list="AQUATIC2"
++		name=
++		{
++			key="UNKNOWN"
++		}
++		adjective=
++		{
++			key="%ADJECTIVE%"
++			variables=
++			{
++				
++				{
++					key="adjective"
++					value=
++					{
++						key="UNKNOWN"
++					}
++				}
++ 
++			}
++		}
++		class="AQUATIC"
++		portrait="par_renown_01"
++		traits=
++		{
++			trait="trait_enduring"
++			trait="trait_pc_arctic_preference"
++		}
++		home_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		gender=not_set
++	}
+ }
+ dummy_species=0
+ spy_networks=
+@@ -393253,7 +393290,7 @@
+ 		starting_system=459
+ 		owned_leaders=
+ 		{
+-			318767134 67108892 67108891 67108890 67108889 86 
++			318767134 67108892 67108891 67108890 67108889 86 113 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -443457,6 +443494,67 @@
+ 		level=3
+ 		bonus_skill_level=0
+ 	}
++	113=
++	{
++		name=
++		{
++			full_names=
++			{
++				key="NAME_militarist1"
++			}
++			use_full_regnal_name=yes
++		}
++		species=58
++		portrait="par_renown_01"
++		gender=male
++		country=0
++		creator=0
++		class="commander"
++		tier="leader_tier_renowned"
++		date=		"2200.01.01"
++		recruitment_date=		"2200.01.01"
++		age=45
++		flags=
++		{
++			renowned_militarist1=62808000
++		}
++		variables=
++		{
++			leader_pending_negative_traits_unmodified=1
++		}
++		ethic="ethic_militarist"
++		background_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		custom_description="militarist1"
++		custom_catch_phrase="militarist1_catch_phrase"
++		design=
++		{
++			gender=male
++			name=
++			{
++				full_names=
++				{
++					key="NAME_militarist1"
++				}
++				use_full_regnal_name=yes
++			}
++			portrait="par_renown_01"
++			texture=0
++			attachment=0
++			clothes=0
++			leader_class="commander"
++		}
++		traits="subclass_commander_councilor"
++		traits="leader_trait_military_overseer"
++		traits="leader_trait_fleet_organizer"
++		traits="leader_trait_artillerist"
++		traits="leader_trait_melancholic"
++		level=4
++		bonus_skill_level=0
++	}
+ }
+ system_initializer_counter=
+ {
+@@ -724892,7 +724990,7 @@
+ }
+ last_created_fleet=342
+ last_created_ship=1935
+-last_created_leader=112
++last_created_leader=113
+ last_created_army=274
+ last_created_design=2049
+ army=
+@@ -788760,7 +788858,7 @@
+ saved_event_target=
+ {
+ 	type=leader
+-	id=16777391
++	id=113
+ 	opener_id=4294967295
+ 	name="renowned_militarist1"
+ }

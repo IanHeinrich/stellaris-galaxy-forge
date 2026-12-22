@@ -158,6 +158,7 @@ describe("the Paint a Galaxy layer", () => {
   const doc = (over: Partial<Parameters<typeof paintLayer>[0]> = {}) => ({
     kind: "scenario" as const,
     path: null,
+    copy: null,
     painted: false,
     paintChosen: false,
     ...over,

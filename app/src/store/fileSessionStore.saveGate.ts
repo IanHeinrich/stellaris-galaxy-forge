@@ -109,9 +109,21 @@ export async function confirmCloudWrite(session: SessionApi, path: string): Prom
   return ok;
 }
 
-/** Whether a save or a restore has to wait: one is asking its questions, or the file is being read again. */
-export function savesHeld(state: Pick<FileSessionState, "checkingSave" | "rereading">): boolean {
-  return state.checkingSave || state.rereading;
+/** Whether a document is on its way in: the open one has made room for it, or stays until it lands. */
+export function documentLoading({
+  status,
+  loadingName,
+  settling,
+}: Pick<FileSessionState, "status" | "loadingName" | "settling">): boolean {
+  return status === "loading" || (loadingName !== null && !settling);
+}
+
+/**
+ * Whether a save or a restore has to wait: one is asking its questions, or the file is being read
+ * again, or another document is loading.
+ */
+export function savesHeld(state: FileSessionState): boolean {
+  return state.checkingSave || state.rereading || documentLoading(state);
 }
 
 /**

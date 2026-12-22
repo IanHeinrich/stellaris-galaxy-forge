@@ -235,6 +235,24 @@ fn an_allowed_list_turns_an_edit_off_in_the_open_document_and_the_next() {
 }
 
 #[test]
+fn an_edit_turned_off_stays_off_in_a_copy_of_a_backup() {
+    let dir = tempfile::tempdir().unwrap();
+    let app = App::new(dir.path(), [Answer::Text(off_everywhere())]);
+    let path = dir.path().join("map.txt");
+    let backup = dir.path().join("map.txt.bak-20261208-204000");
+    std::fs::copy(SCENARIO, &path).unwrap();
+    std::fs::copy(SCENARIO, &backup).unwrap();
+    open(&app.w, &path);
+    app.allow(true);
+    wait("change", || app.events() == 1);
+    assert!(app.is_off());
+
+    let args = json!({ "path": path, "backup": backup });
+    invoke::<OpenResult>(&app.w, "open_backup_copy", args).expect("open a copy");
+    assert!(app.is_off());
+}
+
+#[test]
 fn nothing_is_asked_for_or_turned_off_until_the_player_allows_it() {
     let dir = tempfile::tempdir().unwrap();
     let app = App::new(dir.path(), []);

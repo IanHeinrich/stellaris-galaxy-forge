@@ -31,7 +31,7 @@ use crate::format::save::write::{
     bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
     deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, lanes,
     leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure, move_planet,
-    move_system, nebula, planet_class, planet_entity, planet_landscape, planet_modifier,
+    move_system, nebula, paragon, planet_class, planet_entity, planet_landscape, planet_modifier,
     planet_ring, planet_size, pre_ftl_age, precursor, remove_planet, remove_system, rename_planet,
     rename_system, replace_system, restore, set_date, set_megastructure_type, spawned_planet,
     star_class, stored_resources, surveys, swap_system, system_height, system_owner, visited,
@@ -373,6 +373,7 @@ impl Format for Save {
             }
             Op::RecruitLeader { leader } => leader_roster::plan_recruit(plan, s, *leader),
             Op::AddLeader { country, leader } => leader_roster::plan_add(plan, s, *country, leader),
+            Op::AddParagon { country, paragon } => paragon::plan_add(plan, s, *country, paragon),
             Op::RemoveLeader { leader } => leader_roster::plan_remove(plan, s, *leader),
             Op::SetLeaderEmpire { leader, country } => {
                 leader_roster::plan_set_empire(plan, s, *leader, *country)
@@ -603,6 +604,7 @@ impl Format for Save {
         &self,
         doc: &Document,
         path: &Path,
+        spare: Option<&Path>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error> {
@@ -620,7 +622,8 @@ impl Format for Save {
                 false => Err(Message::text("held")),
             }
         };
-        let written = archive::write_sav_with(path, doc.pieces(), doc.meta(), check, progress);
+        let written =
+            archive::write_sav_with(path, doc.pieces(), doc.meta(), spare, check, progress);
         if !held.is_empty() {
             return Err(document::Error::held(path, held));
         }
@@ -682,6 +685,8 @@ impl Format for Save {
             set_date: true,
             edit_fleets: whole_entries,
             leader_roster: whole_entries,
+            pre_ftl_ages: true,
+            remove_pre_ftl: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,
