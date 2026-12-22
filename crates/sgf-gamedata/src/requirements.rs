@@ -99,7 +99,7 @@ impl<'a> Empire<'a> {
         }
     }
 
-    fn holds(&self, what: Holding, key: &str) -> Option<bool> {
+    pub(crate) fn holds(&self, what: Holding, key: &str) -> Option<bool> {
         let government = self.government;
         let founder = government.founder.as_ref();
         let is = |held: &Option<String>| Some(held.as_deref() == Some(key));

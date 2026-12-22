@@ -1,16 +1,13 @@
 /** An empire's leaders: what their rows and their page say, and the ops a change sends. */
+import { TOP_LEADER_LEVEL } from "../generated/constants";
 import type { CouncilPositionView } from "../generated/CouncilPositionView";
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderPosting } from "../generated/LeaderPosting";
 import type { LeaderTierView } from "../generated/LeaderTierView";
-import type { LeaderTraitKind } from "../generated/LeaderTraitKind";
 import type { LeaderView } from "../generated/LeaderView";
 import type { Op } from "../generated/Op";
 import { t, type MessageKey } from "./i18n";
 import { displayTemplate, leaderName, readableKey } from "./names";
-
-/** The highest level the base game gives a leader; it loads one past it. */
-export const TOP_LEVEL = 10;
 
 const ENVOY = "envoy";
 
@@ -26,8 +23,13 @@ export function isEnvoy(leader: LeaderView): boolean {
   return leader.class === ENVOY;
 }
 
+/** The name of leader class `key`, or its key's words. */
+export function classWords(key: string, classes: ReadonlyMap<string, LeaderClassView>): string {
+  return classes.get(key)?.name ?? readableKey(key);
+}
+
 export function leaderClassName(leader: LeaderView, { classes }: LeaderData): string {
-  return classes.get(leader.class)?.name ?? readableKey(leader.class);
+  return classWords(leader.class, classes);
 }
 
 /** The office a leader holds, ruler before heir before a council seat; `null` for none. */
@@ -118,19 +120,6 @@ export function leaderTier(
   return at < 0 ? null : { view: tiers[at], raised: at > 0 };
 }
 
-export const TRAIT_KINDS: Readonly<Record<LeaderTraitKind, MessageKey>> = {
-  basic: "entity.leader.trait.basic",
-  veteran: "entity.leader.trait.veteran",
-  subclass: "entity.leader.trait.subclass",
-  destiny: "entity.leader.trait.destiny",
-  negative: "entity.leader.trait.negative",
-};
-
-/** A trait's name for when the game data doesn't define it: its key's words. */
-export function traitWords(key: string): string {
-  return readableKey(key.replace(/^(leader_)?trait_/, ""));
-}
-
 /** The op that renames a leader; `null` for no name, or the one they have. */
 export function renameLeaderOp(leader: LeaderView, typed: string): Op | null {
   const name = typed.trim();
@@ -143,8 +132,24 @@ function changes(typed: number, current: number): boolean {
   return Number.isInteger(typed) && typed >= 0 && typed !== current;
 }
 
-export function setLeaderLevelOp(leader: LeaderView, level: number): Op | null {
-  return changes(level, leader.level) ? { type: "SetLeaderLevel", leader: leader.id, level } : null;
+/** Whether `level`, as typed, is one to give `leader`. */
+export function changesLevel(leader: LeaderView, level: number): boolean {
+  return changes(level, leader.level);
+}
+
+/**
+ * What the page says of `leader`'s trait picks: how many wait, else that a raise brings none, where
+ * `rolls` says the app can't roll one or the last raise, to level `raised`, brought none; `null` for
+ * nothing to say.
+ */
+export function picksNote(
+  leader: LeaderView,
+  rolls: boolean,
+  raised: number | null,
+): string | null {
+  if (leader.trait_picks > 0) return t("entity.leader.trait_picks", { n: leader.trait_picks });
+  const none = raised === leader.level && raised <= TOP_LEADER_LEVEL;
+  return rolls && !none ? null : t("entity.leader.no_trait_picks");
 }
 
 export function setLeaderAgeOp(leader: LeaderView, age: number): Op | null {

@@ -170,6 +170,8 @@ pub struct Capabilities {
     pub anomalies: bool,
     /// A planet's dig site can be added and removed.
     pub dig_sites: bool,
+    /// A leader's traits can be added and removed.
+    pub leader_traits: bool,
     /// A system's orbit lines can be added and removed.
     pub orbit_lines: bool,
     /// What adding a megastructure to a system writes, if anything.

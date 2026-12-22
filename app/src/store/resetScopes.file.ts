@@ -14,6 +14,7 @@ import { forgetPlanetOpens } from "./inspectorStore";
 import { useMegastructureAddStore } from "./megastructureAdd";
 import { useModifierPickerStore } from "./modifierPickerStore";
 import { useOpCheckStore } from "./opCheckStore";
+import { useLeaderEditsStore } from "./leaderEdits";
 import { usePlanetMoveStore } from "./planetMoveStore";
 import { useResourcePickerStore } from "./resourcePickerStore";
 import { useSceneStore } from "./sceneStore";
@@ -24,8 +25,9 @@ import {
   forgetShownSystemModifiers,
   useSystemModifierPickerStore,
 } from "./systemModifierPickerStore";
+import { useTraitPickerStore } from "./traitPickerStore";
 
-/** The planet and system pages' pickers: what each read and where each is open. */
+/** The pages' pickers: what each read and where each is open. */
 export const PICKERS: readonly (() => void)[] = [
   () => useAnomalyPickerStore.getState().reset(),
   () => useCivicPickerStore.getState().reset(),
@@ -36,6 +38,7 @@ export const PICKERS: readonly (() => void)[] = [
   () => useModifierPickerStore.getState().reset(),
   () => useResourcePickerStore.getState().reset(),
   () => useSystemModifierPickerStore.getState().reset(),
+  () => useTraitPickerStore.getState().reset(),
 ];
 
 /**
@@ -50,6 +53,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useMegastructureAddStore.getState().cancel(),
   () => useEntityStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().clear(),
+  () => useLeaderEditsStore.getState().clear(),
   () => useGeneratorStore.getState().clearPicks(),
   () => useSpecialPickerStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
