@@ -7,6 +7,7 @@ use crate::document;
 use crate::format::save::write::planet_modifier::MAX_MODIFIER_COPIES;
 use crate::message::Message;
 use crate::ops::SavedTable;
+use crate::ops::switches::Harm;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::ProjectionError;
 use crate::views::{DocumentKind, ErrorKind};
@@ -304,6 +305,14 @@ pub enum OpError {
         refusal: Message,
     },
     InverseOnly(&'static str),
+    /// `version` is the Stellaris version it is turned off for, `None` when the problem is
+    /// not about one.
+    TurnedOff {
+        harm: Harm,
+        version: Option<String>,
+        fixed_by_update: bool,
+        issue: Option<u32>,
+    },
     /// `op` is not for a document of kind `kind`: an op's name, or what was asked of it.
     Unsupported {
         op: Message,
@@ -457,6 +466,7 @@ impl OpError {
             | Self::PrecursorNeedsPlanet { .. }
             | Self::PrecursorTaken { .. }
             | Self::InverseOnly { .. }
+            | Self::TurnedOff { .. }
             | Self::Unsupported { .. } => ErrorKind::Op,
         }
     }
@@ -890,6 +900,37 @@ impl OpError {
             }
             Self::PrecursorTaken { refusal, .. } => refusal.clone(),
             Self::InverseOnly(op) => Message::new("errors.op.inverse_only").arg("op", *op),
+            Self::TurnedOff {
+                harm,
+                version,
+                fixed_by_update,
+                issue,
+            } => {
+                let key = match (harm, version, fixed_by_update) {
+                    (Harm::Crash, Some(_), false) => "errors.op.turned_off.crash.game",
+                    (Harm::Crash, Some(_), true) => "errors.op.turned_off.crash.game_update",
+                    (Harm::Crash, None, false) => "errors.op.turned_off.crash.app",
+                    (Harm::Crash, None, true) => "errors.op.turned_off.crash.app_update",
+                    (Harm::Lost, Some(_), false) => "errors.op.turned_off.lost.game",
+                    (Harm::Lost, Some(_), true) => "errors.op.turned_off.lost.game_update",
+                    (Harm::Lost, None, false) => "errors.op.turned_off.lost.app",
+                    (Harm::Lost, None, true) => "errors.op.turned_off.lost.app_update",
+                    (Harm::Wrong, Some(_), false) => "errors.op.turned_off.wrong.game",
+                    (Harm::Wrong, Some(_), true) => "errors.op.turned_off.wrong.game_update",
+                    (Harm::Wrong, None, false) => "errors.op.turned_off.wrong.app",
+                    (Harm::Wrong, None, true) => "errors.op.turned_off.wrong.app_update",
+                    (Harm::Unchecked, _, _) => "errors.op.turned_off.unchecked",
+                };
+                let mut message = Message::new(key);
+                if let Some(version) = version {
+                    message = message.arg("version", version);
+                }
+                // The text leaves the issue out: the app links to it.
+                if let Some(issue) = issue {
+                    message = message.arg("issue", issue.to_string());
+                }
+                message
+            }
             Self::Unsupported { op, kind } => kind.unsupported().arg("op", op),
             Self::Overlay(e) => e.message(),
             Self::Projection(e) => e.message(),

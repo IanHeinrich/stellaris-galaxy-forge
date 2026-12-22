@@ -2,6 +2,7 @@ use super::Session;
 use crate::format::scenario::effect;
 use crate::format::scenario::placed::Placed;
 use crate::message::Message;
+use crate::ops::switches::KnownProblem;
 use crate::ops::{self, Op, OpError, Plan};
 use crate::search;
 use crate::views::{SearchKind, SearchResult};
@@ -77,7 +78,8 @@ impl Session {
     /// Why [`Self::check_op`] refuses `op` before planning it.
     fn unchecked(&self, op: &Op) -> Option<Message> {
         if matches!(op, Op::Batch { .. }) {
-            return Some(Message::new("errors.check.batch"));
+            let refused = self.turned_off(op).map(|error| error.message());
+            return refused.or_else(|| Some(Message::new("errors.check.batch")));
         }
         if let Err(error) = op.check_kind(self.kind()) {
             return Some(error.message());
@@ -85,10 +87,30 @@ impl Session {
         if let Err(error) = op.check_sendable() {
             return Some(error.message());
         }
+        if let Some(error) = self.turned_off(op) {
+            return Some(error.message());
+        }
         if op.reach().follow_up {
             return Some(Message::new("errors.check.follow_up").arg("op", op.name()));
         }
         None
+    }
+
+    /// The refusal of `op` when it, a member of it or an op it is made of is turned off.
+    pub(super) fn turned_off(&self, op: &Op) -> Option<OpError> {
+        self.switches.refusal(&self.versions, &self.graph, op)
+    }
+
+    /// The known problem in force that covers `op`, a member of it or an op it is made of: one
+    /// that turns it off before one that warns of it.
+    pub fn known_problem(&self, op: &Op) -> Option<KnownProblem> {
+        self.switches.known(&self.versions, &self.graph, op)
+    }
+
+    /// The known problems in force for the document and the versions given to
+    /// [`Self::set_op_switches`], in the order of the file.
+    pub fn known_problems(&self) -> Vec<KnownProblem> {
+        self.switches.in_force(&self.versions)
     }
 
     /// The error the format refuses `op` with, planned against the session as it is, or
