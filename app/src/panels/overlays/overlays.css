@@ -772,6 +772,10 @@
   width: min(720px, 100%);
 }
 
+.report-dialog .notice-actions .link {
+  margin-right: auto;
+}
+
 .report-dialog textarea {
   height: min(50vh, 420px);
   resize: vertical;

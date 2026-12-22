@@ -93,19 +93,22 @@ Save asks before it writes over that file.
 ## Report a bug
 
 1. Choose "Report a problem" in the Help menu.
-2. Read the report, then click Copy.
-3. Click "Open a GitHub issue" and paste the report into it. If you don't
-   have a GitHub account, paste it into a comment on the
-   [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137)
-   instead.
+2. Read the report, then click "Copy and open Steam". Galaxy Forge copies
+   the report and opens the
+   [bug reports](https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/)
+   on the Workshop page.
+3. Paste the report into a reply.
 4. Say what you did, what you expected and what happened instead.
-5. On GitHub, attach the save or scenario if you can. That makes the
-   problem much easier to reproduce. Attach the two newest log files
-   too, because each start of Galaxy Forge begins a new one. "Open log
-   folder" shows where they are.
 
-If the app won't start, open an issue on
-[GitHub](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues)
+If you have a GitHub account, click "Use GitHub instead". It copies the
+report and opens a new issue to paste it into. On GitHub you can also
+attach files:
+
+- The save or scenario. That makes the problem much easier to reproduce.
+- The two newest log files, because each start of Galaxy Forge begins a
+  new one. "Open log folder" shows where they are.
+
+If the app won't start, write in the bug reports on the Workshop page
 yourself.
 
 ### What the report contains

@@ -244,17 +244,16 @@ fn keep_quoted(entries: &mut VecDeque<String>) {
     }
 }
 
-/// The frames of `trace` between the panic's own machinery and the thread's start, or all of
-/// them where the build kept no names to tell by.
+/// The frames of `trace` between the panic's own machinery and the thread's start. Empty where the
+/// build kept no names, as a release on Windows does: it has nothing but `<unknown>` to tell.
 fn own_frames(trace: &str) -> String {
     let lines: Vec<&str> = trace.lines().collect();
     let is_place = |line: &&str| line.trim_start().starts_with("at ");
-    let start = lines
-        .iter()
-        .rposition(|line| line.contains("__rust_end_short_backtrace"))
-        .map_or(0, |i| {
-            i + 1 + lines[i + 1..].iter().take_while(|l| is_place(l)).count()
-        });
+    let machinery = |line: &&str| line.contains("__rust_end_short_backtrace");
+    let Some(last) = lines.iter().rposition(machinery) else {
+        return String::new();
+    };
+    let start = last + 1 + lines[last + 1..].iter().take_while(|l| is_place(l)).count();
     let end = lines[start..]
         .iter()
         .position(|line| line.contains("__rust_begin_short_backtrace"))
@@ -399,6 +398,6 @@ mod tests {
             own_frames(trace),
             "   2: sgf_core::apply\n             at src/apply.rs:9"
         );
-        assert_eq!(own_frames("   0: <unknown>"), "   0: <unknown>");
+        assert_eq!(own_frames("   0: <unknown>"), "");
     }
 }

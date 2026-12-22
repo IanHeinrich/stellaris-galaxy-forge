@@ -5,6 +5,7 @@ vi.mock("../../api/ipc");
 vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import { BUG_REPORTS_URL } from "../../generated/shell";
 import { useProblemReportStore } from "../../store/problemReportStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { detail } from "../../test/builders";
@@ -50,24 +51,38 @@ describe("the problem report", () => {
     expect(buttonIn(<ProblemReportDialog />, "Copy")!.props.disabled).toBe(true);
     await until(() => expect(reportShown()).toBe(REPORT));
     expect(shown(dialog())).toContain("Galaxy Forge sends nothing by itself.");
-    expect(buttons(dialog())).toEqual(["Copy", "Open log folder", "Open a GitHub issue", "Close"]);
+    expect(buttons(dialog())).toEqual([
+      "Use GitHub instead",
+      "Copy and open Steam",
+      "Copy",
+      "Open log folder",
+      "Close",
+    ]);
 
     press("Copy");
-    await until(() => expect(buttons(dialog())[0]).toBe("Copied"));
+    await until(() => expect(buttons(dialog())[2]).toBe("Copied"));
     expect(writeText.mock.calls).toEqual([[reportShown()]]);
     press("Close");
     expect(dialog()).toBe("");
   });
 
-  it("opens the log folder and a new issue, and shows why one failed", async () => {
+  it("opens the log folder, and shows why it failed", async () => {
     mockedIpc.openLogFolder.mockRejectedValue({ kind: "internal", message: detail("no folder") });
-    mockedIpc.openNewIssue.mockResolvedValue();
     await useProblemReportStore.getState().openReport();
     press("Open log folder");
     await until(() => expect(shown(dialog())).toContain("no folder"));
-    press("Open a GitHub issue");
-    await until(() => expect(shown(dialog())).not.toContain("no folder"));
-    expect(mockedIpc.openNewIssue).toHaveBeenCalledTimes(1);
+  });
+
+  it("copies the report before it opens Steam or GitHub to paste it in", async () => {
+    const opened: string[] = [];
+    writeText.mockImplementation(async (text) => void opened.push(text));
+    mockedIpc.openUrl.mockImplementation(async (url) => void opened.push(url));
+    mockedIpc.openNewIssue.mockImplementation(async () => void opened.push("new issue"));
+    await useProblemReportStore.getState().openReport();
+    press("Copy and open Steam");
+    await until(() => expect(opened).toEqual([REPORT, BUG_REPORTS_URL]));
+    press("Use GitHub instead");
+    await until(() => expect(opened.slice(2)).toEqual([REPORT, "new issue"]));
   });
 
   it("still leads to the logs when the report can't be written", async () => {
@@ -76,6 +91,9 @@ describe("the problem report", () => {
     expect(shown(dialog())).toContain("no log");
     expect(buttonIn(<ProblemReportDialog />, "Copy")!.props.disabled).toBe(true);
     expect(buttonIn(<ProblemReportDialog />, "Open log folder")!.props.disabled).toBeUndefined();
+    press("Copy and open Steam");
+    await until(() => expect(mockedIpc.openUrl).toHaveBeenCalledWith(BUG_REPORTS_URL));
+    expect(writeText).not.toHaveBeenCalled();
   });
 });
 

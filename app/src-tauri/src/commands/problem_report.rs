@@ -124,7 +124,7 @@ fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String {
                 "Language: {language}, game data in {}",
                 gd.loc.language
             ));
-            facts.push(format!("Mods: {}", listed(&mods)));
+            facts.push(format!("Mods {}", listed(&mods)));
         }
         None => {
             let install = match find_install(None) {
@@ -141,7 +141,7 @@ fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String {
 
     let mut report = String::new();
     for fact in facts {
-        let max = if fact.starts_with("Mods: ") {
+        let max = if fact.starts_with("Mods (") {
             MAX_MODS + 50
         } else {
             MAX_LINE
@@ -188,7 +188,7 @@ fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String) {
 
 /// `mods` with their number, as many as fit.
 fn listed(mods: &[String]) -> String {
-    let mut said = mods.len().to_string();
+    let mut said = format!("({})", mods.len());
     let mut length = 0;
     for (i, name) in mods.iter().enumerate() {
         length += name.chars().count() + 2;

@@ -30,6 +30,9 @@ export interface ProblemReportState {
   closeReport(): void;
   copy(): Promise<void>;
   openLogFolder(): Promise<void>;
+  /** Copies the report, then opens the Workshop page's bug reports to post it in. */
+  openBugReports(): Promise<void>;
+  /** Copies the report, then opens a new issue on GitHub to paste it into. */
   openNewIssue(): Promise<void>;
 }
 
@@ -45,6 +48,20 @@ export const useProblemReportStore = create<ProblemReportState>((set, get) => {
       set({ error: ipc.errorMessage(e) });
     }
   };
+
+  const copyReport = async () => {
+    const { report } = get();
+    if (report === null) return;
+    await navigator.clipboard.writeText(report);
+    set({ copied: true });
+  };
+
+  /** Copies the report where there is one, then runs `openPage`; without a report the page still opens. */
+  const copyThenOpen = (openPage: () => Promise<void>) =>
+    attempt(async () => {
+      await copyReport();
+      await openPage();
+    });
 
   return {
     open: false,
@@ -102,15 +119,11 @@ export const useProblemReportStore = create<ProblemReportState>((set, get) => {
     },
 
     async copy() {
-      const { report } = get();
-      if (report === null) return;
-      await attempt(async () => {
-        await navigator.clipboard.writeText(report);
-        set({ copied: true });
-      });
+      await attempt(copyReport);
     },
 
     openLogFolder: () => attempt(ipc.openLogFolder),
-    openNewIssue: () => attempt(ipc.openNewIssue),
+    openBugReports: () => copyThenOpen(() => ipc.openUrl(ipc.BUG_REPORTS_URL)),
+    openNewIssue: () => copyThenOpen(ipc.openNewIssue),
   };
 });
