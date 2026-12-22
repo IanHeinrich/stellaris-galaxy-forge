@@ -12,7 +12,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::current;
-use common::diff::{report, round_trip_step};
+use common::diff::{consistent_step, report};
 use common::spec::{SAMPLE_4_5, SAMPLES, Sample, body, rerolled, star, with_deposits as with};
 
 /// A sample as opened, the spike's system for it, whose place and lane the special
@@ -280,10 +280,10 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
         for ((label, special), (x, y)) in SPECIALS.into_iter().zip(spots) {
             let mut spec = special(&at);
             (spec.x, spec.y) = (x, y);
-            round_trip_step(&mut session, label, add(spec));
+            consistent_step(&mut session, label, add(spec));
             ids.push(id + ids.len() as u32);
         }
-        let result = round_trip_step(
+        let result = consistent_step(
             &mut session,
             "remove all",
             Op::RemoveSystems { systems: ids },
@@ -305,14 +305,14 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
             let spec = special(&at);
-            round_trip_step(&mut session, "add", add(spec.clone()));
+            consistent_step(&mut session, "add", add(spec.clone()));
             let added = current(&session);
             let counted = initializer_counts(session.doc());
             let plain = SystemSpec {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = round_trip_step(
+            let result = consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
@@ -330,7 +330,7 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                     ..spec.clone()
                 }
             );
-            round_trip_step(&mut session, "reroll back", result.inverse);
+            consistent_step(&mut session, "reroll back", result.inverse);
             assert_eq!(
                 current(&session),
                 added,
@@ -354,7 +354,7 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                 counted,
                 "{label} on {id}"
             );
-            let result = round_trip_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),

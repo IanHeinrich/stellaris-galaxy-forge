@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 
 use crate::archive;
 use crate::cst::{self, CstError, Node};
-use crate::document::{self, Document};
+use crate::document::{self, Document, Review};
 use crate::format::scenario::index::{
     Changes, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, ScenarioIndex, index,
 };
@@ -219,6 +219,7 @@ impl Format for Scenario {
         &self,
         doc: &Document,
         path: &Path,
+        _review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
     ) -> Result<Option<PathBuf>, document::Error> {
         let (dropped, head) = provenance::stamp(doc);

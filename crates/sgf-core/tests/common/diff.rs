@@ -15,6 +15,7 @@ use similar::{Algorithm, ChangeTag, TextDiff};
 
 use super::fixture::from_scenario_text;
 use super::line_diff::{line_diff, middle, renumbered};
+use super::references::assert_consistent;
 use super::{current, holds, issues_at_open, reprojected};
 
 /// Description, the systems the op touched, the inverse, the issues that name one of
@@ -131,11 +132,11 @@ pub fn plain_snapshot(name: &str, mut session: Session, op: Op) {
     super::snapshot(name, &plain_report(&session, &result));
 }
 
-/// [`round_trip_step`] `op` on `session`, and snapshot its [`plain_report`], which diffs
+/// [`consistent_step`] `op` on `session`, and snapshot its [`plain_report`], which diffs
 /// against the document as opened.
 #[track_caller]
 pub fn snapshot_step(session: &mut Session, name: &str, op: Op) -> OpResult {
-    let result = round_trip_step(session, name, op);
+    let result = consistent_step(session, name, op);
     super::snapshot(name, &plain_report(session, &result));
     result
 }
@@ -167,6 +168,16 @@ pub fn round_trip(mut session: Session, op: Op) {
         !session.doc().is_dirty(),
         "{label}: undo left slots in the overlay"
     );
+}
+
+/// [`round_trip_step`] `op` on `session`, which leaves every link between the parts of the
+/// save standing. The tests of the ops that write, take or move whole entries use it; reading
+/// every link costs too much to do it after every op of the suite.
+#[track_caller]
+pub fn consistent_step(session: &mut Session, label: &str, op: Op) -> OpResult {
+    let result = round_trip_step(session, label, op);
+    assert_consistent(session, label);
+    result
 }
 
 /// Apply `op` to the session as it stands, undo it and redo it, and leave it applied.

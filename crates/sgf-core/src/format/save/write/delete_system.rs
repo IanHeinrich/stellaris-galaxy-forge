@@ -1,18 +1,19 @@
 //! `DeleteSystem`, which inverts to `RestoreEntities`.
 //!
-//! A system goes as the game's `remove_system` leaves one a month on: `<id>=none` in its slot
-//! and its planets', its lanes gone from the other ends and its id out of every block of
-//! `clusters`, where a game loading it left in crashes. What stood in it goes first, each
-//! thing as the game takes it: its colonies as `RemoveColony` takes one, its stations, its
-//! starbases with their fleets and queues, its other fleets with their ships, the armies
-//! aboard them and their leaders, its megastructures as `DeleteMegastructure` takes a row, a
-//! natural wormhole with its other end, a pre-FTL country whose homeworld it holds, its dig
-//! sites, a psionic aura or astral rift it is the source of, and its id from its sector, the
-//! anomaly lists, cosmic storms and waystation networks. Everything else that names the
-//! system or its planets is the game's to clear or lets stand: deposits' holders, survey
-//! lists, fleets elsewhere on their way there, saved event targets, a sector's capital, the
-//! rim, a nebula's member lines and the hyperlane and bypass lists among it. A system added
-//! since the file was opened goes as `RemoveSystem` takes it.
+//! A system goes as the game's `remove_system` leaves one a month on: `<id>=none` in its
+//! slot and its planets', its lanes gone from the other ends and its id out of every block
+//! of `clusters`, where a game loading it left in crashes. What stood in it goes first,
+//! each thing as the game takes it: its colonies as `RemoveColony` takes one, its stations,
+//! its starbases with their fleets and queues, its other fleets with their ships, wherever
+//! each fleet stands, the armies aboard them and their leaders, its megastructures as
+//! `DeleteMegastructure` takes a row, a natural wormhole with its other end, a pre-FTL
+//! country whose homeworld it holds, its dig sites, a psionic aura or astral rift it is the
+//! source of, and its id from its sector, the anomaly lists, cosmic storms and waystation
+//! networks. Everything else that names the system or its planets is the game's to clear or
+//! lets stand: deposits' holders, survey lists, fleets elsewhere on their way there, saved
+//! event targets, a sector's capital, the rim, a nebula's member lines and the hyperlane
+//! and bypass lists among it. A system added since the file was opened goes as
+//! `RemoveSystem` takes it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -25,6 +26,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row, rows_containing};
 use crate::format::save::dig_sites;
 use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes};
+use crate::format::save::galaxy::fleets::position;
 use crate::format::save::read_spec;
 use crate::format::save::write::anomaly;
 use crate::format::save::write::bodies::frame_bodies;
@@ -121,6 +123,9 @@ struct Contents {
     starbases: Vec<StarbaseTeardown>,
     /// Its other fleets, each with its ships.
     fleets: Vec<Vec<Dead>>,
+    /// The fleets that go but stand in another system, such as a starbase's station can, by
+    /// that system.
+    elsewhere: BTreeMap<u32, Vec<u32>>,
     /// The country owning each fleet that goes.
     owners: BTreeMap<u32, u32>,
     /// Every ship that goes.
@@ -193,6 +198,15 @@ impl Contents {
             if !records.is_empty() {
                 taken.push(fleet);
                 fleets.push(records);
+            }
+        }
+        let mut elsewhere: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+        for &fleet in &taken {
+            if let Some((at, _)) = position(doc, fleet)
+                && at != system
+                && s.graph.systems.contains_key(&at)
+            {
+                elsewhere.entry(at).or_default().push(fleet);
             }
         }
         let ships: Vec<u32> = deletion
@@ -292,6 +306,7 @@ impl Contents {
             deletion,
             starbases,
             fleets,
+            elsewhere,
             owners,
             ships,
             carried,
@@ -328,6 +343,16 @@ impl Contents {
         }
         for records in &self.fleets {
             tombstone_all(plan, doc, saved, records)?;
+        }
+        for (&other, fleets) in &self.elsewhere {
+            let anchor = system_statement(doc, other).ok_or(OpError::UnknownSystem(other))?;
+            saved.keep(doc, SavedTable::System, other, anchor)?;
+            unlist(
+                plan.edit(doc, other)?,
+                keys::FLEET_PRESENCE,
+                fleets,
+                Emptied::Drop,
+            )?;
         }
         for (&fleet, &owner) in &self.owners {
             unlist_fleet(country_edit(plan, doc, saved, owner)?, fleet)?;

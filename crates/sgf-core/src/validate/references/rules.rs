@@ -7,7 +7,7 @@ use crate::keys;
 use crate::message::{Message, MessageList};
 
 use super::Findings;
-use super::read::{Holder, Kind, Owner, Ref};
+use super::read::{Fleet, Holder, Kind, Owner, Ref, Save};
 
 fn path(keys: &[&str]) -> String {
     keys.join(".")
@@ -81,7 +81,8 @@ pub(super) fn colony_planet_live(f: &mut Findings) {
     }
 }
 
-/// The planet a colony stands on names that colony.
+/// The planet a colony stands on names that colony. The game plays on with a planet that
+/// names none, and the colony's stability collapses.
 pub(super) fn colony_planet_names_back(f: &mut Findings) {
     let save = f.save;
     let Some(colonies) = &save.colonies else {
@@ -92,14 +93,16 @@ pub(super) fn colony_planet_names_back(f: &mut Findings) {
             continue;
         };
         if on.colony != Some(c) {
-            let other = on.colony.map(|o| Ref::new(Kind::COLONY, o));
-            f.disagree(
-                Ref::new(Kind::COLONY, c),
-                &carrier(),
-                planet(p),
-                keys::COLONY,
-                other,
-            );
+            let message = match on.colony {
+                Some(other) => Message::new("validation.references.colony_other")
+                    .arg("other", Ref::new(Kind::COLONY, other).text()),
+                None => Message::new("validation.references.colony_unnamed"),
+            };
+            let colony = Ref::new(Kind::COLONY, c);
+            let message = message
+                .arg("colony", colony.text())
+                .arg("planet", planet(p).text());
+            f.push(message, &[colony]);
         }
     }
 }
@@ -236,9 +239,24 @@ pub(super) fn ids_unique(f: &mut Findings) {
     }
 }
 
-/// No two live entries of a table stand in one slot.
+/// The tables the game was seen to crash on with two live entries in one slot.
+const SLOT_CRASHES: [Kind; 3] = [Kind::PLANET, Kind::DEPOSIT, Kind::MEGASTRUCTURE];
+
+/// No two live entries stand in one slot of a table the game crashes on.
+pub(super) fn crash_slots_unique(f: &mut Findings) {
+    live_slots_of(f, |kind| SLOT_CRASHES.contains(&kind));
+}
+
+/// No two live entries stand in one slot of any other table.
 pub(super) fn live_slots_unique(f: &mut Findings) {
+    live_slots_of(f, |kind| !SLOT_CRASHES.contains(&kind));
+}
+
+fn live_slots_of(f: &mut Findings, tables: impl Fn(Kind) -> bool) {
     for (kind, entries) in f.save.id_tables() {
+        if !tables(kind) {
+            continue;
+        }
         let live: BTreeSet<u32> = entries
             .iter()
             .filter(|&&(_, live)| live)
@@ -428,10 +446,35 @@ pub(super) fn idle_fleet_in_presence(f: &mut Findings) {
     }
 }
 
-/// A fleet's `ships` are live ships that name it.
+/// Whether `fleet` names ships and none of them is live, which the game crashes on.
+fn all_ships_gone(save: &Save, fleet: &Fleet) -> bool {
+    !fleet.ships.is_empty() && !fleet.ships.iter().any(|&s| save.ships.has(s))
+}
+
+/// A fleet that names ships has a live one among them.
+pub(super) fn fleet_has_a_ship(f: &mut Findings) {
+    let save = f.save;
+    for (id, fleet) in save.fleets.iter() {
+        if !all_ships_gone(save, fleet) {
+            continue;
+        }
+        let holder = Ref::new(Kind::FLEET, id);
+        let ships = fleet.ships.iter().map(|&s| Ref::new(Kind::SHIP, s).text());
+        let message = Message::new("validation.references.fleet_ships_gone")
+            .arg("fleet", holder.text())
+            .arg("ships", MessageList::and(ships));
+        f.push(message, &[holder]);
+    }
+}
+
+/// A fleet's `ships` are live ships that name it. A fleet with none left is
+/// [`fleet_has_a_ship`]'s.
 pub(super) fn fleet_ships_agree(f: &mut Findings) {
     let save = f.save;
     for (id, fleet) in save.fleets.iter() {
+        if all_ships_gone(save, fleet) {
+            continue;
+        }
         let holder = Ref::new(Kind::FLEET, id);
         for &s in &fleet.ships {
             let ship = Ref::new(Kind::SHIP, s);

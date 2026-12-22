@@ -5,6 +5,11 @@ export function fileName(path: string | null): string {
   return path.slice(i + 1);
 }
 
+/** Where a copy of `path` is offered: beside it, with " copy" before the extension. */
+export function copyPath(path: string): string {
+  return path.replace(/(\.[^.\\/]*)?$/, " copy$1");
+}
+
 /** Everything before the last path component, for either separator. */
 export function folderOf(path: string): string {
   return path.slice(0, Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")));

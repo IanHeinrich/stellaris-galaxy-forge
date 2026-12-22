@@ -340,7 +340,18 @@ disk. It must hold exactly the bytes meant. A save's `gamestate` and
 `meta` must pass the scan that opening makes of `gamestate`, and a
 scenario must pass the index that opening builds. A file that fails is
 deleted and replaces nothing.
-Otherwise the old file is copied to `<name>.sav.bak-<stamp>` and the new
+
+An edited save has one more check, in `validate/references/`: every link
+between two parts of the save must still hold, such as a colony and its
+planet. It reads the bytes just read back, and the index is dropped when
+it ends. Findings the opened file already had don't count. The opened
+file is only checked when the written one has a finding, so most saves
+pay for one check and opening pays for none. A finding known to crash the
+game or break a wormhole refuses the save, and the player can write a
+copy elsewhere. Any other asks first. A save the check can't read is
+saved.
+
+Then the old file is copied to `<name>.sav.bak-<stamp>` and the new
 one replaces it in one step.
 
 ## When the file changes on disk

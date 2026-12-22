@@ -10,7 +10,7 @@ use sgf_core::ops::{Op, SystemMove, SystemSpec};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip_step, step_report};
+use common::diff::{consistent_step, step_report};
 use common::spec::{SAMPLE_4_4, SAMPLE_4_5, SAMPLES, Sample, mura, small};
 use common::{findings, planet_ids, text};
 
@@ -76,7 +76,7 @@ fn removing_the_middle_of_three_renumbers_the_third() {
         let third_planets = planet_ids(&session, last);
         let session = &mut session;
 
-        let result = round_trip_step(session, "remove the middle", remove(middle));
+        let result = consistent_step(session, "remove the middle", remove(middle));
         assert_eq!(result.renumbered, [(middle, None), (last, Some(middle))]);
         let edit = session.edit_result(result.clone());
         assert_eq!(edit.delta.renumbered, result.renumbered);
@@ -228,7 +228,7 @@ fn removing_two_at_once_renumbers_what_follows_both() {
         (first + 3, Some(first + 1)),
     ];
 
-    let result = round_trip_step(
+    let result = consistent_step(
         &mut session,
         "remove two",
         Op::RemoveSystems {
@@ -249,7 +249,7 @@ fn removing_two_at_once_renumbers_what_follows_both() {
     assert!(session.system(first + 2).is_none());
 
     session.undo().expect("undo").expect("the removal");
-    let result = round_trip_step(
+    let result = consistent_step(
         &mut session,
         "remove the first twice over",
         Op::Batch {
@@ -267,7 +267,7 @@ fn nebula_member_lines_follow_the_renumbering() {
     let (middle, last) = (SAMPLE_4_4.id + 1, SAMPLE_4_4.id + 2);
     let (x, y) = common::NEBULA_0_CENTRE;
     let session = &mut session;
-    round_trip_step(
+    consistent_step(
         session,
         "into the cloud",
         Op::MoveSystems {
@@ -291,7 +291,7 @@ fn nebula_member_lines_follow_the_renumbering() {
         "{:?}",
         members(session)
     );
-    round_trip_step(session, "remove the middle", remove(middle));
+    consistent_step(session, "remove the middle", remove(middle));
     assert!(
         members(session).ends_with(&[middle]),
         "{:?}",
@@ -351,7 +351,7 @@ fn a_removal_leaves_no_slot_missing_and_the_next_add_takes_its_tombstones() {
         assert!(no_slot_missing(&reopened), "{first}: reopened");
         let again = small("Tau_Ceti", sample.spots[0], vec![first]);
         let expected: Vec<u32> = freed.iter().map(|&p| p | GENERATION).collect();
-        let taken = round_trip_step(session, "add again", add(again.clone())).touched;
+        let taken = consistent_step(session, "add again", add(again.clone())).touched;
         assert!(taken.contains(&(first + 2)));
         assert_eq!(
             planet_ids(session, first + 2),

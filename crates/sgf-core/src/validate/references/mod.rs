@@ -6,6 +6,8 @@
 //! rule the game was seen to crash or to break a wormhole without, as `docs/format-notes.md`
 //! records, and only for the entries that evidence is about. Every other rule is an
 //! [`IssueCode::ReferenceMismatch`]: the game itself leaves some of them broken for a while.
+//! A finding is an error in the first case and a warning in the second, or a note where
+//! an op leaves the link to the game.
 //! Lanes and bypasses that share a slot are the validator's.
 
 mod read;
@@ -15,190 +17,218 @@ use crate::message::{Message, MessageList};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::Index;
 
-use super::{Issue, IssueCode};
+use super::{Issue, IssueCode, Severity};
 use read::{Kind, Ref, Save};
 
-/// One rule: the code its findings take, and the check that finds them.
-struct Rule {
+/// What is known of a save that breaks a rule: the code and the severity its findings take.
+#[derive(Clone, Copy)]
+struct Class {
     code: IssueCode,
+    severity: Severity,
+}
+
+/// One rule: its class, and the check that finds what breaks it.
+struct Rule {
+    class: Class,
     check: fn(&mut Findings),
 }
 
-const BROKEN: IssueCode = IssueCode::ReferenceBroken;
-const MISMATCH: IssueCode = IssueCode::ReferenceMismatch;
+const BROKEN: Class = Class {
+    code: IssueCode::ReferenceBroken,
+    severity: IssueCode::ReferenceBroken.severity(),
+};
+const MISMATCH: Class = Class {
+    code: IssueCode::ReferenceMismatch,
+    severity: IssueCode::ReferenceMismatch.severity(),
+};
+/// A link an op leaves broken on purpose, as the game fills it in on load or lets it stand:
+/// the bypasses of a wormhole pair `AddWormholePair` adds, and a nebula's line for a system
+/// `DeleteSystem` takes. A save never asks about one.
+const LEFT: Class = Class {
+    severity: Severity::Info,
+    ..MISMATCH
+};
 
 /// Every rule, the ones the game is known to need first.
 const RULES: &[Rule] = &[
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::system_ids_dense,
     },
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::cluster_objects_live,
     },
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::colony_planet_live,
     },
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::system_bypasses_live,
     },
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::stray_bypass,
     },
     Rule {
-        code: BROKEN,
+        class: BROKEN,
         check: rules::wormhole_listed_by_system,
     },
     Rule {
-        code: MISMATCH,
+        class: BROKEN,
+        check: rules::crash_slots_unique,
+    },
+    Rule {
+        class: BROKEN,
+        check: rules::fleet_has_a_ship,
+    },
+    Rule {
+        class: MISMATCH,
         check: rules::colony_planet_names_back,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::idle_fleet_system_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::starbase_station_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::megastructure_system_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::megastructure_listed_by_system,
     },
     Rule {
-        code: MISMATCH,
+        class: LEFT,
         check: rules::owned_bypass_listed,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::wormhole_system_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::ids_unique,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::live_slots_unique,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_counter,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_planets_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::planet_listed_once,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::moon_listed_by_parent,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::moon_same_system,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::moons_name_back,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::planet_deposits_agree,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::deposit_listed_by_holder,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::fleet_presence_agrees,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::idle_fleet_in_presence,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::fleet_ships_agree,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::ship_listed_by_fleet,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::starbase_listed_once,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_ambient_objects,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_orbital_lines,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_colonies,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_wormholes_live,
     },
     Rule {
-        code: MISMATCH,
+        class: LEFT,
         check: rules::nebula_systems_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::system_sector_agrees,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::sector_systems_agree,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::bypass_owners_agree,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::megastructure_bypass_agrees,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::wormhole_bypass_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::bypass_links_agree,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::planet_owners_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::owner_lists_planet,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::country_lists_live,
     },
     Rule {
-        code: MISMATCH,
+        class: MISMATCH,
         check: rules::planet_station_live,
     },
 ];
@@ -217,12 +247,10 @@ pub fn check(src: &[u8], index: &Index) -> Result<Vec<Issue>, ProjectionError> {
             found: Vec::new(),
         };
         (rule.check)(&mut findings);
-        issues.extend(
-            findings
-                .found
-                .into_iter()
-                .map(|(message, systems)| Issue::new(rule.code, message, systems)),
-        );
+        issues.extend(findings.found.into_iter().map(|(message, systems)| {
+            let Class { code, severity } = rule.class;
+            Issue::at(severity, code, message, systems)
+        }));
     }
     super::sort(&mut issues);
     Ok(issues)

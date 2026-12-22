@@ -33,8 +33,8 @@ use crate::projections::galaxy::{
 };
 use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
-pub use file::DiskChange;
 use file::DiskStamp;
+pub use file::{DiskChange, SaveConsent};
 pub use save::{MegastructureStanding, SaveQueries};
 
 #[derive(Debug, thiserror::Error)]
@@ -110,6 +110,11 @@ pub struct Session {
     /// Undo-stack length when the document was last opened or saved; `None` once that
     /// state has been discarded by a new op after an undo.
     saved_at: Option<usize>,
+    /// The links that disagreed in the file as opened, read at the first save that finds any
+    /// in what it wrote; `None` inside when they could not be read.
+    opened_links: OnceCell<Option<Vec<Issue>>>,
+    /// The disagreeing links the player agreed to save, which no later save asks about.
+    agreed_links: Vec<Issue>,
     /// How the geometry ops size a system; the vanilla values until the shell sets the
     /// install's.
     radii: SystemRadii,

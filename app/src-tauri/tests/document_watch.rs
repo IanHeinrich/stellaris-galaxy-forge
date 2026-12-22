@@ -65,7 +65,12 @@ fn the_apps_own_save_is_not_reported_and_an_outside_write_is() {
     let heard = heard(&w);
 
     move_a_system(&w);
-    let saved: SaveResult = invoke(&w, "save", json!({ "force": false })).expect("save in place");
+    let saved: SaveResult = invoke(
+        &w,
+        "save",
+        json!({ "force": false, "acceptMismatches": false }),
+    )
+    .expect("save in place");
     assert!(
         saved.backup_path.is_some(),
         "the save renamed the file aside"

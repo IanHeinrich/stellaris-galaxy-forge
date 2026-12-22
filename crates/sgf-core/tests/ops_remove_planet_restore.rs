@@ -8,7 +8,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_remove_planet::{delete, remove_colony};
-use common::diff::round_trip_step;
+use common::diff::consistent_step;
 use common::examples::{ADDED_BODY, meissa_v};
 use common::{current, open_3_4, open_4_5, text};
 
@@ -170,7 +170,7 @@ fn an_added_body_is_deleted_as_its_removal_takes_it() {
             session.apply(op).expect("an edit before the deletion");
         }
         let added = current(&session);
-        let result = round_trip_step(&mut session, "delete", delete(ADDED_BODY));
+        let result = consistent_step(&mut session, "delete", delete(ADDED_BODY));
         assert_eq!(
             result.entry.description.to_string(),
             format!("Deleted planet Meissa V #{ADDED_BODY}")
@@ -211,7 +211,7 @@ fn a_planet_whose_class_changed_is_deleted() {
             session.apply(op).expect("an edit before the deletion");
         }
         let changed = current(&session);
-        let result = round_trip_step(&mut session, "delete", delete(planet));
+        let result = consistent_step(&mut session, "delete", delete(planet));
         assert_eq!(
             result.entry.description.to_string(),
             format!("Deleted planet {name} #{planet}{moons}")

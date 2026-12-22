@@ -24,6 +24,16 @@
   "status.flag_picker.added_to": "Added {name} to {holders}",
   "status.game_running.question": "Stellaris can save over this file while it runs and undo your edits. Quit to the main menu or close Stellaris before you play it. Save anyway?",
   "status.game_running.title": "Stellaris is running",
+  "status.links.more": {
+    "one": "And {n} more, in the Issues tab.",
+    "other": "And {n} more, in the Issues tab."
+  },
+  "status.links_broken.copied": "Saved a copy to {path}. The save you opened is as it was, and your edits are still open.",
+  "status.links_broken.copy": "Save as a copy",
+  "status.links_broken.question": "Nothing was saved. Your edits left a broken link that can crash Stellaris or break a wormhole:\n\n{findings}\n\nYour edits are still open, and the Issues tab lists what is wrong. Please report this as a bug. Save the edited version as a copy, and send it with the save you opened.",
+  "status.links_broken.title": "Broken link in the save",
+  "status.links_disagree.question": "Your edits left links in this save that disagree:\n\n{findings}\n\nStellaris may load the save and play on, or part of it may stop working. The Issues tab lists what is wrong. Please report this as a bug. Save anyway?",
+  "status.links_disagree.title": "Links in the save disagree",
   "status.nebula.delete_question": {
     "one": "Delete {name}? {n} system will leave it.",
     "other": "Delete {name}? {n} systems will leave it."

@@ -12,6 +12,7 @@ use similar::{Algorithm, TextDiff};
 use crate::common;
 use common::diff::{round_trip, unified_diff};
 use common::edit::{insert_after, open_4_5_edited};
+use common::references::assert_consistent;
 use common::{current, entity_text, holds, open, open_4_5};
 
 pub(crate) fn delete(planet: u32) -> Op {
@@ -325,6 +326,9 @@ fn unswept() -> impl Iterator<Item = Case> {
 #[test]
 fn undo_puts_back_every_byte() {
     for case in unswept() {
+        let mut session = (case.session)();
+        session.apply(case.op.clone()).expect("apply");
+        assert_consistent(&session, &format!("{:?}", case.op));
         round_trip((case.session)(), case.op);
     }
 }

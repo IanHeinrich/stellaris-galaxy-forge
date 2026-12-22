@@ -37,12 +37,18 @@ export function sameMessage(a: AppIssue, b: AppIssue): boolean {
   return JSON.stringify(a.message) === JSON.stringify(b.message);
 }
 
+/** Whether `issue` is a link in the save that no longer holds, which only a save looks for. */
+function isLink(issue: AppIssue): boolean {
+  return issue.code === "reference_broken" || issue.code === "reference_mismatch";
+}
+
 /**
  * Whether saving with `issue` unresolved is worth a question: a warning or error the validator
- * found, or the one note under which the map will not play as designed.
+ * found, or the one note under which the map will not play as designed. A save looks for broken
+ * links afresh and asks about them itself.
  */
 export function blocksSave(issue: AppIssue): boolean {
-  if (issue.severity === "info") return false;
+  if (issue.severity === "info" || isLink(issue)) return false;
   return !issue.note || issue.code === "reserved_spawns_missing";
 }
 

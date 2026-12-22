@@ -23,6 +23,7 @@ use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index, ScanError, Value, key_name};
+use crate::validate::{Issue, Severity};
 use crate::views::DocumentKind;
 
 /// The first bytes of a zip archive, which is what a `.sav` is.
@@ -42,9 +43,35 @@ pub enum Error {
     ChangedOnDisk {
         path: PathBuf,
     },
+    /// The edits left `findings`, one known to break the game among them, so nothing at
+    /// `path` was replaced. Only a copy takes the document as it stands.
+    LinksBroken {
+        path: PathBuf,
+        findings: Vec<Issue>,
+    },
+    /// The edits left `findings`, none known to break the game, and nobody agreed to them, so
+    /// nothing at `path` was replaced.
+    LinksDisagree {
+        path: PathBuf,
+        findings: Vec<Issue>,
+    },
+    /// A copy was asked for over the file the session has open.
+    CopyOverOriginal {
+        path: PathBuf,
+    },
 }
 
 impl Error {
+    /// The refusal of a save to `path` its `findings` held back.
+    pub(crate) fn held(path: &Path, findings: Vec<Issue>) -> Self {
+        let path = path.to_path_buf();
+        if findings.iter().any(|f| f.severity == Severity::Error) {
+            Self::LinksBroken { path, findings }
+        } else {
+            Self::LinksDisagree { path, findings }
+        }
+    }
+
     /// The failure as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
         match self {
@@ -57,6 +84,13 @@ impl Error {
             Self::NoPath => Message::new("errors.document.no_path"),
             Self::ChangedOnDisk { path } => Message::new("errors.document.changed_on_disk")
                 .arg("path", path.display().to_string()),
+            Self::LinksBroken { path, .. } => {
+                Message::new("errors.document.links_broken").arg("path", path.display().to_string())
+            }
+            Self::LinksDisagree { path, .. } => Message::new("errors.document.links_disagree")
+                .arg("path", path.display().to_string()),
+            Self::CopyOverOriginal { path } => Message::new("errors.document.copy_over_original")
+                .arg("path", path.display().to_string()),
         }
     }
 }
@@ -68,11 +102,17 @@ impl std::fmt::Display for Error {
 }
 
 /// Where a save landed and the backup it displaced, if any.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SaveOutcome {
     pub path: PathBuf,
     pub backup: Option<PathBuf>,
+    /// The links the edits left disagreeing, which the caller agreed to write.
+    pub findings: Vec<Issue>,
 }
+
+/// What a save asks of its bytes as read back from disk, with their index, before they
+/// replace anything: the findings that hold it back, none to let it through.
+pub(crate) type Review<'r> = dyn FnOnce(&[u8], &Index) -> Vec<Issue> + 'r;
 
 /// Whether inserted bytes open a `nebula=` statement, which is how a save tells the
 /// sections an op added from anything else it inserted at the same offset.
@@ -454,13 +494,24 @@ impl Document {
     pub fn save_as_with(
         &self,
         path: impl AsRef<Path>,
+        progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, Error> {
+        self.save_reviewed(path, None, progress)
+    }
+
+    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote.
+    pub(crate) fn save_reviewed(
+        &self,
+        path: impl AsRef<Path>,
+        review: Option<Box<Review<'_>>>,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
         let path = path.as_ref();
-        let backup = format::of(self.kind()).save(self, path, &mut progress)?;
+        let backup = format::of(self.kind()).save(self, path, review, &mut progress)?;
         Ok(SaveOutcome {
             path: path.to_path_buf(),
             backup,
+            findings: Vec::new(),
         })
     }
 

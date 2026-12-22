@@ -29,6 +29,7 @@ mod paint;
 mod precursor;
 mod prepare;
 mod remove_planet;
+mod save_links;
 mod scenario;
 mod session;
 mod system_modifier;

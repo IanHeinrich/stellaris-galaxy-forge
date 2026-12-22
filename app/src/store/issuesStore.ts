@@ -11,12 +11,14 @@ export function issueKey(issue: AppIssue): string {
 }
 
 export interface IssuesState {
-  /** The validator's findings, with the notes the document opened with and the app's own after them. */
+  /** The links the last save found, then the validator's findings, then the notes the document opened with and the app's own. */
   issues: AppIssue[];
   /** Keys of the issues the save already had when it opened; the badge never counts them. */
   baseline: Set<string>;
   /** The notes the document opened with and the app's own, kept until it closes. */
   notes: AppIssue[];
+  /** The links the edits broke, as the last save found them; kept until the next one. */
+  links: AppIssue[];
   filter: IssueFilter;
   /** The one code the tab lists, or every code. */
   code: AppIssueCode | null;
@@ -28,13 +30,15 @@ export interface IssuesState {
   load(issues: AppIssue[]): void;
   /** Drops everything with the document. */
   clear(): void;
-  /** An edit's fresh findings; the standing notes are kept after them. */
+  /** An edit's fresh findings, between the links and the notes that stand. */
   setFindings(findings: Issue[]): void;
   /** The findings once the details are read, the first time after opening: what only they
    * show is added, and joins the baseline, since the save arrived with it. */
   warmed(findings: Issue[]): void;
   /** Swaps the app's notes of one `code` for `notes`, touching nothing when they already stand. */
   setNotes(code: NoteCode, notes: AppIssue[]): void;
+  /** Takes the links a save found broken in place of the ones the save before it did. */
+  setLinks(links: Issue[]): void;
   /** Flashes the list; it settles on its own shortly after. */
   flash(): void;
   /** Settles the flash, whether it ran its course or the user reached the list first. */
@@ -48,6 +52,7 @@ const EMPTY = {
   issues: [] as AppIssue[],
   baseline: new Set<string>(),
   notes: [] as AppIssue[],
+  links: [] as AppIssue[],
   filter: "new" as IssueFilter,
   code: null as AppIssueCode | null,
   attention: false,
@@ -97,8 +102,9 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
   },
 
   setFindings(findings) {
-    const { notes } = get();
-    set({ issues: notes.length === 0 ? findings : [...findings, ...notes] });
+    const { links, notes } = get();
+    const alone = links.length === 0 && notes.length === 0;
+    set({ issues: alone ? findings : [...links, ...findings, ...notes] });
   },
 
   warmed(findings) {
@@ -125,6 +131,12 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
       notes: [...standing.filter((note) => note.code !== code), ...notes],
       issues: [...issues.filter((issue) => issue.code !== code), ...notes],
     });
+  },
+
+  setLinks(links) {
+    const { links: standing, issues } = get();
+    if (standing.length === 0 && links.length === 0) return;
+    set({ links, issues: [...links, ...issues.filter((issue) => !standing.includes(issue))] });
   },
 
   flash() {

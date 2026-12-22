@@ -1,5 +1,6 @@
 //! Random sequences of edits on the sample saves, each edit aimed at what the save holds at
-//! that step: every edit leaves bytes the scanner reads, a refused one writes nothing,
+//! that step: every edit leaves bytes the scanner reads, a refused one writes nothing, the
+//! sequence leaves every link between the parts of the save standing,
 //! undoing them all gives back the bytes the save opened with, and redoing them all the
 //! bytes the sequence wrote.
 
@@ -16,6 +17,7 @@ use sgf_core::views::details::BodyRole;
 
 use crate::common;
 use common::line_diff::line_diff;
+use common::references::introduced;
 use common::spec::small;
 use common::{current, holds};
 
@@ -462,6 +464,11 @@ fn check(sample: &Sample, sequence: &[Step], tally: &Tally) -> Result<(), TestCa
         if let Err(error) = scan(&bytes) {
             return Err(fail(&done, format!("the bytes no longer scan: {error:?}")));
         }
+    }
+
+    let broken = introduced(&session);
+    if !broken.is_empty() {
+        return Err(fail(&done, format!("the edits broke links: {broken:#?}")));
     }
 
     let edited_meta = session.doc().meta().to_vec();
