@@ -8,7 +8,7 @@ import type { OpenResult } from "../generated/OpenResult";
 import { recentKey } from "../lib/openRows";
 import { backupRow, campaignSave, detail, saveMeta, TERRAN } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import { later, until } from "../test/wait";
 import { useEditorStore } from "./editorStore";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -35,13 +35,6 @@ const RESTORED: OpenResult = {
 
 /** What the last restore asked, as one text. */
 const question = () => wording(asked.at(-1)!).question;
-
-/** An answer a test lands when it is ready to. */
-function later<T>(): { promise: Promise<T>; land(value: T): void } {
-  let land: (value: T) => void = () => undefined;
-  const promise = new Promise<T>((resolve) => (land = resolve));
-  return { promise, land };
-}
 
 beforeEach(() => {
   resetSession();
