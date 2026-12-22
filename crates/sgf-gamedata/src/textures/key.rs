@@ -53,6 +53,10 @@ pub enum TextureKey {
     PlanetModel {
         entity: String,
     },
+    /// The landscape behind a planet in the planet view, its ground layers over its sky.
+    Landscape {
+        landscape: String,
+    },
     /// The texture of the game's gas giant ring mesh.
     PlanetRing,
     /// A star planet class's sphere baked as the system view shows it.
@@ -200,6 +204,9 @@ impl FromStr for TextureKey {
             "planet_model" => Self::PlanetModel {
                 entity: component(rest).ok_or_else(bad)?,
             },
+            "landscape" => Self::Landscape {
+                landscape: component(rest).ok_or_else(bad)?,
+            },
             "star_disc" => Self::StarDisc {
                 class: component(rest).ok_or_else(bad)?,
             },
@@ -267,6 +274,7 @@ impl fmt::Display for TextureKey {
                 write!(f, "planet_disc_shattered:{class}:{seed}")
             }
             Self::PlanetModel { entity } => write!(f, "planet_model:{entity}"),
+            Self::Landscape { landscape } => write!(f, "landscape:{landscape}"),
             Self::PlanetRing => f.write_str("planet_ring"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
             Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),

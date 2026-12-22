@@ -1,14 +1,15 @@
 //! A save planet's class: `planet_class` in its `planets.planet` entity, written as the game's
-//! `change_pc` writes it. That effect also drops `entity_name`, so the planet takes its new
-//! class's model; it leaves `binary_flags` and everything else alone. The game recomputes
-//! the colony's habitability itself. `entity` picks one of the class's numbered models, and
-//! an index the new class has no model for goes back to 0.
+//! `change_pc` writes it. That effect also drops `entity_name` and `picture`, so the planet
+//! takes its new class's model and landscape; it leaves `binary_flags` and everything else
+//! alone. The game recomputes the colony's habitability itself. `entity` picks one of the
+//! class's numbered models, and an index the new class has no model for goes back to 0.
 
 use crate::NULL_ID;
-use crate::emit::quoted;
 use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::planet_entity::write_entity_name;
-use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::write::planet_entry::{
+    PlanetEntry, named_entity, named_planet, write_class,
+};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
@@ -64,17 +65,22 @@ pub(crate) fn plan_set(
     let held = PlanetLook {
         entity: read::scalar_u32(&node, keys::ENTITY, src),
         entity_name: read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned),
+        picture: read::scalar(&node, keys::PICTURE, src).map(str::to_owned),
     };
     let wanted = match look {
         Some(look) => {
             if let Some(name) = &look.entity_name {
                 check_text("errors.what.planet_model", name, Form::Bare)?;
             }
+            if let Some(picture) = &look.picture {
+                check_text("errors.what.landscape", picture, Form::Bare)?;
+            }
             look.clone()
         }
         None => PlanetLook {
             entity: held.entity.map(|e| if e < to.models { e } else { 0 }),
             entity_name: None,
+            picture: None,
         },
     };
     let entity = wanted.entity.filter(|&e| held.entity != Some(e));
@@ -87,7 +93,7 @@ pub(crate) fn plan_set(
         });
     }
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    edit.set_scalar(&[keys::PLANET_CLASS], quoted(&to.class))?;
+    write_class(edit, &to.class, wanted.picture.as_deref())?;
     if let Some(entity) = entity {
         edit.set_scalar(&[keys::ENTITY], entity.to_string())?;
     }

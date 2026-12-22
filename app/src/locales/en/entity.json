@@ -306,6 +306,7 @@
   "entity.dig_site.remove_excavating": "Remove this archaeological site. The ship excavating it stops on the game's first day.",
   "entity.dig_site.remove": "Remove this archaeological site",
   "entity.dig_site.title": "Archaeological site",
+  "entity.landscape.label": "Landscape",
   "entity.model.label": "Model",
   "entity.modifiers.remove_feature": "Remove this planet feature",
   "entity.modifiers.remove": "Remove this modifier",

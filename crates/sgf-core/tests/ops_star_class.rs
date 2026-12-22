@@ -2,11 +2,13 @@
 //! the projection and a reload of the edited bytes read the new class, the details read
 //! the new body classes, and undo puts the original bytes back.
 
+use sgf_core::entity::get_planet_page;
 use sgf_core::ops::{Op, OpError, StarBody};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::{OpResult, Session};
 
 use crate::common;
+use common::edit::planet_text;
 use common::examples;
 use common::{current, open, open_4_5, reprojected};
 
@@ -19,6 +21,7 @@ fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
             .map(|&(planet, class)| StarBody {
                 body: planet,
                 class: class.to_owned(),
+                picture: None,
             })
             .collect(),
     }
@@ -108,6 +111,59 @@ fn a_binary_system_rewrites_both_of_its_stars() {
     change(&mut session, op, "binary_2_to_binary_7");
 }
 
+/// As a planet's own does with its class, a star's landscape goes with the old star type.
+#[test]
+fn a_stars_own_landscape_goes_with_its_old_type() {
+    let landscape = |session: &Session| {
+        let page = get_planet_page(session.doc(), 584).expect("the star's page");
+        page.landscape
+    };
+    let mut session = open_4_5();
+    session
+        .apply(Op::SetBodyLandscape {
+            body: 584,
+            landscape: Some("pc_gaia".to_owned()),
+        })
+        .expect("a landscape");
+    let given = current(&session);
+    let step = common::field_step(
+        &mut session,
+        "landscape_goes_4_5",
+        set(1, "sc_pulsar", &[(584, "pc_pulsar")]),
+        landscape,
+    );
+    assert_eq!(step.before.as_deref(), Some("pc_gaia"));
+    assert_eq!(step.after, None);
+    session.apply(step.result.inverse).expect("the inverse");
+    assert_eq!(current(&session), given);
+}
+
+#[test]
+fn a_star_that_keeps_its_type_keeps_its_landscape() {
+    let mut session = open();
+    for star in [1063, 1064] {
+        session
+            .apply(Op::SetBodyLandscape {
+                body: star,
+                landscape: Some("pc_gaia".to_owned()),
+            })
+            .expect("a landscape");
+    }
+    let given = current(&session);
+    let kept = body_class(&session, 35, 1064);
+    let result = session
+        .apply(set(
+            35,
+            "sc_binary_7",
+            &[(1063, "pc_k_star"), (1064, &kept)],
+        ))
+        .expect("one star's type");
+    assert!(!planet_text(&session, 1063).contains("picture="));
+    assert!(planet_text(&session, 1064).contains("picture=\"pc_gaia\""));
+    session.apply(result.inverse).expect("the inverse");
+    assert_eq!(current(&session), given);
+}
+
 #[test]
 fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothing() {
     let mut session = open();
@@ -136,6 +192,18 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
         (
             set(1, "sc_pulsar", &[(748, "")]),
             "planet 748: empty text for: a planet class",
+        ),
+        (
+            Op::SetStarClass {
+                system: 1,
+                class: "sc_pulsar".to_owned(),
+                bodies: vec![StarBody {
+                    body: 748,
+                    class: "pc_pulsar".to_owned(),
+                    picture: Some("two words".to_owned()),
+                }],
+            },
+            "planet 748: \"two words\" cannot be written as a landscape",
         ),
         (
             set(1, "sc_g", &[(748, "pc_g_star")]),

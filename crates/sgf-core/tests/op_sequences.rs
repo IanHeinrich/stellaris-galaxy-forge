@@ -36,6 +36,7 @@ enum Kind {
     SetStarClass,
     SetBodySize,
     SetBodyClass,
+    SetBodyLandscape,
     SetBodyRing,
     MoveBody,
     RenameBody,
@@ -60,7 +61,7 @@ enum Kind {
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 35] = [
+const KINDS: [Kind; 36] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -74,6 +75,7 @@ const KINDS: [Kind; 35] = [
     Kind::SetStarClass,
     Kind::SetBodySize,
     Kind::SetBodyClass,
+    Kind::SetBodyLandscape,
     Kind::SetBodyRing,
     Kind::MoveBody,
     Kind::RenameBody,
@@ -128,6 +130,7 @@ const CLASSES: [(&str, ClassChange, u32); 12] = [
     ("pc_gas_giant", ClassChange::Uncolonised, 5),
 ];
 
+const LANDSCAPES: [&str; 3] = ["pc_junkheap", "pc_gaia", "pc_nuked"];
 const DEPOSITS: [&str; 3] = ["d_minerals_3", "d_energy_2", "d_physics_1"];
 const MODIFIERS: [&str; 3] = [
     "terraforming_candidate",
@@ -363,6 +366,7 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 bodies: vec![StarBody {
                     body: primary.id,
                     class: body_class.to_owned(),
+                    picture: None,
                 }],
             }
         }
@@ -377,6 +381,16 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
                 look: None,
+            }
+        }
+        Kind::SetBodyLandscape => {
+            let (body, page) = sample.body(session, &ANY_BODY, a, any)?;
+            Op::SetBodyLandscape {
+                body,
+                landscape: match page.landscape {
+                    Some(_) if b % 2 == 0 => None,
+                    _ => Some((*pick(&LANDSCAPES, b)?).to_owned()),
+                },
             }
         }
         Kind::SetBodyRing => Op::SetBodyRing {

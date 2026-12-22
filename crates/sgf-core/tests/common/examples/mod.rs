@@ -274,6 +274,7 @@ pub fn sol_shipyard() -> Op {
                 },
                 name: "Processing Ring".to_owned(),
                 model: Some("mammalian_01_planetary_ring_game_01_entity".to_owned()),
+                picture: None,
                 flags: [
                     "giga_equatorial_shipyard",
                     "forbid_guillis_planet_modifiers",
@@ -307,6 +308,7 @@ pub fn sol_habitat() -> Op {
                 },
                 name: "HABITAT_PLANET_NAME".to_owned(),
                 model: Some("mammalian_01_habitat_phase_03_entity".to_owned()),
+                picture: None,
                 flags: ["megastructure", "habitat", "habitat_level_1"]
                     .map(str::to_owned)
                     .to_vec(),
@@ -344,6 +346,7 @@ fn segment(
             },
             name: name.to_owned(),
             model: model.map(|stem| format!("mammalian_01_{stem}")),
+            picture: None,
             flags: flags.iter().map(|f| (*f).to_owned()).collect(),
             modifiers: Vec::new(),
         },
@@ -458,6 +461,7 @@ fn titanic_quadrant(at: f64, habitable: &str) -> RingQuadrant {
             },
             name: name.to_owned(),
             model: Some(format!("mammalian_01_titanic_{model}_sector_entity")),
+            picture: None,
             flags: flags.iter().map(|f| (*f).to_owned()).collect(),
             modifiers: Vec::new(),
         },

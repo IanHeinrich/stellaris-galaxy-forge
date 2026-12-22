@@ -66,6 +66,7 @@ export interface BodyOps<R extends RowRefs = RowRefs> {
     planetClasses: ReadonlyMap<string, PlanetClassView>,
   ): Op | null;
   setModel(body: number, key: string, current: string | null): Op | null;
+  setLandscape(body: number, key: string, current: string | null): Op | null;
   setRing(body: number, ring: boolean): Op | null;
   setKeptLine(system: number, body: LineBody, keep: boolean): Op | null;
   setStarType(
@@ -115,6 +116,7 @@ const NO_BODY_OPS: BodyOps = {
   setSize: NO_OP,
   setClass: NO_OP,
   setModel: NO_OP,
+  setLandscape: NO_OP,
   setRing: NO_OP,
   setKeptLine: NO_OP,
   setStarType: NO_OP,
@@ -164,6 +166,7 @@ function editsOf<R extends RowRefs>(
     setSize: (size, current) => apply(ops.setSize(id, size, current)),
     setClass: (key, current, planetClasses) => apply(ops.setClass(id, key, current, planetClasses)),
     setModel: (key, current) => apply(ops.setModel(id, key, current)),
+    setLandscape: (key, current) => apply(ops.setLandscape(id, key, current)),
     setRing: (ring) => apply(ops.setRing(id, ring)),
     setKeptLine: (keep) =>
       apply(system === null || line === undefined ? null : ops.setKeptLine(system, line, keep)),

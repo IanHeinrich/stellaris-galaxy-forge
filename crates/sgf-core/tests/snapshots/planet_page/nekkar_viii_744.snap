@@ -36,6 +36,7 @@ expression: value
   "class": "pc_gas_giant",
   "size": 20,
   "entity_name": null,
+  "landscape": null,
   "orbit": 230.0,
   "system": 396,
   "parent": 730,

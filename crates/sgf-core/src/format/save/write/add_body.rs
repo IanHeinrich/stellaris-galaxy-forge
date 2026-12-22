@@ -299,6 +299,7 @@ fn body_spec(spec: &NewBody, orbit: f64, angle: f64) -> BodySpec {
         entity: spec.entity.unwrap_or(0),
         deposits: spec.deposits.clone(),
         entity_name: spec.entity_name.clone(),
+        picture: spec.picture.clone(),
         ring: spec.ring,
         kind: match spec.naming {
             BodyNaming::Asteroid => BodyKind::Asteroid,
@@ -327,6 +328,7 @@ fn moon_body(moon: &MoonSpec) -> NewBody {
         deposits: moon.deposits.clone(),
         entity: moon.entity,
         entity_name: moon.entity_name.clone(),
+        picture: moon.picture.clone(),
         modifiers: moon.modifiers.clone(),
         ..NewBody::default()
     }
@@ -619,7 +621,7 @@ fn asteroid_name(s: &Session, system: u32) -> Result<asteroid_names::Pick, OpErr
 }
 
 /// The spec that adds the body `node` holds back, its moons aside: its class, size, ring,
-/// model, live deposits, modifiers and features, and its name unless it was numbered.
+/// model, landscape, live deposits, modifiers and features, and its name unless it was numbered.
 pub(crate) fn spec_of(
     doc: &Document,
     node: &crate::cst::Node,
@@ -648,6 +650,7 @@ pub(crate) fn spec_of(
         ring: flags & RING_FLAG != 0 && flags & MOON_FLAG == 0,
         entity: read::scalar_u32(node, keys::ENTITY, src),
         entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
         modifiers: planet_modifier::read_all(node, src),
         moons: Vec::new(),
     }
@@ -667,6 +670,7 @@ pub(crate) fn moon_spec_of(doc: &Document, node: &crate::cst::Node, src: &[u8]) 
         deposits: body.deposits,
         entity: body.entity,
         entity_name: body.entity_name,
+        picture: body.picture,
         modifiers: body.modifiers,
     }
 }

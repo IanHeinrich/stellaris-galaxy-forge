@@ -48,6 +48,29 @@
   height: 38px;
 }
 
+/* A landscape is twice as wide as it is high, so its row's icon box is as wide. */
+.pl-landscape,
+.pl-landscape img {
+  display: block;
+  width: 64px;
+  height: 32px;
+}
+
+.icon-picker-option .icon-picker-icon:has(.pl-landscape) {
+  width: 64px;
+}
+
+.icon-picker-trigger .icon-picker-icon:has(.pl-landscape) {
+  width: 32px;
+  height: 16px;
+}
+
+.icon-picker-trigger .pl-landscape,
+.icon-picker-trigger .pl-landscape img {
+  width: 32px;
+  height: 16px;
+}
+
 .icon-picker-caret {
   font-size: var(--text-fine);
   color: var(--fg-soft);

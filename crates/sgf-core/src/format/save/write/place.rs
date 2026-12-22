@@ -213,6 +213,12 @@ pub(crate) mod planet {
         before: &[keys::ENTITY],
         last: true,
     };
+    pub(crate) const PICTURE: Place = Place {
+        key: keys::PICTURE,
+        after: &[keys::PLANET_SIZE],
+        before: &[keys::CARRIER_BINARY_FLAGS, keys::NAME],
+        last: false,
+    };
     pub(crate) const ENTITY_NAME: Place = Place {
         key: keys::ENTITY_NAME,
         after: &[keys::ENTITY],

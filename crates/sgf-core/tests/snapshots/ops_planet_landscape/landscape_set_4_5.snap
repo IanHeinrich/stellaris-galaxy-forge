@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave Xu Nur I #585 the landscape pc_junkheap
+inverse: SetBodyLandscape { body: 585, landscape: None }
+
+--- gamestate
++++ gamestate
+@@ -110071,6 +110071,7 @@
+ 		{
+ 			planet_class="pc_barren"
+ 			planet_size=27
++			picture="pc_junkheap"
+ 			carrier_binary_flags=1
+ 			build_queue=702
+ 			name=

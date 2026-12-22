@@ -4,12 +4,13 @@
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::emit::quoted;
 use crate::emit::system::ANY_FLAG;
 use crate::entity::facts::planet::{self, BodyRole};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
@@ -112,6 +113,35 @@ pub(crate) fn set_moon_of(edit: &mut Edit, parent: Option<u32>) -> Result<(), Op
         (None, None) => {}
     }
     Ok(())
+}
+
+/// Make the body's `place.key` read `"value"`: replaced where it is written, put where
+/// `place` says where it is not, and removed for `None`.
+pub(crate) fn write_quoted(
+    edit: &mut Edit,
+    place: &Place,
+    value: Option<&str>,
+) -> Result<(), OpError> {
+    match (child(edit, &[place.key])?, value) {
+        (Some(span), None) => edit.bytes().remove_statement(span),
+        (Some(_), Some(value)) => edit.set_scalar(&[place.key], quoted(value))?,
+        (None, Some(value)) => {
+            let text = format!("{}={}", place.key, quoted(value));
+            insert_key(edit, &[], place, |_| text)?;
+        }
+        (None, None) => {}
+    }
+    Ok(())
+}
+
+/// Make the body's class `class`, and its landscape `picture` or, for `None`, the class's own.
+pub(crate) fn write_class(
+    edit: &mut Edit,
+    class: &str,
+    picture: Option<&str>,
+) -> Result<(), OpError> {
+    edit.set_scalar(&[keys::PLANET_CLASS], quoted(class))?;
+    write_quoted(edit, &place::planet::PICTURE, picture)
 }
 
 /// Set or clear `flag` in the body's `binary_flags`, writing the statement before

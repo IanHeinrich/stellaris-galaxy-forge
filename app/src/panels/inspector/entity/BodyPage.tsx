@@ -47,6 +47,7 @@ import { PlanetClassField } from "./PlanetClassField";
 import { PlanetModifiers } from "./PlanetModifiers";
 import { PlanetMoons } from "./PlanetMoons";
 import { RemovalAction } from "./PlanetRemoval";
+import { PlanetLandscapeField } from "./PlanetLandscapeField";
 import { PlanetModelField } from "./PlanetModelField";
 import type { PlanetSectionProps } from "./planetSection";
 import { PlanetSystemField } from "./PlanetSystemField";
@@ -145,6 +146,8 @@ interface PlanetFields {
   planetClass: { current: string; colonised: boolean; moon: boolean } | null;
   /** Its class and the model it has in place of the class's own. */
   model: { planetClass: string; current: string | null } | null;
+  /** Its class and the landscape it has in place of the class's own. */
+  landscape: { planetClass: string; current: string | null } | null;
   /** Whether it has a ring. */
   ring: boolean | null;
   /** The system it moves from. */
@@ -160,7 +163,7 @@ function hasFields(fields: PlanetFields): boolean {
 function PlanetBlock({
   id,
   edits,
-  fields: { name, size, planetClass, model, ring, system },
+  fields: { name, size, planetClass, model, landscape, ring, system },
 }: {
   id: number;
   edits: PlanetEditAdapter;
@@ -201,6 +204,13 @@ function PlanetBlock({
       )}
       {model !== null && (
         <PlanetModelField edits={edits} planetClass={model.planetClass} current={model.current} />
+      )}
+      {landscape !== null && (
+        <PlanetLandscapeField
+          edits={edits}
+          planetClass={landscape.planetClass}
+          current={landscape.current}
+        />
       )}
       {ring !== null && (
         <ToggleField
@@ -302,6 +312,10 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
     model: offers.planetClass
       ? { planetClass: summary.class, current: summary.entity_name ?? null }
       : null,
+    landscape:
+      offers.planetFields && read.page !== null
+        ? { planetClass: summary.class, current: read.page.landscape }
+        : null,
     ring: offers.ring ? summary.ring === true : null,
     system: offers.move ? details.id : null,
   };
@@ -321,7 +335,12 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       />
       {hasFields(fields) && <PlanetBlock id={summary.id} edits={target.edits} fields={fields} />}
       {parts.starBlock && system !== undefined && (
-        <StarBlock planet={summary} system={system} edits={target.edits} />
+        <StarBlock
+          planet={summary}
+          system={system}
+          landscape={read.page?.landscape ?? null}
+          edits={target.edits}
+        />
       )}
       {parts.starWait && <Empty>{t(READING_STARS)}</Empty>}
       <SpawnHeadNotes read={read} />

@@ -8,6 +8,7 @@ import * as ipc from "../api/ipc";
 import { removalFlags } from "../lib/details/bodiesEdit";
 import { classRule } from "../lib/details/planetClass";
 import { PERMANENT } from "../lib/details/planetEdits";
+import { DEFAULT_LANDSCAPE } from "../lib/details/planetLandscape";
 import { DEFAULT_MODEL } from "../lib/details/planetModel";
 import { heldModifiers, type ModifierRow } from "../lib/details/planetPage";
 import { keptLineOp } from "../lib/details/orbitLines";
@@ -49,6 +50,11 @@ export const SAVE_BODY_OPS: BodyOps<SaveRowRefs> = {
     const entity = key === DEFAULT_MODEL ? null : key;
     if (entity === current) return null;
     return { type: "SetBodyModel", body, entity };
+  },
+  setLandscape(body, key, current) {
+    const landscape = key === DEFAULT_LANDSCAPE ? null : key;
+    if (landscape === current) return null;
+    return { type: "SetBodyLandscape", body, landscape };
   },
   setRing: (body, ring) => ({ type: "SetBodyRing", body, ring }),
   setKeptLine: keptLineOp,

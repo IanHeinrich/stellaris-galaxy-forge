@@ -1,11 +1,13 @@
 //! A save system's star: `star_class` in its `galactic_object` entity and the
-//! `planet_class` of each star body in `planets.planet`. Which bodies are stars and what
-//! they become is the caller's to say from the install; only what differs is rewritten.
+//! `planet_class` of each star body in `planets.planet`, whose own landscape goes with its
+//! old class. Which bodies are stars and what they become is the caller's to say from the
+//! install; only what differs is rewritten.
 
 use std::collections::BTreeSet;
 
 use crate::emit::quoted;
 use crate::format::save::galaxy::bodies::planet_ids;
+use crate::format::save::write::planet_entry::write_class;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
@@ -43,12 +45,14 @@ pub(crate) fn plan_set(
                 system: id,
             });
         }
-        check_text("errors.what.planet_class", &body.class, Form::Bare).map_err(|error| {
-            OpError::OnBody {
-                body: body.body,
-                error: Box::new(error),
-            }
-        })?;
+        let on_body = |error| OpError::OnBody {
+            body: body.body,
+            error: Box::new(error),
+        };
+        check_text("errors.what.planet_class", &body.class, Form::Bare).map_err(on_body)?;
+        if let Some(picture) = &body.picture {
+            check_text("errors.what.landscape", picture, Form::Bare).map_err(on_body)?;
+        }
     }
     if old_class != class {
         edit.set_scalar(&[keys::STAR_CLASS], quoted(class))?;
@@ -57,13 +61,17 @@ pub(crate) fn plan_set(
     let mut old_bodies = Vec::with_capacity(bodies.len());
     for body in bodies {
         let edit = plan.edit_planet(&s.doc, body.body, id)?;
-        let old = read::text(edit.entity()?, keys::PLANET_CLASS, &edit.buf);
+        let entity = edit.entity()?;
+        let old = read::text(entity, keys::PLANET_CLASS, &edit.buf);
+        let mut picture = None;
         if old != body.class {
-            edit.set_scalar(&[keys::PLANET_CLASS], quoted(&body.class))?;
+            picture = read::scalar(entity, keys::PICTURE, &edit.buf).map(str::to_owned);
+            write_class(edit, &body.class, body.picture.as_deref())?;
         }
         old_bodies.push(StarBody {
             body: body.body,
             class: old,
+            picture,
         });
     }
     let unchanged = old_bodies

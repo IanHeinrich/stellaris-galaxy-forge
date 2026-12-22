@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Took the landscape pc_junkheap off Ruinous Core #4913
+inverse: SetBodyLandscape { body: 4913, landscape: Some("pc_junkheap") }
+
+--- gamestate
++++ gamestate
+@@ -337177,7 +337177,6 @@
+ 		{
+ 			planet_class="pc_nuked"
+ 			planet_size=23
+-			picture="pc_junkheap"
+ 			carrier_binary_flags=1
+ 			build_queue=6480
+ 			name=
