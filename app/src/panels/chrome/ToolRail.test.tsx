@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { historyEntry as entry, said } from "../../test/builders";
+import { historyEntry as entry, knownProblem, said } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 
 vi.mock("../../api/ipc");
@@ -12,6 +12,7 @@ import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { OPEN_RESULT } from "../../store/fixture";
+import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { GALAXY_SCENE, useSceneStore } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";
@@ -27,6 +28,7 @@ beforeEach(() => {
   useEditorStore.setState({ ...useEditorStore.getInitialState() });
   useFileSessionStore.setState({ ...useFileSessionStore.getInitialState(), status: "ready" });
   useToolStore.setState({ ...useToolStore.getInitialState() });
+  useKnownProblemsStore.setState({ ...useKnownProblemsStore.getInitialState() });
   useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
   useSceneStore.setState({ scene: GALAXY_SCENE });
 });
@@ -69,6 +71,43 @@ describe("the tool rail", () => {
     expect(button("Paint systems")).toContain('aria-pressed="false"');
     expect(button("Erase systems")).toContain('title="Erase systems (E)"');
     expect(button("Erase systems")).toContain('aria-pressed="true"');
+  });
+
+  it("disables a tool whose edit is turned off, and says why beside the options of one picked", () => {
+    const reason = "Turned off for Stellaris 4.7. This edit can make the save crash when it loads.";
+    useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
+    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["RemoveLanePairs"] })] });
+    expect(button("Cut lanes")).toContain("disabled");
+    expect(button("Cut lanes"), "the tool's name, then why").toContain(
+      `title="Cut lanes (X)\n${reason}"`,
+    );
+
+    useToolStore.setState({ tool: "erase", eraseTarget: "lanes" });
+    expect(button("Erase systems"), "it erases systems too").not.toContain("disabled");
+    expect(renderToStaticMarkup(<ToolOptions />)).toContain(
+      `<span class="tool-hint warn">${reason}</span>`,
+    );
+  });
+
+  it("keeps a tool that adds or removes while either is on, and warns of the lanes one lays", () => {
+    const hint = () => renderToStaticMarkup(<ToolOptions />).includes('class="tool-hint warn"');
+    const turnOff = (...ops: string[]) =>
+      useKnownProblemsStore.setState({ problems: [knownProblem({ ops })] });
+    useFileSessionStore.setState({ capabilities: OPEN_RESULT.capabilities });
+    turnOff("AddFlag");
+    expect(button("Flag brush")).not.toContain("disabled");
+    turnOff("AddFlag", "RemoveFlag");
+    expect(button("Flag brush")).toContain("disabled");
+
+    useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
+    turnOff("AddLanePairs");
+    useToolStore.setState({ tool: "paint", laneMode: "off" });
+    expect(hint()).toBe(false);
+    useToolStore.setState({ laneMode: "nearby" });
+    expect(hint()).toBe(true);
+    expect(button("Paint systems")).not.toContain("disabled");
+    useToolStore.setState({ tool: "shape" });
+    expect(hint(), "a shape follows its outline with lanes").toBe(true);
   });
 
   it("offers Shape after Erase, with its key, on a 4.x save and a scenario, not on a 3.x save", () => {

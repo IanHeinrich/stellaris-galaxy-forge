@@ -8,6 +8,7 @@ import {
   modifierLine,
 } from "../../../lib/details/spawnFacts";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import type { Sends } from "../../../lib/knownProblems";
 import { useT } from "../../../store/languageStore";
 import { Section } from "../parts";
 import { ModifierArt } from "./ModifierArt";
@@ -28,11 +29,14 @@ import { useFeatureNamer } from "./useFeatureNamer";
  */
 export function ModifierRowView({
   row,
+  removes = "RemoveBodyModifier",
   onRemove,
   spread,
   mark,
 }: {
   row: ModifierRow;
+  /** The op its remove button sends. */
+  removes?: Sends;
   onRemove: (() => void) | null;
   spread?: Spread;
   /** Drawn after the name: where a row the page can't edit comes from. */
@@ -62,6 +66,7 @@ export function ModifierRowView({
         onRemove === null
           ? null
           : {
+              sends: removes,
               title: row.feature
                 ? t("entity.modifiers.remove_feature")
                 : t("entity.modifiers.remove"),

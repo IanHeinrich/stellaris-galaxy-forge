@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { historyEntry as entry } from "../../test/builders";
+import { historyEntry as entry, knownProblem } from "../../test/builders";
 import { menuItem } from "../../test/elements";
 
 vi.mock("../../api/ipc");
@@ -10,6 +10,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { SYSTEMS } from "../../store/fixture";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { EditMenuItems } from "./EditMenu";
@@ -27,6 +28,7 @@ beforeEach(() => {
   useEditorStore.setState({ ...useEditorStore.getInitialState() });
   useFileSessionStore.setState({ ...useFileSessionStore.getInitialState() });
   useGalaxyStore.getState().clear();
+  useKnownProblemsStore.setState({ ...useKnownProblemsStore.getInitialState() });
 });
 
 describe("the Edit menu", () => {
@@ -84,5 +86,17 @@ describe("the Edit menu", () => {
     expect(html("Delete")).not.toContain("disabled=");
     useEditorStore.setState({ selection: [1, 2] });
     expect(html("Delete")).toContain("disabled=");
+  });
+
+  it.each([
+    ["RemoveSystem", [1], [1, 2]],
+    ["RemoveSystems", [1, 2], [1]],
+  ] as const)("is off for the systems %s deletes alone", (op, off, on) => {
+    useFileSessionStore.setState({ capabilities: SCENARIO_CAPABILITIES });
+    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: [op] })] });
+    useEditorStore.setState({ selection: [...off] });
+    expect(html("Delete")).toContain("disabled=");
+    useEditorStore.setState({ selection: [...on] });
+    expect(html("Delete")).not.toContain("disabled=");
   });
 });

@@ -37,6 +37,7 @@ export function PlanetModelField({
     <EditRow label={t("entity.model.label")}>
       <PickerField
         label={t("entity.model.label")}
+        sends="SetBodyModel"
         title={t(MODEL_TITLE)}
         disabledReason={reason}
         current={{ key: current ?? DEFAULT_MODEL, label: modelLabel(list, current) }}

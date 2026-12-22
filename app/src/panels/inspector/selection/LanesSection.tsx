@@ -23,6 +23,7 @@ import {
   useLanePreview,
   useNearbyLanes,
 } from "../../useSelectionActions";
+import { EditButton } from "../../EditControls";
 import { EditBlock, EditRow, ToggleField } from "../../EditField";
 import { LaneDensitySlider } from "../../LaneDensitySlider";
 import { Section } from "../parts";
@@ -42,12 +43,14 @@ export function LanesSection() {
         <CountedButton
           className="edit-wide"
           label={t(CUT_BETWEEN)}
+          sends="RemoveLanePairs"
           count={lanes.linked}
           run={cutLanesBetweenSelected}
         />
         <CountedButton
           className="edit-wide"
           label={t(ISOLATE_THEM)}
+          sends="IsolateSystems"
           count={lanes.laned}
           run={isolateSelected}
         />
@@ -57,6 +60,7 @@ export function LanesSection() {
           <CountedButton
             className="edit-wide"
             label={t(RESET_LENGTHS)}
+            sends="NormaliseLaneLengths"
             count={lanes.stale}
             run={resetSelectedLaneLengths}
           />
@@ -125,14 +129,15 @@ function AddLanesBlock() {
             </EditRow>
             <ToggleField
               label={t(LIKE_THE_GAME)}
+              sends={null}
               title={t(TOOL_OPTIONS.laneIslands.hint)}
               checked={laneIslands}
               onChange={setLaneIslands}
             />
           </>
         )}
-        <button
-          type="button"
+        <EditButton
+          sends="AddLanePairs"
           className="edit-wide"
           disabled={exhausted}
           onClick={() => {
@@ -142,7 +147,7 @@ function AddLanesBlock() {
           }}
         >
           {addLanesLabel(pairs === null ? null : pairs.length)}
-        </button>
+        </EditButton>
       </EditBlock>
     </div>
   );

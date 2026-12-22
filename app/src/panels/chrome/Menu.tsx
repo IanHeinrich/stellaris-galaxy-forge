@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Sends } from "../../lib/knownProblems";
+import { EditButton } from "../EditControls";
 import { ESCAPE } from "../keys";
 import { menuItems, menuKeyDown } from "../menuKeys";
 import { useOutsidePress } from "../useOutsidePress";
@@ -88,6 +90,7 @@ export function MenuItem({
   shortcut,
   disabled,
   title,
+  sends = null,
   dismiss,
   onClick,
 }: {
@@ -95,12 +98,13 @@ export function MenuItem({
   shortcut?: string;
   disabled?: boolean;
   title?: string;
+  sends?: Sends | null;
   dismiss?: () => void;
   onClick: () => unknown;
 }) {
   return (
-    <button
-      type="button"
+    <EditButton
+      sends={sends}
       role="menuitem"
       className="menu-item"
       disabled={disabled}
@@ -112,7 +116,7 @@ export function MenuItem({
     >
       <span>{label}</span>
       {shortcut && <kbd>{shortcut}</kbd>}
-    </button>
+    </EditButton>
   );
 }
 

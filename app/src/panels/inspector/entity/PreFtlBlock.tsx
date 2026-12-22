@@ -22,6 +22,7 @@ function AgeField({ civilisations }: { civilisations: readonly CountryNode[] }) 
       <EditRow label={t("entity.pre_ftl.age")}>
         <PickerField
           label={t("entity.pre_ftl.set_age")}
+          sends="SetPreFtlAge"
           disabledReason={ages.length === 0 ? t(AGES_NEED_GAME_DATA) : undefined}
           current={held.size === 1 ? item(shared) : { key: "", label: t("entity.pre_ftl.choose") }}
           items={ages.map(item)}

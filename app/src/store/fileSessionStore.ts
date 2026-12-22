@@ -37,6 +37,7 @@ import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./fileSessionStore.w
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { standingProfile, usePaintModStore } from "./paintModStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -81,7 +82,7 @@ export interface SaveAnywayPrompt {
   question: MessageKey;
   /** What follows the question, a paragraph each. */
   more?: MessageKey[];
-  /** The arguments of `question` and `more`. */
+  /** The arguments of `title`, `question` and `more`. */
   args?: MessageArgs;
   /** What the button that agrees reads. */
   ok: MessageKey;
@@ -149,6 +150,8 @@ export interface FileSessionState {
   cloudAcknowledged: string | null;
   /** The Stellaris process the user has already agreed to save this document while it runs. */
   gameAcknowledged: number | null;
+  /** The turned-off edits the user has already agreed to save, with the problems in force then. */
+  turnedOffAcknowledged: string | null;
   /** Keys of the warnings and errors the user has already agreed to save this document with. */
   dismissedIssues: string[];
   /** A save waiting for the user to say what to do about the issues it found. */
@@ -284,6 +287,7 @@ const INITIAL = {
   cloud: false,
   cloudAcknowledged: null as string | null,
   gameAcknowledged: null as number | null,
+  turnedOffAcknowledged: null as string | null,
   dismissedIssues: [] as string[],
   saveIssuesPrompt: null as SaveIssuesPrompt | null,
   changedOnDiskPrompt: null as ChangedOnDiskPrompt | null,
@@ -510,6 +514,7 @@ async function openDocument(
       fromSave,
     });
     useIssuesStore.getState().load(result.issues);
+    void useKnownProblemsStore.getState().read();
     if (result.path !== null) {
       useRecentsStore.getState().noteOpened({
         kind: result.kind,

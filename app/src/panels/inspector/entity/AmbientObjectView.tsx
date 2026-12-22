@@ -41,7 +41,13 @@ function AmbientObjectPosition({ system, id }: { system: number; id: number }) {
       return from === null ? null : ambientObjectFieldIntent(system, id, from, main, field, typed);
     });
   return (
-    <PositionBlock centre={star} at={at} about="main_star" onCommit={commit}>
+    <PositionBlock
+      sends="MoveAmbientObject"
+      centre={star}
+      at={at}
+      about="main_star"
+      onCommit={commit}
+    >
       {note()}
     </PositionBlock>
   );

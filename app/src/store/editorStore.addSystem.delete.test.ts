@@ -14,7 +14,7 @@ import {
   openFixtureSave,
   withAddedSystems,
 } from "./editorFixture";
-import { canDelete } from "./editorStore";
+import { deletableSelection } from "./editorStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { useInspectorStore } from "./inspectorStore";
@@ -41,7 +41,7 @@ describe("pressing Delete on a save", () => {
       editResult({ delta: { systems: [], removed: [7], renumbered: [[7, null]] } }),
     );
 
-    expect(canDelete(editor())).toBe(true);
+    expect(deletableSelection(editor())).not.toBeNull();
     run("deleteSelection", false, effects);
 
     await until(() => expect(useGalaxyStore.getState().systems.has(7)).toBe(false));
@@ -68,7 +68,7 @@ describe("pressing Delete on a save", () => {
     withAddedSystems();
     await editor().setSelection([0, 1], "replace");
 
-    expect(canDelete(editor())).toBe(false);
+    expect(deletableSelection(editor())).toBeNull();
   });
 });
 

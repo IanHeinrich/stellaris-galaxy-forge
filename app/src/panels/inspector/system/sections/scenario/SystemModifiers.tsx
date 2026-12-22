@@ -57,6 +57,7 @@ export function SystemModifierSection({
             key={`${modifier.modifier}-${i}`}
             row={row}
             mark={mark === null ? undefined : <OriginMark mark={mark} />}
+            removes="RemoveSystemModifier"
             onRemove={
               mark === null ? () => void removeSystemModifier(system, modifier.modifier) : null
             }

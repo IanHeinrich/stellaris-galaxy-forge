@@ -2,13 +2,16 @@
 //! matching its entries to the versions and the op.
 
 use semver::{Version, VersionReq};
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use strum::VariantNames;
+use ts_rs::TS;
 
 use crate::format::save::version_numbers;
-use crate::ops::{self, Op, OpError};
+use crate::message::Message;
+use crate::ops::{self, Applied, Kinds, Op, OpError};
 use crate::projections::galaxy::GalaxyGraph;
+use crate::views::DocumentKind;
 
 /// The file format this version reads.
 const FORMAT: u64 = 1;
@@ -41,7 +44,8 @@ pub enum Skipped {
     Op { index: usize, name: String },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "ProblemLevel")]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
     /// The edit still applies.
@@ -50,8 +54,9 @@ pub enum Level {
     Off,
 }
 
-/// What the edit was seen to do to the save, or that nobody has looked yet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+/// What the edit was seen to do to the save, or that nobody has looked yet, the worst first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[ts(export, rename = "ProblemHarm")]
 #[serde(rename_all = "lowercase")]
 pub enum Harm {
     Crash,
@@ -62,11 +67,13 @@ pub enum Harm {
 }
 
 /// An entry of the file that is in force for the open document.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
 pub struct KnownProblem {
+    /// Those the document's kind takes, with the ops always made of one of them.
     pub ops: Vec<&'static str>,
-    /// The definition key or pattern the ops are limited to; `None` for the ops whatever they
-    /// name.
+    /// The definition key or pattern the ops are limited to, which only the core matches;
+    /// `None` for the ops whatever they name.
     pub content: Option<String>,
     pub level: Level,
     pub harm: Harm,
@@ -76,6 +83,9 @@ pub struct KnownProblem {
     pub version: Option<String>,
     /// Whether the newest Galaxy Forge is without the problem.
     pub fixed_by_update: bool,
+    /// What the player reads where the edit is offered: the refusal of an edit turned off, or
+    /// the warning of one still on.
+    pub message: Message,
 }
 
 /// The versions an entry is matched against, each `None` when unknown.
@@ -101,6 +111,10 @@ impl Versions {
             saved: read_version(saved),
             ..self.clone()
         }
+    }
+
+    pub(crate) fn installed(&self) -> Option<String> {
+        self.installed.as_ref().map(Version::to_string)
     }
 
     /// The installed version, or the save's when no install was found.
@@ -227,14 +241,27 @@ impl OpSwitches {
         self.checked.as_deref()
     }
 
+    /// The Stellaris version `installed` as 4.7, when it is newer than [`Self::checked`] by its
+    /// first two numbers. `None` too when either is unknown.
+    pub fn newer_than_checked(&self, installed: &str) -> Option<String> {
+        let checked = read_version(self.checked()?)?;
+        let installed = read_version(installed)?;
+        ((installed.major, installed.minor) > (checked.major, checked.minor))
+            .then(|| format!("{}.{}", installed.major, installed.minor))
+    }
+
     /// What [`Self::parse`] left out, in the order of the file.
     pub fn skipped(&self) -> &[Skipped] {
         &self.skipped
     }
 
-    pub(crate) fn in_force(&self, versions: &Versions) -> Vec<KnownProblem> {
-        self.matching(versions)
-            .map(|entry| entry.known(versions))
+    /// The entries in force that have an op a document of `kind` takes, the one that answers for
+    /// an op before the others that name it.
+    pub(crate) fn in_force(&self, versions: &Versions, kind: DocumentKind) -> Vec<KnownProblem> {
+        self.ranked(versions)
+            .into_iter()
+            .map(|entry| entry.known(versions, kind))
+            .filter(|problem| !problem.ops.is_empty())
             .collect()
     }
 
@@ -245,49 +272,59 @@ impl OpSwitches {
         graph: &GalaxyGraph,
         op: &Op,
     ) -> Option<OpError> {
-        let entry = self.covering(Level::Off, versions, graph, op)?;
-        Some(OpError::TurnedOff {
-            harm: entry.harm,
-            version: entry.version(versions),
-            fixed_by_update: entry.fixed_by_update(),
-            issue: entry.issue,
-        })
+        self.ranked(versions)
+            .into_iter()
+            .find(|entry| entry.level == Level::Off && entry.covers(graph, op))
+            .map(|entry| entry.refusal(versions))
     }
 
     /// The entry in force that covers `op`, an `off` one before a `warn` one.
     pub(crate) fn known(
         &self,
         versions: &Versions,
+        kind: DocumentKind,
         graph: &GalaxyGraph,
         op: &Op,
     ) -> Option<KnownProblem> {
-        [Level::Off, Level::Warn]
+        self.ranked(versions)
             .into_iter()
-            .find_map(|level| self.covering(level, versions, graph, op))
-            .map(|entry| entry.known(versions))
+            .find(|entry| entry.covers(graph, op))
+            .map(|entry| entry.known(versions, kind))
     }
 
-    fn covering(
+    /// The `off` entry in force that covers an edit already made, the one with the worst harm of
+    /// several, by the ops it was made of then: the document may no longer hold what they name.
+    pub(crate) fn turned_off_since(
         &self,
-        level: Level,
         versions: &Versions,
-        graph: &GalaxyGraph,
-        op: &Op,
-    ) -> Option<&Entry> {
-        let mut entries: Vec<&Entry> = self
-            .matching(versions)
-            .filter(|entry| entry.level == level)
-            .collect();
-        // Updating is suggested only when no entry it leaves in force covers the op, and a guess
-        // gives way to what was seen.
-        entries.sort_by_key(|entry| (entry.fixed_by_update(), entry.harm == Harm::Unchecked));
-        entries.into_iter().find(|entry| entry.covers(graph, op))
+        kind: DocumentKind,
+        applied: &Applied,
+    ) -> Option<KnownProblem> {
+        self.ranked(versions)
+            .into_iter()
+            .filter(|entry| entry.level == Level::Off)
+            .filter(|entry| applied.every_op().any(|op| entry.names(op)))
+            .min_by_key(|entry| entry.harm)
+            .map(|entry| entry.known(versions, kind))
     }
 
-    fn matching(&self, versions: &Versions) -> impl Iterator<Item = &Entry> {
-        self.entries
+    /// The entries in force: an `off` one before a `warn` one, then one that updating leaves in
+    /// force before one it does not, since updating is suggested only when it helps, then what
+    /// was seen before a guess.
+    fn ranked(&self, versions: &Versions) -> Vec<&Entry> {
+        let mut entries: Vec<&Entry> = self
+            .entries
             .iter()
             .filter(|entry| entry.applies_to(versions))
+            .collect();
+        entries.sort_by_key(|entry| {
+            (
+                entry.level == Level::Warn,
+                entry.fixed_by_update(),
+                entry.harm == Harm::Unchecked,
+            )
+        });
+        entries
     }
 }
 
@@ -311,9 +348,14 @@ impl Entry {
         version.map(shown)
     }
 
-    fn known(&self, versions: &Versions) -> KnownProblem {
+    fn known(&self, versions: &Versions, kind: DocumentKind) -> KnownProblem {
+        let made = ops::MADE_OF
+            .iter()
+            .filter(|(made, of)| self.ops.contains(of) && !self.ops.contains(made))
+            .map(|(made, _)| *made);
+        let taken = |op: &&'static str| Kinds::of_op(op).contains(kind);
         KnownProblem {
-            ops: self.ops.clone(),
+            ops: self.ops.iter().copied().chain(made).filter(taken).collect(),
             content: self.content.clone(),
             level: self.level,
             harm: self.harm,
@@ -321,6 +363,28 @@ impl Entry {
             issue: self.issue,
             version: self.version(versions),
             fixed_by_update: self.fixed_by_update(),
+            message: self.message(versions),
+        }
+    }
+
+    fn refusal(&self, versions: &Versions) -> OpError {
+        OpError::TurnedOff {
+            harm: self.harm,
+            version: self.version(versions),
+            fixed_by_update: self.fixed_by_update(),
+            issue: self.issue,
+        }
+    }
+
+    fn message(&self, versions: &Versions) -> Message {
+        match (self.level, self.version(versions)) {
+            (Level::Off, _) => self.refusal(versions).message(),
+            (Level::Warn, None) => Message::new("errors.op.warned.app"),
+            (Level::Warn, Some(version)) => Message::new(match self.harm {
+                Harm::Unchecked => "errors.op.warned.unchecked",
+                Harm::Crash | Harm::Lost | Harm::Wrong => "errors.op.warned.game",
+            })
+            .arg("version", version),
         }
     }
 

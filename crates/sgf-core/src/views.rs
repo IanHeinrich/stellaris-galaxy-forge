@@ -21,6 +21,7 @@ use crate::entity::views::EntityAddr;
 use crate::export::ExportReport;
 use crate::format;
 use crate::message::{Message, MessageArg};
+use crate::ops::switches::KnownProblem;
 use crate::ops::{FlagHolder, OpError};
 use crate::projections::galaxy::{
     BypassLink, CountryNode, Galaxy, GalaxyGraph, HeaderField, LGate, Nebula, SystemNode, Wayline,
@@ -701,6 +702,27 @@ pub struct HistoryEntry {
     /// Position in the order ops were applied, from 1.
     pub seq: usize,
     pub description: Message,
+}
+
+/// The edits known to be broken for the open document, and whether anyone has looked at the
+/// installed Stellaris version yet.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, TS)]
+#[ts(export)]
+pub struct KnownProblems {
+    /// Those of the edits the document's kind takes. The first that names an op is the one that
+    /// answers for it.
+    pub problems: Vec<KnownProblem>,
+    /// The installed Stellaris version as 4.7, when it is newer than the newest one the edits
+    /// were tested on; `None` too when either is unknown.
+    pub unchecked_game: Option<String>,
+}
+
+/// An edit in the change log that is turned off now, with the problem that turns it off.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct TurnedOffEdit {
+    pub entry: HistoryEntry,
+    pub problem: KnownProblem,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, TS)]

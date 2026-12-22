@@ -17,6 +17,7 @@ import { useEditorStore } from "../../../../../store/editorStore";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
+import { EditInput, EditSelect } from "../../../../EditControls";
 import { openLocalClusterWorkshop, openReservedSpawnsWorkshop } from "../../../../paintMod";
 import { richMessage } from "../../../../richMessage";
 
@@ -61,7 +62,8 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
       <div className="ins-spawn-point">
         <label>
           {t("system.seat.seat")}
-          <select
+          <EditSelect
+            sends="SetSpawnScript"
             aria-label={t("system.seat.kind_label")}
             value={paintKindKey(script)}
             disabled={!editable}
@@ -82,7 +84,7 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
                 </option>
               ))}
             </optgroup>
-          </select>
+          </EditSelect>
         </label>
       </div>
       <div className="muted ins-hint">
@@ -116,7 +118,8 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
         <>
           <div className="ins-spawn-point">
             <label>
-              <input
+              <EditInput
+                sends="SetSpawnScript"
                 type="checkbox"
                 checked={player}
                 disabled={!editable}

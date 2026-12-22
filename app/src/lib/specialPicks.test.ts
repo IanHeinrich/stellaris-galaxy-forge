@@ -1,9 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { byId, clusterMember, detail, placedNode } from "../test/builders";
+import {
+  byId,
+  clusterMember,
+  clusterPick,
+  detail,
+  megastructureTypeView,
+  pickSummary,
+  placedNode,
+} from "../test/builders";
 import { PlacementGround } from "./placement/ground";
 import { SpatialGrid } from "./spatialGrid";
 import { SPAWN_BUFFER } from "../generated/constants";
-import { previewArea, specialLinks, specialPlacement, type NewSystems } from "./specialPicks";
+import {
+  previewArea,
+  specialLinks,
+  specialPlacement,
+  specialSends,
+  type NewSystems,
+  type SpecialEntry,
+} from "./specialPicks";
 
 const RATLINGS: NewSystems = {
   places: [
@@ -87,5 +102,46 @@ describe("the area the picker keeps clear", () => {
       right: 30,
       bottom: 40,
     });
+  });
+});
+
+describe("the ops placing a special system sends", () => {
+  const RING = megastructureTypeView("ring_world_ruined", {
+    placement: { place: "unsupported", why: { kind: "ring_world" } },
+  });
+  const types = new Map([[RING.key, RING]]);
+  const summary = pickSummary({
+    comes_with: [
+      { kind: "anomaly", key: "CAT", name: "Anomaly" },
+      { kind: "dig_site", key: "SITE", name: "Dig site" },
+      { kind: "megastructure", key: "gateway_ruined", name: "Gateway" },
+      { kind: "megastructure", key: RING.key, name: "Ring" },
+    ],
+    adds_event_targets: true,
+  });
+  const layout = { kind: "layout", pick: { layout: {}, summary } } as SpecialEntry;
+  const cluster: SpecialEntry = { kind: "cluster", pick: clusterPick() };
+
+  it("are a scenario's statements, several of them written at once, with any lanes", () => {
+    const sent = (entry: SpecialEntry, joined: boolean) =>
+      specialSends(entry, "script", { joined, extras: true, types });
+    expect(sent(layout, false)).toEqual(["AddSystem"]);
+    expect(sent(layout, true)).toEqual(["AddSystems", "AddLanePairs"]);
+    expect(sent(cluster, true)).toEqual(["AddSystems", "AddLanePairs"]);
+  });
+
+  it("are a save's systems and lanes, what is planted when asked, and its event targets always", () => {
+    const sent = (joined: boolean, extras: boolean) =>
+      specialSends(layout, "built", { joined, extras, types });
+    expect(sent(false, false)).toEqual(["AddSystemFromSpec", "AddEventTarget"]);
+    expect(sent(true, true)).toEqual([
+      "AddSystemFromSpec",
+      "AddLanePairs",
+      "AddAnomaly",
+      "AddDigSite",
+      "AddMegastructure",
+      "AddRingWorld",
+      "AddEventTarget",
+    ]);
   });
 });

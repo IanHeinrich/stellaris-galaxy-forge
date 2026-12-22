@@ -1,3 +1,4 @@
+import { EditButton } from "../EditControls";
 import { useMemo } from "react";
 import { pickCard, specialMarks, type AddRefusal, type LayoutAdd } from "../../lib/addSystem";
 import type { Pt } from "../../lib/geometry/pt";
@@ -7,6 +8,7 @@ import {
   rolledSystems,
   specialKey,
   specialLabel,
+  specialSends,
   type ClusterRollState,
   type NewSystems,
   type SpecialEntry,
@@ -27,6 +29,7 @@ import { LockGlyph } from "../Glyph";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useNewSystemPreview } from "../useNewSystemPreview";
 import { StarDiagram } from "../StarDiagram";
+import { isTurnedOff } from "../useKnownProblem";
 import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import "./specialPicker.css";
@@ -292,13 +295,17 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
   const cluster = entry?.kind === "cluster" ? entry.pick.cluster : null;
   const join = useSpecialPickerStore((s) => s.join);
   const added = useSpecialAdded(entry, roll, at, refusal?.reason ?? null);
-  const { area } = useNewSystemPreview(added, join, at, anchor, perUnit);
+  const { preview, area } = useNewSystemPreview(added, join, at, anchor, perUnit);
   const pinnedNow = highlighted !== null && pinnedKeys.includes(highlighted);
   const blocked = cluster ? clusterRefusal(roll) : (refusal?.reason ?? null);
   const canPlace = entry !== null && blocked === null;
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
+  const extras = useSpecialPickerStore((s) => s.extras);
+  const types = useGameDataStore((s) => s.megastructureTypes);
+  const joined = preview !== null && preview.pairs.length > 0;
+  const sends = entry && specialSends(entry, how, { joined, extras, types });
   const choose = () => {
-    if (canPlace) void place();
+    if (canPlace && !isTurnedOff(sends)) void place();
   };
 
   return (
@@ -364,15 +371,15 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
               {t("fields.special_picker.shuffle")}
             </button>
           )}
-          <button
-            type="button"
+          <EditButton
+            sends={sends}
             className="sp-place primary"
             disabled={!canPlace}
             title={blocked ?? undefined}
             onClick={choose}
           >
             {t("fields.special_picker.place")}
-          </button>
+          </EditButton>
         </>
       }
     />

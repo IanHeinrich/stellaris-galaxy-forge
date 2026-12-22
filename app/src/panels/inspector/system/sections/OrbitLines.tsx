@@ -4,6 +4,7 @@ import { removeLineOp, strayLines } from "../../../../lib/details/orbitLines";
 import { rounded } from "../../../../lib/details/orbits";
 import { useEditorStore } from "../../../../store/editorStore";
 import { useT } from "../../../../store/languageStore";
+import { EditButton } from "../../../EditControls";
 import { EditRow } from "../../../EditField";
 import { Section } from "../../parts";
 
@@ -32,15 +33,15 @@ export function OrbitLineSection({ details }: { details: SystemDetails }) {
                         name: nameOf(line.around) ?? `#${line.around}`,
                       })}
                 </span>
-                <button
-                  type="button"
+                <EditButton
+                  sends="RemoveOrbitalLine"
                   className="link"
                   title={t("system.orbit_lines.remove_title")}
                   aria-label={t("system.orbit_lines.remove_label", { orbit })}
                   onClick={() => void applyOp(removeLineOp(details.id, line.id))}
                 >
                   ×
-                </button>
+                </EditButton>
               </span>
             </EditRow>
           );

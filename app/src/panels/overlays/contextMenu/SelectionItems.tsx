@@ -17,6 +17,7 @@ import {
   SwapSystemsButton,
   WormholePairButton,
 } from "../../BulkActions";
+import { EditButton } from "../../EditControls";
 import {
   previewedLanes,
   useBulkLanes,
@@ -43,6 +44,7 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
       <CountedButton
         {...host}
         label={t(LINK_EVERY_PAIR_ITEM)}
+        sends="AddLanePairs"
         count={lanes.unlinked}
         refusal={lanes.everyPairRefusal}
         run={connectSelected}
@@ -51,14 +53,22 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
       <CountedButton
         {...host}
         label={t(CUT_BETWEEN)}
+        sends="RemoveLanePairs"
         count={lanes.linked}
         run={cutLanesBetweenSelected}
       />
-      <CountedButton {...host} label={t(ISOLATE_THEM)} count={lanes.laned} run={isolateSelected} />
+      <CountedButton
+        {...host}
+        label={t(ISOLATE_THEM)}
+        sends="IsolateSystems"
+        count={lanes.laned}
+        run={isolateSelected}
+      />
       {lanes.stale !== null && (
         <CountedButton
           {...host}
           label={t(RESET_LENGTHS)}
+          sends="NormaliseLaneLengths"
           count={lanes.stale}
           run={resetSelectedLaneLengths}
         />
@@ -68,8 +78,8 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
       {canCreate && selection.length === 3 && <MarauderClanButton {...host} ids={selection} />}
       <ArrangeButton {...host} ids={selection} label={t(ARRANGE_ITEM)} />
       {deletion !== null && (
-        <button
-          type="button"
+        <EditButton
+          sends="RemoveSystems"
           role="menuitem"
           onClick={() => {
             dismiss();
@@ -79,7 +89,7 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
           {deletion.kind === "systems"
             ? t("overlays.menu.delete_systems", { count: String(selection.length) })
             : deletion.label}
-        </button>
+        </EditButton>
       )}
     </>
   );
@@ -110,8 +120,8 @@ function NearbyRow({ dismiss }: { dismiss: () => void }) {
         <span className="muted">{t("overlays.menu.dense")}</span>
       </label>
       <LaneIslandsCheckbox className="mesh-slider" />
-      <button
-        type="button"
+      <EditButton
+        sends="AddLanePairs"
         role="menuitem"
         disabled={pairs?.length === 0}
         onClick={() => {
@@ -122,7 +132,7 @@ function NearbyRow({ dismiss }: { dismiss: () => void }) {
         {pairs === null
           ? t(LINK_NEARBY_ITEM)
           : t("fields.bulk.counted", { label: t(LINK_NEARBY_ITEM), count: String(pairs.length) })}
-      </button>
+      </EditButton>
     </div>
   );
 }

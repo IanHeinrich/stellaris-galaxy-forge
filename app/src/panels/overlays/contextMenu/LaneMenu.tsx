@@ -35,6 +35,7 @@ export function LaneMenu({
       <MenuItem
         disabled={gone}
         title={gone ? t("overlays.menu.lane_gone") : undefined}
+        sends="RemoveLane"
         run={() => applySymmetric({ type: "RemoveLane", a, b })}
       >
         {t("overlays.menu.cut")}
@@ -43,13 +44,17 @@ export function LaneMenu({
         <MenuItem
           disabled={gone}
           title={gone ? t("overlays.menu.lane_gone") : undefined}
+          sends={["RemoveLane", "PreventLane"]}
           run={() => preventLanes([[a, b]])}
         >
           {t("overlays.menu.cut_and_prevent")}
         </MenuItem>
       )}
       {canReset && (
-        <MenuItem run={() => applyOp({ type: "NormaliseLaneLength", a, b })}>
+        <MenuItem
+          sends="NormaliseLaneLength"
+          run={() => applyOp({ type: "NormaliseLaneLength", a, b })}
+        >
           {t("overlays.menu.reset_length")}
         </MenuItem>
       )}

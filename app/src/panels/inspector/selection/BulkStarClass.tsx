@@ -84,6 +84,7 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
       <EditRow label={t("selection.star_class.label")}>
         <PickerField
           label={t("selection.star_class.label")}
+          sends="SetStarClass"
           disabledReason={
             tooMany
               ? t("selection.star_class.limit", { n: STAR_CLASS_COUNT_MAX })
@@ -110,6 +111,7 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
       <EditRow label={t("selection.star_class.label")}>
         <PickerField
           label={t("selection.star_class.label")}
+          sends="SetStarClass"
           title={t("selection.star_class.hint")}
           current={{ key: "", label: loading ? t("selection.star_class.loading") : label }}
           items={loading ? [] : listed.items}

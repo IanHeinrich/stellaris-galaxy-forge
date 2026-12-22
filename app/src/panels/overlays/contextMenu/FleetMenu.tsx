@@ -50,7 +50,10 @@ export function FleetMenu({
       )}
       {editable && name !== undefined && (
         <>
-          <MenuItem run={() => show((entry) => openFieldFromMap(entry, FLEET_SYSTEM_FIELD))}>
+          <MenuItem
+            sends="MoveFleet"
+            run={() => show((entry) => openFieldFromMap(entry, FLEET_SYSTEM_FIELD))}
+          >
             {t("overlays.menu.move_to_system")}
           </MenuItem>
           <DeleteItem target={{ kind: "fleet", system, id, name }} />

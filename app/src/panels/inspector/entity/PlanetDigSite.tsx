@@ -39,6 +39,7 @@ function DigSiteRow({
         onRemove === null
           ? null
           : {
+              sends: "RemoveDigSite",
               title: site.excavating
                 ? t("entity.dig_site.remove_excavating")
                 : t("entity.dig_site.remove"),

@@ -1,3 +1,5 @@
+import type { Sends } from "../../lib/knownProblems";
+import { EditButton } from "../EditControls";
 import type { Severity } from "../../generated/Severity";
 import { issueAnchor } from "../../lib/guideLinks";
 import { msg, type MessageKey } from "../../lib/i18n";
@@ -90,35 +92,56 @@ function IssueFix({ issue }: { issue: AppIssue }) {
   const renumbers = useCanEdit("wormhole_pairs");
   const { code } = issue;
   const [first, second] = issue.systems;
-  const fix: { label: MessageKey; run: () => unknown } | null =
+  const fix: { label: MessageKey; sends: Sends | null; run: () => unknown } | null =
     code === "header_empire_count"
-      ? { label: "browser.issues.fix_update_counts", run: updateEmpireCounts }
+      ? {
+          label: "browser.issues.fix_update_counts",
+          sends: "SetHeaderKeys",
+          run: updateEmpireCounts,
+        }
       : code === "fe_zone_no_automatic"
-        ? { label: "browser.issues.fix_fit_zones", run: promptFeZoneFit }
+        ? { label: "browser.issues.fix_fit_zones", sends: "SetFeZone", run: promptFeZoneFit }
         : code === "reserved_spawns_missing"
-          ? { label: "browser.issues.fix_subscribe", run: openReservedSpawnsWorkshop }
+          ? { label: "browser.issues.fix_subscribe", sends: null, run: openReservedSpawnsWorkshop }
           : code === "marauder_bases_missing" && first !== undefined
-            ? { label: "browser.issues.fix_add_outposts", run: () => addMarauderBases(first) }
+            ? {
+                label: "browser.issues.fix_add_outposts",
+                sends: ["AddSystem", "AddLanes"],
+                run: () => addMarauderBases(first),
+              }
             : code === "fe_link_isolated" && first !== undefined
-              ? { label: "browser.issues.fix_nearest", run: () => resetFeLinks(first) }
+              ? {
+                  label: "browser.issues.fix_nearest",
+                  sends: "SetFeLinks",
+                  run: () => resetFeLinks(first),
+                }
               : code === "fe_link_dangling" && first !== undefined
-                ? { label: "browser.issues.fix_unlink", run: () => dropDanglingFeLinks(first) }
+                ? {
+                    label: "browser.issues.fix_unlink",
+                    sends: "SetFeLinkFlags",
+                    run: () => dropDanglingFeLinks(first),
+                  }
                 : code === "disconnected"
-                  ? { label: "browser.issues.fix_join_islands", run: joinIslands }
+                  ? {
+                      label: "browser.issues.fix_join_islands",
+                      sends: "AddLanePairs",
+                      run: joinIslands,
+                    }
                   : code === "bypass_slot_shared" &&
                       renumbers &&
                       first !== undefined &&
                       second !== undefined
                     ? {
                         label: "browser.issues.fix_renumber",
+                        sends: ["RemoveWormholePair", "AddWormholePair"],
                         run: () => renumberWormholePair(first, second),
                       }
                     : null;
   if (fix === null) return null;
   return (
-    <button type="button" className="browser-fix" onClick={() => void fix.run()}>
+    <EditButton sends={fix.sends} className="browser-fix" onClick={() => void fix.run()}>
       {t(fix.label)}
-    </button>
+    </EditButton>
   );
 }
 

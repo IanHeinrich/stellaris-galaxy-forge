@@ -313,6 +313,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
     const warnings = held.warnings;
     const worked = deposits.station !== null && (group.view?.yields.length ?? 0) > 0;
     return {
+      sends: "RemoveDeposit",
       title: worked ? t(STATION_STAYS) : t("entity.deposits.remove_one"),
       label: t("entity.common.remove_named", { name: group.view?.name ?? group.kind }),
       run: warnings.length === 0 ? remove : () => setConfirming(key),

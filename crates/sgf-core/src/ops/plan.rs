@@ -380,6 +380,7 @@ impl Plan {
             renumbered: self.renumbered,
             meta,
             created: self.created,
+            parts: Vec::new(),
         })
     }
 }

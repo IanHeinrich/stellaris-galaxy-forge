@@ -1,3 +1,4 @@
+import { EditButton } from "../EditControls";
 import { useMemo } from "react";
 import { currentKeys } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
@@ -146,14 +147,14 @@ function Browsing() {
           >
             {t(pinnedNow ? "fields.initializers.unpin_button" : "fields.initializers.pin_button")}
           </button>
-          <button
-            type="button"
+          <EditButton
+            sends={creating ? "AddSystem" : "SetInitializer"}
             className="ib-assign primary"
             disabled={highlighted === null}
             onClick={() => void assign()}
           >
             {t(creating ? "fields.initializers.create" : "fields.initializers.assign")}
-          </button>
+          </EditButton>
         </>
       }
     />

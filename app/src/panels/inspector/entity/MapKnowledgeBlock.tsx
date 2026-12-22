@@ -48,6 +48,7 @@ function Knowledge({
         <CountedButton
           className="edit-wide"
           label={t("entity.knowledge.survey_all")}
+          sends={bodies === 1 ? "SetSurveyed" : "SetSurveyedBodies"}
           count={bodies - bodies_surveyed}
           run={() => surveyGalaxy(country)}
         />
@@ -56,6 +57,7 @@ function Knowledge({
         <CountedButton
           className="edit-wide"
           label={t("entity.knowledge.reveal_all")}
+          sends="AddVisitedSystems"
           count={systems - systems_visited}
           run={() => revealGalaxy(country)}
         />

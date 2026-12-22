@@ -34,6 +34,7 @@ export function LGateBlock({ lgate }: { lgate: LGate }) {
           <span className="ins-lgate-outcome">
             <PickerField
               label={t("galaxy.lgate.outcome_label")}
+              sends="SetLGateOutcome"
               disabledReason={lgate.opened ? t(LGATE_OPENED_TITLE) : undefined}
               current={{ key: lgate.outcome, label: t(LGATE_OUTCOME_LABELS[lgate.outcome]) }}
               items={outcomes}

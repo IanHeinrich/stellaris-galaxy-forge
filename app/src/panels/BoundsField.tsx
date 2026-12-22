@@ -1,4 +1,5 @@
 import type { Bounds } from "../generated/Bounds";
+import type { Sends } from "../lib/knownProblems";
 import { withEdge } from "./boundsEdge";
 import { TextField } from "./EditField";
 
@@ -8,6 +9,7 @@ import { TextField } from "./EditField";
  */
 export function BoundsField({
   label,
+  sends,
   title,
   value,
   ranges,
@@ -17,6 +19,7 @@ export function BoundsField({
   onCommit,
 }: {
   label: string;
+  sends: Sends | null;
   title?: string;
   value: Bounds;
   ranges: boolean;
@@ -32,6 +35,7 @@ export function BoundsField({
       <TextField
         kind="number"
         label={label}
+        sends={sends}
         title={title}
         value={editAs(value.min)}
         display={display?.(value.min)}
@@ -47,6 +51,7 @@ export function BoundsField({
           key={edge}
           kind="number"
           label={`${label} ${edge}`}
+          sends={sends}
           title={title}
           value={editAs(value[edge])}
           display={display?.(value[edge])}

@@ -5,6 +5,7 @@ import { RadiusAngleFields } from "./RadiusAngleFields";
 function shown(angle: number): string {
   return renderToStaticMarkup(
     <RadiusAngleFields
+      sends={null}
       radius={120.456}
       angle={angle}
       radiusLabel="Distance"

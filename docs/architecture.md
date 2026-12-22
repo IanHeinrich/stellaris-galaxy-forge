@@ -202,6 +202,7 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/editorStore.*.ts` | The editor's actions, split by subject (nebulae, lanes, brush, ...) |
 | `store/editorEdits.ts` | The queue every edit runs through. `symmetricEdits.ts` widens an edit under symmetry |
 | `store/fileSessionStore.*.ts` | `saveGate.ts` asks the questions before a save. `writes.ts` writes the files, and `restore.ts` puts a backup back |
+| `store/knownProblemsStore.ts` | The edits known to be broken for the open document, and which notices about them were dismissed |
 | `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
@@ -392,6 +393,12 @@ folder for when a download fails. `Session::apply` refuses an op the list
 turns off. Undo and redo never ask. A debug build downloads nothing; set
 `SGF_KNOWN_PROBLEMS` to a local file to try a list in one.
 `compat/README.md` says how an entry is written.
+
+The app reads what holds for the open document into `knownProblemsStore`.
+A control that edits the document names its ops in `sends`, through the
+shared fields or `panels/EditControls.tsx`, and shows why the edit is off,
+or the warning. Before a save, `Session::turned_off_edits` says which edits
+made since the last one are off now.
 
 ## Ownership
 

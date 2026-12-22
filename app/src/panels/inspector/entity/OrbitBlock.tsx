@@ -106,6 +106,7 @@ function OrbitsField({
     <EditRow label={t("core.field.orbits")}>
       <PickerField
         label={t("core.field.orbits")}
+        sends="SetBodyParent"
         title={t("entity.orbit.orbits_hint")}
         current={current}
         items={items}
@@ -151,6 +152,7 @@ export function OrbitBlock({ system, body }: { system: number; body: number }) {
       )}
       {moves && (
         <RadiusAngleFields
+          sends="MoveBody"
           radius={orbit.radius}
           angle={orbit.angle}
           radiusLabel={t("entity.orbit.radius")}

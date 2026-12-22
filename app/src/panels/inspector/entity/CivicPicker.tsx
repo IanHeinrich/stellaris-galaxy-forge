@@ -45,6 +45,7 @@ export const CIVIC_PICKER: PickerKind<
   GovernmentTarget
 > = {
   store: useCivicPickerStore,
+  sends: "AddCivic",
   words: {
     name: "entity.civic_picker.name",
     searchName: "entity.civic_picker.search_name",

@@ -17,6 +17,7 @@ import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
 import { FileMenu } from "./panels/chrome/FileMenu";
 import { PaintBadge } from "./panels/chrome/PaintBadge";
+import { KnownProblemsNotice } from "./panels/chrome/KnownProblemsNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
@@ -191,6 +192,7 @@ function App() {
       <TopBar />
       <PaintNotice />
       <DiskChangeNotice />
+      <KnownProblemsNotice />
       <div className="main">
         {status === "ready" && rail && <ToolRail />}
         <div className="map-area">

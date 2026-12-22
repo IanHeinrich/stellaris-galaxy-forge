@@ -29,7 +29,13 @@ export function MegastructurePosition({ id }: { id: number }) {
     });
   const [x, y] = row.at;
   return (
-    <PositionBlock centre={CENTRE} at={{ x, y }} about="centre" onCommit={commit}>
+    <PositionBlock
+      sends="MoveMegastructure"
+      centre={CENTRE}
+      at={{ x, y }}
+      about="centre"
+      onCommit={commit}
+    >
       {note()}
     </PositionBlock>
   );

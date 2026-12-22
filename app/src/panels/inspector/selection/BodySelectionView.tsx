@@ -1,3 +1,4 @@
+import { EditButton } from "../../EditControls";
 import type { ReactNode } from "react";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
@@ -192,14 +193,14 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
               {t("selection.bodies.cancel_move")}
             </button>
           ) : (
-            <button
-              type="button"
+            <EditButton
+              sends="MoveBodyToSystem"
               disabled={availability.kind !== "ready"}
               title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
               onClick={() => cutSelection()}
             >
               {cutLabel(taken.map((id) => ({ name: nameOf(id), moon: bodyOf(id)?.moon === true })))}
-            </button>
+            </EditButton>
           )}
           {copies && (
             <button type="button" onClick={() => void copySelection()}>

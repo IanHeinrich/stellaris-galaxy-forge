@@ -16,6 +16,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
 import { spareStar } from "../../../store/starBuilderStore";
+import { EditButton } from "../../EditControls";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
@@ -151,6 +152,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
         <TextField
           kind="text"
           label={t("system.added.name_label")}
+          sends="RenameSystem"
           title={t("system.added.name_title")}
           value={system.name.key}
           display={nodeName(system.name)}
@@ -161,6 +163,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
         <EditRow label={t("system.added.arrangement")}>
           <PickerField
             label={t("system.added.arrangement")}
+            sends="ReplaceSystemFromSpec"
             title={t("system.added.arrangement_title")}
             disabledReason={builtReason}
             current={
@@ -181,6 +184,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
                 <StarSlot
                   key={i}
                   label={t("system.added.star_n", { n: i + 1 })}
+                  sends="ReplaceSystemFromSpec"
                   star={star}
                   starTypes={starTypes}
                   triggerClassName="edit-field"
@@ -199,6 +203,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
               {spare !== null && (
                 <StarSlot
                   label={t("system.added.star_n", { n: stars.length + 1 })}
+                  sends="ReplaceSystemFromSpec"
                   star={spare}
                   starTypes={starTypes}
                   triggerClassName="edit-field"
@@ -211,6 +216,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           <EditRow label={t("system.added.map_icon")}>
             <MapIconPicker
               label={t("system.added.map_icon")}
+              sends="ReplaceSystemFromSpec"
               title={builtReason ?? t("system.added.map_icon_title")}
               disabled={builtReason !== undefined}
               automatic={automatic}
@@ -226,6 +232,7 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
         <EditRow label={t("system.added.star_class")}>
           <PickerField
             label={t("system.added.star_class")}
+            sends="ReplaceSystemFromSpec"
             title={t("system.added.star_class_title")}
             disabledReason={reason}
             current={current}
@@ -235,20 +242,19 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
         </EditRow>
       )}
       <EditRow label={t("system.added.bodies")}>
-        <button
-          type="button"
+        <EditButton
+          sends="ReplaceSystemFromSpec"
           className="ins-reroll"
-          disabled={(built ? builtReason : reason) !== undefined}
+          disabledReason={built ? builtReason : reason}
           title={
-            (built ? builtReason : reason) ??
-            (special
+            special
               ? t("system.added.reroll_special_title", { label: special })
-              : t("system.added.reroll_title"))
+              : t("system.added.reroll_title")
           }
           onClick={() => void rerollSystem(system.id)}
         >
           <span aria-hidden="true">↻</span> {t("system.added.reroll")}
-        </button>
+        </EditButton>
       </EditRow>
       {known?.kind === "refused" && <EditNote warn>{known.reason}</EditNote>}
       <EditNote>
@@ -259,13 +265,13 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
             : t("system.added.replaces_bodies")}
       </EditNote>
       <div className="ins-added-actions">
-        <button
-          type="button"
+        <EditButton
+          sends="RemoveSystem"
           className="ins-danger"
           onClick={() => void removeSystems([system.id])}
         >
           {t(DELETE_SYSTEM)}
-        </button>
+        </EditButton>
         {!deletesHeld && <span className="muted">{t(DELETABLE_UNTIL_REOPENED)}</span>}
       </div>
     </EditBlock>

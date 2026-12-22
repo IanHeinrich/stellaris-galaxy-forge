@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
+import type { Sends } from "../lib/knownProblems";
 import { typedNumber } from "../lib/text";
 import { useT } from "../store/languageStore";
 import { IconPicker, PickerTrigger, type IconPickerItem } from "./IconPicker";
 import { useDraft } from "./useDraft";
+import { useSending } from "./useKnownProblem";
 import "./panels.css";
 
 function classes(...names: (string | false | undefined)[]): string {
   return names.filter(Boolean).join(" ");
 }
 
-/** What every editable field shares: its accessible name, and why it cannot take an edit now. */
+/** What every editable field shares: its accessible name, the op it sends, and why it cannot take an edit now. */
 interface FieldBase {
   label: string;
+  /** The op a commit sends; null for a field that edits something of the app's own. */
+  sends: Sends | null;
   /** Set when the field cannot take an edit: it shows disabled, and says why on hover. */
   disabledReason?: string;
 }
@@ -49,7 +53,8 @@ function fieldText(props: TextFieldProps): string {
  */
 export function TextField(props: TextFieldProps) {
   const shown = fieldText(props);
-  const disabled = props.disabledReason !== undefined;
+  const { disabledReason, title } = useSending(props);
+  const disabled = disabledReason !== undefined;
   const { draft, startDraft, inputProps } = useDraft({
     shown,
     onDone: props.onDone,
@@ -65,7 +70,7 @@ export function TextField(props: TextFieldProps) {
   return (
     <span
       className={classes("edit-field", "edit-text", disabled && "disabled", props.className)}
-      title={props.disabledReason ?? props.title}
+      title={disabledReason ?? title}
     >
       <input
         type={props.kind}
@@ -91,6 +96,7 @@ export function TextField(props: TextFieldProps) {
 /** A choice from a list, each item with its icon: the picker's button in the field style. */
 export function PickerField({
   label,
+  sends,
   current,
   items,
   title,
@@ -108,11 +114,12 @@ export function PickerField({
   onActive?: (key: string | null) => void;
   onPick: (key: string) => void;
 }) {
+  const shown = useSending({ sends, disabledReason, title });
   return (
     <IconPicker
       label={label}
-      title={disabledReason ?? title}
-      disabled={disabledReason !== undefined}
+      title={shown.disabledReason ?? shown.title}
+      disabled={shown.disabledReason !== undefined}
       current={current}
       items={items}
       empty={empty}
@@ -127,19 +134,21 @@ export function PickerField({
 /** A choice made in a dialog of its own: a picker's button that opens the dialog, not a list. */
 export function DialogField({
   label,
+  sends,
   text,
   title,
   disabledReason,
   onOpen,
 }: FieldBase & { text: string; title?: string; onOpen: () => void }) {
+  const shown = useSending({ sends, disabledReason, title });
   return (
     <PickerTrigger
       className="edit-field"
       popup="dialog"
       label={label}
       current={{ key: "", label: text }}
-      title={disabledReason ?? title}
-      disabled={disabledReason !== undefined}
+      title={shown.disabledReason ?? shown.title}
+      disabled={shown.disabledReason !== undefined}
       onClick={onOpen}
     />
   );
@@ -185,6 +194,7 @@ export function SwatchField({
  */
 export function ToggleField({
   label,
+  sends,
   lead,
   checked,
   mixed = false,
@@ -199,11 +209,12 @@ export function ToggleField({
   title?: string;
   onChange: (checked: boolean) => void;
 }) {
-  const disabled = disabledReason !== undefined;
+  const shown = useSending({ sends, disabledReason, title });
+  const disabled = shown.disabledReason !== undefined;
   return (
     <label
       className={classes("edit-field", "edit-toggle", disabled && "disabled")}
-      title={disabledReason ?? title}
+      title={shown.disabledReason ?? shown.title}
     >
       <input
         type="checkbox"

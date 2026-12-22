@@ -1,12 +1,28 @@
 import { documentCapabilities } from "../../lib/capabilities";
+import type { Sends } from "../../lib/knownProblems";
 import { shortcutLabel } from "../../lib/keys";
 import { deleteSelected, redo, selectAll, undo } from "../../store/commands";
-import { canDelete, nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
+import {
+  deletableSelection,
+  nextRedo,
+  nextUndo,
+  useEditorStore,
+  type Deletable,
+} from "../../store/editorStore";
 import { useT } from "../../store/languageStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import "./chrome.css";
 import { Menu, MenuItem } from "./Menu";
+
+/** The op Delete sends for each kind of selection, given whether it is one system. */
+const DELETES: Record<Deletable["kind"], (one: boolean) => Sends> = {
+  nebula: () => "RemoveNebula",
+  lane: () => "RemoveLane",
+  systems: (one) => (one ? "RemoveSystem" : "RemoveSystems"),
+  added: (one) => (one ? "RemoveSystem" : "RemoveSystems"),
+  held: () => "DeleteSystem",
+};
 
 /** Every edit command, for the open menu: `dismiss` closes it once a command is taken. */
 export function EditMenuItems({ dismiss }: { dismiss: () => void }) {
@@ -14,7 +30,8 @@ export function EditMenuItems({ dismiss }: { dismiss: () => void }) {
   const redoEntry = useEditorStore(nextRedo);
   const capabilities = useFileSessionStore(documentCapabilities);
   const held = useGalaxyStore((s) => s.systems);
-  const deletable = useEditorStore((s) => canDelete(s, capabilities, held));
+  const deletable = useEditorStore((s) => deletableSelection(s, capabilities, held)?.kind ?? null);
+  const one = useEditorStore((s) => s.selection.length === 1);
   const t = useT();
 
   return (
@@ -45,7 +62,8 @@ export function EditMenuItems({ dismiss }: { dismiss: () => void }) {
       <MenuItem
         label={t("chrome.edit.delete")}
         shortcut={shortcutLabel("deleteSelection")}
-        disabled={!deletable}
+        disabled={deletable === null}
+        sends={deletable && DELETES[deletable](one)}
         dismiss={dismiss}
         onClick={deleteSelected}
       />

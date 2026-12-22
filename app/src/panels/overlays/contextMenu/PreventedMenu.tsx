@@ -25,7 +25,11 @@ export function PreventedMenu({
   return (
     <MenuFrame {...frame} label={label}>
       <div className="context-menu-header">{label}</div>
-      <MenuItem disabled={!prevented} run={() => applySymmetric({ type: "AllowLane", a, b })}>
+      <MenuItem
+        disabled={!prevented}
+        sends="AllowLane"
+        run={() => applySymmetric({ type: "AllowLane", a, b })}
+      >
         {t("overlays.menu.allow")}
       </MenuItem>
     </MenuFrame>

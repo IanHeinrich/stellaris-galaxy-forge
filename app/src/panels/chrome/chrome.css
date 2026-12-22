@@ -824,6 +824,25 @@ button.badge.paint-badge:hover {
   padding: 0;
 }
 
+.known-problems-notice {
+  align-items: flex-start;
+  max-height: 25vh;
+  white-space: normal;
+  overflow-y: auto;
+}
+
+.known-problems-notice ul {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+.known-problems-notice li {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 12px;
+}
+
 .traffic-light-inset {
   flex: none;
   width: 68px;

@@ -5,7 +5,7 @@ vi.mock("../api/events");
 
 import { run } from "./commands";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
-import { canDelete, deletableSelection, useEditorStore } from "./editorStore";
+import { deletableSelection, useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { SCENARIO_RESULT, SYSTEMS, editResult, node } from "./fixture";
 import { DEFAULT_SYSTEM_HEIGHT } from "../generated/constants";
@@ -205,11 +205,11 @@ describe("deleting a selection of systems", () => {
   it("names the selection as deletable on a scenario, and nothing on a save", async () => {
     await editor().setSelection([0, 1], "replace");
     expect(deletableSelection(editor())).toEqual({ kind: "systems", ids: [0, 1] });
-    expect(canDelete(editor())).toBe(true);
+    expect(deletableSelection(editor())).not.toBeNull();
 
     await openFixtureSave();
     await editor().setSelection([0, 1], "replace");
-    expect(canDelete(editor())).toBe(false);
+    expect(deletableSelection(editor())).toBeNull();
     await editor().deleteSelection();
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();

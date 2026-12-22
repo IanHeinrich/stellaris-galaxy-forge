@@ -36,6 +36,7 @@ describe("the empire field", () => {
     drawnBy(() =>
       renderToStaticMarkup(
         <EmpireField
+          sends={null}
           label="Owner"
           empires={[TERRAN, TZYNN]}
           current={TERRAN}

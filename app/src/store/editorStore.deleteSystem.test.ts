@@ -5,7 +5,7 @@ vi.mock("../api/events");
 
 import { run } from "./commands";
 import { editor, openFixtureSave, sessionError, withAddedSystems } from "./editorFixture";
-import { canDelete, deletableSelection } from "./editorStore";
+import { deletableSelection } from "./editorStore";
 import { editResult, OPEN_RESULT, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { mockedIpc } from "../test/ipc";
@@ -43,7 +43,7 @@ describe("deleting a system the save already had", () => {
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
     expect(deletableSelection(editor())).toEqual({ kind: "held", ids: [1] });
-    expect(canDelete(editor())).toBe(true);
+    expect(deletableSelection(editor())).not.toBeNull();
 
     run("deleteSelection", false, effects);
 
@@ -149,7 +149,7 @@ describe("deleting a system the save already had", () => {
   it("is for one system at a time: a selection deletes only the ones added", async () => {
     withAddedSystems();
     await editor().setSelection([0, 1], "replace");
-    expect(canDelete(editor())).toBe(false);
+    expect(deletableSelection(editor())).toBeNull();
     expect(await editor().removeSystems([0, 1])).toBe(false);
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
 
@@ -176,7 +176,7 @@ describe("deleting a system the save already had", () => {
     await openSave(false);
     await editor().setSelection([1], "replace");
 
-    expect(canDelete(editor())).toBe(false);
+    expect(deletableSelection(editor())).toBeNull();
     expect(await editor().removeSystems([1])).toBe(false);
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
     expect(mockedIpc.confirm).not.toHaveBeenCalled();

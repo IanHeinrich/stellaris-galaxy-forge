@@ -13,6 +13,7 @@ export function OrbitLineBlock({ body, edits }: { body: PlanetSummary; edits: Pl
       </EditRow>
       <ToggleField
         label={t("entity.orbit_line.keep")}
+        sends={body.kept_line === null ? "AddOrbitalLine" : "RemoveOrbitalLine"}
         title={t("entity.orbit_line.keep_hint")}
         checked={body.kept_line !== null}
         onChange={(keep) => void edits.setKeptLine(keep)}

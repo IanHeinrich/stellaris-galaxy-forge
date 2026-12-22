@@ -28,6 +28,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
+import { useKnownProblemsStore } from "../../../store/knownProblemsStore";
 import { useLGateStore } from "../../../store/lgateStore";
 import {
   PREPARE_ROWS,
@@ -50,6 +51,7 @@ import { GalaxyView } from "./GalaxyView";
 import { SCRIPTS_LINE_TITLE } from "./gameSetup";
 import { KALEIDOSCOPE_VALUE } from "./saveSetup";
 import { mockedIpc } from "../../../test/ipc";
+import { knownProblem } from "../../../test/builders";
 import { until } from "../../../test/wait";
 
 bindStores();
@@ -257,6 +259,7 @@ describe("the Prepare section", () => {
       profile: "plain",
       rows: PREPARE_ROWS.map((row) => ({ row, systems: filled[row] ?? [] })),
       changes: 0,
+      ops: [],
       kept_clear: [],
       cut_off: [],
       new_seats: [],
@@ -326,7 +329,7 @@ describe("the Prepare section", () => {
     await open("scenario");
     usePrepareStore.setState({
       choices: { ...usePrepareStore.getState().choices, enclaves: "game_decides" },
-      preview: previewOf({ enclaves: [3, 4] }, { changes: 2 }),
+      preview: previewOf({ enclaves: [3, 4] }, { changes: 2, ops: ["SetInitializer"] }),
       current: false,
     });
     expect(drawnBy(galaxy)).toContain("Counting the changes…");
@@ -340,6 +343,15 @@ describe("the Prepare section", () => {
     expect(html).toContain("Changes 2 systems. One step to undo.");
     expect(html).not.toMatch(/left out/i);
     expect(drawnButton("Apply").disabled).toBe(false);
+
+    const RENAMING = knownProblem({ ops: ["RenameSystem"] });
+    useKnownProblemsStore.setState({ problems: [RENAMING] });
+    drawnBy(galaxy);
+    expect(drawnButton("Apply").disabled).toBe(false);
+    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["SetInitializer"] })] });
+    drawnBy(galaxy);
+    expect(drawnButton("Apply").disabled, "one of the ops of its batch is off").toBe(true);
+    useKnownProblemsStore.setState({ problems: [] });
     // Guardians hold no system here, so they take no line.
     expect(html.split('class="muted prep-note"').length - 1).toBe(1);
 
@@ -495,6 +507,7 @@ describe("the setup screen", () => {
           profile: "plain",
           rows: PREPARE_ROWS.map((row) => ({ row, systems: [] })),
           changes,
+          ops: [],
           kept_clear: [],
           cut_off: [],
           new_seats: [],

@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use sgf_core::format::save::details::{DetailsProjection, RawSystemDetails};
-use sgf_core::ops::{DetailsReach, Op, OpError};
+use sgf_core::ops::{DetailsReach, Kinds, Op, OpError};
 use sgf_core::placements::Statement;
 use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::projections::geometry;
@@ -145,6 +145,9 @@ fn each_kind_refuses_exactly_the_ops_its_row_leaves_out() {
         let name = example.name();
         let kinds = example.op().reach().kinds;
         assert!(!kinds.is_empty(), "{name}: some kind takes it");
+        if name != "Batch" {
+            assert_eq!(Kinds::of_op(name), kinds, "{name}: its name and its row");
+        }
         assert_eq!(
             example.save.is_some(),
             kinds.contains(DocumentKind::Save),

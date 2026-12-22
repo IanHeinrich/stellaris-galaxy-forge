@@ -38,6 +38,7 @@ import {
   setHeaderField,
   setScenarioName,
 } from "./header";
+import { EditButton } from "../../EditControls";
 import { TextField } from "../../EditField";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
 import "./galaxy.css";
@@ -54,18 +55,19 @@ function HeaderRow({ field }: { field: HeaderField }) {
         kind="text"
         className="mono"
         label={t("galaxy.header.value_label", { key: field.key })}
+        sends="SetHeaderField"
         value={field.value}
         onCommit={(value) => applyOp(setHeaderField(field.key, value))}
       />
-      <button
-        type="button"
+      <EditButton
+        sends="SetHeaderField"
         className="link"
         title={t("galaxy.header.remove_label", { key: field.key })}
         aria-label={t("galaxy.header.remove_label", { key: field.key })}
         onClick={() => applyOp(removeHeaderField(field.key))}
       >
         ×
-      </button>
+      </EditButton>
     </div>
   );
 }
@@ -111,9 +113,9 @@ function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-        <button type="button" disabled={key.trim() === "" || taken} onClick={add}>
+        <EditButton sends="SetHeaderField" disabled={key.trim() === "" || taken} onClick={add}>
           {t("galaxy.header.add")}
-        </button>
+        </EditButton>
       </div>
       {taken && <div className="muted ins-hint">{t(KEY_TAKEN)}</div>}
     </>
@@ -143,6 +145,7 @@ function NameField({ header }: { header: readonly HeaderField[] }) {
         <TextField
           kind="text"
           label={t("galaxy.name.label")}
+          sends="SetHeaderField"
           value={scenarioHeaderName(header) ?? ""}
           onCommit={(value) => {
             const op = setScenarioName(value);
@@ -260,14 +263,14 @@ export function GalaxyView() {
             {components > 1 && (
               <>
                 {" "}
-                <button
-                  type="button"
+                <EditButton
+                  sends="AddLanePairs"
                   className="link"
                   title={t("galaxy.counts.join_title")}
                   onClick={() => void joinIslands()}
                 >
                   {t("galaxy.counts.join")}
-                </button>
+                </EditButton>
               </>
             )}
           </PropertyRow>

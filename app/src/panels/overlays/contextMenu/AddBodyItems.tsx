@@ -45,6 +45,7 @@ export function AddBodyItems({
     <Submenu
       label={label}
       className={className}
+      sends="AddBody"
       hint={gameData ? undefined : t(BODIES_NEED_GAME_DATA)}
       disabled={!gameData}
     >

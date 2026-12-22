@@ -35,6 +35,7 @@ function digSiteItem(row: DigSitePickRow): PickerItem {
 /** The archaeological site picker, with the chips for how a site is found and one row per site type. */
 export const DIG_SITE_PICKER: PickerKind<DigSitePickRow, DigSiteChip, DigSiteChoice> = {
   store: useDigSitePickerStore,
+  sends: "AddDigSite",
   words: {
     name: "entity.dig_site_picker.name",
     searchName: "entity.dig_site_picker.search_name",

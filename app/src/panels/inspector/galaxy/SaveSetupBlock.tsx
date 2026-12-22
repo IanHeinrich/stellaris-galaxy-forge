@@ -49,6 +49,7 @@ function WordField({ setting, held, label }: { setting: WordKey; held: string; l
   return (
     <PickerField
       label={label}
+      sends="SetGalaxySetting"
       current={item(current)}
       items={words.map(item)}
       onPick={(word) => {
@@ -75,6 +76,7 @@ function SettingToggle({
   return (
     <ToggleField
       label={named(name)}
+      sends="SetGalaxySetting"
       checked={held}
       onChange={(on) => applyOp(setSetting(setting, on))}
     />
@@ -98,6 +100,7 @@ function NumberField({ setting, held }: { setting: NumberSetting; held: number }
     <TextField
       kind="number"
       label={t(setting.label)}
+      sends="SetGalaxySetting"
       title={
         range === undefined ? undefined : t(hint, { min: shown(range.min), max: shown(range.max) })
       }

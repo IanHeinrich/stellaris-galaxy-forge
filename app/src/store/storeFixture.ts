@@ -12,6 +12,7 @@ import { useGeneratorStore } from "./generatorStore";
 import { useInitializerBrowserStore } from "./initializerBrowserStore";
 import { useInspectorStore } from "./inspectorStore";
 import { useIssuesStore } from "./issuesStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useLayoutStore } from "./layoutStore";
 import { useLGateStore } from "./lgateStore";
 import { useMapChromeStore } from "./mapChromeStore";
@@ -42,6 +43,7 @@ const STORES: StoreApi<object>[] = [
   useInitializerBrowserStore,
   useInspectorStore,
   useIssuesStore,
+  useKnownProblemsStore,
   useLayoutStore,
   useLGateStore,
   useMapChromeStore,
@@ -87,6 +89,9 @@ export function armSession(): void {
   mockedIpc.getIssues.mockResolvedValue(OPEN_RESULT.issues);
   mockedIpc.confirm.mockResolvedValue(true);
   mockedIpc.checkOp.mockResolvedValue(null);
+  mockedIpc.knownProblems.mockResolvedValue({ problems: [], unchecked_game: null });
+  mockedIpc.knownProblem.mockResolvedValue(null);
+  mockedIpc.turnedOffEdits.mockResolvedValue([]);
   mockedIpc.getSpecialSystems.mockResolvedValue({ systems: [], counts: [], with_game_data: false });
   mockedIpc.getScenarioOwners.mockResolvedValue(null);
 }

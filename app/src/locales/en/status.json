@@ -72,5 +72,42 @@
   "status.restore.question": "{file} goes back to the version replaced {when}.",
   "status.restore.title": "Restore this backup?",
   "status.save_anyway.cancel": "Cancel",
-  "status.save_anyway.ok": "Save anyway"
+  "status.save_anyway.ok": "Save anyway",
+  "status.turned_off.crash": {
+    "one": "One of your edits can make the save crash: {titles}.",
+    "other": "{n} of your edits can make the save crash: {titles}."
+  },
+  "status.turned_off.crash_in": {
+    "one": "One of your edits can make the save crash in Stellaris {version}: {titles}.",
+    "other": "{n} of your edits can make the save crash in Stellaris {version}: {titles}."
+  },
+  "status.turned_off.lost": {
+    "one": "One of your edits can remove things it shouldn't: {titles}.",
+    "other": "{n} of your edits can remove things they shouldn't: {titles}."
+  },
+  "status.turned_off.lost_in": {
+    "one": "One of your edits can remove things it shouldn't in Stellaris {version}: {titles}.",
+    "other": "{n} of your edits can remove things they shouldn't in Stellaris {version}: {titles}."
+  },
+  "status.turned_off.question": "{edits}\n\nSave anyway?",
+  "status.turned_off.title": {
+    "one": "One of your edits is turned off",
+    "other": "Some of your edits are turned off"
+  },
+  "status.turned_off.unchecked": {
+    "one": "One of your edits hasn't been checked in the game yet: {titles}.",
+    "other": "{n} of your edits haven't been checked in the game yet: {titles}."
+  },
+  "status.turned_off.unchecked_in": {
+    "one": "One of your edits hasn't been checked with Stellaris {version} yet: {titles}.",
+    "other": "{n} of your edits haven't been checked with Stellaris {version} yet: {titles}."
+  },
+  "status.turned_off.wrong": {
+    "one": "One of your edits doesn't work properly in the game: {titles}.",
+    "other": "{n} of your edits don't work properly in the game: {titles}."
+  },
+  "status.turned_off.wrong_in": {
+    "one": "One of your edits doesn't work properly in Stellaris {version}: {titles}.",
+    "other": "{n} of your edits don't work properly in Stellaris {version}: {titles}."
+  }
 }

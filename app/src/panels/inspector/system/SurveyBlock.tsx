@@ -37,6 +37,7 @@ function SurveyFields(props: SurveyProps) {
     <EditBlock title={t("system.surveys.title")}>
       <EmpireField
         label={t("entity.country.empire")}
+        sends={null}
         empires={empires}
         current={empire}
         onPick={setPicked}
@@ -58,6 +59,7 @@ function SurveyButtons({
   const { id, name } = empire;
   const read = useMapKnowledge(id, systems);
   const known = read.error === undefined ? read.value : undefined;
+  const survey = known?.bodies === 1 ? "SetSurveyed" : "SetSurveyedBodies";
   const owned = systems.filter((system) => nodes.get(system)?.owner === id).length;
   return (
     <>
@@ -66,12 +68,14 @@ function SurveyButtons({
           <CountedButton
             className="edit-wide"
             label={t("system.surveys.survey")}
+            sends={survey}
             count={known && known.bodies - known.bodies_surveyed}
             run={() => surveySystems(id, systems, true)}
           />
           <CountedButton
             className="edit-wide"
             label={t("system.surveys.unsurvey")}
+            sends={survey}
             count={known?.bodies_surveyed}
             run={() => surveySystems(id, systems, false)}
           />
@@ -81,6 +85,7 @@ function SurveyButtons({
         <CountedButton
           className="edit-wide"
           label={t("system.surveys.reveal")}
+          sends={systems.length === 1 ? "AddVisitedSystem" : "AddVisitedSystems"}
           count={known && known.systems - known.systems_visited}
           run={() => revealSystems(id, systems)}
         />

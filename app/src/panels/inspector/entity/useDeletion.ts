@@ -156,6 +156,8 @@ function deletionOf<K extends Kind>(
 export function useDeletion(target: DeletionTarget): {
   label: string;
   refusal: string | null | undefined;
+  /** The op it is refused for, which a known problem is asked about too. */
+  op: Op;
   run: () => Promise<boolean>;
 } {
   useT();
@@ -163,5 +165,5 @@ export function useDeletion(target: DeletionTarget): {
   const types = useGameDataStore((s) => s.megastructureTypes);
   const { label, op, run } = deletionOf(target, { documentKind, types });
   const refusal = useOpCheck(op, "system" in target ? target.system : null);
-  return { label, refusal, run };
+  return { label, refusal, op, run };
 }

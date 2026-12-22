@@ -16,6 +16,7 @@ const PREVIEW = vi.hoisted(() => ({
     capped: boolean;
     interleaved: number | null;
     classes: readonly string[] | null;
+    arranged: null;
   },
 }));
 vi.mock("../../store/shapePreview", async (actual) => ({
@@ -32,8 +33,9 @@ import type { Fill, PendingShape, ShapeKind } from "../../lib/shapes/types";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { regularStarView } from "../../test/builders";
+import { knownProblem, regularStarView } from "../../test/builders";
 import { useGeneratorStore } from "../../store/generatorStore";
+import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { useToolStore } from "../../store/toolStore";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import { ShapeOptions } from "./ShapeOptions";
@@ -87,6 +89,7 @@ function preview(n: number, classes: readonly string[] | null = null) {
     capped: false,
     interleaved: null,
     classes,
+    arranged: null,
   };
 }
 
@@ -97,6 +100,7 @@ function onSave(): void {
 
 beforeEach(() => {
   PREVIEW.current = null;
+  useKnownProblemsStore.setState({ ...useKnownProblemsStore.getInitialState() });
   useEditorStore.setState({ ...useEditorStore.getInitialState() });
   useFileSessionStore.setState({
     ...useFileSessionStore.getInitialState(),
@@ -532,6 +536,11 @@ describe("the shape options", () => {
     const html = options();
     expect(html).toContain(">Place 24 systems<");
     expect(html).not.toMatch(/<button[^>]* disabled=""[^>]*>Place 24/);
+
+    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["AddLanePairs"] })] });
+    expect(options()).not.toMatch(/<button[^>]* disabled=""[^>]*>Place 24/);
+    PREVIEW.current = { ...preview(24), pairs: [[-1, -2]] };
+    expect(options(), "it lays a lane").toMatch(/<button[^>]* disabled=""[^>]*>Place 24/);
   });
 });
 

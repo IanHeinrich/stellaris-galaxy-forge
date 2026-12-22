@@ -22,11 +22,11 @@ export function SaveAnywayDialog() {
     <Dialog
       className="notice-dialog"
       scrim="launch over-window"
-      label={t(title)}
+      label={t(title, args)}
       onClose={() => answer(false)}
       onDismiss={() => answer(false)}
     >
-      <h1>{t(title)}</h1>
+      <h1>{t(title, args)}</h1>
       <p className="notice-lines">{[question, ...more].map((key) => t(key, args)).join("\n\n")}</p>
       <div className="notice-actions" onKeyDown={dropRepeat}>
         <button type="button" autoFocus={focus === "ok"} onClick={() => answer(true)}>

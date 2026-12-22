@@ -13,6 +13,7 @@ import type { SessionApi } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { FILE_SCOPED } from "./resetScopes.file";
 import { useSceneStore } from "./sceneStore";
 
@@ -144,8 +145,10 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
     errorKind: null,
     diskChange: null,
     saveAnywayPrompt: null,
+    turnedOffAcknowledged: null,
   });
   for (const reset of FILE_SCOPED) reset();
+  void useKnownProblemsStore.getState().read();
   const scene = useSceneStore.getState();
   if (scene.scene.kind === "system" && !ids.has(scene.scene.id)) scene.exitScene();
   editor.resetSession();

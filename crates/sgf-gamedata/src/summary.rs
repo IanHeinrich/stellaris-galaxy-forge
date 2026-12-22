@@ -95,6 +95,10 @@ pub struct PickSummary {
     /// the add leaves it, and the story it starts, with the system that has it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub story_kept_by_existing: bool,
+    /// The layout's script saves a global event target the save doesn't hold, which the add
+    /// writes whether or not it is asked for the rest.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub adds_event_targets: bool,
 }
 
 /// What a layout's script plants on one of its bodies.
@@ -298,15 +302,15 @@ fn layouts_summary(
     }
     summary.comes_without.sort_unstable();
     summary.comes_without.dedup();
-    summary.story_kept_by_existing =
-        session
-            .save("errors.doing.read_event_targets")
-            .is_ok_and(|save| {
-                layouts
-                    .iter()
-                    .flat_map(|init| saved_targets(init))
-                    .any(|name| save.holds_event_target(&name))
-            });
+    if let Ok(save) = session.save("errors.doing.read_event_targets") {
+        for name in layouts.iter().flat_map(|init| saved_targets(init)) {
+            if save.holds_event_target(&name) {
+                summary.story_kept_by_existing = true;
+            } else {
+                summary.adds_event_targets = true;
+            }
+        }
+    }
     summary
 }
 
@@ -597,6 +601,7 @@ fn merge(gd: &GameData, layouts: &[&Initializer]) -> PickSummary {
         comes_with: Vec::new(),
         comes_without: Vec::new(),
         story_kept_by_existing: false,
+        adds_event_targets: false,
     }
 }
 

@@ -82,6 +82,7 @@ export function PlanetClassField({
         <span className="pl-class-field">
           <PickerField
             label={t("core.field.class")}
+            sends="SetBodyClass"
             title={t(several ? CLASSES_TITLE : CLASS_TITLE)}
             disabledReason={reason}
             current={current}

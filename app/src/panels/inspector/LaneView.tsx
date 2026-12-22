@@ -3,6 +3,7 @@ import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useT } from "../../store/languageStore";
 import { Chip } from "../parts";
+import { EditButton } from "../EditControls";
 import { Empty, Properties, PropertyRow } from "./parts";
 
 /** One hyperlane: its length against the distance it spans, and the two edits it allows. */
@@ -60,13 +61,16 @@ export function LaneView({ a, b }: { a: number; b: number }) {
         </PropertyRow>
       </Properties>
       <div className="ins-actions">
-        <button type="button" onClick={() => void deleteSelection()}>
+        <EditButton sends="RemoveLane" onClick={() => void deleteSelection()}>
           {t("inspector.lane.cut")}
-        </button>
+        </EditButton>
         {mismatch && (
-          <button type="button" onClick={() => void applyOp({ type: "NormaliseLaneLength", a, b })}>
+          <EditButton
+            sends="NormaliseLaneLength"
+            onClick={() => void applyOp({ type: "NormaliseLaneLength", a, b })}
+          >
             {t("inspector.lane.reset_length")}
-          </button>
+          </EditButton>
         )}
       </div>
     </>

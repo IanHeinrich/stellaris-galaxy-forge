@@ -1881,6 +1881,21 @@ impl Op {
         self.into()
     }
 
+    /// The name of each op it holds, a batch's members' or its own, each once in their order.
+    pub fn names(&self) -> Vec<&'static str> {
+        let members = match self {
+            Self::Batch { ops, .. } => ops.as_slice(),
+            op => std::slice::from_ref(op),
+        };
+        let mut names = Vec::new();
+        for op in members {
+            if !names.contains(&op.name()) {
+                names.push(op.name());
+            }
+        }
+        names
+    }
+
     /// What the op reaches beyond the bytes it writes: the document kinds that take it, the
     /// details it stales, whether it reclassifies, whether it needs a 4.x save and whether it
     /// takes a second step.
@@ -2133,6 +2148,59 @@ impl Kinds {
 
     pub const fn is_empty(self) -> bool {
         self.0 == 0
+    }
+
+    /// The kinds that take the op named `name`, as [`Op::reach`] gives them for a whole op.
+    pub fn of_op(name: &str) -> Self {
+        match name {
+            "Batch" => Self::ALL,
+            "MoveSystem"
+            | "MoveSystems"
+            | "SwapSystems"
+            | "RotateSystems"
+            | "RenameSystem"
+            | "RemoveSystem"
+            | "RemoveSystems"
+            | "AddLane"
+            | "AddLanes"
+            | "AddLanePairs"
+            | "RemoveLane"
+            | "RemoveLanes"
+            | "RemoveLanePairs"
+            | "IsolateSystem"
+            | "IsolateSystems"
+            | "AddNebula"
+            | "MoveNebula"
+            | "RemoveNebula"
+            | "RenameNebula"
+            | "SetNebulaRadius"
+            | "AddMegastructure"
+            | "MoveMegastructure"
+            | "RemoveMegastructure"
+            | "RestoreEntities" => BOTH,
+            "SetHeaderField"
+            | "SetHeaderKeys"
+            | "SetHeaderList"
+            | "SetSpawnWeight"
+            | "SetSpawnScript"
+            | "SetInitializer"
+            | "SetHomeSystem"
+            | "SetFeZone"
+            | "SetFeLinks"
+            | "SetFeLinkFlags"
+            | "PreventLane"
+            | "AllowLane"
+            | "AddSystem"
+            | "AddSystems"
+            | "AddSystemModifier"
+            | "RemoveSystemModifier"
+            | "AddAmbientObject"
+            | "MoveAmbientObject"
+            | "RemoveAmbientObject"
+            | "SetWormholePair"
+            | "SetWormholeEnds" => SCENARIO,
+            _ => SAVE,
+        }
     }
 }
 

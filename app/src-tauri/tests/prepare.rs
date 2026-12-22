@@ -104,6 +104,7 @@ fn a_preset_previews_its_changes_and_applies_them_as_one_undo_step() {
     let faithful = preview(&w, PreparePreset::Faithful);
     assert_eq!(faithful.profile, ScenarioProfile::Plain);
     assert_eq!(faithful.changes, 0);
+    assert!(faithful.ops.is_empty(), "{:?}", faithful.ops);
     let rows: Vec<PrepareRow> = faithful.rows.iter().map(|r| r.row).collect();
     assert_eq!(rows, PrepareRow::ALL);
     let names = faithful
@@ -120,6 +121,7 @@ fn a_preset_previews_its_changes_and_applies_them_as_one_undo_step() {
 
     let fresh = preview(&w, PreparePreset::FreshStart);
     assert!(fresh.changes > 0, "{}", fresh.changes);
+    assert_eq!(fresh.ops, ["SetInitializer", "SetHomeSystem"]);
     assert_eq!(
         fresh.rows, faithful.rows,
         "the rows do not depend on the choices"

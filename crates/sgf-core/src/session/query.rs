@@ -5,7 +5,7 @@ use crate::message::Message;
 use crate::ops::switches::KnownProblem;
 use crate::ops::{self, Op, OpError, Plan};
 use crate::search;
-use crate::views::{SearchKind, SearchResult};
+use crate::views::{SearchKind, SearchResult, TurnedOffEdit};
 
 impl Session {
     /// A scenario system's own `effect = { … }` block and the line it starts on.
@@ -104,13 +104,36 @@ impl Session {
     /// The known problem in force that covers `op`, a member of it or an op it is made of: one
     /// that turns it off before one that warns of it.
     pub fn known_problem(&self, op: &Op) -> Option<KnownProblem> {
-        self.switches.known(&self.versions, &self.graph, op)
+        self.switches
+            .known(&self.versions, self.kind(), &self.graph, op)
     }
 
     /// The known problems in force for the document and the versions given to
-    /// [`Self::set_op_switches`], in the order of the file.
+    /// [`Self::set_op_switches`], leaving out one whose ops the document's kind doesn't take. The
+    /// first that names an op is the one [`Self::known_problem`] answers with.
     pub fn known_problems(&self) -> Vec<KnownProblem> {
-        self.switches.in_force(&self.versions)
+        self.switches.in_force(&self.versions, self.kind())
+    }
+
+    /// The installed Stellaris version as 4.7, when it is newer than the newest one the edits
+    /// were tested on; see `OpSwitches::newer_than_checked`.
+    pub fn unchecked_game(&self) -> Option<String> {
+        self.switches
+            .newer_than_checked(&self.versions.installed()?)
+    }
+
+    /// The edits made since the document was opened or last saved that are turned off now,
+    /// oldest first. Each counts when a member of it or an op it was made of is off.
+    pub fn turned_off_edits(&self) -> Vec<TurnedOffEdit> {
+        self.history
+            .entries_from(self.journal.shared())
+            .filter_map(|(entry, applied)| {
+                let problem =
+                    self.switches
+                        .turned_off_since(&self.versions, self.kind(), applied)?;
+                Some(TurnedOffEdit { entry, problem })
+            })
+            .collect()
     }
 
     /// The error the format refuses `op` with, planned against the session as it is, or

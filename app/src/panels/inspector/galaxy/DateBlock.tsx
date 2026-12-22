@@ -21,6 +21,7 @@ export function DateBlock({ date }: { date: string }) {
         <TextField
           kind="text"
           label={t("galaxy.date.label")}
+          sends="SetDate"
           title={t("galaxy.date.hint")}
           value={date}
           onCommit={commit}

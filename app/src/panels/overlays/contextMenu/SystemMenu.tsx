@@ -97,32 +97,46 @@ export function SystemMenu({
         <>
           <MenuItem
             disabled={!canIsolate}
+            sends="IsolateSystem"
             run={() => applySymmetric({ type: "IsolateSystem", system: target.id })}
           >
             {t("overlays.menu.isolate")}
           </MenuItem>
           {selection.length > 0 && !inSelection && (
             <>
-              <MenuItem disabled={connectable === 0} run={() => connectSelectedTo(target.id)}>
+              <MenuItem
+                disabled={connectable === 0}
+                sends="AddLanes"
+                run={() => connectSelectedTo(target.id)}
+              >
                 {t("overlays.menu.connect_selected", { name, count: String(connectable) })}
               </MenuItem>
               {selected !== undefined && (
-                <MenuItem run={() => swapSystems(target.id, selected.id)}>
+                <MenuItem sends="SwapSystems" run={() => swapSystems(target.id, selected.id)}>
                   {t("overlays.menu.swap_with", { name: selectedName })}
                 </MenuItem>
               )}
-              <MenuItem disabled={cuttable === 0} run={() => cutLanesToSelected(target.id)}>
+              <MenuItem
+                disabled={cuttable === 0}
+                sends="RemoveLanes"
+                run={() => cutLanesToSelected(target.id)}
+              >
                 {t("overlays.menu.cut_to_selected", { count: String(cuttable) })}
               </MenuItem>
               {canCreate && (
                 <>
                   <MenuItem
                     disabled={preventable === 0}
+                    sends="PreventLane"
                     run={() => preventLanesToSelected(target.id)}
                   >
                     {t("overlays.menu.prevent_to_selected", { count: String(preventable) })}
                   </MenuItem>
-                  <MenuItem disabled={allowable === 0} run={() => allowLanesToSelected(target.id)}>
+                  <MenuItem
+                    disabled={allowable === 0}
+                    sends="AllowLane"
+                    run={() => allowLanesToSelected(target.id)}
+                  >
                     {t("overlays.menu.allow_to_selected", { count: String(allowable) })}
                   </MenuItem>
                 </>
@@ -135,6 +149,7 @@ export function SystemMenu({
         <MenuItem
           disabled={!gameData}
           title={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
+          sends="SetInitializer"
           run={() => browseInitializers(initializerTargets)}
         >
           {initializerTargets.length > 1
@@ -146,6 +161,7 @@ export function SystemMenu({
         <MenuItem
           disabled={weighable.length === 0}
           title={weighable.length === 0 ? t(NEEDS_INITIALIZER) : undefined}
+          sends={paint ? "SetSpawnScript" : "SetSpawnWeight"}
           run={() => {
             const op = spawnPointsOp(initializerTargets, systems, !weighted, paint);
             if (op !== null) void applySymmetric(op);
@@ -164,12 +180,14 @@ export function SystemMenu({
         </MenuItem>
       )}
       {zones && (
-        <RefusableMenuItem refusal={zoneRefusal} run={() => addFeZone(target.id)}>
+        <RefusableMenuItem refusal={zoneRefusal} sends="SetFeZone" run={() => addFeZone(target.id)}>
           {t("overlays.menu.add_fe_zone")}
         </RefusableMenuItem>
       )}
       {link !== null && (
-        <MenuItem run={link.run}>{linkToZoneLabel(link.change, selectedName)}</MenuItem>
+        <MenuItem sends="SetFeLinks" run={link.run}>
+          {linkToZoneLabel(link.change, selectedName)}
+        </MenuItem>
       )}
       {clanItem !== null && (
         <MarauderClanButton ids={clanItem} dismiss={closeContextMenu} itemRole="menuitem" />
@@ -178,6 +196,7 @@ export function SystemMenu({
         <MenuItem
           className="hinted"
           title={t(REMOVE_CLAN_HINT)}
+          sends="SetInitializer"
           run={() => removeMarauderClan(clanOf(role))}
         >
           {t("overlays.menu.remove_marauder_clan", { clan: String(clanOf(role)) })}
@@ -191,7 +210,11 @@ export function SystemMenu({
         />
       )}
       {(deletable === "systems" || deletable === "added") && (
-        <MenuItem className="context-menu-separated" run={() => removeSystems([target.id])}>
+        <MenuItem
+          className="context-menu-separated"
+          sends="RemoveSystem"
+          run={() => removeSystems([target.id])}
+        >
           {t(DELETE_SYSTEM)}
         </MenuItem>
       )}

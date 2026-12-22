@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PositionField } from "../../../lib/details/orbitIntent";
 import { polarAbout } from "../../../lib/details/orbits";
 import type { MessageKey } from "../../../lib/i18n";
+import type { Sends } from "../../../lib/knownProblems";
 import { useT } from "../../../store/languageStore";
 import { EditBlock } from "../../EditField";
 import { RadiusAngleFields } from "../RadiusAngleFields";
@@ -32,6 +33,7 @@ const TITLES: Readonly<Record<Origin, { distance: MessageKey; angle: MessageKey 
  * commit names the field and the value typed; the caller turns it into its move.
  */
 export function PositionBlock({
+  sends,
   centre,
   at,
   about,
@@ -39,6 +41,7 @@ export function PositionBlock({
   onCommit,
   children,
 }: {
+  sends: Sends;
   /** The point the distance and angle are measured from. */
   centre: Point;
   /** Where it stands now. */
@@ -56,6 +59,7 @@ export function PositionBlock({
   return (
     <EditBlock title={t("entity.position.title")}>
       <RadiusAngleFields
+        sends={sends}
         radius={radius}
         angle={angle}
         radiusLabel={t("core.field.distance")}

@@ -73,6 +73,7 @@ export function SystemChoice({
   };
   return (
     <SystemChoiceRow
+      sends="MoveBodyToSystem"
       system={system}
       targets={offered}
       disabledReason={disabledReason}

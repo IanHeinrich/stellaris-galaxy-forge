@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../test/hookHost")).hostedReact());
+vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import type { ChangeEvent, FocusEvent, InputHTMLAttributes, KeyboardEvent } from "react";
 import { lastDrawn } from "../test/drawn";
@@ -15,6 +16,7 @@ function fieldOn(value: number, display?: (n: number) => string) {
   const host = hookHost(() =>
     TextField({
       kind: "number",
+      sends: null,
       label: "Energy",
       value: props.value,
       display: display?.(props.value),

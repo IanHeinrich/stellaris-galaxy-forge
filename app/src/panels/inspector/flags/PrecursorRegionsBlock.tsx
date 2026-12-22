@@ -1,3 +1,4 @@
+import { EditButton } from "../../EditControls";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { empireName, giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
 import { toCss } from "../../../lib/visual/color";
@@ -70,6 +71,7 @@ export function PrecursorRegionsBlock({
               title={t(one ? "flags.precursors.toggle_one" : "flags.precursors.toggle_many", {
                 name: choice.name,
               })}
+              sends={have === systems.length ? "RemoveFlag" : "AddFlag"}
               checked={have === systems.length}
               mixed={have > 0 && have < systems.length}
               onChange={(on) => void setPrecursorRegion(systems, choice, on, sends)}
@@ -88,8 +90,8 @@ export function PrecursorRegionsBlock({
       })}
       {links.map((link) => (
         <EditNote key={`${link.country}/${link.precursor}`}>
-          <button
-            type="button"
+          <EditButton
+            sends="AddPrecursor"
             className="link"
             title={t("flags.precursors.give_title")}
             onClick={() =>
@@ -99,7 +101,7 @@ export function PrecursorRegionsBlock({
             }
           >
             {link.text} ✎
-          </button>
+          </EditButton>
         </EditNote>
       ))}
     </EditBlock>

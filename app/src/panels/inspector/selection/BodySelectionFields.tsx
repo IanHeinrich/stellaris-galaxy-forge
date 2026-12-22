@@ -147,6 +147,7 @@ function FieldsBlock({
         <>
           <ToggleField
             label={ringLabel(ring.has, ring.of)}
+            sends="SetBodyRing"
             title={t("selection.fields.ring_hint")}
             checked={ring.has === ring.of}
             mixed={ring.has > 0 && ring.has < ring.of}
@@ -158,6 +159,7 @@ function FieldsBlock({
       {kept.of > 0 && (
         <ToggleField
           label={keptLabel(kept.has, kept.of)}
+          sends={kept.has === kept.of ? "RemoveOrbitalLine" : "AddOrbitalLine"}
           title={t("selection.fields.kept_hint")}
           checked={kept.has === kept.of}
           mixed={kept.has > 0 && kept.has < kept.of}
@@ -195,6 +197,8 @@ function SpreadDepositRow({
     <SpreadActions
       lacking={lacking}
       holders={holders.length}
+      adds="AddDeposit"
+      removes="RemoveDeposit"
       addTitle={t("selection.deposits.add_hint", { name })}
       removeTitle={t("selection.deposits.remove_hint", { name })}
       onAdd={() => void edits.fillDeposit(group.kind)}
@@ -292,6 +296,8 @@ function ModifiersSection({
           <SpreadActions
             lacking={lacking}
             holders={holders.length}
+            adds="AddBodyModifier"
+            removes="RemoveBodyModifier"
             addTitle={t("selection.modifiers.add_hint", { name })}
             removeTitle={t("selection.modifiers.remove_hint", { name })}
             onAdd={() => void edits.fillModifier(row)}

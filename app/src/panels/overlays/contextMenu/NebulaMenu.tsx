@@ -21,6 +21,7 @@ export function NebulaMenu({
     <MenuFrame {...frame} label={name}>
       <div className="context-menu-header">{name}</div>
       <MenuItem
+        sends="SetNebulaRadius"
         run={() => {
           selectNebula(target.index);
           focusNebulaRadius();
@@ -28,7 +29,11 @@ export function NebulaMenu({
       >
         {t("overlays.menu.set_radius")}
       </MenuItem>
-      <MenuItem className="context-menu-separated" run={() => removeNebula(target.index)}>
+      <MenuItem
+        className="context-menu-separated"
+        sends="RemoveNebula"
+        run={() => removeNebula(target.index)}
+      >
         {t("overlays.menu.delete_nebula")}
       </MenuItem>
     </MenuFrame>

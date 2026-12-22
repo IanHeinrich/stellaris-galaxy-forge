@@ -10,6 +10,8 @@ import type { ExportReport } from "../generated/ExportReport";
 import type { ExportResult } from "../generated/ExportResult";
 import type { GalaxyView } from "../generated/GalaxyView";
 import type { Issue } from "../generated/Issue";
+import type { KnownProblem } from "../generated/KnownProblem";
+import type { KnownProblems } from "../generated/KnownProblems";
 import type { ModelUse } from "../generated/ModelUse";
 import type { MessageRef } from "../generated/MessageRef";
 import type { Op } from "../generated/Op";
@@ -17,6 +19,7 @@ import type { OpenResult } from "../generated/OpenResult";
 import type { SaveReply } from "../generated/SaveReply";
 import type { SaveResult } from "../generated/SaveResult";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
+import type { TurnedOffEdit } from "../generated/TurnedOffEdit";
 
 /** Which kind of document the file at `path` holds, read from its bytes, whatever its extension. */
 export function documentKind(path: string): Promise<DocumentKind> {
@@ -81,6 +84,21 @@ export function checkOp(op: Op): Promise<MessageRef | null> {
 /** What the history would say of `op`: the `describe_op` command. Rejects with the refusal, as `check_op` words it. */
 export function describeOp(op: Op): Promise<MessageRef> {
   return invoke<MessageRef>("describe_op", { op });
+}
+
+/** The edits known to be broken for the open document, and whether its Stellaris version is newer than any checked. */
+export function knownProblems(): Promise<KnownProblems> {
+  return invoke<KnownProblems>("known_problems");
+}
+
+/** What is known to be broken about `op` itself, with the definitions it names; null for nothing. */
+export function knownProblem(op: Op): Promise<KnownProblem | null> {
+  return invoke<KnownProblem | null>("known_problem", { op });
+}
+
+/** The edits made since the document was last saved that are turned off now. */
+export function turnedOffEdits(): Promise<TurnedOffEdit[]> {
+  return invoke<TurnedOffEdit[]>("turned_off_edits");
 }
 
 /** Apply one edit to the session. Rejects with `SgfError` (kind `op`) when a precondition fails. */

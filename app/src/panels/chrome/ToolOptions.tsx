@@ -38,8 +38,10 @@ import { useT } from "../../store/languageStore";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
 import { FlagChoice } from "./FlagBrushOptions";
+import { useKnownProblem } from "../useKnownProblem";
 import { ShapeOptions } from "./ShapeOptions";
 import { TerritoryOptions } from "./TerritoryOptions";
+import { useToolSends } from "./toolSends";
 import {
   CheckOption,
   DraftNumber,
@@ -378,6 +380,8 @@ const OPTIONS: Record<Tool, ComponentType | null> = {
 export function ToolOptions() {
   const t = useT();
   const tool = useToolStore((s) => s.tool);
+  const { off, warning } = useKnownProblem(useToolSends()[tool]);
+  const problem = off ?? warning;
   const Options = OPTIONS[tool];
   const { help, label } = TOOL_ENTRY[tool];
   if (Options === null) return null;
@@ -388,6 +392,7 @@ export function ToolOptions() {
       aria-label={t("chrome.tool_options.label")}
     >
       <Options />
+      {problem !== undefined && <span className="tool-hint warn">{problem}</span>}
       {help !== null && !help.onHeading && <HelpLink place={help.place} topic={t(label)} />}
     </div>
   );

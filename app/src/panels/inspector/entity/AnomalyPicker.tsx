@@ -34,6 +34,7 @@ function anomalyItem(row: AnomalyPickRow): PickerItem {
 /** The anomaly picker, with the level chips and one row per category. */
 export const ANOMALY_PICKER: PickerKind<AnomalyPickRow, AnomalyChip, AnomalyChoice> = {
   store: useAnomalyPickerStore,
+  sends: "AddAnomaly",
   words: {
     name: "entity.anomaly_picker.name",
     searchName: "entity.anomaly_picker.search_name",

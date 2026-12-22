@@ -1,3 +1,4 @@
+import type { Sends } from "../../lib/knownProblems";
 import { useT } from "../../store/languageStore";
 import { ComboField, type ComboItem } from "../ComboField";
 import { EditRow } from "../EditField";
@@ -24,6 +25,8 @@ const UNOWNED = "unowned";
 
 interface EmpireComboProps {
   label: string;
+  /** The op a pick sends; null for a field that edits something of the app's own. */
+  sends: Sends | null;
   empires: readonly EmpireChoice[];
   current: EmpireChoice | null;
   /** What it shows while `current` is null, in place of "Unowned". */
@@ -40,6 +43,7 @@ interface EmpireComboProps {
  */
 export function EmpireCombo({
   label,
+  sends,
   empires,
   current,
   none,
@@ -65,6 +69,7 @@ export function EmpireCombo({
   return (
     <ComboField
       label={label}
+      sends={sends}
       value={current?.name ?? none ?? t("entity.empire_field.unowned")}
       items={items}
       disabledReason={disabledReason}

@@ -11,9 +11,10 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import type { MegastructureSpot } from "../../lib/megastructurePicks";
 import { PLANET_CHANGE_LABEL, PLANET_KEPT_NOTE } from "../../lib/planetChangeAdd";
 import { bindStores } from "../../store/bindStores";
+import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { megastructureTypeView } from "../../test/builders";
+import { knownProblem, megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
 import { t } from "../../lib/i18n";
 
@@ -61,6 +62,15 @@ describe("the Add megastructure dialog for a type that changes its planet", () =
     );
     expect(html).toContain(t(PLANET_KEPT_NOTE));
     expect(html).not.toContain("changes class to Food Giant.");
+  });
+
+  it("offers no Add while changing a planet's class is turned off, until Keep is picked", () => {
+    const OFF = 'type="submit" class="primary" disabled=""';
+    useKnownProblemsStore.setState({ problems: [knownProblem({ ops: ["SetBodyClass"] })] });
+    useMegastructureAddStore.setState({ keepPlanet: false });
+    expect(dialog()).toContain(OFF);
+    useMegastructureAddStore.setState({ keepPlanet: true });
+    expect(dialog()).not.toContain(OFF);
   });
 
   it("shows no planet choice for a type that leaves its planet alone", () => {

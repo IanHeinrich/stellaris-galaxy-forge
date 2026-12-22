@@ -5,6 +5,7 @@ import type { MessageKey } from "../../../lib/i18n";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
+import { EditButton, EditInput } from "../../EditControls";
 import { useApplyOp } from "../../useApplyOp";
 import { Section } from "../parts";
 import {
@@ -56,7 +57,8 @@ function ShapesRow({ header }: { header: readonly HeaderField[] }) {
         <div className="ins-shape-list">
           {choices.map((choice) => (
             <label key={choice.name} className="ins-shape">
-              <input
+              <EditInput
+                sends="SetHeaderList"
                 type="checkbox"
                 aria-label={t("galaxy.shapes.shape_label", { name: choice.name })}
                 checked={choice.ticked}
@@ -89,13 +91,13 @@ function EmpireCounts({ issue }: { issue: AppIssue }) {
     <>
       <div className="ins-warn">{issueMessage(issue)}</div>
       <div className="ins-actions">
-        <button
-          type="button"
+        <EditButton
+          sends="SetHeaderKeys"
           title={t("galaxy.setup.update_counts_title")}
           onClick={() => void updateEmpireCounts()}
         >
           {t("galaxy.setup.update_counts")}
-        </button>
+        </EditButton>
       </div>
     </>
   );
@@ -107,13 +109,13 @@ function FeZoneFit() {
   const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
   return (
     <div className="ins-actions">
-      <button
-        type="button"
+      <EditButton
+        sends="SetFeZone"
         title={t("galaxy.setup.fit_zones_title")}
         onClick={() => void promptFeZoneFit()}
       >
         {t("galaxy.setup.fit_zones")}
-      </button>
+      </EditButton>
     </div>
   );
 }

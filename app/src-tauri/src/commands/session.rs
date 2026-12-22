@@ -9,11 +9,12 @@ use sgf_core::format::save::details::ModelUse;
 use sgf_core::library;
 use sgf_core::message::Message;
 use sgf_core::ops::Op;
+use sgf_core::ops::switches::KnownProblem;
 use sgf_core::session::{SaveConsent, Session, SessionError};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::{
-    Capabilities, DocumentKind, EditResult, ErrorKind, ExportResult, GalaxyView, OpenResult,
-    ProgressPhase, SaveReply, SaveResult, SgfError,
+    Capabilities, DocumentKind, EditResult, ErrorKind, ExportResult, GalaxyView, KnownProblems,
+    OpenResult, ProgressPhase, SaveReply, SaveResult, SgfError, TurnedOffEdit,
 };
 use sgf_gamedata::GameData;
 use sgf_gamedata::construction::body_marks::with_body_marks;
@@ -345,6 +346,42 @@ pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Messag
             .map_err(|refusal| SgfError::new(ErrorKind::Op, refusal))
     })
     .await
+}
+
+/// The edits known to be broken for the open document.
+#[tauri::command]
+pub async fn known_problems<R: Runtime>(app: AppHandle<R>) -> Result<KnownProblems, SgfError> {
+    with_open(app, |session| {
+        Ok(KnownProblems {
+            problems: session.known_problems(),
+            unchecked_game: session.unchecked_game(),
+        })
+    })
+    .await
+}
+
+/// The known problem that covers `op` as `apply_op` would write it, one that turns it off before
+/// one that warns of it.
+#[tauri::command]
+pub async fn known_problem<R: Runtime>(
+    app: AppHandle<R>,
+    op: Op,
+) -> Result<Option<KnownProblem>, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
+    with_open(app, move |session| {
+        let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = with_body_marks(gd.as_deref(), session, op);
+        Ok(session.known_problem(&op))
+    })
+    .await
+}
+
+/// The edits not saved yet that are turned off now.
+#[tauri::command]
+pub async fn turned_off_edits<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<Vec<TurnedOffEdit>, SgfError> {
+    with_open(app, |session| Ok(session.turned_off_edits())).await
 }
 
 #[tauri::command]

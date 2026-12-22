@@ -11,6 +11,7 @@ import { useEthicPickerStore } from "./ethicPickerStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
 import { forgetPlanetOpens } from "./inspectorStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useMegastructureAddStore } from "./megastructureAdd";
 import { useModifierPickerStore } from "./modifierPickerStore";
 import { useOpCheckStore } from "./opCheckStore";
@@ -61,6 +62,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useStarBuilderStore.getState().close(),
   () => useStarPickerStore.getState().close(),
   () => useOpCheckStore.getState().reset(),
+  () => useKnownProblemsStore.getState().reset(),
   () => useClassRollsStore.getState().clear(),
   forgetReclassify,
   forgetPlanetOpens,

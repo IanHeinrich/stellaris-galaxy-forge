@@ -41,6 +41,7 @@ import {
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
 import { useOpenedPrecursors } from "../../../store/precursors";
+import { EditButton } from "../../EditControls";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { LockedMark } from "../parts";
@@ -88,15 +89,15 @@ function HeldRow({
         {name}
       </span>
       {held.kind === "given" ? (
-        <button
-          type="button"
+        <EditButton
+          sends="RemovePrecursor"
           className="link"
           title={t("entity.precursor.take_back", { name })}
           aria-label={t("entity.common.remove_named", { name })}
           onClick={onRemove}
         >
           {t("entity.precursor.remove")}
-        </button>
+        </EditButton>
       ) : (
         <LockedMark
           reason={t(held.kind === "progressed" ? PROGRESSED_REASON : OTHER_REASON)}
@@ -213,6 +214,7 @@ function PrecursorFields({
         <EditRow label={t("entity.precursor.add")}>
           <PickerField
             label={t("entity.precursor.add_label")}
+            sends="AddPrecursor"
             title={t("entity.precursor.add_hint")}
             disabledReason={held === null ? t("entity.precursor.needs_game_data") : undefined}
             current={current}
@@ -286,6 +288,7 @@ function PlanetField({
     <>
       <PickerField
         label={label}
+        sends="AddPrecursor"
         title={t("entity.precursor.planet_hint")}
         disabledReason={
           planets === null

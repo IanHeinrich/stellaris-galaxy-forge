@@ -1,5 +1,6 @@
 import type { Bounds } from "../../generated/Bounds";
 import { rounded } from "../../lib/details/orbits";
+import type { Sends } from "../../lib/knownProblems";
 import { BoundsField } from "../BoundsField";
 import { useT } from "../../store/languageStore";
 import { EditRow } from "../EditField";
@@ -9,6 +10,7 @@ import { EditRow } from "../EditField";
  * the angle in degrees, shown whole until focused. A commit names the field and the value typed.
  */
 export function RadiusAngleFields({
+  sends,
   radius,
   angle,
   radiusLabel,
@@ -18,6 +20,7 @@ export function RadiusAngleFields({
   disabledReason,
   onCommit,
 }: {
+  sends: Sends | null;
   radius: number;
   angle: number;
   radiusLabel: string;
@@ -34,6 +37,7 @@ export function RadiusAngleFields({
     <>
       <EditRow label={radiusLabel}>
         <BoundsField
+          sends={sends}
           label={radiusLabel}
           title={radiusTitle}
           value={{ min: radius, max: radius }}
@@ -45,6 +49,7 @@ export function RadiusAngleFields({
       </EditRow>
       <EditRow label={t("inspector.radius_angle.angle")}>
         <BoundsField
+          sends={sends}
           label={t("inspector.radius_angle.angle")}
           title={angleTitle}
           value={{ min: angle, max: angle }}

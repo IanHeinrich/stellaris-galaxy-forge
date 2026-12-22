@@ -25,6 +25,7 @@ function OwnerRow({ system, owner }: { system: number; owner: number | null }) {
   return (
     <EmpireField
       label={t("core.field.owner")}
+      sends="SetSystemOwner"
       empires={empires}
       current={current}
       unowned={

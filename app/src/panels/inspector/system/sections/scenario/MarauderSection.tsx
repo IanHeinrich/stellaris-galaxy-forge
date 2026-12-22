@@ -13,6 +13,7 @@ import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
+import { EditButton, EditSelect } from "../../../../EditControls";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
@@ -90,15 +91,19 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
       })}
       {missing && (
         <div className="ins-actions">
-          <button type="button" onClick={() => void addMarauderBases(system.id)}>
+          <EditButton
+            sends={["AddSystem", "AddLanes"]}
+            onClick={() => void addMarauderBases(system.id)}
+          >
             {t(ADD_BASES)}
-          </button>
+          </EditButton>
         </div>
       )}
       <div className="ins-fe-zone">
         <label>
           {t("system.marauder.clan")}
-          <select
+          <EditSelect
+            sends="SetInitializer"
             aria-label={t("system.marauder.label")}
             value={clan}
             onChange={(e) => void renumberMarauderClan(system.id, Number(e.currentTarget.value))}
@@ -108,13 +113,13 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
                 {heldByAnother(n) ? t("system.marauder.clan_in_use", { n: String(n) }) : n}
               </option>
             ))}
-          </select>
+          </EditSelect>
         </label>
       </div>
       <div className="ins-actions">
-        <button type="button" onClick={() => void removeMarauderClan(clan)}>
+        <EditButton sends="SetInitializer" onClick={() => void removeMarauderClan(clan)}>
           {t("system.marauder.remove")}
-        </button>
+        </EditButton>
       </div>
     </Section>
   );

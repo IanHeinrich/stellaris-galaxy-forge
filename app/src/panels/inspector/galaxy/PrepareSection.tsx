@@ -56,6 +56,7 @@ import {
   rowSystems,
   usePrepareStore,
 } from "../../../store/prepareStore";
+import { EditButton } from "../../EditControls";
 import { PickerField } from "../../EditField";
 import { HelpLink } from "../../HelpLink";
 import { Twisty } from "../../Twisty";
@@ -233,6 +234,7 @@ function ChoiceRow({
       </div>
       <PickerField
         label={t("galaxy.prepare.choice_label", { row: t(copy.label) })}
+        sends={null}
         current={{ key: choice, label: choiceLabel(copy, choice) }}
         items={offered.map((key) => {
           const offer = copy.answers[key];
@@ -415,6 +417,7 @@ function RowByRow({
 function Footer({ setup }: { setup: boolean }) {
   const t = useT();
   const changes = usePrepareStore((s) => s.preview?.changes ?? null);
+  const ops = usePrepareStore((s) => s.preview?.ops ?? null);
   const current = usePrepareStore((s) => s.current);
   const applying = usePrepareStore((s) => s.applying);
   const apply = usePrepareStore((s) => s.apply);
@@ -446,13 +449,13 @@ function Footer({ setup }: { setup: boolean }) {
                 {t(NOT_NOW_LABEL)}
               </button>
             )}
-            <button
-              type="button"
+            <EditButton
+              sends={ops}
               disabled={applying || !current || changes === null || changes === 0}
               onClick={() => void apply()}
             >
               {t(APPLY_LABEL)}
-            </button>
+            </EditButton>
           </>
         )}
       </div>

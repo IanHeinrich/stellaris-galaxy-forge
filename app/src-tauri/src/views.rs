@@ -71,6 +71,9 @@ pub struct PreparePreview {
     /// Every row, in the panel's order, each row's systems in file order.
     pub rows: Vec<RowSystems>,
     pub changes: usize,
+    /// The name of each op the edit is made of; empty when the choices change nothing.
+    #[ts(type = "Array<import('./Op').Op['type']>")]
+    pub ops: Vec<String>,
     /// The systems the game would roll near a seat that keeping the space around seats clear
     /// gives a plain system; empty with the option off. Sorted.
     pub kept_clear: Vec<u32>,

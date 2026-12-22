@@ -3,6 +3,7 @@ import type { Op } from "../../../generated/Op";
 import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
+import { EditInput } from "../../EditControls";
 import { ENTER, ESCAPE } from "../../keys";
 import {
   CLEAR_KEY_TITLE,
@@ -49,7 +50,8 @@ function NumberCell({
     if (Number.isFinite(n)) onCommit(n);
   };
   return (
-    <input
+    <EditInput
+      sends="SetHeaderField"
       type="number"
       step={decimals ? 0.1 : 1}
       className="ins-setup-cell"

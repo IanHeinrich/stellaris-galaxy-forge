@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { HoverCard, type CardItem } from "../HoverCard";
 import { useHoverCard } from "../useHoverCard";
+import { useSending } from "../../useKnownProblem";
 import { PickedRow, type PickedLine } from "./PickedRow";
 import type { RemoveAction, Spread } from "./RowParts";
 
@@ -27,9 +28,10 @@ export function PickedCardRow({
   remove: Omit<RemoveAction, "describedBy"> | null;
 }) {
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const disabled = remove?.disabled === true;
+  const { disabledReason: off } = useSending({ sends: remove?.sends ?? null, op: remove?.op });
+  const disabled = off !== undefined || remove?.disabled === true;
   const focusable = remove === null || disabled;
-  const shownCard = disabled ? { ...card, note: remove.title } : card;
+  const shownCard = disabled ? { ...card, note: off ?? remove?.title } : card;
   return (
     <div
       id={id}

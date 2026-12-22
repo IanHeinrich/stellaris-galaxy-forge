@@ -184,6 +184,11 @@ function beltAsteroids(frame: GeometryFrame, radius: number): BodyPlacement[] {
   );
 }
 
+/** Whether moving the belt at `radius` carries asteroids with it. */
+export function beltCarries(frame: GeometryFrame, radius: number): boolean {
+  return beltAsteroids(frame, radius).length > 0;
+}
+
 function shownBelts(layout: SystemLayout): Belt[] {
   return layout.belts.map(({ kind, radius }) => ({ kind, radius }));
 }

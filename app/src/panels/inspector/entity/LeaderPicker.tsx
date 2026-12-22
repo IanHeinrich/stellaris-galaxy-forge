@@ -31,6 +31,7 @@ function leaderItem(row: LeaderPickRow): PickerItem {
         text: t(candidate ? "entity.leader_picker.hire" : "entity.picker.add"),
         label: add,
         title: add,
+        sends: candidate ? "RecruitLeader" : "AddLeader",
       },
     ],
   };
@@ -49,6 +50,7 @@ function useNoCandidates() {
 export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefined, LeaderTarget> =
   {
     store: useLeaderPickerStore,
+    sends: { opens: ["AddLeader", "RecruitLeader"] },
     words: {
       name: "entity.leader_picker.name",
       searchName: "entity.leader_picker.search_name",

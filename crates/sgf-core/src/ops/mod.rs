@@ -135,6 +135,19 @@ pub(crate) struct Applied {
     pub meta: Option<MetaEdit>,
     /// What the op added.
     pub created: Created,
+    /// The ops it was applied as, where it or a member of it is made of others.
+    pub parts: Vec<Op>,
+}
+
+impl Applied {
+    /// The op, the members of a batch and the ops any of them was made of.
+    pub(crate) fn every_op(&self) -> impl Iterator<Item = &Op> {
+        let members: &[Op] = match &self.op {
+            Op::Batch { ops, .. } => ops,
+            _ => &[],
+        };
+        std::iter::once(&self.op).chain(members).chain(&self.parts)
+    }
 }
 
 /// The `meta` bytes an op displaced and wrote, each `None` for the bytes as loaded.
@@ -194,6 +207,9 @@ pub(crate) fn composed(
     }
 }
 
+/// The ops made of others, each with one it always holds, as [`composed`] decides.
+pub(crate) const MADE_OF: &[(&str, &str)] = &[("RotateSystems", "MoveSystems")];
+
 /// Apply one op that is not a batch: one made of others as the batch of them, recorded as
 /// itself.
 fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
@@ -202,8 +218,12 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     };
     op.check_kind(session.kind())?;
     let (description, ops) = batch?;
-    let applied = apply_batch(session, description, ops)?;
-    Ok(Applied { op, ..applied })
+    let applied = apply_batch(session, description, ops.clone())?;
+    Ok(Applied {
+        op,
+        parts: ops,
+        ..applied
+    })
 }
 
 /// Apply one op that is not a batch, and keep beside each row it added what the bytes
@@ -297,6 +317,7 @@ fn apply_batch(
     let mut renumbered = Vec::new();
     let mut meta = None;
     let mut created = Created::default();
+    let mut parts = Vec::new();
     for member in members {
         match member.inverse {
             Op::Batch { ops, .. } => inverses.extend(ops.into_iter().rev()),
@@ -308,6 +329,7 @@ fn apply_batch(
         renumbered = then(&renumbered, &member.renumbered);
         meta = MetaEdit::then(meta, member.meta);
         created = created.then(member.created);
+        parts.extend(member.parts);
     }
     inverses.reverse();
     touched.sort_unstable();
@@ -325,6 +347,7 @@ fn apply_batch(
         renumbered,
         meta,
         created,
+        parts,
     })
 }
 

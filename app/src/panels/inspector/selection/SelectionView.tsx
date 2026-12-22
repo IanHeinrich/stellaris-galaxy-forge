@@ -14,6 +14,7 @@ import { msg } from "../../../lib/i18n";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
 import { useSelectionDeletion } from "../../useSelectionActions";
+import { EditButton } from "../../EditControls";
 import { DialogField, EditBlock, EditRow } from "../../EditField";
 import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "../flags/PrecursorRegionsBlock";
@@ -114,6 +115,7 @@ function SetForAllSection() {
           <EditRow label={t("selection.set_all.initializer")}>
             <DialogField
               label={t("selection.set_all.initializer")}
+              sends="SetInitializer"
               text={t("selection.set_all.choose")}
               title={t("selection.set_all.initializer_hint")}
               disabledReason={gameData ? undefined : t(INITIALIZERS_NEED_GAME_DATA)}
@@ -171,9 +173,9 @@ function DeleteSelection() {
   if (deletion === null) return null;
   return (
     <div className="ins-delete">
-      <button type="button" onClick={deletion.run}>
+      <EditButton sends="RemoveSystems" onClick={deletion.run}>
         {deletion.kind === "systems" ? deleteSystemsLabel(selection.length) : deletion.label}
-      </button>
+      </EditButton>
     </div>
   );
 }

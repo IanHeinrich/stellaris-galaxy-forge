@@ -24,7 +24,8 @@ import {
   clearingUnread,
   clearingWarning,
 } from "../../lib/ringWorldAdd";
-import { hostMoonsChoice, hostMoonsOf } from "../../lib/hostMoonsAdd";
+import type { OpName } from "../../lib/knownProblems";
+import { hostMoonsChoice, hostMoonsOf, hostMoonsSent } from "../../lib/hostMoonsAdd";
 import { PLANET_KEPT_NOTE, planetChangeAt, planetChangeNote } from "../../lib/planetChangeAdd";
 import {
   megastructureDescriptionKeys,
@@ -73,6 +74,11 @@ function ringPreview(
     : preview;
 }
 
+/** `op` where the add sends it. */
+function when(op: OpName, sent: boolean): OpName[] {
+  return sent ? [op] : [];
+}
+
 /** The Add megastructure dialog, while the system view's menu has asked for it. */
 export function AddMegastructureDialog() {
   const prompt = useMegastructureAddStore((s) => s.prompt);
@@ -96,6 +102,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const clearingError = useMegastructureAddStore((s) => s.clearingError);
   const loadClearing = useMegastructureAddStore((s) => s.loadClearing);
   const keepPlanet = useMegastructureAddStore((s) => s.keepPlanet);
+  const keepMoonsOf = useMegastructureAddStore((s) => s.keepMoonsOf);
   const fits = useMegastructureAddStore((s) => s.fits);
   const fitsError = useMegastructureAddStore((s) => s.fitsError);
   const loadFits = useMegastructureAddStore((s) => s.loadFits);
@@ -168,6 +175,28 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   };
   const footer = footerLine(kind, owner !== null, orbitHosted, planetNote);
 
+  const body =
+    spot.kind === "body"
+      ? details.get(system)?.planets.find((planet) => planet.id === spot.body)
+      : undefined;
+  const change = keepPlanet ? null : planetChange;
+  const moonsGo =
+    moonsChoice !== null &&
+    found !== null &&
+    hostMoonsSent(moonsChoice, keepMoonsOf, found.stage.variant) === "remove";
+  const cleared = clears ? clearing : null;
+  const sends: OpName[] = [
+    ring ? "AddRingWorld" : kind.habitat ? "AddHabitat" : "AddMegastructure",
+    ...when(
+      "SetBodyClass",
+      change !== null && change.class !== null && change.class !== body?.class,
+    ),
+    ...when("SetBodySize", change !== null && change.size !== null && change.size !== body?.size),
+    ...when("DeleteMegastructure", cleared !== null && cleared.megastructures.length > 0),
+    ...when("DeleteBody", moonsGo || (cleared !== null && cleared.bodies.length > 0)),
+    ...when("RemoveBelt", cleared !== null && cleared.belts > 0),
+  ];
+
   useEffect(() => {
     void loadFits(generation);
   }, [generation, dataVersion, loadFits]);
@@ -189,6 +218,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
       addLabel={
         found === null ? t("overlays.megastructure.add") : addLabel(found.stage, found.chain)
       }
+      sends={sends}
       addable={addable}
       onCancel={cancel}
       onConfirm={confirm}

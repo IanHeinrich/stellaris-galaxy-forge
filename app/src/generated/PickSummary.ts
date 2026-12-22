@@ -57,4 +57,9 @@ comes_without?: Array<LeftOut>,
  * A global event target the layout's script saves is one the save holds already, so
  * the add leaves it, and the story it starts, with the system that has it.
  */
-story_kept_by_existing?: boolean, };
+story_kept_by_existing?: boolean, 
+/**
+ * The layout's script saves a global event target the save doesn't hold, which the add
+ * writes whether or not it is asked for the rest.
+ */
+adds_event_targets?: boolean, };

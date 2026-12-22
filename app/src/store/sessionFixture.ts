@@ -41,7 +41,7 @@ export const asked: SaveAnywayPrompt[] = [];
 
 /** `prompt` as its dialog words it. */
 export const wording = ({ title, question, more = [], args, ok }: SaveAnywayPrompt) => ({
-  title: t(title),
+  title: t(title, args),
   question: [question, ...more].map((key) => t(key, args)).join("\n\n"),
   ok: t(ok),
 });

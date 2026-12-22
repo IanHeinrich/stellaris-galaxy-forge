@@ -15,6 +15,7 @@ import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
 import { useT } from "../../../store/languageStore";
+import { EditButton, EditInput } from "../../EditControls";
 import { EditNote, EditRow, TextField } from "../../EditField";
 import { HeightMark } from "../../HeightMark";
 
@@ -119,7 +120,8 @@ export function HeightRow({ system }: { system: SystemNode }) {
         <span className="ins-height">
           <span className="ins-height-track">
             <HeightIcon relative={shown} />
-            <input
+            <EditInput
+              sends="SetSystemHeights"
               type="range"
               min={-1}
               max={1}
@@ -141,18 +143,19 @@ export function HeightRow({ system }: { system: SystemNode }) {
               kind="number"
               className="coord"
               label={t("system.height.label")}
+              sends="SetSystemHeights"
               value={shown}
               decimals={previewed === undefined ? 2 : 1}
               onCommit={commit}
             />
-            <button
-              type="button"
+            <EditButton
+              sends="SetSystemHeights"
               disabled={isFlat(shown)}
               title={t("system.height.flat_title")}
               onClick={() => commit(0)}
             >
               {t("system.height.flat")}
-            </button>
+            </EditButton>
           </span>
         </span>
       </EditRow>

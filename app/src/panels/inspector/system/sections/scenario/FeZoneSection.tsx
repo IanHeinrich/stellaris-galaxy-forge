@@ -15,6 +15,7 @@ import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
 import { useT } from "../../../../../store/languageStore";
+import { EditButton, EditInput, EditSelect } from "../../../../EditControls";
 import { Select } from "../../../../Select";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
@@ -65,14 +66,13 @@ function NoZone({ system }: { system: SystemNode }) {
     <>
       <div className="ins-line">{t("system.fe_zone.none")}</div>
       <div className="ins-actions">
-        <button
-          type="button"
-          disabled={refusal !== null}
-          title={refusal ?? undefined}
+        <EditButton
+          sends="SetFeZone"
+          disabledReason={refusal ?? undefined}
           onClick={() => void addFeZone(system.id)}
         >
           {t("system.fe_zone.add")}
-        </button>
+        </EditButton>
       </div>
     </>
   );
@@ -109,6 +109,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           </Hinted>
           <Select
             label={t("system.fe_zone.type_label")}
+            sends="SetFeZone"
             value={zone.kind}
             choices={kindChoices}
             onChange={(kind) => write({ kind })}
@@ -122,6 +123,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           </Hinted>
           <Select
             label={t("system.fe_zone.direction_label")}
+            sends="SetFeZone"
             value={zone.direction}
             choices={directionChoices}
             onChange={(direction) => write({ direction })}
@@ -131,7 +133,8 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.distance")} hint={placement} focusable={false}>
             {t("system.fe_zone.distance")}
           </Hinted>
-          <select
+          <EditSelect
+            sends="SetFeZone"
             aria-label={t("system.fe_zone.distance_label")}
             value={zone.distance}
             onChange={(e) => write({ distance: Number(e.currentTarget.value) })}
@@ -141,12 +144,13 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
                 {d}
               </option>
             ))}
-          </select>
+          </EditSelect>
         </label>
       </div>
       <div className="ins-fe-zone">
         <label>
-          <input
+          <EditInput
+            sends="SetFeZone"
             type="checkbox"
             checked={zone.fallback}
             onChange={() => write({ fallback: !zone.fallback })}
@@ -159,9 +163,9 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
       {!zone.preferred && <div className="muted ins-hint">{t(AUTOMATIC_NOTE)}</div>}
       <Connections system={system} />
       <div className="ins-actions">
-        <button type="button" onClick={() => void setFeZone(system.id, null)}>
+        <EditButton sends="SetFeZone" onClick={() => void setFeZone(system.id, null)}>
           {t("system.fe_zone.remove")}
-        </button>
+        </EditButton>
       </div>
     </>
   );
@@ -206,21 +210,21 @@ function Connections({ system }: { system: SystemNode }) {
           >
             {names[i]}
           </button>
-          <button
-            type="button"
+          <EditButton
+            sends="SetFeLinks"
             className="link"
             aria-label={t("system.fe_zone.unlink", { name: names[i] })}
             title={t("system.fe_zone.unlink", { name: names[i] })}
             onClick={() => void unlinkFromFeZone(system.id, l.id)}
           >
             ×
-          </button>
+          </EditButton>
         </div>
       ))}
       <div className="ins-actions">
-        <button type="button" onClick={() => void resetFeLinks(system.id)}>
+        <EditButton sends="SetFeLinks" onClick={() => void resetFeLinks(system.id)}>
           {t(USE_NEAREST_SHORT_LABEL)}
-        </button>
+        </EditButton>
       </div>
     </>
   );
