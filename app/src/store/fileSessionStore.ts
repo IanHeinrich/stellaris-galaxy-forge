@@ -24,7 +24,7 @@ import {
   scenarioOpenPrompt,
   type ScenarioOpenPrompt,
 } from "../lib/paint";
-import { t } from "../lib/i18n";
+import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName } from "../lib/paths";
 import {
   followDiskChanges,
@@ -73,6 +73,18 @@ export type ChangedOnDiskAnswer = "overwrite" | "save_as" | "cancel";
 /** A save waiting on that answer; `resolve` hands it back to the save that asked. */
 export interface ChangedOnDiskPrompt {
   resolve(answer: ChangedOnDiskAnswer): void;
+}
+
+/** A save waiting for the user to agree to a warning; `resolve` hands the answer back to the save. */
+export interface SaveAnywayPrompt {
+  title: MessageKey;
+  question: MessageKey;
+  args?: MessageArgs;
+  /** What the button that agrees reads. */
+  ok: MessageKey;
+  /** The button that has focus as the question opens, which Enter presses. */
+  focus: "ok" | "cancel";
+  resolve(ok: boolean): void;
 }
 
 /**
@@ -138,6 +150,8 @@ export interface FileSessionState {
   saveIssuesPrompt: SaveIssuesPrompt | null;
   /** A save waiting for the user to say what to do about its file changing on disk. */
   changedOnDiskPrompt: ChangedOnDiskPrompt | null;
+  /** A save waiting for the user to agree to a warning; clearing it unanswered answers no. */
+  saveAnywayPrompt: SaveAnywayPrompt | null;
   /** The save the user left to go and look at the issues; null when none is waiting. */
   pausedSave: PausedSave | null;
   /** A save waiting for the user to say which way to open it. */
@@ -224,6 +238,8 @@ export interface FileSessionState {
   answerSaveIssues(answer: SaveIssuesAnswer): void;
   /** Answers the dialog a save raised over its file changing on disk. */
   answerChangedOnDisk(answer: ChangedOnDiskAnswer): void;
+  /** Answers the warning a save raised: true goes on with it, false writes nothing. */
+  answerSaveAnyway(ok: boolean): void;
   /** Writes the paused save, with the issues it stopped on already agreed to. */
   resumePausedSave(): Promise<void>;
   /** Drops the paused save, writing nothing and agreeing to nothing. */
@@ -260,6 +276,7 @@ const INITIAL = {
   dismissedIssues: [] as string[],
   saveIssuesPrompt: null as SaveIssuesPrompt | null,
   changedOnDiskPrompt: null as ChangedOnDiskPrompt | null,
+  saveAnywayPrompt: null as SaveAnywayPrompt | null,
   pausedSave: null as PausedSave | null,
   diskChange: null as DiskChangeNote | null,
   pendingOpen: null as string | null,

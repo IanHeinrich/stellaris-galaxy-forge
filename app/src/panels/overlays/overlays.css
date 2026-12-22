@@ -709,6 +709,12 @@
 }
 
 /* A short dialog: a title, a few lines and a row of buttons. */
+/* Over the bars and the dock too, so nothing is edited or opened while a save is asking. */
+.launch.over-window {
+  position: fixed;
+  z-index: 9;
+}
+
 .notice-dialog {
   width: min(420px, 100%);
   display: flex;
@@ -728,6 +734,10 @@
 
 .notice-dialog p {
   margin: 0;
+}
+
+.notice-dialog .notice-lines {
+  white-space: pre-line;
 }
 
 .notice-actions {
