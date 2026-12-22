@@ -498,9 +498,8 @@ pub(super) fn splice(
     spliced(buf, splices).map_err(|at| subject.parse_error(at, "edit ranges overlap"))
 }
 
-/// Apply `splices` to a copy of `buf`, right to left so earlier offsets stay valid.
-/// Ranges must not overlap, and the error is the offset where one does; insertions sharing
-/// an offset land in planning order.
+/// Apply `splices` to a copy of `buf`, in one pass. Ranges must not overlap, and the error is
+/// the offset where one does; insertions sharing an offset land in planning order.
 pub(crate) fn spliced(buf: &[u8], mut splices: Vec<Splice>) -> Result<Vec<u8>, usize> {
     splices.sort_by_key(|(r, _)| (r.start, r.end));
     for pair in splices.windows(2) {
@@ -508,10 +507,15 @@ pub(crate) fn spliced(buf: &[u8], mut splices: Vec<Splice>) -> Result<Vec<u8>, u
             return Err(pair[1].0.start);
         }
     }
-    let mut out = buf.to_vec();
-    for (range, text) in splices.into_iter().rev() {
-        out.splice(range, text);
+    let added: usize = splices.iter().map(|(_, text)| text.len()).sum();
+    let mut out = Vec::with_capacity(buf.len() + added);
+    let mut at = 0;
+    for (range, text) in splices {
+        out.extend_from_slice(&buf[at..range.start]);
+        out.extend_from_slice(&text);
+        at = range.end;
     }
+    out.extend_from_slice(&buf[at..]);
     Ok(out)
 }
 

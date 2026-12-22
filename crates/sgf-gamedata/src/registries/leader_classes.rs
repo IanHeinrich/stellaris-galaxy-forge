@@ -26,6 +26,10 @@ pub struct LeaderClassDef {
     pub traited: bool,
     /// `replaces_old_class`: the classes of older versions that are this one now.
     pub replaces: Vec<String>,
+    /// `can_research_tech`, whose assignment the game's texts call a science ship.
+    pub researches: bool,
+    /// `can_crew_cultural_envoy`.
+    pub crews_envoys: bool,
     /// The definition file it was read from.
     pub source: PathBuf,
 }
@@ -66,6 +70,8 @@ pub(crate) fn load(
                 replaces: (def.node.find_all("replaces_old_class", &def.src))
                     .filter_map(|old| Some(old.scalar_str(&def.src)?.to_owned()))
                     .collect(),
+                researches: def.flag("can_research_tech"),
+                crews_envoys: def.flag("can_crew_cultural_envoy"),
                 source: def.file,
             };
             (key, class)

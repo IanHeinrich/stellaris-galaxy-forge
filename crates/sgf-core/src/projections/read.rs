@@ -10,7 +10,7 @@ use std::str::FromStr;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, rows};
+use crate::format::save::added::{Row, Table, row, rows};
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
@@ -401,17 +401,24 @@ pub(crate) struct RawStation {
 /// Starbase id → its entry as it now stands, from `starbase_mgr.starbases`.
 pub(crate) fn stations(doc: &Document) -> Result<HashMap<u32, RawStation>, ProjectionError> {
     let mut stations = HashMap::new();
-    for Row { id, node, src, .. } in rows(doc, Table::Entity(EntityKind::Starbase))? {
-        stations.insert(
-            id,
-            RawStation {
-                level: text(&node, keys::LEVEL, src),
-                kind: text(&node, keys::TYPE, src),
-                ship: scalar_u32(&node, keys::STATION, src),
-                modules: slot_values(&node, keys::MODULES, src),
-                buildings: slot_values(&node, keys::BUILDINGS, src),
-            },
-        );
+    for row in rows(doc, Table::Entity(EntityKind::Starbase))? {
+        stations.insert(row.id, raw_station(&row));
     }
     Ok(stations)
+}
+
+/// Starbase `id`'s entry as it now stands; `None` when the save holds no such starbase.
+pub(crate) fn station(doc: &Document, id: u32) -> Result<Option<RawStation>, ProjectionError> {
+    let row = row(doc, Table::Entity(EntityKind::Starbase), id)?;
+    Ok(row.as_ref().map(raw_station))
+}
+
+fn raw_station(Row { node, src, .. }: &Row<'_>) -> RawStation {
+    RawStation {
+        level: text(node, keys::LEVEL, src),
+        kind: text(node, keys::TYPE, src),
+        ship: scalar_u32(node, keys::STATION, src),
+        modules: slot_values(node, keys::MODULES, src),
+        buildings: slot_values(node, keys::BUILDINGS, src),
+    }
 }

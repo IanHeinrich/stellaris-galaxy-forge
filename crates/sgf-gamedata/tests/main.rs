@@ -117,6 +117,7 @@ mod system_names;
 mod system_radii;
 mod terraform_links;
 mod textures;
+mod trait_effects;
 mod user_dir;
 
 #[test]

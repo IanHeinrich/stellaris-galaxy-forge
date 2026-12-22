@@ -46,18 +46,20 @@ back.
 ## Capitals and home planets
 
 You can delete a capital, home planet, habitat or occupied planet, or
-remove its colony. Galaxy Forge leaves the empire's
-capital and the species' home planet for the game to sort out. Anything
-the colony was building stays in the construction queue.
+remove its colony. When an empire loses its capital, its colony with
+the most pops becomes the new one, as in the game. Galaxy Forge leaves the species' home
+planet for the game to sort out. Anything the colony was building stays
+in the construction queue.
 
 ## What can't be deleted
 
-These can't be deleted or have their colony removed, and the button or
-menu item says why:
+These can't be deleted, and the button or menu item says why:
 
 - stars
 - a ring world section, which goes only with its whole ring: see
-  [Delete a ring world](megastructures.md#delete-a-ring-world)
+  [Delete a ring world](megastructures.md#delete-a-ring-world). You can
+  remove its colony.
 - a planet with a megastructure on or around it, until you
-  [delete the megastructure](megastructures.md#delete-a-megastructure)
+  [delete the megastructure](megastructures.md#delete-a-megastructure).
+  Its colony stays until then too.
 - an uncolonised planet a starbase orbits

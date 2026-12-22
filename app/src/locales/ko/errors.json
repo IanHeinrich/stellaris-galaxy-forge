@@ -1479,10 +1479,6 @@
     "text": "링 월드 구획이므로 대신 링 월드 전체를 삭제해야 함",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "링 월드 구획의 식민지 제거는 게임에서 테스트하지 않음",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "편집기가 쓰지 않는 형태로 기록되어 있어 기록된 그대로 유지됨",
     "from": "bc6ed3d0"

@@ -128,6 +128,7 @@
   {"q": "trait picks", "expect": "edit/empires#leaders"},
   {"q": "envoy", "expect": "edit/empires#leaders"},
   {"q": "leader traits", "expect": "edit/empires#leader-traits"},
+  {"q": "what does a leader trait do", "expect": "edit/empires#leader-traits"},
   {"q": "add trait", "expect": "edit/empires#leader-traits"},
   {"q": "remove trait", "expect": "edit/empires#leader-traits"},
   {"q": "negative trait", "expect": "edit/empires#leader-traits"},

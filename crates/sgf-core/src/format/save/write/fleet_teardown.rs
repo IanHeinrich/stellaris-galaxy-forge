@@ -135,8 +135,9 @@ impl FleetTeardown {
                 unlist(edit, keys::OWNED_ARMIES, &[dead.1], Emptied::Keep)?;
             }
         }
+        let going = self.colonies();
         for colony in &self.colonies {
-            colony.write_dependents(plan, s, saved)?;
+            colony.write_dependents(plan, s, saved, &going)?;
         }
         drop_leaders(plan, s, saved, &self.leaders)
     }

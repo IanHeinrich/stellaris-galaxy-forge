@@ -20,7 +20,7 @@ use common::{
 /// The empire holding systems 67 and 402 of the 4.6 sample.
 const OWNER: u32 = 251_658_242;
 
-fn leave(system: u32) -> Op {
+pub(crate) fn leave(system: u32) -> Op {
     Op::SetSystemOwner {
         system,
         country: None,

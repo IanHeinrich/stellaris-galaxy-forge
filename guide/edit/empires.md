@@ -67,6 +67,11 @@ You can rename an envoy and change their age, but not their level.
 
 ### Leader traits
 
+Point at a trait to see what it does. The list of effects says where each one
+applies, such as on the council or while governing a planet, and which
+empires get it when not all do. Some effects depend on more of the empire or
+the game than the card can show, and the card says when a trait has any.
+
 To remove a trait, click the ✕ beside it. To add one, click Add trait and
 pick it from the list. Traits for the leader's class come first, then the
 other classes', then those from your mods.
@@ -108,8 +113,8 @@ game, because adding him stops his story there.
 
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own. Point at a paragon to read their biography, or at
-one of the icons to see which trait it is. To list only paragons, click
-Paragons above the list.
+one of the icons to see which trait it is and what it does. To list only
+paragons, click Paragons above the list.
 
 To move a leader, pick another empire in the Empire field on their page.
 To dismiss one, click Dismiss at the foot of their page. Either way they
@@ -207,9 +212,9 @@ Use the Territory tool to redraw borders, as a peace deal does.
    you marked it for.
 5. Press <kbd>Enter</kbd> or click Confirm. One undo takes it all back.
 
-Marked systems get green stripes on the map. Systems becoming unowned
-get red stripes that lean the other way. The borders change when you
-confirm.
+Marked systems get green stripes and a green outline on the map. Systems
+becoming unowned get red ones, with stripes that lean the other way. The
+borders change when you confirm.
 
 Press <kbd>Esc</kbd> to clear the marks. They also go when you switch to
 another tool.
@@ -242,8 +247,7 @@ In a Stellaris 4.x save, click Remove civilisation on the civilisation's
 page or in the Colony section of its homeworld. Its colonies, pops and
 fleets go with it. Galaxy Forge asks whether to keep the homeworld as it is
 or leave a tomb world. An artificial homeworld, such as a habitat, can only
-be kept. Galaxy Forge can't yet remove a civilisation that has a colony on
-a ring world segment.
+be kept.
 
 Without game data loaded, the planet stays as it is. An observation post
 over the planet stays too.

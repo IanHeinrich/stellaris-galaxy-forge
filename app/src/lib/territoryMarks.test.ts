@@ -167,4 +167,17 @@ describe("the edit", () => {
       ops: [{ system: 4 }, { system: 5 }],
     });
   });
+
+  it("keeps the systems of one recipient together, in the order they were marked", () => {
+    const op = marksOp(marks([4, UNE], [5, BLORG], [6, UNE], [7, "unowned"], [8, BLORG]), nameOf);
+    expect(op).toMatchObject({
+      ops: [
+        { system: 4, country: UNE },
+        { system: 6, country: UNE },
+        { system: 5, country: BLORG },
+        { system: 8, country: BLORG },
+        { system: 7, country: null },
+      ],
+    });
+  });
 });

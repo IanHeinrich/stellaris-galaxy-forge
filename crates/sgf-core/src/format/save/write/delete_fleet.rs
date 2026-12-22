@@ -26,7 +26,7 @@ use crate::format::save::write::fleets::named_fleet;
 use crate::format::save::write::id_list::{Emptied, items, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{
-    IdLines, Saved, country_edit, live, live_where, tombstone_all,
+    IdLines, Saved, country_edit, is_live, live, live_where, tombstone_all,
 };
 use crate::format::save::write::system_kept::{CAPITAL, carries_capital};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id};
@@ -217,7 +217,7 @@ pub(crate) fn leave_bodies(
         if let Some(country) = controller {
             remove(edit, keys::CONTROLLER)?;
             freed.push(body.id);
-            if live(doc, SavedTable::Country, country)?.is_some() {
+            if is_live(doc, SavedTable::Country, country)? {
                 let edit = country_edit(plan, doc, saved, country)?;
                 unlist(edit, keys::CONTROLLED_PLANETS, &[body.id], Emptied::Keep)?;
             }

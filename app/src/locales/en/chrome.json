@@ -269,6 +269,7 @@
   "chrome.territory.last_colonies": "{empires} would have no colonies left. The game removes an empire that has none.",
   "chrome.territory.confirm": "Confirm {systems}",
   "chrome.territory.confirm_none": "Confirm",
+  "chrome.territory.giving": "Changing owners…",
   "chrome.territory.clear": "Clear",
   "chrome.territory.enter_confirms": "Enter confirms",
   "chrome.territory.esc_clears": "Esc clears the marks"

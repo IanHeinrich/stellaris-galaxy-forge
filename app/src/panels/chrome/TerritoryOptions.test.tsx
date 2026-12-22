@@ -89,4 +89,15 @@ describe("the Territory options", () => {
     expect(bar).toContain("|2 systems marked|");
     expect(bar).toContain("Enter confirms · Esc clears");
   });
+
+  it("say the owners are changing until Confirm is done", () => {
+    mark([2, UNE]);
+    useToolStore.setState({ givingMarks: true });
+    expect(renderToStaticMarkup(<ToolOptions />)).toMatch(
+      /<button[^>]*disabled=""[^>]*>Changing owners…<\/button>/,
+    );
+    const bar = text(renderToStaticMarkup(<StatusBar />));
+    expect(bar).toContain("|Changing owners…|");
+    expect(bar).not.toContain("Enter confirms");
+  });
 });

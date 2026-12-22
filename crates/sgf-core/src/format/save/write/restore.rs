@@ -1,8 +1,8 @@
 //! `RestoreEntities`, the inverse of an op that rewrites whole save entities, and what
 //! such an op uses to find an entity, keep it for the inverse and leave its tombstone.
 
-use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, HashSet};
 
 use memchr::memmem::Finder;
 
@@ -418,17 +418,41 @@ fn inner_entry(
 
 /// A line `key=<id>` per id, which passes over a row whose original bytes name none of the ids
 /// before it is parsed. With `key` empty, a line matches the id under any key.
-pub(crate) struct IdLines(Vec<Finder<'static>>);
+pub(crate) struct IdLines {
+    /// The one line, or the `key=` each of several opens with.
+    opening: Finder<'static>,
+    /// The ids in decimal, when there are several: a search for each line on its own would read
+    /// a late save's planets once per id.
+    ids: Option<HashSet<Vec<u8>>>,
+}
 
 impl IdLines {
     pub(crate) fn new(key: &str, ids: &[u32]) -> Self {
-        let line = |id| Finder::new(format!("{key}={id}\n").as_bytes()).into_owned();
-        Self(ids.iter().map(line).collect())
+        let (opening, ids) = match ids {
+            [id] => (format!("{key}={id}\n"), None),
+            _ => {
+                let ids = ids.iter().map(|id| id.to_string().into_bytes());
+                (format!("{key}="), Some(ids.collect()))
+            }
+        };
+        Self {
+            opening: Finder::new(opening.as_bytes()).into_owned(),
+            ids,
+        }
     }
 
     /// Whether `bytes` hold one of the lines.
     pub(crate) fn found_in(&self, bytes: &[u8]) -> bool {
-        self.0.iter().any(|finder| finder.find(bytes).is_some())
+        let Some(ids) = &self.ids else {
+            return self.opening.find(bytes).is_some();
+        };
+        let opening = self.opening.needle().len();
+        !ids.is_empty()
+            && self.opening.find_iter(bytes).any(|at| {
+                let value = &bytes[at + opening..];
+                let digits = value.iter().take_while(|b| b.is_ascii_digit()).count();
+                value.get(digits) == Some(&b'\n') && ids.contains(&value[..digits])
+            })
     }
 }
 
@@ -488,6 +512,17 @@ pub(crate) fn live(
     let found = entity_at(doc, anchor)
         .map_err(|e| Subject::Record(anchor).parse_error(e.offset, e.reason))?;
     Ok(found.map(|(node, src)| Found { anchor, node, src }))
+}
+
+/// Whether entity `id` of `table` is live, read off the brace its entry opens with: [`live`]
+/// parses the whole of it, and a late save's country is megabytes.
+pub(crate) fn is_live(doc: &Document, table: SavedTable, id: u32) -> Result<bool, OpError> {
+    let Some(anchor) = locate(doc, table, id)? else {
+        return Ok(false);
+    };
+    let mut entry = doc.current(anchor)?.splitn(2, |&b| b == b'=');
+    let value = entry.nth(1).unwrap_or_default();
+    Ok(value.trim_ascii_start().starts_with(b"{"))
 }
 
 pub(crate) struct Found<'a> {

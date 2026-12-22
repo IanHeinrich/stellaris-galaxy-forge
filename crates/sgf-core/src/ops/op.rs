@@ -1248,11 +1248,10 @@ pub enum Op {
     /// starbase that `orbital_defence` names stays. The colony leaves its system's
     /// `colonies`, and the owner's colony, planet, army and fleet lists lose what went, as
     /// do an occupier's and the armies' owners'. Their queues at the planet are left with no
-    /// owner, as the game leaves them, and the items in them stay. A country's `capital`
-    /// and a species' `home_planet` are left for the game. Refused for an army aboard a
-    /// ship, a ring world segment, and a megastructure on or around the planet. The inverse
-    /// is the
-    /// [`Op::RestoreEntities`] that writes back every entity it rewrote. Stellaris 4.x
+    /// owner, as the game leaves them, and the items in them stay. A country whose
+    /// `capital` it was gets the colony with the most pops of those it keeps. A species'
+    /// `home_planet` is left for the game. Refused for an army aboard a ship and a
+    /// megastructure on or around the planet. The inverse is the [`Op::RestoreEntities`] that writes back every entity it rewrote. Stellaris 4.x
     /// save documents only.
     RemoveColony {
         body: u32,
@@ -1341,7 +1340,7 @@ pub enum Op {
     /// The system's other bodies and flags, its debris and the owners' flags stay. Refused
     /// for a system with no segment or row at `radius`, a radius that is not above 0,
     /// another megastructure on or around a segment, and any colony [`Op::RemoveColony`]
-    /// refuses for a reason other than the segment. The inverse is the
+    /// refuses. The inverse is the
     /// [`Op::RestoreEntities`] that writes back every entity it rewrote, batched with an
     /// [`Op::AddDigSite`] per site it removed. Stellaris 4.x save documents only.
     DeleteRingWorld {
@@ -1907,7 +1906,7 @@ impl Op {
     /// details it stales, whether it reclassifies, whether it needs a 4.x save and whether it
     /// takes a second step.
     pub fn reach(&self) -> OpReach {
-        use DetailsReach::{Bodies, InPlace, Placements, Rebuild, SaveBodies};
+        use DetailsReach::{Bodies, InPlace, Owners, Placements, Rebuild, SaveBodies};
         match self {
             Self::MoveSystem { .. }
             | Self::AddLane { .. }
@@ -2034,7 +2033,6 @@ impl Op {
             Self::AddWormholePair { .. }
             | Self::RemoveWormholePair { .. }
             | Self::MoveBodyToSystem { .. }
-            | Self::SetSystemOwner { .. }
             | Self::MoveFleet { .. }
             | Self::DeleteFleet { .. }
             | Self::DeletePreFtl { .. }
@@ -2042,6 +2040,7 @@ impl Op {
             | Self::SetMegastructureType { .. }
             | Self::DeleteRingWorld { .. }
             | Self::AddRingWorld { .. } => OpReach::of(SAVE).details(Rebuild).whole_entries(),
+            Self::SetSystemOwner { .. } => OpReach::of(SAVE).details(Owners).whole_entries(),
             Self::RemoveRingWorld { .. } => OpReach::of(SAVE)
                 .details(Rebuild)
                 .whole_entries()
@@ -2256,6 +2255,9 @@ pub enum DetailsReach {
     /// [`Self::Bodies`] in a save and nothing in a scenario, where the op writes only a
     /// statement's own text.
     SaveBodies,
+    /// Every system it rewrote, read again in place with any other the edit moved a fleet, a
+    /// starbase or a capital of from one empire to another.
+    Owners,
     /// Every system it rewrote, with the projection built again.
     Rebuild,
     /// [`Self::Rebuild`] in a save. In a scenario, every system it rewrote, whose bodies stand
