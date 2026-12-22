@@ -29,8 +29,9 @@ to give it a new one.
 
 ## Difficulty and AI aggressiveness
 
-Pick a level under Difficulty. Difficulty-adjusted AI modifiers, scaling
-difficulty and AI aggressiveness are below it.
+Pick a level under Difficulty. Scaling difficulty and AI aggressiveness
+are below it. AI modifiers is the setting the game calls Difficulty
+Adjusted AI Modifiers.
 
 ## Crisis type and strength
 
