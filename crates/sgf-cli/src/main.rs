@@ -98,6 +98,28 @@ fn run(cli: Cli) -> commands::Run {
             &class,
             &install.options(),
         ),
+        Some(Command::PreFtlAge {
+            sav,
+            country,
+            age,
+            install,
+            out,
+        }) => {
+            commands::pre_ftl::set_age(&sav, out.path.as_deref(), country, &age, &install.options())
+        }
+        Some(Command::RemovePreFtl {
+            sav,
+            country,
+            tomb_world,
+            install,
+            out,
+        }) => commands::pre_ftl::remove(
+            &sav,
+            out.path.as_deref(),
+            country,
+            tomb_world,
+            &install.options(),
+        ),
         Some(Command::AddSystem {
             sav,
             then_remove,

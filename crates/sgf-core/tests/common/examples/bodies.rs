@@ -4,7 +4,7 @@ use sgf_core::message::Message;
 use sgf_core::ops::{
     ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
     MegastructurePlace, NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op,
-    Parent, PlanetClassRule, SavedEntity, SavedTable, StarBody, SystemHeight,
+    Parent, PlanetClassRule, PreFtlRemains, SavedEntity, SavedTable, StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
@@ -123,6 +123,16 @@ pub(super) fn examples() -> Vec<Example> {
                 primary: "blue".to_owned(),
                 secondary: "dark_blue".to_owned(),
             },
+        }),
+        Example::save_4_5(Op::SetPreFtlAge {
+            country: 36,
+            age: "bronze_age".to_owned(),
+            name: None,
+            start: Default::default(),
+        }),
+        Example::save(Op::DeletePreFtl {
+            country: 43,
+            leave: PreFtlRemains::Planet,
         }),
         Example::save(Op::RenameEmpire {
             country: 0,

@@ -39,6 +39,7 @@ pub mod picks;
 pub mod planet_landscapes;
 pub mod planet_models;
 pub mod planet_views;
+pub mod pre_ftl;
 pub mod precursor_intros;
 pub mod prepare;
 pub mod registries;
@@ -105,6 +106,7 @@ pub use registries::ethics::Ethics;
 pub use registries::flags::Flags;
 pub use registries::galaxy_shapes::GalaxyShapes;
 pub use registries::gfx::Sprites;
+pub use registries::governments::Governments;
 pub use registries::graphical_cultures::GraphicalCultures;
 pub use registries::leader_classes::LeaderClasses;
 pub use registries::leader_tiers::LeaderTiers;
@@ -200,6 +202,8 @@ pub struct GameData {
     pub ethics: Arc<Ethics>,
     /// `common/governments/authorities`, in definition order.
     pub authorities: Arc<Authorities>,
+    /// `common/governments`: the government types, in definition order.
+    pub governments: Arc<Governments>,
     /// `common/governments/civics`: the civics and the origins, in definition order.
     pub civics: Arc<Civics>,
     /// `common/species_classes`: the archetype each class of species is of.
@@ -568,6 +572,7 @@ impl GameData {
         meter.step("governments");
         let ethics = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let authorities = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        let governments = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let civics = civics::load(&layout, &vars);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
@@ -633,6 +638,7 @@ impl GameData {
             council_positions: Arc::new(council_positions),
             ethics: Arc::new(ethics),
             authorities: Arc::new(authorities),
+            governments: Arc::new(governments),
             civics: Arc::new(civics),
             species_classes: Arc::new(species_classes),
             ethic_points,

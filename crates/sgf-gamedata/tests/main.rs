@@ -72,6 +72,7 @@ mod planet_discs;
 mod planet_view_choices;
 mod planet_views;
 mod playset_report;
+mod pre_ftl;
 mod precursor_intros;
 mod precursor_places;
 mod precursors;

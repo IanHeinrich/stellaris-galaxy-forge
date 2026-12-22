@@ -28,6 +28,10 @@ pub enum Condition {
     GlobalFlag(String),
     /// `is_country_type = …`.
     CountryType(String),
+    /// `has_ethic = …`.
+    Ethic(String),
+    /// `has_authority = …`.
+    Authority(String),
     /// `exists = …`: `starbase`, `event_target:name`, or another scope.
     Exists(String),
     InsideNebula(bool),
@@ -256,6 +260,8 @@ impl Condition {
             Self::StarFlag(_) => "has_star_flag",
             Self::GlobalFlag(_) => "has_global_flag",
             Self::CountryType(_) => "is_country_type",
+            Self::Ethic(_) => "has_ethic",
+            Self::Authority(_) => "has_authority",
             Self::Exists(_) => "exists",
             Self::InsideNebula(_) => "is_inside_nebula",
             Self::PlanetClass(_) => "is_planet_class",
@@ -405,6 +411,8 @@ impl Compiler<'_> {
             "has_star_flag" => named(Condition::StarFlag),
             "has_global_flag" => named(Condition::GlobalFlag),
             "is_country_type" => named(Condition::CountryType),
+            "has_ethic" => named(Condition::Ethic),
+            "has_authority" => named(Condition::Authority),
             "exists" => named(Condition::Exists),
             "is_inside_nebula" => flag(Condition::InsideNebula),
             "is_planet_class" => named(Condition::PlanetClass),

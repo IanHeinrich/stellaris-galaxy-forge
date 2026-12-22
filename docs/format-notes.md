@@ -1530,6 +1530,41 @@ for planets or deposits.
   they are empty. In 409 saves from 3.4 to 4.6, no government had an empty
   `civics` list or lacked one.
 
+## Pre-FTL civilisations
+
+- A pre-FTL civilisation is a country with `type="primitive"`, one colony,
+  and its age written twice: `preftl_age="steam_age"` and a flag of the same
+  name in `flags`. The game's scripts read the flag, so a country whose two
+  disagree gets the wrong age's content.
+- The ages are `common/technology_ages/preftl`, chained by `next_age` from
+  `stone_age` to `early_space_age`. `set_pre_ftl_age_effect` in
+  `common/scripted_effects/pre_ftl_scripted_effects.txt` sets one. It takes
+  the ten age flags off, sets the field, the new flag and
+  `recently_advanced`, starts the technology situation, and by age gives
+  two civics, an emblem with two colours and new buildings. From the
+  machine age on it also adds two blockers, `d_failing_infrastructure` with
+  `d_decrepit_dwellings`, or with `d_collapsed_burrows` for a hive mind.
+- The government's `type` follows the civics, whatever the authority. In
+  four saves from 4.4 to 4.6, 21 of 24 pre-FTL countries have
+  `gov_tribal_society` in the stone and bronze ages, `gov_feudal_realms`
+  from iron to steam and `gov_fragmented_nation_states` after that. Each of
+  the three asks for its ages' two civics in `common/governments`. Two hive
+  minds have `gov_hive_mind`, and the Fear of the Dark neighbour has a
+  government and civics of its own.
+- Progress to the next age is a `pre_ftl_tech_progress_situation` in
+  `situations.situations`, which the country lists in
+  `events.situations`. The country has one. In a 4.6.2 test, setting an
+  age from the console started a second beside it, with `progress=0` and
+  no `flags`. The editor sets the one it has back to that.
+- A civilisation that destroys itself runs `nuke_pre_ftls_effect`. The
+  planet loses its colony and gains the flags `pre_ftls_nuked_themselves`
+  and `nuked_planet_anomalies_disabled`. A natural planet also becomes
+  `pc_nuked` with a `d_metal_boneyard`. A month later the country is
+  `<id>=none`, and its leaders, situation, spy networks and the other
+  countries' `relation` with it are gone. The planet keeps its
+  `original_owner` and, in the game's own save, a `colony` naming the
+  tombstone, which the editor takes out.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in

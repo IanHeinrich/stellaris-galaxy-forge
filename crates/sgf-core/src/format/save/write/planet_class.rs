@@ -5,6 +5,7 @@
 //! class's numbered models, and an index the new class has no model for goes back to 0.
 
 use crate::NULL_ID;
+use crate::cst::Node;
 use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::planet_entity::write_entity_name;
 use crate::format::save::write::planet_entry::{
@@ -13,9 +14,26 @@ use crate::format::save::write::planet_entry::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{ClassChange, Op, OpError, Plan, PlanetClassRule, PlanetLook, Planned, StarEdit};
+use crate::ops::{
+    ClassChange, Edit, Op, OpError, Plan, PlanetClassRule, PlanetLook, Planned, StarEdit,
+};
 use crate::projections::read;
 use crate::session::Session;
+
+/// Make planet `node`, whose edit is `edit`, a planet of class `to` with that class's own model
+/// and landscape, as the game's `change_pc` leaves one.
+pub(crate) fn write_own_look(
+    edit: &mut Edit,
+    node: &Node,
+    src: &[u8],
+    to: &PlanetClassRule,
+) -> Result<(), OpError> {
+    write_class(edit, &to.class, None)?;
+    if read::scalar_u32(node, keys::ENTITY, src).is_some_and(|entity| entity >= to.models) {
+        edit.set_scalar(&[keys::ENTITY], "0")?;
+    }
+    write_entity_name(edit, None)
+}
 
 pub(crate) fn plan_set(
     plan: &mut Plan,

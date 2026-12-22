@@ -31,6 +31,8 @@ import type { Parent } from "./Parent";
 import type { PlanetClassRule } from "./PlanetClassRule";
 import type { PlanetFlag } from "./PlanetFlag";
 import type { PlanetLook } from "./PlanetLook";
+import type { PreFtlAgeStart } from "./PreFtlAgeStart";
+import type { PreFtlRemains } from "./PreFtlRemains";
 import type { PrecursorMarked } from "./PrecursorMarked";
 import type { PrecursorRemoved } from "./PrecursorRemoved";
 import type { PrecursorStart } from "./PrecursorStart";
@@ -47,7 +49,19 @@ export type Op = { "type": "MoveSystem", system: number, x: number, y: number, }
  * What is written in place of what a survey writes, so that the body and the list get
  * back what they held; filled only by the inverse of this op.
  */
-marks?: SurveyMarks, } | { "type": "SetSurveyedBodies", country: number, bodies: Array<number>, surveyed: boolean, } | { "type": "AddVisitedSystem", country: number, system: number, } | { "type": "AddVisitedSystems", country: number, systems: Array<number>, } | { "type": "SetEmpireMapColors", country: number, colors: MapColorPair | null, } | { "type": "SetEmpireFlag", country: number, flag: EmpireFlag, } | { "type": "RenameEmpire", country: number, name: string, 
+marks?: SurveyMarks, } | { "type": "SetSurveyedBodies", country: number, bodies: Array<number>, surveyed: boolean, } | { "type": "AddVisitedSystem", country: number, system: number, } | { "type": "AddVisitedSystems", country: number, systems: Array<number>, } | { "type": "SetEmpireMapColors", country: number, colors: MapColorPair | null, } | { "type": "SetEmpireFlag", country: number, flag: EmpireFlag, } | { "type": "SetPreFtlAge", country: number, 
+/**
+ * The age's key, `bronze_age`.
+ */
+age: string, 
+/**
+ * The age's name, for the description only; without it the description names `age`.
+ */
+name?: string, 
+/**
+ * What the age brings; filled from the install.
+ */
+start?: PreFtlAgeStart, } | { "type": "DeletePreFtl", country: number, leave: PreFtlRemains, } | { "type": "RenameEmpire", country: number, name: string, 
 /**
  * The country's whole `name` value, written as it stands in place of the literal
  * block `name` makes: what the inverse carries for a name the game generated. The

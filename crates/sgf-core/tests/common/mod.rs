@@ -11,6 +11,7 @@ pub mod fixture;
 pub mod line_diff;
 pub mod paint;
 pub mod references;
+pub mod sample;
 pub mod spec;
 
 use std::collections::BTreeSet;

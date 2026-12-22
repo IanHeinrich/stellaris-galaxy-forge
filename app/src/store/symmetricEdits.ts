@@ -434,6 +434,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   DeleteFleet: null,
   RenameBody: null,
   RemoveColony: null,
+  SetPreFtlAge: null,
+  DeletePreFtl: null,
   DeleteBody: null,
   AddBody: null,
   RemoveBody: null,

@@ -20,6 +20,7 @@ pub mod flags;
 pub mod galaxy_shapes;
 pub mod galaxy_sizes;
 pub mod gfx;
+pub mod governments;
 pub mod graphical_cultures;
 pub mod leader_classes;
 pub mod leader_tiers;

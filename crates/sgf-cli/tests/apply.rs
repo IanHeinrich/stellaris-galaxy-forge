@@ -243,6 +243,22 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         ),
         (
             SAMPLE_4_5,
+            vec![
+                json!({ "type": "SetPreFtlAge", "country": 36, "age": "bronze_age" }),
+                json!({ "type": "DeletePreFtl", "country": 37, "leave": { "kind": "planet" } }),
+                json!({ "type": "DeletePreFtl", "country": 45, "leave": {
+                    "kind": "tomb_world",
+                    "class": { "class": "pc_nuked", "change": "any", "models": 5 },
+                    "deposits": ["d_metal_boneyard"] } }),
+            ],
+            vec![
+                "Set empire #36 to the pre-FTL age bronze_age",
+                "Removed empire #37",
+                "Removed empire #45 and left a tomb world",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
             vec![add_system_op(MURA)],
             vec!["Added Mura #601 at (-292.23404, -137.62265) with 9 bodies and 1 lane"],
         ),
@@ -368,6 +384,16 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
             concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/3.4.sav"),
             add_system_op(DORELLION),
             "Stellaris 4.0 or later",
+        ),
+        (
+            SCENARIO,
+            json!({ "type": "SetPreFtlAge", "country": 1, "age": "stone_age" }),
+            "not supported for a scenario document: SetPreFtlAge",
+        ),
+        (
+            SAMPLE_4_5,
+            json!({ "type": "DeletePreFtl", "country": 0, "leave": { "kind": "planet" } }),
+            "country 0 is not a pre-FTL civilisation",
         ),
         (
             SCENARIO,

@@ -572,6 +572,53 @@ pub enum Op {
         country: u32,
         flag: EmpireFlag,
     },
+    /// A pre-FTL country's age, as the game's `set_pre_ftl_age_effect` leaves one, its new
+    /// buildings aside: the country's `preftl_age` and the flag named after it, in place of the
+    /// old age's flag and `start.cleared_flags`, with `start.flags`, each dated the save's date;
+    /// the government's `type`, authority and civics; the emblem, background and first two
+    /// colours of its flag; and `start.deposits` on the planet of its capital. Each
+    /// `pre_ftl_tech_progress_situation` the country lists starts again in place, at no progress
+    /// and with no flags, so it keeps the one situation it has; one with none gets none. Without
+    /// a `start`, for an age the install does not know, the field, the age's flag and the
+    /// situation are written alone. A part the country lacks, such as a government, is passed
+    /// over. The capital's buildings and jobs stay the old age's until the game sets the next
+    /// one, and the colony's designation is the game's to change on the next month. Refused for
+    /// an unknown country, with [`OpError::Unchanged`] when the country's age and age flags are
+    /// already these, and for a key that is not an identifier. The inverse is the
+    /// [`Op::RestoreEntities`] that writes back the country and its situations, batched with an
+    /// [`Op::RemoveDeposit`] per deposit added. Save documents only, and Stellaris 4.x ones for
+    /// a start with deposits.
+    SetPreFtlAge {
+        country: u32,
+        /// The age's key, `bronze_age`.
+        age: String,
+        /// The age's name, for the description only; without it the description names `age`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        name: Option<String>,
+        /// What the age brings; filled from the install.
+        #[serde(default, skip_serializing_if = "PreFtlAgeStart::is_empty")]
+        #[ts(optional, as = "Option<PreFtlAgeStart>")]
+        start: PreFtlAgeStart,
+    },
+    /// A pre-FTL country and its colony, as the game leaves them the month after the colony is
+    /// destroyed. Each colony it owns goes as [`Op::RemoveColony`] takes one, and then the
+    /// country as [`Op::DeleteSystem`] takes a pre-FTL one: the country, its leaders and
+    /// situations and the spy networks on it or of it become tombstones, and the other
+    /// countries' relations with it go. The planet stays, its `original_owner` naming the dead
+    /// country as the game leaves it. A [`PreFtlRemains::TombWorld`] also gives the homeworld
+    /// its class, with that class's own model and landscape, its deposits, last in the planet's
+    /// list, and those of its flags the planet lacks, dated the save's date; the planet's other
+    /// deposits and its features stay, where the game rolls new ones. An observation post over
+    /// the planet stays. Refused for an unknown country, a country whose `type` is not
+    /// `primitive`, whose fleets, starbases and sectors would be left naming a dead country,
+    /// and what [`Op::RemoveColony`] refuses. The inverse is the [`Op::RestoreEntities`] that
+    /// writes back every entity it rewrote, batched with an [`Op::RemoveDeposit`] per deposit
+    /// added. Stellaris 4.x save documents only.
+    DeletePreFtl {
+        country: u32,
+        leave: PreFtlRemains,
+    },
     /// An empire's name, `country.<id>.name`, written as `{ key="…" literal=yes }` so the
     /// game shows it as typed: a name that is already literal has only its key rewritten,
     /// and any other name is replaced whole. The player's empire also has the gamestate
@@ -1162,7 +1209,7 @@ pub enum Op {
     /// Save entities written back whole, each over whatever stands for it now: what
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
     /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
-    /// [`Op::MoveFleet`] and [`Op::DeleteFleet`] invert to.
+    /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`] and [`Op::DeleteFleet`] invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1765,7 +1812,8 @@ impl Op {
             | Self::RemoveCivic { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
-            | Self::RemovePrecursor { .. } => self.precursor_reach(),
+            | Self::RemovePrecursor { .. }
+            | Self::SetPreFtlAge { .. } => self.placing_reach(),
             // A body's flags stand on its page, which the details hold.
             Self::AddFlag { holder, .. } | Self::RemoveFlag { holder, .. } => match holder {
                 FlagHolder::Body { .. } => OpReach::of(SAVE).details(InPlace),
@@ -1814,6 +1862,7 @@ impl Op {
             Self::AddDeposit { .. }
             | Self::RemoveDeposit { .. }
             | Self::RemoveColony { .. }
+            | Self::DeletePreFtl { .. }
             | Self::DeleteBody { .. }
             | Self::AddBody { .. }
             | Self::RemoveBody { .. }
@@ -1882,18 +1931,21 @@ impl Op {
         }
     }
 
-    /// A precursor's start that places something on a planet writes whole entries and stands
-    /// on that planet's page; any other writes only flags and records.
-    fn precursor_reach(&self) -> OpReach {
-        match self {
-            Self::AddPrecursor { start, .. } | Self::RemovePrecursor { start, .. }
-                if !start.planet.is_empty() =>
-            {
-                OpReach::of(SAVE)
-                    .details(DetailsReach::Bodies)
-                    .whole_entries()
+    /// A precursor's start or a pre-FTL age that places something on a planet writes whole
+    /// entries and stands on that planet's page; any other writes only the country and records.
+    fn placing_reach(&self) -> OpReach {
+        let places = match self {
+            Self::AddPrecursor { start, .. } | Self::RemovePrecursor { start, .. } => {
+                !start.planet.is_empty()
             }
-            _ => OpReach::of(SAVE),
+            Self::SetPreFtlAge { start, .. } => !start.deposits.is_empty(),
+            _ => false,
+        };
+        match places {
+            true => OpReach::of(SAVE)
+                .details(DetailsReach::Bodies)
+                .whole_entries(),
+            false => OpReach::of(SAVE),
         }
     }
 

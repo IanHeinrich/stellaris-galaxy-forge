@@ -159,6 +159,30 @@ pub enum Command {
         #[command(flatten)]
         out: OutArg,
     },
+    /// Move a save's pre-FTL country to another age, such as `bronze_age`, with the government,
+    /// flag and deposits the install's scripts give that age.
+    PreFtlAge {
+        sav: PathBuf,
+        country: u32,
+        /// The age, as `common/technology_ages` names it.
+        age: String,
+        #[command(flatten)]
+        install: InstallArg,
+        #[command(flatten)]
+        out: OutArg,
+    },
+    /// Remove a pre-FTL country and its colony from a Stellaris 4.x save. Its planet stays as it
+    /// is, or --tomb-world leaves it as a civilisation that destroys itself does.
+    RemovePreFtl {
+        sav: PathBuf,
+        country: u32,
+        #[arg(long)]
+        tomb_world: bool,
+        #[command(flatten)]
+        install: InstallArg,
+        #[command(flatten)]
+        out: OutArg,
+    },
     /// Roll a star system from the install's rules and add it to a Stellaris 4.x save:
     ///   sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.sav
     /// --star-class sc_g rolls it around that star, or --layout trappist_initializer builds
