@@ -150,6 +150,29 @@ fn a_fallen_empires_home_ring_goes_with_its_colonies() {
     round_trip(open(), delete(ALPHA_REFUGE));
 }
 
+/// Planets 625, 628 and 631 hold colonies 20, 21 and 22 of the fallen empire, 20 its capital;
+/// its last colony, 23, is in another system.
+#[test]
+fn a_segment_outlives_its_colony_and_the_capital_moves_on() {
+    let mut session = open();
+    let capital = |session: &Session| {
+        let text = entity_text(session, EntityKind::Country, 15);
+        let line = text.lines().find(|line| line.starts_with("\t\tcapital="));
+        line.map(|line| line.trim().to_owned())
+    };
+    assert_eq!(capital(&session).as_deref(), Some("capital=20"));
+    for (body, left) in [(628, 20), (625, 22), (631, 23)] {
+        session.apply(Op::RemoveColony { body }).expect("remove");
+        assert_eq!(capital(&session), Some(format!("capital={left}")), "{body}");
+        let text = entity_text(&session, EntityKind::Planet, body);
+        assert!(text.contains("pc_ringworld_habitable"), "{text}");
+        assert!(!text.contains("colony="), "{text}");
+    }
+    assert_eq!(common::planet_ids(&session, ALPHA_REFUGE).len(), 10);
+    round_trip(open(), Op::RemoveColony { body: 625 });
+    round_trip(open_4_5(), Op::RemoveColony { body: 2447 });
+}
+
 #[test]
 fn a_ring_of_ruined_sections_leaves_its_owners_list() {
     let mut session = open();
@@ -451,10 +474,6 @@ fn what_is_refused() {
                     marks: Default::default(),
                 },
                 "megastructure 10 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
-            ),
-            (
-                Op::RemoveColony { body: 2447 },
-                "the colony on planet 2447 cannot be removed: removing a colony from a ring world section hasn't been tested in game",
             ),
             (move_body(LACHIUM, 2446, 45.0, 10.0), SEGMENT_2446_STAYS),
             (

@@ -1491,10 +1491,6 @@
     "text": "ist eine Ringweltsektion, lösche stattdessen die ganze Ringwelt",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "das Entfernen einer Kolonie von einer Ringweltsektion wurde im Spiel noch nicht getestet",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "ist in einer Form geschrieben, die der Editor nicht schreibt, und bleibt daher wie geschrieben",
     "from": "bc6ed3d0"

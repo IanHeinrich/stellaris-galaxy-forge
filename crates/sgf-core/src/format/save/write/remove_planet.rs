@@ -11,8 +11,9 @@
 //! controller, colonisation date and orbital defence; the colony, its pops, jobs,
 //! districts, zones, buildings, defence armies and orbital ring become tombstones and leave
 //! the lists of the owner, of an occupier and of the armies' owners; and their queues at the
-//! planet are left with no owner. A country's capital, a species' home planet and
-//! construction items naming the colony are left for the game. A colonised body is never
+//! planet are left with no owner. A country whose capital it was gets the first colony it keeps
+//! as its capital. A species' home planet and construction items naming the colony are left for
+//! the game. A colonised body is never
 //! deleted with its colony standing: the game crashes on load when a colony's planet is gone.
 
 use crate::cst::Node;
@@ -61,7 +62,7 @@ pub(crate) fn plan_remove_colony(
         body: planet,
         reason,
     };
-    check_planet(s, planet, &node, src, refuse)?;
+    check_planet(s, planet, refuse)?;
     let mut saved = Saved::default();
     let colonies = std::slice::from_ref(&teardown);
     remove_colonies(plan, s, &mut saved, colonies, &[], (&[], &[]))?;
@@ -259,8 +260,9 @@ impl Deletion {
         saved: &mut Saved,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
+        let going: Vec<u32> = self.teardowns.iter().map(|t| t.colony).collect();
         for teardown in &self.teardowns {
-            teardown.write_dependents(plan, s, saved)?;
+            teardown.write_dependents(plan, s, saved, &going)?;
         }
         for station in &self.stations {
             station.write(plan, s, saved)?;
@@ -474,21 +476,15 @@ fn then(first: Op, description: Message, rest: impl Iterator<Item = Op>) -> Op {
 /// Why a ring world segment is not deleted alone.
 pub(crate) const SEGMENT_GOES_WHOLE: &str = "errors.reason.segment_goes_whole";
 
-/// Why a ring world segment keeps its colony.
-const SEGMENT_KEEPS_COLONY: &str = "errors.reason.segment_keeps_colony";
-
-/// What refuses a colony's removal and a copy: a ring world segment, and a megastructure on
-/// or around the body, which is a live row naming it. The body itself can name a row the
-/// save no longer holds, and then refuses nothing. A habitat is a planet class
-/// with no megastructure entry of its own, so it passes.
+/// What refuses a colony's removal and a copy: a megastructure on or around the body, which is
+/// a live row naming it. The body itself can name a row the save no longer holds, and then
+/// refuses nothing. A habitat is a planet class with no megastructure entry of its own, so it
+/// passes.
 pub(crate) fn check_planet(
     s: &Session,
     planet: u32,
-    node: &Node,
-    src: &[u8],
     refuse: impl Fn(Message) -> OpError,
 ) -> Result<(), OpError> {
-    check_segment(node, src, SEGMENT_KEEPS_COLONY, &refuse)?;
     check_megastructures(&s.doc, planet, &[], refuse)
 }
 

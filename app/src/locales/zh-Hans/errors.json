@@ -1479,10 +1479,6 @@
     "text": "它是环形世界的区段，因此请改为删除整个环形世界",
     "from": "371a19ab"
   },
-  "errors.reason.segment_keeps_colony": {
-    "text": "从环形世界区段移除殖民地尚未在游戏中测试",
-    "from": "b41a9945"
-  },
   "errors.reason.shape_kept": {
     "text": "编辑器不支持它的写法，因此保持原样",
     "from": "bc6ed3d0"

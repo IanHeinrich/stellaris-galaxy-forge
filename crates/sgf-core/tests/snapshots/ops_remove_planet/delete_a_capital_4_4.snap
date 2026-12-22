@@ -32,7 +32,13 @@ inverse: Restored planet Kreshhk planet #96
 -		}
  		storm=4294967295
  	}
-@@ -575594,17 +574722,17 @@
+@@ -574748,5 +573876,4 @@
+ 			}
+ 		}
+-		capital=5
+ 		founder_species_ref=16777222
+ 		ethos=
+@@ -575594,17 +574721,17 @@
  		owned_armies=
  		{
 -			90 91 92 93 468 
@@ -54,14 +60,14 @@ inverse: Restored planet Kreshhk planet #96
 +			85 86 94 89 90 98 97 87 1657 5169 253 2527 2533 2528 
  		}
  		ship_design_collection=
-@@ -858555,5 +857683,5 @@
+@@ -858555,5 +857682,5 @@
  					100663324 
  				}
 -				owner=16777221
 +				owner=4294967295
  				location=
  				{
-@@ -858566,5 +857694,5 @@
+@@ -858566,5 +857693,5 @@
  			21=
  			{
 -				owner=16777221
