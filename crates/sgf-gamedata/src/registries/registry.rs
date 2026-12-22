@@ -47,6 +47,10 @@ impl<T> Registry<T> {
         self.0.values()
     }
 
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &T)> {
+        self.0.iter().map(|(key, value)| (key.as_str(), value))
+    }
+
     pub(crate) fn insert(&mut self, key: String, value: T) {
         self.0.insert(key, value);
     }

@@ -292,6 +292,9 @@ impl GameData {
         if replaced.contains(&RegistryKind::Scripts) || replaced.contains(&RegistryKind::Graphics) {
             out.derive(&mut Meter::silent());
         }
+        if replaced.contains(&RegistryKind::Scripts) {
+            out.paragons = Arc::default();
+        }
         if replaced.contains(&RegistryKind::Scripts)
             || replaced.contains(&RegistryKind::Initializers)
         {
