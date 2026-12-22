@@ -80,6 +80,7 @@ export function bindStores(): void {
   followPlanetMove();
   followBodySelectionPage();
   followBodyPages();
+  followLeaderPages();
   followHeightPreview();
   followPrepare();
   followExportProfile();
@@ -288,6 +289,25 @@ function followBodyPages(): void {
         useInspectorStore.getState().moveBodies([ref.id], page.system);
       }
     }
+  });
+}
+
+// An edit, undo or redo can take a leader out of the save, and another document may not hold them,
+// so a page on one closes once a fresh read of their empire's leaders comes without them. The
+// crumbs name leaders whose page is not drawn, so a stale list is read again for any in the stack.
+function followLeaderPages(): void {
+  useEntityStore.subscribe((state, previous) => {
+    if (state.leaders === previous.leaders && state.staleLeaders === previous.staleLeaders) return;
+    const leaders = useInspectorStore.getState().stack.flatMap(({ ref }) => {
+      if (ref.kind !== "leader") return [];
+      if (state.staleLeaders.has(ref.country)) {
+        useEntityStore.getState().requestLeaders(ref.country);
+        return [];
+      }
+      const read = state.leaders.get(ref.country);
+      return read === undefined || read.some((leader) => leader.id === ref.id) ? [] : [ref.id];
+    });
+    if (leaders.length > 0) useInspectorStore.getState().dropPages({ leaders });
   });
 }
 

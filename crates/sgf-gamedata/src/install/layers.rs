@@ -127,6 +127,12 @@ impl Layout {
             .min_by_key(|(_, rel)| rel.len())
     }
 
+    /// The name of the mod `path` was read from; `None` for the base game.
+    pub(crate) fn mod_of(&self, path: &Path) -> Option<String> {
+        let (layer, _) = self.layer_of(path)?;
+        (layer.name != VANILLA).then(|| layer.name.clone())
+    }
+
     /// The winning `.txt` file per path below `rel_dir` (`common/star_classes`), subfolders
     /// included, sorted by that path. A later layer's file of the same path replaces an
     /// earlier one; a layer whose `replace_path` names a folder discards the files directly

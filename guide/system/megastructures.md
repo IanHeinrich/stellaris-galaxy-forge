@@ -231,10 +231,10 @@ Equatorial Shipyard can't be moved.
 
 ## Change the stage
 
-On a megastructure's page in the Inspector, pick another stage in its
-Type field: a stage of its build chain, or of a chain built onto it. It
-keeps its owner and its place, and one undo changes it back. It needs the
-game data loaded.
+To change a megastructure's type, open its page in the Inspector and pick
+another stage in the Type field: a stage of its build chain, or of a chain
+built onto it. It keeps its owner and its place, and one undo changes it
+back. It needs the game data loaded.
 
 - An upgrade under way stops.
 - A stage works wherever it is, even where the game wouldn't build it,

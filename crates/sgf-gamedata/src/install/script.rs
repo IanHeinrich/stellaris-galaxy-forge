@@ -12,6 +12,7 @@ pub(crate) use sgf_core::cst::written;
 use sgf_core::cst::{self, Node, Value};
 pub use sgf_core::cst::{continuation, statement_span};
 
+use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::Layout;
 use crate::{Diagnostic, Meter};
 
@@ -597,6 +598,35 @@ impl ParsedDir {
             }
         }
         defs
+    }
+
+    /// [`Self::into_defs`] in filename then file order, a repeated key at its first place.
+    pub(crate) fn into_defs_in_order(
+        self,
+        globals: &Arc<Variables>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Vec<(String, Def)> {
+        let order: Vec<String> = self
+            .roots()
+            .flat_map(|(root, src)| root.children().iter().filter_map(|node| node.key_str(src)))
+            .map(str::to_owned)
+            .collect();
+        let mut defs = self.into_defs(globals, diagnostics);
+        order
+            .into_iter()
+            .filter_map(|key| defs.remove_entry(&key))
+            .collect()
+    }
+
+    /// Reads every inline script the files call, at any depth, in place of its call, so a
+    /// definition a script writes whole counts as the file's own. A file whose text does not
+    /// parse with the scripts in stays as written.
+    pub(crate) fn expand(&mut self, scripts: &ScriptFiles<'_>) {
+        for (_, root, src) in &mut self.files {
+            if let Some((expanded, text)) = inline_script::expand_file(root, src, scripts) {
+                (*root, *src) = (expanded, text);
+            }
+        }
     }
 }
 

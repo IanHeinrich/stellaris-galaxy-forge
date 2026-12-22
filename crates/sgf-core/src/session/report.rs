@@ -2,8 +2,8 @@ use std::collections::HashSet;
 
 use super::{OpResult, Session};
 use crate::document::{Document, SaveOutcome};
+use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::keys;
 use crate::library;
 use crate::ops::Subject;
 use crate::overlay::Anchor;
@@ -117,7 +117,7 @@ impl Session {
 }
 
 /// The entities an edit rewrote, as the app addresses them: its `systems`, then the planets,
-/// countries and megastructure rows among its `subjects`.
+/// countries, megastructure rows and leaders among its `subjects`.
 fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Vec<EntityAddr> {
     let systems = systems
         .iter()
@@ -126,7 +126,7 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
         Subject::Planet { id, .. } => Some(EntityAddr::new(EntityKind::Planet, id)),
         Subject::Country(id) => Some(EntityAddr::new(EntityKind::Country, id)),
         Subject::Record(anchor) => {
-            megastructure_at(doc, anchor).map(|id| EntityAddr::new(EntityKind::Megastructure, id))
+            megastructure_at(doc, anchor).or_else(|| loaded_at(doc, EntityKind::Leader, anchor))
         }
         _ => None,
     });
@@ -134,17 +134,21 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
 }
 
 /// The `megastructures` row standing at `anchor`, an added one or one the file held.
-fn megastructure_at(doc: &Document, anchor: Anchor) -> Option<u32> {
+fn megastructure_at(doc: &Document, anchor: Anchor) -> Option<EntityAddr> {
     let added = doc
         .added()
         .entries(EntityKind::Megastructure)
         .find(|&(_, slot)| slot == anchor)
-        .map(|(id, _)| id);
-    added.or_else(|| {
-        doc.index()
-            .entities(keys::MEGASTRUCTURES)
-            .iter()
-            .find(|e| Anchor::Original(e.stmt) == anchor)
-            .and_then(|e| u32::try_from(e.id).ok())
-    })
+        .map(|(id, _)| EntityAddr::new(EntityKind::Megastructure, id));
+    added.or_else(|| loaded_at(doc, EntityKind::Megastructure, anchor))
+}
+
+/// The row of `kind`, whose table is a top-level section, that the file held at `anchor`.
+fn loaded_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityAddr> {
+    let Anchor::Original(stmt) = anchor else {
+        return None;
+    };
+    let rows = doc.index().entities(address(kind).section);
+    let row = rows.iter().find(|row| row.stmt == stmt)?;
+    Some(EntityAddr::new(kind, u32::try_from(row.id).ok()?))
 }

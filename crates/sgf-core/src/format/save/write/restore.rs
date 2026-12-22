@@ -147,6 +147,27 @@ impl Saved {
     }
 }
 
+/// The inverse of what `edit` plans in entity `id` of `table`: `same`, the op itself with the
+/// old value, when `undo`, which plans what `same` would, writes the old bytes back; else the
+/// [`Op::RestoreEntities`] that writes the entity back whole. A number, a line or a block
+/// another tool wrote may not come back from the same op.
+pub(crate) fn exact_inverse(
+    doc: &Document,
+    edit: &Edit,
+    (table, id): (SavedTable, u32),
+    description: &Message,
+    same: Op,
+    undo: impl FnOnce(&mut Edit) -> Result<(), OpError>,
+) -> Result<Op, OpError> {
+    let mut undone = edit.planned(doc)?;
+    if undo(&mut undone).is_ok() && undone.written()? == edit.buf {
+        return Ok(same);
+    }
+    let mut saved = Saved::default();
+    saved.keep(doc, table, id, edit.stmt)?;
+    Ok(saved.undoing(description))
+}
+
 /// Where entity `id` of `table` stands now, a tombstone included.
 pub(crate) fn locate(
     doc: &Document,

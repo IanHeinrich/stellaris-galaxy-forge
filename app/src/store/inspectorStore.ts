@@ -42,6 +42,8 @@ export type EntityRef =
   | { kind: "pop_group"; id: number }
   | { kind: "sector"; id: number }
   | { kind: "deposit"; id: number }
+  /** A leader, read from the list of the country that owns them. */
+  | { kind: "leader"; country: number; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
   /** A body, by the id its system's details give it: a save's planet id, or a scenario's own. */
@@ -57,6 +59,8 @@ export interface Entry {
   label: string;
   /** The dock tab the page was opened from, which Back returns to. */
   from?: DockTab;
+  /** The ids of the list the page was opened from, in the order it had then, which its steps keep. */
+  order?: readonly number[];
 }
 
 // The crumbs leave the galaxy out, so nothing shows this label.
@@ -72,13 +76,14 @@ export interface GonePages {
   megastructures?: readonly number[];
   colonies?: readonly number[];
   ambientObjects?: readonly number[];
+  leaders?: readonly number[];
 }
 
 /** The ref of kind `K`. */
 type RefOf<K extends EntityRef["kind"]> = Extract<EntityRef, { kind: K }>;
 
 /** Which tabs a kind's page offers; `tabsFor` turns it into the list. */
-type TabPlan = "overview" | "data" | "system" | "wormhole" | "entity" | "body";
+type TabPlan = "overview" | "data" | "system" | "leaf" | "entity" | "body";
 
 /**
  * Where a ref's page lives, as an edit asks whether it touched it: in `systems`, in the cached
@@ -170,7 +175,8 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   pop_group: entity(),
   sector: entity(),
   deposit: entity(),
-  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "wormhole"),
+  leader: { ...entity<RefOf<"leader">>(), tabs: "leaf" },
+  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf"),
   body: inSystem(
     (ref) => `body:${ref.system}:${ref.id}`,
     (ref) => (planetPages() ? { kind: "planet", id: ref.id } : null),
@@ -237,10 +243,11 @@ function planetSystem(id: number): number | null {
 
 /**
  * What a drill onto `addr` opens. A station or a wormhole carries the system it stands in, so a
- * link with no system to give it stays where it is. A planet goes through `openPlanet`.
+ * link with no system to give it stays where it is. A planet goes through `openPlanet`, and a
+ * leader's page needs the country that owns them, which an address doesn't carry.
  */
 export function refFor(addr: EntityAddr, system: number | null): EntityRef | null {
-  if (addr.kind === "planet") return null;
+  if (addr.kind === "planet" || addr.kind === "leader") return null;
   if (addr.kind !== "starbase" && addr.kind !== "wormhole") return { kind: addr.kind, id: addr.id };
   return system === null ? null : { kind: addr.kind, system, id: addr.id };
 }
@@ -320,7 +327,7 @@ export function tabsFor(
       return ["overview"];
     case "data":
       return ["data"];
-    case "wormhole":
+    case "leaf":
       return ["overview", "data", "source"];
     case "body":
       return entityAddr(ref) === null ? ["overview", "source"] : entityTabs(hasContents);
@@ -368,6 +375,8 @@ export interface InspectorState {
   renumber(pairs: Renumbering): void;
   /** Drills into a child of the entity on top of the stack. */
   open(entry: Entry): void;
+  /** Shows `entry` in place of the page on top, whose list it steps through and Back still leads where it did. */
+  step(entry: Entry): void;
   /**
    * Opens an entity's page from outside the inspector: on its Overview, straight above the map's
    * root, with the dock turned to the inspector.
@@ -452,6 +461,11 @@ export function starbaseEntry(system: number, id: number, label: string): Entry 
   return { ref: { kind: "starbase", system, id }, label };
 }
 
+/** The page leader `id` of `country` opens. */
+export function leaderEntry(country: number, id: number, label: string): Entry {
+  return { ref: { kind: "leader", country, id }, label };
+}
+
 /** The page a wormhole in system `system` opens, named as its plate is. */
 export function wormholeEntry(system: number, id: number, label: string): Entry {
   return { ref: { kind: "wormhole", system, id }, label };
@@ -483,6 +497,7 @@ function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
   }
   if (ref.kind === "megastructure") return gone.megastructures?.includes(ref.id) === true;
   if (ref.kind === "colony") return gone.colonies?.includes(ref.id) === true;
+  if (ref.kind === "leader") return gone.leaders?.includes(ref.id) === true;
   if (ref.kind === "ambient_object") return gone.ambientObjects?.includes(ref.id) === true;
   return false;
 }
@@ -538,6 +553,12 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
     const top = stack[stack.length - 1];
     if (refKey(top.ref) === refKey(entry.ref)) return;
     set(goTo([...stack, entry], tab));
+  },
+
+  step(entry) {
+    const { stack, tab } = get();
+    const top = stack[stack.length - 1];
+    set({ stack: [...stack.slice(0, -1), { ...top, ...entry }], tab: tabFor(entry.ref, tab) });
   },
 
   openPage(entry) {

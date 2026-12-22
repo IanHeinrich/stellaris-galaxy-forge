@@ -1367,6 +1367,71 @@ for planets or deposits.
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 
+## Stored resources
+
+- A country keeps what it has stored in
+  `modules/standard_economy_module/resources`, one `<resource>=<amount>`
+  line each, in the order of the install's `common/strategic_resources`.
+  Nothing else in the save repeats the amounts.
+- Zeros are never written. A country with nothing stored has the module
+  and no `resources` block.
+- Pre-FTL civilisations, marauders and most enclaves have no
+  `standard_economy_module`.
+- The storage limit isn't in the save. In 4.6.2 an amount over it loads,
+  and at the end of the month the game cuts it to the limit and sells or
+  loses the rest. A negative amount loads too, and the next income is
+  added to it.
+
+## Leaders
+
+- `leaders` holds a row per leader. A dead one is `<id>=none`, but the
+  game keeps some whole with a `death_date`. An empire's leaders are the
+  ids in its `owned_leaders`, envoys included. `country` on a leader is no
+  guide, because a candidate for hire has it too.
+- `age` is the age on the leader's own `date`, not today. The real age is
+  `age` plus the whole years from `date` to the save's date. A hired leader
+  often has `age=0` and a birthday as its `date`, and the game reads both
+  forms: in 4.6.2, 34 stored on `2200.01.01` shows 35 in 2202, and `age=0`
+  with a birthday 70 years back is 70.
+- `days_frozen=<days>`, after `background_planet` and before the traits, is
+  on a leader whose ageing stopped for a while. The game takes those days
+  off the years since `date`, which it leaves alone, and rounds part of a
+  year down, below 0 too: in 4.6.2, 34 stored on `2200.01.01` with 3600
+  frozen days is 25 on `2201.12.28`. No sample save has the line.
+- `experience` counts within the level, and the line is left out at 0. The
+  game's top level is 10. In 4.6.2 a leader of level 12 loads and works.
+- A higher `level` alone brings no trait picks. The game writes two
+  `available_trait` lines for the offer on the table and counts the picks
+  queued behind it in `available_trait_selections`.
+- 4.x writes `date=` and `recruitment_date=`, then two tabs, then the
+  quoted date.
+- A 4.x name is `name={ full_names={ key="%LEADER_2%" variables={ … } }
+  use_full_regnal_name=yes }`, a format over two parts, or a single key.
+  Some have a `regnal_number` too. A key the install has no text for
+  shows as typed. 3.7 and 3.9 saves write a name typed in the
+  empire creator with `literal=yes` beside its key. In 4.6.2 a name the
+  editor wrote that way shows as typed, on a ruler and on another leader,
+  and is still there after a month's play and a save. 3.4 writes `first_name`
+  and `second_name` instead of `full_names`.
+- A ruler made in the empire creator has a `design`, which repeats the name
+  and holds the exact `portrait` with its `texture`, `attachment` and
+  `clothes`. 3.4 writes `hair` for `attachment`.
+- Traits are `traits="<key>"` lines. 3.4 keeps them in `roles`, a block per
+  class with `trait="<key>"` lines, and has other classes (`governor`,
+  `admiral`, `general`, `ruler`).
+- `council_location` names a seat, a row of
+  `council_positions/council_positions` whose `type` is the seat's
+  (`councilor_defense`). `location` is the leader's posting: a `type`
+  (`ship`, `planet`, `army`, and for envoys `empire`, `federation` and
+  others) and an `id`.
+- From 4.x a `type=planet` posting's `id` is a colony's, whose `governor` is
+  the leader. The same number is often another planet's: in the 4.6 sample
+  governor 86 is posted to 553648128, a colony on planet 3 and also the id
+  of the system's star. `colony.<id>.carrier={ type=planet reference=<id> }`
+  names the planet, and `type=ship` the arkship a nomad colony stands on. A
+  3.x save has no `colony` table, and there the `id` is the planet's.
+- A country's `ruler` is its ruler, and `government/heir` the heir.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in
@@ -1735,7 +1800,7 @@ for planets or deposits.
 Id-keyed tables cross-reference each other, often in both directions.
 
 - `planet.deposits={ ids }` ↔ `deposit.<id>.deposit_holder={ type=0 id=<planet> }`.
-- `planet.colony=<id>` ↔ `colony.<id>`. 4.x moved pops, districts,
+- `planet.colony=<id>` ↔ `colony.<id>.carrier.reference`. 4.x moved pops, districts,
   buildings and jobs from planets into `colony`.
 - `colony.pop_groups` ↔ `pop_groups.<id>.planet`, and
   `pop_groups.<id>.planet` holds the colony id, not the planet's.
