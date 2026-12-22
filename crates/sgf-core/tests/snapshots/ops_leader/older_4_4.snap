@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the age of leader #687865873 from 37 to 60
+inverse: SetLeaderAge { leader: 687865873, age: 37 }
+
+--- gamestate
++++ gamestate
+@@ -955274,7 +955274,7 @@
+ 		}
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+-		age=31
++		age=54
+ 		variables=
+ 		{
+ 			leader_pending_negative_traits_unmodified=3

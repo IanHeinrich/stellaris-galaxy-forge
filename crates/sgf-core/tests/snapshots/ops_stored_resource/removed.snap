@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set Red Giant Empire #0's food from 400 to 0
+inverse: SetStoredResource { country: 0, resource: "food", amount: 400.0, after: ["energy", "minerals"] }
+
+--- gamestate
++++ gamestate
+@@ -393374,7 +393374,6 @@
+ 				{
+ 					energy=200
+ 					minerals=200
+-					food=400
+ 					influence=100
+ 					unity=50
+ 					trade=200

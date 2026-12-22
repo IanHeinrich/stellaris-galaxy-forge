@@ -1,12 +1,12 @@
 //! The shape every definition registry shares: entries keyed by their
 //! definition key, last key wins.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crate::Diagnostic;
 use crate::install::layers::Layout;
-use crate::install::script::{self, Def, Variables};
+use crate::install::script::{self, Def, ParsedDir, Variables};
 
 /// A definition read from one `common/` directory, one entry per key.
 pub(crate) trait FromDef: Sized {
@@ -77,4 +77,65 @@ impl<T> FromIterator<(String, T)> for Registry<T> {
     fn from_iter<I: IntoIterator<Item = (String, T)>>(entries: I) -> Self {
         Self(entries.into_iter().collect())
     }
+}
+
+/// Definitions in the order the files define them, found by key too.
+#[derive(Debug, Clone)]
+pub struct InOrder<T> {
+    entries: Vec<T>,
+    places: HashMap<String, usize>,
+}
+
+impl<T> Default for InOrder<T> {
+    fn default() -> Self {
+        Self {
+            entries: Vec::new(),
+            places: HashMap::new(),
+        }
+    }
+}
+
+impl<T> InOrder<T> {
+    pub fn get(&self, key: &str) -> Option<&T> {
+        self.entries.get(*self.places.get(key)?)
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.entries.iter()
+    }
+}
+
+/// Entries whose keys do not repeat.
+impl<T> FromIterator<(String, T)> for InOrder<T> {
+    fn from_iter<I: IntoIterator<Item = (String, T)>>(entries: I) -> Self {
+        let mut out = Self::default();
+        for (key, value) in entries {
+            out.places.insert(key, out.entries.len());
+            out.entries.push(value);
+        }
+        out
+    }
+}
+
+/// Every definition of `T::DIR` across the layout, in filename then file order. A key a later
+/// file repeats keeps its place and is read as that file writes it.
+pub(crate) fn load_in_order<T: FromDef>(
+    layout: &Layout,
+    globals: &Arc<Variables>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> InOrder<T> {
+    ParsedDir::load(layout, T::DIR, diagnostics)
+        .into_defs_in_order(globals, diagnostics)
+        .into_iter()
+        .filter(|(_, def)| !T::skip(def))
+        .map(|(key, def)| (key.clone(), T::read(key, &def)))
+        .collect()
 }
