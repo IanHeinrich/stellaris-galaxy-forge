@@ -32,6 +32,7 @@ import { buttons, menuItem } from "../../test/elements";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import {
   detail,
+  fleetSummary,
   megastructureSummary,
   megastructureTypeView,
   namedPlanets,
@@ -43,11 +44,12 @@ import {
   solWithBelt,
   structureSpawn,
 } from "../../test/builders";
-import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { ContextMenu } from "./ContextMenu";
 import { BeltMenu } from "./contextMenu/BeltMenu";
 import { BodyMenu } from "./contextMenu/BodyMenu";
 import { BodyRowMenu } from "./contextMenu/BodyRowMenu";
+import { FleetMenu } from "./contextMenu/FleetMenu";
 import { MegastructureMenu } from "./contextMenu/MegastructureMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { MenuItem } from "./contextMenu/MenuItem";
@@ -571,5 +573,47 @@ describe("a body row's menu", () => {
     expect(scene.visit).toBe(entered.visit);
     expect(scene.bodySelection).toEqual({ system: 0, ids: [13] });
     expect(scene.bodyFocus?.id).toBe(13);
+  });
+});
+
+describe("a fleet's menu", () => {
+  const DRAKE = fleetSummary({
+    id: 21,
+    name: name("Ether Drake"),
+    name_key: "Ether Drake",
+    at: [0, 90],
+  });
+  const at = (kind: "fleet" | "fleetRow") => ({ kind, system: 0, id: 21 }) as const;
+
+  function openOn(target: ContextTarget, fleet = DRAKE): string {
+    inSystem(systemDetails({ id: 0, fleets_present: [fleet] }));
+    useMapChromeStore.getState().openContextMenu({ target, x: 0, y: 0 });
+    return menu();
+  }
+
+  it("moves and deletes it from its icon and from its row", () => {
+    const icon = openOn(at("fleet"));
+    expect(icon).toContain('<div class="context-menu-header">Ether Drake</div>');
+    expect(buttons(icon)).toEqual(["Inspect", "Move to system…", "Delete fleet", "Back to galaxy"]);
+    expect(buttons(openOn(at("fleetRow")))).toEqual(["Move to system…", "Delete fleet"]);
+  });
+
+  it("opens its page at the System field for another system", () => {
+    openOn(at("fleet"));
+    menuItem(<FleetMenu target={at("fleet")} frame={{}} />, "Move to system…").props.onClick();
+    const { stack, reveal, tab } = useInspectorStore.getState();
+    expect(stack[stack.length - 1]).toEqual({
+      ref: { kind: "fleet", id: 21 },
+      label: "Ether Drake",
+    });
+    expect([reveal, tab]).toEqual(["fleet.system", "overview"]);
+    expect(useMapChromeStore.getState().contextMenu).toBeNull();
+  });
+
+  it("only inspects a station, and a fleet of a save whose fleets can't be edited", () => {
+    const station = { ...DRAKE, station: true };
+    expect(buttons(openOn(at("fleet"), station))).toEqual(["Inspect", "Back to galaxy"]);
+    useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, edit_fleets: false } });
+    expect(buttons(openOn(at("fleet")))).toEqual(["Inspect", "Back to galaxy"]);
   });
 });

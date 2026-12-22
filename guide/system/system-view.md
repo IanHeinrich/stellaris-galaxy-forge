@@ -1,7 +1,7 @@
 ---
 title: System view
 description: Open one system to see its star, planets, moons and belts laid out as in the game, and get back to the galaxy.
-aliases: [open system, system map, planets view, orbits, orbit radii, roll again, inside a system, back to galaxy, may not spawn, star list, rolled value, initializer facts, script text, script at game start, angle dial, source tab, scenario megastructures, scenario starbase, fleet, fleets, fleet position, guardian, guardians, leviathan, space monster]
+aliases: [open system, system map, planets view, orbits, orbit radii, roll again, inside a system, back to galaxy, may not spawn, star list, rolled value, initializer facts, script text, script at game start, angle dial, source tab, scenario megastructures, scenario starbase, fleet, fleets, fleet position, guardian, guardians, leviathan, space monster, move fleet, teleport fleet, delete fleet, remove fleet, kill guardian]
 ---
 # System view <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -232,8 +232,8 @@ and Station sections.
 
 ## Fleets and guardians <Badge type="tip" text="Save" />
 
-Each fleet in a system shows as an icon at the point where it is, with a
-dot in its owner's colour. A moving fleet has a short line towards the
+Each fleet in a system shows as an icon at its position, with a dot in
+its owner's colour. A moving fleet has a short line towards the
 point it is heading for, which is the edge of the system when it is
 leaving.
 
@@ -252,8 +252,7 @@ Hover over a fleet to see its name, its owner and its power. Click it to
 open its page in the Inspector. The page shows the fleet's owner, its
 distance and angle from the centre, its ships, its power, its order and
 its stance.
-It also says when the fleet is a guardian or a monster. A fleet on its
-own can't be moved or edited.
+It also says when the fleet is a guardian or a monster.
 
 Mining and research stations have no icon of their own here. They are in
 the Inspector, on the system's page. Press <kbd>7</kbd> to hide fleets
@@ -262,6 +261,33 @@ together with the megastructures and starbases.
 On the galaxy map, a system with a guardian has an icon for it beside its
 name when System details is on and you zoom in. You can also
 [search](../map/search.md#find-a-system-empire-or-planet) for "guardian".
+
+## Move or delete a fleet <Badge type="tip" text="Save" />
+
+You can move and delete any empire's fleets, and guardians and monsters
+too. Stations and starbases have no controls for this.
+
+To move a fleet within its system, drag it, or type a Distance or an
+Angle on its page. To park it at a planet, moon or star,
+pick one under Orbits.
+
+To move a fleet to another system:
+
+1. Right-click it in the system view, or its row on the system's page,
+   and select Move to system…
+2. Type the system's name in the System field, and pick the system.
+
+The fleet keeps its distance and angle from the centre. In a smaller
+system it stands at the inner radius instead.
+
+A moved fleet drops its orders. A guardian or a monster drops its patrol
+too, so it stays where you put it.
+
+To delete a fleet, right-click it and select Delete fleet, or use the
+button at the bottom of its page. Its ships go with it, and so do the
+commander and any armies aboard. The app lists them before you confirm.
+You can't delete an arkship that is an empire's capital, because the
+empire would have no capital left.
 
 ## Names and layers in a system
 

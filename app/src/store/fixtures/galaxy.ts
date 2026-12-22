@@ -117,6 +117,7 @@ export function editResult(overrides: Partial<EditResult> = {}): EditResult {
     touched_entities: [],
     reclassifies: false,
     title: OPEN_RESULT.title,
+    meta: OPEN_RESULT.meta,
     ...overrides,
   };
 }

@@ -62,9 +62,8 @@ export function editPipeline(
 ): EditPipeline {
   function applyEdit(result: EditResult): void {
     useGalaxyStore.getState().applyDelta(result.delta);
-    useFileSessionStore
-      .getState()
-      .noteEdit({ issues: result.issues, dirty: result.dirty, title: result.title });
+    const { issues, dirty, title, meta } = result;
+    useFileSessionStore.getState().noteEdit({ issues, dirty, title, meta });
     set({ history: result.history });
     const touched = touchedSystems(result);
     useScriptsStore.getState().invalidate([...touched]);

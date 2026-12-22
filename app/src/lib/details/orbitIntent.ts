@@ -63,7 +63,9 @@ export type GeometryIntent =
       shown?: { x: number; y: number };
     }
   /** An ambient object to `x`, `y` about the system's centre, as the scene draws it. */
-  | { kind: "moveAmbientObject"; system: number; ambientObject: number; x: number; y: number };
+  | { kind: "moveAmbientObject"; system: number; ambientObject: number; x: number; y: number }
+  /** A fleet to `x`, `y` about the system's centre, in orbit of `body` where it is given. */
+  | { kind: "moveFleet"; system: number; fleet: number; x: number; y: number; body?: number };
 
 /** Why a body may not move, host or be given another parent; `GEOMETRY_REASONS` has the words. */
 export type BodyRefusal =
@@ -120,6 +122,8 @@ export interface SceneEditing {
   megastructures: boolean;
   /** The ambient objects that may be dragged, by id. */
   ambientObjects: ReadonlySet<number>;
+  /** Fleets may be dragged, all but stations. */
+  fleets: boolean;
 }
 
 /** What an adapter reads of a system. */
@@ -169,6 +173,7 @@ export const GEOMETRY_REASONS = {
   wormholeAtCentre: "details.geometry_reason.wormhole_at_centre",
   megastructureElsewhere: "details.geometry_reason.megastructure_elsewhere",
   ambientObjectElsewhere: "details.geometry_reason.ambient_object_elsewhere",
+  fleetElsewhere: "details.geometry_reason.fleet_elsewhere",
 } as const satisfies Record<string, MessageKey>;
 
 /** The inner radius may not go below `least`. */
@@ -197,6 +202,8 @@ export const DRAG_HINTS = {
   floating: "details.drag_hint.floating",
   /** An ambient object, which stands at a point of its own. */
   ambientObject: "details.drag_hint.ambient_object",
+  /** A fleet, which is placed as a wormhole is. */
+  fleet: "details.drag_hint.wormhole",
   /** Under the name of a megastructure at a point of its own. */
   movableMegastructure: "details.drag_hint.movable_megastructure",
   /** Under the name of a megastructure tied to a body. */
@@ -279,6 +286,21 @@ export function ambientObjectFieldIntent(
     ambientObject,
     ...polar(star.x, star.y, radius, angle),
   };
+}
+
+/**
+ * The move typing `typed` into the Distance or Angle field of fleet `fleet`, standing at `at` about
+ * the system's centre, asks for: it stands there on its own, in orbit of nothing.
+ */
+export function fleetFieldIntent(
+  system: number,
+  fleet: number,
+  at: { x: number; y: number },
+  field: PositionField,
+  typed: number,
+): GeometryIntent {
+  const { radius, angle } = typedPlace({ x: 0, y: 0 }, at, field, typed);
+  return { kind: "moveFleet", system, fleet, ...polar(0, 0, radius, angle) };
 }
 
 /** What the status bar says while a megastructure is held over `body`, which takes it. */

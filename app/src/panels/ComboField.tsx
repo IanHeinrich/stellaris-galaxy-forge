@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -54,6 +55,7 @@ export function ComboField({
   more,
   empty,
   note,
+  onSought,
   onPick,
 }: {
   label: string;
@@ -66,11 +68,18 @@ export function ComboField({
   /** The list's one row while nothing matches. */
   empty: string;
   note?: (active: ComboItem | null) => ReactNode;
+  /** Set while the field is asked for by name: it takes the focus, which opens its list, and calls this. */
+  onSought?: () => void;
   onPick: (key: string) => void;
 }) {
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (onSought === undefined) return;
+    input.current?.focus();
+    onSought();
+  }, [onSought]);
   const id = useId();
   const disabled = disabledReason !== undefined;
   const open = query !== null && !disabled;

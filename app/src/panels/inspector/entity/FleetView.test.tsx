@@ -9,12 +9,19 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import type { CountryTypeView } from "../../../generated/CountryTypeView";
 import type { FleetSummary } from "../../../generated/FleetSummary";
 import { bindStores } from "../../../store/bindStores";
+import { useDetailsStore } from "../../../store/detailsStore";
 import { useEntityStore, viewKey } from "../../../store/entityStore";
-import { entityView, fact } from "../../../store/fixture";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { editResult, entityView, fact } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { type InspectorTab, useInspectorStore } from "../../../store/inspectorStore";
+import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { countryNode, name } from "../../../test/builders";
+import { drawnBy, drawnField, lastDrawn } from "../../../test/drawn";
+import { mockedIpc } from "../../../test/ipc";
+import { PickerField, TextField } from "../../EditField";
+import { ComboEditRow } from "../../ComboField";
 import { details, fleet, land, open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { FleetView } from "./FleetView";
 
@@ -61,6 +68,9 @@ const landFleet = (over: Partial<FleetSummary>) =>
     }),
   );
 
+/** The op the page sent last. */
+const sent = () => mockedIpc.applyOp.mock.calls[mockedIpc.applyOp.mock.calls.length - 1]?.[0];
+
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -87,14 +97,15 @@ describe("a fleet's page", () => {
       ship_sizes: [{ key: "ether_drake", count: 1 }],
     });
     const html = render("overview");
-    for (const text of ["Guardian", "Space Creatures", "Kepler", "250", "90°", "Orbit planet"]) {
+    for (const text of ["Guardian", "Space Creatures", "Kepler", "Orbit planet"]) {
       expect(html).toContain(text);
     }
     expect(html).toContain("1 × Ether Drake");
     expect(html).toContain("Aggressive");
-    // The core's own System row gives way to the page's.
-    expect(html.match(/>System</g)).toHaveLength(1);
-    expect(html).not.toContain("<input");
+    // The core's own System row gives way to the page's field and its link.
+    expect(html.match(/>System</g)).toHaveLength(2);
+    expect(html).toMatch(/<input type="number"[^>]*aria-label="Distance"[^>]*value="250"/);
+    expect(html).toMatch(/<input type="number"[^>]*aria-label="Angle"[^>]*value="90"/);
   });
 
   it("reads its class, power and stance in words, the game's own where it has them", async () => {
@@ -138,5 +149,83 @@ describe("a fleet's page", () => {
     expect(render("overview", false)).not.toContain("Guardian");
     expect(render("overview", false)).toContain("Aggressive");
     expect(render("data")).not.toContain("Guardian");
+  });
+});
+
+describe("editing a fleet on its page", () => {
+  beforeEach(() => {
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+  });
+
+  /** Draws the page of a fleet with `over`. */
+  async function drawn(over: Partial<FleetSummary> = {}): Promise<string> {
+    useDetailsStore.getState().clear();
+    await landFleet(over);
+    return drawnBy(() => render("overview"));
+  }
+
+  it("moves it to the distance typed, out of orbit", async () => {
+    await drawn({ orbits: 4 });
+    const distance = drawnField(TextField, "Distance") as { onCommit(v: number): void };
+    distance.onCommit(300);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toEqual({
+      type: "MoveFleet",
+      fleet: DRAKE,
+      system: SYSTEM,
+      at: [expect.closeTo(0), expect.closeTo(300)],
+    });
+  });
+
+  it("parks it at the planet picked, and takes it out of orbit where it is", async () => {
+    await drawn();
+    const orbits = drawnField(PickerField, "Orbits");
+    expect(orbits.current.label).toBe("No planet or star");
+    expect(orbits.items.map((item) => item.label)).toEqual(["No planet or star", "Kepler"]);
+    orbits.onPick("4");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toMatchObject({ type: "MoveFleet", fleet: DRAKE, system: SYSTEM, body: 4 });
+
+    mockedIpc.applyOp.mockClear();
+    await drawn({ orbits: 4 });
+    const parked = drawnField(PickerField, "Orbits");
+    expect(parked.current.label).toBe("Kepler");
+    parked.onPick("none");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toEqual({ type: "MoveFleet", fleet: DRAKE, system: SYSTEM, at: [0, 250] });
+  });
+
+  it("offers every other system, and says a move drops what it was told to do", async () => {
+    const html = await drawn({ order: "survey_planet_order" });
+    expect(html).toContain("Moving it drops its orders and patrol.");
+    const field = lastDrawn(({ type }) => type === ComboEditRow, "the System field") as {
+      label: string;
+      items: { key: string }[];
+    };
+    expect(field.label).toBe("System");
+    const others = [...useGalaxyStore.getState().systems.keys()].filter((id) => id !== SYSTEM);
+    expect(field.items.map((item) => Number(item.key)).sort()).toEqual(others.sort());
+    expect(await drawn()).not.toContain("drops its orders");
+  });
+
+  it("deletes it through the confirmation at the foot of the page", async () => {
+    expect(await drawn()).toContain("Delete fleet");
+    expect(mockedIpc.checkOp).toHaveBeenCalledWith({ type: "DeleteFleet", fleet: DRAKE });
+  });
+
+  it("keeps its fields while an edit has it read again", async () => {
+    await drawn();
+    useEntityStore.setState({ views: new Map() });
+    const entry = { ref: { kind: "fleet" as const, id: DRAKE }, label: "Ether Drake" };
+    expect(renderToStaticMarkup(<FleetView entry={entry} />)).toContain('aria-label="Distance"');
+  });
+
+  it("only shows where it is for a station, and in a save whose fleets can't be edited", async () => {
+    const station = await drawn({ station: true });
+    expect(station).not.toMatch(/<input|Delete fleet/);
+    useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, edit_fleets: false } });
+    const old = await drawn();
+    expect(old).not.toMatch(/<input|Delete fleet/);
+    expect(old).toContain("250");
   });
 });

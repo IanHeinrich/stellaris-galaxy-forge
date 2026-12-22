@@ -2,7 +2,13 @@ import { useEffect, useMemo } from "react";
 import type { Fact } from "../../../generated/Fact";
 import type { FleetSummary } from "../../../generated/FleetSummary";
 import type { SystemDetails } from "../../../generated/SystemDetails";
-import { FLEET_KINDS, fleetKind, formatPower } from "../../../lib/details/fleets";
+import {
+  FLEET_KINDS,
+  fleetKind,
+  formatPower,
+  standsAlone,
+  systemOfFleet,
+} from "../../../lib/details/fleets";
 import { bodyName } from "../../../lib/details/labels";
 import { polarAbout, rounded } from "../../../lib/details/orbits";
 import { orderLabel } from "../../../lib/entities";
@@ -10,6 +16,7 @@ import { messageText } from "../../../lib/i18n";
 import { capitalised, keyWords } from "../../../lib/text";
 import { openSystem } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
+import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
@@ -19,8 +26,10 @@ import { useNamed } from "../../useNamed";
 import { LinkRow, Properties, PropertyRow } from "../parts";
 import { shipSizeChips } from "../rows";
 import { EntityView } from "./EntityView";
+import { FleetPosition, FleetSystemBlock } from "./FleetEdits";
 import { openBody } from "./openBody";
 import { CountryRow } from "./PlanetColony";
+import { RemovalAction } from "./PlanetRemoval";
 import { useEntityView } from "./useEntity";
 
 /** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
@@ -29,12 +38,15 @@ const ROOT: readonly string[] = [];
 
 /**
  * The system the core says fleet `id` is in; null for a station but a guardian that is one, and for
- * a fleet between two.
+ * a fleet between two. While an edit has it read again, it is the system last known to hold it, so
+ * the page keeps its fields.
  */
 function useFleetSystem(id: number): number | null {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
   const { value } = useEntityView(addr, ROOT);
-  const fact = value?.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
+  const held = useDetailsStore((s) => systemOfFleet(s.details, id));
+  if (value === undefined) return held;
+  const fact = value.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
   return fact?.link?.kind === "system" ? fact.link.id : null;
 }
 
@@ -47,8 +59,19 @@ function KindChip({ fleet }: { fleet: FleetSummary }) {
   return kind === null ? null : <Chip>{t(FLEET_KINDS[kind])}</Chip>;
 }
 
-/** Whose `fleet` is, where it stands in its system, and the ships in it. */
-function FleetFacts({ fleet, details }: { fleet: FleetSummary; details: SystemDetails }) {
+/**
+ * Whose `fleet` is, where it stands in its system, and the ships in it. A page with fields for its
+ * `place` leaves its distance and angle to them.
+ */
+function FleetFacts({
+  fleet,
+  details,
+  placed,
+}: {
+  fleet: FleetSummary;
+  details: SystemDetails;
+  placed: boolean;
+}) {
   const t = useT();
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
@@ -65,7 +88,7 @@ function FleetFacts({ fleet, details }: { fleet: FleetSummary; details: SystemDe
       >
         {systemName(system)}
       </LinkRow>
-      {place && (
+      {place && !placed && (
         <>
           <PropertyRow
             label={t("core.field.distance")}
@@ -126,7 +149,9 @@ function useFleetWords(id: number): (fact: Fact) => string {
 }
 
 function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
+  const t = useT();
   const read = useFleetWords(id);
+  const editable = useCanEdit("edit_fleets");
   const system = useFleetSystem(id);
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
@@ -136,20 +161,37 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
   }, [system, request, version]);
   const fleet = details?.fleets_present.find((f) => f.id === id);
   if (!details || !fleet) return <EntityView entry={entry} read={read} />;
+  const edits = editable && standsAlone(fleet);
   return (
-    <EntityView
-      entry={entry}
-      chips={<KindChip fleet={fleet} />}
-      fields={<FleetFacts fleet={fleet} details={details} />}
-      hidden={[SYSTEM_FACT]}
-      read={read}
-    />
+    <>
+      <EntityView
+        entry={entry}
+        chips={<KindChip fleet={fleet} />}
+        fields={
+          <>
+            {edits && (
+              <>
+                <FleetSystemBlock fleet={fleet} system={details.id} name={entry.label} />
+                <FleetPosition fleet={fleet} details={details} />
+                <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+              </>
+            )}
+            <FleetFacts fleet={fleet} details={details} placed={edits} />
+          </>
+        }
+        hidden={[SYSTEM_FACT]}
+        read={read}
+      />
+      {edits && (
+        <RemovalAction target={{ kind: "fleet", system: details.id, id, name: entry.label }} />
+      )}
+    </>
   );
 }
 
 /**
- * A fleet: whose it is, where it stands and its ships, then what the core reads of it. A station
- * and every other tab have the generic entity view.
+ * A fleet: its system and its place there to edit, whose it is and its ships, then what the core
+ * reads of it. A station and every other tab have the generic entity view.
  */
 export function FleetView({ entry }: { entry: Entry }) {
   const tab = useInspectorStore((s) => s.tab);

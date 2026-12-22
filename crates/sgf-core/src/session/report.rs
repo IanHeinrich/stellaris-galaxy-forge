@@ -49,6 +49,7 @@ impl Session {
             keeps_bodies: result.keeps_bodies,
             reclassifies: result.reclassifies,
             title: self.title(),
+            meta: self.format().meta(&self.doc).ok().flatten(),
         }
     }
 
@@ -117,7 +118,7 @@ impl Session {
 }
 
 /// The entities an edit rewrote, as the app addresses them: its `systems`, then the planets,
-/// countries, megastructure rows and leaders among its `subjects`.
+/// countries, megastructure rows, leaders, fleets and ships among its `subjects`.
 fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Vec<EntityAddr> {
     let systems = systems
         .iter()
@@ -125,9 +126,10 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
     let others = subjects.iter().filter_map(|subject| match *subject {
         Subject::Planet { id, .. } => Some(EntityAddr::new(EntityKind::Planet, id)),
         Subject::Country(id) => Some(EntityAddr::new(EntityKind::Country, id)),
-        Subject::Record(anchor) => {
-            megastructure_at(doc, anchor).or_else(|| loaded_at(doc, EntityKind::Leader, anchor))
-        }
+        Subject::Record(anchor) => [EntityKind::Leader, EntityKind::Fleet, EntityKind::Ship]
+            .into_iter()
+            .find_map(|kind| loaded_at(doc, kind, anchor))
+            .or_else(|| megastructure_at(doc, anchor)),
         _ => None,
     });
     systems.chain(others).collect()
@@ -148,7 +150,12 @@ fn loaded_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityA
     let Anchor::Original(stmt) = anchor else {
         return None;
     };
-    let rows = doc.index().entities(address(kind).section);
+    let section = address(kind).section;
+    let table = doc.index().section(section)?.stmt;
+    if !(table.start..table.end).contains(&stmt.start) {
+        return None;
+    }
+    let rows = doc.index().entities(section);
     let row = rows.iter().find(|row| row.stmt == stmt)?;
     Some(EntityAddr::new(kind, u32::try_from(row.id).ok()?))
 }
