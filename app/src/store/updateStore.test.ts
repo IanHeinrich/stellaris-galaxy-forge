@@ -272,7 +272,7 @@ describe("installing", () => {
 
     const first = update().install();
     await update().install();
-    expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    await until(() => expect(mocked.confirm).toHaveBeenCalledTimes(1));
 
     answer!(true);
     await first;

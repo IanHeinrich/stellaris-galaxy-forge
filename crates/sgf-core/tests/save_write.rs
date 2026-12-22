@@ -64,6 +64,7 @@ fn a_save_its_check_refuses_leaves_the_file_on_disk_as_it_was() {
         &path,
         [b"edited=yes\n".as_slice(), &gamestate].into_iter(),
         &meta,
+        None,
         |written, written_meta| {
             checked = Some((written.len(), written_meta == meta));
             Err(Message::text("refused"))

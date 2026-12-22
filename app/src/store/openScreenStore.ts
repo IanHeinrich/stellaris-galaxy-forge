@@ -9,11 +9,11 @@ import type { ScenarioListing } from "../generated/ScenarioListing";
 import { t, type MessageRef } from "../lib/i18n";
 import { campaignsToRead, recentKey, type OpenLists, type OpenTab } from "../lib/openRows";
 import { useFileSessionStore, type OpenMode } from "./fileSessionStore";
-import { useGalaxyStore } from "./galaxyStore";
+import { noteOpenInRecents } from "./fileSessionStore.writes";
 import { chosenFolders } from "./gameDataStore";
 import { useLayoutStore } from "./layoutStore";
 import { backupActions, type ShownBackups } from "./openScreenStore.backups";
-import { recentText, useRecentsStore } from "./recentsStore";
+import { useRecentsStore } from "./recentsStore";
 
 /** A save's galaxy settings as the details pane has them: still reading, read, or failed. */
 export type SaveDetails =
@@ -53,6 +53,8 @@ export interface OpenScreenState extends OpenLists {
   rereadBackups(): Promise<void>;
   /** Puts `backup` back as the shown file once the player agrees, and reads the lists again. */
   restore(backup: BackupRow): Promise<void>;
+  /** Opens `backup` of the shown file as a copy to look at, reporting failure over the backups. */
+  openCopy(backup: BackupRow): Promise<void>;
   /**
    * Keeps `backup` whatever saving deletes, or lets it be deleted again; does nothing while a
    * save or a restore is asking or writing.
@@ -151,15 +153,10 @@ export function showOpenScreen(): void {
 
 /** File → Backups…: the Open screen on the open document's file, with its backups in view. */
 export function showFileBackups(): void {
-  const { path, kind, title, meta } = useFileSessionStore.getState();
-  if (path === null || kind === null) return;
-  const { recents, noteOpened } = useRecentsStore.getState();
-  if (!recents.some((doc) => doc.path === path)) {
-    noteOpened({
-      kind,
-      path,
-      ...recentText(kind, title ?? "", meta, useGalaxyStore.getState().systems.size),
-    });
+  const { path } = useFileSessionStore.getState();
+  if (path === null) return;
+  if (!useRecentsStore.getState().recents.some((doc) => doc.path === path)) {
+    noteOpenInRecents(useFileSessionStore);
   }
   showOpenScreen();
   useOpenScreenStore.setState({

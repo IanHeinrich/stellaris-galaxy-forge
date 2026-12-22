@@ -8,6 +8,7 @@
     "other": "No hyperlane can join the {n} islands without crossing another."
   },
   "status.cloud_save.title": "Steam Cloud save",
+  "status.copy.name": "{file}, replaced {when}",
   "status.deletion.cancel": "Cancel",
   "status.deletion.failed": "{stem}: {why}",
   "status.deletion.unreadable": "Couldn't read {name}, so nothing was deleted",
@@ -62,6 +63,7 @@
   },
   "status.remove.title_added": "Delete added systems",
   "status.remove.title_systems": "Delete systems",
+  "status.restore.copy_stays": "{why} Save this copy if you want to keep it.",
   "status.restore.done": "Restored {file} to the version replaced {when}.",
   "status.restore.game_running": "Stellaris is running and can save over this file. Quit to the main menu or close Stellaris before you play it.",
   "status.restore.gone": "This backup is no longer there, so nothing was changed.",

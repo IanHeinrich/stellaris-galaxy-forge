@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
 description: Save your edits, see the backups Galaxy Forge keeps, and put one of them back.
-aliases: [save, save as, backup, backups, bak, restore, restore a backup, never delete, protect a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
+aliases: [save, save as, backup, backups, bak, restore, restore a backup, open a copy, open backup, look at a backup, preview a backup, restore this version, never delete, protect a backup, go back to an earlier version, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
 ---
 # Save, back up and restore
 
@@ -142,6 +142,24 @@ play the restored save. Stellaris can save over the file while it runs.
   its backups, and restoring one puts the file back.
 
 You can also [restore a backup from the command line](../reference/command-line.md#restore-a-backup).
+
+### Open a copy first
+
+To look at a backup on the map before restoring it, click "Open a copy"
+under it. If the open file has unsaved changes, Galaxy Forge asks before
+it closes that file.
+
+A bar under the top bar says which version the copy is.
+
+- To go back to this version, click "Restore this version…", and Restore
+  to confirm. The restored file then opens. The button is there only while
+  the copy has no edits, so undo any you made.
+- To keep the copy as a file of its own, press
+  <kbd>Ctrl</kbd>+<kbd>S</kbd> and choose where it goes. Galaxy Forge
+  suggests a name such as `2250.03.14 restored.sav`, beside the original.
+- To leave without saving, click "Close copy".
+
+Editing or saving the copy never changes the backup.
 
 ### Restore the original
 

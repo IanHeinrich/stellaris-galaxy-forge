@@ -91,6 +91,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::list_backups,
             commands::restore_backup,
             commands::keep_backup,
+            commands::open_backup_copy,
             commands::close_document,
             commands::is_cloud_save,
             commands::stellaris_pid,
