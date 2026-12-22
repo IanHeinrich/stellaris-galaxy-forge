@@ -41,7 +41,7 @@ export function useEmpireChoice(): (
 }
 
 /** Every empire the Empires tab lists, the player's first. */
-export function useEmpireChoices(): EmpireChoice[] {
+export function useEveryEmpire(): EmpireChoice[] {
   const player = useGalaxyStore((s) => s.galaxy?.player_country);
   const rows = countryRows(useEmpireGroups());
   const choice = useEmpireChoice();

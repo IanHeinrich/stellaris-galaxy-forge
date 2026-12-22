@@ -38,7 +38,8 @@ A note under the buttons counts them.
 An empire you add in Galaxy Forge doesn't find an anomaly that is already
 waiting on the planet. A note says so when no empire has found it yet.
 
-To let the empire research it, survey the planet first. Then
+In a Stellaris 4.x save, your own empire can still research it. Survey the
+planet first, then
 [remove the anomaly and add it again](../system/deposits-and-modifiers.md#add-or-remove-an-anomaly).
 
 ## Reveal systems and clear the fog of war

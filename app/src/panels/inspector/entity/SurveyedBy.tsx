@@ -6,7 +6,7 @@ import { EditBlock, EditNote } from "../../EditField";
 import { Emblem } from "../../Emblem";
 import { Chip } from "../../parts";
 import { EmpireField } from "../EmpireField";
-import { useEmpireChoice, useEmpireChoices } from "../useEmpireChoices";
+import { useEmpireChoice, useEveryEmpire } from "../useEmpireChoices";
 import { CountryLink } from "./PlanetColony";
 import { RemoveButton } from "./RowParts";
 
@@ -49,7 +49,7 @@ export function SurveyedBy({
 }) {
   const t = useT();
   const owner = useCountryName(useGalaxyStore((s) => s.systems.get(system)?.owner ?? null));
-  const empires = useEmpireChoices().filter((empire) => !surveyors.includes(empire.id));
+  const empires = useEveryEmpire().filter((empire) => !surveyors.includes(empire.id));
   return (
     <EditBlock title={t("core.field.surveyed_by")}>
       {surveyors.length > 0 && (

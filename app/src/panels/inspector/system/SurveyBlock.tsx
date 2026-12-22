@@ -8,7 +8,7 @@ import { EditBlock, EditNote } from "../../EditField";
 import { EmpireField, type EmpireChoice } from "../EmpireField";
 import { KnowledgeNote } from "../entity/KnowledgeNote";
 import { useMapKnowledge } from "../entity/useEntity";
-import { useEmpireChoices } from "../useEmpireChoices";
+import { useEveryEmpire } from "../useEmpireChoices";
 
 /**
  * What `systems` are to an empire the player picks, theirs at first: every body in them surveyed
@@ -30,7 +30,7 @@ interface SurveyProps {
 function SurveyFields(props: SurveyProps) {
   const t = useT();
   const [picked, setPicked] = useState<number | null>(null);
-  const empires = useEmpireChoices();
+  const empires = useEveryEmpire();
   const empire = empires.find(({ id }) => id === picked) ?? empires.at(0);
   if (empire === undefined) return null;
   return (
