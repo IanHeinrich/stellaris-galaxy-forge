@@ -322,6 +322,25 @@
   color: var(--fg-muted);
 }
 
+.edit-label.led {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A block whose labels are the game's own names: the labels take the room and the fields, a number
+   each, a set width. */
+.edit-block.long-labels > .edit-grid {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+
+/* Wide enough for the letters that stand in for a missing icon, so the labels line up either way. */
+.edit-label.led .gi {
+  width: 22px;
+  margin: 0;
+  white-space: nowrap;
+}
+
 /* Every field takes the rest of its row, and gives way rather than run past the block. */
 .edit-cell {
   display: flex;

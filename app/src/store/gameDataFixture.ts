@@ -196,6 +196,11 @@ function armGameDataCommands(): void {
       leviathan: false,
     },
   ]);
+  mockedIpc.getStrategicResources.mockResolvedValue([]);
+  mockedIpc.getLeaderClasses.mockResolvedValue([]);
+  mockedIpc.getLeaderTraits.mockResolvedValue([]);
+  mockedIpc.getLeaderTiers.mockResolvedValue([]);
+  mockedIpc.getCouncilPositions.mockResolvedValue([]);
   mockedIpc.getLgateOutcomeMods.mockResolvedValue([]);
 }
 

@@ -25,6 +25,7 @@ const ENTITY_IDS: Record<EntityKind, number> = {
   sector: 3,
   deposit: 900,
   wormhole: 2,
+  leader: 14,
 };
 
 export function entityAddrOf(kind: EntityKind): EntityAddr {

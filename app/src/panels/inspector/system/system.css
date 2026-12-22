@@ -71,30 +71,9 @@
   padding: 0 4px;
 }
 
-.ins-prow {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  column-gap: 8px;
-  align-items: center;
-  padding: 4px;
-  border-bottom: 1px solid var(--ins-rule);
-  text-align: left;
-  cursor: pointer;
-}
-
-.ins-prow:hover {
-  background: var(--bg-elevated);
-}
-
 .ins-prow.wide,
 .ins-total.wide {
   grid-template-columns: 24px 1fr;
-}
-
-/* The lines live in the second cell; without this a long one stretches the row instead of eliding. */
-.ins-prow > :nth-child(2),
-.ins-total > :nth-child(2) {
-  min-width: 0;
 }
 
 /* A row whose page has editable fields, marked in the editable-field style. */
@@ -153,34 +132,6 @@
   justify-self: center;
 }
 
-.ins-prow img,
-.ins-total img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.ins-prow .l1,
-.ins-total .l1 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-control);
-  line-height: 1.2;
-}
-
-.ins-prow .l2,
-.ins-total .l2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-  font-size: var(--text-small);
-  line-height: 1.2;
-  color: var(--fg-muted);
-}
-
 .ins-prow .l2 .ok,
 .ins-total .l2 .ok {
   color: var(--ins-ok);
@@ -231,14 +182,6 @@
   font-style: normal;
   font-size: var(--text-micro);
   color: var(--fg-muted);
-}
-
-.ins-prow.static {
-  cursor: default;
-}
-
-.ins-prow.static:hover {
-  background: none;
 }
 
 .ins-spawn-head {

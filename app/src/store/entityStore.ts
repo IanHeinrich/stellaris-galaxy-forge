@@ -6,7 +6,9 @@ import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
+import type { LeaderView } from "../generated/LeaderView";
 import type { PlanetPage } from "../generated/PlanetPage";
+import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { keyedReads, type KeyedReads } from "./reads";
 
@@ -35,7 +37,17 @@ export function unlistedKey(id: number): string {
   return `unlisted/${addrKey({ kind: "planet", id })}`;
 }
 
-const READ_PREFIX = /^(source|page|unlisted)\//;
+/** A save country's stored resources, which are one read of their own. */
+function storedKey(id: number): string {
+  return `stored/${addrKey({ kind: "country", id })}`;
+}
+
+/** A save country's leaders, which are one read of their own. */
+export function leadersKey(id: number): string {
+  return `leaders/${addrKey({ kind: "country", id })}`;
+}
+
+const READ_PREFIX = /^(source|page|unlisted|stored|leaders)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
 function ownerOf(key: string): string {
@@ -61,6 +73,14 @@ export interface EntityState {
   unlisted: Map<number, SystemDetails | null>;
   /** The bodies read alone that an edit made stale, kept until their fresh read lands, as pages are. */
   staleUnlisted: Set<number>;
+  /** What each save country has of each resource, by country id; `null` for one that keeps none. */
+  stored: Map<number, ResourceAmount[] | null>;
+  /** The countries' resources that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleStored: Set<number>;
+  /** The leaders each save country owns, by country id, in the order its page lists them. */
+  leaders: Map<number, LeaderView[]>;
+  /** The countries' leaders that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleLeaders: Set<number>;
   /** Reads asked for and not yet answered, by the key of what was asked for. */
   pending: Set<string>;
   /** What a refused read said, by the same key; a refused read is not asked for again. */
@@ -74,9 +94,13 @@ export interface EntityState {
   requestPlanetPage(id: number): void;
   /** Reads save body `id` alone, in the system it names, else `system`. */
   requestUnlisted(id: number, system: number): void;
+  requestStored(id: number): void;
+  /** Reads the leaders country `country` owns. */
+  requestLeaders(country: number): void;
   /**
    * What an applied edit, undo or redo leaves behind: every entity it rewrote is stale, and so
-   * is the page of every planet listing a rewritten moon. A touched or removed system also
+   * is the page of every planet listing a rewritten moon, and the leaders of every country with
+   * one posted to a rewritten planet or empire. A touched or removed system also
    * stales the wormhole reads and drops the page reads in flight.
    */
   noteEdit(result: EditResult): void;
@@ -98,6 +122,27 @@ function entityReads<A, T>(
     failed: ([ask], message) =>
       land({ errors: new Map(useEntityStore.getState().errors).set(key(ask), message) }),
   });
+}
+
+/** `values` with the fresh `value` of `id`, and `stale` without it. */
+function fresh<T>(
+  values: ReadonlyMap<number, T>,
+  stale: ReadonlySet<number>,
+  id: number,
+  value: T,
+): [Map<number, T>, Set<number>] {
+  const left = new Set(stale);
+  left.delete(id);
+  return [new Map(values).set(id, value), left];
+}
+
+/** `stale` with every id of `values` that `test` says an edit rewrote. */
+function staled(
+  values: ReadonlyMap<number, unknown>,
+  stale: ReadonlySet<number>,
+  test: (id: number) => boolean,
+): Set<number> {
+  return new Set([...stale, ...[...values.keys()].filter(test)]);
 }
 
 interface ViewAsk {
@@ -131,9 +176,9 @@ const pageReads = entityReads(
   (id: number) => ipc.getPlanetPage(id),
   planetPageKey,
   (id, page) => {
-    const stalePages = new Set(useEntityStore.getState().stalePages);
-    stalePages.delete(id);
-    return { pages: new Map(useEntityStore.getState().pages).set(id, page), stalePages };
+    const state = useEntityStore.getState();
+    const [pages, stalePages] = fresh(state.pages, state.stalePages, id, page);
+    return { pages, stalePages };
   },
 );
 
@@ -141,9 +186,29 @@ const unlistedReads = entityReads(
   ({ id, system }: { id: number; system: number }) => ipc.getUnlistedBody(id, system),
   ({ id }) => unlistedKey(id),
   ({ id }, alone) => {
-    const staleUnlisted = new Set(useEntityStore.getState().staleUnlisted);
-    staleUnlisted.delete(id);
-    return { unlisted: new Map(useEntityStore.getState().unlisted).set(id, alone), staleUnlisted };
+    const state = useEntityStore.getState();
+    const [unlisted, staleUnlisted] = fresh(state.unlisted, state.staleUnlisted, id, alone);
+    return { unlisted, staleUnlisted };
+  },
+);
+
+const storedReads = entityReads(
+  (id: number) => ipc.getStoredResources(id),
+  storedKey,
+  (id, held) => {
+    const state = useEntityStore.getState();
+    const [stored, staleStored] = fresh(state.stored, state.staleStored, id, held);
+    return { stored, staleStored };
+  },
+);
+
+const leaderReads = entityReads(
+  (country: number) => ipc.getLeaders(country),
+  leadersKey,
+  (country, list) => {
+    const state = useEntityStore.getState();
+    const [leaders, staleLeaders] = fresh(state.leaders, state.staleLeaders, country, list);
+    return { leaders, staleLeaders };
   },
 );
 
@@ -153,6 +218,8 @@ const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   schemaReads,
   pageReads,
   unlistedReads,
+  storedReads,
+  leaderReads,
 ];
 
 function pendingNow(): Set<string> {
@@ -167,6 +234,10 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   stalePages: new Set(),
   unlisted: new Map(),
   staleUnlisted: new Set(),
+  stored: new Map(),
+  staleStored: new Set(),
+  leaders: new Map(),
+  staleLeaders: new Set(),
   pending: new Set(),
   errors: new Map(),
   version: 0,
@@ -194,6 +265,16 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     begin(unlistedReads, { id, system }, unlistedKey(id), cached);
   },
 
+  requestStored(id) {
+    const cached = get().stored.has(id) && !get().staleStored.has(id);
+    begin(storedReads, id, storedKey(id), cached);
+  },
+
+  requestLeaders(country) {
+    const cached = get().leaders.has(country) && !get().staleLeaders.has(country);
+    begin(leaderReads, country, leadersKey(country), cached);
+  },
+
   noteEdit(result) {
     const systems = new Set([
       ...result.touched_entities.filter((addr) => addr.kind === "system").map((addr) => addr.id),
@@ -210,7 +291,17 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     const aloneHosts = [...get().unlisted]
       .filter(([, read]) => read?.planets.some((p) => planets.has(p.id)) === true)
       .map(([id]): EntityAddr => ({ kind: "planet", id }));
-    get().invalidate([...result.touched_entities, ...hosts, ...aloneHosts, ...wormholes]);
+    const touched = new Set(result.touched_entities.map(addrKey));
+    const employers = [...get().leaders]
+      .filter(([, list]) => list.some((leader) => touched.has(postingKey(leader))))
+      .map(([id]): EntityAddr => ({ kind: "country", id }));
+    get().invalidate([
+      ...result.touched_entities,
+      ...hosts,
+      ...aloneHosts,
+      ...employers,
+      ...wormholes,
+    ]);
     if (systems.size > 0) {
       staleAloneIn(systems);
       dropPendingPages();
@@ -223,10 +314,12 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     const stale = (key: string) => owners.has(ownerOf(key));
     const views = new Map([...get().views].filter(([key]) => !stale(key)));
     const sources = new Map([...get().sources].filter(([key]) => !stale(key)));
-    const stalePages = new Set(get().stalePages);
-    for (const id of get().pages.keys()) if (stale(planetPageKey(id))) stalePages.add(id);
-    const staleUnlisted = new Set(get().staleUnlisted);
-    for (const id of get().unlisted.keys()) if (stale(unlistedKey(id))) staleUnlisted.add(id);
+    const { pages, unlisted, stored, leaders } = get();
+    const staleRead = (key: (id: number) => string) => (id: number) => stale(key(id));
+    const stalePages = staled(pages, get().stalePages, staleRead(planetPageKey));
+    const staleUnlisted = staled(unlisted, get().staleUnlisted, staleRead(unlistedKey));
+    const staleStored = staled(stored, get().staleStored, staleRead(storedKey));
+    const staleLeaders = staled(leaders, get().staleLeaders, staleRead(leadersKey));
     const errors = new Map([...get().errors].filter(([key]) => !stale(key)));
     // A read already out would land on the pre-edit bytes: it is dropped, not cached.
     for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
@@ -235,6 +328,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       sources,
       stalePages,
       staleUnlisted,
+      staleStored,
+      staleLeaders,
       errors,
       pending: pendingNow(),
       version: get().version + 1,
@@ -251,12 +346,24 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       stalePages: new Set(),
       unlisted: new Map(),
       staleUnlisted: new Set(),
+      stored: new Map(),
+      staleStored: new Set(),
+      leaders: new Map(),
+      staleLeaders: new Set(),
       pending: new Set(),
       errors: new Map(),
       version: get().version + 1,
     });
   },
 }));
+
+/** The key of the planet or empire `leader` is posted to, whose name their row shows; empty for any other. */
+function postingKey({ posting }: LeaderView): string {
+  if (posting === null || posting.id === null) return "";
+  if (posting.kind === "planet") return addrKey({ kind: "planet", id: posting.id });
+  if (posting.kind === "empire") return addrKey({ kind: "country", id: posting.id });
+  return "";
+}
 
 /** Every wormhole read cached or out: none is filed under its system, so any edit to a system drops them. */
 function wormholeReads(state: EntityState): EntityAddr[] {

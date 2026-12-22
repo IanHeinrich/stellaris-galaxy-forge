@@ -26,6 +26,7 @@ import type { MegastructureSummary } from "../generated/MegastructureSummary";
 import type { MegastructureSwap } from "../generated/MegastructureSwap";
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { InitializerView } from "../generated/InitializerView";
+import type { LeaderView } from "../generated/LeaderView";
 import type { NameTemplate } from "../generated/NameTemplate";
 import type { PaintModView } from "../generated/PaintModView";
 import type { PickSummary } from "../generated/PickSummary";
@@ -824,6 +825,32 @@ export function countryNode(over: Partial<CountryNode> = {}): CountryNode {
     has_map_colors: false,
     flag_icon: null,
     flag_background: null,
+    flags: [],
+    ...over,
+  };
+}
+
+/** The one `LeaderView` builder: a new scientist with no seat, posting or traits. */
+export function leaderView(over: Partial<LeaderView> = {}): LeaderView {
+  return {
+    id: 14,
+    name: name("HUM1_CHR_Haghonon"),
+    renamable: true,
+    class: "scientist",
+    tier: "leader_tier_default",
+    level: 1,
+    experience: 0,
+    age: 43,
+    hired: "2200.01.01",
+    traits: [],
+    portrait: "human",
+    gender: "male",
+    species: 1,
+    design: null,
+    ruler: false,
+    heir: false,
+    council_seat: null,
+    posting: null,
     flags: [],
     ...over,
   };

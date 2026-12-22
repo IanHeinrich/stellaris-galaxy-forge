@@ -90,13 +90,9 @@ fn plan_country(
         .ok_or_else(|| edit.parse_error(entity.span().start, "no name"))?;
     let old_value = edit.text(node.value_span()).to_owned();
     let literal = literal_key(node, &edit.buf);
-    let write = match (value, &literal) {
-        (Some(value), _) => (value != old_value).then(|| (node.value_span(), value.into())),
-        (None, Some((span, key))) => (key != name).then(|| (*span, quoted(name).into_bytes())),
-        (None, None) => {
-            let indent = edit.indent(node.span().start);
-            Some((node.value_span(), emit::literal_name_value(&indent, name)))
-        }
+    let write = match value {
+        Some(value) => (value != old_value).then(|| (node.value_span(), value.into())),
+        None => literal_name(edit, node, name),
     };
     let mut changed = write.is_some();
     if let Some((span, text)) = write {
@@ -142,6 +138,19 @@ fn mark_custom(edit: &mut Edit, entity: &Node, four: bool) -> Result<(), OpError
     let indent = edit.indent(at.1);
     edit.insert(at.0, emit::custom_name_line(&indent));
     Ok(())
+}
+
+/// What makes the name at `node` the literal `name`: its place and the text to write there;
+/// `None` when it is that already.
+pub(crate) fn literal_name(edit: &Edit, node: &Node, name: &str) -> Option<(Span, Vec<u8>)> {
+    match literal_key(node, &edit.buf) {
+        Some((_, key)) if key == name => None,
+        Some((span, _)) => Some((span, quoted(name).into_bytes())),
+        None => {
+            let indent = edit.indent(node.span().start);
+            Some((node.value_span(), emit::literal_name_value(&indent, name)))
+        }
+    }
 }
 
 /// The `key` of a `{ key="…" literal=yes }` name with no variables, and its span: the one

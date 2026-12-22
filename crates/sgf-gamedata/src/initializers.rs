@@ -11,7 +11,7 @@ use sgf_core::views::details::{CountRange, InlineScriptUse, SourceLine};
 use ts_rs::TS;
 
 use crate::body_effects::{self, BodyEffect, HOME_EFFECTS, LeftOut, Unwritten};
-use crate::install::inline_script;
+use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::script::{self, Def, LineStarts, ParsedDir, Range, Variables, whole};
 use crate::registries::planet_classes::PlanetClassDef;
@@ -1052,7 +1052,7 @@ fn read_with_scripts(
 /// The `inline_script` `call` reads: its script's text with its parameters put in, and the
 /// keys that text writes at its top level.
 fn inline_script(call: &Node, src: &[u8], layout: &Layout) -> Option<InlineScript> {
-    let read = inline_script::read(call, src, layout)?;
+    let read = inline_script::read(call, src, &ScriptFiles::new(layout))?;
     let root = cst::parse_script(&read.text, 0).ok()?;
     let mut keys: Vec<String> = Vec::new();
     for key in root.children().iter().filter_map(|n| n.key_str(&read.text)) {

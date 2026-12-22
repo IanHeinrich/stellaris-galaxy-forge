@@ -26,9 +26,14 @@ import type { TerraformCandidateView } from "../generated/TerraformCandidateView
 import type { BypassView } from "../generated/BypassView";
 import type { CountryTypeView } from "../generated/CountryTypeView";
 import type { DepositView } from "../generated/DepositView";
+import type { CouncilPositionView } from "../generated/CouncilPositionView";
+import type { LeaderClassView } from "../generated/LeaderClassView";
+import type { LeaderTierView } from "../generated/LeaderTierView";
+import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { FlagParts } from "../generated/FlagParts";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
+import type { StrategicResourceView } from "../generated/StrategicResourceView";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../lib/details/discs";
 import type { Wording } from "../lib/i18n";
 import type { LanguagePick } from "../lib/i18n/languages";
@@ -95,6 +100,14 @@ export interface GameDataState {
   /** Ship size key → its `common/ship_sizes` icon, for the badge a fleet wears. */
   shipSizes: Map<string, ShipSizeView>;
   countryTypes: Map<string, CountryTypeView>;
+  /** Every resource an empire can store, in definition order. */
+  strategicResources: StrategicResourceView[];
+  leaderClasses: Map<string, LeaderClassView>;
+  leaderTraits: Map<string, LeaderTraitView>;
+  /** Every leader tier, in definition order, whose first is a new leader's. */
+  leaderTiers: LeaderTierView[];
+  /** Council seat type → its name and icon. */
+  councilPositions: Map<string, CouncilPositionView>;
   /** Every loaded mod file that could change the L-Cluster outcome. */
   lgateMods: LGateModTouch[];
   /** Every solar system initializer, read on first use; `null` until then. */
@@ -214,6 +227,11 @@ const UNLOADED = {
   megastructureTypes: new Map<string, MegastructureView>(),
   shipSizes: new Map<string, ShipSizeView>(),
   countryTypes: new Map<string, CountryTypeView>(),
+  strategicResources: [] as StrategicResourceView[],
+  leaderClasses: new Map<string, LeaderClassView>(),
+  leaderTraits: new Map<string, LeaderTraitView>(),
+  leaderTiers: [] as LeaderTierView[],
+  councilPositions: new Map<string, CouncilPositionView>(),
   lgateMods: [] as LGateModTouch[],
   initializers: null as InitializerView[] | null,
   initializersPending: false,
@@ -667,6 +685,11 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     megastructureTypes,
     shipSizes,
     countryTypes,
+    strategicResources,
+    leaderClasses,
+    leaderTraits,
+    leaderTiers,
+    councilPositions,
     lgateMods,
   ] = await Promise.all([
     ipc.getStarClasses(),
@@ -682,6 +705,11 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     ipc.getMegastructureTypes(),
     ipc.getShipSizes(),
     ipc.getCountryTypes(),
+    ipc.getStrategicResources(),
+    ipc.getLeaderClasses(),
+    ipc.getLeaderTraits(),
+    ipc.getLeaderTiers(),
+    ipc.getCouncilPositions(),
     ipc.getLgateOutcomeMods(),
   ]);
   if (alive?.() === false) return;
@@ -699,6 +727,11 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     megastructureTypes: new Map(megastructureTypes.map((t) => [t.key, t])),
     shipSizes: new Map(shipSizes.map((s) => [s.key, s])),
     countryTypes: new Map(countryTypes.map((t) => [t.name, t])),
+    strategicResources,
+    leaderClasses: new Map(leaderClasses.map((c) => [c.key, c])),
+    leaderTraits: new Map(leaderTraits.map((t) => [t.key, t])),
+    leaderTiers,
+    councilPositions: new Map(councilPositions.map((c) => [c.key, c])),
     lgateMods,
   });
   await useDetailsStore.getState().loadResourceIcons();

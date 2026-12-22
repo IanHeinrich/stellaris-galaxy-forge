@@ -36,6 +36,7 @@ pub(crate) const fn address(kind: EntityKind) -> Address {
         EntityKind::Sector => (keys::SECTORS, None),
         EntityKind::Deposit => (keys::DEPOSIT, None),
         EntityKind::Wormhole => (keys::NATURAL_WORMHOLES, None),
+        EntityKind::Leader => (keys::LEADERS, None),
     };
     Address { section, inner }
 }

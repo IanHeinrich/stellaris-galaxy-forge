@@ -13,6 +13,7 @@ import { useMegastructureAddStore } from "./megastructureAdd";
 import { useModifierPickerStore } from "./modifierPickerStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
+import { useResourcePickerStore } from "./resourcePickerStore";
 import { useSceneStore } from "./sceneStore";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { useStarBuilderStore } from "./starBuilderStore";
@@ -29,6 +30,7 @@ export const PICKERS: readonly (() => void)[] = [
   () => useDigSitePickerStore.getState().reset(),
   () => useFlagPickerStore.getState().reset(),
   () => useModifierPickerStore.getState().reset(),
+  () => useResourcePickerStore.getState().reset(),
   () => useSystemModifierPickerStore.getState().reset(),
 ];
 
