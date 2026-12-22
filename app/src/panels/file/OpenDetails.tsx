@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { CampaignListing } from "../../generated/CampaignListing";
 import type { EmpireCount } from "../../generated/EmpireCount";
+import { START_YEAR } from "../../generated/constants";
 import type { GalaxySettings } from "../../generated/GalaxySettings";
 import type { SaveFile } from "../../generated/SaveFile";
 import type { SaveMeta } from "../../generated/SaveMeta";
@@ -19,7 +20,6 @@ import {
   detailsSave,
   rangeText,
   recentTarget,
-  START_YEAR,
   timesText,
   type LatestRow,
   type Row,

@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set victory year to 2201
+inverse: RestoreGalaxySetting { description: "Set victory year to 2201", key: "victory_year", text: Some("300") }
+
+--- gamestate
++++ gamestate
+@@ -788718,7 +788718,7 @@
+ 	num_hyperlanes=0.75
+ 	mid_game_start=100
+ 	end_game_start=200
+-	victory_year=300
++	victory_year=1
+ 	num_guaranteed_colonies=1
+ 	difficulty_adjusted_ai_modifiers=no
+ 	cosmic_storm_early_game_spawn_chance_scale=1

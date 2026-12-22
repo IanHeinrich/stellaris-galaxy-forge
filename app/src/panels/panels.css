@@ -339,6 +339,11 @@
   align-items: center;
 }
 
+/* The game's own names for its settings are long and most of their values short. */
+.game-setup {
+  --edit-label-width: 48%;
+}
+
 .edit-label {
   min-width: 0;
   overflow-wrap: anywhere;

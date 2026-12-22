@@ -16,6 +16,7 @@ pub mod system_spec;
 pub(crate) mod write;
 
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;
@@ -28,8 +29,8 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_ring_world, delete_system, deposits, dig_site,
-    empire_name, event_target, flag, flags, lanes, leader_edits, lgate, map_colors, move_fleet,
-    move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
+    empire_name, event_target, flag, flags, galaxy_setting, lanes, leader_edits, lgate, map_colors,
+    move_fleet, move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
     planet_landscape, planet_modifier, planet_ring, planet_size, precursor, remove_planet,
     remove_system, rename_planet, rename_system, replace_system, restore, set_date,
     set_megastructure_type, spawned_planet, star_class, stored_resources, swap_system,
@@ -87,6 +88,12 @@ impl Format for Save {
                 .section(keys::FLAGS)
                 .map(|section| Anchor::Original(section.stmt))
                 .ok_or(OpError::NoFlags),
+            Subject::Settings => doc
+                .index()
+                .section(keys::GALAXY)
+                .filter(|section| matches!(section.value, Value::Block { .. }))
+                .map(|section| Anchor::Original(section.stmt))
+                .ok_or(OpError::NoSettings),
             Subject::Country(id) => country_statement(doc, id),
         }
     }
@@ -134,6 +141,10 @@ impl Format for Save {
                 Subject::Flags => {
                     let (flags, buf) = entity(doc, subject, self.statement(doc, subject)?)?;
                     graph.refresh_lgate(&flags, buf);
+                }
+                Subject::Settings => {
+                    let (galaxy, buf) = entity(doc, subject, self.statement(doc, subject)?)?;
+                    graph.refresh_settings(&galaxy, buf);
                 }
                 // A pre-FTL country goes with its homeworld's system as a tombstone, and an undo
                 // brings it back.
@@ -223,6 +234,12 @@ impl Format for Save {
             }
             Op::RenameNebula { index, name } => nebula::plan_set_name(plan, s, *index, name),
             Op::SetLGateOutcome { outcome } => lgate::plan_set_outcome(plan, s, *outcome),
+            Op::SetGalaxySetting { setting } => galaxy_setting::plan_set(plan, s, setting),
+            Op::RestoreGalaxySetting {
+                description,
+                key,
+                text,
+            } => galaxy_setting::plan_restore(plan, s, description, key, text.as_deref()),
             Op::AddFlag {
                 holder,
                 name,

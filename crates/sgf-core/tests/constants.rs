@@ -8,7 +8,10 @@ use sgf_core::date::{FLAG_ORIGIN, MONTH_DAYS, YEAR_DAYS};
 use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
-use sgf_core::format::save::{BYPASS_KINDS, WHOLE_ENTRIES_FROM_MAJOR};
+use sgf_core::format::save::{
+    BYPASS_KINDS, OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR,
+    WHOLE_ENTRIES_FROM_MAJOR,
+};
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
     DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FE_ZONE_EXTENT, FE_ZONE_RADIUS,
@@ -136,6 +139,41 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         format!(
             "{{ origin: {FLAG_ORIGIN}, month_days: {MONTH_DAYS}, year_days: {YEAR_DAYS} }} as const"
         ),
+    );
+    constant(
+        "The first year of every game; a save writes its mid-game, end-game and victory years as years after it.",
+        "START_YEAR",
+        START_YEAR.to_string(),
+    );
+    let words = |words: &[&str]| {
+        let quoted: Vec<String> = words.iter().map(|w| format!("{w:?}")).collect();
+        format!("[{}]", quoted.join(", "))
+    };
+    let settings: Vec<String> = SETTING_WORDS
+        .iter()
+        .map(|(key, choices)| format!("  {key}: {},", words(choices)))
+        .collect();
+    constant(
+        "The words each galaxy setting takes.",
+        "SETTING_WORDS",
+        format!("{{\n{}\n}} as const", settings.join("\n")),
+    );
+    let since: Vec<String> = SETTING_WORDS_SINCE
+        .iter()
+        .map(|(word, version)| format!("{word}: {version:?}"))
+        .collect();
+    constant(
+        "The game version each setting word came in with, for those newer than 3.4.",
+        "SETTING_WORDS_SINCE",
+        format!(
+            "{{ {} }} as Partial<Record<string, string>>",
+            since.join(", ")
+        ),
+    );
+    constant(
+        "How a 3.4 save writes `scaling` when it is off.",
+        "OLD_SCALING_OFF",
+        format!("{OLD_SCALING_OFF:?}"),
     );
     let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
     constant(

@@ -376,6 +376,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   PreventLane: (op) => preventOp([[op.a, op.b]], false) ?? op,
   AllowLane: (op) => allowOp([[op.a, op.b]]) ?? op,
   SetLGateOutcome: null,
+  SetGalaxySetting: null,
   SetDate: null,
   AddFlag: null,
   RemoveFlag: null,

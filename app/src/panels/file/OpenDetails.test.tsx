@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { GalaxySettings } from "../../generated/GalaxySettings";
 import {
   campaignRow,
   DIR,
@@ -13,6 +12,7 @@ import {
   scenarioListing,
   scenarioRow,
   scenarioSummary,
+  galaxySettings,
 } from "../../test/builders";
 
 vi.mock("../../api/ipc");
@@ -30,7 +30,7 @@ import { OpenDetails } from "./OpenDetails";
 import { EmpireMark } from "./OpenRows";
 import { t } from "../../lib/i18n";
 
-const SETTINGS: GalaxySettings = {
+const SETTINGS = galaxySettings({
   template: "medium",
   shape: "spiral_3",
   num_empires: 9,
@@ -51,20 +51,8 @@ const SETTINGS: GalaxySettings = {
   mid_game_start: 150,
   end_game_start: 225,
   victory_year: null,
-  cosmic_storm_early_game_spawn_chance_scale: null,
-  cosmic_storm_mid_game_spawn_chance_scale: null,
-  cosmic_storm_late_game_spawn_chance_scale: null,
-  cosmic_storm_early_game_spawn_max_cap: null,
-  cosmic_storm_mid_game_spawn_max_cap: null,
-  cosmic_storm_late_game_spawn_max_cap: null,
-  cosmic_storm_spawn_cooldown_scale: null,
-  cosmic_storm_devastation: null,
-  voidworms_scaling: null,
-  cutholoids_scaling: null,
-  fallen_empire_strength_scale: null,
-  ironman: false,
   core_radius: 120,
-};
+});
 
 beforeEach(() => {
   vi.mocked(useTextureUrl).mockReset();

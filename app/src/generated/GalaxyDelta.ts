@@ -2,6 +2,7 @@
 import type { BypassLink } from "./BypassLink";
 import type { CountryNode } from "./CountryNode";
 import type { Flag } from "./Flag";
+import type { GalaxySettings } from "./GalaxySettings";
 import type { HeaderField } from "./HeaderField";
 import type { LGate } from "./LGate";
 import type { Nebula } from "./Nebula";
@@ -57,6 +58,10 @@ lgate?: LGate | null,
  * The global flags as they now read, present only when an op rewrote them.
  */
 global_flags?: Array<Flag> | null, 
+/**
+ * The save's settings as they now read, present only when an op rewrote one.
+ */
+settings?: GalaxySettings | null, 
 /**
  * Countries re-projected by an op; the app replaces its copy of each.
  */

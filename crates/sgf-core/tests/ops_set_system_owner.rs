@@ -13,8 +13,7 @@ use common::diff::round_trip_step;
 use common::edit::planet_text;
 use common::references::{check, described};
 use common::{
-    assert_refusals, current, from_text, holds, open, open_4_5, open_4_6, open_edited, planet_ids,
-    text, warm,
+    assert_refusals, current, from_text, holds, open, open_4_5, open_4_6, planet_ids, text, warm,
 };
 
 pub(crate) fn hand(system: u32, country: u32) -> Op {

@@ -99,6 +99,7 @@ pub enum OpError {
         edit: StarEdit,
     },
     NoFlags,
+    NoSettings,
     NoLGate,
     LGateOpened,
     UnknownPlanet(u32),
@@ -369,6 +370,7 @@ impl OpError {
             | Self::Unchanged { .. }
             | Self::StarRefused { .. }
             | Self::NoFlags { .. }
+            | Self::NoSettings { .. }
             | Self::NoLGate { .. }
             | Self::LGateOpened { .. }
             | Self::NoStarBodies { .. }
@@ -589,6 +591,7 @@ impl OpError {
                 Message::new(key).arg("name", name.clone())
             }
             Self::NoFlags => Message::new("errors.op.no_flags"),
+            Self::NoSettings => Message::new("errors.op.no_settings"),
             Self::NoLGate => Message::new("errors.op.no_l_gate"),
             Self::LGateOpened => Message::new("errors.op.l_gate_opened"),
             Self::UnknownPlanet(body) => {
@@ -1032,6 +1035,7 @@ pub enum ParseAt {
     Nebula(usize),
     Header,
     Flags,
+    Settings,
     Country(u32),
     Meta,
     /// A save statement no projection reads.
@@ -1047,6 +1051,7 @@ impl ParseAt {
             Self::Nebula(index) => Message::new("errors.at.nebula").arg("id", index.to_string()),
             Self::Header => Message::new("errors.at.header"),
             Self::Flags => Message::new("errors.at.flags"),
+            Self::Settings => Message::new("errors.at.settings"),
             Self::Country(id) => Message::new("core.entity.country").arg("id", id.to_string()),
             Self::Meta => Message::new("errors.at.meta"),
             Self::Record => Message::new("errors.at.record"),

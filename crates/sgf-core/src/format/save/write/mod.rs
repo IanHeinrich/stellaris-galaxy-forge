@@ -35,6 +35,7 @@ pub(crate) mod flags;
 pub(crate) mod fleet_teardown;
 pub(crate) mod fleets;
 pub(crate) mod footprint;
+pub(crate) mod galaxy_setting;
 pub(crate) mod game_tables;
 pub(crate) mod id_list;
 pub(crate) mod initializer_counter;

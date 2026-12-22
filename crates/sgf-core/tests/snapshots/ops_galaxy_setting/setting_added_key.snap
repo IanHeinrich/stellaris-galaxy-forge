@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set ideology reach scaling to 0.5
+inverse: RestoreGalaxySetting { description: "Set ideology reach scaling to 0.5", key: "ideology_reach_scaling", text: None }
+
+--- gamestate
++++ gamestate
+@@ -1567042,6 +1567042,7 @@
+ 		}
+ 		origin="origin_default"
+ 	}
++	ideology_reach_scaling=0.5
+ }
+ galaxy_radius=499.9288
+ flags=
