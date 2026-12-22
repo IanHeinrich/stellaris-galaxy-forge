@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its flag and map colours, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, flag, emblem, colour, color, map color, map colour, border colour, independent map color, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -30,6 +30,18 @@ the load game screen shows the new flag too.
 In a save from Stellaris 4.5 or later, tick "Independent map colour" on
 the empire's page to pick separate border and fill colours. Untick it to
 use the flag's primary and secondary colours.
+
+## Give a system to another empire
+
+Before you give a system away, check what goes with it. The empire's
+colonies, stations, armies and megastructures there change owner too. If
+its capital is there, another of its colonies becomes the capital.
+
+Select the system and type the other empire's name in the Owner field on
+the Inspector's Overview tab.
+
+You can't give away an empire's last colony. A system without an owner
+can't be given to an empire.
 
 ## See a pre-FTL civilisation's age
 

@@ -1,4 +1,6 @@
 import type { CountryNode } from "../../generated/CountryNode";
+import type { MapColor } from "../../generated/MapColor";
+import type { Ownership } from "../../lib/ownership";
 import { toCss } from "../../lib/visual/color";
 import { ownerColor } from "../../lib/visual/ownerColors";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -15,13 +17,24 @@ function countryIndex(countries: ReadonlyMap<number, CountryNode>, id: number): 
   return indexes.byId.get(id) ?? 0;
 }
 
-/** The colour the map paints an owner's territory with, as CSS; the neutral border without one. */
+/** What an owner's colour is read from. */
+export interface OwnerCssSources {
+  countries: ReadonlyMap<number, CountryNode>;
+  mapColors: ReadonlyMap<string, MapColor>;
+  table: Ownership["table"];
+}
+
+/** The colour the map paints an owner's territory with, as CSS. */
+export function ownerCss(owner: number, { countries, mapColors, table }: OwnerCssSources): string {
+  const painted = table.get(owner)?.colors.outline;
+  if (painted !== undefined) return toCss(painted);
+  return toCss(ownerColor(countries.get(owner), countryIndex(countries, owner), mapColors));
+}
+
+/** `ownerCss`, re-rendered when what it reads changes; null without an owner. */
 export function useOwnerCss(owner: number | null): string | null {
   const countries = useGalaxyStore((s) => s.countries);
   const mapColors = useGameDataStore((s) => s.mapColors);
   const { table } = useOwnership();
-  if (owner === null) return null;
-  const painted = table.get(owner)?.colors.outline;
-  if (painted !== undefined) return toCss(painted);
-  return toCss(ownerColor(countries.get(owner), countryIndex(countries, owner), mapColors));
+  return owner === null ? null : ownerCss(owner, { countries, mapColors, table });
 }
