@@ -6,8 +6,8 @@ import type { RemoveAction, Spread } from "./RowParts";
 
 /**
  * A [`PickedRow`] named by its `card`, which shows while the pointer or the focus is on it. A row
- * without a remove button takes the focus itself, and whichever has the focus names the card as
- * its description.
+ * without a remove button, or with one that can't be pressed, takes the focus itself, and whichever
+ * has the focus names the card as its description. The card says why a button can't be pressed.
  */
 export function PickedCardRow({
   card,
@@ -27,7 +27,9 @@ export function PickedCardRow({
   remove: Omit<RemoveAction, "describedBy"> | null;
 }) {
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const focusable = remove === null;
+  const disabled = remove?.disabled === true;
+  const focusable = remove === null || disabled;
+  const shownCard = disabled ? { ...card, note: remove.title } : card;
   return (
     <div
       id={id}
@@ -47,7 +49,7 @@ export function PickedCardRow({
         spread={spread}
         remove={remove === null ? null : { ...remove, describedBy }}
       />
-      {shown && <HoverCard id={cardId} item={card} rowId={id} />}
+      {shown && <HoverCard id={cardId} item={shownCard} rowId={id} />}
     </div>
   );
 }

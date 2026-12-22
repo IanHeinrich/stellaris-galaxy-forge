@@ -17,6 +17,7 @@ use sgf_core::views::{
     OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
 };
 use sgf_gamedata::GameData;
+use sgf_gamedata::layouts::SaveFacts;
 use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
@@ -106,11 +107,15 @@ pub async fn get_government<R: Runtime>(
     id: u32,
 ) -> Result<Option<GovernmentView>, SgfError> {
     with_session(app.clone(), move |guard| {
-        let held = entity::get_government(opened(&guard)?.doc(), id)?;
+        let session = opened(&guard)?;
+        let Some(held) = entity::get_government(session.doc(), id)? else {
+            return Ok(None);
+        };
+        let save = SaveFacts::read(session);
         drop(guard);
         let gd = app.state::<GameDataState>().loaded();
-        Ok(held.map(|held| match gd {
-            Some(gd) => gd.government_view(held),
+        Ok(Some(match gd {
+            Some(gd) => gd.government_view(held, &save),
             None => GovernmentView::without_game_data(held),
         }))
     })

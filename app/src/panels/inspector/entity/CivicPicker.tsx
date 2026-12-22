@@ -22,6 +22,7 @@ function civicItem({ def, label, reasons }: CivicPickRow): PickerItem {
   return {
     ...civicCard(def),
     key: def.key,
+    note: def.start_effects ? t("entity.civics.start_effects") : undefined,
     description: def.description,
     line: (
       <>

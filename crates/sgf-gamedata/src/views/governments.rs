@@ -1,8 +1,10 @@
 use serde::{Deserialize, Serialize};
-use sgf_core::views::government::EmpireGovernment;
+use sgf_core::views::government::{EmpireGovernment, standard_seat};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::condition::Condition;
+use crate::layouts::{Dlc, SaveFacts};
 use crate::registries::civics::CivicDef;
 use crate::registries::defines::VANILLA_ETHIC_POINTS;
 use crate::registries::ethics::EthicDef;
@@ -90,10 +92,25 @@ pub struct CivicFitView {
     pub civic: String,
     /// `Unknown` for a civic that asks something the save does not answer.
     pub fit: CivicFit,
-    /// Why an empire does not meet its requirements; empty but for `Fails`.
+    /// Why an empire does not meet its requirements, or for a civic it lacks the DLC the save is
+    /// without; empty but for `Fails`.
     pub reasons: Vec<CivicReason>,
-    /// The council seat it brings, where the empire has picked it.
-    pub seat: Option<String>,
+    pub seat: CivicSeat,
+}
+
+/// The council seat of an empire that goes with a civic of its.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(export)]
+pub enum CivicSeat {
+    /// It brings none, or one the empire has not picked.
+    None,
+    Picked {
+        seat: String,
+    },
+    /// No install defines the civic, and the empire has a seat nothing explains, which may be
+    /// its.
+    Unsure,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -131,7 +148,7 @@ impl GovernmentView {
             civics: held
                 .civics
                 .iter()
-                .map(|civic| CivicFitView::undefined(civic, &held))
+                .map(|civic| CivicFitView::undefined(civic, &held, |_| false))
                 .collect(),
             held,
         }
@@ -139,20 +156,41 @@ impl GovernmentView {
 }
 
 impl CivicFitView {
-    /// A civic `held` has and no install says anything of. The seat it brings, if any, is the one
-    /// named after it, as the game's own are.
-    fn undefined(civic: &str, held: &EmpireGovernment) -> Self {
-        let seat = format!(
-            "councilor_{}",
-            civic.strip_prefix("civic_").unwrap_or(civic)
-        );
+    /// A civic `held` has and no install says anything of. Its seat is the one named after it, as
+    /// most of the game's own are. Without one, it may be a seat of another name: one that is not
+    /// standard, not named after another civic, and not among those `defined` knows.
+    fn undefined(civic: &str, held: &EmpireGovernment, defined: impl Fn(&str) -> bool) -> Self {
+        let own = seat_named_after(civic);
+        let explained = |seat: &String| {
+            standard_seat(seat)
+                || defined(seat)
+                || held
+                    .civics
+                    .iter()
+                    .any(|each| seat_named_after(each) == *seat)
+        };
+        let seat = if held.seats.contains(&own) {
+            CivicSeat::Picked { seat: own }
+        } else if held.seats.iter().all(explained) {
+            CivicSeat::None
+        } else {
+            CivicSeat::Unsure
+        };
         Self {
             civic: civic.to_owned(),
             fit: CivicFit::Unknown,
             reasons: Vec::new(),
-            seat: held.seats.contains(&seat).then_some(seat),
+            seat,
         }
     }
+}
+
+/// `councilor_technocracy` for `civic_technocracy`.
+fn seat_named_after(civic: &str) -> String {
+    format!(
+        "councilor_{}",
+        civic.strip_prefix("civic_").unwrap_or(civic)
+    )
 }
 
 impl GameData {
@@ -208,40 +246,77 @@ impl GameData {
         self.civics.iter().map(view).collect()
     }
 
-    /// `held` with whether the empire meets what each civic asks.
-    pub fn government_view(&self, held: EmpireGovernment) -> GovernmentView {
+    /// `held` with whether the empire meets what each civic asks, and for those it lacks whether
+    /// `save` has their DLC. What the game makes of a civic an empire has without its DLC is not
+    /// known, so none is judged by it.
+    pub fn government_view(&self, held: EmpireGovernment, save: &SaveFacts) -> GovernmentView {
         let empire = Empire::new(&held, &self.species_classes);
-        let fit = |def: &CivicDef| {
-            let (fit, reasons) = match judge(&def.requirements, &empire) {
+        let view = |def: &CivicDef| {
+            let (fit, mut reasons) = match judge(&def.requirements, &empire) {
                 Fit::Fits => (CivicFit::Fits, Vec::new()),
                 Fit::Unknown => (CivicFit::Unknown, Vec::new()),
                 Fit::Fails(reasons) => (CivicFit::Fails, self.reasons(&reasons)),
             };
+            if !held.civics.contains(&def.key) && reasons != [CivicReason::OtherCountries] {
+                reasons.extend(self.dlc_reasons(&def.playable, save));
+            }
+            let picked = self
+                .seat_of(&def.key)
+                .filter(|seat| held.seats.contains(seat));
             CivicFitView {
                 civic: def.key.clone(),
-                fit,
+                fit: match reasons.is_empty() {
+                    true => fit,
+                    false => CivicFit::Fails,
+                },
                 reasons,
-                seat: self
-                    .seat_of(&def.key)
-                    .filter(|seat| held.seats.contains(seat)),
+                seat: picked.map_or(CivicSeat::None, |seat| CivicSeat::Picked { seat }),
             }
         };
         let unheard = held
             .civics
             .iter()
             .filter(|civic| self.civics.get(civic).is_none());
+        let defined = |seat: &str| self.council_positions.get(seat).is_some();
         let civics = self
             .civics
             .iter()
             .filter(|def| !def.is_origin)
-            .map(fit)
-            .chain(unheard.map(|civic| CivicFitView::undefined(civic, &held)))
+            .map(view)
+            .chain(unheard.map(|civic| CivicFitView::undefined(civic, &held, defined)))
             .collect();
         GovernmentView {
             ethic_points: self.ethic_points,
             civics,
             held,
         }
+    }
+
+    /// Why `playable` fails for the DLC of `save`; empty where it doesn't, or where it fails for
+    /// something else.
+    fn dlc_reasons(&self, playable: &Condition, save: &SaveFacts) -> Vec<CivicReason> {
+        if playable.evaluate(&Dlc::of(self, Some(save))) != Some(false) {
+            return Vec::new();
+        }
+        let mut named = Vec::new();
+        playable.dlcs(&self.scripted_triggers, &mut named);
+        let (had, missing): (Vec<String>, Vec<String>) =
+            named.into_iter().partition(|dlc| save.has_dlc(dlc));
+        let enough: Vec<String> = missing
+            .iter()
+            .filter(|dlc| playable.evaluate(&Dlc::with(self, save, dlc)) == Some(true))
+            .cloned()
+            .collect();
+        if !enough.is_empty() {
+            return vec![CivicReason::Needs { names: enough }];
+        }
+        if missing.is_empty() && !had.is_empty() {
+            return vec![CivicReason::Excludes { names: had }];
+        }
+        missing
+            .into_iter()
+            .map(|dlc| CivicReason::Needs { names: vec![dlc] })
+            .collect()
     }
 
     /// The council seat the civic `civic` brings.

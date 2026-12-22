@@ -18,6 +18,7 @@ use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
+use crate::views::government::standard_seat;
 
 /// Between the government's `authority` and its `origin`, as the game writes them.
 const CIVICS: Place = Place {
@@ -26,20 +27,6 @@ const CIVICS: Place = Place {
     before: &[keys::ORIGIN],
     last: true,
 };
-
-/// The seats every council has, which no civic brings.
-const STANDARD_SEATS: [&str; 10] = [
-    "councilor_defense",
-    "councilor_defense_nomadic",
-    "councilor_research",
-    "councilor_research_nomadic",
-    "councilor_state",
-    "councilor_state_nomadic",
-    "councilor_gestalt_cognitive",
-    "councilor_gestalt_growth",
-    "councilor_gestalt_legion",
-    "councilor_gestalt_regulatory",
-];
 
 /// The `ethos` of the country `entity` where it is a block.
 fn ethos<'n>(entity: &'n Node, src: &[u8]) -> Option<&'n Node> {
@@ -253,7 +240,7 @@ pub(crate) fn plan_remove_civic(
     check_text("errors.what.civic", civic, Form::Bare)?;
     if let Some(seat) = seat {
         check_text("errors.what.council_seat", seat, Form::Bare)?;
-        if STANDARD_SEATS.contains(&seat) {
+        if standard_seat(seat) {
             return Err(OpError::StandardSeat(seat.to_owned()));
         }
     }

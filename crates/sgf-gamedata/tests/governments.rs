@@ -6,7 +6,10 @@ use sgf_core::entity::get_government;
 use sgf_core::session::Session;
 use sgf_core::views::government::{EmpireGovernment, FounderSpecies};
 use sgf_gamedata::GameData;
-use sgf_gamedata::views::{CivicFit, CivicFitView, CivicReason, CivicView, GovernmentView};
+use sgf_gamedata::layouts::SaveFacts;
+use sgf_gamedata::views::{
+    CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, GovernmentView,
+};
 
 use crate::common;
 
@@ -101,6 +104,19 @@ civic_asks_the_country = {
 		origin = { value = origin_lost }
 	}
 }
+civic_vapour = { playable = { has_vapors = yes } }
+civic_vapour_or_ruins = {
+	playable = { OR = { has_vapors = yes host_has_dlc = \"Ruins\" } }
+}
+civic_vapour_and_ruins = {
+	playable = { has_vapors = yes host_has_dlc = \"Ruins\" }
+}
+civic_no_vapour = { playable = { NOT = { has_vapors = yes } } }
+civic_never_listed = { playable = { always = no } }
+civic_asks_twice = {
+	possible = { always = yes }
+	possible = { origin = { value = origin_lost } }
+}
 civic_asks_only_that = { possible = { AND = { country_trigger = { has_technology = tech_a } } } }
 origin_lost = { is_origin = yes }
 ";
@@ -122,6 +138,10 @@ fn install() -> (tempfile::TempDir, GameData) {
             (
                 "common/governments/councilors/00_councilors.txt",
                 COUNCILORS,
+            ),
+            (
+                "common/scripted_triggers/00_triggers.txt",
+                "has_vapors = { host_has_dlc = \"Vapors\" }\n",
             ),
             (
                 "common/species_classes/00_species_classes.txt",
@@ -162,6 +182,24 @@ fn empire() -> EmpireGovernment {
     }
 }
 
+fn strings(words: &[&str]) -> Vec<String> {
+    words.iter().map(|&word| word.to_owned()).collect()
+}
+
+fn picked(seat: &str) -> CivicSeat {
+    CivicSeat::Picked {
+        seat: seat.to_owned(),
+    }
+}
+
+/// A save played with every DLC the throwaway install's civics name.
+fn every_dlc() -> SaveFacts {
+    SaveFacts {
+        dlcs: strings(&["Vapors", "Ruins"]).into_iter().collect(),
+        ..SaveFacts::default()
+    }
+}
+
 fn of<'v>(view: &'v GovernmentView, civic: &str) -> &'v CivicFitView {
     let mut civics = view.civics.iter();
     civics
@@ -171,7 +209,7 @@ fn of<'v>(view: &'v GovernmentView, civic: &str) -> &'v CivicFitView {
 
 /// How `civic` fits `held`: the reasons where it does not.
 fn fit(gd: &GameData, held: EmpireGovernment, civic: &str) -> (CivicFit, Vec<CivicReason>) {
-    let view = gd.government_view(held);
+    let view = gd.government_view(held, &every_dlc());
     let found = of(&view, civic);
     (found.fit, found.reasons.clone())
 }
@@ -311,6 +349,11 @@ fn a_civic_fits_or_says_what_it_needs() {
         fails(CivicReason::Rule { text })
     );
     assert_eq!(of_empire("civic_cold"), fits);
+    assert_eq!(
+        of_empire("civic_asks_twice"),
+        fails(needs(&["Lost"])),
+        "every `possible` counts"
+    );
 }
 
 #[test]
@@ -336,28 +379,90 @@ fn a_held_civic_names_the_seat_it_brings() {
     let (_dir, gd) = install();
     let seat = |view: &GovernmentView, civic: &str| of(view, civic).seat.clone();
     let mut held = empire();
-    assert_eq!(
-        seat(&gd.government_view(held.clone()), "civic_parade"),
-        None
-    );
-    held.seats = ["councilor_defense", "councilor_marcher", "councilor_mod"]
-        .map(str::to_owned)
-        .to_vec();
+    let view = gd.government_view(held.clone(), &every_dlc());
+    assert_eq!(seat(&view, "civic_parade"), CivicSeat::None);
+    held.seats = strings(&["councilor_defense", "councilor_marcher", "councilor_mod"]);
     held.civics.push("civic_mod".to_owned());
-    let view = gd.government_view(held.clone());
-    assert_eq!(
-        seat(&view, "civic_parade").as_deref(),
-        Some("councilor_marcher")
-    );
-    assert_eq!(seat(&view, "civic_mod").as_deref(), Some("councilor_mod"));
+    let view = gd.government_view(held.clone(), &every_dlc());
+    assert_eq!(seat(&view, "civic_parade"), picked("councilor_marcher"));
+    assert_eq!(seat(&view, "civic_mod"), picked("councilor_mod"));
     assert_eq!(of(&view, "civic_mod").fit, CivicFit::Unknown);
 
     let bare = GovernmentView::without_game_data(held);
     assert_eq!(bare.ethic_points, 3);
     let civics: Vec<_> = bare.civics.iter().map(|c| c.civic.as_str()).collect();
     assert_eq!(civics, ["civic_parade", "civic_mod"]);
-    assert_eq!(seat(&bare, "civic_parade"), None);
-    assert_eq!(seat(&bare, "civic_mod").as_deref(), Some("councilor_mod"));
+    assert_eq!(seat(&bare, "civic_mod"), picked("councilor_mod"));
+}
+
+/// A seat no install and no name explains may be any undefined civic's.
+#[test]
+fn a_civic_nothing_defines_may_have_a_seat_nothing_explains() {
+    let (_dir, gd) = install();
+    let mut held = empire();
+    held.civics = strings(&["civic_parade", "civic_mod", "civic_other"]);
+    held.seats = strings(&["councilor_state", "councilor_marcher", "councilor_mod"]);
+    let seats = |view: &GovernmentView| {
+        ["civic_parade", "civic_mod", "civic_other"].map(|civic| of(view, civic).seat.clone())
+    };
+    let marcher = picked("councilor_marcher");
+    let named = picked("councilor_mod");
+    let view = gd.government_view(held.clone(), &every_dlc());
+    assert_eq!(
+        seats(&view),
+        [marcher.clone(), named.clone(), CivicSeat::None]
+    );
+    let bare = GovernmentView::without_game_data(held.clone());
+    let unsure = CivicSeat::Unsure;
+    assert_eq!(
+        seats(&bare),
+        [unsure.clone(), named.clone(), unsure.clone()]
+    );
+
+    held.seats.push("councilor_of_odd_name".to_owned());
+    let view = gd.government_view(held, &every_dlc());
+    assert_eq!(seats(&view), [marcher, named, unsure]);
+}
+
+/// As layouts are: by the DLC the save lists, whatever else the game asks before it lists one.
+#[test]
+fn a_civic_of_dlc_the_save_lacks_says_which() {
+    let (_dir, gd) = install();
+    let with = |dlcs: &[&str], held: EmpireGovernment| {
+        let save = SaveFacts {
+            dlcs: strings(dlcs).into_iter().collect(),
+            ..SaveFacts::default()
+        };
+        gd.government_view(held, &save)
+    };
+    let told = |dlcs: &[&str], civic: &str| {
+        let view = with(dlcs, empire());
+        let found = of(&view, civic);
+        assert_eq!(found.fit == CivicFit::Fails, !found.reasons.is_empty());
+        found.reasons.clone()
+    };
+    assert_eq!(told(&[], "civic_vapour"), [needs(&["Vapors"])]);
+    assert_eq!(told(&["Vapors"], "civic_vapour"), []);
+    assert_eq!(
+        told(&[], "civic_vapour_or_ruins"),
+        [needs(&["Vapors", "Ruins"])]
+    );
+    assert_eq!(told(&["Ruins"], "civic_vapour_or_ruins"), []);
+    assert_eq!(
+        told(&[], "civic_vapour_and_ruins"),
+        [needs(&["Vapors"]), needs(&["Ruins"])]
+    );
+    assert_eq!(
+        told(&["Ruins"], "civic_vapour_and_ruins"),
+        [needs(&["Vapors"])]
+    );
+    assert_eq!(told(&["Vapors"], "civic_no_vapour"), [excludes("Vapors")]);
+    assert_eq!(told(&[], "civic_never_listed"), []);
+
+    let mut held = empire();
+    held.civics.push("civic_vapour".to_owned());
+    let view = with(&[], held);
+    assert_eq!(of(&view, "civic_vapour").fit, CivicFit::Fits, "it has it");
 }
 
 /// The empires of `session` that may hold civics the game picked for them.
@@ -380,8 +485,9 @@ fn the_real_install_finds_every_civic_the_game_picked_fits() {
     };
     let mut judged = 0;
     for session in [common::open_4_4(), common::open_4_5(), common::open_4_6()] {
+        let save = SaveFacts::read(&session);
         for (id, held) in governments(&session) {
-            let view = gd.government_view(held);
+            let view = gd.government_view(held, &save);
             for civic in &view.held.civics {
                 let found = of(&view, civic);
                 assert_eq!(found.fit, CivicFit::Fits, "empire {id}: {found:?}");
@@ -427,8 +533,13 @@ fn the_real_install_names_and_draws_every_ethic_and_civic() {
     let mut held = held.expect("a government");
     held.ethics = vec!["ethic_fanatic_xenophobe".to_owned()];
     held.graphical_culture = Some("biogenesis_01".to_owned());
-    let view = gd.government_view(held);
+    let mut save = SaveFacts::read(&session);
+    let whole = gd.government_view(held.clone(), &save);
+    assert!(save.dlcs.remove("Toxoids Species Pack"));
+    let view = gd.government_view(held, &save);
     let told = |civic: &str| of(&view, civic).reasons.clone();
+    assert_eq!(of(&whole, "civic_scavengers").fit, CivicFit::Fits);
+    assert_eq!(told("civic_scavengers"), [needs(&["Toxoids Species Pack"])]);
     assert_eq!(told("civic_technocracy"), [needs(&["Materialist"])]);
     assert_eq!(told("civic_franchising"), [needs(&["Corporate"])]);
     for civic in &view.civics {

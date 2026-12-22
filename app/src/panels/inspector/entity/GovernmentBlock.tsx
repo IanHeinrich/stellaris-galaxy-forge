@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import type { CivicFitView } from "../../../generated/CivicFitView";
+import type { CivicSeat } from "../../../generated/CivicSeat";
 import type { GovernmentView } from "../../../generated/GovernmentView";
 import { ethicCost, governmentLabel, reasonLines } from "../../../lib/government";
+import type { MessageKey } from "../../../lib/i18n";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { removeCivic, removeEthic } from "../../../store/governmentEdits";
 import type { GovernmentTarget } from "../../../store/governmentPicker";
@@ -76,6 +78,13 @@ function Ethics({ target }: { target: GovernmentTarget }) {
   );
 }
 
+/** What a civic's ✕ says: what goes with it, or why it can't go. */
+const REMOVE_CIVIC = {
+  none: "entity.civics.remove",
+  picked: "entity.civics.remove_seat",
+  unsure: "entity.civics.seat_unsure",
+} as const satisfies Record<CivicSeat["kind"], MessageKey>;
+
 function CivicRow({ country, held }: { country: number; held: CivicFitView }) {
   const t = useT();
   const def = useGameDataStore((s) => s.civics.get(held.civic));
@@ -99,9 +108,10 @@ function CivicRow({ country, held }: { country: number; held: CivicFitView }) {
       art={<Icon keys={def?.icon == null ? [] : [def.icon]} />}
       lines={lines}
       remove={{
-        title: held.seat === null ? t("entity.civics.remove") : t("entity.civics.remove_seat"),
+        title: t(REMOVE_CIVIC[held.seat.kind]),
         label: t("entity.common.remove_named", { name }),
         run: () => void removeCivic(country, held.civic),
+        disabled: held.seat.kind === "unsure",
       }}
     />
   );

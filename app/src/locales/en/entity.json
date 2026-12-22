@@ -192,7 +192,7 @@
   "entity.ethics.title_points": "Ethics · {used} of {points} points",
   "entity.ethics.expects": "Stellaris expects {points} points of ethics. This empire has {used}.",
   "entity.ethics.remove": "Remove this ethic",
-  "entity.ethics.last": "An empire keeps at least one ethic. Add another first.",
+  "entity.ethics.last": "An empire keeps at least one ethic. Add another, or one that replaces it.",
   "entity.ethics.cost": {
     "one": "{n} point",
     "other": "{n} points"
@@ -206,6 +206,7 @@
   "entity.civics.none": "No civics",
   "entity.civics.remove": "Remove this civic",
   "entity.civics.remove_seat": "Remove this civic and its council seat. The leader who sits there stays with the empire.",
+  "entity.civics.seat_unsure": "This civic may have a council seat of its own. To remove it, load the game data and the mod it comes from.",
   "entity.civics.inactive": "Inactive in the game. Blocks the next reform.",
   "entity.civics.needs": "Needs {name}",
   "entity.civics.needs_one_of": "Needs one of {names}",
@@ -260,7 +261,7 @@
   "entity.civic_picker.chip_gestalt": "Gestalt",
   "entity.civic_picker.fits_title": "Fits this empire",
   "entity.civic_picker.unknown_title": "Might not fit",
-  "entity.civic_picker.fails_title": "Inactive if added",
+  "entity.civic_picker.fails_title": "Doesn't fit this empire",
   "entity.civic_picker.locked": "no reform adds it",
   "entity.civic_picker.locked_hint": "In the game, an empire can't gain this civic in a reform",
   "entity.civic_picker.reading": "Reading the civics…",

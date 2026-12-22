@@ -39,7 +39,10 @@ export function ethicCost(ethics: readonly string[], defs: Definitions<EthicView
 /** What picking an ethic makes of an empire's. */
 export interface EthicChange {
   ethics: string[];
-  /** The ethic on the same axis it takes the place of; `null` for none. */
+  /**
+   * The ethic it takes the place of: the one on the same axis, or an empire's only one where the
+   * points have no room for both; `null` for none.
+   */
   replaces: string | null;
   /** The points it would take, where that is more than the empire has; `null` where it fits. */
   over: number | null;
@@ -52,10 +55,13 @@ export function pickEthic(
   defs: Definitions<EthicView>,
   points: number,
 ): EthicChange {
-  const at = held.findIndex((key) => defs.get(key)?.axis === ethic.axis);
+  const now = ethicCost(held, defs) ?? 0;
+  const sameAxis = held.findIndex((key) => defs.get(key)?.axis === ethic.axis);
+  // An empire's only ethic can't be removed first, so it makes room for the pick.
+  const crowded = held.length === 1 && now + ethic.cost > points;
+  const at = sameAxis === -1 && crowded ? 0 : sameAxis;
   const ethics =
     at === -1 ? [...held, ethic.key] : held.map((key, i) => (i === at ? ethic.key : key));
-  const now = ethicCost(held, defs) ?? 0;
   const cost = ethicCost(ethics, defs) ?? 0;
   return {
     ethics,

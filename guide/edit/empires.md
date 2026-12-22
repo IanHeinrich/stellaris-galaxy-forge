@@ -61,11 +61,12 @@ when it was before.
 Click Add ethic to pick an ethic. If it opposes one the empire has, or is
 a stronger or weaker form of it, it takes that one's place. An ethic costs
 1 point, or 2 for a fanatic one, and Stellaris expects them to come to 3.
-When a pick would go over, remove an ethic first.
+When a pick would go over, remove an ethic first. An empire's only ethic is
+replaced instead.
 
 Click Add civic to pick a civic. The ones that fit come first, then the
-rest with what each one needs. You can pick any of them, and go over the
-number of civic slots. In Stellaris 4.6, a civic whose needs aren't met
+rest with what each one needs, such as a DLC the save doesn't have. You
+can pick any of them, and go over the number of civic slots. In Stellaris 4.6, a civic whose needs aren't met
 stays but is inactive, and it blocks the next reform. The page marks an
 inactive civic and says what it needs.
 

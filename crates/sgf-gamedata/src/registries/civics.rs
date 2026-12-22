@@ -7,6 +7,7 @@ use std::sync::Arc;
 use sgf_core::cst::Node;
 
 use crate::Diagnostic;
+use crate::condition::Condition;
 use crate::install::layers::Layout;
 use crate::install::script::{Def, Variables};
 use crate::registries::council_positions::CIVICS_DIR;
@@ -42,6 +43,8 @@ pub struct CivicDef {
     pub icon: Option<String>,
     /// What it asks of an empire: its `potential` and `possible`, all of which must hold.
     pub requirements: Vec<Requirement>,
+    /// `playable`: the DLC the game lists it with.
+    pub playable: Condition,
     /// Whether the game keeps a reform from adding it, or lets one only swap it for its
     /// `alternate_civic_version`.
     pub locked: bool,
@@ -77,15 +80,21 @@ impl FromDef for CivicDef {
 
     fn read(key: String, def: &Def) -> Self {
         let block = |key: &str| def.node.find(key, &def.src);
+        let blocks = |key: &'static str| def.node.find_all(key, &def.src);
         let named = |key: &str| def.scalar(key).map(str::to_owned);
         Self {
             is_origin: def.flag("is_origin"),
             icon: named("icon"),
             requirements: ["potential", "possible"]
                 .into_iter()
-                .filter_map(block)
+                .flat_map(blocks)
                 .flat_map(|block| Requirement::all_of(block, &def.src))
                 .collect(),
+            playable: Condition::All(
+                blocks("playable")
+                    .map(|block| Condition::of_def(block, def))
+                    .collect(),
+            ),
             locked: locked(def),
             start_effects: START_ONLY.into_iter().any(|key| block(key).is_some()),
             effect_texts: ["description", "negative_description"]
@@ -94,7 +103,9 @@ impl FromDef for CivicDef {
                 .collect(),
             modifiers: match def.flag("hide_modifiers") {
                 true => Vec::new(),
-                false => block("modifier").map_or_else(Vec::new, |lines| def.numbers(lines)),
+                false => blocks("modifier")
+                    .flat_map(|lines| def.numbers(lines))
+                    .collect(),
             },
             source: def.file.clone(),
             key,

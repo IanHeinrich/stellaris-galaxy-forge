@@ -227,6 +227,59 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
     }
 }
 
+/// The seat goes from a country and a leader other edits have rewritten, and each undo puts back
+/// what stood before its own edit.
+#[test]
+fn a_seat_goes_after_other_edits_and_each_undoes_in_turn() {
+    let (country, seat, leader) = PURIFIERS_4_6;
+    let mut session = open_4_6();
+    let opened = current(&session);
+    session
+        .apply(add(country, "civic_technocracy"))
+        .expect("add");
+    let level = Op::SetLeaderLevel { leader, level: 7 };
+    session.apply(level).expect("raise");
+    let edited = current(&session);
+
+    let op = remove(country, PURIFIERS, Some(PURIFIERS_SEAT));
+    round_trip_step(&mut session, "after other edits", op);
+    let text = String::from_utf8(current(&session)).expect("text");
+    assert!(text.contains(&format!("\n\t\t{seat}=none\n")));
+    let civics = read(&session, country).civics;
+    assert_eq!(civics, ["civic_galactic_curators", "civic_technocracy"]);
+    let leaders = get_leaders(session.doc(), session.graph(), country).expect("the leaders");
+    let freed = leaders.iter().find(|each| each.id == leader);
+    let freed = freed.expect("the leader");
+    assert_eq!((freed.level, freed.council_seat.as_deref()), (7, None));
+
+    session.undo().expect("undo").expect("the civic");
+    assert_eq!(current(&session), edited);
+    session.undo().expect("undo").expect("the level");
+    session.undo().expect("undo").expect("the first civic");
+    assert_eq!(current(&session), opened);
+}
+
+/// The seats every council has: 4.x's, 3.9's gestalt ones and the ruler's own.
+#[test]
+fn a_seat_every_council_has_stays() {
+    let mut session = open();
+    let civic = "civic_beacon_of_liberty";
+    for seat in [
+        "councilor_state_nomadic",
+        "councilor_gestalt_legion",
+        "councilor_gestalt_admiral",
+        "councilor_gestalt_general",
+        "councilor_gestalt_governor",
+        "councilor_gestalt_scientist",
+        "councilor_ruler_democratic",
+        "councilor_ruler_imperial_transcendent",
+    ] {
+        let message = format!("{seat} is a council seat no civic brings, so it stays");
+        let op = remove(PLAYER, civic, Some(seat));
+        common::assert_refusals(&mut session, [(op, message.as_str())]);
+    }
+}
+
 /// An empty seat has no leader to unseat, and a seat the empire lacks changes nothing.
 #[test]
 fn a_seat_may_be_empty_or_not_there() {

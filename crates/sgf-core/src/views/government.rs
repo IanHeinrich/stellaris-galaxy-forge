@@ -34,3 +34,29 @@ pub struct FounderSpecies {
     pub class: String,
     pub traits: Vec<String>,
 }
+
+/// The seats every council has: an empire's, a nomadic one's, and a gestalt one's in 4.x and in
+/// 3.9.
+const STANDARD_SEATS: [&str; 14] = [
+    "councilor_defense",
+    "councilor_defense_nomadic",
+    "councilor_research",
+    "councilor_research_nomadic",
+    "councilor_state",
+    "councilor_state_nomadic",
+    "councilor_gestalt_cognitive",
+    "councilor_gestalt_growth",
+    "councilor_gestalt_legion",
+    "councilor_gestalt_regulatory",
+    "councilor_gestalt_admiral",
+    "councilor_gestalt_general",
+    "councilor_gestalt_governor",
+    "councilor_gestalt_scientist",
+];
+/// The start of the types of a ruler's own seat, one for each authority.
+const RULER_SEAT: &str = "councilor_ruler_";
+
+/// Whether the council seat type `seat` is one every council has, which no civic brings.
+pub fn standard_seat(seat: &str) -> bool {
+    STANDARD_SEATS.contains(&seat) || seat.starts_with(RULER_SEAT)
+}

@@ -21,11 +21,13 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { governmentView } from "../../../test/builders";
-import { drawnBy, drawnButton } from "../../../test/drawn";
+import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
 import { openWith } from "../../../test/session";
 import { until } from "../../../test/wait";
+import type { CardItem } from "../HoverCard";
 import { CountryView } from "./CountryView";
+import { PickedCardRow } from "./PickedCardRow";
 
 bindStores();
 
@@ -51,8 +53,10 @@ const ETHICS = [
   ethic("Fanatic Pacifist", "mil", 2),
   ethic("Pacifist", "mil"),
   ethic("Xenophile", "xen"),
+  ethic("Fanatic Xenophile", "xen", 2),
   ethic("Egalitarian", "col"),
   ethic("Materialist", "spi"),
+  ethic("Absolute Materialist", "spi", 3),
   ethic("Gestalt Consciousness", "hive", 3),
 ];
 
@@ -85,7 +89,7 @@ const fits = (civic: string, over: Partial<CivicFitView> = {}): CivicFitView => 
   civic,
   fit: "fits",
   reasons: [],
-  seat: null,
+  seat: { kind: "none" },
   ...over,
 });
 
@@ -99,7 +103,7 @@ const VIEW: GovernmentView = {
   held: HELD,
   ethic_points: 3,
   civics: [
-    fits("civic_beacon", { seat: "councilor_beacon" }),
+    fits("civic_beacon", { seat: { kind: "picked", seat: "councilor_beacon" } }),
     fits("civic_technocracy", {
       fit: "fails",
       reasons: [
@@ -133,6 +137,13 @@ async function pageWith(view: GovernmentView | null): Promise<string> {
   useEntityStore.getState().requestGovernment(EMPIRE.id);
   await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
   return page();
+}
+
+/** What the card of the row named `label` holds. */
+function cardOf(label: string): CardItem {
+  const isRow = ({ type, props }: { type: unknown; props: Record<string, unknown> }) =>
+    type === PickedCardRow && (props.card as CardItem).label === label;
+  return lastDrawn(isRow, `the row of ${label}`).card as CardItem;
 }
 
 /** The op the last press sends. */
@@ -223,6 +234,13 @@ describe("an empire's government", () => {
     expect(one).toContain("Ethics · 1 of 3 points");
     expect(one).toContain("Stellaris expects 3 points of ethics. This empire has 1.");
     expect(drawnButton("Remove Militarist").disabled).toBe(true);
+    expect(one).toMatch(/role="group" aria-label="Militarist" tabindex="0"/i);
+  });
+
+  it("says nothing of start-of-game effects on a civic the empire has", async () => {
+    const html = await pageWith(holding({ civics: ["civic_parade"] }));
+    expect(html).toContain('aria-label="Remove Parade"');
+    expect(cardOf("Parade").note).toBeUndefined();
   });
 
   it("leaves out the note for a country that is no player's kind, such as a fallen empire", async () => {
@@ -243,6 +261,15 @@ describe("an empire's government", () => {
     });
     drawnButton("Remove Technocracy").onClick();
     await sends({ type: "RemoveCivic", country: EMPIRE.id, civic: "civic_technocracy" });
+  });
+
+  it("keeps a civic whose council seat nobody can tell, and says why to the keyboard too", async () => {
+    const civics = [fits("civic_beacon", { fit: "unknown", seat: { kind: "unsure" } })];
+    const html = await pageWith({ ...holding({ civics: ["civic_beacon"] }), civics });
+    const remove = drawnButton("Remove Beacon") as { disabled?: boolean; title?: string };
+    expect(remove.disabled).toBe(true);
+    expect(remove.title).toContain("may have a council seat of its own");
+    expect(html).toMatch(/role="group" aria-label="Beacon" tabindex="0"/i);
   });
 
   it("shows a gestalt empire's ethics as plain text", async () => {
@@ -307,6 +334,37 @@ describe("the Add ethic picker", () => {
   });
 });
 
+describe("an empire of one ethic", () => {
+  it("has it replaced by a pick the points have no room for beside it", async () => {
+    await ethicPicker(holding({ ethics: ["ethic_fanatic_militarist"] }));
+    drawnButton("Add Fanatic Xenophile").onClick();
+    await sends({
+      type: "SetEmpireEthics",
+      country: EMPIRE.id,
+      ethics: ["ethic_fanatic_xenophile"],
+    });
+  });
+
+  it("leaves no pick refused, however much the ethic costs", async () => {
+    const html = await ethicPicker(holding({ ethics: ["ethic_absolute_materialist"] }));
+    expect(html).toContain("1 point · replaces Absolute Materialist");
+    for (const def of ETHICS.filter((each) => !each.gestalt)) {
+      if (def.name === "Absolute Materialist") continue;
+      expect(drawnButton(`Add ${def.name}`).disabled).toBe(false);
+    }
+  });
+
+  it("keeps it beside a pick the points have room for", async () => {
+    await ethicPicker(holding({ ethics: ["ethic_fanatic_militarist"] }));
+    drawnButton("Add Xenophile").onClick();
+    await sends({
+      type: "SetEmpireEthics",
+      country: EMPIRE.id,
+      ethics: ["ethic_fanatic_militarist", "ethic_xenophile"],
+    });
+  });
+});
+
 describe("the Add civic picker", () => {
   it("lists what fits, then what nobody can tell, then the rest with what it needs", async () => {
     const html = await civicPicker();
@@ -315,7 +373,7 @@ describe("the Add civic picker", () => {
       "Add Parade",
       "Might not fit · 1",
       "Add Riddle",
-      "Inactive if added · 1",
+      "Doesn&#x27;t fit this empire · 1",
       "Needs one of Corporate, Guild",
       "Add Shop",
     ].map((text) => html.indexOf(text));

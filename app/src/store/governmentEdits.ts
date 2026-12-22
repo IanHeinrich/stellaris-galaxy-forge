@@ -17,7 +17,7 @@ function edit(country: number, change: (view: GovernmentView) => Op | null): Pro
   });
 }
 
-/** Gives the empire the ethic `key`, in place of one on the same axis. */
+/** Gives the empire the ethic `key`, in place of the one `pickEthic` says it replaces. */
 export function addEthic(country: number, key: string): Promise<boolean> {
   return edit(country, ({ held, ethic_points }) => {
     const defs = useGameDataStore.getState().ethics;
@@ -43,11 +43,17 @@ export function addCivic(country: number, civic: string): Promise<boolean> {
   );
 }
 
-/** Takes `civic` off the empire, with the council seat it brings where the empire has picked it. */
+/**
+ * Takes `civic` off the empire, with the council seat it brings where the empire has picked it;
+ * nothing where the empire has a seat that may be the civic's.
+ */
 export function removeCivic(country: number, civic: string): Promise<boolean> {
   return edit(country, ({ held, civics }) => {
     if (!held.civics.includes(civic)) return null;
-    const seat = civics.find((each) => each.civic === civic)?.seat ?? undefined;
-    return { type: "RemoveCivic", country, civic, seat };
+    const seat = civics.find((each) => each.civic === civic)?.seat;
+    if (seat?.kind === "unsure") return null;
+    return seat?.kind === "picked"
+      ? { type: "RemoveCivic", country, civic, seat: seat.seat }
+      : { type: "RemoveCivic", country, civic };
   });
 }

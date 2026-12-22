@@ -19,7 +19,8 @@ pub use bodies::{
 pub use countries::{CountryTypeView, FlagParts, MapColor, ShipSizeView, StarbaseLevelView};
 pub use galaxy::{GalaxyShapeView, GalaxySizeView, PrecursorView};
 pub use governments::{
-    AuthorityView, CivicFit, CivicFitView, CivicReason, CivicView, EthicView, GovernmentView,
+    AuthorityView, CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, EthicView,
+    GovernmentView,
 };
 pub use initializers::{InitPlanetView, InitializerDefinition, InitializerView, InlineScriptCall};
 pub use leaders::{
