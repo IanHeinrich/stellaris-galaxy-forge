@@ -378,6 +378,22 @@ describe("the check at start", () => {
     expect(held()).toBe(false);
   });
 
+  it("reads the known problems again on a change, only while a document is open", async () => {
+    vi.stubEnv("DEV", true);
+    const read = vi.mocked(ipc.knownProblems);
+    read.mockResolvedValue({ problems: [], unchecked_game: null });
+    await update().start();
+    await until(() => expect(mocked.onKnownProblemsChanged).toHaveBeenCalled());
+    const changed = mocked.onKnownProblemsChanged.mock.calls[0][0];
+
+    changed();
+    expect(read).not.toHaveBeenCalled();
+
+    useFileSessionStore.setState({ status: "ready" });
+    changed();
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
   it("remembers the preference the menu sets", () => {
     update().setCheckAtStart(false);
 

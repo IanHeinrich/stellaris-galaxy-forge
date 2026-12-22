@@ -5,8 +5,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_app_lib::commands::{
-    DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, KNOWN_PROBLEMS_CHANGED_EVENT,
-    LOCALES_URL, PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
+    DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL,
+    KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL, PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT,
+    WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -66,6 +67,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "The folder of one language's app text on GitHub, where a player can correct a translation; a language tag follows it.",
             "LOCALES_URL",
             LOCALES_URL,
+        ),
+        (
+            "The issues on GitHub, where a known problem is reported; an issue's number follows it.",
+            "ISSUES_URL",
+            ISSUES_URL,
         ),
     ] {
         writeln!(out, "/** {doc} */\nexport const {name} = {value:?};\n").unwrap();

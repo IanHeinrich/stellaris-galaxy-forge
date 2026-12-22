@@ -83,6 +83,8 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::sibling_scenario_names,
             commands::check_op,
             commands::describe_op,
+            commands::known_problems,
+            commands::turned_off_edits,
             commands::undo,
             commands::redo,
             commands::save,

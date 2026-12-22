@@ -30,6 +30,7 @@ import type { MegastructureSummary } from "../generated/MegastructureSummary";
 import type { MegastructureSwap } from "../generated/MegastructureSwap";
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { InitializerView } from "../generated/InitializerView";
+import type { KnownProblem } from "../generated/KnownProblem";
 import type { LeaderView } from "../generated/LeaderView";
 import type { NameTemplate } from "../generated/NameTemplate";
 import type { PaintModView } from "../generated/PaintModView";
@@ -1206,5 +1207,21 @@ export function governmentView(over: Partial<EmpireGovernment> = {}): Government
     },
     ethic_points: 3,
     civics: [],
+  };
+}
+
+/** An edit that crashes Stellaris 4.7 and is turned off, whatever the op names. */
+export function knownProblem(over: Partial<KnownProblem> = {}): KnownProblem {
+  return {
+    ops: ["DeleteMegastructure"],
+    content: null,
+    level: "off",
+    harm: "crash",
+    title: "Deleting a megastructure",
+    issue: 412,
+    version: "4.7",
+    fixed_by_update: false,
+    message: msg("errors.op.turned_off.crash.game", { version: "4.7" }),
+    ...over,
   };
 }

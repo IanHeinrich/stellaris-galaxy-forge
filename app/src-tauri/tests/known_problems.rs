@@ -455,3 +455,84 @@ fn a_version_that_cannot_be_read_leaves_the_last_one_known() {
     invoke::<()>(&app.w, "unload_game_data", json!({})).expect("unload");
     assert!(!app.is_off(), "no install, no version");
 }
+
+#[test]
+fn the_app_reads_what_is_known_about_the_open_document() {
+    let dir = tempfile::tempdir().unwrap();
+    let install = hand_written(dir.path(), &[("common/defines/00_defines.txt", "")]);
+    write_version(&install, "v4.7.1");
+    let entry = |ops: Value, more: Value| {
+        let mut entry = json!({
+            "ops": ops,
+            "game": [">=4.7"],
+            "level": "off",
+            "harm": "crash",
+            "title": "Moving a system",
+        });
+        let fields = entry.as_object_mut().expect("an entry");
+        fields.extend(more.as_object().expect("fields").clone());
+        entry
+    };
+    let problems = json!([
+        entry(json!(["MoveBody"]), json!({})),
+        entry(
+            json!(["DeleteSystem", "MoveSystem"]),
+            json!({ "issue": 317 })
+        ),
+        entry(
+            json!(["AddMegastructure"]),
+            json!({ "level": "warn", "content": "ring_*" })
+        ),
+    ]);
+    let app = App::new(dir.path(), [Answer::Text(list(problems))]);
+    let read = || invoke::<Value>(&app.w, "known_problems", json!({}));
+    assert_eq!(read().expect_err("no document").kind, ErrorKind::NoSession);
+
+    open(&app.w, SCENARIO);
+    load(&app.w, &install);
+    assert_eq!(
+        read().expect("read"),
+        json!({ "problems": [], "unchecked_game": null })
+    );
+    invoke::<EditResult>(&app.w, "apply_op", json!({ "op": move_system() })).expect("move");
+    let edits = || invoke::<Value>(&app.w, "turned_off_edits", json!({})).expect("read");
+    assert_eq!(edits(), json!([]));
+
+    app.allow(true);
+    wait("change", || app.events() == 1);
+    let moving = json!({
+        "ops": ["MoveSystem"],
+        "content": null,
+        "level": "off",
+        "harm": "crash",
+        "title": "Moving a system",
+        "issue": 317,
+        "version": "4.7.1",
+        "fixed_by_update": false,
+        "message": {
+            "key": "errors.op.turned_off.crash.game",
+            "args": { "version": "4.7.1" },
+        },
+    });
+    let known = read().expect("read");
+    assert_eq!(known["unchecked_game"], "4.7");
+    assert_eq!(known["problems"][0], moving);
+    assert_eq!(known["problems"][1]["ops"], json!(["AddMegastructure"]));
+    assert_eq!(known["problems"][1]["content"], "ring_*");
+    assert_eq!(known["problems"].as_array().expect("a list").len(), 2);
+
+    let batch = json!({
+        "type": "Batch",
+        "description": { "key": "ops.moved" },
+        "ops": [move_system()],
+    });
+    for op in [move_system(), batch] {
+        let refused = invoke::<Value>(&app.w, "apply_op", json!({ "op": op })).expect_err("off");
+        assert_eq!(json!(refused.problem), moving);
+    }
+
+    assert_eq!(edits()[0]["entry"]["seq"], 1);
+    assert_eq!(edits()[0]["problem"], moving);
+    invoke::<Value>(&app.w, "undo", json!({})).expect("undo");
+    assert_eq!(edits(), json!([]));
+}

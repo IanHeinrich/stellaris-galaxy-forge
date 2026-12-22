@@ -19,6 +19,7 @@ import {
   confirmDisagreeingLinks,
   confirmGameRunning,
   confirmIssues,
+  confirmTurnedOff,
   savesHeld,
   type SessionApi,
 } from "./fileSessionStore.saveGate";
@@ -71,6 +72,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
   ): Promise<void> {
     const picked = await checkSave(session, async () => {
       if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return null;
+      if (!(await confirmTurnedOff(session))) return null;
       const chosen = await pickPath(session, defaultPath, filter);
       return chosen !== null && (await confirmGameRunning(session)) ? chosen : null;
     });
@@ -91,6 +93,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
         session,
         async () =>
           (await confirmIssues(session, () => get().save())) &&
+          (await confirmTurnedOff(session)) &&
           (!cloud || (await confirmCloudWrite(session, path))) &&
           (await confirmGameRunning(session)),
       );

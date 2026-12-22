@@ -4,6 +4,7 @@ import { documentCapabilities } from "../lib/capabilities";
 import type { Issue } from "../generated/Issue";
 import { t } from "../lib/i18n";
 import { blocksSave, issueMessage } from "../lib/issues";
+import { turnedOffLines } from "../lib/knownProblems";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
 import type {
   ChangedOnDiskAnswer,
@@ -12,6 +13,7 @@ import type {
   SaveIssuesAnswer,
 } from "./fileSessionStore";
 import { issueKey, issuesDocument, useIssuesStore } from "./issuesStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useLayoutStore } from "./layoutStore";
 
 export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
@@ -95,6 +97,25 @@ export async function confirmIssues(
     setState({ pausedSave: { count, keys, resume } });
   }
   return false;
+}
+
+/**
+ * Resolves true when the document may be saved with the edits it has had since the last save that
+ * are turned off now: there are none, the user agreed to these, or agrees now.
+ */
+export async function confirmTurnedOff(session: SessionApi): Promise<boolean> {
+  const { getState, setState } = session;
+  const edits = await ipc.turnedOffEdits().catch(() => []);
+  if (edits.length === 0) return true;
+  const agreed = JSON.stringify([edits, useKnownProblemsStore.getState().problems]);
+  if (getState().turnedOffAcknowledged === agreed) return true;
+  const ok = await askSaveAnyway(session, {
+    title: "status.turned_off.title",
+    question: "status.turned_off.question",
+    args: { n: edits.length, edits: turnedOffLines(edits).join("\n\n") },
+  });
+  if (ok) setState({ turnedOffAcknowledged: agreed });
+  return ok;
 }
 
 /** Resolves true when `path` may be written: already acknowledged this session, or the user agreed now. */
