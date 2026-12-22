@@ -9,7 +9,7 @@ use std::cell::Cell;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_leaders, get_planet_page};
+use sgf_core::entity::{PlanetPage, get_government, get_leaders, get_planet_page};
 use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::scan::scan;
@@ -58,12 +58,15 @@ enum Kind {
     SetLeaderLevel,
     SetLeaderAge,
     RenameLeader,
+    SetEmpireEthics,
+    AddCivic,
+    RemoveCivic,
     SetDate,
 }
 
 /// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
 /// find one often enough.
-const KINDS: [Kind; 36] = [
+const KINDS: [Kind; 39] = [
     Kind::MoveSystem,
     Kind::SwapSystems,
     Kind::AddLane,
@@ -99,6 +102,9 @@ const KINDS: [Kind; 36] = [
     Kind::SetLeaderLevel,
     Kind::SetLeaderAge,
     Kind::RenameLeader,
+    Kind::SetEmpireEthics,
+    Kind::AddCivic,
+    Kind::RemoveCivic,
     Kind::SetDate,
 ];
 
@@ -141,6 +147,13 @@ const MODIFIERS: [&str; 3] = [
 ];
 /// In the order the install defines them.
 const RESOURCES: [&str; 5] = ["energy", "minerals", "influence", "alloys", "sr_zro"];
+const ETHICS: [&str; 4] = [
+    "ethic_fanatic_egalitarian",
+    "ethic_xenophile",
+    "ethic_militarist",
+    "ethic_materialist",
+];
+const CIVICS: [&str; 3] = ["civic_technocracy", "civic_meritocracy", "civic_sgf_fuzz"];
 const DAYS: [i32; 3] = [-1, 360, 1800];
 
 /// A body of the save as it opened.
@@ -500,6 +513,32 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             leader: leader()?,
             name: format!("Fuzz Leader {}", b % 100),
         },
+        Kind::SetEmpireEthics => {
+            let start = b as usize % ETHICS.len();
+            let turned = ETHICS[start..].iter().chain(&ETHICS[..start]);
+            Op::SetEmpireEthics {
+                country: *pick(&empires(), a)?,
+                ethics: turned
+                    .take(b as usize / 8 % 3 + 1)
+                    .map(|&ethic| ethic.to_owned())
+                    .collect(),
+            }
+        }
+        Kind::AddCivic => Op::AddCivic {
+            country: *pick(&empires(), a)?,
+            civic: (*pick(&CIVICS, b)?).to_owned(),
+        },
+        Kind::RemoveCivic => {
+            let country = *pick(&empires(), a)?;
+            let government = get_government(session.doc(), country).ok()??;
+            let civic = pick(&government.civics, b)?.clone();
+            let seat = civic.replacen("civic_", "councilor_", 1);
+            Op::RemoveCivic {
+                country,
+                seat: government.seats.contains(&seat).then_some(seat),
+                civic,
+            }
+        }
     })
 }
 

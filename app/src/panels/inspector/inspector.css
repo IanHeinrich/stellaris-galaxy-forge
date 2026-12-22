@@ -1028,6 +1028,7 @@ button.ins-group-head .tri {
 
 .dp-card-note {
   margin-top: 4px;
+  white-space: pre-line;
 }
 
 .dp-card-text {

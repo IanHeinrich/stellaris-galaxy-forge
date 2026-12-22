@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FlagsBlock } from "../flags/FlagsBlock";
 import type { CountryNode } from "../../../generated/CountryNode";
 import type { EmpireFlag } from "../../../generated/EmpireFlag";
-import type { EntityView as EntityViewData } from "../../../generated/EntityView";
 import type { FlagRef } from "../../../generated/FlagRef";
 import type { MapColorPair } from "../../../generated/MapColorPair";
 import { empireFlagKey } from "../../../lib/details/fleets";
@@ -17,7 +16,8 @@ import {
   paletteSwatch,
   sameFlag,
 } from "../../../lib/flags";
-import { readableKey, stripped, templateName } from "../../../lib/names";
+import { governmentLabel } from "../../../lib/government";
+import { readableKey, templateName } from "../../../lib/names";
 import type { MessageKey } from "../../../lib/i18n";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -39,20 +39,18 @@ import { useApplyOp } from "../../useApplyOp";
 import { useNamed } from "../../useNamed";
 import { useOwnerCss } from "../ownerCss";
 import { Icon } from "../../parts";
-import { LinkRow, LockedRow, Properties, PropertyRow } from "../parts";
+import { LinkRow, Properties, PropertyRow } from "../parts";
 import { EntityView } from "./EntityView";
+import { GovernmentBlock } from "./GovernmentBlock";
 import { LeadersBlock } from "./LeadersBlock";
 import { PrecursorBlock } from "./PrecursorBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "./entity.css";
-import { useEntityView } from "./useEntity";
+import { useGovernment } from "./useEntity";
 
 export const MAP_COLORS_NEED_4_5: MessageKey = "entity.country.map_colors_need_4_5";
 export const INDEPENDENT_MAP_COLOUR: MessageKey = "entity.country.independent_map_colour";
 export const FLAG_UNREADABLE: MessageKey = "entity.country.flag_unreadable";
-
-/** The root level of the country, whose government the About block reads. */
-const ROOT: readonly string[] = [];
 
 /** What a disabled picker shows in place of a choice. */
 const noTile = (label: string): TileItem => ({ key: "", label, textures: [] });
@@ -295,27 +293,17 @@ function Age({ age }: { age: string }) {
   return <PropertyRow label={t("entity.country.age")}>{named(age)}</PropertyRow>;
 }
 
-/** The authority key `government` states, where the country's root level has been read. */
-function authorityOf(view: EntityViewData | undefined): string | null {
-  const node = view?.nodes.find(
-    (n) => n.path.join("/") === "government/authority" && n.value.kind === "scalar",
-  );
-  return node?.value.kind === "scalar" ? node.value.text : null;
-}
-
-function Government({ id }: { id: number }) {
-  const addr = useMemo(() => ({ kind: "country" as const, id }), [id]);
-  const { value: view } = useEntityView(addr, ROOT);
-  const authority = authorityOf(view);
-  const named = useNamed(authority === null ? [] : [authority], stripped);
+/** The empire's origin, by the game's name and art; nothing for a country without one. */
+function Origin({ id }: { id: number }) {
   const t = useT();
+  const origin = useGovernment(id)?.held.origin ?? null;
+  const def = useGameDataStore((s) => (origin === null ? undefined : s.civics.get(origin)));
+  if (origin === null) return null;
   return (
-    <LockedRow
-      label={t("entity.country.government")}
-      reason={t("entity.country.government_locked")}
-    >
-      {authority === null ? t("entity.country.on_data_tab") : named(authority)}
-    </LockedRow>
+    <PropertyRow label={t("entity.country.origin")}>
+      <Icon className="gi" keys={def?.icon == null ? [] : [def.icon]} />
+      {def?.name ?? governmentLabel(origin)}
+    </PropertyRow>
   );
 }
 
@@ -342,13 +330,13 @@ function About({ country }: { country: CountryNode }) {
           {t("counts.system", { n: country.system_count })}
         </PropertyRow>
         {country.preftl_age !== undefined && <Age age={country.preftl_age} />}
-        <Government id={country.id} />
+        <Origin id={country.id} />
       </Properties>
     </>
   );
 }
 
-/** A save empire's own page: its name, flag and map colours to edit first, then what it is. */
+/** A save empire's own page: what can be edited first, then what it is. */
 function EmpireOverview({ country }: { country: CountryNode }) {
   const color = useOwnerCss(country.id) ?? undefined;
   const flag = empireFlagKey(country);
@@ -366,6 +354,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       <NameFields country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
       <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
+      <GovernmentBlock country={country.id} />
       <PrecursorBlock country={country} />
       <FlagFields country={country} />
       <MapColorFields country={country} />

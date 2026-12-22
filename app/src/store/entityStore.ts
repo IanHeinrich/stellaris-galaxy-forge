@@ -6,6 +6,7 @@ import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
+import type { GovernmentView } from "../generated/GovernmentView";
 import type { LeaderView } from "../generated/LeaderView";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { ResourceAmount } from "../generated/ResourceAmount";
@@ -47,7 +48,12 @@ export function leadersKey(id: number): string {
   return `leaders/${addrKey({ kind: "country", id })}`;
 }
 
-const READ_PREFIX = /^(source|page|unlisted|stored|leaders)\//;
+/** A save country's government, which is one read of its own. */
+export function governmentKey(id: number): string {
+  return `government/${addrKey({ kind: "country", id })}`;
+}
+
+const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
 function ownerOf(key: string): string {
@@ -81,6 +87,10 @@ export interface EntityState {
   leaders: Map<number, LeaderView[]>;
   /** The countries' leaders that an edit made stale, kept until their fresh read lands, as pages are. */
   staleLeaders: Set<number>;
+  /** Each save country's government, by country id; `null` for one without any. */
+  governments: Map<number, GovernmentView | null>;
+  /** The governments that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleGovernments: Set<number>;
   /** Reads asked for and not yet answered, by the key of what was asked for. */
   pending: Set<string>;
   /** What a refused read said, by the same key; a refused read is not asked for again. */
@@ -97,6 +107,7 @@ export interface EntityState {
   requestStored(id: number): void;
   /** Reads the leaders country `country` owns. */
   requestLeaders(country: number): void;
+  requestGovernment(country: number): void;
   /**
    * What an applied edit, undo or redo leaves behind: every entity it rewrote is stale, and so
    * is the page of every planet listing a rewritten moon, and the leaders of every country with
@@ -106,6 +117,8 @@ export interface EntityState {
   noteEdit(result: EditResult): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
   invalidate(addrs: readonly EntityAddr[]): void;
+  /** Marks every government stale, since the game data says which civics each empire can use. */
+  staleAllGovernments(): void;
   clear(): void;
 }
 
@@ -212,6 +225,21 @@ const leaderReads = entityReads(
   },
 );
 
+const governmentReads = entityReads(
+  (country: number) => ipc.getGovernment(country),
+  governmentKey,
+  (country, read) => {
+    const state = useEntityStore.getState();
+    const [governments, staleGovernments] = fresh(
+      state.governments,
+      state.staleGovernments,
+      country,
+      read,
+    );
+    return { governments, staleGovernments };
+  },
+);
+
 const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   viewReads,
   sourceReads,
@@ -220,6 +248,7 @@ const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   unlistedReads,
   storedReads,
   leaderReads,
+  governmentReads,
 ];
 
 function pendingNow(): Set<string> {
@@ -238,6 +267,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   staleStored: new Set(),
   leaders: new Map(),
   staleLeaders: new Set(),
+  governments: new Map(),
+  staleGovernments: new Set(),
   pending: new Set(),
   errors: new Map(),
   version: 0,
@@ -273,6 +304,11 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   requestLeaders(country) {
     const cached = get().leaders.has(country) && !get().staleLeaders.has(country);
     begin(leaderReads, country, leadersKey(country), cached);
+  },
+
+  requestGovernment(country) {
+    const cached = get().governments.has(country) && !get().staleGovernments.has(country);
+    begin(governmentReads, country, governmentKey(country), cached);
   },
 
   noteEdit(result) {
@@ -314,12 +350,13 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     const stale = (key: string) => owners.has(ownerOf(key));
     const views = new Map([...get().views].filter(([key]) => !stale(key)));
     const sources = new Map([...get().sources].filter(([key]) => !stale(key)));
-    const { pages, unlisted, stored, leaders } = get();
+    const { pages, unlisted, stored, leaders, governments } = get();
     const staleRead = (key: (id: number) => string) => (id: number) => stale(key(id));
     const stalePages = staled(pages, get().stalePages, staleRead(planetPageKey));
     const staleUnlisted = staled(unlisted, get().staleUnlisted, staleRead(unlistedKey));
     const staleStored = staled(stored, get().staleStored, staleRead(storedKey));
     const staleLeaders = staled(leaders, get().staleLeaders, staleRead(leadersKey));
+    const staleGovernments = staled(governments, get().staleGovernments, staleRead(governmentKey));
     const errors = new Map([...get().errors].filter(([key]) => !stale(key)));
     // A read already out would land on the pre-edit bytes: it is dropped, not cached.
     for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
@@ -330,9 +367,20 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleUnlisted,
       staleStored,
       staleLeaders,
+      staleGovernments,
       errors,
       pending: pendingNow(),
       version: get().version + 1,
+    });
+  },
+
+  staleAllGovernments() {
+    const { governments, version } = get();
+    governmentReads.drop(governmentReads.pending());
+    set({
+      staleGovernments: new Set(governments.keys()),
+      pending: pendingNow(),
+      version: version + 1,
     });
   },
 
@@ -350,6 +398,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleStored: new Set(),
       leaders: new Map(),
       staleLeaders: new Set(),
+      governments: new Map(),
+      staleGovernments: new Set(),
       pending: new Set(),
       errors: new Map(),
       version: get().version + 1,

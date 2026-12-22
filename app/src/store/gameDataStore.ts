@@ -27,7 +27,10 @@ import type { TerraformCandidateView } from "../generated/TerraformCandidateView
 import type { BypassView } from "../generated/BypassView";
 import type { CountryTypeView } from "../generated/CountryTypeView";
 import type { DepositView } from "../generated/DepositView";
+import type { AuthorityView } from "../generated/AuthorityView";
+import type { CivicView } from "../generated/CivicView";
 import type { CouncilPositionView } from "../generated/CouncilPositionView";
+import type { EthicView } from "../generated/EthicView";
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderTierView } from "../generated/LeaderTierView";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
@@ -109,6 +112,11 @@ export interface GameDataState {
   leaderTiers: LeaderTierView[];
   /** Council seat type → its name and icon. */
   councilPositions: Map<string, CouncilPositionView>;
+  /** Every ethic by key, in definition order. */
+  ethics: Map<string, EthicView>;
+  authorities: Map<string, AuthorityView>;
+  /** Every civic and origin by key, in definition order. */
+  civics: Map<string, CivicView>;
   /** Every loaded mod file that could change the L-Cluster outcome. */
   lgateMods: LGateModTouch[];
   /** Every solar system initializer, read on first use; `null` until then. */
@@ -238,6 +246,9 @@ const UNLOADED = {
   leaderTraits: new Map<string, LeaderTraitView>(),
   leaderTiers: [] as LeaderTierView[],
   councilPositions: new Map<string, CouncilPositionView>(),
+  ethics: new Map<string, EthicView>(),
+  authorities: new Map<string, AuthorityView>(),
+  civics: new Map<string, CivicView>(),
   lgateMods: [] as LGateModTouch[],
   initializers: null as InitializerView[] | null,
   initializersPending: false,
@@ -708,6 +719,9 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     leaderTraits,
     leaderTiers,
     councilPositions,
+    ethics,
+    authorities,
+    civics,
     lgateMods,
   ] = await Promise.all([
     ipc.getStarClasses(),
@@ -728,6 +742,9 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     ipc.getLeaderTraits(),
     ipc.getLeaderTiers(),
     ipc.getCouncilPositions(),
+    ipc.getEthics(),
+    ipc.getAuthorities(),
+    ipc.getCivics(),
     ipc.getLgateOutcomeMods(),
   ]);
   if (alive?.() === false) return;
@@ -750,6 +767,9 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     leaderTraits: new Map(leaderTraits.map((t) => [t.key, t])),
     leaderTiers,
     councilPositions: new Map(councilPositions.map((c) => [c.key, c])),
+    ethics: new Map(ethics.map((e) => [e.key, e])),
+    authorities: new Map(authorities.map((a) => [a.key, a])),
+    civics: new Map(civics.map((c) => [c.key, c])),
     lgateMods,
   });
   await useDetailsStore.getState().loadResourceIcons();

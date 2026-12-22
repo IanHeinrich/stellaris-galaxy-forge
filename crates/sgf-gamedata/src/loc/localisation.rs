@@ -144,7 +144,7 @@ impl Localisation {
     /// planet", where a name drops it.
     pub fn description(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        let text = strip_markup(&base(&resolved), self.stand_ins())
+        let text = strip_markup(&self.fill_concepts(&base(&resolved)), self.stand_ins())
             .trim()
             .to_owned();
         (!text.is_empty()).then_some(text)
@@ -154,10 +154,41 @@ impl Localisation {
     /// `£icon£` and `§X` … `§!` colour codes stay in the text for the caller to draw.
     pub fn rich(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        let text = markup(&base(&resolved), self.stand_ins(), true)
-            .trim()
-            .to_owned();
+        let text = markup(
+            &self.fill_concepts(&base(&resolved)),
+            self.stand_ins(),
+            true,
+        )
+        .trim()
+        .to_owned();
         (!text.is_empty()).then_some(text)
+    }
+
+    /// `text` with each link to a tooltip as the words the game shows for it: `['concept_pops',
+    /// Pops]` as its own words, `['trait:trait_aquatic']` as the name of what it links to.
+    pub(super) fn fill_concepts(&self, text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        let mut rest = text;
+        while let Some(start) = rest.find("['") {
+            let link = &rest[start + 2..];
+            let Some((key, after)) = link.split_once('\'') else {
+                break;
+            };
+            let Some((words, after)) = after.split_once(']') else {
+                break;
+            };
+            out.push_str(&rest[..start]);
+            match words.trim_start().strip_prefix(',') {
+                Some(words) => out.push_str(words.trim()),
+                None => {
+                    let key = key.rsplit(':').next().unwrap_or(key);
+                    out.push_str(&self.name(key).unwrap_or_default());
+                }
+            }
+            rest = after;
+        }
+        out.push_str(rest);
+        out
     }
 
     /// The stand-ins are English, so a text in another language marks the place instead.

@@ -1,4 +1,5 @@
 import { useAnomalyPickerStore } from "./anomalyPickerStore";
+import { useCivicPickerStore } from "./civicPickerStore";
 import { useClassRollsStore } from "./classRollsStore";
 import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
@@ -6,6 +7,7 @@ import { forgetReclassify } from "./editorEdits";
 import { useFlagPickerStore } from "./flagPickerStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
+import { useEthicPickerStore } from "./ethicPickerStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
 import { forgetPlanetOpens } from "./inspectorStore";
@@ -26,8 +28,10 @@ import {
 /** The planet and system pages' pickers: what each read and where each is open. */
 export const PICKERS: readonly (() => void)[] = [
   () => useAnomalyPickerStore.getState().reset(),
+  () => useCivicPickerStore.getState().reset(),
   () => useDepositPickerStore.getState().reset(),
   () => useDigSitePickerStore.getState().reset(),
+  () => useEthicPickerStore.getState().reset(),
   () => useFlagPickerStore.getState().reset(),
   () => useModifierPickerStore.getState().reset(),
   () => useResourcePickerStore.getState().reset(),

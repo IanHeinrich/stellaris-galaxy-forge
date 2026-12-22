@@ -588,6 +588,43 @@ pub enum Op {
         leader: u32,
         name: String,
     },
+    /// What an empire believes: the whole set of its `ethos`, in the order given, each in the
+    /// place of one it had, as `ethic="…"` lines or in the `ethics` list, whichever the save
+    /// writes. How many points a set may cost and which ethics exclude each other are rules of
+    /// the install, so no set is refused for those. An empty set, a repeated ethic, one that is
+    /// not an identifier, the set it has already and a country with no ethos, such as a space
+    /// creature, are. The inverse is the same op with the old set, or the
+    /// [`Op::RestoreEntities`] that writes the country back, where that would not write the old
+    /// bytes. Save documents only.
+    SetEmpireEthics {
+        country: u32,
+        ethics: Vec<String>,
+    },
+    /// A civic written last in an empire's `government.civics`, whether or not the empire meets
+    /// its requirements, because the game keeps one that is not met and leaves it inactive. The
+    /// date of the next reform and the council stay as they are. A civic it has, one that is not
+    /// an identifier and a country with no government are refused. The inverse is
+    /// [`Op::RemoveCivic`] with no `seat`. Save documents only.
+    AddCivic {
+        country: u32,
+        civic: String,
+    },
+    /// A civic taken out of an empire's `government.civics`, and the list with its last. Where
+    /// `seat` names the council seat the civic brings, that goes as the game takes it: its row
+    /// of `council_positions` becomes a tombstone, its id and type leave the government's lists,
+    /// and the leader who sat there loses its `council_location` and stays with the empire. A
+    /// `seat` the empire does not have changes nothing. A civic it lacks, a `seat` every council
+    /// has, such as the head of research, and a country with no government are refused. The
+    /// inverse is [`Op::AddCivic`] for a civic that stood last and took no seat, else the
+    /// [`Op::RestoreEntities`] that writes back what this rewrote. Save documents only.
+    RemoveCivic {
+        country: u32,
+        civic: String,
+        /// The councillor type the civic brings; filled from the install's councillors.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        seat: Option<String>,
+    },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
     /// must be the number of systems the save holds, and takes that number when the counter
@@ -1653,6 +1690,9 @@ impl Op {
             | Self::SetLeaderLevel { .. }
             | Self::SetLeaderAge { .. }
             | Self::RenameLeader { .. }
+            | Self::SetEmpireEthics { .. }
+            | Self::AddCivic { .. }
+            | Self::RemoveCivic { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
             | Self::RemovePrecursor { .. } => self.precursor_reach(),

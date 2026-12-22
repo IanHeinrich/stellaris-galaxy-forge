@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -49,6 +49,38 @@ over 10, the highest level in Stellaris. Lowering the level resets the
 leader's progress towards the next one.
 
 You can rename an envoy and change their age, but not their level.
+
+## Government, ethics and civics
+
+The Government section of an empire's page shows its authority, ethics and
+civics. An edit here is not a reform, so your next reform is available
+when it was before.
+
+Click Add ethic to pick an ethic. If it opposes one the empire has, or is
+a stronger or weaker form of it, it takes that one's place. An ethic costs
+1 point, or 2 for a fanatic one, and Stellaris expects them to come to 3.
+When a pick would go over, remove an ethic first. An empire's only ethic is
+replaced instead.
+
+Click Add civic to pick a civic. The ones that fit come first, then the
+rest with what each one needs, such as a DLC the save doesn't have. You
+can pick any of them, and go over the number of civic slots. In Stellaris
+4.6, a civic whose needs aren't met stays but is inactive, and it blocks
+the next reform. The page marks an inactive civic and says what it needs.
+
+The list marks civics that no reform can give an empire. Some civics do
+part of their work when a game starts, such as giving the species a trait,
+and that part won't happen. Point at a civic to see whether it is one of
+those.
+
+When you remove a civic that has its own council seat, the seat goes too.
+The leader who sat there stays with the empire.
+
+After new ethics, the population moves towards them over the next years,
+and the game replaces any policy they forbid.
+
+The authority and origin can't be edited, and an empire can't become a
+hive mind or machine intelligence, or stop being one.
 
 ## Change an empire's flag
 

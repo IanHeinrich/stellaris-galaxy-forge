@@ -1446,6 +1446,46 @@ for planets or deposits.
   3.x save has no `colony` table, and there the `id` is the planet's.
 - A country's `ruler` is its ruler, and `government/heir` the heir.
 
+## Government
+
+- A country's `government` holds its `type`, `authority`, `civics`,
+  `origin`, `heir`, `council_positions` and `picked_council_types`. Nothing
+  else in the gamestate or `meta` repeats them, except that
+  `timeline_events` keeps the origin as history. Space creatures have no
+  `government` and no `ethos`. Enclaves, marauders and pre-FTL
+  civilisations have both.
+- `civics` is a list of quoted keys, one per line. 3.4 to 3.9 write its
+  opening brace on the key's line, as they do every block.
+- Ethics are `ethos={ ethic="<key>" … }`, a line each, through 4.4, and
+  `ethos={ ethics={ "<key>" … } }` from 4.5.
+- An ethic costs 1 point, a fanatic one 2, and an absolute one or the
+  gestalt consciousness 3. An empire has 3 points and one ethic per axis
+  (`category`). A fallen empire may hold one fanatic ethic alone.
+- In 4.6.2 a civic whose requirements fail is kept and is inactive. The
+  game raises its "Inactive Civics" alert, and the civic blocks the next
+  reform. Three civics in two slots are kept too. The government's `type`
+  stays as it was.
+- In 4.6.2, policies the new ethics forbid are kept on load, and the game
+  moves them to allowed ones later. Pops drift towards the new ethics over
+  the years.
+- `government_date` is the day the next reform is free, 20 years after the
+  last.
+- A council seat is a row of `council_positions/council_positions`,
+  `<id>={ country type leader }`, with no `leader` line while it is empty.
+  The country lists the row's id in `government/council_positions` and the
+  type of each seat it picked in `picked_council_types`. The leader's
+  `council_location` names the row. 3.4 has no council.
+- Some civics bring a seat of their own, `councilor_<name>` for
+  `civic_<name>` in most cases, as `common/governments/councilors` says.
+- A seat that has gone is `<id>=none` until the game gives its slot to a
+  new one, one generation on. In pairs of autosaves from 3.9 and 4.5
+  campaigns, a reformed empire's old seats were gone from its list and
+  read `<id>=none` or were taken over. No list held a dead id, and no
+  leader's `council_location` named one.
+- The game leaves out `council_positions` and `picked_council_types` when
+  they are empty. In 409 saves from 3.4 to 4.6, no government had an empty
+  `civics` list or lacked one.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in

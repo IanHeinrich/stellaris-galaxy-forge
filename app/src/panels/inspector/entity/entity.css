@@ -457,6 +457,15 @@
   color: var(--fg-soft);
 }
 
+/* A row's own line, cut after two; its card has the whole of it. */
+.dp-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .dp-amounts {
   display: flex;
   gap: 3px;

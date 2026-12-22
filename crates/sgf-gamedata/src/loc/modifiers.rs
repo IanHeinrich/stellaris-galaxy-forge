@@ -35,14 +35,9 @@ impl Localisation {
     /// not already start with it ("£exotic_gases£ Produced per 100" is "Exotic Gases
     /// Produced per 100"). Without an entry, the key in words.
     pub fn modifier_name(&self, key: &str) -> String {
-        let Some(text) = self
-            .resolved(&format!("mod_{key}"))
-            .or_else(|| self.resolved(&format!("MOD_{}", key.to_uppercase())))
-            .or_else(|| self.resolved(&country_entry(key)))
-        else {
+        let Some(text) = self.modifier_text(key) else {
             return display_name(key);
         };
-        let text = self.fill_job_names(&text);
         let (icon, rest) = leading_icon(text.trim_start());
         let label = collapse(&strip_markup(rest, Scopes::Drop));
         let icon_name = icon
@@ -53,6 +48,37 @@ impl Localisation {
             Some(name) => format!("{name} {label}"),
             None => label,
         }
+    }
+
+    /// Whether the game's text for `key` says all of it, with nothing left for a running game to
+    /// fill in.
+    pub(crate) fn names_modifier(&self, key: &str) -> bool {
+        self.modifier_text(key)
+            .is_none_or(|text| !text.contains('['))
+            && !self.modifier_name(key).is_empty()
+    }
+
+    fn modifier_text(&self, key: &str) -> Option<String> {
+        let text = self
+            .resolved(&format!("mod_{key}"))
+            .or_else(|| self.resolved(&format!("MOD_{}", key.to_uppercase())))
+            .or_else(|| self.resolved(&country_entry(key)))?;
+        Some(self.fill_concepts(&self.fill_job_names(&text)))
+    }
+
+    /// The lines of the text `key`, its markup and bullets removed. A line with a word or number
+    /// left for a running game to fill in is left out.
+    pub(crate) fn whole_lines(&self, key: &str) -> Vec<String> {
+        let Some(text) = self.resolved(key) else {
+            return Vec::new();
+        };
+        self.fill_concepts(&self.fill_job_names(&text))
+            .split('\n')
+            .filter(|line| !line.contains(['$', '[']))
+            .map(|line| strip_markup(line, Scopes::Drop))
+            .map(|line| collapse(line.trim().trim_start_matches(['-', '•'])))
+            .filter(|line| !line.is_empty())
+            .collect()
     }
 
     /// `[GetFarmerSwapPluralWithIcon]` or `[farmer.GetNamePlural]` as the job's plural

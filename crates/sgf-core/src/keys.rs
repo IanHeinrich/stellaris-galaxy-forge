@@ -37,6 +37,7 @@ save_keys! {
     ATTACH = "attach",
     ATTACHMENT = "attachment",
     AURA_PRESENCE = "aura_presence",
+    AUTHORITY = "authority",
     AUTO_MOVEMENT = "auto_movement",
     BACKGROUND = "background",
     BINARY_FLAGS = "binary_flags",
@@ -53,6 +54,7 @@ save_keys! {
     CARRIER = "carrier",
     CARRIER_BINARY_FLAGS = "carrier_binary_flags",
     CATEGORY = "category",
+    CIVICS = "civics",
     CLASS = "class",
     CLOTHES = "clothes",
     CLUES = "clues",
@@ -112,6 +114,9 @@ save_keys! {
     ENTITY_FACE_OBJECT = "entity_face_object",
     ENTITY_NAME = "entity_name",
     ENTITY_PLANET_CLASS = "entity_planet_class",
+    ETHIC = "ethic",
+    ETHICS = "ethics",
+    ETHOS = "ethos",
     EVENTS = "events",
     EVENT_CHAIN = "event_chain",
     EXCAVATOR_FLEET = "excavator_fleet",
@@ -163,6 +168,7 @@ save_keys! {
     INIT_PARENT = "init_parent",
     INNER_RADIUS = "inner_radius",
     IS_BOSS = "is_boss",
+    IS_NOMADIC = "is_nomadic",
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
@@ -235,6 +241,7 @@ save_keys! {
     OWNER = "owner",
     PATH = "path",
     PAYING_COUNTRY = "paying_country",
+    PICKED_COUNCIL_TYPES = "picked_council_types",
     PICTURE = "picture",
     PLANET = "planet",
     PLANETS = "planets",
@@ -360,6 +367,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     ENTITY_PLANET_CLASS,
     // Written on every 4.5 system; the 4.4 sample has none.
     ARM,
+    // The list of ethics 4.5 writes in place of the `ethic` lines before it.
+    ETHICS,
     // Written while a blocker is being cleared; the 4.5 sample clears none.
     BUILDABLE_CLEAR_DEPOSIT_BLOCKER,
     // Written on a planet a megastructure was built on, which the 4.4 sample has none of.

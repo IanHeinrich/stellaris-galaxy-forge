@@ -8,6 +8,7 @@ import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
+import type { GovernmentView } from "../generated/GovernmentView";
 import type { LeaderView } from "../generated/LeaderView";
 import type { NewBody } from "../generated/NewBody";
 import type { Op } from "../generated/Op";
@@ -62,6 +63,14 @@ export function getStoredResources(id: number): Promise<ResourceAmount[] | null>
  */
 export function getLeaders(id: number): Promise<LeaderView[]> {
   return invoke<LeaderView[]>("get_leaders", { id });
+}
+
+/**
+ * Calls `get_government`: save country `id`'s government and ethics, with whether it meets what
+ * each civic asks when game data is loaded; `null` for a country without them.
+ */
+export function getGovernment(id: number): Promise<GovernmentView | null> {
+  return invoke<GovernmentView | null>("get_government", { id });
 }
 
 /**
