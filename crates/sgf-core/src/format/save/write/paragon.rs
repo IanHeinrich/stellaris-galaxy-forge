@@ -1,5 +1,5 @@
 //! `AddParagon`: a named leader the game's scripts make once, with the species, the event target
-//! and the global flags the scripts leave beside them.
+//! and the flags that go beside them.
 
 use std::slice;
 
@@ -7,9 +7,11 @@ use crate::emit::leader::{ParagonLines, species_entry};
 use crate::entity::facts::paragon::presence;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::leader_roster::{Leader, check_new, write_new};
+use crate::format::save::write::place;
 use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{event_target, flags};
+use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Emitted, FlagHolder, OpError, Plan, Planned, SavedTable};
@@ -52,6 +54,7 @@ pub(crate) fn plan_add(
             held.push(flag);
         }
     }
+    set_on_country(plan, s, country, &paragon.country_flags)?;
 
     let description = Message::new("ops.added_paragon")
         .arg("leader", named_leader(&s.graph.names, &paragon.name, id))
@@ -60,6 +63,29 @@ pub(crate) fn plan_add(
         inverse: saved.undoing(&description),
         description,
     })
+}
+
+/// Set each of `flags` country `country` lacks, on the save's date.
+fn set_on_country(
+    plan: &mut Plan,
+    s: &Session,
+    country: u32,
+    flags: &[String],
+) -> Result<(), OpError> {
+    if flags.is_empty() {
+        return Ok(());
+    }
+    let date = flags::today(&s.doc)?.hours().to_string();
+    let edit = plan.edit_country(&s.doc, country)?;
+    let block = edit.entity()?.find(keys::FLAGS, &edit.buf);
+    let mut new: Vec<(&str, String)> = Vec::new();
+    for flag in flags {
+        let held = block.is_some_and(|block| block.find(flag, &edit.buf).is_some());
+        if !held && !new.iter().any(|(set, _)| set == flag) {
+            new.push((flag, date.clone()));
+        }
+    }
+    flags::add_flags(edit, &new, &place::country::FLAGS)
 }
 
 /// `paragon` as a leader of species `species`, whose look the game writes with the first of
@@ -113,7 +139,7 @@ fn check_rest(paragon: &NewParagon) -> Result<(), OpError> {
     if let Some(name) = &paragon.event_target {
         check_text("errors.what.event_target_name", name, Form::Bare)?;
     }
-    for flag in &paragon.global_flags {
+    for flag in paragon.global_flags.iter().chain(&paragon.country_flags) {
         check_text("errors.what.flag", flag, Form::Bare)?;
     }
     Ok(())

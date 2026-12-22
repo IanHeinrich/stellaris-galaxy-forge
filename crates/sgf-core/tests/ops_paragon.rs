@@ -388,6 +388,53 @@ fn each_global_flag_is_set_once() {
     }
 }
 
+fn with_country_flags(flags: &[&str]) -> NewParagon {
+    NewParagon {
+        country_flags: flags.iter().map(|&flag| flag.to_owned()).collect(),
+        ..jariden()
+    }
+}
+
+/// The empire's own flags stay, and one it holds already keeps its date.
+#[test]
+fn each_country_flag_is_set_once_and_undone() {
+    const HELD: &str = "\n\t\t\tsgf_held=1\n";
+    let with_flags = |held: Option<&str>| {
+        common::open_edited_sample(common::SAMPLE_4_6, |gamestate, _| {
+            let country = gamestate.find("\ncountry=\n{\n").expect("the countries");
+            let block = "\n\t\tflags=\n\t\t{\n";
+            let at = country
+                + gamestate[country..]
+                    .find(block)
+                    .expect("the player's flags");
+            match held {
+                Some(line) => gamestate.insert_str(at + block.len(), line),
+                None => {
+                    let close = "\n\t\t}\n";
+                    let end = at + gamestate[at..].find(close).expect("their end") + close.len();
+                    gamestate.replace_range(at + 1..end, "");
+                }
+            }
+        })
+    };
+    let paragon = with_country_flags(&["sgf_a", "sgf_held", "sgf_b", "sgf_a"]);
+    let held = with_flags(Some(&HELD[1..]));
+    let session = step(held, add(PLAYER, paragon.clone()), "added_country_flags");
+    let country = common::entity_text(&session, EntityKind::Country, PLAYER);
+    assert!(country.contains(HELD));
+    for once in ["\tsgf_a=62808000\n", "\tsgf_b=62808000\n", "\tsgf_held="] {
+        assert_eq!(country.matches(once).count(), 1, "{once}");
+    }
+
+    let session = step(
+        with_flags(None),
+        add(PLAYER, paragon),
+        "added_first_country_flags",
+    );
+    let country = common::entity_text(&session, EntityKind::Country, PLAYER);
+    assert_eq!(country.matches("\n\t\tflags=\n").count(), 1);
+}
+
 #[test]
 fn what_the_save_cannot_take_is_refused() {
     let mut session = common::open_edited(|gamestate| {
@@ -436,6 +483,10 @@ fn what_the_save_cannot_take_is_refused() {
                 with(|p| p.global_flags.push(String::new())),
                 "empty text for: a flag",
             ),
+            (
+                with(|p| p.country_flags.push(String::new())),
+                "empty text for: a flag",
+            ),
         ],
     );
     for (unsafe_text, shown) in [("a\"b", "a\"b"), ("a}b", "a}b"), ("a\nb", "a\nb")] {
@@ -448,11 +499,14 @@ fn what_the_save_cannot_take_is_refused() {
         target.event_target = Some(owned());
         let mut flag = jariden();
         flag.global_flags.push(owned());
+        let mut country_flag = jariden();
+        country_flag.country_flags.push(owned());
         for (paragon, what) in [
             (class, "a species class"),
             (species_trait, "a species' trait"),
             (target, "an event target name"),
             (flag, "a flag"),
+            (country_flag, "a flag"),
         ] {
             let message = format!("{shown:?} cannot be written as {what}");
             assert_refusals(&mut session, [(add(PLAYER, paragon), &*message)]);

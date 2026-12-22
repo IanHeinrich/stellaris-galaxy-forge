@@ -42,4 +42,8 @@ event_target?: string,
 /**
  * Global flags the script sets, so that the game does not offer them again.
  */
-global_flags?: Array<string>, };
+global_flags?: Array<string>, 
+/**
+ * Flags set on the empire, to keep the game from starting a story about them by halves.
+ */
+country_flags?: Array<string>, };

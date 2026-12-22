@@ -3,4 +3,4 @@
 /**
  * Why a paragon cannot be added.
  */
-export type ParagonRefusal = "changes_form" | "ship" | "story" | "state" | "looks_vary" | "unreadable";
+export type ParagonRefusal = "changes_form" | "ship" | "state" | "looks_vary" | "unreadable";

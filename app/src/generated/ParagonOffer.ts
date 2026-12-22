@@ -7,6 +7,11 @@ import type { ParagonRefusal } from "./ParagonRefusal";
  */
 export type ParagonOffer = { "kind": "add", paragon: NewParagon, 
 /**
+ * Hiring them starts a story, which adding them does not: an event, a chain of them, a
+ * situation or a project.
+ */
+story: boolean, 
+/**
  * They lose heart or leave when the empire's ethics change.
  */
 minds_ethics: boolean, 

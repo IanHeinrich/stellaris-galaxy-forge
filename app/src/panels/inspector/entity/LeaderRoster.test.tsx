@@ -289,7 +289,7 @@ describe("the paragons in the Add leader picker", () => {
     ...over,
   });
   const offered = (made: NewParagon, minds_ethics = false, left_out: string[] = []) =>
-    ({ kind: "add", paragon: made, minds_ethics, left_out }) as const;
+    ({ kind: "add", paragon: made, story: false, minds_ethics, left_out }) as const;
   const choice = (
     label: string,
     offer: ParagonVersion["offer"],
@@ -385,6 +385,25 @@ describe("the paragons in the Add leader picker", () => {
     const card = shown(draw());
     expect(card).toContain("More Paragons");
     expect(card).toContain("Sidni's story.");
+  });
+
+  it("warns on the row of one whose story an add doesn't start", async () => {
+    const seralune = paragon("Seralune", { country_flags: ["sgf_visited"] });
+    await openOn(
+      choice("Seralune", { ...offered(seralune), story: true }),
+      choice("Hox", offered(paragon("Hox"))),
+    );
+    expect(group()).toMatch(
+      /^2 Hox Scientist · Level 4 · age 61 Add Seralune Scientist · Level 4 · age 61 Their story won't start Add/,
+    );
+    drawnButton("Add Seralune").onClick();
+    await until(() =>
+      expect(mockedIpc.applyOp).toHaveBeenCalledWith({
+        type: "AddParagon",
+        country: HOME.id,
+        paragon: seralune,
+      }),
+    );
   });
 
   it("adds one and opens their page, then has them as the empire's own until undone", async () => {

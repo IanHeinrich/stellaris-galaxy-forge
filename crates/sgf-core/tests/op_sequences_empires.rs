@@ -170,7 +170,8 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                     custom_description: Some(person.clone()),
                     flags: vec![person.clone()],
                     event_target: (b / 6 % 4 > 0).then_some(person.clone()),
-                    global_flags: vec![person],
+                    global_flags: vec![person.clone()],
+                    country_flags: vec![person],
                     ..jariden()
                 }),
             }

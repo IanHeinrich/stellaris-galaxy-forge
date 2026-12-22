@@ -125,6 +125,7 @@ pub(crate) struct Made {
     pub species: Vec<Species>,
     pub level: u32,
     pub gender: Option<String>,
+    /// `None` too when which one depends on the game.
     pub ethic: Option<String>,
     pub description: Option<String>,
     pub catch_phrase: Option<String>,
@@ -134,6 +135,8 @@ pub(crate) struct Made {
     /// `None` when the script leaves it to the game.
     pub ages: Option<LeaderAges>,
     pub traits: Vec<String>,
+    /// The game rolls more traits beside those.
+    rolled: bool,
     pub flags: Vec<String>,
     /// The global event target that names them.
     pub target: Option<String>,
@@ -367,6 +370,11 @@ fn hired(
     }
     let mut made = reader.hired()?;
     made.unsure |= reader.world.lost;
+    match (made.rolled, made.traits.is_empty()) {
+        (true, true) => made.unsure = true,
+        (true, false) => once(&mut made.left_out, "randomize_traits".to_owned()),
+        (false, _) => {}
+    }
     let mut hire = reader.hire?;
     hire.state |= made.variables;
     for flag in &hire.country_flags {
@@ -801,7 +809,7 @@ impl<'a> Reader<'a> {
         if let (Some(min), Some(max)) = ages {
             made.ages = Some(LeaderAges { min, max });
         }
-        made.unsure |= rolled;
+        made.rolled = rolled;
         made.immortal |= made.species.iter().any(|species| species.immortal);
         made.hide_age = match hide_age.as_deref() {
             Some("yes") => true,
@@ -951,6 +959,10 @@ impl<'a> Reader<'a> {
             "set_name" if sure => made.name = fixed,
             "change_leader_class" if sure => made.class = fixed,
             "change_background_ethic" if sure => made.ethic = fixed,
+            "change_background_ethic" => {
+                made.ethic = None;
+                return false;
+            }
             "remove_trait"
             | "remove_all_traits"
             | "set_age"
@@ -960,8 +972,7 @@ impl<'a> Reader<'a> {
             | "set_gender"
             | "set_name"
             | "change_leader_class"
-            | "change_leader_portrait"
-            | "change_background_ethic" => made.unsure = true,
+            | "change_leader_portrait" => made.unsure = true,
             "set_leader_flag" => match fixed {
                 Some(flag) if sure => once(&mut made.flags, flag),
                 _ => return false,
