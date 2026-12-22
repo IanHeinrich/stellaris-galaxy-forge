@@ -27,6 +27,12 @@ The page has a note when this applies.
 3. Click Survey to survey every planet, moon and star in them, or Unsurvey
    to take the empire's surveys off.
 
+Each button shows how many bodies or systems it would change, and is off
+when there are none.
+
+A survey made this way doesn't find anomalies that no empire has found yet.
+A note under the buttons counts them.
+
 ## Survey a planet with an anomaly
 
 An empire you add in Galaxy Forge doesn't find an anomaly that is already
@@ -47,9 +53,16 @@ You can't hide a system again, except with Undo.
 ## Survey or reveal the whole galaxy
 
 The Map knowledge block on an [empire's page](empires.md) shows how many
-systems the empire knows and how many bodies it has surveyed. Click Survey
-every planet or Reveal the galaxy to give it the rest. One Undo takes either
-back.
+systems the empire knows and how many bodies it has surveyed.
+
+- Click Survey every body to survey every planet, moon and star in the
+  galaxy.
+- Click Reveal the galaxy to show the empire every system.
+
+One Undo takes either back.
+
+Surveying the whole galaxy doesn't find anomalies that no empire has found
+yet. A note under the buttons counts them.
 
 Surveys need a save from Stellaris 3.10 or later. I've only tested both in
 the game on 4.6 saves.

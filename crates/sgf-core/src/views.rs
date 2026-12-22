@@ -559,7 +559,7 @@ pub struct ClearedMegastructure {
     pub body: u32,
 }
 
-/// What a save empire knows of the galaxy, beside how much of it there is.
+/// What a save empire knows of the galaxy or of some of its systems, beside how much there is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct MapKnowledge {
@@ -568,8 +568,11 @@ pub struct MapKnowledge {
     pub systems: u32,
     /// The planets, moons and stars its `surveyed_deposit_holders` lists.
     pub bodies_surveyed: u32,
-    /// The planets, moons and stars every system holds.
+    /// The planets, moons and stars the systems hold.
     pub bodies: u32,
+    /// Those it hasn't surveyed whose anomaly no country has found, which surveying them leaves
+    /// unfound.
+    pub anomalies_waiting: u32,
 }
 
 /// Where a set of save planets may move together.

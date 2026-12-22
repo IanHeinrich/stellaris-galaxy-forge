@@ -3,8 +3,11 @@ import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
 import { revealSystems, surveySystems } from "../../../store/surveys";
+import { CountedButton } from "../../BulkActions";
 import { EditBlock, EditNote } from "../../EditField";
-import { EmpireField } from "../EmpireField";
+import { EmpireField, type EmpireChoice } from "../EmpireField";
+import { KnowledgeNote } from "../entity/KnowledgeNote";
+import { useMapKnowledge } from "../entity/useEntity";
 import { useEmpireChoices } from "../useEmpireChoices";
 
 /**
@@ -18,23 +21,18 @@ export function SurveyBlock({ systems }: { systems: readonly number[] }) {
   return <SurveyFields systems={systems} surveys={surveys} reveals={reveals} />;
 }
 
-function SurveyFields({
-  systems,
-  surveys,
-  reveals,
-}: {
+interface SurveyProps {
   systems: readonly number[];
   surveys: boolean;
   reveals: boolean;
-}) {
+}
+
+function SurveyFields(props: SurveyProps) {
   const t = useT();
   const [picked, setPicked] = useState<number | null>(null);
   const empires = useEmpireChoices();
-  const nodes = useGalaxyStore((s) => s.systems);
   const empire = empires.find(({ id }) => id === picked) ?? empires.at(0);
   if (empire === undefined) return null;
-  const { id, name } = empire;
-  const owned = systems.filter((system) => nodes.get(system)?.owner === id).length;
   return (
     <EditBlock title={t("system.surveys.title")}>
       <EmpireField
@@ -43,31 +41,51 @@ function SurveyFields({
         current={empire}
         onPick={setPicked}
       />
+      <SurveyButtons {...props} empire={empire} />
+    </EditBlock>
+  );
+}
+
+/** What is left to do for `empire` in the systems, counted on each button. */
+function SurveyButtons({
+  systems,
+  surveys,
+  reveals,
+  empire,
+}: SurveyProps & { empire: EmpireChoice }) {
+  const t = useT();
+  const nodes = useGalaxyStore((s) => s.systems);
+  const { id, name } = empire;
+  const read = useMapKnowledge(id, systems);
+  const known = read.error === undefined ? read.value : undefined;
+  const owned = systems.filter((system) => nodes.get(system)?.owner === id).length;
+  return (
+    <>
       {surveys && (
         <>
-          <button
-            type="button"
+          <CountedButton
             className="edit-wide"
-            title={t("system.surveys.survey_hint", { n: systems.length })}
-            onClick={() => void surveySystems(id, systems, true)}
-          >
-            {t("system.surveys.survey", { empire: name })}
-          </button>
-          <button
-            type="button"
+            label={t("system.surveys.survey")}
+            count={known && known.bodies - known.bodies_surveyed}
+            run={() => surveySystems(id, systems, true)}
+          />
+          <CountedButton
             className="edit-wide"
-            title={t("system.surveys.unsurvey_hint", { n: systems.length })}
-            onClick={() => void surveySystems(id, systems, false)}
-          >
-            {t("system.surveys.unsurvey", { empire: name })}
-          </button>
+            label={t("system.surveys.unsurvey")}
+            count={known?.bodies_surveyed}
+            run={() => surveySystems(id, systems, false)}
+          />
         </>
       )}
       {reveals && (
-        <button type="button" className="edit-wide" onClick={() => void revealSystems(id, systems)}>
-          {t("system.surveys.reveal", { empire: name })}
-        </button>
+        <CountedButton
+          className="edit-wide"
+          label={t("system.surveys.reveal")}
+          count={known && known.systems - known.systems_visited}
+          run={() => revealSystems(id, systems)}
+        />
       )}
+      <KnowledgeNote read={read} surveys={surveys} />
       {surveys && owned > 0 && (
         <EditNote>
           {systems.length === 1
@@ -75,6 +93,6 @@ function SurveyFields({
             : t("system.surveys.owned_some", { empire: name, n: owned })}
         </EditNote>
       )}
-    </EditBlock>
+    </>
   );
 }

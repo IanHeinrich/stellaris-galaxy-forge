@@ -17,7 +17,7 @@ fn surveyors(session: &Session, body: u32) -> Vec<u32> {
 }
 
 fn knowledge(session: &Session, country: u32) -> MapKnowledge {
-    session.map_knowledge(country).expect("a country")
+    session.map_knowledge(country, None).expect("a country")
 }
 
 fn survey(body: u32, surveyed: bool) -> Op {
@@ -82,6 +82,7 @@ fn a_map_known_whole_counts_every_system_and_body() {
         let whole = MapKnowledge {
             systems_visited: opened.systems,
             bodies_surveyed: opened.bodies,
+            anomalies_waiting: 0,
             ..opened
         };
         assert_eq!(knowledge(&session, PLAYER), whole, "{name}");
@@ -92,12 +93,58 @@ fn a_map_known_whole_counts_every_system_and_body() {
         assert!(current(&session) == session.doc().original(), "{name}");
     }
     assert!(matches!(
-        open_4_5().map_knowledge(999_999),
+        open_4_5().map_knowledge(999_999, None),
         Err(OpError::UnknownCountry(999_999))
     ));
     let old = knowledge(&open_3_4(), PLAYER);
     assert!(old.systems_visited > 0);
     assert_eq!(old.bodies_surveyed, 0, "3.4 lists its surveys another way");
+}
+
+#[test]
+fn a_count_of_some_systems_follows_their_surveys_visits_and_anomalies() {
+    let mut session = open_4_5();
+    let system = session.graph().order.iter().copied().find(|&system| {
+        let bodies = common::planet_ids(&session, system);
+        let page = |&body: &u32| get_planet_page(session.doc(), body).expect("a planet");
+        bodies.len() > 1
+            && bodies
+                .iter()
+                .map(page)
+                .all(|page| page.anomaly.is_none() && !page.surveyors.contains(&PLAYER))
+    });
+    let system = system.expect("a system the player hasn't surveyed, with no anomaly");
+    let bodies = common::planet_ids(&session, system);
+    let count = |session: &Session| {
+        let read = session.map_knowledge(PLAYER, Some(&[system]));
+        let read = read.expect("the player");
+        assert_eq!((read.systems, read.bodies as usize), (1, bodies.len()));
+        (read.bodies_surveyed, read.anomalies_waiting)
+    };
+    assert_eq!(count(&session), (0, 0));
+
+    let category = "asteroid_uninhabitable_category".to_owned();
+    let anomaly = |found_by| Op::AddAnomaly {
+        body: bodies[1],
+        category: category.clone(),
+        found_by,
+    };
+    let applied = session.apply(anomaly(None)).expect("an anomaly");
+    let edit = session.edit_result(applied);
+    assert_eq!(edit.details_stale, [system]);
+    assert_eq!(count(&session), (0, 1));
+    session.undo().expect("undo");
+    assert_eq!(count(&session), (0, 0));
+    session.redo().expect("redo");
+    assert_eq!(count(&session), (0, 1));
+
+    session.apply(survey(bodies[1], true)).expect("survey");
+    assert_eq!(count(&session), (1, 0), "a surveyed body isn't passed over");
+    session.apply(survey(bodies[1], false)).expect("unsurvey");
+    assert_eq!(count(&session), (0, 1));
+
+    let unknown = session.map_knowledge(PLAYER, Some(&[999_999]));
+    assert!(matches!(unknown, Err(OpError::UnknownSystem(999_999))));
 }
 
 #[test]

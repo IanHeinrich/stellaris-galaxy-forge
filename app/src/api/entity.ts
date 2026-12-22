@@ -82,9 +82,15 @@ export function leaderLevelOp(country: number, leader: number, level: number): P
   return invoke<Op>("leader_level_op", { country, leader, level });
 }
 
-/** How much of the galaxy save country `id` has visited and surveyed. See `get_map_knowledge`. */
-export function getMapKnowledge(id: number): Promise<MapKnowledge> {
-  return invoke<MapKnowledge>("get_map_knowledge", { id });
+/**
+ * How much of `systems`, or of the whole galaxy for `null`, save country `id` has visited and
+ * surveyed. See `get_map_knowledge`.
+ */
+export function getMapKnowledge(
+  id: number,
+  systems: readonly number[] | null,
+): Promise<MapKnowledge> {
+  return invoke<MapKnowledge>("get_map_knowledge", { id, systems });
 }
 
 /**

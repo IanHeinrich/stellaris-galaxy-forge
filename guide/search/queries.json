@@ -94,6 +94,7 @@
   {"q": "unsurvey", "expect": "edit/surveys#survey-one-or-more-systems"},
   {"q": "survey a system", "expect": "edit/surveys#survey-one-or-more-systems"},
   {"q": "survey every planet", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
+  {"q": "survey every body", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
   {"q": "survey whole galaxy", "expect": "edit/surveys#survey-or-reveal-the-whole-galaxy"},
   {"q": "fog of war", "expect": "edit/surveys"},
   {"q": "terra incognita", "expect": "edit/surveys"},

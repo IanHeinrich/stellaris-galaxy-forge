@@ -3,6 +3,7 @@ import { useT } from "../../../store/languageStore";
 import { revealGalaxy, surveyGalaxy } from "../../../store/surveys";
 import { CountedButton } from "../../BulkActions";
 import { EditBlock, EditRow } from "../../EditField";
+import { KnowledgeNote } from "./KnowledgeNote";
 import { useMapKnowledge } from "./useEntity";
 
 /** How much of the galaxy save empire `country` knows, and the buttons that show it the rest. */
@@ -28,17 +29,19 @@ function Knowledge({
   reveals: boolean;
 }) {
   const t = useT();
-  const known = useMapKnowledge(country);
-  if (known === undefined) return null;
-  const { systems_visited, systems, bodies_surveyed, bodies } = known;
+  const read = useMapKnowledge(country);
+  if (read.error !== undefined || read.value === undefined) {
+    return <KnowledgeNote read={read} surveys={surveys} />;
+  }
+  const { systems_visited, systems, bodies_surveyed, bodies } = read.value;
   return (
     <>
       <EditRow label={t("entity.knowledge.systems")}>
-        {t("entity.knowledge.of", { known: systems_visited, total: systems })}
+        {t("entity.knowledge.systems_known", { known: systems_visited, total: systems })}
       </EditRow>
       {surveys && (
         <EditRow label={t("entity.knowledge.bodies")}>
-          {t("entity.knowledge.of", { known: bodies_surveyed, total: bodies })}
+          {t("entity.knowledge.bodies_surveyed", { known: bodies_surveyed, total: bodies })}
         </EditRow>
       )}
       {surveys && (
@@ -57,6 +60,7 @@ function Knowledge({
           run={() => revealGalaxy(country)}
         />
       )}
+      <KnowledgeNote read={read} surveys={surveys} />
     </>
   );
 }

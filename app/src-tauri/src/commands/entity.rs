@@ -153,14 +153,19 @@ pub async fn leader_level_op<R: Runtime>(
     .await
 }
 
-/// How much of the galaxy save country `id` has visited and surveyed: see
-/// `Session::map_knowledge`. A scenario holds no countries, so every id is refused there.
+/// How much of `systems`, or of the whole galaxy without them, save country `id` has visited and
+/// surveyed: see `Session::map_knowledge`. A scenario holds no countries, so every id is refused
+/// there.
 #[tauri::command]
 pub async fn get_map_knowledge<R: Runtime>(
     app: AppHandle<R>,
     id: u32,
+    systems: Option<Vec<u32>>,
 ) -> Result<MapKnowledge, SgfError> {
-    with_open(app, move |session| Ok(session.map_knowledge(id)?)).await
+    with_open(app, move |session| {
+        Ok(session.map_knowledge(id, systems.as_deref())?)
+    })
+    .await
 }
 
 /// The op that surveys every body of `systems` for save country `country`, or takes its survey

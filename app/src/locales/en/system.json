@@ -266,17 +266,9 @@
   "system.station.unowned": "unowned",
   "system.station.wayline_network": "Wayline network {network}",
   "system.surveys.title": "Survey and reveal",
-  "system.surveys.survey": "Survey for {empire}",
-  "system.surveys.survey_hint": {
-    "one": "Survey every planet, moon and star in the system",
-    "other": "Survey every planet, moon and star in the {n} systems"
-  },
-  "system.surveys.unsurvey": "Unsurvey for {empire}",
-  "system.surveys.unsurvey_hint": {
-    "one": "Remove the empire's surveys from every planet, moon and star in the system",
-    "other": "Remove the empire's surveys from every planet, moon and star in the {n} systems"
-  },
-  "system.surveys.reveal": "Reveal to {empire}",
+  "system.surveys.survey": "Survey",
+  "system.surveys.unsurvey": "Unsurvey",
+  "system.surveys.reveal": "Reveal",
   "system.surveys.owned": "{empire} owns this system, so the game counts every body here as surveyed by it.",
   "system.surveys.owned_some": {
     "one": "{empire} owns {n} of these systems, and the game counts every body in it as surveyed by the empire.",

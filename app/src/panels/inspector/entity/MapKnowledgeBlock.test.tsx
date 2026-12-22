@@ -18,6 +18,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { drawnBy, drawnButton } from "../../../test/drawn";
+import { escaped } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { openWith } from "../../../test/session";
 import { until } from "../../../test/wait";
@@ -42,12 +43,18 @@ function page(): string {
 /** Lands `known` as the read the page asks for when it opens, and draws the page. */
 async function pageWith(known: MapKnowledge): Promise<string> {
   mockedIpc.getMapKnowledge.mockResolvedValueOnce(known);
-  useEntityStore.getState().requestKnowledge(EMPIRE.id);
+  useEntityStore.getState().requestKnowledge(EMPIRE.id, null);
   await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
   return page();
 }
 
-const PART = { systems_visited: 20, systems: 593, bodies_surveyed: 45, bodies: 6141 };
+const PART = {
+  systems_visited: 20,
+  systems: 593,
+  bodies_surveyed: 45,
+  bodies: 6141,
+  anomalies_waiting: 0,
+};
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -60,8 +67,8 @@ beforeEach(async () => {
 describe("an empire's map knowledge", () => {
   it("counts what it knows, between the flags and About", async () => {
     const html = await pageWith(PART);
-    expect(html).toContain("20 of 593");
-    expect(html).toContain("45 of 6,141");
+    expect(html).toContain("20 of 593 known");
+    expect(html).toContain("45 of 6,141 surveyed");
     const at = (text: string) => html.indexOf(text);
     expect(at('aria-label="Flags')).toBeLessThan(at(TITLE));
     expect(at(TITLE)).toBeLessThan(at(">About<"));
@@ -99,11 +106,32 @@ describe("an empire's map knowledge", () => {
     expect(drawnButton(counted(REVEAL_ALL, 0)).disabled).toBe(true);
   });
 
+  it("says how many anomalies a survey of the rest leaves unfound, and nothing at none", async () => {
+    const line = (n: number) => escaped(t("entity.knowledge.anomalies_wait", { n }));
+    expect(await pageWith({ ...PART, anomalies_waiting: 3 })).toContain(line(3));
+    useEntityStore.getState().clear();
+    expect(await pageWith(PART)).not.toContain(line(0));
+  });
+
+  it("says why it could not be read, until an edit has it read again", async () => {
+    mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("the country is damaged"));
+    useEntityStore.getState().requestKnowledge(EMPIRE.id, null);
+    await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+    const said = escaped(t("entity.knowledge.unreadable", { error: "the country is damaged" }));
+    expect(page()).toContain(said);
+
+    useEntityStore.getState().noteEdit(editResult({ details_stale: [1] }));
+    const html = await pageWith(PART);
+    expect(html).not.toContain(said);
+    expect(html).toContain("20 of 593");
+  });
+
   it("leaves the surveys out of a save too old for them", async () => {
     useFileSessionStore.setState({ capabilities: { ...SAVE_CAPABILITIES, surveys: false } });
-    const html = await pageWith(PART);
+    const html = await pageWith({ ...PART, anomalies_waiting: 3 });
     expect(html).toContain("20 of 593");
     expect(html).not.toContain(SURVEY_ALL);
     expect(html).not.toContain("6,141");
+    expect(html).not.toContain(escaped(t("entity.knowledge.anomalies_wait", { n: 3 })));
   });
 });
