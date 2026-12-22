@@ -1,4 +1,5 @@
 import { documentCapabilities, supports } from "../../lib/capabilities";
+import { FLEET_KINDS, fleetLabel, fleetPower, fleetPowerClause } from "../../lib/details/fleets";
 import { beltLabel, shownBodyName } from "../../lib/details/labels";
 import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
@@ -8,7 +9,11 @@ import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import { requestTextures } from "../../lib/visual/textures";
 import { bodyEntry, useInspectorStore, wormholeEntry } from "../../store/inspectorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useMapChromeStore, type MapTooltip } from "../../store/mapChromeStore";
+import {
+  useMapChromeStore,
+  type MapTooltip,
+  type MapTooltipLine,
+} from "../../store/mapChromeStore";
 import { noteScenePointer, planetsCanMove } from "../../store/planetMoveStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
@@ -112,7 +117,53 @@ function tipFor(
       const hint = moveHint(shown.move);
       return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
     }
+    case "fleet": {
+      const shown = ctx.structures.find((s) => s.kind === "fleet" && s.id === target.id);
+      return shown ? { title: shown.name, lines: fleetTip(ctx, shown.id) } : null;
+    }
+    case "fleet_group": {
+      const shown = ctx.structures.find((s) => s.kind === "fleet_group" && s.id === target.id);
+      return shown?.members ? fleetGroupTip(ctx, shown.members) : null;
+    }
   }
+}
+
+/** What a fleet's tooltip says under its name: what it is, whose, and its power where it fights. */
+function fleetTip(ctx: SystemContext, id: number): string[] {
+  const fleet = ctx.details?.fleets_present.find((f) => f.id === id);
+  if (!fleet) return [];
+  return [
+    ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
+    ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
+    ...(fleet.military ? [fleetPowerClause(fleet)] : []),
+  ];
+}
+
+/** The most fleets the tooltip of a count names. */
+const TIP_FLEETS = 8;
+
+/** Whose the fleets `ids` are and how many, then each by name with its power, the strongest first. */
+function fleetGroupTip(
+  ctx: SystemContext,
+  ids: readonly number[],
+): Omit<MapTooltip, "x" | "y"> | null {
+  const fleets = (ctx.details?.fleets_present ?? [])
+    .filter((f) => ids.includes(f.id))
+    .sort((a, b) => b.military_power - a.military_power);
+  if (fleets.length === 0) return null;
+  const { owner } = fleets[0];
+  const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
+  const lines: MapTooltipLine[] = fleets
+    .slice(0, TIP_FLEETS)
+    .map((f) =>
+      f.military ? { label: ctx.templateName(f), value: fleetPower(f) } : ctx.templateName(f),
+    );
+  const left = fleets.length - lines.length;
+  if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
+  return {
+    title: t("map.details.fleet_heading", { name, fleets: fleetLabel(fleets.length) }),
+    lines,
+  };
 }
 
 /** What a megastructure's tooltip says of moving it: how, or why it stays; null where it says nothing. */
@@ -151,6 +202,8 @@ function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
     }
     case "exit":
     case "starbase":
+    case "fleet":
+    case "fleet_group":
       return false;
   }
 }
@@ -175,7 +228,10 @@ export class SystemInteraction {
     sy: number;
   } = { target: null, ctx: null, tip: null, sx: 0, sy: 0 };
   private readonly at: Pt = { x: 0, y: 0 };
-  /** The last move the pointer made, which a change of Shift or Ctrl feeds to the model again. */
+  /**
+   * The last move the pointer made, which a change of Shift or Ctrl, or a regroup of the fleets,
+   * feeds to the model again; null once the pointer has left or opened a menu.
+   */
   private lastMove: SystemInput | null = null;
   /** Why the last drag was refused, said in the status bar until the pointer rests elsewhere. */
   private refusal: string | null = null;
@@ -195,6 +251,7 @@ export class SystemInteraction {
         if (canEnterSystem()) useSceneStore.getState().enterSystem(id);
       },
       contextMenu: (target, x, y) => {
+        this.lastMove = null;
         this.hover(null, x, y);
         if (target.kind === "body" && !this.selected(target.id)) {
           this.selectAlone(target.system, target.id);
@@ -228,6 +285,7 @@ export class SystemInteraction {
         left: () => {
           noteScenePointer(null);
           if (this.model.busy()) return;
+          this.lastMove = null;
           this.hover(null, 0, 0);
           this.scene.revealHandles(null);
         },
@@ -246,6 +304,7 @@ export class SystemInteraction {
     this.pointer.unbind();
     this.model.cancel(this.intent);
     this.model.reset();
+    this.lastMove = null;
     this.hover(null, 0, 0);
     this.scene.revealHandles(null);
     this.canvas.style.cursor = "";
@@ -272,6 +331,13 @@ export class SystemInteraction {
   contextChanged(): void {
     const { target, sx, sy } = this.hovered;
     if (target !== null) this.hover(target, sx, sy);
+  }
+
+  /** Hovers what is under the pointer now, after a regroup put something else there. */
+  regrouped(): void {
+    const last = this.lastMove;
+    if (last === null || this.model.busy()) return;
+    this.pointer.handle({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
   }
 
   /** Esc drops a gesture and goes no further; Shift or Ctrl going down or up moves a drag again. */
@@ -362,14 +428,17 @@ export class SystemInteraction {
     useInspectorStore.getState().openFromMap(wormholeEntry(system, id, hole.plateName));
   }
 
-  /** A click on a megastructure or starbase selects it alone and opens its page, where it has one. */
+  /**
+   * A click on a megastructure, starbase or fleet selects it alone and opens its page, where it
+   * has one. A click on a count of fleets opens the system's page at the list they are in.
+   */
   private openStructure(system: number, kind: StructureKind, id: number): void {
     const ctx = this.scene.context();
     const shown = ctx.structures.find((s) => s.kind === kind && s.id === id);
     if (!shown) return;
     useSceneStore.getState().clearBodies();
     if (!hasPage(ctx, kind, id)) return;
-    useInspectorStore.getState().openFromMap(STRUCTURE_KINDS[kind].entry(system, id, shown.name));
+    STRUCTURE_KINDS[kind].open(ctx, system, id, shown.name);
   }
 
   private selectAlone(system: number, id: number): void {
@@ -404,13 +473,24 @@ export class SystemInteraction {
     else this.tip.hide();
   }
 
-  private input(kind: InputKind, e: PointerEvent): SystemInput {
+  /** What the screen point (sx, sy) is over, with the handles of the band there shown. */
+  private pick(sx: number, sy: number): Pick<SystemInput, "system" | "target" | "draggable"> {
     const ctx = this.scene.context();
-    const w = this.cam.screenToWorld(e.offsetX, e.offsetY, this.at);
+    const w = this.cam.screenToWorld(sx, sy, this.at);
     const shown = ctx.drag?.handle ?? handleOwnerAt(ctx, this.cam, w);
     this.scene.revealHandles(shown);
-    const plateAt = () => this.scene.plateAt(e.offsetX, e.offsetY);
-    const target = pickTarget(ctx, this.cam, w, plateAt, shown);
+    const target = pickTarget(ctx, this.cam, w, () => this.scene.plateAt(sx, sy), shown);
+    return {
+      system: ctx.id,
+      target,
+      draggable: !this.scene.holding() && movable(ctx, target),
+    };
+  }
+
+  private input(kind: InputKind, e: PointerEvent): SystemInput {
+    const picked = this.pick(e.offsetX, e.offsetY);
+    const { system } = picked;
+    const w = this.cam.screenToWorld(e.offsetX, e.offsetY, this.at);
     const input: SystemInput = {
       kind,
       sx: e.offsetX,
@@ -422,14 +502,12 @@ export class SystemInteraction {
       ctrl: e.ctrlKey === true || e.metaKey === true,
       scale: this.cam.scale,
       time: e.timeStamp,
-      system: ctx.id,
-      target,
-      draggable: !this.scene.holding() && movable(ctx, target),
+      ...picked,
     };
     if (kind === "down") this.pressToggles = input.shift || input.ctrl;
     if (kind === "move") {
       this.lastMove = input;
-      noteScenePointer(ctx.id === null ? null : { system: ctx.id, x: w.x, y: w.y });
+      noteScenePointer(system === null ? null : { system, x: w.x, y: w.y });
       // A move with no button held means the release went elsewhere.
       if (e.buttons === 0) this.cancelDrag();
     }

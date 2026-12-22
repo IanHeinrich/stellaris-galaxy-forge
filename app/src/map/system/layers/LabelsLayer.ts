@@ -17,7 +17,7 @@ import {
   type SystemContext,
 } from "../context";
 import type { SceneStructure } from "../structures";
-import { bodyTier, drawnDisc, drawnWormhole } from "../geometry";
+import { bodyTier, drawnDisc, drawnPoint, drawnWormhole } from "../geometry";
 import { idOf, plateUnder, type PlatePick } from "../picking";
 import { LabelRow } from "./labelRow";
 import { placeLabels, plateScaleAt, type LabelItem } from "./labelSlots";
@@ -619,7 +619,8 @@ export class LabelsLayer implements SystemLayer {
     });
     const lone = this.structureLabels.map((l, i): LabelItem => {
       const { structure } = l.block;
-      const at = cam.worldToScreen(structure.x, structure.y);
+      const point = drawnPoint(structure, cam.scale);
+      const at = cam.worldToScreen(point.x, point.y);
       const r = structureReach(structure, cam);
       return { id: structureSlot(i), x: at.x, y: at.y, r, w: l.block.w * k, h: l.block.h * k };
     });

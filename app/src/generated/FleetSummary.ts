@@ -35,4 +35,27 @@ order: string | null,
  * naming it as `shipclass_orbital_station` produce, in deposit order without repeats.
  * Filled when the system is resolved; empty for any other fleet.
  */
-works: Array<string>, };
+works: Array<string>, 
+/**
+ * `movement_manager.coordinate` x/y, relative to the system's centre. `None` when the
+ * save writes none, or puts the fleet in another system or between two.
+ */
+at?: [number, number], 
+/**
+ * Where a fleet on its way is going next in this system: the first point of its `path`
+ * here, which is the system's edge for one that is leaving, else its target. `None` for a
+ * fleet that stands still.
+ */
+heading?: [number, number], 
+/**
+ * `settings.is_boss`: a guardian.
+ */
+boss?: boolean, 
+/**
+ * The fleet is a station: a starbase, an orbital ring, or a mining or research station.
+ */
+station?: boolean, 
+/**
+ * The body it is in orbit of: `movement_manager.orbit.orbitable.planet`.
+ */
+orbits?: number, };

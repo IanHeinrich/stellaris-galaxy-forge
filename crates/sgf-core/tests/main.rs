@@ -9,6 +9,7 @@ mod cst;
 mod cst_lookup;
 mod cygnus;
 mod details;
+mod details_fleets;
 mod details_geometry;
 mod details_layout;
 mod details_structures;
