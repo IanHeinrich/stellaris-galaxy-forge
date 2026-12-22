@@ -171,6 +171,7 @@
   "ops.moved_ambient_object": "Moved ambient object {kind} in {system} from {from} to {to}",
   "ops.moved_belt": "Moved the belt at radius {radius} in {system} to {to}",
   "ops.moved_body_in_system": "Moved {body} from {from} to orbit {radius} at {angle}°",
+  "ops.moved_date": "Moved the date from {from} to {to}",
   "ops.moved_megastructure": "Moved megastructure #{id} ({kind}) in {system} from {from} to {to}",
   "ops.moved_megastructure_back": "Moved megastructure #{id} ({kind}) in {system} back to {planet}",
   "ops.moved_megastructure_tied": "Moved megastructure #{id} ({kind}) in {system} from {from} to {to}, tied to {planet}",

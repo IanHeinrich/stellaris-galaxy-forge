@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::date::GameDate;
 use crate::document;
 use crate::format::save::write::planet_modifier::MAX_MODIFIER_COPIES;
 use crate::message::Message;
@@ -53,6 +54,10 @@ pub enum OpError {
     },
     InvalidWeight {
         weight: f64,
+        reason: Message,
+    },
+    DateRefused {
+        date: GameDate,
         reason: Message,
     },
     ScriptedSpawn(u32),
@@ -326,6 +331,7 @@ impl OpError {
             | Self::InvalidLength { .. }
             | Self::InvalidRadius { .. }
             | Self::InvalidWeight { .. }
+            | Self::DateRefused { .. }
             | Self::ScriptedSpawn { .. }
             | Self::WeightAndScript { .. }
             | Self::InvalidSeatName { .. }
@@ -493,6 +499,9 @@ impl OpError {
                 .arg("reason", reason.clone()),
             Self::InvalidWeight { weight, reason } => Message::new("errors.op.invalid_weight")
                 .arg("weight", weight.to_string())
+                .arg("reason", reason.clone()),
+            Self::DateRefused { date, reason } => Message::new("errors.op.date_refused")
+                .arg("date", date.to_string())
                 .arg("reason", reason.clone()),
             Self::ScriptedSpawn(system) => {
                 Message::new("errors.op.scripted_spawn").arg("system", id(system))

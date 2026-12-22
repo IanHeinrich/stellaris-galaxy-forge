@@ -118,6 +118,7 @@ mod ops_scenario_positions;
 mod ops_scenario_scale;
 mod ops_scenario_systems;
 mod ops_scenario_systems_bulk;
+mod ops_set_date;
 mod ops_set_megastructure_type;
 mod ops_shared_bodies;
 mod ops_slot_registry;

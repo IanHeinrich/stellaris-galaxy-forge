@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use strum::{IntoStaticStr, VariantNames};
 use ts_rs::TS;
 
+use crate::date::GameDate;
 use crate::format::save::system_spec::SystemSpec;
 use crate::format::scenario::{FeLinkFlags, FeZone};
 use crate::message::Message;
@@ -351,6 +352,17 @@ pub enum Op {
     /// with no L-Gate and once a gate has opened. Save documents only.
     SetLGateOutcome {
         outcome: LGateOutcome,
+    },
+    /// The save's date, in the gamestate and in `meta`, with every dated value moved by the
+    /// same days, so ages, history and deadlines keep their distance from today: each date,
+    /// quoted or bare, each hour count in a `flags` block and each pop faction's
+    /// `unformable_since`, a day count. The dates the game writes for "never"
+    /// (`0.01.01`, `-5070.07.21` and `9999.01.01`), countdowns in days and the galaxy's years
+    /// after 2200 stay, and so does text a player gave that reads as a date. A move that would
+    /// put a dated value on one of those three is refused, because undoing it could not tell
+    /// the two apart. The inverse carries the date displaced. Save documents only.
+    SetDate {
+        date: GameDate,
     },
     /// A save system's `star_class` and the `planet_class` of each of its star bodies,
     /// each written as given. Which bodies are stars and what they become is the caller's
@@ -1462,6 +1474,7 @@ impl Op {
             Self::RemoveSystem { .. } | Self::RemoveSystems { .. } => {
                 OpReach::of(BOTH).details(Bodies).reclassifies()
             }
+            Self::SetDate { .. } => OpReach::of(SAVE).details(Bodies),
             // It writes tombstones, not entries, and names the version it needs itself.
             Self::DeleteSystem { .. } => OpReach::of(SAVE).details(Bodies).reclassifies(),
             // A scenario's lanes carry no length: the game measures them from the two ends.
