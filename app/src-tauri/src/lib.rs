@@ -3,6 +3,7 @@
 pub mod commands;
 pub mod editors;
 pub mod game;
+pub mod known_problems;
 pub mod state;
 pub mod views;
 pub mod watch;
@@ -20,6 +21,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
         .manage(state::UpdateState::default())
+        .manage(known_problems::KnownProblemsState::default())
         .manage(editors::PickedProgramFile::default())
         .manage(editors::PendingProgram::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -181,26 +183,29 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_class_rolls,
             commands::check_for_update,
             commands::install_update,
+            commands::allow_known_problems,
         ])
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    configure(tauri::Builder::default())
+    let app = configure(tauri::Builder::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
-            if let Ok(dir) = app.path().app_local_data_dir() {
-                app.state::<state::BackupRecords>()
-                    .keep_in(dir.join("backup-records.json"));
-            }
-            Ok(())
-        })
         .build(tauri::generate_context!())
-        .expect("error while building tauri application")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
-                app.state::<state::BackupRecords>().flushed();
-            }
-        });
+        .expect("error while building tauri application");
+    // Not in a setup hook, which runs once the window is up and may already have sent a command.
+    if let Some(origin) = known_problems::Origin::of_build(app.handle()) {
+        app.state::<known_problems::KnownProblemsState>()
+            .read_from(origin);
+    }
+    if let Ok(dir) = app.path().app_local_data_dir() {
+        app.state::<state::BackupRecords>()
+            .keep_in(dir.join("backup-records.json"));
+    }
+    app.run(|app, event| {
+        if let RunEvent::Exit = event {
+            app.state::<state::BackupRecords>().flushed();
+        }
+    });
 }
