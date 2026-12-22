@@ -16,7 +16,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::{BodyWord, named_as, named_body};
-use crate::ops::{Edit, OpError, StarEdit};
+use crate::ops::{BinaryFlagsBefore, Edit, OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
 use crate::projections::read;
 use crate::session::Session;
@@ -167,6 +167,24 @@ pub(crate) fn set_flag(edit: &mut Edit, flag: u32, on: bool) -> Result<(), OpErr
         }
     }
     Ok(())
+}
+
+/// Write the body's `binary_flags` back as they stood `before` an edit.
+pub(crate) fn put_flags_back(edit: &mut Edit, before: BinaryFlagsBefore) -> Result<(), OpError> {
+    match (before, child(edit, &[keys::BINARY_FLAGS])?) {
+        (BinaryFlagsBefore::Held { value }, Some(_)) => {
+            edit.set_scalar(&[keys::BINARY_FLAGS], value.to_string())
+        }
+        (BinaryFlagsBefore::Held { value }, None) => {
+            let text = format!("{}={value}", keys::BINARY_FLAGS);
+            insert_key(edit, &[], &place::planet::BINARY_FLAGS, |_| text)
+        }
+        (BinaryFlagsBefore::Absent, Some(span)) => {
+            edit.bytes().remove_statement(span);
+            Ok(())
+        }
+        (BinaryFlagsBefore::Absent, None) => Ok(()),
+    }
 }
 
 /// Put `id` in the planet's `moons` in ascending order, writing the list before

@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Revealed Kunides #12 to Red Giant Empire #0
+inverse: RemoveVisitedSystem { country: 0, system: 12 }
+
+--- gamestate
++++ gamestate
+@@ -392968,7 +392968,7 @@
+ 		}
+ 		visited_objects=
+ 		{
+-			459 
++			459 12 
+ 		}
+ 		intel_level=
+ 		{

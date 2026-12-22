@@ -16,6 +16,9 @@ const BODY_CARRIER_FLAGS: u32 = 1;
 /// 2, and the game draws `entity_name` either way.
 pub(crate) const FIXED_NAME_FLAG: u32 = 1;
 pub(crate) const ENTITY_NAME_FLAG: u32 = 2;
+/// The bit the first survey after the start sets. A body its own empire lists from the start
+/// lacks it, and a later survey by another empire leaves it off.
+pub(crate) const SURVEYED_FLAG: u32 = 4;
 pub(crate) const PREVENT_ANOMALY_FLAG: u32 = 8;
 pub(crate) const ANY_FLAG: u32 = 64;
 /// The bit `trigger_megastructure_icon = yes` sets on the body that shows a megastructure's

@@ -233,10 +233,37 @@ pub(crate) mod planet {
     };
     pub(crate) const SURVEYED_BY: Place = Place {
         key: keys::SURVEYED_BY,
-        after: &[keys::ENTITY_NAME, keys::ENTITY],
+        after: &[
+            keys::ENTITY_NAME,
+            keys::TERRAFORM_PROCESS,
+            keys::ORBITAL_DEVASTATION,
+            keys::ENTITY,
+        ],
         before: &[keys::DEPOSITS],
         last: true,
     };
+    /// Where 3.10 to 3.14 write `surveyed_by`.
+    pub(crate) const SURVEYED_BY_3_X: Place = Place {
+        key: keys::SURVEYED_BY,
+        after: &[],
+        before: SURVEYED_BEFORE_3_X,
+        last: true,
+    };
+    pub(crate) const SURVEYED: Place = Place {
+        key: keys::SURVEYED,
+        after: &[keys::SURVEYED_BY],
+        before: SURVEYED_BEFORE_3_X,
+        last: true,
+    };
+    /// What 3.10 to 3.14 write after `surveyed_by`, in order; every planet has the last.
+    const SURVEYED_BEFORE_3_X: &[&str] = &[
+        keys::SURVEYED,
+        keys::PREVENT_ANOMALY,
+        keys::TRIGGER_MEGASTRUCTURE_ICON,
+        keys::DEPOSITS,
+        keys::GROWTH,
+        keys::FAVORITE_JOBS,
+    ];
     pub(crate) const DEPOSITS: Place = Place {
         key: keys::DEPOSITS,
         after: &[],
@@ -294,6 +321,23 @@ pub(crate) mod country {
             keys::SENSOR_RANGE_FLEETS,
         ],
         last: false,
+    };
+    /// After its `government_date` and before its `homeworld_name`, which only an empire has.
+    pub(crate) const SURVEYED_DEPOSIT_HOLDERS: Place = Place {
+        key: keys::SURVEYED_DEPOSIT_HOLDERS,
+        after: &[],
+        before: &[
+            keys::HOMEWORLD_NAME,
+            keys::VISITED_OBJECTS,
+            keys::INTEL_LEVEL,
+        ],
+        last: true,
+    };
+    pub(crate) const VISITED_OBJECTS: Place = Place {
+        key: keys::VISITED_OBJECTS,
+        after: &[],
+        before: &[keys::INTEL_LEVEL],
+        last: true,
     };
     pub(crate) const OWNED_MEGASTRUCTURES: Place = Place {
         key: keys::OWNED_MEGASTRUCTURES,

@@ -191,7 +191,8 @@ pub enum Op {
     /// lane's entry on the other end comes back last in that system's list. A system taken
     /// from among the added ones comes back at the next id, its bodies and deposits one
     /// generation on in the slots they had. A lane whose two ends disagreed comes back with
-    /// one length. Undo through history is byte-exact either way.
+    /// one length. A country that surveyed its bodies or visited it no longer lists them, and
+    /// the inverse doesn't put that back. Undo through history is byte-exact either way.
     RemoveSystem {
         system: u32,
     },
@@ -489,6 +490,69 @@ pub enum Op {
     RemoveAnomaly {
         body: u32,
     },
+    /// Whether save country `country`, of any type, has surveyed planet, moon or star `body`.
+    /// With `surveyed`, the body goes in the country's `surveyed_deposit_holders`, which the
+    /// game keeps in `type`, `id` order; a country without the list gets one. A body no other
+    /// country lists also gets what the game writes for a first surveyor: `surveyed_by` when
+    /// it names nobody, and the surveyed bit of `binary_flags`, or `surveyed=yes` where a save
+    /// of 3.10 to 3.14 writes no `binary_flags`. A body another country lists, as an empire
+    /// lists its home system from the start, gets the list entry alone. No anomaly is rolled
+    /// and no survey event runs, and an anomaly waiting on the body stays unfound. Without
+    /// `surveyed`, the body leaves the list, which goes with its last entry, and loses a
+    /// `surveyed_by` naming the country; the bit or `surveyed=yes` stays, as it does when the
+    /// game's own `set_surveyed` takes a survey back. Found anomalies, stations and colonies
+    /// stay as well. The game reads every body of a system the country owns as surveyed,
+    /// whatever the list says. An unknown country, an unknown body and a body that is that way
+    /// already are refused, and so is a save before Stellaris 3.10, whose countries list their
+    /// surveys in `surveyed={ 0 1 2 }`. The inverse is the same op the other way with `marks`.
+    /// Save documents only.
+    SetSurveyed {
+        country: u32,
+        body: u32,
+        surveyed: bool,
+        /// What is written in place of what a survey writes, so that the body and the list get
+        /// back what they held; filled only by the inverse of this op.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        marks: Option<SurveyMarks>,
+    },
+    /// [`Op::SetSurveyed`] for several bodies, with the country's list rewritten once however
+    /// many there are. Bodies that are that way already are passed over, and it is refused when
+    /// all of them are. The inverse is a batch of [`Op::SetSurveyed`], which rewrites the list
+    /// once for each body it changed; undo puts the recorded bytes back in one go. Save
+    /// documents only.
+    SetSurveyedBodies {
+        country: u32,
+        bodies: Vec<u32>,
+        surveyed: bool,
+    },
+    /// A system revealed to save country `country`, of any type: its id last in the country's
+    /// `visited_objects`, and nothing else. On load the game, seen on 4.6.2 only, builds the
+    /// rest of what the country knows from that list: `terra_incognita`, `intel_level` and
+    /// `highest_intel_level`. A country without the list gets one. An unknown country, an
+    /// unknown system and one the country has visited are refused. The inverse is
+    /// [`Op::RemoveVisitedSystem`]. Save documents only.
+    AddVisitedSystem {
+        country: u32,
+        system: u32,
+    },
+    /// [`Op::AddVisitedSystem`] for several systems, in the order given, with the country's
+    /// list rewritten once however many there are. Systems the country has visited are passed
+    /// over, and it is refused when it has visited all of them. The inverse is a batch of
+    /// [`Op::RemoveVisitedSystem`]. Save documents only.
+    AddVisitedSystems {
+        country: u32,
+        systems: Vec<u32>,
+    },
+    /// A system's id out of save country `country`'s `visited_objects`, and the list with its
+    /// last id: only ever the inverse of [`Op::AddVisitedSystem`]. A system the list does not
+    /// hold is refused. The inverse is [`Op::AddVisitedSystem`], which puts the id last. Save
+    /// documents only.
+    #[ts(skip)]
+    RemoveVisitedSystem {
+        country: u32,
+        system: u32,
+    },
     /// An empire's map border and fill, the fifth and sixth entries of its `flag.colors`,
     /// which the game paints its territory in only under `flag.use_map_color=yes`. `Some`
     /// writes both and turns that on; `None` turns it off and mirrors the first two flag
@@ -697,8 +761,9 @@ pub enum Op {
     /// `lanes` are ignored. The old bodies' slots and asteroid names are freed before the
     /// new bodies take theirs, and a new name swaps places in the pools of unused star
     /// and black hole names as [`Op::RenameSystem`] does. The orbit lines about the old
-    /// bodies go, since the new bodies may take their ids; the lines about the centre stay.
-    /// The inverse rolls the old system back in,
+    /// bodies go, since the new bodies may take their ids; the lines about the centre stay. A
+    /// country that surveyed the old bodies no longer lists them, and the inverse doesn't put
+    /// that back. The inverse rolls the old system back in,
     /// read back as a spec that carries the system's position and lanes as they stand.
     /// Save documents only.
     ReplaceSystemFromSpec {
@@ -1137,7 +1202,8 @@ pub enum Op {
     },
     /// A save planet or moon [`Op::AddBody`] added since the file was opened, taken out
     /// again: its entry and its deposits' give their slots back as a removed system's bodies
-    /// do, its `planet=` line goes, and so does its id from its planet's `moons`. An
+    /// do, its `planet=` line goes, and so does its id from its planet's `moons` and from the
+    /// surveys of every country, which the inverse doesn't put back. An
     /// asteroid's name goes back to the pool it came from. A body the file held, and one
     /// with moons, are refused. The inverse adds it back, read as a spec,
     /// at the radius and angle it stood at. An added habitat goes with its host's `habitat<id>`
@@ -1230,7 +1296,8 @@ pub enum Op {
     /// rows give their slots back as [`Op::RemoveBody`] and [`Op::RemoveMegastructure`] give
     /// them back, the system and the owner stop listing them, and the system and the star
     /// lose the flags the add gave them, and the system's variables go back to the values they
-    /// held. A planet or row the file held is refused. Only an
+    /// held. A country that surveyed its planets no longer lists them, and the inverse doesn't
+    /// put that back. A planet or row the file held is refused. Only an
     /// inverse: the session refuses it from [`crate::session::Session::apply`]. The inverse
     /// is the [`Op::AddRingWorld`] that wrote it. Save documents only.
     #[ts(skip)]
@@ -1669,6 +1736,11 @@ impl Op {
                 OpReach::of(BOTH).details(Bodies).reclassifies()
             }
             Self::SetDate { .. } => OpReach::of(SAVE).details(Bodies),
+            Self::SetSurveyed { .. }
+            | Self::SetSurveyedBodies { .. }
+            | Self::AddVisitedSystem { .. }
+            | Self::AddVisitedSystems { .. } => OpReach::of(SAVE),
+            Self::RemoveVisitedSystem { .. } => OpReach::of(SAVE).inverse_only(),
             // It writes tombstones, not entries, and names the version it needs itself.
             Self::DeleteSystem { .. } => OpReach::of(SAVE).details(Bodies).reclassifies(),
             // A scenario's lanes carry no length: the game measures them from the two ends.

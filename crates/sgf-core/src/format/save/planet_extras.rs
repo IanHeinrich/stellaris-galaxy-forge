@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 use crate::Span;
 use crate::cst;
 use crate::document::Document;
+use crate::format::save::write::surveys::surveyed_planets;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -14,40 +15,37 @@ use crate::scan::{self, Index, Value};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct PlanetExtras {
-    finders: OnceLock<Vec<AnomalyList>>,
+    finders: OnceLock<CountryLists>,
+    surveys: OnceLock<CountryLists>,
     clearings: OnceLock<HashMap<u32, Vec<(String, f64)>>>,
 }
 
 impl PlanetExtras {
     /// The countries whose `events.anomalies` lists `planet`, in file order. Every country's
-    /// list is read on the first call and kept; a country an op rewrote is read again from
-    /// its current bytes, once until they change.
+    /// list is read on the first call and kept.
     pub(crate) fn anomaly_finders(&self, doc: &Document, planet: u32) -> Vec<u32> {
         self.finders
-            .get_or_init(|| anomaly_lists(doc.index(), doc.original()))
-            .iter()
-            .filter(|list| {
-                let planets = match doc.overlay().has_original_at(list.stmt.start) {
-                    true => list.rewritten.get_or_init(|| {
-                        doc.current(Anchor::Original(list.stmt))
-                            .map(|bytes| rewritten_anomalies(bytes, list.country))
-                            .unwrap_or_default()
-                    }),
-                    false => &list.planets,
-                };
-                planets.contains(&planet)
-            })
-            .map(|list| list.country)
+            .get_or_init(|| CountryLists::new(doc, country_anomalies))
+            .listing(doc, planet, None)
             .collect()
     }
 
-    /// Drop the list read from the slot at `anchor`, whose bytes are about to change.
+    /// Whether a country other than `country` lists `planet` as surveyed. The lists are read
+    /// and kept as those of [`Self::anomaly_finders`] are.
+    pub(crate) fn surveyed_by_another(&self, doc: &Document, country: u32, planet: u32) -> bool {
+        self.surveys
+            .get_or_init(|| CountryLists::new(doc, country_surveys))
+            .listing(doc, planet, Some(country))
+            .next()
+            .is_some()
+    }
+
+    /// Drop the lists read from the slot at `anchor`, whose bytes are about to change.
     pub(crate) fn forget(&mut self, anchor: Anchor) {
-        let Some(lists) = self.finders.get_mut() else {
-            return;
-        };
-        if let Ok(at) = lists.binary_search_by_key(&anchor.start(), |list| list.stmt.start) {
-            lists[at].rewritten.take();
+        for lists in [&mut self.finders, &mut self.surveys] {
+            if let Some(lists) = lists.get_mut() {
+                lists.forget(anchor);
+            }
         }
     }
 
@@ -65,10 +63,16 @@ impl PlanetExtras {
     }
 }
 
-/// One country's `events.anomalies` as the file was opened: the country, its statement,
-/// and the planets it lists.
+/// The planets every country lists in one place, read from its block by `read`.
 #[derive(Clone, Debug)]
-struct AnomalyList {
+struct CountryLists {
+    read: fn(&[u8], Value) -> Vec<u32>,
+    lists: Vec<CountryList>,
+}
+
+/// One country's planets as the file was opened, in ascending order.
+#[derive(Clone, Debug)]
+struct CountryList {
     country: u32,
     stmt: Span,
     planets: Vec<u32>,
@@ -76,21 +80,72 @@ struct AnomalyList {
     rewritten: OnceLock<Vec<u32>>,
 }
 
-/// Every country's `events.anomalies`, in file order, an empty one for a country without.
-fn anomaly_lists(index: &Index, src: &[u8]) -> Vec<AnomalyList> {
-    let mut lists = Vec::new();
-    for country in index.entities(keys::COUNTRY) {
-        let (Value::Block { .. }, Ok(id)) = (country.value, u32::try_from(country.id)) else {
-            continue;
-        };
-        lists.push(AnomalyList {
-            country: id,
-            stmt: country.stmt,
-            planets: country_anomalies(src, country.value),
-            rewritten: OnceLock::new(),
-        });
+impl CountryLists {
+    /// Every country's list, in file order, an empty one for a country without.
+    fn new(doc: &Document, read: fn(&[u8], Value) -> Vec<u32>) -> Self {
+        let mut lists = Vec::new();
+        for country in doc.index().entities(keys::COUNTRY) {
+            let (Value::Block { .. }, Ok(id)) = (country.value, u32::try_from(country.id)) else {
+                continue;
+            };
+            lists.push(CountryList {
+                country: id,
+                stmt: country.stmt,
+                planets: sorted(read(doc.original(), country.value)),
+                rewritten: OnceLock::new(),
+            });
+        }
+        Self { read, lists }
     }
-    lists
+
+    /// The countries but `except` that list `planet` now. A country an op rewrote is read
+    /// again from its current bytes, once until they change.
+    fn listing<'a>(
+        &'a self,
+        doc: &'a Document,
+        planet: u32,
+        except: Option<u32>,
+    ) -> impl Iterator<Item = u32> + 'a {
+        self.lists
+            .iter()
+            .filter(move |list| Some(list.country) != except)
+            .filter(move |list| {
+                let planets = match doc.overlay().has_original_at(list.stmt.start) {
+                    true => list.rewritten.get_or_init(|| {
+                        doc.current(Anchor::Original(list.stmt))
+                            .map(|bytes| sorted(rewritten(bytes, list.country, self.read)))
+                            .unwrap_or_default()
+                    }),
+                    false => &list.planets,
+                };
+                planets.binary_search(&planet).is_ok()
+            })
+            .map(|list| list.country)
+    }
+
+    /// Drop the list read from the slot at `anchor`.
+    fn forget(&mut self, anchor: Anchor) {
+        let at = self
+            .lists
+            .binary_search_by_key(&anchor.start(), |list| list.stmt.start);
+        if let Ok(at) = at {
+            self.lists[at].rewritten.take();
+        }
+    }
+}
+
+fn sorted(mut planets: Vec<u32>) -> Vec<u32> {
+    planets.sort_unstable();
+    planets
+}
+
+/// What `read` finds in the whole statement of `country`, as an op rewrote it.
+fn rewritten(bytes: &[u8], country: u32, read: fn(&[u8], Value) -> Vec<u32>) -> Vec<u32> {
+    scan::scan(bytes)
+        .ok()
+        .and_then(|index| Some(index.section(&country.to_string())?.value))
+        .map(|value| read(bytes, value))
+        .unwrap_or_default()
 }
 
 /// The planets an `events` block's `anomalies` lists.
@@ -107,29 +162,35 @@ fn listed_anomalies(events: &cst::Node, src: &[u8]) -> Vec<u32> {
         .unwrap_or_default()
 }
 
-/// The planets the `events.anomalies` of a country whose block is `value` lists. The
-/// country's own statements are scanned to find `events`, and only that block is parsed.
+/// The planets the `events.anomalies` of a country whose block is `value` lists.
 fn country_anomalies(src: &[u8], value: Value) -> Vec<u32> {
+    country_statement(src, value, keys::EVENTS, listed_anomalies)
+}
+
+/// The planets the `surveyed_deposit_holders` of a country whose block is `value` lists.
+fn country_surveys(src: &[u8], value: Value) -> Vec<u32> {
+    country_statement(src, value, keys::SURVEYED_DEPOSIT_HOLDERS, surveyed_planets)
+}
+
+/// What `read` finds in the statement `key` of a country whose block is `value`. The
+/// country's own statements are scanned to find it, and only that one is parsed.
+fn country_statement(
+    src: &[u8],
+    value: Value,
+    key: &str,
+    read: fn(&cst::Node, &[u8]) -> Vec<u32>,
+) -> Vec<u32> {
     let Value::Block { open, close } = value else {
         return Vec::new();
     };
     scan::scan_range(src, open + 1..close)
         .ok()
-        .and_then(|inner| inner.section(keys::EVENTS).map(|section| section.stmt))
-        .and_then(|events| {
-            let bytes = events.slice(src);
+        .and_then(|inner| inner.section(key).map(|section| section.stmt))
+        .and_then(|stmt| {
+            let bytes = stmt.slice(src);
             let root = cst::parse(bytes, 0).ok()?;
-            Some(listed_anomalies(root.children().first()?, bytes))
+            Some(read(root.children().first()?, bytes))
         })
-        .unwrap_or_default()
-}
-
-/// The planets the whole statement of `country`, as an op rewrote it, lists.
-fn rewritten_anomalies(bytes: &[u8], country: u32) -> Vec<u32> {
-    scan::scan(bytes)
-        .ok()
-        .and_then(|index| Some(index.section(&country.to_string())?.value))
-        .map(|value| country_anomalies(bytes, value))
         .unwrap_or_default()
 }
 

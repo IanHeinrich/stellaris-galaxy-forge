@@ -84,5 +84,6 @@ pub(crate) mod system_owner;
 pub(crate) mod teardown;
 pub(crate) mod timed_modifiers;
 pub(crate) mod variables;
+pub(crate) mod visited;
 pub(crate) mod wormhole;
 pub(crate) mod wormhole_pair;
