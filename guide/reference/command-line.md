@@ -1,7 +1,7 @@
 ---
 title: Command line
 description: Read and edit saves and scenarios from a terminal with the sgf tool.
-aliases: [cli, sgf, terminal, script, json, apply, batch, automation, add-system, export-scenario, prepare, seed]
+aliases: [cli, sgf, terminal, script, json, apply, batch, automation, add-system, export-scenario, prepare, seed, backups, restore]
 ---
 # Command line
 
@@ -23,6 +23,8 @@ systems, lanes and nebulae. It changes nothing.
   lists every key path with its count, and `roundtrip` writes the save
   out unchanged.
 - Check that a save is sound: `check`. See [Check a save](#check-a-save).
+- Put a backup back: `backups` and `restore`. See
+  [Restore a backup](#restore-a-backup).
 - Make a scenario: `export-scenario <sav> <out>` and
   `new-scenario <name> <out>`. Add `--profile paint-a-galaxy` to write
   it for Paint a Galaxy.
@@ -75,6 +77,24 @@ with every problem listed. Without it, only the first ten of a kind are.
 
 With `--against`, only problems that the original doesn't have count
 towards the exit code.
+
+## Restore a backup
+
+Galaxy Forge keeps [backups](../safety/saving.md#find-the-backups) of a
+save or scenario beside it.
+
+1. Close the file in Galaxy Forge.
+2. Run `sgf backups game.sav`. It lists the backups, newest first. Each
+   line has the backup's file name, when it was replaced, the in-game date
+   and the size. The earliest one is marked `original`.
+3. Run `sgf restore game.sav <backup>` with the file name of the backup
+   you want.
+
+`game.sav` is then the same as that backup, byte for byte. The file it
+replaced becomes a new backup, and `restore` prints its name. Restore that
+one to undo the restore.
+
+If the backup is damaged, `restore` says so and changes nothing.
 
 ## Add a system
 

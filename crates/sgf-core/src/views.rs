@@ -30,6 +30,7 @@ use crate::validate::Issue;
 
 /// The save list's types live with the directory scan that finds the files.
 pub use crate::archive::SaveMeta;
+pub use crate::backup::BackupRow;
 pub use crate::library::SaveFile;
 
 /// The whole galaxy as the map draws it. Sent once on open.
@@ -127,6 +128,10 @@ pub struct Capabilities {
     pub delete_systems: bool,
     /// An owned system can be handed to another empire.
     pub set_system_owner: bool,
+    /// The date can be moved, and every dated value with it.
+    pub set_date: bool,
+    /// A fleet can be moved, within its system or to another, and deleted.
+    pub edit_fleets: bool,
     /// Systems can be added many at once, a shape's as one step: a scenario's as statements,
     /// a 4.x save's rolled together.
     pub bulk_add_systems: bool,
@@ -691,6 +696,8 @@ pub struct EditResult {
     pub reclassifies: bool,
     /// The name the document is listed under, which renaming the player's empire changes.
     pub title: String,
+    /// The save's `meta` as it now reads, which moving the date changes; `None` for a scenario.
+    pub meta: Option<SaveMeta>,
 }
 
 /// What `save` and `save_as` answer.
@@ -843,7 +850,11 @@ impl From<document::Error> for SgfError {
             document::Error::NoPath
             | document::Error::LinksBroken { .. }
             | document::Error::LinksDisagree { .. }
-            | document::Error::CopyOverOriginal { .. } => Self::new(ErrorKind::Io, e.message()),
+            | document::Error::CopyOverOriginal { .. }
+            | document::Error::BackupName { .. }
+            | document::Error::NotABackup { .. }
+            | document::Error::BackupUnreadable { .. } => Self::new(ErrorKind::Io, e.message()),
+            document::Error::UnsavedEdits => Self::new(ErrorKind::Op, e.message()),
             document::Error::ChangedOnDisk { .. } => {
                 Self::new(ErrorKind::ChangedOnDisk, e.message())
             }

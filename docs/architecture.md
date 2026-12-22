@@ -78,7 +78,7 @@ The document model. It knows nothing about a UI.
 | `span.rs` | Byte ranges |
 | `keys.rs` | The statement keys the formats read |
 | **Editing** | |
-| `session/` | Holds the document, graph and history. `file.rs` opens and saves, `edit.rs` applies, undoes and redoes, and the rest answer the reads the shell and CLI ask for. `Session::save(query)` hands out the save-only queries in `save.rs` (a system's construction site, where planets can move, copying and pasting planets, the op that adds a ring world, what clearing one takes) and refuses them for a scenario or a save before 4.0, naming the query |
+| `session/` | Holds the document, graph and history. `file.rs` opens, saves and restores, `edit.rs` applies, undoes and redoes, `journal.rs` tells which edits a save wrote, and the rest answer the reads the shell and CLI ask for. `Session::save(query)` hands out the save-only queries in `save.rs` (a system's construction site, where planets can move, copying and pasting planets, the op that adds a ring world, what clearing one takes) and refuses them for a scenario or a save before 4.0, naming the query |
 | `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits, description and inverse. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets and megastructure rows an op added, read from its inverse unless the writer lists more |
 | `overlay.rs` | Patches keyed to original offsets: replace a span or insert at one |
 | `emit/` | Writes the bytes of an edited statement, copying its indentation. `megastructure.rs` writes a `megastructures` row and the bypass it stands for |
@@ -92,7 +92,7 @@ The document model. It knows nothing about a UI.
 | **Other files** | |
 | `prepare/` | Preparing a scenario for a new game: the rows its systems sort into, the choices each row offers, the presets, and the one batch that writes a set of choices. Which systems stand in each row is sgf-gamedata's `prepare.rs` |
 | `export/` | Writes a save's galaxy out as a scenario, as a draft with a report. `policy.rs` decides what is kept. `paint/` adds the Paint a Galaxy header, seats and fallen empire zones |
-| `backup.rs` | The backups beside a saved file: the original, the three newest and four spread over the rest |
+| `backup.rs`, `backup/` | The backups beside a saved file: which are kept (the original, the three newest and four spread over the rest), listing them and putting one back. `backup/records.rs` keeps what each save changed, in a file outside the save folder |
 | `library.rs` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
 | **Tooling** | |
 | `views.rs` | The IPC types. ts-rs exports them to `app/src/generated` |

@@ -2,8 +2,10 @@
 
 use std::collections::BTreeSet;
 
+use sgf_core::entity::{EntityAddr, EntityKind, get_entity, get_entity_source};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::SgfError;
 
 use crate::common;
 use crate::ops_delete_system::{TWO_STARBASES, delete, open_4_6_edited};
@@ -41,6 +43,43 @@ fn a_fleet_goes_with_what_is_aboard() {
         round_trip(session.clone(), delete_fleet(fleet));
         snapshot_step(&mut session, name, delete_fleet(fleet));
     }
+}
+
+/// The 4.4 sample's fleet 557, missing in action, is gone to its page once it is deleted, and an
+/// undo brings it back. Each step names it as touched, so the page is read again.
+#[test]
+fn a_deleted_fleet_is_not_found() {
+    let mut session = common::open();
+    let fleet = EntityAddr::new(EntityKind::Fleet, 557);
+    let page = |session: &Session| get_entity(session.doc(), fleet, &[]).map_err(SgfError::from);
+    let gone = |session: &Session| {
+        let refusal = page(session).expect_err("no page");
+        assert_eq!(
+            serde_json::to_value(&refusal).unwrap(),
+            serde_json::json!({
+                "kind": "not_found",
+                "message": {
+                    "key": "errors.not_found",
+                    "args": { "what": { "key": "core.entity.fleet", "args": { "id": "557" } } }
+                }
+            })
+        );
+        let source = get_entity_source(session.doc(), fleet).expect("its statement");
+        assert_eq!(source.text.trim(), "557=none");
+    };
+    assert!(page(&session).is_ok());
+
+    let step = session.apply(delete_fleet(557)).expect("delete");
+    assert!(session.edit_result(step).touched_entities.contains(&fleet));
+    gone(&session);
+
+    let step = session.undo().expect("undo").expect("a step");
+    assert!(session.edit_result(step).touched_entities.contains(&fleet));
+    assert!(page(&session).is_ok());
+
+    let step = session.redo().expect("redo").expect("a step");
+    assert!(session.edit_result(step).touched_entities.contains(&fleet));
+    gone(&session);
 }
 
 /// The key paths, ids in them left out, under which `text` holds `id`: as a value, or in a

@@ -4,6 +4,7 @@ pub mod add_body;
 pub mod add_megastructure;
 pub mod add_system;
 pub mod apply;
+pub mod backups;
 pub mod check;
 pub mod copy_planet;
 pub mod details;

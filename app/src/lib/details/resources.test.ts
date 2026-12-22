@@ -5,6 +5,7 @@ import {
   formatAmount,
   planetResourceRows,
   resourceChips,
+  resourceAbbrev,
   resourceLabel,
   resourceName,
   resourceRows,
@@ -118,5 +119,11 @@ describe("resourceStride / resourceLabel", () => {
     ["sr_dark_matter", "Dark Matter"],
   ])("humanises a resource id: %s", (resource, label) => {
     expect(resourceLabel(resource)).toBe(label);
+  });
+
+  it("leaves out the prefix a mod puts before sr_, and keeps the letters short", () => {
+    expect(resourceLabel("more_sr_bulk_matter")).toBe("Bulk Matter");
+    expect(resourceAbbrev("more_sr_bulk_matter")).toBe("BM");
+    expect(resourceAbbrev("a_very_long_name")).toBe("AVL");
   });
 });

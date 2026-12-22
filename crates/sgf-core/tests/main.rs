@@ -3,6 +3,8 @@
 mod common;
 
 mod archive;
+mod backup_records;
+mod backups;
 mod cepheus;
 mod constants;
 mod cst;
@@ -33,6 +35,7 @@ mod header_counts;
 mod header_list;
 mod index;
 mod issues;
+mod known_problems;
 mod leaders;
 mod line_endings;
 mod marauders;
@@ -40,6 +43,7 @@ mod op_descriptions;
 mod op_kinds;
 mod op_sequences;
 mod op_sequences_empires;
+mod op_switches;
 mod ops_add_body;
 mod ops_add_habitat;
 mod ops_add_megastructure;

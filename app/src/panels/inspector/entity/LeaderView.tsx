@@ -46,8 +46,12 @@ function GameIcon({ icon }: { icon: string | null | undefined }) {
   return icon == null ? null : <Icon className="gi" keys={[icon]} />;
 }
 
-/** The leader's card: their class and office over their class's background, their tier under it. */
+/**
+ * The leader's card: their portrait, class and office over their class's background, their tier
+ * under it.
+ */
 function Head({ leader }: { leader: LeaderData }) {
+  const t = useT();
   const data = useLeaderData();
   const tiers = useGameDataStore((s) => s.leaderTiers);
   const tier = leaderTier(leader, tiers);
@@ -58,6 +62,12 @@ function Head({ leader }: { leader: LeaderData }) {
       name={leaderName(leader)}
       id={leader.id}
       backdrop={leaderBackdrop(leader, data)}
+      portrait={
+        leader.face && {
+          art: leader.face.key,
+          title: leader.face.exact ? undefined : t("entity.leader.face_varies"),
+        }
+      }
       bar={tier?.view.bar}
       badges={tier?.raised && <Chip kind>{tier.view.name}</Chip>}
     >

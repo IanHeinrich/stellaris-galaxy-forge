@@ -33,6 +33,7 @@ pub mod named_colors;
 pub mod planet_classes;
 pub mod planet_lists;
 pub mod planet_modifiers;
+pub mod portraits;
 pub mod precursors;
 pub mod registry;
 pub mod resources;

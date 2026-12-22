@@ -131,6 +131,8 @@
   "core.text": "{text}",
   "core.the_galaxy": "the galaxy",
   "core.the_precursor": "the {name} precursor",
+  "core.undid": "Undid: {edit}",
+  "core.value.hyperspace": "In hyperspace",
   "core.value.yes": "yes",
   "core.watch.could_not_watch": "could not watch {folders}",
   "core.watch.folder_error": "{folder}: {detail}",

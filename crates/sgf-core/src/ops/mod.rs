@@ -14,6 +14,7 @@ mod op;
 mod payload;
 mod plan;
 pub mod rules;
+pub mod switches;
 mod values;
 
 use crate::document::Document;

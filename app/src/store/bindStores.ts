@@ -9,7 +9,7 @@ import type { GalaxyLayerId } from "../lib/visual/layerIds";
 import { initializerNameKey } from "../lib/visual/specialStyle";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
-import { useEntityStore } from "./entityStore";
+import { useEntityStore, viewKey } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -81,6 +81,8 @@ export function bindStores(): void {
   followBodySelectionPage();
   followBodyPages();
   followLeaderPages();
+  followFleetPages();
+  followLeaderFaces();
   followHeightPreview();
   followPrepare();
   followExportProfile();
@@ -298,16 +300,58 @@ function followBodyPages(): void {
 function followLeaderPages(): void {
   useEntityStore.subscribe((state, previous) => {
     if (state.leaders === previous.leaders && state.staleLeaders === previous.staleLeaders) return;
-    const leaders = useInspectorStore.getState().stack.flatMap(({ ref }) => {
-      if (ref.kind !== "leader") return [];
+    const leaders = pagesOn("leader").filter((ref) => {
       if (state.staleLeaders.has(ref.country)) {
         useEntityStore.getState().requestLeaders(ref.country);
-        return [];
+        return false;
       }
       const read = state.leaders.get(ref.country);
-      return read === undefined || read.some((leader) => leader.id === ref.id) ? [] : [ref.id];
+      return read !== undefined && !read.some((leader) => leader.id === ref.id);
     });
-    if (leaders.length > 0) useInspectorStore.getState().dropPages({ leaders });
+    closePages("leaders", leaders);
+  });
+}
+
+// An edit, undo or redo can take a fleet out of the save too, so a page on one that has been read
+// closes once its fresh read is refused. One whose first read is refused stays, to say why. As with
+// leaders, a fleet under the page on top is read again too.
+function followFleetPages(): void {
+  let read = new Set<number>();
+  useEntityStore.subscribe((state, previous) => {
+    if (state.views === previous.views && state.errors === previous.errors) return;
+    const fleets = pagesOn("fleet");
+    const has = ({ views }: typeof state, { id }: { id: number }) =>
+      views.has(viewKey({ kind: "fleet", id }));
+    const known = fleets.filter((ref) => read.has(ref.id) || has(previous, ref) || has(state, ref));
+    read = new Set(known.map((ref) => ref.id));
+    const refused = known.filter(({ id }) => state.errors.has(viewKey({ kind: "fleet", id })));
+    closePages("fleets", refused);
+    if (useFileSessionStore.getState().status !== "ready") return;
+    for (const { id } of known) useEntityStore.getState().request({ kind: "fleet", id });
+  });
+}
+
+/** The page of each entity of `kind` in the inspector's stack. */
+function pagesOn<K extends Entry["ref"]["kind"]>(kind: K): Extract<Entry["ref"], { kind: K }>[] {
+  type Ref = Extract<Entry["ref"], { kind: K }>;
+  const refs = useInspectorStore.getState().stack.map((entry) => entry.ref);
+  return refs.filter((ref): ref is Ref => ref.kind === kind);
+}
+
+/** Closes the pages on `refs`, of the sort `gone` names. */
+function closePages(gone: "leaders" | "fleets", refs: readonly { id: number }[]): void {
+  if (refs.length > 0) {
+    useInspectorStore.getState().dropPages({ [gone]: refs.map((ref) => ref.id) });
+  }
+}
+
+// Leaders are read with the portraits the install gives them, so game data that loads, reloads or
+// goes away has them read again.
+function followLeaderFaces(): void {
+  useGameDataStore.subscribe((state, previous) => {
+    const loaded = state.status === "ready";
+    if (loaded === (previous.status === "ready") && state.version === previous.version) return;
+    useEntityStore.getState().noteGameData();
   });
 }
 

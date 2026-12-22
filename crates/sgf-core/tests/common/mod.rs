@@ -125,6 +125,13 @@ pub fn open_3_4() -> Session {
     open_cached(&SAMPLE_3_4_DOCUMENT, SAMPLE_3_4)
 }
 
+/// A session on a copy of the 4.4 sample in `dir`, opened from that copy.
+pub fn open_copy(dir: &Path) -> (Session, PathBuf) {
+    let path = dir.join("4.4-early.sav");
+    std::fs::copy(SAMPLE, &path).expect("copy the sample");
+    (Session::open(&path).expect("open the copy"), path)
+}
+
 /// The names of the files in `dir` that start with `prefix`.
 pub fn files_in(dir: &Path, prefix: &str) -> BTreeSet<String> {
     std::fs::read_dir(dir)

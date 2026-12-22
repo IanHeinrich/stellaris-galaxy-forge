@@ -68,6 +68,15 @@ describe("requestTextures", () => {
     expect(getTextures.mock.calls.map(([keys]) => keys.length)).toEqual([100, 100, 50]);
   });
 
+  it("fetches a portrait on its own, so nothing asked for with it waits for the bake", async () => {
+    requestTextures(["star_class:g", "portrait:human:tex2", "flag:1"]);
+    await vi.advanceTimersByTimeAsync(0);
+    const calls = getTextures.mock.calls.map(([keys]) => keys);
+    expect(calls).toHaveLength(2);
+    expect(calls).toContainEqual(["portrait:human:tex2"]);
+    expect(calls).toContainEqual(["star_class:g", "flag:1"]);
+  });
+
   it("caches a key that failed as null and never asks for it again", async () => {
     const landed = vi.fn<(keys: string[]) => void>();
     onTextures(landed);

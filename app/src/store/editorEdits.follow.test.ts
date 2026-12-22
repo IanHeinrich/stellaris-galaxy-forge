@@ -10,17 +10,21 @@ import { useEditorStore } from "./editorStore";
 import { useWatchlistStore } from "./watchlistStore";
 import { classRollsKey, useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
+import { useEntityStore } from "./entityStore";
 import { GALAXY_ENTRY, classPickKey, useInspectorStore } from "./inspectorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import {
+  OPEN_RESULT,
   SCENARIO_OWNERS,
   TERRITORY,
   editResult,
+  entitySource,
+  entityView,
   historyEntry,
   planetSummary,
   systemDetails,
 } from "./fixture";
-import { name, said } from "../test/builders";
+import { leaderView, name, said, saveMeta } from "../test/builders";
 import { classRolls } from "../test/rolls";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
@@ -105,6 +109,65 @@ describe("re-classifying after an edit", () => {
     release();
     await Promise.all(run);
     expect(mockedIpc.getSpecialSystems).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a change of the save's date", () => {
+  const FLEET = { kind: "fleet", id: 21 } as const;
+  const EMPIRE = 7;
+  const entities = () => useEntityStore.getState();
+  const dated = (date: string) => editResult({ meta: saveMeta({ ...OPEN_RESULT.meta, date }) });
+  const move = (date: string) => editor().applyOp({ type: "SetDate", date });
+
+  /** Reads fleet `FLEET`, its text and the leaders of `EMPIRE`, as their pages do. */
+  async function readAll(): Promise<void> {
+    entities().request(FLEET);
+    entities().requestSource(FLEET);
+    entities().requestLeaders(EMPIRE);
+    await until(() => expect(entities().pending.size).toBe(0));
+  }
+
+  beforeEach(async () => {
+    entities().clear();
+    mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: FLEET }));
+    mockedIpc.getEntitySource.mockResolvedValue(entitySource("fleet"));
+    mockedIpc.getLeaders.mockResolvedValue([leaderView()]);
+    await readAll();
+  });
+
+  it("has everything read of its entities read again, and so do its undo and redo", async () => {
+    const steps = [
+      () => {
+        mockedIpc.applyOp.mockResolvedValueOnce(dated("2300.01.01"));
+        return move("2300.01.01");
+      },
+      () => {
+        mockedIpc.undo.mockResolvedValueOnce(editResult());
+        return editor().undo();
+      },
+      () => {
+        mockedIpc.redo.mockResolvedValueOnce(dated("2300.01.01"));
+        return editor().redo();
+      },
+    ];
+    for (const step of steps) {
+      await step();
+      expect(entities().views.size).toBe(0);
+      expect(entities().sources.size).toBe(0);
+      // Shown until the fresh read lands, as after any edit.
+      expect(entities().leaders.has(EMPIRE)).toBe(true);
+      expect(entities().staleLeaders.has(EMPIRE)).toBe(true);
+      await readAll();
+      expect(entities().staleLeaders.size).toBe(0);
+    }
+  });
+
+  it("is told apart from an edit that leaves the date alone", async () => {
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
+    expect(entities().views.size).toBe(1);
+    expect(entities().sources.size).toBe(1);
+    expect(entities().staleLeaders.size).toBe(0);
   });
 });
 

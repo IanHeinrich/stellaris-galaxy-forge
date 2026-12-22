@@ -9,6 +9,7 @@ use super::{
     Assets, StarAtmosphere, TextureError, TextureView, Textures, Worlds, planet_disc, star_disc,
 };
 use crate::GameData;
+use crate::Portraits;
 use crate::registries::gfx::Sprites;
 use crate::registries::leader_traits::IconLayer;
 
@@ -60,6 +61,7 @@ pub(crate) struct Lookups<'a> {
     pub models: &'a Arc<Assets>,
     pub worlds: WorldsLookup<'a>,
     pub leader_trait: TraitLookup<'a>,
+    pub portraits: &'a Portraits,
 }
 
 impl GameData {
@@ -99,6 +101,7 @@ impl GameData {
             models: &self.models,
             worlds: &|| self.worlds(),
             leader_trait: &|key| Some(&self.leader_traits.get(key)?.icon),
+            portraits: &self.portraits,
         })
     }
 

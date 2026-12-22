@@ -47,6 +47,8 @@ export interface DragMarks {
   readonly wormhole: number | null;
   /** The megastructure dragged. */
   readonly megastructure: number | null;
+  /** The fleet dragged, which stands on its own while it is held. */
+  readonly fleet: number | null;
   /** The bodies a dragged megastructure may be dropped on, each ringed faintly. */
   readonly targets: readonly number[];
 }
@@ -61,6 +63,7 @@ export const NO_MARKS: DragMarks = Object.freeze({
   handle: null,
   wormhole: null,
   megastructure: null,
+  fleet: null,
   targets: [],
 });
 

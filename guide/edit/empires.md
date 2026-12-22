@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give a system to another empire, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, system owner, change owner, give system, transfer system, pre-ftl, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -26,6 +26,9 @@ the exact amount. Set it to 0 to take the resource away.
 To add a resource that isn't listed, click Add resource, pick it and type
 an amount. Resources from your mods are grouped under each mod's name.
 
+On the page, resources that mods add are folded away under From mods, with
+a filter when there are many.
+
 You can go over the base storage limit. At the end of the month, the game
 sells or loses what the empire can't store, as seen in Stellaris 4.6. A
 note at the foot of the section tells you when any amount is over the
@@ -40,6 +43,11 @@ The Leaders section of an empire's page lists its ruler, its council, its
 other leaders and its envoys. Click a leader to open their page, then type
 a new name, level or age, or change their traits. The page also shows where
 they are posted and when they were hired.
+
+With your Stellaris install loaded, the page shows the leader's portrait.
+The ruler you designed and the paragons look as they do in the game. The save
+doesn't say which face any other leader has, so the page shows one their
+species can have. Point at the portrait to see whether it may differ.
 
 To go through the list, use the arrows at the top of a leader's page. They
 open the previous or next leader.

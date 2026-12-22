@@ -11,9 +11,13 @@ impl Session {
     /// Apply `op`, record it for undo and validate. The document is unchanged on error, and
     /// an op the document's kind does not take is refused before its format sees it. Built
     /// details are brought up to date before validating, so a finding that reads them (an
-    /// overlap) is current. An op that is only an inverse is refused, alone or in a batch.
+    /// overlap) is current. An op that is only an inverse is refused, alone or in a batch, and
+    /// so is one [`Self::set_op_switches`] turned off.
     pub fn apply(&mut self, op: Op) -> Result<OpResult, OpError> {
         op.check_sendable()?;
+        if let Some(error) = self.turned_off(&op) {
+            return Err(error);
+        }
         self.apply_inverse(op)
     }
 
@@ -31,9 +35,7 @@ impl Session {
             &before,
             false,
         );
-        if self.saved_at.is_some_and(|at| at > self.history.undo_len()) {
-            self.saved_at = None;
-        }
+        self.journal.applied();
         let in_place = in_place(&applied.op);
         self.history.push(applied);
         Ok(self.finish(result, in_place))
@@ -51,6 +53,7 @@ impl Session {
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, true);
+        self.journal.undid(seq - 1, &applied.description);
         let in_place = in_place(&applied.op);
         Ok(Some(self.finish(result, in_place)))
     }
@@ -67,6 +70,7 @@ impl Session {
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
         let result = result(format, &self.graph, seq, applied, &before, false);
+        self.journal.redid();
         let in_place = in_place(&applied.op);
         Ok(Some(self.finish(result, in_place)))
     }

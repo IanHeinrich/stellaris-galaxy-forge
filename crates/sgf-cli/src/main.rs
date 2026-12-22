@@ -35,6 +35,8 @@ fn run(cli: Cli) -> commands::Run {
         Some(Command::Check { sav, against, json }) => {
             commands::check::run(&sav, against.as_deref(), json)
         }
+        Some(Command::Backups { doc }) => commands::backups::list(&doc),
+        Some(Command::Restore { doc, backup }) => commands::backups::restore(&doc, &backup),
         Some(Command::Details { sav, id }) => commands::details::run(&sav, id),
         Some(Command::ExportScenario {
             sav,

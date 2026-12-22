@@ -7,7 +7,7 @@ import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { bodyEntry, useInspectorStore } from "./inspectorStore";
+import { bodyEntry, fleetEntry, useInspectorStore } from "./inspectorStore";
 
 /**
  * The bodies selected in one system's view, in the order they were picked. A selection of one
@@ -70,6 +70,8 @@ export interface SceneState {
    * follows. On the system already shown it only selects and centres the body, keeping the roll.
    */
   goToBody(system: number, id: number): void;
+  /** Shows system `system` with the page of its fleet `id`, named `label`, open above the system's own. */
+  goToFleet(system: number, id: number, label: string): void;
   /**
    * Adds body `id` to the selection, or takes it out. A body of another system starts a new
    * selection, and so does any toggle on a document whose planets cannot move. When one body is
@@ -164,6 +166,16 @@ export function canEnterSystem(): boolean {
   return useFileSessionStore.getState().status === "ready";
 }
 
+/** Shows `system` in the system view, with its page at the inspector's root; false where it can't. */
+function goToSystem(system: number): boolean {
+  if (sceneSystem() === system) return true;
+  useSceneStore.getState().enterSystem(system);
+  if (sceneSystem() !== system) return false;
+  const label = useGalaxyStore.getState().systemName(system);
+  useInspectorStore.getState().setRoot({ ref: { kind: "system", id: system }, label });
+  return true;
+}
+
 const NO_LOCKS: ReadonlySet<number> = new Set();
 
 export const useSceneStore = create<SceneState>((set, get) => ({
@@ -240,14 +252,13 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   },
 
   goToBody(system, id) {
-    if (sceneSystem() !== system) {
-      get().enterSystem(system);
-      if (sceneSystem() !== system) return;
-      const label = useGalaxyStore.getState().systemName(system);
-      useInspectorStore.getState().setRoot({ ref: { kind: "system", id: system }, label });
-    }
+    if (!goToSystem(system)) return;
     get().showBody(system, id);
     get().focusBody(id);
+  },
+
+  goToFleet(system, id, label) {
+    if (goToSystem(system)) useInspectorStore.getState().openFromMap(fleetEntry(id, label));
   },
 
   toggleBody(system, id) {

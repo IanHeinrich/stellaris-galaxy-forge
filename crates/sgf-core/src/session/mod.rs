@@ -12,6 +12,7 @@ mod details;
 mod edit;
 mod file;
 mod game_data;
+mod journal;
 mod query;
 mod report;
 mod save;
@@ -27,6 +28,7 @@ use crate::format::{self, Format};
 use crate::message::Message;
 pub use crate::ops::Created;
 use crate::ops::history::History;
+use crate::ops::switches::{OpSwitches, Versions};
 use crate::ops::{Op, OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
@@ -35,6 +37,7 @@ use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
 use file::DiskStamp;
 pub use file::{DiskChange, SaveConsent};
+use journal::Journal;
 pub use save::{MegastructureStanding, SaveQueries};
 
 #[derive(Debug, thiserror::Error)]
@@ -109,9 +112,8 @@ pub struct Session {
     pub(crate) graph: GalaxyGraph,
     details: OnceCell<Arc<DetailsProjection>>,
     history: History,
-    /// Undo-stack length when the document was last opened or saved; `None` once that
-    /// state has been discarded by a new op after an undo.
-    saved_at: Option<usize>,
+    /// What the next save changes in the file as opened or last saved.
+    journal: Journal,
     /// The links that disagreed in the file as opened, read at the first save that finds any
     /// in what it wrote; `None` inside when they could not be read.
     opened_links: OnceCell<Option<Vec<Issue>>>,
@@ -126,6 +128,10 @@ pub struct Session {
     /// Which megastructure types the loaded install makes ring worlds of; empty, and read by
     /// their keys, until the shell sets the install's.
     ring_world_types: Arc<RingWorldTypes>,
+    /// The edits known to be broken; none until the shell sets them.
+    switches: Arc<OpSwitches>,
+    /// What `switches` is matched against.
+    versions: Versions,
 }
 
 impl Session {
@@ -184,9 +190,10 @@ impl Session {
         self.graph.systems.get(&id)
     }
 
-    /// Whether the document differs from what was last opened or saved at `path`.
+    /// Whether the document differs from what was last opened or saved at `path`. One never
+    /// saved always does.
     pub fn is_dirty(&self) -> bool {
-        self.saved_at != Some(self.history.undo_len())
+        self.path.is_none() || !self.journal.is_clean(&self.history)
     }
 }
 

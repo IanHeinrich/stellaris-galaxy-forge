@@ -27,6 +27,11 @@ const ALWAYS_SHOWN = [
 export interface StoredRow extends ResourceAmountView {
   /** How much an empire can store before what raises it; `null` for no limit, or one not known. */
   max: number | null;
+  /**
+   * The mod that adds it; `null` for the base game, and for every row without game data.
+   * `undefined` where the game data doesn't define it.
+   */
+  source: string | null | undefined;
 }
 
 /**
@@ -52,8 +57,47 @@ export function storedRows(
       name: def?.name ?? resourceLabel(resource),
       icon: def?.icon ?? null,
       max: def?.max ?? null,
+      source: def === undefined && defs.length > 0 ? undefined : (def?.source ?? null),
     };
   });
+}
+
+/** A section for each mod among `rows`, by name. */
+function modSections<R extends { source: string | null | undefined }>(
+  rows: readonly R[],
+): PickerSection<R>[] {
+  const mods = new Set(rows.flatMap((row) => row.source ?? []));
+  return [...mods]
+    .sort((a, b) => a.localeCompare(b))
+    .map((mod) => ({ title: mod, rows: rows.filter((row) => row.source === mod) }));
+}
+
+/** Whether a row folds away with the resources mods add. */
+export function fromMod(row: StoredRow): boolean {
+  return row.source !== null;
+}
+
+export function matchesStored(row: StoredRow, query: string): boolean {
+  const search = searchText([row.name, row.resource, row.source ?? ""]);
+  return search.includes(query.trim().toLowerCase());
+}
+
+/**
+ * The rows that stay in view, how many are from mods, and a section for each mod over those
+ * `query` leaves, the ones the game data doesn't define last.
+ */
+export function storedSections(rows: readonly StoredRow[], query: string) {
+  const folded = rows.filter(fromMod);
+  const matching = folded.filter((row) => matchesStored(row, query));
+  const unknown = {
+    title: t("entity.stored.unknown"),
+    rows: matching.filter((row) => row.source === undefined),
+  };
+  return {
+    base: rows.filter((row) => !fromMod(row)),
+    fromMods: folded.length,
+    mods: [...modSections(matching), ...(unknown.rows.length > 0 ? [unknown] : [])],
+  };
 }
 
 /** The op that gives country `country` `amount` of `resource`, its line placed as `defs` orders it. */
@@ -71,7 +115,7 @@ export function setStoredResourceOp(
 
 /** One resource the picker offers. */
 export interface ResourcePickRow extends PickRow, ResourceAmountView {
-  /** The mod that defines it; `null` for the base game. */
+  /** The mod that adds it; `null` for the base game. */
   source: string | null;
 }
 
@@ -102,11 +146,9 @@ export function resourcePickSections(
 ): PickerSection<ResourcePickRow>[] {
   const words = query.trim().toLowerCase();
   const matching = rows.filter((row) => row.search.includes(words));
-  const mods = new Set(matching.map((row) => row.source).filter((source) => source !== null));
-  return [null, ...[...mods].sort((a, b) => a.localeCompare(b))]
-    .map((source) => ({
-      title: source ?? t("entity.resource_picker.base_game"),
-      rows: matching.filter((row) => row.source === source),
-    }))
-    .filter((section) => section.rows.length > 0);
+  const base = {
+    title: t("entity.resource_picker.base_game"),
+    rows: matching.filter((row) => row.source === null),
+  };
+  return [base, ...modSections(matching)].filter((section) => section.rows.length > 0);
 }
