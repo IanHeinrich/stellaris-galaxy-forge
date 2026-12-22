@@ -9,5 +9,8 @@ export const onGameDataChanged = vi.fn(async () => () => undefined);
 /** The same shape: a test that drives a change on disk captures the handler. */
 export const onDocumentChanged = vi.fn(async () => () => undefined);
 
+/** The same shape: a test that changes the known problems captures the handler. */
+export const onKnownProblemsChanged = vi.fn(async () => () => undefined);
+
 /** The same shape: a test that drives a download captures the handler. */
 export const onUpdateProgress = vi.fn(async () => () => undefined);

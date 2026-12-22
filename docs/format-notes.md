@@ -1588,6 +1588,60 @@ for planets or deposits.
   they are empty. In 409 saves from 3.4 to 4.6, no government had an empty
   `civics` list or lacked one.
 
+## Pre-FTL civilisations
+
+- A pre-FTL civilisation is a country with `type="primitive"`, and its age
+  written twice: `preftl_age="steam_age"` and a flag of the same name in
+  `flags`. The game's scripts read the flag, so a country whose two
+  disagree gets the wrong age's content.
+- Most have one colony, on their homeworld, and no fleet. In a 4.5.2 save
+  one in the early space age has six colonies in one system. In two 4.5.1
+  saves one in that age owns a fleet of one `shipclass_military_station`,
+  which orbits its homeworld and stands in the system's `fleet_presence`.
+  No key of the planet names it. An empire's observation post is that
+  empire's fleet, and is the planet's `shipclass_orbital_station`.
+- The ages are `common/technology_ages/preftl`, chained by `next_age` from
+  `stone_age` to `early_space_age`. `set_pre_ftl_age_effect` in
+  `common/scripted_effects/pre_ftl_scripted_effects.txt` sets one. It takes
+  the ten age flags off, sets the field, the new flag and
+  `recently_advanced`, starts the technology situation, and by age gives
+  two civics, an emblem with two colours and new buildings. From the
+  machine age on it also adds two blockers, `d_failing_infrastructure` with
+  `d_decrepit_dwellings`, or with `d_collapsed_burrows` for a hive mind.
+- The government's `type` follows the civics, whatever the authority. In
+  four saves from 4.4 to 4.6, 21 of 24 pre-FTL countries have
+  `gov_tribal_society` in the stone and bronze ages, `gov_feudal_realms`
+  from iron to steam and `gov_fragmented_nation_states` after that. Each of
+  the three asks for its ages' two civics in `common/governments`. Two hive
+  minds have `gov_hive_mind`, and the Fear of the Dark neighbour has a
+  government and civics of its own.
+- Of the types of government a country can have, the game gives it the one
+  with the biggest `weight`, says `99_README_GOVERNMENT.txt`, and the first
+  listed of those that weigh the same.
+- Open question: an age the game itself moves a country to does not always
+  change its government. Between the 2413 and 2473 saves of one 4.x game,
+  two countries went from the stone age to the iron age and kept their
+  stone age civics, one of them with `gov_tribal_society`. A third changed.
+- Progress to the next age is a `pre_ftl_tech_progress_situation` in
+  `situations.situations`, which the country lists in
+  `events.situations`. The country has one. In a 4.6.2 test, setting an
+  age from the console started a second beside it, with `progress=0` and
+  no `flags`. The editor sets the one it has back to that.
+- A civilisation that destroys itself runs `nuke_pre_ftls_effect`. The
+  planet loses its colony and gains the flags `pre_ftls_nuked_themselves`
+  and `nuked_planet_anomalies_disabled`. A natural planet also becomes
+  `pc_nuked` with a `d_metal_boneyard`. A month later the country is
+  `<id>=none`, and its leaders, situation, spy networks and the other
+  countries' `relation` with it are gone. The planet keeps its
+  `original_owner` and, in the game's own save, a `colony` naming the
+  tombstone, which the editor takes out.
+- The game clears two things itself in the first month, so the editor
+  leaves them. An empire's `espionage_manager.spy_networks` still lists its
+  network in a removed civilisation: 38 such ids in an edited 4.6.2 save
+  were all gone a month later. A colony's `final_designation` names the old
+  age, `col_pre_ftl_steam`, until the month turns, and the planet's window
+  shows it as the heading until then.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in

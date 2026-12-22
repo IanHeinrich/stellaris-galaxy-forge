@@ -24,6 +24,26 @@ pub(crate) fn plan_set(
     country: u32,
     flag: &EmpireFlag,
 ) -> Result<Planned, OpError> {
+    let Some(old) = write(plan, s, country, flag)? else {
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.empire_flag").arg("country", country.to_string()),
+        ));
+    };
+    Ok(Planned {
+        description: Message::new("ops.set_empire_flag")
+            .arg("empire", named_country(&s.graph, country)),
+        inverse: Op::SetEmpireFlag { country, flag: old },
+    })
+}
+
+/// Make country `country`'s flag `flag`, and the player's in `meta` with it, returning the one
+/// it had, or `None` when it has this one.
+pub(crate) fn write(
+    plan: &mut Plan,
+    s: &Session,
+    country: u32,
+    flag: &EmpireFlag,
+) -> Result<Option<EmpireFlag>, OpError> {
     for (what, text) in [
         ("errors.what.flag_category", &flag.icon_category),
         ("errors.what.flag_file", &flag.icon_file),
@@ -41,9 +61,7 @@ pub(crate) fn plan_set(
     let (old, values) = rewrite(node, &edit.buf, flag)
         .map_err(|(offset, reason)| edit.parse_error(offset, reason))?;
     if values.is_empty() {
-        return Err(OpError::unchanged(
-            Message::new("errors.unchanged.empire_flag").arg("country", country.to_string()),
-        ));
+        return Ok(None);
     }
     for (span, text) in values {
         edit.replace_span(span, text);
@@ -51,14 +69,10 @@ pub(crate) fn plan_set(
     if s.graph.player_country == Some(country) {
         plan_meta(plan, &s.doc, flag)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.set_empire_flag")
-            .arg("empire", named_country(&s.graph, country)),
-        inverse: Op::SetEmpireFlag { country, flag: old },
-    })
+    Ok(Some(old))
 }
 
-/// Rewrite the player's flag in `meta` as [`plan_set`] rewrites the country's. A `meta`
+/// Rewrite the player's flag in `meta` as [`write`] rewrites the country's. A `meta`
 /// with no flag is left as it is.
 fn plan_meta(plan: &mut Plan, doc: &Document, flag: &EmpireFlag) -> Result<(), OpError> {
     let (root, mut out) = plan.edit_meta(doc)?;

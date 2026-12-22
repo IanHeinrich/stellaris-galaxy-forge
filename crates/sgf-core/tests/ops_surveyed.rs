@@ -7,7 +7,7 @@ use sgf_core::ops::{BinaryFlagsBefore, Op, SurveyMarks};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip_step, snapshot_step};
+use common::diff::{consistent_step, snapshot_step};
 use common::examples::{chors_ring_removal, meissa_v, save_4_5_with_added_ring_world};
 use common::spec::{SAMPLE_4_5, rerolled};
 use common::{
@@ -135,7 +135,7 @@ fn a_home_body_unsurveyed_leaves_the_list_alone_and_surveyed_again_names_the_cou
 
     session.apply(unsurvey(PLAYER, 3)).expect("again");
     assert_eq!(current(&session), without);
-    round_trip_step(&mut session, "survey", survey(PLAYER, 3));
+    consistent_step(&mut session, "survey", survey(PLAYER, 3));
     assert_eq!(list(&session, PLAYER), list(&open_4_5(), PLAYER));
     assert_eq!(surveyor(&session, 3), Some(PLAYER));
 }
@@ -220,7 +220,7 @@ fn several_bodies_change_as_one_by_one_and_those_that_are_so_are_passed_over() {
             let _ = one_by_one.apply(op);
         }
         let mut session = open_4_5();
-        let result = round_trip_step(&mut session, "the plural", plural(surveyed));
+        let result = consistent_step(&mut session, "the plural", plural(surveyed));
         assert!(current(&session) == current(&one_by_one), "{surveyed}");
         let description = result.entry.description.to_string();
         assert!(description.contains(changed), "{description}");
@@ -337,7 +337,7 @@ fn a_surveyor_that_does_not_list_the_body_loses_the_name() {
     let mut session = open_edited_sample(common::SAMPLE_4_5, |gamestate, _| {
         *gamestate = gamestate.replacen(&country, &cut, 1);
     });
-    let result = round_trip_step(&mut session, "unsurvey", unsurvey(FIRST, 185));
+    let result = consistent_step(&mut session, "unsurvey", unsurvey(FIRST, 185));
     assert_eq!(surveyor(&session, 185), None);
     session.apply(result.inverse).expect("the inverse");
     assert!(current(&session) == session.doc().original());

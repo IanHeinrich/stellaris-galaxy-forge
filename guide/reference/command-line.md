@@ -39,8 +39,11 @@ systems, lanes and nebulae. It changes nothing.
 - Generate from your game data: `add-system` and `add-body` roll a
   system or a body from the install's rules. `planet-class` changes a
   planet's class and `nebula add` names a new nebula the way the app
-  does. They read the enabled mods too. `--no-mods` reads the base game
-  only, and `--install <folder>` points at Stellaris.
+  does. `pre-ftl-age <sav> <country> <age>` moves a pre-FTL civilisation
+  to another age, and `remove-pre-ftl <sav> <country>` takes one out of
+  the galaxy, leaving a tomb world with `--tomb-world`. They read the
+  enabled mods too. `--no-mods` reads the base game only, and
+  `--install <folder>` points at Stellaris.
 - Copy planets: `copy-planet <sav> --body 99,402 --to 216` copies the
   planets, each with its moons, into system 216. `--at RADIUS,ANGLE`
   places a single copy, and `--from <other.sav>` copies from another

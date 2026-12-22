@@ -73,11 +73,38 @@ pub(crate) fn add_flags(
     flags: &[(&str, String)],
     place: &Place,
 ) -> Result<(), OpError> {
-    let lines: Vec<NewFlag> = flags
+    write_flags(edit, &dated(flags), place)
+}
+
+fn dated<'a>(flags: &[(&str, String)]) -> Vec<NewFlag<'a>> {
+    flags
         .iter()
         .map(|(flag, date)| NewFlag::Line(format!("{flag}={date}")))
-        .collect();
-    write_flags(edit, &lines, place)
+        .collect()
+}
+
+/// Take the flags `gone` picks off the entity `edit` holds and give it the flags `flags`, as
+/// [`drop_flags`] and [`add_flags`] do in one edit, whose block is written anew when every
+/// flag in it goes.
+pub(crate) fn replace_flags(
+    edit: &mut Edit,
+    gone: impl Fn(&str) -> bool,
+    flags: &[(&str, String)],
+    place: &Place,
+) -> Result<(), OpError> {
+    let block = edit.entity()?.find(keys::FLAGS, &edit.buf).cloned();
+    let emptied = block.filter(|block| {
+        let kept = |flag: &Node| !flag.key_str(&edit.buf).is_some_and(&gone);
+        !flags.is_empty() && !block.children().iter().any(kept)
+    });
+    let Some(block) = emptied else {
+        drop_flags(edit, gone)?;
+        return add_flags(edit, flags, place);
+    };
+    let indent = edit.indent(block.span().start);
+    let text = block_text(&dated(flags), &indent);
+    edit.bytes().replace_statement(block.span(), &text);
+    Ok(())
 }
 
 /// Give the entity `edit` holds the flags `flags`, each with its value, after its last flag,
@@ -146,23 +173,25 @@ fn write_flags(edit: &mut Edit, flags: &[NewFlag], place: &Place) -> Result<(), 
         append(edit, last.span(), flags);
         return Ok(());
     }
-    let write = |indent: &[u8]| {
-        let mut w = Lines::new(indent);
-        w.open(0, keys::FLAGS);
-        for flag in flags {
-            flag.write(&mut w, 1);
-        }
-        w.close(0);
-        inline(indent, &w.into_bytes())
-    };
     match block {
         Some(block) => {
-            let text = write(&edit.indent(block.span().start));
+            let text = block_text(flags, &edit.indent(block.span().start));
             edit.bytes().replace_statement(block.span(), &text);
         }
-        None => insert_key(edit, &[], place, write)?,
+        None => insert_key(edit, &[], place, |indent| block_text(flags, indent))?,
     }
     Ok(())
+}
+
+/// A `flags` block of `flags` as a statement written where one indented `indent` stands.
+fn block_text(flags: &[NewFlag], indent: &[u8]) -> String {
+    let mut w = Lines::new(indent);
+    w.open(0, keys::FLAGS);
+    for flag in flags {
+        flag.write(&mut w, 1);
+    }
+    w.close(0);
+    inline(indent, &w.into_bytes())
 }
 
 /// Write `flags` after the flag at `last`, each in its shape.

@@ -6,6 +6,7 @@
 use sgf_core::cst::Node;
 use sgf_core::views::government::EmpireGovernment;
 
+use crate::registries::civics::Civics;
 use crate::registries::species_classes::SpeciesClasses;
 
 /// What of an empire a requirement names the keys of.
@@ -96,6 +97,30 @@ impl<'a> Empire<'a> {
         Self {
             government,
             archetype: class.and_then(|class| classes.get(class)?.archetype.as_deref()),
+        }
+    }
+
+    /// Whether the trigger `key = value` holds for the empire, its key one that names an ethic,
+    /// an authority, an origin or a civic; `None` for any other, or where the save or the
+    /// install does not say. The game leaves a civic whose own requirements the empire does not
+    /// meet inactive, which `has_valid_civic` asks for.
+    pub(crate) fn meets(&self, civics: &Civics, key: &str, value: &str) -> Option<bool> {
+        match key {
+            "has_ethic" => self.holds(Holding::Ethics, value),
+            "has_authority" => self.holds(Holding::Authority, value),
+            "has_origin" => self.holds(Holding::Origin, value),
+            "has_civic" => self.holds(Holding::Civics, value),
+            "has_valid_civic" => {
+                if !self.holds(Holding::Civics, value)? {
+                    return Some(false);
+                }
+                match judge(&civics.get(value)?.requirements, self) {
+                    Fit::Fits => Some(true),
+                    Fit::Fails(_) => Some(false),
+                    Fit::Unknown => None,
+                }
+            }
+            _ => None,
         }
     }
 

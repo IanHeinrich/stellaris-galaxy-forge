@@ -12,6 +12,7 @@ pub mod export;
 pub mod gamedata;
 pub mod inspect;
 pub mod mutate;
+pub mod pre_ftl;
 pub mod prepare;
 pub mod roundtrip;
 pub mod shape;

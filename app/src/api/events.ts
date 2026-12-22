@@ -7,6 +7,7 @@ import type { UpdateProgress } from "../generated/UpdateProgress";
 import {
   DOCUMENT_CHANGED_EVENT,
   GAME_DATA_CHANGED_EVENT,
+  KNOWN_PROBLEMS_CHANGED_EVENT,
   PROGRESS_EVENT,
   UPDATE_PROGRESS_EVENT,
 } from "../generated/shell";
@@ -28,6 +29,11 @@ export function onDocumentChanged(
   handler: (changed: DocumentChanged) => void,
 ): Promise<UnlistenFn> {
   return listen<DocumentChanged>(DOCUMENT_CHANGED_EVENT, (e) => handler(e.payload));
+}
+
+/** Subscribe to the edits known to be broken changing, after which any edit may be refused anew. */
+export function onKnownProblemsChanged(handler: () => void): Promise<UnlistenFn> {
+  return listen(KNOWN_PROBLEMS_CHANGED_EVENT, () => handler());
 }
 
 /** Subscribe to the download an install drives; resolves to the unsubscribe function. */

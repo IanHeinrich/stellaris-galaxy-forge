@@ -8,6 +8,7 @@
 //! rides the summary and every `sgf://gamedata-changed`.
 
 pub mod document;
+pub mod file;
 mod guard;
 
 use std::collections::BTreeSet;
@@ -34,7 +35,7 @@ use sgf_core::message::{Message, MessageList};
 use sgf_core::paths::Case;
 
 /// How long a path must sit still before the debouncer reports it, for the game data and for
-/// the open document.
+/// a file watched on its own.
 const DEBOUNCE: Duration = Duration::from_millis(300);
 
 /// The live watcher; dropping it stops the OS watches and ends the task.

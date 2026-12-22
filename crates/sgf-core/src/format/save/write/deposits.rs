@@ -15,8 +15,8 @@ use crate::emit::system::{DepositEntry, PLANET_HOLDER, deposit_entry};
 use crate::entity::facts::planet::{self, PlanetFacts};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
-use crate::format::save::write::id_list::{Emptied, append_in, statement, unlist_in};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::id_list::{Emptied, append, unlist_in};
+use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::{entity_at, planet_entity, planet_system};
@@ -34,19 +34,7 @@ pub(crate) fn plan_add(
     planet: u32,
     kind: &str,
 ) -> Result<Planned, OpError> {
-    check_deposit_kind(kind)?;
-    let (system, _) = planet_facts(&s.doc, planet)?;
-    let mut table = SlotTable::deposits(&s.doc)?;
-    let slot = table.take();
-    let id = slot.id();
-    let entry = DepositEntry {
-        id,
-        kind,
-        holder: planet,
-    };
-    let text = |indent: &[u8]| deposit_entry(indent, &entry);
-    write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
-    list(plan.edit_planet(&s.doc, planet, system)?, id)?;
+    let id = add_all(plan, &s.doc, planet, &[kind])?[0];
     Ok(Planned {
         description: Message::new("ops.added_deposit")
             .arg("deposit", kind)
@@ -54,6 +42,56 @@ pub(crate) fn plan_add(
             .arg("planet", named_planet(s, planet)?),
         inverse: Op::RemoveDeposit { deposit: id },
     })
+}
+
+/// Add a deposit of each of `kinds` to planet `planet`, last in its list in their order,
+/// returning their ids.
+pub(crate) fn add_all<T: AsRef<str>>(
+    plan: &mut Plan,
+    doc: &Document,
+    planet: u32,
+    kinds: &[T],
+) -> Result<Vec<u32>, OpError> {
+    if kinds.is_empty() {
+        return Ok(Vec::new());
+    }
+    for kind in kinds {
+        check_deposit_kind(kind.as_ref())?;
+    }
+    let (system, _) = planet_facts(doc, planet)?;
+    let mut table = SlotTable::deposits(doc)?;
+    let mut ids = Vec::new();
+    for kind in kinds {
+        let slot = table.take();
+        let entry = DepositEntry {
+            id: slot.id(),
+            kind: kind.as_ref(),
+            holder: planet,
+        };
+        ids.push(slot.id());
+        let text = |indent: &[u8]| deposit_entry(indent, &entry);
+        write_slot(plan, doc, slot, &mut table, Emitted::Record, text)?;
+    }
+    append(
+        plan.edit_planet(doc, planet, system)?,
+        &place::planet::DEPOSITS,
+        &ids,
+    )?;
+    Ok(ids)
+}
+
+/// The inverse of an edit that added the deposits `added` beside what `rest` undoes: each
+/// deposit's slot given back, last first, and then `rest`.
+pub(crate) fn with_removals(added: &[u32], rest: Vec<Op>, description: Message) -> Op {
+    let removals = added
+        .iter()
+        .rev()
+        .map(|&deposit| Op::RemoveDeposit { deposit });
+    let mut ops: Vec<Op> = removals.chain(rest).collect();
+    match ops.len() {
+        1 => ops.remove(0),
+        _ => Op::Batch { description, ops },
+    }
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<Planned, OpError> {
@@ -158,17 +196,6 @@ fn free_entry(plan: &mut Plan, doc: &Document, id: u32, anchor: Anchor) -> Resul
     table.free(plan, doc, subject, id, anchor)?;
     table.settle(plan, doc)?;
     Ok(())
-}
-
-/// Put `id` last in the planet's `deposits`, writing the list last in the planet when it
-/// has none.
-fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
-    let Some(block) = edit.entity()?.find(keys::DEPOSITS, &edit.buf) else {
-        let text = |indent: &[u8]| statement(indent, keys::DEPOSITS, &[id]);
-        return insert_key(edit, &[], &place::planet::DEPOSITS, text);
-    };
-    let block = block.clone();
-    append_in(edit, &block, keys::DEPOSITS, &[id])
 }
 
 /// Take `id` out of the planet's `deposits`, and the list with it when nothing else is
