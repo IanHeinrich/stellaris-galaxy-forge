@@ -343,7 +343,6 @@ save_keys! {
     TRADITION_CATEGORIES = "tradition_categories",
     TRAIT = "trait",
     TRAITS = "traits",
-    TRIGGER_MEGASTRUCTURE_ICON = "trigger_megastructure_icon",
     TYPE = "type",
     USE_MAP_COLOR = "use_map_color",
     VALUE = "value",
@@ -426,7 +425,6 @@ pub(crate) const OPTIONAL: &[&str] = &[
     FAVORITE_JOBS,
     PREVENT_ANOMALY,
     SURVEYED,
-    TRIGGER_MEGASTRUCTURE_ICON,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -464,6 +462,10 @@ pub(crate) const TERRAFORM_PROCESS: &str = "terraform_process";
 
 /// Written on a planet once it has been bombarded, which no sample save's has.
 pub(crate) const ORBITAL_DEVASTATION: &str = "orbital_devastation";
+
+/// Written on a planet that shows a megastructure's icon, by 3.10 to 3.14 only; no sample save
+/// is of those versions.
+pub(crate) const TRIGGER_MEGASTRUCTURE_ICON: &str = "trigger_megastructure_icon";
 
 /// A notification still on screen, which the 4.6 sample alone has one of.
 pub(crate) const MESSAGE: &str = "message";
