@@ -73,6 +73,9 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
   unsaved edits. A scenario with no unsaved edits reloads by itself when
   another program saves it. See
   [When the file changes on disk](../safety/saving.md#when-the-file-changes-on-disk).
+- "Backups…" lists the earlier versions of the open file, so you can go
+  back to one. See
+  [Restore a backup](../safety/saving.md#restore-a-backup).
 - "Save" and "Save as…" write your edits. See
   [Save, back up and restore](../safety/saving.md).
 - "Save into the Paint a Galaxy mod…" saves a scenario where the mod

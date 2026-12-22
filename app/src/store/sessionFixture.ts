@@ -36,13 +36,13 @@ export const answers = {
   saveAnyway: true as boolean | null,
 };
 
-/** Every question a save asked over a warning, in order, answered or not. */
+/** Every question a save or a restore asked, in order, answered or not. */
 export const asked: SaveAnywayPrompt[] = [];
 
 /** `prompt` as its dialog words it. */
-export const wording = ({ title, question, args, ok }: SaveAnywayPrompt) => ({
+export const wording = ({ title, question, more = [], args, ok }: SaveAnywayPrompt) => ({
   title: t(title),
-  question: t(question, args),
+  question: [question, ...more].map((key) => t(key, args)).join("\n\n"),
   ok: t(ok),
 });
 

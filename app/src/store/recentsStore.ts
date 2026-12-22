@@ -17,10 +17,15 @@ export interface RecentDoc {
   systems?: number;
 }
 
+/** What a recent document's row says of it. */
+type RecentText = Pick<RecentDoc, "title" | "subtitle" | "systems">;
+
 export interface RecentsState {
   recents: RecentDoc[];
   /** Records a document as just opened: dedupes by path, newest first, capped. */
   noteOpened(doc: Omit<RecentDoc, "openedAt">): void;
+  /** Puts `text` on the listed document at `path`, once its file holds another version. */
+  restate(path: string, text: RecentText): void;
   forget(path: string): void;
   /** Removes every listed path in one write. */
   forgetAll(paths: string[]): void;
@@ -33,6 +38,16 @@ const RECENTS = prefField<unknown[]>(PREF_KEYS.recents, [], Array.isArray);
 
 export function recentSubtitle(kind: DocumentKind, meta: SaveMeta | null): string {
   return DOCUMENT_KINDS[kind].recentSubtitle(meta);
+}
+
+/** What a document is listed with; `systems` is left out where they were not counted. */
+export function recentText(
+  kind: DocumentKind,
+  title: string,
+  meta: SaveMeta | null,
+  systems?: number,
+): RecentText {
+  return { title, subtitle: recentSubtitle(kind, meta), systems };
 }
 
 function isRecentDoc(value: unknown): value is RecentDoc {
@@ -58,6 +73,12 @@ export const useRecentsStore = create<RecentsState>((set, get) => ({
   noteOpened(doc) {
     const rest = get().recents.filter((r) => r.path !== doc.path);
     const recents = [{ ...doc, openedAt: Date.now() }, ...rest].slice(0, RECENTS_CAP);
+    set({ recents });
+    RECENTS.save(recents);
+  },
+
+  restate(path, text) {
+    const recents = get().recents.map((r) => (r.path === path ? { ...r, ...text } : r));
     set({ recents });
     RECENTS.save(recents);
   },

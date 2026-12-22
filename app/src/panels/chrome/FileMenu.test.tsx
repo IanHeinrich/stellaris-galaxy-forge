@@ -31,6 +31,16 @@ beforeEach(() => {
   usePaintModStore.setState({ ...usePaintModStore.getInitialState() });
 });
 
+describe("Backups…", () => {
+  it("is there only while the open document has a file", () => {
+    expect(items()).not.toContain("Backups…");
+    readyAs(OPEN_RESULT);
+    expect(items()).toContain("Backups…");
+    useFileSessionStore.setState({ path: null });
+    expect(items()).not.toContain("Backups…");
+  });
+});
+
 describe("the scenario export", () => {
   it("offers one export, for an open save only; the profile is the dialog's to ask", () => {
     expect(items()).toContain("Export as scenario…");

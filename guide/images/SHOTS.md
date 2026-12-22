@@ -23,6 +23,7 @@ pages don't need editing.
   `edit/shape-*.png` shots, the Paint and Connect brush options,
   `edit/add-system-menu.png`, `edit/star-builder.png` and `edit/special-picker.png` were taken
   that way, on Stellaris 4.5.2 game data.
+  `safety/backups.png` and `start/file-menu.png` were too, and show nothing from the game data.
 - The dock is 340 pixels wide. Drag its left edge to set it.
 - Saved as PNG at 1x, cropped to the part of the window the page talks
   about.
@@ -48,7 +49,7 @@ The Issues, Changes and added-system shots show those edits.
 | `start/open-screen.png` | `start/open.md` | The Open screen on All, with the latest save card, Recent, Saves and the details pane | File → Open… with a copy of the 4.5 save in the game's save folder, written last so it is the newest save. The latest save card shows it, selected, and Recent leaves it out. The list shows whatever saves the machine has. |
 | `start/open-mode.png` | `start/open.md`, `scenario/paint-a-galaxy.md` | "Open 4.5-day-one.sav" with Edit as save and Edit as scenario | Double-click the 4.5 save on the Open screen. Hover Edit as scenario so its checkbox shows. |
 | `start/window.png` | `start/the-window.md` | The whole window, numbered by the page through `<Annotated>` | The 4.5 save with Soukias #576 selected, Tilt at 0°. |
-| `start/file-menu.png` | `start/the-window.md` | The File menu with Open recent | Open the File menu with the Paint a Galaxy scenario open, after opening 4.4-early, 4.5-day-one and a copy of the 4.5 save. |
+| `start/file-menu.png` | `start/the-window.md` | The File menu with Open recent | Open the File menu with the Paint a Galaxy scenario open, after opening a copy of the 4.5 save, then 4.5-day-one. |
 | `start/game-data-panel.png` | `start/game-data.md` | The game data menu with the install path, a chosen mods and saves folder and no mods | Shot from `npm run tauri dev` on Stellaris 4.5.2 game data. Choose a folder with Locate mods and saves folder… that holds a `save games` folder and a `dlc_load.json` with no mods enabled, then click "Game data v4.5.2 · 0 mods" in the status bar. |
 
 ## Find your way
@@ -134,3 +135,4 @@ The Issues, Changes and added-system shots show those edits.
 | --- | --- | --- | --- |
 | `safety/issues-tab.png` | `safety/issues.md` | The Issues tab on From my edits | After adding Alphecca with no lanes, open the Issues tab. |
 | `safety/changes-tab.png` | `safety/undo.md` | The Changes tab with two edits | After the lane and Alphecca edits, open the Changes tab and click the second row. |
+| `safety/backups.png` | `safety/saving.md` | Two backups of a save, the older one with its edits open | Move two systems and save, then move one and save. Choose File → "Backups…" and click "2 edits". |

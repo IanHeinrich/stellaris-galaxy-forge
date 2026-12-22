@@ -10,13 +10,13 @@ function dropRepeat(e: KeyboardEvent) {
   if (e.repeat && (e.key === ENTER || e.key === SPACE)) e.preventDefault();
 }
 
-/** A warning a save stops on, and the choice to go on or cancel. */
+/** What a save or a restore asks before it writes, and the choice to go on or cancel. */
 export function SaveAnywayDialog() {
   const t = useT();
   const prompt = useFileSessionStore((s) => s.saveAnywayPrompt);
   const answer = useFileSessionStore((s) => s.answerSaveAnyway);
   if (prompt === null) return null;
-  const { title, question, args, ok, focus } = prompt;
+  const { title, question, more = [], args, ok, focus } = prompt;
 
   return (
     <Dialog
@@ -27,7 +27,7 @@ export function SaveAnywayDialog() {
       onDismiss={() => answer(false)}
     >
       <h1>{t(title)}</h1>
-      <p className="notice-lines">{t(question, args)}</p>
+      <p className="notice-lines">{[question, ...more].map((key) => t(key, args)).join("\n\n")}</p>
       <div className="notice-actions" onKeyDown={dropRepeat}>
         <button type="button" autoFocus={focus === "ok"} onClick={() => answer(true)}>
           {t(ok)}

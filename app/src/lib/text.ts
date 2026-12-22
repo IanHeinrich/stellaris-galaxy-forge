@@ -41,18 +41,37 @@ const DAY = 86400;
 /** "14:02" today, "yesterday", then "3 Sep" and the year once it is not this one. */
 export function formatWhen(seconds: number): string {
   const when = new Date(seconds * 1000);
-  const midnight = new Date();
-  midnight.setHours(0, 0, 0, 0);
-  const startOfToday = midnight.getTime() / 1000;
-  const locale = intlLocale(undefined);
-  if (seconds >= startOfToday) {
-    return when.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
-  }
-  if (seconds >= startOfToday - DAY) {
-    return new Intl.RelativeTimeFormat(intlLocale("en"), { numeric: "auto" }).format(-1, "day");
-  }
-  const sameYear = when.getFullYear() === midnight.getFullYear();
-  return when.toLocaleDateString(locale, {
+  const startOfToday = midnight(new Date()) / 1000;
+  if (seconds >= startOfToday) return timeOfDay(when);
+  if (seconds >= startOfToday - DAY) return daysAgo(1);
+  return shortDate(when);
+}
+
+/** "today, 14:02", "yesterday, 22:10", then "8 Dec, 20:40", as `formatWhen` writes the date. */
+export function formatDayTime(when: Date): string {
+  const days = Math.round((midnight(new Date()) - midnight(when)) / (DAY * 1000));
+  const day = days === 0 || days === 1 ? daysAgo(days) : shortDate(when);
+  return t("common.time.day_and_time", { day, time: timeOfDay(when) });
+}
+
+/** When the day `when` falls on began, in milliseconds. */
+function midnight(when: Date): number {
+  return new Date(when).setHours(0, 0, 0, 0);
+}
+
+function timeOfDay(when: Date): string {
+  return when.toLocaleTimeString(intlLocale(undefined), { hour: "2-digit", minute: "2-digit" });
+}
+
+/** "today", "yesterday". */
+function daysAgo(days: number): string {
+  const relative = new Intl.RelativeTimeFormat(intlLocale("en"), { numeric: "auto" });
+  return relative.format(-days, "day");
+}
+
+function shortDate(when: Date): string {
+  const sameYear = when.getFullYear() === new Date().getFullYear();
+  return when.toLocaleDateString(intlLocale(undefined), {
     day: "numeric",
     month: "short",
     year: sameYear ? undefined : "numeric",

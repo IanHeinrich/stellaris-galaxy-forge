@@ -12,7 +12,7 @@ use sgf_core::ops::Created;
 use sgf_core::prepare::RowSystems;
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::{OpResult, Session};
-use sgf_core::views::EditResult;
+use sgf_core::views::{EditResult, OpenResult};
 use sgf_gamedata::empire_precursor::{EmpirePrecursor, PrecursorOffer, TakenPrecursor};
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::special::SpecialSystem;
@@ -187,6 +187,16 @@ pub struct DocumentChanged {
     pub path: String,
     pub change: DocumentChange,
     pub dirty: bool,
+}
+
+/// What `restore_backup` did.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Restored {
+    /// False when the file already matched the backup, so nothing was written.
+    pub written: bool,
+    /// The open document read again, when the file restored is its own.
+    pub opened: Option<OpenResult>,
 }
 
 /// What the save's human empires hold of the install's precursors, which precursors the

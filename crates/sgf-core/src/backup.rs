@@ -18,7 +18,7 @@ use crate::document::{self, SaveOutcome};
 use crate::message::Message;
 use crate::paths::{self, Case};
 
-pub use records::record;
+pub use records::{Unrecorded, record};
 
 pub(crate) const NEWEST: usize = 3;
 pub(crate) const SPREAD: usize = 4;

@@ -1,4 +1,5 @@
 /** The Open screen's view model: its sections and rows, as pure functions of what it has read. */
+import type { BackupRow } from "../generated/BackupRow";
 import type { CampaignListing } from "../generated/CampaignListing";
 import type { PaintModView } from "../generated/PaintModView";
 import type { SaveFile } from "../generated/SaveFile";
@@ -12,7 +13,7 @@ import type { RecentDoc } from "../store/recentsStore";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./paint";
-import { fileName, joinPath, normalise } from "./paths";
+import { fileName, joinPath, normalise, samePath } from "./paths";
 import { versionShort } from "./version";
 
 /** The All tab's latest save card, then one section per tab. */
@@ -193,13 +194,18 @@ export function recentLine(doc: RecentDoc): string {
   return doc.subtitle || (doc.systems === undefined ? "" : t("counts.system", { n: doc.systems }));
 }
 
+/** The key of the row that lists the recent document at `path`. */
+export function recentKey(path: string): string {
+  return `recent:${path}`;
+}
+
 function recentSection(state: OpenLists, recents: RecentDoc[], words: string[]): Section {
   const rows: Row[] = [...recents]
     .sort((a, b) => b.openedAt - a.openedAt)
     .filter((doc) => matches(words, haystack([doc.title, recentLine(doc), fileName(doc.path)])))
     .map((doc) => ({
       kind: "recent" as const,
-      key: `recent:${doc.path}`,
+      key: recentKey(doc.path),
       doc,
       missing: state.missing.includes(doc.path),
     }));
@@ -507,10 +513,7 @@ export function detailsSave(row: Row | undefined, state: OpenLists): SaveFile | 
     case "save":
       return row.file;
     case "latest":
-      return (
-        state.files[row.campaign.dir]?.find((f) => normalise(f.path) === normalise(row.path)) ??
-        null
-      );
+      return state.files[row.campaign.dir]?.find((f) => samePath(f.path, row.path)) ?? null;
     case "campaign":
       return state.files[row.campaign.dir]?.[0] ?? null;
     case "recent": {
@@ -518,6 +521,30 @@ export function detailsSave(row: Row | undefined, state: OpenLists): SaveFile | 
       return target?.kind === "save" ? target.file : null;
     }
     case "scenario":
+    case undefined:
+      return null;
+    default:
+      return row satisfies never;
+  }
+}
+
+/** The header of the save a backup holds; null for a scenario and one that can't be read. */
+export function backupMeta({ holds }: BackupRow): SaveMeta | null {
+  return holds.kind === "save" ? holds.meta : null;
+}
+
+/** The file whose backups the details pane lists for `row`; a campaign is no one file. */
+export function backedUpFile(row: Row | undefined): string | null {
+  switch (row?.kind) {
+    case "save":
+      return row.file.path;
+    case "latest":
+      return row.path;
+    case "recent":
+      return row.doc.path;
+    case "scenario":
+      return row.listing.path;
+    case "campaign":
     case undefined:
       return null;
     default:

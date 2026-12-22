@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { showText } from "./i18n";
 import { ENGLISH_TAG } from "./i18n/catalogue";
-import { formatWhen, listed, savedAgo, thousands } from "./text";
+import { formatDayTime, formatWhen, listed, savedAgo, thousands } from "./text";
 
 const NOW = 1_800_000_000;
 
@@ -11,6 +11,18 @@ function noonToday(): number {
   noon.setHours(12, 0, 0, 0);
   return noon.getTime() / 1000;
 }
+
+describe("formatDayTime", () => {
+  const at = (days: number) => formatDayTime(new Date((noonToday() + days * 86400) * 1000));
+
+  it("names today and yesterday and dates any other day, one still to come included", () => {
+    expect(at(0)).toMatch(/^today, .*12.00/);
+    expect(at(-1)).toMatch(/^yesterday, .*12.00/);
+    expect(at(-3)).toMatch(/^.*\d.*, .*12.00/);
+    expect(at(2)).not.toContain("today");
+    expect(formatDayTime(new Date("2020-12-08T20:40:00"))).toMatch(/2020, .*40/);
+  });
+});
 
 describe("listed", () => {
   it("joins with and, without a comma before the last", () => {

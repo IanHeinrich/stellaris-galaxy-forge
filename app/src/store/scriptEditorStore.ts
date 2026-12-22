@@ -4,7 +4,7 @@ import type { EditorChoices } from "../generated/EditorChoices";
 import type { EditorPick } from "../generated/EditorPick";
 import { fellBackNotice, openLabel, SAVE_TO_OPEN_AT_LINE, STEAM_REPLACES } from "../lib/editorCopy";
 import { t } from "../lib/i18n";
-import { normalise } from "../lib/paths";
+import { samePath } from "../lib/paths";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { prefField } from "./prefs";
@@ -77,7 +77,7 @@ const CHOICE = prefField<EditorChoice | null>(PREF_KEYS.scriptEditor, null, isEd
 
 /** Whether `file` is the open scenario with unsaved edits, so its lines on disk are not the app's. */
 function unsaved({ path, dirty }: { path: string | null; dirty: boolean }, file: string): boolean {
-  return dirty && path !== null && normalise(path) === normalise(file);
+  return dirty && path !== null && samePath(path, file);
 }
 
 async function launch(file: string, line: number | null, choice: EditorChoice): Promise<void> {

@@ -20,6 +20,11 @@ export function normalise(path: string): string {
   return path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 }
 
+/** Whether `a` and `b` are one path however each is written. */
+export function samePath(a: string, b: string): boolean {
+  return normalise(a) === normalise(b);
+}
+
 /** The last component of a normalised path, which is a folder's own name. */
 export function lastSegment(path: string): string {
   return normalise(path).split("/").pop() ?? "";

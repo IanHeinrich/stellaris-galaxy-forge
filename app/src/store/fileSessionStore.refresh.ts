@@ -43,9 +43,6 @@ export function diskChangeShown(
 /** Reading the open document's file again when something else changed it. */
 export function refreshActions(session: SessionApi): RefreshActions {
   const { getState: get, setState: set } = session;
-  /** One read at a time; a change found meanwhile is the one being read. */
-  let reading = false;
-
   /** Raises the banner, unless the badge already stands for an earlier change the user kept. */
   const ask = () => {
     if (diskChangeShown(get()) === "badge") return;
@@ -53,7 +50,7 @@ export function refreshActions(session: SessionApi): RefreshActions {
   };
 
   const reread = async (discard: boolean) => {
-    reading = true;
+    set({ rereading: true });
     try {
       const result = await ipc.reloadDocument(discard);
       keepView(session, result);
@@ -62,14 +59,15 @@ export function refreshActions(session: SessionApi): RefreshActions {
       if (!discard && isSgfError(e) && e.kind === "op") ask();
       else set({ error: ipc.errorMessage(e) });
     } finally {
-      reading = false;
+      set({ rereading: false });
     }
   };
 
   return {
     async noteDiskChange(changed) {
-      const { status, path, kind, dirty, saving } = get();
-      if (status !== "ready" || path !== changed.path || saving || reading) return;
+      const { status, path, kind, dirty, saving, rereading } = get();
+      // One read at a time: a change found meanwhile is the one being read.
+      if (status !== "ready" || path !== changed.path || saving || rereading) return;
       if (changed.change === "gone") {
         set({
           diskChange: { change: "gone", kept: false, at: Date.now() },
@@ -124,7 +122,7 @@ export function followDiskChanges(note: (changed: DocumentChanged) => void): voi
  * history, the issues and what was read from the old bytes are dropped. Prepare's choices stay
  * and its preview follows the cleared history.
  */
-function keepView({ setState }: SessionApi, result: OpenResult): void {
+export function keepView({ setState }: SessionApi, result: OpenResult): void {
   const ids = new Set(result.galaxy.systems.map((s) => s.id));
   const editor = useEditorStore.getState();
   const selection = editor.selection.filter((id) => ids.has(id));

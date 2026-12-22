@@ -109,21 +109,27 @@ export async function confirmCloudWrite(session: SessionApi, path: string): Prom
   return ok;
 }
 
+/** Whether a save or a restore has to wait: one is asking its questions, or the file is being read again. */
+export function savesHeld(state: Pick<FileSessionState, "checkingSave" | "rereading">): boolean {
+  return state.checkingSave || state.rereading;
+}
+
 /**
  * Runs `ask`, the questions a save asks before it writes, holding `checkingSave` meanwhile so a
  * second save does nothing until they are answered. Resolves what `ask` resolves, or null when
- * another save is still asking, or when the document was closed, replaced or read again meanwhile.
+ * another save is still asking, or when the document was closed, replaced or read again meanwhile,
+ * or is being read again now.
  */
 export async function checkSave<T>(
   { getState, setState }: SessionApi,
   ask: () => Promise<T>,
 ): Promise<T | null> {
-  if (getState().checkingSave) return null;
+  if (savesHeld(getState())) return null;
   const mine = issuesDocument();
   setState({ checkingSave: true });
   try {
     const answer = await ask();
-    return mine === issuesDocument() ? answer : null;
+    return mine === issuesDocument() && !getState().rereading ? answer : null;
   } finally {
     setState({ checkingSave: false });
   }
@@ -177,7 +183,7 @@ function listed(findings: Issue[]): string {
   return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
 }
 
-type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "args"> &
+type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" | "args"> &
   Partial<Pick<SaveAnywayPrompt, "ok" | "focus">>;
 
 /**
@@ -185,7 +191,7 @@ type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "args"> 
  * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
  * another document or a reload of this one does.
  */
-function askSaveAnyway(
+export function askSaveAnyway(
   { getState, setState, subscribe }: SessionApi,
   asking: SaveAnywayQuestion,
 ): Promise<boolean> {
