@@ -30,6 +30,7 @@ use crate::validate::Issue;
 
 /// The save list's types live with the directory scan that finds the files.
 pub use crate::archive::SaveMeta;
+pub use crate::backup::BackupRow;
 pub use crate::library::SaveFile;
 
 /// The whole galaxy as the map draws it. Sent once on open.
@@ -849,7 +850,11 @@ impl From<document::Error> for SgfError {
             document::Error::NoPath
             | document::Error::LinksBroken { .. }
             | document::Error::LinksDisagree { .. }
-            | document::Error::CopyOverOriginal { .. } => Self::new(ErrorKind::Io, e.message()),
+            | document::Error::CopyOverOriginal { .. }
+            | document::Error::BackupName { .. }
+            | document::Error::NotABackup { .. }
+            | document::Error::BackupUnreadable { .. } => Self::new(ErrorKind::Io, e.message()),
+            document::Error::UnsavedEdits => Self::new(ErrorKind::Op, e.message()),
             document::Error::ChangedOnDisk { .. } => {
                 Self::new(ErrorKind::ChangedOnDisk, e.message())
             }

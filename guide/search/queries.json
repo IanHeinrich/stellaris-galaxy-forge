@@ -105,6 +105,7 @@
   {"q": "government", "expect": "edit/empires#government-ethics-and-civics"},
   {"q": "inactive civic", "expect": "edit/empires#government-ethics-and-civics"},
   {"q": "reform", "expect": "edit/empires#government-ethics-and-civics"},
+  {"q": "leader portrait", "expect": "edit/empires#leaders"},
   {"q": "rename system", "expect": "edit/add-systems#rename-a-system"},
   {"q": "nebula", "expect": "edit/nebulae"},
   {"q": "turbulent nebula", "expect": "edit/nebulae#make-a-nebula-turbulent-or-calm"},
@@ -496,5 +497,7 @@
   {"q": "cosmic storms", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
-  {"q": "sgf check", "expect": "reference/command-line#check-a-save"}
+  {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
+  {"q": "restore a backup", "expect": "reference/command-line#restore-a-backup"},
+  {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"}
 ]

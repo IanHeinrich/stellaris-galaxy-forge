@@ -82,6 +82,7 @@ export function bindStores(): void {
   followBodyPages();
   followLeaderPages();
   followFleetPages();
+  followLeaderFaces();
   followHeightPreview();
   followPrepare();
   followExportProfile();
@@ -342,6 +343,16 @@ function closePages(gone: "leaders" | "fleets", refs: readonly { id: number }[])
   if (refs.length > 0) {
     useInspectorStore.getState().dropPages({ [gone]: refs.map((ref) => ref.id) });
   }
+}
+
+// Leaders are read with the portraits the install gives them, so game data that loads, reloads or
+// goes away has them read again.
+function followLeaderFaces(): void {
+  useGameDataStore.subscribe((state, previous) => {
+    const loaded = state.status === "ready";
+    if (loaded === (previous.status === "ready") && state.version === previous.version) return;
+    useEntityStore.getState().noteGameData();
+  });
 }
 
 // The galaxy the document holds decides the notes raised on it: a seat's kind or a system count

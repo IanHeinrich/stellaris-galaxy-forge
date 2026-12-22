@@ -1,7 +1,8 @@
 //! A model drawn on the CPU as the system view's camera sees it: a depth buffer, the diffuse
 //! map, the normal map with its emissive channel, the empire-colour mask and one fixed light,
 //! supersampled and cropped to the model. Faces wound away from the camera are culled, and
-//! see-through surfaces are blended over the rest, farthest first.
+//! see-through surfaces are blended over the rest, farthest first. Portraits are drawn front on
+//! and unlit by [`render_portrait`].
 
 use image::{Rgba, RgbaImage};
 
@@ -113,6 +114,15 @@ pub(super) struct Surface<'a> {
     pub(super) empire_mask: bool,
 }
 
+/// One card of a portrait: a flat mesh, already placed, and the texture it is drawn with.
+pub(super) struct Card<'a> {
+    pub(super) positions: Vec<Vec3>,
+    pub(super) uvs: &'a [[f32; 2]],
+    pub(super) triangles: &'a [[u32; 3]],
+    /// `None` leaves the card out.
+    pub(super) texture: Option<&'a Map>,
+}
+
 struct Camera {
     right: Vec3,
     up: Vec3,
@@ -138,6 +148,17 @@ impl Camera {
             forward: mix(sky, -cos, GROUND_UP, sin),
             light: normalize(light),
             exposure: tilt.map(|_| THUMB_EXPOSURE),
+        }
+    }
+
+    /// A portrait's camera: along model +Z, with model X to the right and Y up.
+    fn front() -> Self {
+        Self {
+            right: [1.0, 0.0, 0.0],
+            up: [0.0, 1.0, 0.0],
+            forward: [0.0, 0.0, 1.0],
+            light: [0.0, 0.0, -1.0],
+            exposure: None,
         }
     }
 
@@ -172,6 +193,7 @@ fn framed(camera: &Camera, positions: impl IntoIterator<Item = Vec3>) -> Option<
     })
 }
 
+#[derive(Clone, Copy)]
 struct Framed {
     lo: [f32; 2],
     hi: [f32; 2],
@@ -195,26 +217,12 @@ pub(super) fn render(
     tilt: Option<u8>,
 ) -> Option<(RgbaImage, ModelPlacement)> {
     let camera = Camera::tilted(tilt);
-    let Framed { lo, hi, span } = framed(
+    let view = framed(
         &camera,
         surfaces.iter().flat_map(|s| s.positions.iter().copied()),
     )?;
-    let ss = (MAX_SAMPLES_ALONG / long_side.max(1)).clamp(1, MAX_SS) as usize;
-    let scale = long_side as f32 * ss as f32 / span;
-    let side = |k: usize| {
-        let pixels = ((hi[k] - lo[k]) * scale / ss as f32)
-            .ceil()
-            .min(long_side as f32);
-        (pixels as usize).max(1) * ss
-    };
-    let (w, h) = (side(0), side(1));
-    let mut frame = Frame {
-        w,
-        h,
-        ss,
-        depth: vec![f32::MAX; w * h],
-        colour: vec![[0.0; 4]; w * h],
-    };
+    let (mut frame, scale) = Frame::sized(&view, long_side);
+    let (Framed { lo, hi, .. }, w, h) = (view, frame.w, frame.h);
     let projected: Vec<Vec<Vec3>> = surfaces
         .iter()
         .map(|surface| {
@@ -263,6 +271,57 @@ pub(super) fn render(
     Some((frame.downsample(), placement))
 }
 
+/// What of the portrait's plane the image shows, `lo` to `hi` in model X and Y.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Window {
+    pub(super) lo: [f32; 2],
+    pub(super) hi: [f32; 2],
+}
+
+/// Portrait cards drawn front on into an image of `window` whose longer side is `long_side`
+/// pixels, as the game's portrait shaders draw them: unlit, with no depth test and no culling,
+/// each card blended over those behind it, the farthest first by its mean depth.
+pub(super) fn render_portrait(cards: &[Card<'_>], window: Window, long_side: u32) -> RgbaImage {
+    let camera = Camera::front();
+    let Window { lo, hi } = window;
+    let view = Framed {
+        lo,
+        hi,
+        span: (hi[0] - lo[0]).max(hi[1] - lo[1]),
+    };
+    let (mut frame, scale) = Frame::sized(&view, long_side);
+    let depth = |card: &Card<'_>| {
+        let sum: f32 = card.positions.iter().map(|p| dot(*p, camera.forward)).sum();
+        sum / card.positions.len().max(1) as f32
+    };
+    let mut drawn: Vec<(f32, &Card<'_>, &Map)> = cards
+        .iter()
+        .filter_map(|card| Some((depth(card), card, card.texture?)))
+        .collect();
+    drawn.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (_, card, texture) in drawn {
+        let projected: Vec<Vec3> = card
+            .positions
+            .iter()
+            .map(|p| {
+                let s = camera.screen(*p);
+                [
+                    (s[0] - view.lo[0]) * scale,
+                    (view.hi[1] - s[1]) * scale,
+                    0.0,
+                ]
+            })
+            .collect();
+        for triangle in card.triangles {
+            let ids = triangle.map(|i| i as usize);
+            if let Some(points) = corners(&projected, ids) {
+                frame.lay(texture, card.uvs, ids, points);
+            }
+        }
+    }
+    frame.downsample()
+}
+
 /// The projected corners of triangle `ids`, when it has all three.
 fn corners(projected: &[Vec3], [a, b, c]: [usize; 3]) -> Option<[Vec3; 3]> {
     Some([*projected.get(a)?, *projected.get(b)?, *projected.get(c)?])
@@ -292,58 +351,69 @@ struct Frame {
 }
 
 impl Frame {
-    fn fill(
-        &mut self,
-        camera: &Camera,
-        surface: &Surface<'_>,
-        ids: [usize; 3],
-        [pa, pb, pc]: [Vec3; 3],
-    ) {
-        let area = (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]);
-        if area.abs() < 1e-12 {
-            return;
-        }
-        let x0 = pa[0].min(pb[0]).min(pc[0]).floor().max(0.0) as usize;
-        let x1 = (pa[0].max(pb[0]).max(pc[0]).ceil().max(0.0) as usize).min(self.w - 1);
-        let y0 = pa[1].min(pb[1]).min(pc[1]).floor().max(0.0) as usize;
-        let y1 = (pa[1].max(pb[1]).max(pc[1]).ceil().max(0.0) as usize).min(self.h - 1);
-        for y in y0..=y1 {
-            for x in x0..=x1 {
-                let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
-                let w0 = ((pb[0] - px) * (pc[1] - py) - (pb[1] - py) * (pc[0] - px)) / area;
-                let w1 = ((pc[0] - px) * (pa[1] - py) - (pc[1] - py) * (pa[0] - px)) / area;
-                let w2 = 1.0 - w0 - w1;
-                if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 {
-                    continue;
-                }
-                let z = w0 * pa[2] + w1 * pb[2] + w2 * pc[2];
-                let i = y * self.w + x;
-                if z >= self.depth[i] {
-                    continue;
-                }
-                if surface.depth_only {
-                    self.depth[i] = z;
-                    self.colour[i] = [0.0; 4];
-                    continue;
-                }
-                let [r, g, b, alpha] = shade(camera, surface, ids, [w0, w1, w2]);
-                match surface.blend {
-                    Blend::Opaque => {}
-                    Blend::AlphaTested if alpha >= WHOLE_ALPHA => {}
-                    Blend::AlphaTested => continue,
-                    Blend::Alpha => {
-                        self.colour[i] = over([r, g, b], alpha, self.colour[i]);
-                        continue;
-                    }
-                    Blend::Added => {
-                        self.colour[i] = added([r, g, b], alpha, self.colour[i]);
-                        continue;
-                    }
-                }
-                self.depth[i] = z;
-                self.colour[i] = [r, g, b, 1.0];
+    /// A clear frame for `view` whose longer side is `long_side` pixels, supersampled, and the
+    /// samples per view unit.
+    fn sized(view: &Framed, long_side: u32) -> (Self, f32) {
+        let Framed { lo, hi, span } = *view;
+        let ss = (MAX_SAMPLES_ALONG / long_side.max(1)).clamp(1, MAX_SS) as usize;
+        let scale = long_side as f32 * ss as f32 / span;
+        let side = |k: usize| {
+            let pixels = ((hi[k] - lo[k]) * scale / ss as f32)
+                .ceil()
+                .min(long_side as f32);
+            (pixels as usize).max(1) * ss
+        };
+        let (w, h) = (side(0), side(1));
+        let frame = Self {
+            w,
+            h,
+            ss,
+            depth: vec![f32::MAX; w * h],
+            colour: vec![[0.0; 4]; w * h],
+        };
+        (frame, scale)
+    }
+
+    fn fill(&mut self, camera: &Camera, surface: &Surface<'_>, ids: [usize; 3], points: [Vec3; 3]) {
+        let [pa, pb, pc] = points;
+        covered(self.w, self.h, points, |i, [w0, w1, w2]| {
+            let z = w0 * pa[2] + w1 * pb[2] + w2 * pc[2];
+            if z >= self.depth[i] {
+                return;
             }
-        }
+            if surface.depth_only {
+                self.depth[i] = z;
+                self.colour[i] = [0.0; 4];
+                return;
+            }
+            let [r, g, b, alpha] = shade(camera, surface, ids, [w0, w1, w2]);
+            match surface.blend {
+                Blend::Opaque => {}
+                Blend::AlphaTested if alpha >= WHOLE_ALPHA => {}
+                Blend::AlphaTested => return,
+                Blend::Alpha => {
+                    self.colour[i] = over([r, g, b], alpha, self.colour[i]);
+                    return;
+                }
+                Blend::Added => {
+                    self.colour[i] = added([r, g, b], alpha, self.colour[i]);
+                    return;
+                }
+            }
+            self.depth[i] = z;
+            self.colour[i] = [r, g, b, 1.0];
+        });
+    }
+
+    /// Triangle `ids` of a portrait card laid over what is drawn, in `texture`'s colour and
+    /// at its alpha.
+    fn lay(&mut self, texture: &Map, uvs: &[[f32; 2]], ids: [usize; 3], points: [Vec3; 3]) {
+        let [ua, ub, uc] = ids.map(|i| uvs.get(i).copied().unwrap_or_default());
+        covered(self.w, self.h, points, |i, [w0, w1, w2]| {
+            let uv = std::array::from_fn(|k| w0 * ua[k] + w1 * ub[k] + w2 * uc[k]);
+            let [r, g, b, alpha] = texture.sample(uv);
+            self.colour[i] = over([r, g, b], alpha, self.colour[i]);
+        });
     }
 
     fn downsample(&self) -> RgbaImage {
@@ -370,6 +440,31 @@ impl Frame {
             let alpha = (acc[3] / (ss * ss) as f32 * 255.0).round() as u8;
             Rgba([channel(acc[0]), channel(acc[1]), channel(acc[2]), alpha])
         })
+    }
+}
+
+/// Calls `visit` with the index and the barycentric weights of each sample of a `w` by `h`
+/// frame whose centre the triangle with projected corners `points` covers.
+fn covered(w: usize, h: usize, [pa, pb, pc]: [Vec3; 3], mut visit: impl FnMut(usize, [f32; 3])) {
+    let area = (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]);
+    if area.abs() < 1e-12 {
+        return;
+    }
+    let x0 = pa[0].min(pb[0]).min(pc[0]).floor().max(0.0) as usize;
+    let x1 = (pa[0].max(pb[0]).max(pc[0]).ceil().max(0.0) as usize).min(w - 1);
+    let y0 = pa[1].min(pb[1]).min(pc[1]).floor().max(0.0) as usize;
+    let y1 = (pa[1].max(pb[1]).max(pc[1]).ceil().max(0.0) as usize).min(h - 1);
+    for y in y0..=y1 {
+        for x in x0..=x1 {
+            let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+            let w0 = ((pb[0] - px) * (pc[1] - py) - (pb[1] - py) * (pc[0] - px)) / area;
+            let w1 = ((pc[0] - px) * (pa[1] - py) - (pc[1] - py) * (pa[0] - px)) / area;
+            let w2 = 1.0 - w0 - w1;
+            if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 {
+                continue;
+            }
+            visit(y * w + x, [w0, w1, w2]);
+        }
     }
 }
 

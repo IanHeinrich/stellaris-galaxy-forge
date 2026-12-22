@@ -15,3 +15,8 @@ export function useTextureUrl(keys: readonly string[]): string | undefined {
 
   return useSyncExternalStore(onTextures, () => firstTextureUrl(keys));
 }
+
+/** Whether `key` was asked for and could not be rendered. */
+export function useTextureFailed(key: string): boolean {
+  return useSyncExternalStore(onTextures, () => getTexture(key) === null);
+}

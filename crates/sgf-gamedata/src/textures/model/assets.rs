@@ -33,6 +33,8 @@ pub(crate) const MODELS_DIR: &str = "gfx/models";
 pub(crate) struct Assets {
     entities: HashMap<String, Entity>,
     meshes: HashMap<String, MeshDef>,
+    /// Each `animation`'s `.anim` file, relative to a layer root, by its name.
+    animations: HashMap<String, String>,
     /// Every `.dds` under `gfx/models` by its lowercased file name; a later layer's wins.
     textures: HashMap<String, PathBuf>,
     /// What each `.mesh` file read so far draws with, by the file as it was read.
@@ -70,6 +72,8 @@ pub(in crate::textures) struct Entity {
     /// Each `attach`: the locator and the entity attached there.
     attach: Vec<(String, String)>,
     settings: Vec<MeshSettings>,
+    /// The animation of its mesh, by its `id`, that its `default_state` plays.
+    idle: Option<String>,
     /// Whether it names a mesh, mesh settings, an attachment, a particle or a state of its own.
     pub(in crate::textures) draws: bool,
     /// What it has for a planet surface. One that draws only other things keeps the surface
@@ -82,6 +86,8 @@ struct MeshDef {
     file: String,
     scale: f32,
     settings: Vec<MeshSettings>,
+    /// Each `animation`'s `id` and the name of the animation it is.
+    animations: Vec<(String, String)>,
 }
 
 /// A `meshsettings` block: what the shape's mesh at `index` is drawn with, in place of what
@@ -170,6 +176,13 @@ impl Assets {
 
     fn read_asset(&mut self, dir: &str, root: &Node, src: &[u8]) {
         let vars = Vars::of(root, src);
+        for node in root.find_all("animation", src) {
+            let name = last_scalar(node, "name", src);
+            if let (Some(name), Some(file)) = (name, last_scalar(node, "file", src)) {
+                let file = format!("{dir}/{}", file.replace('\\', "/"));
+                self.animations.insert(name.to_owned(), file);
+            }
+        }
         for node in root
             .children()
             .iter()
@@ -213,6 +226,7 @@ impl Assets {
                 locators,
                 attach,
                 settings: settings(node, &vars, src),
+                idle: idle(node, src),
                 draws,
                 surface,
             };
@@ -235,6 +249,13 @@ impl Assets {
                         file: file.replace('\\', "/"),
                         scale: vars.number(mesh, "scale", src).unwrap_or(1.0),
                         settings: settings(mesh, &vars, src),
+                        animations: mesh
+                            .find_all("animation", src)
+                            .filter_map(|a| {
+                                let text = |key| last_scalar(a, key, src).map(str::to_owned);
+                                Some((text("id")?, text("type")?))
+                            })
+                            .collect(),
                     };
                     self.meshes.insert(name.to_owned(), def);
                 }
@@ -291,6 +312,40 @@ impl Assets {
     /// The `.mesh` file of model `mesh`, relative to a layer root.
     pub(in crate::textures) fn mesh_file(&self, mesh: &str) -> Option<&str> {
         self.meshes.get(mesh).map(|def| def.file.as_str())
+    }
+
+    /// The `.anim` file each `.mesh` file that entity `name` draws, itself and through what it
+    /// attaches, starts with, by the `.mesh` file; both are relative to a layer root.
+    pub(super) fn idles(&self, name: &str) -> BTreeMap<String, String> {
+        let mut idles = BTreeMap::new();
+        self.gather_idles(name, &mut Vec::new(), &mut idles);
+        idles
+    }
+
+    fn gather_idles(
+        &self,
+        name: &str,
+        path: &mut Vec<String>,
+        idles: &mut BTreeMap<String, String>,
+    ) {
+        if path.len() > DEPTH || path.iter().any(|p| p == name) {
+            return;
+        }
+        let Some(entity) = self.entity(name, DEPTH) else {
+            return;
+        };
+        let own = || {
+            let mesh = self.meshes.get(entity.pdxmesh.as_ref()?)?;
+            let id = entity.idle.as_ref()?;
+            let (_, animation) = mesh.animations.iter().find(|(own, _)| own == id)?;
+            Some((mesh.file.clone(), self.animations.get(animation)?.clone()))
+        };
+        idles.extend(own());
+        path.push(name.to_owned());
+        for (_, attached) in &entity.attach {
+            self.gather_idles(attached, path, idles);
+        }
+        path.pop();
     }
 
     /// Every mesh file `name` draws, itself and through what it attaches, with the steps that
@@ -367,6 +422,7 @@ impl Assets {
             locators: or_inherited(&own.locators, &source.locators),
             attach: or_inherited(&own.attach, &source.attach),
             settings: or_inherited(&own.settings, &source.settings),
+            idle: own.idle.clone().or(source.idle),
             ..own.clone()
         })
     }
@@ -452,6 +508,16 @@ pub(super) fn locate(mesh: &MeshFile, locator: &str) -> Option<Affine> {
         return Some(parent.map_or(own, |p| p.then_before(own)));
     }
     joint(locator)
+}
+
+/// The animation of the first state named as the entity's `default_state`.
+fn idle(entity: &Node, src: &[u8]) -> Option<String> {
+    let state = last_scalar(entity, "default_state", src)?;
+    entity
+        .find_all("state", src)
+        .find(|s| last_scalar(s, "name", src) == Some(state))
+        .and_then(|s| last_scalar(s, "animation", src))
+        .map(str::to_owned)
 }
 
 fn settings(node: &Node, vars: &Vars<'_>, src: &[u8]) -> Vec<MeshSettings> {

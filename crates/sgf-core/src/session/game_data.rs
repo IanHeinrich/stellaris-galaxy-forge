@@ -52,6 +52,16 @@ impl Session {
         self.ring_world_types = Arc::new(types);
     }
 
+    /// Take what the loaded install said to `other`: names, star classes, sizes and ring
+    /// worlds.
+    pub(super) fn take_game_data(&mut self, other: &Self) {
+        self.graph.names = other.graph.names.clone();
+        self.radii = other.radii;
+        self.stars = Arc::clone(&other.stars);
+        self.ring_world_types = Arc::clone(&other.ring_world_types);
+        self.draw_stars();
+    }
+
     /// Give the systems of a document whose layouts are rolled the star their initializer
     /// draws, which an op that rewrote a system leaves unset.
     pub(super) fn draw_stars(&mut self) {
