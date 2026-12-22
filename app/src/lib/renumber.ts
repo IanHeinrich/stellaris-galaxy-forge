@@ -1,8 +1,17 @@
+import type { GalaxyDelta } from "../generated/GalaxyDelta";
+
 /**
  * An edit's renumbering, `[before, after]` pairs read together: `after` is null for a system the
  * edit removed. Each id maps to the id it now has, null when its system is gone.
  */
 export type Renumbering = ReadonlyArray<readonly [number, number | null]>;
+
+/** The edit's renumbering; an edit that only removed systems reports each as gone. */
+export function renumbering(delta: GalaxyDelta): Renumbering {
+  const pairs = delta.renumbered ?? [];
+  if (pairs.length > 0) return pairs;
+  return (delta.removed ?? []).map((id) => [id, null] as const);
+}
 
 /** Where `id` went: itself when the edit left it alone. */
 export function renumberedId(pairs: Renumbering, id: number): number | null {

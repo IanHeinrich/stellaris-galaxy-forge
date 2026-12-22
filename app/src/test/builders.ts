@@ -3,6 +3,7 @@ import type { RowOrigin } from "../generated/RowOrigin";
 import type { StructureSpawn } from "../generated/StructureSpawn";
 import type { Arrangement } from "../generated/Arrangement";
 import type { StarType } from "../generated/StarType";
+import type { BackupRow } from "../generated/BackupRow";
 import type { CampaignListing } from "../generated/CampaignListing";
 import type { ClusterMember } from "../generated/ClusterMember";
 import type { ClusterPick } from "../generated/ClusterPick";
@@ -975,6 +976,21 @@ export function saveFile(over: Partial<SaveFile> = {}): SaveFile {
     modified: 200,
     size: 4096,
     cloud: false,
+    ...over,
+  };
+}
+
+/** The Terran save's backup of 8 December 2020, made by a save that changed `edits`. */
+export function backupRow(edits: string[] = [], over: Partial<BackupRow> = {}): BackupRow {
+  const name = "2206.11.16.sav.bak-20201208-204000";
+  return {
+    path: `${DIR}/${name}`,
+    file_name: name,
+    replaced: "2020-12-08T20:40:00",
+    size: 3 << 20,
+    holds: { kind: "save", meta: saveMeta({ name: "Terran Federation" }) },
+    mark: null,
+    record: { cause: { kind: "edits" }, changes: edits.map(detail), more: 0 },
     ...over,
   };
 }

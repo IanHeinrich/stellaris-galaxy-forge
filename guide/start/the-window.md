@@ -34,9 +34,10 @@ above it, the tool strip is on the left and the dock is on the right.
 3. The layer buttons switch the main layers on and off. The Layers menu
    at the end lists every layer. See [Layers](../map/layers.md).
 4. The tool strip: Select, Connect lanes and Cut lanes. A save adds the
-   Height brush, and a scenario adds Paint systems, Erase systems and
-   Draw shapes. See [Brushes and symmetry](../edit/brushes.md) and
-   [Draw shapes of systems](../edit/shapes.md).
+   Height brush and Territory, and a scenario adds Paint systems, Erase
+   systems and Draw shapes. See [Brushes and symmetry](../edit/brushes.md),
+   [Draw shapes of systems](../edit/shapes.md) and
+   [Give several systems at once](../edit/empires.md#give-several-systems-at-once).
 5. The map. See [Move around the map](../map/navigate.md).
 6. The dock tabs: Inspector, Empires, Points of interest, Pinned
    searches, Issues and Changes.
@@ -72,6 +73,9 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
   unsaved edits. A scenario with no unsaved edits reloads by itself when
   another program saves it. See
   [When the file changes on disk](../safety/saving.md#when-the-file-changes-on-disk).
+- "Backups…" lists the earlier versions of the open file, so you can go
+  back to one. See
+  [Restore a backup](../safety/saving.md#restore-a-backup).
 - "Save" and "Save as…" write your edits. See
   [Save, back up and restore](../safety/saving.md).
 - "Save into the Paint a Galaxy mod…" saves a scenario where the mod

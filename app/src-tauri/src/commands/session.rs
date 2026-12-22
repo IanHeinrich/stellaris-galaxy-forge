@@ -23,7 +23,7 @@ use super::{
     DONE, START, VALIDATE_AT, fit_to_game_data, io_error, progress, require, with_open,
     with_open_mut, with_session,
 };
-use crate::state::GameDataState;
+use crate::state::{BackupRecords, GameDataState};
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
 
@@ -185,8 +185,11 @@ pub async fn export_scenario<R: Runtime>(
         }
     })
     .await?;
+    let task_app = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
-        export::write_scenario(Path::new(&path), &text)
+        let outcome = export::write_scenario(Path::new(&path), &text)?;
+        task_app.state::<BackupRecords>().record(&outcome);
+        Ok::<_, SgfError>(outcome)
     })
     .await
     .map_err(io_error)??;
@@ -408,6 +411,7 @@ pub async fn save_copy<R: Runtime>(
     let result = with_open(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let outcome = session.save_copy_with(&path, report)?;
+        task_app.state::<BackupRecords>().record(&outcome);
         Ok(session.save_result(outcome))
     })
     .await?;
@@ -432,6 +436,9 @@ async fn save_to<R: Runtime>(
     let reply = with_open_mut(app.clone(), move |session| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
         let saved = session.save_to_with(path.as_deref().map(Path::new), consent, report);
+        if let Ok(outcome) = &saved {
+            task_app.state::<BackupRecords>().record(outcome);
+        }
         session.save_reply(saved)
     })
     .await?;

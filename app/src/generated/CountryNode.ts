@@ -62,6 +62,11 @@ has_map_colors?: boolean, flag_icon: FlagRef | null, flag_background: FlagRef | 
  */
 preftl_age?: string, 
 /**
+ * `true` for `is_nomadic=yes`, an empire that lives on arkships and that the game lets
+ * hold no system; `None` for any other country.
+ */
+nomadic?: boolean, 
+/**
  * `graphical_culture`, the art set its ships and megastructures are drawn in
  * (`mammalian_01`); `None` when the country names none.
  */

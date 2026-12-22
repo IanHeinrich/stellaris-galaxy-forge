@@ -7,9 +7,9 @@ import type { BrushTool } from "./brush/brushTools";
 
 /**
  * What a left-drag on the map does: select and edit in place (ADR 0003), one brush (ADR 0005),
- * or draw a shape.
+ * draw a shape, or mark systems for another owner.
  */
-export type Tool = "select" | BrushTool | "shape";
+export type Tool = "select" | BrushTool | "shape" | "territory";
 
 /** Where a tool's "?" opens the guide, and whether it sits on the options' first heading rather than at the row's end. */
 export interface ToolHelp {
@@ -68,6 +68,12 @@ const ENTRIES: Record<Tool, Omit<ToolEntry, "id">> = {
     label: "tools.tool.flag",
     help: atEnd("flagBrush"),
     requires: { flags: "system" },
+  },
+  territory: {
+    key: "t",
+    label: "tools.tool.territory",
+    help: { place: "territory", onHeading: true },
+    requires: "set_system_owner",
   },
 };
 

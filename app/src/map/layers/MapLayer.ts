@@ -6,6 +6,7 @@ import type { DrawnChange } from "../drawnPositions";
 import type { Pt } from "../../lib/geometry/pt";
 import type { AppIssue } from "../../lib/issues";
 import type { Outcome } from "../../lib/prepareCopy";
+import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";
 import type { MoveGhost } from "../moveGhosts";
@@ -58,6 +59,8 @@ export interface MapLayer {
   setWatchlist?(rings: readonly WatchRings[]): void;
   /** What each system becomes under the Prepare choices, while the section is in view; empty otherwise. */
   setOutcome?(outcomes: ReadonlyMap<number, Outcome>): void;
+  /** The systems the Territory tool has marked, and who each goes to. */
+  setTerritoryMarks?(marks: Marks): void;
   /** Systems whose label is placed before any other, whatever their rank. */
   setPinned?(ids: readonly number[]): void;
   /** The system under the pointer, for a layer that labels it whatever its rank. */

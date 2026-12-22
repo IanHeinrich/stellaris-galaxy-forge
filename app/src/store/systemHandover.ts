@@ -1,47 +1,91 @@
 /**
- * Giving a save system to an empire, asking first when the owner would have no colony left, or
- * making it unowned.
+ * Giving save systems to an empire or making them unowned, one from the Inspector or several the
+ * Territory tool has marked, asking first when an empire would have no colony left.
  */
 import { confirm } from "@tauri-apps/plugin-dialog";
 import * as ipc from "../api/ipc";
 import { t } from "../lib/i18n";
-import { templateName } from "../lib/names";
+import { coloniesOf, emptiedEmpires, marksOp, type Marks } from "../lib/territoryMarks";
+import { listed } from "../lib/text";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
-import { systemNameOf, useGalaxyStore } from "./galaxyStore";
-import { useGameDataStore } from "./gameDataStore";
+import { useGalaxyStore } from "./galaxyStore";
+import { useToolStore } from "./toolStore";
 
-/** Whether `system` holds every colony of `owner`, which has `colonies` of them. */
-async function holdsEveryColony(system: number, owner: number, colonies: number): Promise<boolean> {
-  if (colonies === 0) return false;
-  const [details] = await ipc.getSystemDetails([system]);
-  const here = details?.planets.filter((p) => p.colonised && p.owner === owner).length ?? 0;
-  return here >= colonies;
+/**
+ * Asks before `marks` take an empire's last colonies, and answers whether to go on. It runs in the
+ * edit queue, so it counts what the edits before it left. The colonies are read afresh, and a reading that fails answers no with the reason. Systems becoming unowned
+ * ask nothing, since the core refuses to make one with a colony unowned.
+ */
+async function mayTakeColonies(marks: Marks): Promise<boolean> {
+  const { systems, countries, systemName, countryName } = useGalaxyStore.getState();
+  const [one] = marks.size === 1 ? marks.keys() : [];
+  const held = [...marks].flatMap(([id, to]) => {
+    const owner = systems.get(id)?.owner ?? null;
+    const colonies = owner === null ? undefined : countries.get(owner)?.colony_count;
+    return to !== "unowned" && colonies ? [id] : [];
+  });
+  if (held.length === 0) return true;
+  let emptied: number[];
+  try {
+    const read = await ipc.getSystemDetails(held);
+    const colonies = new Map(read.map((system) => [system.id, coloniesOf(system.planets)]));
+    emptied = emptiedEmpires(marks, systems, countries, (id) => colonies.get(id));
+  } catch (e) {
+    const stem =
+      one === undefined
+        ? t("status.handover.unreadable_systems")
+        : t("status.handover.unreadable", { name: systemName(one) });
+    const why = ipc.errorMessage(e);
+    useFileSessionStore.getState().setError(t("status.deletion.failed", { stem, why }));
+    return false;
+  }
+  if (emptied.length === 0) return true;
+  const empires = listed(emptied.map(countryName), "and");
+  const [title, question] =
+    one === undefined
+      ? [
+          t("tools.tool.territory"),
+          t("status.handover.last_colonies", { empires, n: emptied.length }),
+        ]
+      : [
+          systemName(one),
+          t("status.handover.last_colony", { system: systemName(one), empire: empires }),
+        ];
+  return confirm(question, { title, kind: "warning" });
+}
+
+/** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */
+export async function giveSystem(system: number, country: number | null): Promise<boolean> {
+  const marks: Marks = new Map([[system, country ?? "unowned"]]);
+  return useEditorStore
+    .getState()
+    .applyOp(async () =>
+      (await mayTakeColonies(marks)) ? { type: "SetSystemOwner", system, country } : null,
+    );
 }
 
 /**
- * Gives `system` to `country`, or makes it unowned for null, and answers whether it was done.
- * The core refuses to make a system with a colony unowned, so that asks nothing.
+ * Gives every system the Territory tool has marked to whom it is marked for, as one undo step, and
+ * answers whether it was done. The marks stay when the user says no or the core refuses.
  */
-export async function giveSystem(system: number, country: number | null): Promise<boolean> {
-  const { systems, countries } = useGalaxyStore.getState();
-  const owner = countries.get(systems.get(system)?.owner ?? -1);
-  const title = systemNameOf(systems, useGameDataStore.getState().names, system);
-  if (country !== null && owner !== undefined) {
-    let last: boolean;
-    try {
-      last = await holdsEveryColony(system, owner.id, owner.colony_count);
-    } catch (e) {
-      const stem = t("status.handover.unreadable", { name: title });
-      const why = ipc.errorMessage(e);
-      useFileSessionStore.getState().setError(t("status.deletion.failed", { stem, why }));
-      return false;
-    }
-    const question = t("status.handover.last_colony", {
-      system: title,
-      empire: templateName(owner),
+export async function giveMarkedSystems(): Promise<boolean> {
+  const { marks, givingMarks } = useToolStore.getState();
+  if (givingMarks || marks.size === 0) return false;
+  useToolStore.getState().endMarkStroke(false);
+  useToolStore.setState({ givingMarks: true });
+  let given = false;
+  try {
+    // Built in the queue, from the marks an edit sent before it leaves.
+    given = await useEditorStore.getState().applyOp(async () => {
+      const { marks } = useToolStore.getState();
+      const go = await mayTakeColonies(marks);
+      return go ? marksOp(marks, useGalaxyStore.getState().countryName) : null;
     });
-    if (last && !(await confirm(question, { title, kind: "warning" }))) return false;
+    return given;
+  } finally {
+    useToolStore.setState({ givingMarks: false });
+    // Leaving the tool drops the marks, which Confirm held until now.
+    if (given || useToolStore.getState().tool !== "territory") useToolStore.getState().clearMarks();
   }
-  return useEditorStore.getState().applyOp({ type: "SetSystemOwner", system, country });
 }

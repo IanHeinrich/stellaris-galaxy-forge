@@ -79,6 +79,12 @@ const ICONS: Record<Tool, ReactNode> = {
       <path d="M4 2.5h8.5l-2 3 2 3H4" />
     </RailGlyph>
   ),
+  territory: (
+    <RailGlyph>
+      <path d="M3 4.8 8 2.4l5 3.2-.8 6.4-5.6 1.6-3.2-4Z" />
+      <path d="m4.8 9.6 4.8-5.6M7.2 12l4.8-5.6" />
+    </RailGlyph>
+  ),
 };
 
 /** A button's tooltip: what it does, then its key. */

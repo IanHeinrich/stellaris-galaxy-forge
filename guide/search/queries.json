@@ -75,6 +75,9 @@
   {"q": "another program saved the file", "expect": "safety/saving#when-the-file-changes-on-disk"},
   {"q": "keep my changes", "expect": "safety/saving#when-the-file-changes-on-disk"},
   {"q": "restore original save", "expect": "safety/saving#restore-the-original"},
+  {"q": "restore a backup", "expect": "safety/saving#restore-a-backup"},
+  {"q": "edits not recorded", "expect": "safety/saving#restore-a-backup"},
+  {"q": "go back to an earlier version", "expect": "safety/saving"},
   {"q": "undo", "expect": "safety/undo"},
   {"q": "3.14", "expect": "reference/versions"},
   {"q": "colour", "expect": "edit/empires#change-an-empire-s-map-colours"},
@@ -85,6 +88,10 @@
   {"q": "give system to another empire", "expect": "edit/empires#give-a-system-to-another-empire"},
   {"q": "give away a system", "expect": "edit/empires#give-a-system-to-another-empire"},
   {"q": "give unowned system to empire", "expect": "edit/empires#give-a-system-to-another-empire"},
+  {"q": "give several systems to an empire", "expect": "edit/empires#give-several-systems-at-once"},
+  {"q": "territory tool", "expect": "edit/empires#give-several-systems-at-once"},
+  {"q": "redraw borders", "expect": "edit/empires#give-several-systems-at-once"},
+  {"q": "peace deal", "expect": "edit/empires#give-several-systems-at-once"},
   {"q": "make a system unowned", "expect": "edit/empires#make-a-system-unowned"},
   {"q": "remove system owner", "expect": "edit/empires#make-a-system-unowned"},
   {"q": "unowned system", "expect": "edit/empires#make-a-system-unowned"},
@@ -515,6 +522,5 @@
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
-  {"q": "restore a backup", "expect": "reference/command-line#restore-a-backup"},
   {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"}
 ]

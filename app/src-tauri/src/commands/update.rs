@@ -10,7 +10,7 @@ use tauri_plugin_updater::UpdaterExt;
 
 use super::io_error;
 use crate::known_problems;
-use crate::state::UpdateState;
+use crate::state::{BackupRecords, UpdateState};
 use crate::views::{InstallKind, UpdateCheck, UpdateProgress, UpdateView};
 
 pub const UPDATE_PROGRESS_EVENT: &str = "sgf://update-progress";
@@ -100,6 +100,8 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfErro
                         done: true,
                     },
                 );
+                // The Windows installer ends this process without the app's exit event.
+                finished.state::<BackupRecords>().flushed();
             },
         )
         .await;

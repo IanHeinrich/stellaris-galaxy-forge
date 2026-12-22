@@ -1,27 +1,13 @@
 import type { CountryNode } from "../../generated/CountryNode";
-import { countryRows, empireGroups, type EmpireGroup } from "../../lib/browserRows";
+import { countryRows } from "../../lib/browserRows";
 import { empireFlagKey } from "../../lib/details/fleets";
 import { ownerSwatch } from "../../lib/ownership";
 import { toCss } from "../../lib/visual/color";
-import { rowLookups } from "../../store/browserRows";
+import { useCountryName, useEmpireGroups, useNewOwnerRows } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useTextMemo } from "../../store/languageStore";
 import { useOwnership } from "../../store/ownership";
 import type { EmpireChoice } from "./EmpireField";
-
-/** The galaxy's countries as the Empires tab groups and orders them. */
-export function useEmpireGroups(): EmpireGroup[] {
-  const countries = useGalaxyStore((s) => s.countries);
-  const systems = useGalaxyStore((s) => s.systems);
-  const types = useGameDataStore((s) => s.countryTypes);
-  const names = useGameDataStore((s) => s.names);
-  const ownership = useOwnership();
-  return useTextMemo(
-    () => empireGroups(countries, types, rowLookups(systems, names), ownership),
-    [countries, types, systems, names, ownership],
-  );
-}
 
 /** What an empire field shows of country `id`, named `name`. */
 export function useEmpireChoice(): (
@@ -49,4 +35,22 @@ export function useEveryEmpire(): EmpireChoice[] {
   return [...first, ...rows.filter((row) => row.id !== player)].map((row) =>
     choice(row.id, row.name, row.country),
   );
+}
+
+/**
+ * The empires a field gives a system of `owner` to, null for none, and `current` as the field
+ * shows it, null for none.
+ */
+export function useEmpireChoices(
+  owner: number | null,
+  current: number | null,
+): { empires: EmpireChoice[]; current: EmpireChoice | null } {
+  const countries = useGalaxyStore((s) => s.countries);
+  const rows = useNewOwnerRows(owner);
+  const currentName = useCountryName(current) ?? "";
+  const choice = useEmpireChoice();
+  return {
+    empires: rows.map((row) => choice(row.id, row.name, row.country)),
+    current: current === null ? null : choice(current, currentName, countries.get(current)),
+  };
 }

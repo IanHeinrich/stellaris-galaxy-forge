@@ -8,7 +8,7 @@ import { closeDocument, save, saveAs } from "../../store/commands";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLayoutStore } from "../../store/layoutStore";
-import { showOpenScreen, useOpenScreenStore } from "../../store/openScreenStore";
+import { showFileBackups, showOpenScreen, useOpenScreenStore } from "../../store/openScreenStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { usePrepareStore } from "../../store/prepareStore";
 import { useT } from "../../store/languageStore";
@@ -100,6 +100,9 @@ export function FileMenuItems({ dismiss }: { dismiss: () => void }) {
         dismiss={dismiss}
         onClick={reload}
       />
+      {open && path !== null && (
+        <MenuItem label={t("chrome.file.backups")} dismiss={dismiss} onClick={showFileBackups} />
+      )}
       <div className="menu-rule" />
       <MenuItem
         label={t("chrome.file.save")}

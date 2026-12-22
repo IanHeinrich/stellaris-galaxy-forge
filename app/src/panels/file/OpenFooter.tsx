@@ -28,6 +28,8 @@ export function OpenFooter({
 }) {
   const t = useT();
   const paintMod = usePaintModStore((s) => s.paintMod);
+  const sheet = useOpenScreenStore((s) => s.sheet);
+  const setSheet = useOpenScreenStore((s) => s.setSheet);
   const footer = footerOpens(row, lists, paintMod);
   const open = (target: FooterOpen | null) => {
     if (!idle) return;
@@ -42,6 +44,15 @@ export function OpenFooter({
         </button>
         <button type="button" onClick={onBrowse}>
           {t("file.open_footer.browse")}
+        </button>
+        <button
+          type="button"
+          className="open-details-button"
+          aria-expanded={sheet}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setSheet(!sheet)}
+        >
+          {t("file.open_footer.details")}
         </button>
         <span className="spacer" />
         {footer.asScenario && (

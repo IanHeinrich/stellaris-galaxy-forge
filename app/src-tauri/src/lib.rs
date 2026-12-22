@@ -9,13 +9,14 @@ pub mod views;
 pub mod watch;
 
 use sgf_gamedata::textures::Textures;
-use tauri::{Builder, Manager, Runtime};
+use tauri::{Builder, Manager, RunEvent, Runtime};
 
 /// Register state and commands. `run()` and the tests build the same app from this.
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
         .manage(state::AppState::default())
         .manage(state::GameDataState::default())
+        .manage(state::BackupRecords::default())
         .manage(state::TextureState(Textures::new(None)))
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
@@ -87,6 +88,8 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::save,
             commands::save_as,
             commands::save_copy,
+            commands::list_backups,
+            commands::restore_backup,
             commands::close_document,
             commands::is_cloud_save,
             commands::stellaris_pid,
@@ -193,10 +196,18 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
-    // Not in a setup hook, which runs once the window is up and may already have sent the setting.
+    // Not in a setup hook, which runs once the window is up and may already have sent a command.
     if let Some(origin) = known_problems::Origin::of_build(app.handle()) {
         app.state::<known_problems::KnownProblemsState>()
             .read_from(origin);
     }
-    app.run(|_, _| {});
+    if let Ok(dir) = app.path().app_local_data_dir() {
+        app.state::<state::BackupRecords>()
+            .keep_in(dir.join("backup-records.json"));
+    }
+    app.run(|app, event| {
+        if let RunEvent::Exit = event {
+            app.state::<state::BackupRecords>().flushed();
+        }
+    });
 }

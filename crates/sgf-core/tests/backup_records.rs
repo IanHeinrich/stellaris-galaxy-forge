@@ -1,7 +1,7 @@
 //! What a save changed since the last, and the records of it kept against the backups.
 use std::path::{Path, PathBuf};
 
-use sgf_core::backup::{self, BackupCause, BackupMark, BackupRecord};
+use sgf_core::backup::{self, BackupCause, BackupMark, BackupRecord, Unrecorded};
 use sgf_core::document::SaveOutcome;
 use sgf_core::ops::Op;
 use sgf_core::session::{SaveConsent, Session};
@@ -257,6 +257,28 @@ fn the_earliest_backup_is_the_original_unless_its_record_says_older_ones_went() 
 }
 
 #[test]
+fn a_record_written_after_a_later_save_still_says_its_backup_was_the_first() {
+    let mut on = Recorded::new();
+    let [first, second] = ["Kel", "Vega"].map(|name| {
+        rename(&mut on.session, name);
+        let outcome = on.session.save_to(None).expect("save");
+        Unrecorded::of(&outcome).expect("its record")
+    });
+    for record in [first, second] {
+        record.write(&on.records).expect("record");
+    }
+
+    assert_eq!(
+        on.causes(),
+        [Some(BackupCause::Edits), Some(BackupCause::Edits)]
+    );
+    let mark = || backup::list(&on.path, Some(&on.records)).pop().unwrap();
+    assert_eq!(mark().mark, Some(BackupMark::Original));
+    std::fs::remove_file(mark().path).unwrap();
+    assert_eq!(mark().mark, Some(BackupMark::Earliest));
+}
+
+#[test]
 fn a_long_list_of_changes_is_cut_and_counted() {
     let mut on = Recorded::new();
     for i in 0..204 {
@@ -312,12 +334,12 @@ fn records_that_cannot_be_kept_stop_neither_a_save_nor_a_restore() {
 }
 
 #[test]
-fn the_oldest_records_go_first_once_there_are_five_thousand() {
+fn the_oldest_records_go_first_once_there_are_a_thousand() {
     let mut on = Recorded::new();
     on.save("Kel");
     let mut file: serde_json::Value = serde_json::from_str(&on.text()).unwrap();
     let mut others = file["records"].as_array().unwrap().clone();
-    others.resize(5_000, others[0].clone());
+    others.resize(1_000, others[0].clone());
     for (i, other) in others.iter_mut().enumerate() {
         other["backup"] = format!("C:/gone/{i}.sav.bak-20260101-000000").into();
     }
@@ -327,7 +349,7 @@ fn the_oldest_records_go_first_once_there_are_five_thousand() {
     let made = on.save("Vega");
 
     let text = on.text();
-    assert_eq!(on.count(), 5_000);
+    assert_eq!(on.count(), 1_000);
     assert!(on.names(&made));
     assert!(!text.contains("gone/0.sav") && text.contains("gone/1.sav"));
 }
