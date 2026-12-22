@@ -165,6 +165,24 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
+                json!({ "type": "SetSurveyed", "country": 0, "body": 585, "surveyed": true }),
+                json!({ "type": "SetSurveyed", "country": 0, "body": 3, "surveyed": false }),
+                json!({ "type": "SetSurveyedBodies", "country": 1, "bodies": [585, 749],
+                        "surveyed": true }),
+                json!({ "type": "AddVisitedSystem", "country": 0, "system": 12 }),
+                json!({ "type": "AddVisitedSystems", "country": 0, "systems": [10, 11, 12] }),
+            ],
+            vec![
+                "Surveyed Xu Nur I #585 for Test Empire #0",
+                "Unsurveyed planet #3 for Test Empire #0",
+                "Surveyed 2 bodies for empire #1",
+                "Revealed Hauer #12 to Test Empire #0",
+                "Revealed 2 systems to Test Empire #0",
+            ],
+        ),
+        (
+            SAMPLE_4_5,
+            vec![
                 json!({ "type": "AddDigSite", "body": 585, "site_type": "site_lost_moments",
                         "difficulty": 1 }),
                 json!({ "type": "RemoveDigSite", "site": 4 }),

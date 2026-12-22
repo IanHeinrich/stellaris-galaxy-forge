@@ -25,7 +25,7 @@ use crate::format::save::write::planet_entry::{
 use crate::format::save::write::planet_modifier;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
 use crate::format::save::write::shared::placement;
-use crate::format::save::write::{add_habitat, spawned_planet};
+use crate::format::save::write::{add_habitat, spawned_planet, surveys};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
@@ -430,6 +430,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
     }
     planets.free(plan, &s.doc, subject, planet, slot)?;
     planets.settle(plan, &s.doc)?;
+    surveys::forget(plan, &s.doc, &[planet])?;
     if let Some(deposits) = deposits {
         deposits.settle(plan, &s.doc)?;
     }

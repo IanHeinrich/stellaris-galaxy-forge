@@ -1,0 +1,20 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Unsurveyed planet #3 for Test Empire #0
+inverse: SetSurveyed { country: 0, body: 3, surveyed: true, marks: Some(SurveyMarks { named: false, binary_flags: None, line: false, index: Some(3) }) }
+
+--- gamestate
++++ gamestate
+@@ -417585,11 +417585,6 @@
+  
+ 			{
+ 				type=0
+-				id=3
+-			}
+- 
+-			{
+-				type=0
+ 				id=4
+ 			}

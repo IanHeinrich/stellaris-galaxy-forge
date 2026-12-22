@@ -18,6 +18,7 @@ use crate::ops::{Edit, Emitted, OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, drawn_radius};
 use crate::projections::read;
+use crate::scan::Value;
 use crate::views::OrbitPlacement;
 
 /// Write an entry where `slot` stands: in place of its tombstone, indented as that was,
@@ -61,6 +62,31 @@ pub(crate) fn write_slot(
             Ok(())
         }
     }
+}
+
+/// The edit for country `id`, refused when a deletion has left its tombstone.
+pub(crate) fn live_country<'p>(
+    plan: &'p mut Plan,
+    doc: &Document,
+    id: u32,
+) -> Result<&'p mut Edit, OpError> {
+    let edit = plan.edit_country(doc, id)?;
+    match edit.entity()?.scalar_span() {
+        Some(_) => Err(OpError::UnknownCountry(id)),
+        None => Ok(edit),
+    }
+}
+
+/// The countries an op has rewritten since the file was opened, the only ones that can list
+/// an entity an op added.
+pub(crate) fn rewritten_countries(doc: &Document) -> Vec<u32> {
+    doc.index()
+        .entities(keys::COUNTRY)
+        .iter()
+        .filter(|country| doc.overlay().has_original_at(country.stmt.start))
+        .filter(|country| matches!(country.value, Value::Block { .. }))
+        .filter_map(|country| u32::try_from(country.id).ok())
+        .collect()
 }
 
 /// Refuse a `graphical_culture` that cannot be written bare.

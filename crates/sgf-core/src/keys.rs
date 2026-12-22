@@ -101,6 +101,7 @@ save_keys! {
     EVENT_CHAIN = "event_chain",
     EXCAVATOR_FLEET = "excavator_fleet",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
+    FAVORITE_JOBS = "favorite_jobs",
     FILE = "file",
     FINAL_DESIGNATION = "final_designation",
     FLAG = "flag",
@@ -118,6 +119,7 @@ save_keys! {
     GAME_STARTED = "game_started",
     GRAPHICAL_CULTURE = "graphical_culture",
     GROUND_SUPPORT_STANCE = "ground_support_stance",
+    GROWTH = "growth",
     GROWTH_STAGE = "growth_stage",
     GROWTH_STAGES = "growth_stages",
     HABITABILITY = "habitability",
@@ -125,6 +127,7 @@ save_keys! {
     HAS_MEGASTRUCTURE = "has_megastructure",
     HITPOINTS = "hitpoints",
     HIT_POINTS = "hit_points",
+    HOMEWORLD_NAME = "homeworld_name",
     HYPERLANE = "hyperlane",
     ICON = "icon",
     ID = "id",
@@ -132,6 +135,7 @@ save_keys! {
     INITIALIZER = "initializer",
     INIT_PARENT = "init_parent",
     INNER_RADIUS = "inner_radius",
+    INTEL_LEVEL = "intel_level",
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
@@ -205,6 +209,7 @@ save_keys! {
     POP_GROUPS = "pop_groups",
     POP_JOBS = "pop_jobs",
     PREFTL_AGE = "preftl_age",
+    PREVENT_ANOMALY = "prevent_anomaly",
     PRIMITIVE = "primitive",
     PROPERTIES = "properties",
     PSIONIC_AURAS = "psionic_auras",
@@ -257,6 +262,7 @@ save_keys! {
     STATION = "station",
     STORM = "storm",
     STORMS = "storms",
+    SURVEYED = "surveyed",
     SURVEYED_BY = "surveyed_by",
     SURVEYED_DEPOSIT_HOLDERS = "surveyed_deposit_holders",
     SWAP_TYPE = "swap_type",
@@ -275,6 +281,7 @@ save_keys! {
     VARIABLES = "variables",
     VERSION_CONTROL_REVISION = "version_control_revision",
     VICTORY_YEAR = "victory_year",
+    VISITED_OBJECTS = "visited_objects",
     VISUAL_HEIGHT = "visual_height",
     VOIDWORMS_SCALING = "voidworms_scaling",
     WAYSTATIONS = "waystations",
@@ -317,6 +324,10 @@ pub(crate) const OPTIONAL: &[&str] = &[
     PICTURE,
     RUINED_ORBITAL_RING_PLANET,
     SAVE_ON_DEATH,
+    // Written by 3.x only.
+    FAVORITE_JOBS,
+    PREVENT_ANOMALY,
+    SURVEYED,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -340,6 +351,9 @@ pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
 /// Written on a planet while it terraforms, which no sample save's planet does, so the
 /// save-key test cannot look for it.
 pub(crate) const TERRAFORM_PROCESS: &str = "terraform_process";
+
+/// Written on a planet once it has been bombarded, which no sample save's has.
+pub(crate) const ORBITAL_DEVASTATION: &str = "orbital_devastation";
 
 /// A notification still on screen, which the 4.6 sample alone has one of.
 pub(crate) const MESSAGE: &str = "message";

@@ -32,8 +32,8 @@ use crate::format::save::write::{
     event_target, flag, flags, lanes, lgate, map_colors, move_megastructure, move_planet,
     move_system, nebula, planet_class, planet_entity, planet_modifier, planet_ring, planet_size,
     precursor, remove_planet, remove_system, rename_planet, rename_system, replace_system, restore,
-    set_date, set_megastructure_type, spawned_planet, star_class, swap_system, system_height,
-    wormhole, wormhole_pair,
+    set_date, set_megastructure_type, spawned_planet, star_class, surveys, swap_system,
+    system_height, visited, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -280,6 +280,26 @@ impl Format for Save {
                 found_by,
             } => anomaly::plan_add(plan, s, *body, category, found_by.as_deref()),
             Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::SetSurveyed {
+                country,
+                body,
+                surveyed,
+                marks,
+            } => surveys::plan_set(plan, s, *country, *body, *surveyed, *marks),
+            Op::SetSurveyedBodies {
+                country,
+                bodies,
+                surveyed,
+            } => surveys::plan_set_many(plan, s, *country, bodies, *surveyed),
+            Op::AddVisitedSystem { country, system } => {
+                visited::plan_add(plan, s, *country, *system)
+            }
+            Op::AddVisitedSystems { country, systems } => {
+                visited::plan_add_many(plan, s, *country, systems)
+            }
+            Op::RemoveVisitedSystem { country, system } => {
+                visited::plan_remove(plan, s, *country, *system)
+            }
             Op::SetDate { date } => set_date::plan_set(plan, s, *date),
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
@@ -664,6 +684,16 @@ pub(crate) fn writes_line_randomized(doc: &Document) -> bool {
         Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
         None => false,
     }
+}
+
+/// Whether the save's planets write `binary_flags`, as those of 4.x do and no 3.x planet does.
+/// The day a galaxy starts, its moons and ringed planets already write it.
+pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
+    let key = memchr::memmem::Finder::new(keys::BINARY_FLAGS);
+    Ok(doc.inner_index(keys::PLANETS)?.is_some_and(|index| {
+        let mut planets = index.entities(keys::PLANET).iter();
+        planets.any(|planet| key.find(planet.stmt.slice(doc.original())).is_some())
+    }))
 }
 
 /// The scan opening a save makes of its gamestate, made again of the members a write left on

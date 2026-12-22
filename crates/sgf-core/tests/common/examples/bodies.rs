@@ -71,6 +71,30 @@ pub(super) fn examples() -> Vec<Example> {
             found_by: None,
         }),
         Example::save_4_5(Op::RemoveAnomaly { body: 185 }),
+        Example::save_4_5(Op::SetSurveyed {
+            country: 0,
+            body: 585,
+            surveyed: true,
+            marks: None,
+        }),
+        Example::save(Op::SetSurveyedBodies {
+            country: 17,
+            bodies: vec![749, 748],
+            surveyed: false,
+        }),
+        Example::save_4_5(Op::AddVisitedSystem {
+            country: 0,
+            system: 12,
+        }),
+        Example::save_4_5(Op::AddVisitedSystems {
+            country: 0,
+            systems: vec![12, 11],
+        }),
+        // The last one visited, so that the inverse puts it back where it was.
+        Example::save_4_5(Op::RemoveVisitedSystem {
+            country: 0,
+            system: 408,
+        }),
         Example::save_4_5(Op::SetEmpireMapColors {
             country: 1,
             colors: Some(MapColorPair {

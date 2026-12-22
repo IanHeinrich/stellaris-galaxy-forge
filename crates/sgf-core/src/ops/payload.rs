@@ -1072,6 +1072,35 @@ pub enum BinaryFlagsBefore {
     },
 }
 
+impl BinaryFlagsBefore {
+    /// What a planet holding `flags`, `None` when it writes none, held.
+    pub(crate) fn of(flags: Option<u32>) -> Self {
+        flags.map_or(Self::Absent, |value| Self::Held { value })
+    }
+}
+
+/// What [`Op::SetSurveyed`] changed beyond the survey itself, for the [`Op::SetSurveyed`] that
+/// is its inverse to put back as it was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SurveyMarks {
+    /// `surveyed_by`, naming the country, is written or taken with the survey.
+    pub named: bool,
+    /// What the planet's `binary_flags` go back to; `None` when they stay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub binary_flags: Option<BinaryFlagsBefore>,
+    /// `surveyed=yes`, which 3.10 to 3.14 write in place of a bit, is written or taken with
+    /// the survey.
+    #[serde(default)]
+    pub line: bool,
+    /// The planet's place among the entries of the country's `surveyed_deposit_holders`;
+    /// `None` when that list stays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub index: Option<u32>,
+}
+
 /// A flag of a system or a body, with its value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]

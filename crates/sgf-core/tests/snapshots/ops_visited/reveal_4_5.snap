@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Revealed Hauer #12 to Test Empire #0
+inverse: RemoveVisitedSystem { country: 0, system: 12 }
+
+--- gamestate
++++ gamestate
+@@ -417660,7 +417660,7 @@
+ 		}
+ 		visited_objects=
+ 		{
+-			169 59 408 
++			169 59 408 12 
+ 		}
+ 		intel_level=
+ 		{

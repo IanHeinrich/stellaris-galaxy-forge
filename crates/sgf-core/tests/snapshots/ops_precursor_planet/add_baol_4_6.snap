@@ -23,18 +23,18 @@ inverse: RemovePrecursor { country: 0, precursor: "precursor_baol_1", name: Some
  			deposits=
  			{
  				53 
-@@ -392961,6 +392963,11 @@
- 				id=553648128
- 			}
+@@ -392958,6 +392960,11 @@
   
-+			{
-+				type=0
+ 			{
+ 				type=0
 +				id=62
 +			}
 + 
- 		}
- 		homeworld_name=
- 		{
++			{
++				type=0
+ 				id=553648128
+ 			}
+  
 @@ -393023,6 +393030,7 @@
  			preferred_defense_armor=62808000
  			preferred_starbase_defense_armor=62808000

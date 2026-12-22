@@ -370,7 +370,9 @@ for planets or deposits.
   `colonize_date` and `orbital_defence`. The pop groups, jobs and
   defence armies go, the colony leaves the system's `colonies` and the
   owner's `owned_planets` and `controlled_colonies`, and the planet
-  leaves `controlled_planets`. The owner's queues at the planet get
+  leaves `controlled_planets`. The colony entry itself becomes a
+  tombstone at the next month, and the planet's `colony` keeps the id
+  (4.6.2). The owner's queues at the planet get
   `owner=4294967295`. The orbital ring's starbase and its `build_queue`
   become `=none`, and an event then places a ruined ring. When the
   editor removes a colony, it also tombstones the colony, its districts,
@@ -510,10 +512,14 @@ for planets or deposits.
   timeline entry when an empire takes the system.
 - A body's `binary_flags` comes after `name`. Its bits are 1 for a name
   the layout fixed, 2 for a model the layout set in `entity_name`, 4 for
-  surveyed, 8 for `prevent_anomaly`, 256 for a ring and 512 for a moon. 64 is set
-  alongside any of them. A body with none of them writes no
-  `binary_flags`. A plain moon is therefore 576, a fixed-name planet 65
-  and a ringed planet 320.
+  a first survey since the start, 8 for `prevent_anomaly`, 256 for a
+  ring and 512 for a moon. 64 is set alongside any of them. A body with
+  none of them writes no `binary_flags`. A plain moon is therefore 576,
+  a fixed-name planet 65 and a ringed planet 320. A country surveys its
+  home system as the game starts, and those bodies lack bit 4, usually
+  also after another empire surveys them. No 3.x save seen writes
+  `binary_flags` at all; 3.10 to 3.14 write `surveyed=yes` on the planet
+  in place of bit 4.
 - A moved planet gets a new `orbit` and `coordinate` x/y. Each of its
   moons' points moves by the same step, since moon points are
   system-relative, and their own `orbit` stays. A body moved along its
@@ -614,9 +620,56 @@ for planets or deposits.
   hasn't surveyed it writes the key alone: planet 2090 of the 4.4 sample
   is listed by the country that surveyed it after the key was placed.
 - A country's `surveyed_deposit_holders` holds `{ type=0 id=<planet> }`
-  for every planet it has surveyed. A planet's `surveyed_by` names only
-  the first country to survey it. The home system's planets are in the
-  player's list from day one without a `surveyed_by`.
+  for every planet it has surveyed, in `type`, `id` order. After the
+  planets come entries of `type=1`, up to 576 of them in a late save,
+  and a few of `type=2`. The list stands before `homeworld_name`, or
+  before `visited_objects` in a country with no homeworld name. A
+  country that has surveyed nothing has no list. Saves of 3.10 to 3.14
+  hold the same list. Those of 3.4, 3.7 and 3.9 hold
+  `surveyed={ 0 1 2 }` instead, so the editor refuses a survey there.
+- A planet's `surveyed_by` names only the first country to survey it.
+  The home system's planets are in the player's list from day one
+  without a `surveyed_by`. The key comes after `entity_name`,
+  `terraform_process` and `orbital_devastation`, and before
+  `atmosphere_color` and `deposits`. In 3.10 to 3.14 `surveyed_by` and
+  then `surveyed=yes` stand before `prevent_anomaly`, `deposits`,
+  `growth` and `favorite_jobs`.
+- A country's first survey of a planet adds the list entry,
+  `surveyed_by` when the planet names nobody, and bit 4 of
+  `binary_flags`. A planet another country already lists usually gets
+  the list entry alone. In one 4.5.2 campaign 625 of the 648 planets
+  that an empire, a fallen empire, a marauder or a caravaneer listed on
+  day one had gained neither by 2300, though other countries listed them
+  by then. The 67 bodies that already named the owner lacked bit 4 as
+  well. Others gain both, a whole system at a time: home systems with no
+  body naming the owner (the other 23 planets), pre-FTL homeworlds, two
+  of the nine marauder systems in another 4.5.2 campaign, and in a 3.14
+  one all eight marauder systems and two of the empires' home systems.
+  What decides it is not known, so the editor writes the list entry
+  alone. The console's `survey` differs: it sets bit 4 on these planets
+  too.
+- The game takes a survey back with `set_surveyed = { surveyed = no
+  surveyor = root }`. On the seven moons of Sol (4.6.2) it took out their
+  seven list entries and left `binary_flags` as it was, and the editor's
+  unsurvey writes the same. Those moons had no `surveyed_by`, so what the
+  game does with that key has not been seen. The editor takes it out when
+  it names the country.
+- `is_surveyed` reads every body of a system the country owns as
+  surveyed, whatever the list says, after the editor's unsurvey and the
+  game's own effect alike. In a system nobody owns, a planet the editor
+  unsurveyed reads as unsurveyed on load and a month later with bit 4
+  still set, so the bit alone does not count. Planets the editor surveyed
+  read as surveyed and stay so for three months (4.6.2).
+- A country's `visited_objects` lists the systems it has visited in the
+  order it first did. On load the game builds `terra_incognita`,
+  `intel_level` and `highest_intel_level` from it. On 4.6.2, 20 systems
+  added to a player's list lost their fog and showed their lanes, and
+  the list was unchanged after three months. The same held for an AI
+  given all 593 systems. `hyperlane_systems` did not change. The editor
+  writes only this list.
+- Neither a survey nor a reveal writes a system's `discovery`. In 3.14 it
+  lists the countries that surveyed every body of the system, in 4.6.2 the
+  countries that visited it.
 - Stellaris 3.4 writes `anomaly` the same way but has no
   `events.anomalies`, so the editor refuses anomaly edits before 4.0.
 - A dig site is an entry of the top-level
@@ -1414,8 +1467,8 @@ for planets or deposits.
   real intro always fires on a survey, so `AddPrecursor`
   writes `surveyed_by=<country>` for a site as it does for an anomaly,
   on a planet that names nobody. Since `surveyed_by` names only the first
-  surveyor, it also puts the planet last in the empire's
-  `surveyed_deposit_holders`, in the game's layout for an entry, unless
+  surveyor, it also puts the planet in the empire's
+  `surveyed_deposit_holders`, in its place in the list's order, unless
   the empire lists it already. Whether the game reads that list to show
   a site to a second surveyor has not been checked in game.
 - An anomaly an event adds does not run its category's `on_spawn`: after

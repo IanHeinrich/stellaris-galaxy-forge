@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Revealed Quiet Dark #12 to empire #0
+inverse: RemoveVisitedSystem { country: 0, system: 12 }
+
+--- gamestate
++++ gamestate
+@@ -537096,7 +537096,7 @@
+ 		}
+ 		visited_objects=
+ 		{
+-			217 278 471 614 448 
++			217 278 471 614 448 12 
+ 		}
+ 		intel_level=
+ 		{

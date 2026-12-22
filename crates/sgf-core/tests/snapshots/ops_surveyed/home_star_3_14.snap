@@ -1,0 +1,25 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Surveyed star Body 0 #0 for Empire 0 #0
+inverse: SetSurveyed { country: 0, body: 0, surveyed: false, marks: Some(SurveyMarks { named: false, binary_flags: None, line: false, index: Some(0) }) }
+
+--- gamestate
++++ gamestate
+@@ -149,6 +149,15 @@
+ 			literal=yes
+ 		}
+ 		government_date="2200.01.01"
++		surveyed_deposit_holders=
++		{
++			
++			{
++				type=0
++				id=0
++			}
++ 
++		}
+ 		homeworld_name=
+ 		{
+ 			key="Home 0"

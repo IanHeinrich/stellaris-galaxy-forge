@@ -1,0 +1,37 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Surveyed Soiu VII b #585 for Red Giant Empire #0
+inverse: SetSurveyed { country: 0, body: 585, surveyed: false, marks: Some(SurveyMarks { named: true, binary_flags: Some(Held { value: 584 }), line: false, index: Some(10) }) }
+
+--- gamestate
++++ gamestate
+@@ -95465,7 +95465,7 @@
+  
+ 				}
+ 			}
+-			binary_flags=584
++			binary_flags=588
+ 			coordinate=
+ 			{
+ 				x=-210.4495
+@@ -95481,6 +95481,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 		}
+ 		586=
+ 		{
+@@ -392958,6 +392959,11 @@
+  
+ 			{
+ 				type=0
++				id=585
++			}
++ 
++			{
++				type=0
+ 				id=553648128
+ 			}
