@@ -15,8 +15,12 @@ import { OpenBackups } from "./OpenBackups";
 
 const { path, meta } = saveFile();
 
-function backups(rows: BackupRow[] | null, note: RestoreNote | null = null): string {
-  useOpenScreenStore.setState({ backups: { path, rows, note } });
+function backups(
+  rows: BackupRow[] | null,
+  note: RestoreNote | null = null,
+  wanted = false,
+): string {
+  useOpenScreenStore.setState({ backups: { path, rows, note, wanted } });
   return renderToStaticMarkup(<OpenBackups path={path} meta={meta} />);
 }
 
@@ -31,8 +35,22 @@ describe("the backups of a file", () => {
   it("stay hidden until they are read, for a file without any, and for another file", () => {
     expect(backups(null)).toBe("");
     expect(backups([])).toBe("");
-    useOpenScreenStore.setState({ backups: { path: "C:/b.sav", rows: [backupRow()], note: null } });
-    expect(renderToStaticMarkup(<OpenBackups path={path} meta={meta} />)).toBe("");
+    for (const other of ["C:/b.sav", path.toUpperCase()]) {
+      useOpenScreenStore.setState({
+        backups: { path: other, rows: [backupRow()], note: null, wanted: true },
+      });
+      expect(renderToStaticMarkup(<OpenBackups path={path} meta={meta} />)).toBe("");
+    }
+  });
+
+  it("say there are none once File → Backups… asked for them", () => {
+    expect(backups(null, null, true)).toBe("");
+    expect(shown(backups([], null, true))).toBe(
+      "Backups · 0 No backups yet. Saving over this file makes one.",
+    );
+    const gone = backups([], { message: "Gone.", refused: true }, true);
+    expect(shown(gone)).toBe("Backups · 0 Gone.");
+    expect(shown(backups([backupRow()], null, true))).not.toContain("No backups yet");
   });
 
   it("say when each was replaced, what it holds and what came next, in the order given", () => {
@@ -98,7 +116,10 @@ describe("Restore…", () => {
   it("restores its own backup, and waits while a file is being written", () => {
     const restore = vi.fn();
     const row = backupRow();
-    useOpenScreenStore.setState({ restore, backups: { path, rows: [row], note: null } });
+    useOpenScreenStore.setState({
+      restore,
+      backups: { path, rows: [row], note: null, wanted: false },
+    });
     const button = () => buttonIn(<OpenBackups path={path} meta={meta} />, "Restore…");
 
     button()?.props.onClick();

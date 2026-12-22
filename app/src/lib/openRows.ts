@@ -13,7 +13,7 @@ import type { RecentDoc } from "../store/recentsStore";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./paint";
-import { fileName, joinPath, normalise } from "./paths";
+import { fileName, joinPath, normalise, samePath } from "./paths";
 import { versionShort } from "./version";
 
 /** The All tab's latest save card, then one section per tab. */
@@ -513,10 +513,7 @@ export function detailsSave(row: Row | undefined, state: OpenLists): SaveFile | 
     case "save":
       return row.file;
     case "latest":
-      return (
-        state.files[row.campaign.dir]?.find((f) => normalise(f.path) === normalise(row.path)) ??
-        null
-      );
+      return state.files[row.campaign.dir]?.find((f) => samePath(f.path, row.path)) ?? null;
     case "campaign":
       return state.files[row.campaign.dir]?.[0] ?? null;
     case "recent": {

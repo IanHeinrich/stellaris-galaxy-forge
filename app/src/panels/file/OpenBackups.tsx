@@ -7,10 +7,10 @@ import type { SaveMeta } from "../../generated/SaveMeta";
 import { t, type MessageKey } from "../../lib/i18n";
 import { displayNameIn } from "../../lib/names";
 import { backupMeta } from "../../lib/openRows";
-import { samePath } from "../../lib/paths";
 import { formatSize } from "../../lib/text";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { replacedAt } from "../../store/fileSessionStore.restore";
+import { savesHeld } from "../../store/fileSessionStore.saveGate";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 import { useOpenScreenStore } from "../../store/openScreenStore";
@@ -19,26 +19,23 @@ import { Twisty } from "../Twisty";
 import { Block, Warning } from "./detailParts";
 
 /**
- * The backups of the file at `path`, whose header is `meta`, newest first; nothing for a file
- * without any.
+ * The backups of the file at `path`, whose header is `meta`, newest first. A file without any
+ * shows nothing, unless File → Backups… asked.
  */
 export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | null }) {
   const t = useT();
   const backups = useOpenScreenStore((s) => s.backups);
-  const wanted = useOpenScreenStore((s) => s.backupsWanted);
   const top = useRef<HTMLDivElement>(null);
-  const shown = backups !== null && samePath(backups.path, path) ? backups : null;
+  const shown = backups !== null && backups.path === path ? backups : null;
   const rows = shown?.rows ?? [];
   const note = shown?.note ?? null;
-  const reveal = wanted && rows.length > 0;
+  const reveal = shown !== null && shown.wanted && shown.rows !== null;
 
   useEffect(() => {
-    if (!reveal) return;
-    top.current?.scrollIntoView();
-    useOpenScreenStore.setState({ backupsWanted: false });
+    if (reveal) top.current?.scrollIntoView();
   }, [reveal]);
 
-  if (rows.length === 0 && note === null) return null;
+  if (rows.length === 0 && note === null && !reveal) return null;
   return (
     <div ref={top}>
       <Block title={t("file.backups.title", { count: String(rows.length) })}>
@@ -48,6 +45,7 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
           ) : (
             <p className="od-soft">{note.message}</p>
           ))}
+        {rows.length === 0 && note === null && <p className="od-soft">{t("file.backups.none")}</p>}
         <ul className="od-backups">
           {rows.map((row) => (
             <Backup key={row.path} row={row} meta={meta} />
@@ -60,7 +58,7 @@ export function OpenBackups({ path, meta }: { path: string; meta: SaveMeta | nul
 
 function Backup({ row, meta }: { row: BackupRow; meta: SaveMeta | null }) {
   const t = useT();
-  const writing = useFileSessionStore((s) => s.saving || s.checkingSave);
+  const writing = useFileSessionStore((s) => s.saving || savesHeld(s));
   const restore = useOpenScreenStore((s) => s.restore);
   return (
     <li>

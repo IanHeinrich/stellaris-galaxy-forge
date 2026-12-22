@@ -1,7 +1,6 @@
 import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { BackupRow } from "../generated/BackupRow";
-import { samePath } from "../lib/paths";
 import { restoreBackup, type RestoreNote } from "./fileSessionStore.restore";
 import type { OpenScreenState } from "./openScreenStore";
 
@@ -12,6 +11,8 @@ export interface ShownBackups {
   rows: BackupRow[] | null;
   /** How the last restore of the file ended, until another file is shown. */
   note: RestoreNote | null;
+  /** File → Backups… asked for them, so they come into view and an empty list says so. */
+  wanted: boolean;
 }
 
 type BackupActions = Pick<OpenScreenState, "showBackups" | "rereadBackups" | "restore">;
@@ -26,9 +27,13 @@ export function backupActions(
 
   return {
     async showBackups(path) {
-      const { backups } = get();
-      if (path !== null && backups !== null && samePath(backups.path, path)) return;
-      set({ backups: path === null ? null : { path, rows: null, note: null } });
+      const { backups, backupsWanted } = get();
+      if (path !== null && backups?.path === path) return;
+      const wanted = path === backupsWanted;
+      set({
+        backups: path === null ? null : { path, rows: null, note: null, wanted },
+        backupsWanted: null,
+      });
       await get().rereadBackups();
     },
 

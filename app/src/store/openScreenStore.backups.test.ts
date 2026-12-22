@@ -11,6 +11,7 @@ import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { useEditorStore } from "./editorStore";
 import { OPEN_RESULT, saveResult } from "./fixture";
+import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useLayoutStore } from "./layoutStore";
 import { showFileBackups } from "./openScreenStore";
@@ -64,7 +65,14 @@ describe("the shown file's backups", () => {
 
     late.land([BACKUP]);
     await first;
-    expect(screen().backups).toEqual({ path: OTHER, rows: [UNDO], note: null });
+    expect(screen().backups).toEqual({ path: OTHER, rows: [UNDO], note: null, wanted: false });
+  });
+
+  it("are listed anew for a file whose name differs only in case, another file on Linux", async () => {
+    await screen().showBackups("/scenarios/Spiral.txt");
+    mockedIpc.listBackups.mockResolvedValueOnce([UNDO]);
+    await screen().showBackups("/scenarios/spiral.txt");
+    expect(screen().backups).toMatchObject({ path: "/scenarios/spiral.txt", rows: [UNDO] });
   });
 
   it("drops a list that lands after a newer one of the same file", async () => {
@@ -148,14 +156,16 @@ describe("a backup that can't be restored", () => {
     await screen().restore(BACKUP);
 
     const message = "This backup is no longer there, so nothing was changed.";
-    expect(screen().backups).toEqual({ path: FILE, rows: [], note: { message, refused: true } });
+    expect(screen().backups).toMatchObject({ rows: [], note: { message, refused: true } });
   });
 });
 
 describe("a restore", () => {
   it("says what it does, then lists the backups and the saves again", async () => {
     useRecentsStore.setState({
-      recents: [{ kind: "save", path: FILE, title: "T", subtitle: "2300.01.01", openedAt: 1 }],
+      recents: [
+        { kind: "save", path: FILE, title: "T", subtitle: "2300.01.01", systems: 9, openedAt: 1 },
+      ],
     });
     await screen().load();
     await screen().showBackups(FILE);
@@ -174,7 +184,10 @@ describe("a restore", () => {
       /^Restored 2206\.11\.16\.sav to the version replaced .*\.$/,
     );
     expect(screen().files[TERRAN.dir]).toEqual([older]);
-    expect(useRecentsStore.getState().recents[0].subtitle).toContain("2206.11.16");
+    const recent = useRecentsStore.getState().recents[0];
+    expect(recent).toMatchObject({ title: "Terran Federation", openedAt: 1 });
+    expect(recent.subtitle).toContain("Terran Federation · 2206.11.16");
+    expect(recent.systems).toBeUndefined();
 
     await screen().showBackups(OTHER);
     expect(screen().backups?.note).toBeNull();
@@ -232,14 +245,74 @@ describe("restoring the open file", () => {
 
   it("warns that the edits go, then shows the restored file with its history started again", async () => {
     useEditorStore.setState({ selection: [2, 3] });
+    useFileSessionStore.setState({
+      savedAt: 1,
+      notice: "Saved.",
+      pausedSave: { count: 1, keys: [], resume: async () => undefined },
+    });
     await screen().restore(BACKUP);
 
     expect(question()).toContain("Your unsaved changes to this file are lost.");
     expect(mockedIpc.restoreBackup.mock.calls[0][2]).toBe(true);
-    expect(session()).toMatchObject({ status: "ready", dirty: false, lastSave: null });
+    expect(session()).toMatchObject({
+      status: "ready",
+      dirty: false,
+      lastSave: null,
+      savedAt: null,
+      pausedSave: null,
+      notice: null,
+    });
     expect(useGalaxyStore.getState().systems.has(3)).toBe(false);
     expect(useEditorStore.getState().selection).toEqual([2]);
     expect(useEditorStore.getState().history).toEqual({ undo: [], redo: [] });
+  });
+
+  it("lists the file in Recent as it reads now", async () => {
+    const title = "Kel Federation";
+    const meta = saveMeta({ name: title, date: "2200.01.01" });
+    mockedIpc.restoreBackup.mockResolvedValue({
+      written: true,
+      opened: { ...RESTORED, title, meta },
+    });
+    await screen().restore(BACKUP);
+
+    const recent = useRecentsStore.getState().recents[0];
+    expect(recent).toMatchObject({ title, systems: RESTORED.galaxy.systems.length });
+    expect(recent.subtitle).toContain("Kel Federation · 2200.01.01");
+  });
+
+  it("waits for a reload under way, whose answer would put the replaced file back", async () => {
+    const reread = later<OpenResult & { path: string }>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(reread.promise);
+    await session().noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+    const reloading = session().answerDiskChange("reload");
+    await screen().restore(BACKUP);
+    await session().save();
+    expect(asked).toEqual([]);
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+    expect(mockedIpc.save).not.toHaveBeenCalled();
+
+    reread.land(OPEN_RESULT);
+    await reloading;
+    await screen().restore(BACKUP);
+    expect(useGalaxyStore.getState().systems.has(3)).toBe(false);
+  });
+
+  it("is not tried when the file starts to be read again while the question is up", async () => {
+    answers.saveAnyway = null;
+    const reread = later<OpenResult & { path: string }>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(reread.promise);
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
+    await session().noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+    const reloading = session().answerDiskChange("reload");
+    session().answerSaveAnyway(true);
+    await restoring;
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+
+    reread.land(OPEN_RESULT);
+    await reloading;
+    expect(session().checkingSave).toBe(false);
   });
 
   it("keeps the document and its edits when the backup is refused", async () => {
@@ -293,6 +366,19 @@ describe("File > Backups…", () => {
       selected: recentKey(OPEN_RESULT.path),
       sheet: true,
     });
+  });
+
+  it("asks for the backups of that file alone, until they are read", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    mockedIpc.listBackups.mockResolvedValue([]);
+    showFileBackups();
+    await screen().showBackups(OPEN_RESULT.path);
+    expect(screen().backups).toMatchObject({ rows: [], wanted: true });
+
+    mockedIpc.listBackups.mockResolvedValue([BACKUP]);
+    await screen().showBackups(OTHER);
+    expect(screen().backups).toMatchObject({ rows: [BACKUP], wanted: false });
+    expect(screen().backupsWanted).toBeNull();
   });
 
   it("keeps the open file listed when it was deleted, so a backup can put it back", async () => {

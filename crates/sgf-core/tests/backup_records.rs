@@ -334,12 +334,12 @@ fn records_that_cannot_be_kept_stop_neither_a_save_nor_a_restore() {
 }
 
 #[test]
-fn the_oldest_records_go_first_once_there_are_five_thousand() {
+fn the_oldest_records_go_first_once_there_are_a_thousand() {
     let mut on = Recorded::new();
     on.save("Kel");
     let mut file: serde_json::Value = serde_json::from_str(&on.text()).unwrap();
     let mut others = file["records"].as_array().unwrap().clone();
-    others.resize(5_000, others[0].clone());
+    others.resize(1_000, others[0].clone());
     for (i, other) in others.iter_mut().enumerate() {
         other["backup"] = format!("C:/gone/{i}.sav.bak-20260101-000000").into();
     }
@@ -349,7 +349,7 @@ fn the_oldest_records_go_first_once_there_are_five_thousand() {
     let made = on.save("Vega");
 
     let text = on.text();
-    assert_eq!(on.count(), 5_000);
+    assert_eq!(on.count(), 1_000);
     assert!(on.names(&made));
     assert!(!text.contains("gone/0.sav") && text.contains("gone/1.sav"));
 }

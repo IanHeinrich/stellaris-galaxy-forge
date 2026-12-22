@@ -20,7 +20,7 @@ use crate::paths::{self, Case};
 const CHANGES: usize = 200;
 
 /// How many records are kept, the oldest going first.
-const RECORDS: usize = 5_000;
+const RECORDS: usize = 1_000;
 
 /// Held from reading the file to writing it, so two saves at once both land in it.
 static REWRITING: Mutex<()> = Mutex::new(());

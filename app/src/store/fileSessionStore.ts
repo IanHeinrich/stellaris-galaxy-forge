@@ -38,7 +38,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
 import { standingProfile, usePaintModStore } from "./paintModStore";
-import { recentSubtitle, useRecentsStore } from "./recentsStore";
+import { recentText, useRecentsStore } from "./recentsStore";
 
 export type Status = "empty" | "loading" | "ready" | "error";
 
@@ -134,6 +134,8 @@ export interface FileSessionState {
   saving: boolean;
   /** A save is asking its questions before it writes; another save does nothing meanwhile. */
   checkingSave: boolean;
+  /** The open document's file is being read again in place; a save or a restore waits for it. */
+  rereading: boolean;
   lastSave: SaveResult | null;
   /** Where the last export landed and what it could not carry over; null until one is written. */
   lastExport: ExportResult | null;
@@ -274,6 +276,7 @@ const INITIAL = {
   dirty: false,
   saving: false,
   checkingSave: false,
+  rereading: false,
   lastSave: null as SaveResult | null,
   lastExport: null as ExportResult | null,
   exportedAt: null as number | null,
@@ -511,9 +514,7 @@ async function openDocument(
       useRecentsStore.getState().noteOpened({
         kind: result.kind,
         path: result.path,
-        title: result.title,
-        subtitle: recentSubtitle(result.kind, result.meta),
-        systems: result.galaxy.systems.length,
+        ...recentText(result.kind, result.title, result.meta, result.galaxy.systems.length),
       });
     }
     useGalaxyStore.getState().load(result.galaxy);

@@ -8,9 +8,9 @@ import { CLOUD_TITLE } from "../lib/sessionCopy";
 import { formatDayTime } from "../lib/text";
 import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
-import { askSaveAnyway, checkSave, type SessionApi } from "./fileSessionStore.saveGate";
+import { askSaveAnyway, checkSave, savesHeld, type SessionApi } from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
-import { recentSubtitle, useRecentsStore } from "./recentsStore";
+import { recentText, useRecentsStore } from "./recentsStore";
 
 /** How a restore the player agreed to ended, in a sentence. */
 export interface RestoreNote {
@@ -26,7 +26,7 @@ export interface RestoreNote {
  */
 export async function restoreBackup(path: string, backup: BackupRow): Promise<RestoreNote | null> {
   const session = useFileSessionStore;
-  if (writing(session.getState()) || session.getState().checkingSave) return null;
+  if (writing(session.getState()) || savesHeld(session.getState())) return null;
   const { status, dirty, path: open } = session.getState();
   const discard = status === "ready" && dirty && open !== null && samePath(open, path);
   const agreed = await checkSave(session, () => confirmRestore(session, path, backup, discard));
@@ -34,7 +34,7 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
   const file = fileName(path);
   const meta = backupMeta(backup);
   try {
-    const written = await whileSaving(session, async () => {
+    const { written, opened } = await whileSaving(session, async () => {
       const restored = await ipc.restoreBackup(path, backup.path, discard);
       // Another document may have started opening meanwhile, and it is the one to show.
       const now = session.getState();
@@ -42,9 +42,15 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
         keepView(session, restored.opened);
         session.setState({ lastSave: null, savedAt: null, pausedSave: null, notice: null });
       }
-      return restored.written;
+      return restored;
     });
-    if (meta !== null) useRecentsStore.getState().restate(path, recentSubtitle("save", meta));
+    const { restate } = useRecentsStore.getState();
+    if (opened !== null) {
+      const { kind, title, galaxy } = opened;
+      restate(opened.path ?? path, recentText(kind, title, opened.meta, galaxy.systems.length));
+    } else if (meta !== null) {
+      restate(path, recentText("save", meta.name, meta));
+    }
     const message = written
       ? t("status.restore.done", { file, when: replacedAt(backup) })
       : t("status.restore.matches", { file });

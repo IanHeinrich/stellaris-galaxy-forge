@@ -237,6 +237,7 @@
   "file.details.label": "Details",
   "file.details.nothing_selected": "Nothing selected.",
   "file.backups.title": "Backups · {count}",
+  "file.backups.none": "No backups yet. Saving over this file makes one.",
   "file.backups.replaced": "Replaced {when}",
   "file.backups.original": "Original",
   "file.backups.earliest": "Earliest",

@@ -18,6 +18,7 @@ import {
   confirmDisagreeingLinks,
   confirmGameRunning,
   confirmIssues,
+  savesHeld,
   type SessionApi,
 } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
@@ -78,8 +79,8 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
 
   return {
     async save() {
-      const { status, saving, checkingSave, changedOnDiskPrompt, path, cloud } = get();
-      if (status !== "ready" || saving || checkingSave || changedOnDiskPrompt !== null) return;
+      const { status, saving, changedOnDiskPrompt, path, cloud } = get();
+      if (status !== "ready" || saving || savesHeld(get()) || changedOnDiskPrompt !== null) return;
       if (path === null) {
         await get().saveAs();
         return;
@@ -96,8 +97,8 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
     },
 
     async saveAs(defaultPath) {
-      const { status, saving, checkingSave, changedOnDiskPrompt, kind, path, title } = get();
-      if (status !== "ready" || saving || checkingSave || changedOnDiskPrompt !== null) return;
+      const { status, saving, changedOnDiskPrompt, kind, path, title } = get();
+      if (status !== "ready" || saving || savesHeld(get()) || changedOnDiskPrompt !== null) return;
       const filter = DOCUMENT_KINDS[kind ?? "save"].fileFilter;
       const forPaintMod = paintLayer(get(), usePaintModStore.getState().paintMod);
       await saveTo(

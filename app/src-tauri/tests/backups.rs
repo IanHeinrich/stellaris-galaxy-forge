@@ -279,6 +279,30 @@ fn every_write_over_a_file_is_recorded_with_why_and_what_it_changed() {
     assert!(app.dir.path().join("data/backup-records.json").is_file());
 }
 
+/// What the app waits for as it exits and before an update installs.
+#[test]
+fn flushing_waits_until_the_last_save_is_in_the_records_file() {
+    let app = Opened::new();
+    app.save(-150.0);
+    let state = app.w.app_handle().state::<BackupRecords>();
+    let records = state.flushed().expect("the records file");
+    let mut file: Value = serde_json::from_slice(&bytes(&records)).expect("records");
+    let mut others = vec![file["records"][0].clone(); 900];
+    for (i, other) in others.iter_mut().enumerate() {
+        other["backup"] = format!("C:/gone/{i}.sav.bak-20260101-000000").into();
+    }
+    file["records"] = others.into();
+    std::fs::write(&records, file.to_string()).expect("a file slow to write again");
+
+    app.save(-151.0);
+    app.save(-152.0);
+    state.flushed();
+
+    let written = String::from_utf8(bytes(&records)).expect("text");
+    let newest = app.backups(&app.path).remove(0);
+    assert!(written.contains(&format!("{}\"", newest.file_name)));
+}
+
 #[test]
 fn a_save_whose_record_cannot_be_kept_still_saves_and_its_backup_still_restores() {
     let app = Opened::new();

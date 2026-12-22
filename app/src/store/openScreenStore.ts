@@ -8,13 +8,12 @@ import type { SaveFile } from "../generated/SaveFile";
 import type { ScenarioListing } from "../generated/ScenarioListing";
 import { t, type MessageRef } from "../lib/i18n";
 import { campaignsToRead, recentKey, type OpenLists, type OpenTab } from "../lib/openRows";
-import { samePath } from "../lib/paths";
 import { useFileSessionStore, type OpenMode } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders } from "./gameDataStore";
 import { useLayoutStore } from "./layoutStore";
 import { backupActions, type ShownBackups } from "./openScreenStore.backups";
-import { recentSubtitle, useRecentsStore } from "./recentsStore";
+import { recentText, useRecentsStore } from "./recentsStore";
 
 /** A save's galaxy settings as the details pane has them: still reading, read, or failed. */
 export type SaveDetails =
@@ -39,8 +38,8 @@ export interface OpenScreenState extends OpenLists {
   sheet: boolean;
   /** Null until the details pane shows a file. */
   backups: ShownBackups | null;
-  /** File → Backups… asked for the backups, which scroll into view once they are listed. */
-  backupsWanted: boolean;
+  /** The file File → Backups… asked for, until the details pane shows one. */
+  backupsWanted: string | null;
 
   select(key: string | null): void;
   setSheet(open: boolean): void;
@@ -93,7 +92,7 @@ const INITIAL = {
   selected: null as string | null,
   sheet: false,
   backups: null as ShownBackups | null,
-  backupsWanted: false,
+  backupsWanted: null as string | null,
 };
 
 /**
@@ -154,9 +153,7 @@ export function showFileBackups(): void {
     noteOpened({
       kind,
       path,
-      title: title ?? "",
-      subtitle: recentSubtitle(kind, meta),
-      systems: useGalaxyStore.getState().systems.size,
+      ...recentText(kind, title ?? "", meta, useGalaxyStore.getState().systems.size),
     });
   }
   showOpenScreen();
@@ -165,7 +162,7 @@ export function showFileBackups(): void {
     filter: "",
     selected: recentKey(path),
     sheet: true,
-    backupsWanted: true,
+    backupsWanted: path,
   });
 }
 
@@ -358,7 +355,7 @@ async function forgetMissingRecents(token: unknown): Promise<void> {
   try {
     const { path: open } = useFileSessionStore.getState();
     const missing = await ipc.missingPaths(paths);
-    const gone = missing.filter((path) => open === null || !samePath(path, open));
+    const gone = missing.filter((path) => path !== open);
     if (token === readFor && gone.length > 0) useRecentsStore.getState().forgetAll(gone);
   } catch {
     return;

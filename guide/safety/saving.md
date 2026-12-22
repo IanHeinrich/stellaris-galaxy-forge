@@ -118,8 +118,9 @@ If Stellaris is running, quit to the main menu or close it before you
 play the restored save. Stellaris can save over the file while it runs.
 
 - "Edits not recorded" means Galaxy Forge has no list of edits for that
-  backup, because an older version or another computer made it. You can
-  still restore it.
+  backup, because an older version, another computer or the
+  [command line](../reference/command-line.md#restore-a-backup) made it, or
+  its list was too old to keep. You can still restore it.
 - "Can't be read" means the backup is damaged. Galaxy Forge doesn't
   restore it.
 - If you deleted or moved the open file, File → "Backups…" still lists
@@ -131,4 +132,6 @@ You can also [restore a backup from the command line](../reference/command-line.
 
 The backup marked Original is the file as it was before Galaxy Forge
 first saved over it. Restore it as you would any other. A backup marked
-Earliest is the oldest one left, when the original has been removed.
+Earliest is the oldest one left, when the original has been removed. If
+you deleted older backups yourself, the oldest one left can say Original
+when its edits were not recorded.
