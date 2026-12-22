@@ -12,6 +12,8 @@ export interface KnownProblemsState {
   uncheckedGame: string | null;
   /** The problem of the edit just made or refused, until the player closes its dialog. */
   told: KnownProblem | null;
+  /** Whether the dialog listing the problems is open. */
+  listOpen: boolean;
   /** The warnings already told since the app started, by title. */
   warned: readonly string[];
   /** Each list of problems whose notice was dismissed, as `listKey` writes it. */
@@ -24,6 +26,8 @@ export interface KnownProblemsState {
   tell(problem: KnownProblem): void;
   /** Closes what `tell` opened. */
   closeTold(): void;
+  openList(): void;
+  closeList(): void;
   /** Puts away the notice for the problems and the game version named now. */
   dismiss(): void;
   /** Forgets the open document's problems, as for a new document. */
@@ -59,6 +63,7 @@ const NOTHING = {
   problems: [] as readonly KnownProblem[],
   uncheckedGame: null as string | null,
   told: null as KnownProblem | null,
+  listOpen: false,
 };
 
 export const useKnownProblemsStore = create<KnownProblemsState>((set, get) => ({
@@ -89,6 +94,14 @@ export const useKnownProblemsStore = create<KnownProblemsState>((set, get) => ({
 
   closeTold() {
     set({ told: null });
+  },
+
+  openList() {
+    set({ listOpen: true });
+  },
+
+  closeList() {
+    set({ listOpen: false });
   },
 
   dismiss() {

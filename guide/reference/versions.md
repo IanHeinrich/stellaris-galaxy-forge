@@ -62,9 +62,10 @@ there yet. Galaxy Forge refuses the edit so that it can't damage your
 save. Undo and redo still work, also for a turned-off edit you made
 earlier.
 
-When you open a file, a notice lists the edits that are off. "See the
-problem" opens the bug report, for an edit that has one. Nothing in the
-app turns an edit back on, but you can wait or update:
+When you open a file, a notice says how many edits are off. "See which"
+lists them, and "See the problem" opens the bug report for an edit that
+has one. Nothing in the app turns an edit back on, but you can wait or
+update:
 
 - Most edits come back by themselves once they've been checked or the
   problem is gone. That needs "Check for updates at start" in the Help

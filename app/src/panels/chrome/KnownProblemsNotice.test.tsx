@@ -12,6 +12,7 @@ import { knownProblem } from "../../test/builders";
 import { buttonIn, shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
 import { readyAs } from "../../test/session";
+import { KnownProblemsDialog } from "../overlays/KnownProblemsDialog";
 import { KnownProblemsNotice } from "./KnownProblemsNotice";
 
 const notice = () => shown(renderToStaticMarkup(<KnownProblemsNotice />));
@@ -35,28 +36,32 @@ describe("the notice for edits turned off and a newer game", () => {
     expect(notice()).toBe("");
   });
 
-  it("lists a doubtful edit apart from the ones turned off", () => {
+  it("counts the edits turned off apart from the doubtful ones, and lists them on request", () => {
+    mockedIpc.openUrl.mockResolvedValue();
     useKnownProblemsStore.setState({ problems: [CRASH, { ...LEVEL, level: "warn" }] });
     expect(notice()).toBe(
-      "1 edit is turned off for Stellaris 4.7. Deleting a megastructure See the problem " +
-        "1 edit may not work properly in Stellaris 4.7. Changing a leader's level Dismiss",
+      "1 edit is turned off for Stellaris 4.7. 1 edit may not work properly in Stellaris 4.7. See which Dismiss",
     );
-  });
+    const list = () => shown(renderToStaticMarkup(<KnownProblemsDialog />));
+    expect(list()).toBe("");
 
-  it("counts the edits and lists them, with a link where there is an issue", () => {
-    mockedIpc.openUrl.mockResolvedValue();
-    useKnownProblemsStore.setState({ problems: [CRASH] });
-    expect(notice()).toBe(
-      "1 edit is turned off for Stellaris 4.7. Deleting a megastructure See the problem Dismiss",
-    );
-
-    useKnownProblemsStore.setState({ problems: [CRASH, LEVEL] });
-    expect(notice()).toBe(
-      "2 edits are turned off for Stellaris 4.7. Deleting a megastructure See the problem Changing a leader's level Dismiss",
+    buttonIn(<KnownProblemsNotice />, "See which")!.props.onClick();
+    expect(list()).toBe(
+      "Edits with known problems 1 edit is turned off for Stellaris 4.7. Deleting a megastructure See the problem " +
+        "1 edit may not work properly in Stellaris 4.7. Changing a leader's level OK",
     );
     const link = "See the problem on GitHub: Deleting a megastructure";
-    buttonIn(<KnownProblemsNotice />, link)!.props.onClick();
+    buttonIn(<KnownProblemsDialog />, link)!.props.onClick();
     expect(mockedIpc.openUrl.mock.calls[0][0]).toMatch(/\/issues\/412$/);
+    buttonIn(<KnownProblemsDialog />, "OK")!.props.onClick();
+    expect(list()).toBe("");
+  });
+
+  it("has nothing to list when only the game is newer", () => {
+    useKnownProblemsStore.setState({ uncheckedGame: "4.7" });
+    expect(notice()).toBe(
+      "Galaxy Forge hasn't been checked with Stellaris 4.7 yet. Your edits may still work. Dismiss",
+    );
   });
 
   it("names no game for an edit off in this version of the app", () => {

@@ -81,6 +81,8 @@
   },
   "chrome.known_problems.ok": "OK",
   "chrome.known_problems.see": "See the problem",
+  "chrome.known_problems.see_which": "See which",
+  "chrome.known_problems.list_title": "Edits with known problems",
   "chrome.known_problems.see_label": "See the problem on GitHub: {title}",
   "chrome.known_problems.unchecked_game": "Galaxy Forge hasn't been checked with Stellaris {version} yet. Your edits may still work.",
   "chrome.known_problems.dismiss": "Dismiss",

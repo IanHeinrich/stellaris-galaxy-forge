@@ -39,6 +39,7 @@ import { AddAmbientObjectDialog } from "./panels/overlays/AddAmbientObjectDialog
 import { SaveIssuesDialog } from "./panels/overlays/SaveIssuesDialog";
 import { ChangedOnDiskDialog } from "./panels/overlays/ChangedOnDiskDialog";
 import { KnownProblemDialog } from "./panels/overlays/KnownProblemDialog";
+import { KnownProblemsDialog } from "./panels/overlays/KnownProblemsDialog";
 import { SaveAnywayDialog } from "./panels/overlays/SaveAnywayDialog";
 import { EditorChooser } from "./panels/overlays/EditorChooser";
 import { UpdateBadge } from "./panels/chrome/UpdateBadge";
@@ -219,6 +220,7 @@ function App() {
           <ChangedOnDiskDialog />
           <SaveAnywayDialog />
           <KnownProblemDialog />
+          <KnownProblemsDialog />
           <OpenModeDialog />
           <OpenScenarioDialog />
           <UpdateDialog />

@@ -10,6 +10,17 @@ export interface ProblemGroup {
   edits: Pick<KnownProblem, "title" | "issue">[];
 }
 
+const COUNT: Record<KnownProblem["level"], { game: MessageKey; app: MessageKey }> = {
+  off: { game: "chrome.known_problems.off_game", app: "chrome.known_problems.off_app" },
+  warn: { game: "chrome.known_problems.warn_game", app: "chrome.known_problems.warn_app" },
+};
+
+/** How many edits `group` has, and what holds for them. */
+export function groupCount({ level, version, edits }: ProblemGroup): string {
+  const n = edits.length;
+  return version === null ? t(COUNT[level].app, { n }) : t(COUNT[level].game, { n, version });
+}
+
 /** `problems` by their level and the version they are for, each title once. */
 export function problemGroups(problems: readonly KnownProblem[]): ProblemGroup[] {
   const groups = new Map<string, ProblemGroup>();
