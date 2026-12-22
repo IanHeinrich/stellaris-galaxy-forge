@@ -24,10 +24,12 @@ use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
 use sgf_core::format::save::details::{HeuristicResolver, RawPlanet};
 use sgf_core::ops::{Op, OpError};
 use sgf_core::projections::galaxy::{CountryNode, GalaxyGraph};
+use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::DocumentKind;
 use sgf_core::views::details::WormholeSummary;
+use sgf_core::views::leader_roster::NewLeader;
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// A Stellaris 4.5.0 save on its first day, whose player empire set independent map colours.
@@ -533,5 +535,22 @@ pub fn field_step<T: PartialEq + std::fmt::Debug>(
         result,
         before,
         after,
+    }
+}
+
+/// A level 1 scientist of species `species` with a typed name and nothing optional.
+pub fn new_leader(species: u32) -> NewLeader {
+    NewLeader {
+        class: "scientist".to_owned(),
+        species,
+        portrait: "human".to_owned(),
+        name: NameTemplate {
+            key: "Ada Lovelace".to_owned(),
+            literal: true,
+            variables: Vec::new(),
+        },
+        age: 30,
+        level: 1,
+        ..NewLeader::default()
     }
 }

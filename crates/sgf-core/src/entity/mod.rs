@@ -25,6 +25,7 @@ use crate::projections::name::NameTemplate;
 use crate::span::Span;
 use crate::views::details::ResourceAmount;
 use crate::views::government::EmpireGovernment;
+use crate::views::leader_roster::{LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin};
 use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
@@ -191,17 +192,54 @@ pub fn get_leaders(
     graph: &GalaxyGraph,
     id: u32,
 ) -> Result<Vec<LeaderView>, EntityError> {
+    read_country(doc, id, |node, src| {
+        facts::leader::of_country(doc, &graph.names, node, src)
+    })
+}
+
+/// The living leaders save country `id` may hire, in the order its pool lists them; none for a
+/// country without a pool. A scenario holds no countries, so there every id is
+/// [`EntityError::NotFound`].
+pub fn get_leader_candidates(doc: &Document, id: u32) -> Result<LeaderCandidates, EntityError> {
+    read_country(doc, id, |node, src| {
+        facts::leader_roster::candidates(doc, node, src)
+    })
+}
+
+/// What the save says of a new leader of country `id`; `None` for a country that takes none
+/// because it has no `owned_leaders`. A scenario holds no countries, so there every id is
+/// [`EntityError::NotFound`].
+pub fn get_new_leader_defaults(
+    doc: &Document,
+    id: u32,
+) -> Result<Option<NewLeaderDefaults>, EntityError> {
+    read_country(doc, id, |node, src| {
+        facts::leader_roster::defaults(doc, node, src)
+    })
+}
+
+/// Where a new leader of country `id` comes from; `None` where [`get_new_leader_defaults`] is. A
+/// scenario holds no countries, so there every id is [`EntityError::NotFound`].
+pub fn get_new_leader_origin(
+    doc: &Document,
+    id: u32,
+) -> Result<Option<NewLeaderOrigin>, EntityError> {
+    read_country(doc, id, |node, src| {
+        facts::leader_roster::origin(doc, node, src)
+    })
+}
+
+/// What `read` makes of save country `id`'s living entity.
+fn read_country<T>(
+    doc: &Document,
+    id: u32,
+    read: impl FnOnce(&Node, &[u8]) -> T,
+) -> Result<T, EntityError> {
     let addr = EntityAddr::new(EntityKind::Country, id);
     let located = address::locate(doc, addr)?;
     let current = doc.current(located.anchor)?;
     let root = parse(doc, addr, current)?;
-    let statement = first_statement(addr, &root)?;
-    Ok(facts::leader::of_country(
-        doc,
-        &graph.names,
-        statement,
-        current,
-    ))
+    Ok(read(first_statement(addr, &root)?, current))
 }
 
 /// The government and ethics of save country `id`, read from its current bytes; `None` for a

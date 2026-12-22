@@ -465,6 +465,18 @@ pub(crate) mod bypass {
     };
 }
 
+/// The keys of a `fleet` entity's `properties`, which 4.4 writes in `settings`.
+pub(crate) mod fleet {
+    use super::{Place, keys};
+
+    pub(crate) const VALID_FOR_COMBAT: Place = Place {
+        key: keys::VALID_FOR_COMBAT,
+        after: &[keys::MOBILE],
+        before: &[],
+        last: true,
+    };
+}
+
 /// Write `place.key` where `place` puts it in the block at `path` below the entity (the
 /// entity itself for none), as the statement `text` returns for the indentation of the
 /// line it lands beside, without that indentation or a closing newline.

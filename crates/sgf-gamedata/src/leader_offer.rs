@@ -49,15 +49,15 @@ pub fn leader_level_op(
 }
 
 /// A leader about to gain a level, as a trait's conditions judge one.
-struct Candidate<'a> {
+pub(crate) struct Candidate<'a> {
     gd: &'a GameData,
     leader: LeaderView,
-    government: EmpireGovernment,
+    pub(crate) government: EmpireGovernment,
     dlcs: HashSet<String>,
 }
 
 impl<'a> Candidate<'a> {
-    fn of(
+    pub(crate) fn of(
         gd: &'a GameData,
         session: &'a Session,
         country: u32,
@@ -104,13 +104,8 @@ impl<'a> Candidate<'a> {
                 return drawn;
             }
         }
-        // Without the DLC no leader has a veteran class, and the game offers these to all.
-        let kinds: &[LeaderTraitKind] = match !paragons || self.has(LeaderTraitKind::Subclass) {
-            true => &[LeaderTraitKind::Basic, LeaderTraitKind::Veteran],
-            false => &[LeaderTraitKind::Basic],
-        };
         let (higher, first): (Vec<_>, Vec<_>) = self
-            .open(kinds)
+            .usual()
             .into_iter()
             .partition(|(def, _)| self.upgrades(def));
         let options = match paragons {
@@ -120,6 +115,21 @@ impl<'a> Candidate<'a> {
         let mut offer = draw(&mut rng, higher, 1);
         offer.extend(draw(&mut rng, first, options));
         offer
+    }
+
+    /// Up to `count` of the traits an ordinary level offers, drawn as the game draws them.
+    pub(crate) fn draw_usual(&self, rng: &mut Rng, count: usize) -> Vec<String> {
+        draw(rng, self.usual(), count)
+    }
+
+    /// The traits open to the leader at a level that offers no veteran class and no destiny.
+    fn usual(&self) -> Vec<(&'a LeaderTraitDef, f64)> {
+        // Without the DLC no leader has a veteran class, and the game offers these to all.
+        let veteran = !self.dlcs.contains(PARAGONS) || self.has(LeaderTraitKind::Subclass);
+        self.open(match veteran {
+            true => &[LeaderTraitKind::Basic, LeaderTraitKind::Veteran],
+            false => &[LeaderTraitKind::Basic],
+        })
     }
 
     fn holds(&self, key: &str) -> bool {

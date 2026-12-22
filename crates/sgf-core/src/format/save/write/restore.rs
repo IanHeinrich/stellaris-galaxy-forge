@@ -39,19 +39,22 @@ pub(crate) fn plan_restore(
             return Err(OpError::EntityMismatch { table, id });
         }
         let found = locate(&s.doc, table, id)?;
-        if let Some(rows) = appended_table(table) {
-            // A row an op added goes with the slot it was inserted in, and comes back in another.
+        if let Some(rows) = added_table(table) {
             if text.is_empty() {
                 let anchor = found
-                    .filter(|anchor| anchor.is_inserted())
+                    .filter(|&anchor| s.doc.added().get(rows, id) == Some(anchor))
                     .ok_or(OpError::UnknownEntity { table, id })?;
                 saved.keep(&s.doc, table, id, anchor)?;
-                plan.erase(&s.doc, Subject::Record(anchor), anchor)?;
+                take_out(plan, &s.doc, id, anchor)?;
                 continue;
             }
             if found.is_none() {
-                let at = TableEnd::of(&s.doc, rows)?.at();
-                plan.emit(Emitted::Record, at, text.clone().into_bytes());
+                let slots = SlotTable::of(&s.doc, rows)?;
+                let text = text.clone().into_bytes();
+                match slots.dead_slot(alloc::tombstone_id(id)) {
+                    Some(slot) => plan.replace(&s.doc, Subject::Record(slot), slot, text)?,
+                    None => plan.emit(Emitted::Record, slots.end.at(), text),
+                }
                 saved.absent(table, id);
                 continue;
             }
@@ -79,19 +82,36 @@ pub(crate) fn plan_restore(
     })
 }
 
+/// Take out row `id`, which an op added, at `anchor`. A slot it took from a dead row gets that
+/// one's tombstone back, and one inserted past the end of the table goes with it.
+pub(crate) fn take_out(
+    plan: &mut Plan,
+    doc: &Document,
+    id: u32,
+    anchor: Anchor,
+) -> Result<(), OpError> {
+    let subject = Subject::Record(anchor);
+    match alloc::tombstone_id(id) {
+        before if before != id => {
+            plan.replace(doc, subject, anchor, tombstoned(doc, anchor, before)?)
+        }
+        _ => plan.erase(doc, subject, anchor),
+    }
+}
+
 /// Whether `text` is one statement standing for entity `id` of `table`: the entity or its
-/// tombstone, the dead megastructure table or the clusters whole, or nothing for a bypass or
-/// natural wormhole row a deletion emptied and for a row an op added.
+/// tombstone, one of the sections written back whole, or nothing for a bypass or natural
+/// wormhole row a deletion emptied and for a row an op added.
 fn holds(table: SavedTable, id: u32, text: &str) -> bool {
+    let is_section = |key| id == 0 && statement_key(text, false).as_deref() == Some(key);
     match table {
-        SavedTable::DeadMegastructures => {
-            id == 0 && statement_key(text, false).as_deref() == Some(keys::DEAD_MEGA_STRUCTURE)
-        }
-        SavedTable::Clusters => {
-            id == 0 && statement_key(text, false).as_deref() == Some(keys::CLUSTERS)
-        }
+        SavedTable::DeadMegastructures => is_section(keys::DEAD_MEGA_STRUCTURE),
+        SavedTable::Clusters => is_section(keys::CLUSTERS),
+        SavedTable::GalacticCommunity => is_section(keys::GALACTIC_COMMUNITY),
+        SavedTable::SavedLeaders => is_section(keys::SAVED_LEADERS),
+        SavedTable::LastCreatedLeader => id == 0 && is_counter(text, keys::LAST_CREATED_LEADER),
         SavedTable::Bypass | SavedTable::NaturalWormhole if text.is_empty() => true,
-        _ if text.is_empty() && appended_table(table).is_some() => true,
+        _ if text.is_empty() && added_table(table).is_some() => true,
         _ => statement_key(text, true).and_then(|key| key.parse().ok()) == Some(id),
     }
 }
@@ -109,6 +129,16 @@ fn statement_key(text: &str, tombstone: bool) -> Option<String> {
         return None;
     }
     node.key_str(bytes).map(str::to_owned)
+}
+
+/// Whether `text` is the one statement `key=<id>`.
+fn is_counter(text: &str, key: &str) -> bool {
+    let bytes = text.as_bytes();
+    let Ok(root) = crate::cst::parse(bytes, 0) else {
+        return false;
+    };
+    matches!(root.children(), [node] if node.key_str(bytes) == Some(key)
+        && node.scalar_str(bytes).is_some_and(|id| id.parse::<u32>().is_ok()))
 }
 
 /// The system of the planet entity `bytes` hold; `None` for a tombstone.
@@ -246,6 +276,21 @@ pub(crate) fn locate(
             let inner = doc.inner_index(keys::ARCHAEOLOGICAL_SITES)?;
             return Ok(inner.and_then(|i| entry(i, keys::SITES, id)));
         }
+        // An added leader who took a dead slot of the file and went with their ship or country
+        // left a tombstone of their own there.
+        SavedTable::Leader => {
+            return match locate_appended(doc, EntityKind::Leader.into(), id)? {
+                Some(anchor) => Ok(Some(anchor)),
+                None => Ok(SlotTable::leaders(doc)?.dead_slot(id)),
+            };
+        }
+        SavedTable::FirstContact => {
+            return inner_entry(doc, keys::FIRST_CONTACTS, keys::CONTACTS, id);
+        }
+        SavedTable::GalacticCommunity => return Ok(whole(doc, keys::GALACTIC_COMMUNITY)),
+        SavedTable::SavedLeaders => return Ok(whole(doc, keys::SAVED_LEADERS)),
+        SavedTable::LastCreatedLeader => return Ok(whole(doc, keys::LAST_CREATED_LEADER)),
+        SavedTable::Ideology => return inner_entry(doc, keys::IDEOLOGIES, keys::IDEOLOGIES, id),
         SavedTable::CouncilPosition => {
             return inner_entry(doc, keys::COUNCIL_POSITIONS, keys::COUNCIL_POSITIONS, id);
         }
@@ -265,7 +310,8 @@ pub(crate) fn locate(
         SavedTable::Zone => keys::ZONES,
         SavedTable::Building => keys::BUILDINGS,
         SavedTable::Army => keys::ARMY,
-        SavedTable::Leader => keys::LEADERS,
+        SavedTable::Federation => keys::FEDERATION,
+        SavedTable::PatronRelation => keys::PATRON_RELATIONS,
         SavedTable::Sector => keys::SECTORS,
         SavedTable::SpyNetwork => keys::SPY_NETWORKS,
         SavedTable::WaystationNetwork => keys::WAYSTATION_NETWORKS,
@@ -274,13 +320,15 @@ pub(crate) fn locate(
     Ok(entry(doc.index(), section, id))
 }
 
-/// The table of `table` when an outpost adds a row to it, which its undo takes out whole.
-fn appended_table(table: SavedTable) -> Option<Table> {
+/// The table of `table` when an outpost or a leader is added to it, whose undo takes the row out
+/// and puts it back.
+fn added_table(table: SavedTable) -> Option<Table> {
     match table {
         SavedTable::Fleet => Some(EntityKind::Fleet.into()),
         SavedTable::Ship => Some(EntityKind::Ship.into()),
         SavedTable::Starbase => Some(EntityKind::Starbase.into()),
         SavedTable::ConstructionQueue => Some(Table::ConstructionQueue),
+        SavedTable::Leader => Some(EntityKind::Leader.into()),
         _ => None,
     }
 }
@@ -294,7 +342,8 @@ fn locate_appended(doc: &Document, table: Table, id: u32) -> Result<Option<Ancho
     let Some((index, key)) = table.loaded(doc)? else {
         return Ok(None);
     };
-    if let Some(anchor) = entry(index, key, id) {
+    // The slot of a dead row the file held may hold one an op added since.
+    if let Some(anchor) = entry(index, key, id).filter(|&slot| !doc.added().holds(slot)) {
         return Ok(Some(anchor));
     }
     if index.section(key).is_none() {
@@ -439,7 +488,8 @@ pub(crate) fn tombstone_planets(
     Ok(())
 }
 
-/// Write each of `dead` as its tombstone, keeping what stood there for the inverse.
+/// Write each of `dead` as its tombstone, over whatever was planned in it, keeping what stood
+/// there for the inverse.
 pub(crate) fn tombstone_all(
     plan: &mut Plan,
     doc: &Document,
@@ -449,7 +499,7 @@ pub(crate) fn tombstone_all(
     for &(table, id, anchor) in dead {
         saved.keep(doc, table, id, anchor)?;
         let bytes = tombstoned(doc, anchor, id)?;
-        plan.replace(doc, Subject::Record(anchor), anchor, bytes)?;
+        plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
     }
     Ok(())
 }

@@ -66,6 +66,10 @@ set_date: boolean,
  */
 edit_fleets: boolean, 
 /**
+ * An empire's leaders can be hired, added, dismissed and moved to another empire.
+ */
+leader_roster: boolean, 
+/**
  * Systems can be added many at once, a shape's as one step: a scenario's as statements,
  * a 4.x save's rolled together.
  */

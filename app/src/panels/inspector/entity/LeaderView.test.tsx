@@ -237,7 +237,10 @@ describe("an empire's Leaders block", () => {
     lastDrawn((el) => el.type === FilterField, "the filter");
   });
 
-  it("is absent for an empire with none", async () => {
+  it("is absent for an empire with none, where the save takes no new ones", async () => {
+    useFileSessionStore.setState({
+      capabilities: { ...SAVE_CAPABILITIES, leader_roster: false },
+    });
     await reads([]);
     expect(empirePage()).not.toContain("Leaders");
   });
@@ -251,9 +254,9 @@ describe("a leader's page", () => {
     const text = shown(html);
     expect(text).toContain("Haghonon #2 Renowned Paragon Scientist Head of Research");
     expect(text).toMatch(
-      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship/,
+      /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship.* Hired 2200\.01\.01/,
     );
-    expect(text).toContain("Empire Test Empire › Hired 2200.01.01");
+    expect(text).not.toContain("Empire Test Empire ›");
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
     expect(html).toContain('src="leader_tier:renowned"');
     expect(numberField("Level").value).toBe(7);
@@ -388,13 +391,14 @@ describe("a leader's page", () => {
     expect(shown(pageOf(2))).toContain("The highest level in Stellaris is 10.");
   });
 
-  it("gives an envoy a name and an age to edit, and their level as text", async () => {
+  it("gives an envoy a name and an age to edit, and their level and empire as text", async () => {
     await reads(LEADERS);
     const text = shown(pageOf(ENVOY.id));
     expect(nameField().value).toBe("Monnobaki");
     expect(numberField("Age").value).toBe(44);
     expect(() => numberField("Level")).toThrow();
-    expect(text).toContain("Class Envoy Level 1 Posting Galactic Community");
+    expect(text).toContain("Class Envoy Level 1 Posting Galactic Community Empire Test Empire ›");
+    expect(() => drawnButton("Dismiss")).toThrow();
     expect(text).not.toContain("Traits");
     expect(text).not.toContain("Add trait");
     expect(text).not.toContain("trait pick");

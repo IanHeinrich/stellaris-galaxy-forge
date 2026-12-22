@@ -1,0 +1,99 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Dismissed leader #385875995 from Test Empire #0
+inverse: RestoreEntities "Undid: Dismissed leader #385875995 from Test Empire #0"
+  Country 0 (76817 bytes)
+  Leader 385875995 (442 bytes)
+  SpyNetwork 0 (50 bytes)
+  PatronRelation 0 (376 bytes)
+  GalacticCommunity 0 (170 bytes)
+  SavedLeaders 0 (52 bytes)
+
+--- gamestate
++++ gamestate
+@@ -3005,7 +3005,7 @@
+ dummy_species=0
+ saved_leaders=
+ {
+-	sgf_saved=385875995
++	sgf_saved=4294967295
+ 	sgf_other=1
+ }
+ saved_event_target=
+@@ -3032,7 +3032,6 @@
+ {
+ 	0=
+ 	{
+-		leader=385875995
+ 		owner=22
+ 		target=20
+ 	}
+@@ -5471,7 +5470,7 @@
+ 	{
+ 		leaders=
+ 		{
+-			4294967295 385875995 4294967295 
++			4294967295 4294967295 4294967295 
+ 		}
+ 		owner=53
+ 		patron="the_vacant_throne"
+@@ -417958,7 +417957,7 @@
+ 		starting_system=169
+ 		owned_leaders=
+ 		{
+-			587202589 385875995 452984858 452984857 452984856 154 
++			587202589 452984858 452984857 452984856 154 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -693254,36 +693253,7 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	385875995=
+-	{
+-		name=
+-		{
+-			full_names=
+-			{
+-				key="HUM1_CHR_Monnobaki"
+-			}
+-			use_full_regnal_name=yes
+-		}
+-		species=1627389953
+-		portrait="human"
+-		gender=female
+-		country=0
+-		creator=0
+-		class="envoy"
+-		tier="leader_tier_default"
+-		date=		"2200.01.01"
+-		recruitment_date=		"2200.01.01"
+-		age=43
+-		job="technician"
+-		ethic="ethic_egalitarian"
+-		background_planet=
+-		{
+-			type=planet
+-			reference=2
+-		}
+-		level=1
+-		bonus_skill_level=0
+-	}
++	385875995=none
+ 	452984860=none
+ 	587202589=
+ 	{
+@@ -1406378,10 +1406348,6 @@
+ }
+ galactic_community=
+ {
+-	emissaries=
+-	{
+-		385875995 
+-	}
+ 	election=180
+ 	could_end_senate_session=no
+ 	emergency_fund=

@@ -17,7 +17,6 @@ function resourceItem(row: ResourcePickRow): PickerItem {
     key: row.resource,
     label: row.name,
     effects: [],
-    description: null,
     line: "",
     art: <ResourceIcon amount={row} />,
     buttons: [{ text: t("entity.picker.add"), label: add, title: add }],

@@ -23,6 +23,7 @@ save_keys! {
     AGE = "age",
     AGGRESSIVENESS = "aggressiveness",
     AMBIENT_OBJECT = "ambient_object",
+    AMOUNT = "amount",
     ANGLE = "angle",
     ANOMALIES = "anomalies",
     ANOMALY = "anomaly",
@@ -44,9 +45,12 @@ save_keys! {
     AVAILABLE_TRAIT = "available_trait",
     AVAILABLE_TRAIT_SELECTIONS = "available_trait_selections",
     BACKGROUND = "background",
+    BACKGROUND_PLANET = "background_planet",
+    BACKGROUND_STRATUM = "background_stratum",
     BINARY_FLAGS = "binary_flags",
     BLACK_HOLE_NAMES = "black_hole_names",
     BOMBARDMENT_DAMAGE = "bombardment_damage",
+    BONUS_SKILL_LEVEL = "bonus_skill_level",
     BRIDGE = "bridge",
     BUILDABLE_CLEAR_DEPOSIT_BLOCKER = "buildable_clear_deposit_blocker",
     BUILDINGS = "buildings",
@@ -83,6 +87,7 @@ save_keys! {
     CONSTRUCTION = "construction",
     CONSTRUCTION_DATE = "construction_date",
     CONSTRUCTION_TYPE = "construction_type",
+    CONTACTS = "contacts",
     CONTROLLED_COLONIES = "controlled_colonies",
     CONTROLLED_PLANETS = "controlled_planets",
     CONTROLLER = "controller",
@@ -102,14 +107,17 @@ save_keys! {
     COUNTER = "counter",
     COUNTRY = "country",
     CREATED_THIS_UPDATE = "created_this_update",
+    CREATOR = "creator",
     CRISES = "crises",
     CRISIS_TYPE = "crisis_type",
     CURRENT_ORDER = "current_order",
     CUSTOMIZATION = "customization",
+    CUSTOM_DESCRIPTION = "custom_description",
     CUSTOM_NAME = "custom_name",
     CUTHOLOIDS_SCALING = "cutholoids_scaling",
     DATA = "data",
     DATE = "date",
+    DATE_ADDED = "date_added",
     DAYS = "days",
     DAYS_LEFT = "days_left",
     DEAD_MEGA_STRUCTURE = "dead_mega_structure",
@@ -135,6 +143,7 @@ save_keys! {
     ENTITY_FACE_OBJECT = "entity_face_object",
     ENTITY_NAME = "entity_name",
     ENTITY_PLANET_CLASS = "entity_planet_class",
+    ENVOY = "envoy",
     ETHIC = "ethic",
     ETHICS = "ethics",
     ETHOS = "ethos",
@@ -144,8 +153,11 @@ save_keys! {
     EXPERIENCE = "experience",
     FALLEN_EMPIRE_STRENGTH_SCALE = "fallen_empire_strength_scale",
     FAVORITE_JOBS = "favorite_jobs",
+    FEDERATION = "federation",
+    FEDERATION_PROGRESSION = "federation_progression",
     FILE = "file",
     FINAL_DESIGNATION = "final_designation",
+    FIRST_CONTACTS = "first_contacts",
     FIRST_NAME = "first_name",
     FLAG = "flag",
     FLAGS = "flags",
@@ -158,6 +170,7 @@ save_keys! {
     FLEET_STATS = "fleet_stats",
     FLEET_TEMPLATE = "fleet_template",
     FLEET_TEMPLATE_MANAGER = "fleet_template_manager",
+    FOREIGN_ENVOYS = "foreign_envoys",
     FORMATION = "formation",
     FORMATION_POS = "formation_pos",
     FORWARD_X = "forward_x",
@@ -166,6 +179,7 @@ save_keys! {
     FROM = "from",
     FTL_INHIBITOR_PRESENCE = "ftl_inhibitor_presence",
     FULL_NAMES = "full_names",
+    GALACTIC_COMMUNITY = "galactic_community",
     GALACTIC_OBJECT = "galactic_object",
     GALAXY = "galaxy",
     GALAXY_RADIUS = "galaxy_radius",
@@ -192,6 +206,7 @@ save_keys! {
     ICON = "icon",
     ID = "id",
     /// 4.6 writes it; the older samples have none.
+    IDEOLOGIES = "ideologies",
     IDEOLOGY_REACH_SCALING = "ideology_reach_scaling",
     INDEX = "index",
     INITIALIZER = "initializer",
@@ -203,18 +218,21 @@ save_keys! {
     IRONMAN = "ironman",
     ITEMS = "items",
     ITEM_MGR = "item_mgr",
+    JOB = "job",
     JUMP_METHOD = "jump_method",
     KEY = "key",
     KILLED = "killed",
     LAST_BOMBARDMENT = "last_bombardment",
     LAST_CHANGED_COUNTRY_TYPE = "last_changed_country_type",
     LAST_CREATED_AMBIENT_OBJECT = "last_created_ambient_object",
+    LAST_CREATED_LEADER = "last_created_leader",
     LAST_CREATED_SYSTEM = "last_created_system",
     LAST_EXCAVATOR_COUNTRY = "last_excavator_country",
     LAST_FTL_JUMP = "last_ftl_jump",
     LAST_MONTH_PROGRESS = "last_month_progress",
     LAST_ROLL = "last_roll",
     LEADERS = "leaders",
+    LEADER_CLASS = "leader_class",
     LENGTH = "length",
     LEADER = "leader",
     LEVEL = "level",
@@ -238,12 +256,14 @@ save_keys! {
     MIA_FROM = "mia_from",
     MID_GAME_START = "mid_game_start",
     MILITARY_POWER = "military_power",
+    MOBILE = "mobile",
     MODIFIER = "modifier",
     MODULES = "modules",
     MOONS = "moons",
     MOON_OF = "moon_of",
     MOVEMENT_MANAGER = "movement_manager",
     NAME = "name",
+    NAME_LIST = "name_list",
     NATURAL_WORMHOLES = "natural_wormholes",
     NAVAL_CAPACITY_MULT = "naval_capacity_mult",
     NEBULA = "nebula",
@@ -280,6 +300,7 @@ save_keys! {
     OWNED_PLANETS = "owned_planets",
     OWNER = "owner",
     PATH = "path",
+    PATRON_RELATIONS = "patron_relations",
     PAYING_COUNTRY = "paying_country",
     PICKED_COUNCIL_TYPES = "picked_council_types",
     PICTURE = "picture",
@@ -290,6 +311,8 @@ save_keys! {
     PLANET_ORBITALS = "planet_orbitals",
     PLANET_SIZE = "planet_size",
     PLAYER = "player",
+    POPS = "pops",
+    POP_GROUP = "pop_group",
     POP_GROUPS = "pop_groups",
     POP_JOBS = "pop_jobs",
     PORTRAIT = "portrait",
@@ -326,6 +349,7 @@ save_keys! {
     RUINED_ORBITAL_RING_PLANET = "ruined_orbital_ring_planet",
     RULER = "ruler",
     SAVED_EVENT_TARGET = "saved_event_target",
+    SAVED_LEADERS = "saved_leaders",
     SAVE_ON_DEATH = "save_on_death",
     SCALE = "scale",
     SCALING = "scaling",
@@ -352,6 +376,7 @@ save_keys! {
     SIMULTANEOUS = "simultaneous",
     SITES = "sites",
     SITUATIONS = "situations",
+    SIZE = "size",
     SLOT = "slot",
     /// `dead_mega_structure.objects.<n>.solar_system`; the 4.4 sample's table is empty.
     SOLAR_SYSTEM = "solar_system",
@@ -362,6 +387,7 @@ save_keys! {
     SPEED = "speed",
     SPY_NETWORKS = "spy_networks",
     STANDARD_ECONOMY_MODULE = "standard_economy_module",
+    STANDARD_LEADER_MODULE = "standard_leader_module",
     STARBASES = "starbases",
     STARBASE_MGR = "starbase_mgr",
     START_COORDINATE = "start_coordinate",
@@ -399,6 +425,7 @@ save_keys! {
     UPGRADE = "upgrade",
     UPGRADE_PROGRESS = "upgrade_progress",
     USABLE_BYPASSES = "usable_bypasses",
+    USE_FULL_REGNAL_NAME = "use_full_regnal_name",
     USE_MAP_COLOR = "use_map_color",
     VALID_FOR_COMBAT = "valid_for_combat",
     VALUE = "value",
@@ -420,6 +447,7 @@ save_keys! {
 #[cfg(test)]
 pub(crate) const OPTIONAL: &[&str] = &[
     // Written from 4.6; the 4.4 and 4.5 samples have none.
+    IDEOLOGIES,
     IDEOLOGY_REACH_SCALING,
     DESIGN_REQUIRED_COMPONENTS,
     // Written before 4.0, which renamed it `logistic_ceiling_v2`.
@@ -434,6 +462,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     ARM,
     // The list of ethics 4.5 writes in place of the `ethic` lines before it.
     ETHICS,
+    // Beside that list, how many pops of a group hold each.
+    POPS,
     // Written while a blocker is being cleared; the 4.5 sample clears none.
     BUILDABLE_CLEAR_DEPOSIT_BLOCKER,
     // Written on a planet a megastructure was built on, which the 4.4 sample has none of.
@@ -484,6 +514,15 @@ pub(crate) const OPTIONAL: &[&str] = &[
     FAVORITE_JOBS,
     PREVENT_ANOMALY,
     SURVEYED,
+    // Written from 4.6; the 4.4 and 4.5 samples have none.
+    BACKGROUND_STRATUM,
+    // Written on a gestalt's councillors, among others, which the 4.6 sample has none of.
+    CUSTOM_DESCRIPTION,
+    // Written once a federation and envoys at work exist, which only the 4.4 sample has.
+    ENVOY,
+    FEDERATION_PROGRESSION,
+    FOREIGN_ENVOYS,
+    SAVED_LEADERS,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample
@@ -510,6 +549,12 @@ pub(crate) const STORM_CURRENT_PATH_INDEX: &str = "storm_current_path_index";
 
 /// Written on a leader who died and whom the game keeps, which no sample save has.
 pub(crate) const DEATH_DATE: &str = "death_date";
+/// What a paragon says, which no sample save's leader has.
+pub(crate) const CUSTOM_CATCH_PHRASE: &str = "custom_catch_phrase";
+/// The envoys at the galactic community, which no sample save's has yet.
+pub(crate) const EMISSARIES: &str = "emissaries";
+/// An ideology's advocates.
+pub(crate) const ADVOCATES: &str = "advocates";
 /// Written on a leader who stopped ageing for a while, which no sample save has.
 pub(crate) const DAYS_FROZEN: &str = "days_frozen";
 

@@ -1,0 +1,47 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved leader #671088662 from empire #0 to empire #1
+inverse: RestoreEntities "Undid: Moved leader #671088662 from empire #0 to empire #1"
+  Country 0 (89103 bytes)
+  Country 1 (95182 bytes)
+  Leader 671088662 (816 bytes)
+
+--- gamestate
++++ gamestate
+@@ -537206,7 +537206,6 @@
+ 			"HUMAN1_SHIP_Caldwell"=1
+ 			"HUMAN1_SHIP_Raven"=1
+ 		}
+-		ruler=671088662
+ 		control_groups=
+ 		{
+ 			0=
+@@ -537344,7 +537343,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			654311444 654311443 654311442 687865873 822083600 190 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -544925,7 +544924,7 @@
+ 		starting_system=99
+ 		owned_leaders=
+ 		{
+-			905969679 822083597 654311436 654311435 687865866 203 199 200 
++			905969679 822083597 654311436 654311435 687865866 203 199 200 671088662 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -955509,7 +955508,7 @@
+ 		species=2868903937
+ 		portrait="human"
+ 		gender=female
+-		country=0
++		country=1
+ 		creator=0
+ 		class="official"
+ 		tier="leader_tier_default"

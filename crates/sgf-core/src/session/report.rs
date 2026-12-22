@@ -144,23 +144,27 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
     let others = subjects.iter().filter_map(|subject| match *subject {
         Subject::Planet { id, .. } => Some(EntityAddr::new(EntityKind::Planet, id)),
         Subject::Country(id) => Some(EntityAddr::new(EntityKind::Country, id)),
-        Subject::Record(anchor) => [EntityKind::Leader, EntityKind::Fleet, EntityKind::Ship]
-            .into_iter()
-            .find_map(|kind| loaded_at(doc, kind, anchor))
-            .or_else(|| megastructure_at(doc, anchor)),
+        Subject::Record(anchor) => [
+            EntityKind::Megastructure,
+            EntityKind::Leader,
+            EntityKind::Fleet,
+            EntityKind::Ship,
+        ]
+        .into_iter()
+        .find_map(|kind| row_at(doc, kind, anchor)),
         _ => None,
     });
     systems.chain(others).collect()
 }
 
-/// The `megastructures` row standing at `anchor`, an added one or one the file held.
-fn megastructure_at(doc: &Document, anchor: Anchor) -> Option<EntityAddr> {
+/// The row of `kind` standing at `anchor`, an added one or one the file held.
+fn row_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityAddr> {
     let added = doc
         .added()
-        .entries(EntityKind::Megastructure)
+        .entries(kind)
         .find(|&(_, slot)| slot == anchor)
-        .map(|(id, _)| EntityAddr::new(EntityKind::Megastructure, id));
-    added.or_else(|| loaded_at(doc, EntityKind::Megastructure, anchor))
+        .map(|(id, _)| EntityAddr::new(kind, id));
+    added.or_else(|| loaded_at(doc, kind, anchor))
 }
 
 /// The row of `kind`, whose table is a top-level section, that the file held at `anchor`.

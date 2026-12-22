@@ -10,7 +10,8 @@ use sgf_core::cst::Node;
 use sgf_core::ops::SystemRadii;
 use ts_rs::TS;
 
-use crate::install::script::ParsedDir;
+use crate::install::script::{ParsedDir, whole};
+use crate::registries::species_classes::LeaderAges;
 
 /// Vanilla's `NCamera.SYSTEM_SPACE_SCALE_MULT`: game world units per save unit.
 pub(crate) const VANILLA_SPACE_SCALE_MULT: f64 = 10.0;
@@ -218,17 +219,28 @@ pub const VANILLA_ETHIC_POINTS: u32 = 3;
 
 /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
 pub(crate) fn ethic_points(files: &ParsedDir) -> u32 {
+    gameplay(files, "ETHOS_MAX_POINTS").map_or(VANILLA_ETHIC_POINTS, |points| points as u32)
+}
+
+/// `NGameplay.LEADER_AGE_MIN` and `LEADER_AGE_MAX`: how old a new leader is whose species sets no
+/// ages.
+pub(crate) fn leader_ages(files: &ParsedDir) -> LeaderAges {
+    let age = |key, vanilla| gameplay(files, key).map_or(vanilla, whole);
+    LeaderAges {
+        min: age("LEADER_AGE_MIN", 25),
+        max: age("LEADER_AGE_MAX", 45),
+    }
+}
+
+/// The last value the files give `NGameplay.<key>`.
+fn gameplay(files: &ParsedDir, key: &str) -> Option<f64> {
     let read = |(root, src): (&Node, &[u8])| {
-        let points = root
+        let values = root
             .find_all("NGameplay", src)
-            .filter_map(|gameplay| field(gameplay, "ETHOS_MAX_POINTS", src));
-        points.last()
+            .filter_map(|gameplay| field(gameplay, key, src));
+        values.last()
     };
-    files
-        .roots()
-        .filter_map(read)
-        .last()
-        .map_or(VANILLA_ETHIC_POINTS, |points| points as u32)
+    files.roots().filter_map(read).last()
 }
 
 /// `NGameplay`: how many traits a leader's level offers, and the levels that offer other ones.

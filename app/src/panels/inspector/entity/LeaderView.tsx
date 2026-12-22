@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { TOP_LEADER_LEVEL } from "../../../generated/constants";
 import type { LeaderView as LeaderData } from "../../../generated/LeaderView";
 import type { Op } from "../../../generated/Op";
-import { documentCapabilities } from "../../../lib/capabilities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import {
   isEnvoy,
@@ -16,11 +15,13 @@ import {
   changesLevel,
   picksNote,
 } from "../../../lib/leaders";
+import { moveLeaderOp } from "../../../lib/leaderRoster";
 import { removeLeaderTraitOp, traitWords } from "../../../lib/leaderTraits";
 import { leaderName } from "../../../lib/names";
 import { useCountryName } from "../../../store/browserRows";
 import { openCountry } from "../../../store/commands";
-import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useCanEdit } from "../../../store/fileSessionStore";
+import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
@@ -29,12 +30,16 @@ import type { TraitTarget } from "../../../store/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../EditField";
 import { Chip, Icon } from "../../parts";
 import { useApplyOp } from "../../useApplyOp";
+import { useOpCheck } from "../../useOpCheck";
+import { EmpireField } from "../EmpireField";
 import { HoverCard } from "../HoverCard";
 import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../parts";
+import { useEmpireChoice, useEveryEmpire } from "../useEmpireChoices";
 import { useHoverCard } from "../useHoverCard";
 import { EntityView } from "./EntityView";
 import { PickedRow } from "./PickedRow";
 import { PlanetPicker } from "./PlanetPicker";
+import { RemovalAction } from "./PlanetRemoval";
 import { TraitIcon } from "./TraitIcon";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
@@ -85,7 +90,37 @@ function Head({ leader }: { leader: LeaderData }) {
   );
 }
 
-/** A leader's name, level and age, each sent as it is typed; an envoy's level is information. */
+/** Whether `leader` can be dismissed or given to another empire. */
+function useMovable(leader: LeaderData): boolean {
+  const capable = useCanEdit("leader_roster");
+  return capable && !isEnvoy(leader);
+}
+
+/** The empire a leader works for, as a field that moves them to another. */
+function EmpireRow({ leader, country }: { leader: number; country: number }) {
+  const t = useT();
+  const applyOp = useApplyOp();
+  const empires = useEveryEmpire().filter((empire) => empire.id !== country);
+  const name = useCountryName(country) ?? `#${country}`;
+  const node = useGalaxyStore((s) => s.countries.get(country));
+  const current = useEmpireChoice()(country, name, node);
+  const check = empires.length === 0 ? null : moveLeaderOp(leader, empires[0].id);
+  const refusal = useOpCheck(check, null);
+  return (
+    <EmpireField
+      label={t("entity.country.empire")}
+      empires={empires}
+      current={current}
+      disabledReason={refusal ?? undefined}
+      onPick={(to) => applyOp(moveLeaderOp(leader, to))}
+    />
+  );
+}
+
+/**
+ * A leader's name, level and age, each sent as it is typed, and their empire; an envoy's level and
+ * empire are information.
+ */
 function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const applyOp = useApplyOp();
@@ -93,7 +128,8 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
     if (op !== null) applyOp(op);
   };
   const ready = useGameDataStore((s) => s.status === "ready");
-  const capable = useFileSessionStore((s) => documentCapabilities(s).leader_traits);
+  const capable = useCanEdit("leader_traits");
+  const movable = useMovable(leader);
   const setLevel = useLeaderEditsStore((s) => s.setLevel);
   const raised = useLeaderEditsStore((s) =>
     s.raised?.leader === leader.id ? s.raised.level : null,
@@ -138,6 +174,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
           onCommit={(age) => send(setLeaderAgeOp(leader, age))}
         />
       </EditRow>
+      {movable && <EmpireRow leader={leader.id} country={country} />}
     </EditBlock>
   );
 }
@@ -183,7 +220,7 @@ function TraitRow({ trait, onRemove }: { trait: string; onRemove: (() => void) |
 function Traits({ leader }: { leader: LeaderData }) {
   const t = useT();
   const applyOp = useApplyOp();
-  const editable = useFileSessionStore((s) => documentCapabilities(s).leader_traits);
+  const editable = useCanEdit("leader_traits");
   const target = useMemo((): TraitTarget => ({ key: `traits:${leader.id}`, leader }), [leader]);
   const { id, traits } = leader;
   return (
@@ -206,6 +243,7 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const data = useLeaderData();
   const empire = useCountryName(country) ?? `#${country}`;
+  const movable = useMovable(leader);
   return (
     <>
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
@@ -215,13 +253,15 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
           <PropertyRow label={t("core.field.level")}>{String(leader.level)}</PropertyRow>
         )}
         <PropertyRow label={t("entity.leader.posting")}>{leaderPosting(leader, data)}</PropertyRow>
-        <LinkRow
-          label={t("entity.country.empire")}
-          title={t("entity.leader.open_empire")}
-          onOpen={() => openCountry(country, empire)}
-        >
-          {empire}
-        </LinkRow>
+        {!movable && (
+          <LinkRow
+            label={t("entity.country.empire")}
+            title={t("entity.leader.open_empire")}
+            onOpen={() => openCountry(country, empire)}
+          >
+            {empire}
+          </LinkRow>
+        )}
         {leader.hired !== null && (
           <PropertyRow label={t("entity.leader.hired")}>{leader.hired}</PropertyRow>
         )}
@@ -231,12 +271,15 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
 }
 
 function LeaderOverview({ leader, country }: { leader: LeaderData; country: number }) {
+  const dismissable = useMovable(leader);
+  const empire = useCountryName(country) ?? `#${country}`;
   return (
     <>
       <Head leader={leader} />
       <Fields leader={leader} country={country} />
       {!isEnvoy(leader) && <Traits leader={leader} />}
       <About leader={leader} country={country} />
+      {dismissable && <RemovalAction target={{ kind: "leader", leader, country, empire }} />}
       <EditKey />
     </>
   );

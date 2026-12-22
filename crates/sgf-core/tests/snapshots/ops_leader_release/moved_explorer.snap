@@ -1,0 +1,169 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved leader #546 from empire #16777223 to empire #0
+inverse: RestoreEntities "Undid: Moved leader #546 from empire #16777223 to empire #0"
+  System 451 (889 bytes)
+  Country 0 (89103 bytes)
+  Country 16777223 (105767 bytes)
+  Fleet 557 (2514 bytes)
+  Ship 2437 (1548 bytes)
+  Leader 546 (902 bytes)
+  AstralRift 0 (265 bytes)
+
+--- gamestate
++++ gamestate
+@@ -59923,7 +59923,7 @@
+ 		initializer="basic_init_02"
+ 		fleet_presence=
+ 		{
+-			623 
++			623 557 
+ 		}
+ 		inner_radius=265
+ 		outer_radius=365
+@@ -530231,13 +530231,13 @@
+ 				origin=451
+ 			}
+ 			owner=4294967295
+-			explorer_fleet=557
+-			leader=546
+-			explorer=16777223
++			explorer_fleet=4294967295
++			leader=4294967295
++			explorer=4294967295
+ 			clues=1
+ 			days_left=68
+ 			event_choice="astral_rift.2010"
+-			status=in_progress
++			status=waiting_for_explorer
+ 			type="research_lab"
+ 		}
+ 	}
+@@ -537362,7 +537362,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 546 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -591396,7 +591396,7 @@
+ 		starting_system=590
+ 		owned_leaders=
+ 		{
+-			16777261 47 48 49 50 261 16777280 255 259 546 547 
++			16777261 47 48 49 50 261 16777280 255 259 547 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -974528,18 +974528,11 @@
+ 		}
+ 		species=16777224
+ 		portrait="aqu3"
+-		country=16777223
++		country=0
+ 		creator=16777223
+ 		class="scientist"
+ 		tier="leader_tier_default"
+ 		experience=60.75
+-		location=
+-		{
+-			type=ship
+-			assignment=none
+-			id=2437
+-			position=0
+-		}
+ 		date_added=		"2205.01.01"
+ 		date=		"2161.01.01"
+ 		recruitment_date=		"2206.02.09"
+@@ -1249320,17 +1249313,15 @@
+ 		speed=2.1
+ 		coordinate=
+ 		{
+-			x=-116.91
+-			y=-226.08
+-			origin=4294967295
+-			visual_height=3.65056
++			x=-61.64775
++			y=65.88745
++			origin=451
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=-116.91
+-			y=-226.08
+-			origin=4294967295
+-			visual_height=3.65056
++			x=-61.64775
++			y=65.88745
++			origin=451
+ 		}
+ 		post_move_angle=0
+ 		hitpoints=300
+@@ -1249344,7 +1249335,6 @@
+ 		forward_y=1
+ 		upgrade_progress=0
+ 		created_this_update=no
+-		leader=546
+ 		targeting_module=
+ 		{
+ 		}
+@@ -1401668,12 +1401658,11 @@
+ 		ground_support_stance="selective"
+ 		ship_class=shipclass_science_ship
+ 		space_fauna_growth_stance=excessive
+-		return_date=		"9999.01.01"
+ 		mia_from=
+ 		{
+-			x=-61.64775
+-			y=65.88745
+-			origin=451
++			x=0
++			y=0
++			origin=4294967295
+ 		}
+ 		movement_manager=
+ 		{
+@@ -1401685,11 +1401674,10 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=-116.91
+-				y=-226.08
+-				origin=4294967295
+-				randomized=yes
+-				visual_height=3.65056
++				x=-61.64775
++				y=65.88745
++				origin=451
++				randomized=no
+ 			}
+ 			target=
+ 			{
+@@ -1401731,22 +1401719,11 @@
+ 			}
+ 		}
+ 		order_id=83
+-		current_order=
+-		{
+-			explore_astral_rift_fleet_order=
+-			{
+-				can_reach=yes
+-				order_id=82
+-				commissioner=4294967295
+-				astral_rift=0
+-				progress=23.333
+-			}
+-		}
+ 		settings=
+ 		{
+ 			civilian=yes
+-			mia=yes
+ 			mobile=yes
++			valid_for_combat=yes
+ 		}
+ 		hit_points=300.00000
+ 		military_power=0.00000

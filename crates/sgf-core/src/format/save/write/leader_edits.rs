@@ -215,7 +215,7 @@ fn planned(
 
 /// Refuse `number`, named `what` in the error, when it is more than the 32 bits with a sign the
 /// game reads it into.
-fn check_fits(what: &'static str, number: i64) -> Result<(), OpError> {
+pub(crate) fn check_fits(what: &'static str, number: i64) -> Result<(), OpError> {
     i32::try_from(number)
         .map(drop)
         .map_err(|_| OpError::InvalidText {
@@ -383,7 +383,7 @@ fn write_name(edit: &mut Edit, doc: &Document, leader: u32, name: &str) -> Resul
     }
 }
 
-fn check_trait(key: &str) -> Result<(), OpError> {
+pub(crate) fn check_trait(key: &str) -> Result<(), OpError> {
     check_text("errors.what.leader_trait", key, Form::Bare)
 }
 

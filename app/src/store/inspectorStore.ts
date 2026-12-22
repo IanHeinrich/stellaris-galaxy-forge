@@ -394,6 +394,8 @@ export interface InspectorState {
   dropClassPicks(systems?: readonly number[]): void;
   /** Moves every page on one of `bodies` to `system`, where a move has taken them. */
   moveBodies(bodies: readonly number[], system: number): void;
+  /** Moves every page on leader `id` to `country`, where a move has taken them. */
+  moveLeader(id: number, country: number): void;
   /**
    * Closes every page on something `gone` names, with everything opened from it. A stack rooted
    * on one of them restarts on `root`.
@@ -611,6 +613,17 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       stack: stack.map((entry) =>
         entry.ref.kind === "body" && moved(entry.ref)
           ? { ...entry, ref: { ...entry.ref, system } }
+          : entry,
+      ),
+    });
+  },
+
+  moveLeader(id, country) {
+    // The order the page was opened in is the empire's they left.
+    set({
+      stack: get().stack.map((entry) =>
+        entry.ref.kind === "leader" && entry.ref.id === id
+          ? { ...entry, ref: { ...entry.ref, country }, order: undefined }
           : entry,
       ),
     });

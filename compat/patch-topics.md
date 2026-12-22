@@ -18,6 +18,9 @@ levels, reworked traits, or council seats that work differently.
 - Traits: `AddLeaderTrait`, `RemoveLeaderTrait`
 - Civics, which can bring a council seat: `AddCivic`, `RemoveCivic`
 - Deleting a fleet, which takes its commander: `DeleteFleet`
+- Hiring, adding and dismissing: `RecruitLeader`, `AddLeader`,
+  `RemoveLeader`
+- Moving a leader to another empire: `SetLeaderEmpire`
 
 ## Ethics, civics, government and factions
 

@@ -1,0 +1,91 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added Captain Io #469762053 to Test Empire #0
+inverse: RemoveLeader { leader: 469762053 }
+
+--- gamestate
++++ gamestate
+@@ -417928,7 +417928,7 @@
+ 		starting_system=169
+ 		owned_leaders=
+ 		{
+-			587202589 385875995 452984858 452984857 452984856 154 
++			587202589 385875995 452984858 452984857 452984856 154 469762053 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -692226,7 +692226,62 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	452984837=none
++	469762053=
++	{
++		name=
++		{
++			full_names=
++			{
++				key="Captain Io"
++				literal=yes
++			}
++			use_full_regnal_name=yes
++		}
++		species=1627389953
++		portrait="par_renown_02"
++		gender=female
++		country=0
++		creator=0
++		class="commander"
++		tier="leader_tier_renowned"
++		date=		"2201.03.25"
++		recruitment_date=		"2201.03.25"
++		age=34
++		flags=
++		{
++			renowned_militarist2=62818656
++		}
++		ethic="ethic_materialist"
++		background_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		custom_description="militarist2_desc"
++		custom_catch_phrase="militarist2_catch_phrase"
++		design=
++		{
++			gender=female
++			name=
++			{
++				full_names=
++				{
++					key="Captain Io"
++					literal=yes
++				}
++				use_full_regnal_name=yes
++			}
++			portrait="par_renown_02"
++			texture=0
++			attachment=0
++			clothes=0
++			leader_class="commander"
++		}
++		traits="subclass_commander_admiral"
++		traits="leader_trait_principled_2"
++		level=5
++		bonus_skill_level=0
++	}
+ 	469762054=
+ 	{
+ 		name=
+@@ -1062283,7 +1062338,7 @@
+ }
+ last_created_fleet=524
+ last_created_ship=2308
+-last_created_leader=16777267
++last_created_leader=469762053
+ last_created_army=390
+ last_created_design=16779694
+ army=

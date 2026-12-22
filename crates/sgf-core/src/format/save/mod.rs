@@ -30,9 +30,9 @@ use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
     deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, lanes,
-    leader_edits, lgate, map_colors, move_fleet, move_megastructure, move_planet, move_system,
-    nebula, planet_class, planet_entity, planet_landscape, planet_modifier, planet_ring,
-    planet_size, pre_ftl_age, precursor, remove_planet, remove_system, rename_planet,
+    leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure, move_planet,
+    move_system, nebula, planet_class, planet_entity, planet_landscape, planet_modifier,
+    planet_ring, planet_size, pre_ftl_age, precursor, remove_planet, remove_system, rename_planet,
     rename_system, replace_system, restore, set_date, set_megastructure_type, spawned_planet,
     star_class, stored_resources, surveys, swap_system, system_height, system_owner, visited,
     wormhole, wormhole_pair,
@@ -371,6 +371,12 @@ impl Format for Save {
             Op::RemoveLeaderTrait { leader, r#trait } => {
                 leader_edits::plan_remove_trait(plan, s, *leader, r#trait)
             }
+            Op::RecruitLeader { leader } => leader_roster::plan_recruit(plan, s, *leader),
+            Op::AddLeader { country, leader } => leader_roster::plan_add(plan, s, *country, leader),
+            Op::RemoveLeader { leader } => leader_roster::plan_remove(plan, s, *leader),
+            Op::SetLeaderEmpire { leader, country } => {
+                leader_roster::plan_set_empire(plan, s, *leader, *country)
+            }
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
@@ -660,6 +666,7 @@ impl Format for Save {
             set_system_owner: whole_entries,
             set_date: true,
             edit_fleets: whole_entries,
+            leader_roster: whole_entries,
             bulk_add_systems: whole_entries,
             bodies: true,
             deposits: whole_entries,
@@ -780,6 +787,11 @@ pub(crate) fn check_delete_systems(doc: &Document) -> Result<(), OpError> {
 
 /// Whether the save's version has a planet list its rows in `megastructures`, as 4.6 does.
 pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
+    version_numbers(&version(doc)).ge([4, 6])
+}
+
+/// Whether the save's version writes a leader's `background_stratum`, as 4.6 does.
+pub(crate) fn writes_background_stratum(doc: &Document) -> bool {
     version_numbers(&version(doc)).ge([4, 6])
 }
 

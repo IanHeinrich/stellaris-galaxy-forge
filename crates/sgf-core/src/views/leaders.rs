@@ -9,7 +9,7 @@ use crate::date::GameDate;
 use crate::projections::name::NameTemplate;
 
 /// One living leader an empire owns. Classes, traits and the like are the save's own keys.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct LeaderView {
     pub id: u32,

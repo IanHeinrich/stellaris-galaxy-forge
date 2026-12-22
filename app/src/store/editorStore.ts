@@ -7,6 +7,7 @@ import type { FeZone } from "../generated/FeZone";
 import type { HistoryEntry } from "../generated/HistoryEntry";
 import type { HistoryView } from "../generated/HistoryView";
 import type { HostMoons } from "../generated/HostMoons";
+import type { LeaderView } from "../generated/LeaderView";
 import type { MegastructurePlace } from "../generated/MegastructurePlace";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PrepareOptions } from "../generated/PrepareOptions";
@@ -304,6 +305,11 @@ export interface EditorState {
     stages: readonly RingStage[],
     clear: boolean,
   ): Promise<Omit<Added, "edit"> | null>;
+  /**
+   * Rolls a level 1 leader of class `leaderClass` and adds them to the leaders of save country
+   * `country`, in one edit. Answers their id and name, or null when the add was refused.
+   */
+  addLeader(country: number, leaderClass: string): Promise<Pick<LeaderView, "id" | "name"> | null>;
   /**
    * Rolls a system added this session again in place: around `starClass`, a random class for
    * null. Left out, it is built again as it was built, which the core reads when the edit runs.
