@@ -121,8 +121,8 @@ tested in Stellaris 4.6.2.
 A galaxy has room for one Gray. A second one stops the first from changing
 form, so Gray's row is greyed once a save has them or they are on the way.
 It is also greyed on every other empire's page, because empires run by the
-computer didn't pick a form. In some galaxies the game can bring a second
-Gray later, and the row says so.
+computer didn't pick a form. If the L-Cluster turns out to be empty, the
+game can still bring a second Gray later.
 
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own. Point at a paragon to read their biography, or at

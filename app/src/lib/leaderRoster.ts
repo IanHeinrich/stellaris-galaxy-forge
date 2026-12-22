@@ -2,7 +2,6 @@
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
-import type { LGateOutcome } from "../generated/LGateOutcome";
 import type { NewParagon } from "../generated/NewParagon";
 import type { Op } from "../generated/Op";
 import type { ParagonChoice } from "../generated/ParagonChoice";
@@ -134,8 +133,8 @@ export interface ParagonPlace {
   empireName: (id: number) => string;
   /** The empire the player runs, or null when the save names none. */
   player: number | null;
-  /** What waits in the L-Cluster, or null in a galaxy without one. */
-  lgate: LGateOutcome | null;
+  /** Whether the galaxy has an L-Cluster. What waits there stays hidden until the player asks. */
+  lCluster: boolean;
 }
 
 type ParagonAct = Pick<ParagonPick, "act" | "notes">;
@@ -143,13 +142,13 @@ type ParagonAct = Pick<ParagonPick, "act" | "notes">;
 const refused = (...notes: string[]): ParagonAct => ({ act: { kind: "refused" }, notes });
 
 /** What Gray's row does and says in a save that has no Gray. */
-function grayPick({ country, player, lgate }: ParagonPlace): ParagonAct {
+function grayPick({ country, player, lCluster }: ParagonPlace): ParagonAct {
   if (country !== player) return refused(t("entity.leader_picker.gray_player_only"));
   const notes: MessageKey[] = [
     "entity.leader_picker.gray_arrives",
     "entity.leader_picker.gray_form",
   ];
-  if (lgate === "empty") notes.push("entity.leader_picker.gray_second");
+  if (lCluster) notes.push("entity.leader_picker.gray_second");
   return { act: { kind: "gray" }, notes: notes.map((key) => t(key)) };
 }
 

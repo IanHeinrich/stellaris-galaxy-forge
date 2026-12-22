@@ -43,7 +43,7 @@ const pageOf = (id: number): Entry => ({ ref: { kind: "country", id }, label: "a
 const ABSENT: ParagonState = { kind: "absent" };
 const ARRIVES =
   "Arrives a day into play Once they arrive, pick a form in Contacts (F10): official, warship or ground unit";
-const SECOND = "The game can bring a second Gray later, from an anomaly in the L-Cluster";
+const SECOND = "If the L-Cluster is empty, the game can bring a second Gray later";
 
 let state: ParagonState;
 const gray = (): ParagonChoice => ({
@@ -107,16 +107,15 @@ it("says when Gray arrives and where to pick a form, before they are added", asy
   await openOn(PLAYER);
   expect(row()).toContain(ARRIVES);
   drawnButton("Add Gray");
-  expect(row()).not.toContain(SECOND);
   const html = draw();
   expect(html).toContain("portrait:gray");
   expect(html).not.toMatch(/dp-row( active)? off/);
 });
 
-it("warns of a second Gray only where the L-Cluster is empty", async () => {
+it("warns of a second Gray without saying what the L-Cluster holds", async () => {
   for (const [outcome, warns] of [
     ["empty", true],
-    ["l_drakes", false],
+    ["l_drakes", true],
     [null, false],
   ] as const) {
     await openSave(outcome);

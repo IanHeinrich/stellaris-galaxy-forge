@@ -351,7 +351,7 @@
   "entity.leader_picker.left_out": "Hiring them in the game does more than adding them here",
   "entity.leader_picker.gray_arrives": "Arrives a day into play",
   "entity.leader_picker.gray_form": "Once they arrive, pick a form in Contacts (F10): official, warship or ground unit",
-  "entity.leader_picker.gray_second": "The game can bring a second Gray later, from an anomaly in the L-Cluster",
+  "entity.leader_picker.gray_second": "If the L-Cluster is empty, the game can bring a second Gray later",
   "entity.leader_picker.gray_player_only": "Can't be added: only the player can pick a form for them",
   "entity.leader_picker.gray_added": "{name} is on the way",
   "entity.leader_picker.gray_on_the_way": "Already added: arrives a day into play",

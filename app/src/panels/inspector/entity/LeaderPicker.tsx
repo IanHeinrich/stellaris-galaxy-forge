@@ -143,7 +143,7 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
       const paragons = useLeaderPickerStore((s) => s.paragons);
       const countries = useGalaxyStore((s) => s.countries);
       const player = useGalaxyStore((s) => s.galaxy?.player_country ?? null);
-      const lgate = useGalaxyStore((s) => s.lgate?.outcome ?? null);
+      const lCluster = useGalaxyStore((s) => s.lgate != null);
       const classes = useGameDataStore((s) => s.leaderClasses);
       const traits = useGameDataStore((s) => s.leaderTraits);
       const names = useGameDataStore((s) => s.names);
@@ -151,14 +151,14 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
         () => {
           if (choices === null) return null;
           const empireName = (id: number) => countryNameIn(countries, id);
-          const place = { country, empireName, player, lgate };
+          const place = { country, empireName, player, lCluster };
           return [
             ...leaderPickRows(choices.list, classes, traits),
             ...paragonPickRows(paragons ?? [], place, classes, traits),
           ];
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
-        [choices, paragons, country, countries, player, lgate, classes, traits, names],
+        [choices, paragons, country, countries, player, lCluster, classes, traits, names],
       );
     },
     sections: leaderPickSections,
