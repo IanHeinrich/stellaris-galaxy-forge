@@ -5,6 +5,7 @@ import type { ParagonChoice } from "../generated/ParagonChoice";
 import type { PickTarget } from "../lib/details/picker";
 import { t } from "../lib/i18n";
 import {
+  addGrayOp,
   hireLeaderOp,
   moveLeaderOp,
   type LeaderPick,
@@ -34,8 +35,8 @@ export interface LeaderPickerState extends PickerState<string, LeaderView, Leade
   paragons: ParagonChoice[] | null;
   open(target: LeaderTarget): void;
   /**
-   * Hires `row`'s candidate and stays open, or takes the leader it adds or moves here and opens
-   * their page. Does nothing while another add runs, or until what it left is read.
+   * Hires `row`'s candidate or sends for Gray and stays open, or takes the leader it adds or moves
+   * here and opens their page. Does nothing while another add runs, or until what it left is read.
    */
   add(row: LeaderPickRow): Promise<void>;
 }
@@ -60,6 +61,7 @@ async function take(
       const { leader } = pick.act;
       return (await applyOp(moveLeaderOp(leader.id, country))) ? leader : null;
     }
+    case "gray":
     case "here":
     case "refused":
       return null;
@@ -115,15 +117,26 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
       if (target === null || adding) return;
       if (pick.kind === "paragon" && !paragonsAsked.landed) return;
       const { applyOp } = useEditorStore.getState();
+      const stayOpen = async (added: string) => {
+        if (!stillOn(get(), target)) return;
+        set({ added });
+        const { edits } = useOpCheckStore.getState();
+        const paragons = loadParagons(edits, true);
+        await get()
+          .load({ ...target, edits })
+          .catch(() => undefined);
+        await paragons;
+      };
       adding = true;
       try {
         if (pick.kind === "candidate") {
-          if (!(await applyOp(hireLeaderOp(pick.leader.id))) || !stillOn(get(), target)) return;
-          set({ added: t("entity.leader_picker.hired", { name: label }) });
-          const { edits } = useOpCheckStore.getState();
-          await get()
-            .load({ ...target, edits })
-            .catch(() => undefined);
+          if (!(await applyOp(hireLeaderOp(pick.leader.id)))) return;
+          await stayOpen(t("entity.leader_picker.hired", { name: label }));
+          return;
+        }
+        if (pick.kind === "paragon" && pick.act.kind === "gray") {
+          if (!(await applyOp(addGrayOp(target.country)))) return;
+          await stayOpen(t("entity.leader_picker.gray_added", { name: label }));
           return;
         }
         const added = await take(pick, target.country);

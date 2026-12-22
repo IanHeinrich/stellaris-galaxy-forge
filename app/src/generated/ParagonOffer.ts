@@ -28,4 +28,4 @@ does_more: boolean,
 /**
  * The game gives them traits it rolls, beside those they are added with.
  */
-rolls_traits: boolean, } | { "kind": "refused", reason: ParagonRefusal, };
+rolls_traits: boolean, } | { "kind": "gray" } | { "kind": "refused", reason: ParagonRefusal, };

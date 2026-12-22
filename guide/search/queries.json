@@ -146,6 +146,8 @@
   {"q": "paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "add paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "legendary leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "add gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "rename system", "expect": "edit/add-systems#rename-a-system"},
   {"q": "nebula", "expect": "edit/nebulae"},
   {"q": "turbulent nebula", "expect": "edit/nebulae#make-a-nebula-turbulent-or-calm"},

@@ -22,6 +22,7 @@ levels, reworked traits, or council seats that work differently.
   `RemoveLeader`
 - Moving a leader to another empire: `SetLeaderEmpire`
 - Adding a paragon, with their species, event target and flags: `AddParagon`
+- Adding Gray, by an event left waiting on the empire: `AddGray`
 
 ## Ethics, civics, government and factions
 

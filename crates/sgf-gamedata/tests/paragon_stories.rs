@@ -8,7 +8,7 @@ use crate::paragons::{PLAIN, added, install, install_with, only, refusal, window
 fn story(version: &ParagonVersion) -> bool {
     match version.offer {
         ParagonOffer::Add { story, .. } => story,
-        ParagonOffer::Refused { reason } => panic!("refused: {reason:?}"),
+        ref offer => panic!("{offer:?}"),
     }
 }
 

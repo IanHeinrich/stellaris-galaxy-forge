@@ -4,4 +4,4 @@ import type { LeaderView } from "./LeaderView";
 /**
  * Where the open save has a paragon.
  */
-export type ParagonState = { "kind": "alive", country: number, leader: LeaderView, } | { "kind": "gone" } | { "kind": "absent" };
+export type ParagonState = { "kind": "alive", country: number, leader: LeaderView, } | { "kind": "joined", country: number | null, } | { "kind": "on_the_way", country: number, } | { "kind": "gone" } | { "kind": "absent" };

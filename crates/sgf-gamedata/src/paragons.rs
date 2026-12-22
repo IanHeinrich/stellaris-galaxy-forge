@@ -4,9 +4,9 @@
 //! One is a leader some option tagged `hire_leader` takes on, made at a tier above the first
 //! with a fixed name and a biography. That leaves out the roles a rolled leader fills and the
 //! leaders of enemies, neither of whom such an option offers. A leader who takes turns with a
-//! ship or an army has no such option and is listed too. Who can be added is judged by what the
-//! hiring does besides, and an effect nothing here knows is said beside the leader rather than
-//! kept from the player.
+//! ship or an army has no such option and is listed too, and one of them, Gray, the game can be
+//! left to make. Who can be added is judged by what the hiring does besides, and an effect
+//! nothing here knows is said beside the leader rather than kept from the player.
 
 mod choices;
 mod gate;
@@ -16,7 +16,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
-use sgf_core::entity::trait_story;
+use sgf_core::entity::{GRAY, trait_story};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::rng::{GOLDEN, mix};
 use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies};
@@ -85,6 +85,9 @@ pub enum ParagonOffer {
         /// The game gives them traits it rolls, beside those they are added with.
         rolls_traits: bool,
     },
+    /// Gray, whom the game makes itself from the event
+    /// [`Op::AddGray`](sgf_core::ops::Op::AddGray) leaves waiting on an empire.
+    Gray,
     Refused {
         reason: ParagonRefusal,
     },
@@ -181,6 +184,7 @@ impl GameData {
                 Some(same) => {
                     let short = |offer: &ParagonOffer| match offer {
                         ParagonOffer::Add { story, .. } => u8::from(*story),
+                        ParagonOffer::Gray => 0,
                         ParagonOffer::Refused { .. } => 2,
                     };
                     if short(&version.offer) < short(&same.offer) {
@@ -219,6 +223,7 @@ impl GameData {
                     .any(|line| !offered.hire.story || !read::is_story_flag(line)),
                 rolls_traits: made.rolled,
             },
+            Err(ParagonRefusal::ChangesForm) if self.makes_gray(name) => ParagonOffer::Gray,
             Err(reason) => ParagonOffer::Refused { reason },
         };
         Some(Version {
@@ -234,6 +239,11 @@ impl GameData {
             catch_phrase: made.catch_phrase.clone(),
             offer,
         })
+    }
+
+    /// Whether `name` is Gray and the install has the event that makes them.
+    fn makes_gray(&self, name: &str) -> bool {
+        name == GRAY.name && self.scripts.event(GRAY.event).is_some()
     }
 
     fn new_paragon(&self, name: &str, offered: &Offered) -> Result<NewParagon, ParagonRefusal> {

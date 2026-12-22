@@ -842,6 +842,19 @@ pub enum Op {
         country: u32,
         paragon: Box<NewParagon>,
     },
+    /// Gray, the leader who turns into a ship or an army, on their way to an empire: the event the
+    /// game's own story makes them with, left waiting on the country to fire on the next day
+    /// played. The game then makes Gray's country and leader and has the empire meet them, and
+    /// the player picks a form. The event goes after the last `delayed_event` of the country's
+    /// `standard_event_module`, or first in a module without any, in the shape the game writes
+    /// one. An empire no player runs is not refused, though the game was not seen to pick a form
+    /// for one. Refused are a country the save does not hold, one without that module, and a
+    /// second Gray, on their way or made already, because the game keeps track of the last alone.
+    /// The inverse is the [`Op::RestoreEntities`] that writes the country back. Stellaris 4.x
+    /// save documents only.
+    AddGray {
+        country: u32,
+    },
     /// A leader an empire owns dismissed. Their entry becomes a tombstone, and they leave
     /// `owned_leaders`, their council seat, and the ship, army or colony they lead; an empire
     /// losing its `ruler` or `heir` loses that line, and the heir takes over on the first day, or
@@ -1356,7 +1369,8 @@ pub enum Op {
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
     /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
     /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`], [`Op::DeleteFleet`],
-    /// [`Op::RemoveLeader`], [`Op::SetLeaderEmpire`] and [`Op::AddParagon`] invert to.
+    /// [`Op::RemoveLeader`], [`Op::SetLeaderEmpire`], [`Op::AddParagon`] and [`Op::AddGray`]
+    /// invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1976,6 +1990,7 @@ impl Op {
             | Self::RecruitLeader { .. }
             | Self::AddLeader { .. }
             | Self::AddParagon { .. }
+            | Self::AddGray { .. }
             | Self::RemoveLeader { .. }
             | Self::SetLeaderEmpire { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),

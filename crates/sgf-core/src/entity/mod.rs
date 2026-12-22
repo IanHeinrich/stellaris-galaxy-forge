@@ -32,6 +32,7 @@ use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
+pub use facts::gray::{GRAY, GrayPresence, GrayScript};
 pub use facts::paragon::{TraitStory, trait_story};
 pub use schema::{EntitySchema, FieldSchema, FieldType};
 pub use views::{
@@ -240,6 +241,12 @@ pub fn get_paragon_presence(
     hints: &[ParagonHints],
 ) -> Result<Vec<ParagonPresence>, EntityError> {
     Ok(facts::paragon::presence(doc, hints)?)
+}
+
+/// Whether the save has Gray, or has them on the way. A scenario holds no countries, so there they
+/// are absent.
+pub fn get_gray_presence(doc: &Document, graph: &GalaxyGraph) -> Result<GrayPresence, EntityError> {
+    Ok(facts::gray::presence(doc, graph)?)
 }
 
 /// What `read` makes of save country `id`'s living entity.

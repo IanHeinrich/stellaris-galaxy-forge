@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use sgf_core::entity::GRAY;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
 use sgf_gamedata::GameData;
@@ -212,13 +213,13 @@ pub(crate) fn added(version: &ParagonVersion) -> (&NewParagon, bool, &[String]) 
             left_out,
             ..
         } => (paragon, *minds_ethics, left_out),
-        ParagonOffer::Refused { reason } => panic!("refused: {reason:?}"),
+        offer => panic!("{offer:?}"),
     }
 }
 
 pub(crate) fn refusal(version: &ParagonVersion) -> Option<ParagonRefusal> {
     match version.offer {
-        ParagonOffer::Add { .. } => None,
+        ParagonOffer::Add { .. } | ParagonOffer::Gray => None,
         ParagonOffer::Refused { reason } => Some(reason),
     }
 }
@@ -520,10 +521,9 @@ fn the_installs_paragons_are_all_judged() {
         "ouwron",
         "zulyn",
     ];
-    use ParagonRefusal::{ChangesForm, LooksVary, Ship, State, Unreadable};
-    const REFUSED: [(&str, ParagonRefusal); 14] = [
+    use ParagonRefusal::{LooksVary, Ship, State, Unreadable};
+    const REFUSED: [(&str, ParagonRefusal); 13] = [
         ("NAME_Astrocreator_Azaryn", Ship),
-        ("NAME_Gray", ChangesForm),
         ("NAME_PrimalHunter", Ship),
         ("NAME_PrimalRancher", Ship),
         ("NAME_Reth_Unddol", Ship),
@@ -540,11 +540,13 @@ fn the_installs_paragons_are_all_judged() {
     let expected: BTreeMap<&str, Option<ParagonRefusal>> = (ADDED.into_iter())
         .chain(MIND_ETHICS)
         .chain(STORIES)
+        .chain([GRAY.name])
         .map(|key| (key, None))
         .chain(REFUSED.map(|(key, reason)| (key, Some(reason))))
         .collect();
 
     let views = gd.paragon_views();
+    assert_eq!(only(&views, GRAY.name).offer, ParagonOffer::Gray);
     let mut judged = BTreeMap::new();
     let mut mind_ethics = Vec::new();
     let mut stories = BTreeMap::new();

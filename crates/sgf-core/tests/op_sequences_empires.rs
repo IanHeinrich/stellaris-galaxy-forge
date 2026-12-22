@@ -176,6 +176,9 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 }),
             }
         }
+        Kind::AddGray => Op::AddGray {
+            country: *pick(&empires(), a)?,
+        },
         Kind::RemoveLeader => Op::RemoveLeader {
             leader: leader()?.id,
         },

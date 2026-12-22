@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, gray, nanite, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -110,6 +110,19 @@ their story won't start, and their row says so before you click Add. The
 game can still bring a second Zadigal or Captain Ness through their own
 stories. If an empire has already found Keides's capsule, leave him to the
 game, because adding him stops his story there.
+
+Gray turns into a ship or an army, so the game has to make them itself.
+Open your own empire's page and click Add on Gray's row. Save, load the save
+in Stellaris and play for a day. The game shows no message when Gray
+arrives. Press F10 to open Contacts, talk to Gray and pick a form: official,
+warship or ground unit. You can change the form there later. This was
+tested in Stellaris 4.6.2.
+
+A galaxy has room for one Gray. A second one stops the first from changing
+form, so Gray's row is greyed once a save has them or they are on the way.
+It is also greyed on every other empire's page, because empires run by the
+computer didn't pick a form. In some galaxies the game can bring a second
+Gray later, and the row says so.
 
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own. Point at a paragon to read their biography, or at

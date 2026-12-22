@@ -190,6 +190,7 @@ pub(super) fn examples() -> Vec<Example> {
             country: 0,
             paragon: Box::new(crate::common::jariden()),
         }),
+        Example::save(Op::AddGray { country: 0 }),
         Example::save(Op::RemoveLeader {
             leader: 687_865_873,
         }),

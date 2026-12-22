@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added Gray to empire #15, arriving a day into play
+inverse: RestoreEntities "Undid: Added Gray to empire #15, arriving a day into play"
+  Country 15 (601742 bytes)
+
+--- gamestate
++++ gamestate
+@@ -746369,6 +746369,27 @@
+ 		{
+ 			standard_event_module=
+ 			{
++				delayed_event=
++				{
++					event="graygoo.499"
++					days=1
++					scope=
++					{
++						type=country
++						id=15
++						opener_id=4294967295
++						random={ 0 2926469690 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=15
++							opener_id=4294967295
++							random={ 0 1563975071 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{

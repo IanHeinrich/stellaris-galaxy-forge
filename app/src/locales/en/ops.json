@@ -12,6 +12,7 @@
   "ops.added_event_target": "Added event target {name} for {target}",
   "ops.added_fe_zone": "Added fallen empire zone to {system}",
   "ops.added_flag": "Added flag {flag} to {holder}",
+  "ops.added_gray": "Added Gray to {empire}, arriving a day into play",
   "ops.added_header": "Added header {key} = {value}",
   "ops.added_lane": "Added lane {a} <-> {b} (length {length})",
   "ops.added_lanes": "added {lanes}",

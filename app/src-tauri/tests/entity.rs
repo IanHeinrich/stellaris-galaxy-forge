@@ -399,6 +399,8 @@ fn paragons_read_as_an_edit_left_them() {
                     ParagonState::Alive { country, leader } => {
                         format!("{} of {country}", leader.class)
                     }
+                    ParagonState::Joined { country } => format!("joined {country:?}"),
+                    ParagonState::OnTheWay { country } => format!("on the way to {country}"),
                     ParagonState::Gone => "gone".to_owned(),
                     ParagonState::Absent => "absent".to_owned(),
                 };

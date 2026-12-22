@@ -1,7 +1,10 @@
 //! The install's paragons as an open save has them, a row for each one a picker lists.
 
 use serde::{Deserialize, Serialize};
-use sgf_core::entity::{EntityError, get_leader_empire, get_leaders, get_paragon_presence};
+use sgf_core::entity::{
+    EntityError, GRAY, GrayPresence, get_gray_presence, get_leader_empire, get_leaders,
+    get_paragon_presence,
+};
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence};
 use sgf_core::views::leaders::LeaderView;
@@ -35,15 +38,35 @@ pub enum ParagonState {
         country: u32,
         leader: Box<LeaderView>,
     },
+    /// Gray, whom the game has made: a leader, a ship or an army of empire `country`, or of one
+    /// the save does not name.
+    Joined {
+        country: Option<u32>,
+    },
+    /// Gray, whom the game makes for empire `country` once it is played on.
+    OnTheWay {
+        country: u32,
+    },
     /// They served an empire and died or left it.
     Gone,
     Absent,
 }
 
+impl From<GrayPresence> for ParagonState {
+    fn from(presence: GrayPresence) -> Self {
+        match presence {
+            GrayPresence::Joined { country } => Self::Joined { country },
+            GrayPresence::OnTheWay { country } => Self::OnTheWay { country },
+            GrayPresence::Absent => Self::Absent,
+        }
+    }
+}
+
 impl GameData {
     /// Each of `views`, those of [`GameData::paragon_views`], as the save has them. Someone
     /// who can be of several classes has a choice for each, but one for the leader they are
-    /// while they live, so that nobody is offered twice.
+    /// while they live, so that nobody is offered twice. Gray is never told by the leader they
+    /// may be, who comes and goes as they change form.
     pub fn paragon_choices(
         &self,
         views: Vec<ParagonView>,
@@ -64,6 +87,16 @@ impl GameData {
                 face,
                 state,
             };
+            let absent = |version: ParagonVersion, state| {
+                let face = self.paragon_face(version.portrait.as_deref());
+                choice(version, face, state)
+            };
+            if view.key == GRAY.name {
+                let state = ParagonState::from(get_gray_presence(session.doc(), session.graph())?);
+                let versions = versions.into_iter();
+                choices.extend(versions.map(|(version, _)| absent(version, state.clone())));
+                continue;
+            }
             let mut living: Vec<ParagonChoice> = Vec::new();
             for (version, presence) in &versions {
                 let &ParagonPresence::Alive { country, leader } = presence else {
@@ -98,10 +131,8 @@ impl GameData {
                 true => ParagonState::Gone,
                 false => ParagonState::Absent,
             };
-            choices.extend(versions.into_iter().map(|(version, _)| {
-                let face = self.paragon_face(version.portrait.as_deref());
-                choice(version, face, state.clone())
-            }));
+            let versions = versions.into_iter();
+            choices.extend(versions.map(|(version, _)| absent(version, state.clone())));
         }
         Ok(choices)
     }

@@ -2,6 +2,7 @@
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
+import type { LGateOutcome } from "../generated/LGateOutcome";
 import type { NewParagon } from "../generated/NewParagon";
 import type { Op } from "../generated/Op";
 import type { ParagonChoice } from "../generated/ParagonChoice";
@@ -33,6 +34,10 @@ export function moveLeaderOp(leader: number, country: number): Op {
   return { type: "SetLeaderEmpire", leader, country };
 }
 
+export function addGrayOp(country: number): Op {
+  return { type: "AddGray", country };
+}
+
 /** The confirm for dismissing `leader` of the empire named `empire`, with the post they leave. */
 export function dismissQuestion(leader: LeaderView, empire: string, data: LeaderData): string {
   const name = leaderName(leader);
@@ -49,11 +54,13 @@ export interface ParagonPick {
   choice: ParagonChoice;
   act:
     | { kind: "add"; paragon: NewParagon }
+    /** Gray, whom the game makes once the save is played on. */
+    | { kind: "gray" }
     /** Another empire has them as `leader`, who moves. */
     | { kind: "move"; leader: LeaderView }
     /** The empire has them already. */
     | { kind: "here" }
-    /** No empire has them, and they can't be added. */
+    /** They can't be added, or the save has Gray already. */
     | { kind: "refused" };
   /** Where they are, why they can't be added and what an add leaves out, a sentence each. */
   notes: string[];
@@ -114,44 +121,89 @@ const REFUSALS: Readonly<Record<ParagonRefusal, MessageKey>> = {
 /** The order paragons stand in by what their row does. */
 const PARAGON_RANKS: Readonly<Record<ParagonPick["act"]["kind"], number>> = {
   add: 0,
+  gray: 0,
   move: 0,
   here: 1,
   refused: 2,
 };
 
-/** What `choice`'s row does and says in empire `country`; `empireName` names any other. */
-function paragonPick(
-  choice: ParagonChoice,
-  country: number,
-  empireName: (id: number) => string,
-): Pick<ParagonPick, "act" | "notes"> {
-  const { state, version } = choice;
-  if (state.kind === "alive") {
-    return state.country === country
-      ? { act: { kind: "here" }, notes: [t("entity.leader_picker.already_here")] }
-      : {
-          act: { kind: "move", leader: state.leader },
-          notes: [t("entity.leader_picker.serves", { empire: empireName(state.country) })],
-        };
+/** What the paragons' rows are told of the open save. */
+export interface ParagonPlace {
+  /** The empire they would join. */
+  country: number;
+  empireName: (id: number) => string;
+  /** The empire the player runs, or null when the save names none. */
+  player: number | null;
+  /** What waits in the L-Cluster, or null in a galaxy without one. */
+  lgate: LGateOutcome | null;
+}
+
+type ParagonAct = Pick<ParagonPick, "act" | "notes">;
+
+const refused = (...notes: string[]): ParagonAct => ({ act: { kind: "refused" }, notes });
+
+/** What Gray's row does and says in a save that has no Gray. */
+function grayPick({ country, player, lgate }: ParagonPlace): ParagonAct {
+  if (country !== player) return refused(t("entity.leader_picker.gray_player_only"));
+  const notes: MessageKey[] = [
+    "entity.leader_picker.gray_arrives",
+    "entity.leader_picker.gray_form",
+  ];
+  if (lgate === "empty") notes.push("entity.leader_picker.gray_second");
+  return { act: { kind: "gray" }, notes: notes.map((key) => t(key)) };
+}
+
+/** What `choice`'s row does and says in the empire of `place`. */
+function paragonPick({ state, version }: ParagonChoice, place: ParagonPlace): ParagonAct {
+  const { country, empireName } = place;
+  switch (state.kind) {
+    case "alive":
+      return state.country === country
+        ? { act: { kind: "here" }, notes: [t("entity.leader_picker.already_here")] }
+        : {
+            act: { kind: "move", leader: state.leader },
+            notes: [t("entity.leader_picker.serves", { empire: empireName(state.country) })],
+          };
+    case "joined":
+      if (state.country === null) return refused(t("entity.leader_picker.gray_present"));
+      return refused(
+        state.country === country
+          ? t("entity.leader_picker.already_here")
+          : t("entity.leader_picker.serves", { empire: empireName(state.country) }),
+      );
+    case "on_the_way":
+      return state.country === country
+        ? refused(t("entity.leader_picker.gray_on_the_way"), t("entity.leader_picker.gray_form"))
+        : refused(
+            t("entity.leader_picker.gray_on_the_way_to", { empire: empireName(state.country) }),
+          );
+    case "gone":
+    case "absent":
+      break;
   }
   const { offer } = version;
-  if (offer.kind === "refused") {
-    return { act: { kind: "refused" }, notes: [t(REFUSALS[offer.reason])] };
+  switch (offer.kind) {
+    case "refused":
+      return refused(t(REFUSALS[offer.reason]));
+    case "gray":
+      return grayPick(place);
+    case "add": {
+      const notes: MessageKey[] = [];
+      if (state.kind === "gone") notes.push("entity.leader_picker.gone");
+      if (offer.story) notes.push("entity.leader_picker.story");
+      if (offer.minds_ethics) notes.push("entity.leader_picker.minds_ethics");
+      if (offer.rolls_traits) notes.push("entity.leader_picker.rolls_traits");
+      if (offer.does_more) notes.push("entity.leader_picker.left_out");
+      return { act: { kind: "add", paragon: offer.paragon }, notes: notes.map((key) => t(key)) };
+    }
   }
-  const notes: MessageKey[] = [];
-  if (state.kind === "gone") notes.push("entity.leader_picker.gone");
-  if (offer.story) notes.push("entity.leader_picker.story");
-  if (offer.minds_ethics) notes.push("entity.leader_picker.minds_ethics");
-  if (offer.rolls_traits) notes.push("entity.leader_picker.rolls_traits");
-  if (offer.does_more) notes.push("entity.leader_picker.left_out");
-  return { act: { kind: "add", paragon: offer.paragon }, notes: notes.map((key) => t(key)) };
 }
 
 /** What the script or the save says of the leader `choice` is. */
 function paragonWords({ state, version }: ParagonChoice, classes: LeaderClasses): LeaderWords {
   if (state.kind === "alive") return leaderStandingWords(state.leader, classes);
   const { offer } = version;
-  if (offer.kind === "refused") {
+  if (offer.kind !== "add") {
     return { standing: classWords(version.class, classes), traits: [] };
   }
   const { paragon } = offer;
@@ -162,22 +214,17 @@ function paragonWords({ state, version }: ParagonChoice, classes: LeaderClasses)
 }
 
 /**
- * The paragons `choices` lists, as they stand to empire `country`: those it can take by name, then
+ * The paragons `choices` lists, as they stand to the empire of `place`: those it can take by name, then
  * those it has, then those that can't be added.
  */
 export function paragonPickRows(
   choices: readonly ParagonChoice[],
-  country: number,
-  empireName: (id: number) => string,
+  place: ParagonPlace,
   classes: LeaderClasses,
   traits: LeaderTraits,
 ): LeaderPickRow[] {
   const rows = choices.map((choice) => {
-    const pick: ParagonPick = {
-      kind: "paragon",
-      choice,
-      ...paragonPick(choice, country, empireName),
-    };
+    const pick: ParagonPick = { kind: "paragon", choice, ...paragonPick(choice, place) };
     const words = paragonWords(choice, classes);
     return {
       pick,
