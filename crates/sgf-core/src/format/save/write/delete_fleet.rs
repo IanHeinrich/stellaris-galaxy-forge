@@ -2,13 +2,14 @@
 //!
 //! A fleet goes as [`super::delete_system`] takes one in the system it deletes: the fleet, its
 //! ships, its template, the armies aboard and the leaders of both as tombstones, out of their
-//! countries' lists and the system's. A starbase whose station is one of the ships goes too, as
-//! the game removes an outpost: the system's place for it holds the null id and
-//! `previous_owner` its owner, and the body it orbits loses `orbital_defence` and, unless a
-//! colony or another station keeps it, its controller. A mining or research station's body is
-//! left the same way. An empire left with no fleet, a guardian's country and the saved event
-//! targets naming the fleet stay: the game removes such a country itself and lets the targets
-//! stand.
+//! countries' lists and the system's. A colony aboard an arkship goes as `RemoveColony` takes
+//! one. A starbase whose station is one of the ships goes too, as the game removes an outpost:
+//! the system's place for it holds the null id and `previous_owner` its owner, and the body it
+//! orbits loses `orbital_defence` and, unless a colony or another station keeps it, its
+//! controller. A mining or research station's body is left the same way, and an astral rift's
+//! station leaves the null id in the rift's `shipclass_orbital_station` and `owner`. An empire
+//! left with no fleet, a guardian's country and the saved event targets naming the fleet stay:
+//! the game removes such a country itself and lets the targets stand.
 
 use crate::NULL_ID;
 use crate::document::Document;

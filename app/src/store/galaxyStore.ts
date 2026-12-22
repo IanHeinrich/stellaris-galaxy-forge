@@ -141,6 +141,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     if (!rewired) sameTopology(previous, systems);
     const nebulae = delta.nebulae ?? get().nebulae;
     const header = delta.header ?? get().header;
+    const waystations = delta.waystations ?? get().waystations;
     const waylines = delta.waylines ?? get().waylines;
     const bypasses = delta.bypasses ?? get().bypasses;
     const lgate = delta.lgate ?? get().lgate;
@@ -150,6 +151,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       systems,
       nebulae,
       header,
+      waystations,
       waylines,
       bypasses,
       lgate,

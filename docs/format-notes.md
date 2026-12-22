@@ -350,7 +350,7 @@ for planets or deposits.
   nothing of it is in `controlled_planets`. The system the ship stands in
   lists it in `ship_colonies`, after `index`, and not in `colonies`. A
   starbase of type `sarkship_capital` is its empire's capital. The others
-  seen are `sarkship_military` and `sarkship_scientific`.
+  are `sarkship_civilian`, `sarkship_military` and `sarkship_scientific`.
 - A dig site nobody digs has the null id in `excavator_fleet`, and an
   astral rift nobody explores has it in `explorer_fleet`.
 - An astral rift being explored has `status=in_progress`, or `event_choice`

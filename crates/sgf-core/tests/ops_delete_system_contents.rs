@@ -270,6 +270,34 @@ fn what_names_it_goes_with_it() {
     snapshot_step(&mut session, "waystation", delete(TWO_STARBASES));
 }
 
+/// The app hears of the stations a network has left, on undo and redo too, though the one
+/// that goes ran no wayline.
+#[test]
+fn the_other_stations_of_a_network_hear_of_it() {
+    let mut session = open_4_6_edited(|text| {
+        insert_after(
+            text,
+            &["\nwaystation_networks=\n{\n"],
+            "\t0=\n\t{\n\t\twaystations=\n\t\t{\n\t\t\t6 13 45 \n\t\t}\n\t}\n",
+        );
+    });
+    let whole = session.graph().waystations.clone();
+    let rest: Vec<_> = whole
+        .iter()
+        .filter(|station| station.system != TWO_STARBASES)
+        .cloned()
+        .collect();
+    assert_eq!((whole.len(), rest.len()), (3, 2));
+    let applied = session.apply(delete(TWO_STARBASES)).expect("delete");
+    let delta = session.edit_result(applied).delta;
+    assert_eq!(delta.waystations, Some(rest.clone()));
+    assert_eq!(delta.waylines, None);
+    let undone = session.undo().expect("undo").expect("an op");
+    assert_eq!(session.edit_result(undone).delta.waystations, Some(whole));
+    let redone = session.redo().expect("redo").expect("an op");
+    assert_eq!(session.edit_result(redone).delta.waystations, Some(rest));
+}
+
 /// The colonies of arkships in the system that are no capital go with them. The 4.5 sample
 /// has two, and only a 4.6 save takes the deletion.
 #[test]
